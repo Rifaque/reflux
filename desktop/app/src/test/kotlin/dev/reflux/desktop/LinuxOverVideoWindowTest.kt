@@ -150,6 +150,7 @@ class LinuxOverVideoWindowTest {
             println("over the picture: ${if (shell.integratedPicture != null) "integrated" else "fallback"} renderer, scale $scale")
 
             // Every icon of the player's that says what it is, at the top and at the bottom.
+            var looked = 0
             for (name in listOf("Minimize player", "Subtitles", "Audio", "Pause")) {
                 shell.hoverSurface(0.5f, 0.5f)
                 shell.hoverSurface(0.52f, 0.5f)
@@ -172,7 +173,9 @@ class LinuxOverVideoWindowTest {
                 }
                 println("over the picture: \"$name\" $icon label area $area: ${changed * 100 / all}% changed, ${film * 100 / all}% still the film")
                 assertTrue(changed > all / 2 && film < all / 10, "\"$name\" says what it is above the picture: $changed of $all changed, $film still the film")
+                looked++
             }
+            assertTrue(looked >= 2, "only $looked of the player's icons were found")
 
             shell.hoverSurface(0.5f, 0.5f)
             shell.click("Minimize player")

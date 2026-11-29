@@ -42,15 +42,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A server that keeps watch state, as other devices change it. */
-private class SharedServer : CatalogSource, WatchStateSyncSource {
+private class SharedServer(name: String = "shared", private val height: Int = 1080) : CatalogSource, WatchStateSyncSource {
     val states = linkedMapOf<String, SourceUserState>()
     var reads = 0
     var asked = 0
     var answers: suspend () -> Unit = {}
     val told = mutableListOf<String>()
+    var telling: suspend () -> Unit = {}
+    var listing: suspend () -> Unit = {}
+    var recentFails = false
 
     override val descriptor = SourceDescriptor(
-        StableIds.sourceId("server", "shared"), "server", "shared", SourceLocality.LOCAL_NETWORK,
+        StableIds.sourceId("server", name), "server", name, SourceLocality.LOCAL_NETWORK,
         setOf(SourceCapability.PROVIDES_CATALOG, SourceCapability.WATCH_STATE_SYNC),
     )
 
@@ -67,19 +70,25 @@ private class SharedServer : CatalogSource, WatchStateSyncSource {
             emit(
                 CatalogEntry(
                     identity = ParsedMedia(ParsedKind.MOVIE, "Film $id", 2000),
-                    versions = listOf(CatalogVersion(path(id), 1, 1, StreamInfo(Container.MATROSKA, VideoStream(VideoCodec.H264, 1920, 1080, 8), durationMs = 7_200_000))),
+                    versions = listOf(CatalogVersion(path(id), 1, 1, StreamInfo(Container.MATROSKA, VideoStream(VideoCodec.H264, height * 16 / 9, height, 8), durationMs = 7_200_000))),
                     userState = states[path(id)] ?: SourceUserState(false, 0, 0, null, false),
                 ),
             )
         }
+        // What was listed is on its way; the rest of a large library is still being read.
+        listing()
     }
 
     override suspend fun reportProgress(path: String, positionMs: Long, paused: Boolean) { told += "progress $path $positionMs" }
-    override suspend fun reportStopped(path: String, positionMs: Long) { told += "position $path $positionMs" }
+    override suspend fun reportStopped(path: String, positionMs: Long) {
+        telling()
+        told += "position $path $positionMs"
+    }
     override suspend fun setPlayed(path: String, played: Boolean) { told += "played $path $played" }
     override suspend fun recentUserStates(): List<CopyUserState> {
         asked++
         answers()
+        if (recentFails) throw SourceUnavailableException(descriptor.id)
         return states.map { (path, state) -> CopyUserState(path, state) }.sortedByDescending { it.state.lastPlayedAtEpochMs }
     }
 
@@ -173,6 +182,195 @@ class WatchRefreshTest {
         assertTrue(testScheduler.currentTime - started <= 2_000)
         server.answers = { throw SourceUnavailableException(server.descriptor.id) }
         assertEquals(900_000, assertNotNull(library.planPlayback(film("a"), device, sources)).resume.positionMs)
+    }
+
+    /** As Android's requests are: blocking, so that cancelling what waits for one does not end it. */
+    @Test
+    fun aRequestThatCannotBeInterruptedIsNotWaitedForEither() = kotlinx.coroutines.runBlocking {
+        pipeline.refresh()
+        library.progress(film("a"), 900_000, 7_200_000)
+        server.answers = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Thread.sleep(6_000) } }
+        val began = System.nanoTime()
+        assertEquals(900_000, assertNotNull(library.planPlayback(film("a"), device, sources)).resume.positionMs)
+        val took = (System.nanoTime() - began) / 1_000_000
+        assertTrue(took < 4_000, "held up for $took ms")
+    }
+
+    /** What a server has not heard of is not told it while a viewer waits for Play. */
+    @Test
+    fun whatTheServerMustBeToldDoesNotHoldUpPlay() = runTest {
+        pipeline.refresh()
+        server.elsewhere("a", 1_800_000, clock + 1)
+        clock += 60_000
+        library.refreshWatchState(server)
+        clock += 60_000
+        library.stopped(film("a"), 3_000_000, 7_200_000)
+        server.telling = { kotlinx.coroutines.delay(60_000) }
+        val started = testScheduler.currentTime
+        assertEquals(3_000_000, assertNotNull(library.planPlayback(film("a"), device, sources)).resume.positionMs)
+        assertTrue(testScheduler.currentTime - started <= 2_000, "held up for ${testScheduler.currentTime - started} ms")
+        // It is told at the next check.
+        server.telling = {}
+        library.refreshWatchState(server)
+        assertEquals(listOf("position ${server.path("a")} 3000000"), server.told)
+    }
+
+    /** A scan that listed the film before it was watched here, and writes after that was settled, is behind. */
+    @Test
+    fun aScanThatBeganEarlierDoesNotUndoWhatWasSettledMeanwhile() = runTest {
+        server.elsewhere("a", 600_000, clock - 60_000)
+        pipeline.refresh()
+        assertEquals(600_000, position("a"))
+        clock += 60_000
+        server.elsewhere("a", 660_000, clock)
+        val rest = kotlinx.coroutines.CompletableDeferred<Unit>()
+        server.listing = { rest.await() }
+        val scanning = launch { pipeline.refresh() }
+        runCurrent()
+        // Listed, not written. The viewer watches on here, the server hears of it, and a check finds the two agreed.
+        clock += 60_000
+        library.stopped(film("a"), 3_000_000, 7_200_000)
+        server.elsewhere("a", 3_000_000, clock)
+        clock += 1_000
+        library.refreshWatchState(server)
+        clock += 1_000
+        rest.complete(Unit)
+        scanning.join()
+        assertEquals(3_000_000, position("a"), "the scan's older answer was not taken for news")
+        // The next whole scan is heard as ever.
+        clock += 60_000
+        server.listing = {}
+        server.elsewhere("a", 3_600_000, clock)
+        clock += 1_000
+        pipeline.refresh()
+        assertEquals(3_600_000, position("a"))
+    }
+
+    /** The same for a film finished here: it does not become unfinished. */
+    @Test
+    fun aScanThatBeganEarlierDoesNotUnfinishAFilm() = runTest {
+        server.elsewhere("a", 600_000, clock - 60_000)
+        pipeline.refresh()
+        clock += 60_000
+        server.elsewhere("a", 7_000_000, clock)
+        val rest = kotlinx.coroutines.CompletableDeferred<Unit>()
+        server.listing = { rest.await() }
+        val scanning = launch { pipeline.refresh() }
+        runCurrent()
+        clock += 60_000
+        library.stopped(film("a"), 7_190_000, 7_200_000)
+        server.elsewhere("a", 0, clock, played = true)
+        clock += 1_000
+        library.refreshWatchState(server)
+        clock += 1_000
+        rest.complete(Unit)
+        scanning.join()
+        assertEquals(true, library.watchState(film("a"))?.completed)
+    }
+
+    /** A clock set back leaves settling moments in its future: answers are still heard. */
+    @Test
+    fun aClockThatWasSetBackDoesNotMakeEveryAnswerOld() = runTest {
+        server.elsewhere("a", 600_000, clock - 60_000)
+        pipeline.refresh()
+        clock -= 3_600_000
+        server.elsewhere("a", 1_800_000, clock)
+        library.refreshWatchState(server)
+        assertEquals(1_800_000, position("a"))
+    }
+
+    /** The server's clock hours from this device's, either way: what is watched there alone is followed, what is watched here last stays. */
+    @Test
+    fun aServerWhoseClockIsHoursAway() = runTest {
+        for (skew in listOf(3 * 3_600_000L, -3 * 3_600_000L)) {
+            server.states.clear()
+            library.clearWatchHistory(library.activeProfile())
+            clock += 4 * 24 * 3_600_000L
+            pipeline.refresh()
+            server.elsewhere("b", 900_000, clock + skew)
+            library.refreshWatchState(server)
+            assertEquals(900_000, position("b"), "skew $skew: watched there")
+            clock += 600_000
+            server.elsewhere("b", 1_800_000, clock + skew)
+            library.refreshWatchState(server)
+            assertEquals(1_800_000, position("b"), "skew $skew: and on")
+            // Watched here, and the server has its own date for the same place.
+            clock += 600_000
+            library.stopped(film("b"), 3_000_000, 7_200_000)
+            server.elsewhere("b", 3_000_000, clock + skew)
+            clock += 1_000
+            library.refreshWatchState(server)
+            assertEquals(3_000_000, position("b"), "skew $skew: here")
+            clock += 600_000
+            server.elsewhere("b", 4_200_000, clock + skew)
+            library.refreshWatchState(server)
+            assertEquals(4_200_000, position("b"), "skew $skew: and there again")
+        }
+    }
+
+    /** The film plays from another copy: its record on the server is told when it stops, not at every check. */
+    @Test
+    fun aServerIsNotToldAtEveryCheckOfWhatPlaysFromElsewhere() = runTest {
+        pipeline.refresh()
+        server.elsewhere("a", 600_000, clock + 1)
+        clock += 60_000
+        library.refreshWatchState(server)
+        val reporter = SyncingWatchReporter(library, library.versions(film("a")).single().version, null, backgroundScope)
+        repeat(4) { i ->
+            clock += 30_000
+            reporter.progress(film("a"), 900_000L + i * 30_000, 7_200_000)
+            library.refreshWatchState(server)
+        }
+        assertEquals(emptyList(), server.told)
+        clock += 1_000
+        reporter.stopped(film("a"), 1_000_000, 7_200_000)
+        library.refreshWatchState(server)
+        assertEquals(listOf("position ${server.path("a")} 1000000"), server.told)
+    }
+
+    /** A server that cannot say what was watched last, and whose library was not read: it is read again all the same. */
+    @Test
+    fun aServerThatCannotSayWhatWasWatchedIsStillReadAgain() = runTest {
+        val reports = mutableListOf<String>()
+        val watched = LibraryPipeline(library, registry, report = { what, _ -> reports += what })
+        var readable = false
+        server.listing = { if (!readable) throw SourceUnavailableException(server.descriptor.id) }
+        watched.refresh()
+        server.recentFails = true
+        val watching = watched.watch(backgroundScope)
+        advanceTimeBy(31_000)
+        readable = true
+        val reads = server.reads
+        advanceTimeBy(20 * 60_000)
+        runCurrent()
+        assertTrue(server.reads > reads, "the library was read again")
+        assertEquals(1, reports.count { it.contains("watched") }, "said once, not at every check: $reports")
+        watching.cancel()
+    }
+
+    /** Away when Reflux last ran and not heard of yet: a copy that is there is played, not one of that source's. */
+    @Test
+    fun aCopyThatIsThereIsChosenOverOneNotHeardOfSinceItWasAway() = runTest {
+        pipeline.refresh()
+        val other = SharedServer("other", height = 720)
+        registry.register(other)
+        library.addSource(other, "other")
+        pipeline.refresh()
+        library.recordAvailability(server.descriptor.id, Availability.UNAVAILABLE)
+        library.forgetUnavailable()
+        assertEquals(Availability.UNKNOWN, library.source(server.descriptor.id)?.availability)
+        assertEquals(other.descriptor.id, assertNotNull(library.planPlayback(film("a"), device, sources)).version.version.location.sourceId)
+        library.recordAvailability(server.descriptor.id, Availability.AVAILABLE)
+        assertEquals(server.descriptor.id, assertNotNull(library.planPlayback(film("a"), device, sources)).version.version.location.sourceId, "and once heard of, the better copy")
+    }
+
+    /** A source there is no way to ask (its connection cannot be read) would be shown as there for good. */
+    @Test
+    fun aSourceThatCannotBeAskedStaysAway() = runTest {
+        pipeline.refresh()
+        library.recordAvailability(server.descriptor.id, Availability.UNAVAILABLE)
+        library.forgetUnavailable { false }
+        assertEquals(Availability.UNAVAILABLE, library.source(server.descriptor.id)?.availability)
     }
 
     @Test

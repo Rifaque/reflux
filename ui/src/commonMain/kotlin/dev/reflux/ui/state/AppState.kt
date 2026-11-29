@@ -383,7 +383,7 @@ class AppState(
         }
         scope.launch {
             // What was away when Reflux last ran has not been asked yet (B2-016); then it is.
-            runCatching { read { forgetUnavailable() } }.onFailure { if (it is CancellationException) throw it else platform.report("Starting to check the sources failed", it) }
+            runCatching { read { forgetUnavailable { sources(it) != null } } }.onFailure { if (it is CancellationException) throw it else platform.report("Starting to check the sources failed", it) }
             refresh()
             watchSources()
         }
