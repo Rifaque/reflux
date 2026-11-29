@@ -244,6 +244,7 @@ class AppState(
                 haptics.rumbleOn = rumble == "on"
             }
         }
+        scope.launch { runCatching { read { setting(MenuSounds.MENU_SOUNDS) } }.getOrNull()?.let { sounds.on = it != "off" } }
         scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }
         scope.launch { runCatching { read { setting(CONTROLLER_HINTS) } }.getOrNull()?.let { hintsHidden = it == "hidden" } }
         scope.launch { runCatching { read { setting(NAVIGATION_COLLAPSED) } }.getOrNull()?.let { navigationCollapsed = it == "collapsed" } }
@@ -284,6 +285,15 @@ class AppState(
      */
     val haptics: Haptics by lazy { Haptics({ platform.deviceHaptics }, { platform.controllerRumble }, { library.currentTime() }) }
 
+    /** The one way the menus are heard (F-007): on until the viewer turns them off. */
+    val sounds: MenuSounds by lazy { kotlin.time.TimeSource.Monotonic.markNow().let { began -> MenuSounds({ platform.sounds }, { began.elapsedNow().inWholeMilliseconds }) } }
+
+    fun setMenuSounds(on: Boolean): Job {
+        sounds.on = on
+        if (on) sounds.play(MenuSound.CONFIRM)
+        return attempt("That couldn't be saved. Try again.") { read { setSetting(MenuSounds.MENU_SOUNDS, if (on) "on" else "off") } }
+    }
+
     /** Whether the input being handled now came from a controller's buttons, for its rumble. */
     private var fromController = false
 
@@ -292,6 +302,7 @@ class AppState(
      * vibration for a touch, nothing for a pointer, a keyboard, or a remote.
      */
     fun feel(event: HapticEvent) {
+        if (event == HapticEvent.ERROR && menusAreHeard()) sounds.play(MenuSound.REFUSED)
         when {
             fromController || (input.modality == InputModality.DIRECTIONAL && input.controllerFamily != null && input.controllerFamily != ControllerFamily.TV_REMOTE) -> haptics.controller(event)
             input.modality == InputModality.TOUCH -> haptics.touch(event)
@@ -1364,6 +1375,46 @@ class AppState(
 
     /** Performs a semantic action, whichever input device expressed it. */
     fun dispatch(action: SemanticAction): Boolean {
+        val before = surface()
+        val quiet = !menusAreHeard()
+        val handled = act(action)
+        if (!quiet && !(action == SemanticAction.PLAY_PAUSE) && menusAreHeard()) heard(action, before, handled)?.let(sounds::play)
+        return handled
+    }
+
+    /** How far in the viewer is, for what the menus sound like (F-007): pages, then everything open over them. */
+    private data class Surface(val depth: Int, val page: Destination, val collapsed: Boolean)
+
+    private fun surface() = Surface(
+        navigator.path.size + listOf(quickView != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panelCloses.size,
+        navigator.current,
+        navigationCollapsed,
+    )
+
+    /**
+     * Whether the menus are heard now (F-007): for what moves by direction (a controller, a remote, a keyboard's arrows), and
+     * never over something that plays, in the player or beside the page.
+     */
+    private fun menusAreHeard(): Boolean = input.modality == InputModality.DIRECTIONAL && watching == null &&
+        docked?.state?.value?.status.let { it != dev.reflux.core.playback.PlayerStatus.PLAYING && it != dev.reflux.core.playback.PlayerStatus.BUFFERING }
+
+    /** What [action] sounded like, from what came of it; null for nothing (an edge of a page is not a noise). */
+    private fun heard(action: SemanticAction, before: Surface, handled: Boolean): MenuSound? {
+        val after = surface()
+        return when {
+            !handled -> null
+            after.depth > before.depth -> MenuSound.OPEN
+            after.depth < before.depth -> MenuSound.CLOSE
+            after.page != before.page -> if (action == SemanticAction.BACK || after.page == Destination.Home) MenuSound.CLOSE else MenuSound.OPEN
+            after.collapsed != before.collapsed -> if (after.collapsed) MenuSound.CLOSE else MenuSound.OPEN
+            action == SemanticAction.NAVIGATE_UP || action == SemanticAction.NAVIGATE_DOWN || action == SemanticAction.NAVIGATE_LEFT ||
+                action == SemanticAction.NAVIGATE_RIGHT || action == SemanticAction.TOGGLE_NAVIGATION -> MenuSound.MOVE
+            action == SemanticAction.SELECT -> MenuSound.CONFIRM
+            else -> null
+        }
+    }
+
+    private fun act(action: SemanticAction): Boolean {
         // The Reflux keyboard is above everything while it is open, the question of who is watching included.
         keyboard?.let { return typeOnKeyboard(it, action) }
         // Asking who is watching covers everything: Back is its own, and lists and fields take the rest.

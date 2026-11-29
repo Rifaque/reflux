@@ -14,6 +14,10 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Navigation & Controllers
 
+- Home takes a Right from the sidebar however long your library takes to load, and puts you back on what you left: a Continue Watching card, a See all, or the featured title's own buttons.
+- A card you move to is shown whole, with its title and details, and a Continue Watching card, its words and its outline are one.
+- The controller's on-screen keyboard is laid out like a console's: a long Space, Enter, Shift and symbols along the foot, and each button shown on the key it presses. The PIN pad too.
+- Soft menu sounds of Reflux's own as you move with a controller, a remote or the arrow keys; never while something plays. Turn them off in Settings.
 - Controller rumble is now off until you turn it on in Settings. If you had it on, turn it on once more.
 - Quick view opens at once on shows with many seasons; it used to wait for every episode's details first.
 - On a controller, Start (≡) now shrinks the sidebar to its icons and back, without moving where you are; Y still only takes you into the sidebar and back. With a mouse, a finger or a keyboard, choose the Reflux name at the top of the sidebar to do the same, and Reflux remembers your choice. Where there is no sidebar (a tablet's or TV's rail, a phone), Start still opens Sources.

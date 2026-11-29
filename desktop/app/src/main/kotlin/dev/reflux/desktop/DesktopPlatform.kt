@@ -36,6 +36,8 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
 
     override val controllerRumble: dev.reflux.ui.state.ControllerRumble? get() = rumble
 
+    override val sounds = DesktopSounds()
+
     /** Present on X11 only; created before any engine so that it sees the toolkit's own error handler. */
     private val x11Errors = X11ErrorGuard.create().also { guard ->
         if (guard == null && X11ErrorGuard.needed) report("Xlib could not be loaded: an X11 error after playback may end Reflux")

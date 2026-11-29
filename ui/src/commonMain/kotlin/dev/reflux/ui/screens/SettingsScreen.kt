@@ -162,6 +162,16 @@ internal fun SettingsScreen(app: AppState) {
                 ) { app.setInterfaceHaptics(!app.haptics.interfaceOn) }
             }
         }
+        // What is heard (F-007): the menus' own sounds, where there is a way to play them.
+        if (app.sounds.available) {
+            item(key = "menu-sounds") {
+                SwitchRow(
+                    "Menu sounds",
+                    "Soft sounds as you move through Reflux with a controller, a remote, or the arrow keys. Never while something plays.",
+                    app.sounds.on,
+                ) { app.setMenuSounds(!app.sounds.on) }
+            }
+        }
         if (app.platform.controllerRumble != null) {
             item(key = "controller-rumble") {
                 SwitchRow(
