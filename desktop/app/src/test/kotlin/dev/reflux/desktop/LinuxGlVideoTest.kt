@@ -28,6 +28,33 @@ class LinuxGlVideoTest {
         assertEquals("auto-safe", DesktopPlatform.renderedHwdec("Vendor: NVIDIA Corporation\nModel: NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2"))
     }
 
+    /** B-104: decoding on the GPU that draws, whichever render node it has. */
+    @Test
+    fun decodingIsOnTheNodeOfTheGpuThatDraws() {
+        val drm = java.nio.file.Files.createTempDirectory("reflux-drm").toFile()
+        fun node(name: String, vendor: String) = drm.resolve("$name/device").apply { mkdirs() }.resolve("vendor").writeText("$vendor\n")
+        val intel = "GraphicsApi: OPENGL\nOS: linux x64\nVendor: Intel\nModel: Mesa Intel(R) Graphics (ARL)"
+        val amd = "GraphicsApi: OPENGL\nVendor: AMD\nModel: AMD Radeon Graphics (radeonsi)"
+        try {
+            assertNull(DesktopPlatform.drawingNode(intel, drm), "no nodes")
+            assertNull(DesktopPlatform.drawingNode(intel, drm.resolve("absent")))
+            // The owner's Ubuntu laptop: NVIDIA has the first node.
+            node("renderD128", "0x10de")
+            node("renderD129", "0x8086")
+            drm.resolve("card1/device").mkdirs()
+            assertEquals("/dev/dri/renderD129", DesktopPlatform.drawingNode(intel, drm))
+            assertNull(DesktopPlatform.drawingNode(amd, drm), "a GPU that is not there")
+            assertNull(DesktopPlatform.drawingNode("Vendor: NVIDIA Corporation\nModel: NVIDIA GeForce", drm), "no VA-API")
+            assertNull(DesktopPlatform.drawingNode(null, drm))
+            assertEquals("/dev/dri/renderD129", DesktopPlatform.drawingNode("Vendor: Mesa\nModel: Mesa Intel(R) UHD Graphics", drm))
+            // Two of one vendor: which of them draws is not known, so libmpv chooses as before.
+            node("renderD130", "0x8086")
+            assertNull(DesktopPlatform.drawingNode(intel, drm))
+        } finally {
+            drm.deleteRecursively()
+        }
+    }
+
     @Test
     fun theEngineHasNoWindowOfItsOwn() {
         val options = DesktopPlatform.RENDERED_OPTIONS
