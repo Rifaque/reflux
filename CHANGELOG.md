@@ -14,6 +14,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Navigation & Controllers
 
+- Controller rumble is now off until you turn it on in Settings. If you had it on, turn it on once more.
 - Quick view opens at once on shows with many seasons; it used to wait for every episode's details first.
 - On a controller, Start (≡) now shrinks the sidebar to its icons and back, without moving where you are; Y still only takes you into the sidebar and back. With a mouse, a finger or a keyboard, choose the Reflux name at the top of the sidebar to do the same, and Reflux remembers your choice. Where there is no sidebar (a tablet's or TV's rail, a phone), Start still opens Sources.
 

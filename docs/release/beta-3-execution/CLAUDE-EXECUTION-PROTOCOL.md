@@ -36,7 +36,7 @@ One issue, or one cluster sharing a cause, at a time. **No stage is skipped, and
 
 - The smallest change that removes the cause. No unrelated refactoring, dependency upgrade, setting, or redesign of something that works.
 - Keep every contract the tracker's Fixed and Verified entries rest on.
-- Product rules that are acceptance criteria: text fields through `Modifier.textEntry`; everything felt through `Haptics`; source-agnostic UI; Reflux's defaults (interface haptics off, rumble on, video haptics off, statistics off); nothing private in logs, documents or commits.
+- Product rules that are acceptance criteria: text fields through `Modifier.textEntry`; everything felt through `Haptics`; source-agnostic UI; Reflux's defaults (interface haptics off, rumble off since F-006, video haptics off, statistics off); nothing private in logs, documents or commits.
 - Add user-visible changes to CHANGELOG.md, "Unreleased". Never change `reflux.version`, tags, stores, signing, or release configuration.
 - Read the whole diff before committing. Temporary diagnostics come out, and the diff shows it.
 

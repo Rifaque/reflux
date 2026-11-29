@@ -9,8 +9,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | Phase | Content | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Preparation and planning | **Complete** (2026-11-29; published, `6c3667f`) | This directory; the audit below |
-| 1 | Group A: reliability, connectivity, playback, data integrity | **Complete but for hosted CI**, owner-dependent rows carried (gate below) | Register, tracker, VERIFICATION.md "Beta 3 Phase 1", [review](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md) |
-| 2 | Group B: controller, keyboard, focus, navigation, accessibility | **Not Started** | — |
+| 1 | Group A: reliability, connectivity, playback, data integrity | **Complete**, owner-dependent rows carried (gate below) | Register, tracker, VERIFICATION.md "Beta 3 Phase 1", [review](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md) |
+| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **In progress** (from 2026-11-30) | Register, tracker, DECISIONS.md 2026-11-30 |
 | 3 | Group C: visual quality, performance, desktop integration, test reliability | **Not Started** | — |
 | 4 | Verification, regression, release readiness | **Not Started** | — |
 
@@ -109,7 +109,7 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 5. B2-012: emulator matrix | Met, a size change mid-stream excepted (skipped there); phone and film carried |
 | 6. B-104, B-061, B-094, B-081, B-080 | Met; B-094 (Fire TV) and B-104's laptop carried |
 | 7. Watched entries, full check, window suite | Met, below; Windows window tests not run (the desktop was the owner's) |
-| 8. Hosted CI | Pending: the run of the push that carries this |
+| 8. Hosted CI | Met: CI [46312922268](https://github.com/Rifaque/reflux/actions/runs/46312922268) on `72bc3dd`, attempt 1, every job and "All checks passed"; release rehearsal [46312922307](https://github.com/Rifaque/reflux/actions/runs/46312922307), attempt 1 |
 | 9. Documents, links, clean tree | Met |
 | Independent review (specification, sections 7 and 10) | **Done**: four readings by a reviewer that wrote none of it; 25 findings and 10 that followed, none Critical; every High and Medium in code fixed with a test that failed before. Run by a separate agent, not a person |
 

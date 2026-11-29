@@ -49,10 +49,13 @@ class HapticsTest {
     }
 
     @Test
-    fun rumbleIsOnByDefaultAndOffMeansNone() {
+    fun rumbleIsOffUntilTurnedOnAndOffMeansNone() {
         val pad = Pad()
         val haptics = Haptics({ null }, { pad }, { clock })
-        assertTrue(haptics.rumbleOn, "on by default")
+        assertFalse(haptics.rumbleOn, "off by default (F-006)")
+        HapticEvent.entries.forEach { haptics.controller(it); clock += 1_000 }
+        assertTrue(pad.pulses.isEmpty(), "nothing before opting in")
+        haptics.rumbleOn = true
         haptics.controller(HapticEvent.BOUNDARY)
         assertEquals(1, pad.pulses.size)
         val (strength, duration) = pad.pulses.single()
@@ -66,7 +69,7 @@ class HapticsTest {
     @Test
     fun repeatsAreFeltOnceInAWhileNotEveryTime() {
         val pad = Pad()
-        val haptics = Haptics({ null }, { pad }, { clock })
+        val haptics = Haptics({ null }, { pad }, { clock }).apply { rumbleOn = true }
         // A held direction against the end of a row repeats about every 110 ms.
         repeat(20) {
             haptics.controller(HapticEvent.BOUNDARY)
@@ -81,12 +84,14 @@ class HapticsTest {
         val pad = Pad(hasMotors = false)
         val haptics = Haptics({ device }, { pad }, { clock })
         haptics.interfaceOn = true
+        haptics.rumbleOn = true
         HapticEvent.entries.forEach { haptics.touch(it); haptics.controller(it) }
         assertTrue(device.felt.isEmpty() && pad.pulses.isEmpty())
         assertFalse(haptics.interfaceAvailable)
         // No platform at all.
         val none = Haptics({ null }, { null }, { clock })
         none.interfaceOn = true
+        none.rumbleOn = true
         HapticEvent.entries.forEach { none.touch(it); none.controller(it) }
         none.stopRumble()
     }
@@ -101,6 +106,7 @@ class HapticsTest {
             }
         }, { clock })
         haptics.interfaceOn = true
+        haptics.rumbleOn = true
         haptics.touch(HapticEvent.ERROR)
         haptics.controller(HapticEvent.ERROR)
         haptics.stopRumble()
@@ -109,7 +115,7 @@ class HapticsTest {
     @Test
     fun stoppingReachesTheController() {
         val pad = Pad()
-        val haptics = Haptics({ null }, { pad }, { clock })
+        val haptics = Haptics({ null }, { pad }, { clock }).apply { rumbleOn = true }
         haptics.controller(HapticEvent.ERROR)
         haptics.stopRumble()
         assertEquals(1, pad.stops)

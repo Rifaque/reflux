@@ -1395,6 +1395,16 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-11-30 — Phase 2 authorised, with three additions (F-006, F-007, F-008)
+
+**Decided by the owner.** Phase 2 (Group B) begins when Phase 1's gate is met, with ordinary fast-forward pushes of `beta-3`. Three features are added to it, each a narrow exception to the exclusion of F2-001 to F2-007, which stands; numbers not used before:
+
+- **F-006, controller rumble off by default.** The rumble of F-002 stays as it is; it is off until turned on, and the choice is kept both ways. Replaces the default of 2026-11-19. Broader rumble work is not in it.
+- **F-007, Reflux's own menu sounds:** few, soft, original, with a setting.
+- **F-008, motion and transitions across the application:** an audit of every route, one motion language, and what it calls for.
+
+Nothing else comes from the old feature list with them.
+
 ## 2026-11-30 — Beta 3 Phase 1: what the independent review changed
 
 The review ([report](../release/beta-3-execution/PHASE-1-INDEPENDENT-REVIEW.md), [answers](../release/beta-3-execution/PHASE-1-REVIEW-DISPOSITION.md)) found B2-004's fix unsound in two places. Decided in the code:

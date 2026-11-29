@@ -53,7 +53,7 @@ interface ControllerRumble {
  * - **Interface haptics** are **off** until the viewer turns them on. Off, nothing reaches the device's vibrator, by any
  *   path (the toolkit's own haptics, text selection included, are routed here too). They answer touch only: a controller
  *   in the hand never makes the device vibrate.
- * - **Controller rumble** is **on** unless the viewer turns it off, and only for a controller that has motors.
+ * - **Controller rumble** is **off** until the viewer turns it on (F-006), and only for a controller that has motors.
  * - Feedback is sparse: each event has a minimum interval, so held keys, repeats, and animations never become a buzz.
  *
  * Unsupported hardware (no vibrator, a controller without motors, a platform with no way to drive them) is a quiet no-op.
@@ -68,8 +68,8 @@ class Haptics(
     var interfaceOn by mutableStateOf(false)
         internal set
 
-    /** Controller rumble (F-002). On by default, and the viewer can turn it off. */
-    var rumbleOn by mutableStateOf(true)
+    /** Controller rumble (F-002). Off by default since F-006: nothing rumbles before the viewer opts in. */
+    var rumbleOn by mutableStateOf(false)
         internal set
 
     /** Whether this device can give interface haptics at all, for Settings to offer the choice only where it means something. */

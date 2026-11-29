@@ -25,7 +25,7 @@
 - **Every issue's detail is in [docs/BETA-BUG-TRACKER.md](docs/BETA-BUG-TRACKER.md)** (B-001 onward, F-001 to F-005, F-P1 to F-P4). Read an issue's entry before working on it and update it *as the work happens*: investigation, cause, fix, tests, each kind of verification, blockers. Code changed without its tracker entry updated is incomplete work. New issues take the next free ID; phase changes and deferrals need the owner's decision.
 - **Beta 2 is not cut, versioned, built for release, or tagged** until the gate in docs/release/BETA.md holds and the owner approves it. `0.9.0-beta.1` stays as it is. Versions follow docs/release/VERSIONING.md, and only when the owner asks.
 - Nothing is merged, pushed, deployed, released, or changed in a store console without the owner's explicit approval for that action.
-- Defaults that are acceptance criteria, not preferences: phone and tablet interface haptics **off** (opt-in); controller rumble **on** where supported (disableable); video haptics **off**, separately from both; statistics **off** (informed opt-in, nothing sent before it, no third-party SDK without review).
+- Defaults that are acceptance criteria, not preferences: phone and tablet interface haptics **off** (opt-in); controller rumble **off** until turned on (F-006, the owner's decision of 2026-11-30); video haptics **off**, separately from both; statistics **off** (informed opt-in, nothing sent before it, no third-party SDK without review).
 
 ## Testing environment
 
