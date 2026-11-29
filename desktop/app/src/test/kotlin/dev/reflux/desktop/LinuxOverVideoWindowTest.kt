@@ -65,7 +65,7 @@ class LinuxOverVideoWindowTest {
     /**
      * B2-003: how sharp the picture is, by its edges. White and black bars, each edge of them in the file one pixel wide: on the
      * screen, at whatever size the picture is drawn, a step from a tenth to nine tenths of the way between them takes no more
-     * pixels than the picture's own enlargement gives, and one window holds picture and controls.
+     * pixels than the picture's own enlargement gives. The same bars blurred in the file are the control: they must be found blurred.
      */
     @Test
     fun thePictureIsSharp() {
@@ -73,45 +73,57 @@ class LinuxOverVideoWindowTest {
         assumeTrue("a Linux virtual display only", SHAPED_VIDEO && (System.getenv("DISPLAY") == ":99" || host != null))
         assumeTrue("libmpv and ffmpeg are needed", needs("libmpv and ffmpeg", SampleMedia.available))
         val root = Files.createTempDirectory("reflux-sharp")
-        film(root.resolve("Media/Bars (2020)/Bars.2020.mkv"), "color=c=black:size=1280x720:rate=10:duration=300,geq=lum='if(mod(floor(X/64),2),235,16)':cb=128:cr=128")
+        val bars = "color=c=black:size=1280x720:rate=10:duration=60,geq=lum='if(mod(floor(X/64),2),235,16)':cb=128:cr=128"
+        film(root.resolve("Media/Bars (2020)/Bars.2020.mkv"), bars)
+        film(root.resolve("Media/Smear (2021)/Smear.2021.mkv"), "$bars,gblur=sigma=5")
         val environment = DesktopEnvironment(root.resolve("data"))
         environment.addLocalFolder(root.resolve("Media"))
         runBlocking { environment.pipeline.refresh() }
         val shell = Shell(environment)
         try {
             shell.awaitShown("Recently Added")
-            shell.click("Bars, 2020")
-            shell.awaitShown("Version")
-            shell.click("Play")
-            shell.await("playback") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true }
-            Thread.sleep(5_000)
-            val image = screen("bars")
-            val origin = shell.ui { shell.window.contentPane.locationOnScreen }
-            val size = shell.ui { shell.window.contentPane.size }
-            val scale = shell.ui { shell.window.graphicsConfiguration.defaultTransform.scaleX }
-            val y = ((origin.y + size.height / 2) * scale).roundToInt()
-            val row = (((origin.x + 4) * scale).roundToInt() until ((origin.x + size.width - 4) * scale).roundToInt().coerceAtMost(image.width)).map { image.getRGB(it, y) and 255 }
-            // Each change from one bar to the next: how many pixels lie between a tenth and nine tenths of the way.
-            val widths = ArrayList<Int>()
-            var between = 0
-            var side = row.first() > 127
-            for (v in row) {
-                if (v in 40..215) between++
-                else {
-                    if ((v > 127) != side) { widths += between; side = v > 127 }
-                    between = 0
-                }
-            }
-            val enlarged = minOf(size.width * scale / 1280.0, size.height * scale / 720.0)
-            println("over the picture: ${if (shell.integratedPicture != null) "integrated" else "fallback"} renderer, bars' edges $widths px wide, the picture drawn ${"%.2f".format(enlarged)} times its size")
-            assertTrue(widths.size >= 15, "the bars are there: $widths")
-            assertTrue(widths.max() <= 2 + enlarged.roundToInt(), "every edge is sharp: $widths at ${"%.2f".format(enlarged)}")
-            shell.ui { shell.app.playback?.close() }
-            shell.await("the player to be gone") { shell.app.playback == null }
+            val sharp = edges(shell, "Bars, 2020", "bars")
+            assertTrue(sharp.first.size >= 15, "the bars are there: ${sharp.first}")
+            assertTrue(sharp.first.max() <= sharp.second, "every edge is sharp: $sharp")
+            shell.ui { shell.app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+            shell.awaitShown("Recently Added")
+            val smeared = edges(shell, "Smear, 2021", "smear")
+            assertTrue(smeared.first.size >= 15 && smeared.first.all { it > smeared.second }, "a blurred picture is found blurred: $smeared")
         } finally {
             shell.close()
             root.toFile().deleteRecursively()
         }
+    }
+
+    /** How many pixels each of the bars' edges takes as [card] plays, and the most that a sharp one may. */
+    private fun edges(shell: Shell, card: String, name: String): Pair<List<Int>, Int> {
+        shell.click(card)
+        shell.awaitShown("Version")
+        shell.click("Play")
+        shell.await("playback") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true }
+        Thread.sleep(5_000)
+        val image = screen(name)
+        val origin = shell.ui { shell.window.contentPane.locationOnScreen }
+        val size = shell.ui { shell.window.contentPane.size }
+        val scale = shell.ui { shell.window.graphicsConfiguration.defaultTransform.scaleX }
+        val y = ((origin.y + size.height / 2) * scale).roundToInt()
+        val row = (((origin.x + 4) * scale).roundToInt() until ((origin.x + size.width - 4) * scale).roundToInt().coerceAtMost(image.width)).map { image.getRGB(it, y) and 255 }
+        // Each change from one bar to the next: how many pixels lie between a tenth and nine tenths of the way.
+        val widths = ArrayList<Int>()
+        var between = 0
+        var side = row.first() > 127
+        for (v in row) {
+            if (v in 40..215) between++
+            else {
+                if ((v > 127) != side) { widths += between; side = v > 127 }
+                between = 0
+            }
+        }
+        val enlarged = minOf(size.width * scale / 1280.0, size.height * scale / 720.0)
+        println("over the picture: ${if (shell.integratedPicture != null) "integrated" else "fallback"} renderer, $name: edges $widths px wide, the picture drawn ${"%.2f".format(enlarged)} times its size")
+        shell.ui { shell.app.playback?.close() }
+        shell.await("the player to be gone") { shell.app.playback == null }
+        return widths to 2 + enlarged.roundToInt()
     }
 
     @Test
