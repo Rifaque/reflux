@@ -353,6 +353,14 @@ class FakePlatform(
     var rumble: RecordingRumble? = null
     override val controllerRumble: dev.reflux.ui.state.ControllerRumble? get() = rumble
 
+    /** What the menus sounded like (F-007); null: no way to play them. */
+    var heard: MutableList<Pair<dev.reflux.ui.state.MenuSound, Float>>? = null
+    override val sounds: dev.reflux.ui.state.SoundOutput? get() = heard?.let { list ->
+        object : dev.reflux.ui.state.SoundOutput {
+            override fun play(sound: dev.reflux.ui.state.MenuSound, pcm: ShortArray, gain: Float) { list += sound to gain }
+        }
+    }
+
     /** What the device's lock says when Forgot PIN asks it; null: this device has none to ask. */
     var systemLockAnswer: dev.reflux.ui.state.SystemConfirmation? = null
     var systemLockAsked = 0

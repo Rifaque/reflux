@@ -1,0 +1,189 @@
+package dev.reflux.ui
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performMouseInput
+import dev.reflux.core.input.ControllerFamily
+import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.input.InputSignal
+import dev.reflux.library.createProfile
+import dev.reflux.library.setPin
+import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.MenuSound
+import dev.reflux.ui.state.MenuSoundDesign
+import dev.reflux.ui.state.MenuSounds
+import dev.reflux.ui.state.SoundOutput
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.log10
+import kotlin.math.sqrt
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** Reflux's menu sounds (F-007): what they are, when they are, and that they keep out of the way. */
+@OptIn(ExperimentalTestApi::class)
+class MenuSoundsTest {
+    private class Out : SoundOutput {
+        val played = mutableListOf<Pair<MenuSound, Float>>()
+        override fun play(sound: MenuSound, pcm: ShortArray, gain: Float) { played += sound to gain }
+    }
+
+    private var clock = 0L
+
+    private fun DesktopComposeUiTest.press(app: AppState, b: GamepadButton, wait: Long = 300) {
+        runOnIdle { app.onGamepadButton(b, ControllerFamily.XBOX) }
+        waitForIdle()
+        Thread.sleep(wait)
+    }
+
+    private fun crossings(pcm: ShortArray, from: Float, to: Float): Int {
+        val a = (pcm.size * from).toInt()
+        val b = (pcm.size * to).toInt()
+        return (a + 1 until b).count { (pcm[it - 1] < 0) != (pcm[it] < 0) }
+    }
+
+    @Test
+    fun theyAreShortSoftAndWithoutAnEdge() {
+        for (sound in MenuSound.entries) {
+            val pcm = MenuSoundDesign.pcm(sound)
+            val peak = pcm.maxOf { abs(it.toInt()) } / 32_768.0
+            val rms = sqrt(pcm.sumOf { (it / 32_768.0) * (it / 32_768.0) } / pcm.size)
+            val ms = pcm.size * 1_000 / MenuSoundDesign.RATE
+            println("menu sound: $sound $ms ms, peak ${"%.1f".format(20 * log10(peak))} dBFS, rms ${"%.1f".format(20 * log10(rms))} dBFS")
+            assertTrue(ms <= 160, "$sound is $ms ms")
+            assertTrue(peak in 0.01..0.05, "$sound: far below what plays ($peak)")
+            assertTrue(abs(pcm.first().toInt()) < 12 && abs(pcm.last().toInt()) < 12, "$sound begins and ends in silence")
+            assertTrue(pcm.toList().zipWithNext().maxOf { (x, y) -> abs(x - y) } < peak * 32_768 * 0.45, "$sound has no step in it")
+            assertTrue(abs(pcm.average()) < 40, "$sound is centred")
+        }
+        assertTrue(MenuSoundDesign.pcm(MenuSound.MOVE).size < MenuSoundDesign.pcm(MenuSound.OPEN).size / 3, "a move is the least of them")
+        // In rises, out falls: higher at the end than at the start, and the other way.
+        fun pitch(s: MenuSound, a: Float, b: Float) = MenuSoundDesign.pcm(s).let { crossings(it, a, b) }
+        assertTrue(pitch(MenuSound.OPEN, 0.55f, 0.75f) > pitch(MenuSound.OPEN, 0.05f, 0.25f), "open rises")
+        assertTrue(pitch(MenuSound.CLOSE, 0.55f, 0.75f) < pitch(MenuSound.CLOSE, 0.05f, 0.25f), "close falls")
+        assertEquals(MenuSound.entries.size, MenuSound.entries.map { MenuSoundDesign.pcm(it).toList() }.toSet().size, "each its own")
+    }
+
+    @Test
+    fun rapidMovesAreFewAndSoftAndNeverBesideAnother() {
+        val out = Out()
+        val sounds = MenuSounds({ out }, { clock })
+        // A held direction repeats about every 110 ms, a fast hand taps every 50.
+        repeat(40) { sounds.play(MenuSound.MOVE); clock += 50 }
+        assertTrue(out.played.size <= 20, "${out.played.size} ticks of 40 moves")
+        assertEquals(1f, out.played.first().second)
+        assertTrue(out.played.drop(1).all { it.second < 0.5f }, "soon hardly there")
+        clock += 1_000
+        out.played.clear()
+        sounds.play(MenuSound.OPEN)
+        sounds.play(MenuSound.MOVE)
+        assertEquals(listOf(MenuSound.OPEN), out.played.map { it.first }, "no tick beside it")
+    }
+
+    @Test
+    fun withoutAWayToPlayOrWithOneThatFailsNothingHappens() {
+        MenuSounds({ null }, { clock }).let { none ->
+            assertFalse(none.available)
+            MenuSound.entries.forEach(none::play)
+        }
+        MenuSounds({ object : SoundOutput { override fun play(sound: MenuSound, pcm: ShortArray, gain: Float) = error("no device") } }, { clock }).play(MenuSound.MOVE)
+    }
+
+    @Test
+    fun aControllerHearsWhereItIsGoing() {
+        val platform = FakePlatform().apply { heard = mutableListOf() }
+        val heard = platform.heard!!
+        screen(populated(), platform) { app ->
+            awaitText("Recently Added")
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.DPAD_DOWN)
+            assertTrue(heard.isNotEmpty() && heard.all { it.first == MenuSound.MOVE }, "moves: $heard")
+            heard.clear()
+            press(app, GamepadButton.FACE_SOUTH)
+            await("details") { app.navigator.current is Destination.Details || app.navigator.path.size > 1 }
+            assertEquals(MenuSound.OPEN, heard.lastOrNull()?.first, "a page opening: $heard")
+            heard.clear()
+            press(app, GamepadButton.FACE_EAST)
+            await("home") { app.navigator.current == Destination.Home }
+            assertEquals(listOf(MenuSound.CLOSE), heard.map { it.first })
+            heard.clear()
+            press(app, GamepadButton.START)
+            press(app, GamepadButton.START)
+            assertEquals(listOf(MenuSound.CLOSE, MenuSound.OPEN), heard.map { it.first }, "the sidebar shrinks and widens")
+            heard.clear()
+            // Against the edge of a page: no noise.
+            repeat(12) { press(app, GamepadButton.DPAD_UP, 20) }
+            heard.clear()
+            press(app, GamepadButton.DPAD_UP)
+            assertTrue(heard.isEmpty(), "an edge is silent: $heard")
+        }
+    }
+
+    @Test
+    fun aMouseAndAFingerHearNothingAndNeitherDoesAnyoneWhoTurnedThemOff() {
+        val platform = FakePlatform().apply { heard = mutableListOf() }
+        val world = populated()
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            onRoot().performMouseInput { moveTo(Offset(600f, 780f)); click() }
+            waitForIdle()
+            runOnIdle { app.onSignal(InputSignal.Touch) }
+            runOnIdle { app.go(Destination.Movies) }
+            waitForIdle()
+            assertTrue(platform.heard!!.isEmpty(), "${platform.heard}")
+            runOnIdle { app.setMenuSounds(false) }
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.DPAD_DOWN)
+            assertTrue(platform.heard!!.isEmpty(), "off: ${platform.heard}")
+            await("kept") { world.library.setting(MenuSounds.MENU_SOUNDS) == "off" }
+        }
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            await("off at the next start") { !app.sounds.on }
+            runOnIdle { app.setMenuSounds(true) }
+            assertEquals(listOf(MenuSound.CONFIRM), platform.heard!!.map { it.first }, "turned on, it says what it is")
+        }
+    }
+
+    @Test
+    fun aRefusalIsHeard() {
+        val platform = FakePlatform().apply { heard = mutableListOf() }
+        val world = populated()
+        val sam = world.library.createProfile("Sam")
+        world.library.setPin(sam, "2580", platform.pinKey!!)
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            await("the profiles") { app.profiles.size == 2 }
+            press(app, GamepadButton.DPAD_DOWN)
+            runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Sam" }) }
+            awaitText("Enter this profile's PIN.")
+            press(app, GamepadButton.DPAD_DOWN)
+            await("the field") { app.textInputActive }
+            press(app, GamepadButton.FACE_SOUTH)
+            platform.heard!!.clear()
+            repeat(4) { press(app, GamepadButton.FACE_SOUTH) }
+            press(app, GamepadButton.START)
+            runOnIdle { app.onSignal(InputSignal.GamepadButtonPress(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX)) }
+            await("refused") { platform.heard!!.any { it.first == MenuSound.REFUSED } }
+            assertTrue(platform.heard!!.any { it.first == MenuSound.REFUSED }, "${platform.heard}")
+        }
+    }
+
+    /** Only the gateway's platform halves play anything: a sound anywhere else would go past the viewer's choice. */
+    @Test
+    fun nothingButTheGatewayPlaysASound() {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
+        val forbidden = listOf(Regex("""SourceDataLine"""), Regex("""AudioSystem\."""), Regex("""SoundPool"""), Regex("""AudioTrack\.Builder"""), Regex("""Toolkit\.getDefaultToolkit\(\)\.beep"""), Regex("""playSoundEffect"""))
+        val allowed = setOf("DesktopSounds.kt", "AndroidSounds.kt", "MenuSoundsTest.kt")
+        val offenders = listOf("ui/src/commonMain", "android/app/src/main", "desktop/app/src/main").map { File(root, it) }
+            .flatMap { dir -> dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }.filter { it.name !in allowed }
+            .filter { file -> file.readLines().any { line -> forbidden.any { it.containsMatchIn(line) } } }
+        assertTrue(offenders.isEmpty(), "$offenders")
+    }
+}

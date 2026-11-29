@@ -174,7 +174,8 @@ class TypingWalkTest {
                         compact("controller")
                         // A wrong one, refused and cleared; erased by X; then the right one.
                         for (c in "2589") choose(app, letter(c))
-                        await("refused") { app.profileGate != null && app.activeProfile?.name != "Sam" }
+                        press(app, GamepadButton.START)
+                        await("refused") { (app.profileGate as? dev.reflux.ui.state.ProfileGate.Unlock)?.attempt == 1 }
                         waitForIdle()
                         if (app.keyboard == null) press(app, GamepadButton.FACE_SOUTH)
                         await("the pad again") { app.keyboard?.kind == InputKind.PIN }

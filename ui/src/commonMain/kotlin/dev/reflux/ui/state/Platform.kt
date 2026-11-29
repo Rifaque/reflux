@@ -154,6 +154,9 @@ interface Platform {
     /** The motors of the controller in use, for rumble (F-002); null where the platform cannot drive them. */
     val controllerRumble: ControllerRumble? get() = null
 
+    /** A way to play the menus' short sounds (F-007); null where the platform has none. */
+    val sounds: SoundOutput? get() = null
+
     /** The storage to choose a media folder from, where the platform has no picker of its own; null where it does. */
     val folderBrowser: FolderBrowser? get() = null
 
