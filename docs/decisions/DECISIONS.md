@@ -1395,6 +1395,18 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-11-29 — The testing freeze of 2026-11-27 is lifted; Phase 1 of the Beta 3 programme may begin
+
+**Context.** Development on `beta-3` was paused from 2026-11-27 so that the owner could test Reflux and find bugs before remediation (docs/release/BETA-3-TESTING.md). The owner finished that discovery; its result is the 19 personal issues in docs/release/beta-3-execution/PERSONAL-BUG-REGISTER.md.
+
+**Decided by the owner (2026-11-29).**
+
+- **The freeze is lifted**, its purpose being served. The record of it stays.
+- **Phase 1 may begin**, within Group A's documented scope (docs/release/beta-3-execution/PHASE-1-EXECUTION-SPEC.md, section 1). The order **B2-008, then B2-016, then B2-004** is mandatory. Not authorised by this: unrelated features, refactoring, dependency upgrades, or a later phase's work. It begins with its own prompt, in a session of its own.
+- **Publishing commit `6c3667f`** (Phase 0's documents) to `origin/beta-3` by an ordinary push. No other push, and no merge, tag or release, is authorised by this.
+
+**Unchanged.** Versions, tags, releases, store uploads and merges into `main` stay the owner's, each approved by name.
+
 ## 2026-11-26 — Documentation: two live documents at the root of `docs/`, five folders, and the guide in the repository README
 
 **Context.** The owner asked for the documentation to be reorganised: `docs/` had grown to 23 files at its root, mixing specifications, release procedures, decisions, verification and handovers; its root was to hold only the roadmap and the bug tracker. Record: [DOCUMENTATION-REORGANIZATION-REPORT.md](../history/verification/DOCUMENTATION-REORGANIZATION-REPORT.md).
