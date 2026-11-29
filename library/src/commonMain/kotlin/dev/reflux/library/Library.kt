@@ -203,7 +203,7 @@ class Library(
             (source as? SectionedSource)?.let { rememberSections(id, it.sections()) }
             when (source) {
                 is CatalogSource -> {
-                    val (report, updates) = scanCatalog(id, source.catalog().toList(), (source as? WatchStateSyncSource)?.marksPlayedPast)
+                    val (report, updates) = scanCatalog(id, source.catalog().toList(), source as? WatchStateSyncSource)
                     deliver(source, updates.second, updates.first)
                     report
                 }
@@ -240,7 +240,7 @@ class Library(
      * records are compared with the watch state of the one profile it is reconciled with (its account's owner, or for
      * a shared server the profile that added it), whichever profile is active now; with none, they are not read.
      */
-    private fun scanCatalog(id: SourceId, entries: List<CatalogEntry>, playedPast: Double?): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
+    private fun scanCatalog(id: SourceId, entries: List<CatalogEntry>, syncing: WatchStateSyncSource?): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
         val none = null to emptyList<PendingSourceUpdate>()
         if (entries.isEmpty() && hasKnownVersions(id)) return keepEmpty(id) to none
         return database.transactionWithResult {
@@ -253,7 +253,7 @@ class Library(
             val updates = if (profile == null) emptyList() else entries.mapNotNull { entry ->
                 val state = entry.userState ?: return@mapNotNull null
                 val version = entry.versions.firstNotNullOfOrNull { versionByPath[it.path] } ?: return@mapNotNull null
-                reconcile(profile, version, state, playedPast, clearedAt)?.let { PendingSourceUpdate(version.location.path, it) }
+                reconcile(profile, version, state, syncing, clearedAt)?.let { PendingSourceUpdate(version.location.path, it) }
             }
             queries.markSourceScanned(now(), id.value)
             report to (profile to updates)
@@ -280,11 +280,11 @@ class Library(
      * clients is reflected here, and what the source has not heard of yet is returned for delivery.
      * Server favorites are added; local favorites are never removed by a server.
      */
-    private fun reconcile(profile: ProfileId, version: MediaVersion, state: SourceUserState, playedPast: Double?, clearedAt: Long?): SourceUpdate? {
+    private fun reconcile(profile: ProfileId, version: MediaVersion, state: SourceUserState, syncing: WatchStateSyncSource?, clearedAt: Long?): SourceUpdate? {
         val location = version.location
         val baseline = queries.watchSyncOf(profile.value, location.sourceId.value, location.path).executeAsOneOrNull()
             ?.let { SyncBaseline(it.played != 0L, it.position_ms, it.last_played_at, it.reconciled_at) }
-        val outcome = WatchReconciler.reconcile(version.itemId, watchState(version.itemId, profile), state, baseline, version, now(), playedPast, clearedAt)
+        val outcome = WatchReconciler.reconcile(version.itemId, watchState(version.itemId, profile), state, baseline, version, now(), syncing?.marksPlayedPast, clearedAt, syncing?.keepsPositionsFrom)
         outcome.state?.let { saveWatchState(it, profile) }
         val seen = outcome.baseline
         queries.upsertWatchSync(profile.value, location.sourceId.value, location.path, seen.played.toLong(), seen.positionMs, seen.lastPlayedAtEpochMs, seen.reconciledAtEpochMs)
@@ -336,7 +336,7 @@ class Library(
             profile to states.mapNotNull { (path, state) ->
                 val version = version(StableIds.versionId(MediaLocation(id, path)))?.version ?: return@mapNotNull null
                 val before = watchState(version.itemId, profile)
-                val update = reconcile(profile, version, state, source.marksPlayedPast, clearedAt)
+                val update = reconcile(profile, version, state, source, clearedAt)
                 if (watchState(version.itemId, profile) != before) adopted = true
                 update?.let { PendingSourceUpdate(path, it) }
             }

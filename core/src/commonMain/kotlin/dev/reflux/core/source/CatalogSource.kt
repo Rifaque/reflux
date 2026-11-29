@@ -88,6 +88,13 @@ interface WatchStateSyncSource : MediaSource {
      */
     val marksPlayedPast: Double? get() = null
 
+    /**
+     * The fraction of a work's running time before which the source keeps no position it hears as a report, or null when it
+     * keeps every one. A source with no position in a work Reflux is no further than that into says nothing about it: its
+     * silence is its own rule, not news that the viewer went back to the beginning (B2-004).
+     */
+    val keepsPositionsFrom: Double? get() = null
+
     suspend fun reportProgress(path: String, positionMs: Long, paused: Boolean)
 
     /** Records where playback of [path] stopped. */

@@ -64,6 +64,7 @@ object WatchReconciler {
      * @param clearedAtEpochMs when the viewer last cleared their local watch history, if ever. A source record
      *   that cannot show it is newer than that (dated at or before it, or undated) is history the viewer chose to
      *   forget, not news: it is never adopted, and the clearing is never sent to the source either.
+     * @param keepsFrom before where the source keeps no position by itself (`WatchStateSyncSource.keepsPositionsFrom`).
      */
     fun reconcile(
         itemId: MediaId,
@@ -74,6 +75,7 @@ object WatchReconciler {
         nowMs: Long,
         playedPast: Double? = null,
         clearedAtEpochMs: Long? = null,
+        keepsFrom: Double? = null,
     ): Reconciliation {
         val seen = SyncBaseline(source.played, source.positionMs, source.lastPlayedAtEpochMs, nowMs)
         if (agree(local, source, sourceVersion, playedPast)) return Reconciliation(SyncDecision.IN_AGREEMENT, null, null, seen)
@@ -85,6 +87,8 @@ object WatchReconciler {
         val localChanged = if (baseline == null) local != null else localAt != null && localAt > baseline.reconciledAtEpochMs
         val sourceWins = when {
             !sourceChanged -> false
+            // A place too early for the source to keep: its having none, dated after Reflux's own report, is that report's echo.
+            silentByItsRule(local, source, sourceVersion, keepsFrom) -> false
             // What the viewer cleared stays cleared: only a record dated after the clearing is something new.
             clearedAtEpochMs != null && (sourceAt == null || sourceAt <= clearedAtEpochMs) -> false
             // An empty, undated record is a source that was reset, rebuilt, or un-marked, and there is no
@@ -106,6 +110,12 @@ object WatchReconciler {
     }
 
     private fun saysSomething(source: SourceUserState): Boolean = source.played || resumable(source.positionMs) > 0
+
+    private fun silentByItsRule(local: WatchState?, source: SourceUserState, sourceVersion: MediaVersion?, keepsFrom: Double?): Boolean {
+        if (local == null || local.completed || keepsFrom == null || saysSomething(source)) return false
+        val running = sourceVersion?.stream?.durationMs ?: local.durationMs ?: return false
+        return local.positionMs <= running * keepsFrom + POSITION_TOLERANCE_MS
+    }
 
     /** Positions too early to resume from are the beginning, on either side. */
     private fun resumable(positionMs: Long): Long = if (positionMs < WatchRules.MIN_RESUME_MS) 0 else positionMs
