@@ -6,6 +6,8 @@ Evidence words: **A** automated, **CI** hosted CI, **E** emulator, **VM** VM or 
 
 ## Group A: Phase 1
 
+**After Phase 1 (2026-11-29).** The table is as read at `95ad3e9`. Since then: B-080 and B-100 Fixed, B-104 Fixed in source, B-081 Not Reproduced; B-061 has a decision paper; B-003, B-084, B-088, B-094, B-099 as they were, with notes; B-108 new. The tracker is the authority.
+
 | ID | Tracker status | B2 | Source at `95ad3e9` | Tests | Evidence so far | Left for Beta 3 |
 | --- | --- | --- | --- | --- | --- | --- |
 | B-003 Several Jellyfin addresses | Fixed | B2-016 | Yes: `EndpointSelector`, `JellyfinApi.send/probe`, `alt=` (`b58d1c4`; released in Beta 2) | `EndpointSelectorTest`, `JellyfinEndpointsTest`, `JellyfinEndpointsLibraryTest` | A, CI | Live LAN plus Tailscale walk (owner); Sources' address list on a device; must survive B2-016 |

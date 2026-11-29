@@ -297,7 +297,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Bug (source connectivity/data configuration) · **Priority:** Medium · **Platforms:** reported P T; the code path is shared by every platform
 - **Components:** `sources:jellyfin` (config `alt=`, `JellyfinApi`); `core` (`EndpointSelector`); `desktop:engine` / `library` (`SourceConnections`, `SourceConnector.combine`); `ui` (Sources address list)
-- **Phase:** 1, step 5 · **Status:** Fixed · **Last updated:** 2026-11-19
+- **Phase:** 1, step 5 · **Status:** Fixed · **Last updated:** 2026-11-29
 - **Related:** B-027 (one server's several *libraries*; a different problem from one server's several *addresses*)
 
 **Original description.** Adding a Tailscale address to a Jellyfin server can overwrite the previously configured LAN address. A logical Jellyfin server may have more than one reachable endpoint. *Expected:* support multiple connection endpoints for the same logical server; prefer the LAN endpoint when appropriate, fall back to other available endpoints, and avoid treating each address as a separate server unnecessarily. *Investigate:* server identity, endpoint storage, endpoint selection, availability checks, connection fallback, and source configuration.
@@ -323,6 +323,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Regression testing:** full `./gradlew check` (Windows) passed with these tests included.
 - **Evidence:** VERIFICATION.md, "Phase 1", B-003 (with the owner's procedure).
 - **Outstanding work:** a live server at a real LAN and Tailscale address (owner procedure in VERIFICATION.md); a device walk of Sources' address list; owner acceptance.
+- **Beta 3 Phase 1 (2026-11-29):** verified through B2-016's tests and live engine starts at one address; `EndpointSelector` unchanged. Two real addresses: still the owner's.
 
 <a id="b-004"></a>
 ### B-004: Source configuration/controller input is unreliable
@@ -2396,7 +2397,7 @@ Asked for a rethink, not a tweak, the page was rebuilt as **one search line with
 - **Category:** Bug (crash) · **Priority:** High, provisional (a crash; one occurrence seen) · **Platforms:** W
 - **Components:** `desktop:app` (the window); Compose Multiplatform's Skiko renderer (`skiko-windows-x64.dll`)
 - **How found:** 2026-11-20, Phase 3's work: a JVM crash log (`hs_err_pid40688.log`) left in the repository's root by the owner's packaged desktop build (`jpackage` app version 0.9.31, run from `desktop/app/build/compose/binaries`), which had run for 11 h 43 min. Not caused by Phase 3's changes (the build predates them).
-- **Phase:** none assigned (found in Phase 3; the owner allocates) · **Status:** Investigating (carried open; not fixed in Beta 2; placement the owner's: a Beta 3 candidate) · **Last updated:** 2026-11-20
+- **Phase:** none assigned (found in Phase 3; the owner allocates) · **Status:** Investigating (carried open; not fixed in Beta 2; placement the owner's: a Beta 3 candidate) · **Last updated:** 2026-11-29
 - **Related:** B-002 (monitors and window moves), B-056 (blank on closing the mini-player)
 
 **Description.** `EXCEPTION_ACCESS_VIOLATION` reading `0xffffffffffffffff` in `skiko-windows-x64.dll` on the AWT event thread. The Java stack: a Swing layout pass resized the window's `ComposeWindowPanel` → `SkiaLayer.reshape` → `Direct3DRedrawer.renderImmediately` failed → `RedrawerManager.findNextWorkingRenderApi` (Skiko giving up on Direct3D and trying the next renderer) → `Direct3DRedrawer.dispose` → `ContextHandler.dispose` → a Skia object's native finalizer, which crashed. Heap 66 of 120 MB used: not memory exhaustion.
@@ -2407,6 +2408,7 @@ Asked for a rethink, not a tweak, the page was rebuilt as **one search line with
 - **Reproduction:** not attempted on the owner's machine (the owner's displays and the owner's running session). Nothing in the log says what changed the window's size.
 - **Options, for the owner:** (1) report it upstream with the log (JetBrains' Skiko) and update Compose Multiplatform when a fix lands; (2) pin `skiko.renderApi` to OpenGL or software on Windows (avoids the Direct3D fallback path at a performance cost, and needs its own measurement); (3) catch nothing: a native crash cannot be caught in Java.
 - **Outstanding:** the owner's account of what happened at 11:37 (sleep, a monitor, a game); a reproduction; the decision above. The log is left in place, uncommitted.
+- **Beta 3 Phase 1 (2026-11-29):** decision paper, no code. Reflux has Skiko 0.150.1 (Compose 1.12.1), where `Direct3DRedrawer.dispose` closes the context and then the device. Upstream rewrote that stack (skiko #1234, 2026-08-07; #1273, 2026-08-31): neither is in 0.150.1, both are in 0.156.1 and 0.157.0, and a fallback manager still exists there. No upstream issue found that matches (searched titles and text for device removed, device lost, DXGI, access violation), and **nothing shows that the rewrite cures it**. Not reproduced (the owner's displays). Options: (a) wait for a Compose release with Skiko 0.156 or later, and report the log upstream with the owner's agreement (recommended; no change now); (b) `skiko.renderApi=OPENGL` on Windows, which avoids the path and needs its own performance and video measurement; (c) accept. Status stays Investigating; the choice is the owner's.
 
 <a id="b-062"></a>
 ### B-062: A television started Home in the navigation when the featured work could not play, and Right could not leave it
@@ -2848,9 +2850,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability (live server) · **Priority:** Low · **Platforms:** the Windows development machine with a live Jellyfin server configured (`~/.reflux-live/jellyfin.env`); never runs in CI (it skips without a server)
 - **Components:** `desktop/engine` tests only (`JellyfinExecutionLiveTest.everyDeliveryIsPlannedNegotiatedPlayedAndConfirmed`, line 147)
 - **How found:** 2026-11-22, a complete local `check` during B-079's work: "expected PRESERVED but was UNKNOWN" for the remux delivery; its evidence line reads `actual UNKNOWN … unconfirmed CONTAINER VIDEO AUDIO`. The other five deliveries matched their plans. Run alone: failed once, passed once (`actual REMUX, video PRESERVED, audio PRESERVED`); the next complete check passed. It had passed in the morning's check too.
-- **Phase:** Beta 3 (found after the freeze) · **Status:** Open · **Last updated:** 2026-11-22
+- **Phase:** Beta 3 (found after the freeze) · **Status:** Fixed (test; live server) · **Last updated:** 2026-11-29
 - **Not caused by B-079's change:** it failed alone, with no UI test running; the engine and this test are unchanged.
 - **Likely cause (not confirmed):** the test reads the server's account of the session 500 ms after the seek; when the server has not yet registered the remuxed session, Reflux correctly reports the delivery as unconfirmed. To investigate in Beta 3: wait for the server's session facts, as the subtitle case already waits, without loosening what is compared.
+- **Beta 3 Phase 1 (2026-11-29):** cause seen: the evidence was read 500 ms after the seek, before the server told of the session, and was right a moment later. The test now waits up to 15 s for the server's account, its assertion unchanged (`201af48`). 3 of 3 live runs pass.
 
 <a id="b-081"></a>
 ### B-081: `FirstRunTest` can find the first folder empty (real-window test, intermittent, Linux CI)
@@ -2858,8 +2861,9 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability (window tests) · **Priority:** Low · **Platforms:** hosted Linux runner, "Desktop window tests"
 - **Components:** `desktop/app` tests (`FirstRunTest.choosingAFolderBuildsTheLibraryAndTheNextLaunchRemembersIt`, line 64); possibly the first scan's timing
 - **How found:** 2026-11-22, hosted CI run 45003843008 on `b7d5ba2` (documentation only above `ff98a0d`): "Timed out waiting for \"Recently Added\"… On screen: Nothing to watch here yet, No movies or shows were found in My Media". The same code passed on hosted CI (44994139313 on `ff98a0d`) and in four Linux-image runs (B-078, B-079).
-- **Phase:** Beta 3 (found after the freeze) · **Status:** Open · **Last updated:** 2026-11-22
+- **Phase:** Beta 3 (found after the freeze) · **Status:** Not Reproduced · **Last updated:** 2026-11-29
 - **To investigate (Beta 3):** whether the first scan can run before the test's media is visible, and whether Reflux then picks it up by itself as the empty state promises (a product question, not only a test one); not weakened.
+- **Beta 3 Phase 1 (2026-11-29):** the first scan was run 300 times on the old driver and 300 on B2-008's, with the availability watch beside it: 0 empty on either, so a link to B2-008 is **not shown**. the CI image's window suite (container, Xvfb, fallback renderer), from an LF checkout of 7f28f7c, 2 repetitions: 107 tests, 0 failed, 15 skipped in each, FirstRunTest among those that ran (2 of 2); in LinuxOverVideoWindowTest the sharp bars' edges 0 to 1 px, the blurred ones 8 to 9 px.
 
 <a id="b-082"></a>
 ### B-082: Quick View waited for every episode of a long show
@@ -2894,7 +2898,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (platform, rendering) · **Priority:** High (release-blocking on the owner's CachyOS acceptance) · **Platforms:** Linux; found on Hyprland 0.57 with a hybrid Intel/NVIDIA laptop
 - **Components:** `desktop/app` (`Main.kt`, `LinuxGlVideo.kt`, `SkikoGl.kt`, `DesktopPlatform.kt`; the fallback `LinuxVideoShape.kt`, `VideoSurface.kt`), `playback/mpv` (`MpvGlRender.kt`), `ui` (`player/VideoCutouts.kt`, the `cutsVideo` marks in `PlayerOverlay.kt` and `MiniPlayer.kt`)
 - **How found:** the owner's CachyOS audit brief (BUG C), then the owner's rejection of the audit (2026-11-24): "one window contains the video with no visible controls; a second contains only the controls, on a blank background". CACHY-002 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
-- **Phase:** the owner's CachyOS audit · **Status:** Fixed (physical Linux, the owner's own check pending) · **Last updated:** 2026-11-24
+- **Phase:** the owner's CachyOS audit · **Status:** Fixed (physical Linux, the owner's own check pending) · **Last updated:** 2026-11-29
 - **Cause (measured on the real desktop):** the desktop player was the video (libmpv's X11 window in the main window) and the controls in a second, transparent window above it. On that XWayland, windows reach the compositor **without alpha**: the controls window's buffer was `rgb24`, and so was a plain Java window with a clear background, under every Java 2D pipeline and Skiko's software renderer, though the JDK reports per-pixel translucency supported. Its transparent areas were black: a dark panel over the picture, the controls' first frame laid out too small, and, as a separate toplevel, floated and blurred by the compositor and left behind on a workspace move. That XWayland had both GPUs open; a nested Hyprland on the Intel GPU alone kept alpha, which is why the audit's first check (a window rule, `opacity 1.0 override` and `no_blur`, in a nested Hyprland) passed there and failed on the real desktop. The rule cannot help: the window has no alpha to keep.
 - **Fix (the owner chose a single window):** on Linux the video surface is the main window's own native child, placed where Compose lays out the video stage, and the controls are composed in the main window beneath it, over black. The surface's bounding shape (X SHAPE, `LinuxVideoShape`) leaves out the areas the controls draw, which they report with `Modifier.cutsVideo()`; its input shape is empty, so the pointer reaches the controls everywhere. No transparency is needed, and the compositor sees one window. Windows keeps its controls window; Android is unchanged.
 - **Tests:** `LinuxVideoShapeTest` (6), `VideoCutoutsTest` (2), new; `EmbeddedPlaybackTest`, `MiniPlayerWindowTest`, `PlayerChromeResizeTest` branch where Linux has no controls window; the full desktop and UI runs (VERIFICATION.md).
@@ -2903,6 +2907,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Outstanding:** the owner's acceptance of the Linux player (the owner played it on the CachyOS desktop and reported it working, then the corners, fixed in `1da6aaf`); CachyOS was retired on 2026-11-24, so the acceptance and the corner fix's real-desktop check wait for the next Linux machine. Not merged into `main`.
 - **Update (2026-11-25, the owner's final CachyOS session; physical Linux):** the corner fix **was** checked on the real desktop after all (the owner brought the laptop back): the docked video's own pixels stop at the curve, at the display's scale and at 1.25, during the move and at rest (`MiniPlayerCornersWalkTest`); accepted as measured. One lifecycle defect found and fixed (B-099). The player window tests passed on both renderers (B-092). The sentence above ("wait for the next Linux machine") is superseded for the corners; **still open:** the owner's formal acceptance of the integrated player and its release placement (the ledger, "Closure": recommended for the Linux beta, "Beta 3-class in size"), and its first validation on Ubuntu ([UBUNTU-TRANSITION.md](history/linux/UBUNTU-TRANSITION.md), section 4). Verified on one machine only (Intel, Mesa, Hyprland, XWayland). **Last updated:** 2026-11-25.
 - **Ubuntu (2026-11-26), physical laptop, GNOME 50.1 on Wayland (XWayland), Mesa 26.0.8, libmpv 0.41.0:** the integrated picture was selected for every playback and drew on Intel's Mesa (ARL), 0 dropped frames with the window visible, A/V ~0, the lifecycle walk 8 of 8 contexts released; decoding went to NVIDIA instead of `vaapi-copy` on Intel (new: [B-104](#b-104)). Covered XWayland windows are throttled to ~1 fps, which a perf walk must not mistake for dropped frames. [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md), section 4
+- **Beta 3 Phase 1 (2026-11-29):** VM (GNOME, integrated and forced fallback): player walks pass on both renderers and the picture is sharp (B2-003's work record). Not a physical result; the owner's acceptance still open.
 
 <a id="b-085"></a>
 ### B-085: The Reflux keyboard was too large, repeated the field, and hid the results; Xbox-style shortcuts
@@ -2939,9 +2944,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (playback, Android) · **Priority:** Medium · **Platforms:** Android phones (reported); other Android devices to check
 - **Components:** `android/app` (`MainActivity.VideoLayer`, `Media3Player`)
 - **How found:** the owner's CachyOS audit brief (BUG E). CACHY-007 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
-- **Phase:** Beta 3 (no device in the session) · **Status:** Blocked (no device) · **Last updated:** 2026-11-24
+- **Phase:** Beta 3 (no device in the session) · **Status:** Blocked (no device) · **Last updated:** 2026-11-29
 - **Analysis (code only):** the picture is laid out at its own shape (pixel aspect included) and centred, so a correctly flagged film is boxed on two sides at most. Black on all four sides means a picture smaller than the box both ways: a source with bars of its own (a windowboxed encode), or a surface buffer (`setFixedSize`) that disagrees with what the decoder renders (rotation or crop metadata).
 - **Procedure (needs the phone and the film):** a screenshot; `adb shell dumpsys SurfaceFlinger` (the video layer's buffer and display size); `ffmpeg -i <file> -vf cropdetect -frames:v 300 -f null -` on the same file (bars in the source). Then either a zoom to fill (a source with bars) or a surface fix (a mismatch), with a test of its own.
+- **Beta 3 Phase 1 (2026-11-29):** emulator matrix right for every shape; the reported picture is what a file with its own bars looks like; a different fault (a rotated film flattened when tracks are chosen) fixed in `8491834`. The phone and the film are still needed. B2-012's work record.
 
 <a id="b-089"></a>
 ### B-089: Two phone-layout UI tests depend on the machine's default font (fail on CachyOS, pass on hosted CI)
@@ -3018,10 +3024,11 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug or test environment (to be told apart) · **Priority:** Medium (playback on Fire TV) · **Platforms:** Fire TV Stick 4K Plus (Fire OS, Android 11), physical
 - **Components:** `android` test `TelevisionOnDeviceTest.aFolderChosenByItsPathBecomesALibraryThatPlaysAndSurvivesItsStorage` ("Timed out waiting for playback from a path"; the player in `ERROR` once and `PAUSED` at 0 once)
 - **How found:** the Windows acceptance audit of `cachyos-final-audit` (2026-11-24), on the physical Fire TV.
-- **Phase:** Beta 3 · **Status:** Open (unattributed) · **Last updated:** 2026-11-24
+- **Phase:** Beta 3 · **Status:** Open (unattributed) · **Last updated:** 2026-11-29
 - **Evidence:** the branch's debug build failed it in its first **3** runs and passed the next **3** (3 of 6); the untouched baseline passed **4 of 4**, run between them. The branch changes no Android code (`android/` is untouched; the shared player changes are `Modifier.cutsVideo()`, which does nothing without a provider, and only Linux provides one), and the branch's failures were all in the runs that started on a debug data directory left by an older debug build. Neither "caused by the branch" nor "pre-existing" is shown: recorded as unattributed.
 - **Also seen and explained:** `PhaseTwoWalkOnDeviceTest` failed 5 TV walks twice on the Fire TV's old debug data ("Timed out waiting for Home" and similar); after the baseline had run on the same device, the branch passed **11/11** (the baseline also 11/11). Recorded as the old data's state, not a product failure.
 - **To investigate:** a clean debug data directory, then repeated runs of both builds; the player's error on the `ERROR` run.
+- **Beta 3 Phase 1 (2026-11-29):** no Fire TV attached: nothing run. Still unattributed.
 
 <a id="b-095"></a>
 ### B-095: On the phone and tablet emulators, three device walks fail on the baseline as on the branch (emulator data)
@@ -3079,7 +3086,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (resource lifecycle) · **Priority:** Medium · **Platforms:** Linux desktop with OpenGL (`linux-mpv-gl-integrated`)
 - **Components:** `desktop/app` `LinuxGlVideo.draw` (the `context !== skia` branch), `MpvPlayer.selectVideo`; test `IntegratedContextReplacementTest` (new)
 - **How found:** the Windows audit's review noted the edge (CACHYOS-FINAL-AUDIT-LEDGER.md, "Review of the change set"); examined and reproduced in the owner's final CachyOS session (2026-11-25).
-- **Phase:** found in the audit of a review branch; fixed on that branch · **Status:** Fixed (physical Linux) · **Last updated:** 2026-11-25
+- **Phase:** found in the audit of a review branch; fixed on that branch · **Status:** Fixed (physical Linux) · **Last updated:** 2026-11-29
 - **What Skiko does (Skiko 0.150.1's bytecode, `javap`):** `LinuxOpenGLRedrawer.dispose()` makes its context current, closes its Skia `DirectContext` (an unref, not an abandon) and destroys the GLX context; a new redrawer makes a new context. Skiko makes a new redrawer when the layer is re-added to a window or when drawing fails (`RedrawerManager.findNextWorkingRenderApi`). So when Reflux's draw first sees the new context, the old one, and everything libmpv and the texture had in it, is already gone.
 - **The defect (three parts):** (1) `render.free()` ran with the **new** context current, so libmpv's `glDelete*` calls went to names that may be Skia's own live objects there; (2) `image.close()` dropped the last reference to the old Skia context, whose teardown deletes its resources the same way; (3) libmpv turns video **off** when its render context is freed during playback (the video track is deselected), so after the render context was made again **no frame ever came**: sound only. Also found when it was first exercised: (4) one draw during the replacement could not reach Skiko's context, and `fail()` marked the integrated picture failed for good ("the next one uses `linux-x11-shape-fallback`").
 - **Fix:** on a replacement, the old render context and image are let go with **no** GLX context current (`glXGetCurrent*`, `glXMakeCurrent(dpy, None, NULL)`, then the previous context made current again), where OpenGL calls do nothing; the video track in use is selected again once the new render context exists (`MpvPlayer.selectVideo`); a draw that cannot reach the context after the render context exists skips that frame and asks for the next (logged once), and fails only while the playback's render context has never been made.
@@ -3087,6 +3094,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Verified (physical Linux: the owner's CachyOS laptop, Hyprland, Intel Arc Mesa, workspace 3 shown on the laptop's screen, no sound device):** before the fourth part's fix the test failed on "nothing failed" (the transient `fail`) while the picture did come back; after: **PASS 4 of 4**. **Negative control:** with `selectVideo` taken out, the test **FAILS** ("Timed out waiting for frames rendered in the new context"): without it the picture never comes back.
 - **Limits of the verification (recorded 2026-11-25):** one machine and one driver (Intel Arrow Lake, Mesa, under Hyprland through XWayland); the replacement was **forced** through Skiko's own recovery path by the test, never seen happening by itself in use; NVIDIA's OpenGL, AMD, GNOME and KDE not exercised; hosted CI cannot run the test (no OpenGL on its runner: it skips on the fallback). First re-check: Ubuntu, [UBUNTU-TRANSITION.md](history/linux/UBUNTU-TRANSITION.md), P5.
 - **Ubuntu (2026-11-26), physical laptop, GNOME on Wayland:** `IntegratedContextReplacementTest` **passed** on the real session (window visible). [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md)
+- **Beta 3 Phase 1 (2026-11-29):** `IntegratedContextReplacementTest` passes in the Ubuntu VM (integrated renderer). VM only.
 
 <a id="b-100"></a>
 ### B-100: Linux fallback player: the mini-player's video has square corners (pre-existing)
@@ -3094,9 +3102,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Visual · **Priority:** Low · **Platforms:** Linux desktop on the native-window fallback (`linux-x11-shape-fallback`) only
 - **Components:** `LinuxVideoShape` (the X shape is rectangles minus the controls' holes), `SurfaceCorners` (Windows only)
 - **How found:** the owner's final CachyOS session (2026-11-25), `MiniPlayerCornersWalkTest` with `REFLUX_NATIVE_VIDEO_WINDOW=1` on the real desktop: in every docked capture the test card reaches the very corner pixel of the picture box (diagonal offset 0), and the rim's arcs (drawn beneath the native surface) are covered.
-- **Phase:** Beta 3 · **Status:** Open (pre-existing) · **Last updated:** 2026-11-25
+- **Phase:** Beta 3 · **Status:** Fixed (container and VM; physical pending) · **Last updated:** 2026-11-29
 - **Not a regression:** on `main` (`1d65dcf`) `SurfaceCorners` says "Only on Windows; elsewhere it does nothing and the picture stays square"; Linux's docked video has always been square on the native-window path. The branch rounds only the integrated picture (`pictureClip`, `1da6aaf`), which is what a Linux desktop with OpenGL uses.
 - **Possible fix (for the owner to place):** cut the corners from the surface's X bounding shape (a few rectangles per corner at the dock's radius), with the rim drawn beneath showing at the edge.
+- **Beta 3 Phase 1 (2026-11-29):** the corners are cut from the surface's shape (`405f139`). Before: the film in every corner pixel; after: 5 px in on all four at three sizes. B2-005's work record.
 
 <a id="b-101"></a>
 ### B-101: Once, a Reflux whose window was closed stayed running without a window (unattributed)
@@ -3136,11 +3145,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (power and efficiency; playback works) · **Priority:** Medium · **Platforms:** Linux desktop with the integrated picture on a hybrid laptop whose discrete GPU owns `/dev/dri/renderD128` (seen: the owner's laptop on Ubuntu 26.04.1; not seen on the same laptop under CachyOS)
 - **Components:** `desktop/app` `DesktopPlatform.renderedHwdec` (asks `vaapi-copy,auto-copy-safe` on Mesa); libmpv's VA-API device choice
 - **How found:** the Ubuntu validation (2026-11-26, [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md)), `IntegratedPlayerPerfTest` on the real GNOME session: the integrated picture drew on Intel's Mesa (as designed), but every file decoded with **`nvdec-copy`** (1080p H.264, 1080p HEVC 10-bit, 4K HEVC); NVIDIA's power rose from 6.7 W (library shown) to 11.6–12.0 W while playing. On CachyOS the same walk gave `vaapi-copy` on Intel (CACHY-011).
-- **Phase:** Beta 3 (found after the freeze; not a playback blocker) · **Status:** Open (cause established; fix proposed, not implemented) · **Last updated:** 2026-11-26
+- **Phase:** Beta 3 (found after the freeze; not a playback blocker) · **Status:** Fixed in source (automated; the hybrid laptop pending) · **Last updated:** 2026-11-29
 - **Cause (measured):** on this Ubuntu install the NVIDIA GPU is `card1`/`renderD128` and the Intel GPU `card2`/`renderD129`. libmpv's `vaapi-copy` makes its own VA display on the default DRM render node, `renderD128`: libva looks for `nvidia_drv_video.so` there and fails ("Failed to initialize VAAPI"), so `auto-copy-safe` takes `nvdec-copy`. `mpv --hwdec=vaapi-copy` (the same libmpv 0.41.0) reproduces it; with `--vaapi-device=/dev/dri/renderD129` VA-API initializes with Intel's iHD driver at once. `vainfo` agrees (`renderD128`: `vaInitialize failed`; `renderD129`: iHD 26.1.2, H.264/HEVC/VP9/AV1 decode). So the design's assumption, "decode on the GPU that draws (`vaapi-copy`) and leave the other asleep", silently fails wherever the drawing GPU is not the first render node.
 - **Impact:** none on the picture or sound (hardware decoding, no dropped decoder frames, A/V sync ~0); the NVIDIA GPU is woken for every playback (about +5 W on this laptop, which matters on battery). Not a regression of the released player (`main`'s Linux player uses its own window and `hwdec=auto-safe`, with no device chosen either).
 - **Proposed fix (Beta 3, for the owner to place):** pass libmpv's `vaapi-device` the render node of the GPU Skiko draws with (the node whose PCI vendor matches the OpenGL vendor Skiko reports, from `/sys/class/drm/renderD*/device/vendor`), and keep today's request where none matches; a unit test for the node choice, and a perf walk on this laptop showing `vaapi-copy` and NVIDIA idle.
 - **Related:** the start-up decoding probe (`MpvDecodeProbe`, `auto-copy-safe`, the same on `main`) also initializes CUDA on the NVIDIA GPU at every start (the test JVM is listed by `nvidia-smi` as a compute process); whether that alone keeps the GPU awake could not be measured here (the external monitor is wired to the NVIDIA GPU, which keeps it active).
+- **Beta 3 Phase 1 (2026-11-29):** `vaapi-device` is the render node of the GPU that draws, from the DRM vendor (`256bdb1`, `DesktopPlatform.drawingNode`; `LinuxGlVideoTest.decodingIsOnTheNodeOfTheGpuThatDraws` with a made `/sys` tree). Whether NVIDIA stays asleep can only be measured on the owner's laptop: not run.
 
 <a id="b-105"></a>
 ### B-105: `LocalFolderSourceTest.watchesForNewMediaIncludingNewFolders` waited a fixed 300 ms for the folder watcher to register (test race, Windows CI)
@@ -3182,6 +3192,17 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Evidence:** the same job on identical code passed on `fdb68c7` (45881492615), `0bd84c9` (45891073808), `0efc15e` (45894717175, before it was superseded) and in this run's **attempt 2** (the failed jobs re-run once, to classify the failure, both attempts recorded here). The runner environment differed from the previous run only by a binutils security update (`2.42-4ubuntu2.10` to `.11`; libmpv, FFmpeg, Mesa and fonts the same), which is why the test environment fingerprint changed and the Linux check re-ran its tests (`docs/engineering/CI-PERFORMANCE-AUDIT.md`, L2). Locally, WSL2 Ubuntu 24.04 (a VM) on Xvfb with libmpv 0.37.0: the class 10 times, **20 of 20** executions passed; that is the class alone, not the whole suite in one JVM as CI runs it.
 - **Suspected, not established:** the test mixes the test clock and the wall clock, the pattern of [B-044](#b-044); a busier runner could leave the engine short of the state the advanced virtual time assumes. No fix proposed until it is reproduced or understood.
 
+<a id="b-108"></a>
+### B-108: Linux: while the sound server is away, libmpv can take the sound card through `sndio`, and other programs are silent until Reflux stops
+
+- **Category:** Bug (playback, sound) · **Priority:** Medium, provisional · **Platforms:** Linux desktop (seen in the VirtualBox VM only)
+- **Components:** `playback/mpv` `MpvPlayer.defaultOptions` (no `ao` is set, so libmpv tries every output it was built with)
+- **How found:** Beta 3 Phase 1, B2-002 (2026-11-29), by stopping PipeWire during playback in the VM.
+- **Phase:** none assigned (the owner allocates) · **Status:** Investigating · **Last updated:** 2026-11-29
+- **Evidence (VM):** B2-002's work record: `sndio` in 2 of 3 ten-second outages that began normally, `pulse` in the other, and `sndio` at once where the server was down at the start; there the card's owner is Reflux's own process and its pointer moves in real time, and `pw-play` was silent in one check just after Reflux closed. Without Reflux, the same outage leaves `pw-play` heard. A two-second outage recovers through `pulse`.
+- **Not known:** whether anything is heard while `sndio` plays (the monitor cannot say), whether it happens on a physical machine, and whether it has to do with B2-002's report.
+- **Candidate, not implemented:** limit the list to `pipewire,pulse,alsa` (3 of 3 outages recovered; too few to conclude). It needs physical Linux first.
+
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
 Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "Phase 3 accepted and formally closed"). Every bug, UX issue, request or improvement found from now on is entered here, and in its own entry with the next free number, for **Beta 3 or a later release**, unless the owner explicitly authorises it as a critical Beta 2 blocker.
@@ -3192,7 +3213,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-061](#b-061) | A Skia crash after a Direct3D failure (Windows, the owner's build) | Investigating; a Beta 3 candidate (the owner places it) |
 | [B-044](#b-044) | Test intermittents mixing the test and wall clocks | Investigating (test infrastructure) |
 | [B-056](#b-056) | Blank on closing the mini-player | Deferred by the owner (a later beta) |
-| [B-081](#b-081) | `FirstRunTest` once found the first folder empty (window test, Linux CI) | Open (Beta 3) |
+| [B-081](#b-081) | `FirstRunTest` once found the first folder empty (window test, Linux CI) | Not Reproduced (Phase 1) |
 | [B-088](#b-088) | Android: a film in a small box with black on all four sides | Blocked (no device in the CachyOS audit) |
 | [B-089](#b-089) | Two phone-layout UI tests depend on the machine's default font | Open (test reliability) |
 | [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Open |
@@ -3205,19 +3226,20 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-097](#b-097) | `PlannedPlaybackWindowTest` named a film that has left the live test server | Fixed on the branch (test; Windows, live server) |
 | [B-098](#b-098) | The website's link check failed CI because GitHub's runners cannot connect to gnu.org | Resolved by the owner's decision: gnu.org not asked from CI, every other link still checked |
 | [B-099](#b-099) | Linux integrated player: a replaced OpenGL context freed libmpv's objects in the new one and lost the picture | Fixed on the branch (physical Linux) |
-| [B-100](#b-100) | Linux fallback player: the mini-player's video has square corners | Open (pre-existing) |
+| [B-100](#b-100) | Linux fallback player: the mini-player's video has square corners | Fixed (container and VM; physical pending) |
 | [B-101](#b-101) | Once, a closed Reflux stayed running without a window | Open (unattributed; not reproduced) |
 | [B-102](#b-102) | Linux: no logo on the dock or in the file manager until `install-desktop-entry` had run | Fixed on the branch (Reflux keeps its own entry; the owner's choice) |
 | [B-103](#b-103) | Linux: launching Reflux again opens a second Reflux | Open (the owner's decision) |
-| [B-104](#b-104) | Linux integrated player: `vaapi-copy` opens the first render node (the NVIDIA GPU on the Ubuntu laptop), so decoding wakes NVIDIA | Open (cause established; fix proposed) |
+| [B-104](#b-104) | Linux integrated player: `vaapi-copy` opens the first render node (the NVIDIA GPU on the Ubuntu laptop), so decoding wakes NVIDIA | Fixed in source (automated; hybrid laptop pending) |
 | [B-105](#b-105) | `LocalFolderSourceTest` waited a fixed 300 ms for the folder watcher (Windows CI test race) | Fixed (test only; hosted CI passed on `54c21a4`) |
 | [B-106](#b-106) | `AppState`'s start-up coroutines can touch members not yet initialised; seen as `VisualSystemTest`'s `UncaughtExceptionsBeforeTest` | Investigating (cause reproduced; fix proposed) |
 | [B-107](#b-107) | `SilentSourceTest` failed once in CI's window tests | Open (intermittent; not reproduced) |
+| [B-108](#b-108) | Linux: with the sound server away, libmpv can take the card through `sndio` (VM) | Investigating |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
 | [B-086](#b-086) | The smaller PIN pad | Fixed on the branch; **Beta 3** by recommendation, with B-085 (one file's layout); to be separated |
-| [B-080](#b-080) | A live-server test's remux case can be unconfirmed (local only) | Open (Beta 3) |
+| [B-080](#b-080) | A live-server test's remux case can be unconfirmed (local only) | Fixed (test; live server) |
 | [B-079](#b-079) | The Linux CI job no longer fits its 60-minute limit | Fixed: Linux's limit 75 min (the owner's decision); parallel JVMs tried and reverted |
 | [B-078](#b-078) | Three real-window tests expected the interface before Phase 2 (tests only) | Fixed before Beta 2's release |
 | [B-077](#b-077) | `MpvEngineTest`'s credentials-log test can race its log thread (test only) | Open (Beta 3) |
@@ -3244,7 +3266,7 @@ Everything from the CachyOS and Windows audits is on `cachyos-final-audit` and `
 
 The next phase is systematic Beta 2 testing (after Ubuntu is set up and its major playback blockers fixed). Each finding:
 
-- takes the **next free ID: B-108** onward (F-006 onward only for a feature, once the owner numbers it);
+- takes the **next free ID: B-109** onward (F-006 onward only for a feature, once the owner numbers it);
 - gets its own entry under "Newly discovered issues" with an `<a id="b-nnn">` anchor (CI's link check fails without one), the fields the entries above use (Category, Priority, Platforms, Components, How found, Phase, Status, Last updated), and **the build it was seen on** (`0.9.0-beta.2` as released, or a branch and commit) and **the device or environment**, physical, emulator or VM said plainly;
 - says whether it reproduces on `1d65dcf` (Beta 2 as released) before it is called a regression of anything newer;
 - goes to this backlog for Beta 3 unless the owner authorises it as a critical Beta 2 blocker (the freeze; BETA.md, "Beta operations", for the triage levels);
@@ -3360,3 +3382,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-11-26 | **The CI performance work** ([CI-PERFORMANCE-AUDIT.md](engineering/CI-PERFORMANCE-AUDIT.md)). New, Investigating: B-106 (the `VisualSystemTest` failure of CI 45853439508; cause reproduced, fix proposed, not implemented). B-079 points to it. Next free ID **B-107**. | For the owner's review |
 | 2026-11-27 | **The attribution cleanup and the testing handoff.** New, Open: B-107 (`SilentSourceTest`, intermittent; CI 45897629306 attempt 1 failed, attempt 2 passed; 20 of 20 locally). Next free ID **B-108**. Commit hashes in this tracker are those before the cleanup: [COMMIT-MAP-2026-11-27.md](history/verification/COMMIT-MAP-2026-11-27.md). | For the owner's review |
 | 2026-11-29 | **The Beta 3 programme** (no status changed). The owner's personal issues B2-001 to B2-019 have [a register of their own](release/beta-3-execution/PERSONAL-BUG-REGISTER.md); which of this tracker's entries each phase works on is [the cross-reference](release/beta-3-execution/REPOSITORY-ISSUE-CROSS-REFERENCE.md). The testing freeze was lifted (DECISIONS.md, 2026-11-29). Next free ID **B-108**. | For the owner's review |
+| 2026-11-29 | **Beta 3 Phase 1 (Group A).** B-080 and B-100 Fixed, B-104 Fixed in source, B-081 Not Reproduced; B-003, B-061, B-084, B-088, B-094, B-099 have notes, their statuses unchanged. New, Investigating: B-108 (116 entries). Next free ID **B-109**. | For the owner's review |

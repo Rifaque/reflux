@@ -1,6 +1,6 @@
 # Phase 1 execution specification: Group A
 
-Reliability, connectivity, playback and data integrity. Executed only on the owner's Phase 1 prompt. Protocol: [CLAUDE-EXECUTION-PROTOCOL.md](CLAUDE-EXECUTION-PROTOCOL.md). Analysis, methods, risks: [GROUP-A-PLAN.md](GROUP-A-PLAN.md). Facts per issue: the [register](PERSONAL-BUG-REGISTER.md) and [tracker](../../BETA-BUG-TRACKER.md).
+Reliability, connectivity, playback and data integrity. Executed only on the owner's Phase 1 prompt (given 2026-11-29, for the whole of this scope; results in [PHASE-STATUS.md](PHASE-STATUS.md)). Protocol: [CLAUDE-EXECUTION-PROTOCOL.md](CLAUDE-EXECUTION-PROTOCOL.md). Analysis, methods, risks: [GROUP-A-PLAN.md](GROUP-A-PLAN.md). Facts per issue: the [register](PERSONAL-BUG-REGISTER.md) and [tracker](../../BETA-BUG-TRACKER.md).
 
 ## 1. Exact scope
 

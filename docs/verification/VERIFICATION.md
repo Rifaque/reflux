@@ -784,3 +784,22 @@ The owner's overnight instruction: finish the Windows fix, clean up branches and
 **Backups** (outside the repository): `Documents/Reflux-git-backups/2026-11-27-branch-cleanup/` and `…/2026-11-27-attribution-rewrite/` (bundles of every ref, verified; manifests; the original messages); in the local repository, `refs/backup/branch-cleanup-20261127/` and `refs/backup/original/20261127/`.
 
 **Left for the owner:** `main`'s CI stays red on the secret scan (and its Windows libmpv on zlib) until `main` gets `.gitleaksignore`'s six new lines (and L5); the draft release "store-assets-0.9.0-beta.2" targets the deleted branch `open-source-gpl` (set it to `main` before ever publishing it); old commits stay reachable through the two tags and may stay cached on GitHub.
+
+## Beta 3 Phase 1 (2026-11-29)
+
+Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../release/beta-3-execution/PERSONAL-BUG-REGISTER.md)'s work records; the exit gate: [PHASE-STATUS.md](../release/beta-3-execution/PHASE-STATUS.md).
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| `./gradlew check --continue` (`d1a5be9`) | Windows 11, physical; no window tests (the desktop was in use) | First run **failed**: Kotlin's incremental compiler threw on `:design:compileTestKotlinJvm`. With `:design:clean`: BUILD SUCCESSFUL, 1,726 tests, 0 failed, 40 skipped |
+| Android lint, platform API, release build | Windows 11 | BUILD SUCCESSFUL |
+| Instrumented: geometry and surfaces 13; engine, playback, storage, offline, walks 36 | `Reflux_Phone`, Android 16, **emulator**, clean debug data | 0 failed; a size change mid-stream skipped |
+| `library` tests with `LibraryConcurrencyTest` (6) | WSL2 Ubuntu 24.04 (**VM**) | 277, 0 failed, 1 skipped |
+| `linux-check.sh window`, 2 repetitions (`7f28f7c`, an LF checkout) | **Container**, Xvfb, fallback renderer | 107, 0 failed, 15 skipped in each. An earlier run from the Windows working copy failed 3 `LinuxDesktopEntryTest` cases (CRLF script) and was stopped |
+| Player walks, sharpness, labels, corners | `Reflux-QA-Ubuntu-26.04` (**VM**), integrated and forced fallback | Passed on both, but `PlayerChromeResizeTest`, which failed on both (a window larger than the screen) |
+| `AudioWalkTest` | the same VM, guest muted, level at PipeWire's monitor | 36 of 36 measurements -24.1 dBFS; under CPU load nothing measured; B-108 found by stopping the sound server |
+| Live Jellyfin 12.2.0; throwaway 12.4.0 (container) | Windows 11, engine | Progress ledger right both ways; live, 20 of 20 engine starts available in 23 to 79 ms |
+| `SearchPerformanceTest`, new and old driver, one run each | Windows 11 | scan 4,643 and 4,407 ms; searches equal within noise |
+| Hosted | GitHub Actions | CI [46274683502](https://github.com/Rifaque/reflux/actions/runs/46274683502) on `7f28f7c`, attempt 1: every job and "All checks passed" green. Release rehearsal [46274683500](https://github.com/Rifaque/reflux/actions/runs/46274683500): green. |
+
+**Not run:** any phone, tablet, Fire TV, Ubuntu laptop or controller; Windows window tests; a packaged application; `mpv` alone in the VM; disk full and read-only databases; an independent review.

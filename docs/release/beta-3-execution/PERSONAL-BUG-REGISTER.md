@@ -46,7 +46,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Not Started.** Not reproduced in this repository's records. Physical Ubuntu results do not close it.
+**Status after Phase 1:** Not Reproduced (VM); the reported fault's cause is not known (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Not Started.** Not reproduced in this repository's records. Physical Ubuntu results do not close it.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -116,7 +118,14 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Not Reproduced (VM); the reported fault's cause is not known.
+
+- **Environment (VM).** `Reflux-QA-Ubuntu-26.04`: Ubuntu 26.04, kernel 7.0, PipeWire 1.6.2, libmpv 0.41.0, emulated ICH AC'97 card, 4 vCPU. Whether it is the VM the owner used, and the film, are unknown (OD-13). The guest's output was muted throughout, so nobody listened and the host's own output is untested; the level was read from the PipeWire monitor of the default output, which carries the signal all the same.
+- **Attempts.** `AudioWalkTest` (on request, never in CI): 4 files (mono AC-3, stereo AC-3, 5.1 AC-3, 44.1 kHz AAC), 3 rounds, so 12 playbacks with 6-to-1 and 1-to-2 channel changes between them, each measured after its start, a pause and a seek: **36 of 36 at -24.1 dBFS**, silence before. Output `pipewire`, device `auto`. The reported fault did not appear.
+- **Not attempted or void.** `mpv` alone (not installed; needs the VM's administrator). Under CPU load (8 busy loops on 4 cores) the VM starved and nothing was measured: no result. Host sound, a default-device change and a real 1-to-6 change inside one film: not run.
+- **Side finding, [B-108](../../BETA-BUG-TRACKER.md#b-108).** With the guest's sound server stopped for 10 s during playback, Reflux (libmpv choosing among every output it has) went to `sndio` in 2 of 3 outage runs that began normally, and to `pulse` in the other; in a fourth run the server was already down at the start and it chose `sndio` at once. In that run `/proc/asound` shows Reflux's own process holding the sound card, its pointer moving in real time, so **the monitor's silence under `sndio` does not show that nothing was heard**; what it shows is the card taken from PipeWire, and other programs silent with it until Reflux let go. With the list limited to `pipewire,pulse,alsa` it recovered through `pulse` in 3 of 3 outages (the last run's closing checks cut off by a time limit). Runs are few and were not balanced; one earlier set of four runs was discarded because a build had failed and all four ran the same binary. **No product change**: it is not shown to be the owner's fault, and a list chosen for a VM could be wrong on a real machine.
+- **For the owner, when it happens again.** In the VM, before stopping the film: `wpctl status`, `cat /proc/asound/card0/pcm0p/sub0/status` (its `owner_pid` says who has the card), and a run with `REFLUX_MPV_LOG` set, whose log names the audio output. `sndio` there points to B-108; `null` to the silent fallback; `pipewire` with a running card to the VirtualBox host side.
+- **Evidence.** Source: no fix (test only, `d1a5be9`). Automated: Not applicable (the walk needs a sound server). VM: Passed for 36 measurements, with the limits above. Emulator: Not applicable. Physical: not run in this phase (Ubuntu laptop, 2026-11-26, stands on its own). Integrated: Not run. Packaged: Not run. Released: No.
 
 <a id="b2-003"></a>
 
@@ -130,7 +139,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Implemented in source for the reported machine; acceptance open.** B-084 redesigned the Linux player; the owner's formal acceptance and the fallback path are outstanding.
+**Status after Phase 1:** Fixed in source before this phase; verified in a VM; the owner's acceptance pending (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Implemented in source for the reported machine; acceptance open.** B-084 redesigned the Linux player; the owner's formal acceptance and the fallback path are outstanding.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -198,7 +209,12 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed in source before this phase; verified in a VM; the owner's acceptance pending.
+
+- **No product change in this phase.** VM (`Reflux-QA-Ubuntu-26.04`, GNOME on Wayland through XWayland, VMSVGA): the **integrated renderer** was chosen (`linux-mpv-gl-integrated`) and `EmbeddedPlaybackTest`, `MiniPlayerWindowTest`, `OfflineWindowTest` and `IntegratedContextReplacementTest` passed on it; the first three passed on the forced fallback too. `PlayerChromeResizeTest` failed on both, waiting for a window of 1814 x 1037 on a 1280 x 800 screen (a known limit of that test on mutter).
+- **Sharpness, new.** `LinuxOverVideoWindowTest.thePictureIsSharp`, the screen read by the VM's host: white and black bars, 19 edges of 0 or 1 px each on **both** renderers at 0.95 times the size. The control, the same bars blurred in the file, came later (7f28f7c) and ran only where the window-suite line below says.
+- **Not shown.** Any real GPU, fractional scale, a second monitor, the reported CachyOS/Hyprland machine (retired, OD-5).
+- **Evidence.** Source: Passed (earlier commits). Automated: the CI image's window suite (container, Xvfb, fallback renderer), from an LF checkout of 7f28f7c, 2 repetitions: 107 tests, 0 failed, 15 skipped in each, FirstRunTest among those that ran (2 of 2); in LinuxOverVideoWindowTest the sharp bars' edges 0 to 1 px, the blurred ones 8 to 9 px. VM: Passed as above. Emulator: Not applicable. Physical: Pending owner (Ubuntu laptop); CachyOS cannot be run. Integrated: Passed (VM). Packaged: Not run. Released: No.
 
 <a id="b2-004"></a>
 
@@ -212,7 +228,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Not Started.** Reporting and reconciliation exist and have tests, one against a real server. The cross-device failure is not reproduced; structural gaps are identified below.
+**Status after Phase 1:** Fixed (automated and against live servers; two real devices pending) (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Not Started.** Reporting and reconciliation exist and have tests, one against a real server. The cross-device failure is not reproduced; structural gaps are identified below.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -283,7 +301,13 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (automated and against live servers; two real devices pending).
+
+- **Ledger before.** Two homes, one server: B already running never learned of A's place (only a scan downloads); opening the work on B started at the wrong place; a scan at start was right. Separately, a stop at 5 of 120 minutes is stored by Jellyfin as 0 (its minimum is 5 %), and that 0, dated later, **erased A's own place**.
+- **Fix.** `201af48`: a source may say what was watched last (`recentUserStates`) and where one path stands (`userState`); Reflux asks at each availability check after the first, and as a work is about to be resumed (1.5 s of patience, then it starts as it would have). What is playing here is not taken back from the server. `c8367ae`: a source that keeps no position so early (`keepsPositionsFrom`, 5 % for Jellyfin) does not erase one by its silence, and after such a stop the place is written to the server's user data.
+- **After.** Every hop right on a throwaway Jellyfin 12.4.0 and the live 12.2.0: film and episode, both directions, killed without a stop, going back, finished, five minutes kept on the server, A and B. Controls: with the poll and the plan-time reading off, and with the early-position rule off, the tests fail.
+- **Limits.** Both homes were processes on one Windows machine. Background reading on a phone or television, profile 2 live, and clock skew live were not run.
+- **Evidence.** Source: Passed. Automated: Passed (`WatchRefreshTest` 7, `JellyfinWatchStateReadTest`, `WatchReconcilerTest`). VM or container: hosted Linux CI of `201af48`. Emulator: Not run for two devices. Physical: Pending (two devices). Integrated: Passed (live server). Packaged: Not run. Released: No.
 
 <a id="b2-005"></a>
 
@@ -297,7 +321,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | Medium |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Implemented in source for the integrated renderer; the fallback is known open (B-100).** Visual acceptance on Ubuntu not done.
+**Status after Phase 1:** Fixed (container and VM; the Ubuntu laptop pending) (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Implemented in source for the integrated renderer; the fallback is known open (B-100).** Visual acceptance on Ubuntu not done.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -356,7 +382,12 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (container and VM; the Ubuntu laptop pending).
+
+- **Reproduced** on the fallback, by pixels: the film reached every corner pixel (0, 0, 0, 0). The integrated renderer was already round.
+- **Fix** `405f139` (B-100): the corners are cut from the surface's X shape along the dock's curve. **After:** the film starts 5 px in on all four corners at three window sizes (container, WSL2, and the VM's forced fallback); on the integrated renderer in the VM, 6 px on all four at three sizes. Edges stay the film's own.
+- **Not shown.** Corners while scrolling, at fractional scales, and through the docking animation. The integrated renderer's own negative control was not run.
+- **Evidence.** Source: Passed. Automated: Passed (`LinuxVideoShapeTest`; pixel control failed before). VM or container: Passed. Emulator: Not applicable. Physical: Pending owner. Integrated: Passed (VM). Packaged: Not run. Released: No.
 
 <a id="b2-006"></a>
 
@@ -370,7 +401,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | Low |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Not Started.** Not reproduced on `beta-3`; a structural gap exists on the fallback.
+**Status after Phase 1:** Fixed (container and VM; the Ubuntu laptop pending) (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Not Started.** Not reproduced on `beta-3`; a structural gap exists on the fallback.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -431,7 +464,11 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (container and VM; the Ubuntu laptop pending).
+
+- **Reproduced** on the fallback: half of a label's area was still the film. **Cause:** the label did not report its area to the shape, so the native picture stayed above it. **Fix** `405f139`: `HoverLabel` cuts the video as the controls do.
+- **After:** 0 % film in the label's area for Minimize and Pause on the fallback (container, VM) and on the integrated renderer (VM). The Audio and Subtitles icons were not on screen in that film, so they and the other icons rest on the shared code and `VideoCutoutsTest`. Window edge, focus and fullscreen not walked.
+- **Evidence.** Source: Passed. Automated: Passed (control failed before). VM or container: Passed for two icons. Emulator: Not applicable. Physical: Pending owner. Integrated: Passed (VM). Packaged: Not run. Released: No.
 
 <a id="b2-008"></a>
 
@@ -445,7 +482,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Not Started; confirmed to occur on Windows as well.** One occurrence in the owner's desktop log matches the reported path.
+**Status after Phase 1:** Fixed (automated, Windows and Linux; devices pending) (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Not Started; confirmed to occur on Windows as well.** One occurrence in the owner's desktop log matches the reported path.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -522,7 +561,13 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (automated, Windows and Linux; devices pending).
+
+- **Reproduced.** 258 of 1,132 operations failed in a stress of the app's own paths on a file database (138 `SQLITE_BUSY_SNAPSHOT`, 120 `SQLITE_BUSY`); 196 in a second run; a deterministic read-then-write test failed every time. **Cause:** transactions began deferred, so one that read before its first write lost its snapshot to another writer, which no busy timeout can wait out.
+- **Options compared.** `BEGIN IMMEDIATE` (chosen); one lock for all writers (17,375 operations, 0 failed, longest wait 1.5 s; not chosen, since it does not cover a second process); bounded retry (repeats side effects).
+- **Fix** `167b96c`: `LibraryDriver` begins write transactions immediately, waits up to 15 s, and is left clean if a begin fails. **After:** 0 failures in 3 runs and in 1,000 scan cycles (14,906 operations, longest wait 3.6 s under that stress); an 11,000-item scan holds the lock 0.7 to 1.5 s. Killed process, injected failure part-way and failed begin leave a consistent library. Controls fail on the old driver.
+- **Limits.** Disk full and read-only were not injected; UI-thread waits were not measured apart from the stress; Android already began its transactions so and was not stressed.
+- **Evidence.** Source: Passed. Automated: Passed (`LibraryConcurrencyTest` 6). VM or container: Passed (WSL2, library 277, 0 failed, 1 skipped). Emulator: ordinary instrumented walks passed (36 on `Reflux_Phone`); stress not run. Physical: Windows development machine (tests); devices pending. Integrated: Passed. Packaged: Not run. Released: No.
 
 <a id="b2-012"></a>
 
@@ -536,7 +581,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | Medium |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Blocked on evidence** (as B-088): needs the phone and an affected film, or a reproduction from generated media.
+**Status after Phase 1:** Blocked on the owner's film and phone; a separate Android shape fault found and fixed (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Blocked on evidence** (as B-088): needs the phone and an affected film, or a reproduction from generated media.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -599,7 +646,12 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Blocked on the owner's film and phone; a separate Android shape fault found and fixed.
+
+- **Matrix** (`VideoGeometryOnDeviceTest`, `Reflux_Phone` **emulator**, 1080 x 2400, judged by the screen's pixels): eight shapes in every-after-every order, the dock and back, rotation and fullscreen, all in their right bounds. A size change mid-stream is skipped there (its decoder never announces it).
+- **The report's picture, produced on purpose:** a file with bars of its own (540 x 303, black on all four sides) looks exactly as reported, and there the bars are the source's. Whether the owner's film is such a file is not known (OD-6). A zoom to fill would be a feature.
+- **Found and fixed** `8491834`: choosing tracks replaced the decoder's shape with the file's stored one, so a rotated film fell from 1080 x 1920 to 1080 x 609. The test failed before. This gives a band with black above and below, not the reported four sides.
+- **Evidence.** Source: Passed (the rotated film only). Automated: Passed. VM: Not applicable. Emulator: Passed (13 tests; then 36 walks). Physical: Pending owner (phone and film). Integrated: Passed (emulator). Packaged: Not run (release build assembles). Released: No.
 
 <a id="b2-016"></a>
 
@@ -613,7 +665,9 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Current status (evidence-backed):** **Not Started.** Not reproduced; several code facts could explain it; none is proven.
+**Status after Phase 1:** Fixed (automated and live engine starts; app starts and devices pending) (work record below).
+
+**Status at Phase 0 (evidence-backed):** **Not Started.** Not reproduced; several code facts could explain it; none is proven.
 
 **The owner's entry, verbatim** (reported and expected behaviour, investigation, acceptance):
 
@@ -701,7 +755,12 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 1 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (automated and live engine starts; app starts and devices pending).
+
+- **Reproduced.** With the server as the only source, 4 of 5 new tests failed before the fix: the database said available while Home said not connected. **Causes:** last session's "unavailable" was shown as today's; a change of availability alone was not announced; one failed or slow first attempt was not asked again soon; a check that threw ended the watch.
+- **Fix** `b5b25cc`: the remembered "unavailable" is forgotten at start (not "available" claimed), availability changes are announced, each source is watched by itself with a quick recheck (3 s, doubling), and a scan that fails re-asks. B-003's `EndpointSelector` is untouched. A real outage is still said, in bounded time.
+- **Live** (engine, LAN, Windows): 20 of 20 starts available in 23 to 79 ms and never away. These are engine starts in one process, **not** the 20 cold and 20 warm starts of a packaged app that the matrix asks for.
+- **Evidence.** Source: Passed. Automated: Passed (`StartupAvailabilityTest` 5, `LibraryPipelineTest`). VM or container: hosted Linux CI of `201af48`. Emulator: Not run for this. Physical: live engine on Windows only; app and devices pending. Integrated: Passed. Packaged: Not run. Released: No.
 
 ## Group B: controller, keyboard, focus, navigation and accessibility (Phase 2)
 
