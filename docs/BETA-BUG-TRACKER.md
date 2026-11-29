@@ -3193,12 +3193,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Suspected, not established:** the test mixes the test clock and the wall clock, the pattern of [B-044](#b-044); a busier runner could leave the engine short of the state the advanced virtual time assumes. No fix proposed until it is reproduced or understood.
 
 <a id="b-108"></a>
-### B-108: Linux: while the sound server is away, libmpv can take the sound card through `sndio`, and other programs are silent until Reflux stops
+### B-108: Linux: while the sound server is away, libmpv can take the sound card through `sndio`
 
 - **Category:** Bug (playback, sound) · **Priority:** Medium, provisional · **Platforms:** Linux desktop (seen in the VirtualBox VM only)
 - **Components:** `playback/mpv` `MpvPlayer.defaultOptions` (no `ao` is set, so libmpv tries every output it was built with)
 - **How found:** Beta 3 Phase 1, B2-002 (2026-11-29), by stopping PipeWire during playback in the VM.
-- **Phase:** none assigned (the owner allocates) · **Status:** Investigating · **Last updated:** 2026-11-29
+- **Phase:** none assigned (the owner allocates) · **Status:** Investigating · **Last updated:** 2026-11-30 (title: what it said of other programs rested on one check)
 - **Evidence (VM):** B2-002's work record: `sndio` in 2 of 3 ten-second outages that began normally, `pulse` in the other, and `sndio` at once where the server was down at the start; there the card's owner is Reflux's own process and its pointer moves in real time, and `pw-play` was silent in one check just after Reflux closed. Without Reflux, the same outage leaves `pw-play` heard. A two-second outage recovers through `pulse`.
 - **Not known:** whether anything is heard while `sndio` plays (the monitor cannot say), whether it happens on a physical machine, and whether it has to do with B2-002's report.
 - **Candidate, not implemented:** limit the list to `pipewire,pulse,alsa` (3 of 3 outages recovered; too few to conclude). It needs physical Linux first.

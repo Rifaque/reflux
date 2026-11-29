@@ -1,0 +1,32 @@
+Windows 11, WAL on file; HEAD d6158d6; rounds 500
+<testsuite name="LibraryConcurrencyTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-29T19:20:25.076Z" hostname="RS-7I" time
+concurrency: 19495 operations in 38429 ms, the longest 2094 ms, 0 failed: {}
+journal wal
+[]
+rounds 40, three runs
+exit 0
+<testsuite name="LibraryConcurrencyTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-29T19:21:15.214Z" hostname="RS-7I" time
+concurrency: 1846 operations in 3832 ms, the longest 980 ms, 0 failed: {}
+journal wal
+[]
+exit 0
+<testsuite name="LibraryConcurrencyTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-29T19:21:27.548Z" hostname="RS-7I" time
+concurrency: 1522 operations in 3329 ms, the longest 1843 ms, 0 failed: {}
+journal wal
+[]
+exit 0
+<testsuite name="LibraryConcurrencyTest[jvm]" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-29T19:21:39.360Z" hostname="RS-7I" time
+concurrency: 1571 operations in 3367 ms, the longest 1535 ms, 0 failed: {}
+journal wal
+[]
+control: LibraryDatabase.open given SQLDelight's JdbcSqliteDriver, two runs
+exit 1
+<testsuite name="LibraryConcurrencyTest[jvm]" tests="6" skipped="0" failures="2" errors="0" timestamp="2026-11-29T19:21:51.832Z" hostname="RS-7I" time
+concurrency: 1100 operations in 2743 ms, the longest 443 ms, 284 failed: {[SQLITE_BUSY_SNAPSHOT=161, [SQLITE_BUSY=123}
+journal wal
+['everyWriterAtOnceLosesNothing[jvm]', 'aTransactionThatReadBeforeAnotherOneCommittedCanStillWrite[jvm]']
+exit 1
+<testsuite name="LibraryConcurrencyTest[jvm]" tests="6" skipped="0" failures="2" errors="0" timestamp="2026-11-29T19:22:02.669Z" hostname="RS-7I" time
+concurrency: 1157 operations in 2800 ms, the longest 770 ms, 276 failed: {[SQLITE_BUSY_SNAPSHOT=169, [SQLITE_BUSY=107}
+journal wal
+['everyWriterAtOnceLosesNothing[jvm]', 'aTransactionThatReadBeforeAnotherOneCommittedCanStillWrite[jvm]']

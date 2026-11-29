@@ -1,0 +1,4 @@
+(python -I memwatch.py mem-b2004-run4.log >/dev/null 2>&1 &)
+powershell -NoProfile -c "\$e=\"\$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe\"; foreach(\$p in 5554,5556){Start-Process \$e -ArgumentList \"-avd Reflux_Phone -read-only -no-window -no-audio -no-boot-anim -no-snapshot -memory 2048 -cores 3 -port \$p\" -WindowStyle Hidden; Start-Sleep 6}"
+A=/c/Users/rifaq/Documents/Projects/reflux/android/app/build/outputs/apk
+for s in emulator-5554 emulator-5556; do timeout 240 bash -c "until [ \"\$(adb -s $s shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')\" = 1 ]; do timeout 3 tail -f /dev/null; done"; timeout 40 bash -c "until adb -s $s shell pm path dev.rsxdevelops.reflux.debug >/dev/null 2>&1; do timeout 2 tail -f /dev/null; done"; adb -s $s install -r -d $A/debug/app-debug.apk | tail -1; adb -s $s install -r -d $A/androidTest/debug/app-debug-androidTest.apk | tail -1; adb -s $s shell pm clear dev.rsxdevelops.reflux.debug; done
