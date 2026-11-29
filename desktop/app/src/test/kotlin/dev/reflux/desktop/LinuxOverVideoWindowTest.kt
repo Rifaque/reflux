@@ -23,14 +23,24 @@ import kotlin.test.assertTrue
 /**
  * What is seen over the Linux picture, by the pixels on the screen: what an icon says while the pointer rests on it (B2-006) and
  * the docked picture's rounded corners (B2-005, B-100), over a film of one colour nothing of Reflux's has. The screen is read by
- * FFmpeg, and **only a virtual display's** (`:99`, as CI's and tools/ci/desktop-window-tests.sh's): never a person's desktop.
+ * FFmpeg, and **only a virtual display's or a virtual machine's** (`:99`, as CI's and tools/ci/desktop-window-tests.sh's): never a person's desktop.
  * Which renderer it ran on is in its output; on a display without OpenGL that is the fallback. `REFLUX_OVER_VIDEO` keeps the pictures.
  */
 class LinuxOverVideoWindowTest {
+    /** Where the screen is asked for, on a virtual machine whose host reads it: a `<name>.ask` is written, a `<name>.png` waited for. */
+    private val host: File? = System.getenv("REFLUX_SCREEN_BY_HOST")?.let(::File)?.also { it.mkdirs() }
     private val kept: File? = System.getenv("REFLUX_OVER_VIDEO")?.let(::File)?.also { it.mkdirs() }
 
     private fun screen(name: String): BufferedImage {
         Thread.sleep(700)
+        host?.let { folder ->
+            File(folder, "$name.ask").writeText("")
+            val done = File(folder, "$name.png.done")
+            val until = System.currentTimeMillis() + 60_000
+            while (!done.exists() && System.currentTimeMillis() < until) Thread.sleep(100)
+            check(done.exists()) { "the host did not read the screen" }
+            return ImageIO.read(File(folder, "$name.png"))
+        }
         val file = kept?.let { File(it, "$name.png") } ?: File.createTempFile("reflux-screen", ".png").also { it.deleteOnExit() }
         val process = ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "x11grab", "-draw_mouse", "0", "-i", System.getenv("DISPLAY"), "-frames:v", "1", "-update", "1", file.path)
             .redirectErrorStream(true).start()
@@ -42,20 +52,72 @@ class LinuxOverVideoWindowTest {
     /** The film's colour, as decoded: magenta, which the interface has nowhere. */
     private fun BufferedImage.film(x: Int, y: Int): Boolean = getRGB(x, y).let { c -> (c shr 16 and 255) > 150 && (c shr 8 and 255) < 90 && (c and 255) > 150 }
 
-    private fun film(output: Path) {
+    private fun film(output: Path, picture: String = "color=c=magenta:size=1280x720:rate=10:duration=300") {
         output.parent.createDirectories()
         val process = ProcessBuilder(
-            "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=magenta:size=1280x720:rate=10:duration=300", "-f", "lavfi", "-i", "anullsrc=duration=300",
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", picture, "-f", "lavfi", "-i", "anullsrc=duration=300",
             "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", output.toString(),
         ).redirectErrorStream(true).start()
         val log = process.inputStream.bufferedReader().readText()
         check(process.waitFor(120, TimeUnit.SECONDS) && process.exitValue() == 0) { "ffmpeg failed: $log" }
     }
 
+    /**
+     * B2-003: how sharp the picture is, by its edges. White and black bars, each edge of them in the file one pixel wide: on the
+     * screen, at whatever size the picture is drawn, a step from a tenth to nine tenths of the way between them takes no more
+     * pixels than the picture's own enlargement gives, and one window holds picture and controls.
+     */
+    @Test
+    fun thePictureIsSharp() {
+        assumeTrue("window tests not requested", windowTestsRequested)
+        assumeTrue("a Linux virtual display only", SHAPED_VIDEO && (System.getenv("DISPLAY") == ":99" || host != null))
+        assumeTrue("libmpv and ffmpeg are needed", needs("libmpv and ffmpeg", SampleMedia.available))
+        val root = Files.createTempDirectory("reflux-sharp")
+        film(root.resolve("Media/Bars (2020)/Bars.2020.mkv"), "color=c=black:size=1280x720:rate=10:duration=300,geq=lum='if(mod(floor(X/64),2),235,16)':cb=128:cr=128")
+        val environment = DesktopEnvironment(root.resolve("data"))
+        environment.addLocalFolder(root.resolve("Media"))
+        runBlocking { environment.pipeline.refresh() }
+        val shell = Shell(environment)
+        try {
+            shell.awaitShown("Recently Added")
+            shell.click("Bars, 2020")
+            shell.awaitShown("Version")
+            shell.click("Play")
+            shell.await("playback") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true }
+            Thread.sleep(5_000)
+            val image = screen("bars")
+            val origin = shell.ui { shell.window.contentPane.locationOnScreen }
+            val size = shell.ui { shell.window.contentPane.size }
+            val scale = shell.ui { shell.window.graphicsConfiguration.defaultTransform.scaleX }
+            val y = ((origin.y + size.height / 2) * scale).roundToInt()
+            val row = (((origin.x + 4) * scale).roundToInt() until ((origin.x + size.width - 4) * scale).roundToInt().coerceAtMost(image.width)).map { image.getRGB(it, y) and 255 }
+            // Each change from one bar to the next: how many pixels lie between a tenth and nine tenths of the way.
+            val widths = ArrayList<Int>()
+            var between = 0
+            var side = row.first() > 127
+            for (v in row) {
+                if (v in 40..215) between++
+                else {
+                    if ((v > 127) != side) { widths += between; side = v > 127 }
+                    between = 0
+                }
+            }
+            val enlarged = minOf(size.width * scale / 1280.0, size.height * scale / 720.0)
+            println("over the picture: ${if (shell.integratedPicture != null) "integrated" else "fallback"} renderer, bars' edges $widths px wide, the picture drawn ${"%.2f".format(enlarged)} times its size")
+            assertTrue(widths.size >= 15, "the bars are there: $widths")
+            assertTrue(widths.max() <= 2 + enlarged.roundToInt(), "every edge is sharp: $widths at ${"%.2f".format(enlarged)}")
+            shell.ui { shell.app.playback?.close() }
+            shell.await("the player to be gone") { shell.app.playback == null }
+        } finally {
+            shell.close()
+            root.toFile().deleteRecursively()
+        }
+    }
+
     @Test
     fun whatIsOverThePictureIsSeenAndItsCornersAreRound() {
         assumeTrue("window tests not requested", windowTestsRequested)
-        assumeTrue("a Linux virtual display only", SHAPED_VIDEO && System.getenv("DISPLAY") == ":99")
+        assumeTrue("a Linux virtual display only", SHAPED_VIDEO && (System.getenv("DISPLAY") == ":99" || host != null))
         assumeTrue("libmpv and ffmpeg are needed", needs("libmpv and ffmpeg", SampleMedia.available))
         val root = Files.createTempDirectory("reflux-over-video")
         film(root.resolve("Media/One Colour (2020)/One.Colour.2020.mkv"))
@@ -121,7 +183,8 @@ class LinuxOverVideoWindowTest {
                 // The straight edges are the film's, so it is the corners and not the whole that is drawn smaller.
                 assertEquals(listOf(true, true, true, true), listOf(image.film((l + r) / 2, t + 1), image.film((l + r) / 2, b - 1), image.film(l + 1, (t + b) / 2), image.film(r - 1, (t + b) / 2)), "the edges at $dock")
             }
-            runCatching { shell.app.playback?.close() }
+            shell.ui { shell.app.playback?.close() }
+            shell.await("the player to be gone") { shell.app.playback == null }
         } finally {
             shell.close()
             root.toFile().deleteRecursively()
