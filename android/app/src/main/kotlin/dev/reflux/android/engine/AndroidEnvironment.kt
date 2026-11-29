@@ -203,6 +203,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
         metadata = metadata,
         language = language,
         prefetchArtwork = { locators -> artwork.prefetch(locators, registry::resolve) },
+        report = { problem, cause -> report(problem, cause) },
     )
 
     private val capabilitySource by lazy { AndroidCapabilitySource(application) }

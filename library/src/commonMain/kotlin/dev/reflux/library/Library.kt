@@ -57,7 +57,10 @@ import dev.reflux.library.db.RefluxDatabase
 import dev.reflux.library.db.Watch_state
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.toList
 
 /**
@@ -159,8 +162,26 @@ class Library(
     /** Records a reachability check, e.g. on start-up or when a drive is plugged in. */
     suspend fun refreshAvailability(source: MediaSource): Availability {
         val availability = source.availability()
-        queries.setSourceAvailability(availability.name, now(), source.descriptor.id.value)
+        recordAvailability(source.descriptor.id, availability)
         return availability
+    }
+
+    /** Whether sources are there, told when it changes: a change of it alone writes no work and no copy ([changes]). */
+    private val availabilityChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    internal fun recordAvailability(id: SourceId, availability: Availability) {
+        val before = queries.sourceById(id.value).executeAsOneOrNull()?.availability
+        queries.setSourceAvailability(availability.name, now(), id.value)
+        if (before != availability.name) availabilityChanges.tryEmit(Unit)
+    }
+
+    /**
+     * Forgets that sources were away when Reflux last ran, as it starts: none has been asked yet this time, and one not
+     * asked yet is not away (B2-016). What each is now is known with its first check. One that wants signing in to still does.
+     */
+    fun forgetUnavailable() {
+        queries.forgetUnavailableSources()
+        availabilityChanges.tryEmit(Unit)
     }
 
     // Scanning -----------------------------------------------------------------------------------
@@ -187,9 +208,12 @@ class Library(
             }.also { syncDownloads() } // copies follow the works their origins belong to
         } catch (_: SourceSignInRequiredException) {
             queries.setSourceSignInRequired(id.value)
+            availabilityChanges.tryEmit(Unit)
             ScanReport(id, ScanReport.Status.UNAVAILABLE)
         } catch (_: SourceUnavailableException) {
-            queries.setSourceAvailability(Availability.UNAVAILABLE.name, now(), id.value)
+            // One request that was not answered (a long list from a server that has just woken) is not the source being away:
+            // it is asked again, and says so itself (B2-016). What was not read is read later (LibraryPipeline).
+            refreshAvailability(source)
             ScanReport(id, ScanReport.Status.UNAVAILABLE)
         }
     }
@@ -242,7 +266,7 @@ class Library(
 
     /** An empty listing from a source Reflux knows media on is treated as a disconnection, never a deletion. */
     private fun keepEmpty(id: SourceId): ScanReport {
-        queries.setSourceAvailability(Availability.UNAVAILABLE.name, now(), id.value)
+        recordAvailability(id, Availability.UNAVAILABLE)
         return ScanReport(id, ScanReport.Status.EMPTY_KEPT)
     }
 
@@ -551,8 +575,8 @@ class Library(
     fun lowConfidence(): List<VersionInfo> =
         queries.lowConfidenceVersions(WEAK_CONFIDENCE).executeAsList().mapNotNull { version(VersionId(it.id)) }
 
-    /** Emits whenever library contents change, so UIs can refresh. */
-    fun changes(): Flow<Unit> = queries.anyPlayables().asFlow().map { }
+    /** Emits whenever library contents change, or whether a source is there does, so UIs can refresh. */
+    fun changes(): Flow<Unit> = merge(queries.anyPlayables().asFlow().map { }, availabilityChanges)
 
     // Watch state and favorites --------------------------------------------------------------------
 

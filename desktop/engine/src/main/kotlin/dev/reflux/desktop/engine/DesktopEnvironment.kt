@@ -173,6 +173,7 @@ class DesktopEnvironment(
         metadata = metadata,
         language = language,
         prefetchArtwork = { locators -> artwork.prefetch(locators, registry::resolve) },
+        report = { problem, cause -> diagnostics.record(problem, cause) },
     )
 
     fun source(id: SourceId): MediaSource? = registry.resolve(id)

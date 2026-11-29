@@ -402,6 +402,9 @@ SELECT * FROM source WHERE profile_id = ? ORDER BY added_at, id;
 markSourceScanned:
 UPDATE source SET availability = 'AVAILABLE', sign_in_required = 0, last_scan_at = :now, last_available_at = :now WHERE id = :id;
 
+forgetUnavailableSources:
+UPDATE source SET availability = 'UNKNOWN' WHERE availability = 'UNAVAILABLE' AND sign_in_required = 0;
+
 setSourceSignInRequired:
 UPDATE source SET availability = 'UNAVAILABLE', sign_in_required = 1 WHERE id = :id;
 
