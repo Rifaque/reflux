@@ -14,6 +14,8 @@ import java.awt.event.HierarchyEvent
 import java.awt.event.HierarchyListener
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * The video surface's shape on Linux (B-084, CACHY-002): the player is one window, its controls drawn by the toolkit beneath
@@ -33,6 +35,7 @@ import kotlin.math.floor
  */
 internal class LinuxVideoShape(private val canvas: Canvas) : AutoCloseable {
     private var holes: List<Rect> = emptyList()
+    private var radius = 0f
     private var surface: Rect? = null
     private var display: Pointer? = null
     private var lastCut: List<IntBox>? = null
@@ -59,10 +62,12 @@ internal class LinuxVideoShape(private val canvas: Canvas) : AutoCloseable {
 
     /**
      * What is drawn over the picture ([cutouts]) and where the surface is ([surfaceBounds]), both in the window's pixels as the
-     * toolkit lays them out. Called on the UI thread whenever either changes.
+     * toolkit lays them out, and the picture's corner radius there ([cornerRadius], in those pixels: the dock's; 0 across the
+     * whole window). Called on the UI thread whenever one changes.
      */
-    fun update(cutouts: List<Rect>, surfaceBounds: Rect?) {
+    fun update(cutouts: List<Rect>, surfaceBounds: Rect?, cornerRadius: Float = 0f) {
         holes = cutouts
+        radius = cornerRadius
         surface = surfaceBounds
         apply()
     }
@@ -84,7 +89,7 @@ internal class LinuxVideoShape(private val canvas: Canvas) : AutoCloseable {
             val scale = canvas.graphicsConfiguration?.defaultTransform?.scaleX ?: 1.0
             val width = (canvas.width * scale).toInt()
             val height = (canvas.height * scale).toInt()
-            val cut = videoHoles(width, height, bounds, holes)
+            val cut = videoHoles(width, height, bounds, holes) + cornerHoles(width, height, radius * width / bounds.width)
             val whole = XRectangle.array(listOf(IntBox(0, 0, width, height)))
             x11.ext.XShapeCombineRectangles(connection, window, SHAPE_BOUNDING, 0, 0, whole, 1, SHAPE_SET, UNSORTED)
             if (cut.isNotEmpty()) x11.ext.XShapeCombineRectangles(connection, window, SHAPE_BOUNDING, 0, 0, XRectangle.array(cut), cut.size, SHAPE_SUBTRACT, UNSORTED)
@@ -157,6 +162,22 @@ internal fun videoHoles(width: Int, height: Int, surface: Rect, cutouts: List<Re
         val right = ceil((cutout.right - surface.left) * sx).toInt().coerceIn(0, width)
         val bottom = ceil((cutout.bottom - surface.top) * sy).toInt().coerceIn(0, height)
         if (right > left && bottom > top) IntBox(left, top, right - left, bottom - top) else null
+    }
+}
+
+/**
+ * What to cut from the corners of a surface of [width] x [height] device pixels so that it is rounded to [radius] (B-100): a row
+ * of pixels at a time, each as far in as the curve is at the middle of the row. A shape's edge is hard; the rim drawn beneath, over
+ * the same curve, is what the eye sees of it. Nothing without a radius, and never more than half the shorter side.
+ */
+internal fun cornerHoles(width: Int, height: Int, radius: Float): List<IntBox> {
+    val r = radius.coerceAtMost(minOf(width, height) / 2f)
+    if (r < 1f) return emptyList()
+    return (0 until ceil(r).toInt()).flatMap { y ->
+        val fromCentre = r - (y + 0.5f)
+        val inset = (r - sqrt((r * r - fromCentre * fromCentre).coerceAtLeast(0f))).roundToInt()
+        if (inset <= 0) return@flatMap emptyList()
+        listOf(y, height - 1 - y).flatMap { row -> listOf(IntBox(0, row, inset, 1), IntBox(width - inset, row, inset, 1)) }
     }
 }
 
