@@ -954,12 +954,14 @@ class PlaybackSession internal constructor(
         if (app.platform.fullscreen != wasFullscreen) app.platform.requestFullscreen(wasFullscreen)
         val pending = reporter
         val stream = current
+        val played = itemId
         val release = app.scope.launch(start = CoroutineStart.LAZY) {
             try {
                 pending?.flush()
                 app.invalidate()
                 (stream?.source as? NegotiatingSource)?.let { withContext(app.background) { it.release(stream.version.version.location.path) } }
             } finally {
+                played?.let(app.library::playbackEnded)
                 try {
                     app.platform.releasePlayer(player)
                 } catch (e: CancellationException) {

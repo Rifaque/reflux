@@ -112,8 +112,11 @@ internal data class PendingSourceUpdate(val path: String, val update: SourceUpda
 /**
  * Tells a source what changed in Reflux while the two were out of step: what was watched or marked on
  * another copy, or while the source was away. What cannot be delivered stays pending for the next scan.
+ *
+ * [settledAt] is when the updates were worked out, and what they are marked with: telling a slow source takes a while, and
+ * what the viewer does meanwhile is not in what it was told.
  */
-internal suspend fun Library.deliver(source: MediaSource, updates: List<PendingSourceUpdate>, profile: ProfileId?) {
+internal suspend fun Library.deliver(source: MediaSource, updates: List<PendingSourceUpdate>, profile: ProfileId?, settledAt: Long) {
     val syncing = source as? WatchStateSyncSource ?: return
     profile ?: return
     for ((path, update) in updates) {
@@ -121,7 +124,10 @@ internal suspend fun Library.deliver(source: MediaSource, updates: List<PendingS
             update.played?.let { syncing.setPlayed(path, it) }
             update.positionMs?.let { syncing.updatePosition(path, it) }
         }
-        if (delivered) queries.markWatchSyncReconciled(now(), profile.value, source.descriptor.id.value, path)
+        if (delivered) {
+            told.update { it + (Triple(profile, source.descriptor.id, path) to update) }
+            queries.markWatchSyncReconciled(settledAt, profile.value, source.descriptor.id.value, path)
+        }
     }
 }
 

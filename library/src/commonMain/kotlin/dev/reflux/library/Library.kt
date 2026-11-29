@@ -44,6 +44,7 @@ import dev.reflux.core.source.SourceUnavailableException
 import dev.reflux.core.source.SourceSignInRequiredException
 import dev.reflux.core.source.SectionedSource
 import dev.reflux.core.source.CopyUserState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -66,6 +67,7 @@ import dev.reflux.library.db.Item
 import dev.reflux.library.db.RefluxDatabase
 import dev.reflux.library.db.Watch_state
 import kotlin.concurrent.Volatile
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -203,9 +205,9 @@ class Library(
 
     /**
      * Sources that were away when Reflux last ran and have not been heard of this time. They are not said to be away
-     * ([forgetUnavailable]), but a copy that is known to be there is not set behind one of theirs ([selectVersion]).
+     * ([forgetUnavailable]), but Play takes a copy that is known to be there before one of theirs ([planPlayback]).
      */
-    private val awayBefore = MutableStateFlow(emptySet<SourceId>())
+    internal val awayBefore = MutableStateFlow(emptySet<SourceId>())
 
     // Scanning -----------------------------------------------------------------------------------
 
@@ -223,8 +225,10 @@ class Library(
             when (source) {
                 is CatalogSource -> {
                     val asked = now()
-                    val (report, updates) = scanCatalog(id, source.catalog().toList(), source as? WatchStateSyncSource, asked)
-                    deliver(source, updates.second, updates.first)
+                    val entries = source.catalog().toList()
+                    val settled = now()
+                    val (report, updates) = scanCatalog(id, entries, source as? WatchStateSyncSource, asked)
+                    deliver(source, updates.second, updates.first, settled)
                     report
                 }
                 is FileEnumeratingSource -> scanFiles(id, source.files().toList())
@@ -302,14 +306,25 @@ class Library(
      *
      * [asked] is when the source was asked for this. A scan of a large library is minutes between asking and writing, and what
      * was watched meanwhile may have been settled by another answer: one asked for before that is older than what is known, not
-     * news, and changes nothing. (A moment of settling that is still to come is a clock that was set back, and says nothing.)
+     * news, and changes nothing; nor does one asked for before the viewer's last change here, which it cannot know of. (A moment
+     * that is still to come is another clock's, or one before a clock was set back, and says nothing.)
      */
     private fun reconcile(profile: ProfileId, version: MediaVersion, state: SourceUserState, syncing: WatchStateSyncSource?, clearedAt: Long?, asked: Long): SourceUpdate? {
         val location = version.location
         val baseline = queries.watchSyncOf(profile.value, location.sourceId.value, location.path).executeAsOneOrNull()
             ?.let { SyncBaseline(it.played != 0L, it.position_ms, it.last_played_at, it.reconciled_at) }
-        if (baseline != null && asked < baseline.reconciledAtEpochMs && baseline.reconciledAtEpochMs <= now()) return null
-        val outcome = WatchReconciler.reconcile(version.itemId, watchState(version.itemId, profile), state, baseline, version, now(), syncing?.marksPlayedPast, clearedAt, syncing?.keepsPositionsFrom)
+        val local = watchState(version.itemId, profile)
+        val known = listOfNotNull(baseline?.reconciledAtEpochMs, local?.let(WatchRules::changedAt)).filter { it <= now() }.maxOrNull()
+        if (known != null && asked < known) return null
+        // What the source was told, heard back: it dates it itself, when it gets to it, which can be after the viewer went on.
+        val key = Triple(profile, location.sourceId, location.path)
+        val echo = told.value[key]?.let { update ->
+            (update.played == null || update.played == state.played) &&
+                (update.positionMs == null || abs(update.positionMs!! - state.positionMs) < WatchReconciler.POSITION_TOLERANCE_MS)
+        } == true
+        if (echo) told.update { it - key }
+        val weighed = if (echo) baseline?.copy(played = state.played, positionMs = state.positionMs, lastPlayedAtEpochMs = state.lastPlayedAtEpochMs) else baseline
+        val outcome = WatchReconciler.reconcile(version.itemId, local, state, weighed, version, now(), syncing?.marksPlayedPast, clearedAt, syncing?.keepsPositionsFrom)
         outcome.state?.let { saveWatchState(it, profile) }
         val seen = outcome.baseline
         queries.upsertWatchSync(profile.value, location.sourceId.value, location.path, seen.played.toLong(), seen.positionMs, seen.lastPlayedAtEpochMs, seen.reconciledAtEpochMs)
@@ -325,13 +340,21 @@ class Library(
     suspend fun refreshWatchState(source: MediaSource) {
         val syncing = source as? WatchStateSyncSource ?: return
         val asked = now()
-        val (profile, updates) = settle(syncing, syncing.recentUserStates(), asked)
+        val recent = syncing.recentUserStates()
+        val settled = now()
+        val (profile, updates) = settle(syncing, recent, asked)
         // What is playing here, from this source or from any other copy, is told when it stops, not at every check.
-        deliver(syncing, updates.filter { it.itemId !in underway.value }, profile)
+        deliver(syncing, updates.filter { it.itemId !in underway.value }, profile, settled)
     }
 
     /** Works playing here, whatever they play from ([SyncingWatchReporter]). */
     internal val underway = MutableStateFlow(emptySet<MediaId>())
+
+    /** What sources were told ([deliver]) and have not yet been heard to say. */
+    internal val told = MutableStateFlow(emptyMap<Triple<ProfileId, SourceId, String>, SourceUpdate>())
+
+    /** The player has let [itemId] go, however its playback ended. */
+    fun playbackEnded(itemId: MediaId) = underway.update { it - itemId }
 
     /**
      * As [refreshWatchState], for the copies of one work, before it is played: continued where the viewer is, not where they
@@ -357,7 +380,13 @@ class Library(
             for ((syncing, path, answer) in answers) {
                 // Where there is no answer, what Reflux knows already is what it goes by.
                 val state = (if (answer.isCompleted) answer.await() else null) ?: continue
-                settle(syncing, listOf(CopyUserState(path, state)), asked)
+                try {
+                    settle(syncing, listOf(CopyUserState(path, state)), asked)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Nor is what cannot be written down a reason not to play.
+                }
             }
         } finally {
             beside.cancel()
@@ -562,12 +591,7 @@ class Library(
         sourceCapabilities: (SourceId) -> Set<SourceCapability> = { emptySet() },
         scope: LibraryScope = LibraryScope.Unified,
     ): VersionSelection {
-        val copies = versions(itemId, scope).let { all ->
-            // Away when last heard of and not heard of since: behind a copy that is there, as far as anyone knows.
-            if (all.none { it.availability == Availability.AVAILABLE }) all
-            else all.map { if (it.availability == Availability.UNKNOWN && it.version.location.sourceId in awayBefore.value) it.copy(availability = Availability.UNAVAILABLE) else it }
-        }
-        val candidates = copies.map { VersionCandidate(it.version, it.availability, it.locality, sourceCapabilities(it.version.location.sourceId)) }
+        val candidates = versions(itemId, scope).map { VersionCandidate(it.version, it.availability, it.locality, sourceCapabilities(it.version.location.sourceId)) }
         val pinned = queries.preferredVersion(activeProfile().value, itemId.value).executeAsOneOrNull()?.let(::VersionId)
         // A copy on the device is the version it was made from: pinning one is honored by the other, so
         // a pinned version that was downloaded plays from the device rather than being streamed again.

@@ -268,6 +268,65 @@ class WatchRefreshTest {
         assertEquals(true, library.watchState(film("a"))?.completed)
     }
 
+    /** A server slow to be told: what the viewer does while it is told is not in what it heard. */
+    @Test
+    fun whatIsWatchedWhileAServerIsToldIsStillToldAfterwards() = runTest {
+        pipeline.refresh()
+        server.elsewhere("a", 600_000, clock + 1)
+        clock += 60_000
+        library.refreshWatchState(server)
+        clock += 60_000
+        library.stopped(film("a"), 1_800_000, 7_200_000)
+        server.telling = {
+            // Stopped again, further on, as the server is being told of the first.
+            clock += 5_000
+            library.stopped(film("a"), 3_000_000, 7_200_000)
+            clock += 5_000
+            server.telling = {}
+        }
+        library.refreshWatchState(server)
+        clock += 30_000
+        server.elsewhere("a", 1_800_000, clock - 30_000)
+        library.refreshWatchState(server)
+        assertEquals(3_000_000, position("a"))
+        assertEquals(listOf("position ${server.path("a")} 1800000", "position ${server.path("a")} 3000000"), server.told)
+    }
+
+    /** With the server's clock hours ahead, its older answer is dated later than what the viewer did since: it is still older. */
+    @Test
+    fun anOlderAnswerDatedLaterIsStillOlder() = runTest {
+        server.elsewhere("a", 600_000, clock - 60_000)
+        pipeline.refresh()
+        clock += 60_000
+        server.elsewhere("a", 660_000, clock + 3 * 3_600_000)
+        val rest = kotlinx.coroutines.CompletableDeferred<Unit>()
+        server.listing = { rest.await() }
+        val scanning = launch { pipeline.refresh() }
+        runCurrent()
+        clock += 60_000
+        library.stopped(film("a"), 3_000_000, 7_200_000)
+        clock += 1_000
+        rest.complete(Unit)
+        scanning.join()
+        assertEquals(3_000_000, position("a"))
+    }
+
+    /** What the player has let go is told again, however its playback ended. */
+    @Test
+    fun aPlaybackThatEndedWithoutAStopKeepsNothingFromTheServer() = runTest {
+        pipeline.refresh()
+        server.elsewhere("a", 600_000, clock + 1)
+        clock += 60_000
+        library.refreshWatchState(server)
+        clock += 60_000
+        SyncingWatchReporter(library, library.versions(film("a")).single().version, null, backgroundScope).progress(film("a"), 900_000, 7_200_000)
+        library.refreshWatchState(server)
+        assertEquals(emptyList(), server.told)
+        library.playbackEnded(film("a"))
+        library.refreshWatchState(server)
+        assertEquals(listOf("position ${server.path("a")} 900000"), server.told)
+    }
+
     /** A clock set back leaves settling moments in its future: answers are still heard. */
     @Test
     fun aClockThatWasSetBackDoesNotMakeEveryAnswerOld() = runTest {
@@ -360,6 +419,11 @@ class WatchRefreshTest {
         library.forgetUnavailable()
         assertEquals(Availability.UNKNOWN, library.source(server.descriptor.id)?.availability)
         assertEquals(other.descriptor.id, assertNotNull(library.planPlayback(film("a"), device, sources)).version.version.location.sourceId)
+        // Pages do not say it is away, and a copy asked for by name is tried.
+        val selection = library.selectVersion(film("a"), device)
+        assertTrue(selection.ranked.all { it.playable }, "shown as away: ${selection.ranked.map { it.candidate.availability }}")
+        val chosen = library.versions(film("a")).single { it.version.location.sourceId == server.descriptor.id }.version.id
+        assertEquals(server.descriptor.id, assertNotNull(library.planPlayback(film("a"), device, sources, versionId = chosen)).version.version.location.sourceId)
         library.recordAvailability(server.descriptor.id, Availability.AVAILABLE)
         assertEquals(server.descriptor.id, assertNotNull(library.planPlayback(film("a"), device, sources)).version.version.location.sourceId, "and once heard of, the better copy")
     }
