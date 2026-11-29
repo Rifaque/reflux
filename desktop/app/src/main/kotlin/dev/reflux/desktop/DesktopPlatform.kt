@@ -166,7 +166,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         if (LINUX && gl?.available == true && System.getenv("REFLUX_NATIVE_VIDEO_WINDOW") == null) {
             val info = window?.let(SkikoGl::renderInfo)
             val hwdec = System.getenv("REFLUX_RENDER_HWDEC") ?: renderedHwdec(info)
-            val player = withContext(Dispatchers.IO) { environment.createPlayer(RENDERED_OPTIONS + ("hwdec" to hwdec)) }
+            val player = withContext(Dispatchers.IO) { environment.createPlayer(RENDERED_OPTIONS + ("hwdec" to hwdec) + listOfNotNull(drawingNode(info)?.let { "vaapi-device" to it })) }
             val engine = player as? dev.reflux.playback.mpv.MpvPlayer
             // The picture's canvas is composed while glPlaying, and the render context is made in its first draw, before the
             // engine is given anything to play (LinuxGlVideo.attach).
@@ -289,6 +289,31 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
          */
         internal fun renderedHwdec(info: String?): String =
             if (info?.contains("NVIDIA", ignoreCase = true) == true) "auto-safe" else "vaapi-copy,auto-copy-safe"
+
+        /**
+         * The render node of the GPU Skiko draws with ([info]), for libmpv to decode on (B-104): left to itself, libmpv's VA-API
+         * opens the first node, which on a laptop whose discrete GPU has it is the GPU that does not draw, and fails there, so
+         * that decoding went to the discrete GPU and woke it. Null, for libmpv's own choice as before, where it is not certain:
+         * the vendor unknown or NVIDIA's (no VA-API), no node of it, or more than one.
+         */
+        internal fun drawingNode(info: String?, drm: java.io.File = java.io.File("/sys/class/drm")): String? {
+            val drawn = info?.lineSequence()?.firstOrNull { it.startsWith("Vendor:") }?.lowercase() ?: return null
+            val vendor = when {
+                "intel" in drawn -> "0x8086"
+                "amd" in drawn || "ati technologies" in drawn -> "0x1002"
+                // Mesa's own name for the vendor of some drivers: the model says whose GPU it is.
+                "mesa" in drawn -> when {
+                    info.contains("Intel", ignoreCase = true) -> "0x8086"
+                    info.contains("AMD", ignoreCase = true) || info.contains("Radeon", ignoreCase = true) -> "0x1002"
+                    else -> return null
+                }
+                else -> return null
+            }
+            val nodes = drm.listFiles { file -> file.name.startsWith("renderD") }.orEmpty().filter { node ->
+                runCatching { node.resolve("device/vendor").readText().trim() }.getOrNull().equals(vendor, ignoreCase = true)
+            }
+            return nodes.singleOrNull()?.let { "/dev/dri/${it.name}" }
+        }
 
         /** mpv's X11 GPU contexts, in order: EGL, then GLX, then Vulkan. */
         const val X11_CONTEXTS = "x11egl,x11,x11vk"
