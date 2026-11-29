@@ -161,7 +161,7 @@ class JellyfinSourceTest {
         source.reportProgress("items/m1/sources/s1", 70_000, paused = true)
         source.reportStopped("items/m1/sources/s1", 80_000)
         source.setPlayed("items/m1/sources/s1", true)
-        val posts = requests.filter { "PlaybackInfo" !in it.url }.map { it.method + " " + it.url.removePrefix("https://jf.example.com/") }
+        val posts = requests.filter { "PlaybackInfo" !in it.url && it.method == "POST" }.map { it.method + " " + it.url.removePrefix("https://jf.example.com/") }
         assertEquals(
             listOf("POST Sessions/Playing", "POST Sessions/Playing/Progress", "POST Sessions/Playing/Stopped", "POST UserPlayedItems/m1?userId=u1"),
             posts,
@@ -181,7 +181,7 @@ class JellyfinSourceTest {
         source.updatePosition(path, 65_000)
         source.reportProgress(path, 70_000, paused = false)
         source.reportStopped(path, 80_000)
-        val posts = requests.filter { "PlaybackInfo" !in it.url }.map { it.method + " " + it.url.removePrefix("https://jf.example.com/") }
+        val posts = requests.filter { "PlaybackInfo" !in it.url && it.method == "POST" }.map { it.method + " " + it.url.removePrefix("https://jf.example.com/") }
         assertEquals(
             listOf("POST Sessions/Playing/Stopped", "POST Sessions/Playing", "POST Sessions/Playing/Progress", "POST Sessions/Playing/Progress", "POST Sessions/Playing/Stopped"),
             posts,

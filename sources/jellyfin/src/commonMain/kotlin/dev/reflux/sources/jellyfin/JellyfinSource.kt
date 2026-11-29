@@ -221,6 +221,9 @@ class JellyfinSource(
      */
     override val marksPlayedPast: Double = 0.90
 
+    /** The server's "minimum resume percentage", 5% unless an administrator changed it: an earlier report's position is not kept. */
+    override val keepsPositionsFrom: Double = 0.05
+
     override suspend fun reportProgress(path: String, positionMs: Long, paused: Boolean) {
         val (itemId, sourceId) = versionIds(path) ?: return
         if (path !in startedSessions.getAndUpdate { it + path }) {
@@ -238,6 +241,24 @@ class JellyfinSource(
         api.post("Sessions/Playing/Stopped", body)
         // A position brought up to date has nothing to do with a stream being opened for that file.
         if (open) release(path)
+        keepEarly(itemId, positionMs)
+    }
+
+    /**
+     * A stop too early for the server to keep (before its minimum resume percentage: five minutes of a long film) leaves it
+     * with no position at all, and another device at the beginning (B2-004). The user's own record is then set as it is, which
+     * the server takes for what it is told. Only where the stop left nothing; a server that cannot (before 10.9) is left so.
+     */
+    private suspend fun keepEarly(itemId: String, positionMs: Long) {
+        if (positionMs < MIN_KEPT_MS) return
+        try {
+            val stored = api.get("Items", mapOf("userId" to credentials.userId, "ids" to itemId, "EnableUserData" to "true")).obj()
+                ?.array("Items")?.firstOrNull()?.obj("UserData")?.let(::userState) ?: return
+            if (stored.played || stored.positionMs > 0) return
+            api.post("UserItems/$itemId/UserData", JsonObject(mapOf("PlaybackPositionTicks" to JsonPrimitive(positionMs * TICKS_PER_MS))), mapOf("userId" to credentials.userId))
+        } catch (e: JellyfinException) {
+            // The stop itself was told.
+        }
     }
 
     /**
@@ -750,6 +771,9 @@ class JellyfinSource(
 
         /** How many of the works watched last are asked about: more than anyone watches between two askings. */
         private const val RECENT_STATES = 30
+
+        /** The earliest place worth continuing from, as Reflux's own (`WatchRules.MIN_RESUME_MS`). */
+        private const val MIN_KEPT_MS = 60_000L
 
         /** What a Jellyfin server can do, each seen live (docs/product/PLAYBACK.md, section 3). Reflux does not ask for any of it yet. */
         private val SERVER_CONVERSIONS = setOf(

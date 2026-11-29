@@ -171,6 +171,9 @@ class JellyfinTwoInstallationsLiveTest {
             a.environment.pipeline.refresh()
             watch(a, film.path, 5 * MINUTE)
             note("five minutes of ${film.stream.durationMs!! / MINUTE} min (${"%.1f".format(500.0 * MINUTE / film.stream.durationMs!!)} %): A has ${a.position(film.path)}, the server stores ${onServer(film.path).positionMs}")
+            expect("five minutes are kept on the server", near(onServer(film.path).positionMs, 5 * MINUTE))
+            b.library.refreshWatchState(b.source)
+            expect("five minutes: B has them (${b.position(film.path)})", near(b.position(film.path), 5 * MINUTE))
             // What the server would not keep is not lost where it was watched.
             a.environment.pipeline.refresh()
             a.library.refreshWatchState(a.source)

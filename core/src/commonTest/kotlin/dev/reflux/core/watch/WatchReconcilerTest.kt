@@ -120,6 +120,22 @@ class WatchReconcilerTest {
         assertNull(forgotten.update)
     }
 
+    /** B2-004: five minutes of a long film told to a server that keeps nothing so early, and dates its nothing after Reflux's own. */
+    @Test
+    fun aSourceThatKeepsNoPositionSoEarlyDoesNotEraseIt() {
+        val running = onServer.stream.durationMs!!
+        val minutes = running / 60_000 / 25 // four per cent in
+        val mine = watched(onServer, minutes, at = 2_000)
+        for (baseline in listOf(null, baselineOf(source(), reconciledAt = 1_000), baselineOf(source(), reconciledAt = 2_500))) {
+            val outcome = WatchReconciler.reconcile(mine.itemId, mine, source(at = 2_400), baseline, onServer, 3_000, keepsFrom = 0.05)
+            assertEquals(SyncDecision.REFLUX_KEPT, outcome.decision)
+            assertNull(outcome.state)
+        }
+        // Further in than that, the server's going back to the beginning is news as ever.
+        val further = watched(onServer, minutes * 10, at = 2_000)
+        assertEquals(0, WatchReconciler.reconcile(further.itemId, further, source(at = 2_400), baselineOf(source(minutes = minutes * 10), 1_000), onServer, 3_000, keepsFrom = 0.05).state?.positionMs)
+    }
+
     @Test
     fun whenBothMovedTheLaterOneIsWhereTheViewerIs() {
         val before = source(minutes = 10, at = 500)
