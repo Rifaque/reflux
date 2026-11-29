@@ -341,7 +341,7 @@ internal fun runReflux(
                         VideoStage(placement, Modifier.fillMaxSize()) {
                             // Black beneath the picture, as a surface's own backing is: what a hole shows is the controls over
                             // black, never the page under the player.
-                            Box(Modifier.fillMaxSize().background(if (app.videoFrame != VideoFrame.Hidden) Color.Black else Color.Transparent).onGloballyPositioned {
+                            Box(Modifier.fillMaxSize().pictureClip(placement.pictureRadius).background(if (app.videoFrame != VideoFrame.Hidden) Color.Black else Color.Transparent).onGloballyPositioned {
                                 // Unclipped: out of sight the stage puts the picture beyond the window's edge, and the surface goes there too.
                                 val placed = androidx.compose.ui.geometry.Rect(it.positionInWindow(), it.size.toSize())
                                 // B-092: put in this layout pass, with the dock's own surface (MiniPlayerSurface, below), which the same
@@ -381,7 +381,9 @@ internal fun runReflux(
                         // Read here, so that a change of what is drawn over the picture, or of where it is, reshapes the surface.
                         val holes = cutouts.rects
                         val bounds = surfaceBounds
-                        SideEffect { shape.update(holes, bounds) }
+                        // The dock's rounded corners (B-100), in the pixels the window is laid out in.
+                        val radius = with(androidx.compose.ui.platform.LocalDensity.current) { placement.pictureRadius.toPx() }
+                        SideEffect { shape.update(holes, bounds, radius) }
                     }
                 }
             } } }

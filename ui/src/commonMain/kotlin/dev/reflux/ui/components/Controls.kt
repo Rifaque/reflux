@@ -1,5 +1,6 @@
 package dev.reflux.ui.components
 
+import dev.reflux.ui.player.cutsVideo
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.animation.core.animateDpAsState
@@ -412,8 +413,9 @@ private fun HoverLabel(pointer: HoverState, text: String) {
     }
     if (!shown) return
     Popup(popupPositionProvider = AboveOrBelow) {
-        // Nothing for a screen reader to read twice; tagged so tests can see it is there.
-        Box(Modifier.clearAndSetSemantics { testTag = "hover:$text" }.glass(MaterialRole.MODAL, Shapes.small).padding(horizontal = 10.dp, vertical = 5.dp)) {
+        // Nothing for a screen reader to read twice; tagged so tests can see it is there. Over the player's picture it must be
+        // seen as the controls are, where the picture is a native window above them (B2-006).
+        Box(Modifier.cutsVideo().clearAndSetSemantics { testTag = "hover:$text" }.glass(MaterialRole.MODAL, Shapes.small).padding(horizontal = 10.dp, vertical = 5.dp)) {
             Text(text, style = LocalTypography.current.caption, maxLines = 1)
         }
     }
