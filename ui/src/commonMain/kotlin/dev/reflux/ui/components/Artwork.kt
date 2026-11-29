@@ -48,6 +48,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.model.ArtworkLocator
@@ -344,6 +345,8 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
     val interaction = remember { MutableInteractionSource() }
     val density = LocalDensity.current
     var posterHeight by remember { mutableStateOf(width * 1.5f) }
+    val connection = LocalArtworkConnection.current
+    val at = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
     val lifted = liftedBy(interaction, posterHeight)
     // What focus brings into view is the whole card, its words included, and the step they take with the lift (B2-017).
     val reach = with(density) { liftReach(posterHeight, layout.focusScale).toPx() }
@@ -351,9 +354,12 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         Pressable(
             {
                 focusReturn.leaving()
+                // The poster goes with the viewer to the work's own page (F-008).
+                connection?.leaves(card.detailsId, at[0])
                 onClick()
             },
             focusReturn.modifier.semantics { contentDescription = describe(card) }
+                .onPlaced { at[0] = it }
                 .onSizeChanged { posterHeight = with(density) { it.height.toDp() } },
             shape,
             interactionSource = interaction,

@@ -187,10 +187,10 @@ class MotionTest {
     fun televisionMotionIsRestrained() {
         val tv = Motion.profile(FormFactor.TV)
         val desk = Motion.profile(FormFactor.DESKTOP)
-        assertEquals(0f, tv.pageTravel, "a television's pages fade in place")
+        assertEquals(0f, tv.sectionTravelDp, "a television's pages fade in place")
         assertEquals(0f, tv.sheetTravel)
         assertTrue(tv.pageEnter.durationMs < desk.pageEnter.durationMs)
         assertTrue(tv.railExpand.durationMs <= desk.railExpand.durationMs)
-        assertTrue(desk.pageTravel > 0f)
+        assertTrue(desk.sectionTravelDp > 0f)
     }
 }
