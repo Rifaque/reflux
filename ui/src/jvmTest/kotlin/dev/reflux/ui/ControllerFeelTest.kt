@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * What a controller in the hand feels while browsing (F-002; owner's decision 2026-11-19: on by default, subtle): a light
+ * What a controller in the hand feels while browsing (F-002, subtle; off until turned on since F-006, the owner's decision of 2026-11-30): a light
  * tick where focus moves, a confirmation when Select takes effect, a firmer tick at the end of a row. A keyboard pressing
  * the same keys feels nothing, and rumble off is nothing at all.
  */
@@ -27,8 +27,10 @@ class ControllerFeelTest {
     @Test
     fun aControllerFeelsMovesAndChoicesLightly() {
         val pad = RecordingRumble()
-        screen(populated(), FakePlatform().apply { rumble = pad }) { app ->
+        val world = populated().apply { library.setSetting(Haptics.CONTROLLER_RUMBLE, "on") }
+        screen(world, FakePlatform().apply { rumble = pad }) { app ->
             awaitText("Recently Added")
+            await("the choice to be read") { app.haptics.rumbleOn }
             runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
             waitForIdle()
             assertEquals(listOf(tick), pad.pulses, "a move is a light tick")
@@ -51,6 +53,9 @@ class ControllerFeelTest {
         val pad = RecordingRumble()
         screen(populated(), FakePlatform().apply { rumble = pad }) { app ->
             awaitText("Recently Added")
+            runOnIdle { app.setControllerRumble(true) }
+            waitForIdle()
+            pad.pulses.clear()
             onRoot().performKeyInput { pressKey(Key.DirectionDown) }
             waitForIdle()
             onRoot().performKeyInput { pressKey(Key.DirectionDown) }
@@ -62,6 +67,52 @@ class ControllerFeelTest {
             runOnIdle { app.onGamepadButton(GamepadButton.FACE_SOUTH, ControllerFamily.XBOX) }
             waitForIdle()
             assertTrue(pad.pulses.isEmpty(), "rumble off: nothing at all: ${pad.pulses}")
+        }
+    }
+
+    /** F-006: never chosen is off, moving about included, and so is what an earlier version kept as "on" (nothing at all). */
+    @Test
+    fun nothingRumblesUntilItIsTurnedOn() {
+        val pad = RecordingRumble()
+        screen(populated(), FakePlatform().apply { rumble = pad }) { app ->
+            awaitText("Recently Added")
+            repeat(4) {
+                runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                runOnIdle { app.onGamepadButton(GamepadButton.DPAD_RIGHT, ControllerFamily.XBOX) }
+                waitForIdle()
+            }
+            assertTrue(pad.pulses.isEmpty(), "${pad.pulses}")
+            assertTrue(!app.haptics.rumbleOn)
+        }
+    }
+
+    /** F-006: each choice is kept as itself and is there at the next start; one made off before F-006 stays off. */
+    @Test
+    fun theChoiceIsKeptBothWays() {
+        for ((stored, expected) in listOf("on" to true, "off" to false, null to false, "nonsense" to false)) {
+            val world = populated().apply { library.setSetting(Haptics.CONTROLLER_RUMBLE, stored) }
+            screen(world, FakePlatform().apply { rumble = RecordingRumble() }) { app ->
+                awaitText("Recently Added")
+                waitForIdle()
+                await("$stored to be read") { app.haptics.rumbleOn == expected }
+                runOnIdle { app.setControllerRumble(!expected) }
+                await("the choice to be kept") { world.library.setting(Haptics.CONTROLLER_RUMBLE) == if (expected) "off" else "on" }
+            }
+            screen(world, FakePlatform().apply { rumble = RecordingRumble() }) { app ->
+                awaitText("Recently Added")
+                await("the choice to be there at the next start") { app.haptics.rumbleOn == !expected }
+            }
+        }
+    }
+
+    /** A controller whose motors go away, or that has none, is a quiet nothing. */
+    @Test
+    fun aControllerWithoutMotorsIsAQuietNothing() {
+        screen(populated().apply { library.setSetting(Haptics.CONTROLLER_RUMBLE, "on") }, FakePlatform()) { app ->
+            awaitText("Recently Added")
+            await("the choice to be read") { app.haptics.rumbleOn }
+            repeat(6) { runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) } }
+            waitForIdle()
         }
     }
 }

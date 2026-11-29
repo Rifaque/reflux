@@ -165,7 +165,7 @@ Everything felt goes through one gateway (`Haptics`). Its events are `CONFIRM`, 
   - The toolkit's own haptics (text selection) go through the gateway as well.
   - A controller never makes the device vibrate.
 - **Controller rumble:**
-  - **On by default on Windows and Linux** (the owner's requirement, 2026-11-19), and the viewer can turn it off in Settings.
+  - **Off by default** (F-006, the owner's decision of 2026-11-30; on by default from 2026-11-19 until then). The viewer turns it on in Settings, and the choice is kept both ways. A choice never made is off; an earlier version kept "on" as nothing at all, so a viewer who had turned it off and on again has to turn it on once more.
   - Only on a controller with motors: XInput on Windows; on Linux the kernel's force feedback (`FF_RUMBLE` on the controller's event device, where the session may write to it); an `InputDevice` vibrator on Android.
   - Its events: a light tick on each move (`NAVIGATE`, at most every 300 ms), a confirmation when Select takes effect, a firmer tick at a boundary (at most every 450 ms), and an error (a wrong PIN).
   - It stops at once when the controller disconnects, when Reflux is no longer the application in use, when it is turned off, and on close.

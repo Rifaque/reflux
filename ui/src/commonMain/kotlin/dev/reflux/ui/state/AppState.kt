@@ -237,10 +237,11 @@ class AppState(
     init {
         scope.launch { runCatching { read { setting(MEDIA_ATMOSPHERE) } }.getOrNull()?.let { mediaAtmosphere = it == "on" } }
         scope.launch {
-            // Interface haptics are kept only once turned on, rumble only once turned off: an untouched device has the defaults.
+            // Both are off until turned on (F-001, F-006). A rumble choice never made, or made before F-006 as "on" (which was kept as
+            // nothing at all), is off: nothing tells the two apart.
             runCatching { read { setting(Haptics.INTERFACE_HAPTICS) to setting(Haptics.CONTROLLER_RUMBLE) } }.getOrNull()?.let { (device, rumble) ->
                 haptics.interfaceOn = device == "on"
-                haptics.rumbleOn = rumble != "off"
+                haptics.rumbleOn = rumble == "on"
             }
         }
         scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }
@@ -278,8 +279,8 @@ class AppState(
     }
 
     /**
-     * The one way anything is felt (F-001, F-002): interface haptics off until the viewer turns them on, rumble on
-     * until they turn it off, every request checked here.
+     * The one way anything is felt (F-001, F-002): interface haptics and rumble off until the viewer turns them on (F-006),
+     * every request checked here.
      */
     val haptics: Haptics by lazy { Haptics({ platform.deviceHaptics }, { platform.controllerRumble }, { library.currentTime() }) }
 
@@ -321,7 +322,7 @@ class AppState(
     fun setControllerRumble(on: Boolean): Job {
         haptics.rumbleOn = on
         if (on) haptics.controller(HapticEvent.TOGGLE) else haptics.stopRumble()
-        return attempt("That couldn't be saved. Try again.") { read { setSetting(Haptics.CONTROLLER_RUMBLE, if (on) null else "off") } }
+        return attempt("That couldn't be saved. Try again.") { read { setSetting(Haptics.CONTROLLER_RUMBLE, if (on) "on" else "off") } }
     }
 
     /**

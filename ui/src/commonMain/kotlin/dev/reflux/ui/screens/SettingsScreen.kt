@@ -152,8 +152,7 @@ internal fun SettingsScreen(app: AppState) {
                 )
             }
         }
-        // What is felt (F-001, F-002): offered only where it means something. Interface haptics are off until turned
-        // on; controller rumble is on until turned off.
+        // What is felt (F-001, F-002, F-006): offered only where it means something. Both are off until turned on.
         if (app.haptics.interfaceAvailable) {
             item(key = "interface-haptics") {
                 SwitchRow(
@@ -167,7 +166,7 @@ internal fun SettingsScreen(app: AppState) {
             item(key = "controller-rumble") {
                 SwitchRow(
                     "Controller rumble",
-                    "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. On until you turn it off.",
+                    "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. Off until you turn it on.",
                     app.haptics.rumbleOn,
                 ) { app.setControllerRumble(!app.haptics.rumbleOn) }
             }
