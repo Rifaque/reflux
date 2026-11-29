@@ -22,6 +22,16 @@ object Motion {
 
     /** A page arriving in place of another. */
     val navigation = MotionSpec(320, emphasized)
+
+    /** The page it replaces, gone before it is in the way. */
+    val pageLeave = MotionSpec(120, exit)
+
+    /** Between places that have nothing to do with each other: one is gone before the other is there. */
+    val fadeThrough = MotionSpec(210, standard)
+    const val FADE_THROUGH_GAP_MS = 60
+
+    /** The end of a way in (a first sign-in, a first folder): Home, presented. */
+    val arrival = MotionSpec(420, emphasized)
     val posterToDetails = MotionSpec(420, emphasized)
 
     /** The signature input-modality morph: layout density, focus visuals, and prompts change together. */
@@ -52,17 +62,44 @@ object Motion {
     /** How motion is applied on [formFactor]. */
     fun profile(formFactor: FormFactor): MotionProfile = if (formFactor == FormFactor.TV) TELEVISION else DEFAULT
 
-    private val DEFAULT = MotionProfile(pageEnter = navigation, pageTravel = 1f / 40f, railExpand = railExpand, sheetTravel = 1f / 8f)
+    private val DEFAULT = MotionProfile(pageEnter = navigation, pageDepth = 0.04f, sectionTravelDp = 28f, railExpand = railExpand, sheetTravel = 1f / 8f)
 
     /**
-     * Restrained at ten feet: a page fades in without travelling, faster; a rail widens quickly; a sheet fades.
+     * Restrained at ten feet: a page comes in without travelling, faster, a hair nearer or further; a rail widens quickly; a sheet fades.
      * Every press of a remote is answered at once, and nothing slides across a large screen.
      */
-    private val TELEVISION = MotionProfile(pageEnter = MotionSpec(240, standard), pageTravel = 0f, railExpand = MotionSpec(180, standard), sheetTravel = 0f)
+    private val TELEVISION = MotionProfile(pageEnter = MotionSpec(240, standard), pageDepth = 0.015f, sectionTravelDp = 0f, railExpand = MotionSpec(180, standard), sheetTravel = 0f)
 }
 
 /**
- * Motion as a form factor uses it. [pageTravel] and [sheetTravel] are how far an arriving page or sheet moves, as
- * a fraction of its height; 0 is a fade in place.
+ * Motion as a form factor uses it. [pageDepth] is how much nearer or further a page is as it comes or goes; [sectionTravelDp]
+ * how far one moves along the navigation's own direction; [sheetTravel] how far a sheet moves, as a fraction of its height.
+ * 0 is in place.
  */
-data class MotionProfile(val pageEnter: MotionSpec, val pageTravel: Float, val railExpand: MotionSpec, val sheetTravel: Float)
+data class MotionProfile(val pageEnter: MotionSpec, val pageDepth: Float, val sectionTravelDp: Float, val railExpand: MotionSpec, val sheetTravel: Float)
+
+/**
+ * What a page is to the one it replaces (F-008), which is what its motion says: further in, back out, on along the navigation
+ * or back along it, somewhere else altogether, or Home at the end of a way in.
+ */
+enum class PageRelation {
+    DEEPER, BACK, ONWARD, BACKWARD, ACROSS, ARRIVAL;
+
+    companion object {
+        /**
+         * @param fromPlace where a destination is in the navigation's order; null for a page that is in none.
+         * @param flow whether what is left was a way in (connecting a server, choosing a folder).
+         */
+        fun of(fromDepth: Int, toDepth: Int, fromPlace: Int?, toPlace: Int?, sameArea: Boolean, flow: Boolean = false): PageRelation = when {
+            flow && toDepth < fromDepth -> ARRIVAL
+            fromPlace != null && toPlace != null -> when {
+                !sameArea -> ACROSS
+                toPlace > fromPlace -> ONWARD
+                else -> BACKWARD
+            }
+            toDepth > fromDepth -> DEEPER
+            toDepth < fromDepth -> BACK
+            else -> ACROSS
+        }
+    }
+}

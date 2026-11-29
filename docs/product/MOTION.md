@@ -1,0 +1,71 @@
+# Motion and transitions (F-008)
+
+The audit of every change on screen, what each is now, and how it is tested. The vocabulary's kinds and the brand's motion are in [DESIGN.md](DESIGN.md), "Motion language"; the values are in `design/.../Motion.kt`. Authorised: DECISIONS.md, 2026-11-30. **Nobody has judged it by eye on a device yet**; tests show that it does what is written here and gets in nobody's way.
+
+## The language
+
+What one thing is to the one it replaces is what its motion says. Six relations of pages (`PageRelation`), and they run both ways:
+
+| Relation | When | Motion | Television |
+| --- | --- | --- | --- |
+| Deeper | A page opened from this one | It comes up from 96 % and fades in; the one before passes the viewer (to 102 %) and is gone in 120 ms | From 98.5 % |
+| Back | Out of it | The same, undone | The same |
+| Onward, backward | Along the navigation's own list (Home, Movies, Shows, Search; Downloads, Sources, Settings, Profiles) | 28 dp the way that list runs (down beside a sidebar or rail, sideways over a phone's bar), with a fade | In place |
+| Across | Between the two lists, or between two pages of one depth | One is gone, then the other is there (fade through, 60 ms between) | The same |
+| Arrival | Home at the end of a way in (a server connected, a source added) | It settles from 104 %, 420 ms | From 101.5 % |
+
+Families: **focus** 140 ms; **leaving** 120 ms; **rail** 180 to 220 ms; **panel** 260 in, 200 out; **page** 320 (television 240); **arrival and poster** 420, the longest there is. Curves: standard for what moves in place, emphasized for what arrives, exit for what goes.
+
+Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame (motion is drawn); nothing slides across a television; with motion reduced every one takes no time.
+
+## What was learned, and from whom
+
+| Source | Taken | Not taken |
+| --- | --- | --- |
+| [Material, the motion system](https://m2.material.io/design/motion/the-motion-system.html) and its [Android codelab](https://developer.android.com/codelabs/material-motion-android) | Choose by relationship: a container transform when one thing becomes another, a shared axis for a place or a hierarchy, fade through for no relation | Its components and its look |
+| [Apple, Motion](https://developer.apple.com/design/human-interface-guidelines/motion) and [Focus and selection](https://developer.apple.com/design/human-interface-guidelines/focus-and-selection) | Motion for a purpose; minimised when asked; focus is what people steer, and nothing moves it for them | tvOS's parallax |
+| [Reduced Motion criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/reduced-motion-evaluation-criteria) | What to turn off, and that nothing runs on by itself | — |
+| [Android TV, Focus system](https://developer.android.com/design/ui/tv/guides/styles/focus-system) and [Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv) | Focus is the state a television lives by | — |
+| [Compose, Shared elements](https://developer.android.com/develop/ui/compose/animation/shared-elements) | Considered for posters and left: a work's page is read before it is composed, so the two are not drawn together, and one work can be on a page twice | `SharedTransitionLayout` |
+| Steam's Big Picture | Controller first; a system menu over the page. Searches gave nothing primary on its motion, so nothing is claimed of it | — |
+
+No source gave durations to rely on; these are Reflux's own.
+
+## The matrix
+
+**Was**, before F-008: every page faded in and rose 1/40 of its height, whatever it was to the one before; every panel faded.
+
+| From | To | Relation | Was | Now | Interrupted, focus | Tested by |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home | Movies, Shows, Search (and between) | Onward, backward | Generic | Axis | Taken over; focus stays in the navigation | `PageMotionTest` |
+| Home, Movies, ... | Downloads, Sources, Settings, Profiles | Across | Generic | Fade through | The same | `PageMotionTest` |
+| Downloads, Sources, Settings, Profiles | Each other | Onward, backward | Generic | Axis | The same | `PageMotionTest` |
+| A card | Details | Deeper; the poster travels | Generic, unconnected | Depth; the poster goes from its card to its place | Page's main action | `PageMotionTest` (frame by frame) |
+| Details | Back | Back | The same as in | Depth undone; **the poster does not travel back** (a row clips what leaves it) | The card it was opened from | `PageMotionTest`, `HomeFocusTest` |
+| Continue Watching | Player | — | At once | Unchanged: the picture is the arrival | Player | Player suites |
+| Details | Another Details (a season's episode) | Across or deeper | Generic | By depth | Main action | `PageMotionTest` |
+| See all | Listing and back | Deeper, back | Generic | Depth | See all, found again (B2-018) | `HomeEntryMatrixTest` |
+| Search | Results | — | In place | Unchanged: results follow typing at once | Field | `SearchUiTest` and others |
+| Settings | Its pages, About, notices | Deeper, back | Generic | Depth | Row left | `PageMotionTest` |
+| Sources | Add, Connect, a source's library | Deeper, back | Generic | Depth | Row left | `PageMotionTest` |
+| Connect, Add media | Home | Arrival | Generic | Arrival, 420 ms | Home's main action | `PageMotionTest` (relation) |
+| Profile question | Home | — | Fade | The question passes the viewer (200 ms) | Home's start | `ProfilesUiTest` |
+| Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion, frame by frame | Where it was | `PageMotionTest` |
+| Page | Sidebar, and back (focus) | — | Focus change | Unchanged | Exactly the item left | `HomeFocusTest`, `HomeEntryMatrixTest` |
+| Page | Quick View, folder picker | Panel | Fade | Comes up from 96 %, goes to 97 %; the page only dims | Back to the card | `PageMotionTest` |
+| Page | Offline sheet | Sheet | Slid in, faded out | Leaves the way it came | Back to its opener | `OfflineUiTest` |
+| Field | Reflux keyboard and PIN pad | Sheet | Slid in, faded out | Slides in and out; a chosen key comes up as it is lit | The field | `TypingWalkTest`, `PageMotionTest` |
+| Keyboard | Its other presentation or page | — | Keys travel (F-P4) | Unchanged | The key | `AdaptiveKeyboardTest` |
+| Player | Mini-player, and back | — | The picture travels where the toolkit composes it; moved once where it is a native window (Windows; DECISIONS.md, 2026-11-12) | Unchanged: the limit is the native window's | Player | `MiniPlayerTest`, window tests |
+| Mini-player | Closed | — | Fade | Unchanged (B-056 is deferred) | Page | `MiniPlayerTest` |
+| Player | Its controls, menus, notices | Overlay | Fade | Unchanged: they report their place to a native window frame by frame, and moving them costs it | Player | `PlayerUiTest` and others |
+| Card | Focused, hovered | Focus | Lift; Continue Watching's words apart | One card (B2-019); brought whole into view (B2-017) | — | `CardFocusTest` |
+| Tabs, chips, switches, navigation's mark | — | Focus | Travelling mark, 260 ms | Unchanged | — | `ShellSurfaceTest` |
+| Notices | — | — | Rise and fade | Unchanged | None taken | `AccessibilityTest` |
+| Hints bar | — | — | Opens and closes in place (B-055) | Unchanged | — | `HintsTest` |
+| Loader, empty, error | Content | — | Loader after 400 ms, then the page | Unchanged | Page's start | `StartupAvailabilityTest` and others |
+| Tooltips, hover | — | Focus | Fade | Unchanged | — | `PointerTest` |
+| Window resized, modality | — | Morph | 360 ms (inputMorph) | Unchanged; a change of navigation is at once | Kept | `AdaptiveLayout` tests |
+| Artwork | — | Reveal | 240 ms | Unchanged | — | `VisualSystemTest` |
+
+29 routes or categories audited: 16 changed, 13 looked at and left, each with its reason. **Open:** the poster's way back; the mini-player on Windows; the player's overlays; judgement by eye, frame times on a Fire TV and Pad 7.

@@ -58,7 +58,7 @@ import dev.reflux.ui.theme.glass
  * missing overview, missing facts simply leave their place out.
  */
 @Composable
-internal fun QuickViewOverlay(app: AppState, itemId: MediaId) {
+internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = Modifier) {
     val loaded by app.libraryState(itemId) { QuickViewLoaded(quickViewModel(itemId, app.platform.device, app.viewer, app.sourceCapabilities)) }
     val offline by app.offlineState(itemId) { app.platform.offline?.let { offlineStatus(itemId, it, dev.reflux.library.LibraryScope.Unified) } }
     val layout = LocalLayout.current
@@ -72,7 +72,7 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId) {
         val state = loaded ?: return@Box
         val details = state.details
         Column(
-            Modifier.widthIn(max = if (layout.formFactor == FormFactor.TV) 760.dp else 640.dp).fillMaxWidth()
+            panel.widthIn(max = if (layout.formFactor == FormFactor.TV) 760.dp else 640.dp).fillMaxWidth()
                 .padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 24.dp)
                 .absorbsPointer()
                 // More solid and a little darker than the elevated material, with a lighter blur: it stands out by its own

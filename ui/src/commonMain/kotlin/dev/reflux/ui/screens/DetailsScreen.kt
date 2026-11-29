@@ -53,6 +53,7 @@ import androidx.compose.foundation.border
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -70,6 +71,7 @@ import dev.reflux.design.FormFactor
 import dev.reflux.ui.LocalChromeInsets
 import dev.reflux.ui.ReportPageScroll
 import dev.reflux.ui.components.ArtworkImage
+import dev.reflux.ui.components.arrivesFromCard
 import dev.reflux.ui.components.Tab
 import androidx.compose.ui.graphics.lerp
 import dev.reflux.ui.components.rememberArtwork
@@ -229,6 +231,9 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
 
 private class Loaded(val details: DetailsModel?)
 
+/** Tags the page's poster, for the test that sees where it comes from (F-008). */
+internal const val DETAILS_POSTER = "details-poster"
+
 /** Shown when the open work disappears, e.g. its last file was deleted or its source removed. */
 @Composable
 private fun Gone(app: AppState, itemId: MediaId) {
@@ -288,7 +293,7 @@ private fun Header(
                     val shape = Shapes.medium
                     val posterWidth = if (television) 164.dp else 220.dp
                     // The title is beside it, and is said there.
-                    Box(Modifier.width(posterWidth).aspectRatio(2f / 3f).shadow(32.dp, shape).clip(shape).clearAndSetSemantics { }) {
+                    Box(Modifier.width(posterWidth).aspectRatio(2f / 3f).arrivesFromCard(card.id).shadow(32.dp, shape).clip(shape).clearAndSetSemantics { testTag = DETAILS_POSTER }) {
                         ArtworkImage(card.poster, posterWidth, Modifier.fillMaxSize()) { TitlePlaceholder(card.title, card.caption) }
                         Box(Modifier.matchParentSize().border(1.dp, States.layer(0.08f), shape))
                     }

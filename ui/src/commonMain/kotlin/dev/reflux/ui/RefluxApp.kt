@@ -457,15 +457,22 @@ fun RefluxApp(
             }
         }
         val screens = rememberSaveableStateHolder()
+        val connection = remember { dev.reflux.ui.components.ArtworkConnection() }
         entry.screen = app.navigator.current
         val layout = LocalLayout.current
         val tier = LocalMaterialTier.current
         val motion = LocalMotion.current
         // A page that opens on artwork lets it run under the navigation where the material can carry it (M4); on
         // BASIC the page stays beside the navigation, which is the cleaner layout there.
+        val travelDensity = LocalDensity.current
+        // The page and the sidebar are moved by one thing (F-008): as it shrinks or widens the page keeps beside it, frame by
+        // frame. A change of the navigation itself (a window resized past it) is at once, as the rest of the layout is.
+        val lastNavigation = remember { arrayOf(layout.navigation) }
+        val navigationWidth by animateFloatAsState(layout.navigationWidthDp, if (lastNavigation[0] == layout.navigation) motion.railExpand.tween() else androidx.compose.animation.core.snap())
+        SideEffect { lastNavigation[0] = layout.navigation }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
         val dock = layout.dock?.takeIf { app.docked != null }
-        val insets = chromeInsets(layout.navigation, app.navigator.current is Destination.Section, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp)
+        val insets = chromeInsets(layout.navigation, app.navigator.current is Destination.Section, app.namesButtons, bars, artworkPage, dock, navigationWidth)
         // A television is only ever operated through focus, so something always has it: when a screen
         // appears, or what had focus goes away, it lands where the user left off or on the main action.
         if (layout.formFactor == FormFactor.TV) {
@@ -543,7 +550,7 @@ fun RefluxApp(
         }
         CompositionLocalProvider(
             LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalChromeInsets provides insets, LocalPageScroll provides page,
-            dev.reflux.ui.components.LocalQuickView provides quickView,
+            dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
             LocalSystemBars provides bars, LocalMaterialBackdrop provides materialBackdrop, dev.reflux.ui.components.LocalTextEntry provides textEntry,
             androidx.compose.ui.platform.LocalHapticFeedback provides toolkitHaptics,
         ) {
@@ -556,22 +563,21 @@ fun RefluxApp(
                 Box(Modifier.fillMaxSize().then(keyboard).padding(end = bars.end)) {
                     FocusScrollInsets(start = insets.top, end = insets.bottom + 8.dp) {
                         AnimatedContent(
-                            targetState = app.navigator.current,
+                            targetState = PageAt(app.navigator.current, app.navigator.path.size),
+                            contentKey = { it.destination },
                             transitionSpec = {
-                                // A page arrives (travelling a little, except at ten feet) and the one it replaces fades.
-                                val travel = motion.pageTravel
-                                val enter = fadeIn(motion.pageEnter.tween()) + if (travel > 0f) slideInVertically(motion.pageEnter.tween()) { (it * travel).toInt() } else EnterTransition.None
-                                // The page that leaves is not clipped: one that opens on artwork reaches under the navigation.
-                                (enter togetherWith fadeOut(Motion.focusChange.tween())) using SizeTransform(clip = false)
+                                // What the arriving page is to the one it replaces is what its motion says (F-008). The page that
+                                // leaves is not clipped: one that opens on artwork reaches under the navigation.
+                                pageTransition(relation(initialState, targetState), motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() }) using SizeTransform(clip = false)
                             },
-                        ) { destination ->
+                        ) { (destination) ->
                             // A page on its way out stays on screen while it fades, but it is no longer there for
                             // assistive technology, which would otherwise find two pages at once.
                             val leaving = transition.targetState == EnterExitState.PostExit
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
-                            val own = chromeInsets(layout.navigation, destination is Destination.Section, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp)
+                            val own = chromeInsets(layout.navigation, destination is Destination.Section, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth)
                             Box(
                                 Modifier.fillMaxSize().padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
@@ -628,6 +634,61 @@ fun RefluxApp(
     }
 }
 
+/** A page and how deep it is, which is what says which way a change of page goes. */
+internal data class PageAt(val destination: Destination, val depth: Int)
+
+/** Where a page is in the navigation's order, and in which part of it; null for one that is in none. */
+private fun place(page: Destination): Pair<Int, Boolean>? =
+    PrimaryDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to true }
+        ?: dev.reflux.ui.state.UtilityDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to false }
+
+internal fun relation(from: PageAt, to: PageAt): dev.reflux.design.PageRelation {
+    val a = place(from.destination)
+    val b = place(to.destination)
+    return dev.reflux.design.PageRelation.of(
+        from.depth, to.depth, a?.first, b?.first, sameArea = a?.second == b?.second,
+        flow = to.destination == Destination.Home && (from.destination is Destination.Connect || from.destination == Destination.AddSource),
+    )
+}
+
+/** The motion of [relation]. Every part takes no time with motion reduced ([tween]). */
+internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: dev.reflux.design.MotionProfile, sideways: Boolean, travel: Int): androidx.compose.animation.ContentTransform {
+    val enter = motion.pageEnter
+    val depth = motion.pageDepth
+    val leave = fadeOut(Motion.pageLeave.tween())
+    fun slideIn(by: Int) = when {
+        by == 0 -> EnterTransition.None
+        sideways -> androidx.compose.animation.slideInHorizontally(enter.tween()) { by }
+        else -> slideInVertically(enter.tween()) { by }
+    }
+    fun slideOut(by: Int) = when {
+        by == 0 -> androidx.compose.animation.ExitTransition.None
+        sideways -> androidx.compose.animation.slideOutHorizontally(enter.tween()) { by }
+        else -> slideOutVertically(enter.tween()) { by }
+    }
+    return when (relation) {
+        // Further in: the page comes up from behind, and the one before it passes the viewer.
+        dev.reflux.design.PageRelation.DEEPER ->
+            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f - depth)) togetherWith (leave + androidx.compose.animation.scaleOut(enter.tween(), 1f + depth / 2f))
+        // Back out: the same, undone.
+        dev.reflux.design.PageRelation.BACK ->
+            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f + depth / 2f)) togetherWith (leave + androidx.compose.animation.scaleOut(enter.tween(), 1f - depth))
+        // Along the navigation, the way its own list runs.
+        dev.reflux.design.PageRelation.ONWARD -> (fadeIn(enter.tween()) + slideIn(travel)) togetherWith (leave + slideOut(-travel / 2))
+        dev.reflux.design.PageRelation.BACKWARD -> (fadeIn(enter.tween()) + slideIn(-travel)) togetherWith (leave + slideOut(travel / 2))
+        // Somewhere else: one is gone before the other is there.
+        dev.reflux.design.PageRelation.ACROSS -> {
+            val through = Motion.fadeThrough
+            val after = if (MotionPolicy.reduced) 0 else Motion.FADE_THROUGH_GAP_MS
+            val spec = androidx.compose.animation.core.tween<Float>(if (MotionPolicy.reduced) 0 else through.durationMs, after)
+            (fadeIn(spec) + androidx.compose.animation.scaleIn(spec, 1f - depth / 2f)) togetherWith leave
+        }
+        // Home, at the end of a way in: it settles into place.
+        dev.reflux.design.PageRelation.ARRIVAL ->
+            (fadeIn(Motion.arrival.tween()) + androidx.compose.animation.scaleIn(Motion.arrival.tween(), 1f + depth)) togetherWith leave
+    }
+}
+
 /** Whether a destination opens on its artwork (a hero or a header), and so may let it run under the navigation. */
 internal fun opensOnArtwork(destination: Destination): Boolean = destination == Destination.Home || destination is Destination.Details
 
@@ -653,6 +714,14 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.Credits -> CreditsScreen(app)
         is Destination.Notice -> NoticeScreen(app, destination.name)
     }
+}
+
+/** A panel in the middle of the window: it comes up to the viewer and goes back, while the dimmed page behind only fades. */
+private fun Modifier.panelMotion(scope: androidx.compose.animation.AnimatedVisibilityScope): Modifier = with(scope) {
+    animateEnterExit(
+        enter = androidx.compose.animation.scaleIn(Motion.sheetEnter.tween(), 0.96f),
+        exit = androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 0.97f),
+    )
 }
 
 /** Everything that floats above the screens: navigation, the offline sheet, button prompts, and notices. */
@@ -709,7 +778,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         AnimatedVisibility(app.quickView != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.quickView) }
             app.quickView?.let { shown = it }
-            shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId) }
+            shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, Modifier.panelMotion(this)) }
         }
         // Choosing a folder takes the whole screen's attention: the page behind it steps back.
         AnimatedVisibility(app.folderPicker != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
@@ -720,7 +789,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                     Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.72f)).pointerInput(picker) { detectTapGestures { picker.close() } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    FolderPickerPanel(picker)
+                    Box(Modifier.panelMotion(this@AnimatedVisibility)) { FolderPickerPanel(picker) }
                 }
             }
         }
@@ -735,7 +804,8 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                     Modifier.align(Alignment.TopEnd).padding(top = PageBarHeight + 4.dp)
                 },
                 enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) },
-                exit = fadeOut(Motion.sheetExit.tween()),
+                // Back the way it came.
+                exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) },
             ) {
                 OfflinePanel(app)
             }
@@ -775,7 +845,10 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         // way one leaves, so that choosing who is watching is one movement into their Home.
         var asked by remember { mutableStateOf(app.profileGate) }
         app.profileGate?.let { asked = it }
-        AnimatedVisibility(app.profileGate != null, enter = fadeIn(LocalMotion.current.pageEnter.tween()), exit = fadeOut(Motion.focusChange.tween())) {
+        AnimatedVisibility(app.profileGate != null, enter = fadeIn(LocalMotion.current.pageEnter.tween()),
+            // Whoever was chosen is come to: the question passes the viewer, and their Home is behind it.
+            exit = fadeOut(Motion.sheetExit.tween()) + androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 1f + LocalMotion.current.pageDepth),
+        ) {
             asked?.let { gate -> Box(Modifier.fillMaxSize().inert(app.profileGate == null)) { ProfileGateOverlay(app, gate) } }
         }
         // The Reflux keyboard (B-023), above everything while a controller or a remote types: at the foot of the
@@ -786,7 +859,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             app.keyboard != null,
             Modifier.align(Alignment.BottomCenter),
             enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { it / 4 },
-            exit = fadeOut(Motion.sheetExit.tween()),
+            exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { it / 5 },
         ) {
             typing?.let { session ->
                 // CACHY-005: where the panel's top is, so it repeats the field only when it would cover it. Until it is
