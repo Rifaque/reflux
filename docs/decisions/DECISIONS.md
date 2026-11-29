@@ -1399,7 +1399,7 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 
 The review ([report](../release/beta-3-execution/PHASE-1-INDEPENDENT-REVIEW.md), [answers](../release/beta-3-execution/PHASE-1-REVIEW-DISPOSITION.md)) found B2-004's fix unsound in two places. Decided in the code:
 
-- An answer about watch state is as old as its question (WATCH_STATE.md). Compared by this device's own moments, so no schema and no source's clock is relied on.
+- An answer about watch state is as old as its question (WATCH_STATE.md). Compared by this device's own moments, so no schema is needed; a source's dates still decide where both sides changed.
 - The request before Play runs in a scope of its own. Android's HTTP is blocking; making it cancellable would have touched every source.
 - What a source was told is remembered in memory only: the case it covers is a source slow to be told while the viewer goes on, within one run.
 - **Forgetting a remembered absence happens for each activity on Android**, deliberately (R6): the watch ends with the activity, so after Back an hour-old absence would otherwise be shown as today's, which is B2-016.

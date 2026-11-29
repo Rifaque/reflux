@@ -268,6 +268,53 @@ class WatchRefreshTest {
         assertEquals(true, library.watchState(film("a"))?.completed)
     }
 
+    /** What a source was told is heard back once; what another device does later is not taken for it. */
+    @Test
+    fun whatAnotherDeviceWatchesLaterIsNotTakenForAnEcho() = runTest {
+        pipeline.refresh()
+        server.elsewhere("a", 0, clock + 1, played = true)
+        clock += 60_000
+        library.refreshWatchState(server)
+        assertEquals(true, library.watchState(film("a"))?.completed)
+        // Marked unwatched here, and the server told; its record of that is undated, and not among what was watched last.
+        clock += 60_000
+        library.setWatched(film("a"), false)
+        library.refreshWatchState(server)
+        assertEquals(listOf("played ${server.path("a")} false"), server.told)
+        server.states.remove(server.path("a"))
+        clock += 60_000
+        library.refreshWatchState(server)
+        // Another device, half an hour in.
+        clock += 60_000
+        server.elsewhere("a", 1_800_000, clock)
+        clock += 1_000
+        pipeline.refresh()
+        assertEquals(1_800_000, position("a"))
+    }
+
+    /** The server took it and the answer to that was lost: what it then says is still what it was told. */
+    @Test
+    fun anUpdateWhoseAnswerWasLostIsStillHeardBack() = runTest {
+        pipeline.refresh()
+        server.elsewhere("a", 600_000, clock + 1)
+        clock += 60_000
+        library.refreshWatchState(server)
+        clock += 60_000
+        library.stopped(film("a"), 1_800_000, 7_200_000)
+        server.telling = {
+            clock += 5_000
+            library.stopped(film("a"), 3_000_000, 7_200_000)
+            clock += 5_000
+            server.elsewhere("a", 1_800_000, clock)
+            throw SourceUnavailableException(server.descriptor.id)
+        }
+        library.refreshWatchState(server)
+        server.telling = {}
+        clock += 30_000
+        library.refreshWatchState(server)
+        assertEquals(3_000_000, position("a"))
+    }
+
     /** A server slow to be told: what the viewer does while it is told is not in what it heard. */
     @Test
     fun whatIsWatchedWhileAServerIsToldIsStillToldAfterwards() = runTest {

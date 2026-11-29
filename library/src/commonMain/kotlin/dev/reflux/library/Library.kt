@@ -318,11 +318,13 @@ class Library(
         if (known != null && asked < known) return null
         // What the source was told, heard back: it dates it itself, when it gets to it, which can be after the viewer went on.
         val key = Triple(profile, location.sourceId, location.path)
-        val echo = told.value[key]?.let { update ->
-            (update.played == null || update.played == state.played) &&
-                (update.positionMs == null || abs(update.positionMs!! - state.positionMs) < WatchReconciler.POSITION_TOLERANCE_MS)
-        } == true
-        if (echo) told.update { it - key }
+        // It matters only where the viewer did, and only to the first answer asked for after it was told; later ones are news.
+        val changedHere = baseline != null && local?.let(WatchRules::changedAt)?.let { it > baseline.reconciledAtEpochMs } == true
+        val heard = told.value[key]?.takeIf { (_, at) -> asked >= at }
+        if (heard != null) told.update { it - key }
+        val echo = changedHere && heard != null && heard.first.let { (played, position) ->
+            state.played == (played ?: false) && abs((position ?: 0) - state.positionMs) < WatchReconciler.POSITION_TOLERANCE_MS
+        }
         val weighed = if (echo) baseline?.copy(played = state.played, positionMs = state.positionMs, lastPlayedAtEpochMs = state.lastPlayedAtEpochMs) else baseline
         val outcome = WatchReconciler.reconcile(version.itemId, local, state, weighed, version, now(), syncing?.marksPlayedPast, clearedAt, syncing?.keepsPositionsFrom)
         outcome.state?.let { saveWatchState(it, profile) }
@@ -350,8 +352,8 @@ class Library(
     /** Works playing here, whatever they play from ([SyncingWatchReporter]). */
     internal val underway = MutableStateFlow(emptySet<MediaId>())
 
-    /** What sources were told ([deliver]) and have not yet been heard to say. */
-    internal val told = MutableStateFlow(emptyMap<Triple<ProfileId, SourceId, String>, SourceUpdate>())
+    /** What sources were told, and when ([deliver]), until each is next heard. */
+    internal val told = MutableStateFlow(emptyMap<Triple<ProfileId, SourceId, String>, Pair<SourceUpdate, Long>>())
 
     /** The player has let [itemId] go, however its playback ended. */
     fun playbackEnded(itemId: MediaId) = underway.update { it - itemId }
