@@ -20,6 +20,10 @@ What changes for people using Reflux, version by version. The rules for versions
 - As on an Xbox keyboard, press the left stick for capitals and LT for numbers and symbols. While the keyboard is open, only its own button hints are shown.
 - The PIN pad is a compact number pad of its own instead of a small pad in a wide panel.
 
+### Stability & Sources
+
+- On Windows and Linux, refreshing the library no longer fails now and then because something else (a playback's progress, a mark, a check of a source) was being saved at the same moment.
+
 ### Platforms & Installation
 
 - On Linux, Reflux's windows are named `reflux`, so docks and task bars can show Reflux's icon and group its window, and `bin/install-desktop-entry` in the download adds Reflux to your applications menu with its icon (`--remove` takes it away).
