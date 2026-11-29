@@ -2,14 +2,14 @@
 
 Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The plan is [MASTER-PLAN.md](MASTER-PLAN.md).
 
-**Last updated:** 2026-11-29 (Phase 0)
+**Last updated:** 2026-11-29 (Phase 0 closeout)
 
 ## Phases
 
 | Phase | Content | Status | Evidence |
 | --- | --- | --- | --- |
-| 0 | Preparation and planning | **Complete** (2026-11-29; the owner's review pending) | This directory; the audit below |
-| 1 | Group A: reliability, connectivity, playback, data integrity | **Not Started** | — |
+| 0 | Preparation and planning | **Complete** (2026-11-29; published, `6c3667f`) | This directory; the audit below |
+| 1 | Group A: reliability, connectivity, playback, data integrity | **Not Started**; authorised to begin by the owner (2026-11-29) on its own prompt | DECISIONS.md, 2026-11-29 |
 | 2 | Group B: controller, keyboard, focus, navigation, accessibility | **Not Started** | — |
 | 3 | Group C: visual quality, performance, desktop integration, test reliability | **Not Started** | — |
 | 4 | Verification, regression, release readiness | **Not Started** | — |
@@ -43,7 +43,7 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 
 ## Open blockers
 
-None stops Phase 1 from starting, apart from OD-1. Known **genuine dependencies** that will leave rows pending unless supplied:
+None stops Phase 1 from starting. Known **genuine dependencies** that will leave rows pending unless supplied:
 
 | Dependency | Rows |
 | --- | --- |
@@ -58,20 +58,21 @@ None stops Phase 1 from starting, apart from OD-1. Known **genuine dependencies*
 
 | ID | Decision or input | Needed by | Until answered |
 | --- | --- | --- | --- |
-| OD-1 | Lift the testing freeze of 2026-11-27 (CLAUDE.md, BETA-3-TESTING.md) for Phase 1's scope | Phase 1's first code change | No code change |
+| OD-1 | Lift the testing freeze of 2026-11-27 | — | **Answered 2026-11-29: lifted**, Phase 1 authorised within Group A's documented scope (DECISIONS.md) |
 | OD-2 | B-103: should a second launch bring the first Reflux forward, or open a second? | Phase 3 | Documented as open |
 | OD-3 | B2-009: should Start also shrink the tablet's and television's rail, or keep opening Sources there (today, by the 2026-11-24 decision)? What is a remote's equivalent, as Menu opens Quick View on a card? | Phase 2 | Verified as today's decision |
 | OD-4 | B2-013, B2-014: what in B-085 and B-086 is incomplete; a reference picture if one is meant; is Done the required Enter? | Phase 2 start | Requirements as listed |
 | OD-5 | B2-003: what stands for CachyOS acceptance now the machine is gone (existing records, Ubuntu, or a new Hyprland install)? | Phase 1 exit | Row pending |
 | OD-6 | B2-012: the film, the phone, steps | Phase 1 | Emulator matrix only |
 | OD-7 | B-084 and B-083/B-102: formal acceptance and release placement (open since 2026-11-25); the programme assumes both are in Beta 3 | Phase 1 exit, Phase 4 | Assumed in |
-| OD-8 | Whether phase prompts approve pushing `beta-3` (hosted CI needs it) | Each phase's exit | CI row pending |
+| OD-8 | Whether phase prompts approve pushing `beta-3` (hosted CI needs it) | Each phase's exit | CI row pending. Answered for `6c3667f` only (pushed 2026-11-29); later pushes are not covered |
 | OD-9 | A live check of two Jellyfin addresses (VERIFICATION.md's procedure) | Phase 4 | B-003 pending |
 | OD-10 | When devices, the laptop, the desktop and the VM's sign-in are available | Each phase | Rows pending |
 | OD-11 | `main`'s red CI: fixed by fast-forward at release, or before | Phase 4 | Left as it is |
 | OD-12 | Play's closed test on Beta 1: upload Beta 2, or go to Beta 3 | Phase 4 | Left as it is |
 | OD-13 | B2-002, B2-004, B2-016: the film and VM used; film length, server resume settings, whether the second device was already running; which platforms and how many addresses | Phase 1 (helps, does not block) | Investigated without |
-| OD-14 | Point CLAUDE.md ("Where the work stands") and the tracker at this directory. Phase 0 did not edit either | Any time | README.md and BETA-3-TESTING.md point here |
+| OD-14 | Point CLAUDE.md and the tracker at this directory | — | **Done 2026-11-29**, at the closeout |
+| OD-15 | The closeout prompt lists three issues as Group A (B2-008, B2-016, B2-004); the documented Group A has 8 personal and 10 tracker issues. Is Phase 1 the whole group, or only those three? | Phase 1's prompt | The same prompt says the issue scope is not to change, so the documented scope stands, with the three as its mandatory first issues in that order |
 
 ## Notes from Phase 0's research
 
@@ -89,7 +90,8 @@ None stops Phase 1 from starting, apart from OD-1. Known **genuine dependencies*
 | --- | --- |
 | 2026-11-29 | Phase 0 started on `95ad3e9`; documents written |
 | 2026-11-29 | Phase 0 audit passed: 14 documents; 19 IDs, none missing, duplicated or renumbered, the owner's text compared by script with the prompt (0 differences); groups consistent across register, plan and specifications; 36 in-scope and every other B-ID named by the owner present; every test, source file and commit cited exists; 17 sections in each specification; link check 0 broken; no product code changed. Two existing documents got a pointer (README.md, BETA-3-TESTING.md). Not pushed |
+| 2026-11-29 | **Phase 0 closeout.** The owner lifted the freeze, authorised Phase 1 and the push of `6c3667f`. `git push origin beta-3`: fast-forward `95ad3e9..6c3667f`, verified with `git ls-remote` (`refs/heads/beta-3` = `6c3667fb735206ecab3cf07c9c33de0b6863fdb6`; `main` unchanged at `0420a79`). Audit repeated. Decisions recorded in a separate documentation commit, left local (the push authorisation names `6c3667f` only) |
 
 ## Next permitted action
 
-The owner reviews Phase 0 and gives the Phase 1 prompt, which says whether the testing freeze is lifted (OD-1). **No session starts Phase 1 without it.**
+A new session with the owner's Phase 1 execution prompt starts Phase 1: B2-008, then B2-016, then B2-004, then the rest of [PHASE-1-EXECUTION-SPEC.md](PHASE-1-EXECUTION-SPEC.md), section 3 (OD-15). Phase 2 is not permitted.

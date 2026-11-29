@@ -1,6 +1,8 @@
 # Beta 3 testing handoff (from 2026-11-27)
 
-Development on `beta-3` is **paused for testing**. This page says what is under test, how to get it, what to test, what is already known, and how findings are handled. It does not repeat what other documents own: the beta programme and its released builds are [BETA.md](BETA.md); every issue is in the [tracker](../BETA-BUG-TRACKER.md); the Linux player's acceptance procedure is [LINUX-PLAYBACK-ACCEPTANCE.md](../verification/LINUX-PLAYBACK-ACCEPTANCE.md).
+**The freeze was lifted by the owner on 2026-11-29:** the discovery it was for is done, and its findings are the [Beta 3 programme](beta-3-execution/MASTER-PLAN.md) (DECISIONS.md, 2026-11-29). Phase 1 development is authorised within its scope; a release, a version, a tag, a store upload and a merge into `main` still need the owner. The rest of this page is the handoff as written for the freeze; its build and reporting instructions still apply.
+
+*As written on 2026-11-27:* development on `beta-3` is **paused for testing**. This page says what is under test, how to get it, what to test, what is already known, and how findings are handled. It does not repeat what other documents own: the beta programme and its released builds are [BETA.md](BETA.md); every issue is in the [tracker](../BETA-BUG-TRACKER.md); the Linux player's acceptance procedure is [LINUX-PLAYBACK-ACCEPTANCE.md](../verification/LINUX-PLAYBACK-ACCEPTANCE.md).
 
 ## What is under test
 

@@ -142,6 +142,8 @@ Sessions do as much as reasonably possible without the owner: code, history, tes
 
 ## Relation to the testing freeze
 
+**Lifted by the owner on 2026-11-29** (DECISIONS.md of that date): Phase 1 may be developed within Group A's scope. What this section said before:
+
 [BETA-3-TESTING.md](../BETA-3-TESTING.md) and CLAUDE.md pause development on `beta-3` from 2026-11-27. This programme is development. Phase 0 changes documents only. **The owner's Phase 1 prompt is taken as lifting the freeze for that phase's scope only if it says so**; if it does not mention the freeze, ask once before the first code change. The owner's lifting is recorded in DECISIONS.md and in both documents when it happens.
 
 ## Release requirements
