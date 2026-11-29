@@ -369,6 +369,9 @@ class AppState(
     private var noticeJob: Job? = null
     private var watchJob: Job? = null
 
+    /** Whether focus is in the page rather than in the navigation, for tests. */
+    internal var focusInPageForTest: (() -> Boolean)? = null
+
     /** Starts keeping the library current: an initial refresh, then change and reconnect watching. */
     fun start() {
         scope.launch { library.changes().collect { revision++ } }

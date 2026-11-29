@@ -184,8 +184,12 @@ import dev.reflux.ui.screens.SourceLibraryScreen
 /** How many frames a television waits for a new screen to have something to focus. */
 private const val FOCUS_PATIENCE_FRAMES = 30
 
-/** How long Right from the navigation waits for the page just chosen there to offer its start (B-072): about 1.5 s. */
-private const val RAIL_ENTRY_PATIENCE_FRAMES = 90
+/**
+ * How long a move that has nothing to land on yet waits for the page to offer its start (B-008, B-072): for as long as a large
+ * library takes to be read. In time, not in frames, of which a fast display draws two or four as many (B2-018). Only the
+ * viewer's next move, or another page, ends it sooner.
+ */
+private const val PAGE_START_PATIENCE_NANOS = 10_000_000_000L
 
 /** The height of the floating navigation bar. */
 internal val NavigationBarHeight = 56.dp
@@ -269,6 +273,19 @@ private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompt
     val docked = dock?.let { (it.heightDp + MiniPlayerDock.GAP_DP).dp } ?: 0.dp
     val withBars = insets.copy(top = insets.top + bars.top, bottom = insets.bottom + bars.bottom + docked, start = insets.start + bars.start)
     return if (artworkPage && navigation.vertical) withBars.copy(contentStart = withBars.start) else withBars
+}
+
+/**
+ * Tries [start] at each frame until it has landed, or says (null) that the viewer is elsewhere. True when it never came:
+ * the toolkit's own search is what is left.
+ */
+private suspend fun awaitStart(start: () -> Boolean?): Boolean {
+    val began = withFrameNanos { it }
+    while (true) {
+        val now = withFrameNanos { it }
+        if (start() != false) return false
+        if (now - began > PAGE_START_PATIENCE_NANOS) return true
+    }
 }
 
 /**
@@ -360,8 +377,11 @@ fun RefluxApp(
         val collapsible = LocalLayout.current.navigation.collapsible
         SideEffect { app.navigationCollapsible = collapsible }
         val waiting = androidx.compose.runtime.rememberCoroutineScope()
+        // The move that waits for a page's start: one, and the viewer's next move takes its place.
+        val waitingMove = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
         DisposableEffect(app, focus, sideNavigation) {
             app.moveFocus = { action ->
+                waitingMove[0]?.cancel()
                 val direction = when (action) {
                     SemanticAction.NAVIGATE_UP -> FocusDirection.Up
                     SemanticAction.NAVIGATE_DOWN -> FocusDirection.Down
@@ -378,12 +398,8 @@ fun RefluxApp(
                 // it, which is what made Right from Home "sometimes not enter the content" (B-008). The press waits for
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
                 if (!entry.hasFocus && !entry.inChrome) {
-                    if (!entry.start()) waiting.launch {
-                        repeat(FOCUS_PATIENCE_FRAMES) {
-                            withFrameNanos { }
-                            if (entry.hasFocus || entry.start()) return@launch
-                        }
-                        focus.moveFocus(direction)
+                    if (!entry.start()) waitingMove[0] = waiting.launch {
+                        if (awaitStart { if (entry.hasFocus || app.navigator.current != entry.screen) null else entry.start() }) focus.moveFocus(direction)
                     }
                     true
                 } else if (back && (entry.enter() || rail.enterPage(app.navigator.current) || entry.start())) {
@@ -394,13 +410,8 @@ fun RefluxApp(
                     // that was leaving, and focus went with it. The press waits for the arriving page's start instead,
                     // and only then falls back to the toolkit, as long as focus is still in the navigation on that page.
                     val page = app.navigator.current
-                    waiting.launch {
-                        repeat(RAIL_ENTRY_PATIENCE_FRAMES) {
-                            withFrameNanos { }
-                            if (app.navigator.current != page || !entry.inChrome) return@launch
-                            if (entry.start()) return@launch
-                        }
-                        focus.moveFocus(direction)
+                    waitingMove[0] = waiting.launch {
+                        if (awaitStart { if (app.navigator.current != page || !entry.inChrome) null else entry.start() }) focus.moveFocus(direction)
                     }
                     true
                 } else entry.enter() || entry.leaveChrome(action) || if (action == SemanticAction.NAVIGATE_LEFT && sideNavigation && !entry.inChrome) {
@@ -416,6 +427,7 @@ fun RefluxApp(
                     focus.moveFocus(direction)
                 }
             }
+            app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }
             app.clearFocus = { focus.clearFocus() }
             app.activateFocused = focused::activate
             // F-P3: the focused card's Quick View; focus comes back to that card when it closes.
