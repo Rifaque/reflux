@@ -120,14 +120,13 @@ internal suspend fun Library.deliver(source: MediaSource, updates: List<PendingS
     val syncing = source as? WatchStateSyncSource ?: return
     profile ?: return
     for ((path, update) in updates) {
+        // Before it is sent: an update can arrive and its answer be lost.
+        told.update { it + (Triple(profile, source.descriptor.id, path) to (update to now())) }
         val delivered = bestEffort {
             update.played?.let { syncing.setPlayed(path, it) }
             update.positionMs?.let { syncing.updatePosition(path, it) }
         }
-        if (delivered) {
-            told.update { it + (Triple(profile, source.descriptor.id, path) to update) }
-            queries.markWatchSyncReconciled(settledAt, profile.value, source.descriptor.id.value, path)
-        }
+        if (delivered) queries.markWatchSyncReconciled(settledAt, profile.value, source.descriptor.id.value, path)
     }
 }
 
