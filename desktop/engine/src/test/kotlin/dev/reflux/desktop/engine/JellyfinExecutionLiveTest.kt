@@ -116,7 +116,15 @@ class JellyfinExecutionLiveTest {
                 // A subtitle the server had to make comes when it comes.
                 if (plan.request.tracks?.subtitle is SubtitleDirective.Attached) withTimeout(150_000) { player.state.first { it.selectedSubtitleId != null } }
                 delay(500)
-                val compared = PlaybackComparison.of(plan.planned!!, assertNotNull(server.playbackEvidence(path)), player.state.value)
+                suspend fun compare() = PlaybackComparison.of(plan.planned!!, assertNotNull(server.playbackEvidence(path)), player.state.value)
+                var compared = compare()
+                // A server says what a session is doing some time after it began (B-080): until it has, its account is missing,
+                // which is not an account to compare. It is waited for as a subtitle it has to make is; what it says is not.
+                val asked = System.nanoTime()
+                while (compared.unconfirmed.isNotEmpty() && System.nanoTime() - asked < SERVER_ACCOUNT_NS) {
+                    delay(500)
+                    compared = compare()
+                }
                 val transcoding = server.sessionFacts()?.transcoding
                 println("LIVE $name: firstFrame=${firstFrameMs}ms seek=${seekMs}ms ${compared.summary()} TranscodingInfo=$transcoding selectedSubtitle=${player.state.value.selectedSubtitleId} subtitles=${compared.evidence?.subtitles}")
                 assertEquals(emptySet(), compared.mismatches, "$name: ${compared.summary()}")
@@ -213,5 +221,9 @@ class JellyfinExecutionLiveTest {
                 streams.close()
             }
         }
+    }
+
+    private companion object {
+        const val SERVER_ACCOUNT_NS = 15_000_000_000L
     }
 }

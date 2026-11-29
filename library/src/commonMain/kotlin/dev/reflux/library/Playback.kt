@@ -81,6 +81,8 @@ suspend fun Library.planPlayback(
     scope: LibraryScope = LibraryScope.Unified,
     profile: ProfileId = activeProfile(),
 ): PlaybackPlan? {
+    // Where the viewer is, which may have changed on another device since the source was last asked (B2-004).
+    if (resume && !continuing) refreshWatchStateOf(itemId, sources, profile)
     val capabilities = { id: SourceId -> sources(id)?.descriptor?.capabilities.orEmpty() }
     val selection = selectVersion(itemId, device, resuming = resume, continuing = continuing, preferences = preferences, sourceCapabilities = capabilities, scope = scope)
     val chosen = if (versionId != null) {

@@ -47,9 +47,13 @@ import dev.reflux.core.source.SourceDescriptor
 import dev.reflux.core.source.SourceLocality
 import dev.reflux.core.source.SourceUnavailableException
 import dev.reflux.core.source.SourceUserState
+import dev.reflux.core.source.CopyUserState
 import dev.reflux.core.source.WatchStateSyncSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -79,7 +83,7 @@ class JellyfinSource(
 ) : CatalogSource, WatchStateSyncSource, DownloadableSource, SectionedSource, PlaybackEvidenceSource, NegotiatingSource,
     dev.reflux.core.source.MultiAddressSource, TrickplaySource {
     private val api = JellyfinApi(selector, http, credentials.deviceId, deviceName, credentials.accessToken)
-    private val startedSessions = mutableSetOf<String>()
+    private val startedSessions = MutableStateFlow(emptySet<String>()) // read while another thread reports
 
     /** What the server answered when each open playback began. */
     private val asked = mutableMapOf<String, Asked>()
@@ -219,7 +223,7 @@ class JellyfinSource(
 
     override suspend fun reportProgress(path: String, positionMs: Long, paused: Boolean) {
         val (itemId, sourceId) = versionIds(path) ?: return
-        if (startedSessions.add(path)) {
+        if (path !in startedSessions.getAndUpdate { it + path }) {
             if (path !in asked) asked[path] = ask(path)
             api.post("Sessions/Playing", playbackBody(path, itemId, sourceId, positionMs, paused))
         } else {
@@ -229,7 +233,7 @@ class JellyfinSource(
 
     override suspend fun reportStopped(path: String, positionMs: Long) {
         val (itemId, sourceId) = versionIds(path) ?: return
-        val open = startedSessions.remove(path)
+        val open = path in startedSessions.getAndUpdate { it - path }
         val body = playbackBody(path, itemId, sourceId, positionMs, paused = false)
         api.post("Sessions/Playing/Stopped", body)
         // A position brought up to date has nothing to do with a stream being opened for that file.
@@ -243,7 +247,7 @@ class JellyfinSource(
      */
     override suspend fun updatePosition(path: String, positionMs: Long) {
         val (itemId, sourceId) = versionIds(path) ?: return
-        if (path in startedSessions) {
+        if (path in startedSessions.value) {
             api.post("Sessions/Playing/Progress", playbackBody(path, itemId, sourceId, positionMs, paused = false))
         } else {
             reportStopped(path, positionMs)
@@ -255,6 +259,31 @@ class JellyfinSource(
         val params = mapOf("userId" to credentials.userId)
         if (played) api.post("UserPlayedItems/$itemId", null, params) else api.delete("UserPlayedItems/$itemId", params)
     }
+
+    override suspend fun recentUserStates(): List<CopyUserState> = api.get(
+        "Items",
+        mapOf(
+            "userId" to credentials.userId, "Recursive" to "true", "IncludeItemTypes" to "Movie,Episode", "Fields" to "MediaSources",
+            "EnableUserData" to "true", "EnableImages" to "false", "SortBy" to "DatePlayed", "SortOrder" to "Descending",
+            "Limit" to RECENT_STATES.toString(), "EnableTotalRecordCount" to "false",
+        ),
+    ).obj()?.array("Items").orEmpty().mapNotNull { item ->
+        val id = item.string("Id") ?: return@mapNotNull null
+        // The first file, as the catalog's first version is the one a scan compares.
+        val file = item.array("MediaSources").firstNotNullOfOrNull { it.string("Id") } ?: return@mapNotNull null
+        val state = item.obj("UserData")?.let(::userState)?.takeIf { it.lastPlayedAtEpochMs != null } ?: return@mapNotNull null
+        CopyUserState("items/$id/sources/$file", state).takeUnless { isPlaying(id) }
+    }
+
+    override suspend fun userState(path: String): SourceUserState? {
+        val (itemId, _) = versionIds(path) ?: return null
+        if (isPlaying(itemId)) return null
+        return api.get("Items", mapOf("userId" to credentials.userId, "ids" to itemId, "EnableUserData" to "true")).obj()
+            ?.array("Items")?.firstOrNull()?.obj("UserData")?.let(::userState)
+    }
+
+    /** Whether this device has a playback of [itemId], of any of its files, open. */
+    private fun isPlaying(itemId: String): Boolean = startedSessions.value.any { it.startsWith("items/$itemId/") }
 
     /** Each version's previews as the server last described them; a version without any is remembered as such. */
     private val trickplays = mutableMapOf<String, TrickplayChoice?>()
@@ -403,7 +432,7 @@ class JellyfinSource(
     }
 
     override suspend fun release(path: String) {
-        startedSessions.remove(path)
+        startedSessions.update { it - path }
         val done = asked.remove(path) ?: return
         val session = done.answer?.playSessionId ?: return
         if (done.delivery == DeliveryMode.DIRECT_PLAY) return
@@ -718,6 +747,9 @@ class JellyfinSource(
 
     companion object {
         const val TYPE: String = "jellyfin"
+
+        /** How many of the works watched last are asked about: more than anyone watches between two askings. */
+        private const val RECENT_STATES = 30
 
         /** What a Jellyfin server can do, each seen live (docs/product/PLAYBACK.md, section 3). Reflux does not ask for any of it yet. */
         private val SERVER_CONVERSIONS = setOf(

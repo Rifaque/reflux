@@ -43,6 +43,10 @@ import dev.reflux.core.source.SourceFile
 import dev.reflux.core.source.SourceUnavailableException
 import dev.reflux.core.source.SourceSignInRequiredException
 import dev.reflux.core.source.SectionedSource
+import dev.reflux.core.source.CopyUserState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
+import dev.reflux.core.model.StableIds
 import dev.reflux.core.source.WatchStateSyncSource
 import dev.reflux.core.versions.VersionCandidate
 import dev.reflux.core.versions.VersionSelection
@@ -166,13 +170,13 @@ class Library(
         return availability
     }
 
-    /** Whether sources are there, told when it changes: a change of it alone writes no work and no copy ([changes]). */
-    private val availabilityChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    /** Told of what pages show and no work or copy is written for ([changes]): whether a source is there, what was watched elsewhere. */
+    private val quietChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     internal fun recordAvailability(id: SourceId, availability: Availability) {
         val before = queries.sourceById(id.value).executeAsOneOrNull()?.availability
         queries.setSourceAvailability(availability.name, now(), id.value)
-        if (before != availability.name) availabilityChanges.tryEmit(Unit)
+        if (before != availability.name) quietChanges.tryEmit(Unit)
     }
 
     /**
@@ -181,7 +185,7 @@ class Library(
      */
     fun forgetUnavailable() {
         queries.forgetUnavailableSources()
-        availabilityChanges.tryEmit(Unit)
+        quietChanges.tryEmit(Unit)
     }
 
     // Scanning -----------------------------------------------------------------------------------
@@ -208,7 +212,7 @@ class Library(
             }.also { syncDownloads() } // copies follow the works their origins belong to
         } catch (_: SourceSignInRequiredException) {
             queries.setSourceSignInRequired(id.value)
-            availabilityChanges.tryEmit(Unit)
+            quietChanges.tryEmit(Unit)
             ScanReport(id, ScanReport.Status.UNAVAILABLE)
         } catch (_: SourceUnavailableException) {
             // One request that was not answered (a long list from a server that has just woken) is not the source being away:
@@ -286,6 +290,59 @@ class Library(
         queries.upsertWatchSync(profile.value, location.sourceId.value, location.path, seen.played.toLong(), seen.positionMs, seen.lastPlayedAtEpochMs, seen.reconciledAtEpochMs)
         if (state.favorite) queries.insertFavorite(profile.value, version.itemId.value, now())
         return outcome.update
+    }
+
+    /**
+     * Compares what [source] says of the copies watched most recently with Reflux's state, as a scan does for all of them
+     * (B2-004): what was watched on another device is here without the source being read whole. Only copies the library
+     * has; only for the profile the source is reconciled with. Throws what the source throws when it cannot be asked.
+     */
+    suspend fun refreshWatchState(source: MediaSource) {
+        val syncing = source as? WatchStateSyncSource ?: return
+        settle(syncing, syncing.recentUserStates())
+    }
+
+    /**
+     * As [refreshWatchState], for the copies of one work, before it is played: continued where the viewer is, not where they
+     * were when the source was last asked. A source that does not answer soon is not waited for.
+     */
+    internal suspend fun refreshWatchStateOf(itemId: MediaId, sources: (SourceId) -> MediaSource?, profile: ProfileId) {
+        for ((sourceId, copies) in versions(itemId).groupBy { it.version.location.sourceId }) {
+            val syncing = sources(sourceId) as? WatchStateSyncSource ?: continue
+            if (syncProfileOf(sourceId) != profile || copies.all { it.availability == Availability.UNAVAILABLE }) continue
+            // The copy scans compare, where there are several: its record has the history of what was already weighed.
+            val path = copies.map { it.version.location.path }.let { paths ->
+                paths.firstOrNull { queries.watchSyncOf(profile.value, sourceId.value, it).executeAsOneOrNull() != null } ?: paths.first()
+            }
+            try {
+                val state = withTimeoutOrNull(STATE_PATIENCE_MS) { syncing.userState(path) } ?: continue
+                settle(syncing, listOf(CopyUserState(path, state)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // What Reflux knows already is what it goes by.
+            }
+        }
+    }
+
+    private suspend fun settle(source: WatchStateSyncSource, states: List<CopyUserState>) {
+        if (states.isEmpty()) return
+        val id = source.descriptor.id
+        var adopted = false
+        val (profile, updates) = database.transactionWithResult {
+            val none: Pair<ProfileId?, List<PendingSourceUpdate>> = null to emptyList()
+            val profile = syncProfileOf(id) ?: return@transactionWithResult none
+            val clearedAt = (queries.profileById(profile.value).executeAsOneOrNull() ?: return@transactionWithResult none).history_cleared_at
+            profile to states.mapNotNull { (path, state) ->
+                val version = version(StableIds.versionId(MediaLocation(id, path)))?.version ?: return@mapNotNull null
+                val before = watchState(version.itemId, profile)
+                val update = reconcile(profile, version, state, source.marksPlayedPast, clearedAt)
+                if (watchState(version.itemId, profile) != before) adopted = true
+                update?.let { PendingSourceUpdate(path, it) }
+            }
+        }
+        if (adopted) quietChanges.tryEmit(Unit)
+        deliver(source, updates, profile)
     }
 
     /**
@@ -575,8 +632,8 @@ class Library(
     fun lowConfidence(): List<VersionInfo> =
         queries.lowConfidenceVersions(WEAK_CONFIDENCE).executeAsList().mapNotNull { version(VersionId(it.id)) }
 
-    /** Emits whenever library contents change, or whether a source is there does, so UIs can refresh. */
-    fun changes(): Flow<Unit> = merge(queries.anyPlayables().asFlow().map { }, availabilityChanges)
+    /** Emits whenever library contents change, whether a source is there, or what was watched elsewhere, so UIs can refresh. */
+    fun changes(): Flow<Unit> = merge(queries.anyPlayables().asFlow().map { }, quietChanges)
 
     // Watch state and favorites --------------------------------------------------------------------
 
@@ -717,6 +774,9 @@ class Library(
     }
 
     companion object {
+        /** How long a source is waited for to say where a work stands, as it is played. */
+        const val STATE_PATIENCE_MS = 1_500L
+
         /** Stays below SQLite's historical limit of 999 bound parameters. */
         private const val QUERY_CHUNK = 500
 
