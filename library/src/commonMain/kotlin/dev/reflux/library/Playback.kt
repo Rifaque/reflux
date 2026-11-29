@@ -1,5 +1,6 @@
 package dev.reflux.library
 
+import dev.reflux.core.model.Availability
 import dev.reflux.core.model.Episode
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.ProfileId
@@ -88,7 +89,11 @@ suspend fun Library.planPlayback(
     val chosen = if (versionId != null) {
         selection.ranked.firstOrNull { it.version.id == versionId && it.playable }
     } else {
-        selection.best
+        // One that was away when Reflux last ran and has not been heard of is tried only where no copy is known to be there (B2-016).
+        selection.best?.let { best ->
+            if (best.candidate.availability == Availability.AVAILABLE || best.version.location.sourceId !in awayBefore.value) best
+            else selection.ranked.firstOrNull { it.playable && it.candidate.availability == Availability.AVAILABLE } ?: best
+        }
     } ?: return null
     val version = chosen.version
     val source = sources(version.location.sourceId) ?: return null

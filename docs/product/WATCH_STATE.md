@@ -82,7 +82,7 @@ Recording follows the same rule in the other direction:
 
 Best Version (`VersionSelector`) is deterministic and device-specific. The first criterion that tells two versions apart decides:
 
-1. Availability of its source: one known to be away sets a copy back; one not checked yet (just added, or signed in to again) does not.
+1. Availability of its source: one known to be away sets a copy back; one not checked yet (just added, or signed in to again) does not. Play alone, with no copy chosen by name, takes a copy known to be there before one of a source that was away when Reflux last ran and has not been heard of since.
 2. Whether this device can play it at all: container, codec, resolution, bit depth, Dolby Vision handling.
 3. Continuity: when the user is part-way through a work, a copy on the timeline in progress.
 4. The version the user pinned for the work ("Always play this" on a film's or an episode's versions; "Let Reflux choose" removes it). Pinning a copy kept on the device pins the version it was made from. Where something above outranks the pin, the versions list says so and the pin is kept.
@@ -184,7 +184,14 @@ A scan that finds a source behind brings its position up to date with `updatePos
 
 ### Reading it while Reflux runs (B2-004)
 
-A source may also say what was watched last, in one short request (`recentUserStates`), and where one path stands (`userState`). Reflux asks for the first at each availability check after the first, and for the second as a work is about to be resumed, waiting at most 1.5 s. What is playing here is not taken back from the server. The weighing is the one above. A source that keeps no position below a share of the running time (`keepsPositionsFrom`; 5 % for Jellyfin) says nothing by its zero there: it does not erase an earlier place, and after such a stop Reflux writes the place to the server itself.
+A source may also say what was watched last, in one short request (`recentUserStates`), and where one path stands (`userState`). Reflux asks for the first at each availability check after the first, and for the second as a work is about to be resumed: every source at once, 1.5 s for all of them together, and a request that cannot be interrupted is left behind, not waited for. What is playing here is not taken back from the server. The weighing is the one above. A source that keeps no position below a share of the running time (`keepsPositionsFrom`; 5 % for Jellyfin) says nothing by its zero there: it does not erase an earlier place, and after such a stop Reflux writes the place to the server itself.
+
+Answers overlap: a scan of a large library is minutes between asking and writing. So:
+
+- **An answer is as old as its question.** One asked for before the copy was last settled, or before the viewer's last change here, changes nothing; the next one is heard. A moment that is still to come belongs to another clock and is not compared.
+- **What a source was told, heard back, is not news,** whatever date it has: the source dates it when it gets to it, which can be after the viewer went on. An update is marked with the moment it was worked out, not the moment it arrived.
+- **Nothing is told while a viewer waits for Play,** and a work playing here, from any copy, is not told at the checks (its own reports and its stop are).
+- A server that answers later than that 1.5 s is not heard before the playback begins, and the playback's place is then the newer one. That is an open decision (R8 of Phase 1's review).
 
 ### What a real server does
 

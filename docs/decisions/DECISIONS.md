@@ -1395,6 +1395,17 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-11-30 — Beta 3 Phase 1: what the independent review changed
+
+The review ([report](../release/beta-3-execution/PHASE-1-INDEPENDENT-REVIEW.md), [answers](../release/beta-3-execution/PHASE-1-REVIEW-DISPOSITION.md)) found B2-004's fix unsound in two places. Decided in the code:
+
+- An answer about watch state is as old as its question (WATCH_STATE.md). Compared by this device's own moments, so no schema and no source's clock is relied on.
+- The request before Play runs in a scope of its own. Android's HTTP is blocking; making it cancellable would have touched every source.
+- What a source was told is remembered in memory only: the case it covers is a source slow to be told while the viewer goes on, within one run.
+- **Forgetting a remembered absence happens for each activity on Android**, deliberately (R6): the watch ends with the activity, so after Back an hour-old absence would otherwise be shown as today's, which is B2-016.
+
+**For the owner:** R8 (a server slower than 1.5 s is not heard before Play), R17 (`keepEarly` writes below the administrator's minimum).
+
 ## 2026-11-29 — Beta 3 Phase 1: scope, push permission, and what was decided in the code
 
 **Decided by the owner.** Phase 1 is **the entire documented Group A** (8 personal and 10 tracker issues; OD-15), in the order B2-008, B2-016, B2-004, then the rest. The freeze stays lifted. Ordinary fast-forward pushes of `beta-3` are permitted **for Phase 1 only** (OD-8). Not permitted: force-push, rewriting or rebasing published commits, pushing `main`, merging, tags, releases, stores, the website. Commit `3ddb387`, left local at the Phase 0 closeout because that permission named `6c3667f` only, was published under this one.
