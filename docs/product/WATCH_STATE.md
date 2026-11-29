@@ -182,6 +182,10 @@ A scan that finds a source behind brings its position up to date with `updatePos
 - Reflux's own position is never changed. The reconciler compares and sends it as the source is told it, so a source holding it just short of its threshold agrees with Reflux instead of overwriting it, also during a playback that went past 90% without finishing.
 - A "played" on the source is still news like any other change: another client, or the server itself, marked the work played.
 
+### Reading it while Reflux runs (B2-004)
+
+A source may also say what was watched last, in one short request (`recentUserStates`), and where one path stands (`userState`). Reflux asks for the first at each availability check after the first, and for the second as a work is about to be resumed, waiting at most 1.5 s. What is playing here is not taken back from the server. The weighing is the one above. A source that keeps no position below a share of the running time (`keepsPositionsFrom`; 5 % for Jellyfin) says nothing by its zero there: it does not erase an earlier place, and after such a stop Reflux writes the place to the server itself.
+
 ### What a real server does
 
 The exchange is exercised against a real Jellyfin server by `JellyfinLiveTest` (it runs when a server is named, in the environment or in `~/.reflux-live/jellyfin.env`, as CONTRIBUTING.md describes; `tools/ci/jellyfin-test-server.sh` starts a throwaway one in Docker). Observed on Jellyfin Server 12.2.0, and relied on above:

@@ -180,7 +180,7 @@ A source's life: it is added by a connector (or a folder rule) and kept as a rec
 
 `LibraryPipeline` keeps the library current without user involvement: scan → probe → metadata → artwork prefetch, run on demand, on debounced source change signals, and when a periodic availability check sees an offline source come back. A `SourceRegistry` recreates adapters from persisted source records through per-platform factories.
 
-A scan is a pure plan followed by one transaction: the source's file listing is parsed, corrected by user overrides, identified, matched with sidecars, and then applied so the plan becomes the complete contents of that source. The same listing always yields the same library.
+A scan is a pure plan followed by one transaction: the source's file listing is parsed, corrected by user overrides, identified, matched with sidecars, and then applied so the plan becomes the complete contents of that source. The same listing always yields the same library. On the desktop every write transaction begins immediately (`LibraryDriver`), so one that reads before it writes cannot lose its snapshot to another writer.
 
 Contracts follow three rules: unknown is not failure, capabilities are explicit, and every decision is deterministic and explainable (identification signals, playback issues, selection criteria). A capability that is not known is said to be unknown (a decoder's `hardware` null, a display's size null), never guessed.
 

@@ -62,8 +62,8 @@ Each is in the tracker with its evidence. User-visible ones are listed for teste
 | B-063 | Linux display scale: verified in a VM; KDE's "scaled by the system" and mixed-scale monitors not followed | Fixed, with accepted limits |
 | B-070 | Steam library artwork made, never applied in Steam | Fixed, unverified in Steam |
 | B-077 | `MpvEngineTest`'s credentials-log test can race its log thread (hosted Linux, once; test only) | Open |
-| B-080 | The live-Jellyfin test's remux case can find the server's session unconfirmed (local only) | Open |
-| B-081 | `FirstRunTest` once found the first folder empty (hosted Linux window tests) | Open |
+| B-080 | The live-Jellyfin test's remux case can find the server's session unconfirmed (local only) | Fixed on `beta-3` (test) |
+| B-081 | `FirstRunTest` once found the first folder empty (hosted Linux window tests) | Not Reproduced (Phase 1) |
 | B-084 | Linux: in Beta 2 the player is two windows (video without controls, controls on a blank panel where the compositor gets no alpha, as on Hyprland with a hybrid GPU) | Fixed on `cachyos-final-audit`, not in a release: the picture drawn in Reflux's own scene; verified on one machine; the owner's acceptance and release placement pending; next validated on Ubuntu ([UBUNTU-TRANSITION.md](../history/linux/UBUNTU-TRANSITION.md)) |
 | B-088 | Android: a film sometimes in a small box with black on all four sides (no device in the CachyOS audit) | Blocked (needs the owner's film on the phone) |
 | B-083, B-102 | Linux: no Reflux logo on the dock or in the file manager (no desktop entry in the archive) | Fixed on `cachyos-final-audit`, not in a release; placement the owner's |

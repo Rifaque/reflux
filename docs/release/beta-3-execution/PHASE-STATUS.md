@@ -2,14 +2,14 @@
 
 Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The plan is [MASTER-PLAN.md](MASTER-PLAN.md).
 
-**Last updated:** 2026-11-29 (Phase 0 closeout)
+**Last updated:** 2026-11-29 (Phase 1)
 
 ## Phases
 
 | Phase | Content | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Preparation and planning | **Complete** (2026-11-29; published, `6c3667f`) | This directory; the audit below |
-| 1 | Group A: reliability, connectivity, playback, data integrity | **Not Started**; authorised to begin by the owner (2026-11-29) on its own prompt | DECISIONS.md, 2026-11-29 |
+| 1 | Group A: reliability, connectivity, playback, data integrity | **Work done; exit gate not wholly met** (below); with the owner | Register, tracker, VERIFICATION.md "Beta 3 Phase 1" |
 | 2 | Group B: controller, keyboard, focus, navigation, accessibility | **Not Started** | — |
 | 3 | Group C: visual quality, performance, desktop integration, test reliability | **Not Started** | — |
 | 4 | Verification, regression, release readiness | **Not Started** | — |
@@ -20,15 +20,15 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- |
 | Personal issues | 19 |
 | — closed with all acceptance evidence | 0 |
-| — fixed or reproduced by this programme | 0 |
+| — fixed in source by this programme | 5 (B2-004, 005, 006, 008, 016) |
 | Tracker issues in scope | 36 |
 
 | Group | Phase | Personal issues | Closed | Implemented in source, acceptance open | Open by the owner's word | Blocked on evidence | Not started | Tracker issues |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | 1 | 8 | 0 | 2 (B2-003, B2-005) | 0 | 1 (B2-012) | 5 (B2-002, 004, 006, 008, 016) | 10 |
+| A | 1 | 8 | 0 | 6 (B2-003, 004, 005, 006, 008, 016) | 0 | 2 (B2-002 not reproduced, B2-012) | 0 | 10 |
 | B | 2 | 7 | 0 | 1 (B2-009) | 2 (B2-013, B2-014) | 0 | 4 (B2-015, 017, 018, 019) | 12 |
 | C | 3 | 4 | 0 | 2 (B2-010, B2-011) | 0 | 0 | 2 (B2-001, 007) | 14 |
-| **Total** | | **19** | **0** | **5** | **2** | **1** | **11** | **36** |
+| **Total** | | **19** | **0** | **9** | **2** | **2** | **6** | **36** |
 
 ## Repository
 
@@ -36,8 +36,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- |
 | Branch | `beta-3`, equal to `origin/beta-3` when Phase 0 began, working tree clean, no stash, one worktree |
 | Phase 0 base commit | `95ad3e9` |
-| Latest verified commit | `95ad3e9` (hosted CI below). Phase 0 ran no tests |
-| Latest CI | CI [45904784390](https://github.com/Rifaque/reflux/actions/runs/45904784390) on `95ad3e9`, attempt 1: every job and "All checks passed" green. Release rehearsal [45904784242](https://github.com/Rifaque/reflux/actions/runs/45904784242): green (the two draft jobs skipped, as in every rehearsal) |
+| Latest verified commit | `7f28f7c` (code and tests; hosted runs below). Documents follow it |
+| Latest CI | CI [46274683502](https://github.com/Rifaque/reflux/actions/runs/46274683502) on `7f28f7c`, attempt 1: every job and "All checks passed" green. Release rehearsal [46274683500](https://github.com/Rifaque/reflux/actions/runs/46274683500): green. Before it: CI [46262465422](https://github.com/Rifaque/reflux/actions/runs/46262465422) and release rehearsal [46262465425](https://github.com/Rifaque/reflux/actions/runs/46262465425) on `201af48`, CI [46256240829](https://github.com/Rifaque/reflux/actions/runs/46256240829) and rehearsal [46256240847](https://github.com/Rifaque/reflux/actions/runs/46256240847) on `6c3667f`: green, first attempt |
 | `main` | `0420a79`, an ancestor of `beta-3`; its last CI [45894716064](https://github.com/Rifaque/reflux/actions/runs/45894716064) failed on the secret scan, and its Windows libmpv run failed (OD-11) |
 | Released | `0.9.0-beta.2` (tag `v0.9.0-beta.2`) |
 
@@ -65,14 +65,16 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | OD-5 | B2-003: what stands for CachyOS acceptance now the machine is gone (existing records, Ubuntu, or a new Hyprland install)? | Phase 1 exit | Row pending |
 | OD-6 | B2-012: the film, the phone, steps | Phase 1 | Emulator matrix only |
 | OD-7 | B-084 and B-083/B-102: formal acceptance and release placement (open since 2026-11-25); the programme assumes both are in Beta 3 | Phase 1 exit, Phase 4 | Assumed in |
-| OD-8 | Whether phase prompts approve pushing `beta-3` (hosted CI needs it) | Each phase's exit | CI row pending. Answered for `6c3667f` only (pushed 2026-11-29); later pushes are not covered |
+| OD-8 | Whether phase prompts approve pushing `beta-3` | Each phase's exit | **Answered for Phase 1 only (2026-11-29):** ordinary fast-forward pushes. Later phases need their own |
 | OD-9 | A live check of two Jellyfin addresses (VERIFICATION.md's procedure) | Phase 4 | B-003 pending |
 | OD-10 | When devices, the laptop, the desktop and the VM's sign-in are available | Each phase | Rows pending |
 | OD-11 | `main`'s red CI: fixed by fast-forward at release, or before | Phase 4 | Left as it is |
 | OD-12 | Play's closed test on Beta 1: upload Beta 2, or go to Beta 3 | Phase 4 | Left as it is |
 | OD-13 | B2-002, B2-004, B2-016: the film and VM used; film length, server resume settings, whether the second device was already running; which platforms and how many addresses | Phase 1 (helps, does not block) | Investigated without |
 | OD-14 | Point CLAUDE.md and the tracker at this directory | — | **Done 2026-11-29**, at the closeout |
-| OD-15 | The closeout prompt lists three issues as Group A (B2-008, B2-016, B2-004); the documented Group A has 8 personal and 10 tracker issues. Is Phase 1 the whole group, or only those three? | Phase 1's prompt | The same prompt says the issue scope is not to change, so the documented scope stands, with the three as its mandatory first issues in that order |
+| OD-15 | Is Phase 1 the whole documented Group A, or three issues? | — | **Answered 2026-11-29: the whole group** |
+| OD-16 | B-061: wait for a Compose release with a newer Skiko and report upstream (recommended), OpenGL on Windows, or accept | Phase 4 | Nothing changed |
+| OD-17 | B-108: which phase; a physical Linux check before any change | — | Investigating |
 
 ## Notes from Phase 0's research
 
@@ -82,7 +84,32 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 
 ## Handoff notes
 
-*(Each phase appends what the next must know.)*
+**From Phase 1 (2026-11-29).**
+
+- **B2-018:** Home at start no longer shows last session's "not connected"; a source's state is unknown until asked, and an availability change alone now redraws.
+- **B-106:** `AppState.start()` forgets the remembered "unavailable" before it refreshes and watches. B-106 itself was not touched.
+- **B2-007, B2-011:** `Main.kt` clips the Linux stage (`pictureClip`) and passes the dock's radius to `LinuxVideoShape`; Windows untouched.
+- **B2-010, B-074:** write transactions begin immediately and wait up to 15 s. An 11,000-item scan holds the lock 0.7 to 1.5 s; `SearchPerformanceTest` as before within noise (one run each).
+- **Phase 2:** `Controls.kt` changed only in `HoverLabel`.
+- **B-095:** the 36 phone-emulator walks passed on clean data.
+- **B-096:** `MainActivity` was not changed; `Media3Player.onTracksChanged` was.
+- **Working copies on Windows:** `install-desktop-entry` is CRLF there, so three `LinuxDesktopEntryTest` cases fail in a container given that tree; from an LF checkout they pass. `.gitattributes` does not cover it. Not changed.
+- **Risk seen, not touched:** `SerialWatchReporter` launches on the application's scope without catching.
+
+## Phase 1 exit gate (2026-11-29)
+
+| Gate (specification, section 15) | State |
+| --- | --- |
+| 1. Every issue has its record and a supported status | Met |
+| 2. B2-008, B2-016, B2-004: proven, fixed, controls, Windows and emulator acceptance | **Partly.** Cause, fix and controls for all three; on Windows as tests and live engine runs. Emulator acceptance **not run** for B2-016 and B2-004, nor B2-008's stress on one; no 20 cold and 20 warm starts of a packaged app |
+| 3. B2-002 in the VM | **Partly.** 12 playbacks, 36 measurements with sound; `mpv` alone, load and device change missing; nobody listened |
+| 4. B2-003, 005, 006 on both renderers, the VM marked | Met (VM); B-100 fixed |
+| 5. B2-012: emulator matrix | Met, a size change mid-stream excepted (skipped there); phone pending the film and device |
+| 6. B-104, B-061, B-094, B-081, B-080 | Met but for B-094 (no Fire TV attached); B-104's physical part pending |
+| 7. Watched entries, full check, window suite | Met, below; Windows window tests not run (the desktop was the owner's) |
+| 8. Hosted CI | Met on the last code commit (`7f28f7c`, CI 46274683502); the commit of these documents is above it and has its own run |
+| 9. Documents, links, clean tree | Met |
+| Independent review (specification, sections 7 and 10) | **Not done.** Nobody but their author reviewed the fixes or ran their acceptance |
 
 ## History
 
@@ -91,7 +118,8 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 2026-11-29 | Phase 0 started on `95ad3e9`; documents written |
 | 2026-11-29 | Phase 0 audit passed: 14 documents; 19 IDs, none missing, duplicated or renumbered, the owner's text compared by script with the prompt (0 differences); groups consistent across register, plan and specifications; 36 in-scope and every other B-ID named by the owner present; every test, source file and commit cited exists; 17 sections in each specification; link check 0 broken; no product code changed. Two existing documents got a pointer (README.md, BETA-3-TESTING.md). Not pushed |
 | 2026-11-29 | **Phase 0 closeout.** The owner lifted the freeze, authorised Phase 1 and the push of `6c3667f`. `git push origin beta-3`: fast-forward `95ad3e9..6c3667f`, verified with `git ls-remote` (`refs/heads/beta-3` = `6c3667fb735206ecab3cf07c9c33de0b6863fdb6`; `main` unchanged at `0420a79`). Audit repeated. Decisions recorded in a separate documentation commit, left local (the push authorisation names `6c3667f` only) |
+| 2026-11-29 | **Phase 1** on the owner's prompt: `167b96c`, `b5b25cc`, `201af48`, `c8367ae`, `405f139`, `256bdb1`, `8491834`, `d4aa3ea`, `d1a5be9`, `7f28f7c`. Pushed fast-forward: `6c3667f..201af48` (with `3ddb387`, until then local), `201af48..7f28f7c` |
 
 ## Next permitted action
 
-A new session with the owner's Phase 1 execution prompt starts Phase 1: B2-008, then B2-016, then B2-004, then the rest of [PHASE-1-EXECUTION-SPEC.md](PHASE-1-EXECUTION-SPEC.md), section 3 (OD-15). Phase 2 is not permitted.
+The owner reviews Phase 1's report and decides whether the unmet and pending rows above are run first or carried. **Phase 2 is not permitted** without its own prompt.

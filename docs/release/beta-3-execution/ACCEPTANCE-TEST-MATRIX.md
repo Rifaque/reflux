@@ -1,6 +1,6 @@
 # Acceptance test matrix
 
-What each issue must be shown to do, where, and with what evidence. Evidence kinds and their rules: [CLAUDE-EXECUTION-PROTOCOL.md](CLAUDE-EXECUTION-PROTOCOL.md), "Status and evidence". Environment rules: CLAUDE.md, "Testing environment". Nothing here is a result; results go in the register, the tracker and VERIFICATION.md.
+What each issue must be shown to do, where, and with what evidence. Evidence kinds and their rules: [CLAUDE-EXECUTION-PROTOCOL.md](CLAUDE-EXECUTION-PROTOCOL.md), "Status and evidence". Environment rules: CLAUDE.md, "Testing environment". Nothing here is a result; results go in the register, the tracker and VERIFICATION.md (Phase 1's: "Beta 3 Phase 1").
 
 ## Environments
 

@@ -1,6 +1,6 @@
 # Group A plan: reliability, connectivity, playback and data integrity
 
-Phase 1. The operational specification is [PHASE-1-EXECUTION-SPEC.md](PHASE-1-EXECUTION-SPEC.md); issue details are the [register](PERSONAL-BUG-REGISTER.md) and the [tracker](../../BETA-BUG-TRACKER.md). No solution is asserted here; candidates are for Stage 2 to compare.
+Phase 1. The operational specification is [PHASE-1-EXECUTION-SPEC.md](PHASE-1-EXECUTION-SPEC.md); issue details are the [register](PERSONAL-BUG-REGISTER.md) and the [tracker](../../BETA-BUG-TRACKER.md). No solution is asserted here; candidates are for Stage 2 to compare. **Executed 2026-11-29:** results are in the register, the tracker and [PHASE-STATUS.md](PHASE-STATUS.md).
 
 ## Issues
 

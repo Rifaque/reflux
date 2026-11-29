@@ -1395,6 +1395,17 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-11-29 — Beta 3 Phase 1: scope, push permission, and what was decided in the code
+
+**Decided by the owner.** Phase 1 is **the entire documented Group A** (8 personal and 10 tracker issues; OD-15), in the order B2-008, B2-016, B2-004, then the rest. The freeze stays lifted. Ordinary fast-forward pushes of `beta-3` are permitted **for Phase 1 only** (OD-8). Not permitted: force-push, rewriting or rebasing published commits, pushing `main`, merging, tags, releases, stores, the website. Commit `3ddb387`, left local at the Phase 0 closeout because that permission named `6c3667f` only, was published under this one.
+
+**Decided in the code, for the owner's review.**
+
+- **Write transactions begin immediately** on the desktop's database (`LibraryDriver`; B2-008), and wait up to 15 s for another writer. Retrying, and one lock for all writers, were compared and not chosen.
+- **What was unavailable last session is not said at start** (B2-016): the state is unknown until asked, and a source that did not answer is asked again soon (3 s, doubling). Endpoint rules (B-003) are unchanged.
+- **A source that keeps watch state is read while Reflux runs** (B2-004): the last watched at each availability check, and the work about to be resumed, for at most 1.5 s. A source that keeps no position so early (Jellyfin, under 5 %) does not erase one by its silence, and Reflux then writes the place to the server's user data itself.
+- **Not decided, the owner's:** zoom to fill (B2-012), B-061's options, B-108's output list.
+
 ## 2026-11-29 — The testing freeze of 2026-11-27 is lifted; Phase 1 of the Beta 3 programme may begin
 
 **Context.** Development on `beta-3` was paused from 2026-11-27 so that the owner could test Reflux and find bugs before remediation (docs/release/BETA-3-TESTING.md). The owner finished that discovery; its result is the 19 personal issues in docs/release/beta-3-execution/PERSONAL-BUG-REGISTER.md.
