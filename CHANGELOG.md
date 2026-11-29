@@ -10,6 +10,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux, the player is one window: the picture and its controls stay together whatever the desktop does with windows (tiling, floating, moving to another workspace), and the controls no longer appear on a black panel over the picture on desktops whose windows have no transparency.
 - On Linux without OpenGL drawing, the mini-player's picture has rounded corners too, and what a player button is, shown while the mouse rests on it, is above the picture instead of behind it.
 - On Linux laptops with two GPUs, video is decoded by the one that draws Reflux, whichever comes first, so playing no longer wakes the other.
+- On Android, a film recorded turned keeps its shape when you choose an audio track or subtitles; it used to fall into a narrow band with black around it.
 
 ### Navigation & Controllers
 
