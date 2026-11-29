@@ -78,6 +78,7 @@ import dev.reflux.ui.components.TitleBackdrop
 import dev.reflux.ui.components.WideCard
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
+import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.ArtworkChoice
 import dev.reflux.ui.state.Destination
@@ -270,8 +271,11 @@ private fun Hero(app: AppState, card: MediaCard, image: ImageBitmap?, poster: Im
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
                 val playable = !card.offline
-                Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, if (playable) Modifier.initialFocus() else Modifier, icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
-                Button("Details", { app.navigator.open(Destination.Details(card.detailsId)) }, if (playable) Modifier else Modifier.initialFocus())
+                // Where focus was here is where it comes back to, as with every card below (B2-018).
+                val play = rememberFocusReturn("hero/play")
+                val details = rememberFocusReturn("hero/details")
+                Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus() else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
+                Button("Details", { app.navigator.open(Destination.Details(card.detailsId)) }, (if (playable) Modifier else Modifier.initialFocus()).then(details.modifier))
             }
         }
     }
@@ -288,6 +292,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
     // See all belongs to its row (B-007): up from any of the row's cards is its See all, and down from See all is back
     // into this row, where focus was in it, never the next row's See all. Moving down card by card is unchanged.
     val seeAll = remember { FocusRequester() }
+    val seeAllReturn = rememberFocusReturn("${row.id}/see-all")
     val hasSeeAll = row.seeAll != null
     // Each card's requester, and the card focus was last on in this row: down from See all goes back to it, or to the
     // first card in view. Decided when Down is pressed, so it is always a card that is there.
@@ -303,7 +308,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
             row.title,
             Modifier.padding(horizontal = margin),
             action = "See all".takeIf { hasSeeAll },
-            actionModifier = Modifier.focusRequester(seeAll).focusProperties { down = intoRow() },
+            actionModifier = Modifier.focusRequester(seeAll).focusProperties { down = intoRow() }.then(seeAllReturn.modifier),
             onAction = { row.seeAll?.let { app.navigator.open(Destination.Listing(row.title, it)) } },
         )
         Box(Modifier.hoverable(interaction)) {
@@ -322,7 +327,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
                         val up = Modifier.focusRequester(own).onFocusChanged { if (it.hasFocus) lastInRow = card.id.value }
                             .then(if (hasSeeAll) Modifier.focusProperties { this.up = seeAll } else Modifier)
                         if (row.wide) {
-                            WideCard(card, { app.play(card.id) }, up)
+                            WideCard(card, { app.play(card.id) }, up, focusKey = "${row.id}/${card.id.value}")
                         } else {
                             // The same work can be in several rows; focus returns to the one it was opened from.
                             PosterCard(card, { app.navigator.open(Destination.Details(card.detailsId)) }, up, focusKey = "${row.id}/${card.id.value}")

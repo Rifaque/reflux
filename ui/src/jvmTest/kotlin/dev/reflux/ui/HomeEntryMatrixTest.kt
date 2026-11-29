@@ -1,0 +1,215 @@
+package dev.reflux.ui
+
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isFocused
+import dev.reflux.core.input.ControllerFamily
+import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.model.SourceId
+import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.Destination
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.coroutines.CoroutineContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * B2-018: Right from the sidebar into Home, whatever was left there, wherever the viewer comes from, however long the
+ * library takes to be read and however many frames the display draws meanwhile. What a page was left on is found again.
+ */
+@OptIn(ExperimentalTestApi::class)
+class HomeEntryMatrixTest {
+    /** Reads that take a while, in real time, as a large library's do. */
+    private class SlowReads : CoroutineDispatcher() {
+        val delayMs = AtomicLong()
+        private val pool = Executors.newScheduledThreadPool(8) { Thread(it).apply { isDaemon = true } }
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            pool.schedule(block, delayMs.get(), TimeUnit.MILLISECONDS)
+        }
+    }
+
+    private fun DesktopComposeUiTest.press(app: AppState, b: GamepadButton) {
+        runOnIdle { app.onGamepadButton(b, ControllerFamily.XBOX) }
+        waitForIdle()
+    }
+
+    private fun DesktopComposeUiTest.focused(): Rect? = runCatching { onNode(isFocused()).fetchSemanticsNode().boundsInRoot }.getOrNull()
+    private fun DesktopComposeUiTest.name(): String? = runCatching {
+        val node = onNode(isFocused()).fetchSemanticsNode()
+        node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
+            ?: node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+            ?: node.children.firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text }
+    }.getOrNull()
+
+    /** The sidebar's width at 1440: the page starts after it. */
+    private fun DesktopComposeUiTest.inPage() = focused()?.let { it.left > 220f } == true
+
+    /** Frames as a display of [hz] draws them, beside real time. */
+    private fun DesktopComposeUiTest.frames(ms: Long, hz: Int, until: () -> Boolean = { false }) {
+        mainClock.autoAdvance = false
+        val began = System.nanoTime()
+        var drawn = 0L
+        while ((System.nanoTime() - began) / 1_000_000 < ms && !runOnUiThread { until() }) {
+            val due = (System.nanoTime() - began) / 1_000_000 * hz / 1_000
+            while (drawn < due) {
+                mainClock.advanceTimeByFrame()
+                drawn++
+            }
+            Thread.sleep(2)
+        }
+        mainClock.autoAdvance = true
+    }
+
+    private fun world(inProgress: Boolean = true) = populated().apply {
+        if (inProgress) for (title in listOf("Arrival", "Dune", "Alien")) {
+            val film = library.movies().single { it.item.title == title }.item.id
+            clock += 60_000
+            library.stopped(film, 1_800_000, 7_200_000)
+        }
+    }
+
+    /** Home by the sidebar, and Right at once. */
+    private fun DesktopComposeUiTest.homeAndRight(app: AppState, hz: Int, reads: SlowReads?, delayMs: Long): Long {
+        // The rail, on the destination the viewer is in; up to Home.
+        repeat(3) { if (inPage() || focused() == null) press(app, GamepadButton.DPAD_LEFT) }
+        repeat(9) { if (name() != "Home") press(app, GamepadButton.DPAD_UP) }
+        assertEquals("Home", name(), "the sidebar's Home, to begin with")
+        reads?.delayMs?.set(delayMs)
+        mainClock.autoAdvance = false
+        runOnUiThread { app.onGamepadButton(GamepadButton.FACE_SOUTH, ControllerFamily.XBOX) }
+        mainClock.advanceTimeByFrame()
+        runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_RIGHT, ControllerFamily.XBOX) }
+        mainClock.autoAdvance = true
+        val began = System.nanoTime()
+        var entered = Long.MAX_VALUE
+        frames(delayMs * 4 + 1_500, hz) {
+            if (entered == Long.MAX_VALUE && app.focusInPageForTest?.invoke() == true) entered = (System.nanoTime() - began) / 1_000_000
+            false
+        }
+        reads?.delayMs?.set(0)
+        waitForIdle()
+        return entered
+    }
+
+    /** A viewer who goes on elsewhere while Home is read is not pulled into it when it arrives. */
+    @Test
+    fun aViewerWhoMovesOnIsNotPulledIn() {
+        val reads = SlowReads()
+        screen(world(), background = reads) { app ->
+            awaitText("Continue Watching")
+            press(app, GamepadButton.DPAD_DOWN)
+            runOnIdle { app.go(Destination.Movies) }
+            await("movies") { app.navigator.current == Destination.Movies }
+            repeat(3) { if (inPage() || focused() == null) press(app, GamepadButton.DPAD_LEFT) }
+            repeat(9) { if (name() != "Home") press(app, GamepadButton.DPAD_UP) }
+            assertEquals("Home", name())
+            reads.delayMs.set(900)
+            mainClock.autoAdvance = false
+            runOnUiThread { app.onGamepadButton(GamepadButton.FACE_SOUTH, ControllerFamily.XBOX) }
+            runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_RIGHT, ControllerFamily.XBOX) }
+            frames(150, 60)
+            runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+            frames(3_500, 60)
+            reads.delayMs.set(0)
+            waitForIdle()
+            assertTrue(focused()?.let { it.left < 220f } == true, "still where the viewer went: \"${name()}\" at ${focused()}")
+        }
+    }
+
+    private val problems = mutableListOf<String>()
+    private fun expect(cell: String, holds: Boolean, was: () -> String) {
+        println("home entry: ${if (holds) "ok  " else "FAIL"} $cell${if (holds) "" else ": " + was()}")
+        if (!holds) problems += "$cell: ${was()}"
+    }
+
+    @Test
+    fun whateverWasLeftOnHomeIsFoundAgain() {
+        // How to get to each place from Home's first focus (its main action).
+        val places = listOf(
+            "the main action" to listOf(GamepadButton.DPAD_DOWN),
+            "Details beside it" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT),
+            "a Continue Watching card" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT),
+            "a poster" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT),
+            "a poster far down" to List(8) { GamepadButton.DPAD_DOWN },
+        )
+        for (away in listOf<Destination>(Destination.Movies, Destination.Settings, Destination.Sources)) for ((place, way) in places) {
+            screen(world()) { app ->
+                awaitText("Continue Watching")
+                way.forEach { press(app, it) }
+                val left = name()
+                val begun = inPage()
+                runOnIdle { app.go(away as Destination.Section) }
+                await("$away") { app.navigator.current == away }
+                val took = homeAndRight(app, 60, null, 0)
+                expect("$place, back from $away", begun && inPage() && name() == left && took < 700, { "left \"$left\", now \"${name()}\" at ${focused()} after $took ms" })
+            }
+        }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    @Test
+    fun howeverLongTheLibraryTakesAndHoweverFastTheDisplayIs() {
+        for (hz in listOf(60, 144, 240)) for (delayMs in listOf(0L, 100L, 300L, 700L, 1_200L, 2_000L)) {
+            val reads = SlowReads()
+            screen(world(), background = reads) { app ->
+                awaitText("Continue Watching")
+                press(app, GamepadButton.DPAD_DOWN)
+                runOnIdle { app.go(Destination.Movies) }
+                await("movies") { app.navigator.current == Destination.Movies }
+                waitForIdle()
+                homeAndRight(app, hz, reads, delayMs)
+                expect("$hz Hz, reads of $delayMs ms", app.navigator.current == Destination.Home && inPage(), { "\"${name()}\" at ${focused()} on ${app.navigator.current}" })
+            }
+        }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    /** Home while it is read, without work in progress, and with a source away (the hero cannot play). */
+    @Test
+    fun whateverHomeHoldsItCanBeEntered() {
+        for (collapsed in listOf(false, true)) for (content in listOf("in progress", "nothing in progress", "away", "empty")) {
+            val world = when (content) {
+                "empty" -> TestWorld(metadata = false)
+                else -> world(inProgress = content == "in progress")
+            }
+            if (content == "away") world.library.queriesForTest(world.source.descriptor.id)
+            screen(world) { app ->
+                waitForIdle()
+                if (collapsed) runOnIdle { app.toggleNavigationCollapsed() }
+                runOnIdle { app.go(Destination.Settings) }
+                await("settings") { app.navigator.current == Destination.Settings }
+                press(app, GamepadButton.DPAD_DOWN)
+                homeAndRightOf(app, collapsed)
+                val edge = if (collapsed) 80f else 220f
+                expect("$content${if (collapsed) ", sidebar shrunk" else ""}", focused()?.let { it.left > edge } == true, { "\"${name()}\" at ${focused()}" })
+            }
+        }
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    private fun DesktopComposeUiTest.homeAndRightOf(app: AppState, collapsed: Boolean) {
+        val edge = if (collapsed) 80f else 220f
+        repeat(4) { if (focused()?.let { it.left > edge } != false) press(app, GamepadButton.DPAD_LEFT) }
+        repeat(9) { if (name() != "Home") press(app, GamepadButton.DPAD_UP) }
+        press(app, GamepadButton.FACE_SOUTH)
+        await("home") { app.navigator.current == Destination.Home }
+        press(app, GamepadButton.DPAD_RIGHT)
+        frames(1_800, 60) { false }
+        waitForIdle()
+    }
+
+    private fun dev.reflux.library.Library.queriesForTest(id: SourceId) = kotlinx.coroutines.runBlocking {
+        refreshAvailability(object : dev.reflux.core.source.MediaSource by dev.reflux.sources.local.LocalFolderSource(java.nio.file.Path.of("gone"), "Media") {
+            override val descriptor = dev.reflux.core.source.SourceDescriptor(id, "local", "Media", dev.reflux.core.source.SourceLocality.DEVICE, emptySet())
+            override suspend fun availability() = dev.reflux.core.model.Availability.UNAVAILABLE
+        })
+    }
+}

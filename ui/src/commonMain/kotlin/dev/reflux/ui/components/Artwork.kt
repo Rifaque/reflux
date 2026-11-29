@@ -301,6 +301,9 @@ private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier) {
 /** Tags a card's words beneath its poster, for the tests that keep the focus ring off them (B-009); not said by a screen reader. */
 internal const val CARD_CAPTION = "card-caption"
 
+/** Tags a Continue Watching card's picture, for the tests that keep it and its words one thing (B2-019). */
+internal const val CARD_PICTURE = "card-picture"
+
 /** One state mark: an icon in a small dark circle, the same size wherever it is. */
 @Composable
 private fun StateMark(icon: Icon, modifier: Modifier) {
@@ -342,7 +345,9 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
     val density = LocalDensity.current
     var posterHeight by remember { mutableStateOf(width * 1.5f) }
     val lifted = liftedBy(interaction, posterHeight)
-    Column(if (fill) modifier.fillMaxWidth() else modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // What focus brings into view is the whole card, its words included, and the step they take with the lift (B2-017).
+    val reach = with(density) { liftReach(posterHeight, layout.focusScale).toPx() }
+    Column((if (fill) modifier.fillMaxWidth() else modifier.width(width)).bringsAllIntoView { reach }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Pressable(
             {
                 focusReturn.leaving()
@@ -418,17 +423,30 @@ private fun Caption(text: String?, downloaded: Boolean, partly: Boolean) {
     }
 }
 
-/** A landscape card for things in progress: the title sits on the image with what is left to watch. */
+/**
+ * A landscape card for things in progress: the title sits on the image with what is left to watch, and what it is beneath.
+ * The picture and its words are one card (B2-019): one thing to focus, with one ring round all of it, lifted as one. At rest
+ * it is a picture with words under it like any other; under a pointer or with focus its ground shows, which is what the
+ * ring and the lift belong to.
+ */
 @Composable
-fun WideCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun WideCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier, focusKey: String = card.id.value) {
+    val focusReturn = rememberFocusReturn(focusKey)
     val layout = LocalLayout.current
     val width = (layout.posterWidthDp * 1.9f).dp
     val shape = Shapes.medium
     val image = rememberArtwork(ArtworkChoice.landscape(card.wide, card.poster, 16f / 9f), width)
-    Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Pressable(onClick, Modifier.semantics { contentDescription = describe(card) }, shape, lift = 0.6f, onContext = quickView(card)) { active ->
-            // The card says all of it; the title on the image would be said a second time.
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clearAndSetSemantics { }) {
+    Pressable(
+        {
+            focusReturn.leaving()
+            onClick()
+        },
+        modifier.width(width).then(focusReturn.modifier).semantics { contentDescription = describe(card) }, shape, lift = 0.6f, onContext = quickView(card),
+    ) { active ->
+        if (active) Box(Modifier.matchParentSize().background(States.layer(0.06f)))
+        // The card says all of it; its words would be said a second time.
+        Column(Modifier.clearAndSetSemantics { }) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).semantics { testTag = CARD_PICTURE }) {
                 ArtworkImage(image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) {
                     TitlePlaceholder(card.title, null)
                 }
@@ -450,15 +468,17 @@ fun WideCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier
                 }
                 StateBadges(card)
             }
-        }
-        Column(Modifier.padding(horizontal = 2.dp).clearAndSetSemantics { }) {
-            Text(card.caption ?: card.title, style = LocalTypography.current.captionStrong, maxLines = 1)
-            Text(
-                Formatting.remaining(card.entry.watchState) ?: " ",
-                style = LocalTypography.current.caption,
-                color = RefluxColors.contentTertiary,
-                maxLines = 1,
-            )
+            Column(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 8.dp).semantics { testTag = CARD_CAPTION }) {
+                Column(Modifier.padding(horizontal = 6.dp).padding(bottom = 8.dp)) {
+                    Text(card.caption ?: card.title, style = LocalTypography.current.captionStrong, maxLines = 1)
+                    Text(
+                        Formatting.remaining(card.entry.watchState) ?: " ",
+                        style = LocalTypography.current.caption,
+                        color = RefluxColors.contentTertiary,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

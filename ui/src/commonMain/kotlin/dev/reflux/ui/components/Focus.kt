@@ -10,6 +10,13 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.node.LayoutAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.relocation.bringIntoView
+import androidx.compose.ui.unit.IntSize
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -300,6 +307,30 @@ fun FocusScrollInsets(start: Dp, end: Dp, content: @Composable () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FocusScrollsNothing(content: @Composable () -> Unit) = CompositionLocalProvider(LocalBringIntoViewSpec provides StillBringIntoViewSpec, content = content)
+
+/**
+ * Whatever inside this asks to be brought into view, all of this is: a card whose focusable part is its poster is seen with
+ * the words beneath it (B2-017). [beyond] is how much further than its own edges, above and below, it draws, in pixels.
+ */
+internal fun Modifier.bringsAllIntoView(beyond: () -> Float = { 0f }): Modifier = this then BringsAllIntoViewElement(beyond)
+
+private class BringsAllIntoViewElement(private val beyond: () -> Float) : ModifierNodeElement<BringsAllIntoViewNode>() {
+    override fun create() = BringsAllIntoViewNode(beyond)
+    override fun update(node: BringsAllIntoViewNode) {
+        node.beyond = beyond
+    }
+    override fun hashCode() = 0
+    override fun equals(other: Any?) = other is BringsAllIntoViewElement
+}
+
+private class BringsAllIntoViewNode(var beyond: () -> Float) : Modifier.Node(), BringIntoViewModifierNode, LayoutAwareModifierNode {
+    private var size = IntSize.Zero
+    override fun onRemeasured(size: IntSize) {
+        this.size = size
+    }
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) =
+        beyond().let { reach -> bringIntoView { Rect(0f, -reach, size.width.toFloat(), size.height + reach) } }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 private object StillBringIntoViewSpec : BringIntoViewSpec {
