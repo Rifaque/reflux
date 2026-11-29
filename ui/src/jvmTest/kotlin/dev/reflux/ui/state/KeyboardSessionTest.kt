@@ -122,8 +122,8 @@ class KeyboardSessionTest {
         assertEquals(KeyboardKey.Type("g"), session.selected)
         session.handle(SemanticAction.NAVIGATE_DOWN)
         session.handle(SemanticAction.NAVIGATE_DOWN)
-        // The bottom row's keys are wider (F-P4's grid): below "b" is the cursor-back key, nearest in x.
-        assertEquals(KeyboardKey.CursorBack, session.selected)
+        // The bottom row's keys are wider (B2-013): below "b" is Space, which is under it.
+        assertEquals(KeyboardKey.Space, session.selected)
         assertEquals(KeyboardSession.Outcome.EDGE, session.handle(SemanticAction.NAVIGATE_DOWN), "nothing below the last row")
         session.handle(SemanticAction.NAVIGATE_UP)
         session.handle(SemanticAction.NAVIGATE_UP)

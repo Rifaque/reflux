@@ -46,6 +46,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -177,36 +178,26 @@ fun RefluxKeyboard(
             }
         }
         if (session.completions.isNotEmpty()) Completions(session, onComplete)
-        KeyField(session, shown, unit, keyHeight, onKey)
-        if (prompts != null) {
-            val list = buildList {
-                add(InputMapping.cancelButton(prompts) to "Close")
-                add(GamepadButton.FACE_WEST to "Erase")
-                if (!pin) {
-                    add(GamepadButton.FACE_NORTH to "Space")
-                    // As an Xbox's keyboard (CACHY-005): the left stick's press for capitals, LT for numbers and symbols.
-                    add(GamepadButton.STICK_LEFT to "Shift")
-                    add(GamepadButton.TRIGGER_LEFT to if (session.page == KeyboardPage.LETTERS) "&123" else "ABC")
-                }
-                add(GamepadButton.START to "Done")
-            }
-            // As many hints in a row as the panel holds, the rest beneath, centred: a phone's or a PIN pad's narrow panel
-            // wraps them rather than cutting them off or growing wider than its keys (CACHY-005, CACHY-006).
-            val perRow = maxOf(2, ((panelWidth - pad * 2) / HINT_WIDTH).toInt())
-            if (list.size <= perRow) {
-                ButtonPrompts(list, prompts, Modifier.padding(top = 2.dp), floating = false)
-            } else {
-                Column(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    list.chunked(perRow).forEach { row -> ButtonPrompts(row, prompts, floating = false) }
-                }
-            }
-        }
+        // What each button does is said on the key it presses, as on an Xbox's keyboard (B2-013): no row of hints beneath.
+        KeyField(session, shown, unit, keyHeight, prompts.takeIf { controller && !phone }, onKey)
     }
     }
 }
 
-/** About how wide one button hint is ("X Erase"), for wrapping them in a narrow panel. */
-private val HINT_WIDTH = 92.dp
+/** The button that presses [key] from anywhere on the keyboard, in the hands of [family]; null for a key that has none. */
+private fun buttonOf(session: KeyboardSession, key: KeyboardKey, family: ControllerFamily): GamepadButton? {
+    val pin = session.kind == InputKind.PIN
+    return when (key) {
+        KeyboardKey.Erase -> GamepadButton.FACE_WEST
+        KeyboardKey.Space -> GamepadButton.FACE_NORTH
+        // As an Xbox's keyboard (CACHY-005): the left stick's press for capitals, LT for numbers and symbols.
+        KeyboardKey.Shift -> GamepadButton.STICK_LEFT.takeUnless { pin }
+        KeyboardKey.Page -> GamepadButton.TRIGGER_LEFT.takeUnless { pin }
+        KeyboardKey.Done -> GamepadButton.START
+        KeyboardKey.Hide -> InputMapping.cancelButton(family)
+        else -> null
+    }
+}
 
 /** The gap between keys. */
 private val KEY_GAP = 4.dp
@@ -216,7 +207,7 @@ private val KEY_GAP = 4.dp
  * keeps its node, its press state and its semantics while it moves to its place in another layout.
  */
 @Composable
-private fun KeyField(session: KeyboardSession, shown: KeyboardLayout, unit: Dp, keyHeight: Dp, onKey: (KeyboardKey) -> Unit) {
+private fun KeyField(session: KeyboardSession, shown: KeyboardLayout, unit: Dp, keyHeight: Dp, buttons: ControllerFamily?, onKey: (KeyboardKey) -> Unit) {
     val reduce = LocalAccessibility.current.reduceMotion
     // Keys that just left the layout are drawn where they were while they fade out (§8).
     val leaving = remember { mutableStateMapOf<KeyboardKey, PlacedKey>() }
@@ -238,12 +229,12 @@ private fun KeyField(session: KeyboardSession, shown: KeyboardLayout, unit: Dp, 
     Box(Modifier.fillMaxWidth()) { Box(Modifier.width(width).height(height).align(Alignment.TopCenter).graphicsLayer { alpha = fade.value }) {
         for (placed in shown.keys) {
             key(placed.key) {
-                MovingKey(session, placed, unit, keyHeight, reduce, entering = true, onKey)
+                MovingKey(session, placed, unit, keyHeight, reduce, entering = true, buttons, onKey)
             }
         }
         for ((gone, placed) in leaving.toMap()) {
             key("leaving", gone) {
-                MovingKey(session, placed, unit, keyHeight, reduce, entering = false, onKey)
+                MovingKey(session, placed, unit, keyHeight, reduce, entering = false, buttons, onKey)
                 LaunchedEffect(Unit) {
                     delay(LEAVE_MS)
                     leaving.remove(gone)
@@ -257,7 +248,7 @@ private const val LEAVE_MS = 120L
 
 /** A key moving to [placed]: position and size on one spring, read where the key is placed, so nothing recomposes per frame. */
 @Composable
-private fun MovingKey(session: KeyboardSession, placed: PlacedKey, unit: Dp, keyHeight: Dp, reduce: Boolean, entering: Boolean, onKey: (KeyboardKey) -> Unit) {
+private fun MovingKey(session: KeyboardSession, placed: PlacedKey, unit: Dp, keyHeight: Dp, reduce: Boolean, entering: Boolean, buttons: ControllerFamily?, onKey: (KeyboardKey) -> Unit) {
     val density = LocalDensity.current
     val target = with(density) {
         floatArrayOf(
@@ -298,6 +289,7 @@ private fun MovingKey(session: KeyboardSession, placed: PlacedKey, unit: Dp, key
                 scaleY = scale
             },
         enabled = entering,
+        button = buttons?.let { family -> buttonOf(session, placed.key, family)?.let { it to family } },
     ) { onKey(placed.key) }
 }
 
@@ -356,7 +348,7 @@ private fun Preview(session: KeyboardSession, drawn: Boolean = true) {
 }
 
 @Composable
-private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, modifier: Modifier, enabled: Boolean = true, button: Pair<GamepadButton, ControllerFamily>? = null, onClick: () -> Unit) {
     val name = keyName(session, key)
     val on = (key == KeyboardKey.Shift || key == KeyboardKey.ShiftRight) && session.shift == ShiftState.ONCE ||
         key == KeyboardKey.Caps && session.shift == ShiftState.LOCKED ||
@@ -387,8 +379,10 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
         },
         tween(if (pressed) 60 else 160),
     )
+    // The chosen key comes up a little as it is lit, quickly enough for a held direction.
+    val raised by animateFloatAsState(if (chosen) 1f else 0f, if (LocalAccessibility.current.reduceMotion) tween(0) else tween(90))
     Box(
-        modifier.graphicsLayer { scaleX *= sink; scaleY *= sink }.clip(shape)
+        modifier.graphicsLayer { val by = sink * (1f + 0.04f * raised); scaleX *= by; scaleY *= by }.clip(shape)
             .background(if (chosen) RefluxColors.contentPrimary else States.layer(tone))
             .then(if (key == KeyboardKey.Shift && session.mode == KeyboardMode.CONTROLLER && session.shift == ShiftState.LOCKED) Modifier.border(2.dp, RefluxColors.contentPrimary, shape) else Modifier)
             .hoverable(interaction, enabled)
@@ -405,6 +399,9 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
         contentAlignment = Alignment.Center,
     ) {
         val tint = if (chosen) RefluxColors.background else RefluxColors.contentPrimary
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Never said by a screen reader: what the key is called is, and its button is the sighted hand's.
+        button?.let { (which, family) -> ButtonCap(which, family, Modifier.clearAndSetSemantics { }, ink = tint) }
         when (key) {
             KeyboardKey.CursorBack -> Icon(Icon.BACK, size = 18.dp, tint = tint)
             KeyboardKey.CursorForward -> Icon(Icon.CHEVRON_RIGHT, size = 18.dp, tint = tint)
@@ -413,6 +410,7 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
             // A spacebar is a long bar, as on a physical keyboard; its name stays "Space" for a screen reader.
             KeyboardKey.Space -> Box(Modifier.width(36.dp).height(3.dp).clip(Shapes.small).background(tint.copy(alpha = 0.8f)))
             else -> Text(label(session, key), style = LocalTypography.current.bodyStrong, color = tint, maxLines = 1)
+        }
         }
     }
 }
@@ -449,8 +447,8 @@ private fun label(session: KeyboardSession, key: KeyboardKey): String = when (ke
     KeyboardKey.Erase -> if (session.mode == KeyboardMode.POINTER) "Backspace" else "Erase"
     KeyboardKey.Clear -> "Clear"
     KeyboardKey.CursorBack, KeyboardKey.CursorForward -> ""
-    KeyboardKey.Done -> if (session.mode == KeyboardMode.POINTER) "Enter" else "Done"
-    KeyboardKey.Hide -> "Hide"
+    KeyboardKey.Done -> if (session.kind == InputKind.PIN) "Done" else "Enter"
+    KeyboardKey.Hide -> if (session.mode == KeyboardMode.POINTER) "Hide" else "Close"
     KeyboardKey.Tab -> "Tab"
 }
 
@@ -470,7 +468,7 @@ internal fun keyName(session: KeyboardSession, key: KeyboardKey): String = when 
     KeyboardKey.Clear -> "Clear"
     KeyboardKey.CursorBack -> "Cursor back"
     KeyboardKey.CursorForward -> "Cursor forward"
-    KeyboardKey.Done -> "Done"
-    KeyboardKey.Hide -> "Hide keyboard"
+    KeyboardKey.Done -> if (session.kind == InputKind.PIN) "Done" else "Enter"
+    KeyboardKey.Hide -> if (session.mode == KeyboardMode.POINTER) "Hide keyboard" else "Close keyboard"
     KeyboardKey.Tab -> if (session.kind == InputKind.SEARCH) "Tab, take the suggestion" else "Tab, next field"
 }

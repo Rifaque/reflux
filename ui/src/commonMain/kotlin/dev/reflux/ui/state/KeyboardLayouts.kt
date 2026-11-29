@@ -31,7 +31,7 @@ class KeyboardLayout(val keys: List<PlacedKey>, val note: String? = null) {
 
     /**
      * Where a direction goes from [from] (§4.4): left and right along its row, wrapping at the ends; up and down to the
-     * key in the next row whose middle is nearest in x. Null at the top or the bottom (a boundary).
+     * key in the next row that is there in x, or whose middle is nearest. Null at the top or the bottom (a boundary).
      */
     fun neighbour(from: KeyboardKey, dx: Int, dy: Int): KeyboardKey? {
         val here = place(from) ?: return keys.firstOrNull()?.key
@@ -42,7 +42,9 @@ class KeyboardLayout(val keys: List<PlacedKey>, val note: String? = null) {
             return row[((at + dx) % row.size + row.size) % row.size].key
         }
         val target = rows.getOrNull(rowIndex + dy) ?: return null
-        return target.minByOrNull { abs(it.centerX - here.centerX) }?.key
+        // The key that is there first: a long one (Space) is under everything above it, however far its middle is.
+        fun away(key: PlacedKey) = maxOf(0f, key.x - here.centerX, here.centerX - (key.x + key.width))
+        return target.minWithOrNull(compareBy({ away(it) }, { abs(it.centerX - here.centerX) }))?.key
     }
 
     /** The key of this layout nearest [x], [y] given as fractions of another layout's size (§9's last resort). */
@@ -96,25 +98,30 @@ object KeyboardLayouts {
     ).flatten()
 
     /**
-     * The controller's grid (§4.1): ten aligned columns with the digits on top, an action column (Erase, Space, Done)
-     * at the right of the first three rows, and a short bottom row (Shift, &123, cursor back and forward, Clear). An
-     * address puts `http://` and `.com` in the action column's free places.
+     * The controller's grid (B2-013), in an Xbox keyboard's order: ten aligned columns with the digits on top; at their right
+     * what edits the text (Backspace, Clear, the cursor, Close); and along the foot Shift, &123, a long Space and Enter, each
+     * wearing the button that presses it from anywhere. An address has `http://` and `.com` beside a shorter Space.
      */
     fun controller(kind: InputKind, page: KeyboardPage): KeyboardLayout {
         if (kind == InputKind.PIN) return KeyboardLayout(PIN)
         val address = kind == InputKind.ADDRESS && page == KeyboardPage.LETTERS
         val rows = letterRows(kind, page)
         val keys = rows.flatMapIndexed { y, row -> row(y.toFloat(), 0f, row) }.toMutableList()
-        keys += PlacedKey(KeyboardKey.Erase, 10f, 0f, 1.5f)
-        keys += PlacedKey(KeyboardKey.Space, 10f, 1f, 1.5f)
-        keys += PlacedKey(KeyboardKey.Done, 10f, 2f, 1.5f)
-        if (address) keys += PlacedKey(type("http://"), 10f, 3f, 1.5f)
+        keys += PlacedKey(KeyboardKey.Erase, 10f, 0f, 2f)
+        keys += PlacedKey(KeyboardKey.Clear, 10f, 1f, 2f)
+        keys += PlacedKey(KeyboardKey.CursorBack, 10f, 2f, 1f)
+        keys += PlacedKey(KeyboardKey.CursorForward, 11f, 2f, 1f)
+        keys += PlacedKey(KeyboardKey.Hide, 10f, 3f, 2f)
         keys += PlacedKey(KeyboardKey.Shift, 0f, 4f, 2f)
         keys += PlacedKey(KeyboardKey.Page, 2f, 4f, 2f)
-        keys += PlacedKey(KeyboardKey.CursorBack, 4f, 4f, 1.5f)
-        keys += PlacedKey(KeyboardKey.CursorForward, 5.5f, 4f, 1.5f)
-        keys += PlacedKey(KeyboardKey.Clear, 7f, 4f, 3f)
-        if (address) keys += PlacedKey(type(".com"), 10f, 4f, 1.5f)
+        if (address) {
+            keys += PlacedKey(type("http://"), 4f, 4f, 2f)
+            keys += PlacedKey(KeyboardKey.Space, 6f, 4f, 2f)
+            keys += PlacedKey(type(".com"), 8f, 4f, 2f)
+        } else {
+            keys += PlacedKey(KeyboardKey.Space, 4f, 4f, 6f)
+        }
+        keys += PlacedKey(KeyboardKey.Done, 10f, 4f, 2f)
         return KeyboardLayout(keys)
     }
 

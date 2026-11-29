@@ -470,6 +470,19 @@ private fun KeyCap(button: GamepadButton, family: ControllerFamily, held: HoldPr
     }
 }
 
+/** A button's marking by itself, small enough for a key of the Reflux keyboard (B2-013), drawn in [ink]. */
+@Composable
+internal fun ButtonCap(button: GamepadButton, family: ControllerFamily, modifier: Modifier = Modifier, ink: Color) {
+    val form = capForm(button)
+    Box(
+        modifier.height(18.dp).defaultMinSize(minWidth = 18.dp).border(1.dp, ink.copy(alpha = 0.55f), form.shape).padding(horizontal = if (form === FaceForm) 0.dp else 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        // The menu button by its mark: its word would leave no room for the key's own.
+        Text(if (button == GamepadButton.START) "≡" else capGlyph(button, family), style = LocalTypography.current.caption, color = ink.copy(alpha = 0.85f), maxLines = 1)
+    }
+}
+
 /** How a kind of button is drawn. */
 private class CapForm(val shape: androidx.compose.ui.graphics.Shape, val height: androidx.compose.ui.unit.Dp, val minWidth: androidx.compose.ui.unit.Dp, val padding: androidx.compose.ui.unit.Dp)
 
