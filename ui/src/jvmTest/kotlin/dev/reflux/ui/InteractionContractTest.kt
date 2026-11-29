@@ -172,7 +172,7 @@ class InteractionContractTest {
             assertTrue(press(app, GamepadButton.FACE_SOUTH))
             val session = assertNotNull(app.keyboard)
             assertEquals(InputKind.NAME, session.kind)
-            awaitText("Done")
+            awaitText("Enter")
             // Starts on "q"; a name starts with a capital.
             assertTrue(press(app, GamepadButton.FACE_SOUTH))
             await("Q typed") { fieldText() == "Q" && keyboardShows("Q") }

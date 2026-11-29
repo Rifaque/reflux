@@ -28,28 +28,36 @@ class KeyboardLayoutsTest {
     }
 
     @Test
-    fun theControllerGridIsColumnAlignedQwertyWithAnActionColumn() {
+    fun theControllerGridIsColumnAlignedQwertyWithEditingAtItsRightAndSpaceAlongItsFoot() {
         val grid = KeyboardLayouts.controller(InputKind.SEARCH, KeyboardPage.LETTERS)
         assertEquals("1234567890", grid.rows[0].take(10).joinToString("") { (it.key as KeyboardKey.Type).text })
         assertEquals("qwertyuiop", grid.rows[1].take(10).joinToString("") { (it.key as KeyboardKey.Type).text })
         // Aligned: q above a above z, column for column.
         assertEquals(grid.place(KeyboardKey.Type("q"))!!.x, grid.place(KeyboardKey.Type("a"))!!.x)
         assertEquals(grid.place(KeyboardKey.Type("w"))!!.x, grid.place(KeyboardKey.Type("x"))!!.x)
-        // The action column: Erase, Space, Done at the right of the first three rows.
-        assertEquals(listOf(KeyboardKey.Erase, KeyboardKey.Space, KeyboardKey.Done), (0..2).map { grid.rows[it].last().key })
-        assertEquals(listOf(KeyboardKey.Shift, KeyboardKey.Page, KeyboardKey.CursorBack, KeyboardKey.CursorForward, KeyboardKey.Clear), grid.rows[4].map { it.key })
+        // B2-013: what edits the text at the right, and Shift, &123, a long Space and Enter along the foot.
+        assertEquals(listOf(KeyboardKey.Erase, KeyboardKey.Clear, KeyboardKey.CursorForward, KeyboardKey.Hide, KeyboardKey.Done), (0..4).map { grid.rows[it].last().key })
+        assertEquals(listOf(KeyboardKey.Shift, KeyboardKey.Page, KeyboardKey.Space, KeyboardKey.Done), grid.rows[4].map { it.key })
+        assertTrue(grid.place(KeyboardKey.Space)!!.width >= 5f, "a long Space")
+        assertEquals(0f, grid.place(KeyboardKey.Shift)!!.x, "Shift at the left, under the letters")
+        // No place in the board is empty: every row is as wide as the whole.
+        for (kind in listOf(InputKind.SEARCH, InputKind.ADDRESS)) for (page in KeyboardPage.entries) KeyboardLayouts.controller(kind, page).let { board ->
+            for (row in board.rows) assertEquals(board.width, row.sumOf { it.width.toDouble() }.toFloat(), "$kind $page: a whole row")
+        }
+        // Space is under every letter over it, however far its middle is.
+        for (letter in "bnm,.-") assertEquals(KeyboardKey.Space, grid.neighbour(KeyboardKey.Type(letter.toString()), 0, 1), "under $letter")
     }
 
     @Test
     fun leftAndRightWrapWithinARow_upAndDownKeepTheColumnAndStopAtTheEdges() {
         val grid = KeyboardLayouts.controller(InputKind.SEARCH, KeyboardPage.LETTERS)
-        assertEquals(KeyboardKey.Space, grid.neighbour(KeyboardKey.Type("p"), 1, 0), "right of p is the action column")
-        assertEquals(KeyboardKey.Type("q"), grid.neighbour(KeyboardKey.Space, 1, 0), "and right of that wraps to the row's start")
-        assertEquals(KeyboardKey.Space, grid.neighbour(KeyboardKey.Type("q"), -1, 0), "left wraps to the row's end")
+        assertEquals(KeyboardKey.Clear, grid.neighbour(KeyboardKey.Type("p"), 1, 0), "right of p is what edits")
+        assertEquals(KeyboardKey.Type("q"), grid.neighbour(KeyboardKey.Clear, 1, 0), "and right of that wraps to the row's start")
+        assertEquals(KeyboardKey.Clear, grid.neighbour(KeyboardKey.Type("q"), -1, 0), "left wraps to the row's end")
         assertEquals(KeyboardKey.Type("a"), grid.neighbour(KeyboardKey.Type("q"), 0, 1))
         assertEquals(KeyboardKey.Type("e"), grid.neighbour(KeyboardKey.Type("d"), 0, -1))
         assertNull(grid.neighbour(KeyboardKey.Type("1"), 0, -1), "the top is a boundary")
-        assertNull(grid.neighbour(KeyboardKey.Clear, 0, 1), "and so is the bottom")
+        assertNull(grid.neighbour(KeyboardKey.Space, 0, 1), "and so is the bottom")
     }
 
     @Test
