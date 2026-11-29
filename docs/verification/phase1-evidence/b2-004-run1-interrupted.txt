@@ -1,0 +1,462 @@
+23:26:28    server told: Night Drive at 0 played False
+23:26:28    server told: Night Drive at 0 played False
+23:26:28    server told: Long Haulers at 0 played False
+23:26:28    server told: Long Haulers at 0 played False
+23:26:28    server told: Safe Harbour 1x01 at 0 played False
+23:26:28    server told: Safe Harbour 1x01 at 0 played False
+23:26:28    server told: Little Engine at 0 played False
+23:26:28    server told: Little Engine at 0 played False
+23:26:28 --- S0
+23:26:28    A proxy: ok
+23:26:29 A {'step': 'connect', 'url': 'http://10.0.2.2:18196'}
+23:26:37    A: connected device=344c3696 works=3 servers=1 build=0.9.0-beta.2 (d6158d6, modified)
+23:26:37    A! OK (1 test)
+23:26:38    B proxy: ok
+23:26:38 B {'step': 'connect', 'url': 'http://10.0.2.2:18296'}
+23:26:45    B: connected device=47bed42e works=3 servers=1 build=0.9.0-beta.2 (d6158d6, modified)
+23:26:45    B! OK (1 test)
+23:26:46 --- S1
+23:26:46 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 95}
+23:26:49    B: has position=0 completed=false continues=false homeContinues=false homeLeft=null
+23:26:57 A {'step': 'play', 'title': 'Night Drive', 'start': 'beginning', 'seek': 600, 'seconds': 62, 'end': 'stop'}
+23:27:02    A: before position=0 completed=false continues=false
+23:27:04    A: started position=466
+A playing position=600003 position=600000 completed=false continues=true
+A playing position=601541 position=600000 completed=false continues=true
+A playing position=603554 position=600000 completed=false continues=true
+A playing position=605565 position=600000 completed=false continues=true
+A playing position=607560 position=600000 completed=false continues=true
+A playing position=609574 position=600000 completed=false continues=true
+A playing position=611576 position=610076 completed=false continues=true
+23:27:17    B: has position=610076 completed=false continues=true homeContinues=false homeLeft=null
+23:27:18    B: has position=610076 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  30 min left
+A playing position=613585 position=610076 completed=false continues=true
+A playing position=615592 position=610076 completed=false continues=true
+A playing position=617602 position=610076 completed=false continues=true
+A playing position=619604 position=610076 completed=false continues=true
+A playing position=621613 position=620103 completed=false continues=true
+A playing position=623616 position=620103 completed=false continues=true
+A playing position=625629 position=620103 completed=false continues=true
+A playing position=627633 position=620103 completed=false continues=true
+A playing position=629637 position=620103 completed=false continues=true
+A playing position=631649 position=630141 completed=false continues=true
+A playing position=633649 position=630141 completed=false continues=true
+A playing position=635654 position=630141 completed=false continues=true
+A playing position=637664 position=630141 completed=false continues=true
+A playing position=639676 position=630141 completed=false continues=true
+A playing position=641680 position=640178 completed=false continues=true
+23:27:47    B: has position=640178 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  30 min left
+23:27:48    B: has position=640178 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  29 min left
+A playing position=643686 position=640178 completed=false continues=true
+A playing position=645695 position=640178 completed=false continues=true
+A playing position=647706 position=640178 completed=false continues=true
+A playing position=649703 position=640178 completed=false continues=true
+A playing position=651709 position=650207 completed=false continues=true
+A playing position=653719 position=650207 completed=false continues=true
+A playing position=655723 position=650207 completed=false continues=true
+A playing position=657736 position=650207 completed=false continues=true
+A playing position=659743 position=650207 completed=false continues=true
+23:28:07    A: stopping position=661749
+23:28:11    A: after position=661749 completed=false continues=true
+23:28:12    A! OK (1 test)
+23:28:17    B: has position=661749 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  29 min left
+23:28:24    B: has position=661749 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  29 min left
+23:28:25    B! OK (1 test)
+23:28:25 ok   Night Drive B running has A place while A plays 610 s, 49 s before the stop
+23:28:25    server: {'pos': 661.749, 'played': False, 'at': '2026-11-29T17:58:07.4131217Z'}
+23:28:25 ok   Night Drive server has the stop 661.749
+23:28:25 ok   Night Drive B running has the last place 661.749
+23:28:25 ok   Night Drive B Home continues it 
+23:28:25 B {'step': 'play', 'title': 'Night Drive', 'start': 'resume', 'seconds': 8, 'end': 'stop'}
+23:28:31    B: before position=661749 completed=false continues=true
+23:28:32    B: started position=661794
+B playing position=661794 position=661794 completed=false continues=true
+B playing position=663442 position=661794 completed=false continues=true
+B playing position=665451 position=661794 completed=false continues=true
+B playing position=667452 position=661794 completed=false continues=true
+23:28:41    B: stopping position=669457
+23:28:45    B: after position=669457 completed=false continues=true
+23:28:45    B! OK (1 test)
+23:28:45 ok   Night Drive B resumes there 661.8 of 661.7
+23:28:45    server: {'pos': 669.457, 'played': False, 'at': '2026-11-29T17:58:41.0587927Z'}
+23:28:45 ok   Night Drive server has B place 669.457
+23:28:45 A {'step': 'watch', 'title': 'Night Drive', 'seconds': 14}
+23:28:49    A: has position=669457 completed=false continues=true homeContinues=false homeLeft=null
+23:28:50    A: has position=669457 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  29 min left
+23:29:03    A: has position=669457 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  29 min left
+23:29:05    A! OK (1 test)
+23:29:05 ok   Night Drive A, started again, has it [669.457, 669.457, 669.457]
+23:29:05 --- S5
+23:29:05    server told: Long Haulers at 0 played False
+23:29:05    server told: Long Haulers at 0 played False
+23:29:05 A {'step': 'play', 'title': 'Long Haulers', 'start': 'beginning', 'seek': 300, 'seconds': 12, 'end': 'stop'}
+23:29:10    A: before position=0 completed=false continues=false
+23:29:12    A: started position=494
+A playing position=300002 position=300002 completed=false continues=true
+A playing position=301538 position=300002 completed=false continues=true
+A playing position=303542 position=300002 completed=false continues=true
+A playing position=305556 position=300002 completed=false continues=true
+A playing position=307563 position=300002 completed=false continues=true
+A playing position=309567 position=300002 completed=false continues=true
+23:29:24    A: stopping position=311566
+23:29:28    A: after position=311566 completed=false continues=true
+23:29:29    A! OK (1 test)
+23:29:30 ok   early: A keeps its place 311.566
+23:29:30    server: {'pos': 311.566, 'played': False, 'at': '2026-11-29T17:59:11.7659584Z'}
+23:29:30 ok   early: server has it 311.566
+23:29:30 A {'step': 'watch', 'title': 'Long Haulers', 'seconds': 45}
+23:29:33    A: has position=311566 completed=false continues=true homeContinues=false homeLeft=null
+23:29:33    A: has position=311566 completed=false continues=true homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:30:18    A: has position=311566 completed=false continues=true homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:30:19    A! OK (1 test)
+23:30:19 ok   early: A, started again and checked again, keeps it [311.566, 311.566, 311.566]
+23:30:19 B {'step': 'play', 'title': 'Long Haulers', 'start': 'resume', 'seconds': 6, 'end': 'stop'}
+23:30:25    B: before position=311566 completed=false continues=true
+23:30:26    B: started position=311588
+B playing position=311588 position=311588 completed=false continues=true
+B playing position=313317 position=311588 completed=false continues=true
+B playing position=315327 position=311588 completed=false continues=true
+23:30:32    B: stopping position=317334
+23:30:36    B: after position=317334 completed=false continues=true
+23:30:37    B! OK (1 test)
+23:30:37 ok   early: B resumes there [311.588]
+23:30:37 A {'step': 'watch', 'title': 'Long Haulers', 'seconds': 14}
+23:30:40    A: has position=317334 completed=false continues=true homeContinues=false homeLeft=null
+23:30:41    A: has position=317334 completed=false continues=true homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:30:54    A: has position=317334 completed=false continues=true homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:30:55    A! OK (1 test)
+23:30:55 ok   early: and back [317.334, 317.334, 317.334]
+23:30:55 12 of 12
+23:30:55 failed: []
+23:31:01 --- S2
+23:31:01 A {'step': 'watch', 'title': 'Night Drive', 'seconds': 95}
+23:31:04    A: has position=669457 completed=false continues=true homeContinues=false homeLeft=null
+23:31:05    A: has position=669457 completed=false continues=true homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:31:12 B {'step': 'play', 'title': 'Night Drive', 'start': 'beginning', 'seek': 1300, 'seconds': 62, 'end': 'stop'}
+23:31:17    B: before position=669457 completed=false continues=true
+23:31:19    B: started position=455
+B playing position=1300015 position=1300015 completed=false continues=true
+B playing position=1301559 position=1300015 completed=false continues=true
+B playing position=1303558 position=1300015 completed=false continues=true
+B playing position=1305572 position=1300015 completed=false continues=true
+B playing position=1307578 position=1300015 completed=false continues=true
+B playing position=1309585 position=1300015 completed=false continues=true
+B playing position=1311587 position=1310076 completed=false continues=true
+23:31:33    A: has position=1310076 completed=false continues=true homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+B playing position=1313599 position=1310076 completed=false continues=true
+23:31:33    A: has position=1310076 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  18 min left
+B playing position=1315603 position=1310076 completed=false continues=true
+B playing position=1317608 position=1310076 completed=false continues=true
+B playing position=1319617 position=1310076 completed=false continues=true
+B playing position=1321621 position=1320123 completed=false continues=true
+B playing position=1323632 position=1320123 completed=false continues=true
+B playing position=1325636 position=1320123 completed=false continues=true
+B playing position=1327645 position=1320123 completed=false continues=true
+B playing position=1329653 position=1320123 completed=false continues=true
+B playing position=1331656 position=1330156 completed=false continues=true
+B playing position=1333660 position=1330156 completed=false continues=true
+B playing position=1335669 position=1330156 completed=false continues=true
+B playing position=1337672 position=1330156 completed=false continues=true
+B playing position=1339676 position=1330156 completed=false continues=true
+B playing position=1341681 position=1340186 completed=false continues=true
+23:32:03    A: has position=1340186 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  18 min left
+B playing position=1343696 position=1340186 completed=false continues=true
+B playing position=1345700 position=1340186 completed=false continues=true
+B playing position=1347701 position=1340186 completed=false continues=true
+B playing position=1349707 position=1340186 completed=false continues=true
+B playing position=1351721 position=1350209 completed=false continues=true
+B playing position=1353726 position=1350209 completed=false continues=true
+B playing position=1355735 position=1350209 completed=false continues=true
+B playing position=1357734 position=1350209 completed=false continues=true
+B playing position=1359743 position=1350209 completed=false continues=true
+23:32:21    B: stopping position=1361743
+23:32:25    B: after position=1361743 completed=false continues=true
+23:32:26    B! OK (1 test)
+23:32:33    A: has position=1361743 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  18 min left
+23:32:33    A: has position=1361743 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:32:40    A: has position=1361743 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:32:41    A! OK (1 test)
+23:32:41 ok   Night Drive A running has B place while B plays 1310 s, 49 s before the stop
+23:32:41    server: {'pos': 1361.743, 'played': False, 'at': '2026-11-29T18:02:21.9868879Z'}
+23:32:41 ok   Night Drive server has the stop 1361.743
+23:32:41 ok   Night Drive A running has the last place 1361.743
+23:32:41 ok   Night Drive A Home continues it 
+23:32:41 A {'step': 'play', 'title': 'Night Drive', 'start': 'resume', 'seconds': 8, 'end': 'stop'}
+23:32:46    A: before position=1361743 completed=false continues=true
+23:32:48    A: started position=1361770
+A playing position=1361770 position=1361770 completed=false continues=true
+A playing position=1363498 position=1361770 completed=false continues=true
+A playing position=1365505 position=1361770 completed=false continues=true
+A playing position=1367508 position=1361770 completed=false continues=true
+23:32:56    A: stopping position=1369517
+23:33:00    A: after position=1369517 completed=false continues=true
+23:33:01    A! OK (1 test)
+23:33:01 ok   Night Drive A resumes there 1361.8 of 1361.7
+23:33:01    server: {'pos': 1369.517, 'played': False, 'at': '2026-11-29T18:02:56.4209168Z'}
+23:33:01 ok   Night Drive server has A place 1369.517
+23:33:01 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 14}
+23:33:05    B: has position=1369517 completed=false continues=true homeContinues=false homeLeft=null
+23:33:05    B: has position=1369517 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:33:19    B: has position=1369517 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:33:19    B! OK (1 test)
+23:33:20 ok   Night Drive B, started again, has it [1369.517, 1369.517, 1369.517]
+23:33:20 --- S3
+23:33:20 B {'step': 'watch', 'title': 'Safe Harbour 1x01', 'seconds': 95}
+23:33:23    B: has position=0 completed=false continues=false homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:33:31 A {'step': 'play', 'title': 'Safe Harbour 1x01', 'start': 'beginning', 'seek': 700, 'seconds': 62, 'end': 'stop'}
+23:33:37    A: before position=0 completed=false continues=false
+23:33:38    A: started position=302
+A playing position=700012 position=700012 completed=false continues=true
+A playing position=701513 position=700012 completed=false continues=true
+A playing position=703512 position=700012 completed=false continues=true
+A playing position=705524 position=700012 completed=false continues=true
+A playing position=707533 position=700012 completed=false continues=true
+A playing position=709536 position=700012 completed=false continues=true
+A playing position=711535 position=710037 completed=false continues=true
+23:33:52    B: has position=710037 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+A playing position=713544 position=710037 completed=false continues=true
+A playing position=715548 position=710037 completed=false continues=true
+A playing position=717557 position=710037 completed=false continues=true
+A playing position=719561 position=710037 completed=false continues=true
+A playing position=721570 position=720065 completed=false continues=true
+A playing position=723574 position=720065 completed=false continues=true
+A playing position=725584 position=720065 completed=false continues=true
+A playing position=727584 position=720065 completed=false continues=true
+A playing position=729595 position=720065 completed=false continues=true
+A playing position=731603 position=730090 completed=false continues=true
+A playing position=733610 position=730090 completed=false continues=true
+A playing position=735610 position=730090 completed=false continues=true
+A playing position=737627 position=730090 completed=false continues=true
+A playing position=739627 position=730090 completed=false continues=true
+A playing position=741637 position=740130 completed=false continues=true
+23:34:21    B: has position=740130 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+A playing position=743651 position=740130 completed=false continues=true
+A playing position=745659 position=740130 completed=false continues=true
+A playing position=747668 position=740130 completed=false continues=true
+A playing position=749672 position=740130 completed=false continues=true
+A playing position=751678 position=750171 completed=false continues=true
+A playing position=753687 position=750171 completed=false continues=true
+A playing position=755687 position=750171 completed=false continues=true
+A playing position=757697 position=750171 completed=false continues=true
+A playing position=759696 position=750171 completed=false continues=true
+23:34:41    A: stopping position=761704
+23:34:45    A: after position=761704 completed=false continues=true
+23:34:46    A! OK (1 test)
+23:34:52    B: has position=761704 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:34:58    B: has position=761704 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:34:59    B! OK (1 test)
+23:34:59 ok   Safe Harbour 1x01 B running has A place while A plays 710 s, 49 s before the stop
+23:34:59    server: {'pos': 761.704, 'played': False, 'at': '2026-11-29T18:04:41.1728672Z'}
+23:34:59 ok   Safe Harbour 1x01 server has the stop 761.704
+23:34:59 ok   Safe Harbour 1x01 B running has the last place 761.704
+23:34:59 ok   Safe Harbour 1x01 B Home continues it 
+23:34:59 B {'step': 'play', 'title': 'Safe Harbour 1x01', 'start': 'resume', 'seconds': 8, 'end': 'stop'}
+23:35:05    B: before position=761704 completed=false continues=true
+23:35:06    B: started position=761707
+B playing position=761707 position=761707 completed=false continues=true
+B playing position=763428 position=761707 completed=false continues=true
+B playing position=765439 position=761707 completed=false continues=true
+B playing position=767445 position=761707 completed=false continues=true
+23:35:14    B: stopping position=769454
+23:35:18    B: after position=769454 completed=false continues=true
+23:35:19    B! OK (1 test)
+23:35:19 ok   Safe Harbour 1x01 B resumes there 761.7 of 761.7
+23:35:19    server: {'pos': 769.454, 'played': False, 'at': '2026-11-29T18:05:14.8630812Z'}
+23:35:19 ok   Safe Harbour 1x01 server has B place 769.454
+23:35:19 A {'step': 'watch', 'title': 'Safe Harbour 1x01', 'seconds': 14}
+23:35:23    A: has position=769454 completed=false continues=true homeContinues=false homeLeft=null
+23:35:23    A: has position=769454 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:35:37    A: has position=769454 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:35:38    A! OK (1 test)
+23:35:38 ok   Safe Harbour 1x01 A, started again, has it [769.454, 769.454, 769.454]
+23:35:38 A {'step': 'watch', 'title': 'Safe Harbour 1x01', 'seconds': 95}
+23:35:42    A: has position=769454 completed=false continues=true homeContinues=false homeLeft=null
+23:35:42    A: has position=769454 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:35:50 B {'step': 'play', 'title': 'Safe Harbour 1x01', 'start': 'beginning', 'seek': 1500, 'seconds': 62, 'end': 'stop'}
+23:35:55    B: before position=769454 completed=false continues=true
+23:35:57    B: started position=416
+B playing position=1500009 position=1500009 completed=false continues=true
+B playing position=1501493 position=1500009 completed=false continues=true
+B playing position=1503499 position=1500009 completed=false continues=true
+B playing position=1505506 position=1500009 completed=false continues=true
+B playing position=1507506 position=1500009 completed=false continues=true
+B playing position=1509515 position=1500009 completed=false continues=true
+B playing position=1511517 position=1510015 completed=false continues=true
+23:36:10    A: has position=1510015 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+B playing position=1513534 position=1510015 completed=false continues=true
+B playing position=1515538 position=1510015 completed=false continues=true
+B playing position=1517543 position=1510015 completed=false continues=true
+B playing position=1519544 position=1510015 completed=false continues=true
+B playing position=1521551 position=1520045 completed=false continues=true
+B playing position=1523557 position=1520045 completed=false continues=true
+B playing position=1525556 position=1520045 completed=false continues=true
+B playing position=1527562 position=1520045 completed=false continues=true
+B playing position=1529579 position=1520045 completed=false continues=true
+B playing position=1531580 position=1530075 completed=false continues=true
+B playing position=1533589 position=1530075 completed=false continues=true
+B playing position=1535588 position=1530075 completed=false continues=true
+B playing position=1537594 position=1530075 completed=false continues=true
+B playing position=1539605 position=1530075 completed=false continues=true
+B playing position=1541613 position=1540101 completed=false continues=true
+23:36:41    A: has position=1540101 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+B playing position=1543617 position=1540101 completed=false continues=true
+B playing position=1545628 position=1540101 completed=false continues=true
+B playing position=1547627 position=1540101 completed=false continues=true
+B playing position=1549623 position=1540101 completed=false continues=true
+B playing position=1551633 position=1550133 completed=false continues=true
+B playing position=1553647 position=1550133 completed=false continues=true
+B playing position=1555647 position=1550133 completed=false continues=true
+B playing position=1557652 position=1550133 completed=false continues=true
+B playing position=1559654 position=1550133 completed=false continues=true
+23:36:59    B: stopping position=1561660
+23:37:03    B: after position=1561660 completed=false continues=true
+23:37:04    B! OK (1 test)
+23:37:10    A: has position=1561660 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:37:17    A: has position=1561660 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:37:18    A! OK (1 test)
+23:37:18 ok   Safe Harbour 1x01 A running has B place while B plays 1510 s, 49 s before the stop
+23:37:18    server: {'pos': 1561.66, 'played': False, 'at': '2026-11-29T18:06:59.7237841Z'}
+23:37:18 ok   Safe Harbour 1x01 server has the stop 1561.66
+23:37:18 ok   Safe Harbour 1x01 A running has the last place 1561.66
+23:37:18 ok   Safe Harbour 1x01 A Home continues it 
+23:37:18 A {'step': 'play', 'title': 'Safe Harbour 1x01', 'start': 'resume', 'seconds': 8, 'end': 'stop'}
+23:37:23    A: before position=1561660 completed=false continues=true
+23:37:25    A: started position=1561681
+A playing position=1561681 position=1561681 completed=false continues=true
+A playing position=1563408 position=1561681 completed=false continues=true
+A playing position=1565413 position=1561681 completed=false continues=true
+A playing position=1567427 position=1561681 completed=false continues=true
+23:37:33    A: stopping position=1569428
+23:37:37    A: after position=1569428 completed=false continues=true
+23:37:38    A! OK (1 test)
+23:37:39 ok   Safe Harbour 1x01 A resumes there 1561.7 of 1561.7
+23:37:39    server: {'pos': 1569.428, 'played': False, 'at': '2026-11-29T18:07:33.6297951Z'}
+23:37:39 ok   Safe Harbour 1x01 server has A place 1569.428
+23:37:39 B {'step': 'watch', 'title': 'Safe Harbour 1x01', 'seconds': 14}
+23:37:42    B: has position=1569428 completed=false continues=true homeContinues=false homeLeft=null
+23:37:42    B: has position=1569428 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:37:56    B: has position=1569428 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  17 min left
+23:37:57    B! OK (1 test)
+23:37:57 ok   Safe Harbour 1x01 B, started again, has it [1569.428, 1569.428, 1569.428]
+23:37:57 --- S4
+23:37:57 A {'step': 'play', 'title': 'Night Drive', 'start': 'beginning', 'seek': 1700, 'seconds': 26, 'end': 'hold'}
+23:38:03    A: before position=1369517 completed=false continues=true
+23:38:04    A: started position=474
+A playing position=1700002 position=1700000 completed=false continues=true
+A playing position=1701510 position=1700000 completed=false continues=true
+A playing position=1703519 position=1700000 completed=false continues=true
+A playing position=1705538 position=1700000 completed=false continues=true
+A playing position=1707539 position=1700000 completed=false continues=true
+A playing position=1709552 position=1700000 completed=false continues=true
+A playing position=1711555 position=1710051 completed=false continues=true
+A playing position=1713570 position=1710051 completed=false continues=true
+A playing position=1715573 position=1710051 completed=false continues=true
+A playing position=1717588 position=1710051 completed=false continues=true
+A playing position=1719595 position=1710051 completed=false continues=true
+A playing position=1721598 position=1720095 completed=false continues=true
+A playing position=1723603 position=1720095 completed=false continues=true
+23:38:30    A: holding position=1725619
+23:38:31    A killed
+23:38:31    server: {'pos': 1720.095, 'played': False, 'at': '2026-11-29T18:08:25.1444133Z'}
+23:38:31 ok   killed: server has what was sent 1720.095
+23:38:32 B {'step': 'play', 'title': 'Night Drive', 'start': 'resume', 'seconds': 6, 'end': 'stop'}
+23:38:37    B: before position=1720095 completed=false continues=true
+23:38:39    B: started position=1720148
+B playing position=1720148 position=1720135 completed=false continues=true
+B playing position=1721779 position=1720135 completed=false continues=true
+B playing position=1723793 position=1720135 completed=false continues=true
+23:38:45    B: stopping position=1725803
+23:38:49    B: after position=1725803 completed=false continues=true
+23:38:50    B! OK (1 test)
+23:38:50 ok   killed: B continues there [1720.148]
+23:38:50 A {'step': 'watch', 'title': 'Night Drive', 'seconds': 14}
+23:38:54    A: has position=1725803 completed=false continues=true homeContinues=false homeLeft=null
+23:38:54    A: has position=1725803 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  11 min left
+23:39:08    A: has position=1725803 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  11 min left
+23:39:09    A! OK (1 test)
+23:39:09 ok   killed: A, started again, has the last place [1725.803, 1725.803, 1725.803]
+23:39:09 --- S6
+23:39:09    server told: Night Drive at 1500 played False
+23:39:09 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 12}
+23:39:12    B: has position=1500000 completed=false continues=true homeContinues=false homeLeft=null
+23:39:13    B: has position=1500000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  15 min left
+23:39:25    B: has position=1500000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  15 min left
+23:39:25    B! OK (1 test)
+23:39:26 ok   zero: B has 1500 first [1500.0, 1500.0, 1500.0]
+23:39:26 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 75}
+23:39:29    B: has position=1500000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  15 min left
+23:39:35    server told: Night Drive at 0 played False
+23:39:57    B: has position=0 completed=false continues=false homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  15 min left
+23:39:58    B: has position=0 completed=false continues=false homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:40:44    B: has position=0 completed=false continues=false homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:40:45    B! OK (1 test)
+23:40:45 ok   zero: gone back to the beginning on the server, B follows has position=0 completed=false continues=false homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:40:45 A {'step': 'watch', 'title': 'Night Drive', 'seconds': 14}
+23:40:49    A: has position=0 completed=false continues=false homeContinues=false homeLeft=null
+23:40:49    A: has position=0 completed=false continues=false homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:41:03    A: has position=0 completed=false continues=false homeContinues=true homeLeft=2020  ·  2h  ·  1h 55m left
+23:41:04    A! OK (1 test)
+23:41:04 ok   zero: so does A [0.0, 0.0, 0.0]
+23:41:04 --- S7
+23:41:04    server told: Night Drive at 900 played False
+23:41:04 A {'step': 'watch', 'title': 'Night Drive', 'seconds': 12}
+23:41:08    A: has position=900000 completed=false continues=true homeContinues=false homeLeft=null
+23:41:08    A: has position=900000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:41:20    A: has position=900000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:41:21    A! OK (1 test)
+23:41:21 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 12}
+23:41:25    B: has position=900000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:41:37    B: has position=900000 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:41:37    B! OK (1 test)
+23:41:38    B proxy: refuse
+23:41:38 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 25}
+23:41:41    B: has position=900000 completed=false continues=true homeContinues=false homeLeft=null
+23:41:42    B: has position=900000 completed=false continues=true homeContinues=true homeLeft=Not connected  ·  2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:42:06    B: has position=900000 completed=false continues=true homeContinues=true homeLeft=Not connected  ·  2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:42:07    B! OK (1 test)
+23:42:07 ok   away: B keeps its place [900.0, 900.0, 900.0]
+23:42:09 A {'step': 'play', 'title': 'Night Drive', 'start': 'resume', 'seek': 1200, 'seconds': 14, 'end': 'stop'}
+23:42:15    A: before position=900000 completed=false continues=true
+23:42:16    A: started position=900005
+A playing position=1200007 position=1200000 completed=false continues=true
+A playing position=1201857 position=1200000 completed=false continues=true
+A playing position=1203857 position=1200000 completed=false continues=true
+A playing position=1205870 position=1200000 completed=false continues=true
+A playing position=1207877 position=1200000 completed=false continues=true
+A playing position=1209885 position=1200000 completed=false continues=true
+A playing position=1211887 position=1210379 completed=false continues=true
+23:42:31    A: stopping position=1213902
+23:42:35    A: after position=1213902 completed=false continues=true
+23:42:36    A! OK (1 test)
+23:42:36 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 20}
+23:42:39    B: has position=900000 completed=false continues=true homeContinues=false homeLeft=null
+23:42:40    B: has position=900000 completed=false continues=true homeContinues=true homeLeft=Not connected  ·  2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:42:45    B proxy: ok
+23:42:51    B: has position=1213902 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  25 min left
+23:42:52    B: has position=1213902 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  20 min left
+23:43:00    B: has position=1213902 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  20 min left
+23:43:00    B! OK (1 test)
+23:43:00 B {'step': 'watch', 'title': 'Night Drive', 'seconds': 14}
+23:43:04    B: has position=1213902 completed=false continues=true homeContinues=false homeLeft=null
+23:43:04    B: has position=1213902 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  20 min left
+23:43:18    B: has position=1213902 completed=false continues=true homeContinues=true homeLeft=2021  ·  40m  ·  ★ 4.5  ·  20 min left
+23:43:19    B! OK (1 test)
+23:43:19 ok   away: B has it when the server is back [1213.902, 1213.902, 1213.902]
+23:43:19    server told: Night Drive at 2000 played False
+23:43:19    B proxy: items:6
+23:43:21 B {'step': 'play', 'title': 'Night Drive', 'start': 'resume', 'seconds': 24, 'end': 'stop'}
+23:43:26    B: before position=1213902 completed=false continues=true
+23:43:49    B: started position=1213955
+B playing position=1213955 position=1213955 completed=false continues=true
+B playing position=1215524 position=1213955 completed=false continues=true
+B playing position=1217528 position=1213955 completed=false continues=true
+B playing position=1219531 position=1213955 completed=false continues=true
+B playing position=1221530 position=1213955 completed=false continues=true
+B playing position=1223536 position=1213955 completed=false continues=true
+B playing position=1225549 position=1224041 completed=false continues=true
+B playing position=1227554 position=1224041 completed=false continues=true
+B playing position=1229563 position=1224041 completed=false continues=true
+B playing position=1231564 position=1224041 completed=false continues=true
+B playing position=1233631 position=1224041 completed=false continues=true
+B playing position=1235628 position=1234132 completed=false continues=true
+23:44:13    B: stopping position=1237651

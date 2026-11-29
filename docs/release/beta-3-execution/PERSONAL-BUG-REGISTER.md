@@ -228,7 +228,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Status after Phase 1:** Fixed (automated and against live servers; two real devices pending) (work record below).
+**Status after Phase 1:** Fixed (automated, live servers, two emulators, independent review; two real devices pending) (work record below).
 
 **Status at Phase 0 (evidence-backed):** **Not Started.** Reporting and reconciliation exist and have tests, one against a real server. The cross-device failure is not reproduced; structural gaps are identified below.
 
@@ -301,13 +301,16 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (automated and against live servers; two real devices pending).
+**Work record (Phase 1, 2026-11-29).** **Status:** Fixed (automated, live servers, two emulators, independent review; two real devices pending).
 
 - **Ledger before.** Two homes, one server: B already running never learned of A's place (only a scan downloads); opening the work on B started at the wrong place; a scan at start was right. Separately, a stop at 5 of 120 minutes is stored by Jellyfin as 0 (its minimum is 5 %), and that 0, dated later, **erased A's own place**.
 - **Fix.** `201af48`: a source may say what was watched last (`recentUserStates`) and where one path stands (`userState`); Reflux asks at each availability check after the first, and as a work is about to be resumed (1.5 s of patience, then it starts as it would have). What is playing here is not taken back from the server. `c8367ae`: a source that keeps no position so early (`keepsPositionsFrom`, 5 % for Jellyfin) does not erase one by its silence, and after such a stop the place is written to the server's user data.
 - **After.** Every hop right on a throwaway Jellyfin 12.4.0 and the live 12.2.0: film and episode, both directions, killed without a stop, going back, finished, five minutes kept on the server, A and B. Controls: with the poll and the plan-time reading off, and with the early-position rule off, the tests fail.
 - **Limits.** Both homes were processes on one Windows machine. Background reading on a phone or television, profile 2 live, and clock skew live were not run.
 - **Evidence.** Source: Passed. Automated: Passed (`WatchRefreshTest` 7, `JellyfinWatchStateReadTest`, `WatchReconcilerTest`). VM or container: hosted Linux CI of `201af48`. Emulator: Not run for two devices. Physical: Pending (two devices). Integrated: Passed (live server). Packaged: Not run. Released: No.
+- **Completion (2026-11-30).** The independent review found the fix unsound in two places (R1: on Android Play waited for the whole request and then dropped the answer; R2: a scan that began earlier undid what was settled since) and more that followed ([report](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md)). Corrected in `563360c`, `b3a9568`, `3c18a6e`: `WatchRefreshTest` 22 tests, 14 of them failing on the code before each correction. Final verdict of the review: supported.
+- **Two emulators, corrected code:** 81 checks passed (film and episode, both directions while the other runs, killed, early place, real zero, server away, late answer in time and too late, stale answer, lost stop, reports kept from the server, clocks 3 h apart either way, finished, two profiles). Control `b5b25cc`: 5 of 12 fail, the report's own symptom among them. **Evidence now:** Emulator: Passed. Packaged: Not run (debug builds on the emulators). Physical: Pending. The rest as above.
+- **Open:** a server slower than 1.5 s is not heard before Play (R8, owner); R15 to R17, T4.
 
 <a id="b2-005"></a>
 
@@ -482,7 +485,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Status after Phase 1:** Fixed (automated, Windows and Linux; devices pending) (work record below).
+**Status after Phase 1:** Fixed (automated, WAL on Windows and Linux, Android emulator stress, independent review; devices pending) (work record below).
 
 **Status at Phase 0 (evidence-backed):** **Not Started; confirmed to occur on Windows as well.** One occurrence in the owner's desktop log matches the reported path.
 
@@ -568,6 +571,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 - **Fix** `167b96c`: `LibraryDriver` begins write transactions immediately, waits up to 15 s, and is left clean if a begin fails. **After:** 0 failures in 3 runs and in 1,000 scan cycles (14,906 operations, longest wait 3.6 s under that stress); an 11,000-item scan holds the lock 0.7 to 1.5 s. Killed process, injected failure part-way and failed begin leave a consistent library. Controls fail on the old driver.
 - **Limits.** Disk full and read-only were not injected; UI-thread waits were not measured apart from the stress; Android already began its transactions so and was not stressed.
 - **Evidence.** Source: Passed. Automated: Passed (`LibraryConcurrencyTest` 6). VM or container: Passed (WSL2, library 277, 0 failed, 1 skipped). Emulator: ordinary instrumented walks passed (36 on `Reflux_Phone`); stress not run. Physical: Windows development machine (tests); devices pending. Integrated: Passed. Packaged: Not run. Released: No.
+- **Completion (2026-11-30).** Desktop, **WAL** (checked; a packaged library's header says the same): 19,495 operations over 1,000 scans, 0 failed; 80 scans three times, 0 failed; kills whole. The old driver in the same runs: 284 of 1,384 and 276 of 1,433 failed. Android tablet emulator (`LibraryStressOnDeviceTest`): 0 failed in every run that finished, the largest 25,068 operations, on its own file and on the installed application's library with its window open; three kills whole. **Android's library is not in WAL and has one connection: that is why it never had this failure, and its result says nothing of the desktop's fix.** A first control there assumed WAL and was replaced. Review: supported. **Evidence now:** Emulator: Passed (as Android's own soundness). The rest as above. Open: disk full, read-only.
 
 <a id="b2-012"></a>
 
@@ -665,7 +669,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | Priority | High |
 | Reported build | Unknown unless the quotation says |
 
-**Status after Phase 1:** Fixed (automated and live engine starts; app starts and devices pending) (work record below).
+**Status after Phase 1:** Fixed (automated, packaged Windows and Android emulator, independent review; devices pending) (work record below).
 
 **Status at Phase 0 (evidence-backed):** **Not Started.** Not reproduced; several code facts could explain it; none is proven.
 
@@ -761,6 +765,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 - **Fix** `b5b25cc`: the remembered "unavailable" is forgotten at start (not "available" claimed), availability changes are announced, each source is watched by itself with a quick recheck (3 s, doubling), and a scan that fails re-asks. B-003's `EndpointSelector` is untouched. A real outage is still said, in bounded time.
 - **Live** (engine, LAN, Windows): 20 of 20 starts available in 23 to 79 ms and never away. These are engine starts in one process, **not** the 20 cold and 20 warm starts of a packaged app that the matrix asks for.
 - **Evidence.** Source: Passed. Automated: Passed (`StartupAvailabilityTest` 5, `LibraryPipelineTest`). VM or container: hosted Linux CI of `201af48`. Emulator: Not run for this. Physical: live engine on Windows only; app and devices pending. Integrated: Passed. Packaged: Not run. Released: No.
+- **Completion (2026-11-30).** Packaged, corrected code, a throwaway server behind a proxy. **Windows** (a Windows desktop of its own, so nothing reached the owner's): 20 of 20 cold, 20 of 20 warm; 0 of 1141 readings falsely away while the server answered; a hanging server 2 of 2: said after 33 s and 33 s, back 2 s and 3 s after it answered; a refused sign-in is said. **Android** (minified release, phone emulator): 20 of 20 COLD, 20 of 20 WARM as Android reports them; 0 of 172 screen readings and 0 of 1633 pictures falsely away. Sources' Try again, and browsing while away, on Android only: nothing can be pressed on that Windows desktop. Cold is a killed process and warm a closed one on Windows; on Android they are its own words; no machine was restarted. **Control** `167b96c`: Windows fails where requests are held up (and passes the plainest case); Android fails cold and warm, still away at 40 s. Review: supported, R4 to R6 and N1 corrected (`563360c`, `b3a9568`). **Evidence now:** Emulator: Passed. Packaged: Passed (Windows; Android on an emulator). Physical: devices, and a live server, pending. Open: first address dead (B-003), several sources with one dead.
 
 ## Group B: controller, keyboard, focus, navigation and accessibility (Phase 2)
 

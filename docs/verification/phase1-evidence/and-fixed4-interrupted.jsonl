@@ -1,0 +1,1 @@
+{"launch": 19, "kind": "cold", "case": "500", "remembered": "away", "launch_state": "COLD", "process": ["17302", "17387"], "log": "cold-19-500.json", "said_away_s": 3.8, "recovered_after_s": null, "pass": false, "why": ["no recovery in 36 s"]}

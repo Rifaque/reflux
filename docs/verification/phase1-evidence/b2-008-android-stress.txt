@@ -1,0 +1,104 @@
+# google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/14574095:user/release-keys
+== -e class dev.reflux.android.LibraryStressOnDeviceTest
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+INSTRUMENTATION_STATUS: stress=rounds=40 scans=80 concurrent=11 operations=1958 failed=0 {} in 16947 ms, longest 979 ms, sqlite 3.50.4 -wal false -journal true size 368640
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stress=integrity ok, no copy twice, none of nothing, the last scan of each whole
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=aSecondConnectionThatTakesTheLockLateIsSeen
+INSTRUMENTATION_STATUS: stress=control: Reflux's write android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY); the late one's null
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=aSecondConnectionThatTakesTheLockLateIsSeen
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=writeUntilKilled
+INSTRUMENTATION_STATUS: stack=org.junit.AssumptionViolatedException: for a host that kills it
+INSTRUMENTATION_STATUS: test=writeUntilKilled
+INSTRUMENTATION_STATUS_CODE: -4
+INSTRUMENTATION_STATUS: test=aScanThatFailsPartWayLeavesTheLibraryAsItWas
+INSTRUMENTATION_STATUS: test=aScanThatFailsPartWayLeavesTheLibraryAsItWas
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=aTransactionThatReadBeforeAnotherOneCommittedCanStillWrite
+INSTRUMENTATION_STATUS: test=aTransactionThatReadBeforeAnotherOneCommittedCanStillWrite
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS: stack=org.junit.AssumptionViolatedException: after a host killed it
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS_CODE: -4
+INSTRUMENTATION_STATUS: test=theInstalledLibraryUnderTheRunningApplication
+INSTRUMENTATION_STATUS: stack=org.junit.AssumptionViolatedException: writes to the installed application's library (-e refluxStressInstalled true)
+INSTRUMENTATION_STATUS: test=theInstalledLibraryUnderTheRunningApplication
+INSTRUMENTATION_STATUS_CODE: -4
+OK (7 tests)
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#theInstalledLibraryUnderTheRunningApplication -e refluxStressInstalled true
+INSTRUMENTATION_STATUS: test=theInstalledLibraryUnderTheRunningApplication
+INSTRUMENTATION_STATUS: stress=rounds=40 scans=80 concurrent=11 operations=1957 failed=0 {} in 22851 ms, longest 1460 ms, sqlite 3.50.4 -wal false -journal true size 389120
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stress=integrity ok, no copy twice, none of nothing, the last scan of each whole
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=theInstalledLibraryUnderTheRunningApplication
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#everyWriterAtOnceLosesNothing -e refluxStressRounds 300
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+INSTRUMENTATION_STATUS: stress=rounds=300 scans=600 concurrent=11 operations=15228 failed=0 {} in 118793 ms, longest 2335 ms, sqlite 3.50.4 -wal false -journal true size 376832
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stress=integrity ok, no copy twice, none of nothing, the last scan of each whole
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#theInstalledLibraryUnderTheRunningApplication -e refluxStressInstalled true -e refluxStressRounds 120
+INSTRUMENTATION_STATUS: test=theInstalledLibraryUnderTheRunningApplication
+INSTRUMENTATION_STATUS: stress=rounds=120 scans=240 concurrent=11 operations=5881 failed=0 {} in 60282 ms, longest 1183 ms, sqlite 3.50.4 -wal false -journal true size 385024
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stress=integrity ok, no copy twice, none of nothing, the last scan of each whole
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=theInstalledLibraryUnderTheRunningApplication
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)
+kill 1: pid 8036
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#theLibraryOfAKilledProcessIsWhole -e refluxStressInstalled true -e refluxStressKill check
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS: stress=after the kill: whole, at scan 30
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)
+kill 2: pid 8110
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#theLibraryOfAKilledProcessIsWhole -e refluxStressInstalled true -e refluxStressKill check
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS: stress=after the kill: whole, at scan 42
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)
+kill 3: pid 8183
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#theLibraryOfAKilledProcessIsWhole -e refluxStressInstalled true -e refluxStressKill check
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS: stress=after the kill: whole, at scan 56
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=theLibraryOfAKilledProcessIsWhole
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#everyWriterAtOnceLosesNothing -e refluxStressRounds 500
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+== -e class dev.reflux.android.LibraryStressOnDeviceTest#everyWriterAtOnceLosesNothing -e refluxStressRounds 500
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+INSTRUMENTATION_STATUS: stress=rounds=500 scans=1000 concurrent=11 operations=25068 failed=0 {} in 263936 ms, longest 4507 ms, sqlite 3.50.4 -wal false -journal true size 376832
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stress=integrity ok, no copy twice, none of nothing, the last scan of each whole
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=everyWriterAtOnceLosesNothing
+INSTRUMENTATION_STATUS_CODE: 0
+OK (1 test)

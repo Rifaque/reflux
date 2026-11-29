@@ -802,4 +802,15 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | `SearchPerformanceTest`, new and old driver, one run each | Windows 11 | scan 4,643 and 4,407 ms; searches equal within noise |
 | Hosted | GitHub Actions | CI [46274683502](https://github.com/Rifaque/reflux/actions/runs/46274683502) on `7f28f7c`, attempt 1: every job and "All checks passed" green. Release rehearsal [46274683500](https://github.com/Rifaque/reflux/actions/runs/46274683500): green. |
 
-**Not run:** any phone, tablet, Fire TV, Ubuntu laptop or controller; Windows window tests; a packaged application; `mpv` alone in the VM; disk full and read-only databases; an independent review.
+**Completion (2026-11-30, `3c18a6e`).** Records: [phase1-evidence](phase1-evidence/).
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| Full check | Windows 11 | 1,741 tests, 0 failed, 40 skipped |
+| B2-016 packaged | Windows 11, physical, a Windows desktop of its own | 20 of 20 cold, 20 of 20 warm; 0 of 1141 readings falsely away while the server answered; hanging server 2 of 2: said after 33 s and 33 s, back 2 s and 3 s after it answered |
+| B2-016 packaged | Phone **emulator**, Android 16 | 20 of 20 COLD, 20 of 20 WARM as Android reports them; 0 of 172 screen readings and 0 of 1633 pictures falsely away |
+| B2-004, two devices | Two phone **emulators**, Jellyfin 12.4.0 (container) | 81 checks passed; control 5 of 12 fail |
+| B2-008, WAL | Windows 11 | 19,495 operations, 0 failed; old driver 284 and 276 failed |
+| B2-008, Android | Tablet **emulator** | 0 failed in every run that finished; not WAL |
+
+**Not run:** any phone, tablet, Fire TV, Ubuntu laptop or controller; Windows window tests; `mpv` alone in the VM; disk full and read-only databases.
