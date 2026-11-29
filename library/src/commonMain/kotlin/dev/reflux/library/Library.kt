@@ -44,7 +44,13 @@ import dev.reflux.core.source.SourceUnavailableException
 import dev.reflux.core.source.SourceSignInRequiredException
 import dev.reflux.core.source.SectionedSource
 import dev.reflux.core.source.CopyUserState
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withTimeoutOrNull
 import dev.reflux.core.model.StableIds
 import dev.reflux.core.source.WatchStateSyncSource
@@ -63,6 +69,8 @@ import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.toList
@@ -176,17 +184,28 @@ class Library(
     internal fun recordAvailability(id: SourceId, availability: Availability) {
         val before = queries.sourceById(id.value).executeAsOneOrNull()?.availability
         queries.setSourceAvailability(availability.name, now(), id.value)
+        awayBefore.update { it - id }
         if (before != availability.name) quietChanges.tryEmit(Unit)
     }
 
     /**
      * Forgets that sources were away when Reflux last ran, as it starts: none has been asked yet this time, and one not
-     * asked yet is not away (B2-016). What each is now is known with its first check. One that wants signing in to still does.
+     * asked yet is not away (B2-016). What each is now is known with its first check. One that wants signing in to still does,
+     * and one there is no way to ask ([canBeAsked]) stays as it was: no check would ever say again that it is away.
      */
-    fun forgetUnavailable() {
-        queries.forgetUnavailableSources()
+    fun forgetUnavailable(canBeAsked: (SourceId) -> Boolean = { true }) {
+        val away = queries.allSources().executeAsList()
+            .filter { it.availability == Availability.UNAVAILABLE.name && it.sign_in_required == 0L && canBeAsked(SourceId(it.id)) }.map { it.id }
+        awayBefore.update { before -> before + away.map(::SourceId) }
+        queries.forgetUnavailableSources(away)
         quietChanges.tryEmit(Unit)
     }
+
+    /**
+     * Sources that were away when Reflux last ran and have not been heard of this time. They are not said to be away
+     * ([forgetUnavailable]), but a copy that is known to be there is not set behind one of theirs ([selectVersion]).
+     */
+    private val awayBefore = MutableStateFlow(emptySet<SourceId>())
 
     // Scanning -----------------------------------------------------------------------------------
 
@@ -203,7 +222,8 @@ class Library(
             (source as? SectionedSource)?.let { rememberSections(id, it.sections()) }
             when (source) {
                 is CatalogSource -> {
-                    val (report, updates) = scanCatalog(id, source.catalog().toList(), source as? WatchStateSyncSource)
+                    val asked = now()
+                    val (report, updates) = scanCatalog(id, source.catalog().toList(), source as? WatchStateSyncSource, asked)
                     deliver(source, updates.second, updates.first)
                     report
                 }
@@ -240,7 +260,7 @@ class Library(
      * records are compared with the watch state of the one profile it is reconciled with (its account's owner, or for
      * a shared server the profile that added it), whichever profile is active now; with none, they are not read.
      */
-    private fun scanCatalog(id: SourceId, entries: List<CatalogEntry>, syncing: WatchStateSyncSource?): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
+    private fun scanCatalog(id: SourceId, entries: List<CatalogEntry>, syncing: WatchStateSyncSource?, asked: Long): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
         val none = null to emptyList<PendingSourceUpdate>()
         if (entries.isEmpty() && hasKnownVersions(id)) return keepEmpty(id) to none
         return database.transactionWithResult {
@@ -253,7 +273,7 @@ class Library(
             val updates = if (profile == null) emptyList() else entries.mapNotNull { entry ->
                 val state = entry.userState ?: return@mapNotNull null
                 val version = entry.versions.firstNotNullOfOrNull { versionByPath[it.path] } ?: return@mapNotNull null
-                reconcile(profile, version, state, syncing, clearedAt)?.let { PendingSourceUpdate(version.location.path, it) }
+                reconcile(profile, version, state, syncing, clearedAt, asked)?.let { PendingSourceUpdate(version.location.path, it, version.itemId) }
             }
             queries.markSourceScanned(now(), id.value)
             report to (profile to updates)
@@ -279,11 +299,16 @@ class Library(
      * (see [WatchReconciler]): what is news from the source is adopted, so watching on a server's own
      * clients is reflected here, and what the source has not heard of yet is returned for delivery.
      * Server favorites are added; local favorites are never removed by a server.
+     *
+     * [asked] is when the source was asked for this. A scan of a large library is minutes between asking and writing, and what
+     * was watched meanwhile may have been settled by another answer: one asked for before that is older than what is known, not
+     * news, and changes nothing. (A moment of settling that is still to come is a clock that was set back, and says nothing.)
      */
-    private fun reconcile(profile: ProfileId, version: MediaVersion, state: SourceUserState, syncing: WatchStateSyncSource?, clearedAt: Long?): SourceUpdate? {
+    private fun reconcile(profile: ProfileId, version: MediaVersion, state: SourceUserState, syncing: WatchStateSyncSource?, clearedAt: Long?, asked: Long): SourceUpdate? {
         val location = version.location
         val baseline = queries.watchSyncOf(profile.value, location.sourceId.value, location.path).executeAsOneOrNull()
             ?.let { SyncBaseline(it.played != 0L, it.position_ms, it.last_played_at, it.reconciled_at) }
+        if (baseline != null && asked < baseline.reconciledAtEpochMs && baseline.reconciledAtEpochMs <= now()) return null
         val outcome = WatchReconciler.reconcile(version.itemId, watchState(version.itemId, profile), state, baseline, version, now(), syncing?.marksPlayedPast, clearedAt, syncing?.keepsPositionsFrom)
         outcome.state?.let { saveWatchState(it, profile) }
         val seen = outcome.baseline
@@ -299,14 +324,25 @@ class Library(
      */
     suspend fun refreshWatchState(source: MediaSource) {
         val syncing = source as? WatchStateSyncSource ?: return
-        settle(syncing, syncing.recentUserStates())
+        val asked = now()
+        val (profile, updates) = settle(syncing, syncing.recentUserStates(), asked)
+        // What is playing here, from this source or from any other copy, is told when it stops, not at every check.
+        deliver(syncing, updates.filter { it.itemId !in underway.value }, profile)
     }
+
+    /** Works playing here, whatever they play from ([SyncingWatchReporter]). */
+    internal val underway = MutableStateFlow(emptySet<MediaId>())
 
     /**
      * As [refreshWatchState], for the copies of one work, before it is played: continued where the viewer is, not where they
-     * were when the source was last asked. A source that does not answer soon is not waited for.
+     * were when the source was last asked. The sources are asked at once and given [STATE_PATIENCE_MS] together. One that has
+     * not answered by then is not waited for, even where its request cannot be interrupted (Android's are blocking): it is asked
+     * beside what waits, not in it. What a source has to be told waits for the next check: that can take longer than a viewer does.
      */
     internal suspend fun refreshWatchStateOf(itemId: MediaId, sources: (SourceId) -> MediaSource?, profile: ProfileId) {
+        val beside = CoroutineScope(currentCoroutineContext().minusKey(Job) + SupervisorJob())
+        val asked = now()
+        val answers = mutableListOf<Triple<WatchStateSyncSource, String, Deferred<SourceUserState?>>>()
         for ((sourceId, copies) in versions(itemId).groupBy { it.version.location.sourceId }) {
             val syncing = sources(sourceId) as? WatchStateSyncSource ?: continue
             if (syncProfileOf(sourceId) != profile || copies.all { it.availability == Availability.UNAVAILABLE }) continue
@@ -314,19 +350,23 @@ class Library(
             val path = copies.map { it.version.location.path }.let { paths ->
                 paths.firstOrNull { queries.watchSyncOf(profile.value, sourceId.value, it).executeAsOneOrNull() != null } ?: paths.first()
             }
-            try {
-                val state = withTimeoutOrNull(STATE_PATIENCE_MS) { syncing.userState(path) } ?: continue
-                settle(syncing, listOf(CopyUserState(path, state)))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // What Reflux knows already is what it goes by.
+            answers += Triple(syncing, path, beside.async { runCatching { syncing.userState(path) }.getOrNull() })
+        }
+        try {
+            withTimeoutOrNull(STATE_PATIENCE_MS) { answers.forEach { it.third.join() } }
+            for ((syncing, path, answer) in answers) {
+                // Where there is no answer, what Reflux knows already is what it goes by.
+                val state = (if (answer.isCompleted) answer.await() else null) ?: continue
+                settle(syncing, listOf(CopyUserState(path, state)), asked)
             }
+        } finally {
+            beside.cancel()
         }
     }
 
-    private suspend fun settle(source: WatchStateSyncSource, states: List<CopyUserState>) {
-        if (states.isEmpty()) return
+    /** What [states], asked for at [asked], change here; and what the source has to be told, and for whom. */
+    private fun settle(source: WatchStateSyncSource, states: List<CopyUserState>, asked: Long): Pair<ProfileId?, List<PendingSourceUpdate>> {
+        if (states.isEmpty()) return null to emptyList()
         val id = source.descriptor.id
         var adopted = false
         val (profile, updates) = database.transactionWithResult {
@@ -336,13 +376,13 @@ class Library(
             profile to states.mapNotNull { (path, state) ->
                 val version = version(StableIds.versionId(MediaLocation(id, path)))?.version ?: return@mapNotNull null
                 val before = watchState(version.itemId, profile)
-                val update = reconcile(profile, version, state, source, clearedAt)
+                val update = reconcile(profile, version, state, source, clearedAt, asked)
                 if (watchState(version.itemId, profile) != before) adopted = true
-                update?.let { PendingSourceUpdate(path, it) }
+                update?.let { PendingSourceUpdate(path, it, version.itemId) }
             }
         }
         if (adopted) quietChanges.tryEmit(Unit)
-        deliver(source, updates, profile)
+        return profile to updates
     }
 
     /**
@@ -522,7 +562,12 @@ class Library(
         sourceCapabilities: (SourceId) -> Set<SourceCapability> = { emptySet() },
         scope: LibraryScope = LibraryScope.Unified,
     ): VersionSelection {
-        val candidates = versions(itemId, scope).map { VersionCandidate(it.version, it.availability, it.locality, sourceCapabilities(it.version.location.sourceId)) }
+        val copies = versions(itemId, scope).let { all ->
+            // Away when last heard of and not heard of since: behind a copy that is there, as far as anyone knows.
+            if (all.none { it.availability == Availability.AVAILABLE }) all
+            else all.map { if (it.availability == Availability.UNKNOWN && it.version.location.sourceId in awayBefore.value) it.copy(availability = Availability.UNAVAILABLE) else it }
+        }
+        val candidates = copies.map { VersionCandidate(it.version, it.availability, it.locality, sourceCapabilities(it.version.location.sourceId)) }
         val pinned = queries.preferredVersion(activeProfile().value, itemId.value).executeAsOneOrNull()?.let(::VersionId)
         // A copy on the device is the version it was made from: pinning one is honored by the other, so
         // a pinned version that was downloaded plays from the device rather than being streamed again.

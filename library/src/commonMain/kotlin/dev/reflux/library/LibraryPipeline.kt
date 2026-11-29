@@ -201,6 +201,7 @@ class LibraryPipeline(
         var failedReads = 0
         var waits = 0
         var asked = false
+        var watchStateFailed = false
         while (isActive) {
             val source = registry.resolve(id) ?: break
             var here = false
@@ -215,10 +216,6 @@ class LibraryPipeline(
                 val back = before != Availability.AVAILABLE
                 // The first reading at start is the whole library's own; one it has not got to yet is not unread.
                 val again = id in unread.value && waits-- <= 0
-                // What was watched on another device, from a source that was here and still is (B2-004): one that is back is
-                // read whole, and so is the one Reflux has only started with.
-                if (here && asked && !back && reading == null) library.refreshWatchState(source)
-                asked = true
                 if (here && (back || again) && reading == null) {
                     if (back) failedReads = 0
                     reading = launch {
@@ -231,6 +228,20 @@ class LibraryPipeline(
                         }
                     }
                 }
+                // What was watched on another device, from a source that was here and still is (B2-004): one that is back is
+                // read whole, and so is the one Reflux has only started with. Failing at it is no reason not to read the source.
+                if (here && asked && !back && reading == null) {
+                    try {
+                        library.refreshWatchState(source)
+                        watchStateFailed = false
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (!watchStateFailed) report("Asking a source what was watched failed", e)
+                        watchStateFailed = true
+                    }
+                }
+                asked = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

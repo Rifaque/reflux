@@ -14,6 +14,7 @@ import dev.reflux.core.watch.WatchRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -36,6 +37,7 @@ class SyncingWatchReporter(
     val profile: ProfileId = library.activeProfile(),
 ) : WatchReporter {
     override fun progress(itemId: MediaId, positionMs: Long, durationMs: Long?) {
+        library.underway.update { it + itemId }
         library.progress(itemId, positionMs, durationMs, version, profile)
         val told = held(itemId, positionMs)
         sync { it.reportProgress(version.location.path, reported(it, told, durationMs), paused = false) }
@@ -43,6 +45,7 @@ class SyncingWatchReporter(
 
     override fun stopped(itemId: MediaId, positionMs: Long, durationMs: Long?) {
         library.stopped(itemId, positionMs, durationMs, version, profile)
+        library.underway.update { it - itemId }
         // A playback that finished (as Reflux records it, by its own rule) is reported as having reached the
         // end of the source's copy, so that the source counts it watched by its own rule, as its own clients
         // do; any other stop is a position.
@@ -104,7 +107,7 @@ suspend fun Library.setWatchedEverywhere(itemId: MediaId, watched: Boolean, sour
 }
 
 /** Something a source has not heard of yet about the item at [path]. */
-internal data class PendingSourceUpdate(val path: String, val update: SourceUpdate)
+internal data class PendingSourceUpdate(val path: String, val update: SourceUpdate, val itemId: MediaId)
 
 /**
  * Tells a source what changed in Reflux while the two were out of step: what was watched or marked on
