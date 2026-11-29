@@ -14,6 +14,9 @@ import dev.reflux.core.source.SourceDescriptor
 import dev.reflux.core.source.SourceFile
 import dev.reflux.core.source.SourceLocality
 import dev.reflux.core.metadata.RemoteArtwork
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -31,6 +34,9 @@ private class MemorySource(name: String) : FileEnumeratingSource, ChangeNotifyin
     val files = mutableListOf<SourceFile>()
     var online = true
     var scans = 0
+
+    /** Thrown by the next check of whether it is there, once: what an adapter, or the library, can throw there. */
+    var failsNext: Exception? = null
     val signals = MutableSharedFlow<Unit>(extraBufferCapacity = 16)
 
     override val descriptor = SourceDescriptor(
@@ -38,7 +44,10 @@ private class MemorySource(name: String) : FileEnumeratingSource, ChangeNotifyin
         setOf(SourceCapability.ENUMERATE_FILES, SourceCapability.CHANGE_NOTIFICATIONS),
     )
 
-    override suspend fun availability() = if (online) Availability.AVAILABLE else Availability.UNAVAILABLE
+    override suspend fun availability(): Availability {
+        failsNext?.let { failsNext = null; throw it }
+        return if (online) Availability.AVAILABLE else Availability.UNAVAILABLE
+    }
     override suspend fun playbackTarget(path: String) = PlaybackTarget("memory://$path")
     override fun files(): Flow<SourceFile> {
         scans++
@@ -138,6 +147,26 @@ class LibraryPipelineTest {
         assertEquals(2, library.movies().size)
         assertTrue(library.movies().all { it.availability == Availability.AVAILABLE })
         job.cancel()
+    }
+
+    /** B2-016: a check that fails unexpectedly does not end the checking, which would leave every source as it last was. */
+    @Test
+    fun aCheckThatFailsIsNotTheLast() = runTest {
+        source.add("Movies/Heat (1995).mkv")
+        pipeline.refresh()
+        source.online = false
+        val watching = pipeline.watch(CoroutineScope(backgroundScope.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> }))
+        advanceTimeBy(31_000)
+        runCurrent()
+        assertEquals(Availability.UNAVAILABLE, library.sources().single().availability)
+        source.failsNext = IllegalStateException("injected")
+        advanceTimeBy(31_000)
+        source.online = true
+        advanceTimeBy(62_000)
+        runCurrent()
+        assertTrue(watching.isActive)
+        assertEquals(Availability.AVAILABLE, library.sources().single().availability)
+        watching.cancel()
     }
 
     @Test

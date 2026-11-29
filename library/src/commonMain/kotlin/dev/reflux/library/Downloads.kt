@@ -194,7 +194,7 @@ fun Library.syncDownloads() {
     val sourceId = SourceId(source.id)
     val store = downloadStore
     val reachable = store?.available() ?: true
-    queries.setSourceAvailability((if (reachable) Availability.AVAILABLE else Availability.UNAVAILABLE).name, now(), source.id)
+    recordAvailability(sourceId, if (reachable) Availability.AVAILABLE else Availability.UNAVAILABLE)
     if (!reachable) return
     database.transaction {
         val versions = queries.allDownloads().executeAsList().mapNotNull { row ->

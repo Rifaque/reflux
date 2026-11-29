@@ -19,11 +19,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -52,6 +54,8 @@ class LibraryPipeline(
     metadata: MetadataProvider? = null,
     private val language: String = "en-US",
     private val prefetchArtwork: (suspend (List<ArtworkLocator>) -> Unit)? = null,
+    /** Told of what failed where no one asked for it, for the diagnostics log. */
+    private val report: (String, Throwable) -> Unit = { _, _ -> },
 ) {
     /** The provider in the build, behind its gate (coalescing, spacing, backing off); null without one. */
     private val provider: ProviderGate? = metadata?.let { it as? ProviderGate ?: ProviderGate(it) }
@@ -75,6 +79,9 @@ class LibraryPipeline(
 
     /** How the metadata provider in use asks to be credited (the About page); null without one. */
     val metadataAttribution: ProviderAttribution? get() = provider?.attribution
+
+    /** Sources whose last reading did not finish: read again once they answer ([watch]). */
+    private val unread = MutableStateFlow(emptySet<SourceId>())
 
     /** Refreshes waiting for their turn, by the source they are for (null: every source). */
     private val waiting = mutableMapOf<SourceId?, CompletableDeferred<List<ScanReport>>>()
@@ -110,7 +117,9 @@ class LibraryPipeline(
             val reports = ids.mapNotNull { id ->
                 val source = registry.resolve(id)?.takeIf { it is FileEnumeratingSource || it is CatalogSource } ?: return@mapNotNull null
                 mutableActivity.value = PipelineActivity.Scanning(source.descriptor.displayName)
-                library.scan(source)
+                library.scan(source).also { report ->
+                    unread.update { if (report.status == ScanReport.Status.UNAVAILABLE) it + id else it - id }
+                }
             }
             enrich()
             return reports
@@ -167,14 +176,63 @@ class LibraryPipeline(
             }
         }
         launch {
+            // Each source on its own, so that one that takes long to answer, or whose library is being read, keeps no other
+            // from being asked (B2-016).
+            val watched = HashMap<SourceId, Job>()
             while (isActive) {
                 for (source in registry.all()) {
-                    val before = library.source(source.descriptor.id)?.availability
-                    val now = library.refreshAvailability(source)
-                    if (now == Availability.AVAILABLE && before != Availability.AVAILABLE) refresh(source.descriptor.id)
+                    val id = source.descriptor.id
+                    if (watched[id]?.isActive != true) watched[id] = launch { watchAvailability(id, availabilityIntervalMs) }
                 }
                 delay(availabilityIntervalMs)
             }
+        }
+    }
+
+    /**
+     * Asks a source whether it is there for as long as it is registered, and reads it when it is back or was not read whole.
+     * One that does not answer is asked again soon at first (a network that is not up yet as Reflux starts), then at the
+     * ordinary interval; one that answers and cannot be read is read again less and less often. A check that fails is not
+     * the last one: the failure is reported and the source asked again.
+     */
+    private suspend fun watchAvailability(id: SourceId, intervalMs: Long) = coroutineScope {
+        var reading: Job? = null
+        var misses = 0
+        var failedReads = 0
+        var waits = 0
+        while (isActive) {
+            val source = registry.resolve(id) ?: break
+            var here = false
+            if (reading?.isActive == false) {
+                reading = null
+                failedReads = if (id in unread.value) failedReads + 1 else 0
+                waits = (1 shl failedReads.coerceAtMost(MAX_READ_BACKOFF)) - 1
+            }
+            try {
+                val before = library.source(id)?.availability ?: break
+                here = library.refreshAvailability(source) == Availability.AVAILABLE
+                val back = before != Availability.AVAILABLE
+                // The first reading at start is the whole library's own; one it has not got to yet is not unread.
+                val again = id in unread.value && waits-- <= 0
+                if (here && (back || again) && reading == null) {
+                    if (back) failedReads = 0
+                    reading = launch {
+                        try {
+                            refresh(id)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            report("Reading a source that is back failed", e)
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                report("Checking a source failed", e)
+            }
+            misses = if (here) 0 else misses + 1
+            delay(if (here) intervalMs else (FIRST_RECHECK_MS shl (misses - 1).coerceAtMost(MAX_RECHECK_SHIFT)).coerceAtMost(intervalMs))
         }
     }
 
@@ -228,5 +286,12 @@ class LibraryPipeline(
     private companion object {
         const val BATCH = 50
         const val STALE_BATCH = 10
+
+        /** How soon a source that did not answer is asked again, the first time; doubled each time up to the interval. */
+        const val FIRST_RECHECK_MS = 3_000L
+        const val MAX_RECHECK_SHIFT = 10
+
+        /** A source that answers and cannot be read: at most 2^this intervals (16 minutes) between readings. */
+        const val MAX_READ_BACKOFF = 5
     }
 }
