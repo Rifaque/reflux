@@ -24,6 +24,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - On Windows and Linux, refreshing the library no longer fails now and then because something else (a playback's progress, a mark, a check of a source) was being saved at the same moment.
 - A media server that answers is no longer shown as not connected when Reflux starts, because it was away last time, is slow to list its library, or did not answer once; one that comes back is noticed within seconds, and one source that hangs no longer holds up the others.
+- What you watch on one device is where another one continues without restarting it: Reflux asks a Jellyfin server for what was watched last while it runs, and where a film or episode stands as you play it.
 
 ### Platforms & Installation
 

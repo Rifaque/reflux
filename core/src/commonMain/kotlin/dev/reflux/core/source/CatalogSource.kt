@@ -102,4 +102,17 @@ interface WatchStateSyncSource : MediaSource {
 
     /** Marks [path] played or not played. Marking it not played also forgets the source's position in it. */
     suspend fun setPlayed(path: String, played: Boolean)
+
+    /**
+     * What the source says now of the copies watched most recently anywhere, the latest first (B2-004): what another device
+     * did since the source was last read whole, for the price of one short request. Copies this device has a playback of open
+     * are left out: that playback is the news. Empty where the source cannot say.
+     */
+    suspend fun recentUserStates(): List<CopyUserState> = emptyList()
+
+    /** What the source says now of one copy, or null where it cannot say, or a playback of it is open here. */
+    suspend fun userState(path: String): SourceUserState? = null
 }
+
+/** What a source that keeps its own watch state says of the copy at [path] (one locator of several, as its catalog lists them). */
+data class CopyUserState(val path: String, val state: SourceUserState)
