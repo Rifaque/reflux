@@ -155,8 +155,11 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             // The picture's shape is in the track itself, before a single frame has been drawn.
             tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.isSelected }?.let { group ->
                 val format = (0 until group.length).firstOrNull(group::isTrackSelected)?.let(group::getTrackFormat)
-                if (format != null && format.width > 0 && format.height > 0) {
-                    mutableAspect.value = format.width * format.pixelWidthHeightRatio / format.height
+                // Only until the decoder has said what it draws: the tracks are told again whenever one is chosen, and a
+                // track's size is the file's, before its rotation (B2-012: a turned film fell into the shape it is stored in).
+                if (format != null && format.width > 0 && format.height > 0 && mutableVideoSize.value == null) {
+                    val stored = format.width * format.pixelWidthHeightRatio / format.height
+                    mutableAspect.value = if (format.rotationDegrees % 180 == 0) stored else 1 / stored
                 }
             }
             publish()

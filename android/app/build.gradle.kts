@@ -153,6 +153,29 @@ abstract class GenerateTestMedia : DefaultTask() {
                 )
             }
         }
+        // One colour in many shapes: what is seen of each on the screen says whether the picture is put where it belongs
+        // (B2-012, VideoGeometryOnDeviceTest). The windowboxed one has bars of its own, as some real files do.
+        for ((name, size, filter) in listOf(
+            Triple("wide", "1280x720", null), Triple("scope", "1280x536", null), Triple("academy", "640x480", null), Triple("portrait", "720x1280", null),
+            Triple("small", "320x180", null), Triple("anamorphic", "720x576", "setsar=64/45"), Triple("windowboxed", "640x360", "pad=1280:720:320:180:black"),
+        )) {
+            exec.exec {
+                commandLine(
+                    listOf("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=0x00C000:size=$size:rate=5", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono") + (filter?.let { listOf("-vf", it) } ?: emptyList()) +
+                        listOf("-t", "90", "-c:v", "libx264", "-preset", "ultrafast", "-profile:v", "main", "-pix_fmt", "yuv420p", "-g", "10", "-c:a", "aac", "-b:a", "16k", output.get().file("shape-$name.mp4").asFile.path),
+                )
+            }
+        }
+        exec.exec { commandLine("ffmpeg", "-loglevel", "error", "-y", "-display_rotation", "90", "-i", output.get().file("shape-wide.mp4").asFile.path, "-c", "copy", output.get().file("shape-rotated.mp4").asFile.path) }
+        // A stream whose picture changes size on the way, as a server's conversion can.
+        val parts = listOf("1280x720", "640x360", "960x720").map { size ->
+            temporaryDir.resolve("$size.ts").also { part ->
+                exec.exec {
+                    commandLine("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=0x00C000:size=$size:rate=5", "-t", "8", "-c:v", "libx264", "-preset", "ultrafast", "-profile:v", "main", "-pix_fmt", "yuv420p", "-g", "5", "-an", "-f", "mpegts", part.path)
+                }
+            }
+        }
+        exec.exec { commandLine("ffmpeg", "-loglevel", "error", "-y", "-i", "concat:" + parts.joinToString("|") { it.invariantSeparatorsPath }, "-c", "copy", "-f", "mpegts", output.get().file("shape-changes.ts").asFile.path) }
         // Formats the real library lacks, each answering one question (docs/product/PLAYBACK.md, section 16). The desktop's
         // FormatFixtures makes the same files from the same arguments.
         for ((name, arguments) in formatFixtures) {
