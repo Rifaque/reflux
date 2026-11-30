@@ -169,6 +169,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -588,24 +589,34 @@ fun RefluxApp(
                 // the material lets it run beneath; focus that scrolls a page stops short of the chrome.
                 Box(Modifier.fillMaxSize().then(keyboard).padding(end = bars.end)) {
                     FocusScrollInsets(start = insets.top, end = insets.bottom + 8.dp) {
+                        val deeper = remember { BooleanArray(1) }
                         AnimatedContent(
                             targetState = PageAt(app.navigator.current, app.navigator.path.size, app.navigator.section, app.navigator.finished),
                             contentKey = { it.destination },
                             transitionSpec = {
                                 // What the arriving page is to the one it replaces is what its motion says (F-008). The page that
                                 // leaves is not clipped: one that opens on artwork reaches under the navigation.
-                                pageTransition(relation(initialState, targetState), motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() }) using SizeTransform(clip = false)
+                                val between = relation(initialState, targetState)
+                                deeper[0] = between == dev.reflux.design.PageRelation.DEEPER
+                                pageTransition(between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() }) using SizeTransform(clip = false)
                             },
                         ) { (destination) ->
                             // A page on its way out stays on screen while it fades, but it is no longer there for
                             // assistive technology, which would otherwise find two pages at once.
                             val leaving = transition.targetState == EnterExitState.PostExit
+                            // The page's own coming nearer (pageTransition), for what is drawn on it from somewhere else.
+                            val behindBy = remember { if (deeper[0]) motion.pageDepth else 0f }
+                            val arriving = remember { dev.reflux.ui.components.ArrivingPage() }
+                            // Not while it leaves: what it has left to run would keep the page, unseen, until it ended (P23).
+                            if (behindBy != 0f && !leaving) {
+                                arriving.scale = transition.animateFloat({ motion.pageEnter.tween() }, "nearness") { if (it == EnterExitState.PreEnter) 1f - behindBy else 1f }
+                            }
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
                             val own = chromeInsets(layout.navigation, destination is Destination.Section, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth)
                             Box(
-                                Modifier.fillMaxSize().padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
+                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
@@ -613,7 +624,7 @@ fun RefluxApp(
                                     .then(if (leaving) Modifier.focusGroup() else Modifier.focusRequester(pageAsItIs).focusedBounds(rail.bounds)),
                             ) {
                                 screens.SaveableStateProvider(destination.toString()) {
-                                    CompositionLocalProvider(LocalFocusScreen provides destination, LocalChromeInsets provides own) {
+                                    CompositionLocalProvider(LocalFocusScreen provides destination, LocalChromeInsets provides own, dev.reflux.ui.components.LocalArrivingPage provides arriving) {
                                         // While Reflux asks who is watching, the page is not there at all: not to a
                                         // finger, a pointer, a keyboard's Tab, or assistive technology.
                                         if (app.profileGate == null) Screen(app, destination)

@@ -3,9 +3,11 @@ package dev.reflux.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,6 +52,14 @@ class ArtworkConnection internal constructor() {
     }
 }
 
+/** A page as it comes in: how near it is drawn about its middle in this frame, and where it is. */
+internal class ArrivingPage {
+    var scale: State<Float>? = null
+    var at: LayoutCoordinates? = null
+}
+
+internal val LocalArrivingPage = staticCompositionLocalOf<ArrivingPage?> { null }
+
 val LocalArtworkConnection = staticCompositionLocalOf<ArtworkConnection?> { null }
 
 /**
@@ -61,17 +71,28 @@ internal fun Modifier.arrivesFromCard(item: MediaId): Modifier {
     val connection = LocalArtworkConnection.current ?: return this
     val from = remember(connection, item) { connection.take(item).takeUnless { MotionPolicy.reduced } } ?: return this
     val progress = remember(item) { Animatable(0f) }
-    val own = remember(item) { arrayOfNulls<Rect>(1) }
+    val own = remember(item) { arrayOfNulls<LayoutCoordinates>(1) }
+    val page = LocalArrivingPage.current
     LaunchedEffect(item) { progress.animateTo(1f, Motion.posterToDetails.tween()) }
-    return onPlaced { own[0] = Rect(it.positionInRoot(), androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
+    return onPlaced { own[0] = it }
         .graphicsLayer {
-            val to = own[0] ?: return@graphicsLayer
             val t = progress.value
-            if (t >= 1f || to.width <= 0f) return@graphicsLayer
+            val nearness = page?.scale?.value ?: 1f
+            val place = own[0]?.takeIf { it.isAttached && it.size.width > 0 && it.size.height > 0 } ?: return@graphicsLayer
+            if (t >= 1f) return@graphicsLayer
+            // Its place as the page is drawn in this frame. The page's nearness is taken out of the way there by its own value: a
+            // place measured through the page's layer may be the frame before's, and the poster then starts the wrong way.
+            val inside = page?.at?.takeIf { it.isAttached }
+            val at = if (inside == null) place.localToRoot(Offset.Zero) else {
+                val middle = Offset(inside.size.width / 2f, inside.size.height / 2f)
+                inside.localToRoot(middle) + (inside.localPositionOf(place, Offset.Zero) - middle) * nearness
+            }
+            val width = place.size.width * nearness
+            val height = place.size.height * nearness
             transformOrigin = TransformOrigin(0f, 0f)
-            scaleX = lerp(from.width / to.width, 1f, t)
-            scaleY = lerp(from.height / to.height, 1f, t)
-            translationX = lerp(from.left - to.left, 0f, t)
-            translationY = lerp(from.top - to.top, 0f, t)
+            scaleX = lerp(from.width / width, 1f, t)
+            scaleY = lerp(from.height / height, 1f, t)
+            translationX = lerp(from.left - at.x, 0f, t) / nearness
+            translationY = lerp(from.top - at.y, 0f, t) / nearness
         }
 }
