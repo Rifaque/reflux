@@ -861,6 +861,12 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | Release rehearsal 46452552652, `0b05e34` | GitHub | Attempt 1 **failed** in the Linux archive, before anything was packed: Maven Central answered 429 for `gradle-plugin-internal-jdk-version-probe-1.12.1.jar`. Attempt 2, its failed jobs only: **passed** |
 | Quick View, 171 episodes (B2-010) | Xiaomi Pad 7, HyperOS, Android 16, **physical**, an isolated debug build, removed afterwards | 10 cold: 172 to 264 ms, median 192. 100 warm: 84 to 161 ms, median 117 (upper bounds; the register says how). The installed beta and debug build unchanged |
 | `SingleInstanceTest` (B-103) | Windows 11, no window | 11 of 11 |
+| **Hosted CI 46471600367, `0dc6452`, attempt 1** | GitHub | Green, every job; the UI tests from the cache (no UI code changed). Rehearsal 46471600372 passed |
+| Window tests, `0dc6452` | Physical Windows 11, two displays (125%, 150%) | 119 without the new corner test: **1 failed** (`FirstRunTest`, B-110), 18 skipped (Linux, hardware or an opt-in), the rest passed. A first start of them ran nothing (the runner did not find Gradle). Whether someone touched the PC meanwhile is not known |
+| `MiniPlayerBackingWindowTest` (B2-007) | The same | Before the fix: 60 at worst in 224 looks; after: 0 in 224. Two earlier readings of the probe were wrong (points outside the dock; the second display's coordinates) and are not counted |
+| `MiniPlayerWindowTest`, `EmbeddedPlaybackTest`, `PlayerChromeResizeTest`, `DesktopShellTest` with the fix | The same | Passed; `FirstRunTest` failed again as above |
+| Second launch, taskbar name, close cycles (B-103, B2-001, B-101) | Physical Windows 11, the packaged build, not published | 10 of 10; "Reflux - 1 running window" from a fresh folder; 50 of 50 |
+| Focus suites, `2b5e48a` | Windows 11, the UI harness | 62 of 62, twice; the third stopped for the window tests. Five on the final code: to be run |
 | The same check again | Windows 11 | **Stopped, not a result:** the owner's game was running |
 | `PhaseTwoWalk`, `PhaseThreeWalk` on `6363c95` | Nothing Phone (2a), Android 17, **physical**, debug build beside the store app, clean data | 14: 9 passed, 5 skipped (not a phone's) |
 | `EmbeddedPlaybackTest`, B-096 rows above | | Read with the review's limits (tracker B-090, B-096) |
