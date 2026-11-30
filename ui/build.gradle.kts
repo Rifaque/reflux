@@ -135,3 +135,23 @@ tasks.withType<Test>().configureEach {
     // -Preflux.showcase=<dir> renders the website's product images (WebsiteShowcaseTest) from the artwork in <dir>/art.
     providers.gradleProperty("reflux.showcase").orNull?.let { systemProperty("reflux.showcase", it) }
 }
+
+// -Preflux.uiTestShard=<n> runs one shard of the UI tests: the classes tools/ci/ui-test-shards.txt gives it, or, for the last,
+// every class the file gives to no other. Without it the task is the whole suite, as everywhere but in CI's Linux jobs. By
+// class file, so a name is that class and not another that begins with it, and the shards can neither overlap nor leave one out.
+providers.gradleProperty("reflux.uiTestShard").orNull?.let { wanted ->
+    val plan = providers.fileContents(rootProject.layout.projectDirectory.file("tools/ci/ui-test-shards.txt")).asText.get()
+        .lines().map { it.substringBefore('#').trim().split(' ').filter(String::isNotEmpty) }.filter { it.isNotEmpty() }
+    val shards = plan.single { it[0] == "shards" }[1].toInt()
+    val shard = wanted.toIntOrNull()?.takeIf { it in 1..shards } ?: throw GradleException("-Preflux.uiTestShard=$wanted is not 1 to $shards")
+    val named = plan.filter { it[0].toIntOrNull() != null }.groupBy({ it[0].toInt() }, { it[1].replace('.', '/') + ".class" })
+    tasks.named<Test>("jvmTest") {
+        if (shard < shards) include(named.getValue(shard)) else exclude(named.values.flatten())
+        // Each test as it ends, so that a run that is stopped says how far it came and how long each took.
+        testLogging {
+            events("passed", "skipped", "failed")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            showStandardStreams = false
+        }
+    }
+}
