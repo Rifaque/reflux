@@ -588,7 +588,10 @@ fun RefluxApp(
                 // Pages start beside a navigation that runs down the side, except a page that opens on artwork where
                 // the material lets it run beneath; focus that scrolls a page stops short of the chrome.
                 Box(Modifier.fillMaxSize().then(keyboard).padding(end = bars.end)) {
-                    FocusScrollInsets(start = insets.top, end = insets.bottom + 8.dp) {
+                    // A television's pages begin within the bar (a remote has no prompts); with a controller's prompts in it, what
+                    // has focus stops beneath them, as beneath every other form factor's bar (B2-017).
+                    val prompted = layout.formFactor == FormFactor.TV && app.namesButtons && !app.hintsHidden && app.keyboard == null
+                    FocusScrollInsets(start = if (prompted) maxOf(insets.top, PageBarHeight) else insets.top, end = insets.bottom + 8.dp) {
                         val deeper = remember { BooleanArray(1) }
                         AnimatedContent(
                             targetState = PageAt(app.navigator.current, app.navigator.path.size, app.navigator.section, app.navigator.finished),

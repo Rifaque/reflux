@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -128,6 +129,29 @@ class MiniPlayerTest {
             onNode(inDock("Stop playing")).performClick()
             await("the player to be gone") { app.playback == null && !exists(dock) }
             assertTrue(player.closed)
+        }
+    }
+
+    /** B-090: the page's Back, clicked as soon as anyone can after the dock's Stop, is not lost to what is still going. */
+    @Test
+    fun backRightAfterTheDocksStopGoesBack() {
+        val platform = docking()
+        screen(populated(), platform) { app ->
+            awaitText("Recently Added")
+            val film = app.library.movies().first { it.item.title == "Heat" }.item.id
+            for (frames in listOf(0, 1, 2, 3, 5, 8, 12, 16, 24, 40)) {
+                runOnIdle { app.navigator.open(Destination.Details(film)) }
+                await("details") { onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isNotEmpty() && app.navigator.current is Destination.Details }
+                docked(app, platform)
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                mainClock.autoAdvance = false
+                onNode(inDock("Stop playing")).performMouseInput { moveTo(center); press(); release() }
+                repeat(frames) { mainClock.advanceTimeByFrame() }
+                onAllNodesWithContentDescription("Back")[0].performMouseInput { moveTo(center); press(); release() }
+                mainClock.autoAdvance = true
+                await("Home, Back clicked $frames frames after Stop") { app.playback == null && app.navigator.current == Destination.Home }
+            }
         }
     }
 
