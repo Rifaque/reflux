@@ -1880,6 +1880,7 @@ Found during Beta 2 work, not in the original findings. Each was allocated by ex
 - **Later run:** the next forced full check (Phase 1 closeout, 2026-11-19) passed it: 1,496 tests, 0 failures.
 - **Root cause (2026-11-20, from the code):** the player's chrome waits with `delay` (the test's virtual clock) but reads the time from `UiClock` (wall-clock monotonic time). After `mainClock.advanceTimeBy`, the chrome wakes, finds by the wall clock that its time has not come, and waits again, so the controls leave only once real seconds pass; under a full-check load the virtual clock advances slowly enough for the 30-second wait to run out.
 - **Recommended fix (not applied):** let tests drive `UiClock` from the Compose test clock. It changes the time base of every UI test that touches the player, so it is test-infrastructure work for M12's intermittents, not a Phase 3 bug fix.
+- **2026-11-30:** `PointerTest.controlsLeaveWhilePlayingAndReturnWithThePointer` failed in two full checks of three (lines 313 and 323), not under load but on a quiet, quicker machine; the class alone passed 5 of 5. Measured: VERIFICATION.md, Beta 3 Phase 2. Nothing changed.
 - **Outstanding work:** that change, then re-running the known intermittents (`PointerTest`, this one) under load.
 
 <a id="b-045"></a>
@@ -2842,6 +2843,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Remaining bottleneck (evidence above):** `:ui:jvmTest`, serial: 51.5–57.9 min of "Build and test" on hosted Linux (one run was still in it at 59m45s when the limit stopped it), then the window tests 2–4 min, setup under 1 min: **about 54 to over 64 minutes** in all. No other safe saving exists in the job (compilation ~3 min, cached when it can be).
 - **Recommendation:** raise the Linux Check job's `timeout-minutes` from 60 to **75**: the slowest observed need (over 64 min) plus about 15 % margin; every test still runs and must pass, nothing is skipped or loosened; Windows' jobs finish in 25–30 min, well inside either limit. Parallel test JVMs are a Beta 3 candidate once the leak and B-044/B-074 are fixed.
 - **The owner's decision (2026-11-22):** approved 75 minutes for the Linux Check job only; the parallel experiment stays reverted; serial execution and every test kept. **Applied** in `.github/workflows/ci.yml`: `timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 75 || 60 }}` (Windows stays at 60). Nothing else in CI changed.
+- **2026-11-30 (OD-20, the owner's decision):** 75 minutes no longer hold the Linux check with Phase 2's tests; **the limit is kept**, and Linux's UI tests run in four jobs of their own with it, every test kept ([CI-PERFORMANCE-AUDIT.md](engineering/CI-PERFORMANCE-AUDIT.md), section 11).
 - **2026-11-26:** the `VisualSystemTest` failure of the parallel experiment has the same suppressed exception as [B-106](#b-106), which reproduces its cause (`AppState`'s start-up coroutines and construction order); B-106 holds that work. The other two failures here are not part of it.
 
 <a id="b-080"></a>
@@ -3180,7 +3182,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not in the product (from the code):** the desktop builds `AppState` with `rememberCoroutineScope` (the UI thread, which is running the constructor) and Android with `Dispatchers.Main.immediate` on the main thread, where each launch runs only to its first suspension (`read` always suspends) and resumes on that same thread after the constructor. Neither can resume a start-up coroutine before construction ends. Only a scope on another thread, as in this test, can.
 - **Relation to [B-079](#b-079):** B-079's parallel-JVM experiment (run 44991408564 on `2f59c37`) failed the same test with the identical suppressed exception (`AppState.getHaptics(AppState.kt:283)` from `AppState$2.invokeSuspend(AppState.kt:242)`; one line earlier in that version of the file). That failure is very likely this cause; it is not proven to be, and B-079's two other failures (`SourcesUiTest`, B-074's class; `HomeFocusTest`) are different and stay with B-079. More contention (two JVMs then, a busier hosted runner now) widens the race.
 - **Proposed fix (not implemented; the owner places it):** (1) `AppState`: launch the start-up coroutines only after every property is initialised: move that `init` block to the end of the class body (property initialisers and `init` blocks run in order), or start them from a method called after construction. This removes the hazard at its source, for both instances found. (2) `VisualSystemTest.kt:167`: give the extra scope a handler that fails the test that made it (or build it from the test's own scope), so a coroutine's error is reported where it happens, not by the next test. (3) Keep the probe's check as a regression test once (1) is in: many constructions on `Dispatchers.Default`, no exception.
-- **Splitting the UI tests (S1 in [the CI performance audit](engineering/CI-PERFORMANCE-AUDIT.md)) waits for this fix.**
+- **Splitting the UI tests (S1 in [the CI performance audit](engineering/CI-PERFORMANCE-AUDIT.md)) was to wait for this fix.** The owner had it done before (OD-20, 2026-11-30): the hazard is as it was, now in shard 3, after other classes. The review of it saw a third place, `sounds` (F-007), declared after the `init` block as `haptics` is.
 
 <a id="b-107"></a>
 ### B-107: `SilentSourceTest.dataReturningOnTheHeldConnectionClearsTheFailureAndPlaybackGoesOn` failed once in CI's window tests (intermittent)
@@ -3221,7 +3223,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Asked by:** the owner, 2026-11-30 (DECISIONS.md). **Phase:** Beta 3 Phase 2 · **Status:** in source, none accepted
 - **F-006** (`ec1d391`): off until turned on, kept both ways; an "on" from before was stored as nothing, so it becomes off. No controller in hand.
 - **F-007** ([SOUND.md](product/SOUND.md); `150baad`, then the review's fixes): nobody has listened.
-- **F-008** ([MOTION.md](product/MOTION.md); `14da951`, then the review's fixes): nobody has judged it by eye.
+- **F-008** ([MOTION.md](product/MOTION.md); `14da951`, then the review's fixes): nobody has judged it by eye. **A poster's way (2026-11-30):** hosted Linux failed `aPosterGoesWithTheViewerToItsPage` at "and goes straight to its place" (three records said "it begins on the card"; that assertion held). Its way was worked out from a place measured while its page was still coming nearer, and the page's scale applied again: on a slow machine it began 12 to 28 px off its card and went up to 3.7 px the wrong way. Now worked out from the page's own scale (`ArtworkConnection.kt`, `RefluxApp.kt`). Tests and controls: VERIFICATION.md.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
@@ -3261,7 +3263,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
 | [B-086](#b-086) | The smaller PIN pad | Fixed on the branch; **Beta 3** by recommendation, with B-085 (one file's layout); to be separated |
 | [B-080](#b-080) | A live-server test's remux case can be unconfirmed (local only) | Fixed (test; live server) |
-| [B-079](#b-079) | The Linux CI job no longer fits its 60-minute limit | Fixed: Linux's limit 75 min (the owner's decision); parallel JVMs tried and reverted |
+| [B-079](#b-079) | The Linux CI job no longer fits its 60-minute limit | Fixed: Linux's limit 75 min (the owner's decision); parallel JVMs tried and reverted; the UI tests in jobs of their own (2026-11-30) |
 | [B-078](#b-078) | Three real-window tests expected the interface before Phase 2 (tests only) | Fixed before Beta 2's release |
 | [B-077](#b-077) | `MpvEngineTest`'s credentials-log test can race its log thread (test only) | Open (Beta 3) |
 | [B-076](#b-076) | A remote's Right lost on Downloads just after the list changes (CI, Linux) | Fixed before Beta 2's release (the owner's scoped fix) |

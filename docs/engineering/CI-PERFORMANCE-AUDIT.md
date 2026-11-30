@@ -167,7 +167,7 @@ B-079 measured the same split on 2026-11-22: the UI test task runs one JVM, uses
 
 ## 10. Implementation (2026-11-26)
 
-Approved by the owner: L1, L2, L3 with S2, L4, L5; B-106 registered; this document indexed in the README. Deferred by the owner: S1 (sharding the UI tests) until B-079's and B-106's causes are fixed, H1, H2, H4, and anything that removes coverage or weakens release verification. Four local commits on `beta-3`, **not pushed**:
+Approved by the owner: L1, L2, L3 with S2, L4, L5; B-106 registered; this document indexed in the README. Deferred by the owner then (done 2026-11-30, section 11): S1 (sharding the UI tests) until B-079's and B-106's causes are fixed, H1, H2, H4, and anything that removes coverage or weakens release verification. Four local commits on `beta-3`, **not pushed**:
 
 | Commit | Stage | Files |
 | --- | --- | --- |
@@ -277,4 +277,23 @@ So a push with unchanged inputs and an unchanged runner environment now finishes
 
 ### Deferred, unchanged
 
-S1 (UI tests across runners) waits for B-079's and B-106's causes to be fixed and for repeated green runs; H1 to H6 as in section 6.
+H1 to H6 as in section 6. S1 is section 11.
+
+## 11. S1: Linux's UI tests in jobs of their own (2026-11-30)
+
+**Why.** Phase 1's Linux check took 53 min, 50 of them `:ui:jvmTest` (46312922268). Phase 2's tests brought the same task to over 72 min unfinished (46353574746: 04:31:55 to 05:44). On Windows here the suite is 1,555 s over 78 classes, of which `HomeEntryMatrixTest` is 324 and `CardFocusTest` 202; at Phase 1's ratio (about 3.2) that is some 84 min on Linux. Neither class is slow only there; the cost per frame is (B-079).
+
+**Decision (OD-20, the owner, 2026-11-30).** A dedicated job, sharded, with every test and B-079's limit kept. This goes before section 10's wait for B-106, which is **not fixed**: `VisualSystemTest` (shard 3) can still fail on it, and classes now follow different ones. A run that does is to be looked into, not run again until green.
+
+**What.**
+
+- **Linux check:** `check ... -x :ui:jvmTest`. Compared by `--dry-run`, it loses that task and the 15 that compile its tests, nothing else. Windows runs all as before.
+- **UI tests (ubuntu-24.04, shard 1 to 4):** one runner each, one JVM, one test at a time, the old step's environment, 75 minutes each. Nothing is shared between runners, and nothing contends as B-079's parallel JVMs did.
+- **The plan** is `tools/ci/ui-test-shards.txt`, by the seconds above (393, 384, 393, 384). A class not named is in the last shard, by the exclusion of what is named, so a new one always runs. Locally: `./gradlew :ui:jvmTest -Preflux.uiTestShard=2`; without the property it is the whole suite, as in `linux-check.sh`.
+- **UI tests, every one once:** lists the whole suite by a dry run and fails (`ui_test_shards.py`, 19 tests) on a missing, empty or doubled shard, a test left out, run twice or in another's shard, a failure, a report cut short, or a skip not among the three known.
+- **All checks passed** needs both. A shard failed, cancelled or missing is not success there. Neither branch is protected; that check is the one to require.
+- **Release workflow:** runs no tests of these; not changed.
+
+**Coverage, shown.** Dry runs: 85 + 86 + 153 + 288 = 612 of 612, none left out, none twice. Really run, each shard by itself (Windows): the same 612, 610 passed, 2 skipped, 6.6, 6.1, 6.1 and 6.4 min. With the poster's second test and the leaving page's it is 614. Hosted: [VERIFICATION.md](../verification/VERIFICATION.md), "Beta 3 Phase 2".
+
+**Known limits.** A shard stopped at its limit leaves its log (each test as it ended), not its reports. A shard whose inputs are unchanged comes from the build cache, as before, with the reports of the run that made it: a re-run is then not a second run. The plan's times are Windows'; if a shard grows long, classes are moved or a shard added.
