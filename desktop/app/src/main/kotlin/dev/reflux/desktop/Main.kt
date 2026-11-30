@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -448,15 +449,8 @@ private fun placeSurface(canvas: java.awt.Canvas, bounds: androidx.compose.ui.ge
  */
 internal val SHAPED_VIDEO: Boolean = System.getProperty("os.name").orEmpty().startsWith("Linux")
 
-/** What the dock's glass is, flat: the page's colour with the surface's tint over it, as FLOATING material lays it (design/Material.kt). */
-private val DockGlass: java.awt.Color = run {
-    fun mix(shift: Int): Int {
-        val page = Palette.background.value.toInt() shr shift and 0xFF
-        val tint = Palette.surface.value.toInt() shr shift and 0xFF
-        return (page * 44 + tint * 56) / 100
-    }
-    java.awt.Color(mix(16), mix(8), mix(0))
-}
+/** What the dock is where the picture is a native window, for the corners cut from it (B2-007). */
+private val DockGlass: java.awt.Color = java.awt.Color(dev.reflux.ui.player.DockFlat.toArgb())
 
 // Made when first used, not when this file's class loads: loading it starts the toolkit, and that must wait for prepareToolkit.
 private val HiddenCursor by lazy {

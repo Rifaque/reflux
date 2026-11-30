@@ -104,6 +104,12 @@ interface Platform {
     val television: Boolean get() = false
 
     /**
+     * Whether the mini-player's dock is one flat colour rather than glass: where its picture is a window of the platform's own
+     * whose cut corners the page cannot be seen through (Windows).
+     */
+    val flatDock: Boolean get() = false
+
+    /**
      * Whether the Reflux keyboard offers its desk-keyboard picture to a pointer (F-P4): Windows and Linux. Elsewhere the
      * controller's grid is the only presentation (Android touch keeps the system keyboard).
      */
