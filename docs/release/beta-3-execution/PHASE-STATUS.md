@@ -109,12 +109,12 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 5. B2-015 | Evidence of the toolkit only; **no recording**; no change |
 | 6. B-090, B-095, B-096 | **Not done.** Seen on the way: a phone Search walk failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b`, not attributed (VERIFICATION.md) |
 | 7. Contracts, five green repeats of the focus suites, full check | Full check on `f83521d`: 1,779 tests, 0 failed, 40 skipped. Focus suites five times, 48 of 48. Linux window suite: hosted, passed |
-| 8. Hosted CI | **Failed on `f83521d`** (46334634958): the Ubuntu check ran out of its 75 minutes. The new matrix test's frame helper chased a rate the machine could not draw, and a hundred entries shared one screen; both corrected in the test. On `11ea7c6` (46345401073) the website's link check failed on two github.com pages answering 503, and the rest was still running when this was written |
+| 8. Hosted CI | **Not green.** `f83521d` (46334634958): the Ubuntu check stopped at its 75 minutes, `HomeEntryMatrixTest.aHundredEntries` failed. `11ea7c6` (46345401073), with that test's helper corrected: again stopped at 75 (72 of them in the UI tests, not finished), `PageMotionTest.aPosterGoesWithTheViewerToItsPage` failed at "it begins on the card" (cause not established; passes on Windows here and hosted), and the website's link check met two 503s from github.com. Windows passed both times (42 and 51 minutes; 38 before Phase 2). **Phase 2's new UI tests cost about 11 minutes here before that correction (Home's own 5 since), and Linux does not have the time for them. The owner's to decide (OD-20):** a longer limit (B-079's was the owner's), a job of their own, or fewer cells hosted. Nothing was disabled |
 | 9. Documents | Yes, with what is missing said |
 | F-006 | Done: off by default, kept both ways, tests; no controller in hand |
 | F-007 | Done in source; **nobody has listened** |
 | F-008 | 30 routes audited, 16 changed, motion language written ([MOTION.md](../../product/MOTION.md)); **nobody has judged it by eye** |
-| Independent review | Three readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)); the third found a High (R1) that two had missed. It and R2 are fixed with tests that failed before; **that fix is not read** |
+| Independent review | Four readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)); the third found a High (R1) that two had missed. It and R2 are fixed (`107f18b`) with tests that failed before, and the fourth found them closed, with nothing Critical or High; one Medium (S1, B-109), older than Phase 2, is open |
 
 ## Phase 1 exit gate (2026-11-29, completed 2026-11-30)
 

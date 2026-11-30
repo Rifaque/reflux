@@ -416,8 +416,8 @@ fun RefluxApp(
                 // takes a moment on its way back to Home). The toolkit's own search would land on the navigation beside
                 // it, which is what made Right from Home "sometimes not enter the content" (B-008). The press waits for
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
-                // Something open over the page (a PIN's question, a panel): there is no page to wait for, and neither what is
-                // behind it nor the navigation is to be gone to.
+                // Something open over the page (a PIN's question, a panel): there is no page to wait for. The
+                // toolkit's own search, which Quick View does not keep to itself (B-109).
                 if (!entry.hasFocus && !entry.inChrome && (app.profileGate != null || app.quickView != null || app.folderPicker != null || app.offlineOpen)) {
                     focus.moveFocus(direction)
                 } else if (!entry.hasFocus && !entry.inChrome) {
