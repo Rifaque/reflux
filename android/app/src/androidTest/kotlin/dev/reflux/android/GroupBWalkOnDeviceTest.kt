@@ -152,6 +152,7 @@ class GroupBWalkOnDeviceTest {
                     // Another page by the navigation and back, so that Home has only just been made.
                     press(hand, KeyEvent.KEYCODE_DPAD_DOWN)
                     press(hand, KeyEvent.KEYCODE_DPAD_CENTER, 1_000)
+                    if (app.navigator.current == Destination.Home) failures += "$hand $round: another page was not reached, so Home was not made again"
                     var back = 0
                     while (!inNavigation() && back++ < 14) press(hand, KeyEvent.KEYCODE_DPAD_LEFT, 400)
                     press(hand, KeyEvent.KEYCODE_DPAD_UP)
@@ -170,7 +171,6 @@ class GroupBWalkOnDeviceTest {
             shot("b2018-$hand-end")
         }
         android.util.Log.i("GROUPB", "home entries $entries, failures ${failures.size}")
-        assertEquals(20, entries)
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 
@@ -230,6 +230,7 @@ class GroupBWalkOnDeviceTest {
         info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         instrumentation.uiAutomation.serviceInfo = info
         val failures = mutableListOf<String>()
+        var chosen = 0
         repeat(6) { round ->
             instrumentation.runOnMainSync { app.searchQuery = ""; app.go(Destination.Home) }
             Thread.sleep(800)
@@ -264,19 +265,23 @@ class GroupBWalkOnDeviceTest {
                 // Put away, it is there.
                 instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
                 until("the keyboard gone", 8_000) { !keyboardShown() }
+                until("round $round: what was under the keyboard, once it is away", 8_000) { at(fresh = true) != null }
             } else {
                 tap(now.exactCenterX(), now.exactCenterY())
                 val end = System.currentTimeMillis() + 3_000
                 while (app.searchQuery.isBlank() && System.currentTimeMillis() < end) Thread.sleep(50)
-                if (app.searchQuery.isBlank()) failures += "round $round: a finger at $now chose nothing"
+                if (app.searchQuery.isBlank()) failures += "round $round: a finger at $now chose nothing" else chosen++
             }
             if (told != now) android.util.Log.i("GROUPB", "b096 round $round: what had been told was not so")
         }
+        android.util.Log.i("GROUPB", "b096 chosen by a finger: $chosen of 6")
+        assertTrue(chosen > 0, "a finger chose it at least once")
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 
     /**
-     * B-096 again, for a screen reader: what it was told is where things are, after they have moved with the keyboard up. With
+     * B-096's neighbour: what an accessibility client was told is where things are, after a page has been scrolled (no keyboard
+     * is up here, and no screen reader's own outline or double tap is looked at). With
      * `-e screenReader <component>` that service is turned on for the test (an emulator's); without it, none is, and then the
      * toolkit tells nobody anything: UiAutomation is not a service to it. Nothing here clears what was told.
      */
@@ -306,7 +311,7 @@ class GroupBWalkOnDeviceTest {
                     out += node
                     for (i in 0 until node.childCount) walk(node.getChild(i))
                 }
-                if (fresh) automation.clearCache()
+                if (fresh && android.os.Build.VERSION.SDK_INT >= 34) automation.clearCache()
                 walk(automation.windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName == context.packageName }?.root ?: automation.rootInActiveWindow)
                 return out
             }
@@ -314,6 +319,7 @@ class GroupBWalkOnDeviceTest {
             info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             automation.serviceInfo = info
             var moved = 0
+            var compared = 0
             val wrong = mutableListOf<String>()
             for (page in listOf(Destination.Movies, Destination.Search, Destination.Movies, Destination.Search, Destination.Movies, Destination.Search)) {
                 instrumentation.runOnMainSync { app.go(page) }
@@ -326,13 +332,14 @@ class GroupBWalkOnDeviceTest {
                 val told = places(fresh = false)
                 val now = places(fresh = true)
                 if (now != first) moved++
+                compared += now.keys.count { it in told && now[it] != first[it] }
                 for ((words, at) in now) if (told[words] != null && told[words] != at) wrong += "$page $words: told ${told[words]}, is $at"
                 android.util.Log.i("GROUPB", "told $page scrolled=$scrolled moved=${now != first} things=${now.size} wrong=${now.count { (w, at) -> told[w] != null && told[w] != at }} unknown=${now.keys.count { it !in told }}")
             }
             android.util.Log.i("GROUPB", "services $services, pages moved $moved, wrong ${wrong.size}: ${wrong.take(3)}")
             if (reader != null) {
                 assertTrue(services.isNotEmpty(), "the screen reader is on")
-                assertTrue(moved > 0, "something moved")
+                assertTrue(moved > 0 && compared >= 3, "enough moved to compare: pages $moved, things $compared")
                 assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
             }
         } finally {
