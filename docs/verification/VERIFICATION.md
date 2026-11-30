@@ -814,3 +814,16 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | B2-008, Android | Tablet **emulator** | 0 failed in every run that finished; not WAL |
 
 **Not run:** any phone, tablet, Fire TV, Ubuntu laptop or controller; Windows window tests; `mpv` alone in the VM; disk full and read-only databases.
+
+## Beta 3 Phase 2 (2026-11-30, incomplete)
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| Full check, `8e60318` | Windows 11; no window tests | 1,778 tests, 0 failed, 40 skipped |
+| Suites of what `6b3629b` changed | Windows 11 | 0 failed |
+| `HomeEntryMatrixTest`, `CardFocusTest`, `TypingWalkTest`, `MenuSoundsTest`, `PageMotionTest` | Windows 11, the UI harness (software drawing) | 0 failed; before the fixes as the register says |
+| `PhaseThreeWalkOnDeviceTest` (3) | `Reflux_TV`, Android 16, **emulator** | `6b3629b`: 2 runs, one with `aRemoteTypesOnTheControllersGrid` failing ("the keyboard"), one all passed. `72bc3dd`: the same failure in the one run that ended |
+| Television walks in one boot | `Reflux_TV` **emulator** | Not finished: the emulator's process ended in every longer run, on `72bc3dd` too, with and without menu sounds. `TelevisionOnDeviceTest` (2) passed before it did |
+| `PhaseTwoWalk`, `PhaseThreeWalk` | `Reflux_Phone` **emulator**, clean data | 14, 1 failed: `searchKeepsItsNavigation...`, which failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b` (B-095) |
+
+**Not run:** any device, controller, touchpad or remote in a hand; TalkBack; anyone's ear or eye on sounds and motion; tablet emulators; Windows and VM window tests; packaged builds; five repeats of the focus suites.

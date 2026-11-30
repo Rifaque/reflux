@@ -10,7 +10,7 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- | --- | --- |
 | 0 | Preparation and planning | **Complete** (2026-11-29; published, `6c3667f`) | This directory; the audit below |
 | 1 | Group A: reliability, connectivity, playback, data integrity | **Complete**, owner-dependent rows carried (gate below) | Register, tracker, VERIFICATION.md "Beta 3 Phase 1", [review](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md) |
-| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **In progress** (from 2026-11-30) | Register, tracker, DECISIONS.md 2026-11-30 |
+| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **In progress, incomplete** (gate below) | Register, tracker, DECISIONS.md 2026-11-30 |
 | 3 | Group C: visual quality, performance, desktop integration, test reliability | **Not Started** | — |
 | 4 | Verification, regression, release readiness | **Not Started** | — |
 
@@ -98,6 +98,24 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 - **Working copies on Windows:** `install-desktop-entry` is CRLF there, so three `LinuxDesktopEntryTest` cases fail in a container given that tree; from an LF checkout they pass. `.gitattributes` does not cover it. Not changed.
 - **Risk seen, not touched:** `SerialWatchReporter` launches on the application's scope without catching.
 
+## Phase 2 exit gate (as of 2026-11-30)
+
+| Gate (specification, section 15, and the owner's prompt) | State |
+| --- | --- |
+| 1. Every scope issue has its record | Personal issues: yes. Tracker: B-007 to B-010, B-025, B-042, B-090, B-095, B-096 **not worked** |
+| 2. B2-017, 018, 019 fixed with controls; automated; emulators | Fixed, automated, controls; emulator acceptance **not run** for them (a television walk of text entry and Quick View only) |
+| 3. B2-013, 014 by walk; renders; the owner's acceptance | Harness walks; **the owner's look pending** |
+| 4. B2-009 | Verified by its tests; OD-3 and a pressed button **pending** |
+| 5. B2-015 | Evidence of the toolkit only; **no recording**; no change |
+| 6. B-090, B-095, B-096 | **Not done.** Seen on the way: B-095's phone Search walk failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b` |
+| 7. Contracts, five green repeats of the focus suites, full check | Full check on `8e60318`: 1,778 tests, 0 failed, 40 skipped. `6b3629b`: the suites it touches. **Five repeats not run**; Linux window suite: hosted only |
+| 8. Hosted CI | Below |
+| 9. Documents | Yes, with what is missing said |
+| F-006 | Done: off by default, kept both ways, tests; no controller in hand |
+| F-007 | Done in source; **nobody has listened** |
+| F-008 | 30 routes audited, 16 changed, motion language written ([MOTION.md](../../product/MOTION.md)); **nobody has judged it by eye** |
+| Independent review | Two readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)); no Critical or High left; `6b3629b` not read |
+
 ## Phase 1 exit gate (2026-11-29, completed 2026-11-30)
 
 | Gate (specification, section 15) | State |
@@ -123,7 +141,8 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 2026-11-29 | **Phase 1** on the owner's prompt: `167b96c`, `b5b25cc`, `201af48`, `c8367ae`, `405f139`, `256bdb1`, `8491834`, `d4aa3ea`, `d1a5be9`, `7f28f7c`. Pushed fast-forward: `6c3667f..201af48` (with `3ddb387`, until then local), `201af48..7f28f7c` |
 | 2026-11-30 | **Phase 1 completed** on the owner's prompt: acceptance run, reviewed, corrected (`563360c`, `89794ee`, `b3a9568`, `3c18a6e`). CI [46279853945](https://github.com/Rifaque/reflux/actions/runs/46279853945) on `d6158d6`: **attempt 1 failed** (the website's link check: three `github.com` pages answered 503; no website file had changed; 200 afterwards), attempt 2, failed jobs only, passed; rehearsal [46279853855](https://github.com/Rifaque/reflux/actions/runs/46279853855) passed. A transient outside Reflux, not a product fault |
 | 2026-11-30 | **Phase 2 authorised** by the same prompt, with three additions (DECISIONS.md) |
+| 2026-11-30 | **Phase 2**: `ec1d391` F-006, `b57c0fc` B2-017 to 019, `3ff8f6c` B2-013 and 014, `150baad` F-007, `14da951` F-008, `8e60318` and `6b3629b` the review's findings. Left off with the gate above |
 
 ## Next permitted action
 
-**Phase 2** (Group B with the owner's three additions), by the owner's prompt of 2026-11-30. Phase 3 is not permitted without its own prompt.
+**The rest of Phase 2** (the gate's open rows), by the owner's prompt of 2026-11-30. Phase 3 is not permitted without its own prompt.
