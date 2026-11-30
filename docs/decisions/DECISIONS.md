@@ -1407,6 +1407,8 @@ Nothing else comes from the old feature list with them.
 
 **Linux's UI tests (OD-20, the owner, 2026-11-30):** in a hosted job of their own, sharded, with every test kept and B-079's 75 minutes unchanged; done before B-106, which S1 was to wait for ([CI-PERFORMANCE-AUDIT.md](../engineering/CI-PERFORMANCE-AUDIT.md), section 11).
 
+**The website's link check (OD-21, the owner, 2026-11-30):** a failure that may pass is asked again after 10, 30 and 60 s, with Retry-After respected up to two minutes; a lasting one fails at once, and none is skipped.
+
 **Decided in the code (2026-11-30), for the owner's eye:**
 
 - **The controller's keyboard (B2-013, B2-014; OD-4 unanswered).** No reference picture was given, so the listed requirements decided it: an Xbox keyboard's order and its buttons on its keys, in Reflux's own look; Enter is the word on the key that was Done (the PIN pad keeps Done). Docked at the foot stays, as on 2026-11-24.
