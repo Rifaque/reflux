@@ -59,7 +59,7 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | ID | Decision or input | Needed by | Until answered |
 | --- | --- | --- | --- |
 | OD-1 | Lift the testing freeze of 2026-11-27 | — | **Answered 2026-11-29: lifted**, Phase 1 authorised within Group A's documented scope (DECISIONS.md) |
-| OD-2 | B-103: should a second launch bring the first Reflux forward, or open a second? | Phase 3 | Documented as open |
+| OD-2 | B-103: should a second launch bring the first Reflux forward, or open a second? | Phase 3 | **Decided (the owner, 2026-11-30): bring the existing window forward** (DECISIONS.md; `SingleInstance`) |
 | OD-3 | B2-009: should Start also shrink the tablet's and television's rail, or keep opening Sources there (today, by the 2026-11-24 decision)? What is a remote's equivalent, as Menu opens Quick View on a card? | Phase 2 | Verified as today's decision |
 | OD-4 | B2-013, B2-014: what in B-085 and B-086 is incomplete; a reference picture if one is meant; is Done the required Enter? | Phase 2 start | Requirements as listed |
 | OD-5 | B2-003: what stands for CachyOS acceptance now the machine is gone (existing records, Ubuntu, or a new Hyprland install)? | Phase 1 exit | Row pending |

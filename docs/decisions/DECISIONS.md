@@ -1395,6 +1395,14 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-11-30 — A second launch brings the open Reflux forward (OD-2, B-103)
+
+The owner: "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance." One Reflux for one data folder, by a lock the system lets go of when the process ends; the second asks the first forward over the loopback address and ends. A Reflux that holds the lock without answering for ten seconds does not keep another from opening: a stuck process (B-101) must not lock the viewer out.
+
+## 2026-11-30 — The player's controls take their time from the composition (B-044)
+
+`PlayerOverlay` reads `LocalNowMs`: `UiClock` in the application, as before; the test's clock in the test harness, where its `delay` already waits on it. Waiting on state in the tests instead, or a longer patience, would have kept two clocks.
+
 ## 2026-11-30 — Phase 2 authorised, with three additions (F-006, F-007, F-008)
 
 **Decided by the owner.** Phase 2 (Group B) begins when Phase 1's gate is met, with ordinary fast-forward pushes of `beta-3`. Three features are added to it, each a narrow exception to the exclusion of F2-001 to F2-007, which stands; numbers not used before:
