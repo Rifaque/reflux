@@ -130,6 +130,12 @@ tasks.withType<Test>().configureEach {
     // 12 s on a desktop, 45 s in a 4-CPU container, more than a minute on GitHub's runner (M7's first hosted runs).
     // Nothing takes this long when it works, and a test that hangs still fails.
     systemProperty("kotlinx.coroutines.test.default_timeout", "5m")
+    // The layout tests measure text, and Reflux draws with the machine's own sans-serif: on Linux it is the one CI measures
+    // with (tools/ci/fonts.conf, Liberation Sans) whoever runs them, unless they say otherwise (B-089).
+    if (System.getProperty("os.name").startsWith("Linux") && !providers.environmentVariable("FONTCONFIG_FILE").filter { it.isNotBlank() }.isPresent) {
+        environment("FONTCONFIG_FILE", rootProject.layout.projectDirectory.file("tools/ci/fonts.conf").asFile.absolutePath)
+        inputs.file(rootProject.layout.projectDirectory.file("tools/ci/fonts.conf")).withPathSensitivity(PathSensitivity.NONE).withPropertyName("fonts.conf")
+    }
     // -Preflux.screenshots=<dir> makes the screen tests save what they rendered, for visual review.
     providers.gradleProperty("reflux.screenshots").orNull?.let { systemProperty("reflux.screenshots", it) }
     // -Preflux.showcase=<dir> renders the website's product images (WebsiteShowcaseTest) from the artwork in <dir>/art.
