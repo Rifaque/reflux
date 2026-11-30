@@ -10,7 +10,7 @@ The owner's personal Beta 3 issues, entered on 2026-11-29 (Phase 0) from the own
 
 | ID | Title | Group, phase | Priority | Status at Phase 0 |
 | --- | --- | --- | --- | --- |
-| [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed in source; not built or seen |
+| [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; packaged build read; taskbar not seen |
 | [B2-002](#b2-002) | Ubuntu VirtualBox playback audio is unreliable | A, Phase 1 | High | Not Started |
 | [B2-003](#b2-003) | CachyOS video is blurry and the player controls appear in a detached translucent layer | A, Phase 1 | High | Implemented in source for the reported machine; acceptance open |
 | [B2-004](#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | A, Phase 1 | High | Not Started |
@@ -1381,7 +1381,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 3, 2026-11-30).** **Status:** Fixed in source; **not built, not seen.** The packaged description, which jpackage writes as the executable's FileDescription, is `Reflux`; `packageDesktopArchive` reads it from the executable it packs and fails otherwise (the reading finds the old sentence in an executable built before). It is every package's description, not only Windows'. No AppUserModelID was set. Pending: the packaged build, the taskbar (label, hover, jump list, pinned), a development run. Released: No.
+**Work record (Phase 3, 2026-11-30).** **Status:** Fixed; built (2026-11-30, Windows 11, `packageDesktopArchive`, not launched: the executable's FileDescription and ProductName are `Reflux`); **the taskbar not seen.** The packaged description, which jpackage writes as the executable's FileDescription, is `Reflux`; `packageDesktopArchive` reads it from the executable it packs and fails otherwise (the reading finds the old sentence in an executable built before). It is every package's description, not only Windows'. No AppUserModelID was set. Pending: the taskbar (label, hover, jump list, pinned), a development run. Released: No.
 
 <a id="b2-007"></a>
 
