@@ -77,6 +77,7 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | OD-18 | R8: a server slower than 1.5 s is not heard before Play: wait longer, move the playback when the answer comes, or accept | Phase 4 | 1.5 s, accepted as it is |
 | OD-19 | R17: `keepEarly` keeps a place below the server administrator's minimum | Phase 4 | Kept |
 | OD-20 | Phase 2's new UI tests do not fit the Ubuntu check's 75 minutes | Phase 2 | **Decided (the owner, 2026-11-30):** a dedicated Ubuntu job, sharded, every test and the 75 minutes kept; before B-106, whose hazard stays. CI-PERFORMANCE-AUDIT.md, section 11 |
+| OD-21 | The website's link check gave up on github.com's 503s after 9 s | Phase 2 | **Decided (the owner, 2026-11-30):** asked again after 10, 30 and 60 s, only where the failure may pass. WEBSITE.md, "Checks" |
 | OD-17 | B-108: which phase; a physical Linux check before any change | — | Investigating |
 
 ## Notes from Phase 0's research
