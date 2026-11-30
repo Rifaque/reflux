@@ -1397,7 +1397,7 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 
 ## 2026-11-30 — A second launch brings the open Reflux forward (OD-2, B-103)
 
-The owner: "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance." One Reflux for one data folder, by a lock the system lets go of when the process ends; the second asks the first forward over the loopback address and ends. A Reflux that holds the lock without answering for ten seconds does not keep another from opening: a stuck process (B-101) must not lock the viewer out.
+The owner: "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance." One Reflux for one data folder, by a lock the system lets go of when the process ends; the second asks the first forward over the loopback address and ends. A Reflux that holds the lock without answering for ten seconds does not keep another from opening. (Corrected 2026-12-01, the sixth reading's M1: this covers a Reflux that does not answer at all. One whose window is frozen still answers, from another thread, and further launches then end silently: open in B-103.)
 
 ## 2026-11-30 — The player's controls take their time from the composition (B-044)
 

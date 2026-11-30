@@ -33,26 +33,26 @@ Evidence words: **A** automated, **CI** hosted CI, **E** emulator, **VM** VM or 
 | B-042 Focus and hover | Verified | B2-019 | Yes (`hoverShows`) | `CardLayoutTest.aRestingPointerNeverLifts…` | A, CI, P (owner) | Regression guard |
 | B-085 Compact keyboard | Fixed (**not accepted by the owner**) | B2-013 | Yes (`d72862d`) | `KeyboardRendersTest` and suites | A, CI, renders, E look | The full redesign's acceptance |
 | B-086 PIN pad | Fixed (**not accepted by the owner**) | B2-014 | Yes (`d72862d`) | `KeyboardRendersTest`, `InteractionContractTest` | A, CI, renders | Acceptance |
-| B-090 Back after the dock's Stop | Open | B2-018 neighbour | No change | `EmbeddedPlaybackTest` (line 209) | Failed on baseline and branch in a nested Hyprland, and once on CI | Product or timing; can a person lose Back? |
+| B-090 Back after the dock's Stop | Not Reproduced | B2-018 neighbour | No change | `EmbeddedPlaybackTest` (line 209) | Failed on baseline and branch in a nested Hyprland, and once on CI | Product or timing; can a person lose Back? |
 | B-091 Start closes Quick View | Fixed | B2-009 | Yes (`AppState.kt`) | `QuickViewUiTest` | A, CI, E | Physical press |
-| B-095 Emulator walks failing on baseline | Open | — | No change | `PhaseThreeWalk…`, `PhaseTwoWalk…` | E: fails on both builds | Clean emulator data; the card filter; the tablet's Search node |
-| B-096 Accessibility bounds with the keyboard up | Open | — | No change | None | P: Pad 7 measurement | TalkBack measurement, then a fix with its own test |
+| B-095 Emulator walks failing on baseline | Fixed (test) | — | No change | `PhaseThreeWalk…`, `PhaseTwoWalk…` | E: fails on both builds | Clean emulator data; the card filter; the tablet's Search node |
+| B-096 Accessibility bounds with the keyboard up | Not Reproduced on emulators; Pad 7 pending | — | No change | None | P: Pad 7 measurement | TalkBack measurement, then a fix with its own test |
 
 ## Group C: Phase 3
 
 | ID | Tracker status | B2 | Source at `95ad3e9` | Tests | Evidence so far | Left for Beta 3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| B-044 Test clock against wall clock | Investigating (cause known) | — | No change; `UiClock` is wall-clock | `AccessibilityTest`, `PointerTest` | Local failures under load | Drive `UiClock` from the test clock; prove under load; not harmless until shown |
+| B-044 Test clock against wall clock | Fixed; loaded runs pending | — | No change; `UiClock` is wall-clock | `AccessibilityTest`, `PointerTest` | Local failures under load | Drive `UiClock` from the test clock; prove under load; not harmless until shown |
 | B-074 `SourcesUiTest` timeouts | Investigating (cause not found) | (B2-016 code path) | Diagnostics added to the wait | `SourcesUiTest` | Local once, CI | Read the state from a failure; re-check after Phase 1 changed availability |
-| B-077 `MpvEngineTest` log race | Open | — | Iteration without the list's lock (lines 162-165) | itself | CI four times | Snapshot under the lock, assertion unchanged |
+| B-077 `MpvEngineTest` log race | Fixed (test) | — | Iteration without the list's lock (lines 162-165) | itself | CI four times | Snapshot under the lock, assertion unchanged |
 | B-079 Linux CI duration | Fixed (75 min limit) | — | Yes; parallel JVMs reverted | — | CI; CI-PERFORMANCE-AUDIT.md | No parallel experiment before B-106, B-044, B-074 |
 | B-082 Quick View speed | Fixed | B2-010 | Yes (`showOutline`) | `QuickViewModelTest`, `QuickViewUiTest` | A, CI, P (Linux) | Pad 7 and Fire TV timings |
 | B-083 Linux window class and entry | Fixed | B2-011 | Yes | `LinuxDesktopEntryTest` | A, CI, P (CachyOS, part Ubuntu) | Ubuntu dock; placement decision |
-| B-089 Font-dependent layout tests | Open | — | CI pins Liberation Sans; nothing in the tests | Two named tests | Pass on CI and Ubuntu with CI's font | Pin the test font everywhere, or document; not loosen |
+| B-089 Font-dependent layout tests | Fixed in source; a Linux run pending | — | CI pins Liberation Sans; nothing in the tests | Two named tests | Pass on CI and Ubuntu with CI's font | Pin the test font everywhere, or document; not loosen |
 | B-097 Film left the live server | Fixed | — | Yes (test) | `PlannedPlaybackWindowTest` | P (Windows, live) | Confirm still runs |
 | B-101 Closed Reflux stayed running (Linux) | Open (not reproduced) | — | No change | None | 1 of 2 once; 8 of 8 exited on Ubuntu | Stress two-instance close with a dump; accurate disposition. Neighbour: B-026 (Windows, Not Reproduced) |
 | B-102 Reflux keeps its Linux entry | Fixed | B2-011 | Yes (`LinuxDesktopEntry.kt`) | `LinuxDesktopEntryTest` (6) | A, CI, P | As B2-011 |
-| B-103 Second launch opens a second Reflux | Open (**owner's decision**) | — | No single-instance handling (searched) | None | Seen on Linux, two desktops | The owner decides; document; only then implement or accept |
+| B-103 Second launch opens a second Reflux | Fixed; Linux pending; M1, M2 open | — | No single-instance handling (searched) | None | Seen on Linux, two desktops | The owner decides; document; only then implement or accept |
 | B-105 Folder-watch test race | Fixed (test) | — | Yes | `LocalFolderSourceTest` | CI green | Watch for recurrence; its product question (a file added before the watcher registers) is open |
 | B-106 `AppState` construction order | Investigating (cause reproduced) | — | `init` at 237 still launches before `haptics` is initialised | `VisualSystemTest` (victim) | Reproduced on Windows | Fix at the source with a regression test, **before** any suite restructuring |
 | B-107 `SilentSourceTest` intermittent | Open (not reproduced) | — | Line 118 asserts after virtual time with a real engine | itself | CI once; 20 of 20 locally | Understand against B-044; not dismissed |
@@ -109,3 +109,5 @@ Entries not listed in this file (Fixed or Verified in Beta 2 and untouched by th
 | Phase 1, `AppState` start-up | Phase 3, B-106 | Where start-up coroutines now begin |
 | Phase 2, B-090 | Phase 1's player code | If the cause is in the player's teardown, Phase 2 reports it before editing |
 | Phases 1–3, packaging or identity | Phase 4 | What to check in the artifacts |
+
+**Found since this table was made:** B-108, B-109, B-110 (tracker). Statuses updated 2026-12-01; the other columns are Phase 0's.
