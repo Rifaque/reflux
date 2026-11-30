@@ -392,6 +392,7 @@ fun RefluxApp(
                 // A direction held, or pressed again, is the same move still waiting; any other takes its place.
                 val sought = app.navigator.current to action
                 if (waitingMove[0]?.isActive == true && waitedFor[0] == sought) return@moveFocus true
+                app.moveWaits = false
                 waitingMove[0]?.cancel()
                 waitedFor[0] = sought
                 val asked = app.input.modality
@@ -417,9 +418,10 @@ fun RefluxApp(
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
                 if (!entry.hasFocus && !entry.inChrome) {
                     val page = app.navigator.current
-                    if (!entry.start()) waitingMove[0] = waiting.launch {
+                    // The navigation is always there, whatever the page has (an empty one has nothing at all).
+                    if (!entry.start() && !(action == SemanticAction.NAVIGATE_LEFT && sideNavigation && rail.focusCurrent())) waitingMove[0] = waiting.launch {
                         if (awaitStart(into) { if (entry.hasFocus || elsewhere(page)) null else entry.start() }) focus.moveFocus(direction)
-                    }
+                    }.also { app.moveWaits = true }
                     true
                 } else if (back && (entry.enter() || rail.enterPage(app.navigator.current) || entry.start())) {
                     true
@@ -431,7 +433,7 @@ fun RefluxApp(
                     val page = app.navigator.current
                     waitingMove[0] = waiting.launch {
                         if (awaitStart(into) { if (elsewhere(page) || !entry.inChrome) null else entry.start() }) focus.moveFocus(direction)
-                    }
+                    }.also { app.moveWaits = true }
                     true
                 } else entry.enter() || entry.leaveChrome(action) || if (action == SemanticAction.NAVIGATE_LEFT && sideNavigation && !entry.inChrome) {
                     // Left is toward the rail. The toolkit's search also takes what is only partly to the left (a
@@ -477,6 +479,7 @@ fun RefluxApp(
         }
         val screens = rememberSaveableStateHolder()
         val connection = remember { dev.reflux.ui.components.ArtworkConnection() }
+        val pressed: (() -> Unit) -> Unit = remember(app) { { control -> app.pressed(control) } }
         entry.screen = app.navigator.current
         val layout = LocalLayout.current
         val tier = LocalMaterialTier.current
@@ -569,7 +572,7 @@ fun RefluxApp(
         }
         CompositionLocalProvider(
             LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalChromeInsets provides insets, LocalPageScroll provides page,
-            dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
+            dev.reflux.ui.components.LocalPressed provides pressed, dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
             LocalSystemBars provides bars, LocalMaterialBackdrop provides materialBackdrop, dev.reflux.ui.components.LocalTextEntry provides textEntry,
             androidx.compose.ui.platform.LocalHapticFeedback provides toolkitHaptics,
         ) {

@@ -319,7 +319,7 @@ class AppState(
      * keeps its own keys).
      */
     private fun feelMove(moved: Boolean) {
-        if (!fromController || moveFocus == null) return
+        if (!fromController || moveFocus == null || moveWaits) return
         haptics.controller(if (moved) HapticEvent.NAVIGATE else HapticEvent.BOUNDARY)
     }
 
@@ -1229,17 +1229,7 @@ class AppState(
         if (browsing && textInputActive && key != Key.ESCAPE && key != Key.ARROW_DOWN && key != Key.ARROW_UP && key !in SHORTCUTS) return false
         val action = InputMapping.map(key, context) ?: return false
         // The toolkit activates the focused control for Enter and Space itself.
-        if (browsing && action == SemanticAction.SELECT) {
-            // What it did is known once the toolkit has done it (on the key's release), and is heard then.
-            if (!repeat && menusAreHeard()) {
-                val before = surface()
-                scope.launch {
-                    delay(ENTER_HEARD_MS)
-                    if (menusAreHeard()) heard(action, before, handled = true)?.let(sounds::play)
-                }
-            }
-            return false
-        }
+        if (browsing && action == SemanticAction.SELECT) return false
         // A held seek key is one seek, made when it is let go: repeats go to the session as repeats.
         if (repeat && !browsing && (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) && profileGate == null) {
             watching?.let { session -> if (session.menu == null && session.error == null) return run { session.seekKey(action, repeat = true); true } }
@@ -1395,16 +1385,33 @@ class AppState(
         val before = surface()
         val quiet = !menusAreHeard()
         keyboardEdge = false
-        val handled = act(action)
+        val outer = handling
+        handling = true
+        val handled = try { act(action) } finally { handling = outer }
         if (!quiet && !(action == SemanticAction.PLAY_PAUSE) && menusAreHeard()) heard(action, before, handled)?.let(sounds::play)
         return handled
     }
 
-    /** How long after Enter or OK went down what it did is heard: about a press. */
-    private val ENTER_HEARD_MS = 110L
-
     /** The Reflux keyboard was at its edge just now: nothing moved. */
     private var keyboardEdge = false
+
+    /** A move is waiting for the page to have something to go to: nothing moved yet, so nothing is felt or heard. */
+    internal var moveWaits = false
+
+    /** An action is being handled, which is heard as a whole ([dispatch]). */
+    private var handling = false
+
+    /**
+     * What a control does when it is pressed, heard (F-007): where the toolkit presses it itself, for a keyboard's Enter or a
+     * remote's OK. Through [dispatch] it is heard there, and a pointer's or a finger's press is not heard at all.
+     */
+    fun pressed(control: () -> Unit) {
+        if (handling || !menusAreHeard()) return control()
+        val before = surface()
+        keyboardEdge = false
+        control()
+        if (menusAreHeard()) heard(SemanticAction.SELECT, before, handled = true)?.let(sounds::play)
+    }
 
     /** How far in the viewer is, for what the menus sound like (F-007): pages, then everything open over them. */
     private data class Surface(val depth: Int, val page: Destination, val collapsed: Boolean)
@@ -1426,7 +1433,7 @@ class AppState(
     private fun heard(action: SemanticAction, before: Surface, handled: Boolean): MenuSound? {
         val after = surface()
         return when {
-            !handled || keyboardEdge -> null
+            !handled || keyboardEdge || (moveWaits && after == before) -> null
             after.depth > before.depth -> MenuSound.OPEN
             after.depth < before.depth -> MenuSound.CLOSE
             after.page != before.page -> if (action == SemanticAction.BACK || after.page == Destination.Home) MenuSound.CLOSE else MenuSound.OPEN

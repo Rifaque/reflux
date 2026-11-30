@@ -146,7 +146,11 @@ class MenuSoundsTest {
             onRoot().performKeyInput { pressKey(androidx.compose.ui.input.key.Key.Enter) }
             waitForIdle()
             await("what Enter did") { heard.isNotEmpty() }
-            assertTrue(heard.single().first in setOf(MenuSound.OPEN, MenuSound.CONFIRM), "Enter: $heard")
+            assertEquals(listOf(MenuSound.OPEN), heard.map { it.first }, "Enter on a card opens its page, however long it is held")
+            // Nothing pressed, nothing heard: K is a letter here.
+            heard.clear()
+            arrow(dev.reflux.core.input.Key.K)
+            assertTrue(heard.isEmpty(), "$heard")
         }
         screen(populated(), platform) { app ->
             awaitText("Recently Added")

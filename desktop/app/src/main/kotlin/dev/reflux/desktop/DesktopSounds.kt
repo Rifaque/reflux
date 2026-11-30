@@ -43,6 +43,8 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
                 val (at, next) = waiting.poll(IDLE_MS, TimeUnit.MILLISECONDS) ?: break
                 if (now() - at > LATE_MS) continue
                 val to = line ?: open().also { line = it }
+                // A device slow to open (a wireless one) has made this one late: it is open for the next.
+                if (now() - at > LATE_MS * 2) continue
                 to.write(next, 0, next.size)
             }
             line?.drain()

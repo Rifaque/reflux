@@ -186,7 +186,7 @@ fun RefluxKeyboard(
         var said by remember { mutableStateOf(prompts) }
         if (prompts != null) said = prompts
         var keepsPlace by remember { mutableStateOf(false) }
-        if (prompts != null && (!onKeys || pin)) keepsPlace = true
+        if (prompts != null) keepsPlace = !onKeys || pin
         val family = said
         if (family != null && keepsPlace) {
             val list = buildList {
