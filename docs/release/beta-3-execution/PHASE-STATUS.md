@@ -37,7 +37,7 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | Branch | `beta-3`, equal to `origin/beta-3` when Phase 0 began, working tree clean, no stash, one worktree |
 | Phase 0 base commit | `95ad3e9` |
 | Latest verified commit | `0bef988` (full check 1,785, 0 failed; hosted CI green). `6363c95` is pushed; its CI is below |
-| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`: see VERIFICATION.md |
+| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed |
 | `main` | `0420a79`, an ancestor of `beta-3`; its last CI [45894716064](https://github.com/Rifaque/reflux/actions/runs/45894716064) failed on the secret scan, and its Windows libmpv run failed (OD-11) |
 | Released | `0.9.0-beta.2` (tag `v0.9.0-beta.2`) |
 
@@ -111,7 +111,7 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 5. B2-015 | Evidence of the toolkit; decision recorded: **no change without a recording**, the owner's |
 | 6. B-090, B-095, B-096 | **Not met.** B-095 the walks' (corrected; what they no longer ask is in the tracker, and the corrections are to be walked again). B-096 Not Reproduced on emulators, Pad 7 pending. B-090 Not Reproduced in a VM without a window manager (30 of 30); a loop in a real session not run |
 | 7. Contracts, five green repeats of the focus suites, full check | **Not met on this tree:** 1,785 tests, 0 failed, before B-090's test; with it 13 failed (the live server away, B-044), and the rerun stopped for the owner's game. Five repeats on this tree not run |
-| 8. Hosted CI | **Green on `178371b`** (46383410758) and **`0bef988`** (46398143898), attempt 1, every job, the UI tests executed in both. The final commit: pending. Before them, not green, each attributed: `f83521d` (46334634958), `11ea7c6` (46345401073), `eedbcca` (46353574746): the Ubuntu check stopped at its 75 minutes, with `HomeEntryMatrixTest.aHundredEntries`, then `PageMotionTest.aPosterGoesWithTheViewerToItsPage`, failed (VERIFICATION.md) |
+| 8. Hosted CI | **Green on `178371b`** (46383410758), **`0bef988`** (46398143898) and **`6363c95`** (46441429932), attempt 1, every job, the UI tests executed in each. The final commit: pending. Before them, not green, each attributed: `f83521d` (46334634958), `11ea7c6` (46345401073), `eedbcca` (46353574746): the Ubuntu check stopped at its 75 minutes, with `HomeEntryMatrixTest.aHundredEntries`, then `PageMotionTest.aPosterGoesWithTheViewerToItsPage`, failed (VERIFICATION.md) |
 | 9. Documents | Corrected after the fifth reading (2026-11-30); link check to be run |
 | F-006 | Done: off by default, kept both ways, tests; no controller in hand |
 | F-007 | Done in source; **nobody has listened** |
