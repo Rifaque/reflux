@@ -2,7 +2,7 @@
 
 Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The plan is [MASTER-PLAN.md](MASTER-PLAN.md).
 
-**Last updated:** 2026-11-30 (Phase 2 incomplete; Phase 3 begun in source on the owner's word)
+**Last updated:** 2026-12-01 (Phase 2 closed out INCOMPLETE; stopped on the owner's word)
 
 ## Phases
 
@@ -10,8 +10,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- | --- | --- |
 | 0 | Preparation and planning | **Complete** (2026-11-29; published, `6c3667f`) | This directory; the audit below |
 | 1 | Group A: reliability, connectivity, playback, data integrity | **Complete**, owner-dependent rows carried (gate below) | Register, tracker, VERIFICATION.md "Beta 3 Phase 1", [review](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md) |
-| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **In progress, incomplete** (gate below) | Register, tracker, DECISIONS.md 2026-11-30 |
-| 3 | Group C: visual quality, performance, desktop integration, test reliability | **Begun in source, incomplete** | Tracker B-044, B-077, B-089, B-106, B-107; register B2-001 |
+| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **INCOMPLETE**: engineering done, gate rows 4 and 7 not met (below); stopped | [Closeout and handover](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md) |
+| 3 | Group C: visual quality, performance, desktop integration, test reliability | **Stopped by the owner (2026-11-30).** Some of its source work was done before, on the owner's earlier words, and pushed; nothing further without authorisation | Tracker B-044, B-077, B-089, B-103, B-106, B-107; register B2-001, 007, 010 |
 | 4 | Verification, regression, release readiness | **Not Started** | — |
 
 ## Overall progress
@@ -20,15 +20,15 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- |
 | Personal issues | 19 |
 | — closed with all acceptance evidence | 0 |
-| — fixed in source by this programme | 10 (B2-004, 005, 006, 008, 013, 014, 016, 017, 018, 019) |
+| — fixed in source by this programme | 12 (B2-001, 004, 005, 006, 007, 008, 013, 014, 016, 017, 018, 019) |
 | Tracker issues in scope | 36 |
 
 | Group | Phase | Personal issues | Closed | Implemented in source, acceptance open | Open by the owner's word | Blocked on evidence | Not started | Tracker issues |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A | 1 | 8 | 0 | 6 (B2-003, 004, 005, 006, 008, 016) | 0 | 2 (B2-002 not reproduced, B2-012) | 0 | 10 |
 | B | 2 | 7 | 0 | 4 (B2-009, 017, 018, 019) | 2 (B2-013, B2-014) | 1 (B2-015) | 0 | 12 |
-| C | 3 | 4 | 0 | 2 (B2-010, B2-011) | 0 | 0 | 2 (B2-001, 007) | 14 |
-| **Total** | | **19** | **0** | **12** | **2** | **3** | **2** | **36** |
+| C | 3 | 4 | 0 | 4 (B2-001, 007, 010, 011) | 0 | 0 | 0 | 14 |
+| **Total** | | **19** | **0** | **14** | **2** | **3** | **0** | **36** |
 
 ## Repository
 
@@ -36,8 +36,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- |
 | Branch | `beta-3`, equal to `origin/beta-3` when Phase 0 began, working tree clean, no stash, one worktree |
 | Phase 0 base commit | `95ad3e9` |
-| Latest verified commit | `0bef988` (full check 1,785, 0 failed; hosted CI green). `6363c95` is pushed; its CI is below |
-| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed. CI 46452552559 on `0b05e34`, attempt 1: green, every job; rehearsal 46452552652: attempt 1 failed (Maven Central, 429), attempt 2 passed |
+| Latest verified commit | `efd152a` (full check 1,798, 0 failed, 41 skipped), which differs from `0ea72e5` (hosted CI green) in documents only |
+| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed. **CI [46479833689](https://github.com/Rifaque/reflux/actions/runs/46479833689) on `0ea72e5`, attempt 1: green, every job, 617 of 617 UI tests executed; rehearsal 46479833625 passed.** CI 46452552559 on `0b05e34`, attempt 1: green, every job; rehearsal 46452552652: attempt 1 failed (Maven Central, 429), attempt 2 passed |
 | `main` | `0420a79`, an ancestor of `beta-3`; its last CI [45894716064](https://github.com/Rifaque/reflux/actions/runs/45894716064) failed on the secret scan, and its Windows libmpv run failed (OD-11) |
 | Released | `0.9.0-beta.2` (tag `v0.9.0-beta.2`) |
 
@@ -100,23 +100,23 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 - **Working copies on Windows:** `install-desktop-entry` is CRLF there, so three `LinuxDesktopEntryTest` cases fail in a container given that tree; from an LF checkout they pass. `.gitattributes` does not cover it. Not changed.
 - **Risk seen, not touched:** `SerialWatchReporter` launches on the application's scope without catching.
 
-## Phase 2 exit gate (as of 2026-11-30)
+## Phase 2 exit gate (as of 2026-12-01): NOT MET (rows 4 and 7; the owner's rows pending)
 
 | Gate (specification, section 15, and the owner's prompt) | State |
 | --- | --- |
 | 1. Every scope issue has its record | Yes, personal issues and tracker (B-007 to B-010, B-025, B-042, B-085, B-086, B-090, B-091, B-095, B-096) |
 | 2. B2-017, 018, 019 fixed with controls; automated; emulators | Met: three emulators, 60 of 60 entries, 129 of 129 cards whole, pictures looked at; a television's hints over a card found there and fixed. A device is the owner's |
 | 3. B2-013, 014 by walk; renders; the owner's acceptance | Walked in the harness and on three emulators; **the owner's look pending** (the PIN pad stands over its field) |
-| 4. B2-009 | Verified by its tests and on three emulators; OD-3 and a pressed button **pending** |
+| 4. B2-009 | **Not met as written:** verified by its tests and on three emulators against today's decision, but **OD-3 has no answer**; a pressed button pending |
 | 5. B2-015 | Evidence of the toolkit; decision recorded: **no change without a recording**, the owner's |
-| 6. B-090, B-095, B-096 | **Not met.** B-095 the walks' (corrected; what they no longer ask is in the tracker, and the corrections are to be walked again). B-096 Not Reproduced on emulators, Pad 7 pending. B-090 Not Reproduced in a VM without a window manager (30 of 30); a loop in a real session not run |
-| 7. Contracts, five green repeats of the focus suites, full check | **Not met on this tree:** 1,785 tests, 0 failed, before B-090's test; with it 13 failed (the live server away, B-044), and the rerun stopped for the owner's game. Five repeats on this tree not run |
-| 8. Hosted CI | **Green on `178371b`** (46383410758), **`0bef988`** (46398143898) and **`6363c95`** (46441429932), attempt 1, every job, the UI tests executed in each. The final commit: pending. Before them, not green, each attributed: `f83521d` (46334634958), `11ea7c6` (46345401073), `eedbcca` (46353574746): the Ubuntu check stopped at its 75 minutes, with `HomeEntryMatrixTest.aHundredEntries`, then `PageMotionTest.aPosterGoesWithTheViewerToItsPage`, failed (VERIFICATION.md) |
-| 9. Documents | Corrected after the fifth reading (2026-11-30); link check to be run |
+| 6. B-090, B-095, B-096 | Dispositioned: B-090 Not Reproduced (30 of 30 without a window manager; 4 of 4 valid runs in the VM's GNOME session, 26 void as the VM froze); B-095 fixed (test), walked again; B-096 Not Reproduced on emulators, **Pad 7 pending** |
+| 7. Contracts, five green repeats of the focus suites, full check | **Not met in full.** Full check 1,798, 0 failed, 41 skipped (none cached); focus 62 of 62 five times; contracts re-checked by the sixth reading (but for what it did not re-read); the Linux window suite green on hosted CI. **Missing** (with section 11): the VM session walk (the VM froze; its sign-in is the owner's); the Windows window suite in full after `0ea72e5` (needs the owner's go-ahead), where `FirstRunTest` fails (B-110) |
+| 8. Hosted CI | **Green on `0ea72e5`** (46479833689), attempt 1, every job; before it on `178371b`, `0bef988`, `6363c95`, `0b05e34`, `0dc6452`. Earlier reds, each attributed: `f83521d`, `11ea7c6`, `eedbcca` (VERIFICATION.md) |
+| 9. Documents | Corrected after the sixth reading; link check 0 broken (2026-12-01) |
 | F-006 | Done: off by default, kept both ways, tests; no controller in hand |
 | F-007 | Done in source; **nobody has listened** |
 | F-008 | 30 routes audited, 16 changed, motion language written ([MOTION.md](../../product/MOTION.md)); **nobody has judged it by eye** |
-| Independent review | Four readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)); the third found a High (R1) that two had missed. It and R2 are fixed (`107f18b`) with tests that failed before, and the fourth found them closed, with nothing Critical or High; one Medium (S1, B-109), older than Phase 2, is open |
+| Independent review | Six readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)). The sixth (`efd152a`): nothing Critical or High, Phase 2's product code accepted. Open: B-109 (Medium, older than Phase 2), M1 and M2 (Medium, B-103, Phase 3), Lows |
 
 ## Phase 1 exit gate (2026-11-29, completed 2026-11-30)
 
@@ -144,7 +144,9 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 2026-11-30 | **Phase 1 completed** on the owner's prompt: acceptance run, reviewed, corrected (`563360c`, `89794ee`, `b3a9568`, `3c18a6e`). CI [46279853945](https://github.com/Rifaque/reflux/actions/runs/46279853945) on `d6158d6`: **attempt 1 failed** (the website's link check: three `github.com` pages answered 503; no website file had changed; 200 afterwards), attempt 2, failed jobs only, passed; rehearsal [46279853855](https://github.com/Rifaque/reflux/actions/runs/46279853855) passed. A transient outside Reflux, not a product fault |
 | 2026-11-30 | **Phase 2 authorised** by the same prompt, with three additions (DECISIONS.md) |
 | 2026-11-30 | **Phase 2**: `ec1d391` F-006, `b57c0fc` B2-017 to 019, `3ff8f6c` B2-013 and 014, `150baad` F-007, `14da951` F-008, `8e60318` and `6b3629b` the review's findings. Left off with the gate above |
+| 2026-11-30 | Phase 3 source work on the owner's words of that evening ("dont stop until phase 3 completion") and, for B-106, an earlier prompt: `e0c1e6a`, `657be38`, `77a66bf`, `bdebfdd`, `ea43557`, `6311747`, `a41121a`, `af95fac`, `0ea72e5`. **Superseded the same night** by the owner's closeout prompt: finish Phase 2 only, then stop |
+| 2026-12-01 | Phase 2 closed out: final check, focus repeats, walks, sixth reading; **INCOMPLETE** |
 
 ## Next permitted action
 
-**The rest of Phase 2** (the gate's open rows), by the owner's prompt of 2026-11-30. Phase 3: the owner's prompt of 2026-11-30 begins it when Phase 2's gate is met, and the owner said the same evening, a game on the screen, "do continue the progress, dont stop until phase 3 completion". So its source work is under way; **neither phase is complete**.
+**None without the owner's explicit authorisation.** Phase 2's open rows and the owner's list are in the [closeout and handover report](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md). Phase 3 must not go on.

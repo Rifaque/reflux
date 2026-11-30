@@ -80,3 +80,21 @@ A separate agent that wrote none of it, reading only (nothing built or run). Not
 | 11 The aggregator test's job names | Corrected; 8 of 8 |
 | 12 fonts.conf's words | Corrected |
 | 13 The description is every package's | Noted in the register |
+
+## Sixth reading (2026-12-01): `efd152a`
+
+A separate agent that wrote none of it, reading only. **Nothing Critical or High; Phase 2's product code accepted.** Not re-read: `RefluxKeyboard`, `KeyboardLayouts`, `Motion.kt`, `library`, the rest of `RefluxApp`'s changes. On the owner's word, findings are recorded and not fixed unless an exit condition needs it; none does.
+
+| Finding | Severity | Answer |
+| --- | --- | --- |
+| M1 A Reflux whose window is frozen still answers, and every launch ends silently (B-103, Phase 3) | Medium | **Right.** Open in B-103; the decision's wording corrected |
+| M2 `window.requestFocus()` may take the typing focus (B-103, Phase 3) | Medium | Open in B-103 |
+| L1 to L7 Phase 3's changes (each in the [handover](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md), section D) | Low | Open |
+| L8 `AndroidSounds`' executor is never shut down, one for each Activity made again (F-007) | Low | Open |
+| L9 A television's waits for focus are still 30 frames (`RefluxApp.kt`, about 518 to 545; B2-018's neighbour) | Low | Open |
+| L10 An "on" for rumble from before F-006 is lost | Low | Intended |
+| R1 The tracker's index disagrees with its entries; BETA.md lists B-103 as open | Record | Corrected |
+| R2 PHASE-STATUS out of date | Record | Corrected |
+| R3 VERIFICATION's "Not run" contradicts its rows | Record | Corrected |
+| R4 B-095's words; B-103's claim | Record | Corrected |
+| R6 CLAUDE.md's "Known intermittents" names B-044's tests, since changed | Record | For the owner; not edited |

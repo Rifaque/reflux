@@ -56,12 +56,12 @@ Each is in the tracker with its evidence. User-visible ones are listed for teste
 | --- | --- | --- |
 | B-061 | A Skia crash after a Direct3D failure on Windows (upstream, Skiko) | Investigating |
 | B-074 | Two `SourcesUiTest` cases time out under the full test run (pass alone) | Investigating (test reliability) |
-| B-044 | Two intermittent tests mixing the test clock and the wall clock | Investigating (test infrastructure) |
+| B-044 | Two intermittent tests mixing the test clock and the wall clock | Fixed in Beta 3's source (loaded runs pending) |
 | B-056 | A brief blank frame when the mini-player closes | Deferred by the owner |
 | B-022 | Windows start-up slower than Android: measured, no optimisation justified yet | Investigating |
 | B-063 | Linux display scale: verified in a VM; KDE's "scaled by the system" and mixed-scale monitors not followed | Fixed, with accepted limits |
 | B-070 | Steam library artwork made, never applied in Steam | Fixed, unverified in Steam |
-| B-077 | `MpvEngineTest`'s credentials-log test can race its log thread (hosted Linux, once; test only) | Open |
+| B-077 | `MpvEngineTest`'s credentials-log test can race its log thread (hosted Linux, once; test only) | Fixed in Beta 3's source (test) |
 | B-080 | The live-Jellyfin test's remux case can find the server's session unconfirmed (local only) | Fixed on `beta-3` (test) |
 | B-081 | `FirstRunTest` once found the first folder empty (hosted Linux window tests) | Not Reproduced (Phase 1) |
 | B-084 | Linux: in Beta 2 the player is two windows (video without controls, controls on a blank panel where the compositor gets no alpha, as on Hyprland with a hybrid GPU) | Fixed on `cachyos-final-audit`, not in a release: the picture drawn in Reflux's own scene; verified on one machine; the owner's acceptance and release placement pending; next validated on Ubuntu ([UBUNTU-TRANSITION.md](../history/linux/UBUNTU-TRANSITION.md)) |
@@ -70,7 +70,7 @@ Each is in the tracker with its evidence. User-visible ones are listed for teste
 | B-090 | After the mini-player's Stop, Back on the details page did not return Home (window test; on `1d65dcf` too) | Open (pre-existing; bug or test timing) |
 | B-096 | Android: with the system keyboard up, TalkBack places Search's index about 200 px below where it is drawn (Pad 7) | Open (pre-existing; accessibility) |
 | B-101 | Linux: once, a closed Reflux stayed running without a window | Open (not reproduced) |
-| B-103 | Linux: launching Reflux again opens a second Reflux | Open (the owner's decision) |
+| B-103 | Linux: launching Reflux again opens a second Reflux | Fixed in Beta 3's source (Linux pending) |
 | B-089, B-094, B-095 | Test reliability: two font-dependent layout tests off CI; a Fire TV path-playback walk (unattributed); emulator walks on seeded data | Open (tests, not seen by testers) |
 
 The review branch `cachyos-final-audit` and `beta-3` hold every fix found since the release (B-082 onward), none of it released; where each belongs: [the tracker's placement table](../BETA-BUG-TRACKER.md#review-branch-work-and-its-release-placement-2026-11-25). Findings from Beta 2 testing are entered as the tracker says ([Entering Beta 2 testing findings](../BETA-BUG-TRACKER.md#entering-beta-2-testing-findings)).

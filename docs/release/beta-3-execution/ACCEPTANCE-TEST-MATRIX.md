@@ -132,3 +132,14 @@ What each issue must be shown to do, where, and with what evidence. Evidence kin
 ## Required evidence per result
 
 Issue, commit, build kind and hash if packaged, environment (E1 facts) and its kind, steps or test names, command, counts (run, passed, failed, skipped with reason), raw evidence location, who looked, what was not run. Evidence files stay outside the repository unless small, private-data-free and needed (as `docs/verification/cachyos-audit/`).
+
+## Where Phase 2's rows stand (2026-12-01)
+
+Pointers only; the results are in VERIFICATION.md ("Beta 3 Phase 2"). **A** automated, **E** emulator, **P** physical.
+
+| Issue | A | E (TV, tablet) | P | Owner's acceptance |
+| --- | --- | --- | --- | --- |
+| B2-009 | Done | Done | Pending | OD-3 unanswered |
+| B2-013, B2-014 | Done (harness) | Done | Pending (controller, remote, touch) | Not given |
+| B2-015 | — | — | No recording | Decision: no change without one |
+| B2-017, B2-018, B2-019 | Done, with controls | Done | Pending (Fire TV, Pad 7, Windows controller) | Not given |

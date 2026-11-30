@@ -2986,10 +2986,11 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug or test timing (to be told apart) · **Priority:** Medium · **Platforms:** Linux desktop (hosted CI's openbox; a nested Hyprland whose rule floats Reflux's windows)
 - **Components:** `desktop/app` test `EmbeddedPlaybackTest.playsInsideTheWindowAndAnswersToTheMouse` (line 209, "Home again"); the shell's Back after playback ends from the mini-player
 - **How found:** hosted CI on the `cachyos-final-audit` branch (run 45345526419, Linux "Desktop window tests"), then reproduced on CachyOS. CACHY-010 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
-- **Phase:** Beta 3 · **Status:** Not Reproduced (2026-11-30) · **Last updated:** 2026-11-30
+- **Phase:** Beta 3 · **Status:** Not Reproduced (2026-11-30) · **Last updated:** 2026-12-01
 - **Evidence:** on CachyOS, in a nested Hyprland that floats Reflux's windows, the test fails at the same step **on an untouched `1d65dcf` worktree and on the branch alike**: the page shows the film's details and its Back button, Back is clicked, and Home never comes. So it is not caused by the audit's changes. Hosted CI passed the same test on `ff98a0d` (2026-11-22), so it depends on timing or the window manager.
 - **To investigate:** whether Back is lost while the closing player's windows (the dock and its controls window) are still going, which a person clicking quickly after Stop could meet too.
 - **Beta 3 Phase 2 (2026-11-30), not reproduced:** `EmbeddedPlaybackTest` 15 of 15 and, with `REFLUX_NATIVE_VIDEO_WINDOW`, 15 of 15 under load (WSL Ubuntu, **VM**, Xvfb, no window manager); the hosted window-test job green on every run since 2026-11-26 but one (B-107). **The hypothesis to investigate**, Back lost while the dock is going: `MiniPlayerTest.backRightAfterTheDocksStopGoesBack` (new) clicks Back 0 to 40 frames after Stop and is not lost, 3 runs of 3 (Windows 11, the harness). **Limits (the review):** the suspicion is of the closing player's *native windows*, which the harness does not have, so that test clears the Compose layer only and is no evidence against it. The failure was seen under openbox (hosted CI, whose window-test job has passed since, but is not a loop) and a floating Hyprland (a machine since retired); a loop in a real session (the Ubuntu VM) is **not run**. No change to Reflux.
+- **A real session (2026-12-01, `efd152a`; the Ubuntu 26.04 VM, VirtualBox, GNOME on Wayland through XWayland):** the test's valid runs passed, **4 of 4** (integrated 2, native window 2). **26 more are void, neither passes nor failures:** the VM itself froze (soft lockups of 63 to 477 s); two runs (no window in 60 s; stopped early in playback) fall in the freezes of 01:47 and 01:51, and the 24 of a loop began after `systemd-logind` had been killed by its watchdog (01:51:38) and the login screen had taken the display. Bringing the session back needs its sign-in. None showed "Home again". Four runs are no loop: the evidence stays thin.
 
 <a id="b-091"></a>
 ### B-091: A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`)
@@ -3057,12 +3058,13 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test environment (to be told apart from a bug) · **Priority:** Low · **Platforms:** `Reflux_Phone` and `Reflux_Tablet7` emulators (Android 16); **not** the physical Nothing Phone (2a) or Pad 7, where the same classes pass (B-093 apart)
 - **Components:** `android` tests `PhaseThreeWalkOnDeviceTest.quickViewOpensOnAFilmAndBackClosesIt` ("Timed out waiting for a card on Home", line 166), `PhaseTwoWalkOnDeviceTest.searchOnAPhoneFindsNarrowsEditsAndKeepsItsQuery`, `…searchKeepsItsNavigationAndBackTellsTheKeyboardFromLeaving`
 - **How found:** the Windows acceptance audit of `cachyos-final-audit` (2026-11-24), emulator runs.
-- **Phase:** Beta 3 · **Status:** Fixed (test; emulators, clean data) · **Last updated:** 2026-11-30
+- **Phase:** Beta 3 · **Status:** Fixed (test; emulators, clean data; walked again as corrected 2026-12-01); its question about B-037 is the owner's · **Last updated:** 2026-12-01
 - **Evidence (the same emulator and data, only the debug app swapped, two runs each):** `Reflux_Tablet7`: baseline `1d65dcf` fails all three, 2 of 2; the branch the same three, 2 of 2. `Reflux_Phone`: baseline fails `quickViewOpens…` 2 of 2 and one Search walk in each run; the branch `quickViewOpens…` 2 of 2 and one Search walk in one run. **Not caused by the branch.**
 - **Likely cause of `quickViewOpens…` (not confirmed):** the emulators' debug libraries are seeded by earlier sessions, and Home's first cards are landscape Continue Watching cards; the test's card filter requires a portrait card (`width < height`).
 - **After B-093's test fix (2026-11-25):** `Reflux_Phone`: `PhaseTwoWalk` **11/11 twice** (its Search failures shared B-093's cause); `quickViewOpens…` still fails (2 of 2). `Reflux_Tablet7` (960 × 600 dp): both Search walks still fail 2 of 2, with a different message from the start ("actual value is null": the suggestion node not found at all), so a cause of their own; `quickViewOpens…` still fails.
 - **To investigate:** a clean debug data directory on the emulators; the test's card filter; why the tablet emulator's Search has no "Not seen yet" node.
 - **Attributed (2026-11-30; emulators, clean data, read-only):** the walks, not Reflux. (1) They read an accessibility tree kept from before: with no accessibility service on, the toolkit tells of no changes (B-096), and UiAutomation answers from what it last read. A picture taken at the failing line ("the bar steps aside for the keyboard", Phase 2's open question) shows the bar gone. (2) `Reflux_Tablet7`: Search opens with the system keyboard up and the index is under it, as is the empty state's row of actions; Home's first cards are below what leads it. **Corrected:** the tree is read fresh (Android 14 and later). **What the walks no longer ask** (the review's finding; on a tablet under 700 dp high only): that Search's index and the empty state's actions are above the system keyboard (they are under it, and looked for once it is away: whether B-037 allows that there is a question for the owner), and that Home shows a card before it is moved. The first had been dropped for every tablet, and is asked of the others again. **Walks:** `Reflux_Phone` `PhaseTwoWalk` 11 of 11 twice, `PhaseThreeWalk` 3 of 3; `Reflux_Tablet7` the same. Before, the phone's had failed in its class 4 of 5 times on `72bc3dd`, 6 of 6 on `6b3629b` and 2 of 2 on this tree.
+- **Walked again as corrected (2026-12-01, `efd152a`, emulators, clean data):** `PhaseTwoWalk` and `PhaseThreeWalk` pass on `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`, `Reflux_Phone` (a test not for the device is skipped). `Reflux_Tablet7`'s first start ended in the emulator's own crash (`nvoglv64.dll`) at boot: no result.
 
 <a id="b-096"></a>
 ### B-096: Android: while the system keyboard is up, the accessibility tree places Search's index about 200 px below where it is drawn
@@ -3070,11 +3072,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Accessibility bug · **Priority:** Medium (TalkBack users) · **Platforms:** Android; measured on the Xiaomi Pad 7 (HyperOS, Android 16, landscape); other devices not measured
 - **Components:** `ui` `SearchScreen` (the idle index in its `LazyVerticalGrid`), the shell's keyboard padding (`MainActivity`: `windowInsetsPadding(WindowInsets.ime…)` around the page; `adjustResize`); Compose's accessibility bounds
 - **How found:** B-093's investigation (2026-11-25).
-- **Phase:** Beta 3 · **Status:** Not Reproduced on emulators (likely a stale UiAutomation cache); the Pad 7, where it was seen, pending · **Last updated:** 2026-11-30
+- **Phase:** Beta 3 · **Status:** Not Reproduced on emulators (likely a stale UiAutomation cache); the Pad 7, where it was seen, pending · **Last updated:** 2026-12-01
 - **Evidence (physical Pad 7):** with the keyboard up, "Not seen yet" drawn at about y 681–731 px (screenshot at the moment) and reported by accessibility at 899–954, a second later still; the "Movies" tab reported in the status bar; a tap at the reported centre does nothing, a tap at the drawn words fills the query. With the keyboard down, reported and drawn positions agree.
 - **Impact:** TalkBack's focus outline and its double-tap target on Search would be misplaced while the system keyboard is up; a sighted finger is not affected.
 - **Not known:** the mechanism (whether the reported bounds lag the page's resize or scroll while the keyboard animates in, or are computed against the window before its keyboard inset); whether a phone shows it. Not changed blind: to be measured with TalkBack on a device, then fixed with a test of its own.
 - **Cause (2026-11-30):** the first evidence was read through UiAutomation, which keeps what it read until an event says it changed; Compose sends those events only while an accessibility **service** is on, and UiAutomation is not one to it (and turns the others off). **Measured (`GroupBWalkOnDeviceTest.aScreenReaderIsToldWhereThingsHaveMoved`, `Reflux_Tablet`, emulator, Search moved with nothing cleared):** no service, 6 of 6 places wrong (by 240 px); **TalkBack on, 0 of 6.** And read fresh, what is reported is where it is: with the system keyboard up a finger put there chooses it, moved or not, 27 of 27 on three emulators; where it is under the keyboard (3 rounds, `Reflux_Tablet7`) it is not said to be in sight (`withTheKeyboardUpWhatIsReportedIsWhereItIs`). No change to Reflux. **Limits (the review):** what was read is UiAutomation's cache with TalkBack on, not TalkBack's own outline or double tap; those six places were of a scrolled page without a keyboard; the Pad 7 was not measured again.
+- **As corrected (2026-12-01, emulators):** a finger landed 6 of 6 on `Reflux_Tablet` and `Reflux_Phone`; on `Reflux_Tablet7` 3 of 6, the other three under the keyboard, not said to be in sight, and back once it is away. TalkBack on `Reflux_Tablet`: 0 wrong, three pages moved.
 
 <a id="b-097"></a>
 ### B-097: `PlannedPlaybackWindowTest` named a film that has left the live test server
@@ -3140,7 +3143,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Known:** the exit path (`leave` → `finishPlayback` → `exitApplication`, `exitProcessOnExit`) is unchanged from `main`; no playback had run in that instance. A process that keeps its AWT threads, refuses an attach and ignores SIGTERM looks stuck inside the JVM's shutdown (a shutdown hook or a native call). **Not known:** which; whether `main` does it too.
 - **Next:** repeat two-instance launch and close with output to a file, and take `kill -QUIT` the moment one lingers.
 - **Ubuntu (2026-11-26):** not reproduced: the packaged archive, four rounds of two instances closed through the window manager (`wmctrl -c`) on GNOME, **8 of 8 processes exited within 2 s**. Still open (unattributed). [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md)
-- **Beta 3 Phase 3 (2026-11-30), physical Windows 11, packaged build:** 50 of 50 starts and closes ended (667 to 869 ms, median 765), without playback. Linux, where it was seen, and with playback: pending. A Reflux that lingers no longer keeps another from opening (B-103).
+- **Beta 3 Phase 3 (2026-11-30), physical Windows 11, packaged build:** 50 of 50 starts and closes ended (667 to 869 ms, median 765), without playback. Linux, where it was seen, and with playback: pending. A Reflux that lingers keeps another from opening only while it still answers (B-103, M1).
 
 <a id="b-102"></a>
 ### B-102: Linux: Reflux's logo missing on the dock and in the file manager until `install-desktop-entry` was run
@@ -3161,13 +3164,14 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Behaviour (for the owner) · **Priority:** Low · **Platforms:** Linux (seen); not checked elsewhere
 - **How found:** the dock walk (2026-11-25): a second launch from the desktop entry started a second process with its own window (the dock counted "2"), rather than bringing the first forward. Reflux has no single-instance handling (none in the code, on `main` either).
-- **Phase:** Beta 3 · **Status:** Fixed; Windows seen; Linux pending · **Last updated:** 2026-11-30
+- **Phase:** Beta 3 · **Status:** Fixed; Windows seen; Linux pending; M1 and M2 of the review open · **Last updated:** 2026-12-01
 - **Ubuntu (2026-11-26):** the same on GNOME: a second launch opened a second Reflux. Unchanged (the owner's decision).
 - **The owner's decision (2026-11-30, OD-2):** "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance."
-- **Fix:** `SingleInstance` (`desktop/app`), asked in `main` before the library is opened. The first Reflux for a data folder holds a lock on `instance.lock` (the system lets go of it when the process ends, however it ends) and listens on the loopback address, on a port and with a secret it writes beside it (owner-only where the system has permissions). A second asks it forward and ends. One that is closing is waited for; one that holds the lock and does not answer for 10 s (B-101) does not keep Reflux from opening; a folder that takes no lock opens as before; each of the last two is written to the log. Another data folder is another Reflux. On Windows the one just launched lets the first come forward (`AllowSetForegroundWindow`).
+- **Fix:** `SingleInstance` (`desktop/app`), asked in `main` before the library is opened. The first Reflux for a data folder holds a lock on `instance.lock` (the system lets go of it when the process ends, however it ends) and listens on the loopback address, on a port and with a secret it writes beside it (owner-only where the system has permissions). A second asks it forward and ends. One that is closing is waited for; one that holds the lock and does not answer at all for 10 s does not keep Reflux from opening (but see M1 below); a folder that takes no lock opens as before; each of the last two is written to the log. Another data folder is another Reflux. On Windows the one just launched lets the first come forward (`AllowSetForegroundWindow`).
 - **Tests:** `SingleInstanceTest` 11 of 11 (Windows 11): three launches in turn, one before the first has a window, twelve at once, closing, not answering, a note left from before or that makes no sense, a stranger without the secret, a killed process.
 - **Pending:** a window coming forward on a screen (Windows and Linux: a Wayland compositor may only mark it as wanting attention), and the packaged build.
 - **On a screen (2026-11-30, physical Windows 11, the packaged build, a data folder of its own):** 10 of 10 second launches, the first minimised or behind another application: the second ended in 0.33 to 0.45 s, the first came forward, one window. After closing, a launch opens; one launched while the other closes waits and opens. Linux pending.
+- **The sixth reading (2026-12-01), open, not changed (Phase 3):** **M1 (Medium)** the answer comes from a thread of its own, so a Reflux whose window is frozen still answers, and every further launch ends without a word: a stuck Reflux keeps another from opening unless it does not answer at all. **M2 (Medium)** coming forward asks for focus (`window.requestFocus()`), which may take it from where the viewer was typing. Found by reading, neither run. Lows: the reading's answers.
 
 <a id="b-104"></a>
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
@@ -3251,9 +3255,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability · **Priority:** Low · **Platforms:** physical Windows 11 (window tests); not hosted Linux, where it passes
 - **Components:** `desktop/app` test `FirstRunTest.launchWithoutTheFolder` (line 109)
 - **How found:** the Windows window tests of 2026-11-30, 2 of 2 runs, the same message.
-- **Phase:** found in Beta 3 Phase 3; not in its scope · **Status:** Open (reported, not fixed) · **Last updated:** 2026-11-30
+- **Phase:** found in Beta 3 Phase 3; not in its scope · **Status:** Open (reported, not fixed) · **Last updated:** 2026-12-01
 - **Evidence:** it waits for a node that says exactly "Not connected"; Home's featured film then said "Not connected  ·  2021  ·  1h 22m  ·  ★ 6.5" with a plot: a film the test made ("Night Drive") had been looked up on the internet. **Likely cause, not proven by a run with lookups off:** with nothing found the words stand alone. What Reflux showed is right.
 - **To do:** turn online lookups off in the test's library, as a test that must not depend on the internet.
+- **Rate:** every run that reached it on this PC (2026-11-30, with and without B2-007's change); hosted Linux passes. **Expected:** passes whatever the internet knows. The owner decides whether a gate may carry it.
 
 <a id="f-006"></a>
 <a id="f-007"></a>
@@ -3273,25 +3278,25 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | --- | --- | --- |
 | [B-074](#b-074) | Two `SourcesUiTest` cases time out under the full run (seen on hosted Linux 2026-11-24) | Investigating (not reproduced in 8 runs here; the wait now reports its state) |
 | [B-061](#b-061) | A Skia crash after a Direct3D failure (Windows, the owner's build) | Investigating; a Beta 3 candidate (the owner places it) |
-| [B-044](#b-044) | Test intermittents mixing the test and wall clocks | Investigating (test infrastructure) |
+| [B-044](#b-044) | Test intermittents mixing the test and wall clocks | Fixed (player controls; hosted suite green); loaded runs pending |
 | [B-056](#b-056) | Blank on closing the mini-player | Deferred by the owner (a later beta) |
 | [B-081](#b-081) | `FirstRunTest` once found the first folder empty (window test, Linux CI) | Not Reproduced (Phase 1) |
 | [B-088](#b-088) | Android: a film in a small box with black on all four sides | Blocked (no device in the CachyOS audit) |
-| [B-089](#b-089) | Two phone-layout UI tests depend on the machine's default font | Open (test reliability) |
-| [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Not Reproduced (2026-11-30) |
+| [B-089](#b-089) | Two phone-layout UI tests depend on the machine's default font | Fixed in source; a Linux run pending |
+| [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Not Reproduced (a real session: 4 of 4 valid runs, VM) |
 | [B-091](#b-091) | A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`) | Fixed on the branch (automated) |
 | [B-092](#b-092) | Linux player window tests failed on the shaped-window fallback: a film shorter than its walk, and a walk that clicked before the dock had moved | Fixed on the branch (tests; and the fallback surface's one-frame lag) |
 | [B-093](#b-093) | Pad 7: the Search walk's tap on a suggestion did not fill the query (baseline too) | Fixed on the branch (test; physical Pad 7) |
 | [B-094](#b-094) | Fire TV: playback from a chosen path intermittently does not start in `TelevisionOnDeviceTest` | Open (unattributed) |
-| [B-095](#b-095) | Phone and tablet emulators: device walks fail on the baseline as on the branch | Fixed (test; 2026-11-30) |
-| [B-096](#b-096) | Android: with the system keyboard up, accessibility places Search's index about 200 px below where it is drawn | Not a fault of Reflux (measured with TalkBack on an emulator; Pad 7 pending) |
+| [B-095](#b-095) | Phone and tablet emulators: device walks fail on the baseline as on the branch | Fixed (test; walked again 2026-12-01) |
+| [B-096](#b-096) | Android: with the system keyboard up, accessibility places Search's index about 200 px below where it is drawn | Not Reproduced on emulators; Pad 7 pending |
 | [B-097](#b-097) | `PlannedPlaybackWindowTest` named a film that has left the live test server | Fixed on the branch (test; Windows, live server) |
 | [B-098](#b-098) | The website's link check failed CI because GitHub's runners cannot connect to gnu.org | Resolved by the owner's decision: gnu.org not asked from CI, every other link still checked |
 | [B-099](#b-099) | Linux integrated player: a replaced OpenGL context freed libmpv's objects in the new one and lost the picture | Fixed on the branch (physical Linux) |
 | [B-100](#b-100) | Linux fallback player: the mini-player's video has square corners | Fixed (container and VM; physical pending) |
 | [B-101](#b-101) | Once, a closed Reflux stayed running without a window | Open (unattributed; not reproduced) |
 | [B-102](#b-102) | Linux: no logo on the dock or in the file manager until `install-desktop-entry` had run | Fixed on the branch (Reflux keeps its own entry; the owner's choice) |
-| [B-103](#b-103) | Linux: launching Reflux again opens a second Reflux | Fixed in source (automated); not seen on a screen |
+| [B-103](#b-103) | Linux: launching Reflux again opens a second Reflux | Fixed; Windows seen; Linux pending; review M1, M2 open |
 | [B-104](#b-104) | Linux integrated player: `vaapi-copy` opens the first render node (the NVIDIA GPU on the Ubuntu laptop), so decoding wakes NVIDIA | Fixed in source (automated; hybrid laptop pending) |
 | [B-105](#b-105) | `LocalFolderSourceTest` waited a fixed 300 ms for the folder watcher (Windows CI test race) | Fixed (test only; hosted CI passed on `54c21a4`) |
 | [B-106](#b-106) | `AppState`'s start-up coroutines can touch members not yet initialised; seen as `VisualSystemTest`'s `UncaughtExceptionsBeforeTest` | Fixed (2026-11-30) |
@@ -3306,7 +3311,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-080](#b-080) | A live-server test's remux case can be unconfirmed (local only) | Fixed (test; live server) |
 | [B-079](#b-079) | The Linux CI job no longer fits its 60-minute limit | Fixed: Linux's limit 75 min (the owner's decision); parallel JVMs tried and reverted; the UI tests in jobs of their own (2026-11-30) |
 | [B-078](#b-078) | Three real-window tests expected the interface before Phase 2 (tests only) | Fixed before Beta 2's release |
-| [B-077](#b-077) | `MpvEngineTest`'s credentials-log test can race its log thread (test only) | Open (Beta 3) |
+| [B-077](#b-077) | `MpvEngineTest`'s credentials-log test can race its log thread (test only) | Fixed (test) |
 | [B-076](#b-076) | A remote's Right lost on Downloads just after the list changes (CI, Linux) | Fixed before Beta 2's release (the owner's scoped fix) |
 | [B-075](#b-075) | Store "What's new" included category headings (release tooling) | Fixed in Phase 4 |
 | [F-003](#f-003) | Video-synchronised haptics | Deferred: a future version, **no release assigned**; needs its own research, hardware validation, design and plan first |

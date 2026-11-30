@@ -866,9 +866,16 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | `MiniPlayerBackingWindowTest` (B2-007) | The same | Before the fix: 60 at worst in 224 looks; after: 0 in 224. Two earlier readings of the probe were wrong (points outside the dock; the second display's coordinates) and are not counted |
 | `MiniPlayerWindowTest`, `EmbeddedPlaybackTest`, `PlayerChromeResizeTest`, `DesktopShellTest` with the fix | The same | Passed; `FirstRunTest` failed again as above |
 | Second launch, taskbar name, close cycles (B-103, B2-001, B-101) | Physical Windows 11, the packaged build, not published | 10 of 10; "Reflux - 1 running window" from a fresh folder; 50 of 50 |
-| Focus suites, `2b5e48a` | Windows 11, the UI harness | 62 of 62, twice; the third stopped for the window tests. Five on the final code: to be run |
+| Focus suites, `2b5e48a` | Windows 11, the UI harness | 62 of 62, twice; the third stopped for the window tests. Five on the final code: above |
+| **Hosted CI 46479833689, `0ea72e5`, attempt 1** (the last commit that changes code) | GitHub | **Green, every job.** UI tests executed, 617 of 617 in 79 classes (shards 18.7, 27.4, 28.1, 23.4 min); Linux window tests passed (Xvfb, 8 min); Check (windows-2025) 54 min. Rehearsal 46479833625 passed |
+| **Full check, `efd152a`** (`check --rerun-tasks`, 2026-12-01) | Windows 11; no window tests | **1,798 tests, 0 failed, 41 skipped**; 160 of 160 tasks executed, none cached; 29 min |
+| **Focus suites, `efd152a`, five times** (8 classes) | Windows 11, the UI harness | **62 of 62, five times** |
+| Group B's walks as corrected, `efd152a`, 2026-12-01 | `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`, **emulators**, clean data | Home entered 60 of 60 (another page reached is checked); 129 of 129 cards whole; text, PIN and Start pass. `PhaseTwoWalk`, `PhaseThreeWalk` pass on these and `Reflux_Phone` (another device's are skipped) |
+| B-096's walks as corrected | **Emulators** | 6 of 6 fingers (`Reflux_Tablet`, `Reflux_Phone`); 3 of 6 on `Reflux_Tablet7`, the rest under the keyboard and not said to be in sight. TalkBack (`Reflux_Tablet`): 0 wrong |
+| `Reflux_Tablet7`, first start | Windows 11 | The emulator's own crash in `nvoglv64.dll` (host GPU) at boot: no result; run again with the default renderer |
+| `EmbeddedPlaybackTest` (B-090), 2026-12-01, `efd152a` | Ubuntu 26.04 **VM**, GNOME on Wayland (XWayland) | **4 of 4 valid runs passed; 26 void.** The VM froze (soft lockups 63 to 477 s), logind was killed by its watchdog and the login screen took the display (tracker B-090). **The VM session walk was not made** |
 | The same check again | Windows 11 | **Stopped, not a result:** the owner's game was running |
 | `PhaseTwoWalk`, `PhaseThreeWalk` on `6363c95` | Nothing Phone (2a), Android 17, **physical**, debug build beside the store app, clean data | 14: 9 passed, 5 skipped (not a phone's) |
 | `EmbeddedPlaybackTest`, B-096 rows above | | Read with the review's limits (tracker B-090, B-096) |
 
-**Not run (but for that phone):** any physical device, controller, touchpad or remote in a hand; TalkBack on a device (an emulator: above); anyone's ear or eye on sounds and motion; Windows and VM window tests; packaged builds.
+**Not run:** a controller, touchpad or remote in a hand; the Pad 7 and Fire TV for Phase 2's rows; TalkBack on a device; anyone's ear or eye on sounds and motion; the Windows window suite in full after B2-007's change (`0ea72e5`; four classes and `FirstRunTest` were); the VM session walk (above); 100% display scale; loaded runs (Phase 3's).

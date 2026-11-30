@@ -11,21 +11,21 @@ The owner's personal Beta 3 issues, entered on 2026-11-29 (Phase 0) from the own
 | ID | Title | Group, phase | Priority | Status at Phase 0 |
 | --- | --- | --- | --- | --- |
 | [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; taskbar name read on a fresh folder; the owner's look open |
-| [B2-002](#b2-002) | Ubuntu VirtualBox playback audio is unreliable | A, Phase 1 | High | Not Started |
+| [B2-002](#b2-002) | Ubuntu VirtualBox playback audio is unreliable | A, Phase 1 | High | Not Reproduced (VM) |
 | [B2-003](#b2-003) | CachyOS video is blurry and the player controls appear in a detached translucent layer | A, Phase 1 | High | Implemented in source for the reported machine; acceptance open |
-| [B2-004](#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | A, Phase 1 | High | Not Started |
-| [B2-005](#b2-005) | Ubuntu mini-player video does not consistently clip to rounded corners | A, Phase 1 | Medium | Implemented in source for the integrated renderer; the fallback is known open (B-100) |
-| [B2-006](#b2-006) | Ubuntu player tooltips appear behind the video | A, Phase 1 | Low | Not Started |
+| [B2-004](#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | A, Phase 1 | High | Fixed in source (automated, live, emulators); devices pending |
+| [B2-005](#b2-005) | Ubuntu mini-player video does not consistently clip to rounded corners | A, Phase 1 | Medium | Fixed in source (container, VM; B-100 fixed); physical Linux pending |
+| [B2-006](#b2-006) | Ubuntu player tooltips appear behind the video | A, Phase 1 | Low | Fixed in source (container, VM); physical Linux pending |
 | [B2-007](#b2-007) | Windows mini-player background corners clip inconsistently while scrolling | C, Phase 3 | Medium | Fixed; measured at 125% and 150%; the owner's look open |
-| [B2-008](#b2-008) | SQLite snapshot write conflicts during library refresh | A, Phase 1 | High | Not Started; confirmed to occur on Windows as well |
+| [B2-008](#b2-008) | SQLite snapshot write conflicts during library refresh | A, Phase 1 | High | Fixed in source; devices pending |
 | [B2-009](#b2-009) | Controller Sources/Menu button toggles the sidebar | B, Phase 2 | Medium | Implemented in source; automated; physical acceptance open |
 | [B2-010](#b2-010) | Quick View takes 5–6 seconds for large TV series | C, Phase 3 | Medium | Measured on the Pad 7; Fire TV open |
 | [B2-011](#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | C, Phase 3 | Low | Implemented in source (B-083, B-102); the Ubuntu dock icon has not been looked at |
 | [B2-012](#b2-012) | Android playback sometimes appears tiny with black bars on all four sides | A, Phase 1 | Medium | Blocked on evidence |
-| [B2-013](#b2-013) | Complete Xbox-style on-screen keyboard redesign | B, Phase 2 | High | Open by the owner's word |
-| [B2-014](#b2-014) | Dedicated compact PIN keypad | B, Phase 2 | Medium | Open by the owner's word |
-| [B2-015](#b2-015) | Desktop trackpad scrolling lacks natural momentum | B, Phase 2 | Medium | Not Started |
-| [B2-016](#b2-016) | Jellyfin incorrectly reported as disconnected during application startup | A, Phase 1 | High | Not Started |
+| [B2-013](#b2-013) | Complete Xbox-style on-screen keyboard redesign | B, Phase 2 | High | Fixed in source; automated; emulators; the owner's acceptance open |
+| [B2-014](#b2-014) | Dedicated compact PIN keypad | B, Phase 2 | Medium | Fixed in source; automated; emulators; the owner's acceptance open |
+| [B2-015](#b2-015) | Desktop trackpad scrolling lacks natural momentum | B, Phase 2 | Medium | Investigating; no change without a physical recording |
+| [B2-016](#b2-016) | Jellyfin incorrectly reported as disconnected during application startup | A, Phase 1 | High | Fixed in source; devices pending |
 | [B2-017](#b2-017) | Controller scrolling cuts off media card labels | B, Phase 2 | Medium | Fixed in source; automated; emulators; physical acceptance open |
 | [B2-018](#b2-018) | Home cannot reliably receive focus from the sidebar | B, Phase 2 | Medium | Fixed in source; automated; emulators; physical acceptance open |
 | [B2-019](#b2-019) | Continue Watching thumbnail scaling is inconsistent with episode metadata | B, Phase 2 | Medium | Fixed in source; automated; emulators; physical acceptance open |
@@ -841,7 +841,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 2, 2026-11-30).** **Status:** Fixed before this phase; not yet walked. Nothing changed but that the sidebar's size is now one motion with the page (F-008) and is heard (F-007). `SidebarCollapseTest`, `QuickViewUiTest` green. OD-3 (rails, televisions) unanswered: today's decision stands. No person has pressed the button. Emulator (2026-11-30, `startShrinksTheSidebarOrOpensSources`): passed on `Reflux_Tablet` (a sidebar; the same element keeps focus through six presses), `Reflux_Tablet7` and `Reflux_TV` (a rail: Sources, and B back; a television's B goes to the navigation first). Physical: Pending. Packaged: Not run. Released: No.
+**Work record (Phase 2, 2026-11-30).** **Status:** Fixed before this phase; not yet walked. Nothing changed but that the sidebar's size is now one motion with the page (F-008) and is heard (F-007). `SidebarCollapseTest`, `QuickViewUiTest` green. OD-3 (rails, televisions) unanswered: today's decision stands. No person has pressed the button. Emulator (2026-11-30, `startShrinksTheSidebarOrOpensSources`): passed on `Reflux_Tablet` (a sidebar; the same element keeps focus through six presses), `Reflux_Tablet7` and `Reflux_TV` (a rail: Sources, and B back; a television's B goes to the navigation first). Again on `efd152a` (2026-12-01): passed on the three emulators. Physical: Pending. Packaged: Not run. Released: No.
 
 <a id="b2-013"></a>
 
@@ -929,7 +929,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source; the owner's look pending (OD-4 unanswered, no reference). Gaps found: Space a small key at the right, Enter called Done, erasing in two places, a row of hints under the keys. **Change** `3ff8f6c`, `8e60318`: an Xbox keyboard's order, buttons on the keys, Down to the key beneath (average 3.9 presses between keys, worst 8). Left-stick Shift, LT symbols, Space, Backspace, Enter, results in sight, no second field: `TypingWalkTest` on desk, television, tablet and phone screens (in the harness; no remote's walk). Renders looked at by the implementer. Emulator (2026-11-30): `aControllerWritesAWholeText` passed twice on `Reflux_TV`, `Reflux_Tablet` and `Reflux_Tablet7`; `aRemoteTypesOnTheControllersGrid` 5 of 5 on `Reflux_TV`. Physical: Pending. Packaged: Not run. Released: No.
+**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source; the owner's look pending (OD-4 unanswered, no reference). Gaps found: Space a small key at the right, Enter called Done, erasing in two places, a row of hints under the keys. **Change** `3ff8f6c`, `8e60318`: an Xbox keyboard's order, buttons on the keys, Down to the key beneath (average 3.9 presses between keys, worst 8). Left-stick Shift, LT symbols, Space, Backspace, Enter, results in sight, no second field: `TypingWalkTest` on desk, television, tablet and phone screens (in the harness; no remote's walk). Renders looked at by the implementer. Emulator (2026-11-30): `aControllerWritesAWholeText` passed twice on `Reflux_TV`, `Reflux_Tablet` and `Reflux_Tablet7`; `aRemoteTypesOnTheControllersGrid` 5 of 5 on `Reflux_TV`. Again on `efd152a` (2026-12-01): passed on the three emulators. **The owner's acceptance: not given.** Physical: Pending. Packaged: Not run. Released: No.
 
 <a id="b2-014"></a>
 
@@ -1001,7 +1001,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source; the owner's look pending. The pad is as it was in size and focus, its buttons on its keys, Close named beneath; a first mouse press no longer moves the keys from under itself. Controller, mouse, touch and typing: `TypingWalkTest.aPinByEachInput` (harness). Security untouched. Emulator (2026-11-30): `aControllerEntersAPin` passed on `Reflux_TV`, `Reflux_Tablet` (twice each) and `Reflux_Tablet7` (once). Physical: Pending. Packaged: Not run. Released: No.
+**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source; the owner's look pending. The pad is as it was in size and focus, its buttons on its keys, Close named beneath; a first mouse press no longer moves the keys from under itself. Controller, mouse, touch and typing: `TypingWalkTest.aPinByEachInput` (harness). Security untouched. Emulator (2026-11-30): `aControllerEntersAPin` passed on `Reflux_TV`, `Reflux_Tablet` (twice each) and `Reflux_Tablet7` (once). Again on `efd152a` (2026-12-01): passed on the three emulators. **The owner's acceptance: not given.** Physical: Pending. Packaged: Not run. Released: No.
 
 <a id="b2-015"></a>
 
@@ -1151,7 +1151,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source. **Cause:** what focus brings into view was the poster; the words are outside it. 126 of 267 focused cards were not whole (Home and Movies, five sizes, large text, television; down and up). **Fix** `b57c0fc`, `8e60318`: whatever in a card asks to be brought into view, all of it is, a poster's card with its lift (a wide card's lift and ring are not: P8). After: 0 of 298, and on emulators (`Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`; a remote and a controller) 129 of 129 whole, the pictures looked at. **They showed one thing more:** going up with a controller on a television, its hints covered the card's top (7 of 81 in the harness once it looked there); focus now stops beneath them. Nothing already in sight is scrolled (a loose bound). `CardFocusTest`. Emulator: see VERIFICATION.md, Beta 3 Phase 2. Physical: Pending. Packaged: Not run. Released: No.
+**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source. **Cause:** what focus brings into view was the poster; the words are outside it. 126 of 267 focused cards were not whole (Home and Movies, five sizes, large text, television; down and up). **Fix** `b57c0fc`, `8e60318`: whatever in a card asks to be brought into view, all of it is, a poster's card with its lift (a wide card's lift and ring are not: P8). After: 0 of 298, and on emulators (`Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`; a remote and a controller) 129 of 129 whole, the pictures looked at. **They showed one thing more:** going up with a controller on a television, its hints covered the card's top (7 of 81 in the harness once it looked there); focus now stops beneath them. Nothing already in sight is scrolled (a loose bound). `CardFocusTest`. Emulator: see VERIFICATION.md, Beta 3 Phase 2. Again on `efd152a` (2026-12-01): passed on the three emulators. Physical: Pending. Packaged: Not run. Released: No.
 
 <a id="b2-018"></a>
 
@@ -1226,7 +1226,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source. **Reproduced:** 7 of 18 cells of display rate by read time failed, and 9 of 15 places left were not found again. **Causes:** the wait for Home's start was counted in frames (1.5 s at 60 Hz, 0.6 s at 144, 0.4 s at 240); and Continue Watching, See all and the featured title's buttons were not come back to. **Fix** `b57c0fc`, `8e60318`, `6b3629b`: time, up to ten seconds, ended by the viewer's next move in another direction, another page, a panel or another hand; a page scrolled from its start is entered where it is. After: all cells, all places, 100 of 100 entries (`HomeEntryMatrixTest`). Controls: without the cancel a viewer is pulled in; without entering as it is, never in. Not run: television, stick, remote in the matrix. Emulator (2026-11-30): `homeIsEnteredFromItsNavigationEveryTime` 60 of 60 entries, a remote and a controller, three emulators. Physical: Pending. Packaged: Not run. Released: No.
+**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source. **Reproduced:** 7 of 18 cells of display rate by read time failed, and 9 of 15 places left were not found again. **Causes:** the wait for Home's start was counted in frames (1.5 s at 60 Hz, 0.6 s at 144, 0.4 s at 240); and Continue Watching, See all and the featured title's buttons were not come back to. **Fix** `b57c0fc`, `8e60318`, `6b3629b`: time, up to ten seconds, ended by the viewer's next move in another direction, another page, a panel or another hand; a page scrolled from its start is entered where it is. After: all cells, all places, 100 of 100 entries (`HomeEntryMatrixTest`). Controls: without the cancel a viewer is pulled in; without entering as it is, never in. Not run: television, stick, remote in the matrix. Emulator (2026-11-30): `homeIsEnteredFromItsNavigationEveryTime` 60 of 60 entries, a remote and a controller, three emulators. Again on `efd152a` (2026-12-01): passed on the three emulators. Physical: Pending. Packaged: Not run. Released: No.
 
 <a id="b2-019"></a>
 
@@ -1300,7 +1300,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source. **Cause:** the picture scaled with its ring and the words beneath were apart from it. **Fix** `b57c0fc`: a Continue Watching card is one thing to focus, its ring round all of it, lifted as one; followed frame by frame by focus and by hover (`CardFocusTest`), and looked at in a render. Emulator (2026-11-30): the pictures of `aFocusedCardIsWhole` looked at on three emulators. Physical: Pending. Packaged: Not run. Released: No.
+**Work record (Phase 2, 2026-11-30).** **Status:** Fixed in source. **Cause:** the picture scaled with its ring and the words beneath were apart from it. **Fix** `b57c0fc`: a Continue Watching card is one thing to focus, its ring round all of it, lifted as one; followed frame by frame by focus and by hover (`CardFocusTest`), and looked at in a render. Emulator (2026-11-30): the pictures of `aFocusedCardIsWhole` looked at on three emulators. Again on `efd152a` (2026-12-01): passed on the three emulators. Physical: Pending. Packaged: Not run. Released: No.
 
 ## Group C: visual quality, performance, desktop integration and test reliability (Phase 3)
 

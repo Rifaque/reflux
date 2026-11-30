@@ -46,7 +46,7 @@ None is pulled in without the owner's explicit authorisation. A phase that meets
 | 0 | Preparation and planning (documents only) | Done when PHASE-STATUS.md says so |
 | 1 | **Group A**: reliability, connectivity, playback, data integrity | The owner reviews Phase 0 and gives the Phase 1 prompt |
 | 2 | **Group B**: controller, keyboard, focus, navigation, accessibility | Phase 1's exit gate met, and the owner's Phase 2 prompt |
-| 3 | **Group C**: visual quality, performance, desktop integration, test reliability | Phase 2's exit gate met, and the owner's Phase 3 prompt |
+| 3 | **Group C**: visual quality, performance, desktop integration, test reliability | Phase 2's exit gate met, and the owner's Phase 3 prompt. (Some was done before that gate on the owner's earlier words, then stopped: [status](PHASE-STATUS.md)) |
 | 4 | Complete verification, regression, release readiness | Phase 3's exit gate met, and the owner's Phase 4 prompt |
 
 Strictly sequential. Within each remediation phase the same five steps, in order, per issue: research and investigation; deep reasoning and solution selection; implementation; autonomous acceptance testing; regression testing and phase closure. They are never merged into one coding exercise. No phase starts itself.
