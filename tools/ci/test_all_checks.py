@@ -16,7 +16,7 @@ class AllChecksTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.text = WORKFLOW.read_text(encoding="utf-8")
-        starts = [(m.group(1), m.start()) for m in re.finditer(r"^  ([a-z][a-z-]*):\n", cls.text[cls.text.index("\njobs:\n") :], re.M)]
+        starts = [(m.group(1), m.start()) for m in re.finditer(r"^  ([A-Za-z_][\w-]*):\n", cls.text[cls.text.index("\njobs:\n") :], re.M)]
         body = cls.text[cls.text.index("\njobs:\n") :]
         cls.jobs = {name: body[start : starts[i + 1][1] if i + 1 < len(starts) else None] for i, (name, start) in enumerate(starts)}
         cls.last = cls.jobs["all-checks"]

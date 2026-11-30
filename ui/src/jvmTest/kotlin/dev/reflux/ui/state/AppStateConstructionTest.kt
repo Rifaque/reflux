@@ -59,12 +59,12 @@ class AppStateConstructionTest {
     @Test
     fun manyConstructionsUnderLoadLoseNothing() {
         val world = chosen()
-        var busy = true
-        val load = List(Runtime.getRuntime().availableProcessors()) { thread(isDaemon = true) { while (busy) Thread.onSpinWait() } }
+        val busy = java.util.concurrent.atomic.AtomicBoolean(true)
+        val load = List(Runtime.getRuntime().availableProcessors()) { thread(isDaemon = true) { while (busy.get()) Thread.onSpinWait() } }
         try {
             repeat(400) { made(world, Dispatchers.Default, Dispatchers.IO) }
         } finally {
-            busy = false
+            busy.set(false)
             load.forEach { it.join() }
         }
         assertEquals(emptyMap(), escaped.groupingBy { it.toString().take(120) }.eachCount())
