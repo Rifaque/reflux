@@ -3136,10 +3136,11 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Bug (to be told apart) · **Priority:** Medium (a process left behind) · **Platforms:** Linux (the packaged build, XWayland on Hyprland)
 - **How found:** the owner's final CachyOS session (2026-11-25), the dock walk: two instances launched from the desktop entry, both windows closed by the compositor (`hl.dsp.window.close`). The second instance exited; the first (started 4 s earlier) stayed: no window, 70 threads (the AWT event and shutdown threads among them, `reflux-stream` in `accept`, a `cuda…` thread from the start-up decoding probe), every thread sleeping. It did not answer a JVM attach (`jstack`: no response) and ignored SIGTERM; it was ended with SIGKILL. Its SIGQUIT thread dump went to a pipe that kept only the last lines, so it was lost.
-- **Phase:** Beta 3 · **Status:** Open (not reproduced: 1 of 2 tries; the same walk again, both exited; and every other close in the session exited) · **Last updated:** 2026-11-25
+- **Phase:** Beta 3 · **Status:** Open (not reproduced: 1 of 2 tries; the same walk again, both exited; and every other close in the session exited) · **Last updated:** 2026-11-30
 - **Known:** the exit path (`leave` → `finishPlayback` → `exitApplication`, `exitProcessOnExit`) is unchanged from `main`; no playback had run in that instance. A process that keeps its AWT threads, refuses an attach and ignores SIGTERM looks stuck inside the JVM's shutdown (a shutdown hook or a native call). **Not known:** which; whether `main` does it too.
 - **Next:** repeat two-instance launch and close with output to a file, and take `kill -QUIT` the moment one lingers.
 - **Ubuntu (2026-11-26):** not reproduced: the packaged archive, four rounds of two instances closed through the window manager (`wmctrl -c`) on GNOME, **8 of 8 processes exited within 2 s**. Still open (unattributed). [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md)
+- **Beta 3 Phase 3 (2026-11-30), physical Windows 11, packaged build:** 50 of 50 starts and closes ended (667 to 869 ms, median 765), without playback. Linux, where it was seen, and with playback: pending. A Reflux that lingers no longer keeps another from opening (B-103).
 
 <a id="b-102"></a>
 ### B-102: Linux: Reflux's logo missing on the dock and in the file manager until `install-desktop-entry` was run
@@ -3160,12 +3161,13 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Behaviour (for the owner) · **Priority:** Low · **Platforms:** Linux (seen); not checked elsewhere
 - **How found:** the dock walk (2026-11-25): a second launch from the desktop entry started a second process with its own window (the dock counted "2"), rather than bringing the first forward. Reflux has no single-instance handling (none in the code, on `main` either).
-- **Phase:** Beta 3 · **Status:** Fixed in source (automated); not seen on a screen · **Last updated:** 2026-11-30
+- **Phase:** Beta 3 · **Status:** Fixed; Windows seen; Linux pending · **Last updated:** 2026-11-30
 - **Ubuntu (2026-11-26):** the same on GNOME: a second launch opened a second Reflux. Unchanged (the owner's decision).
 - **The owner's decision (2026-11-30, OD-2):** "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance."
 - **Fix:** `SingleInstance` (`desktop/app`), asked in `main` before the library is opened. The first Reflux for a data folder holds a lock on `instance.lock` (the system lets go of it when the process ends, however it ends) and listens on the loopback address, on a port and with a secret it writes beside it (owner-only where the system has permissions). A second asks it forward and ends. One that is closing is waited for; one that holds the lock and does not answer for 10 s (B-101) does not keep Reflux from opening; a folder that takes no lock opens as before; each of the last two is written to the log. Another data folder is another Reflux. On Windows the one just launched lets the first come forward (`AllowSetForegroundWindow`).
 - **Tests:** `SingleInstanceTest` 11 of 11 (Windows 11): three launches in turn, one before the first has a window, twelve at once, closing, not answering, a note left from before or that makes no sense, a stranger without the secret, a killed process.
 - **Pending:** a window coming forward on a screen (Windows and Linux: a Wayland compositor may only mark it as wanting attention), and the packaged build.
+- **On a screen (2026-11-30, physical Windows 11, the packaged build, a data folder of its own):** 10 of 10 second launches, the first minimised or behind another application: the second ended in 0.33 to 0.45 s, the first came forward, one window. After closing, a launch opens; one launched while the other closes waits and opens. Linux pending.
 
 <a id="b-104"></a>
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
@@ -3243,6 +3245,16 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Evidence (source):** `inert` takes the page's semantics away, not its focus, so the toolkit's search finds the sidebar or the page behind. Before Phase 2 the page's own start took it, also behind; only where it lands changed (`107f18b`).
 - **Candidate, not implemented:** a focus group with an exit trap, and the first move to the panel's own first control.
 
+<a id="b-110"></a>
+### B-110: `FirstRunTest` fails on a machine whose online lookups find its films (real-window test)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** physical Windows 11 (window tests); not hosted Linux, where it passes
+- **Components:** `desktop/app` test `FirstRunTest.launchWithoutTheFolder` (line 109)
+- **How found:** the Windows window tests of 2026-11-30, 2 of 2 runs, the same message.
+- **Phase:** found in Beta 3 Phase 3; not in its scope · **Status:** Open (reported, not fixed) · **Last updated:** 2026-11-30
+- **Evidence:** it waits for a node that says exactly "Not connected"; Home's featured film then said "Not connected  ·  2021  ·  1h 22m  ·  ★ 6.5" with a plot: a film the test made ("Night Drive") had been looked up on the internet. **Likely cause, not proven by a run with lookups off:** with nothing found the words stand alone. What Reflux showed is right.
+- **To do:** turn online lookups off in the test's library, as a test that must not depend on the internet.
+
 <a id="f-006"></a>
 <a id="f-007"></a>
 <a id="f-008"></a>
@@ -3286,6 +3298,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-107](#b-107) | `SilentSourceTest` failed once in CI's window tests | Open (intermittent; not reproduced) |
 | [B-108](#b-108) | Linux: with the sound server away, libmpv can take the card through `sndio` (VM) | Investigating |
 | [B-109](#b-109) | With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it (read, not run) | Investigating |
+| [B-110](#b-110) | `FirstRunTest` fails where online lookups find its films (window test) | Open (reported) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |

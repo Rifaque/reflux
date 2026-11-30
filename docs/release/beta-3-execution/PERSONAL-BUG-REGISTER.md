@@ -10,16 +10,16 @@ The owner's personal Beta 3 issues, entered on 2026-11-29 (Phase 0) from the own
 
 | ID | Title | Group, phase | Priority | Status at Phase 0 |
 | --- | --- | --- | --- | --- |
-| [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; packaged build read; taskbar not seen |
+| [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; taskbar name read on a fresh folder; the owner's look open |
 | [B2-002](#b2-002) | Ubuntu VirtualBox playback audio is unreliable | A, Phase 1 | High | Not Started |
 | [B2-003](#b2-003) | CachyOS video is blurry and the player controls appear in a detached translucent layer | A, Phase 1 | High | Implemented in source for the reported machine; acceptance open |
 | [B2-004](#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | A, Phase 1 | High | Not Started |
 | [B2-005](#b2-005) | Ubuntu mini-player video does not consistently clip to rounded corners | A, Phase 1 | Medium | Implemented in source for the integrated renderer; the fallback is known open (B-100) |
 | [B2-006](#b2-006) | Ubuntu player tooltips appear behind the video | A, Phase 1 | Low | Not Started |
-| [B2-007](#b2-007) | Windows mini-player background corners clip inconsistently while scrolling | C, Phase 3 | Medium | Not Started |
+| [B2-007](#b2-007) | Windows mini-player background corners clip inconsistently while scrolling | C, Phase 3 | Medium | Fixed; measured at 125% and 150%; the owner's look open |
 | [B2-008](#b2-008) | SQLite snapshot write conflicts during library refresh | A, Phase 1 | High | Not Started; confirmed to occur on Windows as well |
 | [B2-009](#b2-009) | Controller Sources/Menu button toggles the sidebar | B, Phase 2 | Medium | Implemented in source; automated; physical acceptance open |
-| [B2-010](#b2-010) | Quick View takes 5–6 seconds for large TV series | C, Phase 3 | Medium | Implemented in source (B-082); device acceptance open |
+| [B2-010](#b2-010) | Quick View takes 5–6 seconds for large TV series | C, Phase 3 | Medium | Measured on the Pad 7; Fire TV open |
 | [B2-011](#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | C, Phase 3 | Low | Implemented in source (B-083, B-102); the Ubuntu dock icon has not been looked at |
 | [B2-012](#b2-012) | Android playback sometimes appears tiny with black bars on all four sides | A, Phase 1 | Medium | Blocked on evidence |
 | [B2-013](#b2-013) | Complete Xbox-style on-screen keyboard redesign | B, Phase 2 | High | Open by the owner's word |
@@ -1381,7 +1381,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record (Phase 3, 2026-11-30).** **Status:** Fixed; built (2026-11-30, Windows 11, `packageDesktopArchive`, not launched: the executable's FileDescription and ProductName are `Reflux`); **the taskbar not seen.** The packaged description, which jpackage writes as the executable's FileDescription, is `Reflux`; `packageDesktopArchive` reads it from the executable it packs and fails otherwise (the reading finds the old sentence in an executable built before). It is every package's description, not only Windows'. No AppUserModelID was set. Pending: the taskbar (label, hover, jump list, pinned), a development run. Released: No.
+**Work record (Phase 3, 2026-11-30).** **Status:** Fixed; built (2026-11-30, Windows 11, `packageDesktopArchive`, not launched: the executable's FileDescription and ProductName are `Reflux`); **the taskbar's name read (2026-11-30, physical Windows 11, through UI Automation): from a folder Reflux had never run in, "Reflux - 1 running window".** From the build folder the old sentence was still shown: Windows keeps the name it once read for a path (MuiCache, read and not changed), so an installation that stays at its path, and a pinned shortcut to it, keep the old name until Windows reads it again. The packaged description, which jpackage writes as the executable's FileDescription, is `Reflux`; `packageDesktopArchive` reads it from the executable it packs and fails otherwise (the reading finds the old sentence in an executable built before). It is every package's description, not only Windows'. No AppUserModelID was set. Pending: the owner's look (hover, jump list, pinned), a development run (`java.exe`, unchanged). Released: No.
 
 <a id="b2-007"></a>
 
@@ -1450,7 +1450,7 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 3 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 3, 2026-11-30).** **Status:** Fixed; physical Windows at two scales; a third scale and the owner's look pending. **Cause, the surface named:** the corners cut from the native picture show what its holder paints, one fixed colour (`DockGlass`, the glass over an empty page); the dock round it was glass, so over a bright page it lightened and the four corners stood out dark. It follows what is scrolled behind, not the scrolling: the same moving and at rest. Not the one-pixel region. **Reproduced and measured** (`MiniPlayerBackingWindowTest`, 224 looks: 40 bright and dark posters scrolled beneath, moving and at rest, two window sizes, the 125% and the 150% display): a corner was as much as **60** (of 255) from the dock beside it. **Compared:** painting the holder from what is behind (it cannot be seen there), the region's timing (not the fault), a flat backing. **Fix:** where the picture is the platform's own window (`Platform.flatDock`, Windows) the dock is that flat colour too, one value for both (`DockFlat`). **After: 0 in 224.** The unchanged code fails the test (60), the changed passes. Linux, Android and closing untouched. **It changes the look:** the Windows dock is no longer see-through: the owner's to judge. `MiniPlayerWindowTest`, `EmbeddedPlaybackTest`, `PlayerChromeResizeTest`, `DesktopShellTest` passed with it. **Not measured:** 100% scale (the display settings were not changed).
 
 <a id="b2-010"></a>
 
