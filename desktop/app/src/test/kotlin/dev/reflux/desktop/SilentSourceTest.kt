@@ -120,7 +120,8 @@ class SilentSourceTest {
         stall(world)
         advanceTimeBy(30_000)
         runCurrent()
-        assertNotNull(world.app.playback?.error)
+        // What the engine was doing, should this fail again (B-107: its clock is the wall's, the wait's is the test's).
+        assertNotNull(world.app.playback?.error, "no failure after 30 s of waiting; the engine: ${world.player.state.value}, connections ${server.connections}, requests ${server.requests}")
 
         val requests = server.requests
         server.resume()
