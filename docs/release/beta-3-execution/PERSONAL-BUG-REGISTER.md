@@ -1525,7 +1525,15 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
-**Work record.** *(Phase 3 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+**Work record (Phase 3, 2026-11-30).** **Status:** Measured on the Pad 7; Fire TV pending. No change. **Method:** `QuickViewTimingOnDeviceTest` (opt-in, `-e quickViewTiming true`): a generated library of one show, 171 episodes in 8 seasons, no artwork, no lookups, the debug build of `2b5e48a` (`0.9.0-beta.2`, versionCode 90032) as `dev.rsxdevelops.reflux.qvtest.debug`; from `openQuickView` to its pane being in the accessibility tree, looked for without pause, a look costing 28 to 85 ms (medians of the runs), so the times are upper bounds by about one look. **Cold** is the first opening of a fresh process, three seconds after Shows came, not the start of the application.
+
+| Physical Pad 7, HyperOS, Android 16 | n | min | median | 90th | max |
+| --- | --- | --- | --- | --- | --- |
+| Cold | 10 | 172 | 192 | 228 | 264 ms |
+| Warm | 100 | 84 | 117 | 140 | 161 ms |
+| `showOutline` alone | 100 | 5 | 5 | 15 | 45 ms |
+
+By the side of B-082's physical Linux (cold 202, warm 81 to 84 ms, an 80 ms poll). **Not measured:** a real library with artwork, other work going on, a release build, Fire TV. The test build was removed; the beta and the debug build on the Pad had the same versions and install times before and after.
 
 <a id="b2-011"></a>
 

@@ -859,6 +859,8 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | **Hosted CI 46441429932, `6363c95`, attempt 1** | GitHub | **Green, every job**, the UI tests executed for the third time (shards 25.1, 24.0, 28.6, 30.2 min); Linux window tests passed; Check (windows-2025) 56 min. Rehearsal 46441429941 passed |
 | **Hosted CI 46452552559, `0b05e34`, attempt 1** (Phase 3's first changes: B-044, B-077, B-089, B2-001) | GitHub | **Green, every job.** UI tests executed, 617 of 617, each once (shards 21.1, 23.8, 36.3, 24.5 min); `:playback:mpv:test` executed on Linux; Linux window tests passed; Check (windows-2025) 50 min |
 | Release rehearsal 46452552652, `0b05e34` | GitHub | Attempt 1 **failed** in the Linux archive, before anything was packed: Maven Central answered 429 for `gradle-plugin-internal-jdk-version-probe-1.12.1.jar`. Attempt 2, its failed jobs only: **passed** |
+| Quick View, 171 episodes (B2-010) | Xiaomi Pad 7, HyperOS, Android 16, **physical**, an isolated debug build, removed afterwards | 10 cold: 172 to 264 ms, median 192. 100 warm: 84 to 161 ms, median 117 (upper bounds; the register says how). The installed beta and debug build unchanged |
+| `SingleInstanceTest` (B-103) | Windows 11, no window | 11 of 11 |
 | The same check again | Windows 11 | **Stopped, not a result:** the owner's game was running |
 | `PhaseTwoWalk`, `PhaseThreeWalk` on `6363c95` | Nothing Phone (2a), Android 17, **physical**, debug build beside the store app, clean data | 14: 9 passed, 5 skipped (not a phone's) |
 | `EmbeddedPlaybackTest`, B-096 rows above | | Read with the review's limits (tracker B-090, B-096) |

@@ -2886,12 +2886,13 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Performance · **Priority:** Medium · **Platforms:** all (shared UI); measured on the CachyOS laptop (physical Linux)
 - **Components:** `ui` (`QuickView.kt`, `state/Models.kt`), `library` (`Library.showOutline`)
 - **How found:** the owner's CachyOS audit brief (2026-11-24): Quick View took about 5 to 6 seconds on *The Vampire Diaries* (8 seasons) and *The Originals* (5 seasons). CACHY-003 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
-- **Phase:** the owner's CachyOS audit (authorised in the brief) · **Status:** Fixed · **Last updated:** 2026-11-24
+- **Phase:** the owner's CachyOS audit (authorised in the brief) · **Status:** Fixed · **Last updated:** 2026-11-30
 - **Cause (measured):** Quick View built the whole details page model: an entry (artwork, watch state, metadata, availability) for the show, every season and every episode, a card per episode, the cast and version choices, none of which it shows. About 1 ms an episode on a fast desktop; many times that on a tablet or a Fire TV.
 - **Fix:** `Library.showOutline` (seasons and episodes as plain items, with Next Up, an entry only for the show) and `quickViewModel`, which shares the show's facts and main-button label with the details page (`showSummary`).
 - **Measured (same method before and after):** the model, on a copy of the owner's library: 143–161 → 6–7 ms (171 episodes), 77–84 → 4–5 ms (92), 39–41 → 3 ms (42). In the real shell (pane shown, polled every 80 ms): cold 813 → 202 ms and warm 242 → 81–84 ms for *The Vampire Diaries*.
 - **Tests:** `QuickViewModelTest` (3, new: Quick View says exactly what the details page says, a started show included); `QuickViewUiTest` (6) and `DetailsFocusTest` (3) pass. Opt-in measurements: `QuickViewTimingTest`, `QuickViewWalkTest`.
 - **Outstanding:** timing on the Pad 7 and the Fire TV (no device attached in the session).
+- **Physical Xiaomi Pad 7 (2026-11-30):** see B2-010 in [the personal register](release/beta-3-execution/PERSONAL-BUG-REGISTER.md#b2-010): cold 192 ms, warm 117 ms (medians) for 171 episodes. Fire TV: pending.
 
 <a id="b-083"></a>
 ### B-083: On Linux the dock showed no Reflux icon: the window had no stable class and the archive no desktop entry
@@ -3159,8 +3160,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Behaviour (for the owner) · **Priority:** Low · **Platforms:** Linux (seen); not checked elsewhere
 - **How found:** the dock walk (2026-11-25): a second launch from the desktop entry started a second process with its own window (the dock counted "2"), rather than bringing the first forward. Reflux has no single-instance handling (none in the code, on `main` either).
-- **Phase:** Beta 3 · **Status:** Open (the owner's decision whether a second launch should focus the first) · **Last updated:** 2026-11-25
+- **Phase:** Beta 3 · **Status:** Fixed in source (automated); not seen on a screen · **Last updated:** 2026-11-30
 - **Ubuntu (2026-11-26):** the same on GNOME: a second launch opened a second Reflux. Unchanged (the owner's decision).
+- **The owner's decision (2026-11-30, OD-2):** "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance."
+- **Fix:** `SingleInstance` (`desktop/app`), asked in `main` before the library is opened. The first Reflux for a data folder holds a lock on `instance.lock` (the system lets go of it when the process ends, however it ends) and listens on the loopback address, on a port and with a secret it writes beside it (owner-only where the system has permissions). A second asks it forward and ends. One that is closing is waited for; one that holds the lock and does not answer for 10 s (B-101) does not keep Reflux from opening; a folder that takes no lock opens as before; each of the last two is written to the log. Another data folder is another Reflux. On Windows the one just launched lets the first come forward (`AllowSetForegroundWindow`).
+- **Tests:** `SingleInstanceTest` 11 of 11 (Windows 11): three launches in turn, one before the first has a window, twelve at once, closing, not answering, a note left from before or that makes no sense, a stranger without the secret, a killed process.
+- **Pending:** a window coming forward on a screen (Windows and Linux: a Wayland compositor may only mark it as wanting attention), and the packaged build.
 
 <a id="b-104"></a>
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
@@ -3274,7 +3279,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-100](#b-100) | Linux fallback player: the mini-player's video has square corners | Fixed (container and VM; physical pending) |
 | [B-101](#b-101) | Once, a closed Reflux stayed running without a window | Open (unattributed; not reproduced) |
 | [B-102](#b-102) | Linux: no logo on the dock or in the file manager until `install-desktop-entry` had run | Fixed on the branch (Reflux keeps its own entry; the owner's choice) |
-| [B-103](#b-103) | Linux: launching Reflux again opens a second Reflux | Open (the owner's decision) |
+| [B-103](#b-103) | Linux: launching Reflux again opens a second Reflux | Fixed in source (automated); not seen on a screen |
 | [B-104](#b-104) | Linux integrated player: `vaapi-copy` opens the first render node (the NVIDIA GPU on the Ubuntu laptop), so decoding wakes NVIDIA | Fixed in source (automated; hybrid laptop pending) |
 | [B-105](#b-105) | `LocalFolderSourceTest` waited a fixed 300 ms for the folder watcher (Windows CI test race) | Fixed (test only; hosted CI passed on `54c21a4`) |
 | [B-106](#b-106) | `AppState`'s start-up coroutines can touch members not yet initialised; seen as `VisualSystemTest`'s `UncaughtExceptionsBeforeTest` | Fixed (2026-11-30) |
