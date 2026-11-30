@@ -84,6 +84,9 @@ fun main() {
     // Before any window, thread, or engine: libmpv needs the numeric locale to be C (B-031; NumericLocale).
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
     prepareToolkit()
+    // Before the library is opened: a Reflux that is already open comes forward, and this one opens nothing (B-103).
+    val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data())
+    if (launched !is SingleInstance.Launch.Opens) return
     val environment = try {
         DesktopEnvironment().also { StartupTrace.mark("environment") }
     } catch (e: dev.reflux.library.NewerLibraryException) {
@@ -91,7 +94,12 @@ fun main() {
         refuseNewerLibrary(e)
         return
     }
-    runReflux(environment)
+    launched.why?.let(environment.diagnostics::record)
+    runReflux(
+        environment,
+        onStarted = { running -> launched.instance?.onAsked { SwingUtilities.invokeLater { bringForward(running.window) } } },
+        onLeaving = { launched.instance?.leaving() },
+    )
 }
 
 /**
@@ -149,6 +157,8 @@ internal fun runReflux(
     environment: DesktopEnvironment,
     exitProcess: Boolean = true,
     gamepads: GamepadReader? = GamepadInput.platformReader(),
+    /** Called once the viewer has asked to close, before what was playing is saved. */
+    onLeaving: () -> Unit = {},
     onStarted: (RunningReflux) -> Unit = {},
 ) {
     val platform = DesktopPlatform(environment)
@@ -188,6 +198,7 @@ internal fun runReflux(
 
         // What was playing is saved, and its engine gone, before the process goes away.
         val leave: () -> Unit = {
+            onLeaving()
             scope.launch {
                 app.finishPlayback()
                 exitApplication()
