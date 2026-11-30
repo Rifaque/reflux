@@ -820,10 +820,14 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | Check | Environment | Result |
 | --- | --- | --- |
 | Full check, `8e60318` | Windows 11; no window tests | 1,778 tests, 0 failed, 40 skipped |
+| Full check, `f83521d` | Windows 11; no window tests | 1,779 tests, 0 failed, 40 skipped |
+| Focus suites, `f83521d`, five times | Windows 11, the UI harness | 48 of 48, five times |
+| Hosted CI 46334634958, `f83521d` | GitHub | **Not green.** Check (ubuntu-24.04) stopped at its 75 minutes, with `HomeEntryMatrixTest.aHundredEntries` failed (`UncompletedCoroutinesError`); every other job passed, Check (windows-2025) in 42 minutes. Release rehearsal 46334634900 passed |
+| `HomeEntryMatrixTest` after its helper's fix | Windows 11, the UI harness | 8 of 8; with the wait cut to 0.4 s, 14 of 18 cells fail |
 | Suites of what `6b3629b` changed | Windows 11 | 0 failed |
 | `HomeEntryMatrixTest`, `CardFocusTest`, `TypingWalkTest`, `MenuSoundsTest`, `PageMotionTest` | Windows 11, the UI harness (software drawing) | 0 failed; before the fixes as the register says |
 | `PhaseThreeWalkOnDeviceTest` (3) | `Reflux_TV`, Android 16, **emulator** | `6b3629b`: 2 runs, one with `aRemoteTypesOnTheControllersGrid` failing ("the keyboard"), one all passed. `72bc3dd`: the same failure in the one run that ended |
-| Television walks in one boot | `Reflux_TV` **emulator** | Not finished: the emulator's process ended in every longer run, on `72bc3dd` too, with and without menu sounds. `TelevisionOnDeviceTest` (2) passed before it did |
-| `PhaseTwoWalk`, `PhaseThreeWalk` | `Reflux_Phone` **emulator**, clean data | 14, 1 failed: `searchKeepsItsNavigation...`, which failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b` (B-095) |
+| Television walks in one boot | `Reflux_TV` **emulator** | Not finished: the emulator's process ended in all 3 runs of the three classes on `6b3629b` (2 with menu sounds, 1 without), the cause not found. On `72bc3dd` that sequence was not run; its process ended once in a run of one class. `TelevisionOnDeviceTest` (2) passed before it did |
+| `PhaseTwoWalk`, `PhaseThreeWalk` | `Reflux_Phone` **emulator**, clean data | 14, 1 failed: `searchKeepsItsNavigation...`, "the bar steps aside for the keyboard", which failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b`. So it was there before Phase 2; too few runs to say Phase 2 makes it no worse. Not investigated. B-095 lists this walk, but its phone part was fixed (B-093): whether this is the same is not known |
 
-**Not run:** any device, controller, touchpad or remote in a hand; TalkBack; anyone's ear or eye on sounds and motion; tablet emulators; Windows and VM window tests; packaged builds; five repeats of the focus suites.
+**Not run:** any device, controller, touchpad or remote in a hand; TalkBack; anyone's ear or eye on sounds and motion; tablet emulators; Windows and VM window tests; packaged builds.

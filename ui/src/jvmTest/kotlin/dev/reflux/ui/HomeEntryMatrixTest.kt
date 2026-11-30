@@ -58,11 +58,16 @@ class HomeEntryMatrixTest {
         mainClock.autoAdvance = false
         val began = System.nanoTime()
         var drawn = 0L
-        while ((System.nanoTime() - began) / 1_000_000 < ms && !runOnUiThread { until() }) {
-            val due = (System.nanoTime() - began) / 1_000_000 * hz / 1_000
-            while (drawn < due) {
+        var done = false
+        fun elapsed() = (System.nanoTime() - began) / 1_000_000
+        while (!done && elapsed() < ms) {
+            done = runOnUiThread { until() }
+            // A machine too slow to draw [hz] draws what it can: catching up would take longer than what it catches up with.
+            val due = elapsed() * hz / 1_000
+            while (!done && drawn < due && elapsed() < ms) {
                 mainClock.advanceTimeByFrame()
                 drawn++
+                done = runOnUiThread { until() }
             }
             Thread.sleep(2)
         }
@@ -92,8 +97,10 @@ class HomeEntryMatrixTest {
         val began = System.nanoTime()
         var entered = Long.MAX_VALUE
         frames(delayMs * 4 + 1_500, hz) {
-            if (entered == Long.MAX_VALUE && app.focusInPageForTest?.invoke() == true) entered = (System.nanoTime() - began) / 1_000_000
-            false
+            val now = (System.nanoTime() - began) / 1_000_000
+            if (entered == Long.MAX_VALUE && app.focusInPageForTest?.invoke() == true) entered = now
+            // Entered, and every read answered: half a second more, to see that it stays there.
+            entered != Long.MAX_VALUE && now > entered + 500 && now > delayMs * 2 + 500
         }
         reads?.delayMs?.set(0)
         waitForIdle()
@@ -103,12 +110,13 @@ class HomeEntryMatrixTest {
     /** A hundred times by the sidebar, with a controller, and each time it is in, without waiting. */
     @Test
     fun aHundredEntries() {
-        screen(world()) { app ->
+        val away = listOf<Destination.Section>(Destination.Movies, Destination.Shows, Destination.Settings, Destination.Search, Destination.Profiles)
+        var missed = 0
+        // Ten at a time: a screen of its own for each ten keeps one slow machine's test within its time.
+        for (ten in 0 until 10) screen(world(), height = 640) { app ->
             awaitText("Continue Watching")
             press(app, GamepadButton.DPAD_DOWN)
-            val away = listOf<Destination.Section>(Destination.Movies, Destination.Shows, Destination.Settings, Destination.Search, Destination.Profiles)
-            var missed = 0
-            repeat(100) { i ->
+            for (i in ten * 10 until ten * 10 + 10) {
                 runOnIdle { app.go(away[i % away.size]) }
                 waitForIdle()
                 runOnIdle { app.clearFocus?.invoke() }
@@ -124,8 +132,8 @@ class HomeEntryMatrixTest {
                 waitForIdle()
                 if (!(inPage() && app.navigator.current == Destination.Home)) { missed++; println("home entry: missed $i from ${away[i % away.size]}: ${name()} at ${focused()}") }
             }
-            assertEquals(0, missed, "of 100")
         }
+        assertEquals(0, missed, "of 100")
     }
 
     private fun many() = populated().apply {

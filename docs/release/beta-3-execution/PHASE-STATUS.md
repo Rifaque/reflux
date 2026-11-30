@@ -107,9 +107,9 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 3. B2-013, 014 by walk; renders; the owner's acceptance | Harness walks; **the owner's look pending** |
 | 4. B2-009 | Verified by its tests; OD-3 and a pressed button **pending** |
 | 5. B2-015 | Evidence of the toolkit only; **no recording**; no change |
-| 6. B-090, B-095, B-096 | **Not done.** Seen on the way: B-095's phone Search walk failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b` |
-| 7. Contracts, five green repeats of the focus suites, full check | Full check on `8e60318`: 1,778 tests, 0 failed, 40 skipped. `6b3629b`: the suites it touches. **Five repeats not run**; Linux window suite: hosted only |
-| 8. Hosted CI | Below |
+| 6. B-090, B-095, B-096 | **Not done.** Seen on the way: a phone Search walk failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b`, not attributed (VERIFICATION.md) |
+| 7. Contracts, five green repeats of the focus suites, full check | Full check on `f83521d`: 1,779 tests, 0 failed, 40 skipped. Focus suites five times, 48 of 48. Linux window suite: hosted, passed |
+| 8. Hosted CI | **Failed on `f83521d`** (46334634958): the Ubuntu check ran out of its 75 minutes. The new matrix test's frame helper chased a rate the machine could not draw, and a hundred entries shared one screen; both corrected in the test. The result on the correction is GitHub's, not recorded here |
 | 9. Documents | Yes, with what is missing said |
 | F-006 | Done: off by default, kept both ways, tests; no controller in hand |
 | F-007 | Done in source; **nobody has listened** |
