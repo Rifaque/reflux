@@ -60,3 +60,23 @@ A reviewer with a context of its own, read-only, which had no part in the work; 
 | N3 A report cut short hides the table | Informational | Recorded; it fails, by name |
 
 N1's test was written after the second reading and not read.
+
+## Fifth reading (2026-11-30): `91c99bc..6363c95` and Phase 3's first changes
+
+A separate agent that wrote none of it, reading only (nothing built or run). Nothing Critical or High in product code; seven Medium, six Low.
+
+| Finding | Answer |
+| --- | --- |
+| 1 B-095 "nothing asserted less" untrue | **Right.** The tracker says what is no longer asked; the condition that covered every tablet is the short ones' again. To be walked again |
+| 2 A B-096 walk could pass seeing nothing | **Right.** It asks that the node return, and that a finger choose it at least once. To be walked again |
+| 3 B-096 "not a fault of Reflux" overclaimed | **Right.** Not Reproduced on emulators, Pad 7 pending; the walk says what it does and compares at least three things |
+| 4 B-090's test does not try its hypothesis | **Right.** Said so; a loop in a real session is not run |
+| 5 Changes without records; Phase 3's authority unwritten | **Right.** Written |
+| 6 B-044 moves every player test's time base | **Right.** The whole UI suite is asked of it before it is called fixed |
+| 7 PHASE-STATUS inconsistent | **Right.** Corrected |
+| 8 A plain flag between threads | Corrected (`AtomicBoolean`) |
+| 9 A constant count; another page not checked | Corrected; to be walked again |
+| 10 `clearCache` without its API level | Corrected |
+| 11 The aggregator test's job names | Corrected; 8 of 8 |
+| 12 fonts.conf's words | Corrected |
+| 13 The description is every package's | Noted in the register |

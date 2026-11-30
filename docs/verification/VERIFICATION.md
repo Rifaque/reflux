@@ -857,5 +857,7 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | Full check with the television's inset | Windows 11; no window tests | 1,785 tests, 0 failed, 40 skipped (25 min) |
 | Full check with B-090's test, first | Windows 11; no window tests | **13 failed** of 1,786, 40 skipped. Twelve live Jellyfin tests: the server unreachable (connecting timed out at 19:28; it answered afterwards). `PointerTest.controlsLeaveWhilePlayingAndReturnWithThePointer`, line 313, B-044's clocks |
 | The same check again | Windows 11 | **Stopped, not a result:** the owner's game was running |
+| `PhaseTwoWalk`, `PhaseThreeWalk` on `6363c95` | Nothing Phone (2a), Android 17, **physical**, debug build beside the store app, clean data | 14: 9 passed, 5 skipped (not a phone's) |
+| `EmbeddedPlaybackTest`, B-096 rows above | | Read with the review's limits (tracker B-090, B-096) |
 
-**Not run:** any physical device, controller, touchpad or remote in a hand; TalkBack on a device (an emulator: above); anyone's ear or eye on sounds and motion; Windows and VM window tests; packaged builds.
+**Not run (but for that phone):** any physical device, controller, touchpad or remote in a hand; TalkBack on a device (an emulator: above); anyone's ear or eye on sounds and motion; Windows and VM window tests; packaged builds.
