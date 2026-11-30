@@ -164,12 +164,15 @@ class VisualSystemTest {
             save("m4-sources-atmosphere-on")
         }
         // A new start of Reflux finds it as it was left.
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        // An error of this one's is this test's, not the next one's to start (B-106).
+        val escaped = java.util.concurrent.ConcurrentLinkedQueue<Throwable>()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> escaped += e })
         try {
             val again = AppState(world.library, world.pipeline, world.registry::resolve, FakePlatform(), scope)
             val deadline = System.currentTimeMillis() + 10_000
             while (!again.mediaAtmosphere && System.currentTimeMillis() < deadline) Thread.sleep(20)
             assertTrue(again.mediaAtmosphere, "remembered")
+            assertTrue(escaped.isEmpty(), "$escaped")
         } finally {
             scope.cancel()
         }

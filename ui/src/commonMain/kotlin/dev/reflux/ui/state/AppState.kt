@@ -234,28 +234,6 @@ class AppState(
     /** Whether the build has a metadata provider to look things up in, which the switch above is about. */
     val hasMetadataProvider: Boolean get() = pipeline.hasProvider
 
-    init {
-        scope.launch { runCatching { read { setting(MEDIA_ATMOSPHERE) } }.getOrNull()?.let { mediaAtmosphere = it == "on" } }
-        scope.launch {
-            // Both are off until turned on (F-001, F-006). A rumble choice never made, or made before F-006 as "on" (which was kept as
-            // nothing at all), is off: nothing tells the two apart.
-            runCatching { read { setting(Haptics.INTERFACE_HAPTICS) to setting(Haptics.CONTROLLER_RUMBLE) } }.getOrNull()?.let { (device, rumble) ->
-                haptics.interfaceOn = device == "on"
-                haptics.rumbleOn = rumble == "on"
-            }
-        }
-        scope.launch {
-            // Quiet until the choice is known; the sounds are made meanwhile, off the thread that draws.
-            val choice = runCatching { read { MenuSoundDesign.make(); setting(MenuSounds.MENU_SOUNDS) } }
-            sounds.on = choice.isFailure || choice.getOrNull() != "off"
-        }
-        scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }
-        scope.launch { runCatching { read { setting(CONTROLLER_HINTS) } }.getOrNull()?.let { hintsHidden = it == "hidden" } }
-        scope.launch { runCatching { read { setting(NAVIGATION_COLLAPSED) } }.getOrNull()?.let { navigationCollapsed = it == "collapsed" } }
-        // Who is watching is known, or asked, from the moment Reflux opens (docs/product/WATCH_STATE.md, "Profiles").
-        scope.launch { askWhoIsWatchingAtStart() }
-    }
-
     fun setOnlineMetadata(on: Boolean): Job {
         onlineMetadata = on
         return attempt("That couldn't be saved. Try again.") {
@@ -2011,6 +1989,30 @@ class AppState(
         const val RELEASE_PATIENCE_MS = 5_000L
         const val NOTICE_SHORT_LENGTH = 60
         const val NOTICE_MS_PER_CHARACTER = 45L
+    }
+
+    // Last, after every property (they are made in order): on a scope of another thread a read can be answered while the rest of
+    // this is still being made (B-106).
+    init {
+        scope.launch { runCatching { read { setting(MEDIA_ATMOSPHERE) } }.getOrNull()?.let { mediaAtmosphere = it == "on" } }
+        scope.launch {
+            // Both are off until turned on (F-001, F-006). A rumble choice never made, or made before F-006 as "on" (which was kept as
+            // nothing at all), is off: nothing tells the two apart.
+            runCatching { read { setting(Haptics.INTERFACE_HAPTICS) to setting(Haptics.CONTROLLER_RUMBLE) } }.getOrNull()?.let { (device, rumble) ->
+                haptics.interfaceOn = device == "on"
+                haptics.rumbleOn = rumble == "on"
+            }
+        }
+        scope.launch {
+            // Quiet until the choice is known; the sounds are made meanwhile, off the thread that draws.
+            val choice = runCatching { read { MenuSoundDesign.make(); setting(MenuSounds.MENU_SOUNDS) } }
+            sounds.on = choice.isFailure || choice.getOrNull() != "off"
+        }
+        scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }
+        scope.launch { runCatching { read { setting(CONTROLLER_HINTS) } }.getOrNull()?.let { hintsHidden = it == "hidden" } }
+        scope.launch { runCatching { read { setting(NAVIGATION_COLLAPSED) } }.getOrNull()?.let { navigationCollapsed = it == "collapsed" } }
+        // Who is watching is known, or asked, from the moment Reflux opens (docs/product/WATCH_STATE.md, "Profiles").
+        scope.launch { askWhoIsWatchingAtStart() }
     }
 }
 
