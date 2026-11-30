@@ -37,7 +37,7 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | Branch | `beta-3`, equal to `origin/beta-3` when Phase 0 began, working tree clean, no stash, one worktree |
 | Phase 0 base commit | `95ad3e9` |
 | Latest verified commit | `0bef988` (full check 1,785, 0 failed; hosted CI green). `6363c95` is pushed; its CI is below |
-| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed |
+| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed. CI 46452552559 on `0b05e34`, attempt 1: green, every job; rehearsal 46452552652: attempt 1 failed (Maven Central, 429), attempt 2 passed |
 | `main` | `0420a79`, an ancestor of `beta-3`; its last CI [45894716064](https://github.com/Rifaque/reflux/actions/runs/45894716064) failed on the secret scan, and its Windows libmpv run failed (OD-11) |
 | Released | `0.9.0-beta.2` (tag `v0.9.0-beta.2`) |
 
