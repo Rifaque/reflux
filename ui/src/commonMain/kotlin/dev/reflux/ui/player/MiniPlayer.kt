@@ -1,5 +1,6 @@
 package dev.reflux.ui.player
 
+import dev.reflux.design.Palette
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -190,7 +191,7 @@ internal fun MiniPlayerDock(app: AppState, session: PlaybackSession, dock: MiniP
 
     Box(
         modifier.then(if (card) Modifier.width(dock.widthDp.dp) else Modifier.widthIn(max = dock.widthDp.dp).fillMaxWidth())
-            .glass(MaterialRole.FLOATING, Shapes.xlarge).absorbsPointer().pane("Mini player").focusGroup().padding(padding),
+            .glass(MaterialRole.FLOATING, Shapes.xlarge, tint = DockFlat.takeIf { app.platform.flatDock }).absorbsPointer().pane("Mini player").focusGroup().padding(padding),
     ) {
         if (card) {
             Column {
@@ -261,4 +262,18 @@ fun MiniPlayerSurface(app: AppState, session: PlaybackSession, modifier: Modifie
             }
         }
     }
+}
+
+/**
+ * The dock's material, flat: the page's colour with the surface's tint over it, as FLOATING material lays it over a page with
+ * nothing on it (design/Material.kt). Where the picture is the platform's own window ([Platform.flatDock]) the corners cut from
+ * it can only be one colour, and the dock is that colour too: glass over a bright page left them standing out dark (B2-007).
+ */
+val DockFlat: Color = run {
+    fun mix(shift: Int): Int {
+        val page = Palette.background.value.toInt() shr shift and 0xFF
+        val tint = Palette.surface.value.toInt() shr shift and 0xFF
+        return (page * 44 + tint * 56) / 100
+    }
+    Color(mix(16), mix(8), mix(0))
 }

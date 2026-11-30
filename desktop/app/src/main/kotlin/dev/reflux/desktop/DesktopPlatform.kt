@@ -29,6 +29,8 @@ import kotlin.concurrent.thread
 
 /** The desktop shell's side of the experience layer: Skia artwork, libmpv in a native surface, AWT windows. */
 internal class DesktopPlatform(private val environment: DesktopEnvironment) : Platform {
+    override val flatDock: Boolean = !SHAPED_VIDEO
+
     val video = VideoSurface()
 
     /** The controllers' motors, where the platform's reader can drive them (Windows XInput; F-002). Set once controllers are read. */
