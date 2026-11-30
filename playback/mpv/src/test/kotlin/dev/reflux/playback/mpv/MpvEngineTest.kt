@@ -151,6 +151,8 @@ class MpvEngineTest {
     fun theEnginesLogCarriesNoCredentials() {
         val file = TestMedia.multiTrackMkv(directory)
         val lines = java.util.Collections.synchronizedList(mutableListOf<String>())
+        // The engine's log thread may still be writing: read what there is, held still (B-077).
+        fun said() = synchronized(lines) { lines.toList() }
         // The log-file option is not taken: what the engine writes there cannot be redacted.
         val logFile = directory.resolve("engine.log")
         MpvPlayer.create(capabilities, mapOf("vo" to "null", "ao" to "null", "log-file" to logFile.toString()), log = { lines += it })!!.use { player ->
@@ -159,10 +161,10 @@ class MpvEngineTest {
             player.await { it.status == PlayerStatus.PLAYING }
             // The log comes on its own schedule: closing at once can leave this test nothing to look at.
             val deadline = System.currentTimeMillis() + 5_000
-            while (lines.none { "http-header-fields" in it } && System.currentTimeMillis() < deadline) Thread.sleep(50)
+            while (said().none { "http-header-fields" in it } && System.currentTimeMillis() < deadline) Thread.sleep(50)
         }
-        assertTrue(lines.any { "http-header-fields" in it }, "including the line that sets the headers")
-        assertTrue(lines.none { "0123456789abcdef" in it }, "but never the token")
+        assertTrue(said().any { "http-header-fields" in it }, "including the line that sets the headers")
+        assertTrue(said().none { "0123456789abcdef" in it }, "but never the token")
         assertTrue(!Files.exists(logFile), "and the engine writes no file of its own")
     }
 
