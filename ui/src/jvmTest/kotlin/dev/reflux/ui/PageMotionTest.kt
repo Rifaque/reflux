@@ -59,19 +59,27 @@ class PageMotionTest {
             Triple(at(Destination.Sources, 2), at(Destination.Settings, 2), PageRelation.ONWARD),
             Triple(at(Destination.Settings, 2), at(Destination.Movies, 2), PageRelation.ACROSS),
             Triple(at(Destination.Home, 1), at(card, 2), PageRelation.DEEPER),
-            Triple(at(card, 2), at(Destination.Home, 1), PageRelation.BACK),
+            Triple(PageAt(card, 2, section = Destination.Home), at(Destination.Home, 1), PageRelation.BACK),
             Triple(at(Destination.Settings, 2), at(Destination.About, 3), PageRelation.DEEPER),
-            Triple(at(Destination.About, 3), at(Destination.Settings, 2), PageRelation.BACK),
+            Triple(PageAt(Destination.About, 3, section = Destination.Settings), at(Destination.Settings, 2), PageRelation.BACK),
             Triple(at(Destination.About, 3), at(Destination.Notices, 4), PageRelation.DEEPER),
             Triple(at(Destination.Sources, 2), at(Destination.AddSource, 3), PageRelation.DEEPER),
-            Triple(at(Destination.AddSource, 3), at(Destination.Home, 1), PageRelation.ARRIVAL),
+            // Finished, it is an arrival, wherever it ends; turned back from, it is the way back.
+            Triple(at(Destination.AddSource, 3), PageAt(Destination.Home, 1, finished = true), PageRelation.ARRIVAL),
+            Triple(at(Destination.AddSource, 3), PageAt(Destination.Sources, 2, finished = true), PageRelation.ARRIVAL),
+            Triple(PageAt(Destination.AddSource, 3, section = Destination.Sources), at(Destination.Sources, 2), PageRelation.BACK),
+            // Another section, chosen from inside this one, is along the navigation.
+            Triple(PageAt(card, 3, section = Destination.Movies), at(Destination.Shows, 2), PageRelation.ONWARD),
+            Triple(PageAt(card, 3, section = Destination.Movies), at(Destination.Settings, 2), PageRelation.ACROSS),
+            Triple(PageAt(card, 2, section = Destination.Home), at(Destination.Movies, 2), PageRelation.ONWARD),
+            Triple(PageAt(card, 3, section = Destination.Movies), at(Destination.Movies, 2), PageRelation.BACK),
             Triple(at(card, 3), at(Destination.Details(dev.reflux.core.model.MediaId("n")), 3), PageRelation.ACROSS),
         )
         for ((from, to, expected) in cases) assertEquals(expected, relation(from, to), "$from to $to")
         // Back is the way in, undone, wherever there is a way in.
         for ((from, to, way) in cases) when (way) {
-            PageRelation.ONWARD -> assertEquals(PageRelation.BACKWARD, relation(to, from), "$to to $from")
-            PageRelation.DEEPER -> assertEquals(PageRelation.BACK, relation(to, from), "$to to $from")
+            PageRelation.ONWARD -> if (from.destination is Destination.Section) assertEquals(PageRelation.BACKWARD, relation(to, from), "$to to $from")
+            PageRelation.DEEPER -> assertEquals(PageRelation.BACK, relation(to.copy(section = from.section), from), "$to to $from")
             else -> Unit
         }
     }
@@ -126,7 +134,6 @@ class PageMotionTest {
                 waitForIdle()
             }
             val film = app.libraryForTest().movies().first().item.id
-            for (relation in PageRelation.entries) pageTransition(relation, Motion.profile(FormFactor.DESKTOP), sideways = false, travel = 28)
             runOnIdle { app.navigator.open(Destination.Details(film)) }
             await("details") { onAllNodes(hasText("Play")).fetchSemanticsNodes().isNotEmpty() }
         }

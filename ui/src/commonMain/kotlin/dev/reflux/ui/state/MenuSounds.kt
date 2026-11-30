@@ -52,9 +52,16 @@ object MenuSoundDesign {
         MenuSound.REFUSED -> Triple(150, 0.040, listOf(Tone(196.0, 174.6, 1.0, 4.0), Tone(392.0, 349.2, 0.14, 7.0)))
     }
 
-    private val made = HashMap<MenuSound, ShortArray>()
+    private val made: Map<MenuSound, ShortArray> by lazy { MenuSound.entries.associateWith(::synthesize) }
 
-    fun pcm(sound: MenuSound): ShortArray = made.getOrPut(sound) {
+    /** Makes them, before they are needed. */
+    fun make() {
+        made.size
+    }
+
+    fun pcm(sound: MenuSound): ShortArray = made.getValue(sound)
+
+    private fun synthesize(sound: MenuSound): ShortArray {
         val (ms, peak, tones) = design(sound)
         val samples = RATE * ms / 1_000
         val wave = DoubleArray(samples)
@@ -75,7 +82,7 @@ object MenuSoundDesign {
             wave[i] *= rise * if (left < 1) 0.5 - 0.5 * kotlin.math.cos(PI * left) else 1.0
         }
         val loudest = wave.maxOf { kotlin.math.abs(it) }
-        ShortArray(samples) { (wave[it] / loudest * peak * Short.MAX_VALUE).toInt().toShort() }
+        return ShortArray(samples) { (wave[it] / loudest * peak * Short.MAX_VALUE).toInt().toShort() }
     }
 }
 

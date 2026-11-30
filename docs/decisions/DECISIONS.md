@@ -1405,6 +1405,13 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 
 Nothing else comes from the old feature list with them.
 
+**Decided in the code (2026-11-30), for the owner's eye:**
+
+- **The controller's keyboard (B2-013, B2-014; OD-4 unanswered).** No reference picture was given, so the listed requirements decided it: an Xbox keyboard's order and its buttons on its keys, in Reflux's own look; Enter is the word on the key that was Done (the PIN pad keeps Done). Docked at the foot stays, as on 2026-11-24.
+- **Menu sounds are on by default**, since they were asked for; only for a controller, a remote or arrows, and never over what plays. One constant turns that round.
+- **A poster travels to its page, not back**, and shared elements were not used (MOTION.md).
+- **B2-015, the trackpad: nothing is changed yet.** The toolkit in use (Compose 1.12.1) has velocity tracking for wheels and a trackpad's own scrolling (`MouseWheelScrollingLogic`, `TrackpadScrollingLogic`, read in its classes); what a trackpad here actually sends it has not been recorded, which takes fingers on it. This machine has a precision touchpad, so it can be.
+
 ## 2026-11-30 — Beta 3 Phase 1: what the independent review changed
 
 The review ([report](../release/beta-3-execution/PHASE-1-INDEPENDENT-REVIEW.md), [answers](../release/beta-3-execution/PHASE-1-REVIEW-DISPOSITION.md)) found B2-004's fix unsound in two places. Decided in the code:

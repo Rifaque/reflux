@@ -179,10 +179,39 @@ fun RefluxKeyboard(
         }
         if (session.completions.isNotEmpty()) Completions(session, onComplete)
         // What each button does is said on the key it presses, as on an Xbox's keyboard (B2-013): no row of hints beneath.
-        KeyField(session, shown, unit, keyHeight, prompts.takeIf { controller && !phone }, onKey)
+        val onKeys = controller && !phone
+        KeyField(session, shown, unit, keyHeight, prompts.takeIf { onKeys }, onKey)
+        // A phone's keys have no room for them, and the PIN pad has no key that closes it: said beneath.
+        // Their place is kept when the hand changes: a press that made them go would move the keys from under itself.
+        var said by remember { mutableStateOf(prompts) }
+        if (prompts != null) said = prompts
+        var keepsPlace by remember { mutableStateOf(false) }
+        if (prompts != null && (!onKeys || pin)) keepsPlace = true
+        val family = said
+        if (family != null && keepsPlace) {
+            val list = buildList {
+                add(InputMapping.cancelButton(family) to "Close")
+                if (phone) {
+                    add(GamepadButton.FACE_WEST to "Erase")
+                    if (!pin) {
+                        add(GamepadButton.FACE_NORTH to "Space")
+                        add(GamepadButton.STICK_LEFT to "Shift")
+                        add(GamepadButton.TRIGGER_LEFT to if (session.page == KeyboardPage.LETTERS) "&123" else "ABC")
+                    }
+                    add(GamepadButton.START to if (pin) "Done" else "Enter")
+                }
+            }
+            val perRow = maxOf(2, ((panelWidth - pad * 2) / HINT_WIDTH).toInt())
+            Column(Modifier.fillMaxWidth().padding(top = 2.dp).graphicsLayer { alpha = if (prompts == null) 0f else 1f }.then(if (prompts == null) Modifier.clearAndSetSemantics { } else Modifier), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                list.chunked(perRow).forEach { row -> ButtonPrompts(row, family, floating = false) }
+            }
+        }
     }
     }
 }
+
+/** About how wide one button hint is ("X Erase"), for wrapping them in a narrow panel. */
+private val HINT_WIDTH = 92.dp
 
 /** The button that presses [key] from anywhere on the keyboard, in the hands of [family]; null for a key that has none. */
 private fun buttonOf(session: KeyboardSession, key: KeyboardKey, family: ControllerFamily): GamepadButton? {

@@ -16,13 +16,13 @@ import kotlin.concurrent.thread
  * a device (none, or held by another program) sounds are dropped, and it is tried again a while later.
  */
 internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultLine) : SoundOutput, AutoCloseable {
-    private val waiting = ArrayBlockingQueue<ByteArray>(2)
+    private val waiting = ArrayBlockingQueue<Pair<Long, ByteArray>>(1)
     @Volatile private var closed = false
     @Volatile private var silentUntil = 0L
     private var worker: Thread? = null
 
     override fun play(sound: MenuSound, pcm: ShortArray, gain: Float) {
-        if (closed || System.nanoTime() / 1_000_000 < silentUntil) return
+        if (closed || now() < silentUntil) return
         val bytes = ByteArray(pcm.size * 2)
         for (i in pcm.indices) {
             val sample = (pcm[i] * gain).toInt()
@@ -30,7 +30,7 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
             bytes[i * 2 + 1] = (sample shr 8).toByte()
         }
         // What cannot be played now is not played late.
-        waiting.offer(bytes)
+        waiting.offer(now() to bytes)
         synchronized(this) {
             if (worker?.isAlive != true) worker = thread(name = "reflux-menu-sounds", isDaemon = true, block = ::run)
         }
@@ -40,15 +40,16 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
         var line: SourceDataLine? = null
         try {
             while (!closed) {
-                val next = waiting.poll(IDLE_MS, TimeUnit.MILLISECONDS) ?: break
+                val (at, next) = waiting.poll(IDLE_MS, TimeUnit.MILLISECONDS) ?: break
+                if (now() - at > LATE_MS) continue
                 val to = line ?: open().also { line = it }
                 to.write(next, 0, next.size)
             }
             line?.drain()
-        } catch (_: Exception) {
-            // No device, or it went away: quiet for a while. Reported nowhere, since nothing the viewer asked for failed.
+        } catch (_: Throwable) {
+            // No device, none of Java's sound on this system, or it went away: quiet for a while. Reported nowhere, since nothing the viewer asked for failed.
             waiting.clear()
-            silentUntil = System.nanoTime() / 1_000_000 + RETRY_MS
+            silentUntil = now() + RETRY_MS
         } finally {
             runCatching { line?.close() }
         }
@@ -60,7 +61,10 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
     }
 
     private companion object {
-        const val IDLE_MS = 2_500L
+        const val IDLE_MS = 800L
+        const val LATE_MS = 150L
+
+        fun now() = System.nanoTime() / 1_000_000
         const val RETRY_MS = 30_000L
 
         fun defaultLine(): SourceDataLine {

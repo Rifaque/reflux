@@ -1,6 +1,9 @@
 package dev.reflux.ui.state
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.SourceId
@@ -105,6 +108,10 @@ val Destination.aboutSources: Boolean
 class Navigator {
     private val stack = mutableStateListOf<Destination>(Destination.Home)
 
+    /** Whether the page on screen was come to by finishing what was above it ([leave]), and not by going back or elsewhere. */
+    internal var finished by mutableStateOf(false)
+        private set
+
     val current: Destination get() = stack.last()
 
     /** The section the current destination was reached from. */
@@ -120,6 +127,7 @@ class Navigator {
 
     fun open(destination: Destination) {
         if (destination is Destination.Section) return show(destination)
+        finished = false
         if (current != destination) stack += destination
     }
 
@@ -128,6 +136,7 @@ class Navigator {
      * viewer is already in goes back to its top.
      */
     fun show(section: Destination.Section) {
+        finished = false
         stack.clear()
         stack += Destination.Home
         if (section != Destination.Home) stack += section
@@ -135,12 +144,15 @@ class Navigator {
 
     /** Goes back past every destination that is part of a flow the user has just finished. */
     fun leave(flow: (Destination) -> Boolean) {
+        val before = stack.size
         while (canGoBack && flow(current)) stack.removeAt(stack.lastIndex)
+        finished = stack.size < before
     }
 
     /** Returns false at the root, where there is nothing to go back to. */
     fun back(): Boolean {
         if (!canGoBack) return false
+        finished = false
         stack.removeAt(stack.lastIndex)
         return true
     }

@@ -91,8 +91,11 @@ On Android the application is drawn under the status and navigation bars: the sh
 | --- | --- | --- |
 | `focusChange` | 140 ms | Focus and hover, a page leaving, a control pressed |
 | `controlsShow`, `controlsHide` | 180, 240 ms | The player's controls, notices |
-| `navigation` | 320 ms | A page arriving (desktop, handhelds) |
-| `railExpand` | 220 ms (180 on a television) | A rail widening and narrowing |
+| `navigation` | 320 ms | A page arriving (desktop, handhelds); how it moves is what it is to the one before it ([MOTION.md](MOTION.md), F-008) |
+| `pageLeave` | 120 ms | The page it replaces |
+| `fadeThrough` | 210 ms, after 60 | Between places that have nothing to do with each other |
+| `arrival`, `posterToDetails` | 420 ms | Home at the end of a way in; a poster going to its page |
+| `railExpand` | 220 ms (180 on a television) | A rail or sidebar widening and narrowing, and the page beside it |
 | `materialChange` | 200 ms | Material changing strength |
 | `artworkReveal` | 240 ms | Artwork arriving over its placeholder |
 | `sheetEnter`, `sheetExit` | 260, 200 ms | Sheets and panels |
@@ -100,9 +103,9 @@ On Android the application is drawn under the status and navigation bars: the sh
 | `selectionTravel` | 260 ms | Where the viewer is, moving from one destination to another |
 | `playerDock` | 280 ms | The mini-player's dock arriving; a video surface the toolkit composes travelling to it (a native one moves once) |
 
-The question of who is watching arrives as a page does and leaves as one leaves, so the profile entry, the utility pages, and every other page share one movement.
+The question of who is watching arrives as a page does, and leaves past the viewer as their Home is there behind it.
 
-`MotionProfile` applies it per form factor: a television's pages fade in place in 240 ms without travelling, its sheets fade, and its rail widens fastest. Nothing moves on its own: no background motion, no per-card animation, no staggering. With the system's reduce-motion setting every one of these takes no time and the end state is drawn as it would have been, so a state is never left ambiguous.
+`MotionProfile` applies it per form factor: a television's pages come in place in 240 ms, a hair nearer or further and without travelling, its sheets fade, and its rail widens fastest. Nothing moves on its own: no background motion, no per-card animation, no staggering. With the system's reduce-motion setting every one of these takes no time and the end state is drawn as it would have been, so a state is never left ambiguous.
 
 A pressed control dims briefly under the finger or the click. It never changes size: a control that shrank while pressed made the list that keeps focus in view scroll out from under the press (found by the UI tests).
 

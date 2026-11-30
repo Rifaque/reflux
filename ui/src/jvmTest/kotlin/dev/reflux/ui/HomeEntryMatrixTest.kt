@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performScrollToIndex
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.model.SourceId
@@ -99,6 +100,95 @@ class HomeEntryMatrixTest {
         return entered
     }
 
+    /** A hundred times by the sidebar, with a controller, and each time it is in, without waiting. */
+    @Test
+    fun aHundredEntries() {
+        screen(world()) { app ->
+            awaitText("Continue Watching")
+            press(app, GamepadButton.DPAD_DOWN)
+            val away = listOf<Destination.Section>(Destination.Movies, Destination.Shows, Destination.Settings, Destination.Search, Destination.Profiles)
+            var missed = 0
+            repeat(100) { i ->
+                runOnIdle { app.go(away[i % away.size]) }
+                waitForIdle()
+                runOnIdle { app.clearFocus?.invoke() }
+                runOnIdle { app.toggleNavigation?.invoke() }
+                waitForIdle()
+                repeat(9) { if (name() != "Home") press(app, GamepadButton.DPAD_UP) }
+                mainClock.autoAdvance = false
+                runOnUiThread { app.onGamepadButton(GamepadButton.FACE_SOUTH, ControllerFamily.XBOX) }
+                repeat(i % 12) { mainClock.advanceTimeByFrame() }
+                runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_RIGHT, ControllerFamily.XBOX) }
+                mainClock.autoAdvance = true
+                frames(1_500, 60) { app.focusInPageForTest?.invoke() == true && app.navigator.current == Destination.Home }
+                waitForIdle()
+                if (!(inPage() && app.navigator.current == Destination.Home)) { missed++; println("home entry: missed $i from ${away[i % away.size]}: ${name()} at ${focused()}") }
+            }
+            assertEquals(0, missed, "of 100")
+        }
+    }
+
+    private fun many() = populated().apply {
+        for (i in 10..70) file("Film $i (2001).mkv")
+        kotlinx.coroutines.runBlocking { pipeline.refresh() }
+    }
+
+    /** Pages whose own start has scrolled away: entered where they are, at once or nearly, held or pressed again and again. */
+    @Test
+    fun aPageScrolledAwayFromItsStartIsEnteredWhereItIs() {
+        for (held in listOf(false, true)) screen(many(), width = 760, height = 430) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Movies) }
+            await("movies") { app.navigator.current == Destination.Movies && onAllNodes(androidx.compose.ui.test.hasContentDescription("Alien, 1979", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            waitForIdle()
+            onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(45)
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            assertEquals(null, focused(), "nothing has focus to begin with")
+            assertTrue(onAllNodes(androidx.compose.ui.test.hasContentDescription("Alien, 1979", substring = true)).fetchSemanticsNodes().isEmpty(), "and the page's start is out of sight")
+            val began = System.nanoTime()
+            mainClock.autoAdvance = false
+            var entered = -1L
+            runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+            while (entered < 0 && (System.nanoTime() - began) / 1_000_000 < 3_000) {
+                mainClock.advanceTimeByFrame()
+                Thread.sleep(16)
+                if (held) runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                if (runOnUiThread { app.focusInPageForTest?.invoke() == true }) entered = (System.nanoTime() - began) / 1_000_000
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            println("home entry: scrolled away, held=$held: in after $entered ms, at ${focused()}")
+            assertTrue(entered in 0..1_200, "held=$held: $entered ms")
+        }
+    }
+
+    /** A viewer who takes the mouse, or opens something else, while the page is read is not pulled into it. */
+    @Test
+    fun neitherIsOneWhoTakesTheMouseOrGoesToAnotherPage() {
+        for (elsewhere in listOf("mouse", "page")) {
+            val reads = SlowReads()
+            screen(world(), background = reads) { app ->
+                awaitText("Continue Watching")
+                runOnIdle { app.go(Destination.Movies) }
+                await("movies") { app.navigator.current == Destination.Movies }
+                waitForIdle()
+                reads.delayMs.set(900)
+                mainClock.autoAdvance = false
+                runOnUiThread { app.go(Destination.Home) }
+                repeat(2) { mainClock.advanceTimeByFrame() }
+                runOnUiThread { app.clearFocus?.invoke() }
+                runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                frames(120, 60)
+                if (elsewhere == "mouse") runOnUiThread { app.onSignal(dev.reflux.core.input.InputSignal.PointerClick) } else runOnUiThread { app.go(Destination.Settings) }
+                frames(3_200, 60)
+                reads.delayMs.set(0)
+                waitForIdle()
+                assertTrue(focused()?.let { it.left < 220f } != false, "$elsewhere: focus was put at ${focused()}")
+            }
+        }
+    }
+
     /** A viewer who goes on elsewhere while Home is read is not pulled into it when it arrives. */
     @Test
     fun aViewerWhoMovesOnIsNotPulledIn() {
@@ -137,6 +227,7 @@ class HomeEntryMatrixTest {
             "the main action" to listOf(GamepadButton.DPAD_DOWN),
             "Details beside it" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT),
             "a Continue Watching card" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT),
+            "a See all" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN),
             "a poster" to listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT),
             "a poster far down" to List(8) { GamepadButton.DPAD_DOWN },
         )

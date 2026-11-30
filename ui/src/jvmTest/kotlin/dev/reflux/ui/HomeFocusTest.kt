@@ -82,7 +82,11 @@ class HomeFocusTest {
                 press(app, GamepadButton.FACE_EAST)
                 await("home from $destination") { app.navigator.current == Destination.Home }
                 // Focus is back where it was and each Down goes on from there (B2-018), so the first row may have scrolled away.
-                await("home's own content") { onAllNodes(androidx.compose.ui.test.hasScrollAction()).fetchSemanticsNodes().any { it.boundsInRoot.left > 200f } }
+                await("home itself, and no other page") {
+                    onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a page") { it.config.getOrNull(SemanticsProperties.PaneTitle) != null }).fetchSemanticsNodes()
+                        .mapNotNull { it.config.getOrNull(SemanticsProperties.PaneTitle) }.filter { it in listOf("Home", "Movies", "TV Shows", "Search", "Settings", "Profiles", "Profile") }.let { it.isEmpty() || it == listOf("Home") }
+                }
+                waitForIdle()
                 press(app, GamepadButton.DPAD_DOWN)
                 assertTrue(focused() != null && inPage(), "after $destination, down lands in the page (focus: ${focusedName()} at ${focused()})")
             }
