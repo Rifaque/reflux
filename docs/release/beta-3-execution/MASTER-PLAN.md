@@ -35,7 +35,7 @@ Finish Beta 3 by resolving all known bugs systematically and validating the resu
 | B-027, B-038, B-040 | Planned for V1.1; not to be implemented without the owner |
 | F-005 (mapping customisation), F-004 (statistics beyond the validated off state) | Unassigned; carried by design |
 | B-022, B-041 (start-up and performance audits) | Not named in scope; only regressions against them are checked |
-| Features, refactoring, dependency upgrades, CI restructuring not required by an issue | AGENTS.md; CI-PERFORMANCE-AUDIT.md's S1 waits for B-106 |
+| Features, refactoring, dependency upgrades, CI restructuring not required by an issue | AGENTS.md; CI-PERFORMANCE-AUDIT.md's S1 waited for B-106; done before it by the owner's decision (OD-20) |
 
 None is pulled in without the owner's explicit authorisation. A phase that meets one while testing records it and leaves it.
 
@@ -121,7 +121,7 @@ B2-012 ─ B-088                                        one Android investigatio
 B2-016 ──(Home's start-up states)──> B2-018 (Phase 2)
 B2-018 ──> B2-017 ─ B2-019                            one focus and card implementer
 B2-013 ─ B2-014 ─ B-085/B-086/B-087                   one keyboard implementer
-B-106 ──> any test-suite restructuring (S1); B-044 ─ B-107 (the same clock pattern suspected)
+B-106 ──> any test-suite restructuring (S1; done first, OD-20); B-044 ─ B-107 (the same clock pattern suspected)
 Phase 1 Linux work ──> B2-007 (Windows corners), B2-011 (packaged archive)
 ```
 

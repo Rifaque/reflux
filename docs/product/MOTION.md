@@ -40,7 +40,7 @@ No source gave durations to rely on; these are Reflux's own.
 | Home | Movies, Shows, Search (and between) | Onward, backward | Generic | Axis | Taken over; focus stays in the navigation | `PageMotionTest` |
 | Home, Movies, ... | Downloads, Sources, Settings, Profiles | Across | Generic | Fade through | The same | `PageMotionTest` |
 | Downloads, Sources, Settings, Profiles | Each other | Onward, backward | Generic | Axis | The same | `PageMotionTest` |
-| A card | Details | Deeper; the poster travels | Generic, unconnected | Depth; the poster goes from its card to its place | Page's main action | `PageMotionTest` (frame by frame) |
+| A card | Details | Deeper; the poster travels | Generic, unconnected | Depth; the poster goes from its card to its place, the page's own nearness taken out of its way | Page's main action | `PageMotionTest` (frame by frame) |
 | Details | Back | Back | The same as in | Depth undone; **the poster does not travel back** (a row clips what leaves it) | The card it was opened from | `PageMotionTest`, `HomeFocusTest` |
 | Continue Watching | Player | — | At once | Unchanged: the picture is the arrival | Player | `PlayerControlsTest`, window tests |
 | Details | Another Details (a season's episode) | Across or deeper | Generic | By depth | Main action | `PageMotionTest` |

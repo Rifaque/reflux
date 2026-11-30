@@ -22,7 +22,7 @@ The [report](PHASE-2-INDEPENDENT-REVIEW.md) reads `14da951`, then `8e60318`, the
 | P22 | Low | Partly |
 | P23 A leaving page stays 320 ms | Medium | **Fixed** `8e60318` (120 ms); no test of its length |
 | P24, P25 Arrival on cancel; sections from inside | Medium, Low | **Fixed** `8e60318` |
-| P26, P27 | Low | **Fixed** for the frame and the squash; the poster's travel still compounds with the page's 4 % |
+| P26, P27 | Low | **Fixed**, the last part after the fourth reading: the poster's travel compounded with the page's 4 %, which hosted Linux failed on. Read by the second reviewer (below) |
 | Q1 An empty page holds Left for 10 s | Medium | **Fixed** `6b3629b`, with a test; other directions there still wait |
 | Q5 | Low | **Fixed** `6b3629b` |
 | R1 The PIN's question and "Who's watching?" held for 10 s | **High** | **Fixed** `107f18b`: over the page nothing waits. `aQuestionOverThePageIsEnteredAtOnce` fails before |
@@ -38,3 +38,25 @@ The [report](PHASE-2-INDEPENDENT-REVIEW.md) reads `14da951`, then `8e60318`, the
 | P8, P9, P13, P19, P21, P28, P31, P32, P33 | Medium to Informational | Recorded. **P19 is the one to hold:** nobody has listened, and Linux with the sound server away is not measured (B-108) |
 | P11 | Low | Not so: the key draws a glyph, not the word |
 | P34, P36 | Medium | Records written; emulator walks run in part (register); no TalkBack, controller in hand or device |
+
+## The poster's way and the UI test shards (2026-11-30)
+
+A reviewer with a context of its own, read-only, which had no part in the work; two readings of the uncommitted tree, given as messages. No Critical or High. It ran no Gradle and saw no hosted run. Both accepted: the shards once the records hold a check of the tree and hosted CI has run them.
+
+| Finding | Severity | Answer |
+| --- | --- | --- |
+| A1 B-106 and S1's wait for it not answered in the records | Medium | **Corrected:** OD-20 goes before it; the hazard stays, with a third place (`sounds`) |
+| A2 The coverage job ran in a cancelled run | Low | **Fixed:** `!cancelled()`; skipped is still not success |
+| A3, A4 A shard's results given twice; counts without tests | Low | **Fixed**, three tests |
+| A5 A re-run can come from the build cache | Low | Recorded (CI-PERFORMANCE-AUDIT.md, section 11) |
+| A6, A7 `__pycache__`, a placeholder | Low | **Corrected** |
+| A8, A9 A stopped shard has no reports; allowed skips are by name | Informational | Recorded |
+| B1 The fix as first written kept every leaving page 320 ms, P23 again (first rated Low, then Medium by the reviewer, whose first reading of the toolkit was wrong) | Medium | **Fixed:** nothing runs for a page that leaves |
+| N1 No test of how long a page stays | Low | **Fixed:** a test, which fails on the first version |
+| B2, N2 A poster still travelling on a page that is left and come back to | Low, Informational | Recorded |
+| B3 A very slow runner may pass the 700 ms in which a poster still travels | Low | Reduced: slow only until it is seen |
+| B4 The fast case no longer tested | Informational | **Fixed:** both |
+| B7 The page's scale written in two places | Informational | Recorded |
+| N3 A report cut short hides the table | Informational | Recorded; it fails, by name |
+
+N1's test was written after the second reading and not read.
