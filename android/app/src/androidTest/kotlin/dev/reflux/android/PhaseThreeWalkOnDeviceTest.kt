@@ -110,6 +110,8 @@ class PhaseThreeWalkOnDeviceTest {
             out += node
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
+        // The tree as it is: what was last read is kept until an event says it changed, and not every change sends one in time (B-095).
+        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
         return out
     }
@@ -163,6 +165,14 @@ class PhaseThreeWalkOnDeviceTest {
                 if (app.navigator.current != Destination.Home) remote(KeyEvent.KEYCODE_BACK)
             }
         } else {
+            // On a short screen the first rows are below what leads the page: the page is moved to them, as a finger would.
+            until("Home") { app.navigator.current == Destination.Home && app.profileGate == null && (says("Recently Added") || says("Continue Watching") || nodes().any { it.isScrollable }) }
+            Thread.sleep(1_000)
+            var moves = 0
+            while (cards().isEmpty() && moves++ < 4) {
+                nodes().filter { it.isScrollable }.maxByOrNull { it.bounds().height() }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                Thread.sleep(800)
+            }
             until("a card on Home") { cards().isNotEmpty() }
             val card = cards().first()
             press(card.bounds().exactCenterX(), card.bounds().exactCenterY(), 900)

@@ -64,7 +64,7 @@ class CardFocusTest {
                 runOnIdle { app.go(page) }
                 await("$page") { app.navigator.current == page }
                 press(app, GamepadButton.DPAD_DOWN)
-                val way = List(7) { GamepadButton.DPAD_DOWN } + GamepadButton.DPAD_RIGHT + List(7) { GamepadButton.DPAD_UP } + List(3) { GamepadButton.DPAD_DOWN }
+                val way = List(7) { GamepadButton.DPAD_DOWN } + List(if (television) 6 else 1) { GamepadButton.DPAD_RIGHT } + List(7) { GamepadButton.DPAD_UP } + List(3) { GamepadButton.DPAD_DOWN }
                 for ((step, button) in way.withIndex()) {
                     press(app, button)
                     val card = focused() ?: continue
@@ -76,6 +76,10 @@ class CardFocusTest {
                     val end = minOf(height.toFloat(), prompts.minOfOrNull { it.top } ?: height.toFloat())
                     val where = "$width×$height${if (television) " television" else ""} text $fontScale $page step $step $button"
                     if (words.bottom > end + 0.5f) problems += "$where: the words end at ${words.bottom}, the room at $end (card $card)"
+                    // Nor under the prompts at its top (a television's controller, B2-017): what is over a card is over all it reaches.
+                    val over = onAllNodes(SemanticsMatcher("prompts") { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("prompts:") == true })
+                        .fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.height > 0 && it.top < height / 2 && it.left < card.right && card.left < it.right }
+                    over.firstOrNull { it.bottom > card.top && card.bottom > it.top }?.let { problems += "$where: the card begins at ${card.top}, the prompts end at ${it.bottom}" }
                     if (card.top < (if (television) 0f else 8f)) problems += "$where: the card begins at ${card.top}"
                 }
             }

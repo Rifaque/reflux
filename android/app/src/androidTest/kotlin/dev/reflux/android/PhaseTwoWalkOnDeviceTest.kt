@@ -117,6 +117,8 @@ class PhaseTwoWalkOnDeviceTest {
             out += node
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
+        // The tree as it is: what was last read is kept until an event says it changed, and not every change sends one in time (B-095).
+        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
         return out
     }
@@ -197,6 +199,8 @@ class PhaseTwoWalkOnDeviceTest {
         // B-035: no "Try"; chips with a finger's target.
         assertFalse(nodes().any { it.isVisibleToUser && it.words() == "Try" }, "no Try label")
         // B-057: the idle page's quick finds, each a finger's target, offered because this library has something for them.
+        // Search comes with the system keyboard up, and on a short screen (a 600 dp tablet) the index is under it.
+        if (!phone) keyboardAway()
         until("the index") { says("Start with") }
         val chip = assertNotNull(withWords("Not seen yet")?.let { var n: AccessibilityNodeInfo? = it; while (n != null && !n.isClickable) n = n.parent; n })
         assertTrue(chip.bounds().height() >= (48 * density).toInt() - 1, "a quick find is at least 48 dp tall: ${chip.bounds().height() / density} dp")
@@ -213,12 +217,15 @@ class PhaseTwoWalkOnDeviceTest {
         instrumentation.runOnMainSync { app.searchQuery = "zzqx" }
         until("the empty state") { says("No matches for") }
         // B-037: a designed empty state with a next action.
-        assertTrue(says("Clear search") && says("Browse movies"))
+        // On a short screen (a 600 dp tablet on its side) it is under the system keyboard, and is looked for once that is away.
+        val short = context.resources.configuration.screenHeightDp < 700
+        if (!short) assertTrue(says("Clear search") && says("Browse movies"), "the empty state's actions")
         // The system's Back puts the keyboard away; the bar comes back though the field still has focus.
         back()
         until("the keyboard gone", 8_000) { !imeShown() }
         Thread.sleep(500)
         shot("p2-search-keyboard-gone-$model")
+        if (short) assertTrue(says("Clear search") && says("Browse movies"), "the empty state's actions")
         if (phone) assertNotNull(withWords("Home"), "the bar is back once the keyboard is put away")
         assertEquals(Destination.Search, app.navigator.current, "putting the keyboard away is not leaving")
         // The next Back goes back.
