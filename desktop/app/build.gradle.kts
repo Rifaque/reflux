@@ -116,7 +116,9 @@ compose.desktop {
         nativeDistributions {
             packageName = "Reflux"
             vendor = "RSX Develops"
-            description = "Reflux, a media player for your own media"
+            // On Windows this is the executable's FileDescription, which the taskbar and Task Manager show as the
+            // application's name (B2-001): a name, not a sentence.
+            description = "Reflux"
             copyright = "Copyright (c) 2026 RSX Develops. Free software under the GNU GPL, version 3 or later."
             // The JDK modules the application reaches (suggestRuntimeModules), in the runtime packed with it.
             modules("java.instrument", "java.naming", "java.net.http", "java.security.jgss", "java.sql", "jdk.unsupported")
@@ -167,6 +169,13 @@ val packageDesktopArchive = tasks.register("packageDesktopArchive") {
             staging.resolve(source.relativeTo(image.get().asFile)).setExecutable(true, false)
         }
         if (!windows && !staging.resolve("bin/Reflux").canExecute()) throw GradleException("bin/Reflux is not executable in the archive")
+        if (windows) {
+            // B2-001: what Windows calls the application, read from the executable that is packed.
+            // (The version resource is UTF-16: a key and its value, each ended by a zero and begun on four bytes.)
+            val said = String(staging.resolve("Reflux.exe").readBytes(), Charsets.UTF_16LE)
+                .substringAfter("FileDescription\u0000", "").trimStart('\u0000').substringBefore('\u0000')
+            if (said != "Reflux") throw GradleException("Reflux.exe says its FileDescription is \"$said\", not \"Reflux\"")
+        }
         notice.asFile.copyTo(staging.resolve("LICENSE.txt"))
         ownNotice.asFile.copyTo(staging.resolve("NOTICE.txt"))
         legal.asFile.copyRecursively(staging.resolve("third-party"))
