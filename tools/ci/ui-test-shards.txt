@@ -1,0 +1,49 @@
+# The shards of the Linux UI tests (.github/workflows/ci.yml, "UI tests"; docs/engineering/CI-PERFORMANCE-AUDIT.md, S1).
+# Each line gives a class to a shard. A class not named here is in the last shard, so a new one runs without being added;
+# move classes when a shard grows long. Shared out by the seconds each took on 2026-11-30 (Windows, 1,555 s in all; Linux
+# takes about three times as long, evenly). ui_test_shards.py fails a run in which any test was left out or run twice.
+#
+# One shard here: ./gradlew :ui:jvmTest -Preflux.uiTestShard=2
+
+shards 4
+
+# The tests that skip themselves on hosted Linux; any other skip fails.
+skip dev.reflux.ui.AboutUiTest/aKeyboardGoesInAndComesBackToWhereItWas    # headless Linux (VERIFICATION.md, M7)
+skip dev.reflux.ui.WebsiteShowcaseTest/theWebsitesProductImages           # on request
+skip dev.reflux.ui.state.QuickViewTimingTest/measure                      # on request
+
+# 393 s
+1 dev.reflux.ui.AdaptiveKeyboardTest
+1 dev.reflux.ui.DetailActionsLayoutTest
+1 dev.reflux.ui.HandheldLayoutTest
+1 dev.reflux.ui.HomeEntryMatrixTest
+1 dev.reflux.ui.SourcesInlineAndBrandHomeTest
+1 dev.reflux.ui.state.PlaybackSessionTest
+
+# 384 s
+2 dev.reflux.ui.CardFocusTest
+2 dev.reflux.ui.DirectionalInputTest
+2 dev.reflux.ui.EpisodeVersionsUiTest
+2 dev.reflux.ui.MenuSoundsTest
+2 dev.reflux.ui.RailEntryTest
+2 dev.reflux.ui.SearchDesignTest
+2 dev.reflux.ui.StartupAvailabilityTest
+2 dev.reflux.ui.TelevisionTest
+2 dev.reflux.ui.state.PlayerM10Test
+
+# 393 s
+3 dev.reflux.ui.AboutUiTest
+3 dev.reflux.ui.AccessibilityTest
+3 dev.reflux.ui.ActivityIndicatorLayoutTest
+3 dev.reflux.ui.InteractionContractTest
+3 dev.reflux.ui.KeyboardWalkTest
+3 dev.reflux.ui.MiniPlayerTest
+3 dev.reflux.ui.PageMotionTest
+3 dev.reflux.ui.PlayerChromeLayoutTest
+3 dev.reflux.ui.PointerTest
+3 dev.reflux.ui.QuickViewUiTest
+3 dev.reflux.ui.ScreensTest
+3 dev.reflux.ui.TypingWalkTest
+3 dev.reflux.ui.VisualSystemTest
+
+# Shard 4: every other class, 384 s

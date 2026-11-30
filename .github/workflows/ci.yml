@@ -19,8 +19,8 @@ jobs:
     name: Check (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # Linux 75 minutes, Windows 60 (B-079, the owner's decision of 2026-11-22). Linux's UI tests render in software on one
-    # core and need 51–60 minutes there (the window tests, 2–5 minutes more, now run in a job of their own); parallel test
-    # JVMs halved that but made the hosted runs less reliable, so they were reverted. Every test still runs and must pass.
+    # core and no longer fit 75 minutes with everything else (OD-20), so they run in jobs of their own, "UI tests" below;
+    # parallel test JVMs made the hosted runs less reliable and were reverted. Every test still runs and must pass.
     timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 75 || 60 }}
     strategy:
       fail-fast: false
@@ -71,7 +71,7 @@ jobs:
         shell: bash
         env:
           FONTCONFIG_FILE: ${{ runner.os == 'Linux' && format('{0}/tools/ci/fonts.conf', github.workspace) || '' }}
-        run: ./gradlew check :tools:cli:installDist -Preflux.android=false --stacktrace
+        run: ./gradlew check :tools:cli:installDist ${{ runner.os == 'Linux' && '-x :ui:jvmTest' || '' }} -Preflux.android=false --stacktrace
 
       - name: Upload test reports
         if: failure()
@@ -79,6 +79,87 @@ jobs:
         with:
           name: test-reports-${{ matrix.os }}
           path: '**/build/reports/tests/'
+
+  # Linux's UI tests (`:ui:jvmTest`, what the Linux check leaves out), each shard a runner of its own with one test JVM, one
+  # test at a time as before, in the same environment: the same runner image, packages, font configuration and variables.
+  # tools/ci/ui-test-shards.txt says which classes are in which shard; a class it does not name is in the last. The limit
+  # is B-079's, for each. The task prints every test as it ends, so a run that is stopped says how far it came.
+  ui-tests:
+    name: UI tests (ubuntu-24.04, shard ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      REFLUX_REQUIRE_ENGINE_TESTS: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+      - name: Install libmpv, FFmpeg, and a virtual desktop
+        run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
+      - name: Fingerprint the test environment
+        shell: bash
+        run: |
+          environment="$ImageOS $ImageVersion $RUNNER_ARCH"
+          # shellcheck disable=SC2016 # ${Package} and ${Version} are dpkg-query's format fields, not shell variables
+          environment+=$'\n'$(xargs -a tools/ci/linux-packages.txt dpkg-query -W -f='${Package} ${Version}\n')
+          printf '%s\n' "$environment"
+          echo "REFLUX_TEST_ENVIRONMENT=$(printf '%s\n' "$environment" | sha256sum | cut -c1-16)" >> "$GITHUB_ENV"
+      - name: UI tests
+        shell: bash
+        env:
+          FONTCONFIG_FILE: ${{ format('{0}/tools/ci/fonts.conf', github.workspace) }}
+        run: ./gradlew :ui:jvmTest -Preflux.uiTestShard=${{ matrix.shard }} -Preflux.android=false --stacktrace
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-test-results-shard-${{ matrix.shard }}
+          path: ui/build/test-results/jvmTest/*.xml
+          if-no-files-found: error
+          overwrite: true
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports-ui-tests-shard-${{ matrix.shard }}
+          path: '**/build/reports/tests/'
+          overwrite: true
+
+  # That the shards together are the whole suite: every test the unfiltered task has (a dry run lists them from the compiled
+  # classes) was reported once, in its own shard, and none failed or was skipped but those known to be. Also when a shard
+  # failed, to say what is missing; not when the run is cancelled, where a skipped job is not a pass (all-checks).
+  ui-test-coverage:
+    name: UI tests, every one once
+    if: ${{ !cancelled() }}
+    needs: [ui-tests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+      - name: List every UI test
+        run: ./gradlew :ui:jvmTest --test-dry-run -Preflux.android=false --stacktrace
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ui-test-results-shard-*
+          path: ui-test-results
+      - name: Every test ran, once, in its own shard
+        run: python3 -I tools/ci/ui_test_shards.py tools/ci/ui-test-shards.txt --inventory ui/build/test-results/jvmTest --results ui-test-results --summary "$GITHUB_STEP_SUMMARY"
 
   # The real desktop shell in real windows, on a virtual display: Linux only (the Windows runner has no display for
   # them). Its own runner, beside "Check", instead of a step after it, so it no longer adds its minutes to the Linux
@@ -186,7 +267,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -I -m unittest discover -s tools/release -p 'test_*.py' -v
-      # The libmpv source fetcher and the release workflow's libmpv cache key (tools/ci).
+      # The libmpv source fetcher, the release workflow's libmpv cache key, and the UI tests' shards (tools/ci).
       - run: python3 -I -m unittest discover -s tools/ci -p 'test_*.py' -v
       # Every relative link and #anchor in the repository's Markdown reaches its file and heading (README.md).
       - run: python3 -I tools/docs/check_links.py .
@@ -215,11 +296,11 @@ jobs:
   # One check that stands for all of them (docs/engineering/CI-PERFORMANCE-AUDIT.md, S2): it runs whatever happened to
   # the others and passes only if every job above succeeded. Failed, cancelled or skipped all count against it (no job
   # here is skipped on purpose; the Windows check has no window-test step, and the window tests are a Linux job), so a
-  # missing or skipped job can never pass for green. Branch protection should require this check, by its name.
+  # missing or skipped job (a shard of the UI tests among them) can never pass for green. Branch protection should require this check, by its name.
   all-checks:
     name: All checks passed
     if: always()
-    needs: [check, window-tests, android, website, release-tools, workflows, secrets]
+    needs: [check, ui-tests, ui-test-coverage, window-tests, android, website, release-tools, workflows, secrets]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -232,7 +313,7 @@ jobs:
           results = {job: value["result"] for job, value in json.loads(os.environ["RESULTS"]).items()}
           for job, result in sorted(results.items()):
               print(f"{job}: {result}")
-          expected = {"check", "window-tests", "android", "website", "release-tools", "workflows", "secrets"}
+          expected = {"check", "ui-tests", "ui-test-coverage", "window-tests", "android", "website", "release-tools", "workflows", "secrets"}
           if set(results) != expected:
               sys.exit(f"the jobs reported are not the jobs expected: {sorted(set(results) ^ expected)}")
           failed = sorted(job for job, result in results.items() if result != "success")
