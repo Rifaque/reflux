@@ -28,6 +28,7 @@ import dev.reflux.ui.player.VideoStage
 import dev.reflux.ui.player.rememberVideoPlacement
 import dev.reflux.ui.state.PlayerPresentation
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.LocalNowMs
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
@@ -68,7 +69,11 @@ internal fun screen(
         val scope = rememberCoroutineScope()
         val state = remember { AppState(world.library, world.pipeline, world.registry::resolve, platform, scope, background).also { app = it } }
         // [width] and [height] are the canvas the layout sees; a denser screen only draws it with more pixels.
-        CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+        CompositionLocalProvider(
+            LocalDensity provides Density(density, fontScale),
+            // What waits on the test's clock reads the test's clock (B-044).
+            LocalNowMs provides { mainClock.currentTime },
+        ) {
             around {
                 Box(Modifier.fillMaxSize()) {
                     RefluxApp(state, bars = bars, keyboard = keyboard)

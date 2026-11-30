@@ -13,7 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
-import dev.reflux.ui.state.UiClock
+import dev.reflux.ui.state.LocalNowMs
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -179,7 +179,8 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         // What the chrome depends on: facts of the playback, and what the viewer did last.
         var revealedUntil by remember { mutableLongStateOf(0L) }
         var dismissed by remember { mutableStateOf(false) }
-        var now by remember { mutableLongStateOf(UiClock.nowMs()) }
+        val nowMs = LocalNowMs.current
+        var now by remember { mutableLongStateOf(nowMs()) }
         var bufferingSince by remember { mutableStateOf<Long?>(null) }
         var opening by remember { mutableStateOf(false) }
         var scrubbing by remember { mutableStateOf(false) }
@@ -191,18 +192,18 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
 
         // Any interaction reveals the controls for the viewer's patience, and gives back what a touch put away.
         LaunchedEffect(session.interactions, patience) {
-            now = UiClock.nowMs()
+            now = nowMs()
             revealedUntil = now + patience
             dismissed = false
         }
         LaunchedEffect(state.status) {
-            bufferingSince = if (state.status == PlayerStatus.BUFFERING) bufferingSince ?: UiClock.nowMs() else null
+            bufferingSince = if (state.status == PlayerStatus.BUFFERING) bufferingSince ?: nowMs() else null
             // The controls are shown once when an opening ends, so the viewer sees what they have.
             if (state.status == PlayerStatus.LOADING) {
                 opening = true
             } else if (opening) {
                 opening = false
-                now = UiClock.nowMs()
+                now = nowMs()
                 revealedUntil = now + patience
                 dismissed = false
             }
@@ -223,10 +224,10 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         val hold = ChromeHold(revealedUntil, pins, dismissed)
         // The one timer: the next moment the chrome changes by itself, and nothing else is waited for.
         LaunchedEffect(facts, hold) {
-            now = UiClock.nowMs()
+            now = nowMs()
             nextChange(facts, hold, now)?.let { at ->
                 delay((at - now).coerceAtLeast(0) + 1)
-                now = UiClock.nowMs()
+                now = nowMs()
             }
         }
         val mode = chrome(facts, hold, now)
@@ -286,7 +287,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                                 again && side > 2f / 3 -> session.handle(SemanticAction.SEEK_FORWARD)
                                 // A screen reader's controls stay, whatever brushes the screen.
                                 shownAtPress && !app.platform.accessibility.screenReader -> {
-                                    now = UiClock.nowMs()
+                                    now = nowMs()
                                     revealedUntil = 0L
                                     dismissed = true
                                 }
