@@ -1,6 +1,8 @@
 # Phase 2: answers to the independent review
 
-The [report](PHASE-2-INDEPENDENT-REVIEW.md) reads `14da951` and then `8e60318`; a reviewer other than Phase 1's, with a context of its own, read-only. Its Q findings were given in its message and are named here. **Not read by anyone yet:** `6b3629b`, which answers Q1 to Q5 and P4.
+The [report](PHASE-2-INDEPENDENT-REVIEW.md) reads `14da951`, then `8e60318`, then `6b3629b` and `11ea7c6`; a reviewer other than Phase 1's, with a context of its own, read-only. Its Q findings were given in its message and are named here. **Not read by anyone yet:** the commit after `11ea7c6`, which answers R1 to R4. The reviewer's count after the second reading, no High left, was wrong (R1, theirs to say and they did).
+
+**The second reading's new findings,** which its report only names: Q1 a page with nothing to focus keeps a press for 10 s; Q2 Enter and OK sound different by how long they are held (the sound was decided 110 ms after the press, the act on release); Q3 Confirm for a press of nothing, the letter K too; Q4 a sound late on a slow device; Q5 the hint row kept on a desk; Q6 the scrolled page's test is loose (and at 760 x 430 it is the phone's layout); Q7 `Navigator.finished` set by every leave.
 
 | Finding | Severity | Answer |
 | --- | --- | --- |
@@ -23,6 +25,12 @@ The [report](PHASE-2-INDEPENDENT-REVIEW.md) reads `14da951` and then `8e60318`; 
 | P26, P27 | Low | **Fixed** for the frame and the squash; the poster's travel still compounds with the page's 4 % |
 | Q1 An empty page holds Left for 10 s | Medium | **Fixed** `6b3629b`, with a test; other directions there still wait |
 | Q5 | Low | **Fixed** `6b3629b` |
+| R1 The PIN's question and "Who's watching?" held for 10 s | **High** | **Fixed** after `11ea7c6`: over the page nothing waits. `aQuestionOverThePageIsEnteredAtOnce` fails before |
+| R2 Silent after a wait that landed | Medium | **Fixed** after `11ea7c6`: asked of the wait itself. `whatIsDoneAfterAMoveThatWaitedIsHeard` fails before |
+| R3 A remote's OK on a field silent | Low | **Fixed** after `11ea7c6`; no test |
+| R4 Left to the rail behind a panel | Low | **Fixed** after `11ea7c6`; no test. The first control of such a panel is now the toolkit's search, not the page's start |
+| R5 What the display-rate cells model | Low | Recorded: a frame is 16 ms of the test's clock at any rate, so those cells run the clock faster, and a slow machine draws fewer. The control shows that the wait is long enough, not that it is counted in time |
+| R6 Documents | Low | **Corrected** |
 | P8, P9, P13, P19, P21, P28, P31, P32, P33 | Medium to Informational | Recorded. **P19 is the one to hold:** nobody has listened, and Linux with the sound server away is not measured (B-108) |
 | P11 | Low | Not so: the key draws a glyph, not the word |
 | P34, P36 | Medium | Records written; emulator walks run in part (register); no TalkBack, controller in hand or device |

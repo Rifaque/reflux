@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performScrollToIndex
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.model.SourceId
+import dev.reflux.library.createProfile
+import dev.reflux.library.setPin
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.CoroutineDispatcher
@@ -185,6 +187,32 @@ class HomeEntryMatrixTest {
             repeat(6) { mainClock.advanceTimeByFrame() }
             assertTrue(focused()?.let { it.left < 220f } == true, "in the sidebar at once: ${focused()}")
             mainClock.autoAdvance = true
+        }
+    }
+
+    /** A question over the page, the PIN's or who is watching, is gone into at once: there is no page under it to wait for. */
+    @Test
+    fun aQuestionOverThePageIsEnteredAtOnce() {
+        for (question in listOf("the PIN", "who is watching")) {
+            val world = populated()
+            val platform = FakePlatform()
+            val sam = world.library.createProfile("Sam")
+            world.library.setPin(sam, "2580", platform.pinKey!!)
+            screen(world, platform) { app ->
+                awaitText("Recently Added")
+                await("the profiles") { app.profiles.size == 2 }
+                runOnIdle { if (question == "the PIN") app.chooseProfile(app.profiles.first { it.name == "Sam" }) else app.askWhoIsWatching() }
+                await(question) { app.profileGate != null }
+                waitForIdle()
+                runOnIdle { app.clearFocus?.invoke() }
+                assertEquals(null, focused(), "$question: nothing has focus to begin with")
+                mainClock.autoAdvance = false
+                runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                repeat(60) { mainClock.advanceTimeByFrame() }
+                val at = focused()
+                mainClock.autoAdvance = true
+                assertTrue(at != null, "$question: entered within a second")
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import dev.reflux.core.input.ControllerFamily
@@ -187,6 +188,30 @@ class MenuSoundsTest {
             await("off at the next start") { !app.sounds.on }
             runOnIdle { app.setMenuSounds(true) }
             assertEquals(listOf(MenuSound.CONFIRM), platform.heard!!.map { it.first }, "turned on, it says what it is")
+        }
+    }
+
+    /** A move that waited and landed is over: what is done next is heard. */
+    @Test
+    fun whatIsDoneAfterAMoveThatWaitedIsHeard() {
+        val platform = FakePlatform().apply { heard = mutableListOf() }
+        val world = populated()
+        for (i in 10..70) world.file("Film $i (2001).mkv")
+        kotlinx.coroutines.runBlocking { world.pipeline.refresh() }
+        screen(world, platform, width = 760, height = 430) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Movies) }
+            await("movies") { app.navigator.current == Destination.Movies }
+            waitForIdle()
+            onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(45)
+            waitForIdle()
+            press(app, GamepadButton.DPAD_DOWN)
+            await("in the page") { app.focusInPageForTest?.invoke() == true }
+            waitForIdle()
+            Thread.sleep(300)
+            platform.heard!!.clear()
+            runOnIdle { app.pressed { } }
+            assertEquals(listOf(MenuSound.CONFIRM), platform.heard!!.map { it.first }, "a choice that takes effect where it is")
         }
     }
 
