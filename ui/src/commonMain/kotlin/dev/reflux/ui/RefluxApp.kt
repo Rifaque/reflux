@@ -388,11 +388,11 @@ fun RefluxApp(
         // The page on screen as a whole, to go into where it has nothing it starts on.
         val pageAsItIs = remember { FocusRequester() }
         DisposableEffect(app, focus, sideNavigation) {
+            app.moveWaits = { waitingMove[0]?.isActive == true }
             app.moveFocus = moveFocus@{ action ->
                 // A direction held, or pressed again, is the same move still waiting; any other takes its place.
                 val sought = app.navigator.current to action
                 if (waitingMove[0]?.isActive == true && waitedFor[0] == sought) return@moveFocus true
-                app.moveWaits = false
                 waitingMove[0]?.cancel()
                 waitedFor[0] = sought
                 val asked = app.input.modality
@@ -416,12 +416,16 @@ fun RefluxApp(
                 // takes a moment on its way back to Home). The toolkit's own search would land on the navigation beside
                 // it, which is what made Right from Home "sometimes not enter the content" (B-008). The press waits for
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
-                if (!entry.hasFocus && !entry.inChrome) {
+                // Something open over the page (a PIN's question, a panel): there is no page to wait for, and neither what is
+                // behind it nor the navigation is to be gone to.
+                if (!entry.hasFocus && !entry.inChrome && (app.profileGate != null || app.quickView != null || app.folderPicker != null || app.offlineOpen)) {
+                    focus.moveFocus(direction)
+                } else if (!entry.hasFocus && !entry.inChrome) {
                     val page = app.navigator.current
                     // The navigation is always there, whatever the page has (an empty one has nothing at all).
                     if (!entry.start() && !(action == SemanticAction.NAVIGATE_LEFT && sideNavigation && rail.focusCurrent())) waitingMove[0] = waiting.launch {
                         if (awaitStart(into) { if (entry.hasFocus || elsewhere(page)) null else entry.start() }) focus.moveFocus(direction)
-                    }.also { app.moveWaits = true }
+                    }
                     true
                 } else if (back && (entry.enter() || rail.enterPage(app.navigator.current) || entry.start())) {
                     true
@@ -433,7 +437,7 @@ fun RefluxApp(
                     val page = app.navigator.current
                     waitingMove[0] = waiting.launch {
                         if (awaitStart(into) { if (elsewhere(page) || !entry.inChrome) null else entry.start() }) focus.moveFocus(direction)
-                    }.also { app.moveWaits = true }
+                    }
                     true
                 } else entry.enter() || entry.leaveChrome(action) || if (action == SemanticAction.NAVIGATE_LEFT && sideNavigation && !entry.inChrome) {
                     // Left is toward the rail. The toolkit's search also takes what is only partly to the left (a

@@ -117,6 +117,7 @@ internal fun Modifier.textEntry(
     val layout = LocalLayout.current
     val keyboard = LocalSoftwareKeyboardController.current
     val self = field
+    val heard = LocalPressed.current
     val text by rememberUpdatedState(value)
     val write by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onDone)
@@ -164,7 +165,7 @@ internal fun Modifier.textEntry(
     }.onPreviewKeyEvent { event ->
         // A remote's OK (and a keyboard's numeric-pad centre): the Reflux keyboard, on release.
         if (event.key != Key.DirectionCenter) return@onPreviewKeyEvent false
-        if (event.type == KeyEventType.KeyUp) open()
+        if (event.type == KeyEventType.KeyUp) heard { open() }
         true
     }
 }

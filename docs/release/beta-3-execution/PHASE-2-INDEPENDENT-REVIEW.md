@@ -138,3 +138,14 @@ Counts: Critical 0; High 2 (P1, P15); Medium 13 (P2, P3, P5, P10, P12, P14, P16,
 | P29, P30, P35 | Closed |
 
 New: Q1 Medium, Q2 Medium, Q3 Low, Q4 Low, Q5 Low, Q6 Low, Q7 Informational (in the hand-back message).
+
+# Third reading (6b3629b, 11ea7c6; reading only, nothing run)
+
+Q1 closed for Left, other directions still wait (as the disposition says). Q2, Q3, Q5 closed. Q4 closed in source, untested. P4 closed for the waiting press, with a new fault (R2). P16 closed but for a text field (R3). Q6, Q7, P12, P22, P27 as before.
+
+- R1 High, confirmed by trace for a desktop (missed in the first two readings; from b57c0fc, not from 6b3629b): the PIN question and "Who's watching?" are held for ten seconds. Details in the hand-back.
+- R2 Medium, confirmed: moveWaits is left true after a wait lands; Select's Confirm and every sound on the Reflux keyboard are silent until the next page move.
+- R3 Low, confirmed: a remote's OK on a text field opens the keyboard silently (TextEntry.kt's own key handler, not Pressable).
+- R4 Low, possible: with a panel opened by the mouse and nothing focused, Left now goes to the rail behind it.
+- R5 Low, test weakness: frames of any hz are 16 ms of the test's clock; a slow machine now draws fewer.
+- R6 Low, documentation.

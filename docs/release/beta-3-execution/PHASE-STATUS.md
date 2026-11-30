@@ -109,12 +109,12 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 5. B2-015 | Evidence of the toolkit only; **no recording**; no change |
 | 6. B-090, B-095, B-096 | **Not done.** Seen on the way: a phone Search walk failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b`, not attributed (VERIFICATION.md) |
 | 7. Contracts, five green repeats of the focus suites, full check | Full check on `f83521d`: 1,779 tests, 0 failed, 40 skipped. Focus suites five times, 48 of 48. Linux window suite: hosted, passed |
-| 8. Hosted CI | **Failed on `f83521d`** (46334634958): the Ubuntu check ran out of its 75 minutes. The new matrix test's frame helper chased a rate the machine could not draw, and a hundred entries shared one screen; both corrected in the test. The result on the correction is GitHub's, not recorded here |
+| 8. Hosted CI | **Failed on `f83521d`** (46334634958): the Ubuntu check ran out of its 75 minutes. The new matrix test's frame helper chased a rate the machine could not draw, and a hundred entries shared one screen; both corrected in the test. On `11ea7c6` (46345401073) the website's link check failed on two github.com pages answering 503, and the rest was still running when this was written |
 | 9. Documents | Yes, with what is missing said |
 | F-006 | Done: off by default, kept both ways, tests; no controller in hand |
 | F-007 | Done in source; **nobody has listened** |
 | F-008 | 30 routes audited, 16 changed, motion language written ([MOTION.md](../../product/MOTION.md)); **nobody has judged it by eye** |
-| Independent review | Two readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)); no Critical or High left; `6b3629b` not read |
+| Independent review | Three readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)); the third found a High (R1) that two had missed. It and R2 are fixed with tests that failed before; **that fix is not read** |
 
 ## Phase 1 exit gate (2026-11-29, completed 2026-11-30)
 

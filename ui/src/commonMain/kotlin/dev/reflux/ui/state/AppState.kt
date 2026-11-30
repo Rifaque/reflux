@@ -319,7 +319,7 @@ class AppState(
      * keeps its own keys).
      */
     private fun feelMove(moved: Boolean) {
-        if (!fromController || moveFocus == null || moveWaits) return
+        if (!fromController || moveFocus == null || moveWaits()) return
         haptics.controller(if (moved) HapticEvent.NAVIGATE else HapticEvent.BOUNDARY)
     }
 
@@ -1396,7 +1396,7 @@ class AppState(
     private var keyboardEdge = false
 
     /** A move is waiting for the page to have something to go to: nothing moved yet, so nothing is felt or heard. */
-    internal var moveWaits = false
+    internal var moveWaits: () -> Boolean = { false }
 
     /** An action is being handled, which is heard as a whole ([dispatch]). */
     private var handling = false
@@ -1433,7 +1433,7 @@ class AppState(
     private fun heard(action: SemanticAction, before: Surface, handled: Boolean): MenuSound? {
         val after = surface()
         return when {
-            !handled || keyboardEdge || (moveWaits && after == before) -> null
+            !handled || keyboardEdge || (after == before && moveWaits()) -> null
             after.depth > before.depth -> MenuSound.OPEN
             after.depth < before.depth -> MenuSound.CLOSE
             after.page != before.page -> if (action == SemanticAction.BACK || after.page == Destination.Home) MenuSound.CLOSE else MenuSound.OPEN
