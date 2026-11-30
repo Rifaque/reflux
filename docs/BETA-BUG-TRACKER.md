@@ -451,6 +451,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Implementation:** `HomeScreen.RowSection` (`focusProperties` on each card's `up` and on See all's `down`; per-card requesters; no `focusRestorer`, which broke the rail's way back in).
 - **Tests:** `HomeFocusTest.seeAllBelongsToItsRow`; `TelevisionTest.theRemoteMovesARowAtATimeAndComesBackToWhereItWas`, updated to the new order (Up from a row's card stops at its See all first).
 - **Outstanding:** controller walks on Windows and TV; owner acceptance.
+- **Beta 3 Phase 2 (2026-11-30, emulators):** regression walk passed on `Reflux_TV` and the tablet emulators: `GroupBWalkOnDeviceTest` (Home and Movies down, right and up by a remote and a controller) and `onATelevisionAControllerBrowses...`. Status unchanged; a controller in a hand is the owner's.
+
 <a id="b-008"></a>
 ### B-008: Returning Home leaves controller navigation stuck
 
@@ -481,6 +483,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
   2. A press while nothing has focus and the page has nothing yet waits up to 30 frames for the page's start, then falls back to the toolkit.
 - **Tests:** `HomeFocusTest.homeToMoviesToHomeByTheRailLeavesRightIntoTheContent`, `everyRoundTripFromHomeComesBackUsable` (Movies, Shows, Search, Settings, Profiles, repeated; four bumper round trips), `aDetailsPageAndBackReturnsToTheCardItWasOpenedFrom`.
 - **Outstanding:** controller walks on Windows and TV; owner acceptance.
+- **Beta 3 Phase 2 (2026-11-30, emulators):** regression walk passed on `Reflux_TV` and the tablet emulators: `homeIsEnteredFromItsNavigationEveryTime`, 60 of 60. Status unchanged; a controller in a hand is the owner's.
+
 <a id="b-009"></a>
 ### B-009: Focus outline obscures titles
 
@@ -510,6 +514,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
   - Nothing else in the row moves.
 - **Tests:** `CardLayoutTest.aFocusedCardsRingNeverCrossesItsTitleOrTheRowsTitle` (1440 × 900, 1024 × 768, 960 × 540 television: three focused cards each, the ring against the card's own words and the row's title).
 - **Outstanding:** looking at it on Windows, Fire TV and TV with the owner's library; owner acceptance.
+- **Beta 3 Phase 2 (2026-11-30, emulators):** regression walk passed on `Reflux_TV` and the tablet emulators: the pictures of `aFocusedCardIsWhole`, looked at. Status unchanged; a controller in a hand is the owner's.
+
 <a id="b-010"></a>
 ### B-010: Search suggestion focus spacing/clipping
 
@@ -538,6 +544,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Fix:** 12 dp apart, no lift, and a `LazyRow` with focus scrolling inside the window's edges (`FocusScrollInsets`) and room for the ring above and below.
 - **Tests:** `CardLayoutTest.suggestionChipsKeepTheirRingsApartAndScrollWholeIntoView` (1440 and 412 wide: every chip focused in turn is whole on screen, and every pair is at least 12 dp apart).
 - **Outstanding:** a controller walk on Windows; owner acceptance.
+- **Beta 3 Phase 2 (2026-11-30, emulators):** regression walk passed on `Reflux_TV`: `onATelevisionAControllerWalksEveryPageWhateverTheLibrary`. Status unchanged; a controller in a hand is the owner's.
+
 <a id="b-011"></a>
 ### B-011: Controller-only search lacks usable keyboard
 
@@ -1002,6 +1010,8 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Validation slice (Home rows and cards; a nested page and its return; a dialog; a text field; Search suggestions and results; controller → pointer → controller):** `InteractionContractTest` (8), `HomeFocusTest` (5), `KeyboardSessionTest` (9), `CardLayoutTest` (4); with the existing `DirectionalInputTest`, `PointerTest`, `TelevisionTest`, `NavigationTest`, `FocusEntryTest` and `AccessibilityTest` re-run green.
 - **B-042 (unassigned, not changed):** `Pressable` treats hover and focus as one active state (`active = hovered || ring`), so a pointer resting on one card lifts it while a controller focuses another. Recorded for the owner's decision.
 - **Outstanding:** a physical controller walk on Windows (owner's PC; see B-002's note), Fire TV (not connected), owner acceptance.
+- **Beta 3 Phase 2 (2026-11-30, emulators):** regression walk passed on `Reflux_TV` and the tablet emulators: three television walks with a controller, `GroupBWalkOnDeviceTest` with a remote and a controller. Status unchanged; a controller in a hand is the owner's.
+
 <a id="b-026"></a>
 ### B-026: Windows process persists after close
 
@@ -1535,6 +1545,7 @@ The store build is `0.9.0-beta.1` (release), with the owner's own library as ins
 - **Fix:** `LayoutProfile.hoverShows` (true only while the modality is POINTER); `Pressable` and `liftedBy` count hover only then. Hover is not disabled: it shows again once the pointer is moved (the test checks this too). Focus rings are unchanged (`showsFocus`).
 - **Tests:** the test above, failing before the fix and passing after; `CardLayoutTest` 5/5 (Windows JVM, 2026-11-20).
 - **Outstanding:** a walk on Windows with the mouse and a controller together (VERIFICATION.md, "Phase 3"); owner acceptance.
+- **Beta 3 Phase 2 (2026-11-30):** nothing of it changed; `CardLayoutTest` green in the full check. The owner's verification stands.
 
 ## Issues: original feature findings (F-001 to F-005)
 
@@ -2922,6 +2933,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix:** the panel is as wide as its keys (about 660 dp at a desk, 600 dp on a television), with smaller keys (unit 74 → 56 dp at a desk, 66 → 50 on a television; height 46 → 40) and gaps (6 → 4); the typed text is shown in the keyboard only where the panel would cover the field (the field reports where it is), and is still said to a screen reader; suggestions kept; hints wrap on a narrow panel. Shortcuts as on an Xbox: the left stick's press is Shift, LT the &123 page (RT no longer is). Docked rather than dropped down from the field: DECISIONS.md, 2026-11-24.
 - **Tests:** `KeyboardRendersTest` (6 renders, looked at); the keyboard and interaction suites in the full UI run.
 - **Outstanding:** walks with a controller on a television, a tablet and a desk (no controller or device in the session).
+- **Beta 3 Phase 2, emulators:** `aControllerWritesAWholeText` (`GroupBWalkOnDeviceTest`, emulators (`Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`), clean data, 2026-11-30) passed twice on each: a capital by the left stick, a number, Space by Y, a symbol by LT, erasing by X, Clear, Enter; what is found in sight above the keyboard (the pictures of the second pass looked at). A controller in a hand is the owner's.
 
 <a id="b-086"></a>
 ### B-086: The PIN pad was a small pad in a wide panel
@@ -2931,6 +2943,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Phase:** the owner's CachyOS audit · **Status:** Fixed · **Last updated:** 2026-11-24
 - **Fix:** the PIN pad is sized by its own design: three keys across (68 dp at a desk, 60 on a television, 76 on a phone), the panel as wide as them (420 → about 224 dp at a desk), hints in two rows within its width, no copy of the profile gate's own PIN field.
 - **Tests:** `KeyboardRendersTest` (`pin-pad-desk`, `pin-pad-tv`, `pin-gate-desk`, looked at); `InteractionContractTest.aPinIsEnteredWithAControllerOverTheQuestionOfWhoIsWatching`.
+- **Beta 3 Phase 2, emulators:** `aControllerEntersAPin` (`GroupBWalkOnDeviceTest`, emulators (`Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`), clean data, 2026-11-30) passed twice on the television and `Reflux_Tablet`, once on `Reflux_Tablet7` (a first run there ended with the emulator's own crash, no result): a wrong PIN refused, a digit erased, the right one let in. The pad stands over the question's field and the foot of its name, its own field showing what is typed: for the owner's look (B2-014).
 
 <a id="b-087"></a>
 ### B-087: While the Reflux keyboard was open, the page's hints still named browsing's buttons
@@ -2969,9 +2982,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug or test timing (to be told apart) · **Priority:** Medium · **Platforms:** Linux desktop (hosted CI's openbox; a nested Hyprland whose rule floats Reflux's windows)
 - **Components:** `desktop/app` test `EmbeddedPlaybackTest.playsInsideTheWindowAndAnswersToTheMouse` (line 209, "Home again"); the shell's Back after playback ends from the mini-player
 - **How found:** hosted CI on the `cachyos-final-audit` branch (run 45345526419, Linux "Desktop window tests"), then reproduced on CachyOS. CACHY-010 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
-- **Phase:** Beta 3 · **Status:** Open · **Last updated:** 2026-11-24
+- **Phase:** Beta 3 · **Status:** Not Reproduced (2026-11-30) · **Last updated:** 2026-11-30
 - **Evidence:** on CachyOS, in a nested Hyprland that floats Reflux's windows, the test fails at the same step **on an untouched `1d65dcf` worktree and on the branch alike**: the page shows the film's details and its Back button, Back is clicked, and Home never comes. So it is not caused by the audit's changes. Hosted CI passed the same test on `ff98a0d` (2026-11-22), so it depends on timing or the window manager.
 - **To investigate:** whether Back is lost while the closing player's windows (the dock and its controls window) are still going, which a person clicking quickly after Stop could meet too.
+- **Beta 3 Phase 2 (2026-11-30), not reproduced:** `EmbeddedPlaybackTest` 15 of 15 and, with `REFLUX_NATIVE_VIDEO_WINDOW`, 15 of 15 under load (WSL Ubuntu, **VM**, Xvfb, no window manager); the hosted window-test job green on every run since 2026-11-26 but one (B-107). **The hypothesis to investigate**, Back lost while the dock is going: `MiniPlayerTest.backRightAfterTheDocksStopGoesBack` (new) clicks Back 0 to 40 frames after Stop and is not lost, 3 runs of 3 (Windows 11, the harness). **Limits:** the harness has no window manager and the failure was seen under two (openbox, a floating Hyprland); those were not run here. No change to Reflux.
 
 <a id="b-091"></a>
 ### B-091: A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`)
@@ -2983,6 +2997,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix:** Quick View also closes on `COLLAPSE_NAVIGATION` (`AppState.kt`), as it did on `MENU`. It neither shrinks the sidebar behind it nor opens Sources.
 - **Regression test:** `QuickViewUiTest.aControllersStartClosesQuickView_withoutTouchingTheSidebarOrSources` (a 1440 × 900 desk with a sidebar, and a television): **failed before the fix** (Windows 11, "Timed out waiting for closed by Start" at the desk), **passes after**; `QuickViewUiTest`, `SidebarCollapseTest`, `DirectionalInputTest` PASS on Windows 11 after it.
 - **Device check:** on the **Google TV emulator** (`Reflux_TV`, Android 16, the branch's debug build with this fix; an emulator, not a physical TV): Movies, a film's card focused, a remote's Menu (`keyevent 82`) opened Quick View; a controller's Start (`keyevent 108`, BUTTON_START) closed it, and Reflux stayed on Movies, not Sources. **Physical Fire TV, phone and Pad 7:** the debug build with the fix installed and their device walks run (VERIFICATION.md, "Windows acceptance audit"); none of those walks presses Start with Quick View open, so B-091's press itself was not made on a physical device.
+- **Beta 3 Phase 2, emulators (2026-11-30):** `startShrinksTheSidebarOrOpensSources`: `Reflux_Tablet`, six presses of Start, the sidebar's size changed each time and the same element kept focus; a television and a tablet with a rail open Sources and B comes back. Closing Quick View with Start stays as it was verified.
 
 <a id="b-092"></a>
 ### B-092: Linux player window tests fail intermittently on the shaped-window fallback (`linux-x11-shape-fallback`)
@@ -3038,11 +3053,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test environment (to be told apart from a bug) · **Priority:** Low · **Platforms:** `Reflux_Phone` and `Reflux_Tablet7` emulators (Android 16); **not** the physical Nothing Phone (2a) or Pad 7, where the same classes pass (B-093 apart)
 - **Components:** `android` tests `PhaseThreeWalkOnDeviceTest.quickViewOpensOnAFilmAndBackClosesIt` ("Timed out waiting for a card on Home", line 166), `PhaseTwoWalkOnDeviceTest.searchOnAPhoneFindsNarrowsEditsAndKeepsItsQuery`, `…searchKeepsItsNavigationAndBackTellsTheKeyboardFromLeaving`
 - **How found:** the Windows acceptance audit of `cachyos-final-audit` (2026-11-24), emulator runs.
-- **Phase:** Beta 3 · **Status:** Open (pre-existing) · **Last updated:** 2026-11-24
+- **Phase:** Beta 3 · **Status:** Fixed (test; emulators, clean data) · **Last updated:** 2026-11-30
 - **Evidence (the same emulator and data, only the debug app swapped, two runs each):** `Reflux_Tablet7`: baseline `1d65dcf` fails all three, 2 of 2; the branch the same three, 2 of 2. `Reflux_Phone`: baseline fails `quickViewOpens…` 2 of 2 and one Search walk in each run; the branch `quickViewOpens…` 2 of 2 and one Search walk in one run. **Not caused by the branch.**
 - **Likely cause of `quickViewOpens…` (not confirmed):** the emulators' debug libraries are seeded by earlier sessions, and Home's first cards are landscape Continue Watching cards; the test's card filter requires a portrait card (`width < height`).
 - **After B-093's test fix (2026-11-25):** `Reflux_Phone`: `PhaseTwoWalk` **11/11 twice** (its Search failures shared B-093's cause); `quickViewOpens…` still fails (2 of 2). `Reflux_Tablet7` (960 × 600 dp): both Search walks still fail 2 of 2, with a different message from the start ("actual value is null": the suggestion node not found at all), so a cause of their own; `quickViewOpens…` still fails.
 - **To investigate:** a clean debug data directory on the emulators; the test's card filter; why the tablet emulator's Search has no "Not seen yet" node.
+- **Attributed (2026-11-30; emulators, clean data, read-only):** the walks, not Reflux. (1) They read an accessibility tree kept from before: with no accessibility service on, the toolkit tells of no changes (B-096), and UiAutomation answers from what it last read. A picture taken at the failing line ("the bar steps aside for the keyboard", Phase 2's open question) shows the bar gone. (2) `Reflux_Tablet7`: Search opens with the system keyboard up and the index is under it, as is the empty state's row of actions; Home's first cards are below what leads it. **Corrected, nothing asserted less:** the tree is read fresh (Android 14 and later), the keyboard is put away before what is under it is looked for, Home is moved to its cards. **Walks:** `Reflux_Phone` `PhaseTwoWalk` 11 of 11 twice, `PhaseThreeWalk` 3 of 3; `Reflux_Tablet7` the same. Before, the phone's had failed in its class 4 of 5 times on `72bc3dd`, 6 of 6 on `6b3629b` and 2 of 2 on this tree.
 
 <a id="b-096"></a>
 ### B-096: Android: while the system keyboard is up, the accessibility tree places Search's index about 200 px below where it is drawn
@@ -3050,10 +3066,11 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Accessibility bug · **Priority:** Medium (TalkBack users) · **Platforms:** Android; measured on the Xiaomi Pad 7 (HyperOS, Android 16, landscape); other devices not measured
 - **Components:** `ui` `SearchScreen` (the idle index in its `LazyVerticalGrid`), the shell's keyboard padding (`MainActivity`: `windowInsetsPadding(WindowInsets.ime…)` around the page; `adjustResize`); Compose's accessibility bounds
 - **How found:** B-093's investigation (2026-11-25).
-- **Phase:** Beta 3 · **Status:** Open (pre-existing: the baseline behaves the same) · **Last updated:** 2026-11-25
+- **Phase:** Beta 3 · **Status:** Not a fault of Reflux (measured on an emulator, with TalkBack); the Pad 7 with TalkBack pending · **Last updated:** 2026-11-30
 - **Evidence (physical Pad 7):** with the keyboard up, "Not seen yet" drawn at about y 681–731 px (screenshot at the moment) and reported by accessibility at 899–954, a second later still; the "Movies" tab reported in the status bar; a tap at the reported centre does nothing, a tap at the drawn words fills the query. With the keyboard down, reported and drawn positions agree.
 - **Impact:** TalkBack's focus outline and its double-tap target on Search would be misplaced while the system keyboard is up; a sighted finger is not affected.
 - **Not known:** the mechanism (whether the reported bounds lag the page's resize or scroll while the keyboard animates in, or are computed against the window before its keyboard inset); whether a phone shows it. Not changed blind: to be measured with TalkBack on a device, then fixed with a test of its own.
+- **Cause (2026-11-30):** the first evidence was read through UiAutomation, which keeps what it read until an event says it changed; Compose sends those events only while an accessibility **service** is on, and UiAutomation is not one to it (and turns the others off). **Measured (`GroupBWalkOnDeviceTest.aScreenReaderIsToldWhereThingsHaveMoved`, `Reflux_Tablet`, emulator, Search moved with nothing cleared):** no service, 6 of 6 places wrong (by 240 px); **TalkBack on, 0 of 6.** And read fresh, what is reported is where it is: with the system keyboard up a finger put there chooses it, moved or not, 27 of 27 on three emulators; where it is under the keyboard (3 rounds, `Reflux_Tablet7`) it is not said to be in sight (`withTheKeyboardUpWhatIsReportedIsWhereItIs`). No change to Reflux. TalkBack on the Pad 7 is the owner's device and stays a physical row.
 
 <a id="b-097"></a>
 ### B-097: `PlannedPlaybackWindowTest` named a film that has left the live test server
@@ -3240,13 +3257,13 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-081](#b-081) | `FirstRunTest` once found the first folder empty (window test, Linux CI) | Not Reproduced (Phase 1) |
 | [B-088](#b-088) | Android: a film in a small box with black on all four sides | Blocked (no device in the CachyOS audit) |
 | [B-089](#b-089) | Two phone-layout UI tests depend on the machine's default font | Open (test reliability) |
-| [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Open |
+| [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Not Reproduced (2026-11-30) |
 | [B-091](#b-091) | A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`) | Fixed on the branch (automated) |
 | [B-092](#b-092) | Linux player window tests failed on the shaped-window fallback: a film shorter than its walk, and a walk that clicked before the dock had moved | Fixed on the branch (tests; and the fallback surface's one-frame lag) |
 | [B-093](#b-093) | Pad 7: the Search walk's tap on a suggestion did not fill the query (baseline too) | Fixed on the branch (test; physical Pad 7) |
 | [B-094](#b-094) | Fire TV: playback from a chosen path intermittently does not start in `TelevisionOnDeviceTest` | Open (unattributed) |
-| [B-095](#b-095) | Phone and tablet emulators: device walks fail on the baseline as on the branch | Open (pre-existing, emulator data; the phone's Search part fixed by B-093) |
-| [B-096](#b-096) | Android: with the system keyboard up, accessibility places Search's index about 200 px below where it is drawn | Open (pre-existing; accessibility) |
+| [B-095](#b-095) | Phone and tablet emulators: device walks fail on the baseline as on the branch | Fixed (test; 2026-11-30) |
+| [B-096](#b-096) | Android: with the system keyboard up, accessibility places Search's index about 200 px below where it is drawn | Not a fault of Reflux (measured with TalkBack on an emulator; Pad 7 pending) |
 | [B-097](#b-097) | `PlannedPlaybackWindowTest` named a film that has left the live test server | Fixed on the branch (test; Windows, live server) |
 | [B-098](#b-098) | The website's link check failed CI because GitHub's runners cannot connect to gnu.org | Resolved by the owner's decision: gnu.org not asked from CI, every other link still checked |
 | [B-099](#b-099) | Linux integrated player: a replaced OpenGL context freed libmpv's objects in the new one and lost the picture | Fixed on the branch (physical Linux) |

@@ -104,13 +104,13 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 
 | Gate (specification, section 15, and the owner's prompt) | State |
 | --- | --- |
-| 1. Every scope issue has its record | Personal issues: yes. Tracker: B-007 to B-010, B-025, B-042, B-090, B-095, B-096 **not worked** |
-| 2. B2-017, 018, 019 fixed with controls; automated; emulators | Fixed, automated, controls; emulator acceptance **not run** for them (a television walk of text entry and Quick View only) |
-| 3. B2-013, 014 by walk; renders; the owner's acceptance | Harness walks; **the owner's look pending** |
-| 4. B2-009 | Verified by its tests; OD-3 and a pressed button **pending** |
-| 5. B2-015 | Evidence of the toolkit only; **no recording**; no change |
-| 6. B-090, B-095, B-096 | **Not done.** Seen on the way: a phone Search walk failed 4 of 5 on `72bc3dd` and 6 of 6 on `6b3629b`, not attributed (VERIFICATION.md) |
-| 7. Contracts, five green repeats of the focus suites, full check | Full check on `f83521d`: 1,779 tests, 0 failed, 40 skipped. Focus suites five times, 48 of 48. Linux window suite: hosted, passed |
+| 1. Every scope issue has its record | Yes, personal issues and tracker (B-007 to B-010, B-025, B-042, B-085, B-086, B-090, B-091, B-095, B-096) |
+| 2. B2-017, 018, 019 fixed with controls; automated; emulators | Met: three emulators, 60 of 60 entries, 129 of 129 cards whole, pictures looked at; a television's hints over a card found there and fixed. A device is the owner's |
+| 3. B2-013, 014 by walk; renders; the owner's acceptance | Walked in the harness and on three emulators; **the owner's look pending** (the PIN pad stands over its field) |
+| 4. B2-009 | Verified by its tests and on three emulators; OD-3 and a pressed button **pending** |
+| 5. B2-015 | Evidence of the toolkit; decision recorded: **no change without a recording**, the owner's |
+| 6. B-090, B-095, B-096 | B-095 the walks' (corrected); B-096 not Reflux's (TalkBack, emulator; Pad 7 pending); **B-090 Not Reproduced**, 30 of 30 in a VM without a window manager, the two window managers it was seen under not run |
+| 7. Contracts, five green repeats of the focus suites, full check | **Not met on this tree:** 1,785 tests, 0 failed, before B-090's test; with it 13 failed (the live server away, B-044), and the rerun stopped for the owner's game. Five repeats on this tree not run |
 | 8. Hosted CI | **Green on `178371b`** (46383410758, attempt 1, every job; rehearsal 46383410746 passed). Before it, not green: `f83521d` (46334634958): the Ubuntu check stopped at its 75 minutes, `HomeEntryMatrixTest.aHundredEntries` failed. `11ea7c6` (46345401073), with that test's helper corrected: again stopped at 75 (72 of them in the UI tests, not finished), `PageMotionTest.aPosterGoesWithTheViewerToItsPage` failed, and the website's link check met two 503s from github.com. `eedbcca` (46353574746): stopped at 75 again, the same poster test failed, every other job passed (Windows in 50 minutes; rehearsal 46353574743 passed). That test failed at "and goes straight to its place", not at "it begins on the card" as was written here; its cause is found and fixed (VERIFICATION.md), and it passes on hosted Linux. Windows passed all three times (42, 51 and 50 minutes; 38 before Phase 2). **Phase 2's new UI tests cost about 11 minutes here before that correction (Home's own 5 since), and Linux does not have the time for them. OD-20, decided:** jobs of their own, four shards, every test and the limit kept. Nothing was disabled |
 | 9. Documents | Yes, with what is missing said |
 | F-006 | Done: off by default, kept both ways, tests; no controller in hand |
