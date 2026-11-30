@@ -244,7 +244,11 @@ class AppState(
                 haptics.rumbleOn = rumble == "on"
             }
         }
-        scope.launch { runCatching { read { setting(MenuSounds.MENU_SOUNDS) } }.getOrNull()?.let { sounds.on = it != "off" } }
+        scope.launch {
+            // Quiet until the choice is known; the sounds are made meanwhile, off the thread that draws.
+            val choice = runCatching { read { MenuSoundDesign.make(); setting(MenuSounds.MENU_SOUNDS) } }
+            sounds.on = choice.isFailure || choice.getOrNull() != "off"
+        }
         scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }
         scope.launch { runCatching { read { setting(CONTROLLER_HINTS) } }.getOrNull()?.let { hintsHidden = it == "hidden" } }
         scope.launch { runCatching { read { setting(NAVIGATION_COLLAPSED) } }.getOrNull()?.let { navigationCollapsed = it == "collapsed" } }
@@ -286,7 +290,7 @@ class AppState(
     val haptics: Haptics by lazy { Haptics({ platform.deviceHaptics }, { platform.controllerRumble }, { library.currentTime() }) }
 
     /** The one way the menus are heard (F-007): on until the viewer turns them off. */
-    val sounds: MenuSounds by lazy { kotlin.time.TimeSource.Monotonic.markNow().let { began -> MenuSounds({ platform.sounds }, { began.elapsedNow().inWholeMilliseconds }) } }
+    val sounds: MenuSounds by lazy { kotlin.time.TimeSource.Monotonic.markNow().let { began -> MenuSounds({ platform.sounds }, { began.elapsedNow().inWholeMilliseconds }).apply { on = false } } }
 
     fun setMenuSounds(on: Boolean): Job {
         sounds.on = on
@@ -1110,7 +1114,10 @@ class AppState(
                 session.request.done()
             }
             KeyboardSession.Outcome.HIDE -> keyboard = null
-            KeyboardSession.Outcome.EDGE -> if (fromController) haptics.controller(HapticEvent.BOUNDARY)
+            KeyboardSession.Outcome.EDGE -> {
+                keyboardEdge = true
+                if (fromController) haptics.controller(HapticEvent.BOUNDARY)
+            }
             KeyboardSession.Outcome.HANDLED -> Unit
         }
         return true
@@ -1222,7 +1229,17 @@ class AppState(
         if (browsing && textInputActive && key != Key.ESCAPE && key != Key.ARROW_DOWN && key != Key.ARROW_UP && key !in SHORTCUTS) return false
         val action = InputMapping.map(key, context) ?: return false
         // The toolkit activates the focused control for Enter and Space itself.
-        if (browsing && action == SemanticAction.SELECT) return false
+        if (browsing && action == SemanticAction.SELECT) {
+            // What it did is known once the toolkit has done it (on the key's release), and is heard then.
+            if (!repeat && menusAreHeard()) {
+                val before = surface()
+                scope.launch {
+                    delay(ENTER_HEARD_MS)
+                    if (menusAreHeard()) heard(action, before, handled = true)?.let(sounds::play)
+                }
+            }
+            return false
+        }
         // A held seek key is one seek, made when it is let go: repeats go to the session as repeats.
         if (repeat && !browsing && (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) && profileGate == null) {
             watching?.let { session -> if (session.menu == null && session.error == null) return run { session.seekKey(action, repeat = true); true } }
@@ -1377,10 +1394,17 @@ class AppState(
     fun dispatch(action: SemanticAction): Boolean {
         val before = surface()
         val quiet = !menusAreHeard()
+        keyboardEdge = false
         val handled = act(action)
         if (!quiet && !(action == SemanticAction.PLAY_PAUSE) && menusAreHeard()) heard(action, before, handled)?.let(sounds::play)
         return handled
     }
+
+    /** How long after Enter or OK went down what it did is heard: about a press. */
+    private val ENTER_HEARD_MS = 110L
+
+    /** The Reflux keyboard was at its edge just now: nothing moved. */
+    private var keyboardEdge = false
 
     /** How far in the viewer is, for what the menus sound like (F-007): pages, then everything open over them. */
     private data class Surface(val depth: Int, val page: Destination, val collapsed: Boolean)
@@ -1395,14 +1419,14 @@ class AppState(
      * Whether the menus are heard now (F-007): for what moves by direction (a controller, a remote, a keyboard's arrows), and
      * never over something that plays, in the player or beside the page.
      */
-    private fun menusAreHeard(): Boolean = input.modality == InputModality.DIRECTIONAL && watching == null &&
+    private fun menusAreHeard(): Boolean = (input.modality == InputModality.DIRECTIONAL || input.modality == InputModality.KEYBOARD) && watching == null &&
         docked?.state?.value?.status.let { it != dev.reflux.core.playback.PlayerStatus.PLAYING && it != dev.reflux.core.playback.PlayerStatus.BUFFERING }
 
     /** What [action] sounded like, from what came of it; null for nothing (an edge of a page is not a noise). */
     private fun heard(action: SemanticAction, before: Surface, handled: Boolean): MenuSound? {
         val after = surface()
         return when {
-            !handled -> null
+            !handled || keyboardEdge -> null
             after.depth > before.depth -> MenuSound.OPEN
             after.depth < before.depth -> MenuSound.CLOSE
             after.page != before.page -> if (action == SemanticAction.BACK || after.page == Destination.Home) MenuSound.CLOSE else MenuSound.OPEN

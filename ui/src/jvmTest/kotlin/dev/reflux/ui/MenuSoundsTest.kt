@@ -5,7 +5,9 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.pressKey
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.input.InputSignal
@@ -125,6 +127,39 @@ class MenuSoundsTest {
         }
     }
 
+    /** A computer's own arrows and Enter, and a remote's OK (which the toolkit presses), are heard; the keyboard's edge is not. */
+    @Test
+    fun arrowsAndEnterAreHeardAndTheKeyboardsEdgeIsNot() {
+        val platform = FakePlatform().apply { heard = mutableListOf() }
+        val heard = platform.heard!!
+        screen(populated(), platform) { app ->
+            awaitText("Recently Added")
+            // As a shell hands keys on: to Reflux first, then to the toolkit.
+            fun arrow(key: dev.reflux.core.input.Key) { runOnIdle { app.onKey(key) }; waitForIdle(); Thread.sleep(200) }
+            arrow(dev.reflux.core.input.Key.ARROW_DOWN)
+            arrow(dev.reflux.core.input.Key.ARROW_DOWN)
+            assertTrue(heard.any { it.first == MenuSound.MOVE }, "arrows: $heard")
+            heard.clear()
+            arrow(dev.reflux.core.input.Key.ARROW_DOWN)
+            heard.clear()
+            arrow(dev.reflux.core.input.Key.ENTER)
+            onRoot().performKeyInput { pressKey(androidx.compose.ui.input.key.Key.Enter) }
+            waitForIdle()
+            await("what Enter did") { heard.isNotEmpty() }
+            assertTrue(heard.single().first in setOf(MenuSound.OPEN, MenuSound.CONFIRM), "Enter: $heard")
+        }
+        screen(populated(), platform) { app ->
+            awaitText("Recently Added")
+            press(app, GamepadButton.DPAD_DOWN)
+            runOnIdle { app.openKeyboard(dev.reflux.ui.state.KeyboardRequest(this, "Name", dev.reflux.ui.state.InputKind.NAME, { "" }, { }, {})) }
+            await("the keyboard") { app.keyboard != null }
+            repeat(3) { press(app, GamepadButton.DPAD_UP, 150) }
+            heard.clear()
+            press(app, GamepadButton.DPAD_UP)
+            assertTrue(heard.isEmpty(), "the edge: $heard")
+        }
+    }
+
     @Test
     fun aMouseAndAFingerHearNothingAndNeitherDoesAnyoneWhoTurnedThemOff() {
         val platform = FakePlatform().apply { heard = mutableListOf() }
@@ -179,7 +214,7 @@ class MenuSoundsTest {
     @Test
     fun nothingButTheGatewayPlaysASound() {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
-        val forbidden = listOf(Regex("""SourceDataLine"""), Regex("""AudioSystem\."""), Regex("""SoundPool"""), Regex("""AudioTrack\.Builder"""), Regex("""Toolkit\.getDefaultToolkit\(\)\.beep"""), Regex("""playSoundEffect"""))
+        val forbidden = listOf(Regex("""SourceDataLine"""), Regex("""AudioSystem\."""), Regex("""SoundPool"""), Regex("""AudioTrack\.Builder"""), Regex("""Toolkit\.getDefaultToolkit\(\)\.beep"""), Regex("""playSoundEffect"""), Regex("""MediaPlayer\("""), Regex("""ToneGenerator"""), Regex("""RingtoneManager"""), Regex("""javax\.sound"""))
         val allowed = setOf("DesktopSounds.kt", "AndroidSounds.kt", "MenuSoundsTest.kt")
         val offenders = listOf("ui/src/commonMain", "android/app/src/main", "desktop/app/src/main").map { File(root, it) }
             .flatMap { dir -> dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }.filter { it.name !in allowed }

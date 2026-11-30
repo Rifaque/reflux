@@ -2,6 +2,7 @@ package dev.reflux.ui
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
@@ -85,7 +86,8 @@ class TypingWalkTest {
         await("the results") { onAllNodes(androidx.compose.ui.test.hasContentDescription("Heat, 1995", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         val found = onAllNodes(androidx.compose.ui.test.hasContentDescription("Heat, 1995", substring = true)).fetchSemanticsNodes().first().boundsInRoot
         assertTrue(found.top < panel - 40f, "$width×$height: what is found ($found) is in sight above the keyboard ($panel)")
-        assertEquals(0, onAllNodes(hasTestTag("keyboard-text:Heat|4")).fetchSemanticsNodes().count { it.boundsInRoot.height > 2f }, "the field is not shown a second time")
+        val repeated = onAllNodes(androidx.compose.ui.test.SemanticsMatcher("the field again") { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("keyboard-text:") == true }).fetchSemanticsNodes()
+        assertTrue(repeated.isNotEmpty() && repeated.none { it.boundsInRoot.height > 2f }, "the field is said and not shown a second time: ${repeated.map { it.boundsInRoot }}")
         // A space by Y and by its key, a number, a symbol by LT, and back to letters.
         press(app, GamepadButton.FACE_NORTH)
         choose(app, letter('1'))
@@ -118,9 +120,9 @@ class TypingWalkTest {
         val chosen = app.keyboard?.chosen
         onRoot().performKeyInput { pressKey(Key.D) }
         waitForIdle()
-        assertEquals(chosen, app.keyboard?.chosen ?: chosen)
+        assertEquals(chosen, assertNotNull(app.keyboard, "the Reflux keyboard is still there").chosen)
+        assertTrue(text().length <= 1, "and typed no more than the key itself: \"${text()}\"")
         runOnIdle { app.searchQuery = "dune" }
-        if (app.keyboard == null) press(app, GamepadButton.FACE_SOUTH)
         choose(app, KeyboardKey.Done)
         await("Enter puts it away") { app.keyboard == null }
         assertEquals("dune", text())

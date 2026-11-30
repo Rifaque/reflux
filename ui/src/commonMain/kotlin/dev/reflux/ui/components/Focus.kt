@@ -319,8 +319,8 @@ private class BringsAllIntoViewElement(private val beyond: () -> Float) : Modifi
     override fun update(node: BringsAllIntoViewNode) {
         node.beyond = beyond
     }
-    override fun hashCode() = 0
-    override fun equals(other: Any?) = other is BringsAllIntoViewElement
+    override fun hashCode() = beyond.hashCode()
+    override fun equals(other: Any?) = other is BringsAllIntoViewElement && other.beyond === beyond
 }
 
 private class BringsAllIntoViewNode(var beyond: () -> Float) : Modifier.Node(), BringIntoViewModifierNode, LayoutAwareModifierNode {

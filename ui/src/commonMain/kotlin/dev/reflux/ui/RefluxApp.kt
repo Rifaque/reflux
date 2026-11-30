@@ -191,6 +191,9 @@ private const val FOCUS_PATIENCE_FRAMES = 30
  */
 private const val PAGE_START_PATIENCE_NANOS = 10_000_000_000L
 
+/** A page that is there and offers no start (scrolled away from it) is entered where it is, once the page before it has gone. */
+private const val PAGE_AS_IT_IS_NANOS = 350_000_000L
+
 /** The height of the floating navigation bar. */
 internal val NavigationBarHeight = 56.dp
 
@@ -276,14 +279,16 @@ private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompt
 }
 
 /**
- * Tries [start] at each frame until it has landed, or says (null) that the viewer is elsewhere. True when it never came:
- * the toolkit's own search is what is left.
+ * Tries [start] at each frame until it has landed, or says (null) that the viewer is elsewhere; and from [PAGE_AS_IT_IS_NANOS]
+ * on, [into] the page wherever it is, which a page that is still being read has nothing for. True when neither ever came: the
+ * toolkit's own search is what is left.
  */
-private suspend fun awaitStart(start: () -> Boolean?): Boolean {
+private suspend fun awaitStart(into: () -> Boolean, start: () -> Boolean?): Boolean {
     val began = withFrameNanos { it }
     while (true) {
         val now = withFrameNanos { it }
         if (start() != false) return false
+        if (now - began > PAGE_AS_IT_IS_NANOS && into()) return false
         if (now - began > PAGE_START_PATIENCE_NANOS) return true
     }
 }
@@ -379,9 +384,22 @@ fun RefluxApp(
         val waiting = androidx.compose.runtime.rememberCoroutineScope()
         // The move that waits for a page's start: one, and the viewer's next move takes its place.
         val waitingMove = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+        val waitedFor = remember { arrayOfNulls<Any>(1) }
+        // The page on screen as a whole, to go into where it has nothing it starts on.
+        val pageAsItIs = remember { FocusRequester() }
         DisposableEffect(app, focus, sideNavigation) {
-            app.moveFocus = { action ->
+            app.moveFocus = moveFocus@{ action ->
+                // A direction held, or pressed again, is the same move still waiting; any other takes its place.
+                val sought = app.navigator.current to action
+                if (waitingMove[0]?.isActive == true && waitedFor[0] == sought) return@moveFocus true
                 waitingMove[0]?.cancel()
+                waitedFor[0] = sought
+                val asked = app.input.modality
+                // Elsewhere by now: another page, something open over it, or another way of going about it.
+                fun over() = listOf(app.watching, app.keyboard, app.quickView, app.folderPicker, app.profileGate, app.offlineOpen)
+                val overIt = over()
+                fun elsewhere(page: Destination) = app.navigator.current != page || app.input.modality != asked || over() != overIt
+                val into = { runCatching { pageAsItIs.requestFocus(FocusDirection.Enter) }.getOrDefault(false) }
                 val direction = when (action) {
                     SemanticAction.NAVIGATE_UP -> FocusDirection.Up
                     SemanticAction.NAVIGATE_DOWN -> FocusDirection.Down
@@ -398,8 +416,9 @@ fun RefluxApp(
                 // it, which is what made Right from Home "sometimes not enter the content" (B-008). The press waits for
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
                 if (!entry.hasFocus && !entry.inChrome) {
+                    val page = app.navigator.current
                     if (!entry.start()) waitingMove[0] = waiting.launch {
-                        if (awaitStart { if (entry.hasFocus || app.navigator.current != entry.screen) null else entry.start() }) focus.moveFocus(direction)
+                        if (awaitStart(into) { if (entry.hasFocus || elsewhere(page)) null else entry.start() }) focus.moveFocus(direction)
                     }
                     true
                 } else if (back && (entry.enter() || rail.enterPage(app.navigator.current) || entry.start())) {
@@ -411,7 +430,7 @@ fun RefluxApp(
                     // and only then falls back to the toolkit, as long as focus is still in the navigation on that page.
                     val page = app.navigator.current
                     waitingMove[0] = waiting.launch {
-                        if (awaitStart { if (app.navigator.current != page || !entry.inChrome) null else entry.start() }) focus.moveFocus(direction)
+                        if (awaitStart(into) { if (elsewhere(page) || !entry.inChrome) null else entry.start() }) focus.moveFocus(direction)
                     }
                     true
                 } else entry.enter() || entry.leaveChrome(action) || if (action == SemanticAction.NAVIGATE_LEFT && sideNavigation && !entry.inChrome) {
@@ -563,7 +582,7 @@ fun RefluxApp(
                 Box(Modifier.fillMaxSize().then(keyboard).padding(end = bars.end)) {
                     FocusScrollInsets(start = insets.top, end = insets.bottom + 8.dp) {
                         AnimatedContent(
-                            targetState = PageAt(app.navigator.current, app.navigator.path.size),
+                            targetState = PageAt(app.navigator.current, app.navigator.path.size, app.navigator.section, app.navigator.finished),
                             contentKey = { it.destination },
                             transitionSpec = {
                                 // What the arriving page is to the one it replaces is what its motion says (F-008). The page that
@@ -584,7 +603,7 @@ fun RefluxApp(
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
                                     // its way out is not asked.
-                                    .then(if (leaving) Modifier.focusGroup() else Modifier.focusedBounds(rail.bounds)),
+                                    .then(if (leaving) Modifier.focusGroup() else Modifier.focusRequester(pageAsItIs).focusedBounds(rail.bounds)),
                             ) {
                                 screens.SaveableStateProvider(destination.toString()) {
                                     CompositionLocalProvider(LocalFocusScreen provides destination, LocalChromeInsets provides own) {
@@ -634,8 +653,11 @@ fun RefluxApp(
     }
 }
 
-/** A page and how deep it is, which is what says which way a change of page goes. */
-internal data class PageAt(val destination: Destination, val depth: Int)
+/**
+ * A page, how deep it is and which section it was reached from: what says which way a change of page goes. [finished] where
+ * it was come to by finishing a way in, and not by turning back from one.
+ */
+internal data class PageAt(val destination: Destination, val depth: Int, val section: Destination = destination, val finished: Boolean = false)
 
 /** Where a page is in the navigation's order, and in which part of it; null for one that is in none. */
 private fun place(page: Destination): Pair<Int, Boolean>? =
@@ -643,11 +665,11 @@ private fun place(page: Destination): Pair<Int, Boolean>? =
         ?: dev.reflux.ui.state.UtilityDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to false }
 
 internal fun relation(from: PageAt, to: PageAt): dev.reflux.design.PageRelation {
-    val a = place(from.destination)
+    // Another section chosen from inside this one is along the navigation, from the section; its own page is the way back.
+    val a = place(from.destination) ?: place(from.section).takeIf { place(to.destination) != null && from.section != to.section }
     val b = place(to.destination)
     return dev.reflux.design.PageRelation.of(
-        from.depth, to.depth, a?.first, b?.first, sameArea = a?.second == b?.second,
-        flow = to.destination == Destination.Home && (from.destination is Destination.Connect || from.destination == Destination.AddSource),
+        from.depth, to.depth, a?.first, b?.first, sameArea = a?.second == b?.second, flow = to.finished && !from.finished,
     )
 }
 
@@ -663,16 +685,17 @@ internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: de
     }
     fun slideOut(by: Int) = when {
         by == 0 -> androidx.compose.animation.ExitTransition.None
-        sideways -> androidx.compose.animation.slideOutHorizontally(enter.tween()) { by }
-        else -> slideOutVertically(enter.tween()) { by }
+        // Gone when it is out of sight: a page that cannot be seen is not there to be pressed.
+        sideways -> androidx.compose.animation.slideOutHorizontally(Motion.pageLeave.tween()) { by }
+        else -> slideOutVertically(Motion.pageLeave.tween()) { by }
     }
     return when (relation) {
         // Further in: the page comes up from behind, and the one before it passes the viewer.
         dev.reflux.design.PageRelation.DEEPER ->
-            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f - depth)) togetherWith (leave + androidx.compose.animation.scaleOut(enter.tween(), 1f + depth / 2f))
+            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f - depth)) togetherWith (leave + androidx.compose.animation.scaleOut(Motion.pageLeave.tween(), 1f + depth / 2f))
         // Back out: the same, undone.
         dev.reflux.design.PageRelation.BACK ->
-            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f + depth / 2f)) togetherWith (leave + androidx.compose.animation.scaleOut(enter.tween(), 1f - depth))
+            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f + depth / 2f)) togetherWith (leave + androidx.compose.animation.scaleOut(Motion.pageLeave.tween(), 1f - depth))
         // Along the navigation, the way its own list runs.
         dev.reflux.design.PageRelation.ONWARD -> (fadeIn(enter.tween()) + slideIn(travel)) togetherWith (leave + slideOut(-travel / 2))
         dev.reflux.design.PageRelation.BACKWARD -> (fadeIn(enter.tween()) + slideIn(-travel)) togetherWith (leave + slideOut(travel / 2))

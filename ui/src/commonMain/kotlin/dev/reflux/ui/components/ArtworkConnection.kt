@@ -10,12 +10,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.util.lerp
 import dev.reflux.core.model.MediaId
 import dev.reflux.design.Motion
+import dev.reflux.ui.theme.MotionPolicy
 import dev.reflux.ui.theme.tween
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -33,7 +33,8 @@ class ArtworkConnection internal constructor() {
 
     internal fun leaves(item: MediaId, at: LayoutCoordinates?) {
         this.item = item
-        from = at?.takeIf { it.isAttached }?.boundsInRoot()?.takeIf { it.width > 1f && it.height > 1f }
+        // All of it, also where a page's edge hides a part: what is seen of it is not its shape.
+        from = at?.takeIf { it.isAttached }?.let { Rect(it.positionInRoot(), androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }?.takeIf { it.width > 1f && it.height > 1f }
         since = TimeSource.Monotonic.markNow()
     }
 
@@ -58,7 +59,7 @@ val LocalArtworkConnection = staticCompositionLocalOf<ArtworkConnection?> { null
 @Composable
 internal fun Modifier.arrivesFromCard(item: MediaId): Modifier {
     val connection = LocalArtworkConnection.current ?: return this
-    val from = remember(connection, item) { connection.take(item) } ?: return this
+    val from = remember(connection, item) { connection.take(item).takeUnless { MotionPolicy.reduced } } ?: return this
     val progress = remember(item) { Animatable(0f) }
     val own = remember(item) { arrayOfNulls<Rect>(1) }
     LaunchedEffect(item) { progress.animateTo(1f, Motion.posterToDetails.tween()) }
