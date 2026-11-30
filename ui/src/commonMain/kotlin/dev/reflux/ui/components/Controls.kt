@@ -168,6 +168,7 @@ fun Pressable(
     // as soon as the pointer is the input in use.
     val active = enabled && ((hovered && layout.hoverShows) || ring)
     val focusedControl = LocalFocusedControl.current
+    val heardPress = LocalPressed.current
     val click by rememberUpdatedState(onClick)
     val contextual by rememberUpdatedState(onContext)
     val self = remember { FocusRequester() }
@@ -221,19 +222,22 @@ fun Pressable(
             )
             .then(
                 if (onContext == null) {
-                    Modifier.clickable(interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role, onClick = onClick)
+                    Modifier.clickable(interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role, onClick = { heardPress { click() } })
                 } else {
                     // A long touch is the contextual action, named for a screen reader as one.
                     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
                     Modifier.combinedClickable(
                         interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role,
-                        onLongClickLabel = "Quick view", onLongClick = { contextual?.invoke() }, onClick = onClick,
+                        onLongClickLabel = "Quick view", onLongClick = { heardPress { contextual?.invoke() } }, onClick = { heardPress { click() } },
                     )
                 },
             ),
         content = { content(active) },
     )
 }
+
+/** How what a control does when the toolkit presses it is heard (F-007); as it is, where nothing is heard. */
+val LocalPressed = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit) -> Unit> { { control -> control() } }
 
 /** How much a control dims while it is held down. */
 private const val PRESSED_DIM = 0.16f

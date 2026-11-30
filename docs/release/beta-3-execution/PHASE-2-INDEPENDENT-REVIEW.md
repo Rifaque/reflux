@@ -110,3 +110,31 @@ Not refuted: hero, See all and wide-card keys are unique; every focusable on a p
 | Records | **Incomplete** (P34) |
 
 Counts: Critical 0; High 2 (P1, P15); Medium 13 (P2, P3, P5, P10, P12, P14, P16, P19, P23, P24, P30, P34, P36); the rest Low or Informational.
+
+# Second reading (8e60318, reading only; nothing run)
+
+| Finding | Status |
+| --- | --- |
+| P1 | Closed for a page scrolled off its start. Open for a page with nothing focusable: see Q1 |
+| P2 | Closed |
+| P3 | Closed |
+| P4 | **Open**: the wait still returns true, also for each repeat |
+| P6 | Partly: the new wait passes as soon as the leaving page is inert, before Home is read; the final assertion is strict, so the worst case is a false failure |
+| P7 | Closed |
+| P10 | Closed (Q5 is cosmetic) |
+| P12 | Partly: the keyboard must stay open and the tag prefix is right; that the physical key arrives is still not asserted (length 0 passes), PIN "keyboard" is still performTextInput, no remote walk |
+| P14 | Closed |
+| P15 | Closed |
+| P16 | Partly: see Q2; no test presses DPAD_CENTER on a television |
+| P17 | Closed |
+| P18 | Closed (a stranded sound is dropped); see Q4 |
+| P20 | Partly: synthesis and the early sound closed; RT or hold close and later actions unchanged |
+| P22 | Partly: the scan is wider; the mouse and refusal tests are unchanged |
+| P23 | Closed in source; no test of how long a leaving page stays |
+| P24 | Closed |
+| P25 | Closed |
+| P26 | Closed in source; no test opens a card with motion reduced |
+| P27 | Partly: the squash is closed; the poster's travel still compounds with the page's scale |
+| P29, P30, P35 | Closed |
+
+New: Q1 Medium, Q2 Medium, Q3 Low, Q4 Low, Q5 Low, Q6 Low, Q7 Informational (in the hand-back message).

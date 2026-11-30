@@ -163,6 +163,23 @@ class HomeEntryMatrixTest {
         }
     }
 
+    /** A page with nothing to go to does not keep the navigation from being reached. */
+    @Test
+    fun anEmptyPageDoesNotHoldFocusBack() {
+        screen(TestWorld(metadata = false)) { app ->
+            waitForIdle()
+            runOnIdle { app.go(Destination.Movies) }
+            await("movies") { app.navigator.current == Destination.Movies }
+            waitForIdle()
+            runOnIdle { app.clearFocus?.invoke() }
+            mainClock.autoAdvance = false
+            runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_LEFT, ControllerFamily.XBOX) }
+            repeat(6) { mainClock.advanceTimeByFrame() }
+            assertTrue(focused()?.let { it.left < 220f } == true, "in the sidebar at once: ${focused()}")
+            mainClock.autoAdvance = true
+        }
+    }
+
     /** A viewer who takes the mouse, or opens something else, while the page is read is not pulled into it. */
     @Test
     fun neitherIsOneWhoTakesTheMouseOrGoesToAnotherPage() {

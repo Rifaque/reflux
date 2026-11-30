@@ -12,7 +12,7 @@ What one thing is to the one it replaces is what its motion says. Six relations 
 | Back | Out of it | The same, undone | The same |
 | Onward, backward | Along the navigation's own list (Home, Movies, Shows, Search; Downloads, Sources, Settings, Profiles) | 28 dp the way that list runs (down beside a sidebar or rail, sideways over a phone's bar), with a fade | In place |
 | Across | Between the two lists, or between two pages of one depth | One is gone, then the other is there (fade through, 60 ms between) | The same |
-| Arrival | Home at the end of a way in (a server connected, a source added; turning back from it is Back) | It settles from 104 %, 420 ms | From 101.5 % |
+| Arrival | Home, or Sources, at the end of a way in (a server connected, a source added; turning back from it is Back) | It settles from 104 %, 420 ms | From 101.5 % |
 
 Families: **focus** 140 ms; **leaving** 120 ms; **rail** 180 to 220 ms; **panel** 260 in, 200 out; **page** 320 (television 240); **arrival and poster** 420, the longest there is. Curves: standard for what moves in place, emphasized for what arrives, exit for what goes.
 
