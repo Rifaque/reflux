@@ -200,7 +200,8 @@ class PhaseTwoWalkOnDeviceTest {
         assertFalse(nodes().any { it.isVisibleToUser && it.words() == "Try" }, "no Try label")
         // B-057: the idle page's quick finds, each a finger's target, offered because this library has something for them.
         // Search comes with the system keyboard up, and on a short screen (a 600 dp tablet) the index is under it.
-        if (!phone) keyboardAway()
+        val short = !phone && context.resources.configuration.screenHeightDp < 700
+        if (short) keyboardAway()
         until("the index") { says("Start with") }
         val chip = assertNotNull(withWords("Not seen yet")?.let { var n: AccessibilityNodeInfo? = it; while (n != null && !n.isClickable) n = n.parent; n })
         assertTrue(chip.bounds().height() >= (48 * density).toInt() - 1, "a quick find is at least 48 dp tall: ${chip.bounds().height() / density} dp")
@@ -218,7 +219,6 @@ class PhaseTwoWalkOnDeviceTest {
         until("the empty state") { says("No matches for") }
         // B-037: a designed empty state with a next action.
         // On a short screen (a 600 dp tablet on its side) it is under the system keyboard, and is looked for once that is away.
-        val short = context.resources.configuration.screenHeightDp < 700
         if (!short) assertTrue(says("Clear search") && says("Browse movies"), "the empty state's actions")
         // The system's Back puts the keyboard away; the bar comes back though the field still has focus.
         back()
