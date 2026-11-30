@@ -3203,6 +3203,26 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not known:** whether anything is heard while `sndio` plays (the monitor cannot say), whether it happens on a physical machine, and whether it has to do with B2-002's report.
 - **Candidate, not implemented:** limit the list to `pipewire,pulse,alsa` (3 of 3 outages recovered; too few to conclude). It needs physical Linux first.
 
+<a id="b-109"></a>
+### B-109: With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it
+
+- **Category:** Bug (focus) · **Priority:** Medium, provisional · **Platforms:** where a mouse and a controller are both used
+- **Components:** `ui` Quick View (no focus group or trap, as the folder picker and the offline sheet have), `RefluxApp.moveFocus`
+- **How found:** Beta 3 Phase 2's independent review, fourth reading (S1, 2026-11-30), by reading; **not run**.
+- **Phase:** none assigned (the owner allocates) · **Status:** Investigating · **Last updated:** 2026-11-30
+- **Evidence (source):** `inert` takes the page's semantics away, not its focus, so the toolkit's search finds the sidebar or the page behind. Before Phase 2 the page's own start took it, also behind; only where it lands changed (`107f18b`).
+- **Candidate, not implemented:** a focus group with an exit trap, and the first move to the panel's own first control.
+
+<a id="f-006"></a>
+<a id="f-007"></a>
+<a id="f-008"></a>
+### F-006, F-007, F-008: controller rumble off by default; menu sounds; motion between pages
+
+- **Asked by:** the owner, 2026-11-30 (DECISIONS.md). **Phase:** Beta 3 Phase 2 · **Status:** in source, none accepted
+- **F-006** (`ec1d391`): off until turned on, kept both ways; an "on" from before was stored as nothing, so it becomes off. No controller in hand.
+- **F-007** ([SOUND.md](product/SOUND.md); `150baad`, then the review's fixes): nobody has listened.
+- **F-008** ([MOTION.md](product/MOTION.md); `14da951`, then the review's fixes): nobody has judged it by eye.
+
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
 Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "Phase 3 accepted and formally closed"). Every bug, UX issue, request or improvement found from now on is entered here, and in its own entry with the next free number, for **Beta 3 or a later release**, unless the owner explicitly authorises it as a critical Beta 2 blocker.
@@ -3235,6 +3255,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-106](#b-106) | `AppState`'s start-up coroutines can touch members not yet initialised; seen as `VisualSystemTest`'s `UncaughtExceptionsBeforeTest` | Investigating (cause reproduced; fix proposed) |
 | [B-107](#b-107) | `SilentSourceTest` failed once in CI's window tests | Open (intermittent; not reproduced) |
 | [B-108](#b-108) | Linux: with the sound server away, libmpv can take the card through `sndio` (VM) | Investigating |
+| [B-109](#b-109) | With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it (read, not run) | Investigating |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
@@ -3383,4 +3404,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-11-27 | **The attribution cleanup and the testing handoff.** New, Open: B-107 (`SilentSourceTest`, intermittent; CI 45897629306 attempt 1 failed, attempt 2 passed; 20 of 20 locally). Next free ID **B-108**. Commit hashes in this tracker are those before the cleanup: [COMMIT-MAP-2026-11-27.md](history/verification/COMMIT-MAP-2026-11-27.md). | For the owner's review |
 | 2026-11-29 | **The Beta 3 programme** (no status changed). The owner's personal issues B2-001 to B2-019 have [a register of their own](release/beta-3-execution/PERSONAL-BUG-REGISTER.md); which of this tracker's entries each phase works on is [the cross-reference](release/beta-3-execution/REPOSITORY-ISSUE-CROSS-REFERENCE.md). The testing freeze was lifted (DECISIONS.md, 2026-11-29). Next free ID **B-108**. | For the owner's review |
 | 2026-11-29 | **Beta 3 Phase 1 (Group A).** B-080 and B-100 Fixed, B-104 Fixed in source, B-081 Not Reproduced; B-003, B-061, B-084, B-088, B-094, B-099 have notes, their statuses unchanged. New, Investigating: B-108 (116 entries). Next free ID **B-109**. | For the owner's review |
-| 2026-11-30 | **Beta 3 Phase 1 completed and Phase 2 begun** (no tracker status changed). B-108's title corrected. The phone emulator's `searchKeepsItsNavigation...` walk (listed under B-095, whose phone part B-093 fixed) fails again, "the bar steps aside for the keyboard": 4 of 5 on `72bc3dd`, 6 of 6 on `6b3629b`; cause not known, whether it is B-095 not known. The owner's three additions took **F-006** (rumble off by default), **F-007** (menu sounds) and **F-008** (motion): DECISIONS.md, 2026-11-30. B-090 and B-096 not worked. Next free IDs: **B-109**, **F-009**. | For the owner's review |
+| 2026-11-30 | **Beta 3 Phase 1 completed and Phase 2 begun** (no tracker status changed). B-108's title corrected. The phone emulator's `searchKeepsItsNavigation...` walk (listed under B-095, whose phone part B-093 fixed) fails again, "the bar steps aside for the keyboard": 4 of 5 on `72bc3dd`, 6 of 6 on `6b3629b`; cause not known, whether it is B-095 not known. The owner's three additions took **F-006** (rumble off by default), **F-007** (menu sounds) and **F-008** (motion): DECISIONS.md, 2026-11-30. B-090 and B-096 not worked. **B-109** entered (Quick View and focus behind it). Next free IDs: **B-110**, **F-009**. | For the owner's review |

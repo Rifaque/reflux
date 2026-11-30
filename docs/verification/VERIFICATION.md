@@ -821,8 +821,10 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | --- | --- | --- |
 | Full check, `8e60318` | Windows 11; no window tests | 1,778 tests, 0 failed, 40 skipped |
 | Full check, `f83521d` | Windows 11; no window tests | 1,779 tests, 0 failed, 40 skipped |
+| Full check, `107f18b` | Windows 11; no window tests | 1,781 tests, 0 failed, 40 skipped |
 | Focus suites, `f83521d`, five times | Windows 11, the UI harness | 48 of 48, five times |
 | Hosted CI 46334634958, `f83521d` | GitHub | **Not green.** Check (ubuntu-24.04) stopped at its 75 minutes, with `HomeEntryMatrixTest.aHundredEntries` failed (`UncompletedCoroutinesError`); every other job passed, Check (windows-2025) in 42 minutes. Release rehearsal 46334634900 passed |
+| Hosted CI 46345401073, `11ea7c6` | GitHub | **Not green:** Ubuntu stopped at 75 minutes with `PageMotionTest.aPosterGoesWithTheViewerToItsPage` failed; website link check, two 503s from github.com; the rest passed. Release rehearsal 46345401101 passed |
 | `HomeEntryMatrixTest` after its helper's fix | Windows 11, the UI harness | 8 of 8; with the wait cut to 0.4 s, 14 of 18 cells fail |
 | Suites of what `6b3629b` changed | Windows 11 | 0 failed |
 | `HomeEntryMatrixTest`, `CardFocusTest`, `TypingWalkTest`, `MenuSoundsTest`, `PageMotionTest` | Windows 11, the UI harness (software drawing) | 0 failed; before the fixes as the register says |
