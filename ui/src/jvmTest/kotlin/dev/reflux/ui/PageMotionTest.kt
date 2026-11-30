@@ -167,7 +167,13 @@ class PageMotionTest {
 
     /** A poster chosen on its card is drawn from that card as its page appears, and ends in its own place. */
     @Test
-    fun aPosterGoesWithTheViewerToItsPage() {
+    fun aPosterGoesWithTheViewerToItsPage() = aPosterGoes(frameMs = 4)
+
+    /** On a busy machine, as hosted Linux is: the page is there while it is still coming nearer. */
+    @Test
+    fun aPosterGoesWithTheViewerOnASlowMachine() = aPosterGoes(frameMs = 40)
+
+    private fun aPosterGoes(frameMs: Long) {
         screen(populated(), width = 1920, height = 1080) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Movies) }
@@ -180,7 +186,8 @@ class PageMotionTest {
             val way = mutableListOf<Rect>()
             repeat(120) {
                 mainClock.advanceTimeByFrame()
-                Thread.sleep(4)
+                // Slow until the poster is there; what follows is the same motion however long its frames take.
+                Thread.sleep(if (way.isEmpty()) frameMs else 4)
                 onAllNodes(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.DETAILS_POSTER), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.let { way += it.boundsInRoot }
             }
             mainClock.autoAdvance = true
@@ -188,7 +195,7 @@ class PageMotionTest {
             assertTrue(way.size > 20, "the page's poster was seen (${way.size})")
             val first = way.first()
             val rest = way.last()
-            println("poster: from card $card, first at $first, at rest $rest")
+            println("poster: from card $card, first at $first, at rest $rest; ${way.take(6).map { it.left }}")
             assertTrue(abs(first.left - card.left) < abs(rest.left - card.left) * 0.35f + 12f && abs(first.width - card.width) < abs(rest.width - card.width) * 0.5f + 30f, "it begins on the card: $card, $first, $rest")
             assertTrue(way.zipWithNext().all { (a, b) -> abs(b.left - rest.left) <= abs(a.left - rest.left) + 1f }, "and goes straight to its place")
             mainClock.advanceTimeBy(1_000)
@@ -201,6 +208,37 @@ class PageMotionTest {
             mainClock.advanceTimeBy(600)
             waitForIdle()
             assertTrue(runCatching { onNode(isFocused()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)?.first()?.startsWith("Heat") }.getOrNull() == true, "back on the card it was opened from")
+        }
+    }
+
+    /** A page that leaves is gone when it is out of sight, whatever the arriving one has left to do (P23): unseen, it could still be pressed. */
+    @Test
+    fun aPageThatLeavesIsGoneWhenItIsOutOfSight() {
+        screen(populated()) { app ->
+            awaitText("Recently Added")
+            fun staysFor(page: String, leave: () -> Unit): Long {
+                val node = onAllNodes(SemanticsMatcher("the page") { it.config.getOrNull(SemanticsProperties.PaneTitle) == page }).fetchSemanticsNodes().single().layoutInfo
+                mainClock.autoAdvance = false
+                runOnUiThread(leave)
+                val from = mainClock.currentTime
+                while (node.isAttached && mainClock.currentTime - from < 2_000) mainClock.advanceTimeByFrame()
+                val stayed = mainClock.currentTime - from
+                mainClock.autoAdvance = true
+                waitForIdle()
+                return stayed
+            }
+            val film = app.libraryForTest().movies().first().item.id
+            runOnIdle { app.go(Destination.Movies) }
+            await("movies") { panes().contains("Movies") }
+            waitForIdle()
+            val stays = mutableMapOf<String, Long>()
+            stays["along"] = staysFor("Movies") { app.go(Destination.Shows) }
+            stays["across"] = staysFor("TV Shows") { app.go(Destination.Settings) }
+            stays["back"] = staysFor("Settings") { app.go(Destination.Movies) }
+            stays["deeper"] = staysFor("Movies") { app.navigator.open(Destination.Details(film)) }
+            await("details") { onAllNodes(hasText("Play")).fetchSemanticsNodes().isNotEmpty() }
+            println("pages stayed $stays")
+            assertTrue(stays.values.all { it <= Motion.pageLeave.durationMs + 80 }, "$stays")
         }
     }
 
