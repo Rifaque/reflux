@@ -51,6 +51,7 @@ import dev.reflux.ui.state.PlayerPresentation
 import dev.reflux.ui.state.VideoFrame
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.theme.RefluxColors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -92,13 +93,14 @@ fun main() {
         DesktopEnvironment().also { StartupTrace.mark("environment") }
     } catch (e: dev.reflux.library.NewerLibraryException) {
         // A library from a newer Reflux is left exactly as it is; the person is told why this one will not open it.
-        refuseNewerLibrary(e)
+        refuseNewerLibrary(e) { dialog -> launched.instance?.onAsked { bringForward(dialog) } }
+        launched.instance?.close()
         return
     }
     launched.why?.let(environment.diagnostics::record)
     runReflux(
         environment,
-        onStarted = { running -> launched.instance?.onAsked { SwingUtilities.invokeLater { bringForward(running.window) } } },
+        onStarted = { running -> launched.instance?.onAsked { bringForward(running.window) } },
         onLeaving = { launched.instance?.leaving() },
     )
 }
@@ -121,12 +123,21 @@ internal fun prepareToolkit(os: String = System.getProperty("os.name").orEmpty()
 
 internal const val JAVA2D_D3D = "sun.java2d.d3d"
 
-/** Says, in a window of the system's own, that this library needs a newer Reflux, and where it is; then Reflux ends. */
-internal fun refuseNewerLibrary(e: dev.reflux.library.NewerLibraryException) {
+/**
+ * Says, in a window of the system's own, that this library needs a newer Reflux, and where it is; then Reflux ends.
+ * [shown] is given that window, so that launching Reflux again brings it forward instead of saying nothing (B-103).
+ */
+internal fun refuseNewerLibrary(e: dev.reflux.library.NewerLibraryException, shown: (java.awt.Window) -> Unit = {}) {
     val message = newerLibraryMessage(e)
     System.err.println(message)
     if (!java.awt.GraphicsEnvironment.isHeadless()) {
-        runCatching { javax.swing.JOptionPane.showMessageDialog(null, message, "Reflux", javax.swing.JOptionPane.WARNING_MESSAGE) }
+        runCatching {
+            javax.swing.JOptionPane(message, javax.swing.JOptionPane.WARNING_MESSAGE).createDialog("Reflux").apply {
+                shown(this)
+                isVisible = true
+                dispose()
+            }
+        }
     }
 }
 
@@ -201,8 +212,16 @@ internal fun runReflux(
         val leave: () -> Unit = {
             onLeaving()
             scope.launch {
-                app.finishPlayback()
-                exitApplication()
+                // Whatever becomes of ending it, Reflux closes: one that stayed would keep the next from opening (B-103).
+                try {
+                    app.finishPlayback()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    platform.report("Ending the playback as Reflux closed failed", e)
+                } finally {
+                    exitApplication()
+                }
             }
         }
 
@@ -244,7 +263,8 @@ internal fun runReflux(
                 )
                 val keys = KeyEventDispatcher { event ->
                     when (event.id) {
-                        KeyEvent.KEY_PRESSED -> event.toRefluxKey()?.let { key -> app.onKey(key, repeat = repeats.pressed(key)) } == true
+                        // The toolkit hands over the keys of every window of the process: what is typed in the folder chooser is the chooser's (B-112).
+                        KeyEvent.KEY_PRESSED -> isReflux(event.component) && event.toRefluxKey()?.let { key -> app.onKey(key, repeat = repeats.pressed(key)) } == true
                         KeyEvent.KEY_RELEASED -> {
                             event.toRefluxKey()?.let(repeats::released)
                             false
@@ -256,7 +276,7 @@ internal fun runReflux(
                 focus.addKeyEventDispatcher(keys)
                 // The back button of a mouse is Back, like Escape.
                 val mouse = AWTEventListener { event ->
-                    if (event is MouseEvent && event.isBackButtonPress()) app.dispatch(SemanticAction.BACK)
+                    if (event is MouseEvent && event.isBackButtonPress() && isReflux(event.component)) app.dispatch(SemanticAction.BACK)
                 }
                 Toolkit.getDefaultToolkit().addAWTEventListener(mouse, AWTEvent.MOUSE_EVENT_MASK)
                 // Controllers are read system-wide, so they only act while a Reflux window is the active one.
@@ -264,7 +284,7 @@ internal fun runReflux(
                 val stickPending = java.util.concurrent.atomic.AtomicBoolean(false)
                 val controllers = gamepads?.let { reader ->
                     GamepadInput(
-                        reader, active = { focus.activeWindow != null }, repeats = app::repeatsWhileHeld,
+                        reader, active = { isReflux(focus.activeWindow) }, repeats = app::repeatsWhileHeld,
                         waitsForRelease = { button, family -> button == dev.reflux.core.input.InputMapping.cancelButton(family) && app.backWaitsForRelease },
                         hold = { button, family -> SwingUtilities.invokeLater { app.onGamepadHold(button, family) } },
                         holding = { _, _, down -> SwingUtilities.invokeLater { app.backHold(down) } },

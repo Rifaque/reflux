@@ -55,6 +55,15 @@ internal fun KeyEvent.toRefluxKey(): Key? {
 }
 
 /**
+ * Whether [component] is in a window Reflux draws (its own, or the player's controls over the picture), and not in one of
+ * the toolkit's, as its folder chooser and its message boxes are: what is pressed there is theirs (B-112).
+ */
+internal fun isReflux(component: java.awt.Component?): Boolean {
+    val window = component as? java.awt.Window ?: component?.let(javax.swing.SwingUtilities::getWindowAncestor)
+    return window is androidx.compose.ui.awt.ComposeWindow || window is androidx.compose.ui.awt.ComposeDialog
+}
+
+/**
  * Whether this is a press of a mouse's back button. Only Windows numbers it reliably (the fourth button);
  * elsewhere the toolkit's numbering of extra buttons overlaps with scroll wheels, so it is left alone.
  */
