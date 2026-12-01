@@ -1,4 +1,4 @@
-# The shards of the Linux UI tests (.github/workflows/ci.yml, "UI tests"; docs/engineering/CI-PERFORMANCE-AUDIT.md, S1).
+# The shards of the UI tests, Linux and Windows (.github/workflows/ci.yml, "UI tests"; docs/engineering/CI-PERFORMANCE-AUDIT.md, S1).
 # Each line gives a class to a shard. A class not named here is in the last shard, so a new one runs without being added;
 # move classes when a shard grows long. Shared out by the seconds each took on 2026-11-30 (Windows, 1,555 s in all; Linux
 # takes about three times as long, evenly). ui_test_shards.py fails a run in which any test was left out or run twice.

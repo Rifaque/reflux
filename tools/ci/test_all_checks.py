@@ -61,12 +61,20 @@ class AllChecksTest(unittest.TestCase):
         self.assertIn("if: ${{ !cancelled() }}", self.jobs["ui-test-coverage"])
 
     def test_the_limits_are_the_owners(self):
-        self.assertIn("timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 75 || 60 }}", self.jobs["check"])
-        self.assertIn("timeout-minutes: 75\n", self.jobs["ui-tests"])
+        for job in ("check", "ui-tests"):
+            self.assertEqual(["timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 75 || 60 }}"], re.findall(r"timeout-minutes: .*", self.jobs[job]))
 
     def test_the_ui_tests_are_left_out_only_where_the_shards_run_them(self):
         self.assertEqual(1, self.text.count("-x :ui:jvmTest"))
-        self.assertIn("${{ runner.os == 'Linux' && '-x :ui:jvmTest' || '' }}", self.jobs["check"])
+        self.assertIn("-x :ui:jvmTest", self.jobs["check"])
+        # On each system whose check leaves them out, every shard of the plan, and the reports of that system are asked for all.
+        systems = re.search(r"\n +os: \[([^\]]*)\]", self.jobs["check"]).group(1)
+        self.assertEqual(systems, re.search(r"\n +os: \[([^\]]*)\]", self.jobs["ui-tests"]).group(1))
+        count = re.search(r"^shards (\d+)$", (WORKFLOW.parents[2] / "tools/ci/ui-test-shards.txt").read_text(encoding="utf-8"), re.M).group(1)
+        self.assertIn("shard: [%s]" % ", ".join(str(n + 1) for n in range(int(count))), self.jobs["ui-tests"])
+        for system in systems.split(", "):
+            self.assertIn("pattern: ui-test-results-%s-shard-*" % system, self.jobs["ui-test-coverage"])
+            self.assertIn("--results ui-test-results/%s " % system.split("-")[0], self.jobs["ui-test-coverage"])
 
 
 if __name__ == "__main__":

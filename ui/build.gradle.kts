@@ -143,7 +143,7 @@ tasks.withType<Test>().configureEach {
 }
 
 // -Preflux.uiTestShard=<n> runs one shard of the UI tests: the classes tools/ci/ui-test-shards.txt gives it, or, for the last,
-// every class the file gives to no other. Without it the task is the whole suite, as everywhere but in CI's Linux jobs. By
+// every class the file gives to no other. Without it the task is the whole suite, as everywhere but in CI's UI test jobs. By
 // class file, so a name is that class and not another that begins with it, and the shards can neither overlap nor leave one out.
 providers.gradleProperty("reflux.uiTestShard").orNull?.let { wanted ->
     val plan = providers.fileContents(rootProject.layout.projectDirectory.file("tools/ci/ui-test-shards.txt")).asText.get()
