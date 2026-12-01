@@ -83,7 +83,7 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                 .glass(MaterialRole.ELEVATED, Shapes.large, tint = androidx.compose.ui.graphics.lerp(RefluxColors.surface, RefluxColors.background, 0.35f).copy(alpha = 0.9f), blurScale = 0.4f)
                 .pane("Quick view")
                 // What is behind is not gone to, by any direction; Back, X or a click outside is the way out (B-109).
-                .focusPanel { app.quickView != null }.focusProperties { onExit = { if (app.quickView != null) cancelFocusChange() } }.focusGroup()
+                .focusPanel { app.quickView != null && app.profileGate == null }.focusProperties { onExit = { if (app.quickView != null && app.profileGate == null) cancelFocusChange() } }.focusGroup()
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

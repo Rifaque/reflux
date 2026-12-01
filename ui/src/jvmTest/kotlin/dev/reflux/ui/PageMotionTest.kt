@@ -146,8 +146,6 @@ class PageMotionTest {
         val places = mutableListOf<Rect>()
         repeat(90) {
             mainClock.advanceTimeByFrame()
-            // A page that has something to read first (a work's title) is given a while of the machine's time to read it in.
-            if (places.isEmpty()) Thread.sleep(12)
             if (stayed < 0 && !leaving.isAttached) stayed = mainClock.currentTime - began
             onAllNodes(page(to)).fetchSemanticsNodes().firstOrNull()?.let { places += it.boundsInRoot }
         }
@@ -189,7 +187,8 @@ class PageMotionTest {
     /** N4: each is seen to happen, for as long as it is to: what leaves goes first, and what arrives travels to its place. */
     @Test
     fun everyChangeOfPageIsSeenAndEndsInTime() {
-        screen(populated()) { app ->
+        // What a page reads it has read as it is made: the motion is on the test's clock, and a slow machine's reading is not.
+        screen(populated(), background = kotlinx.coroutines.Dispatchers.Unconfined) { app ->
             val seen = everyPassage(app)
             println("passages $seen")
             for ((relation, passage) in seen) {
@@ -204,7 +203,7 @@ class PageMotionTest {
     /** N4: with motion reduced each page is there, whole and in its place, and the one before it is gone, at once. */
     @Test
     fun withMotionReducedEveryPageIsThereAtOnce() {
-        screen(populated(), FakePlatform().apply { accessibility = AccessibilityPreferences(reduceMotion = true) }) { app ->
+        screen(populated(), FakePlatform().apply { accessibility = AccessibilityPreferences(reduceMotion = true) }, background = kotlinx.coroutines.Dispatchers.Unconfined) { app ->
             val seen = everyPassage(app)
             println("passages, reduced $seen")
             for ((relation, passage) in seen) {

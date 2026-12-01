@@ -166,6 +166,41 @@ class MiniPlayerTest {
         }
     }
 
+    /** Another film played from the dock: the one that ends is out of sight until its engine has gone, and only the new one is across the window (V4). */
+    @Test
+    fun aDockedFilmThatGivesWayToAnotherIsNotOverThePageAsItGoes() {
+        val platform = docking()
+        var shell by mutableStateOf<AppState?>(null)
+        val seen = mutableListOf<Pair<Boolean, Rect>>()
+        screen(populated(), platform, around = { content ->
+            content()
+            shell?.let { app ->
+                VideoStage(rememberVideoPlacement(app, travels = false), Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().onGloballyPositioned { seen += (app.playback == null) to Rect(it.positionInWindow(), it.size.toSize()) })
+                }
+            }
+        }) { app ->
+            val whole = Rect(0f, 0f, 1440f, 900f) // the harness's window
+            awaitText("Recently Added")
+            runOnIdle { shell = app }
+            docked(app, platform)
+            waitForIdle()
+            seen.clear()
+            val gate = kotlinx.coroutines.CompletableDeferred<Unit>().also { platform.releaseGate = it }
+            runOnIdle { app.play(app.library.movies().first { it.item.title == "Dune" }.item.id) }
+            await("the first to be ending") { app.playback == null }
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            val over = seen.filter { (ended, at) -> ended && at.overlaps(whole) }
+            assertTrue(over.isEmpty(), "over the page while its engine goes: $over")
+            runOnIdle { gate.complete(Unit) }
+            await("the other") { app.playback != null && platform.players.size == 2 }
+            await("the timeline") { exists("Timeline") }
+            waitForIdle()
+            assertEquals(whole, seen.last().second, "and the other is across the window")
+        }
+    }
+
     /** B-115: Quick View is over the page, and over the dock on it: the picture, a surface above everything, is not over Quick View. */
     @Test
     fun thePictureIsNotOverQuickView() {
@@ -200,7 +235,7 @@ class MiniPlayerTest {
             content()
             shell?.let { app ->
                 VideoStage(rememberVideoPlacement(app, travels = false), Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize().onGloballyPositioned { seen += (app.playback != null || app.starting) to Rect(it.positionInWindow(), it.size.toSize()) })
+                    Box(Modifier.fillMaxSize().onGloballyPositioned { seen += (app.playback != null || app.makingEngine) to Rect(it.positionInWindow(), it.size.toSize()) })
                 }
             }
         }) { app ->

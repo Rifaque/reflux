@@ -105,20 +105,22 @@ class FocusEntry {
     /** Whether focus is on the navigation rather than in the page. */
     internal val inChrome: Boolean get() = chrome != null
 
+    /** A panel that floats over the page, while it is composed: [open] is whether it still is, for one that goes a moment later. */
+    internal class Panel(val requester: FocusRequester, val open: () -> Boolean) {
+        var hasFocus = false
+    }
+
+    /** The panel that floats over the page; null where none does. */
+    internal var panel: Panel? = null
+
     /** Whether focus is inside a panel that floats over the page (and will be lost when the panel goes). */
-    internal val inPanel: Boolean get() = panelHasFocus && panelOpen()
-
-    internal var panelHasFocus = false
-    internal var panelOpen: () -> Boolean = { true }
-
-    /** The panel that floats over the page, as a whole; null where none does. */
-    internal var panel: FocusRequester? = null
+    internal val inPanel: Boolean get() = panel.let { it != null && it.hasFocus && it.open() }
 
     /**
      * Goes into the panel over the page, on its first control, from wherever focus is: it was opened by a pointer, which shows
      * no focus, and what is behind it is not there to be moved in (B-109). False where there is none, or focus is in it.
      */
-    internal fun enterPanel(): Boolean = !inPanel && focus(panel)
+    internal fun enterPanel(): Boolean = !inPanel && panel.let { it != null && it.open() && focus(it.requester) }
 
     /**
      * Leaves the navigation for the page in direction [action], when that is the way back to it. The
@@ -187,19 +189,12 @@ val LocalFocusEntry = staticCompositionLocalOf<FocusEntry?> { null }
 @Composable
 fun Modifier.focusPanel(open: () -> Boolean = { true }): Modifier {
     val entry = LocalFocusEntry.current ?: return this
-    val requester = remember { FocusRequester() }
+    val panel = remember { FocusEntry.Panel(FocusRequester(), open) }
     DisposableEffect(entry) {
-        entry.panel = requester
-        entry.panelOpen = open
-        onDispose {
-            if (entry.panel === requester) {
-                entry.panel = null
-                entry.panelHasFocus = false
-                entry.panelOpen = { true }
-            }
-        }
+        entry.panel = panel
+        onDispose { if (entry.panel === panel) entry.panel = null }
     }
-    return onFocusChanged { entry.panelHasFocus = it.hasFocus }.focusRequester(requester)
+    return onFocusChanged { panel.hasFocus = it.hasFocus }.focusRequester(panel.requester)
 }
 
 /** The page a control belongs to, for [FocusEntry]; null outside the paged part of the application. */

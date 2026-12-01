@@ -148,6 +148,7 @@ internal class SingleInstance private constructor(private val channel: FileChann
             }
             val where = directory.resolve("instance")
             val began = System.nanoTime()
+            var started = began
             fun opensAsWell(why: String): Launch {
                 runCatching { channel.close() }
                 return Launch.Opens(null, "$why; this one opens as well")
@@ -178,7 +179,9 @@ internal class SingleInstance private constructor(private val channel: FileChann
                     return Launch.Already
                 }
                 // It is opening, or closing, or stuck. One that is stuck (B-101) must not keep Reflux from opening at all.
-                val waited = (System.nanoTime() - began) / 1_000_000
+                // Patience with one that is stuck, or closing, begins where it was last still starting.
+                if (said == STARTING) started = System.nanoTime()
+                val waited = (System.nanoTime() - if (said == STARTING) began else started) / 1_000_000
                 // Not at once: what it wrote outlives it, and its lock may be about to go.
                 if (elsewhere != null && waited >= ELSEWHERE_MS) return opensAsWell(elsewhere)
                 if (waited >= (if (said == STARTING) startingPatienceMs else patienceMs)) {
@@ -206,11 +209,22 @@ internal class SingleInstance private constructor(private val channel: FileChann
                 Files.deleteIfExists(new)
                 Files.createFile(new, *own)
                 Files.writeString(new, "${server.localPort} $secret ${ProcessHandle.current().pid()} ${here.computer} ${here.session}")
-                Files.move(new, where, StandardCopyOption.REPLACE_EXISTING)
+                replace(new, where)
                 return SingleInstance(channel, lock, server, secret)
             } catch (e: Throwable) {
                 runCatching { server.close() }
                 throw e
+            }
+        }
+
+        /** One who waits reads the note every moment, and Windows refuses to replace what is being read: once more, then. */
+        private fun replace(new: Path, where: Path) {
+            for (left in 9 downTo 0) try {
+                Files.move(new, where, StandardCopyOption.REPLACE_EXISTING)
+                return
+            } catch (e: IOException) {
+                if (left == 0) throw e
+                Thread.sleep(20)
             }
         }
 

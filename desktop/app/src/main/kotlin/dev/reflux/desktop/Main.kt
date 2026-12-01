@@ -56,6 +56,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.awt.AWTEvent
 import java.awt.Dimension
 import java.awt.KeyEventDispatcher
@@ -214,7 +215,7 @@ internal fun runReflux(
             scope.launch {
                 // Whatever becomes of ending it, Reflux closes: one that stayed would keep the next from opening (B-103).
                 try {
-                    app.finishPlayback()
+                    if (withTimeoutOrNull(LEAVE_PATIENCE_MS) { app.finishPlayback() } == null) platform.report("The playback did not end in time as Reflux closed")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -264,7 +265,11 @@ internal fun runReflux(
                 val keys = KeyEventDispatcher { event ->
                     when (event.id) {
                         // The toolkit hands over the keys of every window of the process: what is typed in the folder chooser is the chooser's (B-112).
-                        KeyEvent.KEY_PRESSED -> isReflux(event.component) && event.toRefluxKey()?.let { key -> app.onKey(key, repeat = repeats.pressed(key)) } == true
+                        KeyEvent.KEY_PRESSED -> event.toRefluxKey()?.let { key ->
+                            // Told of there too, so that one held as the chooser closes is not a new press here.
+                            val repeat = repeats.pressed(key)
+                            isReflux(event.component) && app.onKey(key, repeat)
+                        } == true
                         KeyEvent.KEY_RELEASED -> {
                             event.toRefluxKey()?.let(repeats::released)
                             false
@@ -510,6 +515,9 @@ private fun darkTitleBar(window: java.awt.Window) {
         Native.load("dwmapi", Dwm::class.java).DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE, enabled, 4)
     }
 }
+
+/** How long ending the playback is waited for as Reflux closes: longer than an engine that ends is given (5 s), and not for ever. */
+private const val LEAVE_PATIENCE_MS = 8_000L
 
 /** How long after start the engine is asked about hardware decoding (about two seconds of work, once). */
 private const val DECODE_PROBE_DELAY_MS = 3_000L

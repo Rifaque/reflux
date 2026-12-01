@@ -356,8 +356,10 @@ class AppState(
     internal var volume = 100
     internal var muted = false
 
-    /** Whether a playback is on its way: asked for, and its engine not yet given anything to play. */
-    internal var starting by mutableStateOf(false)
+    private var starting = false
+
+    /** Whether an engine, and the surface it plays on, is being made for a playback on its way. */
+    internal var makingEngine by mutableStateOf(false)
         private set
     private var releasing: Job? = null
     private var choosingFolder = false
@@ -773,6 +775,7 @@ class AppState(
             if (!platform.canPlay) return@attempt notify(Problems.noEngine(platform.playbackSetupHint))
             // Only now that there is something to play instead: what was in the mini-player ends, its place recorded.
             if (playback != null) finishPlayback()
+            makingEngine = true
             val player = platform.createPlayer() ?: run {
                 platform.report("The playback engine is installed but could not be started")
                 return@attempt notify(Problems.PLAYBACK_DID_NOT_START)
@@ -787,6 +790,7 @@ class AppState(
             playback = session
         } finally {
             starting = false
+            makingEngine = false
         }
     }
 
@@ -802,6 +806,8 @@ class AppState(
     }
 
     private fun continueFromOutsideIn(itemId: MediaId, profile: ProfileId?): Job = scope.launch {
+        // What was open over the page is not what was asked for, and would be in front of it: the PIN, or the player.
+        closePanels()
         // A card opens in the profile whose Continue Watching it was, without asking who is watching; a profile that
         // has a PIN now is opened with it first (docs/product/WATCH_STATE.md, "Profiles").
         loadProfiles()
@@ -815,7 +821,7 @@ class AppState(
         // Only what this profile can see is opened: a link naming anything else shows nothing of it.
         if (!read { seenByActiveProfile(itemId) }) return@launch notify(Problems.NOTHING_TO_PLAY)
         playback?.close()
-        offlineOpen = false
+        closePanels()
         navigator.show(Destination.Home)
         navigator.open(Destination.Details(itemId))
         play(itemId).join()
@@ -1209,7 +1215,7 @@ class AppState(
         if (browsing && textInputActive && key != Key.ESCAPE && key != Key.ARROW_DOWN && key != Key.ARROW_UP && key !in SHORTCUTS) return false
         val action = InputMapping.map(key, context) ?: return false
         // The toolkit activates the focused control for Enter and Space itself.
-        if (browsing && action == SemanticAction.SELECT) return false
+        if (browsing && action == SemanticAction.SELECT) return panelWaits().also { if (it) activateFocused?.invoke() }
         // A held seek key is one seek, made when it is let go: repeats go to the session as repeats.
         if (repeat && !browsing && (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) && profileGate == null) {
             watching?.let { session -> if (session.menu == null && session.error == null) return run { session.seekKey(action, repeat = true); true } }
@@ -1236,7 +1242,7 @@ class AppState(
      * nothing is over it, a short Back is Back, and a held one closes what plays. Read on the controller thread too.
      */
     val backWaitsForRelease: Boolean
-        get() = docked != null && watching == null && keyboard == null && profileGate == null && folderPicker == null && !offlineOpen
+        get() = docked != null && watching == null && keyboard == null && !covered
 
     /**
      * Closes what plays in the mini-player, for good (B-052): playback stops and the mini-player goes; focus stays where it
@@ -1244,7 +1250,7 @@ class AppState(
      */
     /** Whether the mini-player is up with nothing over it, so the right stick's press can bring it back to the full player. */
     val miniPlayerExpands: Boolean
-        get() = docked != null && watching == null && keyboard == null && profileGate == null && folderPicker == null && !offlineOpen
+        get() = docked != null && watching == null && keyboard == null && !covered
 
     /** The mini-player back to the full player (the right stick's press). False when there is no mini-player. */
     fun expandMiniPlayer(): Boolean {
@@ -1342,6 +1348,16 @@ class AppState(
 
     /** Whether something over the page is what the viewer is in: who is watching, Quick View, choosing a folder, the sheet. */
     internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null
+
+    /** Closes what is open over the page, for something that goes over it all: nothing is left in front of it, or holding focus. */
+    private fun closePanels() {
+        quickView = null
+        offlineOpen = false
+        folderPicker = null
+    }
+
+    /** Whether a panel over the page has not got focus yet, so that a press is for it and not for what is behind (B-109). */
+    internal var panelWaits: () -> Boolean = { false }
 
     /** The focused control's contextual action, wired by the shell's composition (F-P3); false when it has none. */
     internal var focusedContext: (() -> Boolean)? = null
@@ -1640,6 +1656,7 @@ class AppState(
     fun askWhoIsWatching() {
         scope.launch {
             loadProfiles()
+            closePanels()
             profileGate = ProfileGate.Choose(required = false)
         }
     }
@@ -1652,8 +1669,7 @@ class AppState(
     fun logOut(): Job = attempt("Couldn't log out. Try again.") {
         if (!profilesShown) return@attempt
         finishPlayback()
-        offlineOpen = false
-        folderPicker = null
+        closePanels()
         closeKeyboard()
         searchQuery = ""
         lastPlayback = emptyList()
@@ -1829,8 +1845,7 @@ class AppState(
      */
     private suspend fun becomeProfile(profile: Profile) {
         finishPlayback()
-        offlineOpen = false
-        folderPicker = null
+        closePanels()
         read { switchProfile(profile.id) }
         // Nothing of the last viewer's session is left for the next: what they searched for, how their last playback
         // went, what Reflux was telling them.

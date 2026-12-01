@@ -101,6 +101,21 @@ class SingleInstanceTest {
         stuck.countDown()
     }
 
+    /** A slow start, and then the first frame, which takes a while: it was only just still starting, and is not given up on (V2). */
+    @Test
+    fun oneThatIsBusyWithItsFirstFrameAfterASlowStartIsWaitedFor() {
+        val ui = LinkedBlockingQueue<Runnable>()
+        val first = first()
+        thread(isDaemon = true) {
+            Thread.sleep(2_500)
+            first.onAsked({ ui.put(it) }) { }
+            Thread.sleep(2_500)
+            while (true) ui.take().run()
+        }
+        // Longer starting than one that is stuck is waited for, and then not answering for a look.
+        assertEquals(SingleInstance.Launch.Already, launch(patienceMs = 4_000, startingPatienceMs = 20_000))
+    }
+
     /** Stuck for a moment is not stuck: it is asked again for as long as Reflux has patience. */
     @Test
     fun oneThatIsStuckForAMomentIsAskedAgain() {

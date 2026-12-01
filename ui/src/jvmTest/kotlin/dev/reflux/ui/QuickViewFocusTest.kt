@@ -17,6 +17,8 @@ import androidx.compose.ui.test.performMouseInput
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.input.Key
+import dev.reflux.library.createProfile
+import dev.reflux.library.setPin
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
@@ -158,6 +160,84 @@ class QuickViewFocusTest {
                 runOnIdle { app.onGamepadButton(GamepadButton.FACE_EAST, ControllerFamily.XBOX) }
             }
             await("focus on $card") { !open() && focusedNode()?.named() == card }
+        }
+    }
+
+    /** The moment it reads, nothing is drawn yet: an arrow moves nothing behind, and a press opens nothing there (V3). */
+    @Test
+    fun whileItReadsNothingBehindIsMovedOrPressed() {
+        val reads = object : kotlinx.coroutines.CoroutineDispatcher() {
+            val held = java.util.concurrent.CountDownLatch(1)
+            @Volatile var holding = false
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) =
+                kotlinx.coroutines.Dispatchers.IO.dispatch(context) { if (holding) held.await(); block.run() }
+        }
+        screen(populated(), width = 1440, height = 900, background = reads) { app ->
+            awaitText("Recently Added")
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.DPAD_DOWN)
+            val card = assertNotNull(focusedNode()?.named())
+            reads.holding = true
+            press(app, GamepadButton.FACE_WEST)
+            for (button in directions + GamepadButton.FACE_SOUTH) {
+                press(app, button)
+                assertEquals(card, focusedNode()?.named(), "$button moved nothing behind")
+                assertEquals(Destination.Home, app.navigator.current, "$button opened nothing")
+            }
+            runOnIdle { assertTrue(app.onKey(Key.ENTER), "a remote's OK is not left to the toolkit, which would press what is behind") }
+            assertEquals(Destination.Home, app.navigator.current)
+            assertNull(app.playback)
+            reads.holding = false
+            reads.held.countDown()
+            await("focus in it once it is there") { focusedNode()?.isIn("Quick view") == true }
+            press(app, GamepadButton.FACE_EAST)
+            await("focus back on $card") { !open() && focusedNode()?.named() == card }
+        }
+    }
+
+    /** From the launcher, in the profile that has a PIN: what was open over the page is closed, and the PIN can be gone into (V1). */
+    @Test
+    fun aPinAskedForOverItIsGoneInto() {
+        val world = populated()
+        val platform = FakePlatform()
+        val sam = world.library.createProfile("Sam")
+        world.library.setPin(sam, "2580", platform.pinKey!!)
+        screen(world, platform, width = 1440, height = 900) { app ->
+            awaitText("Recently Added")
+            await("the profiles") { app.profiles.size == 2 }
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.FACE_WEST)
+            await("focus in Quick View") { focusedNode()?.isIn("Quick view") == true }
+            runOnIdle { app.continueFromOutside(app.library.movies().first().item.id, sam) }
+            awaitText("Enter this profile's PIN.")
+            assertNull(app.quickView, "it is closed")
+            press(app, GamepadButton.DPAD_DOWN)
+            await("the PIN's field, or a key of its question") { focusedNode()?.isIn("Enter PIN") == true }
+            for (direction in directions) { press(app, direction); assertTrue(focusedNode()?.isIn("Enter PIN") != false, "$direction") }
+        }
+    }
+
+    /** Its Download opens the sheet in its place: focus is the sheet's, kept there, and nothing holds the one that goes (V7). */
+    @Test
+    fun theSheetOpenedFromItHasFocusToItself() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform, width = 1440, height = 900) { app ->
+            awaitText("Recently Added")
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.DPAD_DOWN)
+            val card = assertNotNull(focusedNode()?.named())
+            press(app, GamepadButton.FACE_WEST)
+            await("focus in Quick View") { focusedNode()?.isIn("Quick view") == true }
+            runOnIdle { app.closeQuickView(); app.offlineOpen = true }
+            await("the sheet") { onAllNodes(SemanticsMatcher("the sheet") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Watch offline" }).fetchSemanticsNodes().isNotEmpty() && !open() }
+            for (direction in directions) {
+                press(app, direction)
+                assertTrue(focusedNode()?.isIn("Quick view") != true, "$direction: nothing of what went has focus")
+                assertTrue(focusedNode()?.named() != card, "$direction: nor what is behind")
+            }
+            press(app, GamepadButton.FACE_EAST)
+            await("the sheet closed, and focus on $card") { !app.offlineOpen && focusedNode()?.named() == card }
         }
     }
 
