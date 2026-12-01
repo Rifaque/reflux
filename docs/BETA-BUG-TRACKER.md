@@ -2983,14 +2983,21 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 <a id="b-090"></a>
 ### B-090: After the dock's Stop, the details page's Back did not return Home (real-window test, reproduced on the baseline)
 
-- **Category:** Bug or test timing (to be told apart) · **Priority:** Medium · **Platforms:** Linux desktop (hosted CI's openbox; a nested Hyprland whose rule floats Reflux's windows)
+- **Category:** Bug (player teardown) · **Priority:** Medium · **Platforms:** desktop: Windows 11 (physical, measured), Linux (hosted openbox, a nested Hyprland)
 - **Components:** `desktop/app` test `EmbeddedPlaybackTest.playsInsideTheWindowAndAnswersToTheMouse` (line 209, "Home again"); the shell's Back after playback ends from the mini-player
 - **How found:** hosted CI on the `cachyos-final-audit` branch (run 45345526419, Linux "Desktop window tests"), then reproduced on CachyOS. CACHY-010 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
-- **Phase:** Beta 3 · **Status:** Not Reproduced (2026-11-30) · **Last updated:** 2026-12-01
+- **Phase:** Beta 3 · **Status:** Fixed in source from the dock (2026-12-01, `662efc7`); no person has tried it · **Last updated:** 2026-12-01
 - **Evidence:** on CachyOS, in a nested Hyprland that floats Reflux's windows, the test fails at the same step **on an untouched `1d65dcf` worktree and on the branch alike**: the page shows the film's details and its Back button, Back is clicked, and Home never comes. So it is not caused by the audit's changes. Hosted CI passed the same test on `ff98a0d` (2026-11-22), so it depends on timing or the window manager.
 - **To investigate:** whether Back is lost while the closing player's windows (the dock and its controls window) are still going, which a person clicking quickly after Stop could meet too.
 - **Beta 3 Phase 2 (2026-11-30), not reproduced:** `EmbeddedPlaybackTest` 15 of 15 and, with `REFLUX_NATIVE_VIDEO_WINDOW`, 15 of 15 under load (WSL Ubuntu, **VM**, Xvfb, no window manager); the hosted window-test job green on every run since 2026-11-26 but one (B-107). **The hypothesis to investigate**, Back lost while the dock is going: `MiniPlayerTest.backRightAfterTheDocksStopGoesBack` (new) clicks Back 0 to 40 frames after Stop and is not lost, 3 runs of 3 (Windows 11, the harness). **Limits (the review):** the suspicion is of the closing player's *native windows*, which the harness does not have, so that test clears the Compose layer only and is no evidence against it. The failure was seen under openbox (hosted CI, whose window-test job has passed since, but is not a loop) and a floating Hyprland (a machine since retired); a loop in a real session (the Ubuntu VM) is **not run**. No change to Reflux.
-- **A real session (2026-12-01, `efd152a`; the Ubuntu 26.04 VM, VirtualBox, GNOME on Wayland through XWayland):** the test's valid runs passed, **4 of 4** (integrated 2, native window 2). **26 more are void, neither passes nor failures:** the VM itself froze (soft lockups of 63 to 477 s); two runs (no window in 60 s; stopped early in playback) fall in the freezes of 01:47 and 01:51, and the 24 of a loop began after `systemd-logind` had been killed by its watchdog (01:51:38) and the login screen had taken the display. Bringing the session back needs its sign-in. None showed "Home again". Four runs are no loop: the evidence stays thin.
+- **A real session (2026-12-01, `efd152a`; the Ubuntu 26.04 VM, VirtualBox, GNOME on Wayland through XWayland):** the test's valid runs passed, **4 of 4** (integrated 2, native window 2). **26 more are void, neither passes nor failures:** the VM itself froze (soft lockups of 63 to 477 s); two runs (no window in 60 s; stopped early in playback) fall in the freezes of 01:47 and 01:51, and the 24 of a loop began after `systemd-logind` had been killed by its watchdog (01:51:38) and the login screen had taken the display. Bringing that session back needed its sign-in; a fresh boot signs in by itself (2026-12-01). None showed "Home again". Four runs are no loop: the evidence stays thin.
+- **Reproduced (2026-12-01, physical Windows 11, two displays):** the full window suite on `e418408` failed here ("Home again"); then 1 of 8 runs of the class; with the mouse's events logged, 2 of 127 rounds of dock, Stop, Back in one window. The log of a lost click (the last round of the first loss): Back's press went to **the video surface**, 57 ms before the controls window closed.
+- **Cause (proven):** when a docked playback ends, `rememberVideoPlacement` took the dock's end for the whole window (`docking` to 0, `VideoFrame.Full`), while the shell keeps the native surface until the engine has let go of it. For those tens of milliseconds the surface covered the page and took its clicks. Measured on the unfixed code: over Back in **15 of 19** rounds, up to 46 ms (and 1 click lost of 38). Older than Phase 2 (M9 and M10). It is not input order, focus, or the test.
+- **Fix:** a surface whose playback ended in the dock is out of sight until it is gone; a new playback is across the window from its first layout. `VideoStage.kt`; the Windows controls window goes with it (`Main.kt`).
+- **Tests:** `MiniPlayerTest.theSurfaceOfAPlaybackEndedInTheDockIsNeverOverThePage` fails on the unfixed code ("over the page after Stop: 0, 0, 1440, 900") and passes; `MiniPlayerTest` 16 of 16, twice. The probe was not kept.
+- **After the fix:** (Windows on the working tree that became `662efc7`, a comment apart; the rest on `662efc7`) Windows 11 physical: **0 clicks lost in 358 rounds**, over Back in 0 of 90 measured; the full window suite green (120, 0 failed, 18 skipped). Linux (WSL, Xvfb; software drawing), fallback and native window: 0 of 112. Ubuntu **VM**, GNOME, the integrated renderer: 0 lost of 61, over Back in 0 of 30, the renderer started in all 61; the native window there: 21 rounds, 0 lost, in runs the VM's freezes ended. Android's surface tests (13, 1 skipped) pass on an **emulator**.
+- **Authority:** The plan asks Phase 2 to report a cause in the player's teardown before editing: it was said to the owner in the session before the edit, and done under their mandate of 2026-12-01 to fix legitimate Phase 2 defects; no separate answer was waited for.
+- **Reviewed** (a separate agent, the seventh reading's follow-up, the change as it was before its commit): acceptable; its Lows are in the review's answers. **Not covered:** the end of a full player (B-113). **Pending:** a person's try.
 
 <a id="b-091"></a>
 ### B-091: A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`)
@@ -3144,6 +3151,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Next:** repeat two-instance launch and close with output to a file, and take `kill -QUIT` the moment one lingers.
 - **Ubuntu (2026-11-26):** not reproduced: the packaged archive, four rounds of two instances closed through the window manager (`wmctrl -c`) on GNOME, **8 of 8 processes exited within 2 s**. Still open (unattributed). [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md)
 - **Beta 3 Phase 3 (2026-11-30), physical Windows 11, packaged build:** 50 of 50 starts and closes ended (667 to 869 ms, median 765), without playback. Linux, where it was seen, and with playback: pending. A Reflux that lingers keeps another from opening only while it still answers (B-103, M1).
+- **2026-12-01, `662efc7`:** 20 of 20 closes on physical Windows 11 (670 to 804 ms), `e418408` 8 of 8 in the Ubuntu **VM** (0.5 to 1.3 s), none with playback. Not reproduced.
 
 <a id="b-102"></a>
 ### B-102: Linux: Reflux's logo missing on the dock and in the file manager until `install-desktop-entry` was run
@@ -3172,6 +3180,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Pending:** a window coming forward on a screen (Windows and Linux: a Wayland compositor may only mark it as wanting attention), and the packaged build.
 - **On a screen (2026-11-30, physical Windows 11, the packaged build, a data folder of its own):** 10 of 10 second launches, the first minimised or behind another application: the second ended in 0.33 to 0.45 s, the first came forward, one window. After closing, a launch opens; one launched while the other closes waits and opens. Linux pending.
 - **The sixth reading (2026-12-01), open, not changed (Phase 3):** **M1 (Medium)** the answer comes from a thread of its own, so a Reflux whose window is frozen still answers, and every further launch ends without a word: a stuck Reflux keeps another from opening unless it does not answer at all. **M2 (Medium)** coming forward asks for focus (`window.requestFocus()`), which may take it from where the viewer was typing. Found by reading, neither run. Lows: the reading's answers.
+- **Beta 3 Phase 2 finalisation (2026-12-01):** Windows 11 physical, packaged, `662efc7`: 10 of 10 again. Ubuntu **VM**, GNOME: minimised, the second ended in about 0.4 s and the first came forward 10 of 10 (within 3 s), one window. Behind a Wayland application the first only asks for attention, as GNOME does (3 looks, not judged a pass). Physical Linux pending. The review adds to M1: it also answers before any window exists.
 
 <a id="b-104"></a>
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
@@ -3255,10 +3264,42 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability · **Priority:** Low · **Platforms:** physical Windows 11 (window tests); not hosted Linux, where it passes
 - **Components:** `desktop/app` test `FirstRunTest.launchWithoutTheFolder` (line 109)
 - **How found:** the Windows window tests of 2026-11-30, 2 of 2 runs, the same message.
-- **Phase:** found in Beta 3 Phase 3; not in its scope · **Status:** Open (reported, not fixed) · **Last updated:** 2026-12-01
+- **Phase:** found in Beta 3 Phase 3; not in its scope · **Status:** Fixed (test, `e418408`, 2026-12-01) · **Last updated:** 2026-12-01
 - **Evidence:** it waits for a node that says exactly "Not connected"; Home's featured film then said "Not connected  ·  2021  ·  1h 22m  ·  ★ 6.5" with a plot: a film the test made ("Night Drive") had been looked up on the internet. **Likely cause, not proven by a run with lookups off:** with nothing found the words stand alone. What Reflux showed is right.
-- **To do:** turn online lookups off in the test's library, as a test that must not depend on the internet.
-- **Rate:** every run that reached it on this PC (2026-11-30, with and without B2-007's change); hosted Linux passes. **Expected:** passes whatever the internet knows. The owner decides whether a gate may carry it.
+- **Cause (proven, 2026-12-01):** this PC's Gradle settings give the build Trakt's identifier; hosted builds have none. With it, Home features a film with a backdrop, so its line holds facts beside the words; without it, the first card happens to be a show without a year, and the words stand alone. On one machine (WSL, Xvfb): the old test passes without the identifier and fails with it. Reflux is right.
+- **Fix (the owner's word, 2026-12-01):** no provider is asked; the words are looked for as one fact of Home's line, once Sources, which says them too, has gone; and the same is asked again of a film described by a provider held in the test (year, length, rating, backdrop). **Controls:** passes with and without the identifier (3 of 3); with Home's words taken out it fails. **Passed:** physical Windows 11 (the full suite, twice), hosted Linux (CI 46578012985, 46588997085), the Ubuntu VM (three times).
+- **Rate:** every run that reached it on this PC (2026-11-30, with and without B2-007's change); hosted Linux passes. **Expected:** passes whatever the internet knows.
+
+<a id="b-111"></a>
+### B-111: With very large text and a controller, the Reflux keyboard's "Shift" and "&123" words are cut beside their button's picture
+
+- **Category:** Bug (appearance, accessibility) · **Priority:** Low · **Platforms:** Android, text at about twice its size, with a controller
+- **Components:** `ui` `ButtonCap` (`Focus.kt`, 18 dp high), `RefluxKeyboard.kt` `KeyCap`
+- **How found:** the Phase 2 review's seventh reading (2026-12-01), by reading and arithmetic; **not run**. Spoken names are whole. No keyboard test sets the text size.
+- **Phase:** none assigned (Phase 2's own work) · **Status:** Open (reported) · **Last updated:** 2026-12-01
+
+<a id="b-112"></a>
+### B-112: A key typed in the toolkit's folder chooser is also Reflux's shortcut (Linux without zenity or kdialog)
+
+- **Category:** Bug (keyboard) · **Priority:** Low · **Platforms:** Linux desktop where Reflux falls back to the toolkit's own chooser
+- **Components:** `desktop/app` `Main.kt` (`KeyEventDispatcher`, which hears every window of the process)
+- **How found:** Ubuntu **VM** (2026-12-01): a path typed in the chooser ("…rifaque…") left Reflux fullscreen; F is fullscreen. Seen once; the cause read, not proven by a control. Since the first desktop shell (`91211bc`).
+- **Phase:** none assigned · **Status:** Open (reported) · **Last updated:** 2026-12-01
+
+<a id="b-113"></a>
+### B-113: When a full player ends, its surface is over the page until the engine has gone
+
+- **Category:** Bug (player teardown) · **Priority:** Low · **Platforms:** desktop
+- **Components:** `ui` `VideoStage.kt`; B-090's neighbour. A click on the page in those tens of milliseconds is lost; the page is also covered, so it does not look free.
+- **How found:** B-090's review (2026-12-01), by reading; **not run**. Left alone by B-090's fix.
+- **Phase:** none assigned · **Status:** Open (reported) · **Last updated:** 2026-12-01
+
+<a id="b-114"></a>
+### B-114: `AboutWindowTest` and `PlayerChromeResizeTest` need a display larger than 1280 × 800 (real-window tests)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** Ubuntu VM at its own 1280 × 800
+- **Evidence:** both failed there, twice each (2026-12-01: "About Reflux" below what a lazy Settings page had composed; a window of 1314 and 1814 px asked of 1280), and passed on the same boot at 1920 × 1080. Reflux is not at fault.
+- **Phase:** none assigned · **Status:** Open (reported) · **Last updated:** 2026-12-01
 
 <a id="f-006"></a>
 <a id="f-007"></a>
@@ -3283,7 +3324,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-081](#b-081) | `FirstRunTest` once found the first folder empty (window test, Linux CI) | Not Reproduced (Phase 1) |
 | [B-088](#b-088) | Android: a film in a small box with black on all four sides | Blocked (no device in the CachyOS audit) |
 | [B-089](#b-089) | Two phone-layout UI tests depend on the machine's default font | Fixed in source; a Linux run pending |
-| [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Not Reproduced (a real session: 4 of 4 valid runs, VM) |
+| [B-090](#b-090) | After the dock's Stop, Back on the details page did not return Home (window test; baseline too) | Fixed in source, from the dock (Windows measured); B-113 is its neighbour |
 | [B-091](#b-091) | A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`) | Fixed on the branch (automated) |
 | [B-092](#b-092) | Linux player window tests failed on the shaped-window fallback: a film shorter than its walk, and a walk that clicked before the dock had moved | Fixed on the branch (tests; and the fallback surface's one-frame lag) |
 | [B-093](#b-093) | Pad 7: the Search walk's tap on a suggestion did not fill the query (baseline too) | Fixed on the branch (test; physical Pad 7) |
@@ -3303,7 +3344,11 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-107](#b-107) | `SilentSourceTest` failed once in CI's window tests | Open (intermittent; not reproduced) |
 | [B-108](#b-108) | Linux: with the sound server away, libmpv can take the card through `sndio` (VM) | Investigating |
 | [B-109](#b-109) | With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it (read, not run) | Investigating |
-| [B-110](#b-110) | `FirstRunTest` fails where online lookups find its films (window test) | Open (reported) |
+| [B-110](#b-110) | `FirstRunTest` fails where online lookups find its films (window test) | Fixed (test) |
+| [B-111](#b-111) | Very large text with a controller: the keyboard's "Shift" and "&123" are cut | Open (reported) |
+| [B-112](#b-112) | Keys typed in the toolkit's folder chooser are also Reflux's shortcuts (Linux fallback) | Open (reported) |
+| [B-113](#b-113) | A full player's surface is over the page for a moment at its end | Open (reported) |
+| [B-114](#b-114) | Two window tests need more than 1280 × 800 | Open (reported) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
@@ -3335,7 +3380,7 @@ Everything from the CachyOS and Windows audits is on `cachyos-final-audit` and `
 
 The next phase is systematic Beta 2 testing (after Ubuntu is set up and its major playback blockers fixed). Each finding:
 
-- takes the **next free ID: B-109** onward (F-006 onward only for a feature, once the owner numbers it);
+- takes the **next free ID: B-115** onward (F-006 onward only for a feature, once the owner numbers it);
 - gets its own entry under "Newly discovered issues" with an `<a id="b-nnn">` anchor (CI's link check fails without one), the fields the entries above use (Category, Priority, Platforms, Components, How found, Phase, Status, Last updated), and **the build it was seen on** (`0.9.0-beta.2` as released, or a branch and commit) and **the device or environment**, physical, emulator or VM said plainly;
 - says whether it reproduces on `1d65dcf` (Beta 2 as released) before it is called a regression of anything newer;
 - goes to this backlog for Beta 3 unless the owner authorises it as a critical Beta 2 blocker (the freeze; BETA.md, "Beta operations", for the triage levels);
@@ -3453,3 +3498,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-11-29 | **The Beta 3 programme** (no status changed). The owner's personal issues B2-001 to B2-019 have [a register of their own](release/beta-3-execution/PERSONAL-BUG-REGISTER.md); which of this tracker's entries each phase works on is [the cross-reference](release/beta-3-execution/REPOSITORY-ISSUE-CROSS-REFERENCE.md). The testing freeze was lifted (DECISIONS.md, 2026-11-29). Next free ID **B-108**. | For the owner's review |
 | 2026-11-29 | **Beta 3 Phase 1 (Group A).** B-080 and B-100 Fixed, B-104 Fixed in source, B-081 Not Reproduced; B-003, B-061, B-084, B-088, B-094, B-099 have notes, their statuses unchanged. New, Investigating: B-108 (116 entries). Next free ID **B-109**. | For the owner's review |
 | 2026-11-30 | **Beta 3 Phase 1 completed and Phase 2 begun** (no tracker status changed). B-108's title corrected. The phone emulator's `searchKeepsItsNavigation...` walk (listed under B-095, whose phone part B-093 fixed) fails again, "the bar steps aside for the keyboard": 4 of 5 on `72bc3dd`, 6 of 6 on `6b3629b`; cause not known, whether it is B-095 not known. The owner's three additions took **F-006** (rumble off by default), **F-007** (menu sounds) and **F-008** (motion): DECISIONS.md, 2026-11-30. B-090 and B-096 not worked. **B-109** entered (Quick View and focus behind it). Next free IDs: **B-110**, **F-009**. | For the owner's review |
+| 2026-12-01 | **Beta 3 Phase 2 finalised.** B-090 Fixed in source from the dock (cause proven on Windows); B-110 Fixed (test). New, Open: B-111, B-112, B-113, B-114. Next free ID: B-115 | The Phase 2 finalisation |

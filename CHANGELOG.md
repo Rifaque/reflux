@@ -14,6 +14,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Navigation & Controllers
 
+- Stopping the mini-player no longer covers the page for a moment, so a click right after it is not lost.
 - Home takes a Right from the sidebar while a large library is still loading, and puts you back on what you left: a Continue Watching card, a See all, or the featured title's own buttons.
 - A card you move to is shown whole, with its title and details, and a Continue Watching card, its words and its outline are one.
 - The controller's on-screen keyboard is laid out like a console's: a long Space, Enter, Shift and symbols along the foot, and buttons shown on the keys they press. The PIN pad is drawn the same way.

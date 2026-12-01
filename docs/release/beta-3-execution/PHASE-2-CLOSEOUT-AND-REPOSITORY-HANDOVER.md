@@ -6,15 +6,15 @@ A record for the owner. It plans, ranks and starts nothing. Results with their c
 
 | | |
 | --- | --- |
-| **Phase 2 verdict** | **INCOMPLETE.** The engineering is done and reviewed; the exit gate is not met |
-| Why | Gate 4: OD-3 (B2-009) has no answer. Gate 7 with section 11: the VM session walk could not be made; the Windows window suite has not been run in full since `0ea72e5`, and its `FirstRunTest` fails on this PC (B-110). Owner acceptance and physical rows are pending besides |
-| Final reviewed SHA | `efd152a` (sixth reading). The commits after it change documents only, and were not reviewed |
+| **Phase 2 verdict** | **COMPLETE** (2026-12-01). It was INCOMPLETE at `59b8ba5`; the rows that were missing are met. The owner's acceptance and physical rows are pending, which the gate allows |
+| What closed it | OD-3 decided (the owner); B-110 fixed (`e418408`); the Windows window suite in full, which found B-090, fixed (`662efc7`); the VM session walk; the container suite; emulators, full check and focus again on `662efc7`. The gate row by row: [PHASE-STATUS.md](PHASE-STATUS.md) |
+| Final reviewed SHA | `662efc7` (the seventh reading read `e418408`; its follow-up read this change before its commit, a comment apart). The commits after it change documents only, and were not reviewed |
 | Pushed SHA | See section B |
 | Working tree | Clean after this report's commit |
-| Hosted CI | Run 46479833689 on `0ea72e5`, the last commit that changes code: **green, attempt 1, every job**, 617 of 617 UI tests executed, none from the cache |
-| Full check | `efd152a`, Windows 11, fresh (160 of 160 tasks): **1,798 tests, 0 failed, 41 skipped** |
-| Focus repeats | `efd152a`: 62 of 62, **five times** |
-| Independent review | Six readings. The sixth: nothing Critical or High; Phase 2's product code accepted. Done by separate agents, not people |
+| Hosted CI | Run 46588997085 on `662efc7`: every job green, attempt 2 (attempt 1: the website job alone, github.com's 503); 618 of 618 UI tests executed, none from the cache |
+| Full check | `662efc7`, Windows 11, fresh (160 of 160 tasks): **1,799 tests, 0 failed, 41 skipped** |
+| Focus repeats | `662efc7`: 63 of 63, **five times** |
+| Independent review | Seven readings. The seventh: nothing Critical, High or new Medium; Phase 2's product code and B-090's fix accepted. Done by separate agents, not people |
 | Outstanding from the owner | Section J |
 | **Has Phase 3 started?** | **The owner's form asks for "NO"; it would be untrue without this.** Under this closeout: **NO** Phase 3 work was begun, planned or done. Before it, on the owner's earlier words of 2026-11-30, some Phase 3 (Group C) source work **was** done and pushed (section B, marked P3). It is left as it is, not reverted, and not continued |
 
@@ -22,7 +22,7 @@ A record for the owner. It plans, ranks and starts nothing. Results with their c
 
 | | |
 | --- | --- |
-| Branch | `beta-3`; before this report's commit HEAD was `efd152a`, `origin/beta-3` `0ea72e5` (1 local commit, pushed with this report). This report cannot hold its own commit's SHA: `git log -1 -- docs/release/beta-3-execution/PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md`; the final message to the owner says it, and whether the two are equal |
+| Branch | `beta-3`; the last commit that changes code is `662efc7`. This report cannot hold its own commit's SHA: `git log -1 -- docs/release/beta-3-execution/PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md`; the final message to the owner says it, and whether the two are equal |
 | Other branches | `main` = `origin/main` = `0420a79`, **unchanged**. No others. No stash; one registered worktree |
 | Tags | `v0.9.0-alpha.2`, `v0.9.0-beta.1`, `v0.9.0-beta.2`: not moved, none made |
 | Force-pushes, rewrites, releases, artifacts published | None |
@@ -51,6 +51,9 @@ A record for the owner. It plans, ranks and starts nothing. Results with their c
 | `77a66bf`, `bdebfdd`, `ea43557`, `6311747` | P3 | B-077; B-089; B2-001; B-107's diagnostic |
 | `9367949` | P2 | Group B's walks ask what the review found they did not |
 | `154747d`, `fb70d43`, `0b05e34`, `2b5e48a`, `0dc6452`, `efd152a` | Documents | Records of both |
+| `59b8ba5` | P2 documents | The first closeout (INCOMPLETE) |
+| `e418408` | P2 (test) | B-110: `FirstRunTest` |
+| `662efc7` | P2 | B-090: the surface of a playback ended in the dock |
 | `a41121a`, `af95fac`, `0ea72e5` | P3 | B-103 (OD-2); B2-010's timing test; B2-007 |
 
 **A note on scope:** the closeout prompt lists B2-007, B2-001, B-103 and B-101 among Phase 2's issues. The plan assigns all four to Group C (Phase 3). They are reported below under that name.
@@ -61,7 +64,7 @@ No issue is closed. "Emulator" is `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`
 
 | Issue | Problem | Implementation | Tests and evidence | Limits | Disposition |
 | --- | --- | --- | --- | --- | --- |
-| B2-009 | Start toggles the sidebar | Before this phase; nothing changed but its motion and sound | `SidebarCollapseTest`, `QuickViewUiTest`; emulator Start walk passes | No press by a person; **OD-3 unanswered** | Open, awaiting |
+| B2-009 | Start toggles the sidebar | Before this phase; nothing changed but its motion and sound | `SidebarCollapseTest`, `QuickViewUiTest`; emulator Start walk passes | OD-3 decided (rails and televisions open Sources); no press by a person | Fixed in source, awaiting |
 | B2-013 | Xbox-style keyboard | `3ff8f6c`, `8e60318` | `TypingWalkTest`, renders; emulator text walk passes | OD-4 unanswered; no controller or remote in a hand | Fixed in source, awaiting |
 | B2-014 | Compact PIN pad | The same | `TypingWalkTest.aPinByEachInput`; emulator PIN walk passes | The pad stands over its field and the foot of the name: the owner's eye | Fixed in source, awaiting |
 | B2-015 | Touchpad momentum | **None** | The toolkit read only | No recording of a touchpad | Open: no change without a physical recording (decision recorded) |
@@ -75,7 +78,7 @@ No issue is closed. "Emulator" is `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`
 | B-091 | Start closes Quick View | Before this phase | `QuickViewUiTest`; an emulator press on 2026-11-24 | Not pressed on a physical device | Fixed (automated) |
 | B-042 | Focus and hover | Before this phase | Verified physically 2026-11-20; `CardFocusTest` again | — | Verified |
 | B-007 to B-010, B-025 | Focus and controller contracts | Regression checked | Focus suites ×5; emulator walks | No new physical walk | As they were; no regression found |
-| B-090 | Back after the dock's Stop | None | Not Reproduced: VM without a window manager (WSL, Xvfb) 30 of 30; VM with GNOME **4 of 4 valid, 26 void** (the VM froze); hosted openbox green since; harness 3 of 3, which has no native windows | Four valid runs are no loop; Hyprland is gone | Not Reproduced |
+| B-090 | Back after the dock's Stop | `662efc7` | Reproduced on physical Windows 11; cause proven (the surface over the page, 15 of 19 rounds); a test that fails before; after: 0 clicks lost of 358, over Back in 0 of 90; Linux fallbacks 0 of 112; VM integrated 0 of 61 | No person has tried it; a full player's end is B-113. Earlier: Not Reproduced (WSL 30 of 30, VM 4 of 4 valid) | Fixed in source (from the dock), awaiting |
 | B-095 | Emulator walks | The walks corrected | Walked again on four emulators: pass | Asks less than before on a short tablet; a question for B-037 | Fixed (test) |
 | B-096 | Accessibility places | None | Emulator: no fault with TalkBack | **Pad 7, where it was seen, not run** | Not Reproduced on emulators |
 
@@ -85,8 +88,8 @@ No issue is closed. "Emulator" is `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`
 | --- | --- | --- | --- |
 | B2-007 | Fixed in source | Physical Windows 125% and 150%: corners 60 off before, 0 of 224 after; four window classes pass | The dock is now solid on Windows: the owner's look. **100% not measured** |
 | B2-001 | Fixed in source | Packaged, physical Windows: "Reflux - 1 running window" from a fresh folder | Windows keeps the old name for paths it knows; jump list and pin not looked at; development run unchanged |
-| B-103 | Fixed; review M1, M2 open | Physical Windows 10 of 10; `SingleInstanceTest` 11 | Linux not seen |
-| B-101 | Open, not reproduced | Physical Windows 50 of 50 closes, no playback | Linux, where it was seen, and playback: not run |
+| B-103 | Fixed; review M1, M2 open | Physical Windows 10 of 10, twice; VM GNOME, minimised 10 of 10; `SingleInstanceTest` 11 | Physical Linux; behind a Wayland window it only asks for attention |
+| B-101 | Open, not reproduced | Physical Windows 50 of 50 and 20 of 20 closes, VM 8 of 8, no playback | Linux with playback, where it was seen: not run |
 | B2-010 | Measured | Physical Pad 7: cold median 192 ms (10), warm 117 ms (100) | Fire TV |
 | B-044, B-077, B-089, B-106 | Fixed in source (B-089: a Linux run pending; B-044: loaded runs pending) | Unit, hosted CI | As said |
 | B-107 | Open; a diagnostic added | — | — |
@@ -95,7 +98,13 @@ No issue is closed. "Emulator" is `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`
 
 | ID | Title and subsystem | Severity | Reproduction, expected, actual, rate | Suspected cause (**unconfirmed**) | Defect type | Release block? | Where it belongs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **B-110** | `FirstRunTest` waits for exactly "Not connected" (desktop window tests) | Low | On this Windows PC: every run that reached it; hosted Linux passes. Expected: passes whatever the internet knows. Actual: the line reads "Not connected  ·  2021  ·  1h 22m  ·  ★ 6.5" and the wait ends. What Reflux shows is right | An online lookup found the test's own film | Test defect | No by itself; the gate may carry it only on the owner's word | Phase 3 candidate |
+| **B-110** | `FirstRunTest` depended on whether the build carries a metadata provider's identifier (desktop window tests) | Low | Before: every run on this PC | **Proven** by runs with and without it | Test | No | **Fixed** (`e418408`): Windows, hosted Linux, VM |
+| **B-090** (known before) | Above | Medium | Above | **Proven** | Product, older than Phase 2 | No | **Fixed in source** (`662efc7`) |
+| B-111 | Very large text with a controller: keyboard words cut | Low | Read, not run | — | Product, Phase 2's | No | Phase 3 candidate |
+| B-112 | Keys in the toolkit's folder chooser are Reflux's shortcuts too (Linux fallback) | Low | Seen once, VM | The dispatcher hears every window (read) | Product, older | No | Phase 3 candidate |
+| B-113 | A full player's surface over the page at its end | Low | Read, not run | As B-090 | Product, older | No | Phase 3 candidate |
+| B-114 | Two window tests need more than 1280 × 800 | Low | VM, twice each | The display | Test | No | Investigate |
+| N2 to N6 | The seventh reading's Lows ([answers](PHASE-2-REVIEW-DISPOSITION.md)) | Low | Read | — | Both | No | Investigate |
 | B-109 | Quick View opened by mouse, nothing focused: a controller's first move goes behind it (focus) | Medium, provisional | Found by reading; **not run** | No focus group in the panel | Product; older than Phase 2 | The owner's | Investigate |
 | B-103 M1 | A frozen Reflux still answers; every launch ends silently (desktop) | Medium | Read, not run | Answered from a thread of its own | Product, in Phase 3's change | The owner's | Phase 3 candidate |
 | B-103 M2 | Coming forward may take the typing focus (desktop) | Medium | Read, not run | `window.requestFocus()` | Product, the same | The owner's | Phase 3 candidate |
@@ -126,7 +135,7 @@ Everything not finished, from the tracker and register. "P3?" is only whether th
 | B2-004 | Progress across devices | High | Fixed in source | All | Two physical devices, live server | No |
 | B2-005, 006 | Linux corners, tooltips | Medium, Low | Fixed in source | Linux | Physical Linux | No |
 | B2-008 | SQLite conflicts | High | Fixed in source | All | Physical Fire TV, Linux | No |
-| B2-009 | Start and the sidebar | Medium | Open | Controllers | OD-3; a press | No |
+| B2-009 | Start and the sidebar | Medium | In source, awaiting | Controllers | A press | No |
 | B2-010 | Quick View's time | Medium | Measured on Pad 7 | Fire TV | Fire TV | Yes |
 | B2-011 | Linux dock icon | Low | In source | Ubuntu | A look | Yes |
 | B2-012 / B-088 | Small box, black bars | Medium | Blocked | Phone | The film and steps (OD-6) | No |
@@ -150,7 +159,7 @@ Everything not finished, from the tracker and register. "P3?" is only whether th
 | B-084, B-083, B-102 | Hyprland player; Linux icon | High, Medium | Fixed on one machine | Linux | OD-7 | Accepted? |
 | B-085, B-086 | Keyboard, PIN pad | Medium, Low | Fixed | All | As B2-013, 014 | No |
 | B-089 | Font-dependent tests | Low | Fixed; a Linux run pending | Tests | Linux machine | Yes |
-| B-090 | Back after Stop | Medium | Not Reproduced | Linux | A loop in a real session | No |
+| B-090 | Back after Stop | Medium | Fixed in source | Desktop | A person's try | No |
 | B-094 | Fire TV playback from a path | Medium | Open | Fire TV | The stick | No |
 | B-095 | Emulator walks | Low | Fixed (test) | Emulators | B-037's question | No |
 | B-096 | Accessibility places | Medium | Not Reproduced on emulators | Pad 7 | Pad 7 with TalkBack | No |
@@ -160,7 +169,7 @@ Everything not finished, from the tracker and register. "P3?" is only whether th
 | B-104 | Render node | Medium | Fixed in source | Linux hybrid | The laptop | No |
 | B-107 | `SilentSourceTest` | Low | Open | Tests | A recurrence | Yes |
 | B-108 | `sndio` without a sound server | Medium, provisional | Investigating | Linux (VM) | OD-17, physical check | Unplaced |
-| B-109, B-110 | Section D | | | | | Unplaced |
+| B-109, B-111 to B-114 | Section D | | | | | Unplaced |
 | F-002 | Rumble | — | Fixed; felt on Windows | Linux | Physical Linux | No |
 | F-003 | Video haptics | — | Deferred | — | The owner | No |
 | F-004 | Statistics | — | In Progress by design | All | The owner | No |
@@ -173,13 +182,21 @@ Fixed and verified entries are not listed; the tracker has them. Entries marked 
 
 - **In the plan's Group C and not finished:** B2-001, B2-007, B2-010, B2-011 (acceptance); B-044 (loaded runs), B-074, B-089 (Linux run), B-101, B-103 (Linux, M1, M2), B-107.
 - **In Group C and done by evidence so far:** B-077, B-079, B-097, B-105, B-106; B-082, B-083, B-102 (release placement the owner's).
-- **Placed nowhere:** B-108 (Phase 1), B-109, B-110, L1 to L9.
+- **Placed nowhere:** B-108 (Phase 1), B-109, B-111 to B-114, L1 to L9, N2 to N6.
 - **Only the owner can place:** B-061, B-022, B-006.
 
 ## G. Test and CI health
 
 | Check | Commit | Platform | Fresh? | Result | Limit, log |
 | --- | --- | --- | --- | --- | --- |
+| **`./gradlew check --rerun-tasks`** | `662efc7` | Windows 11, physical | Fresh, 160 of 160 | **1,799 run, 0 failed, 41 skipped** | No window tests |
+| **Window suite, in full** | `662efc7` | Windows 11, physical, two displays | Fresh | **120, 0 failed, 18 skipped** | On `e418408` one failed (B-090), then fixed |
+| **Focus suites ×5 (8 classes)** | `662efc7` | Windows 11, harness | Fresh | 63 of 63 each | Software drawing |
+| **CI 46588997085** | `662efc7` | Hosted | UI executed | Every job (attempt 2); UI 618 of 618 | Attempt 1: github.com 503 |
+| **Container** | `662efc7` | Docker, Ubuntu 24.04.5 | Fresh | Window suite 120, 0 failed, 16 skipped (from an export with Linux line ends); `core`, `design`, the engine and the focus suites 562, 0 failed, 1 skipped; hosted Xvfb window tests green too | Not a desktop session |
+| **VM session** | `662efc7` | Ubuntu 26.04 VM, GNOME, 1920 × 1080 | Fresh | 18 of 18 classes | The VM freezes (below) |
+| **Emulator walks** | `662efc7` | Four AVDs | Fresh | All pass; surface tests 13, 1 skipped (phone) | Emulator only |
+| Earlier: | | | | | |
 | `./gradlew check --rerun-tasks` | `efd152a` | Windows 11, physical | Fresh, 160 of 160 | 1,798 run, 0 failed, 41 skipped | No window tests. `check-5.log` (session's scratch folder) |
 | Focus suites ×5 (8 classes) | `efd152a` | Windows 11, harness | Fresh | 62 of 62 each | Software drawing |
 | CI 46479833689, attempt 1 | `0ea72e5` | Hosted | UI executed, not cached | Every job; UI 617 of 617 in 79 classes, none omitted or twice | Integrated Linux renderer not shown on hosted |
@@ -189,16 +206,16 @@ Fixed and verified entries are not listed; the tracker has them. Entries marked 
 | `PhaseTwoWalk`, `PhaseThreeWalk` | `6363c95` | Nothing Phone (2a), Android 17, **physical** | Fresh | 14: 9 passed, 5 skipped | Not repeated on the final code |
 | Window tests | `0dc6452` | Windows 11, physical, two displays | Fresh | 119: **1 failed (B-110)**, 18 skipped | **Before** B2-007's fix; with it four classes passed and `FirstRunTest` failed; **not run in full since** |
 | `EmbeddedPlaybackTest` | `efd152a` | Ubuntu VM, GNOME, XWayland | Fresh | 4 of 4 valid; **26 void** | The VM froze. `vmlogs/` (scratch folder) |
-| VM session walk | — | — | — | **Not run** | The session's sign-in is the owner's |
+| VM session walk | `e418408` | Ubuntu VM | Fresh | Walked with its own keyboard; suite 18 of 18 | See above |
 | Loaded runs | — | — | — | **Not run:** Phase 2 requires none | Phase 3's |
 
-Hosted reds in this phase, all attributed: `f83521d`, `11ea7c6`, `eedbcca` (75-minute limit; a slow-machine test fault and B2's poster fault, fixed), `91c99bc` attempt 1 (github.com 503), rehearsal 46452552652 attempt 1 (Maven Central 429). First attempts are recorded even where a second passed. Local reds: B-044's test, and 12 live tests while the server was away. Intermittents still possible: B-074, B-107, B-081.
+Hosted reds in this phase, all attributed: `f83521d`, `11ea7c6`, `eedbcca` (75-minute limit; a slow-machine test fault and B2's poster fault, fixed), `91c99bc` attempt 1 (github.com 503), rehearsal 46452552652 attempt 1 (Maven Central 429). First attempts are recorded even where a second passed. Local reds: B-044's test, and 12 live tests while the server was away. Intermittents still possible: B-074, B-107, B-081. **The VM's freezes:** the hypervisor stops running the guest for up to 351 s (VirtualBox over the Windows hypervisor, `NEM`; its log: "TM: Giving up catch-up", the guest's heartbeat gone), with nothing else running: the environment, not Reflux; runs they ended are not counted.
 
 ## H. Architecture and technical health (read only, nothing changed)
 
 - The module boundaries hold: `core`, `library`, `design`, `sources`, `playback:mpv`, `metadata:trakt`, `ui`, `desktop`, `tools:cli`, `android:app`. Phase 2 added no dependency. `Platform.flatDock` is the one platform question added to the shared interface.
 - Large files: `AppState.kt` 2,077 lines, `RefluxApp.kt` 1,523, `PlaybackSession.kt` 1,189, `PlayerOverlay.kt` 918, `JellyfinSource.kt` 916.
-- Since `72bc3dd`, code and build: 62 files, +4,370 −213 (most of it tests).
+- Since `72bc3dd`, code and build: 68 files, +4,577 −222 at `662efc7` (most of it tests).
 - Some focus waits are still counted in frames (L9). `SerialWatchReporter` launches without catching (noted in Phase 1). B-106 settled the order in which `AppState` starts.
 - `.gitattributes` does not cover `install-desktop-entry` (CRLF on Windows working copies).
 - Toolchain: Kotlin 2.4.21, Compose 1.12.1, AGP 9.4.1, Gradle 9.7.1, which reports deprecated features.
@@ -214,22 +231,19 @@ Hosted reds in this phase, all attributed: `f83521d`, `11ea7c6`, `eedbcca` (75-m
 
 ## J. Final owner action list
 
-**Blocking Phase 2's gate:**
+**Blocking Phase 2's gate: nothing.**
 
-1. **OD-3 (B2-009):** do a rail and a television keep opening Sources on Start?
-2. **The VM session walk:** sign in to `Reflux-QA-Ubuntu-26.04` (and say whether its freezes are known), or say that the walk is carried.
-3. **The Windows window suite in full** (about 10 minutes on the monitor): go ahead, or carry it.
-4. **B-110:** accept `FirstRunTest` as a known exception, or have it fixed (the choice decides whether row 7 can be met).
+**Acceptance, not blocking:**
 
-**Acceptance, not blocking by the gate's own words:**
+1. B2-013, B2-014: the keyboard and PIN pad looked at (OD-4; the pad over its field).
+2. B2-009, B2-017, 018, 019 with a controller or remote in hand; Fire TV; Pad 7.
+3. F-006 with a controller; **F-007 by ear; F-008 by eye.**
+4. B2-015: a touchpad recording, or leave it.
+5. B-096 on the Pad 7; B-095's question about B-037. B-090: stop the mini-player and click Back at once.
+6. The Windows dock's solid look (B2-007), 100% scale; the taskbar (B2-001).
 
-5. B2-013, B2-014: the keyboard and PIN pad looked at (OD-4; the pad over its field).
-6. B2-017, 018, 019 and B2-009 with a controller or remote in hand; Fire TV; Pad 7.
-7. F-006 with a controller; **F-007 by ear; F-008 by eye.**
-8. B2-015: a touchpad recording, or leave it.
-9. B-096 on the Pad 7; B-095's question about B-037.
-10. The Windows dock's solid look (B2-007), 100% scale; the taskbar (B2-001).
+**Decisions, when wanted:** M1, M2, B-109 and B-111 to B-114's placing; what becomes of the Group C work already pushed; OD-5, 6, 7, 9, 11, 12, 16, 17, 18, 19; CLAUDE.md's "Known intermittents"; the phone's debug build.
 
-**Decisions:** M1, M2 and B-109's placing; what becomes of the Group C work already pushed; OD-5, 6, 7, 9, 11, 12, 16, 17, 18, 19; whether CLAUDE.md's intermittents are updated; whether the phone's debug build is removed.
+**To know:** on 2026-12-01 a mistake in a script of this work opened the Ubuntu VM's own Reflux library with Beta 3's code for about three minutes. Nothing was played or pressed, its schema is Beta 2's, and the check of its sources that a start makes was made. Nothing else there changed but its log.
 
 **Stopped here.** Nothing in Phase 3 begins without the owner's explicit authorisation.

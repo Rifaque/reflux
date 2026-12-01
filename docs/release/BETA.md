@@ -67,7 +67,7 @@ Each is in the tracker with its evidence. User-visible ones are listed for teste
 | B-084 | Linux: in Beta 2 the player is two windows (video without controls, controls on a blank panel where the compositor gets no alpha, as on Hyprland with a hybrid GPU) | Fixed on `cachyos-final-audit`, not in a release: the picture drawn in Reflux's own scene; verified on one machine; the owner's acceptance and release placement pending; next validated on Ubuntu ([UBUNTU-TRANSITION.md](../history/linux/UBUNTU-TRANSITION.md)) |
 | B-088 | Android: a film sometimes in a small box with black on all four sides (no device in the CachyOS audit) | Blocked (needs the owner's film on the phone) |
 | B-083, B-102 | Linux: no Reflux logo on the dock or in the file manager (no desktop entry in the archive) | Fixed on `cachyos-final-audit`, not in a release; placement the owner's |
-| B-090 | After the mini-player's Stop, Back on the details page did not return Home (window test; on `1d65dcf` too) | Open (pre-existing; bug or test timing) |
+| B-090 | After the mini-player's Stop, Back on the details page did not return Home (window test; on `1d65dcf` too) | Fixed in Beta 3's source (2026-12-01) |
 | B-096 | Android: with the system keyboard up, TalkBack places Search's index about 200 px below where it is drawn (Pad 7) | Open (pre-existing; accessibility) |
 | B-101 | Linux: once, a closed Reflux stayed running without a window | Open (not reproduced) |
 | B-103 | Linux: launching Reflux again opens a second Reflux | Fixed in Beta 3's source (Linux pending) |

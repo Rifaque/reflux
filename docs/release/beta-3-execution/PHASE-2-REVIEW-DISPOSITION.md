@@ -98,3 +98,21 @@ A separate agent that wrote none of it, reading only. **Nothing Critical or High
 | R3 VERIFICATION's "Not run" contradicts its rows | Record | Corrected |
 | R4 B-095's words; B-103's claim | Record | Corrected |
 | R6 CLAUDE.md's "Known intermittents" names B-044's tests, since changed | Record | For the owner; not edited |
+
+## Seventh reading (2026-12-01): `e418408`, then B-090's fix (`662efc7`)
+
+A separate agent that wrote none of it, reading only; it read what the sixth had not (`RefluxKeyboard`, the PIN pad, `Motion.kt` and the page motion) in full. **Nothing Critical, High or new Medium; Phase 2's product code accepted, B-110's test sound.** It agrees with M1, M2 and B-109 as Medium. Not read: the CI scripts beyond their changes, the last of `HomeEntryMatrixTest`, `AdaptiveKeyboardTest`'s bodies, L1 to L7's own code but `SingleInstance`.
+
+| Finding | Severity | Answer |
+| --- | --- | --- |
+| N1 Keyboard words cut at twice the text size with a controller | Low | B-111, open |
+| N2 `DesktopSounds` may drop two sounds as its worker goes idle (`DesktopSounds.kt`, 30 to 35) | Low | Open (F-007) |
+| N3 `SingleInstance` answers before any window exists (a start-up that hangs, the "newer library" message) | Low | Open, with M1 in B-103 |
+| N4 `PageMotionTest`'s reduced-motion test would pass with no page in its loop; Back from Details and ARRIVAL are not timed | Low, test | Open |
+| N5 `panelWidth`'s spring and the key's press are not gated by reduced motion (older than Phase 2) | Low | Open |
+| N6 B-110's entry; a comment above `browsePrompts` and the on-request `PhysicalControllerTest` (line 76) still say Start opens Sources on a desktop; phone layouts have no test of Start | Low, record | The entry corrected; the rest open |
+| B-090 fix, N1 An engine now starts with its surface out of sight | Low | Run: integrated renderer 61 of 61 starts (VM), Windows, Linux fallbacks |
+| B-090 fix, N2 The page can be clicked while that engine starts | Low | Open |
+| B-090 fix, N3 The Windows controls window can be placed a window's width to the left for a moment | Low | Open |
+| B-090 fix, N4 `VideoStage`'s comment | Low | Corrected |
+| The end of a full player has B-090's fault | Low | B-113, open |

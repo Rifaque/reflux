@@ -33,7 +33,7 @@ Evidence words: **A** automated, **CI** hosted CI, **E** emulator, **VM** VM or 
 | B-042 Focus and hover | Verified | B2-019 | Yes (`hoverShows`) | `CardLayoutTest.aRestingPointerNeverLifts…` | A, CI, P (owner) | Regression guard |
 | B-085 Compact keyboard | Fixed (**not accepted by the owner**) | B2-013 | Yes (`d72862d`) | `KeyboardRendersTest` and suites | A, CI, renders, E look | The full redesign's acceptance |
 | B-086 PIN pad | Fixed (**not accepted by the owner**) | B2-014 | Yes (`d72862d`) | `KeyboardRendersTest`, `InteractionContractTest` | A, CI, renders | Acceptance |
-| B-090 Back after the dock's Stop | Not Reproduced | B2-018 neighbour | No change | `EmbeddedPlaybackTest` (line 209) | Failed on baseline and branch in a nested Hyprland, and once on CI | Product or timing; can a person lose Back? |
+| B-090 Back after the dock's Stop | Fixed in source, from the dock | B2-018 neighbour | `662efc7` | `MiniPlayerTest`, `EmbeddedPlaybackTest` | Reproduced and measured on physical Windows (2026-12-01); the cause is the player's teardown | A person's try; B-113 |
 | B-091 Start closes Quick View | Fixed | B2-009 | Yes (`AppState.kt`) | `QuickViewUiTest` | A, CI, E | Physical press |
 | B-095 Emulator walks failing on baseline | Fixed (test) | — | No change | `PhaseThreeWalk…`, `PhaseTwoWalk…` | E: fails on both builds | Clean emulator data; the card filter; the tablet's Search node |
 | B-096 Accessibility bounds with the keyboard up | Not Reproduced on emulators; Pad 7 pending | — | No change | None | P: Pad 7 measurement | TalkBack measurement, then a fix with its own test |
@@ -107,7 +107,7 @@ Entries not listed in this file (Fixed or Verified in Beta 2 and untouched by th
 | Phase 1, Linux renderer | Phase 3, B2-007, B2-011 | Files changed in `Main.kt`; what the Windows branch must keep |
 | Phase 1, B-061 | Phase 3, B2-007 | Any renderer choice on Windows changes what B2-007 tests |
 | Phase 1, `AppState` start-up | Phase 3, B-106 | Where start-up coroutines now begin |
-| Phase 2, B-090 | Phase 1's player code | If the cause is in the player's teardown, Phase 2 reports it before editing |
+| Phase 2, B-090 | Phase 1's player code | If the cause is in the player's teardown, Phase 2 reports it before editing (it was: said to the owner, then fixed under their mandate of 2026-12-01; tracker B-090) |
 | Phases 1–3, packaging or identity | Phase 4 | What to check in the artifacts |
 
-**Found since this table was made:** B-108, B-109, B-110 (tracker). Statuses updated 2026-12-01; the other columns are Phase 0's.
+**Found since this table was made:** B-108 to B-114 (tracker). Statuses updated 2026-12-01; the other columns are Phase 0's.

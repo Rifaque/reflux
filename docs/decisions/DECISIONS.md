@@ -1395,6 +1395,12 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-01 — Start keeps opening Sources on rails and televisions (OD-3, B2-009); the Phase 2 finalisation
+
+The owner's decision: **on a rail and on a television, a controller's Start (≡) keeps opening Sources** (the decision of 2026-11-24 stands); where there is a sidebar it shrinks it and back. B2-009 adds reach, and changes no established press. A remote's equivalent was not asked for and nothing was added. Also the owner's: B-110 may be corrected, without weakening what it asks.
+
+**In the code (B-090, `662efc7`).** A video surface whose playback ended in the dock is out of sight until its engine has let go of it, instead of going to the whole window. Weighed: leaving it in the dock (it would show a dead picture over a page without a dock); asking the shell to remove it at once (the engine must leave a surface before the surface goes); the test waiting for the surface to have gone (it would have hidden a fault a person can meet). The plan asks Phase 2 to report a cause in the player's teardown before editing: it was said to the owner in the session before the edit, and done under their mandate of 2026-12-01 to fix legitimate Phase 2 defects; no separate answer was waited for.
+
 ## 2026-11-30 — A second launch brings the open Reflux forward (OD-2, B-103)
 
 The owner: "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance." One Reflux for one data folder, by a lock the system lets go of when the process ends; the second asks the first forward over the loopback address and ends. A Reflux that holds the lock without answering for ten seconds does not keep another from opening. (Corrected 2026-12-01, the sixth reading's M1: this covers a Reflux that does not answer at all. One whose window is frozen still answers, from another thread, and further launches then end silently: open in B-103.)
