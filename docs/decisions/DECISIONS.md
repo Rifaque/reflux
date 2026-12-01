@@ -1395,6 +1395,14 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 Phase 4: the owner's mandate, the Windows installer, and a candidate before its tag
+
+**The mandate (the owner, 2026-12-02).** Finish Phase 3 and accept it on its evidence without the owner; do Phase 4 up to, and not including, publication. Publication, tags, `main`, testers and stores' public release wait for the owner's own words, "GO AHEAD: RELEASE REFLUX BETA 3." The Pad 7 is away: a tablet emulator stands in, said to be one. Nobody's eyes or ears are claimed where only a machine looked.
+
+**A Windows installer beside the zip.** Supersedes "no installer yet" (2026-11-08, Beta 1). Inno Setup, pinned by SHA-256; for one person, without an administrator; the zip's own files, so there is one application; it replaces only files it put there and puts them back if it is stopped; it never touches the library; unsigned, as the zip is. Weighed: jpackage's MSI and EXE (WiX's plain pages, an administrator for some layouts); NSIS (as capable, harder to draw as Reflux); an installer of our own (a program to keep secure, for nothing more); no installer (a person who expects one has only a folder). Linux stays a tarball that adds its own menu entry.
+
+**The candidate.** `0.9.0-beta.3` (VERSIONING.md, the release plan) is cut on `beta-3` as the promotion commit. The release workflow builds that commit as a candidate, signed by the upload key and attested, kept as a run's artifacts; the tag, later, promotes those very files. Weighed: tagging first (the owner's to do); building again in the morning (forty minutes, and other bytes than those tested).
+
 ## 2026-12-01 — Beta 3 Phase 3: what a running Reflux answers, what is out of sight, and what a panel keeps
 
 Decided in the work, under the owner's Phase 3 mandate; none changes what the owner had decided (OD-2, the Windows dock, the keyboard's and PIN pad's design).
