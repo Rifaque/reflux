@@ -37,17 +37,18 @@ class VideoPlacement internal constructor() {
     /** Whether something covers what is playing ([VideoFrame.Hidden]). */
     internal var covered by mutableStateOf(false)
 
-    /** Whether the last playback ended away from the whole window, in the dock. */
-    internal var endedAside by mutableStateOf(false)
-
-    /** Whether something plays now: read where it is asked, so a new playback is where it belongs from its first layout. */
+    /**
+     * Whether something plays, or is about to: read where it is asked, so a new playback is where it belongs from its first
+     * layout.
+     */
     internal var playing: () -> Boolean = { true }
 
     /**
-     * Whether the surface is out of sight. One whose playback ended in the dock is too, for the moment its engine takes to let
-     * go of it: it used to go to the whole window then, over the page the dock was on, and took that page's clicks (B-090).
+     * Whether the surface is out of sight. One whose playback has ended is too, for the moment its engine takes to let go of it:
+     * left across the window it is over the page the viewer is back on, and takes that page's clicks (B-090 from the dock,
+     * B-113 from the full player). One that is made for a playback on its way is not: the page is not the viewer's then.
      */
-    val hidden: Boolean get() = covered || (endedAside && !playing())
+    val hidden: Boolean get() = covered || !playing()
 
     /**
      * How far a back gesture has gone toward stepping aside (0 to 1), read where the surface is laid out: while it is
@@ -89,14 +90,13 @@ val DOCK_PICTURE_RADIUS: Dp = Radius.LARGE.dp
 fun rememberVideoPlacement(app: AppState, travels: Boolean = true): VideoPlacement {
     val placement = remember(app) { VideoPlacement().also {
         it.preview = { app.backPreview }
-        it.playing = { app.playback != null }
+        it.playing = { app.playback != null || app.starting }
     } }
     val frame = app.videoFrame
     val playing = app.playback != null
     LaunchedEffect(frame, playing) {
         if (frame is VideoFrame.Docked) placement.dock = frame.bounds
         placement.covered = frame == VideoFrame.Hidden
-        placement.endedAside = !playing && (placement.endedAside || placement.docking.value > 0f)
         when {
             !playing -> placement.docking.snapTo(0f)
             // Out of sight there is nothing to watch travel: it is where it will be when it is seen again.

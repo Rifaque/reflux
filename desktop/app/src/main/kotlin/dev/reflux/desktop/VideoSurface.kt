@@ -112,6 +112,11 @@ internal fun VideoOverlay(owner: ComposeWindow, anchor: Component, shown: Boolea
                 return
             }
             val origin = anchor.locationOnScreen
+            // Out of sight the surface is beyond the window's edge, which may be on another display: never there with it.
+            if (!java.awt.Rectangle(origin, anchor.size).intersects(owner.bounds)) {
+                overlay.isVisible = false
+                return
+            }
             overlay.setBounds(origin.x, origin.y, anchor.width, anchor.height)
             // A window the viewer is dragging the edge of is resized inside the operating system's own sizing loop, and a window
             // resized there is not laid out again by the toolkit: its dialog had the new size while its root pane, and the Compose
