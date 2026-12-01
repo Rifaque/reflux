@@ -3339,8 +3339,19 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Test reliability · **Priority:** Low · **Platforms:** Fire TV Stick 4K Plus, Xiaomi Pad 7 (**physical**; the walks had only been run on emulators)
 - **How found:** the owner attached both on 2026-12-01. **Fire TV:** 3 of 7 failed, then 4 of 7, at different places each time ("Left never reached the navigation (nothing)", "Type(&) cannot be reached from Space", "only 0 cards were reached"), while `PhaseTwoWalk` (11), `PhaseThreeWalk` (3) and `TelevisionOnDevice` (2), which do not send keys that way, pass there. `press` starts the system's `input` command and does not wait for it, and a stick takes the best part of a second to start it. **Pad 7:** Start opens Sources there, as OD-3 says (its 1164 dp have the rail); the walk asks `screenWidthDp >= 1100` and expects a sidebar.
-- **Change (test):** it waits for the command to end, and asks Reflux whether it has a sidebar. **Not run on a device yet.**
-- **Phase:** Beta 3, Phase 3 · **Status:** Open (changed, not run) · **Last updated:** 2026-12-01
+- **Change (test, `8a41dcb`):** it waits for the command to end (but for the seven quick presses, which are sent without waiting), reads each node again before Android 14, and asks Reflux whether it has a sidebar; the width is written to the log.
+- **Result (2026-12-02):** **Fire TV Stick 4K Plus (physical, Fire OS 8, Android 11):** twice 5 of 5, 2 skipped by their own assumptions (Android 14 and a screen reader); the owner's two other builds as they were. A first run that day is void: an earlier stopped script's clean-up took the test build away under it. **Emulators (Android 16):** `Reflux_TV` 5 of 5, 2 skipped; `Reflux_Tablet` (2560 x 1600, 320 dpi, gestures) 7 of 7, "a sidebar"; `Reflux_Tablet7` and `Reflux_Phone` in VERIFICATION.md. **Pad 7:** away; by the owner's word of 2026-12-02 a tablet emulator stands in, `Reflux_Tablet7` (960 x 600 dp, the rail, as the Pad's 1164 dp has). HyperOS was not tried.
+- **Phase:** Beta 3, Phase 3 · **Status:** Fixed (test); Pad 7 substituted by an emulator · **Last updated:** 2026-12-02
+
+<a id="b-118"></a>
+
+### B-118: `CapabilitiesWindowTest` expects a window whose corner is on a small screen to be on that screen (window test)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** Windows with a second screen smaller than Reflux's window
+- **How found:** Beta 3 Phase 3 (2026-12-02): the Windows window suite on `8a41dcb`, 140 tests, 1 failed, 19 skipped. The machine then had an 800 x 600 virtual display beside its 2560 x 1440 one at 125 %, which earlier runs had not.
+- **Cause:** the test put the window's corner 50 px inside the other screen; a window is on the screen that most of it is on. Reflux read the display rightly. A first fix (by the middle) failed too, and said why: 1700 x 1075 px has 585,900 px left on the first screen, against the second's 480,000 in all.
+- **Fix (test):** what does not fit is kept off the screen it came from. What is asserted is the same (the display read is the other screen's). `e9ba3ed`. 2 of 2 on that display; the suite in VERIFICATION.md. Reflux's smallest supported size and the owner's displays were not changed.
+- **Phase:** Beta 3, Phase 3 · **Status:** Fixed (test) · **Last updated:** 2026-12-02
 
 <a id="f-006"></a>
 <a id="f-007"></a>
@@ -3392,7 +3403,8 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-114](#b-114) | Two window tests need more than 1280 × 800 | Fixed (test) |
 | [B-115](#b-115) | With Quick View open the mini-player's picture stays over it | Fixed in source (automated) |
 | [B-116](#b-116) | A scripted controller's press is shorter than a starved machine's look (window test) | Fixed (test); loaded runs pending |
-| [B-117](#b-117) | Group B's device walk does not wait for its keys, and takes the Pad 7's rail for a sidebar | Open (changed, not run) |
+| [B-117](#b-117) | Group B's device walk does not wait for its keys, and takes the Pad 7's rail for a sidebar | Fixed (test); Pad 7 substituted by an emulator |
+| [B-118](#b-118) | A window test expects a window on a screen too small for it | Fixed (test) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
