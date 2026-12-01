@@ -16,7 +16,7 @@ What one thing is to the one it replaces is what its motion says. Six relations 
 
 Families: **focus** 140 ms; **leaving** 120 ms; **rail** 180 to 220 ms; **panel** 260 in, 200 out; **page** 320 (television 240); **arrival and poster** 420, the longest there is. Curves: standard for what moves in place, emphasized for what arrives, exit for what goes.
 
-Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame (motion is drawn; the sidebar's is the exception: the page beside it is laid out at each frame); nothing slides across a television; with motion reduced every one takes no time.
+Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame (motion is drawn; the sidebar's is the exception: the page beside it is laid out at each frame); nothing slides across a television; with motion reduced there is none (2026-12-01: one of no length was still drawn once where it began, a page 28 dp from its place; the keyboard's panel and a key's press moved too).
 
 ## What was learned, and from whom
 
@@ -69,3 +69,5 @@ No source gave durations to rely on; these are Reflux's own.
 | Artwork | — | Reveal | 240 ms | Unchanged | — | `VisualSystemTest` |
 
 30 routes or categories audited: 16 changed, 14 looked at and left as they were. **Open:** the poster's way back; the Back bar over a page, which jumps while the sidebar moves; panels that scale over a docked native picture (Linux's and Windows' cut-outs not checked); the mini-player on Windows; the player's overlays; judgement by eye, frame times on a Fire TV and Pad 7.
+
+**Phase 3 (2026-12-01).** Every relation of pages is followed frame by frame and timed by `PageMotionTest.everyChangeOfPageIsSeenAndEndsInTime` (Windows, the harness: what leaves is gone in 176 ms of a 120 ms fade and its last frames; what arrives rests after 240 to 448 ms), and with motion reduced by `withMotionReducedEveryPageIsThereAtOnce` (gone in two frames, in its place from the first). Both fail where a transition is missing. Nothing of the language changed; the open points above are as they were.

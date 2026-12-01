@@ -1452,6 +1452,8 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 
 **Work record (Phase 3, 2026-11-30).** **Status:** Fixed; physical Windows at two scales; a third scale and the owner's look pending. **Cause, the surface named:** the corners cut from the native picture show what its holder paints, one fixed colour (`DockGlass`, the glass over an empty page); the dock round it was glass, so over a bright page it lightened and the four corners stood out dark. It follows what is scrolled behind, not the scrolling: the same moving and at rest. Not the one-pixel region. **Reproduced and measured** (`MiniPlayerBackingWindowTest`, 224 looks: 40 bright and dark posters scrolled beneath, moving and at rest, two window sizes, the 125% and the 150% display): a corner was as much as **60** (of 255) from the dock beside it. **Compared:** painting the holder from what is behind (it cannot be seen there), the region's timing (not the fault), a flat backing. **Fix:** where the picture is the platform's own window (`Platform.flatDock`, Windows) the dock is that flat colour too, one value for both (`DockFlat`). **After: 0 in 224.** The unchanged code fails the test (60), the changed passes. Linux, Android and closing untouched. **It changes the look:** the Windows dock is no longer see-through: the owner's to judge. `MiniPlayerWindowTest`, `EmbeddedPlaybackTest`, `PlayerChromeResizeTest`, `DesktopShellTest` passed with it. **Not measured:** 100% scale (the display settings were not changed).
 
+**Work record (Phase 3, 2026-12-01).** **100 %:** measured on physical Windows 11 with the toolkit's own scale set to 1 for the test's process (`-Dsun.java2d.uiScale=1.0`; no display setting was touched): **224 looks, worst 0**. The window suite's corner, dock and monitor classes pass (`5343382` and the Phase 3 code). L6: nothing behind the opaque dock is drawn and blurred any more (`509303a`; the same pixels within the rounding, `GlassTest`). **Pending:** the owner's look.
+
 <a id="b2-010"></a>
 
 ### B2-010: Quick View takes 5–6 seconds for large TV series
@@ -1534,6 +1536,17 @@ B2-001 was listed under the Group A heading in the owner's prompt with a note as
 | `showOutline` alone | 100 | 5 | 5 | 15 | 45 ms |
 
 By the side of B-082's physical Linux (cold 202, warm 81 to 84 ms, an 80 ms poll). **Not measured:** a real library with artwork, other work going on, a release build, Fire TV. The test build was removed; the beta and the debug build on the Pad had the same versions and install times before and after.
+
+**Work record (Phase 3, 2026-12-01).** The owner attached the Pad 7 and the **Fire TV Stick 4K Plus**. The same test (`QuickViewTimingOnDeviceTest`, 171 episodes in 8 seasons, debug build as `…qvtest.debug` beside the others, which were as they were before and after), on the Phase 3 code:
+
+| Physical | Lookups | Cold n, min, median, 90th, max (ms) | Warm n, min, median, 90th, max | `showOutline` median, max |
+| --- | --- | --- | --- | --- |
+| Fire TV Stick 4K Plus (Fire OS 8, Android 11) | off | 20: 718, **806**, 932, 949 | 200: 152, **239**, 292, 450 | 39, 63 |
+| The same | allowed | 3: 715, 726, 797, 797 | 30: 191, 231, 297, 308 | 39, 49 |
+| Pad 7 (HyperOS, Android 16) | off | 10: 187, **225**, 255, 255 | 100: 82, **115**, 134, 154 | 5, 38 |
+| The same | allowed | 3: 180, 209, 234, 234 | 30: 90, 111, 143, 146 | 5, 38 |
+
+Four further Fire TV runs are void: two were seen with the system's screensaver in front, and the two before the test said so failed the same way. A look costs 14 to 18 ms there (medians). The five to six seconds reported are not met on either. **Proposed budget, for the owner:** Fire TV cold 1.2 s, warm 0.5 s; Pad 7 cold 0.4 s, warm 0.25 s (each about a quarter over the worst seen). L7: the test says whether lookups are allowed and puts the library's setting back (`cf83e65`). **No change to the product:** no measurement failed. **Not measured:** a real library with artwork, a release build.
 
 <a id="b2-011"></a>
 
