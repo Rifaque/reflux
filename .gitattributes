@@ -1,6 +1,7 @@
 # Shell scripts run on Linux and in containers even when the checkout is on Windows.
 *.sh text eol=lf
 gradlew text eol=lf
+desktop/app/packaging/linux/install-desktop-entry text eol=lf
 tools/ci/linux-packages.txt text eol=lf
 tools/ci/ui-test-shards.txt text eol=lf
 tools/ci/Dockerfile text eol=lf
