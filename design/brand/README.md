@@ -49,6 +49,7 @@ Rotate, mirror, stretch, or redraw the mark; close the cut; set the wordmark in 
 | Android TV and Fire TV launcher banner | `android/app/src/main/res/drawable-xhdpi/tv_banner.png` |
 | Windows (`.ico`) and Linux (`.png`) | `desktop/app/packaging/reflux.ico`, `reflux.png` |
 | The desktop window and taskbar | `desktop/app/src/main/resources/reflux-mark.path`, drawn by `Main.kt` |
+| The Windows installer's pages | `desktop/app/packaging/windows/assets/`, by `tools/brand/make-installer-assets.py` |
 | Website | `website/public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `og-image.png`, `mark.svg`, `lockup.svg` |
 | Google Play | `store/play-icon-512.png`, `store/play-feature-graphic-1024x500.png`, `store/play-tv-banner-1280x720.png` |
 | Steam library shortcut (not a store listing) | `steam/steam-grid-600x900.png`, `steam-wide-920x430.png`, `steam-hero-3840x1240.png`, `steam-logo-1280x264.png`, `steam-icon-256.png`, by `tools/brand/make-steam-artwork.py` |

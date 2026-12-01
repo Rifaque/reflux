@@ -43,6 +43,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Platforms & Installation
 
+- On Windows there is now an installer: it needs no administrator, adds Reflux to the Start menu, updates it in place, and never touches your library; the zip is still there.
 - Launching Reflux again opens it even if the one that is running is stuck, and bringing it forward no longer moves the cursor out of where you were typing. Closing Reflux always closes it.
 - On Linux, typing in the basic folder chooser no longer triggers Reflux's shortcuts.
 - On Linux, Reflux's windows are named `reflux`, so docks and task bars can show Reflux's icon and group its window, and `bin/install-desktop-entry` in the download adds Reflux to your applications menu with its icon (`--remove` takes it away).
