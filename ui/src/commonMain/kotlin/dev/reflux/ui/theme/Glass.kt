@@ -128,7 +128,8 @@ fun Modifier.glass(
         listOf(States.layer(spec.highlightAlpha), States.layer(spec.highlightAlpha * 0.3f)),
     )
     val base = if (spec.shadowElevationDp > 0f) shadow(spec.shadowElevationDp.dp, shape, clip = false) else this
-    if (backdrop == null || spec.blurRadiusDp <= 0f) {
+    // Under an opaque tint (the Windows dock: B2-007) nothing of what is behind is seen, so it is not drawn and blurred for it.
+    if (backdrop == null || spec.blurRadiusDp <= 0f || tint?.alpha == 1f) {
         return base.clip(shape).drawBehind { drawRect(tintColor) }.border(1.dp, highlight, shape)
     }
     if (!LocalBackdropBlur.current) {
