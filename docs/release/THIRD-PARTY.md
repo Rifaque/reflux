@@ -27,6 +27,10 @@ What each release artifact distributes, under which license, with which obligati
 - **Build-time only, not in the DLL:** Jinja and MarkupSafe (libplacebo's code generators) and the Vulkan headers (Vulkan is off); they are in the source bundle because the build reads them.
 - **Gate for public Windows downloads (M6):** met by the above (M7, gate 7). The M6 third-party build (zhongfly/mpv-winbuild) is no longer used.
 
+### The installer (`-setup.exe`)
+
+The same files as the zip, inside Inno Setup's setup program, which also writes the uninstaller (`unins000.exe`). Inno Setup 7.1.1, copyright Jordan Russell, portions copyright Martijn Laan, under the Inno Setup License (a permissive licence that allows commercial use and redistribution): unmodified; a binary distribution must keep the copyright notice and website addresses where they stand, which they do (Setup's own About box), and no further notice or acknowledgment is required. It is not linked with Reflux or its components. The setup programs' own parts (the LZMA decoder, public domain; the Delphi run-time library) come with it. The compiler is a build tool and is not distributed. The installer bundles no font: it uses Windows' Segoe UI, and the wordmark is drawn.
+
 ## Linux (`.tar.gz`)
 
 As Windows, without libmpv: Reflux uses the distribution's libmpv (`libmpv2`, `mpv-libs`), installed and licensed by the distribution. The runtime is Temurin 21 for Linux.

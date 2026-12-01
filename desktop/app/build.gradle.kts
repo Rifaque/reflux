@@ -1,7 +1,10 @@
 import java.security.MessageDigest
 import java.io.File
 import java.util.Properties
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 plugins {
@@ -96,6 +99,11 @@ val prepareLibmpv = tasks.register<PrepareLibmpv>("prepareLibmpv") {
     output.set(layout.buildDirectory.dir("packaging/resources"))
 }
 
+/** Reflux's identity to Windows' installers. Fixed for the life of the product, so a later installer replaces an earlier one. */
+val windowsIdentity = "4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21"
+val refluxVendor = "RSX Develops"
+val refluxCopyright = "Copyright (c) 2026 RSX Develops. Free software under the GNU GPL, version 3 or later."
+
 /**
  * The one toolkit field Reflux sets on X11 (LinuxWindowClass.kt). Only where that toolkit exists: packages are built on the OS
  * they are for, and elsewhere the JVM would warn at every start that `sun.awt.X11` is not in `java.desktop`.
@@ -115,11 +123,11 @@ compose.desktop {
         }.get().metadata.installationPath.asFile.absolutePath
         nativeDistributions {
             packageName = "Reflux"
-            vendor = "RSX Develops"
+            vendor = refluxVendor
             // On Windows this is the executable's FileDescription, which the taskbar and Task Manager show as the
             // application's name (B2-001): a name, not a sentence.
             description = "Reflux"
-            copyright = "Copyright (c) 2026 RSX Develops. Free software under the GNU GPL, version 3 or later."
+            copyright = refluxCopyright
             // The JDK modules the application reaches (suggestRuntimeModules), in the runtime packed with it.
             modules("java.instrument", "java.naming", "java.net.http", "java.security.jgss", "java.sql", "jdk.unsupported")
             appResourcesRootDir.set(layout.buildDirectory.dir("packaging/resources"))
@@ -127,8 +135,7 @@ compose.desktop {
                 packageVersion = rootProject.extra["reflux.windowsVersion"] as String
                 iconFile.set(file("packaging/reflux.ico"))
                 menuGroup = "Reflux"
-                // Fixed for the life of the product, so a later installer replaces this one.
-                upgradeUuid = "4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21"
+                upgradeUuid = windowsIdentity
             }
             linux {
                 packageVersion = rootProject.extra["reflux.linuxVersion"] as String
@@ -198,6 +205,75 @@ val packageDesktopArchive = tasks.register("packageDesktopArchive") {
         }
         println("packed ${archive.path}")
     }
+}
+
+/**
+ * The Windows installer (docs/release/RELEASE.md, "The Windows installer"): the Windows archive's contents, byte for byte,
+ * in a setup made by the pinned Inno Setup (packaging/windows). What it installs is unpacked from the archive itself, so the
+ * two are the same application. It needs the pinned compiler: -Preflux.iscc=<ISCC.exe>, or REFLUX_ISCC.
+ */
+abstract class PackageWindowsInstaller : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val archive: RegularFileProperty
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val packaging: DirectoryProperty
+    @get:Input abstract val definitions: MapProperty<String, String>
+    @get:Input abstract val innoVersion: Property<String>
+    @get:Input @get:Optional abstract val compiler: Property<String>
+    @get:OutputFile abstract val installer: RegularFileProperty
+    @get:Inject abstract val execute: ExecOperations
+
+    @TaskAction
+    fun pack() {
+        if (!System.getProperty("os.name").startsWith("Windows")) throw GradleException("The Windows installer is built on Windows only")
+        val how = "fetch the pinned one with python -I tools/release/inno_setup.py --dir <folder>, then give it as -Preflux.iscc=<folder>\\ISCC.exe or REFLUX_ISCC"
+        val iscc = compiler.orNull?.takeIf { it.isNotBlank() }?.let(::File) ?: throw GradleException("No Inno Setup ${innoVersion.get()} compiler: $how")
+        if (!iscc.isFile) throw GradleException("No Inno Setup compiler at $iscc: $how")
+        val unpacked = temporaryDir.resolve("unpacked").apply { deleteRecursively(); mkdirs() }
+        val names = sortedSetOf<String>()
+        var bytes = 0L
+        ZipFile(archive.get().asFile).use { zip ->
+            for (entry in zip.entries()) {
+                if (entry.isDirectory) continue
+                // Every name in the archive begins with its one folder, which the installer's own folder stands for.
+                val name = entry.name.substringAfter('/')
+                val file = unpacked.resolve(name)
+                if (!file.canonicalFile.startsWith(unpacked.canonicalFile)) throw GradleException("${entry.name} is outside the archive's folder")
+                file.parentFile.mkdirs()
+                zip.getInputStream(entry).use { from -> file.outputStream().use { from.copyTo(it) } }
+                bytes += file.length()
+                names += name.replace('/', '\\')
+            }
+        }
+        if ("Reflux.exe" !in names) throw GradleException("${archive.get().asFile.name} has no Reflux.exe")
+        // What Setup put there, for the update that replaces it: only these files are ever moved or removed.
+        val manifest = temporaryDir.resolve("install-manifest.txt")
+        names += "install-manifest.txt"
+        manifest.writeText((listOf("# The files Reflux's setup put in this folder. An update replaces these and leaves anything else alone.") + names).joinToString("\r\n", postfix = "\r\n"))
+        val target = installer.get().asFile.apply { parentFile.mkdirs(); delete() }
+        val given = definitions.get() + mapOf(
+            "InnoVersion" to innoVersion.get(), "SourceDir" to unpacked.path, "SourceBytes" to bytes.toString(), "Manifest" to manifest.path,
+            "PackagingDir" to packaging.get().asFile.path, "OutputDir" to target.parentFile.path, "OutputName" to target.nameWithoutExtension,
+        )
+        execute.exec { commandLine(listOf(iscc.path, "/Qp") + given.map { (key, value) -> "/D$key=$value" } + packaging.get().asFile.resolve("windows/reflux.iss").path) }
+        if (!target.isFile) throw GradleException("Inno Setup wrote no ${target.name}")
+        println("packed ${target.path}")
+    }
+}
+
+val innoSetupPin = Properties().apply { file("packaging/windows/inno-setup.properties").reader().use(::load) }
+
+tasks.register<PackageWindowsInstaller>("packageWindowsInstaller") {
+    group = "release"
+    description = "Packs the Windows archive's contents into build/release/reflux-<version>-windows-x64-setup.exe (Windows, with the pinned Inno Setup)."
+    dependsOn(packageDesktopArchive)
+    archive.set(layout.buildDirectory.file("release/reflux-$refluxVersion-windows-x64.zip"))
+    packaging.set(layout.projectDirectory.dir("packaging"))
+    innoVersion.set(innoSetupPin.getProperty("version"))
+    compiler.set(providers.gradleProperty("reflux.iscc").orElse(providers.environmentVariable("REFLUX_ISCC")))
+    definitions.set(mapOf(
+        "AppVersion" to refluxVersion, "PackageVersion" to rootProject.extra["reflux.windowsVersion"] as String,
+        "AppGuid" to windowsIdentity.uppercase(), "Publisher" to refluxVendor, "Copyright" to refluxCopyright,
+    ))
+    installer.set(layout.buildDirectory.file("release/reflux-$refluxVersion-windows-x64-setup.exe"))
 }
 
 tasks.withType<Test>().configureEach {

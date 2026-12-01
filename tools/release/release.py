@@ -17,10 +17,13 @@ build
       reflux-<version>-android.apk         sideloadable APK (internal testing, Fire TV uploads)
       reflux-<version>-android.aab         Google Play bundle
       reflux-<version>-windows-x64.zip     or reflux-<version>-linux-x64.tar.gz, as this machine builds
+      reflux-<version>-windows-x64-setup.exe  on Windows, the installer with that zip's contents (kind "setup")
       SHA256SUMS                           sha256sum format; lists only the files of the public GitHub release
       manifest.json                        release identity and every artifact (platform, arch, size, SHA-256,
                                            and "distribution": "github-release" or "store")
       provenance.intoto.json               in-toto statement, SLSA v1 provenance predicate (unsigned locally)
+
+    On Windows it needs the pinned Inno Setup compiler for the installer: REFLUX_ISCC (tools/release/inno_setup.py).
 
     --add includes an artifact built elsewhere (the Linux archive from tools/ci), checked against the same commit.
     --tag v<version> (the release workflow passes it) refuses a tag that is not v<version> or is not an annotated tag
@@ -28,7 +31,7 @@ build
     --expect-signer-sha256 (or REFLUX_EXPECTED_SIGNER_SHA256) also refuses an APK signed by any other certificate.
 
 Distribution (store-only Android): the public GitHub release carries only the artifacts whose distribution is
-"github-release" (desktop archives, libmpv source) and the three records. The APK and AAB are distribution "store":
+"github-release" (desktop archives, the Windows installer, libmpv source) and the three records. The APK and AAB are distribution "store":
 built, verified, attested, and listed in the manifest and provenance, but they reach the stores as workflow
 artifacts and are never attached to the public release.
 
@@ -194,7 +197,7 @@ def build(args) -> int:
     started = datetime.datetime.now(datetime.timezone.utc)
     print("building " + commit[:7] + " ...")
     run([gradle, "--no-configuration-cache", "releaseInfo", ":android:app:assembleRelease", ":android:app:bundleRelease",
-         ":desktop:app:packageDesktopArchive"], env=env)
+         ":desktop:app:packageDesktopArchive"] + ([":desktop:app:packageWindowsInstaller"] if WINDOWS else []), env=env)
     info = json.loads((ROOT / "build/release/release-info.json").read_text(encoding="utf-8"))
     if info["commit"] != commit[:7]:
         sys.exit("release-info names commit %s, HEAD is %s" % (info["commit"], commit[:7]))
@@ -241,6 +244,9 @@ def build(args) -> int:
     pin = dict(line.split("=", 1) for line in (ROOT / "desktop/app/packaging/libmpv-windows.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     pin = {k.strip(): v.strip() for k, v in pin.items()}
     if WINDOWS:
+        # The installer of the same application, from that archive (packageWindowsInstaller), unsigned as it is.
+        installer = archive.with_name("reflux-%s-windows-x64-setup.exe" % version)
+        add(installer, installer.name, "windows", "x64", "setup", {"signed": False})
         # The complete source of the libmpv inside the Windows archive (THIRD-PARTY.md), published beside it.
         bundle = ROOT / "build/libmpv/libmpv-source.tar.xz"
         if not bundle.exists() or sha256(bundle) != pin["sourceSha256"]:
@@ -299,6 +305,25 @@ def build(args) -> int:
     return 0
 
 
+def installer_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
+    """Problems with the Windows installer: as the website reads it too (release-lib.mjs): one name, one kind, beside its zip, unsigned by decision."""
+    name, problems = artifact["name"], []
+    if artifact["kind"] != "setup":
+        return ["%s: a program of kind %r; an installer is of kind 'setup'" % (name, artifact["kind"])]
+    if name != "reflux-%s-windows-x64-setup.exe" % manifest.get("version"):
+        problems.append(name + ": not the Windows installer's name")
+    if artifact.get("platform") != "windows" or artifact.get("arch") != "x64" or artifact.get("signed") is not False:
+        problems.append(name + ": an installer is for Windows x64, and says it is not signed")
+    if sum(1 for a in manifest["artifacts"] if a["kind"] == "setup") != 1:
+        problems.append(name + ": more than one Windows installer")
+    if not any(a["kind"] == "zip" and a["platform"] == "windows" for a in manifest["artifacts"]):
+        problems.append(name + ": a Windows installer without the Windows zip")
+    with open(path, "rb") as f:
+        if f.read(2) != b"MZ":
+            problems.append(name + ": not a Windows program")
+    return problems
+
+
 def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = None):
     """Everything wrong with a release folder, as (manifest, problems).
 
@@ -350,6 +375,8 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
                 problems.append("%s: package %s is not the release's %s" % (name, identity["package"], manifest.get("androidPackage")))
             for problem in check_apk_identity(identity, {}, signer):
                 problems.append("%s: %s" % (name, problem))
+        if artifact["kind"] == "setup" or name.lower().endswith(".exe"):
+            problems += installer_problems(artifact, path, manifest)
         if artifact["kind"] == "zip":
             with zipfile.ZipFile(path) as z:
                 if z.testzip() is not None:
@@ -493,9 +520,10 @@ def release_notes(version: str, body: str, unreleased: bool = False) -> str:
     return "\n".join([
         heading, "", body, "",
         "## Install", "",
-        "- Windows and Linux: download the archive below and follow %s/docs/getting-started (all downloads: %s/download)." % (SITE, SITE),
+        "- Windows: download and run `reflux-%s-windows-x64-setup.exe`, or extract the zip and run Reflux.exe; both are the same app." % version,
+        "- Linux: download the archive below and follow %s/docs/getting-started (all downloads: %s/download)." % (SITE, SITE),
         "- Android, Google TV, and Fire TV: from Google Play and the Amazon Appstore; this release has no Android file. See %s/download." % SITE,
-        "- The Windows archive is not code-signed. `reflux-%s-libmpv-source.tar.xz` is the complete source of the libmpv inside it." % version, "",
+        "- The Windows installer and archive are not code-signed, so Windows may warn before they run. `reflux-%s-libmpv-source.tar.xz` is the complete source of the libmpv inside it." % version, "",
         "## Verify what you downloaded", "",
         "```",
         "sha256sum -c SHA256SUMS",

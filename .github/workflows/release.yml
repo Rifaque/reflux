@@ -3,9 +3,9 @@ name: Release
 # Modes (docs/release/RELEASE.md, "Release system"):
 #
 # - Rehearsal, on every push: the release built from the pushed commit exactly as a release is (Reflux's Windows libmpv
-#   from source, the Android APK and bundle, the Windows and Linux archives, the libmpv source bundle, SHA256SUMS, the
-#   manifest), the Android packages signed by a throwaway key made in the runner whose certificate says it is not for
-#   distribution. Every artifact gets GitHub's signed build provenance, verified in the same job against this
+#   from source, the Android APK and bundle, the Windows archive and installer, the Linux archive, the libmpv source
+#   bundle, SHA256SUMS, the manifest), the Android packages signed by a throwaway key made in the runner whose
+#   certificate says it is not for distribution. Every artifact gets GitHub's signed build provenance, verified in the same job against this
 #   repository, this workflow, and this commit. Nothing is tagged, released, or kept: no app binary is uploaded.
 # - Release, run by hand with a tag: the same build from the tagged commit, signed with the upload key, attested, and
 #   a DRAFT GitHub release holding the desktop files and records only (store-only Android: the APK and AAB are built,
@@ -175,6 +175,13 @@ jobs:
         with:
           name: libmpv
           path: build/libmpv
+      # The Windows installer's compiler: the pinned Inno Setup, by SHA-256 and publisher (tools/release/inno_setup.py), never
+      # the one an image may carry.
+      - name: Inno Setup, pinned
+        shell: bash
+        run: |
+          python -I tools/release/inno_setup.py --dir "$RUNNER_TEMP/inno" | tee "$RUNNER_TEMP/inno.txt"
+          echo "REFLUX_ISCC=$(tail -n 1 "$RUNNER_TEMP/inno.txt" | tr -d '\r')" >> "$GITHUB_ENV"
       # The tag is v<reflux.version>, an annotated tag, on the commit this run built, and that commit is on main
       # (docs/release/VERSIONING.md). release.py build checks the first three again from the Gradle release identity.
       - name: The tag is the version
@@ -261,6 +268,7 @@ jobs:
             out/*.apk
             out/*.aab
             out/*.zip
+            out/*.exe
             out/*.tar.xz
       # A release also carries the Linux archive built in the job above.
       - name: Build provenance for the Linux archive (release)
@@ -274,7 +282,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse HEAD)
-          for f in out/*.apk out/*.aab out/*.zip out/*.tar.xz out/*.tar.gz; do
+          for f in out/*.apk out/*.aab out/*.zip out/*.exe out/*.tar.xz out/*.tar.gz; do
             [ -e "$f" ] || continue
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$sha"
@@ -428,7 +436,8 @@ jobs:
           names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           if echo "$names" | grep -qE '\.(apk|aab)$'; then echo "an Android package is a release asset"; exit 1; fi
           (cd dl && sha256sum -c SHA256SUMS)
-          for f in dl/*.zip dl/*.tar.gz dl/*.tar.xz; do
+          for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.tar.xz; do
+            [ -e "$f" ] || continue   # what must be there, release.py checks below
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
           done
           python3 -I tools/release/release.py verify dl --public
@@ -457,7 +466,8 @@ jobs:
           state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isImmutable --jq '"\(.isDraft) \(.isImmutable)"')
           if [ "$state" = "false true" ]; then
             gh release verify "$TAG" --repo "$GITHUB_REPOSITORY"
-            for f in dl/*.zip dl/*.tar.gz dl/*.tar.xz dl/SHA256SUMS dl/manifest.json dl/provenance.intoto.json; do
+            for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.tar.xz dl/SHA256SUMS dl/manifest.json dl/provenance.intoto.json; do
+              [ -e "$f" ] || continue
               gh release verify-asset "$TAG" "$f" --repo "$GITHUB_REPOSITORY"
             done
           else

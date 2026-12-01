@@ -3,7 +3,7 @@
     python -I -m unittest discover -s tools/release -p 'test_*.py'
 
 Builds small stand-in releases in a temporary folder (a Linux archive, a Windows zip with a libmpv inside, the
-libmpv source bundle, an AAB as the store artifact), with the manifest, SHA256SUMS (public files only), and
+Windows installer, the libmpv source bundle, an AAB as the store artifact), with the manifest, SHA256SUMS (public files only), and
 provenance as release.py writes them. No APK: reading one needs the Android SDK, and the APK checks run in every real
 verification; the identity rules are tested on their own (check_apk_identity).
 """
@@ -35,12 +35,14 @@ def sha(data: bytes) -> str:
 class Verify(unittest.TestCase):
     def setUp(self):
         self.dir = pathlib.Path(tempfile.mkdtemp())
+        self.installer_extra = {"signed": False}
         zipped = io.BytesIO()
         with zipfile.ZipFile(zipped, "w") as z:
             z.writestr("reflux-0.9.0-beta.1-windows-x64/app/resources/libmpv-2.dll", DLL)
             z.writestr("reflux-0.9.0-beta.1-windows-x64/Reflux.exe", b"exe")
         self.files = {
             "reflux-0.9.0-beta.1-windows-x64.zip": (zipped.getvalue(), "windows", "zip"),
+            "reflux-0.9.0-beta.1-windows-x64-setup.exe": (b"MZ installer stand-in", "windows", "setup"),
             "reflux-0.9.0-beta.1-linux-x64.tar.gz": (b"tar.gz stand-in", "linux", "tar.gz"),
             "reflux-0.9.0-beta.1-libmpv-source.tar.xz": (b"source stand-in", "source", "source"),
             "reflux-0.9.0-beta.1-android.aab": (b"aab stand-in", "android", "aab"),
@@ -53,6 +55,8 @@ class Verify(unittest.TestCase):
             (self.dir / name).write_bytes(data)
             artifacts.append({"name": name, "platform": platform, "arch": "x64", "kind": kind, "size": len(data), "sha256": sha(data),
                               "distribution": "store" if kind in ("apk", "aab") else "github-release"})
+            if kind == "setup":
+                artifacts[-1].update(self.installer_extra)
         manifest = {"schema": 2, "version": "0.9.0-beta.1", "tag": "v0.9.0-beta.1", "androidPackage": "dev.rsxdevelops.reflux", "commit": commit, "artifacts": artifacts}
         (self.dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         public = [a for a in artifacts if a["distribution"] == "github-release"]
@@ -83,7 +87,7 @@ class Verify(unittest.TestCase):
     def test_a_good_release_verifies(self):
         code, out = self.verify()
         self.assertEqual(0, code, out)
-        self.assertIn("verified 4 artifacts", out)
+        self.assertIn("verified 5 artifacts", out)
 
     def test_a_changed_byte_is_refused(self):
         path = self.dir / "reflux-0.9.0-beta.1-linux-x64.tar.gz"
@@ -97,6 +101,63 @@ class Verify(unittest.TestCase):
         code, out = self.verify()
         self.assertEqual(1, code)
         self.assertIn("not the source-built", out)
+
+    def test_an_installer_that_is_not_a_windows_program_is_refused(self):
+        self.files["reflux-0.9.0-beta.1-windows-x64-setup.exe"] = (b"<html>not found</html>", "windows", "setup")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("not a Windows program", out)
+
+    def test_an_installer_without_its_zip_is_refused(self):
+        del self.files["reflux-0.9.0-beta.1-windows-x64.zip"]
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("a Windows installer without the Windows zip", out)
+
+    def test_a_program_of_another_kind_and_one_that_says_it_is_signed_are_refused(self):
+        name = "reflux-0.9.0-beta.1-windows-x64-setup.exe"
+        self.files[name] = (b"MZ installer stand-in", "windows", "installer")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("an installer is of kind 'setup'", out)
+        self.files[name] = (b"MZ installer stand-in", "windows", "setup")
+        self.installer_extra = {"signed": True}
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("says it is not signed", out)
+
+    def test_a_second_installer_is_refused(self):
+        self.files["reflux-0.9.0-beta.1-windows-x64-other-setup.exe"] = (b"MZ another", "windows", "setup")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("more than one Windows installer", out)
+
+    def test_an_installer_under_another_name_is_refused(self):
+        self.files["reflux-0.9.0-beta.1-windows-setup.exe"] = self.files.pop("reflux-0.9.0-beta.1-windows-x64-setup.exe")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("not the Windows installer's name", out)
+
+    def test_a_release_from_before_the_installer_still_verifies(self):
+        del self.files["reflux-0.9.0-beta.1-windows-x64-setup.exe"]
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(0, code, out)
+
+    def test_the_installer_is_on_the_public_release(self):
+        public = self.public_dir()
+        self.assertTrue((public / "reflux-0.9.0-beta.1-windows-x64-setup.exe").exists())
+        self.assertIn("-setup.exe", (public / "SHA256SUMS").read_text())
+        (public / "reflux-0.9.0-beta.1-windows-x64-setup.exe").unlink()
+        code, out = self.verify(public, public=True)
+        self.assertEqual(1, code)
+        self.assertIn("missing", out)
 
     def test_a_windows_zip_without_its_libmpv_source_is_refused(self):
         del self.files["reflux-0.9.0-beta.1-libmpv-source.tar.xz"]
@@ -128,13 +189,13 @@ class Verify(unittest.TestCase):
     def test_the_manifest_says_where_each_artifact_is_distributed(self):
         manifest = json.loads((self.dir / "manifest.json").read_text())
         where = {a["kind"]: a["distribution"] for a in manifest["artifacts"]}
-        self.assertEqual({"zip": "github-release", "tar.gz": "github-release", "source": "github-release", "aab": "store"}, where)
+        self.assertEqual({"zip": "github-release", "setup": "github-release", "tar.gz": "github-release", "source": "github-release", "aab": "store"}, where)
         self.assertEqual("store", release.distribution_of({"kind": "apk"}))
         self.assertEqual("github-release", release.distribution_of({"kind": "zip"}))
 
     def test_sha256sums_lists_only_the_public_files_and_sha256sum_c_passes_on_them(self):
         names = [line.split()[1] for line in (self.dir / "SHA256SUMS").read_text().splitlines()]
-        self.assertEqual(3, len(names))
+        self.assertEqual(4, len(names))
         self.assertNotIn("reflux-0.9.0-beta.1-android.aab", names)
         public = self.public_dir()
         for line in (public / "SHA256SUMS").read_text().splitlines():  # `sha256sum -c SHA256SUMS`, with no flags
@@ -153,7 +214,7 @@ class Verify(unittest.TestCase):
                          {p.name for p in public.iterdir()})
         code, out = self.verify(public, public=True)
         self.assertEqual(0, code, out)
-        self.assertIn("verified 3 artifacts", out)
+        self.assertIn("verified 4 artifacts", out)
         # ... and as a full build it is refused: the AAB is missing.
         code, out = self.verify(public)
         self.assertEqual(1, code)
