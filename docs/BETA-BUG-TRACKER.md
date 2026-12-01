@@ -2718,7 +2718,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability (not a product bug) · **Priority:** Low · **Platforms:** the test machine (Windows)
 - **Components:** `ui` tests (`SourcesUiTest`)
 - **How found:** 2026-11-20, the UI and core run after B-071 to B-073 (941 tests, 2 failures).
-- **Phase:** **Beta 3** (test infrastructure; registered at Phase 3's closure, after the freeze) · **Status:** Investigating (cause not found; the wait now reports its state) · **Last updated:** 2026-11-25
+- **Phase:** **Beta 3** (test infrastructure; registered at Phase 3's closure, after the freeze) · **Status:** Fixed in source (a proven cause of the symptom); not seen since · **Last updated:** 2026-12-01
 - **Related:** B-044 (the other known intermittents)
 
 **Observed.** `aServerThatIsAwayOrStopsAnsweringIsRemovedAtOnce` ("Timed out waiting for the server's films") and `aServerThatIsAwayStaysListedAndInTheLibraryAndCanBeSignedInAgain` ("Timed out waiting for the notice") failed in the full `:ui:jvmTest :core:jvmTest` run.
@@ -2742,6 +2742,9 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not found:** the cause. The wait at line 533, unlike its twin at line 552, said nothing of the app's state when it timed out, so no failure so far has left evidence of where it stuck.
 - **Changed:** the wait now reports, on timeout, where the app is, the pipeline's activity, each source with its availability, the films counted, the notice and the platform's reports (as line 552 already did). The patience is unchanged (30 s): not weakened. This is an investigation step, not a fix.
 - **Next:** read that state from the next hosted Linux failure; until then, re-run and record both runs (CLAUDE.md, "Known intermittents").
+- **Beta 3 Phase 3 (2026-12-01), a cause of the symptom found and proven:** `LibraryPipeline.refresh` lets a caller join a refresh that waits its turn. The watch is started again whenever a source is connected, removed or a profile opened (`AppState.watchSources`), which cancels the old one's jobs; a refresh of the new source that the watch had asked for first, cancelled while it waited, took with it everyone who had joined it: the caller's coroutine ended as if it had itself been cancelled, the source was left unread, and nothing was said until the next change. The state the failing wait would show ("the server's films" never come) is this one. It is a **defect of the product**, not only of the test.
+- **Proof:** `LibraryPipelineTest.aRefreshThatWasJoinedIsMadeThoughWhoAskedFirstGoes` fails on `5343382` and passes on `a67b5af`. **Not proven:** that this, and not something else, was what each hosted failure met; no run has been seen to fail with the state reported.
+- **Compared:** giving the pipeline a scope of its own (the refresh outlives its caller, and nothing then ends it with the application), patience (hides it), asking again by whoever joined (chosen: the smallest, and cancelling still cancels only who was cancelled). **Fix:** `a67b5af`.
 
 <a id="b-075"></a>
 ### B-075: Store "What's new" text included category headings
@@ -3152,6 +3155,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Ubuntu (2026-11-26):** not reproduced: the packaged archive, four rounds of two instances closed through the window manager (`wmctrl -c`) on GNOME, **8 of 8 processes exited within 2 s**. Still open (unattributed). [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md)
 - **Beta 3 Phase 3 (2026-11-30), physical Windows 11, packaged build:** 50 of 50 starts and closes ended (667 to 869 ms, median 765), without playback. Linux, where it was seen, and with playback: pending. A Reflux that lingers keeps another from opening only while it still answers (B-103, M1).
 - **2026-12-01, `662efc7`:** 20 of 20 closes on physical Windows 11 (670 to 804 ms), `e418408` 8 of 8 in the Ubuntu **VM** (0.5 to 1.3 s), none with playback. Not reproduced.
+- **Beta 3 Phase 3 (2026-12-01):** closing now ends by itself after at most 8 s whatever the playback does (`221298f`, V9); it was unbounded there. That is a cause a process could have been left by, and not shown to be the one seen. Cycles on the final code: below, as they are run.
 
 <a id="b-102"></a>
 ### B-102: Linux: Reflux's logo missing on the dock and in the file manager until `install-desktop-entry` was run
@@ -3172,7 +3176,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 
 - **Category:** Behaviour (for the owner) · **Priority:** Low · **Platforms:** Linux (seen); not checked elsewhere
 - **How found:** the dock walk (2026-11-25): a second launch from the desktop entry started a second process with its own window (the dock counted "2"), rather than bringing the first forward. Reflux has no single-instance handling (none in the code, on `main` either).
-- **Phase:** Beta 3 · **Status:** Fixed; Windows seen; Linux pending; M1 and M2 of the review open · **Last updated:** 2026-12-01
+- **Phase:** Beta 3 · **Status:** Fixed; Windows seen; VM pending on the final code; physical Linux pending · **Last updated:** 2026-12-01
 - **Ubuntu (2026-11-26):** the same on GNOME: a second launch opened a second Reflux. Unchanged (the owner's decision).
 - **The owner's decision (2026-11-30, OD-2):** "Open the existing window. If Reflux is already running and the user launches it again, bring the existing window to the foreground rather than opening a second instance."
 - **Fix:** `SingleInstance` (`desktop/app`), asked in `main` before the library is opened. The first Reflux for a data folder holds a lock on `instance.lock` (the system lets go of it when the process ends, however it ends) and listens on the loopback address, on a port and with a secret it writes beside it (owner-only where the system has permissions). A second asks it forward and ends. One that is closing is waited for; one that holds the lock and does not answer at all for 10 s does not keep Reflux from opening (but see M1 below); a folder that takes no lock opens as before; each of the last two is written to the log. Another data folder is another Reflux. On Windows the one just launched lets the first come forward (`AllowSetForegroundWindow`).
@@ -3181,6 +3185,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **On a screen (2026-11-30, physical Windows 11, the packaged build, a data folder of its own):** 10 of 10 second launches, the first minimised or behind another application: the second ended in 0.33 to 0.45 s, the first came forward, one window. After closing, a launch opens; one launched while the other closes waits and opens. Linux pending.
 - **The sixth reading (2026-12-01), open, not changed (Phase 3):** **M1 (Medium)** the answer comes from a thread of its own, so a Reflux whose window is frozen still answers, and every further launch ends without a word: a stuck Reflux keeps another from opening unless it does not answer at all. **M2 (Medium)** coming forward asks for focus (`window.requestFocus()`), which may take it from where the viewer was typing. Found by reading, neither run. Lows: the reading's answers.
 - **Beta 3 Phase 2 finalisation (2026-12-01):** Windows 11 physical, packaged, `662efc7`: 10 of 10 again. Ubuntu **VM**, GNOME: minimised, the second ended in about 0.4 s and the first came forward 10 of 10 (within 3 s), one window. Behind a Wayland application the first only asks for attention, as GNOME does (3 looks, not judged a pass). Physical Linux pending. The review adds to M1: it also answers before any window exists.
+- **Beta 3 Phase 3 (2026-12-01): M1, M2, N3, L1 to L5 fixed** (`6e238c4`, then the review's V2, V8, V9 in `221298f`). **M1, N3:** it says it stays only once the thread its window is on has answered, within 2 s; with no window yet it says it is starting. One that is stuck or closing is waited for 10 s and one that is starting 30 s; then Reflux opens, and why is in the log: no launch ends with nothing to see. **M2:** `window.requestFocus()` gave the frame itself the focus (measured on Windows: the toolkit's focus went from the drawing surface to the window, also when it was in front already); now it is given to what had it, and not asked for where a Reflux window has it. Windows' own rule is kept (the one launched allows it; refused, the taskbar button asks for attention, which is the system's doing). **L1:** the "newer library" message comes forward. **L2, V9:** closing always closes, after at most 8 s. **L3:** one second in all for a client's message, eight at once, each on its own. **L4:** the note names the computer and the login session as digests; one elsewhere is not waited for (it cannot come forward here) and Reflux opens as well, as it did after 10 s. **L5:** `SingleInstanceTest` launches processes: six at once, one starting, stuck, closing, killed, and (Linux) suspended.
+- **Supported:** one Reflux for one library in one session of one computer. Two sessions or two computers on one library each open, as Beta 2 did.
+- **Compared:** a heartbeat file (says the process lives, not its window), asking the window's thread (chosen), killing the stuck one (its playback and writes are the viewer's). Opening as well rather than a message: it is what Beta 2 does and leaves the viewer with a window.
+- **Controls:** with the answer given at once and the old `requestFocus`, 6 of `SingleInstanceTest`, and `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas`, fail on Windows 11.
 
 <a id="b-104"></a>
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
@@ -3236,6 +3244,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Evidence:** the same job on identical code passed on `fdb68c7` (45881492615), `0bd84c9` (45891073808), `0efc15e` (45894717175, before it was superseded) and in this run's **attempt 2** (the failed jobs re-run once, to classify the failure, both attempts recorded here). The runner environment differed from the previous run only by a binutils security update (`2.42-4ubuntu2.10` to `.11`; libmpv, FFmpeg, Mesa and fonts the same), which is why the test environment fingerprint changed and the Linux check re-ran its tests (`docs/engineering/CI-PERFORMANCE-AUDIT.md`, L2). Locally, WSL2 Ubuntu 24.04 (a VM) on Xvfb with libmpv 0.37.0: the class 10 times, **20 of 20** executions passed; that is the class alone, not the whole suite in one JVM as CI runs it.
 - **Suspected, not established:** the test mixes the test clock and the wall clock, the pattern of [B-044](#b-044); a busier runner could leave the engine short of the state the advanced virtual time assumes. No fix proposed until it is reproduced or understood.
 - **Phase 3 (2026-11-30):** the assertion now says, should it fail, what the engine was doing, its connections and requests. Not a fix; the loaded runs are pending.
+- **Beta 3 Phase 3 (2026-12-01), not reproduced:** the whole window suite in one JVM, as CI runs it, on `5343382` in the CI image: **54 of 54** runs green, six JVMs at once on 12 CPUs with the container's memory at its limit; then, on 3 CPUs (half a CPU each), **7 runs before the container ran out of memory**, 3 of them complete: `SilentSourceTest` passed in every one that reached it. (Those that were killed are not results.) The diagnostic stays.
 
 <a id="b-108"></a>
 ### B-108: Linux: while the sound server is away, libmpv can take the sound card through `sndio`
@@ -3254,9 +3263,10 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (focus) · **Priority:** Medium, provisional · **Platforms:** where a mouse and a controller are both used
 - **Components:** `ui` Quick View (no focus group or trap, as the folder picker and the offline sheet have), `RefluxApp.moveFocus`
 - **How found:** Beta 3 Phase 2's independent review, fourth reading (S1, 2026-11-30), by reading; **not run**.
-- **Phase:** none assigned (the owner allocates) · **Status:** Investigating · **Last updated:** 2026-11-30
+- **Phase:** none assigned (the owner allocates) · **Status:** Fixed in source (automated) · **Last updated:** 2026-12-01
 - **Evidence (source):** `inert` takes the page's semantics away, not its focus, so the toolkit's search finds the sidebar or the page behind. Before Phase 2 the page's own start took it, also behind; only where it lands changed (`107f18b`).
 - **Candidate, not implemented:** a focus group with an exit trap, and the first move to the panel's own first control.
+- **Beta 3 Phase 3 (2026-12-01), reproduced** (`QuickViewFocusTest`, 6 of 7 fail on `5343382`): opened by a mouse, the first arrow went to the page or the sidebar; opened by a controller, Left at its edge went to the sidebar behind; A and Enter pressed what had focus behind. **Cause:** as read, no focus region; `inert` takes semantics, not focus. **Fix** (`51e8a4c`; V1, V3, V7 in `221298f`): the panel keeps focus while it is open (`onExit`, as the folder picker's does); a move or a press while something is over the page goes into it first; what had focus behind lets it go when a pointer opens it, and has it again after. While it reads nothing behind is moved or pressed. What goes over everything (a PIN, the launcher's card, another profile) closes what was open. **Compared:** taking focus as it opens for every input (a finger's and a pointer's focus is not shown, and Enter would play unasked), swallowing every key globally (traps Back). **Tests:** ten in `QuickViewFocusTest`; `HomeEntryMatrixTest.aQuestionOverThePageIsEnteredAtOnce` in four directions, from the page and from the navigation (S2, S3).
 
 <a id="b-110"></a>
 ### B-110: `FirstRunTest` fails on a machine whose online lookups find its films (real-window test)
@@ -3276,7 +3286,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (appearance, accessibility) · **Priority:** Low · **Platforms:** Android, text at about twice its size, with a controller
 - **Components:** `ui` `ButtonCap` (`Focus.kt`, 18 dp high), `RefluxKeyboard.kt` `KeyCap`
 - **How found:** the Phase 2 review's seventh reading (2026-12-01), by reading and arithmetic; **not run**. Spoken names are whole. No keyboard test sets the text size.
-- **Phase:** none assigned (Phase 2's own work) · **Status:** Open (reported) · **Last updated:** 2026-12-01
+- **Phase:** none assigned (Phase 2's own work) · **Status:** Fixed in source (automated) · **Last updated:** 2026-12-01
+- **Beta 3 Phase 3 (2026-12-01), reproduced** by measuring every key's text on eight screens at 1, 1.3, 2 and 2.25 (`KeyboardLargeTextTest`): words and, on a television from 1.3, whole rows of letters were cut. **Fix** (`51e8a4c`, `221298f`): keys grow with the system's text as wide as the window and to a little over half its height; where a word does not fit beside its button's picture the buttons are said beneath, as on a phone; only where the keys can grow no more do all words come down together, never below their ordinary size. Nothing changes at the ordinary size. **Compared:** smaller text (refused by the issue), wrapping (a key is one line), a cap on the text's scale (what navigation does; it says less). **Evidence:** the whole matrix 0 cut, with a controller, under a mouse, the PIN pad and the address keys; pictures looked at by the implementer.
 
 <a id="b-112"></a>
 ### B-112: A key typed in the toolkit's folder chooser is also Reflux's shortcut (Linux without zenity or kdialog)
@@ -3284,7 +3295,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (keyboard) · **Priority:** Low · **Platforms:** Linux desktop where Reflux falls back to the toolkit's own chooser
 - **Components:** `desktop/app` `Main.kt` (`KeyEventDispatcher`, which hears every window of the process)
 - **How found:** Ubuntu **VM** (2026-12-01): a path typed in the chooser ("…rifaque…") left Reflux fullscreen; F is fullscreen. Seen once; the cause read, not proven by a control. Since the first desktop shell (`91211bc`).
-- **Phase:** none assigned · **Status:** Open (reported) · **Last updated:** 2026-12-01
+- **Phase:** none assigned · **Status:** Fixed; Windows and Xvfb seen · **Last updated:** 2026-12-01
+- **Beta 3 Phase 3 (2026-12-01), reproduced and proven:** `ChooserKeysWindowTest.whatIsTypedInTheChooserIsTheChoosers` (real windows, Windows 11 and Linux, Xvfb): with the old dispatcher F in the toolkit's chooser made Reflux fullscreen. The key dispatcher, the mouse's back button and the controllers' "is Reflux in front" all asked of any window of the process. **Fix** (`6e238c4`): they ask for a Compose window, which Reflux's own and its controls' are and the toolkit's are not; letting a key go is still heard. Text fields and shortcuts are as they were, and work again when the chooser is closed. The native choosers (Windows, zenity, kdialog) are other windows or programs and never reached it.
 
 <a id="b-113"></a>
 ### B-113: When a full player ends, its surface is over the page until the engine has gone
@@ -3292,14 +3304,43 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (player teardown) · **Priority:** Low · **Platforms:** desktop
 - **Components:** `ui` `VideoStage.kt`; B-090's neighbour. A click on the page in those tens of milliseconds is lost; the page is also covered, so it does not look free.
 - **How found:** B-090's review (2026-12-01), by reading; **not run**. Left alone by B-090's fix.
-- **Phase:** none assigned · **Status:** Open (reported) · **Last updated:** 2026-12-01
+- **Phase:** none assigned · **Status:** Fixed in source (Windows measured) · **Last updated:** 2026-12-01
+- **Beta 3 Phase 3 (2026-12-01), reproduced, physical Windows 11:** the surface was over the page after 20 of 20 closes of a full player, for 34 to 178 ms after; with the fix 1 of 20, 1 ms (the moment of asking). **Cause:** not B-090's (which was the dock's end being taken for the whole window) but its neighbour: nothing says a surface with no playback is out of sight, and the shell keeps it until its engine has let go. **Fix** (`3d86eb2`; V4 in `221298f`): out of sight unless something plays or its engine is being made. That also closes B-090's N2 (the page could be clicked while the next engine started) and N3 (the Windows controls window goes with the surface: `VideoOverlay`). No engine code was changed. **Tests:** two in `MiniPlayerTest`, which fail on the old code, with B-090's.
 
 <a id="b-114"></a>
 ### B-114: `AboutWindowTest` and `PlayerChromeResizeTest` need a display larger than 1280 × 800 (real-window tests)
 
 - **Category:** Test reliability · **Priority:** Low · **Platforms:** Ubuntu VM at its own 1280 × 800
 - **Evidence:** both failed there, twice each (2026-12-01: "About Reflux" below what a lazy Settings page had composed; a window of 1314 and 1814 px asked of 1280), and passed on the same boot at 1920 × 1080. Reflux is not at fault.
-- **Phase:** none assigned · **Status:** Open (reported) · **Last updated:** 2026-12-01
+- **Phase:** none assigned · **Status:** Fixed (test) · **Last updated:** 2026-12-01
+- **Beta 3 Phase 3 (2026-12-01):** `AboutWindowTest` looked for a row a lazy page had not composed (it scrolls to it now); `PlayerChromeResizeTest` asked for a window larger than the display and waited for it. It now asks, and where the desktop keeps the window within its display expects the tier of the size it has; on a display that holds 1814 x 1037 every fixed value and all three tiers are asked for as before. Reflux needs no larger display than it did. `8faa265`.
+
+<a id="b-115"></a>
+
+### B-115: With Quick View open the mini-player's picture stays over it
+
+- **Category:** Bug (layering) · **Priority:** Low · **Platforms:** everywhere the mini-player docks a picture beside the page
+- **How found:** Beta 3 Phase 3 (2026-12-01), reading for B-109. The picture is a surface above everything, and only the sheet, the folder picker and the question of who is watching put it out of sight; in a small window it covered Quick View's corner and took its clicks.
+- **Fix:** Quick View does too, and holding Back or pressing the right stick no longer act on the mini-player behind it (`3d86eb2`, `221298f`). `MiniPlayerTest.thePictureIsNotOverQuickView`.
+- **Phase:** Beta 3, Phase 3 · **Status:** Fixed in source (automated) · **Last updated:** 2026-12-01
+
+<a id="b-116"></a>
+
+### B-116: `BrowsingWindowTest.aControllerBrowsesTheRealWindow` presses for less time than a starved machine takes to look (window test)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** the CI image on half a CPU a JVM
+- **How found:** Beta 3 Phase 3's loaded runs on `5343382` (2026-12-01): failed in 4 of the 6 first runs at that load, at three different steps; in 0 of 54 at six JVMs on 12 CPUs. **Cause:** the scripted controller held a button for 70 ms of the wall's clock, and the thread that polls it did not always look in that time.
+- **Fix (test):** a press lasts until it has been read by a look that began after it, and so does letting go (`8faa265`). What is asserted is the same.
+- **Phase:** Beta 3, Phase 3 · **Status:** Fixed (test); loaded runs of it pending · **Last updated:** 2026-12-01
+
+<a id="b-117"></a>
+
+### B-117: `GroupBWalkOnDeviceTest` does not wait for the keys it sends, and takes the Pad 7's rail for a sidebar (device walk)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** Fire TV Stick 4K Plus, Xiaomi Pad 7 (**physical**; the walks had only been run on emulators)
+- **How found:** the owner attached both on 2026-12-01. **Fire TV:** 3 of 7 failed, then 4 of 7, at different places each time ("Left never reached the navigation (nothing)", "Type(&) cannot be reached from Space", "only 0 cards were reached"), while `PhaseTwoWalk` (11), `PhaseThreeWalk` (3) and `TelevisionOnDevice` (2), which do not send keys that way, pass there. `press` starts the system's `input` command and does not wait for it, and a stick takes the best part of a second to start it. **Pad 7:** Start opens Sources there, as OD-3 says (its 1164 dp have the rail); the walk asks `screenWidthDp >= 1100` and expects a sidebar.
+- **Change (test):** it waits for the command to end, and asks Reflux whether it has a sidebar. **Not run on a device yet.**
+- **Phase:** Beta 3, Phase 3 · **Status:** Open (changed, not run) · **Last updated:** 2026-12-01
 
 <a id="f-006"></a>
 <a id="f-007"></a>
@@ -3343,12 +3384,15 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-106](#b-106) | `AppState`'s start-up coroutines can touch members not yet initialised; seen as `VisualSystemTest`'s `UncaughtExceptionsBeforeTest` | Fixed (2026-11-30) |
 | [B-107](#b-107) | `SilentSourceTest` failed once in CI's window tests | Open (intermittent; not reproduced) |
 | [B-108](#b-108) | Linux: with the sound server away, libmpv can take the card through `sndio` (VM) | Investigating |
-| [B-109](#b-109) | With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it (read, not run) | Investigating |
+| [B-109](#b-109) | With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it | Fixed in source (automated) |
 | [B-110](#b-110) | `FirstRunTest` fails where online lookups find its films (window test) | Fixed (test) |
-| [B-111](#b-111) | Very large text with a controller: the keyboard's "Shift" and "&123" are cut | Open (reported) |
-| [B-112](#b-112) | Keys typed in the toolkit's folder chooser are also Reflux's shortcuts (Linux fallback) | Open (reported) |
-| [B-113](#b-113) | A full player's surface is over the page for a moment at its end | Open (reported) |
-| [B-114](#b-114) | Two window tests need more than 1280 × 800 | Open (reported) |
+| [B-111](#b-111) | Very large text with a controller: the keyboard's "Shift" and "&123" are cut | Fixed in source (automated) |
+| [B-112](#b-112) | Keys typed in the toolkit's folder chooser are also Reflux's shortcuts (Linux fallback) | Fixed; Windows and Xvfb seen |
+| [B-113](#b-113) | A full player's surface is over the page for a moment at its end | Fixed in source (Windows measured) |
+| [B-114](#b-114) | Two window tests need more than 1280 × 800 | Fixed (test) |
+| [B-115](#b-115) | With Quick View open the mini-player's picture stays over it | Fixed in source (automated) |
+| [B-116](#b-116) | A scripted controller's press is shorter than a starved machine's look (window test) | Fixed (test); loaded runs pending |
+| [B-117](#b-117) | Group B's device walk does not wait for its keys, and takes the Pad 7's rail for a sidebar | Open (changed, not run) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
@@ -3380,7 +3424,7 @@ Everything from the CachyOS and Windows audits is on `cachyos-final-audit` and `
 
 The next phase is systematic Beta 2 testing (after Ubuntu is set up and its major playback blockers fixed). Each finding:
 
-- takes the **next free ID: B-115** onward (F-006 onward only for a feature, once the owner numbers it);
+- takes the **next free ID: B-118** onward (F-006 onward only for a feature, once the owner numbers it);
 - gets its own entry under "Newly discovered issues" with an `<a id="b-nnn">` anchor (CI's link check fails without one), the fields the entries above use (Category, Priority, Platforms, Components, How found, Phase, Status, Last updated), and **the build it was seen on** (`0.9.0-beta.2` as released, or a branch and commit) and **the device or environment**, physical, emulator or VM said plainly;
 - says whether it reproduces on `1d65dcf` (Beta 2 as released) before it is called a regression of anything newer;
 - goes to this backlog for Beta 3 unless the owner authorises it as a critical Beta 2 blocker (the freeze; BETA.md, "Beta operations", for the triage levels);
@@ -3499,3 +3543,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-11-29 | **Beta 3 Phase 1 (Group A).** B-080 and B-100 Fixed, B-104 Fixed in source, B-081 Not Reproduced; B-003, B-061, B-084, B-088, B-094, B-099 have notes, their statuses unchanged. New, Investigating: B-108 (116 entries). Next free ID **B-109**. | For the owner's review |
 | 2026-11-30 | **Beta 3 Phase 1 completed and Phase 2 begun** (no tracker status changed). B-108's title corrected. The phone emulator's `searchKeepsItsNavigation...` walk (listed under B-095, whose phone part B-093 fixed) fails again, "the bar steps aside for the keyboard": 4 of 5 on `72bc3dd`, 6 of 6 on `6b3629b`; cause not known, whether it is B-095 not known. The owner's three additions took **F-006** (rumble off by default), **F-007** (menu sounds) and **F-008** (motion): DECISIONS.md, 2026-11-30. B-090 and B-096 not worked. **B-109** entered (Quick View and focus behind it). Next free IDs: **B-110**, **F-009**. | For the owner's review |
 | 2026-12-01 | **Beta 3 Phase 2 finalised.** B-090 Fixed in source from the dock (cause proven on Windows); B-110 Fixed (test). New, Open: B-111, B-112, B-113, B-114. Next free ID: B-115 | The Phase 2 finalisation |
+| 2026-12-01 | **Beta 3 Phase 3** (the owner's mandate). B-109, B-111, B-112, B-113, B-114 fixed; B-074 a proven cause fixed; B-103's M1, M2 and Lows fixed; B-107 not reproduced in 54 runs. New: B-115, B-116, B-117. Next free ID: B-118 | Phase 3 |
