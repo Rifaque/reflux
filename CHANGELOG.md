@@ -6,6 +6,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Playback & Media
 
+- When a film ends or you close the player, the page is yours at once; it used to stay covered for a moment, and a click could be lost. The mini-player's picture no longer covers Quick View.
 - On Linux, the picture is drawn in Reflux's own window, with the player's controls, title and timeline over the moving picture under a soft gradient, as on the other platforms, instead of beside black bands; decoding stays in hardware (copied back through memory on Intel and AMD graphics; without a copy on NVIDIA's). The previous native video window is kept only as a fallback, named in the diagnostics log.
 - On Linux, the player is one window: the picture and its controls stay together whatever the desktop does with windows (tiling, floating, moving to another workspace), and the controls no longer appear on a black panel over the picture on desktops whose windows have no transparency.
 - On Linux without OpenGL drawing, the mini-player's picture has rounded corners too, and what a player button is, shown while the mouse rests on it, is above the picture instead of behind it.
@@ -14,6 +15,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Navigation & Controllers
 
+- Quick View opened with the mouse takes a controller's or keyboard's first move, instead of something behind it, and keeps it until you go back.
+- With reduced motion turned on in your system, pages, the on-screen keyboard and its keys no longer move at all.
 - Stopping the mini-player no longer covers the page for a moment, so a click right after it is not lost.
 - Home takes a Right from the sidebar while a large library is still loading, and puts you back on what you left: a Continue Watching card, a See all, or the featured title's own buttons.
 - A card you move to is shown whole, with its title and details, and a Continue Watching card, its words and its outline are one.
@@ -26,18 +29,22 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Search & Typing
 
+- With large system text, the on-screen keyboard and PIN pad grow so that every key can be read.
 - The on-screen keyboard is smaller and only as wide as its keys, so search results stay in sight. It no longer repeats the search field above it, and keeps its title suggestions.
 - As on an Xbox keyboard, press the left stick for capitals and LT for numbers and symbols. While the keyboard is open, only its own button hints are shown.
 - The PIN pad is a compact number pad of its own instead of a small pad in a wide panel.
 
 ### Stability & Sources
 
+- A server you have just connected is read even while your library is being updated; its films could stay missing until the next check.
 - On Windows and Linux, refreshing the library no longer fails now and then because something else (a playback's progress, a mark, a check of a source) was being saved at the same moment.
 - A media server that answers is no longer shown as not connected when Reflux starts, because it was away last time, is slow to list its library, or did not answer once; one that comes back is noticed within seconds, and one source that hangs no longer holds up the others.
 - What you watch on one device is where another one continues without restarting it: Reflux asks a Jellyfin server for what was watched last while it runs, and where a film or episode stands as you play it.
 
 ### Platforms & Installation
 
+- Launching Reflux again opens it even if the one that is running is stuck, and bringing it forward no longer moves the cursor out of where you were typing. Closing Reflux always closes it.
+- On Linux, typing in the basic folder chooser no longer triggers Reflux's shortcuts.
 - On Linux, Reflux's windows are named `reflux`, so docks and task bars can show Reflux's icon and group its window, and `bin/install-desktop-entry` in the download adds Reflux to your applications menu with its icon (`--remove` takes it away).
 
 ## 0.9.0-beta.2 — 2026-11-21

@@ -1395,6 +1395,19 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-01 — Beta 3 Phase 3: what a running Reflux answers, what is out of sight, and what a panel keeps
+
+Decided in the work, under the owner's Phase 3 mandate; none changes what the owner had decided (OD-2, the Windows dock, the keyboard's and PIN pad's design).
+
+- **A running Reflux is one whose window answers (B-103, M1, N3).** It says it stays only once the thread its window is on has run the request. Starting, stuck and closing are told apart, waited for (30, 10, 10 s), and then Reflux opens as well, as Beta 2 does: a launch never ends with nothing to see. Rejected: a heartbeat (a process lives on with a stuck window), ending the stuck one (its writes are the viewer's), a message instead of a window.
+- **One Reflux for one library, in one login session of one computer.** A Reflux elsewhere cannot come forward here, so it is not waited for and Reflux opens as well; the note names where it is by digests. Two writers on a library on a share is what Beta 2 allowed; whether it should be said on screen is the owner's.
+- **Coming forward never moves focus** inside Reflux, and never asks Windows for more than it gives (M2): the launched one allows it; refused, the taskbar button asks for attention.
+- **A video surface is in sight only while something plays in it or its engine is being made (B-113, after B-090),** and not over anything open over the page (B-115).
+- **Something open over the page is what is moved in and pressed (B-109),** whoever opened it; Back always leaves it; what goes over everything closes it. The window's keys are its own windows' (B-112).
+- **Keys of the Reflux keyboard grow with the system's text (B-111).** Their design at the ordinary size is the owner's and unchanged.
+- **With motion reduced a change of page has no motion at all,** instead of one of no length, which the toolkit draws once where it begins (N5). What says a key is pressed or chosen stays.
+- **A refresh that was joined is made though whoever asked first is cancelled (B-074).**
+
 ## 2026-12-01 — Start keeps opening Sources on rails and televisions (OD-3, B2-009); the Phase 2 finalisation
 
 The owner's decision: **on a rail and on a television, a controller's Start (≡) keeps opening Sources** (the decision of 2026-11-24 stands); where there is a sidebar it shrinks it and back. B2-009 adds reach, and changes no established press. A remote's equivalent was not asked for and nothing was added. Also the owner's: B-110 may be corrected, without weakening what it asks.
