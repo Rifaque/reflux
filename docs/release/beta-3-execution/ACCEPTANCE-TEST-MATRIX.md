@@ -37,7 +37,7 @@ What each issue must be shown to do, where, and with what evidence. Evidence kin
 | B2-006 | V P | R P (both renderers) | V (history) | — | — | — | — | V VM |
 | B2-007 | R P (scales 100, 125, 150 %) | V | — | — | — | — | — | — |
 | B2-008 | R A stress P | R A stress VM or P | — | R E | V E | V E | V P | R WSL2, container |
-| B2-009 | R A P (controller) | V A P | — | V A | R E P (which behaviour: OD-3) | R E (OD-3) | R P (OD-3) | — |
+| B2-009 | R A P (controller) | V A P | — | V A | R E P (Sources: OD-3) | R E (Sources: OD-3) | R P (Sources: OD-3) | — |
 | B2-010 | R P timing | V timing | — | V timing | **R P (Pad 7)** | V E | **R P** | — |
 | B2-011 | — | R P (dock, files) | V (history) | — | — | — | — | R VM |
 | B2-012 | — | — | — | **R P** | V P E | V E | V P | R E matrix |
@@ -139,7 +139,7 @@ Pointers only; the results are in VERIFICATION.md ("Beta 3 Phase 2"). **A** auto
 
 | Issue | A | E (TV, tablet) | P | Owner's acceptance |
 | --- | --- | --- | --- | --- |
-| B2-009 | Done | Done | Pending | OD-3 unanswered |
+| B2-009 | Done | Done | Pending | OD-3 decided (2026-12-01); a press not given |
 | B2-013, B2-014 | Done (harness) | Done | Pending (controller, remote, touch) | Not given |
 | B2-015 | — | — | No recording | Decision: no change without one |
 | B2-017, B2-018, B2-019 | Done, with controls | Done | Pending (Fire TV, Pad 7, Windows controller) | Not given |

@@ -2,7 +2,7 @@
 
 Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The plan is [MASTER-PLAN.md](MASTER-PLAN.md).
 
-**Last updated:** 2026-12-01 (Phase 2 closed out INCOMPLETE; stopped on the owner's word)
+**Last updated:** 2026-12-01 (Phase 2 closed, COMPLETE; stopped; Phase 3 awaits the owner's planning and prompt)
 
 ## Phases
 
@@ -10,7 +10,7 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- | --- | --- |
 | 0 | Preparation and planning | **Complete** (2026-11-29; published, `6c3667f`) | This directory; the audit below |
 | 1 | Group A: reliability, connectivity, playback, data integrity | **Complete**, owner-dependent rows carried (gate below) | Register, tracker, VERIFICATION.md "Beta 3 Phase 1", [review](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md) |
-| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **INCOMPLETE**: engineering done, gate rows 4 and 7 not met (below); stopped | [Closeout and handover](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md) |
+| 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **COMPLETE** (2026-12-01): every gate row met; the owner's acceptance and physical rows carried, as the gate allows (below) | [Closeout and handover](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md) |
 | 3 | Group C: visual quality, performance, desktop integration, test reliability | **Stopped by the owner (2026-11-30).** Some of its source work was done before, on the owner's earlier words, and pushed; nothing further without authorisation | Tracker B-044, B-077, B-089, B-103, B-106, B-107; register B2-001, 007, 010 |
 | 4 | Verification, regression, release readiness | **Not Started** | — |
 
@@ -36,8 +36,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | --- | --- |
 | Branch | `beta-3`, equal to `origin/beta-3` when Phase 0 began, working tree clean, no stash, one worktree |
 | Phase 0 base commit | `95ad3e9` |
-| Latest verified commit | `efd152a` (full check 1,798, 0 failed, 41 skipped), which differs from `0ea72e5` (hosted CI green) in documents only |
-| Latest CI | CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed. **CI [46479833689](https://github.com/Rifaque/reflux/actions/runs/46479833689) on `0ea72e5`, attempt 1: green, every job, 617 of 617 UI tests executed; rehearsal 46479833625 passed.** CI 46452552559 on `0b05e34`, attempt 1: green, every job; rehearsal 46452552652: attempt 1 failed (Maven Central, 429), attempt 2 passed |
+| Latest verified commit | `662efc7` (full check 1,799, 0 failed, 41 skipped; Windows window suite 120, 0 failed, 18 skipped); the commits after it change documents only |
+| Latest CI | **CI [46588997085](https://github.com/Rifaque/reflux/actions/runs/46588997085) on `662efc7`:** attempt 1, every job but the website's link check (github.com answered 503 four times; OD-21); attempt 2, that job alone: green; UI tests executed, 618 of 618. Rehearsal 46588996698 passed on attempt 1. CI 46578012985 on `e418408`, attempt 1: green (UI from the cache); rehearsal 46578013051: attempt 1 failed (a file Maven Central did not give), attempt 2 passed. Before it: CI [46398143898](https://github.com/Rifaque/reflux/actions/runs/46398143898) on `0bef988`, attempt 1: green, every job; rehearsal 46398144120 passed. CI 46441429932 on `6363c95`, attempt 1: green, every job; rehearsal 46441429941 passed. **CI [46479833689](https://github.com/Rifaque/reflux/actions/runs/46479833689) on `0ea72e5`, attempt 1: green, every job, 617 of 617 UI tests executed; rehearsal 46479833625 passed.** CI 46452552559 on `0b05e34`, attempt 1: green, every job; rehearsal 46452552652: attempt 1 failed (Maven Central, 429), attempt 2 passed |
 | `main` | `0420a79`, an ancestor of `beta-3`; its last CI [45894716064](https://github.com/Rifaque/reflux/actions/runs/45894716064) failed on the secret scan, and its Windows libmpv run failed (OD-11) |
 | Released | `0.9.0-beta.2` (tag `v0.9.0-beta.2`) |
 
@@ -60,7 +60,7 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | --- | --- | --- | --- |
 | OD-1 | Lift the testing freeze of 2026-11-27 | — | **Answered 2026-11-29: lifted**, Phase 1 authorised within Group A's documented scope (DECISIONS.md) |
 | OD-2 | B-103: should a second launch bring the first Reflux forward, or open a second? | Phase 3 | **Decided (the owner, 2026-11-30): bring the existing window forward** (DECISIONS.md; `SingleInstance`) |
-| OD-3 | B2-009: should Start also shrink the tablet's and television's rail, or keep opening Sources there (today, by the 2026-11-24 decision)? What is a remote's equivalent, as Menu opens Quick View on a card? | Phase 2 | Verified as today's decision |
+| OD-3 | B2-009: should Start also shrink the tablet's and television's rail, or keep opening Sources there (today, by the 2026-11-24 decision)? What is a remote's equivalent, as Menu opens Quick View on a card? | Phase 2 | **Decided (the owner, 2026-12-01): rails and televisions keep opening Sources.** No remote's equivalent was asked for |
 | OD-4 | B2-013, B2-014: what in B-085 and B-086 is incomplete; a reference picture if one is meant; is Done the required Enter? | Phase 2 start | Requirements as listed |
 | OD-5 | B2-003: what stands for CachyOS acceptance now the machine is gone (existing records, Ubuntu, or a new Hyprland install)? | Phase 1 exit | Row pending |
 | OD-6 | B2-012: the film, the phone, steps | Phase 1 | Emulator matrix only |
@@ -100,23 +100,30 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 - **Working copies on Windows:** `install-desktop-entry` is CRLF there, so three `LinuxDesktopEntryTest` cases fail in a container given that tree; from an LF checkout they pass. `.gitattributes` does not cover it. Not changed.
 - **Risk seen, not touched:** `SerialWatchReporter` launches on the application's scope without catching.
 
-## Phase 2 exit gate (as of 2026-12-01): NOT MET (rows 4 and 7; the owner's rows pending)
+## Phase 2 exit gate (2026-12-01): MET
 
-| Gate (specification, section 15, and the owner's prompt) | State |
-| --- | --- |
-| 1. Every scope issue has its record | Yes, personal issues and tracker (B-007 to B-010, B-025, B-042, B-085, B-086, B-090, B-091, B-095, B-096) |
-| 2. B2-017, 018, 019 fixed with controls; automated; emulators | Met: three emulators, 60 of 60 entries, 129 of 129 cards whole, pictures looked at; a television's hints over a card found there and fixed. A device is the owner's |
-| 3. B2-013, 014 by walk; renders; the owner's acceptance | Walked in the harness and on three emulators; **the owner's look pending** (the PIN pad stands over its field) |
-| 4. B2-009 | **Not met as written:** verified by its tests and on three emulators against today's decision, but **OD-3 has no answer**; a pressed button pending |
-| 5. B2-015 | Evidence of the toolkit; decision recorded: **no change without a recording**, the owner's |
-| 6. B-090, B-095, B-096 | Dispositioned: B-090 Not Reproduced (30 of 30 without a window manager; 4 of 4 valid runs in the VM's GNOME session, 26 void as the VM froze); B-095 fixed (test), walked again; B-096 Not Reproduced on emulators, **Pad 7 pending** |
-| 7. Contracts, five green repeats of the focus suites, full check | **Not met in full.** Full check 1,798, 0 failed, 41 skipped (none cached); focus 62 of 62 five times; contracts re-checked by the sixth reading (but for what it did not re-read); the Linux window suite green on hosted CI. **Missing** (with section 11): the VM session walk (the VM froze; its sign-in is the owner's); the Windows window suite in full after `0ea72e5` (needs the owner's go-ahead), where `FirstRunTest` fails (B-110) |
-| 8. Hosted CI | **Green on `0ea72e5`** (46479833689), attempt 1, every job; before it on `178371b`, `0bef988`, `6363c95`, `0b05e34`, `0dc6452`. Earlier reds, each attributed: `f83521d`, `11ea7c6`, `eedbcca` (VERIFICATION.md) |
-| 9. Documents | Corrected after the sixth reading; link check 0 broken (2026-12-01) |
-| F-006 | Done: off by default, kept both ways, tests; no controller in hand |
-| F-007 | Done in source; **nobody has listened** |
-| F-008 | 30 routes audited, 16 changed, motion language written ([MOTION.md](../../product/MOTION.md)); **nobody has judged it by eye** |
-| Independent review | Six readings ([report](PHASE-2-INDEPENDENT-REVIEW.md), [answers](PHASE-2-REVIEW-DISPOSITION.md)). The sixth (`efd152a`): nothing Critical or High, Phase 2's product code accepted. Open: B-109 (Medium, older than Phase 2), M1 and M2 (Medium, B-103, Phase 3), Lows |
+| Gate (specification, section 15, and the owner's prompts) | Disposition | Evidence |
+| --- | --- | --- |
+| 1. Every scope issue has its record | **PASS** | Register and tracker (B-007 to B-010, B-025, B-042, B-085, B-086, B-090, B-091, B-095, B-096) |
+| 2. B2-017, 018, 019 fixed with controls; automated; TV and tablet emulators | **PASS** | Home 60 of 60, cards 129 of 129 whole, on `662efc7` |
+| 3. B2-013, 014 by walk; renders; the owner's acceptance given **or pending** | **PASS** (acceptance pending, as the row allows) | Harness and emulator walks; renders and pictures delivered before (register) |
+| 4. B2-009 against its acceptance and OD-3 | **PASS** | OD-3 decided; tests for a rail, a television and a sidebar; three emulators |
+| 5. B2-015: evidence and a recorded decision | **PASS** | No change without a recording |
+| 6. B-090, B-095, B-096 attributed and fixed or dispositioned | **PASS** | B-090 reproduced, its cause proven, fixed (from the dock); B-095 fixed (test); B-096 Not Reproduced on emulators, Pad 7 pending |
+| 7. Contracts; focus suites five times; full check; Linux window suite | **PASS** | 63 of 63 five times; contracts re-checked by the sixth and seventh readings; 1,799, 0 failed, 41 skipped, 160 of 160 tasks fresh; hosted, container and VM window suites |
+| 8. Hosted CI on the final commit | **PASS** on `662efc7`, the last commit that changes code (attempt 2; attempt 1's one red job was github.com's 503). The documents' own commit: its run is named in the final message | 46588997085 |
+| 9. Documents; link check; tree | **PASS** | Links 0 broken |
+| Section 11, Windows: check, window tests, scripted controller | **PASS** | 120, 0 failed, 18 skipped, `662efc7`, physical |
+| Section 11, Linux: container and Xvfb suites | **PASS** | Window suite 120, 0 failed, 16 skipped (from an export with Linux line ends); `core`, `design`, the engine and the focus suites 562, 0 failed, 1 skipped; hosted Xvfb window tests green too |
+| Section 11, Linux: VM session walk | **PASS** (VM) | 18 of 18 classes in the GNOME session at 1920 × 1080 (`e418408` and `662efc7`); on `e418408`, a walk with the VM's own keyboard (first run, Home, Movies, a film, the dock, Back). No owner account is needed for it, and none was used |
+| Section 11, Google TV, tablet, phone | **PASS** (emulators) | Every walk, `662efc7` |
+| Section 11, accessibility | **PASS** (emulator, TalkBack; desktop test) | TalkBack 0 wrong; `DesktopAccessibilityTest` 5 of 5 on `662efc7` (Windows, the VM, the container) |
+| Section 11, "if connected, attached, offered, present, or a person presses": Fire TV, Pad 7, controller, touchpad, laptop | **DEFERRED** (conditional in the specification; none was attached) | The owner's list in the handover |
+| F-006, F-007, F-008 | **PASS** in source and tests; by hand, ear and eye **DEFERRED** to the owner's acceptance | [MOTION.md](../../product/MOTION.md), [SOUND.md](../../product/SOUND.md) |
+| 100% display scale (B2-007, Phase 3's) | **DEFERRED**: the owner's display settings are not changed | Measured at 125% and 150% |
+| Independent review | **PASS** | Seven readings ([answers](PHASE-2-REVIEW-DISPOSITION.md)): nothing Critical or High. Open: M1, M2, B-109 (Medium), Lows |
+
+**Corrected here:** the closeout of `59b8ba5` said the VM's walk needed the owner's sign-in (it signs in by itself at boot; only a crash of its login had shut it out), and did not list the container suite, which had not been run.
 
 ## Phase 1 exit gate (2026-11-29, completed 2026-11-30)
 
@@ -145,8 +152,9 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | 2026-11-30 | **Phase 2 authorised** by the same prompt, with three additions (DECISIONS.md) |
 | 2026-11-30 | **Phase 2**: `ec1d391` F-006, `b57c0fc` B2-017 to 019, `3ff8f6c` B2-013 and 014, `150baad` F-007, `14da951` F-008, `8e60318` and `6b3629b` the review's findings. Left off with the gate above |
 | 2026-11-30 | Phase 3 source work on the owner's words of that evening ("dont stop until phase 3 completion") and, for B-106, an earlier prompt: `e0c1e6a`, `657be38`, `77a66bf`, `bdebfdd`, `ea43557`, `6311747`, `a41121a`, `af95fac`, `0ea72e5`. **Superseded the same night** by the owner's closeout prompt: finish Phase 2 only, then stop |
-| 2026-12-01 | Phase 2 closed out: final check, focus repeats, walks, sixth reading; **INCOMPLETE** |
+| 2026-12-01 | Phase 2 closed out at `59b8ba5`: final check, focus repeats, walks, sixth reading; **INCOMPLETE** (rows 4 and 7) |
+| 2026-12-01 | Phase 2 finalised on the owner's mandate: OD-3 decided; B-110 fixed (`e418408`); the Windows window suite found B-090, proven and fixed (`662efc7`); VM walk, container, emulators, full check, focus, CI; seventh reading; **COMPLETE** |
 
 ## Next permitted action
 
-**None without the owner's explicit authorisation.** Phase 2's open rows and the owner's list are in the [closeout and handover report](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md). Phase 3 must not go on.
+**Phase 3's planning, when the owner asks for it.** Nothing in Phase 3 begins without the owner's explicit authorisation. The owner's non-blocking acceptance list is in the [closeout and handover report](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md).

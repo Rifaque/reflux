@@ -874,8 +874,23 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | B-096's walks as corrected | **Emulators** | 6 of 6 fingers (`Reflux_Tablet`, `Reflux_Phone`); 3 of 6 on `Reflux_Tablet7`, the rest under the keyboard and not said to be in sight. TalkBack (`Reflux_Tablet`): 0 wrong |
 | `Reflux_Tablet7`, first start | Windows 11 | The emulator's own crash in `nvoglv64.dll` (host GPU) at boot: no result; run again with the default renderer |
 | `EmbeddedPlaybackTest` (B-090), 2026-12-01, `efd152a` | Ubuntu 26.04 **VM**, GNOME on Wayland (XWayland) | **4 of 4 valid runs passed; 26 void.** The VM froze (soft lockups 63 to 477 s), logind was killed by its watchdog and the login screen took the display (tracker B-090). **The VM session walk was not made** |
+| **Phase 2's finalisation, 2026-12-01** | | |
+| B-110, controls | WSL Ubuntu (**VM**), Xvfb | Old test: passes without Trakt's identifier, fails with it. New: passes both ways, 3 of 3; with Home's words taken out, fails |
+| Window suite, `e418408` | Physical Windows 11, two displays | 120: **1 failed** (`EmbeddedPlaybackTest`, B-090), 18 skipped; the PC was touched meanwhile. A start before it ran nothing (a split argument) |
+| B-090 before its fix | The same | `EmbeddedPlaybackTest` 7 of 8; with logging 14 of 14; rounds of dock, Stop, Back: 2 lost of 127, 1 of 38; the surface over Back in 15 of 19 |
+| B-090 after it (the working tree that became `662efc7`, a comment apart) | The same | 0 lost of 358; over Back in 0 of 90. The probe was not kept |
+| **Window suite in full, `662efc7`** | The same | **120, 0 failed, 18 skipped** |
+| Second launch, taskbar, closes, `662efc7` | Physical Windows 11, packaged, not published | 10 of 10; "Reflux - 1 running window"; 20 of 20 (670 to 804 ms) |
+| **Full check, `662efc7`** (`check --rerun-tasks`) | Windows 11; no window tests | **1,799, 0 failed, 41 skipped**; 160 of 160 executed; 26 min |
+| **Focus suites, `662efc7`, five times** | Windows 11, the harness | **63 of 63, five times** |
+| **Hosted CI 46588997085, `662efc7`** | GitHub | Attempt 1: every job but the website's links (503 four times each for two github.com pages). Attempt 2: that job alone, green. UI executed, 618 of 618 in 79 classes. Rehearsal 46588996698 passed. On `e418408`: CI 46578012985 green, attempt 1; rehearsal 46578013051 attempt 2 (Maven Central) |
+| Session suite, `e418408` then `662efc7` | Ubuntu 26.04 **VM**, GNOME on Wayland (XWayland) | At its own 1280 × 800: 14 of 18 classes; two of the four passed when asked again (a freeze in each), two need a larger display (B-114). At 1920 × 1080: **18 of 18 on each commit.** "OK" counts a class's skipped tests as run |
+| Walk with the VM's keyboard, `e418408` | The same, its own data folder | First run, Home, Movies, a film, playing, the dock, Back: as designed, looked at. B-112 seen |
+| B-090's rounds, `662efc7` | WSL, Xvfb (**VM**); the Ubuntu **VM** | Fallback 56, native window 56: 0 lost. VM integrated: 0 of 61, the renderer started in all; VM native window: 21 rounds, 0 lost, **every run ended by a freeze: not a result** |
+| **Emulator walks, `662efc7`** | `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7`, `Reflux_Phone`, clean data, one at a time | Home 60 of 60; cards 129 of 129; text, PIN, Start pass; `PhaseTwoWalk`, `PhaseThreeWalk` pass; fingers 6 of 6 (`Reflux_Tablet`), 3 of 6 (`Reflux_Tablet7`, the rest under the keyboard); TalkBack 0 wrong. Surface tests (`Reflux_Phone`): 13, 1 skipped |
+| **Container, `662efc7`** | Docker, Ubuntu 24.04.5 (`reflux-linux-check`, 8 GB) | Window suite 120, 0 failed, 16 skipped (from an export with Linux line ends); `core`, `design`, the engine and the focus suites 562, 0 failed, 1 skipped; hosted Xvfb window tests green too. From a Windows checkout first: 120, 3 failed (`LinuxDesktopEntryTest`, a script with CRLF; Phase 1's note), 16 skipped |
 | The same check again | Windows 11 | **Stopped, not a result:** the owner's game was running |
 | `PhaseTwoWalk`, `PhaseThreeWalk` on `6363c95` | Nothing Phone (2a), Android 17, **physical**, debug build beside the store app, clean data | 14: 9 passed, 5 skipped (not a phone's) |
 | `EmbeddedPlaybackTest`, B-096 rows above | | Read with the review's limits (tracker B-090, B-096) |
 
-**Not run:** a controller, touchpad or remote in a hand; the Pad 7 and Fire TV for Phase 2's rows; TalkBack on a device; anyone's ear or eye on sounds and motion; the Windows window suite in full after B2-007's change (`0ea72e5`; four classes and `FirstRunTest` were); the VM session walk (above); 100% display scale; loaded runs (Phase 3's).
+**Not run:** a controller, touchpad or remote in a hand; the Pad 7 and Fire TV for Phase 2's rows; TalkBack on a device; anyone's ear or eye on sounds and motion; 100% display scale; loaded runs (Phase 3's); B-111 and B-113.
