@@ -53,7 +53,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.input.ControllerFamily
@@ -136,10 +138,15 @@ fun RefluxKeyboard(
     val density = LocalDensity.current
     val pad = 10.dp
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-    val unit = minOf((maxWidth - pad * 2) / shown.width, maxUnit)
+    // What each button does is said on the key it presses, as on an Xbox's keyboard (B2-013): no row of hints beneath.
+    // As for the hand that held the controller last: a press by another hand moves no key from under itself.
+    var said by remember { mutableStateOf(prompts) }
+    if (prompts != null) said = prompts
+    val keys = keySizes(session, (maxWidth - pad * 2), maxHeight, maxUnit, keyHeight, (said ?: ControllerFamily.GENERIC).takeIf { controller && !phone })
+    val unit = keys.unit
     // The panel is as wide as its keys: no margins of empty glass beside them.
     val content = unit * shown.width
-    val panelWidth by animateDpAsState(minOf(content + pad * 2, maxWidth), spring(dampingRatio = 0.9f, stiffness = 500f))
+    val panelWidth by animateDpAsState(minOf(content + pad * 2, maxWidth), if (LocalAccessibility.current.reduceMotion) tween(0) else spring(dampingRatio = 0.9f, stiffness = 500f))
     Column(
         Modifier.width(panelWidth)
             .onGloballyPositioned { panelTop(it.boundsInRoot().top) }
@@ -178,20 +185,20 @@ fun RefluxKeyboard(
             }
         }
         if (session.completions.isNotEmpty()) Completions(session, onComplete)
-        // What each button does is said on the key it presses, as on an Xbox's keyboard (B2-013): no row of hints beneath.
-        val onKeys = controller && !phone
-        KeyField(session, shown, unit, keyHeight, prompts.takeIf { onKeys }, onKey)
-        // A phone's keys have no room for them, and the PIN pad has no key that closes it: said beneath.
+        val onKeys = keys.buttons
+        androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(density.density, keys.textScale)) {
+            KeyField(session, shown, unit, keys.height, prompts.takeIf { onKeys }, onKey)
+        }
+        // A phone's keys have no room for them, nor have any with the largest text, and the PIN pad has no key that closes it:
+        // said beneath.
         // Their place is kept when the hand changes: a press that made them go would move the keys from under itself.
-        var said by remember { mutableStateOf(prompts) }
-        if (prompts != null) said = prompts
         var keepsPlace by remember { mutableStateOf(false) }
         if (prompts != null) keepsPlace = !onKeys || pin
         val family = said
         if (family != null && keepsPlace) {
             val list = buildList {
                 add(InputMapping.cancelButton(family) to "Close")
-                if (phone) {
+                if (!onKeys) {
                     add(GamepadButton.FACE_WEST to "Erase")
                     if (!pin) {
                         add(GamepadButton.FACE_NORTH to "Space")
@@ -201,7 +208,7 @@ fun RefluxKeyboard(
                     add(GamepadButton.START to if (pin) "Done" else "Enter")
                 }
             }
-            val perRow = maxOf(2, ((panelWidth - pad * 2) / HINT_WIDTH).toInt())
+            val perRow = maxOf(1, ((panelWidth - pad * 2) / (HINT_WIDTH * density.fontScale.coerceAtLeast(1f))).toInt())
             Column(Modifier.fillMaxWidth().padding(top = 2.dp).graphicsLayer { alpha = if (prompts == null) 0f else 1f }.then(if (prompts == null) Modifier.clearAndSetSemantics { } else Modifier), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 list.chunked(perRow).forEach { row -> ButtonPrompts(row, family, floating = false) }
             }
@@ -209,6 +216,52 @@ fun RefluxKeyboard(
     }
     }
 }
+
+/** The keys' sizes with the system's text size: [unit] wide, [height] high, with [buttons] on them or not, saying what they say at [textScale]. */
+private class KeySizes(val unit: Dp, val height: Dp, val buttons: Boolean, val textScale: Float)
+
+/**
+ * Keys that hold what they say at the system's text size (B-111). They grow with it, as wide as the window and as high as the
+ * page behind can spare; where that is not enough for a word beside its button's picture, the buttons are said beneath, as on
+ * a phone; and where it is not enough for the words alone, all of them are as large as the keys hold, and never smaller than
+ * at the ordinary size. At the ordinary size, or a smaller one, nothing is different.
+ */
+@Composable
+private fun keySizes(session: KeyboardSession, room: Dp, window: Dp, maxUnit: Dp, ordinaryHeight: Dp, buttons: ControllerFamily?): KeySizes {
+    val density = LocalDensity.current
+    val shown = session.layout
+    val scale = density.fontScale
+    val ordinary = minOf(room / shown.width, maxUnit)
+    if (scale <= 1f) return KeySizes(ordinary, ordinaryHeight, buttons != null, scale)
+    val style = LocalTypography.current.bodyStrong
+    val measurer = rememberTextMeasurer(0)
+    return remember(session.layout, session.page, session.shift, room, window, maxUnit, ordinaryHeight, buttons, density, style) {
+        val unit = minOf(room / shown.width, maxUnit * scale)
+        val line = with(density) { measurer.measure("Ag", style, density = density).size.height.toDp() }
+        // Not past half the window and a little, so that what is typed into stays in sight above.
+        val most = (window * 0.58f - KEY_GAP * (shown.height - 1)) / shown.height
+        val height = maxOf(ordinaryHeight, minOf(line + 8.dp, most))
+        fun width(text: String) = with(density) { measurer.measure(text, style, maxLines = 1, density = density).size.width.toDp() }
+        val words = shown.keys.map { placed -> Triple(placed, label(session, placed.key), unit * placed.width - KEY_GAP - 2.dp) }
+            .filter { (placed, text) -> text.isNotEmpty() && placed.key != KeyboardKey.Space && placed.key != KeyboardKey.Erase }
+            .map { (placed, text, has) -> Triple(placed, width(text), has) }
+        val fits = buttons != null && words.all { (placed, needs, has) ->
+            val button = buttonOf(session, placed.key, buttons) ?: return@all true
+            needs + capWidth(button, scale) + CAP_GAP <= has
+        }
+        val fit = minOf(words.minOf { (_, needs, has) -> has / needs }, (height - 2.dp) / line, 1f)
+        KeySizes(unit, height, fits && fit >= 1f, maxOf(1f, scale * fit))
+    }
+}
+
+/** About how wide a button's picture is, with the word it bears, at [scale]. */
+private fun capWidth(button: GamepadButton, scale: Float): Dp = when (button) {
+    GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, GamepadButton.FACE_WEST, GamepadButton.FACE_NORTH -> 18.dp * scale
+    else -> 10.dp + 22.dp * scale
+}
+
+/** Between a button's picture and what its key says. */
+private val CAP_GAP = 7.dp
 
 /** About how wide one button hint is ("X Erase"), for wrapping them in a narrow panel. */
 private val HINT_WIDTH = 92.dp
@@ -398,7 +451,8 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
         flashing = false
     }
     val pressed = !chosen && (down || flashing)
-    val sink by animateFloatAsState(if (pressed) 0.93f else 1f, tween(if (pressed) 60 else 140))
+    // With motion reduced it only brightens: it is seen to be pressed, and nothing moves (N5).
+    val sink by animateFloatAsState(if (pressed && !LocalAccessibility.current.reduceMotion) 0.93f else 1f, tween(if (pressed) 60 else 140))
     val tone by animateFloatAsState(
         when {
             pressed -> 0.26f
@@ -428,7 +482,7 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
         contentAlignment = Alignment.Center,
     ) {
         val tint = if (chosen) RefluxColors.background else RefluxColors.contentPrimary
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(CAP_GAP), verticalAlignment = Alignment.CenterVertically) {
         // Never said by a screen reader: what the key is called is, and its button is the sighted hand's.
         button?.let { (which, family) -> ButtonCap(which, family, Modifier.clearAndSetSemantics { }, ink = tint) }
         when (key) {

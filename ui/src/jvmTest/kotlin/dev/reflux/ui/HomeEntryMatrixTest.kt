@@ -193,7 +193,9 @@ class HomeEntryMatrixTest {
     /** A question over the page, the PIN's or who is watching, is gone into at once: there is no page under it to wait for. */
     @Test
     fun aQuestionOverThePageIsEnteredAtOnce() {
-        for (question in listOf("the PIN", "who is watching")) {
+        val moves = listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT, GamepadButton.DPAD_UP, GamepadButton.DPAD_LEFT)
+        // Asked from the page, and from the navigation beside it, whose focus is gone with it (S2, S3).
+        for (question in listOf("the PIN", "who is watching")) for (move in moves) for (fromRail in listOf(false, true)) {
             val world = populated()
             val platform = FakePlatform()
             val sam = world.library.createProfile("Sam")
@@ -201,13 +203,18 @@ class HomeEntryMatrixTest {
             screen(world, platform) { app ->
                 awaitText("Recently Added")
                 await("the profiles") { app.profiles.size == 2 }
+                if (fromRail) {
+                    runOnIdle { app.onGamepadButton(GamepadButton.FACE_NORTH, ControllerFamily.XBOX) }
+                    waitForIdle()
+                    assertEquals(false, app.focusInPageForTest?.invoke(), "in the navigation")
+                }
                 runOnIdle { if (question == "the PIN") app.chooseProfile(app.profiles.first { it.name == "Sam" }) else app.askWhoIsWatching() }
                 await(question) { app.profileGate != null }
                 waitForIdle()
                 runOnIdle { app.clearFocus?.invoke() }
                 assertEquals(null, focused(), "$question: nothing has focus to begin with")
                 mainClock.autoAdvance = false
-                runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                runOnUiThread { app.onGamepadButton(move, ControllerFamily.XBOX) }
                 repeat(60) { mainClock.advanceTimeByFrame() }
                 val at = focused()
                 mainClock.autoAdvance = true

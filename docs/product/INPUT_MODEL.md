@@ -152,7 +152,7 @@ What each button means in each context. A button gets a meaning only where one i
 - **Arrival focus (B-053):** a page opened from an item (Details) arrives on its main action (Play, Resume, Play episode; the first action beside it where nothing can play) under directional input or on a television, never for a pointer or a finger, and never playing by itself.
 - **Phase 3 (implemented):**
   - **Quick View (F-P3)** opens from a focused film or show's card with X, a remote's or keyboard's Menu, a pointer's right-click, or a long touch. It opens on Play (or Resume), and Back, X, Menu or a click outside closes it, focus returning to the card. With nothing to show (a setting, a button) X and Menu do what they did: nothing, and Sources.
-  - **Menu and Sources, reconciled:** a controller's Start is never a context key, so Start always opens Sources; a remote has no Start, and its Menu on a card is the card's context. Sources stays reachable from a remote through the navigation and from Menu anywhere else.
+  - **Menu and Sources, reconciled:** a controller's Start is never a context key: it shrinks the sidebar where there is one (F-P1) and opens Sources where there is none (OD-3, 2026-12-01); a remote has no Start, and its Menu on a card is the card's context. Sources stays reachable from a remote through the navigation and from Menu anywhere else.
   - **Long press of OK** is not a Quick View trigger: Reflux acts on OK when it is pressed (the interaction contract, B-025), so a long press would first open the card. A remote's Menu is its way in.
   - **The right stick (B-029)** has a meaning only in the full player. A scene navigation never moves playback until A; the D-pad's seeking and the player's other buttons are unchanged outside it.
 

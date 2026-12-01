@@ -182,8 +182,24 @@ import dev.reflux.ui.state.PlaybackSession
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.screens.SourceLibraryScreen
 
-/** How many frames a television waits for a new screen to have something to focus. */
+/**
+ * How long a new screen, or one a panel has just left, is waited for to have something to focus: half a second, and at least
+ * [FOCUS_PATIENCE_FRAMES], which a slow device takes longer over. In frames alone it was half that on a display of 120 (L9).
+ */
+private const val FOCUS_PATIENCE_NANOS = 500_000_000L
 private const val FOCUS_PATIENCE_FRAMES = 30
+
+/** Asks [there] at each frame until it is, for as long as [FOCUS_PATIENCE_NANOS] says. */
+internal suspend fun withinFocusPatience(there: () -> Boolean) {
+    val began = withFrameNanos { it }
+    var frames = 1
+    var now = began
+    while (true) {
+        if (there() || (frames >= FOCUS_PATIENCE_FRAMES && now - began >= FOCUS_PATIENCE_NANOS)) return
+        now = withFrameNanos { it }
+        frames++
+    }
+}
 
 /**
  * How long a move that has nothing to land on yet waits for the page to offer its start (B-008, B-072): for as long as a large
@@ -417,10 +433,10 @@ fun RefluxApp(
                 // takes a moment on its way back to Home). The toolkit's own search would land on the navigation beside
                 // it, which is what made Right from Home "sometimes not enter the content" (B-008). The press waits for
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
-                // Something open over the page (a PIN's question, a panel): there is no page to wait for. The
-                // toolkit's own search, which Quick View does not keep to itself (B-109).
-                if (!entry.hasFocus && !entry.inChrome && (app.profileGate != null || app.quickView != null || app.folderPicker != null || app.offlineOpen)) {
-                    focus.moveFocus(direction)
+                // Something open over the page (a PIN's question, a panel) is what is moved in: there is no page to wait for,
+                // no navigation to go to, and what is behind is not gone to either (B-109).
+                if (app.covered) {
+                    entry.enterPanel() || focus.moveFocus(direction)
                 } else if (!entry.hasFocus && !entry.inChrome) {
                     val page = app.navigator.current
                     // The navigation is always there, whatever the page has (an empty one has nothing at all).
@@ -455,7 +471,8 @@ fun RefluxApp(
             }
             app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }
             app.clearFocus = { focus.clearFocus() }
-            app.activateFocused = focused::activate
+            // Nor is what is behind a panel pressed: the first press goes into the panel.
+            app.activateFocused = { if (app.covered && entry.enterPanel()) true else focused.activate() }
             // F-P3: the focused card's Quick View; focus comes back to that card when it closes.
             app.focusedContext = {
                 val card = focused.requester
@@ -481,6 +498,14 @@ fun RefluxApp(
                 app.focusNavigation = null
                 app.toggleNavigation = null
             }
+        }
+        // Quick View opened by a pointer or a finger takes no focus, since neither shows it; what had it behind lets it go, and
+        // gets it back, so a key is never for something the viewer cannot see (B-109).
+        val showsFocus = LocalLayout.current.showsFocus
+        LaunchedEffect(app.quickView != null) {
+            if (app.quickView == null || showsFocus || !entry.hasFocus || entry.inPanel) return@LaunchedEffect
+            if (entry.afterPanel == null && !entry.inChrome) entry.afterPanel = focused.requester
+            focus.clearFocus()
         }
         val screens = rememberSaveableStateHolder()
         val connection = remember { dev.reflux.ui.components.ArtworkConnection() }
@@ -510,38 +535,28 @@ fun RefluxApp(
             // the navigation. Once the screen has started, focus on the navigation is the viewer's doing (Back on
             // a destination puts it there); a page that then gains a new first line (a removal finishing a moment
             // later) must not pull it back. On arrival it is not: that is where the toolkit put it.
-            val covered = app.offlineOpen || app.folderPicker != null || app.profileGate != null || app.quickView != null
+            val covered = app.covered
             var started by remember { mutableStateOf<Destination?>(null) }
             LaunchedEffect(app.navigator.current, entry.starts, covered) {
                 if (covered) return@LaunchedEffect
                 val arrived = started != app.navigator.current
-                repeat(FOCUS_PATIENCE_FRAMES) {
-                    withFrameNanos { }
-                    if (!arrived && entry.hasFocus && !entry.inPanel) return@LaunchedEffect
-                    if (entry.start()) {
-                        started = app.navigator.current
-                        return@LaunchedEffect
-                    }
+                withinFocusPatience {
+                    if (!arrived && entry.hasFocus && !entry.inPanel) true
+                    else entry.start().also { if (it) started = app.navigator.current }
                 }
             }
             val adrift = !entry.hasFocus && !covered
             LaunchedEffect(adrift, app.revision) {
                 if (!adrift) return@LaunchedEffect
-                repeat(FOCUS_PATIENCE_FRAMES) {
-                    withFrameNanos { }
-                    if (entry.hasFocus || entry.enter()) return@LaunchedEffect
-                }
+                withinFocusPatience { entry.hasFocus || entry.enter() }
             }
         } else if (layout.showsFocus) {
             // A keyboard or a controller at a desk: a panel that closes hands focus back to what opened it at
             // once, not on the next arrow, so a key pressed next acts where the user was.
-            val covered = app.offlineOpen || app.folderPicker != null || app.profileGate != null || app.quickView != null
+            val covered = app.covered
             LaunchedEffect(covered) {
                 if (covered) return@LaunchedEffect
-                repeat(FOCUS_PATIENCE_FRAMES) {
-                    withFrameNanos { }
-                    if (entry.afterPanel == null || entry.start()) return@LaunchedEffect
-                }
+                withinFocusPatience { entry.afterPanel == null || entry.start() }
             }
         }
         // What is in front is all a screen reader finds: the player, or a panel that holds focus until it closes.
@@ -694,8 +709,10 @@ internal fun relation(from: PageAt, to: PageAt): dev.reflux.design.PageRelation 
     )
 }
 
-/** The motion of [relation]. Every part takes no time with motion reduced ([tween]). */
+/** The motion of [relation]; none with motion reduced. */
 internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: dev.reflux.design.MotionProfile, sideways: Boolean, travel: Int): androidx.compose.animation.ContentTransform {
+    // A motion that takes no time is still drawn once where it begins, a frame out of place: with motion reduced there is none (N5).
+    if (MotionPolicy.reduced) return EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
     val enter = motion.pageEnter
     val depth = motion.pageDepth
     val leave = fadeOut(Motion.pageLeave.tween())
@@ -723,8 +740,7 @@ internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: de
         // Somewhere else: one is gone before the other is there.
         dev.reflux.design.PageRelation.ACROSS -> {
             val through = Motion.fadeThrough
-            val after = if (MotionPolicy.reduced) 0 else Motion.FADE_THROUGH_GAP_MS
-            val spec = androidx.compose.animation.core.tween<Float>(if (MotionPolicy.reduced) 0 else through.durationMs, after)
+            val spec = androidx.compose.animation.core.tween<Float>(through.durationMs, Motion.FADE_THROUGH_GAP_MS)
             (fadeIn(spec) + androidx.compose.animation.scaleIn(spec, 1f - depth / 2f)) togetherWith leave
         }
         // Home, at the end of a way in: it settles into place.
@@ -1395,11 +1411,6 @@ internal fun showsProfileButton(destination: Destination): Boolean =
     destination is Destination.Section && destination != Destination.Search && destination != Destination.Profiles
 
 /**
- * What a controller's buttons do while browsing, said only where each is available now (B-039, B-012; the mapping and
- * its conflict matrix are in docs/product/INPUT_MODEL.md, "Controller mapping"). Y (and Start) open Sources; X says nothing,
- * being reserved for Phase 3's Media Quick View (DECISIONS.md, 2026-11-19).
- */
-/**
  * B-052: where holding Back closes the mini-player, its prompt is marked as one to hold, and its ring fills while Back is
  * held, over exactly the time it takes ([dev.reflux.ui.state.BACK_HOLD_MS]); let go, it empties at once.
  */
@@ -1413,6 +1424,11 @@ internal fun rememberBackHold(app: AppState, family: ControllerFamily): dev.refl
     return dev.reflux.ui.components.HoldPrompt(InputMapping.cancelButton(family), progress)
 }
 
+/**
+ * What a controller's buttons do while browsing, said only where each is available now (B-039, B-012; the mapping and
+ * its conflict matrix are in docs/product/INPUT_MODEL.md, "Controller mapping"). Y goes to the navigation and back; Start
+ * shrinks the sidebar and is named where there is one (where there is none it opens Sources, and says nothing); X is Quick View.
+ */
 internal fun browsePrompts(app: AppState, family: ControllerFamily): List<Pair<GamepadButton, String>> =
     // B-055: hidden, nothing is shown, LT's own hint included (the owner's walk, 2026-11-20); LT brings them back.
     // While the Reflux keyboard is open its buttons are the keyboard's, which says them itself (CACHY-005).

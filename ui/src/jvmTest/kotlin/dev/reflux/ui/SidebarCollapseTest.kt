@@ -112,6 +112,19 @@ class SidebarCollapseTest {
         }
     }
 
+    /** Nor has a phone one, upright or on its side: Start opens Sources there, and shrinks nothing. */
+    @Test
+    fun onAPhoneStartOpensSources() {
+        for ((width, height) in listOf(412 to 915, 915 to 412)) screen(populated(), width = width, height = height) { app ->
+            awaitText("Recently Added")
+            assertTrue(press(app, GamepadButton.START), "$width x $height")
+            await("Sources") { app.navigator.current == Destination.Sources }
+            assertFalse(app.navigationCollapsed)
+            assertTrue(press(app, GamepadButton.START))
+            await("and Home again, as a second press does") { app.navigator.current == Destination.Home }
+        }
+    }
+
     @Test
     fun theSidebarsNameShrinksAndExpandsItForAPointerAndAFinger() {
         // The owner's correction (2026-11-24): no button of its own; Reflux's name at the head of the sidebar is the toggle,
