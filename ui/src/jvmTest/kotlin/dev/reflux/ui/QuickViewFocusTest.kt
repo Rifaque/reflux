@@ -255,6 +255,32 @@ class QuickViewFocusTest {
         }
     }
 
+    /** The sheet opened from it and closed, and it opened again, before it had gone from the screen: it has focus to itself as ever (W8). */
+    @Test
+    fun openedAgainBeforeItHadGoneItIsThePanelAgain() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform, width = 1440, height = 900) { app ->
+            awaitText("Recently Added")
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.DPAD_DOWN)
+            press(app, GamepadButton.FACE_WEST)
+            await("focus in Quick View") { focusedNode()?.isIn("Quick view") == true }
+            val work = assertNotNull(app.quickView)
+            mainClock.autoAdvance = false
+            runOnUiThread { app.closeQuickView(); app.offlineOpen = true }
+            mainClock.advanceTimeBy(48)
+            runOnUiThread { app.offlineOpen = false; app.openQuickView(work) }
+            mainClock.advanceTimeBy(48)
+            mainClock.autoAdvance = true
+            await("Quick View again") { open() }
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            press(app, GamepadButton.DPAD_DOWN)
+            assertMovedIn("the first move")
+            pastEveryEdge(app, "opened again")
+        }
+    }
+
     /** With something playing beside the page, and on a work that has left the library, as anywhere. */
     @Test
     fun besideAPlaybackAndOnAWorkThatHasGoneItIsTheSame() {
