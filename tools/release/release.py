@@ -24,7 +24,7 @@ build
 
     --add includes an artifact built elsewhere (the Linux archive from tools/ci), checked against the same commit.
     --tag v<version> (the release workflow passes it) refuses a tag that is not v<version> or is not an annotated tag
-    on this commit. The APK must be exactly the permanent package (never a debug-suffixed one) and not debuggable;
+    on this commit; --candidate (the workflow's, instead) is a release build before its tag exists. The APK must be exactly the permanent package (never a debug-suffixed one) and not debuggable;
     --expect-signer-sha256 (or REFLUX_EXPECTED_SIGNER_SHA256) also refuses an APK signed by any other certificate.
 
 Distribution (store-only Android): the public GitHub release carries only the artifacts whose distribution is
@@ -175,7 +175,7 @@ def check_tag(tag: str, version: str, commit: str) -> list:
 def metadata_provider(tag, environ) -> str:
     """What the build says about its metadata provider: Trakt's Client ID supplied or not, never the ID itself.
 
-    A real release (a tag) must carry the production Client ID (REFLUX_TRAKT_CLIENT_ID, a GitHub Actions variable);
+    A real release (a tag, or a candidate for one) must carry the production Client ID (REFLUX_TRAKT_CLIENT_ID, a GitHub Actions variable);
     a rehearsal builds without one, and the app then makes no lookups."""
     supplied = bool((environ.get("REFLUX_TRAKT_CLIENT_ID") or "").strip())
     if tag and not supplied:
@@ -184,7 +184,7 @@ def metadata_provider(tag, environ) -> str:
 
 
 def build(args) -> int:
-    provider = metadata_provider(args.tag, os.environ)
+    provider = metadata_provider(args.tag or args.candidate, os.environ)
     status = run(["git", "status", "--porcelain"])
     if status.strip() and not args.allow_modified:
         sys.exit("the tree has changes: a release is built from a clean commit (commit or use a clean worktree)")
@@ -578,6 +578,7 @@ def main() -> int:
     b.add_argument("--add", action="append")
     b.add_argument("--allow-modified", action="store_true")
     b.add_argument("--tag")
+    b.add_argument("--candidate", action="store_true")
     b.add_argument("--expect-signer-sha256")
     v = sub.add_parser("verify")
     v.add_argument("dir")

@@ -236,6 +236,11 @@ class MetadataProvider(unittest.TestCase):
                 release.metadata_provider("v0.9.0-beta.1", environ)
             self.assertIn("REFLUX_TRAKT_CLIENT_ID", str(refused.exception.code))
 
+    def test_a_candidate_needs_it_as_a_release_does(self):
+        with self.assertRaises(SystemExit):
+            release.metadata_provider(True, {})
+        self.assertEqual("client id supplied", release.metadata_provider(True, {"REFLUX_TRAKT_CLIENT_ID": "abc123-not-real"}))
+
     def test_a_rehearsal_builds_without_one(self):
         self.assertEqual("no client id", release.metadata_provider(None, {}))
 
