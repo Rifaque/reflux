@@ -4,6 +4,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateContentSize
@@ -105,7 +106,19 @@ class FocusEntry {
     internal val inChrome: Boolean get() = chrome != null
 
     /** Whether focus is inside a panel that floats over the page (and will be lost when the panel goes). */
-    internal var inPanel = false
+    internal val inPanel: Boolean get() = panelHasFocus && panelOpen()
+
+    internal var panelHasFocus = false
+    internal var panelOpen: () -> Boolean = { true }
+
+    /** The panel that floats over the page, as a whole; null where none does. */
+    internal var panel: FocusRequester? = null
+
+    /**
+     * Goes into the panel over the page, on its first control, from wherever focus is: it was opened by a pointer, which shows
+     * no focus, and what is behind it is not there to be moved in (B-109). False where there is none, or focus is in it.
+     */
+    internal fun enterPanel(): Boolean = !inPanel && focus(panel)
 
     /**
      * Leaves the navigation for the page in direction [action], when that is the way back to it. The
@@ -168,12 +181,25 @@ val LocalFocusEntry = staticCompositionLocalOf<FocusEntry?> { null }
 /**
  * Marks a panel that floats over the page and keeps focus while it is open. Focus inside it is not focus
  * in the page: when the panel closes, the page gets it back where it belongs instead of losing it.
+ *
+ * @param open whether it still is, for one that is drawn a moment longer than it is there: focus leaves it at once.
  */
 @Composable
-fun Modifier.focusPanel(): Modifier {
+fun Modifier.focusPanel(open: () -> Boolean = { true }): Modifier {
     val entry = LocalFocusEntry.current ?: return this
-    DisposableEffect(entry) { onDispose { entry.inPanel = false } }
-    return onFocusChanged { entry.inPanel = it.hasFocus }
+    val requester = remember { FocusRequester() }
+    DisposableEffect(entry) {
+        entry.panel = requester
+        entry.panelOpen = open
+        onDispose {
+            if (entry.panel === requester) {
+                entry.panel = null
+                entry.panelHasFocus = false
+                entry.panelOpen = { true }
+            }
+        }
+    }
+    return onFocusChanged { entry.panelHasFocus = it.hasFocus }.focusRequester(requester)
 }
 
 /** The page a control belongs to, for [FocusEntry]; null outside the paged part of the application. */
@@ -474,8 +500,11 @@ private fun KeyCap(button: GamepadButton, family: ControllerFamily, held: HoldPr
 @Composable
 internal fun ButtonCap(button: GamepadButton, family: ControllerFamily, modifier: Modifier = Modifier, ink: Color) {
     val form = capForm(button)
+    // With the system's text size, so that its letter is not past its edge (B-111).
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     Box(
-        modifier.height(18.dp).defaultMinSize(minWidth = 18.dp).border(1.dp, ink.copy(alpha = 0.55f), form.shape).padding(horizontal = if (form === FaceForm) 0.dp else 5.dp),
+        modifier.then(if (scale <= 1f) Modifier.height(18.dp) else Modifier.heightIn(min = 18.dp * scale))
+            .defaultMinSize(minWidth = 18.dp * scale.coerceAtLeast(1f)).border(1.dp, ink.copy(alpha = 0.55f), form.shape).padding(horizontal = if (form === FaceForm) 0.dp else 5.dp),
         contentAlignment = Alignment.Center,
     ) {
         // The menu button by its mark: its word would leave no room for the key's own.

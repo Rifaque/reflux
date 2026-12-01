@@ -1,15 +1,18 @@
 package dev.reflux.ui
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performMouseInput
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.design.FormFactor
@@ -121,21 +124,121 @@ class PageMotionTest {
         }
     }
 
+    /** What became of a change of page: how long what left stayed, and where the arriving page was, a frame at a time. */
+    private class Passage(val stayed: Long, val places: List<Rect>) {
+        val stops: Int get() = places.distinct().size
+
+        /** How long until the arriving page was where it stays. */
+        val settled: Long get() = places.indexOfFirst { it == places.last() } * FRAME
+        override fun toString() = "stayed $stayed ms, $stops places in $settled ms"
+    }
+
+    private fun page(title: String) = SemanticsMatcher("the page \"$title\"") { it.config.getOrNull(SemanticsProperties.PaneTitle) == title }
+
+    /** Goes from [from] to [to], both of which must be there: [from] before, and [to] as a page that is the only one after. */
+    private fun DesktopComposeUiTest.passage(from: String, to: String, go: () -> Unit): Passage {
+        val leaving = onAllNodes(page(from)).fetchSemanticsNodes().single().layoutInfo
+        assertTrue(onAllNodes(page(to)).fetchSemanticsNodes().isEmpty(), "$to is not there before")
+        mainClock.autoAdvance = false
+        runOnUiThread(go)
+        val began = mainClock.currentTime
+        var stayed = -1L
+        val places = mutableListOf<Rect>()
+        repeat(90) {
+            mainClock.advanceTimeByFrame()
+            // A page that has something to read first (a work's title) is given a while of the machine's time to read it in.
+            if (places.isEmpty()) Thread.sleep(12)
+            if (stayed < 0 && !leaving.isAttached) stayed = mainClock.currentTime - began
+            onAllNodes(page(to)).fetchSemanticsNodes().firstOrNull()?.let { places += it.boundsInRoot }
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertTrue(stayed >= 0, "$from never left")
+        assertTrue(places.isNotEmpty(), "$to never came")
+        assertEquals(1, panes().count { it == to }, "$to is there: ${panes()}")
+        assertEquals(0, panes().count { it == from }, "$from is not: ${panes()}")
+        return Passage(stayed, places)
+    }
+
+    /** Every relation of pages there is, made as the viewer makes it. */
+    private fun DesktopComposeUiTest.everyPassage(app: AppState): Map<PageRelation, Passage> {
+        awaitText("Recently Added")
+        val film = app.libraryForTest().movies().first { it.item.title == "Heat" }.item.id
+        val seen = linkedMapOf<PageRelation, Passage>()
+        fun rest(title: String) { await(title) { panes().contains(title) }; waitForIdle(); mainClock.advanceTimeBy(800); waitForIdle() }
+        rest("Home")
+        seen[PageRelation.ONWARD] = passage("Home", "Movies") { app.go(Destination.Movies) }
+        rest("Movies")
+        seen[PageRelation.DEEPER] = passage("Movies", "Heat") { app.navigator.open(Destination.Details(film)) }
+        rest("Heat")
+        seen[PageRelation.BACK] = passage("Heat", "Movies") { app.navigator.back() }
+        rest("Movies")
+        seen[PageRelation.BACKWARD] = passage("Movies", "Home") { app.go(Destination.Home) }
+        rest("Home")
+        seen[PageRelation.ACROSS] = passage("Home", "Settings") { app.go(Destination.Settings) }
+        rest("Settings")
+        runOnIdle { app.go(Destination.Home) }
+        rest("Home")
+        runOnIdle { app.navigator.open(Destination.AddSource) }
+        rest("Add media")
+        seen[PageRelation.ARRIVAL] = passage("Add media", "Home") { app.sourceConnected(app.libraryForTest().sources().first().id, "Media", updated = false) }
+        assertEquals(PageRelation.entries.toSet(), seen.keys, "every relation there is")
+        return seen
+    }
+
+    /** N4: each is seen to happen, for as long as it is to: what leaves goes first, and what arrives travels to its place. */
+    @Test
+    fun everyChangeOfPageIsSeenAndEndsInTime() {
+        screen(populated()) { app ->
+            val seen = everyPassage(app)
+            println("passages $seen")
+            for ((relation, passage) in seen) {
+                assertTrue(passage.stayed in Motion.pageLeave.durationMs - 2 * FRAME..Motion.pageLeave.durationMs + 5 * FRAME, "$relation: $passage")
+                assertTrue(passage.stops > 3, "$relation: the arriving page travels: $passage")
+                val most = if (relation == PageRelation.ARRIVAL) Motion.arrival.durationMs else Motion.profile(FormFactor.DESKTOP).pageEnter.durationMs
+                assertTrue(passage.settled in 5 * FRAME..most + 10 * FRAME, "$relation: $passage, of $most ms")
+            }
+        }
+    }
+
+    /** N4: with motion reduced each page is there, whole and in its place, and the one before it is gone, at once. */
     @Test
     fun withMotionReducedEveryPageIsThereAtOnce() {
         screen(populated(), FakePlatform().apply { accessibility = AccessibilityPreferences(reduceMotion = true) }) { app ->
-            awaitText("Recently Added")
-            for (page in listOf<Destination.Section>(Destination.Movies, Destination.Settings, Destination.Home)) {
-                mainClock.autoAdvance = false
-                runOnUiThread { app.go(page) }
-                repeat(4) { mainClock.advanceTimeByFrame() }
-                assertTrue(panes().size <= 1, "$page: ${panes()}")
-                mainClock.autoAdvance = true
-                waitForIdle()
+            val seen = everyPassage(app)
+            println("passages, reduced $seen")
+            for ((relation, passage) in seen) {
+                assertTrue(passage.stayed <= 4 * FRAME, "$relation: $passage")
+                assertEquals(1, passage.stops, "$relation: the arriving page does not travel: ${passage.places.distinct()}")
             }
-            val film = app.libraryForTest().movies().first().item.id
-            runOnIdle { app.navigator.open(Destination.Details(film)) }
-            await("details") { onAllNodes(hasText("Play")).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
+    /** N5: nor does the keyboard's panel as its keys change, nor a key as it is pressed; a pressed key is still seen to be. */
+    @Test
+    fun withMotionReducedTheKeyboardDoesNotTravelAndAPressIsStillSeen() {
+        for (reduced in listOf(false, true)) screen(populated(), FakePlatform().apply { accessibility = AccessibilityPreferences(reduceMotion = reduced) }) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.openKeyboard(KeyboardRequest(this, "Name", InputKind.NAME, { "" }, { }, {})) }
+            await("the keyboard") { app.keyboard != null }
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            val key = SemanticsMatcher("the key 1") { it.config.getOrNull(SemanticsProperties.TestTag) == "key:1" }
+            val at = onNode(key).fetchSemanticsNode().boundsInRoot
+            fun look() = onNode(key).captureToImage().toPixelMap().let { it[it.width / 2, 3] }
+            val before = look()
+            onNode(key).performMouseInput { moveTo(center) }
+            mainClock.advanceTimeBy(400)
+            mainClock.autoAdvance = false
+            onNode(key).performMouseInput { press() }
+            repeat(8) { mainClock.advanceTimeByFrame() }
+            val pressed = onNode(key).fetchSemanticsNode().boundsInRoot
+            val lit = look()
+            onNode(key).performMouseInput { release() }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            if (reduced) assertEquals(at, pressed, "it stays where it is") else assertTrue(pressed.width < at.width - 1f, "it sinks: $at, $pressed")
+            assertTrue(lit != before, "and is seen to be pressed (reduced $reduced): $before, $lit")
         }
     }
 
@@ -274,4 +377,9 @@ class PageMotionTest {
     }
 
     private fun AppState.libraryForTest() = library
+
+    private companion object {
+        /** A frame of the test's clock. */
+        const val FRAME = 16L
+    }
 }

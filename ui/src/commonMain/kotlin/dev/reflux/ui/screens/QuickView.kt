@@ -1,6 +1,7 @@
 package dev.reflux.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
@@ -34,6 +36,7 @@ import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.TitlePlaceholder
 import dev.reflux.ui.components.absorbsPointer
+import dev.reflux.ui.components.focusPanel
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.takesFocus
@@ -79,6 +82,8 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                 // surface, and what is behind stays calm rather than smeared.
                 .glass(MaterialRole.ELEVATED, Shapes.large, tint = androidx.compose.ui.graphics.lerp(RefluxColors.surface, RefluxColors.background, 0.35f).copy(alpha = 0.9f), blurScale = 0.4f)
                 .pane("Quick view")
+                // What is behind is not gone to, by any direction; Back, X or a click outside is the way out (B-109).
+                .focusPanel { app.quickView != null }.focusProperties { onExit = { if (app.quickView != null) cancelFocusChange() } }.focusGroup()
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
