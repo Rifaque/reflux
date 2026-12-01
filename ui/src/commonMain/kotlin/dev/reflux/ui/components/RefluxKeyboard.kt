@@ -246,7 +246,9 @@ private fun keySizes(session: KeyboardSession, room: Dp, window: Dp, maxUnit: Dp
         val most = (window * 0.58f - KEY_GAP * (shown.height - 1)) / shown.height
         val height = maxOf(ordinaryHeight, minOf(line + 8.dp, most))
         fun width(text: String) = with(density) { measurer.measure(text, style, maxLines = 1, density = density).size.width.toDp() }
-        val words = shown.keys.map { placed -> Triple(placed, label(session, placed.key), unit * placed.width - KEY_GAP - 2.dp) }
+        // On either page, so that going to the other moves nothing.
+        val pages = if (session.mode == KeyboardMode.CONTROLLER) KeyboardPage.entries.map { dev.reflux.ui.state.KeyboardLayouts.controller(session.kind, it) } else listOf(shown)
+        val words = pages.flatMap { it.keys }.distinct().map { placed -> Triple(placed, label(session, placed.key), unit * placed.width - KEY_GAP - 2.dp) }
             .filter { (placed, text) -> text.isNotEmpty() && placed.key != KeyboardKey.Space && placed.key != KeyboardKey.Erase }
             .map { (placed, text, has) -> Triple(placed, width(text), has) }
         val fits = buttons != null && words.all { (placed, needs, has) ->

@@ -78,7 +78,7 @@ class KeyboardLargeTextTest {
         }
     }
 
-    private fun DesktopComposeUiTest.settle() { mainClock.advanceTimeBy(1_200); waitForIdle() }
+    private fun DesktopComposeUiTest.settle() { mainClock.advanceTimeBy(700); waitForIdle() }
 
     private fun DesktopComposeUiTest.search(app: AppState) {
         awaitText("Recently Added")

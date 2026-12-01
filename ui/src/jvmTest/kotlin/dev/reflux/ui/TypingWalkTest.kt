@@ -155,7 +155,8 @@ class TypingWalkTest {
     fun aPinByEachInput() {
         for (input in listOf("controller", "mouse", "touch", "keyboard")) {
             val world = populated()
-            val platform = FakePlatform()
+            // With a desk's keyboard, which a mouse takes over to (V5); a finger's screen has none.
+            val platform = FakePlatform(deskKeyboard = input == "controller")
             val sam = world.library.createProfile("Sam")
             world.library.setPin(sam, "2580", platform.pinKey!!)
             screen(world, platform, width = if (input == "touch") 412 else 1440, height = if (input == "touch") 915 else 900) { app ->
@@ -177,9 +178,15 @@ class TypingWalkTest {
                         // The mouse takes over: no key moves from under it (V5).
                         val before = onNode(hasTestTag("key:5")).fetchSemanticsNode().boundsInRoot
                         runOnIdle { app.onSignal(InputSignal.PointerMove(80f, 0f)) }
-                        mainClock.advanceTimeBy(800)
+                        await("the mouse's hand") { app.input.modality == dev.reflux.core.input.InputModality.POINTER }
+                        mainClock.advanceTimeBy(1_600)
+                        Thread.sleep(700)
+                        mainClock.advanceTimeBy(1_600)
                         waitForIdle()
                         assertEquals(before, onNode(hasTestTag("key:5")).fetchSemanticsNode().boundsInRoot, "the pad stays where it is")
+                        runOnIdle { app.onSignal(InputSignal.GamepadButtonPress(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX)) }
+                        mainClock.advanceTimeBy(800)
+                        waitForIdle()
                         // A wrong one, refused and cleared; erased by X; then the right one.
                         for (c in "2589") choose(app, letter(c))
                         press(app, GamepadButton.START)
