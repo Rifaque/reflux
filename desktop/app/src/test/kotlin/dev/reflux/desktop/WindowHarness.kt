@@ -171,6 +171,23 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
         error("\"$text\" stayed out of view after $MAX_WHEEL_TURNS turns of the wheel. ${ui { matches(text, exact) }}")
     }
 
+    /**
+     * Turns the wheel down the page until [text] is on it: what a lazy page has further down is not there to be found until it
+     * is scrolled towards, and how far down that is, is the display's height (B-114).
+     */
+    fun scrollTo(text: String) {
+        repeat(MAX_WHEEL_TURNS) {
+            if (ui { locate(text, exact = true) != null || outOfView(text, exact = true) != null }) return
+            ui {
+                val pane = content(window)
+                val scale = window.graphicsConfiguration.defaultTransform.scaleX.toFloat()
+                mouse(window, MouseEvent.MOUSE_WHEEL, pane.width * scale / 2, pane.height * scale / 2, wheel = 2)
+            }
+            Thread.sleep(150)
+        }
+        error("\"$text\" is nowhere down the page. On screen: ${ui { texts() }.take(40)}")
+    }
+
     /** Everything on screen that says something. Must run on the UI thread. */
     fun texts(): List<String> = surfaces().flatMap { (_, owners) ->
         owners.flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }.flatMap { node ->

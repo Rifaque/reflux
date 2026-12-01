@@ -34,9 +34,33 @@ class PlayerChromeResizeTest {
     /** The pause button's height on screen in pixels: it is the one control whose size is a tier's own. */
     private fun pauseHeight(): Float = shell.boundsOf("Pause").height
 
+    /**
+     * The window at [width] x [height], or as near as the display lets it (B-114: a desktop keeps a window within its display,
+     * and on one of 1280 x 800 there is no larger). Nothing else may make it another size.
+     */
     private fun resize(width: Int, height: Int) {
+        val room = shell.ui { shell.window.graphicsConfiguration.bounds }
         shell.ui { shell.window.setSize(width, height) }
-        shell.await("the window to be $width x $height") { shell.window.width == width && shell.window.height == height }
+        if (width <= room.width && height <= room.height) {
+            shell.await("the window to be $width x $height") { shell.window.width == width && shell.window.height == height }
+            return
+        }
+        // Asked for more than there is: either the desktop allows it, or the window settles within the display.
+        var last = shell.ui { shell.window.size }
+        var since = System.currentTimeMillis()
+        shell.await("the window to settle") {
+            val now = shell.window.size
+            if (now != last) { last = now; since = System.currentTimeMillis() }
+            now.width == width && now.height == height || System.currentTimeMillis() - since > 1_500
+        }
+        assertTrue(last.width == width || last.width >= room.width * 0.8, "the window is as wide as the display lets it: $last of $room")
+    }
+
+    /** The pause button's height, in dp, where the controls are the size they are now: each tier has its own. */
+    private fun expectedNow(): Float {
+        val size = assertNotNull(shell.controlsSize())
+        val spec = dev.reflux.design.PlayerChrome.spec(dev.reflux.design.PlayerChrome.tier(size.width.toFloat(), size.height.toFloat(), true, true))
+        return spec.playButtonDp
     }
 
     /**
@@ -146,12 +170,21 @@ class PlayerChromeResizeTest {
             for ((size, expected) in steps) {
                 val (w, h) = size
                 val measured = controlsAt(w, h)
-                note("resize: ${w}x${h} dp, the pause button is ${"%.0f".format(measured)} dp (expected $expected)")
+                val at = assertNotNull(shell.controlsSize())
+                // Where the display lets the window be that large, its tier is what it is known to be; within a smaller one, the
+                // tier of the size it is.
+                val whole = at.width >= w - 40 && at.height >= h - 40
+                val due = if (whole) expected else expectedNow()
+                note("resize: ${w}x${h} dp asked, ${at.width}x${at.height} had, the pause button is ${"%.0f".format(measured)} dp (expected $due)")
                 seen += measured
-                assertEquals(expected, measured, 2f, "the controls at ${w}x${h} dp")
+                assertEquals(due, measured, 2f, "the controls at ${at.width}x${at.height} dp")
+                if (whole) assertEquals(expected, expectedNow(), "the tier of ${at.width}x${at.height} dp")
                 assertSame(engine, shell.ui { shell.app.playback }, "the same session across the resize")
                 assertTrue(shell.ui { shell.app.playback?.state?.value?.status } == PlayerStatus.PLAYING, "playback goes on")
             }
+            val room = shell.ui { shell.window.graphicsConfiguration.bounds }
+            val tiers = if (room.width >= 1800 + 14 && room.height >= 1000 + 37) 3 else 2
+            assertTrue(seen.distinct().size >= tiers, "at least $tiers tiers were seen on a display of ${room.width}x${room.height}: $seen")
             // A drag is not a jump: dozens of small resizes a second, with nothing waited for between them.
             fun drag(fromW: Int, toW: Int, fromH: Int, toH: Int, steps: Int = 60) {
                 for (i in 0..steps) {
@@ -168,8 +201,11 @@ class PlayerChromeResizeTest {
             shell.hoverSurface(0.5f, 0.5f)
             shell.awaitShown("Pause")
             Thread.sleep(400)
-            note("drag up: the pause button is ${"%.0f".format(pauseHeight() / scale)} dp (expected 68)")
-            assertEquals(68f, pauseHeight() / scale, 2f, "after dragging up to 1800x1000 dp")
+            note("drag up: the pause button is ${"%.0f".format(pauseHeight() / scale)} dp (expected ${expectedNow()})")
+            val up = assertNotNull(shell.controlsSize())
+            val holds = shell.ui { shell.window.graphicsConfiguration.bounds }.let { it.width >= 1800 + 14 && it.height >= 1000 + 37 }
+            if (holds || up.width >= 1760 && up.height >= 960) assertEquals(68f, expectedNow(), "the display holds 1800x1000 dp, and the window is $up")
+            assertEquals(expectedNow(), pauseHeight() / scale, 2f, "after dragging up towards 1800x1000 dp, to ${shell.controlsSize()}")
             drag(1800, 1000, 1000, 640)
             shell.hoverSurface(0.5f, 0.55f)
             shell.awaitShown("Pause")
