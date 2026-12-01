@@ -97,6 +97,8 @@ class GroupBWalkOnDeviceTest {
         val out = ArrayList<AccessibilityNodeInfo>()
         fun walk(node: AccessibilityNodeInfo?) {
             if (node == null) return
+            // Before Android 14 the cache cannot be cleared: each is read again instead (Fire OS 8 is Android 11).
+            if (fresh && android.os.Build.VERSION.SDK_INT < 34 && !node.refresh()) return
             out += node
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
@@ -116,7 +118,9 @@ class GroupBWalkOnDeviceTest {
     }
 
     private fun press(hand: Hand, keyCode: Int, settle: Long = 600) {
-        instrumentation.uiAutomation.executeShellCommand("input ${hand.source}keyevent $keyCode").close()
+        // Until the command has ended, which is when the key has been sent: on a television stick that alone is the best part of a second.
+        instrumentation.uiAutomation.executeShellCommand("input ${hand.source}keyevent $keyCode")
+            .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { out -> out.readBytes() } }
         Thread.sleep(settle)
     }
 
@@ -468,7 +472,9 @@ class GroupBWalkOnDeviceTest {
         while ((focused() == null || inNavigation()) && steps++ < 4) pad(KeyEvent.KEYCODE_DPAD_RIGHT, 900)
         assertTrue(focused() != null && !inNavigation(), "focus is in the page before Start: ${where()}")
         android.util.Log.i("GROUPB", "b2009 before: ${where()} after $steps right")
-        val sidebar = !television && context.resources.configuration.screenWidthDp >= 1100
+        // What Reflux says it has: a tablet of 1164 dp, as the Pad 7, has the rail.
+        val sidebar = AppState::class.java.methods.first { it.name.startsWith("getNavigationCollapsible") }.invoke(app) as Boolean
+        android.util.Log.i("GROUPB", "b2009 at ${context.resources.configuration.screenWidthDp} dp: ${if (sidebar) "a sidebar" else "no sidebar"}")
         if (sidebar) {
             val was = app.navigationCollapsed
             // What has focus, told by the platform's own identity for it; its place changes with the page's width.
@@ -481,7 +487,8 @@ class GroupBWalkOnDeviceTest {
                 assertEquals(Destination.Home, app.navigator.current)
                 if (n < 2) shot("b2009-$n")
             }
-            repeat(7) { pad(KeyEvent.KEYCODE_BUTTON_START, 40) }
+            // Faster than the sidebar moves, so not waited for.
+            repeat(7) { instrumentation.uiAutomation.executeShellCommand("input ${Hand.CONTROLLER.source}keyevent ${KeyEvent.KEYCODE_BUTTON_START}").close(); Thread.sleep(40) }
             until("the last of seven quick presses", 6_000) { app.navigationCollapsed != was }
             pad(KeyEvent.KEYCODE_BUTTON_START, 900)
             assertEquals(was, app.navigationCollapsed)
