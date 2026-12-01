@@ -129,7 +129,15 @@ class CapabilitiesWindowTest {
         val current = shell.ui { shell.window.graphicsConfiguration.device }
         val other = screens.first { it != current }
         val home = shell.ui { shell.window.location }
-        shell.ui { other.defaultConfiguration.bounds.let { shell.window.setLocation(it.x + 50, it.y + 50) } }
+        // What does not fit on it is kept off the screen it came from: a window is on the screen that most of it is on (B-118).
+        val from = current.defaultConfiguration.bounds
+        shell.ui {
+            other.defaultConfiguration.bounds.let {
+                val x = if (it.x < from.x) minOf(it.x + 50, it.x + it.width - shell.window.width) else it.x + 50
+                val y = if (it.y < from.y) minOf(it.y + 50, it.y + it.height - shell.window.height) else it.y + 50
+                shell.window.setLocation(x, y)
+            }
+        }
         shell.await("the other screen's display to be read") {
             environment.capabilities.currentDisplay.width == other.displayMode.width && environment.capabilities.currentDisplay.height == other.displayMode.height
         }
