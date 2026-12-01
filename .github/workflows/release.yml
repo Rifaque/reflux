@@ -1,6 +1,6 @@
 name: Release
 
-# Two modes (docs/release/RELEASE.md, "Release system"):
+# Modes (docs/release/RELEASE.md, "Release system"):
 #
 # - Rehearsal, on every push: the release built from the pushed commit exactly as a release is (Reflux's Windows libmpv
 #   from source, the Android APK and bundle, the Windows and Linux archives, the libmpv source bundle, SHA256SUMS, the
@@ -12,24 +12,40 @@ name: Release
 #   verified, and attested, and reach the stores as this run's artifacts, never the public release), which a separate
 #   job downloads and verifies on another operating system. Publishing the draft, and uploading to the stores, are
 #   people's decisions, made after the release checklist.
+# - Candidate, run by hand on beta-3 or main with `candidate`: the release build of that branch's head, signed with the
+#   upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
+#   is tagged, drafted or published.
+# - Promotion, run by hand with a tag and `candidate_run`: that candidate's own files, not a new build, once the tag is on
+#   the commit they were built from: every check again, then the same draft and independent verification as a release.
 on:
   push:
   workflow_dispatch:
     inputs:
       tag:
-        description: "The release tag to build, v<version> (it must exist and match reflux.version)"
-        required: true
+        description: "The release tag, v<version> (it must exist and match reflux.version)"
+        required: false
+        default: ""
+      candidate:
+        description: "Build this branch's head as a release candidate: signed and attested, not tagged, not drafted"
+        type: boolean
+        default: false
+      candidate_run:
+        description: "With a tag: the run whose candidate is promoted (its files are used, nothing is built again)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  # Apart by event: a push cancels an earlier rehearsal, never a candidate.
+  group: release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   libmpv:
     name: Windows libmpv from source
+    if: ${{ !inputs.candidate_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -76,6 +92,7 @@ jobs:
 
   linux:
     name: Linux archive
+    if: ${{ !inputs.candidate_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -95,14 +112,14 @@ jobs:
       # A release carries Trakt's production Client ID (DECISIONS.md, "Trakt is the metadata provider"): a repository
       # variable, not a secret (it identifies the application), never printed. A rehearsal builds without one.
       - name: The metadata provider's Client ID is set (release)
-        if: inputs.tag != ''
+        if: inputs.tag != '' || inputs.candidate
         env:
           REFLUX_TRAKT_CLIENT_ID: ${{ vars.REFLUX_TRAKT_CLIENT_ID }}
         run: |
           [ -n "${REFLUX_TRAKT_CLIENT_ID// /}" ] || { echo "::error::a release needs the repository variable REFLUX_TRAKT_CLIENT_ID (Trakt's production Client ID; docs/release/RELEASE.md, \"Metadata provider\")"; exit 1; }
       - run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive -Preflux.android=false
         env:
-          REFLUX_TRAKT_CLIENT_ID: ${{ inputs.tag != '' && vars.REFLUX_TRAKT_CLIENT_ID || '' }}
+          REFLUX_TRAKT_CLIENT_ID: ${{ (inputs.tag != '' || inputs.candidate) && vars.REFLUX_TRAKT_CLIENT_ID || '' }}
       - run: |
           mkdir out
           for f in desktop/app/build/release/*.tar.gz; do cp "$f" out/; cp build/release/release-info.json "out/$(basename "$f").release-info.json"; done
@@ -110,12 +127,12 @@ jobs:
       # A rehearsal attests the archive where it was built and checks the attestation here; a release attests it with
       # the rest of the release.
       - name: Build provenance (rehearsal)
-        if: inputs.tag == ''
+        if: inputs.tag == '' && !inputs.candidate
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.tar.gz
       - name: Verify the provenance (rehearsal)
-        if: inputs.tag == ''
+        if: inputs.tag == '' && !inputs.candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -123,7 +140,7 @@ jobs:
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA"
           done
-      - if: inputs.tag != ''
+      - if: inputs.tag != '' || inputs.candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
@@ -149,7 +166,7 @@ jobs:
           java-version: 21
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - if: inputs.tag != ''
+      - if: inputs.tag != '' || inputs.candidate
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: linux
@@ -173,10 +190,24 @@ jobs:
           # On main, or on its own hotfix branch (docs/release/VERSIONING.md, "Hotfixes": hotfix/<version>).
           git merge-base --is-ancestor HEAD origin/main || git merge-base --is-ancestor HEAD "origin/hotfix/$version" 2>/dev/null \
             || { echo "$TAG is neither on main nor on hotfix/$version"; exit 1; }
+      # A candidate is the version's, not Unreleased's, and is never built twice: no tag of it may exist yet.
+      - name: The candidate is a version not yet released
+        if: inputs.candidate
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.candidate_run }}
+        run: |
+          test -z "$TAG$RUN" || { echo "a candidate is built without a tag"; exit 1; }
+          case "$GITHUB_REF" in refs/heads/beta-3|refs/heads/main) ;; *) echo "a candidate is built from beta-3 or main, not $GITHUB_REF"; exit 1;; esac
+          version=$(sed -n 's/^reflux.version=//p' gradle.properties)
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then echo "v$version exists already"; exit 1; fi
+          test ! -e "release/published/$version.json" || { echo "$version is published already"; exit 1; }
+          grep -q "^## $version " CHANGELOG.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
       # A release: the upload key lives only in GitHub's encrypted secrets (docs/release/RELEASE.md, "Signing"); it is written
       # to the runner's temporary folder, passed to the build as REFLUX_SIGNING_* through a file, and never printed.
       - name: Build, sign, checksum, and describe (release)
-        if: inputs.tag != ''
+        if: inputs.tag != '' || inputs.candidate
         shell: bash
         env:
           # Trakt's production Client ID (a variable, not a secret); release.py refuses a release without it.
@@ -193,12 +224,13 @@ jobs:
           printf '%s' "$UPLOAD_KEY" | base64 -d > "$key"
           printf 'REFLUX_SIGNING_STORE_FILE=%s\nREFLUX_SIGNING_STORE_PASSWORD=%s\nREFLUX_SIGNING_KEY_ALIAS=%s\nREFLUX_SIGNING_KEY_PASSWORD=%s\n' \
             "$key" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$RUNNER_TEMP/signing.env"
-          python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out --tag "$TAG" --add build/linux/*.tar.gz
+          if [ -n "$TAG" ]; then as=(--tag "$TAG"); else as=(--candidate); fi
+          python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}" --add build/linux/*.tar.gz
           rm -f "$key" "$RUNNER_TEMP/signing.env"
       # A rehearsal: a throwaway key made here (tools/release/make-dry-run-key.py, its certificate "Reflux internal dry
       # run (not for distribution)"), never the upload key, and no secret of any kind.
       - name: Build, sign with a throwaway key, checksum, and describe (rehearsal)
-        if: inputs.tag == ''
+        if: inputs.tag == '' && !inputs.candidate
         shell: bash
         run: |
           python -I tools/release/make-dry-run-key.py
@@ -212,7 +244,7 @@ jobs:
       - name: The public release's files, release notes, and store text
         shell: bash
         env:
-          ALLOW_UNRELEASED: ${{ inputs.tag == '' && '--allow-unreleased' || '' }}
+          ALLOW_UNRELEASED: ${{ inputs.tag == '' && !inputs.candidate && '--allow-unreleased' || '' }}
         run: |
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
           python -I tools/release/release.py stage-public out --out public
@@ -232,7 +264,7 @@ jobs:
             out/*.tar.xz
       # A release also carries the Linux archive built in the job above.
       - name: Build provenance for the Linux archive (release)
-        if: inputs.tag != ''
+        if: inputs.tag != '' || inputs.candidate
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: out/*.tar.gz
@@ -250,15 +282,85 @@ jobs:
           { echo "### Attested artifacts ($sha)"; echo '```'; cat out/SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       # The store files (APK, AAB) are in this artifact, which is how they reach the stores: kept 14 days, not the
       # default 90, and never attached to the GitHub release.
-      - if: inputs.tag != ''
+      - if: inputs.tag != '' || inputs.candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: out/
           retention-days: 14
           if-no-files-found: error
-      - if: inputs.tag != ''
+      - if: inputs.tag != '' || inputs.candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: notes/
+          retention-days: 14
+          if-no-files-found: error
+
+  promote:
+    name: Promote a candidate
+    if: inputs.tag != '' && inputs.candidate_run != '' && !inputs.candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read        # the candidate's run and its artifacts
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      # The tag is what a release's is (above), and the candidate's run is this workflow's own, by hand, green, of the
+      # very commit the tag is on.
+      - name: The tag and the candidate are the same commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.candidate_run }}
+        run: |
+          version=$(sed -n 's/^reflux.version=//p' gradle.properties)
+          test "v$version" = "$TAG" || { echo "tag $TAG is not v$version"; exit 1; }
+          test "$(git cat-file -t "refs/tags/$TAG")" = tag || { echo "tag $TAG is not an annotated tag"; exit 1; }
+          sha=$(git rev-parse HEAD)
+          git merge-base --is-ancestor HEAD origin/main || { echo "$TAG is not on main"; exit 1; }
+          case "$RUN" in ""|*[!0-9]*) echo "not a run: $RUN"; exit 1;; esac
+          said=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[(.path | split("@")[0]), .event, .status, .conclusion, .head_sha] | join(" ")')
+          test "$said" = ".github/workflows/release.yml workflow_dispatch completed success $sha" || { echo "run $RUN is not a candidate of $sha: $said"; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: out
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: notes
+          run-id: ${{ inputs.candidate_run }}
+          github-token: ${{ github.token }}
+      - name: Every file is the one that was built, checked and attested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFLUX_EXPECTED_SIGNER_SHA256: ${{ vars.REFLUX_UPLOAD_CERT_SHA256 }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          test "$(jq -r .commit out/manifest.json)" = "$sha"
+          python3 -I tools/release/release.py verify out
+          for name in $(jq -r '.artifacts[].name' out/manifest.json); do
+            gh attestation verify "out/$name" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$sha"
+          done
+          python3 -I tools/release/release.py notes --version "$(jq -r .version out/manifest.json)" --out-notes notes.md --out-store store.txt
+          cmp notes.md notes/notes.md && cmp store.txt notes/store-whats-new.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-notes
           path: notes/
@@ -267,8 +369,8 @@ jobs:
 
   draft:
     name: Draft the GitHub release
-    if: inputs.tag != ''
-    needs: release
+    if: ${{ !cancelled() && inputs.tag != '' && (needs.release.result == 'success' || needs.promote.result == 'success') }}
+    needs: [release, promote]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -300,7 +402,7 @@ jobs:
 
   verify:
     name: Verify the draft independently
-    if: inputs.tag != ''
+    if: ${{ !cancelled() && inputs.tag != '' && needs.draft.result == 'success' }}
     needs: draft
     runs-on: ubuntu-24.04
     timeout-minutes: 20
