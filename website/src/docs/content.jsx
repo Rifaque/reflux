@@ -3,14 +3,15 @@
 // (docs/verification/VERIFICATION.md). Linux package names were read from each distribution's own repositories on 2026-11-19.
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import { desktopFile } from '../availability.js'
+import { desktopFile, installerFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
-import { beta2Out } from '../released.js'
+import { beta3Out } from '../released.js'
 
 const latest = release.latest
 const version = latest?.version ?? release.version
 const windowsFile = desktopFile(latest, 'windows')
 const linuxFile = desktopFile(latest, 'linux')
+const setupFile = installerFile(latest)
 const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
@@ -65,13 +66,20 @@ export const DOC_BODIES = {
       <h2>What you need</h2>
       <ul className="plain">
         <li>Windows 10 or 11, 64-bit (x64). Reflux is tested on Windows 11.</li>
-        <li>About {windowsFile ? megabytes(windowsFile.size) : '100 MB'} for the download, and room for your library's pictures.</li>
-        <li>Nothing else: the zip carries the playback engine and its own Java runtime.</li>
+        <li>About {setupFile ? megabytes(setupFile.size) : windowsFile ? megabytes(windowsFile.size) : '100 MB'} for the download, and room for your library's pictures.</li>
+        <li>Nothing else: Reflux carries the playback engine and its own Java runtime.</li>
       </ul>
       <h2>Install</h2>
+      {setupFile && (
+        <ol className="plain numbered">
+          <li>Download <code>{setupFile.name}</code> from <Link to="/download">Download</Link> and <Link to="/docs/install/verify">check its SHA-256</Link>.</li>
+          <li>Open it and follow its steps, then open Reflux from the Start menu.</li>
+        </ol>
+      )}
+      {setupFile && <p>If you would rather not install anything, the zip is the same Reflux in a folder:</p>}
       <ol className="plain numbered">
         <li>Download <code>{windowsName}</code> from <Link to="/download">Download</Link> and <Link to="/docs/install/verify">check its SHA-256</Link>.</li>
-        <li>Extract it to a folder you will keep, for example <code>Documents\Reflux</code>. There is no installer: the folder is Reflux.</li>
+        <li>Extract it to a folder you will keep, for example <code>Documents\Reflux</code>. {setupFile ? 'The folder is Reflux.' : 'There is no installer: the folder is Reflux.'}</li>
         <li>Open <code>Reflux.exe</code> in it. For a shortcut, right-click <code>Reflux.exe</code> and choose Send to → Desktop (create shortcut); on Windows 11 it is under Show more options.</li>
       </ol>
       <h2>“Windows protected your PC”</h2>
@@ -80,9 +88,9 @@ export const DOC_BODIES = {
         <p>Keep SmartScreen and your other Windows protections on. Where Smart App Control is on, Windows does not run unsigned apps it does not know, and this build will not open there; Reflux will never ask you to turn it off. Signed builds are planned.</p>
       </Note>
       <h2>Update</h2>
-      <p>Reflux does not update itself. When a new build is announced on <Link to="/releases">Releases</Link>, extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
+      <p>Reflux does not update itself. When a new build is announced on <Link to="/releases">Releases</Link>, {setupFile ? 'run its installer; or, with the zip, ' : ''}extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
       <h2>Remove</h2>
-      <p>Delete the folder. To remove your library too, delete <code>%LOCALAPPDATA%\Reflux</code>, and in Windows Credential Manager the entries named “Reflux” (your server sign-ins).</p>
+      <p>{setupFile ? 'Uninstall Reflux in Windows Settings, under Installed apps; with the zip, delete the folder.' : 'Delete the folder.'} To remove your library too, delete <code>%LOCALAPPDATA%\Reflux</code>, and in Windows Credential Manager the entries named “Reflux” (your server sign-ins).</p>
       <h2>If something is wrong</h2>
       <ul className="plain">
         <li><strong>Two “Reflux” entries in Task Manager</strong> while Reflux runs are expected: a small launcher and Reflux itself. Both end within a second of closing the window. If one stays after closing, please tell <Link to="/support">Support</Link> whether something was playing.</li>
@@ -161,6 +169,8 @@ export const DOC_BODIES = {
           },
         ]}
       />
+      {beta3Out && <h2>In your applications menu</h2>}
+      {beta3Out && <p>Reflux adds itself to your applications menu, with its icon, when it starts; an entry you have made or changed is left alone, and one you remove is not put back. <code>bin/install-desktop-entry</code> in its folder adds it by hand, and takes it away with <code>--remove</code>.</p>}
       <h2>Update</h2>
       <p>Reflux does not update itself. Extract the newer archive next to the old one, run it, then delete the old folder. Your library is kept in <code>~/.local/share/reflux</code>.</p>
       <h2>Remove</h2>
@@ -170,10 +180,6 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>If something is wrong</h2>
       <ul className="plain">
         <li><strong>“Playback needs libmpv”</strong>: install the package for your distribution above, then restart Reflux.</li>
-        <li><strong>Playback never starts, and the log says libmpv “could not be initialized”</strong>, in Reflux {version}: libmpv refuses to start unless the system's numeric format is plain C, which most desktops' (en_US.UTF-8, de_DE.UTF-8, and others) are not. Start Reflux with the numeric format set to C; your language and other formats are unchanged. Reflux sets this itself from the next build.</li>
-      </ul>
-      <Code>{`LC_NUMERIC=C ~/Applications/${linuxFolder}/bin/Reflux`}</Code>
-      <ul className="plain">
         <li><strong>Problems are written to</strong> <code>~/.local/share/reflux/reflux.log</code>; a support report (Settings → About Reflux) gathers what is useful, with your private details removed.</li>
       </ul>
     </>
@@ -215,7 +221,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
         <li>On the TV, open Google Play, find Reflux, and install it. It updates through Google Play.</li>
       </ol>
       <h2>Finding your way with the remote</h2>
-      <p>Press Left to reach the navigation rail, Back to go back a step, and Select to choose. Your Continue Watching and next episodes also appear in the home screen's Watch Next row. When several profiles share the TV, Reflux asks who is watching when it starts.</p>
+      <p>Press Left to reach the navigation rail, Back to go back a step, and Select to choose. Your Continue Watching and next episodes also appear in the home screen's Watch Next row. When several profiles share the TV, Reflux opens the one used last; Settings has Switch profile.</p>
       <h2>If something is wrong</h2>
       <ul className="plain">
         <li><strong>A folder's posters do not show</strong> on Android 13 and later: Reflux may read your videos but not the images beside them. Server titles show the server's artwork.</li>
@@ -250,8 +256,8 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>Put the file and SHA256SUMS in one folder, then:</p>
       <Code>sha256sum -c --ignore-missing SHA256SUMS</Code>
       <h2>Windows</h2>
-      <p>In PowerShell, in the folder with the zip, then compare the hash it prints with the zip's line in SHA256SUMS:</p>
-      <Code>{`Get-FileHash .\\${windowsName} -Algorithm SHA256`}</Code>
+      <p>In PowerShell, in the folder with the {setupFile ? 'download' : 'zip'}, then compare the hash it prints with the file's line in SHA256SUMS:</p>
+      <Code>{`Get-FileHash .\\${setupFile?.name ?? windowsName} -Algorithm SHA256`}</Code>
       <h2>The build attestation</h2>
       <p>For a stronger check, GitHub's command-line tool verifies that Reflux's release workflow built exactly this file from the commit it names:</p>
       <Code>{`gh attestation verify ${linuxName} -R Rifaque/reflux --signer-workflow Rifaque/reflux/.github/workflows/release.yml`}</Code>
@@ -309,14 +315,9 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>A profile for each person</h2>
       <p>Each profile keeps its own watch history, favourites, collections, chosen versions, and preferences, and its own Jellyfin and Plex accounts: one person's history is never shown to another. Folders and shares are shared by everyone on the device. Add a profile from the profile entry (on a phone, the button at the top right).</p>
       <h2>Who is watching</h2>
-      {beta2Out
-        ? <p>With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has <strong>Switch profile</strong> and <strong>Log out</strong> (logging out keeps everything the profile has and asks for its PIN again).</p>
-        : <>
-          <p>With one profile, Reflux never asks. With several, a TV asks who is watching each time it starts; a phone or a computer opens the profile it had.</p>
-          <Note kind="tip"><p>In development for the next beta, not in 0.9.0-beta.1: every device, a TV included, opens the profile used last, and Settings gains Switch profile and Log out. See <Link to="/releases">Releases</Link>.</p></Note>
-        </>}
+      <p>With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has <strong>Switch profile</strong> and <strong>Log out</strong> (logging out keeps everything the profile has and asks for its PIN again).</p>
       <h2>A PIN</h2>
-      <p>A profile can have a four-digit PIN, asked before it opens. Wrong entries make it wait, longer each time. A PIN keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be recovered: <strong>Forgot PIN</strong> {beta2Out ? 'lets you keep the profile without its PIN or start it over (erasing what it kept on this device); on Android your device’s own screen lock can remove it.' : 'starts that profile over, erasing what it kept on this device.'}</p>
+      <p>A profile can have a four-digit PIN, asked before it opens. Wrong entries make it wait, longer each time. A PIN keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be recovered: <strong>Forgot PIN</strong> lets you keep the profile without its PIN or start it over (erasing what it kept on this device); on Android your device’s own screen lock can remove it.</p>
     </>
   ),
 

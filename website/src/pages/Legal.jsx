@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import showcase from '../showcase.json'
-import { Out, Publisher } from '../components.jsx'
+import { Out, PageHead, Publisher } from '../components.jsx'
 
 const Review = () => (
   <p className="quiet review">This page describes Reflux as it is built today. Its wording has not yet had legal review, which is due before Reflux 1.0 (Reflux is in beta: given to testers since 17 November 2026).</p>
@@ -14,7 +14,7 @@ const Review = () => (
 export function Privacy() {
   return (
     <article className="page legal">
-      <h1>Privacy</h1>
+      <PageHead title="Privacy" />
       <Review />
       <h2>In short</h2>
       <p>Reflux has no account, no analytics, no advertising, and no tracking. It sends nothing to RSX Develops, its maker, which runs no server for it. What it knows about your media stays on your device, apart from what is listed below: the requests to the servers and shares you add, and, while "Online metadata & artwork" is on (as it is unless you turn it off), the titles of your films and shows, looked up on Trakt.</p>
@@ -58,7 +58,7 @@ export function Privacy() {
 export function License() {
   return (
     <article className="page legal">
-      <h1>License</h1>
+      <PageHead title="License" />
       <p className="lead">Reflux is free and open-source software, made and published by RSX Develops, under the GNU General Public License, version 3 or later (GPL-3.0-or-later).</p>
       <Publisher className="publisher publisher-terms" />
       <h2>What you may do</h2>
@@ -78,7 +78,7 @@ export function License() {
 export function Notices() {
   return (
     <article className="page legal">
-      <h1>Third-party notices</h1>
+      <PageHead title="Third-party notices" />
       <p className="lead">Reflux is built with the software below, each under its own license. Every build lists these with their full license texts in the app, under About Reflux; the texts are also in the legal folder of <a href="https://github.com/Rifaque/reflux" rel="noopener noreferrer">Reflux's source repository</a>.</p>
       <table>
         <thead><tr><th scope="col">Component</th><th scope="col">License</th><th scope="col">In</th></tr></thead>
@@ -120,7 +120,7 @@ export function Notices() {
 export function Security() {
   return (
     <article className="page legal">
-      <h1>Security</h1>
+      <PageHead title="Security" />
       <h2>Reporting a problem</h2>
       <p>Report security problems privately through <a href="https://github.com/Rifaque/reflux/security/advisories/new" rel="noopener noreferrer">GitHub's private vulnerability reporting</a> for Reflux, not in a public issue. Please include what is affected and how to reproduce it.</p>
       <h2>Verifying a download</h2>

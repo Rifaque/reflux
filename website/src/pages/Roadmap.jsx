@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PageHead } from '../components.jsx'
 import { MarkMotion } from '../motion.jsx'
-import { STAGES, STATUS } from '../roadmap.js'
-import { beta2Out } from '../released.js'
+import release from '../generated/release.json'
+import { STATUS, stagesFor } from '../roadmap.js'
 
+const STAGES = stagesFor(release.published)
 const CURRENT = STAGES.findIndex((s) => s.status === 'current')
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -40,14 +41,14 @@ function Stage({ stage, index }) {
   return (
     <li id={stage.id} className={`stage stage-${stage.status}`} data-reveal>
       <span className="stage-node" aria-hidden="true" />
+      <p className="stage-version">{stage.version}</p>
       <div className="stage-card">
         <p className="stage-meta">
-          <span className="stage-version">{stage.version}</span>
           <span className={`chip chip-${stage.status}`}>{status.label}</span>
           {index === CURRENT && <span className="you-are-here">You are here</span>}
         </p>
         <h2>{stage.theme}</h2>
-        <p className="stage-summary">{beta2Out && stage.summaryOut ? stage.summaryOut : stage.summary}</p>
+        <p className="stage-summary">{stage.summary}</p>
         <ul className="stage-items">{stage.items.map((item) => <li key={item}>{item}</li>)}</ul>
       </div>
     </li>
@@ -106,7 +107,7 @@ function Reel({ open, onClose }) {
         <button type="button" className="reel-play" onClick={() => { if (at >= last) setAt(0); setPlaying((p) => !p) }} aria-label={playing ? 'Pause' : 'Play through the versions'}>
           <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span>
         </button>
-        <div className="reel-track-wrap">
+        <div className="reel-track-wrap" data-last={last}>
           {hover !== null && (
             <div className="reel-preview" data-pos={hover} aria-hidden="true">
               <span className="reel-preview-version">{stage.version}</span>
@@ -156,7 +157,7 @@ export default function Roadmap() {
   useEffect(() => setReady(true), [])
   return (
     <article className="page roadmap-page">
-      <PageHead eyebrow="Roadmap" title="Where Reflux is going.">
+      <PageHead kicker="Roadmap" title="Where Reflux is going." light="elephants">
         <p>What Reflux already does, what is being finished now, and what comes after 1.0. Later versions are plans, and the furthest ones are directions we are exploring: none of it is a promise of a date.</p>
       </PageHead>
 
@@ -164,7 +165,7 @@ export default function Roadmap() {
         {Object.entries(STATUS).map(([k, s]) => <li key={k}><span className={`chip chip-${k}`}>{s.label}</span> <span className="quiet small">{s.note}</span></li>)}
       </ul>
 
-      <ol className="stages" ref={progress} data-current={CURRENT}>
+      <ol className="stages" ref={progress} data-current={CURRENT} data-count={STAGES.length}>
         {STAGES.map((stage, i) => <Stage key={stage.id} stage={stage} index={i} />)}
       </ol>
 

@@ -4,6 +4,6 @@
 import release from './generated/release.json'
 import { releasedIn } from '../scripts/release-lib.mjs'
 
-/** Beta 2's features are named as coming until a Beta 2 (or later) build is published. */
-export const BETA2 = '0.9.0-beta.2'
-export const beta2Out = releasedIn(release.published, BETA2)
+/** Nothing about Beta 3 is on the site until its record is (or a later one): adding the record switches it on. */
+export const BETA3 = '0.9.0-beta.3'
+export const beta3Out = releasedIn(release.published, BETA3)

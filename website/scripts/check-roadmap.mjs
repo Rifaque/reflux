@@ -4,12 +4,15 @@
 // returns; with reduced motion it works the same; the page logs no error and no CSP violation.
 //   node scripts/check-roadmap.mjs          (after npm run build)
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
-const { STAGES } = await import(pathToFileURL(join(site, 'src', 'roadmap.js')).href)
+const { stagesFor } = await import(pathToFileURL(join(site, 'src', 'roadmap.js')).href)
+// The stages the build was made with: the publication records decide which are shown (src/roadmap.js).
+const STAGES = stagesFor(JSON.parse(readFileSync(join(site, 'src', 'generated', 'release.json'), 'utf8')).published)
 const port = 4199
 const server = spawn(process.execPath, [join(site, 'scripts', 'serve.mjs'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] })
 await new Promise((ready) => server.stdout.once('data', ready))

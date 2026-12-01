@@ -3,7 +3,7 @@
 // data (scripts/release-data.mjs), never from here.
 
 import release from './generated/release.json'
-import { beta2Out } from './released.js'
+import { beta3Out } from './released.js'
 
 export const SEASON = { start: '17 November 2026', end: '15 December 2026' }
 
@@ -12,10 +12,9 @@ export const SUPPORT = 'support@rsxdevelops.dev'
 /** The steps from the beta to 1.0 (docs/release/BETA.md). The first has happened; the rest are a plan, with no date promised. */
 export const TIMELINE = [
   ['17 November', 'The beta opens', 'Reflux 0.9.0-beta.1 for testers on Android, Fire TV, Windows, and Linux.', true],
-  beta2Out
-    ? ['21 November', 'Beta 2', 'Reflux 0.9.0-beta.2: scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true]
-    : ['Next', 'Beta 2', 'Scene previews, one controller layout everywhere, and Reflux’s own keyboard: finished and being prepared for testers.'],
-  ['Then', 'Beta 3 and the release candidate', 'Fixes for what testers find, checked on more real TVs, phones, and controllers.'],
+  ['21 November', 'Beta 2', 'Reflux 0.9.0-beta.2: scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true],
+  ...(beta3Out ? [['Now', 'Beta 3', 'What testers found, fixed: a steadier player on Linux, servers noticed sooner, and easier installs.', true]] : []),
+  ['Then', 'The release candidate', 'Fixes for what testers find, checked on more real TVs, phones, and controllers.'],
   ['When it is ready', 'Reflux 1.0', 'Published on every platform once the 1.0 criteria hold and Google and Amazon have approved it.'],
 ]
 

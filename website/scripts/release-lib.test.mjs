@@ -1,8 +1,9 @@
 // Tests for the release data's rules (node --test; `npm test`). A record that disagrees must fail, and a good one pass.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compareVersions, distributionOf, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
-import { availability } from '../src/availability.js'
+import { compareVersions, distributionOf, presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
+import { availability, desktopFile, installerFile } from '../src/availability.js'
+import { stagesFor } from '../src/roadmap.js'
 
 const PKG = 'dev.rsxdevelops.reflux'
 const store = (over = {}) => ({ package: PKG, state: 'not listed', url: null, testing: null, ...over })
@@ -150,4 +151,53 @@ test('a version counts as released only once it or a newer one is published', as
   assert.equal(releasedIn(beta1, '0.9.0-beta.1'), true)
   assert.equal(releasedIn([{ version: '1.0.0' }], '0.9.0-beta.2'), true)
   assert.equal(releasedIn([], '0.9.0-beta.2'), false)
+})
+
+// The Windows installer (from Beta 3): presented when the record has one, beside the zip, and only then.
+const setup = (version = '1.0.0', over = {}) => ({ name: `reflux-${version}-windows-x64-setup.exe`, platform: 'windows', arch: 'x64', kind: 'setup', size: 1048576 * 70, sha256: sha('6'), distribution: 'github-release', ...over })
+const withSetup = (over = {}) => { const r = record(); r.artifacts.push(setup('1.0.0', over)); return r }
+
+test('a record with a Windows installer is valid, and the installer gets its GitHub address', () => {
+  assert.deepEqual(check(withSetup()), [])
+  const [m] = presentPublished([entry(withSetup())])
+  assert.equal(installerFile(m).url, 'https://github.com/Rifaque/reflux/releases/download/v1.0.0/reflux-1.0.0-windows-x64-setup.exe')
+  assert.match(desktopFile(m, 'windows').name, /windows-x64\.zip$/) // the zip is still offered beside it
+})
+test('a record without an installer presents none', () => {
+  const [m] = presentPublished([entry(record())])
+  assert.equal(installerFile(m), null)
+  assert.equal(installerFile(null), null)
+})
+test('an installer of another name, kind, platform, or distribution fails', () => {
+  assert.match(check(withSetup({ name: 'reflux-1.0.0-setup.exe' }))[0], /must be named reflux-1\.0\.0-windows-x64-setup\.exe/)
+  assert.match(check(withSetup({ kind: 'exe' }))[0], /kind "setup"/)
+  assert.match(check(withSetup({ platform: 'linux' }))[0], /for Windows/)
+  assert.match(check(withSetup({ distribution: 'store' }))[0], /GitHub only/)
+})
+test('an installer without the zip, or two installers, fail', () => {
+  const alone = withSetup(); alone.artifacts = alone.artifacts.filter((a) => a.kind !== 'zip')
+  assert.match(check(alone)[0], /without the Windows zip/)
+  const two = withSetup(); two.artifacts.push(setup())
+  assert.match(check(two)[0], /more than one Windows installer/)
+})
+test('availability: Windows points at the installer when there is one, the zip otherwise', () => {
+  const [a] = presentPublished([entry(withSetup())]), [b] = presentPublished([entry(record())])
+  assert.match(availability({ stores: stores(), latest: a })[3].url, /-windows-x64-setup\.exe$/)
+  assert.match(availability({ stores: stores(), latest: b })[3].url, /-windows-x64\.zip$/)
+})
+
+// What the site says about a version waits for its record.
+test('release notes newer than the newest published build are not shown', () => {
+  const notes = ['Unreleased', '0.9.0-beta.3', '0.9.0-beta.2', '0.9.0-beta.1'].map((version) => ({ version }))
+  assert.deepEqual(presentChangelog(notes, [{ version: '0.9.0-beta.2' }]).map((c) => c.version), ['0.9.0-beta.2', '0.9.0-beta.1'])
+  assert.deepEqual(presentChangelog(notes, [{ version: '0.9.0-beta.3' }]).map((c) => c.version), ['0.9.0-beta.3', '0.9.0-beta.2', '0.9.0-beta.1'])
+  assert.deepEqual(presentChangelog(notes, []), notes)
+})
+test('a roadmap stage waits for its record, and the one before it is then released', () => {
+  const before = stagesFor([{ version: '0.9.0-beta.2' }]), after = stagesFor([{ version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }])
+  assert.ok(!before.some((s) => s.id === 'beta-3'))
+  assert.equal(before.find((s) => s.id === 'beta-2').status, 'current')
+  assert.equal(after.find((s) => s.id === 'beta-3').status, 'current')
+  assert.equal(after.find((s) => s.id === 'beta-2').status, 'done')
+  for (const stages of [before, after]) assert.equal(stages.filter((s) => s.status === 'current').length, 1)
 })

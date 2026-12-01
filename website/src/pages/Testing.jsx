@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import { Out, PageHead, Timeline } from '../components.jsx'
-import { desktopFile } from '../availability.js'
+import { Out, PageHead, Row, Timeline } from '../components.jsx'
+import { desktopFile, installerFile } from '../availability.js'
+import { beta3Out } from '../released.js'
 import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SEASON, SUPPORT, V1_WINDOW } from '../beta.js'
 
 const latest = release.latest
@@ -11,7 +12,7 @@ const amazon = release.stores.amazonAppstore
 /** What each platform's tester does, in order. Store links come from release/stores.json, the files from the record. */
 function Platform({ id, name, status, children }) {
   return (
-    <section className="download" aria-labelledby={id}>
+    <section className="join" aria-labelledby={id}>
       <h3 id={id}>{name}</h3>
       <p className="quiet small">{status}</p>
       {children}
@@ -19,44 +20,52 @@ function Platform({ id, name, status, children }) {
   )
 }
 
+// What testers of the published build may meet (docs/release/BETA-NOTES.md, "Known issues").
 const knownIssues = [
   'On Fire TV and Android TV the interface can look large, as if zoomed in. It is Reflux’s ten-foot sizing (a safe margin around the screen and slightly larger type), not your TV’s settings; we are reviewing the scale.',
   'On a TV, the focus ring around a poster in the Movies grid can overlap its title.',
+  'On Android, a film can sometimes play in a small box with black on every side. It is being investigated: a screenshot and the film’s name help.',
+  'On a few Windows machines Reflux can crash after the graphics driver fails to start Direct3D (being investigated), and Windows starts Reflux more slowly than Android does.',
   'Windows builds are not signed by a publisher yet: Windows may warn the first time Reflux opens, and where Smart App Control is on it will not open at all.',
   'Windows and Linux do not update themselves: download each new beta from this site.',
   'Dolby Vision is not claimed on any device (it plays as its HDR10 or SDR base), and HDR on Windows is shown tone-mapped to SDR.',
   'Passing Dolby or DTS sound untouched to a receiver is not verified yet.',
+  'Scene previews need your server to have made them; local files have none yet.',
   'Downloads for offline continue only while Reflux is open.',
-  'On Linux, Reflux runs on X11 or through XWayland, and needs your distribution’s libmpv (Ubuntu 22.04 does not package it).',
+  'On Linux, Reflux runs on X11 or through XWayland, and needs your distribution’s libmpv (on Ubuntu 22.04, the older libmpv1).',
+  'On Linux, on KDE with “Scaled by the system” and with two monitors at different scales, Reflux may look too large.',
+  ...(beta3Out ? [] : ['On Linux tiling desktops (Hyprland and others), the player’s controls are a window of their own: the picture can look soft or be covered by a dark panel, and moving the player to another workspace leaves its controls behind.']),
+  'A short blank frame can appear when the mini-player closes.',
   'Reflux has not yet been tried on a physical Google TV device, only the Google TV emulator; reports from Google TV owners are especially welcome.',
 ]
 
 export default function Testing() {
   const windows = desktopFile(latest, 'windows')
   const linux = desktopFile(latest, 'linux')
+  const setup = installerFile(latest)
   return (
     <article className="page">
-      <PageHead eyebrow="Beta" title="The Reflux beta.">
+      <PageHead kicker="Beta" title="The Reflux beta." light="sprite">
         <p>
           {latest ? `Reflux ${latest.version}` : `Reflux ${release.version}`} is being tested from {SEASON.start} to {SEASON.end} on Android
           phones and tablets, Android TV, Fire TV, Windows, and Linux. This page is how to join, what to expect, and how to tell us what happened.
         </p>
       </PageHead>
 
-      <section aria-labelledby="what">
-        <h2 id="what">What the beta is</h2>
+      <Row id="what" title="What the beta is">
         <p>
           A beta is Reflux as we intend to release it, before it has been tried on as many devices, libraries, and networks as it will meet.
           You may find bugs. Your library, progress, and settings are meant to carry over into each newer beta and into 1.0; if a build ever
           cannot keep them, its release notes will say so first.
         </p>
         <p>
-          During the beta, Reflux gets fixes, not new features: crashes, lost data, playback that fails, and problems on a platform are fixed;
-          cosmetic issues are collected for later. A new beta build comes only when a fix is worth it.
+          During the beta, fixes come first: crashes, lost data, playback that fails, and problems on a platform. A new beta build
+          comes only when it is worth installing.
         </p>
-      </section>
+      </Row>
 
-      <section aria-labelledby="join">
+      <section className="wide" aria-labelledby="join">
+        <div className="wide-head">
         <h2 id="join">How to join, platform by platform</h2>
         <p>
           Windows and Linux builds can be downloaded by anyone. Android and Fire TV builds go through Google’s and Amazon’s test programmes,
@@ -64,7 +73,8 @@ export default function Testing() {
           the sources you use (folders, Jellyfin, Plex, SMB, WebDAV), whether you use a game controller, and the e-mail address of your Google
           account (Android) or Amazon account (Fire TV). We choose testers to cover as many setups as possible, so not every request can be taken.
         </p>
-        <div className="download-grid">
+        </div>
+        <div className="join-grid">
           <Platform id="android" name="Android phones, tablets, and Android TV" status={`Google Play closed testing${play.state === 'testing' ? ', invited testers only' : ''}. Android 8.0 or later.`}>
             <ol className="plain numbered small">
               <li>Ask to join (above), giving the Google account you use on the device. We add it to the tester list.</li>
@@ -91,12 +101,12 @@ export default function Testing() {
 
           <Platform id="windows" name="Windows" status="A public beta download. Windows 10 or 11, 64-bit.">
             <ol className="plain numbered small">
-              <li>Download the zip from <Link to="/download#windows">Download</Link> and check its SHA-256 there.</li>
-              <li>Extract it to a folder you will keep (for example, Documents\Reflux) and open <code>Reflux.exe</code>.</li>
+              <li>Download {setup ? 'the installer (or the zip)' : 'the zip'} from <Link to="/download#windows">Download</Link> and check its SHA-256 there.</li>
+              <li>{setup ? 'Run the installer, and open Reflux from the Start menu. With the zip instead, extract it' : 'Extract it'} to a folder you will keep (for example, Documents\Reflux) and open <code>Reflux.exe</code>.</li>
               <li>If Windows says “Windows protected your PC”, choose More info → Run anyway, once.</li>
-              <li>To update, download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
+              <li>To update, {setup ? 'run the newer installer; or ' : ''}download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
             </ol>
-            {windows && <p className="small quiet">{windows.name}. There is no installer yet.</p>}
+            {windows && <p className="small quiet">{setup ? `${setup.name}, or ${windows.name}.` : `${windows.name}. There is no installer yet.`}</p>}
           </Platform>
 
           <Platform id="linux" name="Linux" status="A public beta download. 64-bit x86 (x86-64), X11 or XWayland.">
@@ -111,8 +121,7 @@ export default function Testing() {
         </div>
       </section>
 
-      <section aria-labelledby="report">
-        <h2 id="report">Reporting a problem</h2>
+      <Row id="report" title="Reporting a problem">
         <p>
           E-mail <a href={REPORT_MAILTO}>{SUPPORT}</a>: one e-mail per problem, with the details below (the link fills them in as headings).
           You need no account anywhere, and you do not need to know how Reflux is built.
@@ -123,32 +132,29 @@ export default function Testing() {
           addresses, file paths, and titles taken out. Reflux never sends it by itself; you attach it. Security problems go privately through
           <Link to="/security"> Security</Link>, never in a public issue.
         </p>
-      </section>
+      </Row>
 
-      <section aria-labelledby="known">
-        <h2 id="known">Known issues in this beta</h2>
+      <Row id="known" title="Known issues in this beta">
         <ul className="plain">{knownIssues.map((k) => <li key={k}>{k}</li>)}</ul>
         <p className="small quiet">More on what each device plays: <Link to="/platforms">Platforms and compatibility</Link>. Common questions: <Link to="/docs/troubleshooting">Troubleshooting and FAQ</Link>.</p>
-      </section>
+      </Row>
 
-      <section aria-labelledby="privacy">
-        <h2 id="privacy">Privacy while testing</h2>
+      <Row id="privacy" title="Privacy while testing">
         <p>
           The beta collects nothing more than 1.0 will: Reflux sends nothing to its makers, and nothing about your library leaves your device
           unless you attach a support report yourself. The e-mail addresses you give us are used only to add you to Google’s or Amazon’s tester
           lists and to reply to you. The details are on <Link to="/privacy">Privacy</Link>.
         </p>
-      </section>
+      </Row>
 
-      <section aria-labelledby="schedule">
-        <h2 id="schedule">From the beta to 1.0</h2>
+      <Row id="schedule" title="From the beta to 1.0">
         <Timeline />
         <p>{V1_WINDOW}</p>
         <p className="small quiet">
           Each platform is released on its own: Google Play, the Amazon Appstore, and the Windows and Linux downloads each have their own review
           or release step, and approval on one does not publish the others. Until 1.0, Reflux is not in the public Google Play or Amazon Appstore.
         </p>
-      </section>
+      </Row>
     </article>
   )
 }

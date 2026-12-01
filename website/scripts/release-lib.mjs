@@ -65,6 +65,9 @@ export function compareVersions(a, b) {
 /** Where an artifact is distributed: its record's word, or, for records that predate the field, Android is a store's. */
 export const distributionOf = (a) => a.distribution ?? (a.platform === 'android' ? 'store' : 'github-release')
 
+/** The Windows installer's name in a release that has one (from Beta 3; docs/release/WEBSITE.md, "Release data"). */
+export const installerName = (version) => `reflux-${version}-windows-x64-setup.exe`
+
 /**
  * Problems with the publication records ({ file, record } each), against the version in development and the changelog's
  * version headings. The stale-record check: the site presents the newest record, and it must be a record that agrees
@@ -93,7 +96,18 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
       const d = distributionOf(a)
       if (!DISTRIBUTIONS.includes(d)) problems.push(`${what}: distribution "${d}" is not one of ${DISTRIBUTIONS.join(', ')}`)
       if (/^(apk|aab)$/.test(a.kind) && d !== 'store') problems.push(`${what}: an Android package is never distributed from GitHub`)
+      // The Windows installer: one name, one kind, one place. An .exe under any other kind or name is a mistake, not a download.
+      if (a.kind === 'setup' || /\.exe$/i.test(a.name ?? '')) {
+        if (a.kind !== 'setup') problems.push(`${what}: an installer must be of kind "setup"`)
+        if (a.name !== installerName(m.version)) problems.push(`${what}: the Windows installer must be named ${installerName(m.version)}`)
+        if (a.platform !== 'windows') problems.push(`${what}: a setup artifact is for Windows, not ${a.platform}`)
+        if (d !== 'github-release') problems.push(`${what}: the Windows installer is distributed from GitHub only`)
+      }
     }
+    // The installer comes beside the archive, never instead of it: the site always offers both.
+    const setups = m.artifacts.filter((a) => a.kind === 'setup')
+    if (setups.length > 1) problems.push(`${at}: more than one Windows installer`)
+    if (setups.length && !m.artifacts.some((a) => a.kind === 'zip' && a.platform === 'windows')) problems.push(`${at}: a Windows installer without the Windows zip`)
   }
   const valid = entries.filter((e) => semver.test(e.record.version ?? ''))
   const byVersion = [...valid].sort((a, b) => compareVersions(b.record.version, a.record.version))
@@ -122,3 +136,14 @@ export function presentPublished(entries) {
 
 /** True when one of these publication records is this version or newer (the site's "is it out yet", src/released.js). */
 export const releasedIn = (published, version) => (published ?? []).some((r) => compareVersions(r.version, version) >= 0)
+
+/**
+ * The release notes the site may show: with a build published, its own and those before it. Notes for what is not in a
+ * downloadable build (Unreleased, or a version cut but not yet published) stay in CHANGELOG.md until the record exists.
+ * With nothing published at all, everything is shown, named for what it is.
+ */
+export function presentChangelog(changelog, published) {
+  const newest = published[0]?.version
+  if (!newest) return changelog
+  return changelog.filter((c) => semver.test(c.version) && compareVersions(c.version, newest) <= 0)
+}

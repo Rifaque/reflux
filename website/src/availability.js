@@ -7,11 +7,15 @@ export const STATE_LABELS = { 'not listed': 'Not listed yet', testing: 'Beta, by
 export const desktopFile = (latest, platform) =>
   latest?.artifacts.find((a) => a.platform === platform && a.distribution === 'github-release' && (a.kind === 'zip' || a.kind === 'tar.gz')) ?? null
 
+/** The Windows installer, in a record that has one (from Beta 3): beside the zip, never instead of it. */
+export const installerFile = (latest) =>
+  latest?.artifacts.find((a) => a.platform === 'windows' && a.kind === 'setup' && a.distribution === 'github-release') ?? null
+
 /** The rows of the availability table: name, channel, state, and the address once there is one. */
 export function availability({ stores, latest }) {
   const store = (channel, listing) => ({ channel, state: listing.state, url: listing.state === 'available' ? listing.url : null })
   const desktop = (name, platform) => {
-    const file = desktopFile(latest, platform)
+    const file = (platform === 'windows' ? installerFile(latest) : null) ?? desktopFile(latest, platform)
     if (file) return { name, channel: 'GitHub Release', state: 'available', label: latest.version.includes('-') ? 'beta' : 'available', url: file.url, version: latest.version }
     return { name, channel: 'GitHub Release', state: 'not listed', note: latest ? `Not in Reflux ${latest.version}` : 'No public build yet', url: null }
   }
