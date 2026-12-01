@@ -198,6 +198,11 @@ class KeyboardLargeTextTest {
                 assertEquals(InputKind.ADDRESS, app.keyboard!!.kind)
                 settle()
                 check("${screen.name} at $size, address", found, cut(Rect(0f, 0f, screen.width.toFloat(), screen.height.toFloat())))
+                // The long words are on the letters only, and their size is the symbols' too: going there moves no key (W4).
+                val letters = keysAt()["key:Erase"]
+                press(app, GamepadButton.TRIGGER_LEFT)
+                settle()
+                if (letters != keysAt()["key:Erase"]) found += "${screen.name} at $size: the keys moved with the page: $letters, ${keysAt()["key:Erase"]}"
             }
         }
         assertTrue(found.isEmpty(), "${found.size} cut:\n" + found.joinToString("\n"))
