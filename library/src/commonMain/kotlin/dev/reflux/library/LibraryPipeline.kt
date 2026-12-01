@@ -19,8 +19,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +33,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** What the pipeline is doing, for a quiet progress indicator in the UI. */
 sealed interface PipelineActivity {
@@ -94,21 +98,32 @@ class LibraryPipeline(
      * already started is not joined: what changed since may need scanning.
      */
     suspend fun refresh(sourceId: SourceId? = null): List<ScanReport> {
-        val (turn, mine) = waitingLock.withLock {
-            waiting[sourceId]?.let { return@withLock it to false }
-            CompletableDeferred<List<ScanReport>>().also { waiting[sourceId] = it } to true
+        while (true) {
+            val (turn, mine) = waitingLock.withLock {
+                waiting[sourceId]?.let { return@withLock it to false }
+                CompletableDeferred<List<ScanReport>>().also { waiting[sourceId] = it } to true
+            }
+            if (mine) return takeTurn(sourceId, turn)
+            try {
+                return turn.await()
+            } catch (e: CancellationException) {
+                // Whoever was to make it was cancelled (the watch, started again as a source is connected: B-074), which is
+                // theirs and not this caller's: it is asked for again.
+                currentCoroutineContext().ensureActive()
+            }
         }
-        if (!mine) return turn.await()
-        return try {
-            mutex.withLock {
-                waitingLock.withLock { waiting.remove(sourceId) }
-                runRefresh(sourceId)
-            }.also { turn.complete(it) }
-        } catch (e: Throwable) {
-            waitingLock.withLock { if (waiting[sourceId] === turn) waiting.remove(sourceId) }
-            turn.completeExceptionally(e)
-            throw e
-        }
+    }
+
+    private suspend fun takeTurn(sourceId: SourceId?, turn: CompletableDeferred<List<ScanReport>>): List<ScanReport> = try {
+        mutex.withLock {
+            waitingLock.withLock { waiting.remove(sourceId) }
+            runRefresh(sourceId)
+        }.also { turn.complete(it) }
+    } catch (e: Throwable) {
+        // Also when cancelled: a turn left here would be joined by everyone after, and made by no one.
+        withContext(NonCancellable) { waitingLock.withLock { if (waiting[sourceId] === turn) waiting.remove(sourceId) } }
+        turn.completeExceptionally(e)
+        throw e
     }
 
     private suspend fun runRefresh(sourceId: SourceId?): List<ScanReport> {

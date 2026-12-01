@@ -198,5 +198,27 @@ class LibraryPipelineTest {
         busy.refresh(source.descriptor.id)
         assertEquals(scansBefore + 2, source.scans)
     }
-}
 
+    @Test
+    fun aRefreshThatWasJoinedIsMadeThoughWhoAskedFirstGoes() = runTest {
+        // What asks first may be the watch, which is started again as a source is connected or removed (B-074): who joined it
+        // is still answered, and the source still read.
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val busy = LibraryPipeline(library, registry, prober = MediaProber { gate.await(); StreamInfo(durationMs = 1000) })
+        source.add("Heat (1995).mkv")
+        val first = launch { busy.refresh() }
+        runCurrent()
+        val scansBefore = source.scans
+        val watching = launch { busy.refresh(source.descriptor.id) }
+        runCurrent()
+        val joined = async { busy.refresh(source.descriptor.id) }
+        runCurrent()
+        watching.cancel()
+        runCurrent()
+        assertTrue(joined.isActive, "only the one that was cancelled is")
+        gate.complete(Unit)
+        first.join()
+        assertEquals(source.descriptor.id, joined.await().single().sourceId)
+        assertEquals(scansBefore + 1, source.scans)
+    }
+}
