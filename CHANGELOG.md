@@ -4,6 +4,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ## Unreleased
 
+## 0.9.0-beta.3 — 2026-12-02
+
 ### Playback & Media
 
 - When a film ends or you close the player, the page is yours at once; it used to stay covered for a moment, and a click could be lost. The mini-player's picture no longer covers Quick View.
