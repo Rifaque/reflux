@@ -141,19 +141,31 @@ class BrowsingWindowTest {
     private class ScriptedGamepad(private val family: ControllerFamily) : GamepadReader {
         @Volatile private var state = GamepadState("scripted", family, emptySet())
 
-        override fun poll(): List<GamepadState> = listOf(state)
+        private val polls = java.util.concurrent.atomic.AtomicInteger()
+
+        override fun poll(): List<GamepadState> = listOf(state).also { polls.incrementAndGet() }
+
+        /** Until what is held has been read, by a look that began after it was: a time is not that, on a machine too busy to look. */
+        private fun read() {
+            val seen = polls.get()
+            val end = System.nanoTime() + 10_000_000_000
+            while (polls.get() < seen + 2) { check(System.nanoTime() < end) { "the controller is not being read" }; Thread.sleep(2) }
+        }
 
         fun press(button: GamepadButton) {
             state = state.copy(buttons = setOf(button))
-            Thread.sleep(70)
+            read()
             state = state.copy(buttons = emptySet())
+            read()
             Thread.sleep(70)
         }
 
         fun stick(x: Float, y: Float, holdMs: Long = 70) {
             state = state.copy(stickX = x, stickY = y)
+            read()
             Thread.sleep(holdMs)
             state = state.copy(stickX = 0f, stickY = 0f)
+            read()
             Thread.sleep(70)
         }
     }

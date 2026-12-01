@@ -39,6 +39,8 @@ class AboutWindowTest {
                 // About is reached from Settings since M8 (docs/product/NAVIGATION.md, section 1).
                 shell.awaitShown("Settings")
                 shell.click("Settings")
+                shell.awaitGone("Recently Added")
+                shell.scrollTo("About Reflux")
                 shell.click("About Reflux")
                 // The build this window is: the version and the commit its build recorded.
                 shell.awaitShown("Version ${readBuildIdentity().label}")

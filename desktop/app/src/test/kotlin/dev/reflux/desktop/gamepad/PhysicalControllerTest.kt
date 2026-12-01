@@ -73,8 +73,10 @@ class PhysicalControllerTest {
 
                 step("move to any poster and press $confirm") { app.navigator.current is Destination.Details }
                 step("press $cancel to go back") { app.navigator.current == Destination.Home }
-                step("press ${name(GamepadButton.START)} to open the media sources") { app.navigator.current == Destination.Sources }
-                step("press $cancel to go back") { app.navigator.current == Destination.Home }
+                // A desktop's window has a sidebar, which is what Start is for there (F-P1).
+                val collapsed = shell.ui { app.navigationCollapsed }
+                step("press ${name(GamepadButton.START)} to shrink or widen the sidebar") { app.navigationCollapsed != collapsed }
+                step("press ${name(GamepadButton.START)} again for the sidebar as it was") { app.navigationCollapsed == collapsed && app.navigator.current == Destination.Home }
                 step("press ${name(GamepadButton.SELECT)} for fullscreen") { app.platform.fullscreen }
                 step("press ${name(GamepadButton.SELECT)} again to leave fullscreen") { !app.platform.fullscreen }
 
