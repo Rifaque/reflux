@@ -1,33 +1,12 @@
 import { Link } from 'react-router-dom'
-import { Out, Shot, Status } from '../components.jsx'
+import { Light, Out, Shot, Status } from '../components.jsx'
+import { PlatformList } from '../downloads.jsx'
+import { Inputs } from '../inputs.jsx'
+import { Screens } from '../screens.jsx'
+import { SOURCES } from '../sources.js'
 import { V1_WINDOW } from '../beta.js'
-import { STAGES, STATUS } from '../roadmap.js'
-import { beta2Out } from '../released.js'
-import { MarkMotion, useDepth } from '../motion.jsx'
-
-const loop = [
-  ['Point it at a folder', 'A normal folder of films and shows is enough. No renaming, no .nfo files, no Reflux account.'],
-  ['It understands what is there', 'Films, shows, seasons, and episodes from ordinary file names, with every copy of the same work brought together.'],
-  ['It builds a library', 'Descriptions and artwork from your servers and your files, and a designed look for anything without them.'],
-  ['You press Play', 'Reflux picks the copy this screen plays best, starts where you stopped, and can tell you why.'],
-]
-
-const sources = [
-  ['Folders', 'On your computer, phone, tablet, or TV, and the drives plugged into it.'],
-  ['Jellyfin', 'Libraries, direct streams, and your progress kept in step both ways.'],
-  ['Plex', 'Sign in with your Plex account, a token, or nothing on a trusted network.'],
-  ['Windows and NAS shares', 'SMB shares, read-only, streamed without copying.'],
-  ['Web shares', 'WebDAV: a NAS, Nextcloud, or any web server that serves files.'],
-]
-
-// Where each platform's beta comes from today; 1.0 moves the Android and Fire TV ones to the public stores.
-const platforms = [
-  ['Android phones and tablets', 'Google Play closed beta'],
-  ['Android TV and Google TV', 'Google Play closed beta'],
-  ['Fire TV', 'Amazon, by invitation'],
-  ['Windows', 'Beta download'],
-  ['Linux', 'Beta download'],
-]
+import { beta3Out } from '../released.js'
+import { MarkMotion } from '../motion.jsx'
 
 /** Two copies of one film, from two places, becoming one film in Reflux: the library's idea, in motion. */
 const copies = [
@@ -49,164 +28,196 @@ function Convergence() {
           <Shot name="details-desktop" alt="Sintel's page in Reflux on Windows: one film with two versions, the 1080p copy on this laptop recommended as the one that plays best here, and the 4K HDR10 copy on a Jellyfin server, its HDR adapted to this display." />
         </div>
       </div>
-      <figcaption className="converge-caption"><span className="converge-chip">Two copies · one film · Play picks what this screen plays best</span></figcaption>
+      <figcaption className="caption">Two copies, one film. On this laptop Reflux recommends the 1080p one, and says why.</figcaption>
     </figure>
   )
 }
 
+const travels = [
+  ['Your place in a film', 'Through Jellyfin or Plex. Both devices ask the same server, so the one you pick up next knows where you stopped.'],
+  ['What you have watched', 'The same way: Reflux marks it on the server, and reads what other apps marked there.'],
+]
+const stays = [
+  ['Progress from folders and shares', 'Kept on the device you watched on. There is no Reflux account to carry it, by design.'],
+  ['Profiles, favourites, and choices', 'On the device they were made on. Moving a profile between devices is a direction for 2.0, not a feature today.'],
+]
+
+const highlights = [
+  ['Versions', 'Pin the copy Play should always use. Different cuts are never mixed up.'],
+  ['Chapters, intros, credits', 'Step by chapter, skip the intro, go on to the next episode.'],
+  ['Subtitles', 'In the file or beside it, text or image. Your choice is remembered for each profile.'],
+  ['Scene previews', 'On the timeline, from Jellyfin and Plex servers that have made them.'],
+  ['Offline', 'Keep a film, an episode, or a season on Android, Windows, and Linux. Your place carries over.'],
+  ['Profiles', 'A history, favourites, and server accounts for each person, behind a PIN if they like.'],
+  ['Identify', 'When Reflux has a title wrong, say so once. It remembers.'],
+  ['Read aloud, or larger', 'Every control has a label for screen readers, and Reflux follows the system’s text size and reduced motion.'],
+]
+
+const questions = [
+  ['Does Reflux come with films or channels?', <p key="a">No. Reflux plays the films and shows you already have, from your folders, your servers, and your shares. It sells nothing and streams nothing of its own.</p>],
+  ['Is it really free?', <p key="a">Yes: no subscription, no paid tier, no ads, and nothing a payment unlocks. It is open source under the GNU GPL, version 3 or later (<Link to="/license">License</Link>).</p>],
+  ['Do I need a server, or an account?', <p key="a">Neither. A folder is enough. If you run Jellyfin or Plex, you sign in to your own server; Reflux has no account of its own.</p>],
+  ['Will it rename or move my files?', <p key="a">Never. Reflux’s library is its own. Your files are read, and corrections and choices stay in Reflux.</p>],
+  ['What can it play?', <p key="a">What the device can decode. <Link to="/platforms">Platforms</Link> lists what was seen playing on real devices, and what was not. Dolby Vision is not claimed on any device, and Windows shows HDR tone-mapped for now.</p>],
+  ['Why does Windows warn me about it?', <p key="a">Reflux is not yet signed with a publisher certificate. <Link to="/docs/install/verify">Check the download</Link> against its published SHA-256 before you open it. Where Smart App Control is on, Windows will not open it at all.</p>],
+  ['Is there an APK? An iPhone or Mac app?', <p key="a">Android and Fire TV builds come only from Google Play and Amazon. There is no app for iPhone, iPad, or Mac, and Fire TV devices on Vega OS cannot run it.</p>],
+]
+
 export default function Home() {
-  const depth = useDepth()
   return (
     <>
       <section className="hero">
+        <Light name="coffee" />
         <div className="hero-copy">
-          <div className="hero-brand"><MarkMotion className="mark-motion hero-mark" /><Status /></div>
+          <p className="kicker"><Status /></p>
           <h1>Your media,<br />played well.</h1>
-          <p className="lead">
-            Reflux is a media player for the films and shows you already have, wherever they live: on your device, on a
-            Jellyfin or Plex server, or on a network share. It finds them, understands them, and plays the best copy for
-            the screen in front of you.
-          </p>
-          <div className="actions">
-            <Link to="/download" className="button">Get Reflux</Link>
-            <Link to="/testing" className="button ghost">Join the beta</Link>
+          <div className="hero-row">
+            <p className="lead">Reflux is a free, open-source player that makes one library of the films and shows you already have, wherever you keep them, and plays the best copy for the screen you are at.</p>
+            <div className="hero-act">
+              <div className="actions">
+                <Link to="/download" className="button big" viewTransition>Get Reflux</Link>
+                <a href="#library" className="button ghost big">Look around</a>
+              </div>
+              <p className="platform-line">Windows, Linux, Android, Android TV, and Fire TV</p>
+            </div>
           </div>
         </div>
-        <figure className="hero-shot" ref={depth}>
-          <Shot name="home-desktop" eager alt="Reflux on Windows: Home, with Coffee Run to resume and a Continue Watching row." />
+        <figure className="hero-stage">
+          <Shot className="hero-wide" name="home-tablet" eager alt="Reflux on a 10-inch Android tablet: Home, with Coffee Run to resume, two minutes left, and a Continue Watching row." />
+          <Shot className="hero-tall" name="home-phone" eager alt="Reflux on an Android phone: the same Home, with the same two minutes of Coffee Run left." />
         </figure>
+        <p className="caption hero-caption">A tablet and a phone (Android emulators) on one Jellyfin server. The same film, the same two minutes left.</p>
       </section>
 
-      <section className="band">
-        <div className="section-head" data-reveal>
-          <p className="eyebrow">How it works</p>
-          <h2>From a folder to Play, with nothing to set up.</h2>
-        </div>
-        <ol className="loop" data-reveal data-stagger>
-          {loop.map(([title, text], i) => (
-            <li key={title}>
-              <span className="loop-step" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="split">
-        <div className="split-copy" data-reveal>
-          <p className="eyebrow">One library</p>
-          <h2>Every copy of a film is one film.</h2>
-          <p>
-            A film on your laptop, the same film in 4K on your server, and a copy you kept for a flight are one work in
-            Reflux, with one place you left off. Play chooses the copy this device plays best (on a laptop showing SDR,
-            the 1080p one rather than the 4K HDR one), and the page shows every version with the one it recommends and why.
-          </p>
-          <ul className="ticks">
-            <li>Resume from any copy of the same cut</li>
-            <li>Pin the version Play should always use</li>
-            <li>Different cuts are never mixed up</li>
-          </ul>
+      <section id="library" className="chapter library" aria-labelledby="library-title">
+        <Light name="sintel" />
+        <div className="chapter-head" data-reveal>
+          <h2 id="library-title">Every copy of a film is one film.</h2>
+          <p className="lead">Point Reflux at a folder, and it knows what is there from ordinary file names. Add a server, and the same film on both is one title, with one place you left off. Play takes the copy this screen plays best.</p>
         </div>
         <Convergence />
       </section>
 
-      <section className="band screens">
-        <div className="section-head" data-reveal>
-          <p className="eyebrow">Every screen</p>
-          <h2>Built for the remote, the touchscreen, and the keyboard alike.</h2>
-          <p className="lead">
-            One Reflux on every device, laid out for each: a rail you reach with Left on a TV remote, a bar under your
-            thumb on a phone, a sidebar on a desktop. Remotes, game controllers, keyboards, and screen readers are all part of the design.
-          </p>
+      <section className="chapter sources" aria-labelledby="sources-title">
+        <div className="chapter-head" data-reveal>
+          <h2 id="sources-title">Wherever it lives.</h2>
+          <p className="aside">Descriptions and artwork come from your servers, the files beside your videos, and, unless you turn it off, <Link to="/docs/library">Trakt</Link>. A source that is away keeps its titles in your library until it comes back.</p>
         </div>
-        <figure className="screen-tv" data-reveal><Shot name="movies-tv" alt="Reflux on a TV: the Movies grid, with the navigation rail opened by pressing Left on the remote." /></figure>
-        <div className="screen-pair" data-reveal data-stagger>
-          <figure className="screen-tablet"><Shot name="details-tablet" alt="Reflux on an Android tablet held sideways: Sprite Fright's page, part-watched, with Resume and From the start." /></figure>
-          <figure className="screen-phone"><Shot name="home-phone" alt="Reflux on an Android phone held upright: Home, with Coffee Run to resume." /></figure>
-        </div>
+        <ul className="index" data-reveal>
+          {SOURCES.map((s) => (
+            <li key={s.id}><Link to={`/sources#${s.id}`} viewTransition><span className="index-name">{s.short}</span><span className="index-line">{s.line}</span></Link></li>
+          ))}
+        </ul>
       </section>
 
-      <section className="split reverse">
-        <div className="split-copy" data-reveal>
-          <p className="eyebrow">Playback</p>
-          <h2>The original, whenever it can be.</h2>
-          <p>
-            Reflux knows what this device decodes, and plays your file as it is whenever it can. When it cannot and the
-            file is on a Jellyfin server, it asks the server to change only the part that needs it: the sound, not the
-            picture, if the sound is the problem. From a folder or a share, it says what this device cannot play.
-            The player's Info list says how something is playing and why.
-          </p>
-          <p><Link to="/docs/playback" className="more">How playback works</Link></p>
-          <figure className="player-shot"><Shot name="player-tv" alt="Reflux's player on a TV: Elephants Dream playing, with its title, timeline, Speed, and Info." /></figure>
+      <section className="chapter" aria-labelledby="screens-title">
+        <div className="chapter-head" data-reveal>
+          <h2 id="screens-title">One Reflux, laid out for where you are.</h2>
         </div>
-        <div className="split-copy facts" data-reveal>
+        <Screens />
+      </section>
+
+      <section className="chapter playback" aria-labelledby="playback-title">
+        <Light name="elephants" />
+        <div className="chapter-head" data-reveal>
+          <h2 id="playback-title">Then everything else gets out of the way.</h2>
+          <p className="lead">A title, a timeline, and the way out. They leave while you watch.</p>
+        </div>
+        <figure className="cinema"><Shot name="player-tv" alt="Reflux’s player on a TV: Elephants Dream filling the screen, with its title and timeline at the foot." /></figure>
+        <div className="facts" data-reveal>
+          <div>
+            <h3>The original, whenever it can be.</h3>
+            <p>Reflux knows what this device decodes and plays your file as it is. When it cannot, and the file is on Jellyfin, it asks the server to change only the part that needs it: the sound, not the picture, if the sound is the problem.</p>
+            <p><Link to="/docs/playback" className="more" viewTransition>How playback works</Link></p>
+          </div>
           <dl>
             <div><dt>Video</dt><dd>H.264, HEVC, AV1, VP9, in hardware where the device has it</dd></div>
             <div><dt>Sound</dt><dd>AAC, AC-3, E-AC-3, DTS, TrueHD, Opus, decoded where the device can</dd></div>
-            <div><dt>Subtitles</dt><dd>Text and image subtitles, in the file or beside it</dd></div>
-            <div><dt>HDR</dt><dd>HDR10 and HLG read from the file, and shown as HDR only where the device says it can</dd></div>
+            <div><dt>Subtitles</dt><dd>Text and image, in the file or beside it</dd></div>
+            <div><dt>HDR</dt><dd>HDR10 and HLG, shown as HDR only where the device says it can</dd></div>
           </dl>
-          <p className="quiet small"><Link to="/platforms">What each platform plays</Link></p>
         </div>
       </section>
 
-      <section className="band">
-        <div className="section-head" data-reveal>
-          <p className="eyebrow">Sources</p>
-          <h2>Wherever your media lives.</h2>
+      <section className="chapter find" aria-labelledby="find-title">
+        <Light name="cosmos" />
+        <div className="chapter-head" data-reveal>
+          <h2 id="find-title">A closer look, without losing your place.</h2>
+          <p className="lead">Quick View opens over the row you were on: what it is, Play, keep it for later. Back, and you are where you were. Search suggests titles from your own library as you type.</p>
         </div>
-        <ul className="cards" data-reveal data-stagger>
-          {sources.map(([name, text]) => <li key={name}><h3>{name}</h3><p>{text}</p></li>)}
-        </ul>
-        <p className="center"><Link to="/sources" className="more">About each source</Link> · <Link to="/features" className="more">Everything Reflux does</Link></p>
-      </section>
-
-      <section className="split">
-        <div className="split-copy">
-          <p className="eyebrow">Private by design</p>
-          <h2>No Reflux account. No analytics, no ads.</h2>
-          <p>
-            Reflux sends nothing to RSX Develops: no telemetry, no analytics, no advertising. Your library, your
-            progress, and your downloads stay on your device; your own servers see what you play from them. To recognise
-            your films and fetch their artwork, Reflux asks Trakt directly with the title, never anything about you, and you
-            can turn that off. When a source is away, the library stays, and anything you kept for offline still plays.
-          </p>
-          <p><Link to="/privacy" className="more">Read the privacy page</Link></p>
-        </div>
-        <div className="split-copy">
-          <p className="eyebrow">Platforms</p>
-          <ul className="platform-list">
-            {platforms.map(([name, where]) => <li key={name}><span>{name}</span><span className="quiet">{where}</span></li>)}
-          </ul>
+        <div className="find-shots" data-reveal>
+          <figure className="find-wide"><Shot name="quickview-tv" alt="Reflux on a TV: a quick view of Sintel over the Movies grid, with Play, Favorite, Download, and Details." /><figcaption className="caption">Menu on a remote</figcaption></figure>
+          <figure className="find-tall"><Shot name="quickview-phone" alt="Reflux on a phone: the same quick view of Sintel over the Movies grid." /><figcaption className="caption">A long press on a phone</figcaption></figure>
         </div>
       </section>
 
-      <section className="band">
-        <div className="section-head" data-reveal>
-          <p className="eyebrow">What comes next</p>
-          <h2>In beta now. 1.0, then more.</h2>
+      <section className="chapter inputs" aria-labelledby="inputs-title">
+        <Light name="sprite" />
+        <div className="chapter-head" data-reveal>
+          <h2 id="inputs-title">Use whatever is in your hand.</h2>
+          <p className="lead">Nothing in Reflux needs a mouse, and nothing is a phone app stretched over a television. Pick up a controller and the interface is laid out for it at the first press, with that controller’s own symbols.</p>
+        </div>
+        <div data-reveal><Inputs /></div>
+        <figure className="input-shot" data-reveal>
+          {/* The on-screen keyboard changes in Beta 3: its Beta 2 picture is not shown as the current one. */}
+          {beta3Out
+            ? <Shot name="movies-tv" alt="Reflux on a TV: the navigation rail opened with Left over the Movies grid." />
+            : <Shot name="keyboard-tv" alt="Reflux’s own on-screen keyboard on a TV: “si” typed, and the title Sintel suggested from the library." />}
+          <figcaption className="caption">{beta3Out ? 'Everything is one press of Left away on a TV.' : 'Reflux has its own keyboard for remotes and controllers, which suggests titles from your library.'}</figcaption>
+        </figure>
+      </section>
+
+      <section className="chapter across" aria-labelledby="across-title">
+        <div className="chapter-head" data-reveal>
+          <h2 id="across-title">What follows you, and what stays.</h2>
+        </div>
+        <div className="two" data-reveal>
+          <div><h3>Follows you</h3><dl>{travels.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>
+          <div><h3>Stays where it is</h3><dl>{stays.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div>
+        </div>
+      </section>
+
+      <section className="chapter private" aria-labelledby="private-title">
+        <h2 id="private-title" data-reveal><span>No account. </span><span>No analytics. </span><span>No ads.</span></h2>
+        <div className="private-copy" data-reveal>
+          <p className="lead">Reflux sends nothing to the people who make it. Your library stays on your device, and your servers see only what you play from them. To recognise a title Reflux asks Trakt, with the title and nothing about you, and you can turn that off.</p>
+          <p><Link to="/privacy" className="more" viewTransition>Read the privacy page</Link></p>
+        </div>
+      </section>
+
+      <section className="chapter" aria-labelledby="more-title">
+        <div className="chapter-head" data-reveal>
+          <h2 id="more-title">Small things, done properly.</h2>
+        </div>
+        <dl className="highlights" data-reveal>{highlights.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        <p className="after"><Link to="/features" className="more" viewTransition>Everything Reflux does</Link></p>
+      </section>
+
+      <section className="chapter" id="get" aria-labelledby="get-title">
+        <div className="chapter-head" data-reveal>
+          <p className="kicker"><Status /></p>
+          <h2 id="get-title">Get Reflux.</h2>
           <p className="lead">{V1_WINDOW}</p>
         </div>
-        <ol className="next-stages" data-reveal data-stagger>
-          {STAGES.filter((s) => ['current', 'committed', 'planned'].includes(s.status)).slice(0, 4).map((s) => (
-            <li key={s.id}>
-              <p className="stage-meta"><span className="stage-version">{s.version}</span><span className={`chip chip-${s.status}`}>{STATUS[s.status].label}</span></p>
-              <h3>{s.theme}</h3>
-              <p>{beta2Out && s.summaryOut ? s.summaryOut : s.summary}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="center"><Link to="/roadmap" className="more">The whole roadmap</Link></p>
+        <PlatformList />
+        <p className="after"><Link to="/roadmap" className="more" viewTransition>The whole roadmap</Link></p>
+      </section>
+
+      <section className="chapter faq" aria-labelledby="faq-title">
+        <div className="chapter-head" data-reveal><h2 id="faq-title">Questions, answered plainly.</h2></div>
+        <div className="answers">
+          {questions.map(([q, a]) => <details key={q}><summary><h3>{q}</h3></summary>{a}</details>)}
+        </div>
       </section>
 
       <section className="closing" data-reveal>
+        <Light name="coffee" />
         <MarkMotion className="mark-motion closing-mark" />
-        <h2>Reflux is free and open source.</h2>
-        <p className="lead">No subscription, no paid tier, no ads, and nothing to unlock. Its source is open under the GNU GPL, version 3 or later: <Out href="https://github.com/Rifaque/reflux">read it, change it, share it</Out>. Try the beta on any of the platforms above.</p>
+        <h2>Open a folder. Press Play.</h2>
+        <p className="lead">Free and open source. <Out href="https://github.com/Rifaque/reflux">Read the source</Out>, or just watch something.</p>
         <div className="actions center">
-          <Link to="/testing" className="button">Join the beta</Link>
-          <Link to="/download" className="button ghost">Download for Windows or Linux</Link>
+          <Link to="/download" className="button big" viewTransition>Get Reflux</Link>
+          <Link to="/testing" className="button ghost big" viewTransition>Join the beta</Link>
         </div>
       </section>
     </>

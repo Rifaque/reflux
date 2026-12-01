@@ -13,7 +13,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { presentPublished, validatePublished, validateStores } from './release-lib.mjs'
+import { presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', '..')
@@ -102,7 +102,7 @@ ${readFileSync(join(dir, file), 'utf8').trim()}
 })
 mkdirSync(join(here, '..', 'public'), { recursive: true })
 writeFileSync(join(here, '..', 'public', 'third-party-licenses.txt'), texts.join('\n'))
-const data = { version, androidPackage, changelog, published, latest: published[0] ?? null, stores, components, notice, site, brand }
+const data = { version, androidPackage, changelog: presentChangelog(changelog, published), published, latest: published[0] ?? null, stores, components, notice, site, brand }
 // RELEASE_DATA_OUT, like RELEASE_PUBLISHED_DIR, is for the website's own tests.
 const out = process.env.RELEASE_DATA_OUT ?? join(here, '..', 'src', 'generated', 'release.json')
 mkdirSync(dirname(out), { recursive: true })

@@ -38,7 +38,7 @@ function Search() {
   return (
     <div className="doc-search" role="search">
       <label htmlFor={id} className="visually-hidden">Search the documentation</label>
-      <input id={id} type="search" placeholder="Search the documentation" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+      <input id={id} type="search" placeholder="Search the docs" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
       {query.trim().length > 1 && (
         <div className="doc-results" aria-live="polite">
           {results.length
@@ -101,7 +101,7 @@ export function DocsIndex() {
     <div className="doc-layout">
       <Sidebar current={null} />
       <article className="page doc-page">
-        <PageHead eyebrow="Documentation" title="Using Reflux.">
+        <PageHead kicker="Documentation" title="Using Reflux." light="sintel">
           <p>From installing Reflux to playing your first film, every platform's install guide, and what to do when something does not work.</p>
         </PageHead>
         {DOC_GROUPS.map((group) => (
@@ -135,7 +135,7 @@ export function DocArticle({ slug }) {
             <li aria-current="page">{page.title}</li>
           </ol>
         </nav>
-        <PageHead eyebrow={page.group} title={page.title}><p>{page.summary}</p></PageHead>
+        <PageHead title={page.title}><p>{page.summary}</p></PageHead>
         {headings.length > 2 && (
           <nav className="doc-toc" aria-label="On this page">
             <p className="doc-toc-title">On this page</p>

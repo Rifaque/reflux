@@ -63,3 +63,13 @@ test('changelog groups ("### Title") are kept with their items, and every item s
   assert.deepEqual(unreleased.groups.flatMap((g) => g.items), unreleased.items, 'a grouped section has no item outside its groups')
   for (const group of unreleased.groups) assert.ok(group.title && group.items.length, `group ${group.title} has items`)
 })
+
+test('a record with a Windows installer is presented with it, and its notes are the newest shown', () => {
+  const name = `reflux-${released}-windows-x64-setup.exe`
+  const good = record(released)
+  good.artifacts.push({ name, platform: 'windows', kind: 'setup', size: 73400320, sha256: '4'.repeat(64), distribution: 'github-release' })
+  const r = run({ [`${released}.json`]: good })
+  assert.equal(r.status, 0, r.stderr)
+  assert.ok(r.data.latest.artifacts.find((a) => a.kind === 'setup').url.endsWith('/' + name))
+  assert.equal(r.data.changelog[0].version, released)
+})

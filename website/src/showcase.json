@@ -13,16 +13,16 @@
    945
   ],
   "details-tablet": [
-   1400,
-   805
+   1680,
+   966
   ],
   "home-phone": [
    640,
    1280
   ],
   "player-tv": [
-   1680,
-   945
+   1920,
+   1080
   ],
   "quickview-phone": [
    640,
@@ -33,14 +33,30 @@
    1280
   ],
   "home-tablet": [
-   1600,
-   920
+   2000,
+   1150
   ],
   "quickview-tv": [
    1680,
    945
   ],
   "keyboard-tv": [
+   1680,
+   945
+  ],
+  "details-phone": [
+   640,
+   1280
+  ],
+  "movies-tablet": [
+   1680,
+   966
+  ],
+  "focus-tv": [
+   1680,
+   945
+  ],
+  "home-firetv": [
    1680,
    945
   ]

@@ -60,16 +60,25 @@ const primary = [
   ['/features', 'Features'],
   ['/platforms', 'Platforms'],
   ['/sources', 'Sources'],
-  ['/testing', 'Beta'],
   ['/docs', 'Docs'],
-  ['/releases', 'Releases'],
+  ['/roadmap', 'Roadmap'],
+  ['/testing', 'Beta'],
 ]
 
+/** The bar every page has. On a narrow screen its links are a sheet, a native disclosure that opens without script. */
 export function Header() {
   const menu = useRef(null)
   const { pathname } = useLocation()
-  // A page chosen from the menu closes it.
+  // A page chosen from the menu closes it; so does Escape, which gives focus back to the button that opened it.
   useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
+  useEffect(() => {
+    const key = (e) => {
+      const el = menu.current
+      if (e.key === 'Escape' && el?.open) { el.open = false; el.querySelector('summary').focus() }
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [])
   const links = primary.map(([to, label]) => <NavLink key={to} to={to} viewTransition>{label}</NavLink>)
   return (
     <header className="site-header">
@@ -81,8 +90,9 @@ export function Header() {
           <summary aria-label="Menu"><span aria-hidden="true" className="burger" /></summary>
           <nav aria-label="Main">
             {links}
-            <NavLink to="/download" viewTransition>Download</NavLink>
+            <NavLink to="/releases" viewTransition>Releases</NavLink>
             <NavLink to="/support" viewTransition>Support</NavLink>
+            <NavLink to="/download" viewTransition>Download</NavLink>
           </nav>
         </details>
       </div>
@@ -96,7 +106,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="footer-grid">
         <div className="footer-brand">
-          <Mark className="mark footer-mark" />
+          <Lockup className="lockup footer-lockup" />
           <p>Your media, played well.</p>
           <p className="quiet small">{status}.</p>
           <Publisher />
@@ -135,34 +145,70 @@ export function Footer() {
   )
 }
 
-/** A page's opening: a small label, the title, and what the page is for. */
-export function PageHead({ eyebrow, title, children }) {
+/**
+ * The light of a film on the page around it: a piece of a real capture's artwork, blurred until only its colour is left
+ * (scripts/make-showcase.py), as Reflux's Media Atmosphere does. Decorative; the only colour the site has.
+ */
+export function Light({ name }) {
+  return <div className={`light light-${name}`} aria-hidden="true" />
+}
+
+/** A page's opening: what it is, in the biggest words on it, and one paragraph. */
+export function PageHead({ kicker, title, light, children }) {
   return (
     <header className="page-head">
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      {light && <Light name={light} />}
+      {kicker && <p className="kicker">{kicker}</p>}
       <h1>{title}</h1>
       {children && <div className="lead">{children}</div>}
     </header>
   )
 }
 
+/** A section of a page: its heading to one side, what it says to the other, a hairline above both. */
+export function Row({ id, title, note, children, className = '' }) {
+  return (
+    <section className={`row ${className}`} aria-labelledby={id}>
+      <div className="row-head"><h2 id={id}>{title}</h2>{note && <p className="quiet small">{note}</p>}</div>
+      <div className="row-body">{children}</div>
+    </section>
+  )
+}
+
+/** A table that becomes a list of its rows where it would not fit. The roles keep it a table to a screen reader either way. */
+export function Matrix({ label, columns, rows, className = '' }) {
+  return (
+    <table className={`matrix ${className}`} role="table" aria-label={label}>
+      <thead role="rowgroup"><tr role="row">{columns.map((c) => <th key={c} scope="col" role="columnheader">{c}</th>)}</tr></thead>
+      <tbody role="rowgroup">
+        {rows.map(([name, ...cells]) => (
+          <tr key={name} role="row">
+            <th scope="row" role="rowheader">{name}</th>
+            {cells.map((cell, i) => <td key={columns[i + 1]} role="cell" data-label={columns[i + 1]}>{cell}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 /** The project's current state, said the same way everywhere. */
 export function Status() {
   const latest = release.latest
-  if (!latest) return <span className="status-pill"><span className="dot pending" aria-hidden="true" />In development · beta coming</span>
+  if (!latest) return <span className="status">In development, beta coming</span>
   // A pre-release (x.y.z-beta.n) is a beta in testing, never presented as the release.
   return latest.version.includes('-')
-    ? <Link to="/testing" className="status-pill"><span className="dot" aria-hidden="true" />Beta {latest.version} · testing now</Link>
-    : <span className="status-pill"><span className="dot" aria-hidden="true" />Reflux {latest.version} is available</span>
+    ? <Link to="/testing" className="status" viewTransition>{`Beta ${latest.version} · testing now`}</Link>
+    : <span className="status">{`Reflux ${latest.version} is available`}</span>
 }
 
-/** The steps from the beta to 1.0 (src/beta.js): the first has happened, the rest are a plan. */
+/** The steps from the beta to 1.0 (src/beta.js): those done have happened, the rest are a plan. */
 export function Timeline() {
   return (
-    <ol className="loop timeline">
+    <ol className="timeline">
       {TIMELINE.map(([when, what, text, done]) => (
         <li key={what} className={done ? 'done' : undefined}>
-          <span className="loop-step">{when}</span>
+          <span className="timeline-when">{when}</span>
           <h3>{what}</h3>
           <p>{text}</p>
         </li>
