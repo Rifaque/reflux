@@ -90,7 +90,7 @@ val DOCK_PICTURE_RADIUS: Dp = Radius.LARGE.dp
 fun rememberVideoPlacement(app: AppState, travels: Boolean = true): VideoPlacement {
     val placement = remember(app) { VideoPlacement().also {
         it.preview = { app.backPreview }
-        it.playing = { app.playback != null || app.starting }
+        it.playing = { app.playback != null || app.makingEngine }
     } }
     val frame = app.videoFrame
     val playing = app.playback != null

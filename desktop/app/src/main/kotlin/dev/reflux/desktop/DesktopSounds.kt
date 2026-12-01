@@ -15,7 +15,7 @@ import kotlin.concurrent.thread
  * written to on a thread of its own, and let go soon after the last, so that Reflux holds no device while it is quiet. Without
  * a device (none, or held by another program) sounds are dropped, and it is tried again a while later.
  */
-internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultLine) : SoundOutput, AutoCloseable {
+internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultLine, private val lateMs: Long = LATE_MS) : SoundOutput, AutoCloseable {
     private val waiting = ArrayBlockingQueue<Pair<Long, ByteArray>>(1)
     @Volatile private var closed = false
     @Volatile private var silentUntil = 0L
@@ -49,19 +49,23 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
                     if (synchronized(this) { waiting.isEmpty().also { if (it) worker = null } }) return
                     null
                 } ?: continue
-                if (now() - at > LATE_MS) continue
+                if (now() - at > lateMs) continue
                 val to = line ?: open().also { line = it }
                 // A device slow to open (a wireless one) has made this one late: it is open for the next.
-                if (now() - at > LATE_MS * 2) continue
+                if (now() - at > lateMs * 2) continue
                 to.write(next, 0, next.size)
             }
         } catch (_: Throwable) {
             // No device, none of Java's sound on this system, or it went away: quiet for a while. Reported nowhere, since nothing the viewer asked for failed.
-            waiting.clear()
             silentUntil = now() + RETRY_MS
         } finally {
             runCatching { line?.close() }
-            synchronized(this) { if (worker === Thread.currentThread()) worker = null }
+            synchronized(this) {
+                if (worker === Thread.currentThread()) {
+                    worker = null
+                    waiting.clear()
+                }
+            }
         }
     }
 

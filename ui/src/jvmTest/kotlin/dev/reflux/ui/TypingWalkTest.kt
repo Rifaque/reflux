@@ -174,6 +174,12 @@ class TypingWalkTest {
                         mainClock.advanceTimeBy(800)
                         waitForIdle()
                         compact("controller")
+                        // The mouse takes over: no key moves from under it (V5).
+                        val before = onNode(hasTestTag("key:5")).fetchSemanticsNode().boundsInRoot
+                        runOnIdle { app.onSignal(InputSignal.PointerMove(80f, 0f)) }
+                        mainClock.advanceTimeBy(800)
+                        waitForIdle()
+                        assertEquals(before, onNode(hasTestTag("key:5")).fetchSemanticsNode().boundsInRoot, "the pad stays where it is")
                         // A wrong one, refused and cleared; erased by X; then the right one.
                         for (c in "2589") choose(app, letter(c))
                         press(app, GamepadButton.START)

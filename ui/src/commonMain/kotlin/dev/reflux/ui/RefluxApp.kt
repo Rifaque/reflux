@@ -435,8 +435,9 @@ fun RefluxApp(
                 // the page's start instead, for a moment, and only then falls back to the toolkit.
                 // Something open over the page (a PIN's question, a panel) is what is moved in: there is no page to wait for,
                 // no navigation to go to, and what is behind is not gone to either (B-109).
+                // A panel that has nothing yet (Quick View, the moment it reads) is waited for by the next press.
                 if (app.covered) {
-                    entry.enterPanel() || focus.moveFocus(direction)
+                    if (app.profileGate != null) focus.moveFocus(direction) else entry.enterPanel() || entry.inPanel && focus.moveFocus(direction)
                 } else if (!entry.hasFocus && !entry.inChrome) {
                     val page = app.navigator.current
                     // The navigation is always there, whatever the page has (an empty one has nothing at all).
@@ -472,7 +473,8 @@ fun RefluxApp(
             app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }
             app.clearFocus = { focus.clearFocus() }
             // Nor is what is behind a panel pressed: the first press goes into the panel.
-            app.activateFocused = { if (app.covered && entry.enterPanel()) true else focused.activate() }
+            app.panelWaits = { app.covered && app.profileGate == null && !entry.inPanel }
+            app.activateFocused = { if (app.panelWaits()) entry.enterPanel() else focused.activate() }
             // F-P3: the focused card's Quick View; focus comes back to that card when it closes.
             app.focusedContext = {
                 val card = focused.requester
@@ -494,6 +496,7 @@ fun RefluxApp(
                 app.moveFocus = null
                 app.clearFocus = null
                 app.activateFocused = null
+                app.panelWaits = { false }
                 app.focusedContext = null
                 app.focusNavigation = null
                 app.toggleNavigation = null

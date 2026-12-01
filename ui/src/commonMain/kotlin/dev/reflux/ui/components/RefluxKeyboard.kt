@@ -142,7 +142,7 @@ fun RefluxKeyboard(
     // As for the hand that held the controller last: a press by another hand moves no key from under itself.
     var said by remember { mutableStateOf(prompts) }
     if (prompts != null) said = prompts
-    val keys = keySizes(session, (maxWidth - pad * 2), maxHeight, maxUnit, keyHeight, (said ?: ControllerFamily.GENERIC).takeIf { controller && !phone })
+    val keys = keySizes(session, (maxWidth - pad * 2), maxHeight, maxUnit, keyHeight, (said ?: ControllerFamily.GENERIC).takeIf { !phone })
     val unit = keys.unit
     // The panel is as wide as its keys: no margins of empty glass beside them.
     val content = unit * shown.width
@@ -185,7 +185,7 @@ fun RefluxKeyboard(
             }
         }
         if (session.completions.isNotEmpty()) Completions(session, onComplete)
-        val onKeys = keys.buttons
+        val onKeys = controller && keys.buttons
         androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(density.density, keys.textScale)) {
             KeyField(session, shown, unit, keys.height, prompts.takeIf { onKeys }, onKey)
         }
@@ -193,12 +193,16 @@ fun RefluxKeyboard(
         // said beneath.
         // Their place is kept when the hand changes: a press that made them go would move the keys from under itself.
         var keepsPlace by remember { mutableStateOf(false) }
-        if (prompts != null) keepsPlace = !onKeys || pin
+        var named by remember { mutableStateOf(onKeys) }
+        if (prompts != null) {
+            named = onKeys
+            keepsPlace = !onKeys || pin
+        }
         val family = said
         if (family != null && keepsPlace) {
             val list = buildList {
                 add(InputMapping.cancelButton(family) to "Close")
-                if (!onKeys) {
+                if (!named) {
                     add(GamepadButton.FACE_WEST to "Erase")
                     if (!pin) {
                         add(GamepadButton.FACE_NORTH to "Space")
@@ -247,7 +251,9 @@ private fun keySizes(session: KeyboardSession, room: Dp, window: Dp, maxUnit: Dp
             .map { (placed, text, has) -> Triple(placed, width(text), has) }
         val fits = buttons != null && words.all { (placed, needs, has) ->
             val button = buttonOf(session, placed.key, buttons) ?: return@all true
-            needs + capWidth(button, scale) + CAP_GAP <= has
+            // The page's key as wide as either of its words, so that going to the other page moves nothing.
+            val widest = if (placed.key == KeyboardKey.Page) maxOf(width("&123"), width("ABC")) else needs
+            widest + capWidth(button, scale) + CAP_GAP <= has
         }
         val fit = minOf(words.minOf { (_, needs, has) -> has / needs }, (height - 2.dp) / line, 1f)
         KeySizes(unit, height, fits && fit >= 1f, maxOf(1f, scale * fit))

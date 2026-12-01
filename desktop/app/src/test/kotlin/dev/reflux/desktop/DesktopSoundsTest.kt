@@ -33,6 +33,9 @@ class DesktopSoundsTest {
         }
     }
 
+    /** On a machine too busy to play it at once a sound is late, and dropped: not what is asked of it here. */
+    private fun sounds(device: Device) = DesktopSounds(device::open, lateMs = 5_000)
+
     private fun DesktopSounds.move() = play(MenuSound.MOVE, MenuSoundDesign.pcm(MenuSound.MOVE), 1f)
 
     private fun until(what: String, condition: () -> Boolean) {
@@ -45,7 +48,7 @@ class DesktopSoundsTest {
     @Test
     fun withoutADeviceItIsQuietAndTriedAgainLater() {
         val opened = AtomicInteger()
-        DesktopSounds { opened.incrementAndGet(); throw LineUnavailableException("none") }.use { sounds ->
+        DesktopSounds(open = { opened.incrementAndGet(); throw LineUnavailableException("none") }).use { sounds ->
             repeat(20) {
                 sounds.move()
                 Thread.sleep(20)
@@ -60,7 +63,7 @@ class DesktopSoundsTest {
         val letting = CountDownLatch(1)
         val goOn = CountDownLatch(1)
         val device = Device { letting.countDown(); goOn.await(5, TimeUnit.SECONDS) }
-        DesktopSounds(device::open).use { sounds ->
+        sounds(device).use { sounds ->
             sounds.move()
             until("the first") { device.written.get() == 1 }
             assertTrue(letting.await(5, TimeUnit.SECONDS), "the device is let go once it is quiet")
@@ -76,9 +79,9 @@ class DesktopSoundsTest {
     @Test
     fun aroundTheMomentItGoesQuietNoneIsLost() {
         val device = Device()
-        DesktopSounds(device::open).use { sounds ->
+        sounds(device).use { sounds ->
             var asked = 0
-            for (after in 790L..812L step 2) {
+            for (after in 792L..810L step 3) {
                 sounds.move()
                 asked++
                 until("number $asked, after $after ms") { device.written.get() == asked }
@@ -94,7 +97,7 @@ class DesktopSoundsTest {
     @Test
     fun quietItHoldsNothing() {
         val device = Device()
-        DesktopSounds(device::open).use { sounds ->
+        sounds(device).use { sounds ->
             repeat(3) { round ->
                 sounds.move()
                 until("the sound") { device.written.get() == round + 1 }

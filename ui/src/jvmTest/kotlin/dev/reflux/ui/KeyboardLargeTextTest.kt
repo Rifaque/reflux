@@ -1,6 +1,7 @@
 package dev.reflux.ui
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -8,7 +9,9 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
@@ -23,7 +26,6 @@ import dev.reflux.core.source.ConnectionKind
 import dev.reflux.library.SourceConnections
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -56,7 +58,7 @@ class KeyboardLargeTextTest {
     private fun SemanticsNode.under(): List<SemanticsNode> = children.flatMap { listOf(it) + it.under() }
 
     /** What is wrong with the keys on screen, in words; nothing when each says the whole of what it says. */
-    private fun DesktopComposeUiTest.cut(window: Rect): List<String> = onAllNodes(key, useUnmergedTree = true).fetchSemanticsNodes().flatMap { node ->
+    private fun DesktopComposeUiTest.cut(window: Rect): List<String> = onAllNodes(key, useUnmergedTree = true).fetchSemanticsNodes().also { assertTrue(it.size >= 12, "${it.size} keys") }.flatMap { node ->
         val tag = node.config[SemanticsProperties.TestTag]
         val keyAt = Rect(node.positionInRoot, androidx.compose.ui.geometry.Size(node.size.width.toFloat(), node.size.height.toFloat()))
         val texts = node.under().mapNotNull { child ->
@@ -88,6 +90,18 @@ class KeyboardLargeTextTest {
         settle()
     }
 
+    private fun DesktopComposeUiTest.keysAt(): Map<String, Rect> = onAllNodes(key).fetchSemanticsNodes().associate { it.config[SemanticsProperties.TestTag] to it.boundsInRoot }
+
+    /** Whether a button's picture is drawn on its key: something is, to the left of the erase key's own sign. */
+    private fun DesktopComposeUiTest.drawnOnKeys(): Boolean {
+        val erase = onAllNodes(key).fetchSemanticsNodes().first { it.config[SemanticsProperties.TestTag] == "key:Erase" }.boundsInRoot
+        val pixels = onRoot().captureToImage().toPixelMap()
+        val y = erase.center.y.toInt()
+        val lit = (erase.left.toInt() + 6 until erase.right.toInt() - 6).filter { pixels[it, y].let { c -> c.red + c.green + c.blue } > 1.2f }
+        // The sign alone is one group in the middle; the picture beside it makes the whole wider than the sign is.
+        return lit.isNotEmpty() && lit.last() - lit.first() > 30
+    }
+
     private fun check(what: String, found: MutableList<String>, cut: List<String>) { found += cut.map { "$what: $it" } }
 
     @Test
@@ -106,11 +120,15 @@ class KeyboardLargeTextTest {
                 press(app, GamepadButton.TRIGGER_LEFT)
                 settle()
                 check("${screen.name} at $size, symbols", found, cut(window))
-                // And each button is named somewhere: on its key, or beneath.
-                assertNotNull(app.keyboard)
-                // Moved about in, it goes where it did at any size.
-                for (b in listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_RIGHT, GamepadButton.DPAD_UP, GamepadButton.DPAD_LEFT)) press(app, b)
-                assertNotNull(app.keyboard?.chosen)
+                // Going to the symbols and back moves no key.
+                press(app, GamepadButton.TRIGGER_LEFT)
+                settle()
+                val there = keysAt()
+                press(app, GamepadButton.TRIGGER_LEFT)
+                settle()
+                if (there["key:Erase"] != keysAt()["key:Erase"]) found += "${screen.name} at $size: the keys moved with the page: ${there["key:Erase"]}, ${keysAt()["key:Erase"]}"
+                // And each button is named somewhere: on its key (wide enough for its picture and its word), or beneath.
+                if (!prompted("Erase") && !drawnOnKeys()) found += "${screen.name} at $size: the buttons are named nowhere"
             }
         }
         assertTrue(found.isEmpty(), "${found.size} cut:\n" + found.joinToString("\n"))
