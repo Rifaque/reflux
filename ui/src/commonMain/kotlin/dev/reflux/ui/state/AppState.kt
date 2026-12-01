@@ -151,8 +151,8 @@ class AppState(
     /** Where the mini-player's picture is in the window, as its dock last laid it out; null while there is no dock. */
     internal var dockSlot: androidx.compose.ui.geometry.Rect? by mutableStateOf(null)
 
-    /** Whether something covers the page, and with it the dock: a sheet, a picker, the question of who is watching. */
-    private val pageCovered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null
+    /** Whether something covers the page, and with it the dock: a sheet, a picker, Quick View, the question of who is watching. */
+    private val pageCovered: Boolean get() = covered
 
     /**
      * Where the shell's video surface goes now (see [VideoFrame]). Until the dock has been laid out the surface stays
@@ -356,7 +356,9 @@ class AppState(
     internal var volume = 100
     internal var muted = false
 
-    private var starting = false
+    /** Whether a playback is on its way: asked for, and its engine not yet given anything to play. */
+    internal var starting by mutableStateOf(false)
+        private set
     private var releasing: Job? = null
     private var choosingFolder = false
     private var noticeJob: Job? = null
@@ -1337,6 +1339,9 @@ class AppState(
     /** The film or show whose Quick View is open, over the page; null while none is. */
     var quickView: MediaId? by mutableStateOf(null)
         private set
+
+    /** Whether something over the page is what the viewer is in: who is watching, Quick View, choosing a folder, the sheet. */
+    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null
 
     /** The focused control's contextual action, wired by the shell's composition (F-P3); false when it has none. */
     internal var focusedContext: (() -> Boolean)? = null

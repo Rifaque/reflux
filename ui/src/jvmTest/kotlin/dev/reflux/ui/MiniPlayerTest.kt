@@ -166,6 +166,69 @@ class MiniPlayerTest {
         }
     }
 
+    /** B-115: Quick View is over the page, and over the dock on it: the picture, a surface above everything, is not over Quick View. */
+    @Test
+    fun thePictureIsNotOverQuickView() {
+        val platform = docking()
+        screen(populated(), platform, width = 900, height = 600) { app ->
+            awaitText("Recently Added")
+            docked(app, platform)
+            val slot = app.videoFrame
+            runOnIdle { app.openQuickView(app.library.movies().first { it.item.title == "Dune" }.item.id) }
+            await("Quick View") { onAllNodes(SemanticsMatcher("Quick view") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Quick view" }).fetchSemanticsNodes().isNotEmpty() }
+            waitForIdle()
+            assertEquals(VideoFrame.Hidden, app.videoFrame)
+            assertFalse(video().overlaps(Rect(0f, 0f, 900f, 600f)), "the picture is out of sight: ${video()}")
+            assertEquals(PlayerStatus.PLAYING, platform.players.single().state.value.status, "and plays on")
+            runOnIdle { app.closeQuickView() }
+            waitForIdle()
+            assertEquals(slot, app.videoFrame, "in the dock again")
+            assertTrue(video().overlaps(Rect(0f, 0f, 900f, 600f)))
+        }
+    }
+
+    /**
+     * B-113: the same at the end of a full player, which nothing puts in a dock first. Closed by the viewer, or its film over:
+     * the surface is out of sight from the first layout the page is back in, and never over it.
+     */
+    @Test
+    fun theSurfaceOfAFullPlayerThatEndedIsNeverOverThePage() {
+        val platform = docking()
+        var shell by mutableStateOf<AppState?>(null)
+        val seen = mutableListOf<Pair<Boolean, Rect>>()
+        screen(populated(), platform, around = { content ->
+            content()
+            shell?.let { app ->
+                VideoStage(rememberVideoPlacement(app, travels = false), Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().onGloballyPositioned { seen += (app.playback != null || app.starting) to Rect(it.positionInWindow(), it.size.toSize()) })
+                }
+            }
+        }) { app ->
+            val whole = Rect(0f, 0f, 1440f, 900f) // the harness's window
+            awaitText("Recently Added")
+            runOnIdle { shell = app }
+            for (way in listOf("closed", "its film over")) {
+                playing(app, platform)
+                waitForIdle()
+                assertEquals(whole, seen.last().second, "across the window while it plays ($way)")
+                seen.clear()
+                mainClock.autoAdvance = false
+                when (way) {
+                    "closed" -> runOnUiThread { app.playback!!.close() }
+                    else -> runOnUiThread { platform.players.last().end() }
+                }
+                repeat(60) { mainClock.advanceTimeByFrame() }
+                mainClock.autoAdvance = true
+                await("the playback to end ($way)") { app.playback == null }
+                waitForIdle()
+                val over = seen.filter { (plays, at) -> !plays && at.overlaps(whole) }
+                assertTrue(over.isEmpty(), "$way: over the page after it ended: $over")
+                assertTrue(seen.isNotEmpty() && !seen.last().second.overlaps(whole), "$way: out of sight: ${seen.lastOrNull()}")
+                seen.clear()
+            }
+        }
+    }
+
     /**
      * B-090: a shell keeps its video surface until the engine has let go of it, a moment after the dock's Stop, and a native one
      * takes every click where it is. It stays in the dock or goes out of sight: never over the page. The next playback is across
