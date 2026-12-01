@@ -561,6 +561,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         getSystemService(android.hardware.input.InputManager::class.java)?.unregisterInputDeviceListener(stickWatcher)
         platform.rumble?.let { it.stop(); it.close() }
+        platform.sounds.close()
         // However the activity ends (finished, recreated for a change it does not handle, taken by the system), what plays is
         // ended with it: its place is recorded and its engine, surface, and audio focus are let go. A new activity starts with
         // nothing playing; a playback left running with no activity to show it would be a second one beside the next.

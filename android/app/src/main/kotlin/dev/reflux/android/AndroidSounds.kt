@@ -14,12 +14,27 @@ import java.util.concurrent.TimeUnit
  * asked for, so nothing that plays is lowered or stopped. One track a sound, made with its first use and let go when the
  * menus have been quiet for a while. A device that gives none is simply quiet.
  */
-internal class AndroidSounds : SoundOutput {
-    private val worker = Executors.newSingleThreadScheduledExecutor { Thread(it, "reflux-menu-sounds").apply { isDaemon = true } }
+internal class AndroidSounds : SoundOutput, AutoCloseable {
+    private val worker = Executors.newSingleThreadScheduledExecutor { Thread(it, THREAD).apply { isDaemon = true } }
     private val tracks = HashMap<MenuSound, AudioTrack>()
     private var lastAt = 0L
 
     override fun play(sound: MenuSound, pcm: ShortArray, gain: Float) {
+        // Closed: a press that arrives as the activity goes is heard by nobody.
+        runCatching { hand(sound, pcm, gain) }
+    }
+
+    /** With the activity it was made for: its tracks are let go and its thread ends, or each activity made again leaves one. */
+    override fun close() {
+        runCatching {
+            worker.execute {
+                releaseAll()
+                worker.shutdownNow()
+            }
+        }
+    }
+
+    private fun hand(sound: MenuSound, pcm: ShortArray, gain: Float) {
         worker.execute {
             runCatching {
                 val track = tracks.getOrPut(sound) { make(pcm) }
@@ -46,7 +61,8 @@ internal class AndroidSounds : SoundOutput {
         .build()
         .also { track -> track.write(pcm, 0, pcm.size) }
 
-    private companion object {
-        const val IDLE_MS = 10_000L
+    companion object {
+        internal const val THREAD = "reflux-menu-sounds"
+        private const val IDLE_MS = 10_000L
     }
 }

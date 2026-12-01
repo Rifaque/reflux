@@ -30,9 +30,9 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
             bytes[i * 2 + 1] = (sample shr 8).toByte()
         }
         // What cannot be played now is not played late.
-        waiting.offer(now() to bytes)
         synchronized(this) {
-            if (worker?.isAlive != true) worker = thread(name = "reflux-menu-sounds", isDaemon = true, block = ::run)
+            waiting.offer(now() to bytes)
+            if (worker == null) worker = thread(name = "reflux-menu-sounds", isDaemon = true, block = ::run)
         }
     }
 
@@ -40,20 +40,28 @@ internal class DesktopSounds(private val open: () -> SourceDataLine = ::defaultL
         var line: SourceDataLine? = null
         try {
             while (!closed) {
-                val (at, next) = waiting.poll(IDLE_MS, TimeUnit.MILLISECONDS) ?: break
+                val (at, next) = waiting.poll(IDLE_MS, TimeUnit.MILLISECONDS) ?: run {
+                    // Quiet: the device is let go. What is asked for meanwhile is this thread's still, until it has been seen
+                    // to go: a sound was left waiting for a thread that had stopped listening, and the next kept out by it.
+                    line?.drain()
+                    line?.close()
+                    line = null
+                    if (synchronized(this) { waiting.isEmpty().also { if (it) worker = null } }) return
+                    null
+                } ?: continue
                 if (now() - at > LATE_MS) continue
                 val to = line ?: open().also { line = it }
                 // A device slow to open (a wireless one) has made this one late: it is open for the next.
                 if (now() - at > LATE_MS * 2) continue
                 to.write(next, 0, next.size)
             }
-            line?.drain()
         } catch (_: Throwable) {
             // No device, none of Java's sound on this system, or it went away: quiet for a while. Reported nowhere, since nothing the viewer asked for failed.
             waiting.clear()
             silentUntil = now() + RETRY_MS
         } finally {
             runCatching { line?.close() }
+            synchronized(this) { if (worker === Thread.currentThread()) worker = null }
         }
     }
 
