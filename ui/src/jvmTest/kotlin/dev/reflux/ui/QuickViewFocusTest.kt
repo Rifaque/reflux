@@ -37,8 +37,18 @@ class QuickViewFocusTest {
 
     private fun DesktopComposeUiTest.press(app: AppState, button: GamepadButton) {
         runOnIdle { app.onGamepadButton(button, ControllerFamily.XBOX) }
-        mainClock.advanceTimeBy(400)
+        mainClock.advanceTimeBy(120)
         waitForIdle()
+    }
+
+    /** Every direction, further than anything in Quick View is; then at rest, for a move that comes late. */
+    private fun DesktopComposeUiTest.pastEveryEdge(app: AppState, what: String) {
+        for (direction in directions) {
+            repeat(5) { press(app, direction); assertMovedIn("$direction $what") }
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            assertMovedIn("$direction $what, at rest")
+        }
     }
 
     private fun SemanticsNode.isIn(title: String): Boolean = generateSequence(this) { it.parent }.any { it.config.getOrNull(SemanticsProperties.PaneTitle) == title }
@@ -76,7 +86,7 @@ class QuickViewFocusTest {
                 press(app, first)
                 assertMovedIn("the first move, $first")
                 // And every move after it, past each edge.
-                for (direction in directions) repeat(5) { press(app, direction); assertMovedIn("$direction after $first") }
+                pastEveryEdge(app, "after $first")
                 assertEquals(Destination.Home, app.navigator.current)
                 press(app, GamepadButton.FACE_EAST)
                 await("closed") { !open() }
@@ -140,7 +150,7 @@ class QuickViewFocusTest {
             repeat(5) { round ->
                 press(app, GamepadButton.FACE_WEST)
                 await("focus in Quick View, round $round") { focusedNode()?.isIn("Quick view") == true }
-                for (direction in directions) repeat(5) { press(app, direction); assertMovedIn("$direction, round $round") }
+                pastEveryEdge(app, "round $round")
                 press(app, GamepadButton.FACE_EAST)
                 await("focus back on $card, round $round") { !open() && focusedNode()?.named() == card }
             }
@@ -183,6 +193,11 @@ class QuickViewFocusTest {
                 press(app, button)
                 assertEquals(card, focusedNode()?.named(), "$button moved nothing behind")
                 assertEquals(Destination.Home, app.navigator.current, "$button opened nothing")
+            }
+            for (key in listOf(Key.ARROW_LEFT, Key.ARROW_DOWN, Key.ARROW_RIGHT, Key.ARROW_UP, Key.TAB)) {
+                runOnIdle { assertTrue(app.onKey(key), "$key is not left to the toolkit, which would move what is behind") }
+                waitForIdle()
+                assertEquals(card, focusedNode()?.named(), "$key moved nothing behind")
             }
             runOnIdle { assertTrue(app.onKey(Key.ENTER), "a remote's OK is not left to the toolkit, which would press what is behind") }
             assertEquals(Destination.Home, app.navigator.current)
@@ -233,8 +248,7 @@ class QuickViewFocusTest {
             await("the sheet") { onAllNodes(SemanticsMatcher("the sheet") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Watch offline" }).fetchSemanticsNodes().isNotEmpty() && !open() }
             for (direction in directions) {
                 press(app, direction)
-                assertTrue(focusedNode()?.isIn("Quick view") != true, "$direction: nothing of what went has focus")
-                assertTrue(focusedNode()?.named() != card, "$direction: nor what is behind")
+                assertTrue(assertNotNull(focusedNode(), "$direction: something has focus").isIn("Watch offline"), "$direction: focus is in the sheet, not on ${focusedNode()?.named()}")
             }
             press(app, GamepadButton.FACE_EAST)
             await("the sheet closed, and focus on $card") { !app.offlineOpen && focusedNode()?.named() == card }
@@ -254,7 +268,7 @@ class QuickViewFocusTest {
             rightClickACard()
             press(app, GamepadButton.DPAD_RIGHT)
             assertMovedIn("beside a playback")
-            for (direction in directions) repeat(5) { press(app, direction); assertMovedIn("$direction beside a playback") }
+            pastEveryEdge(app, "beside a playback")
             press(app, GamepadButton.FACE_EAST)
             await("closed") { !open() }
             runOnIdle { app.openQuickView(dev.reflux.core.model.MediaId("gone")) }
@@ -278,7 +292,7 @@ class QuickViewFocusTest {
             await("focus in Quick View") { focusedNode()?.isIn("Quick view") == true }
             for (key in listOf(Key.ARROW_LEFT, Key.ARROW_UP, Key.ARROW_RIGHT, Key.ARROW_DOWN)) repeat(5) {
                 runOnIdle { app.onKey(key) }
-                mainClock.advanceTimeBy(300)
+                mainClock.advanceTimeBy(120)
                 waitForIdle()
                 assertMovedIn("$key")
             }

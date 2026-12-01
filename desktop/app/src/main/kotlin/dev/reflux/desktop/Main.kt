@@ -265,11 +265,7 @@ internal fun runReflux(
                 val keys = KeyEventDispatcher { event ->
                     when (event.id) {
                         // The toolkit hands over the keys of every window of the process: what is typed in the folder chooser is the chooser's (B-112).
-                        KeyEvent.KEY_PRESSED -> event.toRefluxKey()?.let { key ->
-                            // Told of there too, so that one held as the chooser closes is not a new press here.
-                            val repeat = repeats.pressed(key)
-                            isReflux(event.component) && app.onKey(key, repeat)
-                        } == true
+                        KeyEvent.KEY_PRESSED -> isReflux(event.component) && event.toRefluxKey()?.let { key -> app.onKey(key, repeat = repeats.pressed(key)) } == true
                         KeyEvent.KEY_RELEASED -> {
                             event.toRefluxKey()?.let(repeats::released)
                             false

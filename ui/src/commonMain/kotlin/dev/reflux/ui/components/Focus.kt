@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -190,10 +191,10 @@ val LocalFocusEntry = staticCompositionLocalOf<FocusEntry?> { null }
 fun Modifier.focusPanel(open: () -> Boolean = { true }): Modifier {
     val entry = LocalFocusEntry.current ?: return this
     val panel = remember { FocusEntry.Panel(FocusRequester(), open) }
-    DisposableEffect(entry) {
-        entry.panel = panel
-        onDispose { if (entry.panel === panel) entry.panel = null }
-    }
+    // Each time it is drawn while it is open: one opened again before it had gone is the panel again.
+    val isOpen = open()
+    SideEffect { if (isOpen) entry.panel = panel }
+    DisposableEffect(entry) { onDispose { if (entry.panel === panel) entry.panel = null } }
     return onFocusChanged { panel.hasFocus = it.hasFocus }.focusRequester(panel.requester)
 }
 

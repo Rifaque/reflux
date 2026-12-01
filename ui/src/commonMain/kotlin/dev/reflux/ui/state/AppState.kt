@@ -1213,9 +1213,16 @@ class AppState(
         // A field is one line: up and down move between fields, everything else is typing, but for the
         // destination shortcuts, which no typing makes.
         if (browsing && textInputActive && key != Key.ESCAPE && key != Key.ARROW_DOWN && key != Key.ARROW_UP && key !in SHORTCUTS) return false
+        // A panel that has not got focus yet takes a key's move or press as it takes a controller's (B-109): left to the toolkit,
+        // it would be for what is behind.
+        if (browsing && panelWaits() && key == Key.TAB) return true
         val action = InputMapping.map(key, context) ?: return false
+        if (browsing && panelWaits() && (action in MOVES || action == SemanticAction.SELECT)) {
+            dispatch(action)
+            return true
+        }
         // The toolkit activates the focused control for Enter and Space itself.
-        if (browsing && action == SemanticAction.SELECT) return panelWaits().also { if (it) activateFocused?.invoke() }
+        if (browsing && action == SemanticAction.SELECT) return false
         // A held seek key is one seek, made when it is let go: repeats go to the session as repeats.
         if (repeat && !browsing && (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) && profileGate == null) {
             watching?.let { session -> if (session.menu == null && session.error == null) return run { session.seekKey(action, repeat = true); true } }
@@ -1356,6 +1363,12 @@ class AppState(
         folderPicker = null
     }
 
+    private fun movedInPanel(action: SemanticAction): Boolean {
+        val waits = panelWaits()
+        // A panel with nothing in it yet is no edge of anything: nothing is felt.
+        return (moveFocus?.invoke(action) ?: false).also { moved -> if (moved || !waits) feelMove(moved) }
+    }
+
     /** Whether a panel over the page has not got focus yet, so that a press is for it and not for what is behind (B-109). */
     internal var panelWaits: () -> Boolean = { false }
 
@@ -1463,7 +1476,7 @@ class AppState(
             return when (action) {
                 SemanticAction.BACK, SemanticAction.CONTEXT, SemanticAction.MENU, SemanticAction.COLLAPSE_NAVIGATION -> true.also { closeQuickView() }
                 SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT ->
-                    (moveFocus?.invoke(action) ?: false).also { moved -> feelMove(moved) }
+                    movedInPanel(action)
                 SemanticAction.SELECT -> (activateFocused?.invoke() ?: false).also(::feelChoice)
                 else -> true
             }
@@ -1478,7 +1491,7 @@ class AppState(
         watching?.let { return it.handle(action) }
         return when (action) {
             SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT ->
-                (moveFocus?.invoke(action) ?: false).also { moved -> feelMove(moved) }
+                movedInPanel(action)
             SemanticAction.SELECT -> (activateFocused?.invoke() ?: false).also(::feelChoice)
             SemanticAction.BACK -> if (backRoute == BackRoute.SYSTEM_PRESENTATION) platform.enterSystemPresentation() else when {
                 // With a keyboard, Escape first lets go of the field. A remote's Back has already put the
@@ -2006,6 +2019,7 @@ class AppState(
         private const val SUPPORT_LOG_LINES = 200
         const val NOTICE_MS = 4_500L
         const val DOWNLOAD_PROGRESS_MS = 500L
+        val MOVES = setOf(SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT)
         const val RELEASE_PATIENCE_MS = 5_000L
         const val NOTICE_SHORT_LENGTH = 60
         const val NOTICE_MS_PER_CHARACTER = 45L

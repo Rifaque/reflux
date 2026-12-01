@@ -12,18 +12,20 @@ skip dev.reflux.ui.AboutUiTest/aKeyboardGoesInAndComesBackToWhereItWas    # head
 skip dev.reflux.ui.WebsiteShowcaseTest/theWebsitesProductImages           # on request
 skip dev.reflux.ui.state.QuickViewTimingTest/measure                      # on request
 
-# 393 s
+# 393 s, and QuickViewFocusTest (2026-12-01)
 1 dev.reflux.ui.AdaptiveKeyboardTest
 1 dev.reflux.ui.DetailActionsLayoutTest
 1 dev.reflux.ui.HandheldLayoutTest
 1 dev.reflux.ui.HomeEntryMatrixTest
+1 dev.reflux.ui.QuickViewFocusTest
 1 dev.reflux.ui.SourcesInlineAndBrandHomeTest
 1 dev.reflux.ui.state.PlaybackSessionTest
 
-# 384 s
+# 384 s, and KeyboardLargeTextTest (2026-12-01)
 2 dev.reflux.ui.CardFocusTest
 2 dev.reflux.ui.DirectionalInputTest
 2 dev.reflux.ui.EpisodeVersionsUiTest
+2 dev.reflux.ui.KeyboardLargeTextTest
 2 dev.reflux.ui.MenuSoundsTest
 2 dev.reflux.ui.RailEntryTest
 2 dev.reflux.ui.SearchDesignTest
