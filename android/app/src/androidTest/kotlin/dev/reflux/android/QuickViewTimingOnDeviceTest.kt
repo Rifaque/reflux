@@ -7,6 +7,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.reflux.android.storage.DocumentTreeSource
+import dev.reflux.library.onlineMetadata
 import dev.reflux.library.setOnlineMetadata
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -24,7 +25,7 @@ import kotlin.test.assertTrue
  * B2-010: how long Quick View takes to open on this device for a show of 171 episodes in 8 seasons, the shape of the library
  * B-082 was measured on. A measurement, not a check of a number, so it is opt-in: `-e quickViewTiming true`. Once cold (the
  * first opening of this process) and ten times warm; run it ten times for ten cold ones. It plays in the application's own
- * library, so it belongs to a build installed for it, and it looks nothing up.
+ * library, so it belongs to a build installed for it. `-e quickViewMetadata true` measures with lookups allowed.
  */
 @RunWith(AndroidJUnit4::class)
 class QuickViewTimingOnDeviceTest {
@@ -34,11 +35,17 @@ class QuickViewTimingOnDeviceTest {
     private lateinit var directory: File
     private lateinit var folder: DocumentTreeSource
     private var activity: Activity? = null
+    private var onlineBefore: Boolean? = null
+    private var online = false
 
     @Before
     fun setUp() {
         assumeTrue("measurement not requested", InstrumentationRegistry.getArguments().getString("quickViewTiming") == "true")
-        environment.library.setOnlineMetadata(false)
+        // Whether anything is looked up is part of what is measured, and is said with it (L7): nothing, unless it is asked for
+        // with `-e quickViewMetadata true`. The library is put back as it was.
+        onlineBefore = environment.library.onlineMetadata
+        online = InstrumentationRegistry.getArguments().getString("quickViewMetadata") == "true"
+        environment.library.setOnlineMetadata(online)
         directory = File(context.filesDir, "quickview-${System.nanoTime()}").also { it.mkdirs() }
         val bytes = instrumentation.context.assets.open("red.mp4").use { it.readBytes() }
         for (episode in 0 until EPISODES) {
@@ -54,6 +61,10 @@ class QuickViewTimingOnDeviceTest {
 
     @After
     fun tearDown() {
+        onlineBefore?.let { before ->
+            environment.library.setOnlineMetadata(before)
+            assertEquals(before, environment.library.onlineMetadata, "the library's own setting is as it was")
+        }
         if (!::directory.isInitialized) return
         runCatching { instrumentation.runOnMainSync { activity?.finish() } }
         if (::folder.isInitialized) runCatching { environment.library.removeSource(folder.descriptor.id) }
@@ -93,7 +104,11 @@ class QuickViewTimingOnDeviceTest {
             val t0 = System.nanoTime()
             instrumentation.runOnMainSync { app.openQuickView(show) }
             val end = System.currentTimeMillis() + 15_000
-            while (!shown()) assertTrue(System.currentTimeMillis() < end, "Quick View never came")
+            while (!shown()) assertTrue(
+                System.currentTimeMillis() < end,
+                "Quick View never came in round $round: asked for ${app.quickView}, covered by ${listOf(app.watching, app.keyboard, app.profileGate, app.folderPicker)}, " +
+                    "in front ${instrumentation.uiAutomation.rootInActiveWindow?.packageName}, finishing ${started.isFinishing}, focus ${started.hasWindowFocus()}",
+            )
             val ms = (System.nanoTime() - t0) / 1_000_000
             if (round == 0) cold = ms else warm += ms
             Thread.sleep(600)
@@ -103,7 +118,7 @@ class QuickViewTimingOnDeviceTest {
         }
         val look = List(10) { val t = System.nanoTime(); shown(); (System.nanoTime() - t) / 1_000_000 }.sorted()
         val outline = List(10) { val t = System.nanoTime(); environment.library.showOutline(show); (System.nanoTime() - t) / 1_000_000 }
-        Log.i("QVTIME", "${android.os.Build.MODEL} Android ${android.os.Build.VERSION.RELEASE} episodes=$EPISODES cold=$cold warm=$warm one look costs median=${look[5]} max=${look.last()} outline=$outline (ms)")
+        Log.i("QVTIME", "${android.os.Build.MODEL} Android ${android.os.Build.VERSION.RELEASE} episodes=$EPISODES lookups=$online cold=$cold warm=$warm one look costs median=${look[5]} max=${look.last()} outline=$outline (ms)")
     }
 
     private companion object {
