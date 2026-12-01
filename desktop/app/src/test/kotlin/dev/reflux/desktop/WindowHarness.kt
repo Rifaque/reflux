@@ -171,7 +171,8 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
         error("\"$text\" stayed out of view after $MAX_WHEEL_TURNS turns of the wheel. ${ui { matches(text, exact) }}")
     }
 
-    private fun texts(): List<String> = surfaces().flatMap { (_, owners) ->
+    /** Everything on screen that says something. Must run on the UI thread. */
+    fun texts(): List<String> = surfaces().flatMap { (_, owners) ->
         owners.flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }.flatMap { node ->
             node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
         }
