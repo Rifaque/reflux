@@ -299,3 +299,13 @@ H1 to H6 as in section 6. S1 is section 11.
 **Hosted (46383410758, `178371b`, first attempt, green).** Shards of 18.0, 23.9, 23.4 and 21.8 test minutes, 21.0 to 25.7 with set-up; 87.1 in all, so the suite could not fit one 75-minute job. `HomeEntryMatrixTest` took 941 s and `CardFocusTest` 822 (2.9 and 4.1 times Windows'). The Linux check ended in 2m16s and waits for no shard; the whole run, 37 min, is now Windows' check. One run; a failed, cancelled or missing shard was not seen hosted. The final check's own script is run on every such outcome of every job (`test_all_checks.py`, in CI), and hosted it has failed for a cancelled check (46353574746) and a failed website (46389150464, attempt 1).
 
 **Known limits.** A shard stopped at its limit leaves its log (each test as it ended), not its reports. A shard whose inputs are unchanged comes from the build cache, as before, with the reports of the run that made it: a re-run is then not a second run. The plan's times are Windows'; if a shard grows long, classes are moved or a shard added.
+
+## 12. Windows' UI tests in the same shards (2026-12-02)
+
+**Why.** The suite is 644 tests now, and Windows' check, which ran all of it in one job, took 37 min at S1, 45 and 50 on 2026-12-01 (46669100582, 46588997085), and was stopped at its 60 minutes on `8a41dcb` (46729553522, first attempt; nothing had failed; the same tests took 24 min here). A job so near its limit passes or not by the runner it is given.
+
+**What.** Section 11's jobs and plan for both systems: `UI tests (windows-2025, shard 1 to 4)`, each its own runner, one JVM, one test at a time, within Windows' 60 minutes. No limit is raised and no test left out: "UI tests, every one once" asks both systems' reports for the whole suite. Compared with Windows' check before, it loses `:ui:jvmTest` and what compiles only for it.
+
+**Infrastructure seen.** 46669100582, attempt 1: Ubuntu's package mirror answered 503 in three shards before any test (attempt 2 passed there). 46729553522: the same step took 17 to 25 minutes in three shards, against 3 in the fourth.
+
+**Heavy tests.** `QuickViewFocusTest` (936 s hosted, two tests over the five minutes one may take) draws fewer frames after each press and looks once more when all is at rest; no press, direction, way of opening or assertion was taken out (a first version that did was not kept). Hosted Linux now: 519 s in all, the two heaviest 161 and 170 s. `KeyboardLargeTextTest`: 521 s to 311 s, the same screens and sizes. Both are in shards of their own choosing (1 and 2).

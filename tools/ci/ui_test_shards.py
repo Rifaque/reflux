@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every Linux UI test ran, once, in the shard it belongs to (docs/engineering/CI-PERFORMANCE-AUDIT.md, S1).
+"""Every UI test ran, once, in the shard it belongs to (docs/engineering/CI-PERFORMANCE-AUDIT.md, S1).
 
     ui_test_shards.py PLAN --inventory DIR --results DIR [--summary FILE]
 
