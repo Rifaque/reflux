@@ -1,6 +1,17 @@
 package dev.reflux.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.toSize
+import dev.reflux.ui.player.VideoStage
+import dev.reflux.ui.player.rememberVideoPlacement
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -151,6 +162,57 @@ class MiniPlayerTest {
                 onAllNodesWithContentDescription("Back")[0].performMouseInput { moveTo(center); press(); release() }
                 mainClock.autoAdvance = true
                 await("Home, Back clicked $frames frames after Stop") { app.playback == null && app.navigator.current == Destination.Home }
+            }
+        }
+    }
+
+    /**
+     * B-090: a shell keeps its video surface until the engine has let go of it, a moment after the dock's Stop, and a native one
+     * takes every click where it is. It stays in the dock or goes out of sight: never over the page. The next playback is across
+     * the whole window from its first layout, as ever.
+     */
+    @Test
+    fun theSurfaceOfAPlaybackEndedInTheDockIsNeverOverThePage() {
+        val platform = docking()
+        var shell by mutableStateOf<AppState?>(null)
+        val seen = mutableListOf<Rect>()
+        screen(populated(), platform, around = { content ->
+            content()
+            shell?.let { app ->
+                // As the desktop's: kept whatever plays, and put where it belongs in one move.
+                VideoStage(rememberVideoPlacement(app, travels = false), Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().onGloballyPositioned { seen += Rect(it.positionInWindow(), it.size.toSize()) })
+                }
+            }
+        }) { app ->
+            awaitText("Recently Added")
+            runOnIdle { shell = app }
+            for (round in 1..3) {
+                docked(app, platform)
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                val dock = runOnIdle { app.dockSlot }!!
+                val whole = Rect(0f, 0f, 1440f, 900f) // the harness's window
+                assertEquals(dock.width, seen.last().width, 1.5f, "in the dock before Stop, round $round")
+                seen.clear()
+                mainClock.autoAdvance = false
+                onNode(inDock("Stop playing")).performMouseInput { moveTo(center); press(); release() }
+                repeat(60) { mainClock.advanceTimeByFrame() }
+                mainClock.autoAdvance = true
+                await("the playback to end") { app.playback == null }
+                waitForIdle()
+                val over = seen.filter { it.overlaps(whole) && it.width > dock.width + 2 }
+                assertTrue(over.isEmpty(), "round $round: over the page after Stop: $over (dock $dock)")
+                assertTrue(seen.isNotEmpty() && !seen.last().overlaps(whole), "round $round: out of sight after Stop: ${seen.lastOrNull()}")
+                seen.clear()
+                val film = app.library.movies().first { it.item.title == "Heat" }.item.id
+                runOnIdle { app.play(film) }
+                await("a new playback") { app.playback != null }
+                waitForIdle()
+                assertTrue(seen.isNotEmpty() && seen.all { it == whole }, "round $round: a new playback is across the window: $seen")
+                runOnIdle { app.playback?.close() }
+                await("it to end") { app.playback == null }
+                seen.clear()
             }
         }
     }

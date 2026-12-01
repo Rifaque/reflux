@@ -34,7 +34,20 @@ class VideoPlacement internal constructor() {
     /** Where the dock's picture is, kept after the dock has gone so the way back starts from there. */
     internal var dock: Rect? by mutableStateOf(null)
 
-    internal var hidden by mutableStateOf(false)
+    /** Whether something covers what is playing ([VideoFrame.Hidden]). */
+    internal var covered by mutableStateOf(false)
+
+    /** Whether the last playback ended away from the whole window, in the dock. */
+    internal var endedAside by mutableStateOf(false)
+
+    /** Whether something plays now: read where it is asked, so a new playback is where it belongs from its first layout. */
+    internal var playing: () -> Boolean = { true }
+
+    /**
+     * Whether the surface is out of sight. One whose playback ended in the dock is too, for the moment its engine takes to let
+     * go of it: it used to go to the whole window then, over the page the dock was on, and took that page's clicks (B-090).
+     */
+    val hidden: Boolean get() = covered || (endedAside && !playing())
 
     /**
      * How far a back gesture has gone toward stepping aside (0 to 1), read where the surface is laid out: while it is
@@ -74,12 +87,16 @@ val DOCK_PICTURE_RADIUS: Dp = Radius.LARGE.dp
  */
 @Composable
 fun rememberVideoPlacement(app: AppState, travels: Boolean = true): VideoPlacement {
-    val placement = remember(app) { VideoPlacement().also { it.preview = { app.backPreview } } }
+    val placement = remember(app) { VideoPlacement().also {
+        it.preview = { app.backPreview }
+        it.playing = { app.playback != null }
+    } }
     val frame = app.videoFrame
     val playing = app.playback != null
     LaunchedEffect(frame, playing) {
         if (frame is VideoFrame.Docked) placement.dock = frame.bounds
-        placement.hidden = frame == VideoFrame.Hidden
+        placement.covered = frame == VideoFrame.Hidden
+        placement.endedAside = !playing && (placement.endedAside || placement.docking.value > 0f)
         when {
             !playing -> placement.docking.snapTo(0f)
             // Out of sight there is nothing to watch travel: it is where it will be when it is seen again.
@@ -96,7 +113,8 @@ fun rememberVideoPlacement(app: AppState, travels: Boolean = true): VideoPlaceme
  * sight while something covers the dock. It fills the window, above the experience layer; only [surface] is drawn.
  *
  * A surface that is out of sight is moved outside the window, not removed or resized: an engine that renders into it
- * keeps doing so undisturbed, and the picture is there the moment it comes back.
+ * keeps doing so undisturbed, and the picture is there the moment it comes back. (One whose playback has ended
+ * takes the whole window's size there, for the next.)
  */
 @Composable
 fun VideoStage(placement: VideoPlacement, modifier: Modifier = Modifier, surface: @Composable () -> Unit) {

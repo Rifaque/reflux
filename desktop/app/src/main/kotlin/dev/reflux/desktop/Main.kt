@@ -410,7 +410,7 @@ internal fun runReflux(
                 // Read here, in the composition, so that a change of the radius recomposes this; an effect does not observe what it reads.
                 val radius = placement.pictureRadius.value
                 SideEffect { corners.radiusDp = radius }
-                VideoOverlay(window, canvas, shown = app.videoFrame != VideoFrame.Hidden) {
+                VideoOverlay(window, canvas, shown = app.videoFrame != VideoFrame.Hidden && !placement.hidden) {
                     val session = app.playback ?: return@VideoOverlay
                     // An almost invisible fill keeps the whole overlay window hit-testable; fully transparent
                     // pixels would let pointer input fall through to the video surface.
