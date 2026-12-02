@@ -45,3 +45,25 @@ Work stopped part way by a usage limit. **Phase 3 is not accepted; Phase 4 is no
 8. Clean up: worktrees `C:\rweb`, `C:\rinst` and the scratch one, `C:\rinst-tools`, containers `p3base`, `p3work`, `lc`, volume `reflux-gradle2`, Docker Desktop. The VM's key and entry are removed and it is told to shut down.
 
 Publication, tags, `main`, testers and stores wait for the owner.
+
+## Continuation (2026-12-02, from 10:25)
+
+**State at about 11:45.** `beta-3` = `origin/beta-3` = `b68fddc`. Code changed after `0e4f904` by B-119 (`9989d67`, Android TV focus) and tests (B-116, B-117, B-120). Running: CI 46822694744 and rehearsal 46822694884 on `b68fddc`; **candidate 46822704192 on `b68fddc`** (the one to promote if green); B-116's starved runs again in container `p3work` (`p3w/b116b`).
+
+| What | Where | Result |
+| --- | --- | --- |
+| CI 46751806646, `0e4f904` | GitHub | **Green, every job, attempt 1**: 4 Linux and 4 Windows UI shards, Windows check 6 min, slowest shard 51 of 75 min. Rehearsal 46751806658 green |
+| Candidate 46813608139, `9b03ce7` (superseded by B-119) | GitHub | Green; downloaded to `Documents/Reflux-release-archives/0.9.0-beta.3-candidate-46813608139`; `release.py verify` with the upload key's certificate: 6 artifacts; every one attested to this workflow and commit; 90033, Windows 0.9.33, Linux 0.9.0~beta.3, Trakt's ID supplied |
+| Linux container check + window suite, `c385749` | Docker | Check 1,788, 0 failed, 56 skipped (1 h 42 m); window suite, 48 tasks, 0 failed |
+| B-077 | Container, 8 spinning processes | **50 of 50** |
+| B-089 | Container | Through Gradle with `FONTCONFIG_FILE` unset: green (the build pins CI's font, `ui/build.gradle.kts`). The "unpinned" failure (3 of 7 with DejaVu, JVM run directly) is the negative control the fix answers, not a fault: Reflux's layout tests model a phone's font |
+| Full check 2, `9b03ce7`, `--rerun-tasks` | Windows 11 | 1,847: **1 failed** (B-120, fixed `74d7489`, then its class 5 of 5), 44 skipped; 160 of 160 tasks; 40 m 36 s |
+| Phone emulator, `withTheKeyboardUp…` | `Reflux_Phone` | With a diagnostic: 1 of 10 failed, "the keyboard went away after it came" (round 2; the last round's keyboard taken for this one). Fixed `fbfb133`: **20 of 20**, the class 3 of 3 |
+| B-119 | `Reflux_TV` emulator | Old 5 of 5 fail (focus at the navigation), new 5 of 5 pass; television walks green; focus suites 126 of 126 (Windows) |
+| B-116 | Container, 6 JVMs on 3 CPUs | 23 of 24; the failure a press too soon (A before Down landed); walk fixed `e0a027e`; 24 more running |
+| Ubuntu VM close cycles, `dc08fd0`'s archive (code of `0e4f904`) | **VM** | With a film playing: 47 of 47 valid cycles exited (median 873 ms); without: 46 of 46 (median about 600 ms). 7 cycles void, at the VM's own soft lockups (43 to 57 s, kernel log). Second launches 50 of 50 (earlier) |
+| Store assets | LaunchFrame 2.0.0 | `store-assets/release-0.9.0-beta.3`: 0 errors, 0 warnings; 33 captures (7 from the physical Fire TV, the rest emulators); LaunchFrame's tests 62 passed, 1 skipped. Zip: `Documents/Reflux-release-archives/Reflux-0.9.0-beta.3-store-assets.zip` (sha256 `0ca84900…`) |
+| Website | Vercel preview of `9b03ce7` (and later) | Built and served; Beta 2's downloads, Beta 3 gated, headers as `vercel.json`. Production is `main`: the owner's |
+| Beta 2 library for the upgrade | Windows | Made by Beta 2's own CLI (tag `v0.9.0-beta.2`, worktree `C:\rb2`) in the scratch folder `upg/`: schema 8, a film and a show |
+
+**Waiting for the PC to be free** (the owner was at it at 11:40): the Windows window suite in full, Windows closes with playback, the installer's look on the real desktop.
