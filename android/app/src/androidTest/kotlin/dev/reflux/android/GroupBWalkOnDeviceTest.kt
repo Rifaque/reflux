@@ -237,6 +237,8 @@ class GroupBWalkOnDeviceTest {
         var chosen = 0
         repeat(6) { round ->
             instrumentation.runOnMainSync { app.searchQuery = ""; app.go(Destination.Home) }
+            // The last round's keyboard goes with its page; until it has, it would be taken for this round's (once in ten on a phone).
+            until("round $round: the last keyboard gone", 8_000) { !keyboardShown() }
             Thread.sleep(800)
             instrumentation.runOnMainSync { app.go(Destination.Search) }
             until("Search") { app.navigator.current == Destination.Search && nodes().any { it.isEditable } }
@@ -260,7 +262,12 @@ class GroupBWalkOnDeviceTest {
             fun at(fresh: Boolean) = nodes(fresh).firstOrNull { it.words() == "Not seen yet" }?.pressable()?.bounds()
             val told = at(fresh = false)
             val now = at(fresh = true)
-            val keyboard = Rect().also { r -> instrumentation.uiAutomation.windows.first { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(r) }
+            // The system's keyboard, as it is now; if it has gone, what is there instead is said.
+            val windows = instrumentation.uiAutomation.windows
+            val ime = windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                ?: throw AssertionError("round $round: the keyboard went away after it came (moved: ${round % 2 == 1}); windows: " +
+                    windows.joinToString { "${it.type}:${it.title}:${it.isFocused}" } + "; field focused: ${nodes().firstOrNull { it.isEditable }?.isFocused}; query \"${app.searchQuery}\"")
+            val keyboard = Rect().also { r -> ime.getBoundsInScreen(r) }
             android.util.Log.i("GROUPB", "b096 round $round: without the keyboard, or as it came, $before; as told $told, as it is $now, the keyboard $keyboard")
             shot("b096-$round")
             if (now == null || now.exactCenterY() >= keyboard.top) {
