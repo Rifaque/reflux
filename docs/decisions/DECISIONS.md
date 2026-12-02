@@ -1395,6 +1395,14 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 observation: B-124 not re-run; Fire TV recruitment approved
+
+- **B-124:** no re-run of the release rehearsal. CI 46883781738 passed every job on `cd18f0a`, and re-running the Linux archive job would also rebuild the dependent Android, Windows and provenance artifacts. Recorded as a transient Maven Central 429; the workflow is not changed.
+- **`a2b6314`:** approved for pushing; found already on `origin/beta-3` when the push was to be made, and verified there (three Markdown files, no secrets or tester data, a fast-forward over `448dad5`).
+- **Fire TV:** recruiting 3 to 5 outside testers is approved. The owner sends the invitation (BETA-3-QUALIFICATION-CHECKLISTS.md, 5.1), collects the consented Amazon account addresses, and adds them to the group. The agent neither sends nor adds anyone; the register records counts only.
+- **Announcement:** its past status stays unknown; the Play announcement is not sent until the owner approves it.
+- Physical devices only with the owner's access and approval. Beta 3 stays frozen.
+
 ## 2026-12-02 — Beta 3 observation: the owner's decisions after the statistics reading
 
 Recorded from the owner's instruction of 2026-12-02, after the Play statistics and Open testing reading.
