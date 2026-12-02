@@ -10,7 +10,7 @@ The owner's personal Beta 3 issues, entered on 2026-11-29 (Phase 0) from the own
 
 | ID | Title | Group, phase | Priority | Status at Phase 0 |
 | --- | --- | --- | --- | --- |
-| [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; taskbar name read on a fresh folder; the owner's look open |
+| [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; taskbar name read on a fresh folder and in the packaged build (Phase 3); the owner's look open |
 | [B2-002](#b2-002) | Ubuntu VirtualBox playback audio is unreliable | A, Phase 1 | High | Not Reproduced (VM) |
 | [B2-003](#b2-003) | CachyOS video is blurry and the player controls appear in a detached translucent layer | A, Phase 1 | High | Implemented in source for the reported machine; acceptance open |
 | [B2-004](#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | A, Phase 1 | High | Fixed in source (automated, live, emulators); devices pending |
@@ -19,8 +19,8 @@ The owner's personal Beta 3 issues, entered on 2026-11-29 (Phase 0) from the own
 | [B2-007](#b2-007) | Windows mini-player background corners clip inconsistently while scrolling | C, Phase 3 | Medium | Fixed; measured at 125% and 150%; the owner's look open |
 | [B2-008](#b2-008) | SQLite snapshot write conflicts during library refresh | A, Phase 1 | High | Fixed in source; devices pending |
 | [B2-009](#b2-009) | Controller Sources/Menu button toggles the sidebar | B, Phase 2 | Medium | In source; OD-3 decided; automated, emulators; physical open |
-| [B2-010](#b2-010) | Quick View takes 5–6 seconds for large TV series | C, Phase 3 | Medium | Measured on the Pad 7; Fire TV open |
-| [B2-011](#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | C, Phase 3 | Low | Implemented in source (B-083, B-102); the Ubuntu dock icon has not been looked at |
+| [B2-010](#b2-010) | Quick View takes 5–6 seconds for large TV series | C, Phase 3 | Medium | Measured: Pad 7 cold median 192 ms; Fire TV (final code) cold median 815 ms, warm 239 ms |
+| [B2-011](#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | C, Phase 3 | Low | Fixed; the Ubuntu VM's dock shows Reflux's icon and groups its window (2026-12-02); a physical Ubuntu desktop not tried |
 | [B2-012](#b2-012) | Android playback sometimes appears tiny with black bars on all four sides | A, Phase 1 | Medium | Blocked on evidence |
 | [B2-013](#b2-013) | Complete Xbox-style on-screen keyboard redesign | B, Phase 2 | High | Fixed in source; automated; emulators; the owner's acceptance open |
 | [B2-014](#b2-014) | Dedicated compact PIN keypad | B, Phase 2 | Medium | Fixed in source; automated; emulators; the owner's acceptance open |
