@@ -45,6 +45,18 @@ Neither is an announcement.
 
 The owner provides each device and confirms it is free to use. The agent installs nothing and changes no device without the owner's yes for that device. The real library and downloads are never touched: tests use the store build as the owner uses it, and only read what is there, unless the owner allows otherwise.
 
+### Device availability (one list, kept current)
+
+| Device | Kind | Needed for | Available to the agent now | Next dependency |
+| --- | --- | --- | --- | --- |
+| Nothing Phone (2a) | Physical | 2.1; B2-004, B2-008, B2-012, B2-016 | Not attached (`adb devices` empty, 2026-12-02) | The owner attaches it and says it may be used |
+| Xiaomi Pad 7 | Physical | 2.2; B2-009, B2-017/018/019 | Not attached | As above; HyperOS install acceptance on the device |
+| Fire TV Stick 4K Plus | Physical | 2.3; B2-004, B2-008, B2-009, B2-017/018/019 | Not reachable (address unknown) | The owner's tester account in Amazon's group, accepted; the address for `adb` (read-only checks) |
+| Ubuntu laptop | Physical | 2.4; B2-002/003/005/006/011/015 | Not available to the agent | The owner runs it (2.4) or gives access |
+| Google TV | None physical | Android TV coverage | Emulator `Reflux_TV` only | No physical device exists; emulator results stay "verified on emulator" |
+| Controller | Physical | 2.5; B2-009/013/014/017/018/019 | Not in the agent's hands | The owner, on Windows or Fire TV |
+| Emulators, WSL2, containers, the Ubuntu VM | Not physical | Supporting evidence only | Available | — (the 90032 → 90033 upgrade passed twice on the emulator: register 7, 7A) |
+
 ### 2.1 Nothing Phone (2a): the store upgrade (Play, 90032 → 90033)
 1. Before updating: write down the version shown in Settings → About; take a screenshot of Home, Sources, profiles, a download, a film watched part-way.
 2. Update from the Play page with the tester account; note the time the update was offered.
