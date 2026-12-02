@@ -153,3 +153,36 @@ Applying grants access only. Production and Open testing releases are separate s
 6. **Recorded:** the number invited, the number accepted (Amazon's status), and the reports. Never names or addresses.
 
 Live App Tests have an end date, and Amazon may limit testers (general knowledge; read the console before inviting).
+
+### 5.1 The invitation to a prospective tester (draft, not sent)
+
+The owner sends this to each person by themselves, not as a group:
+
+> Hi — I'm looking for 3 to 5 people with an Amazon Fire TV to try Reflux, the media player I'm building, for a week. It plays your own films and shows from Jellyfin, Plex, a WebDAV server or a network folder; it doesn't sell or stream anything itself.
+>
+> **What it involves:** about 20–30 minutes at the start, then using it as you normally would for a week, and telling me what went wrong.
+>
+> **What I need from you:** the e-mail address of the Amazon account your Fire TV is registered to (Settings → My Account on the Fire TV shows which account). I use it only to send Amazon's tester invitation, and I don't share it.
+>
+> **What happens next:** Amazon e-mails you an invitation to the Reflux test. Open it on a phone or computer, accept it with that same Amazon account, and Reflux appears for that Fire TV in the Appstore, where you install it like any app.
+>
+> If you'd like to join, reply with that address. No pressure if not.
+
+### 5.2 The tester's checklist (sent once they have accepted)
+
+1. **Install** Reflux from the Appstore on the Fire TV after accepting the invitation. Under Settings → About it says **0.9.0-beta.3**.
+2. **Add a source:** your Jellyfin, Plex, WebDAV or network folder. Does your library appear, with pictures and titles?
+3. **Get around with the remote:** Home, a library, a film's page. Press **Menu** on a card for Quick View, then Back: are you returned to the same card?
+4. **Search** with the on-screen keyboard. Add a profile with a PIN and try the PIN pad.
+5. **Play** a film: pause, skip forward and back, subtitles and audio language. Press Back to shrink it to the corner and bring it back. Watch for a while, close Reflux, open it again: does it continue where you were?
+6. **If you have a game controller** paired to the Fire TV, repeat 3 and 4 with it. Vibration is off until you turn it on in Settings.
+7. **Use it normally for a week.**
+8. **When something goes wrong:** note what you did and roughly when. Settings → About Reflux → send a report, or e-mail support@rsxdevelops.dev. Say which Fire TV model you have.
+9. **At the end of the week:** one line saying whether you had a crash, a freeze, playback that stopped, or anything confusing — or that nothing went wrong.
+
+### 5.3 What the owner does, in order (each step their own)
+
+1. Send 5.1 to the people chosen; collect the addresses outside the repository.
+2. In Amazon's developer console, Live App Testing → Test 1 → manage testers: add the addresses to the "Reflux" group. **The agent does not do this.**
+3. Check each tester's status changes from "Delivered" to accepted. Send 5.2.
+4. Tell the agent the counts (invited, accepted) and the date sent. The register records counts only.
