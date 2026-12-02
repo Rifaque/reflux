@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Before anything of a release is published: is everything it needs true? Reads only; changes nothing anywhere.
+#
+#   tools/release/release-preflight.sh <version> <candidate-run-id>
+#
+# The candidate is the Release workflow's run with `candidate` (docs/release/RELEASE.md, "Release system"). Exit 0 only when:
+# the run is that workflow's, by hand, finished and green, its artifacts still kept; the commit it built has the version and
+# a green CI run of its own; origin/beta-3 holds the commit and origin/main can be fast-forwarded to it; the tag does not exist
+# yet, or is the annotated tag of that commit; no release of that tag exists but a draft. Every failure is said; none is fatal
+# before all have been looked at.
+set -uo pipefail
+version=${1:?version, e.g. 0.9.0-beta.3}
+run=${2:?the id of the candidate run}
+repo=Rifaque/reflux
+tag="v$version"
+bad=0
+ok() { echo "ok    $*"; }
+no() { echo "FAIL  $*"; bad=1; }
+
+git fetch -q origin --tags || no "git fetch"
+said=$(gh api "repos/$repo/actions/runs/$run" --jq '[(.path | split("@")[0]), .event, .status, .conclusion, .head_sha] | join(" ")' 2>/dev/null)
+read -r path event status conclusion sha <<< "$said"
+[ "$path" = .github/workflows/release.yml ] && [ "$event" = workflow_dispatch ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
+    && ok "candidate run $run: $said" || no "candidate run $run is not a green Release run by hand: $said"
+[ -n "${sha:-}" ] || { echo "no commit to check"; exit 1; }
+kept=$(gh api "repos/$repo/actions/runs/$run/artifacts" --jq '[.artifacts[] | select(.expired | not) | .name] | sort | join(" ")' 2>/dev/null)
+case " $kept " in *" release "*) case " $kept " in *" release-notes "*) ok "artifacts kept: $kept";; *) no "release-notes artifact gone: $kept";; esac;; *) no "release artifact gone (14 days): $kept";; esac
+at=$(git show "$sha:gradle.properties" 2>/dev/null | sed -n 's/^reflux.version=//p' | tr -d '\r')
+[ "$at" = "$version" ] && ok "$sha says reflux.version=$at" || no "$sha says reflux.version=$at, not $version"
+git show "$sha:CHANGELOG.md" 2>/dev/null | grep -q "^## $version " && ok "CHANGELOG.md has its section" || no "CHANGELOG.md at $sha has no '## $version' section"
+ci=$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' 2>/dev/null)
+[ "${ci:-0}" -ge 1 ] && ok "CI green on $sha" || no "no green CI run on $sha"
+git merge-base --is-ancestor "$sha" origin/beta-3 && ok "origin/beta-3 holds $sha" || no "origin/beta-3 does not hold $sha"
+git merge-base --is-ancestor origin/main "$sha" && ok "origin/main fast-forwards to $sha" || no "origin/main is not an ancestor of $sha"
+if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+    [ "$(git cat-file -t "refs/tags/$tag")" = tag ] && [ "$(git rev-parse "$tag^{commit}")" = "$sha" ] && ok "$tag exists, annotated, on $sha" || no "$tag exists and is not the annotated tag of $sha"
+else
+    ok "$tag not made yet"
+fi
+state=$(gh release view "$tag" -R "$repo" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none)
+case $state in none|draft) ok "release $tag: $state";; *) no "release $tag is already $state";; esac
+if [ -e "release/published/$version.json" ]; then no "release/published/$version.json exists: already published"; else ok "not recorded as published"; fi
+[ $bad = 0 ] && echo "PREFLIGHT PASSED: $tag from $sha (run $run)" || echo "PREFLIGHT FAILED: nothing may be published"
+exit $bad
