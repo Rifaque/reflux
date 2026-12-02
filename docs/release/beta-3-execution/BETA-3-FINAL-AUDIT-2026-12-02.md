@@ -4,6 +4,8 @@ The owner's final mandate of the session of 2026-12-02: audit Beta 3 (`0.9.0-bet
 
 The handover for the next session: [SESSION-HANDOVER-2026-12-02.md](SESSION-HANDOVER-2026-12-02.md).
 
+**Superseded in its verdict (2026-12-02, night):** the current qualification outcome, in the owner's newer vocabulary, is in [BETA-3-QUALIFICATION-DECISION.md](BETA-3-QUALIFICATION-DECISION.md): INCONCLUSIVE, the same finding as section 7 here. This audit is kept unchanged as the record of its day.
+
 ## 1. Executive summary
 
 | | |

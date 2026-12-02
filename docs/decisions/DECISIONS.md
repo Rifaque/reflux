@@ -1395,6 +1395,26 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 qualification: the continuation mandate; no announcement; verdict INCONCLUSIVE
+
+- **The owner's "Continuation mandate and final qualification" (2026-12-02)** continues the standing mandate below with the same authority and the same limits.
+  - The outcome vocabulary is now QUALIFIED, CONDITIONALLY QUALIFIED (only with the owner's explicit acceptance of named gaps), NOT QUALIFIED or INCONCLUSIVE.
+  - Beta 3 qualification is never stable-release or 1.0 approval.
+  - No Beta 4 or RC 1 work, whatever the outcome.
+- **No Play announcement (the owner, final unless the owner changes it).** The prepared draft is not sent. The agent does not:
+  - e-mail or contact the 12 closed testers or anyone else;
+  - send invitations, reminders or announcements;
+  - change tester lists or groups;
+  - publish notes externally.
+
+  The draft is kept and is not evidence of notification. The owner is not asked about it again.
+- **Consequence recorded, not decided.** Day 0, as defined below ("the confirmed announcement date with testers able to install"), cannot occur, so the window cannot start as defined. The agent asks once whether the first day Play's statistics show 90033 on testers' devices may serve instead. Until then the window is not started and nothing is backdated.
+- **Verdict: INCONCLUSIVE** ([BETA-3-QUALIFICATION-DECISION.md](../release/beta-3-execution/BETA-3-QUALIFICATION-DECISION.md)).
+  - Release integrity, CI and the absence of a known critical defect hold.
+  - Physical, store-delivered and tester evidence does not exist yet.
+  - This is the final audit's "FAIL (exit not yet justified)" in the new vocabulary, not a new finding.
+- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../release/beta-3-execution/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
+
 ## 2026-12-02 — Beta 3 qualification: the owner's standing operating mandate
 
 The owner's "Beta 3 qualification: final operating mandate" of 2026-12-02 replaces approval of each step with a standing policy. Mission: bring Beta 3 qualification to a defensible conclusion (PASS, CONDITIONAL PASS or FAIL against BETA.md's exit and the V1 acceptance requirements) and prepare the Beta 4 versus RC 1 recommendation. Neither milestone is started.
