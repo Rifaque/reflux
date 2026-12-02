@@ -3331,7 +3331,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability · **Priority:** Low · **Platforms:** the CI image on half a CPU a JVM
 - **How found:** Beta 3 Phase 3's loaded runs on `5343382` (2026-12-01): failed in 4 of the 6 first runs at that load, at three different steps; in 0 of 54 at six JVMs on 12 CPUs. **Cause:** the scripted controller held a button for 70 ms of the wall's clock, and the thread that polls it did not always look in that time.
 - **Fix (test):** a press lasts until it has been read by a look that began after it, and so does letting go (`8faa265`). What is asserted is the same.
-- **Phase:** Beta 3, Phase 3 · **Status:** Fixed (test); loaded runs of it pending · **Last updated:** 2026-12-01
+- **Loaded runs (2026-12-02, container, six JVMs on three CPUs):** 23 of 24; the one failure was another press too soon: A pressed before the second Down had landed, and played the hero's title. The walk now sees each move land before the next (`e0a027e`); the runs again: VERIFICATION.md.
+- **Phase:** Beta 3, Phase 3 · **Status:** Fixed (test) · **Last updated:** 2026-12-02
 
 <a id="b-117"></a>
 
@@ -3352,6 +3353,26 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Cause:** the test put the window's corner 50 px inside the other screen; a window is on the screen that most of it is on. Reflux read the display rightly. A first fix (by the middle) failed too, and said why: 1700 x 1075 px has 585,900 px left on the first screen, against the second's 480,000 in all.
 - **Fix (test):** what does not fit is kept off the screen it came from. What is asserted is the same (the display read is the other screen's). `e9ba3ed`. 2 of 2 on that display; the suite in VERIFICATION.md. Reflux's smallest supported size and the owner's displays were not changed.
 - **Phase:** Beta 3, Phase 3 · **Status:** Fixed (test) · **Last updated:** 2026-12-02
+
+<a id="b-119"></a>
+
+### B-119: On a television, Back that closes Quick View also puts focus on the navigation
+
+- **Category:** Bug (focus) · **Priority:** Medium · **Platforms:** Android TV, Google TV, Fire TV
+- **How found:** Beta 3 Phase 4 (2026-12-02), capturing the store's pictures: a remote's Menu on a card opens Quick View, Back closes it, and focus is on the navigation's first entry instead of the card. Fire TV Stick 4K Plus (**physical**) 4 of 4; the Google TV emulator too.
+- **Cause:** Quick View's own focus leaves with it, Android then gives focus to the first thing it finds (the navigation), and a television's rule "focus somewhere already is the viewer's doing" left it there, though the panel had recorded the card to go back to. A first guess (the key's release acting again) changed nothing on Android 16 and was not kept.
+- **Fix:** a panel that recorded where to go back to goes back there (`RefluxApp.kt`; `9989d67`). **Test:** `PhaseThreeWalkOnDeviceTest.quickViewOpensOnAFilmAndBackClosesIt` now asks where focus is after Back: on `Reflux_TV` (emulator, Android 16) the old code fails 5 of 5, the new passes 5 of 5; the television walks green; the focus suites 126 of 126 (Windows, harness). The physical Fire TV: see VERIFICATION.md.
+- **Phase:** Beta 3, Phase 4 · **Status:** Fixed · **Last updated:** 2026-12-02
+
+<a id="b-120"></a>
+
+### B-120: `MiniPlayerTest.theDockOperatesTheSessionItShows` expects the engine closed the moment the dock goes (test race)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** Windows JVM test run
+- **How found:** the second full check on `9b03ce7` (2026-12-02): 1,847 tests, 1 failed, this one, at its last line.
+- **Cause:** the session is taken away first and its engine let go after, off the interface's thread (since B-113); the test asserted the second at the first.
+- **Fix (test):** it waits for the engine to be let go (`74d7489`). The class 5 of 5 after.
+- **Phase:** Beta 3, Phase 4 · **Status:** Fixed (test) · **Last updated:** 2026-12-02
 
 <a id="f-006"></a>
 <a id="f-007"></a>
@@ -3405,6 +3426,8 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-116](#b-116) | A scripted controller's press is shorter than a starved machine's look (window test) | Fixed (test); loaded runs pending |
 | [B-117](#b-117) | Group B's device walk does not wait for its keys, and takes the Pad 7's rail for a sidebar | Fixed (test); Pad 7 substituted by an emulator |
 | [B-118](#b-118) | A window test expects a window on a screen too small for it | Fixed (test) |
+| [B-119](#b-119) | On a television, Back that closes Quick View puts focus on the navigation | Fixed |
+| [B-120](#b-120) | A mini-player test expects the engine closed at once | Fixed (test) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
