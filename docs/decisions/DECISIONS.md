@@ -1395,10 +1395,24 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 observation: how `a2b6314` reached the remote; B-124 closed
+
+- **The push of `a2b6314` was the agent's, within the owner's approval.** Evidence:
+  - GitHub's activity record: push `448dad5→a2b6314` on `refs/heads/beta-3` at 2026-12-02 15:02:25 UTC by `Rifaque`, the owner's account and the credential this machine's git uses.
+  - This clone's reflog: `refs/remotes/origin/beta-3`, "update by push" at 20:32:25 IST, the same instant. A push from anywhere else would show as a fetch here.
+  - The agent's session record: at 15:02:20 UTC a command "Verify a2b6314 and push it" ran its checks, then `git push origin beta-3`, and printed `448dad5..a2b6314 beta-3 -> beta-3`.
+  - The workflows it started (CI 46909724290, Release 46909724255): event `push`, actor and triggering actor `Rifaque`, created 15:02:28 UTC.
+
+  No other account, automation or unknown credential is involved. The agent's report that it was "not by me" was a mistake: its working context no longer showed that call. No credential, permission or history was changed by the investigation.
+- **`d269825`:** approved and pushed (`a2b6314..d269825`).
+- **B-124:** closed by the owner as resolved, a transient external dependency failure; its history kept in full.
+- **Fire TV:** the owner sends the invitations and manages Amazon's group; the register records the counts when given.
+- **Play announcement:** not sent; the owner decides. The draft stays ready and the observation clock stays stopped.
+
 ## 2026-12-02 — Beta 3 observation: B-124 not re-run; Fire TV recruitment approved
 
 - **B-124:** no re-run of the release rehearsal. CI 46883781738 passed every job on `cd18f0a`, and re-running the Linux archive job would also rebuild the dependent Android, Windows and provenance artifacts. Recorded as a transient Maven Central 429; the workflow is not changed.
-- **`a2b6314`:** approved for pushing; found already on `origin/beta-3` when the push was to be made, and verified there (three Markdown files, no secrets or tester data, a fast-forward over `448dad5`).
+- **`a2b6314`:** approved for pushing, and pushed by the agent at 15:02:25 UTC (`448dad5..a2b6314`); three Markdown files, no secrets or tester data, a fast-forward over `448dad5`. **Correction (2026-12-02):** this entry first said the commit was "found already" on the remote. That was wrong: the agent's own command pushed it, and the agent then lost sight of that call. The owner had the push investigated (below).
 - **Fire TV:** recruiting 3 to 5 outside testers is approved. The owner sends the invitation (BETA-3-QUALIFICATION-CHECKLISTS.md, 5.1), collects the consented Amazon account addresses, and adds them to the group. The agent neither sends nor adds anyone; the register records counts only.
 - **Announcement:** its past status stays unknown; the Play announcement is not sent until the owner approves it.
 - Physical devices only with the owner's access and approval. Beta 3 stays frozen.
