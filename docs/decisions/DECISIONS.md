@@ -1395,6 +1395,17 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 observation: the owner's decisions after the statistics reading
+
+Recorded from the owner's instruction of 2026-12-02, after the Play statistics and Open testing reading.
+
+- **Approved:** pushing `eedaeab`, `186f2d8` and `cd18f0a` to `origin/beta-3` (done: `851d708..cd18f0a`); continuing Beta 3 closed testing and qualification; continuing read-only monitoring of Play statistics and tester activity.
+- **Deferred:** applying for Google Play production access; creating or enabling Open testing (locked for this account until production access, a verified finding to keep); any production release; Beta 4 and RC 1.
+- **Announcement:** not assumed either way. Where no record establishes it, a draft for the 12-person list is prepared and not sent; the window is not started or backdated without evidence.
+- **B-061:** stays open; its diagnostic is not implemented.
+- **Amazon:** a recruitment plan only; nobody invited, no group or release changed.
+- Beta 3 stays frozen: no build, no product code, no publishing.
+
 ## 2026-12-02 — Beta 3 observation: the owner's decisions on the day-0 report
 
 The owner's answers to the observation session's day-0 report ([BETA-3-OBSERVATION-REGISTER.md](../release/beta-3-execution/BETA-3-OBSERVATION-REGISTER.md)):
