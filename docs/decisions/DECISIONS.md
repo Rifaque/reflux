@@ -1395,6 +1395,28 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 qualification: the owner's standing operating mandate
+
+The owner's "Beta 3 qualification: final operating mandate" of 2026-12-02 replaces approval of each step with a standing policy. Mission: bring Beta 3 qualification to a defensible conclusion (PASS, CONDITIONAL PASS or FAIL against BETA.md's exit and the V1 acceptance requirements) and prepare the Beta 4 versus RC 1 recommendation. Neither milestone is started.
+
+- **Standing authority (no per-item approval):**
+  - documentation, the observation register, the checklists, the tracker, VERIFICATION.md and this record, kept current and corrected where contradictory;
+  - documentation-only commits pushed to `origin/beta-3` by normal fast-forward. Before each push: the whole diff reviewed; no source, build, workflow, signing, release or configuration file; no secrets or tester data; no evidence or ID lost;
+  - normal CI runs and the investigation of their results;
+  - approved non-destructive tests;
+  - closing an issue when its documented acceptance criteria are demonstrably met.
+- **Still needs the owner's explicit yes:** product source or behaviour; a build or candidate; publishing or distributing; Play tracks, releases, production settings or the production application; Amazon release or tester configuration; any external message or invitation; physical devices or their data; production data or services; signing or secrets; CI workflow configuration; `main`; force-push or history rewriting; deleting branches or tags; Beta 4 or RC 1. Silence is not approval.
+- **The frozen candidate:** a confirmed defect needing code is recorded with its severity, platforms, the smallest correction and whether it needs a new beta build, then put to the owner. It is not fixed silently.
+- **Reporting:** at meaningful milestones only, in the form Progress / Evidence / Remaining blockers / Owner action. No question already answered here is asked again.
+- **Standing facts carried forward:**
+  - the historical announcement is unknown; the draft is sent only by the owner or with the owner's authority;
+  - Day 0 is the confirmed announcement date with testers able to install;
+  - production access and Open testing are deferred (Open testing is locked until production access);
+  - Fire TV invitations and the group are the owner's;
+  - emulator evidence is never physical qualification;
+  - B-061 open, its diagnostic not implemented;
+  - B-123 operationally resolved, B-124 closed, neither reopened without new evidence.
+
 ## 2026-12-02 — Beta 3 observation: how `a2b6314` reached the remote; B-124 closed
 
 - **The push of `a2b6314` was the agent's, within the owner's approval.** Evidence:
