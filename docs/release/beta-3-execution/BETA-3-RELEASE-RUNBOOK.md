@@ -61,8 +61,8 @@ The site then offers Beta 3: the installer and the zip for Windows, and the tar.
 
 The files are in the candidate's `release` artifact, and in the local copy above.
 
-- **Google Play, closed testing:** upload `reflux-0.9.0-beta.3-android.aab` to the closed track. Use the What's new text in `notes/store-whats-new.txt` (345 of 500 characters) and the artwork in `store-assets/release-0.9.0-beta.3/google-play/`. Send for review. Google's review takes hours to days. OD-12 (Beta 2 was never uploaded there) is settled by going straight to Beta 3.
-- **Amazon, Live App Test:** add the upcoming version and upload `reflux-0.9.0-beta.3-android.apk`, then remove the copied older APK. Supported devices are Fire TV only. Use the artwork in `store-assets/release-0.9.0-beta.3/amazon-appstore/`, then submit the test (release/amazon-appstore.md). Amazon's processing takes up to a day.
+- **Google Play, closed testing:** upload `reflux-0.9.0-beta.3-android.aab` to the closed track. Use the What's new text in `notes/store-whats-new.txt` (345 of 500 characters) and the artwork in `store-assets/release-0.9.0-beta.3/google-play/`. Send for review. Google's review takes hours to days. With managed publishing on, an approved change waits under "Changes ready to publish" until **Publish** is pressed, and Publish is tester distribution: it needs the owner's word. (OD-12 was written as "Beta 2 was never uploaded there"; in fact Beta 2, 90032, had been live on Closed testing - Alpha since 2026-11-22, and Beta 3 replaced it there.)
+- **Amazon, Live App Test:** add the upcoming version and upload `reflux-0.9.0-beta.3-android.apk`, then remove the copied older APK. Supported devices are Fire TV only. Use the artwork in `store-assets/release-0.9.0-beta.3/amazon-appstore/`, then submit the test (release/amazon-appstore.md). **Submitting makes the build available to the test's testers once Amazon processes it; there is no hold, so it needs the owner's explicit word.** Amazon's processing takes up to a day.
 - Neither is public production: both are the beta's own tracks.
 
 ## 7. After
@@ -81,3 +81,19 @@ The files are in the candidate's `release` artifact, and in the local copy above
 | 4 Publish | Seconds | Nothing |
 | 5 Record, site | 2 min | Vercel, about 2 min |
 | 6 Stores | 5 to 10 min of uploads | Google's and Amazon's review, hours to days |
+
+## What happened (2026-12-02)
+
+The owner gave the word, "GO AHEAD: RELEASE REFLUX BETA 3.", on 2026-12-02, and authorised each store step by name (DECISIONS.md, 2026-12-02). Times are IST (UTC+5:30). The running record: [the checkpoint](PHASE-3-4-CHECKPOINT-2026-12-02.md), "Release".
+
+| Step | What was done | Evidence |
+| --- | --- | --- |
+| 1 Preflight | `PREFLIGHT PASSED` (twice); the six files checked against `SHA256SUMS` and `manifest.json` just before promotion; every attestation verified | The checkpoint |
+| 2 Tag, `main` | `main` `0420a79..7113a04` (a fast-forward); annotated `v0.9.0-beta.3` (tag object `49eb2f0`) on `7113a04` | `git ls-remote` |
+| 3 Promote | Release run **46856456836**, `tag=v0.9.0-beta.3`, `candidate_run=46826961179`: success, no build job ran; the draft verified independently | The run |
+| 4 Publish | Pre-release published 15:43:47 (10:13:47 UTC); its seven assets' digests equal the archive's | https://github.com/Rifaque/reflux/releases/tag/v0.9.0-beta.3 |
+| 5 Record, site | `release/published/0.9.0-beta.3.json` (byte-identical to the candidate's `manifest.json`), `4d795de`; `check-dist` 0 problems; `beta-3` and `main` at `4d795de`; the production site offers Beta 3's three desktop files with their SHA-256 | https://reflux.rsxdevelops.dev/download |
+| 6 Google Play | Uploaded (by the owner's drag) and saved before this session; **sent for review** about 15:30; **approved** by about 15:42; **published** "Released on Dec 2 3:43 PM", "Available to selected testers", Closed testing - Alpha, 100 % | Play Console, release 90033 |
+| 6 Amazon | Live App Test 1, upcoming version `0.9.0-beta.3`: APK 90033 (the owner dragged it in), DRM No, the copied 90032 removed, Fire TV only (86 devices), tester group Reflux, Beta 3's artwork; **submitted** about 15:42, "Test submitted"; **live** by about 15:48, "Test in-progress" (Beta 2 no longer listed) | Amazon console, Live App Testing |
+
+Not done here: the testers' announcement (BETA.md, "Beta operations"; the owner's); an install from Play or Beta Hub on a device.

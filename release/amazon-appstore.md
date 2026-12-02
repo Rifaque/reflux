@@ -10,6 +10,16 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 
 **State on 2026-11-17** (docs/verification/VERIFICATION.md, "M11 closure and the M12 beta launch"): steps 3, 4, 7, 9 are done and the remaining App Setup answers are saved: the `0.9.0-beta.1` APK (90031) with **Fire TV-only** targeting (82 Fire TV devices; no tablets, Automotive, or Vega OS); target audience 13+; account creation and data deletion **No**; category Photo & Video; export compliance (the owner). **Live App Test 1 submitted** to the tester group "Reflux" (status "Test submitted"; a first submission can take up to 24 hours; Amazon e-mails the invitations when it is live). Open: step 10's Beta Hub install on the Stick once the test is live, step 11, and M12's real testers (step 12).
 
+**State on 2026-11-22** (docs/release/BETA.md, "Beta 2 release"): Live App Test 1's upcoming version `0.9.0-beta.2` (90032) submitted; it then read "Test in-progress".
+
+**State on 2026-12-02** (docs/release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"); only what was done, times IST:
+- **The console has a new layout:** the app's page opens on "Release Tracks" (production releases, "No releases created!"); the beta route is the left-hand "Live App Testing", where Test 1 listed `0.9.0-beta.2`, FOS, "Sun Nov 22 2026", "Test in-progress". Nothing was created under Release Tracks.
+- **Upcoming version added:** "Add upcoming version", release name `0.9.0-beta.3`, data copied from "Recent existing test: Test 1".
+- **APK uploaded:** `reflux-0.9.0-beta.3-android.apk` from candidate run 46826961179 (6,815,593 bytes, SHA-256 `d79c76a5…6fa6f8f`), dragged in by the owner (the browser tool reads only folders shared with it). Amazon read APK3, Version Code **90033**.
+- **Copied APK removed:** APK2, `reflux-0.9.0-beta.2-android.apk`, 90032, deleted from this draft (Beta 2's own test keeps it).
+- **Listing completed:** DRM **No**; APK3's targeting arrived as Fire Tablets 12, Fire TV 3, Automotive 2 and was set to **Fire TV only: Fire Tablets 0, Fire TV 86, Automotive 0** (Vega OS devices are greyed out); touch No, offline No (as copied); tester group **Reflux** ticked (it came unticked); artwork from `store-assets/release-0.9.0-beta.3/amazon-appstore/`: six Fire TV screenshots, the background, the 1280 x 720 Fire TV icon and the 512 icon, Beta 2's removed; content rating "Complete"; export compliance ticked. Saved (the form saves as it goes: "Last saved …").
+- **Submitted** on the owner's explicit word (about 15:42): Test 1 then listed `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", **"Test submitted"**, and `0.9.0-beta.2` still "Test in-progress". **Processed:** by about 15:48 IST (10:18 UTC) the list read `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", **"Test in-progress"**, and `0.9.0-beta.2` was no longer listed: the test is live, available to the tester group Reflux (Amazon e-mails the invitations). No install through Beta Hub was made in this session.
+
 ## Order of work
 
 | # | Console | Action | Why | Needs first | Expected result |
