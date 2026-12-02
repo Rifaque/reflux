@@ -2,6 +2,31 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
+## Beta 3 (`0.9.0-beta.3`, prepared 2 December 2026)
+
+**Prepared, not yet given to testers.** It goes out when the owner says so, through the same channels as Beta 2. Windows and Linux are on the website's Download page (a GitHub pre-release), Fire TV is on Amazon's Live App Test, and Android, Google TV and Android TV are on Google Play's closed test. Your version is under Settings → About Reflux.
+
+### Highlights
+
+- **A Windows installer.** It installs for you alone, with no administrator, puts Reflux in the Start menu and updates it in place. It never touches your library. The zip is still there if you prefer it.
+- **Moving feels like moving.** Pages show where you are going: deeper and back, along the sidebar, a poster carried to its page. With reduced motion turned on in your system, nothing moves at all.
+- **A keyboard like a console's.** The controller's on-screen keyboard has a long Space, Enter, Shift and symbols along the foot, with the buttons shown on the keys they press. The PIN pad matches, and with large system text every key grows to stay readable.
+- **Soft sounds as you move** with a controller, a remote or the arrow keys. They never play while something plays, and Settings turns them off.
+- **One Reflux.** Launching it again brings the open one forward, even if it is stuck, and closing it always closes it.
+
+### What else to try
+
+- Quick View: open it with the mouse, then use a controller or the arrows. On a TV, Back returns you to the title you opened it on.
+- Linux: the picture is drawn in Reflux's own window, with the controls over it. Reflux names its windows so docks show its icon, and `bin/install-desktop-entry` adds it to your applications menu.
+- Jellyfin: what you watch on one device continues where you left it on another.
+- Controller rumble is now off until you turn it on in Settings. If you had it on, turn it on again.
+
+### Known issues
+
+- Windows: the installer and the zip are not publisher-signed yet, so Windows may warn once.
+- Linux: Reflux needs your distribution's libmpv (one command, given when you first play).
+- The complete list of changes is in CHANGELOG.md under 0.9.0-beta.3.
+
 ## Beta 2 (`0.9.0-beta.2`, 22 November 2026)
 
 **Out for testers.** Windows and Linux: the website's Download page (a GitHub pre-release). Fire TV: Amazon's Live App Test (live since 22 November; update through your invitation). Android, Google TV and Android TV: Google Play's closed test, once the build is uploaded and Google's review passes; until then Play still offers Beta 1. Your version is under Settings → About Reflux.
