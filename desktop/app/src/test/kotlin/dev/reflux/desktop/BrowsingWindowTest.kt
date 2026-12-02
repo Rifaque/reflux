@@ -196,9 +196,14 @@ class BrowsingWindowTest {
                 Thread.sleep(500)
                 shell.capture("window-controller")
 
-                // Down to the first row, along it with the stick, and into a title.
+                // Down to the first row, along it with the stick, and into a title; each move seen before the next, since on a
+                // starved machine a press can come before the last has landed (B-116: A once played the hero's title).
+                val onHero = shell.focused()
                 pad.press(GamepadButton.DPAD_DOWN)
+                shell.await("the first row to take focus", state = { "Focused: ${shell.focused()}" }) { shell.focused().let { it != null && it != onHero } }
+                val inRow = shell.focused()
                 pad.stick(1f, 0f)
+                shell.await("the stick to move along the row", state = { "Focused: ${shell.focused()}" }) { shell.focused().let { it != null && it != inRow } }
                 pad.press(GamepadButton.FACE_SOUTH)
                 shell.await("details to open") { app.navigator.current is Destination.Details }
                 shell.await("the way back in its terms") { shell.prompted("Circle") }
