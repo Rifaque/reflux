@@ -544,7 +544,9 @@ fun RefluxApp(
                 if (covered) return@LaunchedEffect
                 val arrived = started != app.navigator.current
                 withinFocusPatience {
-                    if (!arrived && entry.hasFocus && !entry.inPanel) true
+                    // A panel that closed goes back to what opened it, even where the system has put focus meanwhile (the first
+                    // thing it found, the navigation, as its own focus left with the panel: B-119).
+                    if (!arrived && entry.hasFocus && !entry.inPanel && entry.afterPanel == null) true
                     else entry.start().also { if (it) started = app.navigator.current }
                 }
             }

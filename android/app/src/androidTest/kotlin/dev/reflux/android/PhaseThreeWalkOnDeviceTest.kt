@@ -187,6 +187,12 @@ class PhaseThreeWalkOnDeviceTest {
         if (television) remote(KeyEvent.KEYCODE_BACK) else instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
         until("closed") { !quickViewShown() && app.quickView == null }
         assertEquals(Destination.Home, app.navigator.current, "Back closed it, and went nowhere else")
+        if (television) {
+            // And only that: the key's release is not a second Back, which would take focus to the navigation (B-119).
+            Thread.sleep(1_200)
+            val focus = nodes().lastOrNull { it.isFocused && it.isFocusable }?.bounds()
+            assertTrue(focus != null && !(focus.centerX() < 160 * density && focus.height() < 100 * density && focus.left < 60 * density), "focus stays on the page after Back, not in the navigation: $focus")
+        }
     }
 
     @Test
