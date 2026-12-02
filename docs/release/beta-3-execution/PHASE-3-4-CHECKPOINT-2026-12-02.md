@@ -90,3 +90,15 @@ Publication, tags, `main`, testers and stores wait for the owner.
   3. Deleting `C:\rinst-tools` and `%TEMP%\reflux-winplay-ffe0d832` (the test install's kept library).
   4. Listening and looking (sounds, motion, the installer's title bar).
 - Nothing of this session's is running: no emulator, VM, test container or Gradle test run.
+
+## Release (2026-12-02, from about 15:30 IST; a new session)
+
+Started from the session handover (`Documents/Reflux-release-archives/REFLUX-BETA-3-SESSION-HANDOVER-2026-12-02.md`).
+
+**Reconciled before acting:** `beta-3` = `origin/beta-3` = `3dc8764`, clean; `main` `0420a79`, an ancestor. The candidate archive: all six files match the manifest's SHA-256 values, `SHA256SUMS` OK, every file's attestation verifies (five tied to run 46826961179 on `7113a04`; the libmpv source tarball is byte-identical across runs and is attested by 30 runs, the candidate's among them). Preflight: **PREFLIGHT PASSED**. Artifacts `release` and `release-notes` kept until 2026-12-16. CI 46845294139 on `3dc8764` failed only at the website's external link check: github.com answered 503 for three `blob/main` pages that exist (B-122, an external availability failure).
+
+**Owner's acceptance (about 14:45, the owner's words):** installer "1 accepted"; sounds "2 accepted"; motion "3 excellent and accepted".
+
+**Owner's word (this session):** "GO AHEAD: RELEASE REFLUX BETA 3.", with Play review and Publish to Closed testing - Alpha, Amazon upload, save and Live App Test submission, `main`, the tag, promotion of run 46826961179, the pre-release, the publication record and the website all authorised. The two orphaned `emu.sh` scripts of the overnight run are left untouched by the owner's decision.
+
+**Next safe action at this point:** runbook step 1 (preflight), then steps 2 to 5; the stores in their consoles. Each step's result is appended below as it happens.
