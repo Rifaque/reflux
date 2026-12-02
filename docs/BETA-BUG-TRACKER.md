@@ -3384,6 +3384,15 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Open:** why the toolkit's request is refused for this window with these displays. Until then the test is a failing environment check on this machine, not evidence about B-103 (which the packaged runs cover).
 - **Phase:** Beta 3, Phase 4 · **Status:** Open (environment) · **Last updated:** 2026-12-02
 
+<a id="b-122"></a>
+### B-122: The website's external link check fails when github.com answers 503 to automated requests (CI, external availability)
+
+- **Category:** CI reliability (external service) · **Priority:** Low · **Platforms:** hosted CI, the job "Website (audit, build, production checks, links, layout)"; not the product
+- **How found:** CI run 46845294139 on `3dc8764` (2026-12-02, a documents-only commit) failed only that job, at `scripts/check-links.mjs`: `broken https://github.com/Rifaque/reflux/blob/main/CONTRIBUTING.md: 503, then 503, then 503, then 503 (4 attempts)`, the same for `LICENSE` and `SECURITY.md`; "27 pages, 30 external links checked, 1 not asked (listed above), 3 broken". Every other job passed; "All checks passed" failed only because of it. Found in the release session's reconciliation, 2026-12-02.
+- **Not the repository:** all three files exist on `main` (the API's contents endpoint returned their blobs: `CONTRIBUTING.md` `30312176a0ab…`, `LICENSE` `f288702d2fa1…`, `SECURITY.md` `bef62fe5e92c…`), and the repository is public. From the development PC at about 15:20 IST, the same three `blob/main` pages answered 503 to a plain automated request, and two of three still answered 503 with a browser's user agent while one answered 200; the repository's front page answered 200. So github.com was refusing or failing automated page requests at the time: an external availability failure, not a broken link or a defect in the commit. The candidate's own CI (46826944804 on `7113a04`) is green and was not affected.
+- **Not done:** the check was not weakened, skipped or given more retries. Whether the link check should treat a 5xx from a page host differently from a 404 is open (a design question for the owner, not a fix here).
+- **Phase:** Beta 3, release · **Status:** Open (external) · **Last updated:** 2026-12-02
+
 <a id="f-006"></a>
 <a id="f-007"></a>
 <a id="f-008"></a>
@@ -3439,6 +3448,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-119](#b-119) | On a television, Back that closes Quick View puts focus on the navigation | Fixed |
 | [B-120](#b-120) | A mini-player test expects the engine closed at once | Fixed (test) |
 | [B-121](#b-121) | A window test cannot minimise its window with this PC's present displays | Open (environment) |
+| [B-122](#b-122) | The website's external link check fails when github.com answers 503 to automated requests | Open (external) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
@@ -3590,3 +3600,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-11-30 | **Beta 3 Phase 1 completed and Phase 2 begun** (no tracker status changed). B-108's title corrected. The phone emulator's `searchKeepsItsNavigation...` walk (listed under B-095, whose phone part B-093 fixed) fails again, "the bar steps aside for the keyboard": 4 of 5 on `72bc3dd`, 6 of 6 on `6b3629b`; cause not known, whether it is B-095 not known. The owner's three additions took **F-006** (rumble off by default), **F-007** (menu sounds) and **F-008** (motion): DECISIONS.md, 2026-11-30. B-090 and B-096 not worked. **B-109** entered (Quick View and focus behind it). Next free IDs: **B-110**, **F-009**. | For the owner's review |
 | 2026-12-01 | **Beta 3 Phase 2 finalised.** B-090 Fixed in source from the dock (cause proven on Windows); B-110 Fixed (test). New, Open: B-111, B-112, B-113, B-114. Next free ID: B-115 | The Phase 2 finalisation |
 | 2026-12-01 | **Beta 3 Phase 3** (the owner's mandate). B-109, B-111, B-112, B-113, B-114 fixed; B-074 a proven cause fixed; B-103's M1, M2 and Lows fixed; B-107 not reproduced in 54 runs. New: B-115, B-116, B-117. Next free ID: B-118 | Phase 3 |
+| 2026-12-02 | **Beta 3 released** (the owner's word, 2026-12-02). New, Open (external): B-122 (the website's link check and github.com's 503s, CI 46845294139). B-121 unchanged. Next free ID: **B-123** | The Beta 3 release |

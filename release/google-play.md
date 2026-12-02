@@ -10,6 +10,16 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 
 **State on 2026-11-17** (docs/verification/VERIFICATION.md, "M11 closure and the M12 beta launch"): steps 4 to 9 are done. `0.9.0-beta.1` (90031) is on **Closed testing - Alpha** (178 countries, the e-mail list "Reflux Beta", feedback to support@rsxdevelops.dev); every App content form is complete (sign-in details: Jellyfin's public demo, the full-access attestation the owner's decision); Android TV opted in; Android XR excluded in the Device catalog; **16 changes sent for review**, no production release. The opt-in link https://play.google.com/apps/testing/dev.rsxdevelops.reflux works only after approval. Next (M12): add testers' Google accounts to "Reflux Beta" when they are recruited, publish the link on the tester page once the track is approved, and count opt-ins from the console.
 
+**State on 2026-11-22 (a correction, recorded 2026-12-02):** the state line above stops at Beta 1, and BETA.md said Beta 2's upload was "pending (the owner)". The console on 2026-12-02 showed otherwise: **`90032 (0.9.0-beta.2)` was live on Closed testing - Alpha, "Last published on November 22, 2026"**. Beta 2 had been uploaded and published there by the owner, so OD-12 (whether to upload Beta 2 or go straight to Beta 3) had been overtaken.
+
+**State on 2026-12-02** (docs/release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"). Each event separately; times IST:
+- **Managed publishing turned on** (about 14:50), before any Beta 3 change; still on afterwards.
+- **Uploaded** (about 14:50): `reflux-0.9.0-beta.3-android.aab` from candidate run 46826961179 (11,966,830 bytes, SHA-256 `d49bda0e…72fd83e`), dragged in by the owner (the browser tool's limit is 10 MB). Play read 90033 (0.9.0-beta.3), API 26+, target SDK 36. One advisory warning: native code without debug symbols.
+- **Saved**: a release on **Closed testing - Alpha**, name "90033 (0.9.0-beta.3)", en-US notes the two lines of `store-whats-new.txt`; 90032 deactivated by it, nothing retained.
+- **Sent for review** (about 15:30): "Changes in review", with Google's quick checks first.
+- **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
+- **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
+
 ## 1. Account type and developer verification
 
 - **Where:** Play Console → Settings → Developer account (account details), and the Android developer verification page (Play Console → the page named "Android developer verification").

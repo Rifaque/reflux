@@ -77,18 +77,20 @@ Nothing collected or sent changed. The release files are signed with the upload 
 
 ## H. Owner acceptance and limits
 
+**The owner's acceptance (2026-12-02, about 14:45 IST, after this closeout was written), in the owner's words:** the candidate's installer, its look and its title bar, "1 accepted"; the sounds "2 accepted"; the motion "3 excellent and accepted". It was the candidate's own installer (0.9.33; the uninstall entry "Reflux 0.9.0-beta.3, RSX Develops"; its log "Reflux 0.9.0-beta.3 (7113a04) started"), and it opened the owner's existing library.
+
 **Not blocking, named:**
 
-1. Nobody has listened to the sounds (P19) or looked at the motion or the installer with their own eyes. Machines measured and captured them.
-2. The Pad 7 was not used: HyperOS and real touch are untested there.
-3. The installer's Windows 11 title bar, 150 to 200 %, Narrator and Windows 10 were not seen. Its pages were captured on a hidden desktop.
+1. Nobody has listened to the sounds (P19) or looked at the motion or the installer with their own eyes. Machines measured and captured them. **Answered by the owner's acceptance above.**
+2. The Pad 7 was not used: HyperOS and real touch are untested there. **Unchanged:** `Reflux_Tablet7` stands in for it, by the owner's authorisation.
+3. The installer's Windows 11 title bar, 150 to 200 %, Narrator and Windows 10 were not seen. Its pages were captured on a hidden desktop. **The title bar is now accepted by the owner;** 150 to 200 %, Narrator and Windows 10 stay unseen.
 4. Television OK key-up after a panel opened by a pointer (the review's question): B-119's case is answered; a pointer on a television was not tried.
 
 **Deferred, by name:** Q4, P9, P28 (PHASE-3-REVIEW-DISPOSITION.md).
 
 ## I. Repository state
 
-`beta-3`, pushed. The candidate is `7113a04`. `main` and the tags are untouched (`v0.9.0-beta.2` is the last). Nothing is published.
+`beta-3`, pushed. The candidate is `7113a04`. `main` and the tags are untouched (`v0.9.0-beta.2` is the last). Nothing is published. **Later the same day (2026-12-02), on the owner's word:** `main` fast-forwarded to `7113a04`, then to the publication record; tag `v0.9.0-beta.3`; Beta 3 released from the candidate unchanged ([runbook's record](BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02)).
 
 ## J. Handover to Phase 4
 

@@ -2,7 +2,7 @@
 
 Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The plan is [MASTER-PLAN.md](MASTER-PLAN.md).
 
-**Last updated:** 2026-12-02 (Phase 3 accepted under the owner's delegation; Phase 4 prepared, the candidate built; publication waits for the owner)
+**Last updated:** 2026-12-02 (Phase 3 accepted under the owner's delegation; Phase 4 prepared; **Beta 3 released** on the owner's word the same day)
 
 ## Phases
 
@@ -12,7 +12,7 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 | 1 | Group A: reliability, connectivity, playback, data integrity | **Complete**, owner-dependent rows carried (gate below) | Register, tracker, VERIFICATION.md "Beta 3 Phase 1", [review](PHASE-1-INDEPENDENT-REVIEW.md), [answers](PHASE-1-REVIEW-DISPOSITION.md) |
 | 2 | Group B: controller, keyboard, focus, navigation, accessibility; with F-006, F-007, F-008 | **COMPLETE** (2026-12-01): every gate row met; the owner's acceptance and physical rows carried, as the gate allows (below) | [Closeout and handover](PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md) |
 | 3 | Group C: visual quality, performance, desktop integration, test reliability | **ACCEPTED** (2026-12-02, delegated by the owner): limits named | [Closeout](PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md), [answers](PHASE-3-REVIEW-DISPOSITION.md) |
-| 4 | Verification, regression, release readiness | **Prepared** (2026-12-02): the candidate built and verified, CI green on it; **publication is the owner's** | [Phase 4 report](PHASE-4-REPORT.md), [runbook](BETA-3-RELEASE-RUNBOOK.md) |
+| 4 | Verification, regression, release readiness | **Prepared** (2026-12-02): the candidate built and verified, CI green on it. **Released 2026-12-02** on the owner's word; the owner accepted the installer, sounds and motion | [Phase 4 report](PHASE-4-REPORT.md), [runbook and its record](BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02) |
 
 ## Overall progress
 

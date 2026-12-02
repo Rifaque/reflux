@@ -932,3 +932,22 @@ What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's 
 | The candidate's installer, then 50 closes | Physical Windows 11; its own folder and library in `%TEMP%` | Silent install exit 0; **50 of 50 launches opened a window and exited on close** (median 698 ms, most 858); silent uninstall exit 0, program folder gone, **library kept**. No film played: Windows kept Claude's window in front, and the script sends no key to a window that is not in front, so these are closes **without** playback |
 
 **Not run, and why:** Windows closes with a film playing, from a real process (the foreground was the owner's, and nothing was taken from it; the VM's 47 of 47 and the in-process window tests cover playback ending); the Pad 7 (away: the emulator stands in); the Nothing Phone (not attached); store uploads (no browser connected to this session; the browser tool also refuses files over 10 MB); anyone's ear or eye.
+
+## Beta 3 release (2026-12-02)
+
+On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3-RELEASE-RUNBOOK.md](../release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02); the running record: [the checkpoint](../release/beta-3-execution/PHASE-3-4-CHECKPOINT-2026-12-02.md). No build, test suite or device walk was run again.
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| The candidate archive, before promotion | Windows 11 (`sha256sum`, `gh attestation verify`) | Six files equal to `manifest.json` and `SHA256SUMS`; every file's attestation verifies (five tied to run 46826961179 on `7113a04`; the libmpv source tarball, byte-identical across runs, attested by 30 runs, the candidate's among them) |
+| Preflight, `release-preflight.sh 0.9.0-beta.3 46826961179` | Windows 11 | PASSED, twice (reconciliation and step 1) |
+| Promotion, Release run 46856456836 | GitHub | Success: tag and candidate the same commit; every file re-verified and attested; no build job ran; the draft verified independently |
+| The published pre-release's assets | GitHub API digests against the archive | Seven of seven equal (`manifest.json`, `provenance.intoto.json`, `SHA256SUMS`, the four desktop files); public downloads 200 |
+| The publication record | Windows 11, `cmp` | `published-record` byte-identical to the candidate's `manifest.json` |
+| The website | `npm run build`, `npm run check-dist`; the production site | 26 pages, 71 files, 0 problems; https://reflux.rsxdevelops.dev/download offers Beta 3's three desktop files with the candidate's SHA-256, links 200 |
+| Google Play | Play Console (read on screen) | 90033 on Closed testing - Alpha: sent for review, approved, **published** ("Released on Dec 2 3:43 PM", "Available to selected testers") |
+| Amazon Appstore | Amazon developer console (read on screen) | Live App Test 1, `0.9.0-beta.3`, APK 90033, Fire TV only (86), "Test submitted", then **"Test in-progress"** (live; Beta 2 no longer listed) |
+| CI 46845294139, `3dc8764` | GitHub | Failed only at the website's external link check: github.com answered 503 for three existing `blob/main` pages (**B-122**, external availability; the files exist) |
+| The owner's acceptance | The owner, Windows 11, the candidate's installed build | Installer "1 accepted", sounds "2 accepted", motion "3 excellent and accepted" (the owner's words; not a machine result) |
+
+**Not verified:** installing Beta 3 from Play or from Amazon's Beta Hub on a device (no tester install was made in this session).

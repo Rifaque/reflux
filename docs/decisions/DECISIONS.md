@@ -1395,6 +1395,16 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 released; the owner accepts the installer, the sounds and the motion
+
+**The owner's acceptance (about 14:45 IST), in the owner's words:** the candidate's installer (its look and the title bar) "1 accepted"; the sounds (F-007) "2 accepted"; the motion (F-008) "3 excellent and accepted". This answers what the Phase 3 closeout named as not yet heard or seen. Nothing else is claimed as accepted by it; the Pad 7 stays substituted by `Reflux_Tablet7`.
+
+**The release word.** The owner: "GO AHEAD: RELEASE REFLUX BETA 3.", authorising, each by name, the Play review and **Publish** on Closed testing - Alpha, Amazon's upload, listing and **Live App Test submission** (tester availability), `main` fast-forwarded to `7113a04`, the annotated tag `v0.9.0-beta.3`, promotion of candidate run 46826961179 without a rebuild, the GitHub pre-release, the publication record and the production website. Done the same day: [the runbook's record](../release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02).
+
+**OD-12 (Play's closed test on Beta 1) was overtaken.** The console showed `90032 (0.9.0-beta.2)` live on Closed testing - Alpha, last published 2026-11-22: Beta 2 had been uploaded there by the owner, though BETA.md still said "upload pending". Beta 3 (90033) replaced it on the same track.
+
+**Left as they are, by the owner:** the two orphaned `emu.sh` scripts from the overnight run of 2026-12-02 (stuck waiting for emulators that are not running); `C:\rinst-tools`.
+
 ## 2026-12-02 — Beta 3 Phase 4: the owner's mandate, the Windows installer, and a candidate before its tag
 
 **The mandate (the owner, 2026-12-02).** Finish Phase 3 and accept it on its evidence without the owner; do Phase 4 up to, and not including, publication. Publication, tags, `main`, testers and stores' public release wait for the owner's own words, "GO AHEAD: RELEASE REFLUX BETA 3." The Pad 7 is away: a tablet emulator stands in, said to be one. Nobody's eyes or ears are claimed where only a machine looked.
