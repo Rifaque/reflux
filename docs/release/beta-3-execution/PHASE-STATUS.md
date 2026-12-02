@@ -4,6 +4,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 
 **Last updated:** 2026-12-02 (Phase 3 accepted under the owner's delegation; Phase 4 prepared; **Beta 3 released** on the owner's word the same day)
 
+**Programme closed (2026-12-02):** Beta 3 is qualified for beta distribution and its milestone complete, on the developer's decision ([BETA-3-QUALIFICATION-DECISION.md](BETA-3-QUALIFICATION-DECISION.md)). Rows below that wait on owner-dependent evidence stay as recorded, as optional follow-up. Next: RC 1 planning ([RC-1-PLAN.md](../rc-1/RC-1-PLAN.md)), not started.
+
 ## Phases
 
 | Phase | Content | Status | Evidence |

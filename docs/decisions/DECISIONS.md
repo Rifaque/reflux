@@ -1395,7 +1395,36 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 qualified for beta distribution; the milestone closed; RC 1 planning
+
+**Decided by the developer (2026-12-02).** **Beta 3 is QUALIFIED FOR BETA DISTRIBUTION; the Beta 3 milestone is complete.** Record: [BETA-3-QUALIFICATION-DECISION.md](../release/beta-3-execution/BETA-3-QUALIFICATION-DECISION.md).
+
+- **Basis.** Reflux is a hobby project whose primary user is its developer. The developer:
+  - tested the released Beta 3 Windows build (from the website) and its installer in real use;
+  - confirmed that the bugs of concern are fixed and that no known critical defect prevents moving forward;
+  - accepts the remaining testing limitations.
+- **Not Beta 3 gates:**
+  - tester numbers or adoption;
+  - an announcement;
+  - an observation window that depends on testers' activity;
+  - physical testing of every platform, or of devices that are not available.
+
+  These remain useful, optional confidence work. The "INCONCLUSIVE" verdict and the final audit's "FAIL (exit not yet justified)" are replaced: both judged Beta 3 against these and against BETA.md's exit to 1.0.
+- **Unchanged:**
+  - the release is the existing candidate (`7113a04`, run 46826961179, promotion 46856456836, tag `v0.9.0-beta.3`); no new build;
+  - no tester communication; the Play announcement stays unsent;
+  - open issues stay tracked with their states, the 19 personal issues included (the developer disposes of them one by one);
+  - B-061 stays an investigation, its mechanism a hypothesis, the upstream report unsent;
+  - BETA.md's exit to 1.0 and the V1.0 criteria are not weakened; they are judged at RC 1 and 1.0.
+- **Not authorised:** a stable release, 1.0, Beta 4 or RC 1's implementation.
+- **RC 1:** planning only ([RC-1-PLAN.md](../release/rc-1/RC-1-PLAN.md)).
+  - The developer requires a proper Linux installation on Ubuntu for RC 1: a native package with menu and dock integration and clean uninstall. This moves the earlier "distribution packages are V1.x" (the M11 scope, below) into RC 1 once RC 1 is authorised.
+  - The plan recommends a `.deb` built by jpackage. Its decisions are listed there.
+  - Implementation begins only on the developer's word.
+
 ## 2026-12-02 — Beta 3 qualification: the continuation mandate; no announcement; verdict INCONCLUSIVE
+
+*(Its verdict is superseded by the entry above; the announcement decision stands.)*
 
 - **The owner's "Continuation mandate and final qualification" (2026-12-02)** continues the standing mandate below with the same authority and the same limits.
   - The outcome vocabulary is now QUALIFIED, CONDITIONALLY QUALIFIED (only with the owner's explicit acceptance of named gaps), NOT QUALIFIED or INCONCLUSIVE.

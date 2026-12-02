@@ -1,35 +1,56 @@
 # Beta 3 qualification decision
 
-**The authoritative statement of what is proven about `0.9.0-beta.3`, and the qualification outcome.** Written 2026-12-02 under the owner's "Continuation mandate and final qualification" (DECISIONS.md, same date). It restates the verdict of [BETA-3-FINAL-AUDIT-2026-12-02.md](BETA-3-FINAL-AUDIT-2026-12-02.md) in the mandate's vocabulary, with the evidence gathered since. It points to the details and does not repeat them:
+**The authoritative statement of Beta 3's (`0.9.0-beta.3`) qualification and of what is proven about it.** Decided by the developer on 2026-12-02 (DECISIONS.md, "Beta 3 qualified for beta distribution"). It points to the details and does not repeat them:
 - observations, store readings and the personal-issue table: [BETA-3-OBSERVATION-REGISTER.md](BETA-3-OBSERVATION-REGISTER.md);
 - device checklists, the issues' acceptance evidence and store readiness: [BETA-3-QUALIFICATION-CHECKLISTS.md](BETA-3-QUALIFICATION-CHECKLISTS.md);
 - each issue: [the tracker](../../BETA-BUG-TRACKER.md);
-- each result with its environment: [VERIFICATION.md](../../verification/VERIFICATION.md).
+- each result with its environment: [VERIFICATION.md](../../verification/VERIFICATION.md);
+- what comes next: [RC-1-PLAN.md](../rc-1/RC-1-PLAN.md) (planning only).
 
-When new evidence arrives, this document's sections 3, 5 and 8 are updated, and the change log (section 10) says what changed.
+## 1. Decision: **Beta 3 is QUALIFIED FOR BETA DISTRIBUTION**
 
-## 1. Verdict: **INCONCLUSIVE**
+**The developer's milestone decision (2026-12-02). The Beta 3 milestone is complete.**
 
-**Insufficient evidence exists for a defensible QUALIFIED or CONDITIONALLY QUALIFIED decision. Nothing found makes it NOT QUALIFIED.**
+**Basis.** Reflux is a hobby project whose primary user is its developer. The developer:
+- tested the released Beta 3 Windows build (downloaded from the website) and its installer in real use;
+- confirmed that the bugs of concern are fixed and that no known critical defect prevents moving forward;
+- accepted the remaining testing limitations listed below.
 
-- **What is proven:**
-  - the release is the frozen candidate, intact and attested;
-  - every required CI and release check passed;
-  - no known defect is critical;
-  - the Android upgrade from Beta 2 keeps users' data, **on an emulator**;
-  - the Windows build works on the owner's physical PC.
-- **What is not proven:**
-  - any tester's use of Beta 3, because no 90033 install figure exists yet and no tester report exists;
-  - any physical Android, Fire TV, Linux or Google TV result on the released build;
-  - a store-delivered install or upgrade;
-  - the acceptance of any of the owner's 19 personal issues.
-- **Why not CONDITIONALLY QUALIFIED:** that outcome needs the owner's explicit acceptance of the listed gaps (section 8). The owner has not given it. It is not assumed.
-- **Why not NOT QUALIFIED:**
-  - no critical defect;
-  - no integrity fault;
-  - no criterion is failed by a defect: every unmet criterion is unmet for lack of evidence.
-- **Relation to the final audit's "FAIL (exit not yet justified)":** the same finding. The audit's vocabulary had no "inconclusive", and folded insufficient evidence into FAIL. Under this mandate's vocabulary, the honest word is INCONCLUSIVE. Nothing has got worse since the audit; the Android upgrade evidence is better (emulator).
-- **This is not stable-release or 1.0 approval**, whatever the verdict becomes.
+The closed testers are mostly friends and family without home media servers. Their adoption, an announcement and an observation window dependent on their activity are **not** gates for Beta 3. Neither is physical testing of every platform, nor of devices that are not available.
+
+**The release is the existing, immutable candidate:**
+- `7113a046decb23af0d177d244e8c6d77b7ec9f1d`, tag `v0.9.0-beta.3`;
+- release run 46826961179, promotion run 46856456836.
+
+No new build was created. No tester communication was sent: the prepared Play announcement stays unsent, by the developer's decision.
+
+**What this decision does not mean:**
+- that every platform was tested on physical hardware;
+- that testers actively use Reflux;
+- that Reflux is free of bugs;
+- that Beta 3 is a stable release;
+- that 1.0, or RC 1's implementation, is authorised.
+
+**How the evidence stands** (the matrix in section 4 is unchanged: no BLOCKED or NOT TESTED result was turned into a pass):
+
+| Category | What it covers |
+| --- | --- |
+| **Verified** (checked by machine on the released files or the candidate) | Identity, checksums, attestations and signing (section 2); CI and release runs (section 3); installer tests on physical Windows (Q-03, Q-04) |
+| **Developer-tested** (the developer's own use of the released build) | Windows: the website download and its installer; daily use with the developer's library; the bugs of concern fixed (Q-05) |
+| **Emulator, VM and container evidence** | Android upgrade 90032 → 90033 keeping data (Q-11, Q-12); Android, tablet and TV walks (Q-10, Q-16, Q-19); Linux containers and the Ubuntu VM (Q-07, Q-08) |
+| **Untested physical scenarios** | Nothing Phone and Pad 7 store upgrades (Q-14, Q-15); Fire TV through Beta Hub (Q-17); a physical Linux desktop (Q-09); a controller held by a person (Q-20); Google TV hardware (none exists) |
+| **Optional additional confidence** | The checklists in [BETA-3-QUALIFICATION-CHECKLISTS.md](BETA-3-QUALIFICATION-CHECKLISTS.md), section 2; Play's 90033 statistics (from about Dec 4); any tester report. Useful follow-up, not Beta 3 blockers |
+| **Known limitations** | Section 9 |
+
+**Open issues stay tracked** (section 5). Their status is unchanged by this decision:
+- the 19 personal issues keep their states, for the developer to accept, reject or defer one by one;
+- B-061 remains an investigation, its Direct3D/Skiko explanation a hypothesis.
+
+**History of the verdict:**
+- **The final audit (2026-12-02):** "FAIL (exit not yet justified)".
+- **This document's first version (the same evening):** "INCONCLUSIVE".
+
+Both judged Beta 3 against BETA.md's exit, which is the gate from the beta to 1.0, and against tester adoption, which the developer does not require for this milestone. Their findings of fact remain correct and are kept in sections 2 to 6. The developer's decision replaces their verdicts.
 
 ## 2. Candidate identity and release integrity: **verified** (re-checked 2026-12-02 evening)
 
@@ -125,72 +146,60 @@ No issue was closed in this session: none has its acceptance criteria demonstrab
   - The outside recruitment (3 to 5) is approved but is the owner's to send: invited 0, accepted 0.
   - Fire TV qualification through the store: **incomplete**.
 
-## 7. Tester notification and the observation window
+## 7. Tester notification
 
-- **The owner has decided not to send the prepared Play announcement** (2026-12-02, final unless the owner changes it). The draft stays in the checklists, unsent. It is **not** evidence that anyone was notified.
-- Whether any earlier Beta 3 message went out is unknown; nothing is inferred.
-- **Consequence: the window as defined cannot start.**
-  - DECISIONS.md sets Day 0 as "the confirmed announcement date with testers able to install". With no announcement, no such date will exist, so BETA.md's "a week without a new critical report" cannot be counted under that definition.
-  - Exposure can still happen without a message: Play updates opted-in testers who already have Beta 2 (about 4 users, 6 devices) automatically, without telling them.
-  - The first evidence of that would be 90033 appearing in Play's statistics (from about Dec 4).
-- **The owner's decision needed** (a conflict between two of the owner's own decisions, not a question already answered): whether the window may instead start on the first day Play's statistics show 90033 installed on testers' devices. Until the owner decides, the window stays not started, and nothing is backdated.
+- **No Play announcement is sent:** the developer's decision of 2026-12-02. It stands, and is not asked about again.
+  - The draft is kept, unsent, in the checklists.
+  - No tester was e-mailed, invited or contacted.
+  - No tester list, group or store setting was changed.
+- **Exposure without a message:** Play updates opted-in testers who already have Beta 2 (about 4 users, 6 devices at Nov 30) automatically. Play's statistics may show 90033 from about Dec 4; that will be recorded, but it is not a gate.
+- **The observation window is not a Beta 3 requirement.** BETA.md's "a week without a new critical report" belongs to the exit from the beta to 1.0, and is carried there unchanged (section 8).
 
-## 8. Exit criteria
+## 8. Criteria
 
-The mandate's ten criteria, reconciled with BETA.md's exit ("no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report"). Nothing is weakened.
+**Beta 3 milestone (qualified for beta distribution):**
 
-| # | Criterion | State | Basis |
-| --- | --- | --- | --- |
-| 1 | Candidate identity and artifact integrity verified | **Met** | Section 2 |
-| 2 | Required CI and release checks pass | **Met** | Section 3 |
-| 3 | No unresolved critical defect | **Met, on known evidence** | Section 5. No real-world exposure confirmed, so what is known is limited |
-| 4 | Major defects resolved or explicitly dispositioned by the owner | **Partly** | B-061: the owner has decided it stays open and shipped Beta 3 with it, but has not chosen a corrective option (OD-16) or accepted the risk as such |
-| 5 | Platform and feature claims supported by actual evidence | **Not met** | Physical gaps: phone, tablet, Fire TV store build, Linux desktop, Google TV (none exists), a controller (section 4: Q-09, Q-14, Q-15, Q-17, Q-19, Q-20) |
-| 6 | Store-delivery and tester-availability gaps accurately disclosed | **Met** | Sections 6 and 7 |
-| 7 | All known issues have stable IDs and a defensible disposition | **Partly** | IDs stable; the 19 personal issues have no final disposition (each is unverified or blocked, for a recorded reason) |
-| 8 | Remaining physical tests have actionable checklists | **Met** | Checklists section 2 (priority order and evidence to capture added 2026-12-02) |
-| 9 | The final qualification decision is documented | **Met** | This document |
-| 10 | No unapproved product changes or release actions | **Met** | Section 2, "changes since the candidate"; DECISIONS.md |
-| BETA.md | A week without a new critical report; the V1.0 criteria | **Not met** | The window has not started (section 7); V1.0 criteria 7, 11 (in part), 12, 15 and 17 do not hold (the final audit, section 7) |
+| # | Criterion | State |
+| --- | --- | --- |
+| 1 | Candidate identity and artifact integrity verified | **Met** (section 2) |
+| 2 | Required CI and release checks pass | **Met** (section 3) |
+| 3 | No known critical or release-blocking defect | **Met** (section 5; the developer's use confirms it) |
+| 4 | Major defects resolved or dispositioned by the developer | **Met**: B-061 is kept open as an investigation by the developer's decision; its corrective choice is RC 1 planning's |
+| 5 | Platform claims supported by evidence, gaps disclosed | **Met as disclosure**: physical gaps are listed as untested (section 1) and accepted by the developer |
+| 6 | Store-delivery and tester gaps disclosed | **Met** (sections 6, 7) |
+| 7 | Known issues have stable IDs and a recorded state | **Met**: IDs stable; the 19 personal issues keep their recorded states, final dispositions the developer's |
+| 8 | Remaining physical tests have checklists | **Met** (checklists, section 2), as optional follow-up |
+| 9 | The decision is documented | **Met** (this document; DECISIONS.md) |
+| 10 | No unapproved product change or release action | **Met** |
 
-**What would move the verdict:**
-- **To CONDITIONALLY QUALIFIED:** the owner explicitly accepts these as Beta 3's known gaps:
-  - criteria 4, 5 and 7, as listed above;
-  - the unstarted window.
+**Not weakened, carried forward:** BETA.md's exit to 1.0 ("no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report") and the V1.0 criteria are unchanged. They are judged at RC 1 and 1.0, not here. How RC 1 proposes to meet them, including which physical checks become mandatory there, is in [RC-1-PLAN.md](../rc-1/RC-1-PLAN.md). That plan is a proposal until the developer decides it.
 
-  Nothing else is needed for that outcome: there is no product defect to fix.
-- **To QUALIFIED:**
-  - checklists 2.1 to 2.5 run on the released build, without a critical finding;
-  - the 19 issues dispositioned;
-  - a window agreed by the owner (section 7) that passes without a new critical report;
-  - B-061 dispositioned.
+## 9. Limitations, follow-up and the next step
 
-## 9. Remaining owner actions, limitations and the next step
-
-**Owner actions** (only what needs the owner):
-1. Decide the window's start, given that no announcement will be sent (section 7).
-2. Accept the gaps explicitly, if CONDITIONALLY QUALIFIED is wanted now (section 8).
-3. When devices are free, run or allow the checklists, in this priority order:
-   1. the Nothing Phone;
-   2. the Pad 7;
-   3. the Fire TV through Beta Hub (accepting the invitation on the owner's alias);
-   4. the Ubuntu laptop;
-   5. a controller.
-4. B-061: whether to file the upstream report (the draft is ready) and which OD-16 option to take. Neither is urgent.
-
-**Known limitations and accepted risks:**
+**Known limitations (accepted by the developer):**
+- No tester use of Beta 3 is confirmed.
+- No physical Android, Fire TV, Linux or Google TV result exists on the released build.
 - Windows builds are unsigned (G-WIN; SmartScreen may warn).
-- B-056 is a known minor issue the owner accepted.
-- No physical Google TV exists.
+- B-056 is a minor issue the developer accepted.
+- B-061 could recur, and its crash log has no fixed location.
 - The superseded candidate archive `0.9.0-beta.3-candidate-46813608139` shares file names with the real one: check hashes against `SHA256SUMS`.
 - The run's artifacts expire on GitHub on 2026-12-16; the release assets and the local archive remain.
-- B-061's crash log has no fixed location, so a recurrence among testers may leave no evidence.
 
-**Next authorised step:**
-- **Nothing new is authorised.** Continue the observation: read Play's statistics for 90033 from about Dec 4, triage any report, and keep this document current.
-- The recommendation stays **RC 1 after Beta 3's window**, not Beta 4, because no permitted Beta 4 fix is waiting (the final audit, section 8). One change: the B-061 source analysis shows that waiting for a newer Skiko is **not shown to cure it**. If the owner wants B-061 addressed before RC 1, the choice is between an upstream fix and pinning Windows's renderer, which needs a build and its own measurement.
-- Beta 4 and RC 1 are not started.
+**Optional follow-up** (whenever devices are free; never a Beta 3 blocker), in this order:
+1. Nothing Phone;
+2. Pad 7;
+3. Fire TV through Beta Hub;
+4. Ubuntu laptop;
+5. a controller.
+
+Also: Play's 90033 statistics, and B-061's upstream report ([draft](B-061-UPSTREAM-REPORT-DRAFT.md), not submitted, which needs the developer's approval).
+
+**Next step:** RC 1 planning, [RC-1-PLAN.md](../rc-1/RC-1-PLAN.md). Implementation starts only when the developer decides. No Beta 4 is planned, since no permitted Beta 4 fix is waiting. No stable or 1.0 release is authorised.
 
 ## 10. Change log
 
-- 2026-12-02 (evening): written. Verdict INCONCLUSIVE (the audit's "FAIL, exit not yet justified", restated in the mandate's vocabulary). Release integrity re-checked; CI 46917527313 and rehearsal 46917527408 on `1d35f24` green; the announcement not to be sent (the owner), and its consequence for the window.
+- 2026-12-02 (night, later): **the developer's decision: QUALIFIED FOR BETA DISTRIBUTION; the Beta 3 milestone complete.**
+  - Sections 1, 7, 8 and 9 rewritten.
+  - The evidence (sections 2 to 6, and the matrix) is unchanged.
+  - Tester adoption, the announcement and the observation window are no longer Beta 3 gates; BETA.md's exit to 1.0 is carried to RC 1 unchanged.
+- 2026-12-02 (evening): written. Verdict INCONCLUSIVE (the audit's "FAIL, exit not yet justified", restated in the mandate's vocabulary). Release integrity re-checked; CI 46917527313 and rehearsal 46917527408 on `1d35f24` green; the announcement not to be sent (the developer), and its consequence for the window.

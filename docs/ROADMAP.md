@@ -55,8 +55,8 @@ Confidence (high, medium, low) says how likely an item is to stay where it is pl
 | Alpha (`0.9.0-alpha.1`, `.2`; October 2026) | The engine and one experience layer on five targets | **Completed** |
 | Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (released 2026-11-22; superseded by Beta 3) |
-| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The owner's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Current**: released 2026-12-02, in testing; exit not yet met |
-| Next: Beta 4 or the release candidate | Fix what Beta 3 finds; qualify on the real device matrix | **The owner's choice** after Beta 3's testing (the final audit recommends) |
+| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The owner's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution by the developer ([decision](release/beta-3-execution/BETA-3-QUALIFICATION-DECISION.md)) |
+| Next: the release candidate (`0.9.0-rc.1`) | Feature freeze; a native Linux package for Ubuntu; B-061's disposition; targeted re-qualification | **Planning** ([RC-1-PLAN.md](release/rc-1/RC-1-PLAN.md)); implementation when the developer decides |
 | [V1.0](#v10-stable) | Stable: the benchmark loop, excellent on every V1 target | **Committed** |
 | [V1.1](#v11-your-library-your-way) | Your library, your way | **Planned** |
 | [V1.2](#v12-playback-depth) | Playback depth | **Planned** |
