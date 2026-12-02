@@ -50,7 +50,7 @@ Phase 3 is Group C (visual quality, performance, desktop integration, test relia
 
 | Platform | Kind | What ran | Result |
 | --- | --- | --- | --- |
-| Windows 11 | Physical | Two full checks; focus suites; packaged second launches and closes; B-118 at 800 x 600 | As above. The whole window suite on the final code: VERIFICATION.md |
+| Windows 11 | Physical | Two full checks; focus suites; packaged second launches and closes; B-118 at 800 x 600; window suite on the final code | 139 of 140; the one failure is B-121 (the display layout, not Reflux: it fails on the morning's code too) |
 | Ubuntu 26.04 | VM | Archive, dock, entry, second launches, closes with and without playback | As above |
 | Linux | Containers | Full check and window suite (`c385749`); loaded loops | Green |
 | Android TV | Emulator (`Reflux_TV`, Android 16) | Every television walk; B-119 | Green |
