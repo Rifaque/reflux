@@ -894,3 +894,38 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | `EmbeddedPlaybackTest`, B-096 rows above | | Read with the review's limits (tracker B-090, B-096) |
 
 **Not run:** a controller, touchpad or remote in a hand; the Pad 7 and Fire TV for Phase 2's rows; TalkBack on a device; anyone's ear or eye on sounds and motion; 100% display scale; loaded runs (Phase 3's); B-111 and B-113.
+
+## Beta 3 Phase 3 and Phase 4 (2026-12-01 to 2026-12-02)
+
+What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](../release/beta-3-execution/PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md); the running record: [the checkpoint](../release/beta-3-execution/PHASE-3-4-CHECKPOINT-2026-12-02.md).
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| **Hosted CI 46751806646, `0e4f904`, attempt 1** | GitHub | **Green, every job**: 4 Linux and 4 Windows UI shards (Windows' new), Windows check 6 min, slowest shard 51 of 75 min. Rehearsal 46751806658 green, the installer built and attested |
+| **Hosted CI 46826944804, `7113a04` (the candidate), attempt 1** | GitHub | **Green, every job.** Rehearsal 46826944834 green |
+| Hosted CI 46729553522, `8a41dcb` | GitHub | Attempt 1: every UI shard green; Windows' check stopped at its 60 min, nothing failed (the cause of section 12 of CI-PERFORMANCE-AUDIT.md). Two later runs were superseded by pushes. 46669100582, `221298f`: attempt 1 three shards stopped by an Ubuntu mirror's 503; attempt 2 two `QuickViewFocusTest` cases over five minutes (fixed without taking any press or assertion out) |
+| Full check 1, `8a41dcb`, `--rerun-tasks` | Windows 11 | 1,846 tests, 0 failed, 44 skipped; 160 of 160 tasks; 29 m 29 s |
+| Full check 2, `9b03ce7`, `--rerun-tasks` | Windows 11 | 1,847, **1 failed** (B-120, a test race; fixed, class 5 of 5), 44 skipped; 160 of 160; 40 m 36 s |
+| Window suite, `8a41dcb` | Physical Windows 11; a second 800 x 600 display | 140, **1 failed** (B-118), 19 skipped; B-118's fix 2 of 2 |
+| Focus suites after B-119 | Windows 11, harness | 126 of 126 (11 classes) |
+| Container check and window suite, `c385749` | Docker, Ubuntu 24.04 | Check 1,788, 0 failed, 56 skipped; window suite green. From a Windows checkout first: 3 failed, `install-desktop-entry` with CRLF (fixed in `.gitattributes`) |
+| B-044 and `SourcesUiTest` (B-074) | Container, 8 JVMs on 8 CPUs | 56 of 56 runs of 68 tests |
+| B-106 | Container, 8 spinning processes | 10 of 10 |
+| B-077 | Container, 8 spinning processes | 50 of 50 |
+| B-089 | Container | Through Gradle with `FONTCONFIG_FILE` unset: green. Directly, with DejaVu: `DetailActionsLayoutTest` 3 of 7 fail (the negative control) |
+| B-116 | Container, 6 JVMs on 3 CPUs | 23 of 24, then, the walk corrected, 24 of 24 |
+| Packaged Windows (`0.9.0-beta.2` numbering, Beta 3's code) | Physical Windows 11, not published | `FileDescription` "Reflux"; taskbar "Reflux - 1 running window"; second launch 10 of 10; closes without playback 50 of 50 (median 781 ms) |
+| Ubuntu 26.04, `dc08fd0`'s archive | **VM**, 1280 x 800, GNOME on Wayland | Dock icon and grouping, menu entry written and removed; second launch 50 of 50 (one process); closes with a film playing 47 of 47 valid, without 46 of 46; **7 cycles void**, at the VM's own soft lockups (43 to 57 s, kernel log) |
+| The candidate's Linux archive | Containers: Ubuntu 22.04, 24.04, Debian 12, Fedora 41, Arch | Starts on all five with and without libmpv, no error in the log; menu entry written (name, icon, window class) and removed |
+| The candidate's APK (upload key) | `Reflux_TV`, `Reflux_Phone` **emulators**, read-only | Installs, 90033, not debuggable, starts on the first-run screen, no crash |
+| Walks, `e9ba3ed` and later | `Reflux_TV`, `Reflux_Tablet`, `Reflux_Tablet7` (for the Pad 7), `Reflux_Phone`, **emulators**, Android 16, `-gpu host` | Every walk green. The phone's keyboard walk: 1 of 3, then with a diagnostic 1 of 10, the last round's keyboard taken for the next; fixed: 20 of 20. With the software renderer the emulator crashed twice (`qemu` 0xc0000005): void |
+| B-119 | `Reflux_TV` **emulator**; Fire TV Stick 4K Plus, **physical** | Emulator: old code 5 of 5 fail, new 5 of 5 pass. Stick: 3 of 3 |
+| Group B, sounds, surfaces | Fire TV Stick 4K Plus, **physical** | Group B twice 5 passed, 2 skipped (their assumptions); MenuSounds 1 of 1; SurfaceContinuity 2 of 2; again with B-119: Phase Three 3 of 3, Group B as before. A first run void (an earlier script's clean-up took the build away) |
+| Quick View, 171 episodes (B2-010) | Fire TV Stick 4K Plus, **physical**, final code | Cold: 9 valid, median 815 ms, p90 947, most 968 (one void: the screensaver in front). Warm: 90, median 239 ms, p90 306, most 394. One look at the library 13 to 19 ms median |
+| Upgrade from Beta 2 | Windows 11 | A library made by Beta 2's own CLI (tag `v0.9.0-beta.2`): Beta 3 reads it as it was (the same films, shows and sources), schema 8 before and after (no migration), and Beta 2 reads it again after Beta 3 |
+| **The candidate**, Release run 46826961179 on `7113a04` | GitHub; checked again here | `release.py verify` with the upload key's certificate: 6 artifacts; each attested to this repository, workflow and commit; 90033; Windows 0.9.33; Linux 0.9.0~beta.3; Trakt's ID supplied. Copy: `Documents/Reflux-release-archives/0.9.0-beta.3-candidate-46826961179` |
+| Preflight, `release-preflight.sh 0.9.0-beta.3 46826961179` | Windows 11 | PASSED. Against another version, or a run that is not a candidate: FAILED, as it should |
+| Website, Vercel previews of `beta-3` | Vercel (preview, team-only) | Built and served; Beta 2's downloads; Beta 3 not shown; the site's headers. `npm test` 71, `check-dist` 26 pages 0 problems, `check-links` 0 broken, `check-layout` 26 pages at 7 sizes 0 problems |
+| Store assets | LaunchFrame 2.0.0 | `validate_assets.py --final`: 0 errors, 0 warnings; its tests 62 passed, 1 skipped (live-device) |
+
+**Not run, and why:** the Windows window suite in full on the final code and Windows closes with a film playing (they open windows and send keys: the PC was in use, VERIFICATION is updated when they run); the Pad 7 (away: the emulator stands in); the Nothing Phone (not attached); store uploads (no browser connected to this session; the browser tool also refuses files over 10 MB); anyone's ear or eye.
