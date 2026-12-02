@@ -18,6 +18,7 @@ What changes for people using Reflux, version by version. The rules for versions
 ### Navigation & Controllers
 
 - Quick View opened with the mouse takes a controller's or keyboard's first move, instead of something behind it, and keeps it until you go back.
+- On a TV, Back from Quick View returns you to the title you opened it on, instead of to the menu at the side.
 - With reduced motion turned on in your system, pages, the on-screen keyboard and its keys no longer move at all.
 - Stopping the mini-player no longer covers the page for a moment, so a click right after it is not lost.
 - Home takes a Right from the sidebar while a large library is still loading, and puts you back on what you left: a Continue Watching card, a See all, or the featured title's own buttons.
