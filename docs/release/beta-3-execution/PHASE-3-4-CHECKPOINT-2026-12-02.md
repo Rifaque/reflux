@@ -102,3 +102,8 @@ Started from the session handover (`Documents/Reflux-release-archives/REFLUX-BET
 **Owner's word (this session):** "GO AHEAD: RELEASE REFLUX BETA 3.", with Play review and Publish to Closed testing - Alpha, Amazon upload, save and Live App Test submission, `main`, the tag, promotion of run 46826961179, the pre-release, the publication record and the website all authorised. The two orphaned `emu.sh` scripts of the overnight run are left untouched by the owner's decision.
 
 **Next safe action at this point:** runbook step 1 (preflight), then steps 2 to 5; the stores in their consoles. Each step's result is appended below as it happens.
+
+- **Runbook step 1:** preflight PASSED again; the six files re-checked against `SHA256SUMS` and `manifest.json` just before promotion: all OK.
+- **Runbook step 2:** `main` fast-forwarded `0420a79..7113a04`; annotated tag `v0.9.0-beta.3` (tag object `49eb2f0`, on `7113a04`) pushed.
+- **Runbook step 3:** promotion dispatched: Release run **46856456836** on `main` (`tag=v0.9.0-beta.3`, `candidate_run=46826961179`); result below.
+- **Google Play (about 10:00 IST):** reconciled first: managed publishing on; "Last published on November 22, 2026"; "Changes ready to publish" empty; one change not submitted, Closed testing - Alpha, 90033 (0.9.0-beta.3), "Start full rollout"; the release holds 90033 (API 26+, target 36) as its new bundle, 90032 (0.9.0-beta.2) deactivated, none retained, the en-US notes equal to `store-whats-new.txt`. **Sent for review** ("Send changes for review"); the overview then read "Changes in review: Running quick checks for commonly found issues … Up to 14 minutes remaining". Not approved, not published yet.
