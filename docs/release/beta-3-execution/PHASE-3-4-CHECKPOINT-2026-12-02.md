@@ -67,3 +67,14 @@ Publication, tags, `main`, testers and stores wait for the owner.
 | Beta 2 library for the upgrade | Windows | Made by Beta 2's own CLI (tag `v0.9.0-beta.2`, worktree `C:\rb2`) in the scratch folder `upg/`: schema 8, a film and a show |
 
 **Waiting for the PC to be free** (the owner was at it at 11:40): the Windows window suite in full, Windows closes with playback, the installer's look on the real desktop.
+
+## State at about 13:30
+
+- **Phase 3 accepted**, **Phase 4 prepared**: [closeout](PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md), [Phase 4 report](PHASE-4-REPORT.md), [runbook](BETA-3-RELEASE-RUNBOOK.md). Verdict: **READY WITH EXTERNAL STORE PROCESSING PENDING**.
+- **The candidate:** Release run 46826961179, `7113a04`, CI 46826944804 green on it. The preflight passes.
+- **Waiting for an idle PC** (the owner was using it). These run on their own once nobody has touched it for five minutes, until about 19:00:
+  1. The Windows window suite in full on the final code (`scratchpad/winwin2.log`).
+  2. Fifty closes with a film playing, from the candidate's own installer (`scratchpad/winplay.txt`), which then uninstalls itself. That also checks a silent install, a launch and an uninstall of the candidate's installer.
+  Their results go into VERIFICATION.md, "Beta 3 Phase 3 and Phase 4"; if either fails, the verdict is reconsidered.
+- **Left for the owner to delete:** `C:\rinst-tools` (the installer agent's logs and test scripts; its Inno Setup has been uninstalled). The installer's pages are kept in `Documents/Reflux-release-archives/0.9.0-beta.3-installer-pages`.
+- **Cleaned:** the worktrees `C:\rweb`, `C:\rinst` and `C:\rb2`; the containers `p3work`, `p3base` and `lc`; the volume `reflux-gradle2`; the VM's key and test files (VM shut down); the test builds on the Fire TV.
