@@ -1395,6 +1395,17 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-02 — Beta 3 observation: the owner's decisions on the day-0 report
+
+The owner's answers to the observation session's day-0 report ([BETA-3-OBSERVATION-REGISTER.md](../release/beta-3-execution/BETA-3-OBSERVATION-REGISTER.md)):
+
+- **Push approved** for the two documents commits `703e850` and `851d708` to `origin/beta-3`, after verifying they are a documents-only fast-forward; `main` and the tag untouched.
+- **B-123:** approved to delete exactly the three `main` cache entries 11440596935, 11440279609 and 11439734101 and to re-run only CI 46859162393's failed jobs. **No workflow YAML or cache-policy change.**
+- **B-061:** the crash-log location (`-XX:ErrorFile` in the data folder, carried by the support report) is **not to be implemented now**; it is recorded as a candidate diagnostic for a future authorised build. B-061 stays open, its evidence preserved.
+- **Android upgrade test approved** on a disposable `Reflux_Phone` emulator (Beta 2 90032, then Beta 3 90033 in place): a temporary WebDAV server only on `127.0.0.1`, disposable data and credentials, removed afterwards; never the owner's data; emulator results kept apart from physical qualification.
+- **The testing window is not started or backdated** until the evidence of the announcement and of tester access is established; nothing is announced without the owner.
+- **Scope:** Beta 3 stays frozen: no build, source change, publication, Beta 4 or RC 1 work.
+
 ## 2026-12-02 — Beta 3 released; the owner accepts the installer, the sounds and the motion
 
 **The owner's acceptance (about 14:45 IST), in the owner's words:** the candidate's installer (its look and the title bar) "1 accepted"; the sounds (F-007) "2 accepted"; the motion (F-008) "3 excellent and accepted". This answers what the Phase 3 closeout named as not yet heard or seen. Nothing else is claimed as accepted by it; the Pad 7 stays substituted by `Reflux_Tablet7`.

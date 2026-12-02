@@ -980,3 +980,14 @@ Read-only checks by the post-release observation session; nothing built, install
 | The owner's installed build | Uninstall registry; `reflux.log`, physical Windows (read only) | 0.9.0-beta.3 installed; started twice and played on 2026-12-02 09:11–09:16 UTC without an error (O-001) |
 | Crash evidence | `hs_err*` search; Windows Application log (events 1000, 1001, 30 days); WER archive, static | No `hs_err` file anywhere searched (B-061's original log is gone); six `0xc0000374` faults on 2026-11-18/19, all 0.9.31 or a development JVM, none since (B-050) |
 | Devices | `adb devices` | None attached; emulators not running |
+
+## Beta 3 observation period: the owner's approved actions (2026-12-02)
+
+The owner's decisions: DECISIONS.md, "Beta 3 observation: the owner's decisions on the day-0 report". Register: BETA-3-OBSERVATION-REGISTER.md.
+
+| Action | Environment, kind | Result |
+| --- | --- | --- |
+| Push `703e850`, `851d708` | git, hosted | Verified first: a fast-forward over `origin/beta-3` `c54ba0b`; 9 files, all Markdown (`CLAUDE.md`, `docs/`); no secret patterns (four pattern hits checked: version numbers and the word "secrets" in policy text); author the owner's identity; no AI attribution. Pushed `c54ba0b..851d708`. `main` and the tag untouched |
+| B-123: cache entries | `gh cache delete`, hosted | 11440596935, 11440279609, 11439734101 (all `refs/heads/main`, 36–40 KiB Gradle homes) checked by key, then deleted; none remains. No other entry touched; no workflow change |
+| B-123: re-run | CI 46859162393 attempt 3 (`gh run rerun --failed`), hosted | **Success**: run conclusion success. Linux UI shard 4 restored a healthy entry from another shard (`ui-tests[098ce22d…]-4d795de`, partial match; dependencies bundle `daeec143…`, 289 MiB) and passed (BUILD SUCCESSFUL in 25 m 43 s); "UI tests, every one once" and "All checks passed" success. `main`'s CI is green on `4d795de` |
+| Android in-place upgrade 90032 → 90033 | `Reflux_Phone` **emulator**, `-read-only` | **Pass**: profiles (with a PIN, last-used kept), library, WebDAV source and sign-in, per-profile watched and favourite, the download (played offline with the server cut off), device settings kept; controller rumble reads off as F-006 intends. Detail and what it does not cover: the register, section 7. **Not a physical-device result** |
