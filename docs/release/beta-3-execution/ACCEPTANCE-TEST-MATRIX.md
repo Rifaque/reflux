@@ -143,3 +143,16 @@ Pointers only; the results are in VERIFICATION.md ("Beta 3 Phase 2"). **A** auto
 | B2-013, B2-014 | Done (harness) | Done | Pending (controller, remote, touch) | Not given |
 | B2-015 | — | — | No recording | Decision: no change without one |
 | B2-017, B2-018, B2-019 | Done, with controls | Done | Pending (Fire TV, Pad 7, Windows controller) | Not given |
+
+## Where Phase 3's and Phase 4's rows stand (2026-12-02)
+
+| Platform | Kind | State |
+| --- | --- | --- |
+| Windows 11 | Physical | Two full checks; the packaged build (name, taskbar, second launch, closes); the installer's matrix; the window suite in full and closes with playback on the final code are pending an idle PC (VERIFICATION.md) |
+| Ubuntu 26.04 | VM | Dock and identity (B2-011), second launch 50 of 50, closes with and without playback; physical Ubuntu not tried |
+| Linux distributions | Containers | The candidate's archive starts on five, its menu entry made and removed |
+| Android TV, tablets, phone | Emulators | Every walk green; the candidate's signed APK starts on TV and phone |
+| Pad 7 | **Substituted** by `Reflux_Tablet7` (the owner's authorisation, 2026-12-02) | HyperOS, its install prompt and real touch not tried |
+| Fire TV Stick 4K Plus | Physical | Group B, sounds, surfaces, B-119, Quick View timing |
+| Nothing Phone (2a) | Physical | Not attached in Phases 3 and 4 |
+| Owner's eye and ear | Owner | Pending: sounds, motion, the installer's real title bar |

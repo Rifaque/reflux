@@ -57,6 +57,8 @@ Evidence words: **A** automated, **CI** hosted CI, **E** emulator, **VM** VM or 
 | B-106 `AppState` construction order | Investigating (cause reproduced) | — | `init` at 237 still launches before `haptics` is initialised | `VisualSystemTest` (victim) | Reproduced on Windows | Fix at the source with a regression test, **before** any suite restructuring |
 | B-107 `SilentSourceTest` intermittent | Open (not reproduced) | — | Line 118 asserts after virtual time with a real engine | itself | CI once; 20 of 20 locally | Understand against B-044; not dismissed |
 
+**Phase 3's result (2026-12-02).** Every Group C entry above is dispositioned in [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md), section B, with B-115 to B-120 found on the way.
+
 ## Entries recommended to watch (no scope change made)
 
 Not in the owner's list; recorded because a phase will touch their ground. Each is regression-checked by the phase named, not reopened.
