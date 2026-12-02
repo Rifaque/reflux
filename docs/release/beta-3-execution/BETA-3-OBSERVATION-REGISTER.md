@@ -42,6 +42,21 @@ Read in the owner's browser with the owner's sign-ins; nothing was changed, save
 
 **What this corrects.** The repository recorded no opt-in count above zero; the Play console now says the 12-tester opt-in and the 14-day run are **both met**. The track has carried a build continuously since Nov 17 (90031, then 90032, then 90033), which is consistent with a 14-day run ending about Dec 1. "Available to 0 users" at publication (the earlier reading) is therefore not the opt-in count; what that card counted is still not known. **What it does not show:** when testers were told about Beta 3, whether any tester has installed 90033, or any tester's use. Opted in is access, not notification or use. **Amazon:** no tester other than (apparently) the owner, invitation delivered, not shown accepted: Fire TV has no outside testing route in use.
 
+### 1B. Play statistics, Open testing and policy state, read only (2026-12-02, about 13:30 IST)
+
+Read in the owner's browser on the owner's authority for a read-only inspection; only the report view (metric, breakdown) was changed, nothing was saved, exported, applied for or published.
+
+| Page | Reading |
+| --- | --- |
+| Statistics, last 28 days (Nov 4 to Dec 1; the newest day with data is **Nov 30**) | **Installed audience** (users): 0 to Nov 15, 3 on Nov 16, **4** from Nov 17 to Nov 30 (5 on one day about Nov 22), all India. **Install base** (active devices): 4 from Nov 16, 5 to 7 between Nov 19 and Nov 29, **6 on Nov 30**, all on 0.9.0-beta.2 (90032) by Nov 26 |
+| Statistics by app version | Only 0.9.0-beta.2 (90032) appears (and the older 90031 before the Nov 22 upgrade). **90033 has no data:** it was published on Dec 2 and the reports end on Nov 30, about two days behind |
+| Crashes and ANRs (user-perceived, Nov 4 to Dec 2, data updated Dec 2 1:30 PM) | **0 affected users, 0 events, no issues** |
+| App content | "You're all caught up": no declaration needing attention |
+| Publishing overview | Managed publishing **on**; no changes waiting; last published Dec 2, 2026 |
+| **Open testing** | **Locked:** "Open testing is available when you have production access"; the page offers only "Go to Dashboard". No Open testing track or release exists |
+
+**What this shows.** About 4 Google accounts and 6 devices held Beta 2 through late November, all in India; how many of them are the owner's own (the owner has a phone and a tablet, and the emulators are not Play installs) is not known. Opted in (the list: 12) is not installed (about 4 users), and installed is not used: these reports count installations on active devices, not launches or playback. **No figure for 90033 exists yet;** it should appear from about Dec 4. No crash or ANR was reported by Play for any version in 28 days, which at about 4 users is weak evidence. **Open testing cannot be prepared from this account until production access is granted**: the "Open testing next, production later" sequence is not available as such.
+
 ## 2. Distribution and installation
 
 | Channel | Published | Installed (confirmed) | Used | Qualified |
@@ -171,5 +186,6 @@ Accepted: 0. Rejected: 0. Deferred: 0 (B2-015 is held by a decision, not deferre
 ## 8. Change log
 
 - 2026-12-02: opened. Window status, distribution, O-001 to O-004, device matrix, B-061 re-read, B-123 cause chain corrected, personal issue table.
+- 2026-12-02 (statistics reading): Play statistics, vitals, app content and Open testing read only (section 1B): about 4 users and 6 devices on 90032 to Nov 30; no 90033 data yet; 0 crashes or ANRs; Open testing locked until production access.
 - 2026-12-02 (console reading): Play and Amazon read only (section 1A): Play's 12-tester opt-in and 14-day run shown met; Amazon 1 tester (the owner's alias), invitation delivered. The window still not started (notification not established).
 - 2026-12-02 (later): the owner's decisions applied: documents pushed (`c54ba0b..851d708`); B-123 cache cleared and `main` green; B-061's diagnostic recorded as a future candidate; the emulator upgrade test (O-005, section 7: pass); Play's "0 users" investigated (section 1). The window is **not** started.
