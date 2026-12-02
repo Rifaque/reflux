@@ -139,7 +139,8 @@ class MiniPlayerTest {
             await("playing") { player.state.value.status == PlayerStatus.PLAYING }
             onNode(inDock("Stop playing")).performClick()
             await("the player to be gone") { app.playback == null && !exists(dock) }
-            assertTrue(player.closed)
+            // The engine is let go after the session has gone, off the interface's thread (B-113): waited for, not assumed.
+            await("the engine closed") { player.closed }
         }
     }
 
