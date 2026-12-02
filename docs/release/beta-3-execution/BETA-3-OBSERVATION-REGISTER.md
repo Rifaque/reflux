@@ -16,7 +16,14 @@ The record of Beta 3's (`0.9.0-beta.3`, Android versionCode 90033, candidate `71
 | **Window start** | **Not yet started on the evidence.** It starts on the first day testers are known to have been notified *and* able to install (the owner confirms the announcement's date; the Play console's tester count) | — |
 | **Earliest window end** | Seven full days after that start. If the owner confirms the announcement went out on 2026-12-02 and Play's list could install, the earliest end is **2026-12-09**; otherwise later | BETA.md, "Exit" ("a week without a new critical report") |
 
-**Open question about Play's "0 users".** For Beta 2 the closed track listed 12 users on its list. "Available to 0 users" for Beta 3 could mean that the list was not attached to the new release's track, that the console counts installs, or something else. It must be read in the console before the Android side of the window counts. This is the owner's to read (or to let the agent read through the browser, read only).
+**Play's "0 users" (investigated 2026-12-02, from the repository's records only; the console was not read).** The discrepancy is between two different numbers, not a lost audience:
+- The "12 users" (BETA.md, "Beta 2 testing") is the size of the **e-mail list** "Reflux Beta" attached to the closed track. Being on the list is not being opted in: a tester must also accept through https://play.google.com/apps/testing/dev.rsxdevelops.reflux.
+- **No opt-in count above zero has ever been recorded.** The only console reading of opt-ins is "0 testers opted in" (2026-11-16, release/google-play.md, before Beta 1's track was approved). Nothing since records an opt-in count, for Beta 1, Beta 2 or Beta 3.
+- "Available to 0 users" was read at publication (2026-12-02, about 15:43 IST), on the release card. It agrees with zero opted-in testers, though what exactly that card counts is not documented in the repository.
+- Amazon's Live App Test group "Reflux" listed **1 tester** at Beta 2 (BETA.md); Beta 3's count was not read.
+- **No Beta 3 announcement is recorded** anywhere in the repository (the runbook says "Not done here: the testers' announcement"; BETA.md and DECISIONS.md: none). Beta 2's announcement text exists in BETA.md, but whether it was sent is not recorded either.
+
+**Consequence.** On the evidence, Android and Fire TV testers may never have had a confirmed path to Beta 3, and Play's 12-tester, 14-day clock has never started. The window's start cannot be assigned from the records. **Evidence needed to assign it:** (1) from the Play console (Testers tab of Closed testing - Alpha): the number of testers who have opted in, and whether the "Reflux Beta" list is still attached to the track; (2) from Amazon's Live App Test: the tester count and accepted invitations; (3) from the owner: whether and when Beta 3 (or Beta 2) was announced, and to whom (counts only; no addresses in the repository); (4) any tester reply or report since 2026-12-02 at support@rsxdevelops.dev.
 
 ## 2. Distribution and installation
 
@@ -34,7 +41,9 @@ The record of Beta 3's (`0.9.0-beta.3`, Android versionCode 90033, candidate `71
 | O-001 | 2026-12-02 09:11:45 to 09:15:52 | The owner | 0.9.0-beta.3 (`7113a04`) | Windows 11, development PC, 2560×1440, hardware decoding (d3d11) | The candidate's installer | Start (twice), play local films | Starts, opens the existing library, plays | Started twice; two playbacks, direct play, video and audio preserved; no error in the log | `%LOCALAPPDATA%\Reflux\reflux.log` (read 2026-12-02); installed version from the uninstall registry: 0.9.0-beta.3 | Usage (owner), no defect | — | — |
 | O-002 | Log of 2026-11-22 20:37:47 (read 2026-12-02) | The owner | 0.9.0-beta.2 (`ff98a0d`) | Windows 11, development PC | GitHub (Beta 2) | Start two minutes after an interrupted download | Library refresh succeeds | "Refreshing the library failed", `SQLITE_BUSY_SNAPSHOT` | Same log | Confirmed, **already known**: B2-008 cites this very line; fixed in Beta 3's source (`BEGIN IMMEDIATE`, `LibraryDriver.kt`) | [B2-008](PERSONAL-BUG-REGISTER.md#b2-008) | Beta 2 only; Beta 3's fix still needs physical acceptance |
 | O-003 | Event log 2026-11-18 to 2026-11-19 (read 2026-12-02) | The owner's PC | 0.9.31 (Beta 1 and development builds); `java.exe` 21.0.12 | Windows 11, development PC | — | — | — | Six `APPCRASH` `0xc0000374` (heap corruption, `ntdll.dll`): `Reflux.exe` 11-18 12:08, 11-19 18:07, 18:37, 19:34 (local time); `java.exe` 11-19 18:42 (two). B-050 records only the two of 11-19 when the controller was switched off. **None since 2026-11-19**, Beta 2 and Beta 3 included | Windows Application log, events 1000/1001; WER ReportArchive | Confirmed, **known** (B-050); one more occurrence (11-18) recorded there | [B-050](../../BETA-BUG-TRACKER.md#b-050) | Not Beta 3 |
-| O-004 | 2026-12-02 | Hosted CI | `main` at `4d795de` | GitHub Actions | — | CI on `main` | Green, as on `beta-3` | Red: B-123 (section 5) | Run logs | CI infrastructure, not the product | [B-123](../../BETA-BUG-TRACKER.md#b-123) | Low; the owner decides the cache operation |
+| O-004 | 2026-12-02 | Hosted CI | `main` at `4d795de` | GitHub Actions | — | CI on `main` | Green, as on `beta-3` | Red: B-123 (section 5). After the owner-approved deletion of three cache entries, attempt 3 **green** (2026-12-02 11:52 UTC) | Run logs | CI infrastructure, not the product | [B-123](../../BETA-BUG-TRACKER.md#b-123) | Low; resolved operationally; the workflow exposure open |
+
+| O-005 | 2026-12-02 11:25 to 11:35 | The agent; `Reflux_Phone` **emulator** (Android 16, 1080×2400), started `-read-only` (every change discarded at exit) | 90032 → 90033, the archived release APKs | Android phone (**emulator**) | Release APKs by `adb install`, then `adb install -r` (the store's in-place update path, not the store itself) | In-place upgrade keeping profiles, settings, library, sources, downloads | Everything made under Beta 2 is there under Beta 3 | **Kept** (section 7) | Screenshots and UI dumps in the session's scratchpad (outside the repository) | Qualification test, emulator: **pass** | — | — |
 
 **No tester report for Beta 3 exists** as of 2026-12-02.
 
@@ -60,7 +69,7 @@ Available = known to exist and usable by the agent when attached; Installed / La
 - **Since then:** no `hs_err` file anywhere searched; the installed Beta 3's launcher (`Reflux.cfg`) passes no `-XX:ErrorFile`, so a JVM crash of the packaged app writes its log to the process's working directory, which is not a fixed place, and the support report cannot include it. A JVM fatal error is handled by the JVM itself and is not reliably in the Windows event log either, so the absence of events is not evidence of absence.
 - **Versions:** Beta 3 ships Skiko 0.150.1 (Compose 1.12.1), as Beta 2 did: Beta 3 is affected exactly as before. No stable Compose Multiplatform release with a newer Skiko was found (1.13.0-beta01 is an early-access release).
 - **Reproduction:** not attempted. It needs a Direct3D device loss under a resizing window (a driver reset, display sleep, a GPU or monitor change) on the owner's PC, which is in use. A disposable method exists (`dxcap`/a driver restart with Win+Ctrl+Shift+B while resizing a packaged build), but it drives the owner's displays: only with the owner's permission and an idle PC.
-- **Proposed minimal diagnostic (not implemented; awaits the owner):** add `-XX:ErrorFile=<data folder>\crash\hs_err_pid%p.log` to the packaged JVM options (desktop `jvmArgs`), and list that folder in the support report, so that any recurrence among testers is captured. No change to rendering. Corrective options remain OD-16's: (a) wait and report upstream (recommended), (b) OpenGL on Windows (needs measurement), (c) accept.
+- **Candidate diagnostic for a future authorised build (the owner, 2026-12-02: not now):** `-XX:ErrorFile=<data folder>\crash\hs_err_pid%p.log` in the packaged JVM options, and that folder in the support report, so a recurrence among testers is captured. No change to rendering. Corrective options remain OD-16's: (a) wait and report upstream (recommended), (b) OpenGL on Windows (needs measurement), (c) accept. B-061 stays open (Investigating).
 
 ### B-123 (`main` CI, Linux UI shard 4)
 
@@ -75,7 +84,9 @@ Re-investigated 2026-12-02 from the job logs and `gh cache list` (hosted, static
 
 Classification: an **external repository failure for a few minutes, made persistent by caching a failed job's Gradle home and by restore-key fallback across jobs**. It is not a Gradle configuration fault and not the product. Proposals (none done; each needs the owner):
 - **Operational (smallest):** delete the three poisoned `main` entries (`gh cache delete` ids 11440596935, 11440279609, 11439734101) and re-run CI 46859162393's failed jobs.
-- **Workflow (separate change, the owner's):** do not save the Gradle home from a failed job (setup-gradle's `cache-write-only`/conditions, or `gradle-home-cache-cleanup` with a save only on success), and narrow restore-key fallback so one job cannot seed another.
+- **Workflow (separate change, the owner's):** do not save the Gradle home from a failed job, and narrow restore-key fallback so one job cannot seed another. Not authorised (DECISIONS.md, 2026-12-02).
+
+**Done (2026-12-02, approved):** the three entries deleted after checking each key; CI 46859162393's failed jobs re-run: **attempt 3 success**. Shard 4 restored a healthy partial match (`ui-tests[098ce22d…]-4d795de`, 289 MiB dependencies) and passed in 25 m 43 s; the aggregation and "All checks passed" success. `main` is green on `4d795de`.
 
 ## 6. The owner's personal issues (B2-001 to B2-019)
 
@@ -105,6 +116,42 @@ The acceptance criteria are in [PERSONAL-BUG-REGISTER.md](PERSONAL-BUG-REGISTER.
 
 Accepted: 0. Rejected: 0. Deferred: 0 (B2-015 is held by a decision, not deferred). Unverified or blocked: 19.
 
-## 7. Change log
+## 7. Android in-place upgrade, 90032 → 90033 (O-005): **emulator, pass**
+
+**Kind: emulator.** It is not physical-device qualification, and it does not test Play's or Amazon's delivery (the release APKs were installed by `adb`; both are signed by the upload key, certificate `288c3810…3b1370`; the stores re-deliver their own signed copies).
+
+**Inputs, verified first.** Beta 2's APK `reflux-0.9.0-beta.2-android.apk` (SHA-256 `40f2e37d…dfae766`, equal to its archived `manifest.json`; 90032) and Beta 3's `reflux-0.9.0-beta.3-android.apk` (`d79c76a5…fa6f8f`, equal to its manifest; 90033), both `dev.rsxdevelops.reflux`, the same signer. The emulator had no store package installed before (only the separate debug build, untouched), so Beta 2 was a clean first install.
+
+**Disposable environment.** `Reflux_Phone` started `-read-only -no-window` (the AVD unchanged); a WsgiDAV 4.4.1 server bound to `127.0.0.1:8765` only (checked with `netstat`), read-only, Basic authentication with a disposable user and password passed by environment, never written to a file; reached from the emulator through `adb reverse`; two generated 45–50 s test films (`ffmpeg` test patterns, distinct content). No owner data was used. Afterwards: the server stopped (port closed), the emulator shut down (its changes discarded), the films and the server's environment deleted.
+
+**State made under Beta 2:**
+
+| What | Made |
+| --- | --- |
+| Source and library | WebDAV share `http://127.0.0.1:8765/Films`, signed in; library "Upgrade Test Alpha (2021)", "Upgrade Test Bravo (2022)" |
+| Profiles | Main (first); **Guest** added, with a 4-digit PIN; Guest left as the last-used profile |
+| Per-profile state (Main) | Alpha marked watched; Bravo a favourite |
+| Download | Bravo, SD, 749 KB, "from 127.0.0.1"; Downloads: "1 on this device · 749 KB" |
+| Settings (this device) | Interface haptics turned **on** (off by default); Online metadata & artwork **on** (as found); Controller rumble **on** (Beta 2's default) |
+
+**Upgrade:** app stopped; `adb install -r` Beta 3: success; versionCode 90033, `firstInstallTime` unchanged (16:55:25 local), `lastUpdateTime` 17:00:30, so an update in place, not a new install.
+
+**After the upgrade, under Beta 3:**
+
+| Check | Result |
+| --- | --- |
+| First start | Opened on **Guest's PIN prompt**: the last-used profile and its PIN kept; the PIN accepted |
+| Profiles | Main and Guest both listed; Guest "Watching now" |
+| Library and source | Both films on Home; Sources: "127.0.0.1 · Network share · 2 movies" (as before) |
+| Per-profile state | Main: Alpha "Mark as unwatched" (watched, kept), Bravo "Remove from favorites" (favourite, kept). Guest: neither (correct: they were Main's) |
+| Download | Bravo "Downloaded", "On this device"; Downloads "1 on this device · 749 KB · from 127.0.0.1" (as before) |
+| Download's file | With the server cut off (`adb reverse` removed): Alpha "not connected", Bravo still "on this device"; **Bravo played offline** (media session PLAYING, position 5.9 s; its test pattern on screen, fitting the width) |
+| Settings | Interface haptics **on** (kept); Online metadata **on** (kept); **Controller rumble off**: F-006's intended migration (an "on" stored by an earlier build is read as off), not a loss; Menu sounds on (new in Beta 3) |
+| Stability | No crash in logcat's crash buffer, no ANR, no Reflux fatal; the process alive throughout |
+
+**Not covered:** Play and Amazon delivery; physical phones, tablets, Fire TV; a local-folder source (its folder permission); Jellyfin or Plex sign-ins kept across the update; watch progress in the middle of a film (only "watched"); a PIN on Main; Continue Watching. These remain for the physical upgrade (Nothing Phone, Pad 7) through Play's opt-in.
+
+## 8. Change log
 
 - 2026-12-02: opened. Window status, distribution, O-001 to O-004, device matrix, B-061 re-read, B-123 cause chain corrected, personal issue table.
+- 2026-12-02 (later): the owner's decisions applied: documents pushed (`c54ba0b..851d708`); B-123 cache cleared and `main` green; B-061's diagnostic recorded as a future candidate; the emulator upgrade test (O-005, section 7: pass); Play's "0 users" investigated (section 1). The window is **not** started.
