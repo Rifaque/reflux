@@ -1,5 +1,7 @@
 # Beta 3 qualification: announcement, device checklists, acceptance evidence, store readiness
 
+**Beta 3 is qualified for beta distribution (the developer, 2026-12-02; [the decision](BETA-3-QUALIFICATION-DECISION.md)).** The device checklists below are **optional follow-up confidence work**, not conditions of the Beta 3 milestone. RC 1's proposed mandatory checks are in [RC-1-PLAN.md](../rc-1/RC-1-PLAN.md), section 6.
+
 Prepared 2026-12-02 on the owner's instructions (DECISIONS.md, "Beta 3 observation: the owner's decisions after the statistics reading"). **Nothing here has been sent, installed, invited, applied for or published.** Each step that touches a tester, a device or a store console needs the owner's yes for that step. Results go to [BETA-3-OBSERVATION-REGISTER.md](BETA-3-OBSERVATION-REGISTER.md) and [VERIFICATION.md](../../verification/VERIFICATION.md), each with its environment.
 
 ## 1. The Beta 3 announcement
@@ -41,7 +43,7 @@ Neither is an announcement.
 >
 > Thank you for testing Reflux.
 
-**The window.** As defined, the seven days start on the day a message is confirmed sent and testers can install; with no message, that day does not come. An alternative start (the first day Play's statistics show 90033 on testers' devices) is the owner's to decide ([the qualification decision](BETA-3-QUALIFICATION-DECISION.md), section 7).
+**The window.** Not a Beta 3 requirement (the developer, 2026-12-02; [the qualification decision](BETA-3-QUALIFICATION-DECISION.md), section 7).
 
 ## 2. Physical-device checklists
 
