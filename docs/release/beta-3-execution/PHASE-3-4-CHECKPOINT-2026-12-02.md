@@ -78,3 +78,15 @@ Publication, tags, `main`, testers and stores wait for the owner.
   Their results go into VERIFICATION.md, "Beta 3 Phase 3 and Phase 4"; if either fails, the verdict is reconsidered.
 - **Left for the owner to delete:** `C:\rinst-tools` (the installer agent's logs and test scripts; its Inno Setup has been uninstalled). The installer's pages are kept in `Documents/Reflux-release-archives/0.9.0-beta.3-installer-pages`.
 - **Cleaned:** the worktrees `C:\rweb`, `C:\rinst` and `C:\rb2`; the containers `p3work`, `p3base` and `lc`; the volume `reflux-gradle2`; the VM's key and test files (VM shut down); the test builds on the Fire TV.
+
+## Final state (2026-12-02, about 14:30)
+
+- **Phase 3 accepted. Phase 4 prepared. Verdict: READY WITH EXTERNAL STORE PROCESSING PENDING** ([Phase 4 report](PHASE-4-REPORT.md)).
+- The candidate: run 46826961179, `7113a04`, CI 46826944804 green; preflight passes; runbook [here](BETA-3-RELEASE-RUNBOOK.md).
+- The idle-gated runs have run, on the owner's word that the PC was free: the window suite (139 of 140; B-121 is the display layout, not the code), and the candidate's installer with 50 closes (all exited; no film played, because the foreground stayed the owner's).
+- **Left for the owner:**
+  1. The release itself (the runbook).
+  2. Uploading to Google Play and Amazon.
+  3. Deleting `C:\rinst-tools` and `%TEMP%\reflux-winplay-ffe0d832` (the test install's kept library).
+  4. Listening and looking (sounds, motion, the installer's title bar).
+- Nothing of this session's is running: no emulator, VM, test container or Gradle test run.
