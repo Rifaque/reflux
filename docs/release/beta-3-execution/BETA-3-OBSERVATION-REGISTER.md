@@ -10,10 +10,10 @@ The record of Beta 3's (`0.9.0-beta.3`, Android versionCode 90033, candidate `71
 | --- | --- | --- |
 | Build installable | GitHub pre-release 2026-12-02 10:13:47 UTC; Play Closed testing - Alpha published ("Released on Dec 2 3:43 PM" IST); Amazon Live App Test 1 "Test in-progress" | `gh release view`; the audit, section 5 (consoles read 2026-12-02) |
 | Testers notified | **Not established.** No record in the repository that the Beta 3 announcement was sent (BETA.md, DECISIONS.md, the runbook: none); the agent has no mail channel | Static |
-| Testers able to install | **Not established.** Play read "Available to 0 users" at the audit, although the track's e-mail list "Reflux Beta" had 12 users for Beta 2 (BETA.md); Amazon's install count not read | The audit; BETA.md |
+| Testers able to install | **Play: yes, for opted-in testers (console, 2026-12-02 read).** Closed testing - Alpha active, 90033 "Available to selected testers", 178 countries / regions, the list "Reflux Beta" (12 users) attached, join on Android and on the web; the dashboard's production card marks "at least 12 testers opted in" **met**. **Amazon: effectively no outside tester:** the group "Reflux" has 1 tester, apparently the console owner's own alias, invitation "Delivered" (acceptance not shown) | Play Console, Amazon developer console (read only), section 1A |
 | Testers installed 90033 | **None confirmed.** The owner's Windows PC runs the candidate (row O-001). GitHub asset downloads 4 to 6 each (2026-12-02, after the release): who downloaded is unknown, and the release's own verification downloads count among them | `gh release view` |
 | Testers testing | **None confirmed.** No Beta 3 report in the tracker or the support route as known to the repository | Static |
-| **Window start** | **Not yet started on the evidence.** It starts on the first day testers are known to have been notified *and* able to install (the owner confirms the announcement's date; the Play console's tester count) | — |
+| **Window start** | **Not yet assigned.** Android access is established for opted-in testers (Play), but **notification** of Beta 3 is not, and no tester's install or use of 90033 is shown. It is assigned once the owner confirms the announcement (date, how many testers) | — |
 | **Earliest window end** | Seven full days after that start. If the owner confirms the announcement went out on 2026-12-02 and Play's list could install, the earliest end is **2026-12-09**; otherwise later | BETA.md, "Exit" ("a week without a new critical report") |
 
 **Play's "0 users" (investigated 2026-12-02, from the repository's records only; the console was not read).** The discrepancy is between two different numbers, not a lost audience:
@@ -23,7 +23,24 @@ The record of Beta 3's (`0.9.0-beta.3`, Android versionCode 90033, candidate `71
 - Amazon's Live App Test group "Reflux" listed **1 tester** at Beta 2 (BETA.md); Beta 3's count was not read.
 - **No Beta 3 announcement is recorded** anywhere in the repository (the runbook says "Not done here: the testers' announcement"; BETA.md and DECISIONS.md: none). Beta 2's announcement text exists in BETA.md, but whether it was sent is not recorded either.
 
-**Consequence.** On the evidence, Android and Fire TV testers may never have had a confirmed path to Beta 3, and Play's 12-tester, 14-day clock has never started. The window's start cannot be assigned from the records. **Evidence needed to assign it:** (1) from the Play console (Testers tab of Closed testing - Alpha): the number of testers who have opted in, and whether the "Reflux Beta" list is still attached to the track; (2) from Amazon's Live App Test: the tester count and accepted invitations; (3) from the owner: whether and when Beta 3 (or Beta 2) was announced, and to whom (counts only; no addresses in the repository); (4) any tester reply or report since 2026-12-02 at support@rsxdevelops.dev.
+**Consequence (superseded in part by section 1A, the console reading).** From the repository alone, Android and Fire TV testers may never have had a confirmed path to Beta 3. The Play console shows otherwise for Android (section 1A); Fire TV has no outside tester. **Evidence still needed:** (1) the owner: whether and when Beta 3 (or Beta 2) was announced, and to how many; (2) any tester reply or report since 2026-12-02 at support@rsxdevelops.dev; (3) if wanted, the Play statistics of installs by version code (not read).
+
+### 1A. Store consoles, read only (2026-12-02, about 12:30 UTC)
+
+Read in the owner's browser with the owner's sign-ins; nothing was changed, saved, applied for or sent. The tab was closed afterwards.
+
+| Console | What was read | Reading |
+| --- | --- | --- |
+| Google Play, Closed testing | Track list | One active track, **Closed testing - Alpha**: "Release: 90033 (0.9.0-beta.3) · Last updated: Dec 2, 2026"; open and internal testing inactive; production inactive |
+| Google Play, the track | Releases | Active; latest release 90033; 178 countries / regions; "Available to selected testers · 1 version code · Released on Dec 2 3:43 PM"; summary: version code 90033, 178 countries, 21,466 supported devices. No user count shown now |
+| Google Play, the track | Release history | **90031 released Nov 17, 2026 10:20 AM**, replaced Nov 22, 2026 4:08 PM; **90032 released Nov 22, 2026 4:08 PM**, replaced Dec 2, 2026 3:43 PM |
+| Google Play, the track | Testers | Email lists: **"Reflux Beta", 12 users, attached (ticked)**; Google Groups not used; feedback "support@rsxdevelops.dev"; join on Android and on the web (links offered; not copied) |
+| Google Play, app dashboard | Production access card | **All three criteria shown met** (ticked, struck through): "Publish a closed testing release"; **"Have at least 12 testers opted-in to your closed test"**; **"Run your closed test with at least 12 testers, for at least 14 days"**. "Apply for production" is offered (**not pressed**) |
+| Google Play | Testing feedback | Not read (the page did not load at its guessed address; not retried) |
+| Amazon, Live App Testing | Test 1 | Release **0.9.0-beta.3**, FOS, start **Wed Dec 02 2026**, **"Test in-progress"**; one APK, "APK3 (version code 90033)", FOS. The app's production version "Not Submitted" (expected) |
+| Amazon, Test 1 testers | Tester groups | **"Reflux (1)", 1 total tester**; that tester's invitation status **"Delivered"** (no accepted or installed state shown). The address is an alias of the console owner's own account (not recorded here) |
+
+**What this corrects.** The repository recorded no opt-in count above zero; the Play console now says the 12-tester opt-in and the 14-day run are **both met**. The track has carried a build continuously since Nov 17 (90031, then 90032, then 90033), which is consistent with a 14-day run ending about Dec 1. "Available to 0 users" at publication (the earlier reading) is therefore not the opt-in count; what that card counted is still not known. **What it does not show:** when testers were told about Beta 3, whether any tester has installed 90033, or any tester's use. Opted in is access, not notification or use. **Amazon:** no tester other than (apparently) the owner, invitation delivered, not shown accepted: Fire TV has no outside testing route in use.
 
 ## 2. Distribution and installation
 
@@ -31,8 +48,8 @@ The record of Beta 3's (`0.9.0-beta.3`, Android versionCode 90033, candidate `71
 | --- | --- | --- | --- | --- |
 | GitHub (Windows installer, zip; Linux tarball) | Yes | Owner's Windows PC (the candidate's installer, before publication: the same files) | Owner, 2026-12-02 (O-001) | Installer matrix earlier, physical Windows (VERIFICATION.md) |
 | Website download page | Offers Beta 3 (the audit) | — | — | Links checked live by the audit |
-| Google Play, Closed testing - Alpha | Yes | None known | — | Opt-in install and in-place upgrade **not tested** |
-| Amazon Live App Test (Fire TV) | Live | None known | — | Beta Hub install **not tested** |
+| Google Play, Closed testing - Alpha | Yes (90033, since 2026-12-02 15:43 IST) | None confirmed (≥12 opted in per the console; installs of 90033 not read) | — | Opt-in install and in-place upgrade on a device **not tested**; upgrade on the emulator: pass (section 7) |
+| Amazon Live App Test (Fire TV) | Live, "Test in-progress" (APK 90033) | None: 1 tester in the group, apparently the owner; invitation "Delivered" | — | Beta Hub install **not tested** |
 
 ## 3. Observations
 
@@ -154,4 +171,5 @@ Accepted: 0. Rejected: 0. Deferred: 0 (B2-015 is held by a decision, not deferre
 ## 8. Change log
 
 - 2026-12-02: opened. Window status, distribution, O-001 to O-004, device matrix, B-061 re-read, B-123 cause chain corrected, personal issue table.
+- 2026-12-02 (console reading): Play and Amazon read only (section 1A): Play's 12-tester opt-in and 14-day run shown met; Amazon 1 tester (the owner's alias), invitation delivered. The window still not started (notification not established).
 - 2026-12-02 (later): the owner's decisions applied: documents pushed (`c54ba0b..851d708`); B-123 cache cleared and `main` green; B-061's diagnostic recorded as a future candidate; the emulator upgrade test (O-005, section 7: pass); Play's "0 users" investigated (section 1). The window is **not** started.
