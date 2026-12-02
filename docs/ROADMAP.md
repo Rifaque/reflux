@@ -10,7 +10,7 @@ Written in Phase 4 (2026-11-21) and replacing the M0–M13 roadmap as the source
 
 ## Where Reflux is
 
-Reflux is a **beta**. `0.9.0-beta.1` (2026-11-16) is in testing: Google Play closed testing, Amazon Live App Testing (Fire TV), and the Windows zip and Linux tarball as a GitHub pre-release. Beta 2's work (three phases: reliability; controller and input; media experience) is implemented and accepted by the owner, and its scope is frozen; it is not cut yet (BETA.md, "The Beta 2 gate"). Since 2026-11-19 Reflux is free and open source under GPL-3.0-or-later, prepared on the branch `open-source-gpl`.
+Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is in testing** (BETA.md, "Builds"): Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release; Beta 2 (`0.9.0-beta.2`, 2026-11-22) before it. Its exit is not yet assessed as met: [the final audit of 2026-12-02](release/beta-3-execution/BETA-3-FINAL-AUDIT-2026-12-02.md). As this section stood before Beta 2: `0.9.0-beta.1` (2026-11-16) is in testing: Google Play closed testing, Amazon Live App Testing (Fire TV), and the Windows zip and Linux tarball as a GitHub pre-release. Beta 2's work (three phases: reliability; controller and input; media experience) is implemented and accepted by the owner, and its scope is frozen; it is not cut yet (BETA.md, "The Beta 2 gate"). Since 2026-11-19 Reflux is free and open source under GPL-3.0-or-later, prepared on the branch `open-source-gpl`.
 
 What Reflux does today, everywhere it runs unless a platform is named (details: ARCHITECTURE.md and the topic documents):
 
@@ -53,9 +53,10 @@ Confidence (high, medium, low) says how likely an item is to stay where it is pl
 | Stage | Theme | Status |
 | --- | --- | --- |
 | Alpha (`0.9.0-alpha.1`, `.2`; October 2026) | The engine and one experience layer on five targets | **Completed** |
-| Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (in testing) |
-| Beta 2 | Reliability, controller and input, media experience (Phases 1–3) | **Current**: implemented and accepted; frozen; awaiting its gate |
-| Beta 3 and the release candidate | Fix what the beta finds; qualify on the real device matrix | **Committed** (scope comes from the beta) |
+| Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
+| Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (released 2026-11-22; superseded by Beta 3) |
+| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The owner's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Current**: released 2026-12-02, in testing; exit not yet met |
+| Next: Beta 4 or the release candidate | Fix what Beta 3 finds; qualify on the real device matrix | **The owner's choice** after Beta 3's testing (the final audit recommends) |
 | [V1.0](#v10-stable) | Stable: the benchmark loop, excellent on every V1 target | **Committed** |
 | [V1.1](#v11-your-library-your-way) | Your library, your way | **Planned** |
 | [V1.2](#v12-playback-depth) | Playback depth | **Planned** |

@@ -32,6 +32,8 @@ Live. Updated during every phase ([protocol](CLAUDE-EXECUTION-PROTOCOL.md)). The
 
 ## Repository
 
+**At the final audit (2026-12-02):** `origin/beta-3` `c54ba0b` plus the audit's documents commit (local); `origin/main` `4d795de` (the candidate `7113a04` and the publication record); tag `v0.9.0-beta.3` on `7113a04`; released `0.9.0-beta.3`. [The audit](BETA-3-FINAL-AUDIT-2026-12-02.md), [the handover](SESSION-HANDOVER-2026-12-02.md). The table below is as it stood during the phases.
+
 | | |
 | --- | --- |
 | Branch | `beta-3`, equal to `origin/beta-3` when Phase 0 began, working tree clean, no stash, one worktree |
@@ -68,8 +70,8 @@ None stops Phase 1 from starting. Known **genuine dependencies** that will leave
 | OD-8 | Whether phase prompts approve pushing `beta-3` | Each phase's exit | **Answered for Phase 1 only (2026-11-29):** ordinary fast-forward pushes. Later phases need their own |
 | OD-9 | A live check of two Jellyfin addresses (VERIFICATION.md's procedure) | Phase 4 | B-003 pending |
 | OD-10 | When devices, the laptop, the desktop and the VM's sign-in are available | Each phase | Rows pending |
-| OD-11 | `main`'s red CI: fixed by fast-forward at release, or before | Phase 4 | Left as it is |
-| OD-12 | Play's closed test on Beta 1: upload Beta 2, or go to Beta 3 | Phase 4 | Left as it is |
+| OD-11 | `main`'s red CI: fixed by fast-forward at release, or before | Phase 4 | **Overtaken by the release (2026-12-02):** `main` fast-forwarded to the candidate and the record; its CI there: the final audit, B-123 |
+| OD-12 | Play's closed test on Beta 1: upload Beta 2, or go to Beta 3 | Phase 4 | **Overtaken:** Beta 2 (90032) had been on Closed testing - Alpha since 2026-11-22; Beta 3 (90033) replaced it on 2026-12-02 (release/google-play.md) |
 | OD-13 | B2-002, B2-004, B2-016: the film and VM used; film length, server resume settings, whether the second device was already running; which platforms and how many addresses | Phase 1 (helps, does not block) | Investigated without |
 | OD-14 | Point CLAUDE.md and the tracker at this directory | — | **Done 2026-11-29**, at the closeout |
 | OD-15 | Is Phase 1 the whole documented Group A, or three issues? | — | **Answered 2026-11-29: the whole group** |

@@ -951,3 +951,18 @@ On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its re
 | The owner's acceptance | The owner, Windows 11, the candidate's installed build | Installer "1 accepted", sounds "2 accepted", motion "3 excellent and accepted" (the owner's words; not a machine result) |
 
 **Not verified:** installing Beta 3 from Play or from Amazon's Beta Hub on a device (no tester install was made in this session).
+
+## Beta 3 final audit (2026-12-02)
+
+The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-12-02.md](../release/beta-3-execution/BETA-3-FINAL-AUDIT-2026-12-02.md). No build, test suite or device walk was run; what was run:
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| Branches, tag, changes since the candidate | Windows 11, Git | `beta-3` = `origin/beta-3` = `c54ba0b`, clean; `origin/main` `4d795de`, an ancestor; tag `v0.9.0-beta.3` → `7113a04`; since the candidate only documents, `tools/release/release-preflight.sh` and the publication record changed |
+| The candidate archive | Windows 11, `sha256sum`, Python | `SHA256SUMS` 4 of 4; `manifest.json` 6 of 6 by hash and size; the record `cmp`-equal to `manifest.json` |
+| Attestations | `gh attestation verify` | Five files: `7113a04`, run 46826961179; the libmpv source: its attestations include run 46826961179 |
+| The APK | `apksigner`, `aapt2` (build-tools 36.1.0) | v2 signature, one signer, `288c3810…3b1370` = `REFLUX_UPLOAD_CERT_SHA256`; 90033, 0.9.0-beta.3, minSdk 26, targetSdk 36 |
+| The GitHub release | `gh release view` | Pre-release, not draft; seven assets, digests equal to the archive's |
+| Candidate CI and release runs, by job | `gh run view` | CI 46826944804: 18 of 18 success. Candidate run: build jobs success, promotion jobs skipped by mode. Promotion: the reverse |
+| CI after the release | GitHub | `beta-3` 46859867822 on `c54ba0b`: 18 of 18 success. `main` 46859162393 on `4d795de`: shard 4 (Linux UI) failed at plugin resolution before any test, attempt 1 and its re-run (attempt 2), with the two jobs that depend on it; 15 others success (**B-123**). Rehearsals 46859162444, 46859867929: success |
+| Devices | `adb devices` | None attached; nothing run on a device |

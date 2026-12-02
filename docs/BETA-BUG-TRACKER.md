@@ -3393,12 +3393,23 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not done:** the check was not weakened, skipped or given more retries. Whether the link check should treat a 5xx from a page host differently from a 404 is open (a design question for the owner, not a fix here).
 - **Phase:** Beta 3, release · **Status:** Open (external) · **Last updated:** 2026-12-02
 
+<a id="b-123"></a>
+### B-123: On `main`, one UI test shard cannot resolve SQLDelight's Gradle plugin after restoring its cached Gradle state (CI)
+
+- **Category:** CI reliability (cache state) · **Priority:** Low (no product effect; `main`'s CI shows red) · **Platforms:** hosted CI, "UI tests (ubuntu-24.04, shard 4)" on `refs/heads/main`; not the product
+- **How found:** the final audit of 2026-12-02. CI 46859162393 on `4d795de` (`main`, the publication record; the code and build files are the candidate's, `7113a04`) failed that one job 11 s into Gradle, at configuration: `Plugin [id: 'app.cash.sqldelight', version: '2.4.1', apply: false] was not found` ("could not resolve plugin artifact" in the Gradle Central Plugin Repository, MavenRepo and Google). No test ran. The aggregation ("UI tests, every one once") and "All checks passed" failed because of it.
+- **Reproduced:** the failed jobs were re-run (attempt 2, 11:03 UTC): **the same failure**, again within a minute. So it is not a passing outage: 2 of 2.
+- **What the logs show:** both attempts restored the Gradle home entry `gradle-home-v2|Linux-X64|ui-tests[546fa4ba…]-4d795de…` (setup-gradle's "Enhanced Caching" provider). That key was first saved at 10:17:14 by the `beta-3` run on the same commit (46859156317), whose shard 4 had reused its results from the build cache ("BUILD SUCCESSFUL in 19s") just before the run was cancelled by the next push; attempt 1 then saved the key again (10:19:49) after failing. The jobs that resolved the plugin restored other entries. The same build files resolved the plugin in every other job of the run, in the `beta-3` run 46859867822 on `c54ba0b` (its shard 4 passed with its own entry), and in the candidate's CI 46826944804.
+- **Cause:** probable, **not proven**: a Gradle home restored from that entry lacks what plugin resolution needs, and Gradle does not recover it within the job. Why it does not fetch the plugin again was not established.
+- **Not done (needs the owner):** deleting the `main` cache entries for `4d795de` (`gh cache delete`) and re-running, or any workflow change. Both change CI infrastructure, which the audit's mandate excludes. Nothing was weakened or skipped.
+- **Phase:** Beta 3, final audit · **Status:** Open (investigating; CI only) · **Last updated:** 2026-12-02
+
 <a id="f-006"></a>
 <a id="f-007"></a>
 <a id="f-008"></a>
 ### F-006, F-007, F-008: controller rumble off by default; menu sounds; motion between pages
 
-- **Asked by:** the owner, 2026-11-30 (DECISIONS.md). **Phase:** Beta 3 Phase 2 · **Status:** in source, none accepted
+- **Asked by:** the owner, 2026-11-30 (DECISIONS.md). **Phase:** Beta 3 Phase 2 · **Status:** in source; **F-007 (sounds) and F-008 (motion) accepted by the owner** on the candidate's installed build, 2026-12-02 ("2 accepted", "3 excellent and accepted"; DECISIONS.md); F-006 not accepted (no controller in hand)
 - **F-006** (`ec1d391`): off until turned on, kept both ways; an "on" from before was stored as nothing, so it becomes off. No controller in hand.
 - **F-007** ([SOUND.md](product/SOUND.md); `150baad`, then the review's fixes): nobody has listened.
 - **F-008** ([MOTION.md](product/MOTION.md); `14da951`, then the review's fixes): nobody has judged it by eye. **A poster's way (2026-11-30):** hosted Linux failed `aPosterGoesWithTheViewerToItsPage` at "and goes straight to its place" (three records said "it begins on the card"; that assertion held). Its way was worked out from a place measured while its page was still coming nearer, and the page's scale applied again: on a slow machine it began 12 to 28 px off its card and went up to 3.7 px the wrong way. Now worked out from the page's own scale (`ArtworkConnection.kt`, `RefluxApp.kt`). Tests and controls: VERIFICATION.md.
@@ -3409,7 +3420,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 
 | Item | What | Status |
 | --- | --- | --- |
-| [B-074](#b-074) | Two `SourcesUiTest` cases time out under the full run (seen on hosted Linux 2026-11-24) | Investigating (not reproduced in 8 runs here; the wait now reports its state) |
+| [B-074](#b-074) | Two `SourcesUiTest` cases time out under the full run (seen on hosted Linux 2026-11-24) | Fixed in source (a proven cause, `a67b5af`); not seen since. This row said "Investigating" until the final audit of 2026-12-02 brought it into line with the entry |
 | [B-061](#b-061) | A Skia crash after a Direct3D failure (Windows, the owner's build) | Investigating; a Beta 3 candidate (the owner places it) |
 | [B-044](#b-044) | Test intermittents mixing the test and wall clocks | Fixed (player controls; hosted suite green); loaded runs pending |
 | [B-056](#b-056) | Blank on closing the mini-player | Deferred by the owner (a later beta) |
@@ -3449,6 +3460,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-120](#b-120) | A mini-player test expects the engine closed at once | Fixed (test) |
 | [B-121](#b-121) | A window test cannot minimise its window with this PC's present displays | Open (environment) |
 | [B-122](#b-122) | The website's external link check fails when github.com answers 503 to automated requests | Open (external) |
+| [B-123](#b-123) | On `main`, a UI shard cannot resolve SQLDelight's plugin after restoring its cached Gradle state | Open (investigating; CI only) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
@@ -3601,3 +3613,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-01 | **Beta 3 Phase 2 finalised.** B-090 Fixed in source from the dock (cause proven on Windows); B-110 Fixed (test). New, Open: B-111, B-112, B-113, B-114. Next free ID: B-115 | The Phase 2 finalisation |
 | 2026-12-01 | **Beta 3 Phase 3** (the owner's mandate). B-109, B-111, B-112, B-113, B-114 fixed; B-074 a proven cause fixed; B-103's M1, M2 and Lows fixed; B-107 not reproduced in 54 runs. New: B-115, B-116, B-117. Next free ID: B-118 | Phase 3 |
 | 2026-12-02 | **Beta 3 released** (the owner's word, 2026-12-02). New, Open (external): B-122 (the website's link check and github.com's 503s, CI 46845294139). B-121 unchanged. Next free ID: **B-123** | The Beta 3 release |
+| 2026-12-02 | **The final audit of Beta 3** ([report](release/beta-3-execution/BETA-3-FINAL-AUDIT-2026-12-02.md)). No status changed by new evidence except F-007 and F-008 (the owner's acceptance). B-074's backlog row brought into line with its entry (Fixed in source). New, Open: **B-123** (CI 46859162393 on `main`: a UI shard cannot resolve a Gradle plugin after a cache restore, 2 of 2; no test ran; CI only). Next free ID: **B-124** | The final audit |
