@@ -966,3 +966,17 @@ The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-1
 | Candidate CI and release runs, by job | `gh run view` | CI 46826944804: 18 of 18 success. Candidate run: build jobs success, promotion jobs skipped by mode. Promotion: the reverse |
 | CI after the release | GitHub | `beta-3` 46859867822 on `c54ba0b`: 18 of 18 success. `main` 46859162393 on `4d795de`: shard 4 (Linux UI) failed at plugin resolution before any test, attempt 1 and its re-run (attempt 2), with the two jobs that depend on it; 15 others success (**B-123**). Rehearsals 46859162444, 46859867929: success |
 | Devices | `adb devices` | None attached; nothing run on a device |
+
+## Beta 3 observation period, day 0 (2026-12-02)
+
+Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3-OBSERVATION-REGISTER.md](../release/beta-3-execution/BETA-3-OBSERVATION-REGISTER.md).
+
+| Check | Environment, kind | Result |
+| --- | --- | --- |
+| Repository | `git fetch`, local | `beta-3` = `703e850`, one documents commit ahead of `origin/beta-3` (`c54ba0b`); `origin/main` `4d795de`; local `main` stale at `0420a79`; tag `v0.9.0-beta.3` → `7113a04`; tree clean |
+| The release | `gh release view`, hosted | Pre-release, published 2026-12-02 10:13:47 UTC; downloads 4 to 6 per asset (who: unknown) |
+| CI since the audit | `gh run list`, hosted | No new runs; `main` still red (B-123) |
+| B-123's cause | Job logs of CI 46856439973, 46856450360, 46859162393 (both attempts); `gh cache list --ref refs/heads/main`, hosted, static | Origin: three empty-home jobs failed to resolve the plugin live within 10:00–10:03 UTC; a failed job's home was saved and seeded shard 4 through restore-key fallback (tracker, B-123). The plugin's marker and artifact answer HTTP 200 today |
+| The owner's installed build | Uninstall registry; `reflux.log`, physical Windows (read only) | 0.9.0-beta.3 installed; started twice and played on 2026-12-02 09:11–09:16 UTC without an error (O-001) |
+| Crash evidence | `hs_err*` search; Windows Application log (events 1000, 1001, 30 days); WER archive, static | No `hs_err` file anywhere searched (B-061's original log is gone); six `0xc0000374` faults on 2026-11-18/19, all 0.9.31 or a development JVM, none since (B-050) |
+| Devices | `adb devices` | None attached; emulators not running |
