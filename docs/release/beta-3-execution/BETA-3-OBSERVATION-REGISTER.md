@@ -76,6 +76,7 @@ Read in the owner's browser on the owner's authority for a read-only inspection;
 | O-004 | 2026-12-02 | Hosted CI | `main` at `4d795de` | GitHub Actions | — | CI on `main` | Green, as on `beta-3` | Red: B-123 (section 5). After the owner-approved deletion of three cache entries, attempt 3 **green** (2026-12-02 11:52 UTC) | Run logs | CI infrastructure, not the product | [B-123](../../BETA-BUG-TRACKER.md#b-123) | Low; resolved operationally; the workflow exposure open |
 
 | O-005 | 2026-12-02 11:25 to 11:35 | The agent; `Reflux_Phone` **emulator** (Android 16, 1080×2400), started `-read-only` (every change discarded at exit) | 90032 → 90033, the archived release APKs | Android phone (**emulator**) | Release APKs by `adb install`, then `adb install -r` (the store's in-place update path, not the store itself) | In-place upgrade keeping profiles, settings, library, sources, downloads | Everything made under Beta 2 is there under Beta 3 | **Kept** (section 7) | Screenshots and UI dumps in the session's scratchpad (outside the repository) | Qualification test, emulator: **pass** | — | — |
+| O-006 | 2026-12-02 15:00 to 15:45 | The agent; `Reflux_Phone` **emulator** (Android 16), `-read-only`; disposable Jellyfin 10.10.7 on loopback | 90032 → 90033, the archived release APKs | Android, emulator | `adb install -r` | Upgrade with a local folder, a Jellyfin sign-in and two part-watched films | Everything kept; resume where stopped; the sign-in still reports progress | As expected: Continue Watching and both sources kept; Jellyfin resumed from 111 s and reported 141 s from "Reflux 0.9.0-beta.3"; the local film resumed near 75–85 s; no crash or ANR | Section 7A; screenshots in the session's scratch folder | Qualification (emulator) | — | Pass (emulator; not physical) |
 
 **No tester report for Beta 3 exists** as of 2026-12-02.
 
@@ -183,9 +184,43 @@ Accepted: 0. Rejected: 0. Deferred: 0 (B2-015 is held by a decision, not deferre
 
 **Not covered:** Play and Amazon delivery; physical phones, tablets, Fire TV; a local-folder source (its folder permission); Jellyfin or Plex sign-ins kept across the update; watch progress in the middle of a film (only "watched"); a PIN on Main; Continue Watching. These remain for the physical upgrade (Nothing Phone, Pad 7) through Play's opt-in.
 
+### 7A. Second emulator run (O-006, 2026-12-02 evening): local folder, Jellyfin sign-in, part-watched progress: **emulator, pass**
+
+**Kind: emulator** (`Reflux_Phone`, Android 16, `-read-only -no-window`, the AVD unchanged). Not physical qualification; not store delivery (the same verified APKs as above installed by `adb`; the Beta 3 APK is the released candidate's, run 46826961179).
+
+**Disposable environment.**
+- A Jellyfin 10.10.7 container from the image already on this PC (nothing downloaded), published on `127.0.0.1:8096` only and reached from the emulator at `10.0.2.2`. It had its own empty configuration and a disposable user whose generated password was kept in the session's scratch folder, then deleted.
+- Media: three test-pattern films made with ffmpeg: two on the server (5 min, 4 min) and one pushed to the emulator's `Movies/RefluxQA`.
+- Afterwards the container was removed, port 8096 confirmed closed, and the media, configuration and credentials deleted.
+
+**Made under Beta 2 (90032, a fresh install):**
+- the local folder `RefluxQA` added through Android's folder picker, with access granted;
+- the Jellyfin server added and signed in ("Jellyfin · 2 movies");
+- the server's film played about 110 s and stopped: Jellyfin's own record **111 s**;
+- the local film played about 75 s and stopped;
+- Home: Continue Watching with both films, each "3 min left".
+
+**Upgrade:** `adb install -r` 90033, `firstInstallTime` 21:00:43 unchanged, `lastUpdateTime` 21:07:26 (an update in place).
+
+| Check under Beta 3 | Result |
+| --- | --- |
+| Continue Watching | Both films, "3 min left", as before |
+| Sources | "RefluxQA · Folder · 1 movie" and "Jellyfin · 2 movies", as before |
+| Jellyfin film resumed | The film's burned-in clock read **00:02:14** about 20 s after resuming: it resumed from the stored ~111 s, not from 0 |
+| Jellyfin sign-in kept | While it played, the server recorded the position **141 s** from a session "Reflux 0.9.0-beta.3": the sign-in survived the update, and progress still reaches the server |
+| Local-folder film resumed | Its seconds counter read **90** about 6 s after resuming, so it resumed near where Beta 2 stopped. The folder permission survived the update (it played) |
+| Stability | No Reflux crash in logcat's crash buffer, no ANR or fatal exception |
+
+**Still not covered:** Plex (no Plex server available to the agent); a PIN on Main; Play and Amazon delivery; physical devices. With section 7, emulator coverage of the upgrade now includes:
+- profiles and PIN; settings;
+- WebDAV; a local folder; a Jellyfin sign-in;
+- watched, favourites, part-watched progress and Continue Watching;
+- a download played offline.
+
 ## 8. Change log
 
 - 2026-12-02: opened. Window status, distribution, O-001 to O-004, device matrix, B-061 re-read, B-123 cause chain corrected, personal issue table.
+- 2026-12-02 (evening, the standing mandate): second emulator upgrade run (section 7A, O-006): local folder, Jellyfin sign-in and part-watched progress kept across 90032 → 90033, **emulator, pass**. B-061: Skiko's crash path read at the source (tracker): a removed Direct3D device destroyed without abandoning the Skia context is the probable mechanism; the upstream rewrite keeps the same teardown.
 - 2026-12-02 (push investigation; B-124 closed): the push of `a2b6314` traced to the agent's own command (GitHub activity, this clone's reflog, the session record, the run actors: all `Rifaque`, 15:02:25 UTC); no other actor. `d269825` pushed (`a2b6314..d269825`). B-124 closed by the owner (transient, external). Fire TV invited 0, accepted 0 (the owner's to send). Announcement not sent; clock stopped.
 - 2026-12-02 (the owner's decisions on B-124 and Fire TV): B-124 not re-run (CI on `cd18f0a` passed; the job's dependents would rebuild); recorded as a transient Maven Central 429 (still open; closing is the owner's). `a2b6314` pushed by the agent at 15:02:25 UTC within the owner's approval (first misreported as "found already"; corrected below). Fire TV recruitment of 3 to 5 outside testers approved: the owner sends 5.1 and adds testers; counts to be recorded here (invited 0, accepted 0 so far).
 - 2026-12-02 (the owner's approvals for B-124 and `448dad5`): `448dad5` pushed (`cd18f0a..448dad5`). B-124's re-run **held**: re-running the Linux archive job would also re-run "Android, Windows, and provenance" (`needs: [libmpv, linux]`); the owner decides. CI 46883781738 on `cd18f0a` passed. Announcement still unknown. Fire TV tester instructions added ([checklists](BETA-3-QUALIFICATION-CHECKLISTS.md), section 5).
