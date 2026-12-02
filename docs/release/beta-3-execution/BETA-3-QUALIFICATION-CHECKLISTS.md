@@ -4,6 +4,8 @@ Prepared 2026-12-02 on the owner's instructions (DECISIONS.md, "Beta 3 observati
 
 ## 1. The Beta 3 announcement
 
+**The owner's decision (2026-12-02, final unless the owner changes it): this announcement is not sent.** The draft below is kept for reference only. It is not evidence that anyone was notified, and the owner is not asked about it again. Its consequence for the testing window is in [BETA-3-QUALIFICATION-DECISION.md](BETA-3-QUALIFICATION-DECISION.md), section 7.
+
 **What the records hold (searched 2026-12-02).** Nothing records an announcement of Beta 3 or Beta 2 being sent:
 - the release runbook says "Not done here: the testers' announcement";
 - BETA.md holds Beta 2's text, marked "not sent" by the agent;
@@ -19,9 +21,9 @@ The owner's instruction of 2026-12-02 mentions an earlier confirmation that Beta
 
 Neither is an announcement.
 
-**What the owner needs to give** (only what is missing): whether a Beta 3 message was sent; if so, the date, the channel (e-mail, chat, other) and how many testers received it. If none was sent, approval to send the draft below, and the date it goes out.
+**What the owner needs to give:** nothing about the announcement (decided: not sent). If an earlier Beta 3 message did go out, its date, channel and number of recipients would still be recorded.
 
-**Draft, not sent.** For the 12 people on Play's "Reflux Beta" list, sent by blind copy, never publicly:
+**Draft, not sent (and not to be sent, by the owner's decision).** For the 12 people on Play's "Reflux Beta" list, sent by blind copy, never publicly:
 
 > **Reflux Beta 3 is out**
 >
@@ -39,11 +41,26 @@ Neither is an announcement.
 >
 > Thank you for testing Reflux.
 
-**The window.** The seven days start on the day the message is confirmed sent and testers can install. If it is sent on day D, the earliest end is D + 7, with no new critical report in that time (BETA.md, "Exit").
+**The window.** As defined, the seven days start on the day a message is confirmed sent and testers can install; with no message, that day does not come. An alternative start (the first day Play's statistics show 90033 on testers' devices) is the owner's to decide ([the qualification decision](BETA-3-QUALIFICATION-DECISION.md), section 7).
 
 ## 2. Physical-device checklists
 
 The owner provides each device and confirms it is free to use. The agent installs nothing and changes no device without the owner's yes for that device. The real library and downloads are never touched: tests use the store build as the owner uses it, and only read what is there, unless the owner allows otherwise.
+
+**Priority order** (the owner's continuation mandate): 2.1 Nothing Phone, 2.2 Pad 7, 2.3 Fire TV through Beta Hub, 2.4 the Ubuntu laptop, 2.5 a controller; a Google TV only if one becomes available.
+
+**The build under test is the released `0.9.0-beta.3`:** Android versionCode **90033** from Google Play or Amazon (not `adb`, not a debug build); Windows 0.9.33 or Linux 0.9.0~beta.3 from the download page, whose SHA-256 matches the release's `SHA256SUMS`.
+
+**Evidence to capture on every device** (into the register, section 3, with VERIFICATION.md's environment line):
+- device and OS version;
+- where the build came from (store, download page), and the version and versionCode Reflux shows in Settings → About;
+- the date and time of each step;
+- a screenshot of each result named in the checklist;
+- for anything wrong: the time, what was expected and what happened, and the support report from Settings → About.
+
+Tester e-mail addresses, device serials and network addresses are never recorded.
+
+**Not to be repeated** (sufficient evidence exists): data surviving the 90032 → 90033 upgrade, for profiles and PIN, settings, WebDAV, a local folder, a Jellyfin sign-in, watched and favourite marks, part-watched resume, Continue Watching, and a download played offline (emulator, register 7 and 7A). The physical checklists check these only as a store user sees them, not in depth.
 
 ### Device availability (one list, kept current)
 
