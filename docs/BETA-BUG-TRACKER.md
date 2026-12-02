@@ -3434,7 +3434,9 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Cause:** Maven Central refused the download (rate limit) at that moment. Nothing in the change could cause it (Markdown only). **Not B-123:** this is a 429 from the server during a task, not a plugin missing from a restored Gradle home.
 - **Not done:** no re-run, no workflow or cache change (the owner's standing rule: present first). A re-run of the failed job alone would show whether it was transient. It rebuilds the Linux tarball as a rehearsal artifact, not a release; the owner decides.
 - **The owner's approval (2026-12-02): re-run only the failed Linux archive job, once. Held, not done.** `release.yml` gives "Android, Windows, and provenance" (`release`) `needs: [libmpv, linux]`. GitHub re-runs a re-run job's dependents with it, so re-running `linux` also rebuilds the Android and Windows rehearsal artifacts. It ran and passed in the previous rehearsal (run 46870620719); `draft` and `verify` stay skipped without a tag. That is more than "only the failed job", so it is put back to the owner. Not done either: a full re-run, a workflow change, any change to the source. Meanwhile CI 46883781738 on the same `cd18f0a` **passed** every job, with downloads from the same repositories.
-- **Status:** Open (external); the re-run is held for the owner's decision.
+- **The owner's decision (2026-12-02): no re-run.** CI 46883781738 passed every job on the same `cd18f0a`. Re-running the Linux archive job would also rebuild the dependent Android, Windows and provenance artifacts. **No retry was performed**, no workflow was changed. The next rehearsal on `beta-3`, run 46907084942 on `448dad5`, passed, downloading from the same repositories.
+- **Classification:** a transient Maven Central HTTP 429 (rate limit) during one download; external; no product or repository cause.
+- **Status:** Open (external, transient): recorded, not re-run by the owner's decision, no change made. Closing it is the owner's decision.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
