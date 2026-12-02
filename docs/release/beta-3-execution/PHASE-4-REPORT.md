@@ -54,7 +54,7 @@ The owner's overnight mandate of 2026-12-01 and its continuation of 2026-12-02: 
 
 ## E. Open, named
 
-1. **Not yet run on the final code:** the Windows window suite in full and Windows closes with a film playing. Both open windows and send keys, and the PC was in use. A guarded run waits for it to be idle. B-118's own test passed, and the suite on `8a41dcb` failed only in B-118.
+1. **The Windows window suite on the final code:** 139 of 140 pass or skip as before. The one failure is B-121: a test that cannot minimise its window with this PC's present display layout. It fails the same way on the morning's code, and the packaged app minimises correctly. **Windows closes with a film playing** were not achieved from a real process, because Windows rightly kept the owner's window in front. Closes of the candidate's own installed build: 50 of 50 exited.
 2. Physical Pad 7, Nothing Phone and a physical Ubuntu desktop were not used.
 3. Nobody has listened or looked: sounds, motion, the installer's real title bar, high-contrast mode and Narrator.
 4. The promotion job has run only as far as the steps that can run without a tag: verification and attestation here, and actionlint. Its first full run is the release itself, and it stops at any failure.

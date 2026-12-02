@@ -3374,6 +3374,16 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix (test):** it waits for the engine to be let go (`74d7489`). The class 5 of 5 after.
 - **Phase:** Beta 3, Phase 4 · **Status:** Fixed (test) · **Last updated:** 2026-12-02
 
+<a id="b-121"></a>
+
+### B-121: `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas` cannot minimise its window with this machine's present displays (window test)
+
+- **Category:** Test reliability (environment) · **Priority:** Low · **Platforms:** the development PC as its displays are on 2026-12-02 (a second screen of 1707 x 1067 at -2048, -58)
+- **How found:** the window suite on the final code (`3f212bc`, 2026-12-02): 140, 1 failed, 19 skipped. Its class alone fails 6 of 6. The window's state stays 0 and it keeps focus after the test asks the toolkit to minimise it, so nothing of Reflux's own is reached.
+- **Not Reflux:** the same test on `8a41dcb`, where the suite had passed it that morning, now fails the same way. No code under it changed between the two. A plain Swing window minimises on either screen. The packaged Reflux minimises and is brought forward by a second launch 4 of 4 (`second-pkg.ps1`).
+- **Open:** why the toolkit's request is refused for this window with these displays. Until then the test is a failing environment check on this machine, not evidence about B-103 (which the packaged runs cover).
+- **Phase:** Beta 3, Phase 4 · **Status:** Open (environment) · **Last updated:** 2026-12-02
+
 <a id="f-006"></a>
 <a id="f-007"></a>
 <a id="f-008"></a>
@@ -3428,6 +3438,7 @@ Phase 3 is closed and Beta 2's fix scope is frozen (DECISIONS.md, 2026-11-20, "P
 | [B-118](#b-118) | A window test expects a window on a screen too small for it | Fixed (test) |
 | [B-119](#b-119) | On a television, Back that closes Quick View puts focus on the navigation | Fixed |
 | [B-120](#b-120) | A mini-player test expects the engine closed at once | Fixed (test) |
+| [B-121](#b-121) | A window test cannot minimise its window with this PC's present displays | Open (environment) |
 | [B-084](#b-084) | Hyprland: the player as two windows (video without controls, controls on a blank panel) | Fixed on the branch: the integrated renderer, the shaped window its fallback (physical Linux, one machine); the owner's acceptance and release placement pending; validated on Ubuntu 26.04.1 (physical, GNOME, 2026-11-26) |
 | [F-P1](#f-p1-and-f-p2) | A controller's Start (≡) shrinks the sidebar to its icons; Reflux's name toggles it (with B-091, which exists only because of it) | Fixed on the branch; **Beta 3** by the closure's recommendation (the owner places it); still on `cachyos-final-audit`, to be separated |
 | [B-085](#b-085) | The compact keyboard and its LS (Shift) / LT (&123) shortcuts | Fixed on the branch; **Beta 3** by recommendation; to be separated |
