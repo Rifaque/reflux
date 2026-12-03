@@ -12,7 +12,7 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 
 **State on 2026-11-22** (docs/release/BETA.md, "Beta 2 release"): Live App Test 1's upcoming version `0.9.0-beta.2` (90032) submitted; it then read "Test in-progress".
 
-**State on 2026-12-02** (docs/release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"); only what was done, times IST:
+**State on 2026-12-02** (docs/history/beta-3/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"); only what was done, times IST:
 - **The console has a new layout:** the app's page opens on "Release Tracks" (production releases, "No releases created!"); the beta route is the left-hand "Live App Testing", where Test 1 listed `0.9.0-beta.2`, FOS, "Sun Nov 22 2026", "Test in-progress". Nothing was created under Release Tracks.
 - **Upcoming version added:** "Add upcoming version", release name `0.9.0-beta.3`, data copied from "Recent existing test: Test 1".
 - **APK uploaded:** `reflux-0.9.0-beta.3-android.apk` from candidate run 46826961179 (6,815,593 bytes, SHA-256 `d79c76a5…6fa6f8f`), dragged in by the owner (the browser tool reads only folders shared with it). Amazon read APK3, Version Code **90033**.

@@ -10,7 +10,7 @@ Written in Phase 4 (2026-11-21) and replacing the M0–M13 roadmap as the source
 
 ## Where Reflux is
 
-Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is in testing** (BETA.md, "Builds"): Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release; Beta 2 (`0.9.0-beta.2`, 2026-11-22) before it. Its exit is not yet assessed as met: [the final audit of 2026-12-02](release/beta-3-execution/BETA-3-FINAL-AUDIT-2026-12-02.md). As this section stood before Beta 2: `0.9.0-beta.1` (2026-11-16) is in testing: Google Play closed testing, Amazon Live App Testing (Fire TV), and the Windows zip and Linux tarball as a GitHub pre-release. Beta 2's work (three phases: reliability; controller and input; media experience) is implemented and accepted by the owner, and its scope is frozen; it is not cut yet (BETA.md, "The Beta 2 gate"). Since 2026-11-19 Reflux is free and open source under GPL-3.0-or-later, prepared on the branch `open-source-gpl`.
+Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the current build** (BETA.md, "Builds"): Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. The developer **qualified it for beta distribution** on 2026-12-02 ([the decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)); that is not 1.0's gate, which is [below](#v10-stable). **The release candidate is in planning only** ([RC-1-PLAN.md](release/rc-1/RC-1-PLAN.md)); nothing of it is implemented. Open issues: the [tracker's current status](BETA-BUG-TRACKER.md#current-status-2026-12-03). Since 2026-11-19 Reflux is free and open source under GPL-3.0-or-later.
 
 What Reflux does today, everywhere it runs unless a platform is named (details: ARCHITECTURE.md and the topic documents):
 
@@ -19,7 +19,7 @@ What Reflux does today, everywhere it runs unless a platform is named (details: 
 - **Playback.** libmpv on Windows and Linux, Media3 on Android; a deterministic plan (Direct Play first, the smallest conversion when needed) that the player can explain; versions listed, recommended, and pinnable; chapters, skip intro and credits, next episode; Trickplay scene previews from Jellyfin and Plex; a mini-player and picture-in-picture.
 - **Watch state.** One state per work, carried between copies, reconciled with Jellyfin and Plex; Continue Watching, Next Up, Watch Next on Android TV.
 - **Smart Offline.** Films, episodes, seasons, and a show's next episodes, on Android, Windows, and Linux.
-- **Every input.** Touch, mouse, keyboard, Xbox and PlayStation controllers, TV remotes; Reflux's own adaptive keyboard; Media Quick View; rumble on, interface haptics off by default.
+- **Every input.** Touch, mouse, keyboard, Xbox and PlayStation controllers, TV remotes; Reflux's own adaptive keyboard; Media Quick View; controller rumble and interface haptics off by default (each turned on in Settings).
 - **Profiles.** Each viewer's history, favourites, versions, and server accounts are their own, with optional PINs.
 - **Privacy.** Nothing is sent to the people who make Reflux; statistics are off and cannot be sent.
 
@@ -30,8 +30,8 @@ What Reflux does today, everywhere it runs unless a platform is named (details: 
 | Android phone and tablet | Yes | Google Play | One package, `dev.rsxdevelops.reflux` |
 | Android TV / Google TV | Yes | Google Play | The same package; verified on the Google TV emulator, no physical Google TV device yet |
 | Fire TV (Fire OS) | Yes | Amazon Appstore | A separate target with its own store and review, never described as Android TV |
-| Windows | Yes | GitHub release (zip) | Unsigned by decision; signing and an installer are decided at gate G-WIN before 1.0 |
-| Linux | Yes | GitHub release (x64 tarball) | Needs the distribution's libmpv; further packages only if the beta shows the need |
+| Windows | Yes | GitHub release (installer and zip) | Inno Setup installer since Beta 3; unsigned; signing is decided at gate G-WIN before 1.0 |
+| Linux | Yes | GitHub release (x64 tarball) | Needs the distribution's libmpv. A `.deb` for Ubuntu is proposed for RC 1 ([RC-1-PLAN.md](release/rc-1/RC-1-PLAN.md#3-linux-packaging-and-installation)), not built |
 | Vega OS (newer Fire TV devices) | No | — | Not Android; a future compatibility track, evaluation first |
 | iOS / iPadOS, macOS | No | — | Not a V1 commitment |
 
@@ -55,7 +55,7 @@ Confidence (high, medium, low) says how likely an item is to stay where it is pl
 | Alpha (`0.9.0-alpha.1`, `.2`; October 2026) | The engine and one experience layer on five targets | **Completed** |
 | Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (released 2026-11-22; superseded by Beta 3) |
-| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The owner's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution by the developer ([decision](release/beta-3-execution/BETA-3-QUALIFICATION-DECISION.md)) |
+| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The owner's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution by the developer ([decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)) |
 | Next: the release candidate (`0.9.0-rc.1`) | Feature freeze; a native Linux package for Ubuntu; B-061's disposition; targeted re-qualification | **Planning** ([RC-1-PLAN.md](release/rc-1/RC-1-PLAN.md)); implementation when the developer decides |
 | [V1.0](#v10-stable) | Stable: the benchmark loop, excellent on every V1 target | **Committed** |
 | [V1.1](#v11-your-library-your-way) | Your library, your way | **Planned** |
@@ -105,7 +105,7 @@ The beta exists to make 1.0 trustworthy, not to grow it. Its programme, gates an
 | 16 | Support (Phase 4) | The website's documentation covers installing, adding each source, playback problems, and reporting a bug; every known issue of the final build is listed; support@rsxdevelops.dev answers |
 | 17 | Platform decisions (Phase 4) | G-WIN (Windows signing and installer) decided and applied; the Linux formats decided from the beta's reports; Watch Next certification and both stores' reviews passed |
 
-**Known gaps against these today** (the evidence: BETA.md, "Readiness"): criterion 7 and 12 (no physical Google TV, one Fire TV stick, physical Linux only in a VM), 11 (no upgrade test from beta to beta yet, because no second beta exists), 15 (Linux matrix covered by containers and a VM), 17 (all three open).
+**Known gaps against these today** (2026-12-03; the evidence: [BETA-3-QUALIFICATION-DECISION.md](history/beta-3/BETA-3-QUALIFICATION-DECISION.md) and [RC-1-PLAN.md](release/rc-1/RC-1-PLAN.md)): criteria 7 and 12 (no physical Google TV, one Fire TV stick, one physical Linux laptop, Ubuntu, validated 2026-11-26); 11 (the Android upgrade 90032 → 90033 passed on the emulator only; no physical-device or desktop upgrade test yet); 15 (Linux has the tarball only; a `.deb` is proposed for RC 1); 17 (all three open). Before Beta 3 this read: criterion 7 and 12 (no physical Google TV, one Fire TV stick, physical Linux only in a VM), 11 (no upgrade test from beta to beta yet, because no second beta exists), 15 (Linux matrix covered by containers and a VM), 17 (all three open).
 
 ## V1.1: your library, your way
 

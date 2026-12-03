@@ -13,4 +13,4 @@ What has been published, kept in the repository so that everything else reads it
 - `stores.json`: where each store listing stands and its address, once it has one.
 
 The website builds its download and release pages from these and from `gradle.properties` and `CHANGELOG.md`
-(website/scripts/release-data.mjs). Nothing here is published yet: no version has been given outside the project.
+(website/scripts/release-data.mjs). Published so far: `0.9.0-beta.1`, `0.9.0-beta.2` and `0.9.0-beta.3`, each with its record in `published/`.

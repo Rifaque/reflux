@@ -1,6 +1,6 @@
 # Reflux Verification Log
 
-What was run, on what, and with what result. This is history, not plan: the product roadmap is [ROADMAP.md](../history/roadmaps/ROADMAP-M0-M13.md), and what a release still needs is [RELEASE.md](../release/RELEASE.md).
+What was run, on what, and with what result. This is history, not plan: the product roadmap is [ROADMAP.md](../ROADMAP.md) (the milestones before it: [ROADMAP-M0-M13.md](../history/roadmaps/ROADMAP-M0-M13.md)), and what a release still needs is [RELEASE.md](../release/RELEASE.md).
 
 Rules for adding to it:
 
@@ -717,7 +717,7 @@ No result above is a Linux, Android or playback result. The Ubuntu validation th
 
 ## Ubuntu validation (2026-11-26)
 
-The owner's laptop after its move from CachyOS: **physical**, Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Arrow Lake (Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop (595.99.02 open), libmpv 0.41.0, OpenJDK 21.0.13.1. Branch `cachyos-final-audit` at `5de9fae` (code `406382b`); no production code changed. Full record, with the environment, research, commands and evidence: [UBUNTU-VALIDATION-REPORT.md](UBUNTU-VALIDATION-REPORT.md).
+The owner's laptop after its move from CachyOS: **physical**, Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Arrow Lake (Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop (595.99.02 open), libmpv 0.41.0, OpenJDK 21.0.13.1. Branch `cachyos-final-audit` at `5de9fae` (code `406382b`); no production code changed. Full record, with the environment, research, commands and evidence: [UBUNTU-VALIDATION-REPORT.md](../history/verification/UBUNTU-VALIDATION-REPORT.md).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -737,7 +737,7 @@ A covered XWayland window is presented at about one frame a second on GNOME: rea
 
 ## Beta 3 integration (2026-11-26)
 
-`cachyos-final-audit`'s Ubuntu validation (`76b526a`) merged into `beta-3` (`8eaf79c`), and the Windows CI failure of run 45785524870 diagnosed and fixed in the test (B-105, `cbd28ca`). Full record: [BETA-3-INTEGRATION-AUDIT.md](BETA-3-INTEGRATION-AUDIT.md). Production code unchanged (that of `406382b`). Not pushed when these local runs were made; pushed afterwards with the owner's approval (`54c21a4`), hosted CI below.
+`cachyos-final-audit`'s Ubuntu validation (`76b526a`) merged into `beta-3` (`8eaf79c`), and the Windows CI failure of run 45785524870 diagnosed and fixed in the test (B-105, `cbd28ca`). Full record: [BETA-3-INTEGRATION-AUDIT.md](../history/verification/BETA-3-INTEGRATION-AUDIT.md). Production code unchanged (that of `406382b`). Not pushed when these local runs were made; pushed afterwards with the owner's approval (`54c21a4`), hosted CI below.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -787,7 +787,7 @@ The owner's overnight instruction: finish the Windows fix, clean up branches and
 
 ## Beta 3 Phase 1 (2026-11-29)
 
-Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../release/beta-3-execution/PERSONAL-BUG-REGISTER.md)'s work records; the exit gate: [PHASE-STATUS.md](../release/beta-3-execution/PHASE-STATUS.md).
+Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../history/beta-3/PERSONAL-BUG-REGISTER.md)'s work records; the exit gate: [PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -802,7 +802,7 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 | `SearchPerformanceTest`, new and old driver, one run each | Windows 11 | scan 4,643 and 4,407 ms; searches equal within noise |
 | Hosted | GitHub Actions | CI [46274683502](https://github.com/Rifaque/reflux/actions/runs/46274683502) on `7f28f7c`, attempt 1: every job and "All checks passed" green. Release rehearsal [46274683500](https://github.com/Rifaque/reflux/actions/runs/46274683500): green. |
 
-**Completion (2026-11-30, `3c18a6e`).** Records: [phase1-evidence](phase1-evidence/).
+**Completion (2026-11-30, `3c18a6e`).** Records: [phase1-evidence](../history/beta-3/phase1-evidence/).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -897,7 +897,7 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 
 ## Beta 3 Phase 3 and Phase 4 (2026-12-01 to 2026-12-02)
 
-What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](../release/beta-3-execution/PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md); the running record: [the checkpoint](../release/beta-3-execution/PHASE-3-4-CHECKPOINT-2026-12-02.md).
+What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](../history/beta-3/PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md); the running record: [the checkpoint](../history/beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -935,7 +935,7 @@ What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's 
 
 ## Beta 3 release (2026-12-02)
 
-On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3-RELEASE-RUNBOOK.md](../release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02); the running record: [the checkpoint](../release/beta-3-execution/PHASE-3-4-CHECKPOINT-2026-12-02.md). No build, test suite or device walk was run again.
+On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3-RELEASE-RUNBOOK.md](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02); the running record: [the checkpoint](../history/beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md). No build, test suite or device walk was run again.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -954,7 +954,7 @@ On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its re
 
 ## Beta 3 final audit (2026-12-02)
 
-The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-12-02.md](../release/beta-3-execution/BETA-3-FINAL-AUDIT-2026-12-02.md). No build, test suite or device walk was run; what was run:
+The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-12-02.md](../history/beta-3/BETA-3-FINAL-AUDIT-2026-12-02.md). No build, test suite or device walk was run; what was run:
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -969,7 +969,7 @@ The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-1
 
 ## Beta 3 observation period, day 0 (2026-12-02)
 
-Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3-OBSERVATION-REGISTER.md](../release/beta-3-execution/BETA-3-OBSERVATION-REGISTER.md).
+Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3-OBSERVATION-REGISTER.md](../history/beta-3/BETA-3-OBSERVATION-REGISTER.md).
 
 | Check | Environment, kind | Result |
 | --- | --- | --- |

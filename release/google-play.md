@@ -12,7 +12,7 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 
 **State on 2026-11-22 (a correction, recorded 2026-12-02):** the state line above stops at Beta 1, and BETA.md said Beta 2's upload was "pending (the owner)". The console on 2026-12-02 showed otherwise: **`90032 (0.9.0-beta.2)` was live on Closed testing - Alpha, "Last published on November 22, 2026"**. Beta 2 had been uploaded and published there by the owner, so OD-12 (whether to upload Beta 2 or go straight to Beta 3) had been overtaken.
 
-**State on 2026-12-02** (docs/release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"). Each event separately; times IST:
+**State on 2026-12-02** (docs/history/beta-3/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"). Each event separately; times IST:
 - **Managed publishing turned on** (about 14:50), before any Beta 3 change; still on afterwards.
 - **Uploaded** (about 14:50): `reflux-0.9.0-beta.3-android.aab` from candidate run 46826961179 (11,966,830 bytes, SHA-256 `d49bda0e…72fd83e`), dragged in by the owner (the browser tool's limit is 10 MB). Play read 90033 (0.9.0-beta.3), API 26+, target SDK 36. One advisory warning: native code without debug symbols.
 - **Saved**: a release on **Closed testing - Alpha**, name "90033 (0.9.0-beta.3)", en-US notes the two lines of `store-whats-new.txt`; 90032 deactivated by it, nothing retained.

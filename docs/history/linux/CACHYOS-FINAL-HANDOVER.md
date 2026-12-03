@@ -1,4 +1,4 @@
-> **Historical (archived 2026-11-26).** The CachyOS laptop was wiped for Ubuntu on 2026-11-25; this page is kept unchanged as the record of that machine, and its values are evidence, not setup instructions. Current: [UBUNTU-VALIDATION-REPORT.md](../../verification/UBUNTU-VALIDATION-REPORT.md) and [CACHYOS-FINAL-AUDIT-LEDGER.md](../../verification/CACHYOS-FINAL-AUDIT-LEDGER.md); all current documents: [README.md](../../../README.md#documentation); this archive: [history/README.md](../README.md).
+> **Historical (archived 2026-11-26).** The CachyOS laptop was wiped for Ubuntu on 2026-11-25; this page is kept unchanged as the record of that machine, and its values are evidence, not setup instructions. Current: [UBUNTU-VALIDATION-REPORT.md](../verification/UBUNTU-VALIDATION-REPORT.md) and [CACHYOS-FINAL-AUDIT-LEDGER.md](../../verification/CACHYOS-FINAL-AUDIT-LEDGER.md); all current documents: [README.md](../../../README.md#documentation); this archive: [history/README.md](../README.md).
 
 # CachyOS final handover (2026-11-25)
 

@@ -2,9 +2,9 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
-## Beta 3 (`0.9.0-beta.3`, prepared 2 December 2026)
+## Beta 3 (`0.9.0-beta.3`, 2 December 2026)
 
-**Prepared, not yet given to testers.** It goes out when the owner says so, through the same channels as Beta 2. Windows and Linux are on the website's Download page (a GitHub pre-release), Fire TV is on Amazon's Live App Test, and Android, Google TV and Android TV are on Google Play's closed test. Your version is under Settings → About Reflux.
+**Released on 2 December 2026**, through the same channels as Beta 2. Windows and Linux are on the website's Download page (a GitHub pre-release), Fire TV is on Amazon's Live App Test, and Android, Google TV and Android TV are on Google Play's closed test. Your version is under Settings → About Reflux.
 
 ### Highlights
 

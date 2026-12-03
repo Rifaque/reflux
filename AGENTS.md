@@ -26,9 +26,10 @@ The repository documentation is the product and architecture specification. Keep
 
 Where things are recorded:
 
-- `docs/ROADMAP.md`: where Reflux is, the V1.0 criteria, and the versions after 1.0 (V1.1 to V2.0).
+- `docs/ROADMAP.md`: where Reflux is (the one statement of product status), the V1.0 criteria, and the versions after 1.0 (V1.1 to V2.0).
 - `docs/release/BETA.md`: the beta programme: builds, scope, gates, known issues, beta operations. `docs/release/BETA-NOTES.md`: what testers read.
-- `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence.
+- `docs/release/rc-1/RC-1-PLAN.md`: the release candidate's proposed scope and decision points (a plan, not an implementation).
+- `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence, including the index of the personal issues B2-001 to B2-019.
 - `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result. Verification logs do not go in the roadmap.
 - `docs/release/RELEASE.md`: the release process, the platform matrix, and the release checklists.
 - `docs/release/WEBSITE.md`: the website. `store-assets/`: store screenshots and graphics per release (LaunchFrame).
@@ -221,6 +222,47 @@ Prioritize:
 Do not declare a milestone complete because it compiles.
 
 A feature is complete when its intended behavior is implemented, tested, documented where necessary, and compatible with the architecture.
+
+### Evidence and status
+
+Status words are the tracker's (Not Started, Investigating, In Progress, Fixed, Verified, Blocked, Deferred, Not Reproduced; [definitions](docs/BETA-BUG-TRACKER.md#status-definitions-and-how-this-tracker-is-kept)). "Fixed" means a change exists, nothing more.
+
+**Evidence kinds are separate facts, never interchangeable.** An issue's record lists each as *yes (evidence)*, *no*, *pending (reason)* or *not applicable (reason)*:
+
+| Kind | What it takes |
+| --- | --- |
+| Implemented in source | The commit, and the code read at HEAD |
+| Automated tests passed | The test names, the command, the counts, the environment; hosted CI named with its run |
+| VM or container verified | Said as such; never "Linux desktop", never physical |
+| Emulator verified | Said as such; never physical |
+| Physical device verified | The device and build; by whom |
+| Integrated | On the development branch, with the full suite green |
+| Packaged build verified | The artifact, its hash, what was exercised |
+| Released and accepted | A published build, and the developer's acceptance in the developer's words |
+
+- **A cause is established** only when a reproduction turns on and off with it, or a direct observation (trace, log, measurement) shows it in the failing case. A plausible reading of the code is a hypothesis and is written as one. Not reproduced after a real effort is **Not Reproduced**, which is not "fixed".
+- Never close an issue because its implementation exists, a patch compiles, or a test file exists. A regression test must fail for the reason in question on the unchanged code.
+- Never report a test that did not run, a device not used, a screenshot not taken, or a build not made. A cached Gradle result is not a run: use `--rerun` and read the report. A skipped test is a skip, with its reason. CI's Linux window tests draw with the **fallback** renderer and say nothing about the integrated one.
+- Never weaken, skip, `@Ignore`, lengthen or re-run a test to obtain green. Every run of an intermittent is recorded, passes and failures.
+- Before writing "Blocked": inspect the environment and tools, try another method or environment (emulator, WSL2, container, VM, hosted CI), and write exactly what remains impossible and what would unblock it. A physical device, a physical controller press, the developer's own media, a second network address and store consoles are genuine blockers; a stopped VM, a missing SDK path or a stale daemon are not.
+
+### Commands
+
+Building and the developer tests are in [CONTRIBUTING.md](CONTRIBUTING.md). In addition:
+
+| What | Command |
+| --- | --- |
+| Targeted | `./gradlew :ui:jvmTest --tests "*HomeFocusTest*" --rerun` (likewise `:library:jvmTest`, `:core:jvmTest`, `:sources:jellyfin:jvmTest`, `:desktop:engine:test`, `:desktop:app:test`, `:playback:mpv:test`) |
+| As hosted CI's check | `./gradlew check :tools:cli:installDist -Preflux.android=false --stacktrace`; on Linux with `FONTCONFIG_FILE=$PWD/tools/ci/fonts.conf REFLUX_REQUIRE_ENGINE_TESTS=true` |
+| The Linux CI job in a container | `tools/ci/linux-check.sh` (Docker; `window`, a repeat count, or `package`) |
+| Linux window tests | `tools/ci/desktop-window-tests.sh --rerun`, never through Gradle directly ([LINUX-PLAYBACK-ACCEPTANCE.md](docs/verification/LINUX-PLAYBACK-ACCEPTANCE.md)) |
+| Android unit, lint, release | `./gradlew :android:app:testDebugUnitTest :android:app:lintRelease :android:app:checkDebugPlatformApi :android:app:assembleRelease :android:app:bundleRelease checkThirdPartyNotices` |
+| On a device | `adb shell am instrument -w -e class <classes> dev.rsxdevelops.reflux.debug.test/androidx.test.runner.AndroidJUnitRunner`; with live credentials `python -I tools/live/run-on-device.py <serial> [classes]` |
+| Throwaway Jellyfin | `tools/ci/jellyfin-test-server.sh <scratch-dir>` (Docker), then the `REFLUX_JELLYFIN_TEST*` variables (CONTRIBUTING.md) |
+| Performance fixtures | `./gradlew :library:jvmTest -Preflux.perf=true` |
+| Packaged desktop | `./gradlew :desktop:app:packageDesktopArchive` on the target OS |
+| Documents | `python -I tools/docs/check_links.py`; website: `npm test`, `npm run build`, `npm run check-dist`, `npm run check-links`, `node scripts/check-layout.mjs --screenshots` |
+| CI evidence | `gh run list --branch <branch>`, `gh run view <id> --json headSha,attempt,jobs` |
 
 ## Documentation discipline
 

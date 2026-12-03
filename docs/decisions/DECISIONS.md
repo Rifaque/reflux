@@ -1397,7 +1397,7 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 
 ## 2026-12-02 — Beta 3 qualified for beta distribution; the milestone closed; RC 1 planning
 
-**Decided by the developer (2026-12-02).** **Beta 3 is QUALIFIED FOR BETA DISTRIBUTION; the Beta 3 milestone is complete.** Record: [BETA-3-QUALIFICATION-DECISION.md](../release/beta-3-execution/BETA-3-QUALIFICATION-DECISION.md).
+**Decided by the developer (2026-12-02).** **Beta 3 is QUALIFIED FOR BETA DISTRIBUTION; the Beta 3 milestone is complete.** Record: [BETA-3-QUALIFICATION-DECISION.md](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md).
 
 - **Basis.** Reflux is a hobby project whose primary user is its developer. The developer:
   - tested the released Beta 3 Windows build (from the website) and its installer in real use;
@@ -1438,11 +1438,11 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 
   The draft is kept and is not evidence of notification. The owner is not asked about it again.
 - **Consequence recorded, not decided.** Day 0, as defined below ("the confirmed announcement date with testers able to install"), cannot occur, so the window cannot start as defined. The agent asks once whether the first day Play's statistics show 90033 on testers' devices may serve instead. Until then the window is not started and nothing is backdated.
-- **Verdict: INCONCLUSIVE** ([BETA-3-QUALIFICATION-DECISION.md](../release/beta-3-execution/BETA-3-QUALIFICATION-DECISION.md)).
+- **Verdict: INCONCLUSIVE** ([BETA-3-QUALIFICATION-DECISION.md](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)).
   - Release integrity, CI and the absence of a known critical defect hold.
   - Physical, store-delivered and tester evidence does not exist yet.
   - This is the final audit's "FAIL (exit not yet justified)" in the new vocabulary, not a new finding.
-- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../release/beta-3-execution/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
+- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../release/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
 
 ## 2026-12-02 — Beta 3 qualification: the owner's standing operating mandate
 
@@ -1501,7 +1501,7 @@ Recorded from the owner's instruction of 2026-12-02, after the Play statistics a
 
 ## 2026-12-02 — Beta 3 observation: the owner's decisions on the day-0 report
 
-The owner's answers to the observation session's day-0 report ([BETA-3-OBSERVATION-REGISTER.md](../release/beta-3-execution/BETA-3-OBSERVATION-REGISTER.md)):
+The owner's answers to the observation session's day-0 report ([BETA-3-OBSERVATION-REGISTER.md](../history/beta-3/BETA-3-OBSERVATION-REGISTER.md)):
 
 - **Push approved** for the two documents commits `703e850` and `851d708` to `origin/beta-3`, after verifying they are a documents-only fast-forward; `main` and the tag untouched.
 - **B-123:** approved to delete exactly the three `main` cache entries 11440596935, 11440279609 and 11439734101 and to re-run only CI 46859162393's failed jobs. **No workflow YAML or cache-policy change.**
@@ -1514,7 +1514,7 @@ The owner's answers to the observation session's day-0 report ([BETA-3-OBSERVATI
 
 **The owner's acceptance (about 14:45 IST), in the owner's words:** the candidate's installer (its look and the title bar) "1 accepted"; the sounds (F-007) "2 accepted"; the motion (F-008) "3 excellent and accepted". This answers what the Phase 3 closeout named as not yet heard or seen. Nothing else is claimed as accepted by it; the Pad 7 stays substituted by `Reflux_Tablet7`.
 
-**The release word.** The owner: "GO AHEAD: RELEASE REFLUX BETA 3.", authorising, each by name, the Play review and **Publish** on Closed testing - Alpha, Amazon's upload, listing and **Live App Test submission** (tester availability), `main` fast-forwarded to `7113a04`, the annotated tag `v0.9.0-beta.3`, promotion of candidate run 46826961179 without a rebuild, the GitHub pre-release, the publication record and the production website. Done the same day: [the runbook's record](../release/beta-3-execution/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02).
+**The release word.** The owner: "GO AHEAD: RELEASE REFLUX BETA 3.", authorising, each by name, the Play review and **Publish** on Closed testing - Alpha, Amazon's upload, listing and **Live App Test submission** (tester availability), `main` fast-forwarded to `7113a04`, the annotated tag `v0.9.0-beta.3`, promotion of candidate run 46826961179 without a rebuild, the GitHub pre-release, the publication record and the production website. Done the same day: [the runbook's record](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02).
 
 **OD-12 (Play's closed test on Beta 1) was overtaken.** The console showed `90032 (0.9.0-beta.2)` live on Closed testing - Alpha, last published 2026-11-22: Beta 2 had been uploaded there by the owner, though BETA.md still said "upload pending". Beta 3 (90033) replaced it on the same track.
 
@@ -1578,7 +1578,7 @@ Nothing else comes from the old feature list with them.
 
 ## 2026-11-30 — Beta 3 Phase 1: what the independent review changed
 
-The review ([report](../release/beta-3-execution/PHASE-1-INDEPENDENT-REVIEW.md), [answers](../release/beta-3-execution/PHASE-1-REVIEW-DISPOSITION.md)) found B2-004's fix unsound in two places. Decided in the code:
+The review ([report](../history/beta-3/PHASE-1-INDEPENDENT-REVIEW.md), [answers](../history/beta-3/PHASE-1-REVIEW-DISPOSITION.md)) found B2-004's fix unsound in two places. Decided in the code:
 
 - An answer about watch state is as old as its question (WATCH_STATE.md). Compared by this device's own moments, so no schema is needed; a source's dates still decide where both sides changed.
 - The request before Play runs in a scope of its own. Android's HTTP is blocking; making it cancellable would have touched every source.
