@@ -50,7 +50,7 @@ Windows: a Skia crash after a Direct3D failure; one occurrence. The mechanism re
 | C. Upstream report | File [the draft](B-061-UPSTREAM-REPORT-DRAFT.md) with JetBrains | The developer's approval (an external communication) | A fix lands only in a future Skiko |
 | D. Avoid Direct3D on Windows | `skiko.renderApi=OPENGL` (or software) for the packaged app | A build; a performance and video measurement on the developer's PC and at 150–200 % | Removes the path; may cost smoothness or change video behaviour |
 
-The 2026-12-02 proposal was B and C for RC 1 with A in the release notes, and D only if B captures a recurrence or a measurement shows no cost. **Decision** (supersedes OD-16's wording).
+**Recommendation, not a decision:** B as its own change in RC 1 with A in the release notes; C once the developer approves filing it; D only if B captures a recurrence or a measurement shows no cost. The evidence behind it is in [RC 1, "Release-gate questions"](README.md#b-061). On 2026-12-02 the developer declined B for Beta 3 ("not to be implemented now") and kept it as a candidate for a future authorised build; building it in RC 1 needs the developer's approval. **Decision** (the developer's; supersedes OD-16's wording).
 
 ## Dependencies
 
