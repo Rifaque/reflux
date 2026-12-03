@@ -201,3 +201,11 @@ test('a roadmap stage waits for its record, and the one before it is then releas
   assert.equal(after.find((s) => s.id === 'beta-2').status, 'done')
   for (const stages of [before, after]) assert.equal(stages.filter((s) => s.status === 'current').length, 1)
 })
+test('the public roadmap shows no issue IDs, nothing ahead released, and the stages in order', () => {
+  const stages = stagesFor([{ version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }])
+  const text = stages.flatMap((s) => [s.version, s.theme, s.summary, s.summaryDone ?? '', ...s.items]).join('\n')
+  assert.doesNotMatch(text, /\b(?:B2?|F|OD|CACHY)-P?\d+\b/, 'an internal issue or decision ID')
+  assert.deepEqual(stages.slice(stages.findIndex((s) => s.id === 'rc-1')).map((s) => s.id), ['rc-1', 'v1-0', 'v1-1', 'v1-2', 'v1-3', 'v1-4', 'v1-5', 'v2-0'])
+  for (const s of stages.slice(stages.findIndex((s) => s.id === 'rc-1'))) assert.notEqual(s.status, 'done', s.id)
+  for (const s of stages) assert.ok(s.items.length >= 3 && s.items.length <= 5, `${s.id}: three to five items`)
+})

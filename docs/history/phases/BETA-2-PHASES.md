@@ -157,7 +157,7 @@ Closure (2026-11-20): the Linux VM, the Google TV emulator and the Phone 2a walk
 
 *State (2026-11-20): **accepted and formally closed by the owner**; see [Phase 3 closure](#phase-3-closure-2026-11-20-accepted-and-formally-closed-by-the-owner) below. Before the closure:* The owner's Phase 3 work order of 2026-11-20 set the executed scope:
 - **In scope:** B-016, B-017, a bug sweep (B-042 included), B-030, B-029, F-P3, B-014, B-028, F-P4, F-003 (conditional on feasibility), B-041, B-022, F-004.
-- **Out of scope as V1.1 candidates:** B-027, B-038, B-040 (researched only: [V1.1-LIBRARY-RESEARCH.md](../../product/V1.1-LIBRARY-RESEARCH.md)).
+- **Out of scope as V1.1 candidates:** B-027, B-038, B-040 (researched only: [V1.1-LIBRARY-RESEARCH.md](../../roadmap/research/V1.1-LIBRARY-RESEARCH.md)).
 
 Evidence: the tracker's [phase overview](../../BETA-BUG-TRACKER.md#phase-overview) and VERIFICATION.md, "Phase 3". Against the exit criteria:
 - **Media-experience features:** implemented and reviewed: Trickplay, the stick, Quick View, the hero, Atmosphere, the keyboard.

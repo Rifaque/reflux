@@ -1395,6 +1395,21 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-04 — RC 1 in two parts, V1.4 and V1.5 themes, and the roadmap under docs/roadmap
+
+**Decided by the developer (2026-12-04).**
+
+- **RC 1 has two parts**, workstreams of one release candidate, not separate versions ([RC 1](../roadmap/releases/rc-1/README.md)):
+  - **Part 1, bug and finding consolidation:** reconcile the tracker, B2-001 to B2-019, audits and earlier fixes against the current code; produce dispositions on evidence and the V1.0 blocker list. The developer adds smaller findings when Part 1 begins; they are not recorded before then.
+  - **Part 2, UX, Linux installer and quality of life:** settings and profile structure, the player's menus and an episode browser, the search keyboard's placement (by prototype comparison), the Windows installer audit, the Ubuntu `.deb`, a full UI walk on every form factor, and automated UI coverage.
+  - **No Part 3** is planned; RC 1 is extended only by a further explicit decision.
+- **This narrows the RC 1 proposal's feature freeze** (2026-12-02): Part 2 reworks existing screens. Capabilities placed in V1.1 and later stay out. Whether a fix-only freeze applies after Part 2, before the candidate, is open.
+- **The Ubuntu `.deb` is RC 1 Part 2's.** This records the change the 2026-12-02 entry anticipated: the M11 scope's "distribution packages are V1.x" no longer applies to the `.deb`. The tarball stays supported; Flatpak stays a V1.3 evaluation.
+- **V1.4, personalisation and power-user customisation,** is a new release theme; customisable Home sections are assigned to it. **V1.5, the household,** keeps its theme; both directions are approved, their items candidates until scoped.
+- **Research candidates with no release:** controller remapping (F-005, no longer suggested for V1.5), video-synchronised haptics (F-003, still deferred), whether controller rumble is worth keeping, automatic intro detection (separate from refining chapter-based skips), server-assisted playback negotiation beyond Jellyfin's. None is placed without a later decision.
+- **Corrections of fact in the roadmap:** the collapsible sidebar (F-P1) is implemented and leaves V1.1; collections have an engine but no screen; Smart Search already filters, the Movies and Shows grids do not.
+- **Documentation:** each release's plan is under `docs/roadmap/releases/` and research under `docs/roadmap/research/`; [ROADMAP.md](../ROADMAP.md) stays the entry point and the one statement of status. `docs/release/rc-1/` and `docs/product/V1.1-LIBRARY-RESEARCH.md` were moved there with `git mv`. The public roadmap gains the release candidate and 1.4 as stages.
+
 ## 2026-12-02 — Beta 3 qualified for beta distribution; the milestone closed; RC 1 planning
 
 **Decided by the developer (2026-12-02).** **Beta 3 is QUALIFIED FOR BETA DISTRIBUTION; the Beta 3 milestone is complete.** Record: [BETA-3-QUALIFICATION-DECISION.md](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md).
@@ -1417,7 +1432,7 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
   - B-061 stays an investigation, its mechanism a hypothesis, the upstream report unsent;
   - BETA.md's exit to 1.0 and the V1.0 criteria are not weakened; they are judged at RC 1 and 1.0.
 - **Not authorised:** a stable release, 1.0, Beta 4 or RC 1's implementation.
-- **RC 1:** planning only ([RC-1-PLAN.md](../release/rc-1/RC-1-PLAN.md)).
+- **RC 1:** planning only ([RC-1-PLAN.md](../roadmap/releases/rc-1/README.md)).
   - The developer requires a proper Linux installation on Ubuntu for RC 1: a native package with menu and dock integration and clean uninstall. This moves the earlier "distribution packages are V1.x" (the M11 scope, below) into RC 1 once RC 1 is authorised.
   - The plan recommends a `.deb` built by jpackage. Its decisions are listed there.
   - Implementation begins only on the developer's word.
@@ -1442,7 +1457,7 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
   - Release integrity, CI and the absence of a known critical defect hold.
   - Physical, store-delivered and tester evidence does not exist yet.
   - This is the final audit's "FAIL (exit not yet justified)" in the new vocabulary, not a new finding.
-- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../release/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
+- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../roadmap/releases/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
 
 ## 2026-12-02 — Beta 3 qualification: the owner's standing operating mandate
 

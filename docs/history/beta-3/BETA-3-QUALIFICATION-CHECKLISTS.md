@@ -2,7 +2,7 @@
 
 # Beta 3 qualification: announcement, device checklists, acceptance evidence, store readiness
 
-**Beta 3 is qualified for beta distribution (the developer, 2026-12-02; [the decision](BETA-3-QUALIFICATION-DECISION.md)).** The device checklists below are **optional follow-up confidence work**, not conditions of the Beta 3 milestone. RC 1's proposed mandatory checks are in [RC-1-PLAN.md](../../release/rc-1/RC-1-PLAN.md), section 6.
+**Beta 3 is qualified for beta distribution (the developer, 2026-12-02; [the decision](BETA-3-QUALIFICATION-DECISION.md)).** The device checklists below are **optional follow-up confidence work**, not conditions of the Beta 3 milestone. RC 1's proposed mandatory checks are in [RC-1-PLAN.md](../../roadmap/releases/rc-1/README.md), section 6.
 
 Prepared 2026-12-02 on the owner's instructions (DECISIONS.md, "Beta 3 observation: the owner's decisions after the statistics reading"). **Nothing here has been sent, installed, invited, applied for or published.** Each step that touches a tester, a device or a store console needs the owner's yes for that step. Results go to [BETA-3-OBSERVATION-REGISTER.md](BETA-3-OBSERVATION-REGISTER.md) and [VERIFICATION.md](../../verification/VERIFICATION.md), each with its environment.
 

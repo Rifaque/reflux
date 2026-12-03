@@ -1,0 +1,146 @@
+# RC 1, Part 2: UX, Linux installer and quality of life
+
+**Status: planned, not started.** Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
+
+## Purpose
+
+Refine the experience Reflux already has so that it holds up on every form factor before 1.0: the settings and profile structure, the player's menus, episode browsing, the search keyboard, both desktop installers, a walk of every screen, and automated coverage of what the walk establishes. Part 2 improves existing functionality; it does not add the capabilities planned for V1.1 and later.
+
+## Scope summary
+
+| Section | What | Kind of work |
+| --- | --- | --- |
+| [A](#a-settings-and-profile-experience) | Settings and profile experience | Restructure and navigation fixes |
+| [B](#b-player-ux) | Player menus, episode browser, speed, chapter skips | Redesign of existing menus |
+| [C](#c-search-keyboard) | Keyboard placement on Search | Prototype and compare, then decide |
+| [D](#d-windows-installer) | Windows installer | Audit; fix only substantiated shortcomings |
+| [E](#e-linux-installer-ubuntu-deb) | Ubuntu `.deb` | Implement and qualify |
+| [F](#f-full-ui-and-ux-qualification) | Every screen and state, every form factor | Walkthrough and findings |
+| [G](#g-automated-ui-testing) | UI tests for screens and interaction contracts | Tests |
+
+Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRACKER.md) with the next free ID, as Part 1's ledger.
+
+## A. Settings and profile experience
+
+**Today (read from the code, 2026-12-04).**
+- `Settings` is one global destination (`Destination.Settings` in `ui/.../state/Navigator.kt`) that mixes the device's settings (online lookups, Media Atmosphere, haptics, sounds) with the active profile's (its name, PIN, clearing its history).
+- On a phone, the utility area is one profile entry that opens `Profiles`, which leads to Downloads, Sources and Settings ([NAVIGATION.md](../../../product/NAVIGATION.md), section 3).
+- Downloads, Sources and Settings are **sections**, and the back stack's rule is "from a section other than Home, Back returns to Home" ([NAVIGATION.md](../../../product/NAVIGATION.md), section 2). Opened from Profile on a phone, Back from them therefore goes to Home, not Profile: the behaviour the developer reported is what the current specification produces.
+
+**Work.**
+1. Separate profile settings (name, PIN, avatar, history, subtitle and playback preferences that are already per profile) from device and application settings (network lookups, sounds, haptics, rumble, statistics, storage, About), with one clear entry for each.
+2. Remove duplicated entry points and controls where the same setting is reachable twice; keep one home for each.
+3. Review the Profile screen's utility navigation on phones, tablets, desktops and televisions.
+4. Fix nested navigation: Profile → Sources and Profile → Settings on a phone return to Profile on Back. This changes NAVIGATION.md's back-stack rule for pages opened from the utility area; the specification changes with the code.
+5. Check Back, focus return and scroll position for every nested path, by touch, pointer, keyboard, controller and remote.
+
+**Out of scope.** Per-profile source and download visibility and guest mode ([V1.5](../V1.5.md)); customisable Home ([V1.4](../V1.4.md)).
+
+**Specification.** [NAVIGATION.md](../../../product/NAVIGATION.md) (structure and Back); the settings' defaults are acceptance criteria in [CLAUDE.md](../../../../CLAUDE.md) and do not change.
+
+**Exit.** The new structure is written into NAVIGATION.md; every nested path's Back is covered by a UI test (section G); walked on a phone, a tablet, the desktop and a television layout.
+
+## B. Player UX
+
+**Today (read from the code, 2026-12-04).**
+- The player's lists are Episodes, Chapters, Audio, Subtitles, Info and Speed (`PlayerMenu` in `ui/.../state/PlaybackSession.kt`). `PlayerControls.kt` chooses which appear inline: on a phone only some lists are buttons, the rest are tabs behind one list; Info is never a button and is reached from the tabs of any list.
+- **Info** lists the playback report (the plan, delivery, tracks) to every user.
+- **Episodes** lists only the neighbours: the previous and the next episode (`neighbours()`), with Previous and Next also as bar buttons.
+- **Chapter-based skipping** exists: chapters named as intro, recap or credits become "Skip intro", "Skip recap" and "Skip credits" (`SkipSegment` in `core/.../playback/PlayerExtras.kt`, tested by `SkipSegmentsTest`). Nothing detects an intro without a chapter.
+
+**Work.**
+1. **Phone options menu:** review the information architecture of the inline buttons and the tabbed lists; fewer, clearer entries.
+2. **Info:** remove it from the ordinary user's lists, and keep the technical playback information reachable deliberately (an advanced shortcut, a diagnostics setting, or the support report). The playback report itself, and what it explains, is unchanged ([PLAYBACK.md](../../../product/PLAYBACK.md)).
+3. **Episode browser:** a scrollable list of the season's episodes (and a way to change season) with the current one marked, instead of Previous/Next only. Next-episode and autoplay behaviour stay as [WATCH_STATE.md](../../../product/WATCH_STATE.md) specifies.
+4. **Tablets:** video settings must be discoverable. Today the subtitles button opens a sheet that also holds episodes, speed and info; review that grouping and its labelling.
+5. **Phone speed selector:** redesign it to use the screen's space (a compact choice, not a long list).
+6. **All video settings and menus** reviewed per form factor (phone portrait and landscape, tablet, desktop, television), by every input.
+7. **Chapter skips:** audit when the button appears and how long it stays, its focus and remote behaviour, chapter names it misses, and the end-of-episode interplay with credits and next episode. Automatic intro detection is **not** part of this ([CANDIDATES.md](../../research/CANDIDATES.md)).
+
+**Out of scope.** New playback capabilities ([V1.2](../V1.2.md)); subtitle styling; picture controls.
+
+**Specification.** [PLAYBACK.md](../../../product/PLAYBACK.md) (the player, sections on chrome and lists), [history/milestones/M10-PLAYER-SPEC.md](../../../history/milestones/M10-PLAYER-SPEC.md) (the chrome model, as cited by the code), [INPUT_MODEL.md](../../../product/INPUT_MODEL.md) (buttons and hints). The documents change with the code.
+
+**Exit.** The new menu structure documented; the episode browser and speed selector built and tested; Info reachable only by the chosen advanced route; walked on phone, tablet, desktop and television.
+
+## C. Search keyboard
+
+**Today.** The Reflux keyboard is docked at the foot of the window, as console and television keyboards are. A dropdown under the field was considered and not taken: on Search it would cover the first results, and lower fields (sign-in) would leave it no room ([INPUT_MODEL.md](../../../product/INPUT_MODEL.md), "Text entry by input"; DECISIONS.md, 2026-11-24).
+
+**Work.** Prototype the alternative (the keyboard directly below the search field) beside the current one and compare them on: how many results and suggestions stay visible; focus movement between field, keyboard and results; controller and remote navigation; typing speed; large text; phone, tablet, desktop and television windows; the sign-in and PIN fields. The comparison and its evidence are written down before anything changes.
+
+**Decision.** Which placement, per form factor if they differ. The bottom-docked rationale stands until the comparison shows otherwise; nothing is replaced on preference alone.
+
+**Exit.** The comparison recorded; the developer's decision in DECISIONS.md; INPUT_MODEL.md updated if the placement changes.
+
+## D. Windows installer
+
+**Today.** An Inno Setup installer since Beta 3: per user, no administrator, update in place, downgrade refused, uninstall keeps the library ([RELEASE.md](../../../release/RELEASE.md#the-windows-installer)). Tested at Beta 3: fresh install, update, downgrade, cancel and kill midway, a locked file, a running Reflux, refused folders, uninstall ([PHASE-4-REPORT.md](../../../history/beta-3/PHASE-4-REPORT.md)); the compiler is pinned and self-tested (`tools/release/test_inno_setup.py`). The developer accepted the installer on 2026-12-02.
+
+**Work.** A lifecycle and quality audit: install, upgrade from Beta 3, repair by reinstall, uninstall, silent switches and exit codes, scaling at 150–200 %, accessibility and high contrast, what remains after uninstall, SmartScreen's presentation. Compare with what Beta 3 tested and what was explored then. Fix only shortcomings the audit substantiates.
+
+**Out of scope.** A rewrite or a different installer technology without a demonstrated need; code signing (G-WIN is a separate decision).
+
+**Exit.** The audit recorded in VERIFICATION.md with its environment; each substantiated shortcoming filed and fixed or dispositioned.
+
+## E. Linux installer (Ubuntu `.deb`)
+
+**What exists (read from the build, 2026-12-02).**
+- `desktop/app/build.gradle.kts`: Compose Multiplatform's `nativeDistributions` builds a jpackage application image with its own Eclipse Temurin 21 runtime; `linux { packageName = "reflux"; iconFile = reflux.png }`. No installer format is enabled; `packageDesktopArchive` tars the image into `reflux-<version>-linux-x64.tar.gz`.
+- The release workflow's "Linux archive" job builds it on `ubuntu-24.04`, writes `SHA256SUMS`, and attests it.
+- **libmpv is not bundled:** Reflux loads the distribution's `libmpv2` through JNA and says what to install when it is missing (`LinuxPlaybackSetup`).
+- **Identity:** the X11 window class `reflux` (`LinuxWindowClass.kt`); a desktop entry `reflux.desktop` with `StartupWMClass=reflux`, which docks need to match the window to its icon (B2-011, CACHY-001).
+- **Self-registration:** a packaged Reflux writes `~/.local/share/applications/reflux.desktop` at every start (`LinuxDesktopEntry.kt`, tested by `LinuxDesktopEntryTest`). The tarball also ships `bin/install-desktop-entry`.
+
+**Format choice.** A `.deb` built by jpackage in the existing Linux job, beside the tarball, which stays supported. Flatpak, AppImage and Snap were compared in the 2026-12-02 proposal (Git history of this folder) and not chosen for RC 1: Flatpak is V1.3's evaluation; AppImage is not an installation; Snap adds a store and confinement with no advantage on Ubuntu. This section does not grow into a Flatpak project.
+
+**Requirements.**
+1. **Identity:** package `reflux`, version from `reflux.linuxVersion` in Debian syntax (`0.9.0~rc.1`, so that 1.0.0 sorts above it); maintainer `RSX Develops`, section `video`, GPL-3.0-or-later, the description.
+2. **Desktop entry:** jpackage's generated entry lacks `StartupWMClass`, so it is replaced through the resource directory with the same contents `install-desktop-entry` writes (`Name=Reflux`, `StartupWMClass=reflux`, categories, keywords, `Exec=/opt/reflux/bin/Reflux`); the icon at hicolor sizes, so the dock and App Center show Reflux's icon.
+3. **No duplicate per-user entry:** `LinuxDesktopEntry` must not write `~/.local/share/applications/reflux.desktop` when Reflux runs from the package (it would shadow the system entry and survive `apt remove` as a broken launcher). The smallest change: skip self-registration when the launcher is not in a user-writable folder, or when a package marker is present. Product code.
+4. **libmpv:** `Depends: libmpv2`, through a custom `control` template in jpackage's resource directory (jpackage derives dependencies only from the bundled runtime; **to be confirmed**). **Decision:** the supported Ubuntu versions: 24.04 and later proposed; 22.04 has no `libmpv2` and keeps the tarball's documented path.
+5. **Clean install and removal:** nothing written outside `/opt/reflux`, `/usr/share/applications`, the icon theme and the package database; `apt remove` and `purge` leave the user's data folder (as the Windows uninstaller does); menu caches refreshed by the maintainer scripts.
+6. **Upgrade:** a newer `.deb` replaces the old one in place and keeps the data folder; the tarball-to-package path is documented.
+7. **Release chain:** the `.deb` is a new release asset (`SHA256SUMS`, `manifest.json`, provenance, `release.py verify`); the download page offers it for Ubuntu, the tarball for other distributions; unsigned, with integrity from checksum and attestation. **Changes to `release.yml` and `release.py` are workflow and release configuration: each needs the developer's approval.**
+8. **Package integrity:** `dpkg-deb` and `lintian` read without errors that matter; file list and permissions checked.
+9. **Verification:** containers (Ubuntu 24.04 and 26.04, Debian 12: install, start, remove, purge, upgrade over the previous `.deb`); the Ubuntu VM (menu, dock icon and name, launch, uninstall); **the developer's Ubuntu laptop** (the physical check the tarball never had).
+
+**Decisions.** Supported Ubuntu versions; `.rpm` yes or no.
+
+**Exit.** RC 1's exit criterion 5 ([README.md](README.md#exit-criteria)).
+
+## F. Full UI and UX qualification
+
+**Work.** Walk every screen and important state on each form factor: Home, Movies, Shows, Search, Details (film, show, season, episode), Quick View, Identify, Downloads and the offline sheet, Sources and a source's own library, Profiles and the PIN pad, Settings, About, the player (full, mini-player, picture-in-picture), first run. For each: loading, empty, error, offline source, confirmation, modal and long-text states. Layouts: phone portrait and landscape, tablet (rail and sidebar widths), desktop window sizes, television. Inputs where they apply: touch, mouse, keyboard, controller, remote.
+
+Look for small inconsistencies, broken layouts, focus problems, navigation and Back issues, spacing, truncation, and controls that mislead. Each finding is filed with its reproduction, environment and evidence (a capture of Reflux's own window only, per the testing rules).
+
+**Environments.** Physical where the developer's devices are available; emulators and the VM otherwise, recorded as such. Automated tests do not replace this walk.
+
+**Exit.** Every screen walked on every form factor and recorded; every finding filed and dispositioned.
+
+## G. Automated UI testing
+
+**Today.** About 60 Compose UI test classes in `ui/src/jvmTest` (focus, navigation, layout per form factor, the keyboard, the player's chrome, profiles, sidebar collapse, accessibility, interaction contract); desktop window tests (`-Preflux.windowTests=true`); on-device walks in `android/app/src/androidTest` run with `am instrument` against the debug build. CI runs the UI tests in shards.
+
+**Work.**
+1. Map existing coverage per screen and state before adding anything.
+2. Add tests where the map shows gaps: each screen renders in each form factor; nested navigation and Back (section A); focus entry and return; input by touch, pointer, keyboard, controller and remote; responsive layouts at the form factors' boundaries; loading, empty and error states; the new player menus and episode browser (section B).
+3. Tests assert what a user sees or can do (semantics, focus, visible text, navigation results), not implementation details.
+4. Deterministic and within the existing CI architecture and shards; known intermittents are not weakened.
+
+**Distinction.** Automated coverage is recorded separately from physical qualification; neither stands in for the other.
+
+**Exit.** The coverage map written; the gaps it lists covered or dispositioned; CI green.
+
+## Dependencies
+
+Part 1's blocker list; the developer's devices for section F's physical walks and section E's laptop check; approval of workflow and release-tool changes for section E.
+
+## Open decisions
+
+Section C's placement; section E's Ubuntu versions and `.rpm`; whether Info's advanced route is a shortcut, a setting or the support report (section B); any finding the walk raises that changes a documented decision.
+
+## Related documents
+
+[README.md](README.md) (RC 1) · [PART-1.md](PART-1.md) · [NAVIGATION.md](../../../product/NAVIGATION.md) · [PLAYBACK.md](../../../product/PLAYBACK.md) · [INPUT_MODEL.md](../../../product/INPUT_MODEL.md) · [DESIGN.md](../../../product/DESIGN.md) · [RELEASE.md](../../../release/RELEASE.md) · [LINUX-PLAYBACK-ACCEPTANCE.md](../../../verification/LINUX-PLAYBACK-ACCEPTANCE.md)

@@ -26,9 +26,9 @@ The repository documentation is the product and architecture specification. Keep
 
 Where things are recorded:
 
-- `docs/ROADMAP.md`: where Reflux is (the one statement of product status), the V1.0 criteria, and the versions after 1.0 (V1.1 to V2.0).
+- `docs/ROADMAP.md`: where Reflux is (the one statement of product status), the release sequence from RC 1 to V2.0, and links to each release's plan.
 - `docs/release/BETA.md`: the beta programme: builds, scope, gates, known issues, beta operations. `docs/release/BETA-NOTES.md`: what testers read.
-- `docs/release/rc-1/RC-1-PLAN.md`: the release candidate's proposed scope and decision points (a plan, not an implementation).
+- `docs/roadmap/`: each release's plan (`releases/`: RC 1 in two parts, the V1.0 criteria, V1.1 to V2.0) and research (`research/`, including the unassigned candidates). Plans, not implementations; its README is the index.
 - `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence, including the index of the personal issues B2-001 to B2-019.
 - `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result. Verification logs do not go in the roadmap.
 - `docs/release/RELEASE.md`: the release process, the platform matrix, and the release checklists.

@@ -1,7 +1,7 @@
 // The public roadmap: docs/ROADMAP.md simplified for people using Reflux ("Public roadmap source"). It is changed in the
 // same commit as that file. Rules: nothing is shown as done before it is in a downloadable build; no date is promised;
-// later stages are marked as plans or exploration, never as commitments; F-003 (video haptics) is not shown until the
-// owner has reviewed its research.
+// later stages are marked as plans or exploration, never as commitments; no issue ID, audit finding or research
+// candidate is shown; F-003 (video haptics) is not shown until the developer has reviewed its research.
 
 import { releasedIn } from '../scripts/release-lib.mjs'
 
@@ -74,6 +74,20 @@ const ALL = [
     ],
   },
   {
+    id: 'rc-1',
+    version: 'RC 1',
+    theme: 'Ready for 1.0',
+    status: 'planned',
+    summary: 'The release candidate, in two parts: settle every known issue, then polish the experience on every screen.',
+    items: [
+      'Every known issue checked again and settled',
+      'Clearer settings and profiles, and Back that returns where you came from',
+      'A player menu that is easier to use, with a list of every episode',
+      'A proper installer for Ubuntu, beside the Linux download',
+      'Every screen walked on phones, tablets, desktops and TVs',
+    ],
+  },
+  {
     id: 'v1-0',
     version: '1.0',
     theme: 'Stable',
@@ -95,7 +109,7 @@ const ALL = [
     items: [
       'Your server’s own libraries, beside Movies and Shows',
       'Sorting and filters: year, genre, watched, 4K and more',
-      'A sidebar that folds away',
+      'Collections to browse and arrange',
       'More varied, more personal rows on Home',
     ],
   },
@@ -121,21 +135,35 @@ const ALL = [
     items: [
       'Emby and DLNA sources',
       'Plex Home users',
-      'Linux packages, shaped by what beta testers need',
+      'A look at Flatpak for Linux beyond Ubuntu',
       'A check for new versions on desktop',
+      'Open a video file straight in Reflux',
+    ],
+  },
+  {
+    id: 'v1-4',
+    version: '1.4',
+    theme: 'Make it yours',
+    status: 'planned',
+    summary: 'Arrange Reflux the way you like it, while it stays great with nothing changed.',
+    items: [
+      'Home rows you can reorder, hide and choose',
+      'A Home of its own for each profile',
+      'How your library and artwork look, your choice',
+      'Keyboard shortcuts and playback preferences for people who want more control',
     ],
   },
   {
     id: 'v1-5',
     version: '1.5',
     theme: 'The household',
-    status: 'exploring',
-    summary: 'Reflux shared by everyone at home, set up the way each person likes.',
+    status: 'planned',
+    summary: 'Reflux shared by everyone at home, each person with their own.',
     items: [
       'A guest mode that leaves no trace',
-      'What each profile sees, chosen per profile',
-      'Controller buttons you can remap',
-      'A mini-player on the TV',
+      'Which sources and downloads each profile sees',
+      'Quicker profile switching, with PINs and privacy improved',
+      'Parental controls, once we know what can honestly be promised',
     ],
   },
   {
