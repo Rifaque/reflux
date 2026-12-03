@@ -1395,6 +1395,16 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-04 — RC 1's fix-only freeze, V1.5 exploring, the TV mini-player, and the player's Info
+
+**Decided by the developer (2026-12-04).** These settle questions the entry below left open.
+
+- **RC 1's scope lifecycle** ([RC 1](../roadmap/releases/rc-1/README.md#scope-lifecycle-and-the-fix-only-freeze)). Before and during Part 1: consolidation, evidence and approved corrections. During Part 2: its approved UX, installer, quality-of-life and testing scope. **After Part 2 is complete, a fix-only freeze** until the candidate is cut: no new features, UX redesigns or scope expansion; only bug fixes, regressions, stability work and release-blocking corrections; any exception by the developer's explicit approval. Cutting the candidate still depends on RC 1's exit criteria and acceptance. This replaces the 2026-12-02 proposal's feature freeze.
+- **The TV mini-player is an unassigned research candidate.** No release; to be reconsidered when the television experience and playback workflows are planned.
+- **V1.4 is Planned** (personalisation and power-user customisation; customisable Home sections belong to it; its other items stay candidates). **V1.5 is Exploring** (the household and profiles direction is approved; its detailed scope is not established, and none of its candidates is committed). The public roadmap shows the same.
+- **The player's Info.** The technical Info list is not an ordinary item of the player's menus. It stays reachable through a deliberate advanced shortcut or secondary route that needs no setting turned on. The support report may include or link to it but must not be the only way in. The exact route is an implementation detail of RC 1 Part 2, section B, chosen by prototype with every input.
+- **Not decided here, and still the developer's:** B-061's disposition, the supported Ubuntu versions, an `.rpm`, G-WIN, and the physical-hardware criteria at the 1.0 gate. Their evidence and recommendations (not decisions) are in [RC 1, "Release-gate questions"](../roadmap/releases/rc-1/README.md#release-gate-questions).
+
 ## 2026-12-04 — RC 1 in two parts, V1.4 and V1.5 themes, and the roadmap under docs/roadmap
 
 **Decided by the developer (2026-12-04).**

@@ -1,7 +1,8 @@
 // The public roadmap: docs/ROADMAP.md simplified for people using Reflux ("Public roadmap source"). It is changed in the
 // same commit as that file. Rules: nothing is shown as done before it is in a downloadable build; no date is promised;
 // later stages are marked as plans or exploration, never as commitments; no issue ID, audit finding or research
-// candidate is shown; F-003 (video haptics) is not shown until the developer has reviewed its research.
+// candidate is shown; F-003 (video haptics) is not shown until the developer has reviewed its research. RC 1 and 1.4 are
+// plans; 1.5 and 2.0 are directions being explored, with no item promised.
 
 import { releasedIn } from '../scripts/release-lib.mjs'
 
@@ -157,13 +158,13 @@ const ALL = [
     id: 'v1-5',
     version: '1.5',
     theme: 'The household',
-    status: 'planned',
-    summary: 'Reflux shared by everyone at home, each person with their own.',
+    status: 'exploring',
+    summary: 'Reflux shared by everyone at home, each person with their own. What it will include is still being worked out.',
     items: [
       'A guest mode that leaves no trace',
-      'Which sources and downloads each profile sees',
-      'Quicker profile switching, with PINs and privacy improved',
-      'Parental controls, once we know what can honestly be promised',
+      'Choosing which sources and downloads each profile sees',
+      'Quicker switching between profiles, with PINs respected',
+      'Whether parental controls can be offered honestly',
     ],
   },
   {

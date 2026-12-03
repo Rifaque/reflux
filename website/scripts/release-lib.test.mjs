@@ -208,4 +208,7 @@ test('the public roadmap shows no issue IDs, nothing ahead released, and the sta
   assert.deepEqual(stages.slice(stages.findIndex((s) => s.id === 'rc-1')).map((s) => s.id), ['rc-1', 'v1-0', 'v1-1', 'v1-2', 'v1-3', 'v1-4', 'v1-5', 'v2-0'])
   for (const s of stages.slice(stages.findIndex((s) => s.id === 'rc-1'))) assert.notEqual(s.status, 'done', s.id)
   for (const s of stages) assert.ok(s.items.length >= 3 && s.items.length <= 5, `${s.id}: three to five items`)
+  const status = Object.fromEntries(stages.map((s) => [s.id, s.status]))
+  assert.deepEqual([status['rc-1'], status['v1-4'], status['v1-5'], status['v2-0']], ['planned', 'planned', 'exploring', 'exploring'])
+  assert.doesNotMatch(text, /mini-player on (?:the )?TV|TV mini-player/i, 'the TV mini-player has no release')
 })

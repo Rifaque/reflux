@@ -36,7 +36,7 @@ docs/
 
 Two kinds of status are used, and kept apart.
 
-**Placement** (where an item stands in the plan), as in ROADMAP.md's tables: Completed, Current, Committed, Planned, Under consideration, Long-term vision.
+**Placement** (where an item stands in the plan), as in ROADMAP.md's tables: Completed, Current, Committed, Planned, Exploring (a direction approved, its scope not yet established), Under consideration, Long-term vision. The website shows Exploring and Long-term vision both as "Exploring".
 
 **Implementation** (what the code does today), as in the release files' "Status today":
 

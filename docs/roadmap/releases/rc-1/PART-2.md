@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Refine the experience Reflux already has so that it holds up on every form factor before 1.0: the settings and profile structure, the player's menus, episode browsing, the search keyboard, both desktop installers, a walk of every screen, and automated coverage of what the walk establishes. Part 2 improves existing functionality; it does not add the capabilities planned for V1.1 and later.
+Refine the experience Reflux already has so that it holds up on every form factor before 1.0: the settings and profile structure, the player's menus, episode browsing, the search keyboard, both desktop installers, a walk of every screen, and automated coverage of what the walk establishes. Part 2 improves existing functionality; it does not add the capabilities planned for V1.1 and later. Only the sections below are in scope; when Part 2 is complete, RC 1's [fix-only freeze](README.md#scope-lifecycle-and-the-fix-only-freeze) applies until the candidate is cut.
 
 ## Scope summary
 
@@ -50,7 +50,9 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 
 **Work.**
 1. **Phone options menu:** review the information architecture of the inline buttons and the tabbed lists; fewer, clearer entries.
-2. **Info:** remove it from the ordinary user's lists, and keep the technical playback information reachable deliberately (an advanced shortcut, a diagnostics setting, or the support report). The playback report itself, and what it explains, is unchanged ([PLAYBACK.md](../../../product/PLAYBACK.md)).
+2. **Info** (the product decision, the developer, 2026-12-04): the technical Info list is not an ordinary item of the player's lists or tabs. It stays reachable through a deliberate advanced shortcut or secondary route that **needs no setting to be turned on**. The support report already carries the most recent playback's report (`SupportReport.playback`) and may link to it, but must not be the only way in. Ordinary controls and menus stay focused on watching. The playback report itself, and what it explains, is unchanged ([PLAYBACK.md](../../../product/PLAYBACK.md)).
+   - **The exact route is an open implementation detail of this section**, settled by a prototype and its UI tests, not before. It must work with every input, including a remote, which has only the D-pad, OK, Back and Menu ([INPUT_MODEL.md](../../../product/INPUT_MODEL.md), "Controller mapping" and "Television remote").
+   - **Candidates consistent with the input model:** (1) holding the input that opens the player's lists (Y or Menu on a controller, the remote's Menu, `O` on a keyboard, a long press of the options button by touch), on the pattern B already uses for "hold to close player" (an action on release, a ring that fills while held, B-052); (2) a secondary entry at the end of the lists, behind one further step ("More", then "Playback details"), so that it is never among the first choices. A new single key or gesture with no precedent is not proposed.
 3. **Episode browser:** a scrollable list of the season's episodes (and a way to change season) with the current one marked, instead of Previous/Next only. Next-episode and autoplay behaviour stay as [WATCH_STATE.md](../../../product/WATCH_STATE.md) specifies.
 4. **Tablets:** video settings must be discoverable. Today the subtitles button opens a sheet that also holds episodes, speed and info; review that grouping and its labelling.
 5. **Phone speed selector:** redesign it to use the screen's space (a compact choice, not a long list).
@@ -61,7 +63,7 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 
 **Specification.** [PLAYBACK.md](../../../product/PLAYBACK.md) (the player, sections on chrome and lists), [history/milestones/M10-PLAYER-SPEC.md](../../../history/milestones/M10-PLAYER-SPEC.md) (the chrome model, as cited by the code), [INPUT_MODEL.md](../../../product/INPUT_MODEL.md) (buttons and hints). The documents change with the code.
 
-**Exit.** The new menu structure documented; the episode browser and speed selector built and tested; Info reachable only by the chosen advanced route; walked on phone, tablet, desktop and television.
+**Exit.** The new menu structure documented; the episode browser and speed selector built and tested; Info absent from the ordinary lists and reachable by the chosen advanced route with every input; walked on phone, tablet, desktop and television.
 
 ## C. Search keyboard
 
@@ -98,14 +100,14 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 1. **Identity:** package `reflux`, version from `reflux.linuxVersion` in Debian syntax (`0.9.0~rc.1`, so that 1.0.0 sorts above it); maintainer `RSX Develops`, section `video`, GPL-3.0-or-later, the description.
 2. **Desktop entry:** jpackage's generated entry lacks `StartupWMClass`, so it is replaced through the resource directory with the same contents `install-desktop-entry` writes (`Name=Reflux`, `StartupWMClass=reflux`, categories, keywords, `Exec=/opt/reflux/bin/Reflux`); the icon at hicolor sizes, so the dock and App Center show Reflux's icon.
 3. **No duplicate per-user entry:** `LinuxDesktopEntry` must not write `~/.local/share/applications/reflux.desktop` when Reflux runs from the package (it would shadow the system entry and survive `apt remove` as a broken launcher). The smallest change: skip self-registration when the launcher is not in a user-writable folder, or when a package marker is present. Product code.
-4. **libmpv:** `Depends: libmpv2`, through a custom `control` template in jpackage's resource directory (jpackage derives dependencies only from the bundled runtime; **to be confirmed**). **Decision:** the supported Ubuntu versions: 24.04 and later proposed; 22.04 has no `libmpv2` and keeps the tarball's documented path.
+4. **libmpv:** `Depends: libmpv2`, through a custom `control` template in jpackage's resource directory (jpackage derives dependencies only from the bundled runtime; **to be confirmed**). **Decision:** the supported Ubuntu versions. Recommended, with its evidence, in [RC 1, "Supported Ubuntu versions"](README.md#supported-ubuntu-versions): 26.04 LTS, and 24.04 LTS once a desktop session there plays through its libmpv 0.37; 22.04 has no `libmpv2` and keeps the tarball's documented path.
 5. **Clean install and removal:** nothing written outside `/opt/reflux`, `/usr/share/applications`, the icon theme and the package database; `apt remove` and `purge` leave the user's data folder (as the Windows uninstaller does); menu caches refreshed by the maintainer scripts.
 6. **Upgrade:** a newer `.deb` replaces the old one in place and keeps the data folder; the tarball-to-package path is documented.
 7. **Release chain:** the `.deb` is a new release asset (`SHA256SUMS`, `manifest.json`, provenance, `release.py verify`); the download page offers it for Ubuntu, the tarball for other distributions; unsigned, with integrity from checksum and attestation. **Changes to `release.yml` and `release.py` are workflow and release configuration: each needs the developer's approval.**
 8. **Package integrity:** `dpkg-deb` and `lintian` read without errors that matter; file list and permissions checked.
 9. **Verification:** containers (Ubuntu 24.04 and 26.04, Debian 12: install, start, remove, purge, upgrade over the previous `.deb`); the Ubuntu VM (menu, dock icon and name, launch, uninstall); **the developer's Ubuntu laptop** (the physical check the tarball never had).
 
-**Decisions.** Supported Ubuntu versions; `.rpm` yes or no.
+**Decisions.** Supported Ubuntu versions; `.rpm` in RC 1 (recommended: no; [evidence](README.md#rpm)). No `.rpm` is built unless the developer adds it.
 
 **Exit.** RC 1's exit criterion 5 ([README.md](README.md#exit-criteria)).
 
@@ -139,7 +141,7 @@ Part 1's blocker list; the developer's devices for section F's physical walks an
 
 ## Open decisions
 
-Section C's placement; section E's Ubuntu versions and `.rpm`; whether Info's advanced route is a shortcut, a setting or the support report (section B); any finding the walk raises that changes a documented decision.
+Section C's placement; section E's Ubuntu versions and `.rpm`; any finding the walk raises that changes a documented decision. **Implementation detail, not a decision to wait for:** Info's exact advanced route (section B), chosen by prototype within the decided direction.
 
 ## Related documents
 

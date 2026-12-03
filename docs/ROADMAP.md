@@ -47,6 +47,7 @@ What Reflux does today, everywhere it runs unless a platform is named (details: 
 | **Current** | Being worked on now |
 | **Committed** | Will be in that version; its scope is decided |
 | **Planned** | Placed in a version by this plan; scope and order can still change |
+| **Exploring** | A release whose direction is approved but whose scope is still being established; none of its items is committed |
 | **Under consideration** | A candidate with a placement suggested; needs research or the developer's decision before it is planned |
 | **Long-term vision** | A direction, not a plan |
 
@@ -66,18 +67,19 @@ What the code does today is described with a separate vocabulary (implemented an
 | [V1.2](roadmap/releases/V1.2.md) | Playback depth | **Planned** |
 | [V1.3](roadmap/releases/V1.3.md) | More sources, easier installs | **Planned** |
 | [V1.4](roadmap/releases/V1.4.md) | Personalisation and power-user customisation | **Planned** (direction approved; items are candidates) |
-| [V1.5](roadmap/releases/V1.5.md) | The household | **Planned** (direction approved; items are candidates) |
+| [V1.5](roadmap/releases/V1.5.md) | The household | **Exploring** (direction approved; scope to be established) |
 | [V2.0](roadmap/releases/V2.0.md) | Across your devices | **Long-term vision** |
 
 **Why this order.** 1.0 adds no features: it proves the product that exists, and RC 1 first consolidates what is known and refines what is there. V1.1 comes first after it because organising and browsing a large library is the most-asked gap (the beta's B-027, B-038, B-040) and is already researched. V1.2 deepens playback, Reflux's centre, where the remaining work needs real hardware. V1.3 widens reach (sources and installation) once the core is settled, since every new adapter multiplies the qualification matrix. V1.4 lets viewers shape Home and the library once V1.1 has given them rows and views worth arranging. V1.5 builds the household on V1.1's per-profile settings and V1.4's customisation. V2.0 is reserved for what changes the architecture: state that moves between devices, with no Reflux account.
 
 ## RC 1: the release candidate
 
-**Status:** Planned. Two parts, one candidate ([plan](roadmap/releases/rc-1/README.md)); no Part 3 is planned, and RC 1 is extended only by the developer's explicit decision.
+**Status:** Planned. Two parts, one candidate ([plan](roadmap/releases/rc-1/README.md)); no Part 3 is planned, and RC 1 is extended only by the developer's explicit decision. **Scope lifecycle:** Part 1's consolidation and approved corrections; then Part 2's approved scope only; once Part 2 is complete, a [fix-only freeze](roadmap/releases/rc-1/README.md#scope-lifecycle-and-the-fix-only-freeze) (no new features, redesigns or scope; fixes, regressions, stability and release blockers only; exceptions by the developer's explicit approval) until the candidate is cut, which still depends on RC 1's exit criteria.
 
 - **[Part 1: bug and finding consolidation](roadmap/releases/rc-1/PART-1.md).** Reconcile the tracker, the personal issues B2-001 to B2-019, audits and earlier fixes against the current code; find duplicates, regressions and unrecorded findings; dispose of each entry on evidence; produce the V1.0 blocker list; B-061's disposition. The developer will add smaller findings when Part 1 begins.
-- **[Part 2: UX, Linux installer and quality of life](roadmap/releases/rc-1/PART-2.md).** Settings and profile structure (with nested Back on phones); the player's menus, an episode browser, Info behind an advanced route, the speed selector, the chapter-skip audit; the search keyboard's placement compared by prototype; the Windows installer audit; the Ubuntu `.deb`; a walk of every screen on every form factor; automated UI coverage.
+- **[Part 2: UX, Linux installer and quality of life](roadmap/releases/rc-1/PART-2.md).** Settings and profile structure (with nested Back on phones); the player's menus, an episode browser, Info out of the ordinary menus and behind an advanced route that needs no setting, the speed selector, the chapter-skip audit; the search keyboard's placement compared by prototype; the Windows installer audit; the Ubuntu `.deb`; a walk of every screen on every form factor; automated UI coverage.
 - **Then:** `0.9.0-rc.1` through the existing release chain, the upgrade from Beta 3 kept, physical acceptance on the developer's devices.
+- **Open release-gate questions** (B-061, the supported Ubuntu versions, an `.rpm`, G-WIN, physical hardware at 1.0): evidence and recommendations, none of them decided, in [RC 1, "Release-gate questions"](roadmap/releases/rc-1/README.md#release-gate-questions).
 
 ## V1.0: stable
 
@@ -115,9 +117,9 @@ Customisable Home sections (reorder, hide, configure rows), assigned here; profi
 
 ## V1.5: the household
 
-**Status:** Planned (direction approved by the developer, 2026-12-04; items are candidates). **Confidence:** low to medium. **Plan:** [V1.5.md](roadmap/releases/V1.5.md).
+**Status:** Exploring (the developer, 2026-12-04: the direction is approved, the detailed scope is still to be established). **Confidence:** low to medium. **Plan:** [V1.5.md](roadmap/releases/V1.5.md).
 
-Guest mode; per-profile source and download visibility; profile-specific playback and interface preferences; a profile-specific Home (after V1.4); better profile switching; PIN and privacy improvements; parental controls research; the shared-device experience. Controller remapping is not placed here.
+Candidates, none committed: guest mode; per-profile source and download visibility; profile-specific playback and interface preferences; a profile-specific Home (after V1.4); better profile switching; PIN and privacy improvements; parental controls research; the shared-device experience. Controller remapping is not placed here.
 
 ## V2.0: Reflux across your devices
 
@@ -127,7 +129,7 @@ Encrypted profile export and import; local-network transfer; watch-state and pre
 
 ## Research candidates
 
-Unassigned, each needing research and the developer's decision before any placement ([CANDIDATES.md](roadmap/research/CANDIDATES.md)): controller remapping (F-005); video-synchronised haptics (F-003, deferred by the developer on 2026-11-20 and not on the public roadmap until its research is reviewed); whether controller rumble adds enough to keep; automatic intro detection (separate from refining chapter-based skips); server-assisted playback negotiation; a TV mini-player; further source protocols.
+Unassigned, each needing research and the developer's decision before any placement ([CANDIDATES.md](roadmap/research/CANDIDATES.md)): controller remapping (F-005); video-synchronised haptics (F-003, deferred by the developer on 2026-11-20 and not on the public roadmap until its research is reviewed); whether controller rumble adds enough to keep; automatic intro detection (separate from refining chapter-based skips); server-assisted playback negotiation; a TV mini-player (unassigned by the developer's decision, to be reconsidered when the television experience and playback workflows are planned); further source protocols.
 
 **Reflux Pro:** nothing is decided; 1.0 is free (GPL) and supported by donations, and nothing is ever taken from V1.
 
@@ -141,4 +143,4 @@ Read to check placement, not to copy feature lists. Current Jellyfin and Plex cl
 
 ## Public roadmap source
 
-The website's roadmap (`website/src/roadmap.js`) is this plan, simplified. It shows each stage's theme, status, and three to five plain-language items; it never shows an item as released before it is in a downloadable build, never shows issue IDs, audit findings or research candidates as promises, never shows F-003, shows V1.4 and V1.5 as plans whose details can change, and marks V2.0 as exploration. RC 1 appears as one stage whose items cover both parts in plain words. When this file changes, that file changes in the same commit.
+The website's roadmap (`website/src/roadmap.js`) is this plan, simplified. It shows each stage's theme, status, and three to five plain-language items; it never shows an item as released before it is in a downloadable build, never shows issue IDs, audit findings or research candidates as promises, never shows F-003, shows RC 1 and V1.4 as plans whose details can change, and marks V1.5 and V2.0 as exploration (on the site, "Exploring" stands for both Exploring and Long-term vision). RC 1 appears as one stage whose items cover both parts in plain words. When this file changes, that file changes in the same commit.
