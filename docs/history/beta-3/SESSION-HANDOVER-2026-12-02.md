@@ -2,7 +2,7 @@
 
 # Session handover: Beta 3 released and audited (2026-12-02)
 
-**Status since this handover (2026-12-02):** Beta 3 is qualified for beta distribution and its milestone complete, on the developer's decision ([BETA-3-QUALIFICATION-DECISION.md](BETA-3-QUALIFICATION-DECISION.md)); the testing window below is no longer a condition. RC 1 is in planning only ([RC-1-PLAN.md](../../release/rc-1/RC-1-PLAN.md)). Where this handover differs, those documents win.
+**Status since this handover (2026-12-02):** Beta 3 is qualified for beta distribution and its milestone complete, on the developer's decision ([BETA-3-QUALIFICATION-DECISION.md](BETA-3-QUALIFICATION-DECISION.md)); the testing window below is no longer a condition. RC 1 is in planning only ([RC-1-PLAN.md](../../roadmap/releases/rc-1/README.md)). Where this handover differs, those documents win.
 
 For a completely fresh session. Nothing here needs the earlier chat. The audit this rests on: [BETA-3-FINAL-AUDIT-2026-12-02.md](BETA-3-FINAL-AUDIT-2026-12-02.md). Where a fact has a more authoritative home, that home is linked and wins.
 

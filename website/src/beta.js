@@ -14,7 +14,7 @@ export const TIMELINE = [
   ['17 November', 'The beta opens', 'Reflux 0.9.0-beta.1 for testers on Android, Fire TV, Windows, and Linux.', true],
   ['21 November', 'Beta 2', 'Reflux 0.9.0-beta.2: scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true],
   ...(beta3Out ? [['Now', 'Beta 3', 'What testers found, fixed: a steadier player on Linux, servers noticed sooner, and easier installs.', true]] : []),
-  ['Then', 'The release candidate', 'Fixes for what testers find, checked on more real TVs, phones, and controllers.'],
+  ['Then', 'The release candidate', 'Every known issue settled, every screen polished, an installer for Ubuntu, and checks on more real TVs, phones, and controllers.'],
   ['When it is ready', 'Reflux 1.0', 'Published on every platform once the 1.0 criteria hold and Google and Amazon have approved it.'],
 ]
 

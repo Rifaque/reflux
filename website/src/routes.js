@@ -13,7 +13,7 @@ export const routes = [
   { path: '/testing', title: 'The Reflux beta', description: 'Join the Reflux beta (17 November to 15 December 2026): how to install it on each platform, known issues, reporting a problem, and the 1.0 plan.' },
   { path: '/docs', title: 'Documentation', description: 'How to install Reflux on Windows, Linux, Android, Android TV, and Fire TV, add your sources, and get the most from playback.' },
   ...DOC_PAGES.map((p) => ({ path: p.path, title: p.title, description: p.summary })),
-  { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: what is released, the beta in progress, 1.0, and the plans for 1.1, 1.2, 1.3, 1.5, and 2.0.' },
+  { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: what is released, the beta in progress, the release candidate, 1.0, and the plans for 1.1 to 1.5 and 2.0.' },
   { path: '/releases', title: 'Releases', description: 'What changes in Reflux, version by version, from its changelog.' },
   { path: '/support', title: 'Support', description: 'Get help with Reflux, report a problem, and send feedback.' },
   { path: '/privacy', title: 'Privacy', description: 'What Reflux keeps on your device, what it sends and to whom, and what this website does.' },

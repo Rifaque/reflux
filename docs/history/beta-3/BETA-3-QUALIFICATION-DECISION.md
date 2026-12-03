@@ -7,7 +7,7 @@
 - device checklists, the issues' acceptance evidence and store readiness: [BETA-3-QUALIFICATION-CHECKLISTS.md](BETA-3-QUALIFICATION-CHECKLISTS.md);
 - each issue: [the tracker](../../BETA-BUG-TRACKER.md);
 - each result with its environment: [VERIFICATION.md](../../verification/VERIFICATION.md);
-- what comes next: [RC-1-PLAN.md](../../release/rc-1/RC-1-PLAN.md) (planning only).
+- what comes next: [RC-1-PLAN.md](../../roadmap/releases/rc-1/README.md) (planning only).
 
 ## 1. Decision: **Beta 3 is QUALIFIED FOR BETA DISTRIBUTION**
 
@@ -120,7 +120,7 @@ IDs are stable; none is removed or renumbered. Details in the tracker and the re
 | Disposition | Count | IDs |
 | --- | --- | --- |
 | **Critical / blocker open** | **0** | — |
-| **High, open** | 1 | **B-061** (Windows crash in Skia after a Direct3D failure; one occurrence; probable mechanism from Skiko's source, **a hypothesis, not proven**; kept open by the owner, its diagnostic not implemented; OD-16's corrective option undecided). Upstream report drafted, internal only: [B-061-UPSTREAM-REPORT-DRAFT.md](../../release/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md) |
+| **High, open** | 1 | **B-061** (Windows crash in Skia after a Direct3D failure; one occurrence; probable mechanism from Skiko's source, **a hypothesis, not proven**; kept open by the owner, its diagnostic not implemented; OD-16's corrective option undecided). Upstream report drafted, internal only: [B-061-UPSTREAM-REPORT-DRAFT.md](../../roadmap/releases/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md) |
 | Normal, open or investigating | 5 | B-006 (metadata latency), B-088 / B2-012 (blocked, no device), B-094 (Fire TV test intermittent), B-101 (VM, not reproduced), B-108 (Linux audio fallback, VM) |
 | Low, open (test, environment, external) | 4 | B-022 (Windows startup, measured), B-107 (intermittent test), B-121 (this PC's displays), B-122 (github.com 503) |
 | Not reproduced (kept) | 4 | B-015, B-026, B-081, B-096 |
@@ -174,7 +174,7 @@ No issue was closed in this session: none has its acceptance criteria demonstrab
 | 9 | The decision is documented | **Met** (this document; DECISIONS.md) |
 | 10 | No unapproved product change or release action | **Met** |
 
-**Not weakened, carried forward:** BETA.md's exit to 1.0 ("no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report") and the V1.0 criteria are unchanged. They are judged at RC 1 and 1.0, not here. How RC 1 proposes to meet them, including which physical checks become mandatory there, is in [RC-1-PLAN.md](../../release/rc-1/RC-1-PLAN.md). That plan is a proposal until the developer decides it.
+**Not weakened, carried forward:** BETA.md's exit to 1.0 ("no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report") and the V1.0 criteria are unchanged. They are judged at RC 1 and 1.0, not here. How RC 1 proposes to meet them, including which physical checks become mandatory there, is in [RC-1-PLAN.md](../../roadmap/releases/rc-1/README.md). That plan is a proposal until the developer decides it.
 
 ## 9. Limitations, follow-up and the next step
 
@@ -194,9 +194,9 @@ No issue was closed in this session: none has its acceptance criteria demonstrab
 4. Ubuntu laptop;
 5. a controller.
 
-Also: Play's 90033 statistics, and B-061's upstream report ([draft](../../release/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md), not submitted, which needs the developer's approval).
+Also: Play's 90033 statistics, and B-061's upstream report ([draft](../../roadmap/releases/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md), not submitted, which needs the developer's approval).
 
-**Next step:** RC 1 planning, [RC-1-PLAN.md](../../release/rc-1/RC-1-PLAN.md). Implementation starts only when the developer decides. No Beta 4 is planned, since no permitted Beta 4 fix is waiting. No stable or 1.0 release is authorised.
+**Next step:** RC 1 planning, [RC-1-PLAN.md](../../roadmap/releases/rc-1/README.md). Implementation starts only when the developer decides. No Beta 4 is planned, since no permitted Beta 4 fix is waiting. No stable or 1.0 release is authorised.
 
 ## 10. Change log
 

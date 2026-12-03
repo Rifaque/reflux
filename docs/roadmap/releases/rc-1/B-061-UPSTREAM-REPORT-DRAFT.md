@@ -1,6 +1,6 @@
 # B-061: upstream report to JetBrains Skiko (draft, internal, **not submitted**)
 
-**Status:** an internal draft, prepared 2026-12-02 under the owner's continuation mandate. **Filing it is an external communication: only the owner submits it, or approves its submission.** Nothing here has been posted anywhere. The tracker entry [B-061](../../BETA-BUG-TRACKER.md#b-061) remains the record; this file is only the text a report would carry.
+**Status:** an internal draft, prepared 2026-12-02 under the owner's continuation mandate. **Filing it is an external communication: only the owner submits it, or approves its submission.** Nothing here has been posted anywhere. The tracker entry [B-061](../../../BETA-BUG-TRACKER.md#b-061) remains the record; this file is only the text a report would carry.
 
 Before filing:
 - search Skiko's and Compose Multiplatform's issue trackers again, since a matching issue may have appeared;

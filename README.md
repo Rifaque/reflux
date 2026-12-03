@@ -60,13 +60,13 @@ Pre-release, in a beta since 17 November 2026; Beta 2 is finished, accepted and 
 
 Which document holds what, and which one wins when two seem to disagree. Each fact has one home; other documents link to it rather than repeat it. Agents start with [AGENTS.md](AGENTS.md) (and Claude Code with [CLAUDE.md](CLAUDE.md)).
 
-`docs/` holds two live documents at its root, [the roadmap](docs/ROADMAP.md) and [the bug tracker](docs/BETA-BUG-TRACKER.md), and five folders: `product/` (what Reflux is and how it behaves), `engineering/` (how it is built), `release/` (the beta, releasing, versions, legal, the website; `rc-1/` the release candidate's plan), `decisions/` (the decision log), and `verification/` (what was run, and the Linux acceptance procedure). `history/` is the past: completed plans, the Beta 3 programme, release records, dated reports and handovers, never current.
+`docs/` holds two live documents at its root, [the roadmap](docs/ROADMAP.md) and [the bug tracker](docs/BETA-BUG-TRACKER.md), and six folders: `roadmap/` (each release's plan and the research behind it), `product/` (what Reflux is and how it behaves), `engineering/` (how it is built), `release/` (the beta, releasing, versions, legal, the website), `decisions/` (the decision log), and `verification/` (what was run, and the Linux acceptance procedure). `history/` is the past: completed plans, the Beta 3 programme, release records, dated reports and handovers, never current.
 
 ### Start here
 
 1. [README.md](README.md) (this file): what Reflux is, how to build it.
 2. [product/PRODUCT.md](docs/product/PRODUCT.md): the product promise, pillars and non-goals.
-3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, the V1.0 criteria, and the plan from V1.1 to V2.0.
+3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, RC 1, and the plan from V1.0 to V2.0.
 4. [release/BETA.md](docs/release/BETA.md): the beta in progress, its gate, and its known issues.
 5. [engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md): the layers and their boundaries.
 
@@ -74,7 +74,8 @@ Which document holds what, and which one wins when two seem to disagree. Each fa
 
 | Area | Document | Authoritative for |
 | --- | --- | --- |
-| Status and issues | [docs/ROADMAP.md](docs/ROADMAP.md) | **The one statement of product status**, V1.0 criteria, versions after 1.0, the public roadmap's source |
+| Status and issues | [docs/ROADMAP.md](docs/ROADMAP.md) | **The one statement of product status**, the release sequence, the public roadmap's source |
+| | [roadmap/](docs/roadmap/README.md) | Each release's plan: [RC 1](docs/roadmap/releases/rc-1/README.md) (Part 1, bug consolidation; Part 2, UX and the Ubuntu `.deb`; **planned, nothing implemented**), the [V1.0 criteria](docs/roadmap/releases/V1.0.md#criteria), V1.1 to V2.0; research and the unassigned candidates |
 | | [docs/BETA-BUG-TRACKER.md](docs/BETA-BUG-TRACKER.md) | **Every issue's status** and evidence (B-001 onward, F-001 onward); the index of the personal issues B2-001 to B2-019 and the open decisions carried from Beta 3 |
 | Product | [product/PRODUCT.md](docs/product/PRODUCT.md) | Positioning, pillars, the default-experience requirement |
 | | [product/PLAYBACK.md](docs/product/PLAYBACK.md) | Capabilities, the planner, execution, diagnostics, Trickplay |
@@ -86,12 +87,10 @@ Which document holds what, and which one wins when two seem to disagree. Each fa
 | | [product/DESIGN.md](docs/product/DESIGN.md) | The visual system and motion |
 | | [product/MOTION.md](docs/product/MOTION.md) | Motion between pages: the audit and the matrix |
 | | [product/SOUND.md](docs/product/SOUND.md) | The menu sounds |
-| | [product/V1.1-LIBRARY-RESEARCH.md](docs/product/V1.1-LIBRARY-RESEARCH.md) | The researched V1.1 library work (not to be built without the owner) |
 | Engineering | [engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md) | Layers, Media Core, local-first state, sources, the module layout |
 | | [engineering/CI-PERFORMANCE-AUDIT.md](docs/engineering/CI-PERFORMANCE-AUDIT.md) | The CI workflows' performance baseline, bottleneck analysis and optimisation record: what was measured, changed and deferred, and why |
 | Beta and release | [release/BETA.md](docs/release/BETA.md) | The beta programme: builds, where the known issues are, what the beta must still prove for 1.0, beta operations (Beta 2's scope and gate are archived) |
 | | [release/BETA-NOTES.md](docs/release/BETA-NOTES.md) | What testers read about each beta |
-| | [release/rc-1/RC-1-PLAN.md](docs/release/rc-1/RC-1-PLAN.md) | The release candidate's proposed scope, the Linux `.deb`, B-061's options, acceptance and exit criteria: **a plan, nothing implemented** |
 | | [release/RELEASE.md](docs/release/RELEASE.md) | The release process, platform matrix, signing, artifacts, checklists |
 | | [release/VERSIONING.md](docs/release/VERSIONING.md) | Version numbers, tags, the changelog (mandatory before any version change) |
 | | [release/PRIVACY.md](docs/release/PRIVACY.md) | What is kept and sent; store disclosures |

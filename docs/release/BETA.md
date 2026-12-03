@@ -11,7 +11,7 @@ Written in Phase 4 (2026-11-21). It replaces [planning/BETA-2.md](../history/pha
 | `0.9.0-beta.1` (`versionCode` 90031, tag `v0.9.0-beta.1`, 2026-11-16) | M8 to M11: profiles, the navigation's final structure, Player 2.0, the mini-player, distribution | **Superseded** by Beta 2 (2026-11-22) and Beta 3 (2026-12-02) on Play and Amazon; its GitHub **pre-release** (Windows zip, Linux tarball) remains |
 | `0.9.0-beta.2` (`versionCode` 90032, tag `v0.9.0-beta.2` on `ff98a0d`, 2026-11-22) | Beta 2's three phases (below) and the release fixes B-076, B-078, B-079 | **Released 2026-11-22**: GitHub **pre-release** (desktop); Amazon Live App Test 1 (**Test in-progress**); Google Play closed testing: **upload pending (the owner)**, corrected 2026-12-02: the console showed 90032 live on Closed testing - Alpha, last published 2026-11-22 (release/google-play.md). Superseded on both stores' tracks by Beta 3 (2026-12-02). See [Beta 2 testing](../history/release/BETA-2-RELEASE.md#beta-2-testing-from-2026-11-22) |
 | `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)); physical follow-up optional; open issues tracked |
-| `0.9.0-rc.N` | Feature freeze, blocker fixes only, store submissions; a native Linux package for Ubuntu | **Planning only** ([RC-1-PLAN.md](rc-1/RC-1-PLAN.md)); implementation not started, the developer decides |
+| `0.9.0-rc.N` | Feature freeze, blocker fixes only, store submissions; a native Linux package for Ubuntu | **Planning only** ([RC 1](../roadmap/releases/rc-1/README.md)); implementation not started, the developer decides |
 
 ## Known issues
 
@@ -23,7 +23,7 @@ Beta 2's frozen scope, its gate, the held release attempt of 2026-11-21, the rel
 
 ## From Beta 3 to 1.0
 
-What the beta still has to prove for the [V1.0 criteria](../ROADMAP.md#v10-criteria), in order:
+What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.0.md#criteria), in order:
 
 1. **Testers on real hardware** (the size target: 15–20 testers, at least 3 on Google TV, 3 on Fire TV, 2 with controllers). The project holds no physical Google TV device and one Fire TV stick.
 2. **Play's production access:** 12 testers opted in for 14 continuous days on an approved closed-track build ([Beta operations](#beta-operations)).

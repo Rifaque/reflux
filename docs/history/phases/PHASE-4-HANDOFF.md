@@ -26,7 +26,7 @@ What Phase 4 is for, as the owner set it at Phase 3's closure (2026-11-20), and 
   - B-044: a test-clock intermittent, test infrastructure for M12;
   - B-026 and B-015: Not Reproduced;
   - B-056: Deferred by the owner;
-  - the V1.1 candidates B-027, B-038, B-040 ([V1.1-LIBRARY-RESEARCH.md](../../product/V1.1-LIBRARY-RESEARCH.md));
+  - the V1.1 candidates B-027, B-038, B-040 ([V1.1-LIBRARY-RESEARCH.md](../../roadmap/research/V1.1-LIBRARY-RESEARCH.md));
   - F-003, video haptics: a deferred future feature, below.
 
 ## 1. Documentation consolidation
