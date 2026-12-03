@@ -1,6 +1,6 @@
 # RC 1 plan (`0.9.0-rc.1`): planning checkpoint
 
-**Status: a proposal.** Written 2026-12-02, after Beta 3 was qualified for beta distribution ([BETA-3-QUALIFICATION-DECISION.md](../beta-3-execution/BETA-3-QUALIFICATION-DECISION.md)).
+**Status: a proposal.** Written 2026-12-02, after Beta 3 was qualified for beta distribution ([BETA-3-QUALIFICATION-DECISION.md](../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)).
 - **Nothing here is implemented, built or scheduled.** RC 1's implementation begins only when the developer decides it.
 - Items marked **Decision** are the developer's.
 - Where this plan and an existing decision differ, the decision holds until the developer changes it (DECISIONS.md).
@@ -101,7 +101,7 @@ Any of them can be added by the developer.
 
 ## 4. Remaining known defects
 
-From [the tracker](../../BETA-BUG-TRACKER.md) and [the decision document](../beta-3-execution/BETA-3-QUALIFICATION-DECISION.md), section 5:
+From [the tracker](../../BETA-BUG-TRACKER.md) and [the decision document](../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md), section 5:
 - **No blocker or critical.**
 - **High:** B-061.
 - **Normal:** B-006, B-088 (blocked), B-094, B-101, B-108.
@@ -124,7 +124,7 @@ The mechanism read from Skiko's source is a hypothesis: a removed Direct3D devic
 | --- | --- | --- | --- |
 | A. Accept and document | A known issue in the release notes | None | The crash may recur, rarely, with no fixed crash-log location |
 | B. Diagnostic only | `-XX:ErrorFile=<data folder>\crash\hs_err_pid%p.log`, carried by the support report | One packaging line and the support report; a build | A recurrence becomes evidence. Combines with A or D |
-| C. Upstream report | File [the draft](../beta-3-execution/B-061-UPSTREAM-REPORT-DRAFT.md) with JetBrains | The developer's approval (an external communication) | A fix lands only in a future Skiko; 0.157.0 has the same teardown |
+| C. Upstream report | File [the draft](B-061-UPSTREAM-REPORT-DRAFT.md) with JetBrains | The developer's approval (an external communication) | A fix lands only in a future Skiko; 0.157.0 has the same teardown |
 | D. Avoid Direct3D on Windows | `skiko.renderApi=OPENGL` (or software) for the packaged app | A build; a performance and video measurement on the developer's PC and at 150–200 % | Removes the path; may cost smoothness or change video behaviour |
 
 **Proposal:** B and C for RC 1, A in the release notes. D only if B captures a recurrence or the measurement shows no cost. **Decision.**

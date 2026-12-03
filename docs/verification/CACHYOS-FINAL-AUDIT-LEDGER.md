@@ -1,3 +1,5 @@
+> **Historical record (2026-11-24 and 25).** The CachyOS machine was retired on 2026-11-25. This file stays at this path because source code cites it here; it is not a current plan. Current documents: [README.md](../../README.md#documentation).
+
 # CachyOS final audit ledger (2026-11-24)
 
 **What this is.** The record of the owner's one-shot "CachyOS final audit" session on Reflux Beta 2 (`0.9.0-beta.2`), run on the owner's CachyOS + Hyprland laptop before it is retired for Ubuntu. Issues here are `CACHY-nnn`. Where an issue is a general product bug it also has an entry in the main tracker ([BETA-BUG-TRACKER.md](../BETA-BUG-TRACKER.md), B-082 onward), which stays the authority for product issues; this file does not replace it. What was run is also summarised in [VERIFICATION.md](VERIFICATION.md), "CachyOS final audit".
