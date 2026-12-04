@@ -10,6 +10,8 @@ The owner's personal Beta 3 issues, entered on 2026-11-29 (Phase 0) from the own
 
 ## Index
 
+*The "Status at Phase 0" column is historical. The current state of every B2 issue is in the tracker's [index](../../BETA-BUG-TRACKER.md#personal-issues-b2-001-to-b2-019); RC 1 Part 1's outcome for each is also [at the end of this file](#rc-1-part-1-2026-12-04).*
+
 | ID | Title | Group, phase | Priority | Status at Phase 0 |
 | --- | --- | --- | --- | --- |
 | [B2-001](#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Fixed; taskbar name read on a fresh folder and in the packaged build (Phase 3); the owner's look open |
@@ -1622,3 +1624,17 @@ Four further Fire TV runs are void: two were seen with the system's screensaver 
 **Acceptance criteria.** The quotation's acceptance list in full, plus this ID's rows in [ACCEPTANCE-TEST-MATRIX.md](ACCEPTANCE-TEST-MATRIX.md).
 
 **Work record.** *(Phase 3 writes here: reproduction, root cause and evidence, options compared, fix and commit, tests, platform results by kind, limitations.)*
+
+## RC 1 Part 1 (2026-12-04)
+
+Appended; nothing above is changed. Under the rules of DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted", Linux is accepted in the Ubuntu QA VM and there is no manual testing; physical-only evidence is a limitation for V1.0's criteria 7 and 12. The tracker's [index](../../BETA-BUG-TRACKER.md#personal-issues-b2-001-to-b2-019) gives each issue's disposition; what Part 1 added:
+
+- **B2-002:** a cause found and fixed. A playback started with the sound server down did not start (libmpv opened `sndio`); after the server returned, playback could stall. Proven with the VM's own libmpv, fixed in `935c4d4` (`ao=pipewire,pulse,alsa`), tracked as B-131 with B-108. In the VM on that build: the server stopped, the film started silently; the server back, the next episode's PipeWire stream was `[active]`. Verified (Linux VM). An outage *during* playback freezes the picture until the server returns (libmpv's output, either list) and is recorded as a limitation.
+- **B2-003:** the integrated renderer in the VM draws picture and controls in one window and one scene (2026-12-04). Verified (Linux VM); Hyprland is not reachable (OD-5 settled by the VM rule).
+- **B2-005:** the dock's corners are rounded on the integrated renderer in the VM (2026-12-04). Verified (Linux VM).
+- **B2-006:** Phase 1's VM measurement stands. Verified (Linux VM).
+- **B2-011:** the VM's dock shows Reflux's icon and groups its one window (2026-12-04), and a second launch adds no process or window (B-103). Verified (Linux VM).
+- **B2-012:** Not Reproduced (the emulator matrix), with B-088; reopen with the film and phone (OD-6).
+- **B2-013, B2-014:** OD-4 is still open. The keyboard and PIN pad as built (B-085, B-086) are kept, and their redesign is deferred to RC 1 Part 2, section C. A sizing defect reported at Part 1's start is B-129, fixed.
+- **B2-015:** deferred. There is still no change without a physical recording of trackpad events.
+- **B2-001, B2-004, B2-007 to B2-010, B2-016 to B2-019:** fixed on their recorded automated, emulator or measured evidence. The rest is physical (controllers, two devices, two Jellyfin addresses) and belongs to V1.0.

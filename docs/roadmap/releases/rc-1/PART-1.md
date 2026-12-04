@@ -1,6 +1,6 @@
 # RC 1, Part 1: bug and finding consolidation
 
-**Status: planned, not started.** Part of [RC 1](README.md). Begins when the developer starts it.
+**Status: done on `rc-1` (2026-12-04).** Part of [RC 1](README.md). [Result](#result-2026-12-04) below; this plan is kept as it was written.
 
 ## Purpose
 
@@ -22,9 +22,9 @@ Establish, from evidence, what genuinely remains to be fixed before [V1.0](../V1
 - Inventing or presuming the developer's additional findings.
 - Renumbering or deleting IDs.
 
-## Current state (from the tracker, 2026-12-03)
+## State before Part 1 (from the tracker, 2026-12-03)
 
-No blocker or critical is open. High: B-061. Normal: B-006, B-088 (blocked), B-094, B-101, B-108. Low: B-022, B-107, B-121, B-122. Not reproduced: B-015, B-026, B-081, B-096. Deferred: B-056, F-003. The 19 personal issues are neither accepted, rejected nor deferred: most are "Unverified" pending physical devices. The tracker's [current status](../../../BETA-BUG-TRACKER.md#current-status-2026-12-03) is authoritative; this summary is not.
+No blocker or critical is open. High: B-061. Normal: B-006, B-088 (blocked), B-094, B-101, B-108. Low: B-022, B-107, B-121, B-122. Not reproduced: B-015, B-026, B-081, B-096. Deferred: B-056, F-003. The 19 personal issues are neither accepted, rejected nor deferred: most are "Unverified" pending physical devices. The tracker's [current status](../../../BETA-BUG-TRACKER.md#current-status-2026-12-04-after-rc-1-part-1) is authoritative; this summary is not.
 
 ## Outputs
 
@@ -67,3 +67,15 @@ OD-4 to OD-19 as the tracker lists them (OD-16 is settled by B-061's decision); 
 ## Related documents
 
 [README.md](README.md) (RC 1) · [PART-2.md](PART-2.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [PERSONAL-BUG-REGISTER.md](../../../history/beta-3/PERSONAL-BUG-REGISTER.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md) · [VERIFICATION.md](../../../verification/VERIFICATION.md)
+
+## Result (2026-12-04)
+
+Run on `rc-1` from `ee955c1` under the developer's rules for it (DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted": Linux accepted in the Ubuntu QA VM, no manual testing, the authority and its limits). The ledger is the tracker: [its reconciliation](../../../BETA-BUG-TRACKER.md#rc-1-part-1-reconciliation-2026-12-04); the evidence is [VERIFICATION.md, "RC 1 Part 1"](../../../verification/VERIFICATION.md#rc-1-part-1-2026-12-04).
+
+- **Reconciled:** B-001 to B-124, F-001 to F-006, F-P1 to F-P4, B2-001 to B2-019, OD-4 to OD-19, the Beta 3 reviews, audit and observation register, and the final audit's A-01 to A-12.
+- **The developer's findings** were entered as B-125 to B-130. B-125, B-126, B-128 and B-129 are fixed (automated, measured). B-127 is fixed (automated, simulated; physical 8BitDo for criterion 12). B-130 is Not Reproduced.
+- **Found in Part 1:** B-131, a start without a sound server, fixed together with B-108 (Verified (Linux VM)).
+- **A-09 (security):** Linux sign-ins without a reachable keyring are kept for the session only, never written unsealed; existing records untouched.
+- **A-10:** detekt, an OSV dependency audit in CI (it found Guava's GHSA-xxph-c9ww-hj94 in the Android release, fixed by a constraint), Kover on request, CLI tests ([QUALITY-TOOLS.md](../../../engineering/QUALITY-TOOLS.md)).
+- **The V1.0 blocker list** is in the [reconciliation](../../../BETA-BUG-TRACKER.md#the-v10-blocker-list-from-part-1). No fix blocks V1.0. The remaining items are physical evidence for criteria 7 and 12, and B-061 as a known issue.
+- **Not done here, by design:** the version is unchanged; nothing is released or published; Part 2 is not started.

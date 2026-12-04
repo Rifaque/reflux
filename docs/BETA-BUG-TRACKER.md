@@ -4,12 +4,12 @@
 
 **Scope.** B-001 to B-042 and F-001 to F-005 (the owner's original findings), two registered sidebar proposals (F-P1, F-P2), every issue found since (B-043 onward), and an index of the personal issues B2-001 to B2-019, whose detail is [archived](history/beta-3/PERSONAL-BUG-REGISTER.md). Release gates, phase scope, phase order, and exit criteria are **not** here: they are in [BETA-2.md](history/phases/BETA-2-PHASES.md), which links back to this file. What each test run was, in full, is in [VERIFICATION.md](verification/VERIFICATION.md); decisions and their reasons are in [DECISIONS.md](decisions/DECISIONS.md).
 
-**Last updated:** 2026-12-03: the [current status](#current-status-2026-12-03), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
+**Last updated:** 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
 
 ## Contents
 
 1. [Status definitions and how this tracker is kept](#status-definitions-and-how-this-tracker-is-kept)
-2. [Current status (2026-12-03)](#current-status-2026-12-03)
+2. [Current status (2026-12-03)](#current-status-2026-12-04-after-rc-1-part-1)
 3. [Personal issues (B2-001 to B2-019)](#personal-issues-b2-001-to-b2-019)
 4. [Open decisions carried from Beta 3](#open-decisions-carried-from-beta-3)
 5. [Executive status summary](#executive-status-summary) (dated summaries, kept as history)
@@ -48,48 +48,49 @@
 
 **Sources of each entry.** *Original description* is the owner's master tracker prompt of 2026-11-19 (authoritative for the findings and the phase plan). *Findings document* is the owner's "Reflux Beta Testing Findings" (build 0.9.0-beta.1, 18 November 2026), whose text was first registered in BETA-2.md and is kept here word for word where it adds detail (reproduction notes, screenshots, corrections). Where the two disagree, both are kept and the difference is listed under [owner decisions](#unassigned-issues-and-unresolved-owner-decisions).
 
-## Current status (2026-12-03)
+## Current status (2026-12-04, after RC 1 Part 1)
 
-The disposition recorded when Beta 3 (`0.9.0-beta.3`) was qualified for beta distribution on 2026-12-02 ([the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition)); no status has changed since. Every entry not listed here is Fixed or Verified, as its own entry says. The next free ID is **B-125**.
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-132**.
 
 | Disposition | IDs |
 | --- | --- |
 | Blocker or critical, open | None |
-| High, open | [B-061](#b-061) (Windows: a Skia crash after a Direct3D failure; one occurrence; its mechanism is a hypothesis). Decided 2026-12-04: a known issue (option A), not a V1.0 blocker; diagnostics and upstream filing deferred ([RC 1 Part 1](roadmap/releases/rc-1/PART-1.md#b-061-disposition-options)) |
-| Normal, open or investigating | [B-006](#b-006), [B-088](#b-088) (blocked; also B2-012), [B-094](#b-094), [B-101](#b-101), [B-108](#b-108) |
-| Low, open (test, environment, external) | [B-022](#b-022), [B-107](#b-107), [B-121](#b-121), [B-122](#b-122) |
-| Not Reproduced (kept open) | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-096](#b-096) |
+| Accepted known issue (decided) | [B-061](#b-061) (Windows: a Skia crash after a Direct3D failure; one occurrence; cause a hypothesis). Option A, 2026-12-04: a known issue, not a V1.0 blocker; diagnostics and upstream filing deferred; status kept Investigating |
+| Fixed in RC 1 Part 1 | [B-108](#b-108), [B-131](#b-131) (Verified, Linux VM); [B-125](#b-125), [B-126](#b-126), [B-128](#b-128), [B-129](#b-129) (automated, measured); [B-127](#b-127) (automated, simulated); A-09 (Linux sign-ins without a keyring, [below](#a-01-to-a-12)) |
+| Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
+| Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
+| Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
 | Deferred | [B-056](#b-056), [F-003](#f-003) |
-| Planned for later versions, or features | [B-027](#b-027), [B-038](#b-038), [B-040](#b-040) (V1.1); [F-004](#f-004) (in progress by design); [F-005](#f-005) (not started) |
-| Implemented, acceptance open | F-006 (controller rumble off by default) |
-| Resolved operationally or closed during the observation | [B-123](#b-123), [B-124](#b-124) |
-| Personal issues B2-001 to B2-019 | 0 accepted, 0 rejected, 0 deferred; [index below](#personal-issues-b2-001-to-b2-019) |
+| Planned for later versions, or features | [B-027](#b-027), [B-038](#b-038), [B-040](#b-040) (V1.1); [F-004](#f-004) (in progress by design); [F-005](#f-005) (a research candidate) |
+| Resolved operationally or closed | [B-098](#b-098), [B-123](#b-123), [B-124](#b-124) |
+| Every other entry | Fixed or Verified, as its own entry says; what each still lacks is physical-device evidence for V1.0's criteria 7 and 12 ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)) |
+| Personal issues B2-001 to B2-019 | [index below](#personal-issues-b2-001-to-b2-019) |
 
 ## Personal issues (B2-001 to B2-019)
 
-The developer's own Beta 3 issues, entered on 2026-11-29. **Their IDs are separate from the B-IDs and are never renumbered.** Each one's report, investigation, work record and acceptance criteria are in the [archived register](history/beta-3/PERSONAL-BUG-REGISTER.md); the state below is the one recorded on 2026-12-02 ([observation register, section 6](history/beta-3/BETA-3-OBSERVATION-REGISTER.md#6-the-owners-personal-issues-b2-001-to-b2-019)), unchanged since. Where an issue's work moves on, its state is updated here and its detail is added to the register's entry.
+The developer's own Beta 3 issues, entered on 2026-11-29. **Their IDs are separate from the B-IDs and are never renumbered.** Each one's report, investigation, work record and acceptance criteria are in the [archived register](history/beta-3/PERSONAL-BUG-REGISTER.md), which keeps their chronology. **This table is their current status** (A-07): the state recorded on 2026-12-02 ([observation register, section 6](history/beta-3/BETA-3-OBSERVATION-REGISTER.md#6-the-owners-personal-issues-b2-001-to-b2-019)) and the RC 1 Part 1 disposition beside it. "Limitation" names evidence that only a physical device can give; it belongs to V1.0's criteria 7 and 12, not to Part 1.
 
-| ID | Title | Group, phase | Priority | State (2026-12-02) |
+| ID | Title | Priority | State (2026-12-02) | RC 1 Part 1 disposition (2026-12-04) |
 | --- | --- | --- | --- | --- |
-| [B2-001](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-001) | Windows taskbar displays a long marketing description instead of the application name | C, Phase 3 | Low | Unverified: the developer's look |
-| [B2-002](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-002) | Ubuntu VirtualBox playback audio is unreliable | A, Phase 1 | High | Blocked on evidence (not reproduced in the VM) |
-| [B2-003](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-003) | CachyOS video is blurry and the player controls appear in a detached translucent layer | A, Phase 1 | High | Unverified: implemented for the reported machine; CachyOS retired (OD-5) |
-| [B2-004](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | A, Phase 1 | High | Unverified: physical devices |
-| [B2-005](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-005) | Ubuntu mini-player video does not consistently clip to rounded corners | A, Phase 1 | Medium | Unverified: physical Linux |
-| [B2-006](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-006) | Ubuntu player tooltips appear behind the video | A, Phase 1 | Low | Unverified: physical Linux |
-| [B2-007](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-007) | Windows mini-player background corners clip inconsistently while scrolling | C, Phase 3 | Medium | Unverified: the developer's look |
-| [B2-008](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-008) | SQLite snapshot write conflicts during library refresh | A, Phase 1 | High | Unverified: physical devices; being observed |
-| [B2-009](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-009) | Controller Sources/Menu button toggles the sidebar | B, Phase 2 | Medium | Unverified: physical controller, Pad 7, Fire TV |
-| [B2-010](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-010) | Quick View takes 5–6 seconds for large TV series | C, Phase 3 | Medium | Evidence largely complete; the developer's acceptance open |
-| [B2-011](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | C, Phase 3 | Low | Unverified: physical Linux |
-| [B2-012](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-012) | Android playback sometimes appears tiny with black bars on all four sides | A, Phase 1 | Medium | Blocked on evidence (OD-6) |
-| [B2-013](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013) | Complete Xbox-style on-screen keyboard redesign | B, Phase 2 | High | Open by the developer's word (OD-4) |
-| [B2-014](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-014) | Dedicated compact PIN keypad | B, Phase 2 | Medium | Open by the developer's word (OD-4) |
-| [B2-015](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-015) | Desktop trackpad scrolling lacks natural momentum | B, Phase 2 | Medium | Blocked on evidence: no change without a physical recording |
-| [B2-016](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-016) | Jellyfin incorrectly reported as disconnected during application startup | A, Phase 1 | High | Unverified: physical devices; two Jellyfin addresses (OD-9) |
-| [B2-017](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-017) | Controller scrolling cuts off media card labels | B, Phase 2 | Medium | Unverified: physical |
-| [B2-018](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-018) | Home cannot reliably receive focus from the sidebar | B, Phase 2 | Medium | Unverified: physical |
-| [B2-019](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-019) | Continue Watching thumbnail scaling is inconsistent with episode metadata | B, Phase 2 | Medium | Unverified: physical |
+| [B2-001](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-001) | Windows taskbar displays a long marketing description instead of the application name | Low | Unverified: the developer's look | Fixed (the taskbar name read on a fresh folder and in the packaged build, Phase 3) |
+| [B2-002](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-002) | Ubuntu VirtualBox playback audio is unreliable | High | Blocked on evidence (not reproduced in the VM) | Fixed, Verified (Linux VM): the one mechanism found, a start without a sound server, is [B-108](#b-108) and [B-131](#b-131), fixed in `935c4d4`; with the server running, every playback in the 2026-12-04 walk had mpv's PipeWire stream `[active]` |
+| [B2-003](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-003) | CachyOS video is blurry and the player controls appear in a detached translucent layer | High | Unverified: CachyOS retired (OD-5) | Fixed, Verified (Linux VM) for the integrated renderer: picture and controls are one window and one scene (2026-12-04). Limitation: Hyprland itself not reachable |
+| [B2-004](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-004) | Jellyfin Continue Watching progress does not synchronise across devices | High | Unverified: physical devices | Fixed (automated, live server, emulators). Limitation: two physical devices |
+| [B2-005](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-005) | Ubuntu mini-player video does not consistently clip to rounded corners | Medium | Unverified: physical Linux | Verified (Linux VM): rounded on the integrated renderer (2026-12-04) and the fallback (Phase 1) |
+| [B2-006](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-006) | Ubuntu player tooltips appear behind the video | Low | Unverified: physical Linux | Verified (Linux VM), Phase 1's measurement on both renderers (no film in the label's area) |
+| [B2-007](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-007) | Windows mini-player background corners clip inconsistently while scrolling | Medium | Unverified: the developer's look | Fixed (measured at 125 % and 150 %) |
+| [B2-008](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-008) | SQLite snapshot write conflicts during library refresh | High | Unverified: physical devices; being observed | Fixed (automated). Limitation: devices |
+| [B2-009](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-009) | Controller Sources/Menu button toggles the sidebar | Medium | Unverified: physical controller, Pad 7, Fire TV | Fixed (automated, emulators); OD-3 unchanged (rails and televisions open Sources). Limitation: a physical controller |
+| [B2-010](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-010) | Quick View takes 5–6 seconds for large TV series | Medium | Evidence largely complete | Fixed, measured on the Pad 7 and the Fire TV (physical) |
+| [B2-011](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | Low | Unverified: physical Linux | Verified (Linux VM): the dock shows Reflux's icon and groups its one window (2026-12-02, 2026-12-04) |
+| [B2-012](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-012) | Android playback sometimes appears tiny with black bars on all four sides | Medium | Blocked on evidence (OD-6) | Not Reproduced (the emulator matrix); with [B-088](#b-088). Reopen with the film and the phone |
+| [B2-013](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013) | Complete Xbox-style on-screen keyboard redesign | High | Open by the developer's word (OD-4) | Deferred to [RC 1 Part 2, C](roadmap/releases/rc-1/PART-2.md#c-search-keyboard); the keyboard as built (B-085) is kept; its sizing defect is [B-129](#b-129), fixed |
+| [B2-014](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-014) | Dedicated compact PIN keypad | Medium | Open by the developer's word (OD-4) | Deferred with B2-013 (OD-4 open); the PIN pad as built (B-086) is kept |
+| [B2-015](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-015) | Desktop trackpad scrolling lacks natural momentum | Medium | Blocked on evidence | Deferred: no change without a physical recording of trackpad events (kept as decided) |
+| [B2-016](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-016) | Jellyfin incorrectly reported as disconnected during application startup | High | Unverified: physical devices; two addresses (OD-9) | Fixed (automated: `StartupAvailabilityTest`). Limitation: the live two-address procedure (VERIFICATION.md) |
+| [B2-017](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-017) | Controller scrolling cuts off media card labels | Medium | Unverified: physical | Fixed (automated, emulators). Limitation: a physical controller |
+| [B2-018](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-018) | Home cannot reliably receive focus from the sidebar | Medium | Unverified: physical | Fixed (automated, emulators). Limitation: a physical controller |
+| [B2-019](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-019) | Continue Watching thumbnail scaling is inconsistent with episode metadata | Medium | Unverified: physical | Fixed (automated, emulators) |
 
 ## Open decisions carried from Beta 3
 
@@ -97,21 +98,87 @@ Decisions the Beta 3 programme left open, from its [status page](history/beta-3/
 
 | ID | Decision or input | State |
 | --- | --- | --- |
-| OD-4 | B2-013, B2-014: what in the keyboard and PIN pad (B-085, B-086) is incomplete; a reference picture if one is meant; whether Done is the required Enter | Open |
-| OD-5 | B2-003: what stands for its acceptance now the CachyOS machine is gone (existing records, Ubuntu, or a new Hyprland install) | Open |
-| OD-6 | B2-012: the film, the phone and the steps | Open; emulator matrix only |
-| OD-7 | B-084 and B-083/B-102: formal acceptance and release placement | Shipped in Beta 3; formal acceptance not recorded |
-| OD-9 | A live check of Jellyfin at two addresses (VERIFICATION.md's procedure) | Open; B-003 and B2-016 pending it |
-| OD-10 | When the devices, the laptop, the desktop and the VM's sign-in are available | Open |
-| OD-13 | B2-002, B2-004, B2-016: the film and VM used, film length, server resume settings, the second device's state, platforms and addresses | Open; investigated without |
+| OD-4 | B2-013, B2-014: what in the keyboard and PIN pad (B-085, B-086) is incomplete; a reference picture if one is meant; whether Done is the required Enter | Open; B2-013 and B2-014 deferred to RC 1 Part 2, C (2026-12-04) |
+| OD-5 | B2-003: what stands for its acceptance now the CachyOS machine is gone | **Settled** by the Linux VM acceptance rule (DECISIONS.md, 2026-12-04) |
+| OD-6 | B2-012: the film, the phone and the steps | Open; B2-012 and B-088 Not Reproduced until it is given |
+| OD-7 | B-084 and B-083/B-102: formal acceptance and release placement | Shipped in Beta 3; Linux acceptance is the VM's (2026-12-04); Hyprland a limitation |
+| OD-9 | A live check of Jellyfin at two addresses (VERIFICATION.md's procedure) | Open; a limitation of B-003 and B2-016, not a Part 1 blocker |
+| OD-10 | When the devices, the laptop, the desktop and the VM's sign-in are available | Superseded for Part 1 (no manual testing, DECISIONS.md, 2026-12-04); devices remain V1.0's criteria 7 and 12 |
+| OD-13 | B2-002, B2-004, B2-016: the film and VM used, film length, server resume settings, the second device's state, platforms and addresses | B2-002 closed by its fix; open for B2-004 and B2-016 only as a limitation |
 | OD-16 | B-061: wait for a newer Skiko and report upstream, OpenGL on Windows, or accept | **Decided** (the developer, 2026-12-04): accept as a known issue (option A); the crash-log diagnostic and the upstream report deferred; OpenGL (option D) not authorised |
-| OD-17 | B-108: which release; a physical Linux check before any change | Open |
+| OD-17 | B-108: which release; a physical Linux check before any change | **Settled**: RC 1 Part 1, accepted in the Linux VM (2026-12-04); fixed in `935c4d4` |
 | OD-18 | R8: a server slower than 1.5 s is not heard before Play | Accepted as it is (1.5 s) |
 | OD-19 | R17: `keepEarly` keeps a place below the server administrator's minimum | Kept as it is |
 
+## RC 1 Part 1 reconciliation (2026-12-04)
+
+[RC 1 Part 1](roadmap/releases/rc-1/PART-1.md), run on `rc-1` from `ee955c1`. Every entry below was read against its own acceptance criteria, its outstanding field and the current code; the evidence for each change is in its entry and in [VERIFICATION.md, "RC 1 Part 1"](verification/VERIFICATION.md#rc-1-part-1-2026-12-04). The rules applied are the developer's (DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"):
+
+- **Linux is accepted in the Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`): an issue whose criteria pass there is **Verified (Linux VM)**; a VM result is never called physical, and a container never stands for a desktop.
+- **No manual testing.** Acceptance is automated, simulated, emulator or VM evidence. The developer's acceptance or look, where an entry still asks for it, is the release's own acceptance step (RC 1's gate), not an open fix.
+- **Physical-only evidence** (a physical controller, the Fire TV, the phone and tablet by hand, a hybrid-GPU laptop, Hyprland) is a named limitation that belongs to V1.0's criteria 7 and 12, which are unchanged; it does not keep an issue open in Part 1.
+
+### What was found and fixed in Part 1
+
+| ID | What | Disposition |
+| --- | --- | --- |
+| [B-125](#b-125) | Mini-player Close: no sign of a held B (and none with the hints hidden) | Fixed (automated) |
+| [B-126](#b-126) | Mini-player focus and hover outlines too large | Fixed (automated, measured) |
+| [B-127](#b-127) | 8BitDo pads classed as PlayStation; X and Y reversed | Fixed (automated, simulated); a physical 8BitDo for criterion 12 |
+| [B-128](#b-128) | PlayStation marks sit low in their caps | Fixed (automated, measured) |
+| [B-129](#b-129) | Keyboard glyphs oversized in their keys | Fixed (automated, measured) |
+| [B-130](#b-130) | CachyOS bottom black bar, once | Not Reproduced (bounded, VM) |
+| [B-131](#b-131), [B-108](#b-108) | Linux: no start, and `sndio`, without a sound server | Fixed, Verified (Linux VM) |
+| A-09 | Linux sign-ins without a Secret Service were stored unsealed | Fixed: kept for the session only, never written unsealed (below) |
+
+### Every entry from B-001 to B-124, F-001 to F-006 and F-P1 to F-P4
+
+| Disposition | IDs |
+| --- | --- |
+| **Verified (Linux VM)**, physical Linux not required | B-031 (de_DE locale: switched to C for libmpv, playback ran, 2026-12-04), B-058 (integrated renderer: controls over the picture in one window, 2026-12-04), B-063 (scaling, the VM's 2026-11-20 check), B-083 (the dock's icon and one grouped window; pinning in a user's own dock not automated), B-100 (corners), B-103 (a second launch, 2026-12-04: one process, one window), B-108 |
+| **Fixed, with a named limitation for V1.0** | B-084 (Hyprland not reachable; the VM's GNOME session is one window), B-104 (a hybrid-GPU laptop), B-043 (Linux Mint: containers only), B-089 (hosted Linux CI runs both tests with the pinned font; the default path without `FONTCONFIG_FILE` not run on Linux), B-050 (a DualSense through the joystick API), B-051 (the mouse on Linux: VirtualBox's keyboard input only, and xdotool would need remote-desktop consent, which is not granted), B-127 |
+| **Fixed in source, now Fixed (automated)**: the remaining wording was the absence of a person | B-074, B-090 (a real-window test), B-109, B-111, B-113, B-115 |
+| **Fixed or Verified; remaining evidence physical (V1.0 criteria 7 and 12) or the release's acceptance** | B-001 to B-005, B-007 to B-014, B-016 to B-021, B-023 to B-025, B-028 to B-030, B-032 to B-037, B-039, B-041, B-042, B-044 (a known intermittent, re-run, never weakened), B-045 to B-049, B-052 to B-055, B-057, B-059, B-060, B-062, B-064 to B-073, B-075 to B-080, B-082, B-085 to B-087, B-091 to B-093, B-095, B-097, B-099, B-102, B-105, B-106, B-110, B-112, B-114, B-116 to B-120; F-001, F-002, F-006 (rumble off by default: implemented and tested), F-P1 to F-P4 |
+| **Accepted known issue** | B-061 (option A, decided 2026-12-04; status kept Investigating, cause a hypothesis; no diagnostic, no upstream report, no OpenGL) |
+| **Carried open, with a destination** | B-006 (provider, artwork and enrichment latency unmeasured; the local search part is Fixed) and B-022 (a large-library measurement): V1.0's performance check; B-094 (Fire TV, intermittent, unattributed; no Fire TV reachable in Part 1): V1.0 criterion 7's device run |
+| **Not Reproduced after a bounded investigation** | B-015, B-026, B-081, B-096 (kept as they were); B-088 (with B2-012: the emulator matrix; reopen with the film and phone, OD-6); B-101 (not since: VM 47 of 47 in Beta 3 and every close on 2026-12-04, Windows 50 of 50); B-107 (not in 54 runs, nor in Part 1's runs); B-130 |
+| **Accepted limitation (environment, external)** | B-121 (this PC's display arrangement; the test is not weakened), B-122 (github.com's 503s to automated link checks) |
+| **Deferred** | B-056 (the developer's decision, 2026-11-20), F-003 |
+| **Later versions, or features (not defects)** | B-027, B-038, B-040 (V1.1); F-004 (in progress by design); F-005 (a research candidate); F-007, F-008 (accepted, DECISIONS.md) |
+| **Resolved or closed** | B-098, B-123, B-124 |
+
+No duplicate or regression was found among these entries beyond the links each already records (B-012 with B-039; B-088 with B2-012; B-108 with B-131 and B2-002).
+
+### Reviews, audits and observations
+
+The Beta 3 phase reviews' findings all have dispositions in their own documents: Phase 1's are closed; Phase 2's "partly" rows (P5 and Q6, P6, P12, P17 to P20 and Q4, P22, Q7) are test-coverage and wording gaps with no product defect, accepted as recorded, and their controller and remote walks fold into V1.0 criterion 12; Phase 3's V15 and P13 are informational. The [final audit](history/beta-3/BETA-3-FINAL-AUDIT-2026-12-02.md) and the [observation register](history/beta-3/BETA-3-OBSERVATION-REGISTER.md) list no finding without a tracker ID. The CachyOS audit's CACHY entries were entered as B-081 to B-089 at the time. Only one finding had no ID until now, the start without a sound server; it is [B-131](#b-131).
+
+### A-01 to A-12
+
+The Beta 3 final audit's findings (A-IDs are the audit's own).
+
+| ID | Finding | Outcome |
+| --- | --- | --- |
+| A-01 | ROADMAP.md contradicted itself on Beta 3's exit and qualification | Fixed: "Where Reflux is" is the one current statement; Beta 3's qualification decision is kept as it was; the RC 1 plan agrees |
+| A-02 | BETA-NOTES said Beta 3 had not reached testers | Checked: the notes already distinguish publication, eligibility and installation; no change needed |
+| A-03 | Release and README text said nothing was published | Fixed: README.md's status line and SECURITY.md's supported versions follow the publication records; no installation or tester action is claimed |
+| A-04 | The tracker's summary was dated and stopped at B-107 | Fixed: [current status](#current-status-2026-12-04-after-rc-1-part-1) covers B-001 to B-131; the next free ID is B-132 |
+| A-05 | VERIFICATION.md's introduction linked the archived M0–M13 roadmap | Fixed: it links the current roadmap; the archived one is named as history |
+| A-06 | CLAUDE.md carried a stale status narrative | Fixed: it points to ROADMAP.md for status and keeps only durable facts and the testing rules |
+| A-07 | Issue state was recorded in several registers | Fixed: this tracker owns current status, B2 included ([index](#personal-issues-b2-001-to-b2-019)); the personal register keeps the original reports and chronology, its own index marked historical |
+| A-08 | Project status was repeated in eight places | Fixed: ROADMAP.md, "Where Reflux is", is the one statement; README, CLAUDE.md, AGENTS.md and the RC 1 plan link to it |
+| A-09 | Linux without a Secret Service stored source sign-ins unsealed | Fixed (`6a6f172`, `2918263`): new sign-ins are kept for the session only and never written unsealed; the connect form and diagnostics say why (no keyring, or `secret-tool` not installed); records an earlier version stored are left untouched; with a keyring, sealing is as before. No home-grown encryption. Tested both ways (`CredentialStorageTest`, `SourcesUiTest`); Verified (Linux VM): the VM's Ubuntu 26.04 has a keyring but no `secret-tool`, and the form and log say so |
+| A-10 | No Kotlin static analysis, dependency scanning, coverage, or CLI tests | Fixed: detekt 1.23.8 (bug-finding rule sets, a baseline of deliberate cases, part of `check`); an OSV dependency audit in CI; Kover reports on request; `CliTest` (7). [QUALITY-TOOLS.md](engineering/QUALITY-TOOLS.md) |
+| A-11 | Large files (AppState, RefluxApp, PlaybackSession, PlayerOverlay, JellyfinSource) | Assessed: of the five, Part 1's fixes touched only RefluxApp.kt (the hint bar's hold progress now comes from the shared `rememberBackHoldProgress`, 1 line in, 6 out); no extraction was needed to make a fix safe or testable, so none was made |
+| A-12 | Stale local `main`; historical tags not on a branch | Assessed: expected after the 2026-11-27 and 2026-12-03 rewrites (the commit maps record both); no history operation is authorised or made |
+
+### The V1.0 blocker list (from Part 1)
+
+**No fix blocks V1.0** on the present evidence. Still to be shown on physical hardware before 1.0 (V1.0 criteria 7 and 12, unchanged): controller walks on Windows, the tablet and a television (B-007 to B-013, B-023, B-025, B-039, B-127 with an 8BitDo in both modes, B2-009, B2-017, B2-018); Fire TV (B-004, B-005, B-094); the phone and tablet by hand (B-001, B-018, B-036, F-001); Jellyfin at two addresses (B-003, B2-016, OD-9); two devices' progress (B2-004). B-061 is a known issue for the release notes.
+
 ## Executive status summary
 
-The dated summaries below are kept as history; the current state is [above](#current-status-2026-12-03).
+The dated summaries below are kept as history; the current state is [above](#current-status-2026-12-04-after-rc-1-part-1).
 
 **Phase 4 (2026-11-21):** one entry added, **B-075** (release tooling: store "What's new" text), **Fixed**, which makes 83 entries and 57 Fixed (and at the Beta 2 release, **B-076**, Fixed by the owner's scoped fix, **B-077**, a test race, Open for Beta 3, **B-078**, stale window tests, Fixed, **B-079**, the Linux CI time limit, Fixed by the owner's decision, **B-080**, a live-server test, and **B-081**, a window-test intermittent, Open for Beta 3: 89 entries); B-074 gained Phase 4 evidence (not reproduced in two full runs, see its entry) and stays Investigating. No other status changed: Phase 4 changed no product behaviour. The table below is as of Phase 3's closure.
 
@@ -485,6 +552,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Regression testing:** full `./gradlew check` passed.
 - **Evidence:** VERIFICATION.md, "Phase 1", B-006 (table).
 - **Outstanding work:** identify the reported provider with the owner and tester; measure Trakt lookups, artwork fetch and decode, episode enrichment, offline behaviour, and the fixture on Android (with B-041).
+- **RC 1 Part 1 (2026-12-04):** Carried open (Investigating): provider, artwork and enrichment latency are still unmeasured; destination V1.0's performance check. The local search part stays Fixed ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-007"></a>
 ### B-007: Home D-pad skips or mishandles "See All"
@@ -963,6 +1031,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Where the time goes:** creating `DesktopEnvironment` (about 0.78 s), and from the first composition to the window (about 0.7 s: `AppState`, the window, the toolkit's first layout). Android starts in 0.24 to 0.48 s, but that is not a like-for-like comparison: an activity in a running runtime against a JVM and a desktop toolkit started from nothing.
 - **Root cause / optimisation:** none established. The next step is a profile of `DesktopEnvironment`'s construction (database open and migration check, the artwork cache's directory, source records, the engine's library lookup) on a library of the tester's size. An optimisation without that evidence would be guesswork, which B-041 rules out.
 - **Outstanding:** that profile; a non-empty, large library run; the owner's acceptance of the measurement.
+- **RC 1 Part 1 (2026-12-04):** Carried open (Investigating): a large-library measurement; destination V1.0's performance check ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-023"></a>
 ### B-023: Reflux-designed controller keyboard
@@ -1255,6 +1324,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Regression testing:** full `./gradlew check` (Windows) passed; the Windows engine tests unchanged.
 - **Evidence:** VERIFICATION.md, "Phase 1", B-031 and Workstream 12; "Website documentation portal…" (Arch, the wording correction).
 - **Outstanding work:** a physical Linux desktop under `en_US.UTF-8` (as reported) and `de_DE.UTF-8`, local and Jellyfin playback, ideally libmpv 0.42.0 as reported (owner check; the VM had 0.41.0). Wayland: the VM's session was Wayland with XWayland and the picture showed, so nothing points at it.
+- **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**: on `935c4d4` the log shows `de_DE.UTF-8` switched to C for libmpv, and playback ran. Physical Linux is not required (DECISIONS.md, 2026-12-04) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-032"></a>
 ### B-032: Disconnected-source badge overlaps poster/watch indicator
@@ -1937,6 +2007,7 @@ Found during Beta 2 work, not in the original findings. Each was allocated by ex
 - **Tests:** `LinuxPlaybackSetupTest` 2/2 (Mint 21 and 22, Pop!_OS 22.04, Raspbian 11 added).
 - **Desktop/OS-specific verification:** the base packages verified in Ubuntu 22.04 and 24.04 containers (B-031); Mint itself not run.
 - **Outstanding work:** a run on Linux Mint (VM or physical).
+- **RC 1 Part 1 (2026-12-04):** Fixed; a named limitation: Linux Mint was checked in containers only ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-044"></a>
 ### B-044: `AccessibilityTest.withoutAScreenReaderTheyStillGo` timed out once under full-check load
@@ -2135,6 +2206,7 @@ The joystick API is asked for every HID game controller, XInput ones included, e
 - **Windows, physical:** the same three off/on cycles with Reflux open and the full-reader probe running. No crash: the reader went pads 1→0→1 three times, Reflux stayed open, and the controller still navigated. No new Application Error events.
 - **Outstanding:** a non-XInput controller (the owner's DualSense) still goes through the joystick API, now only after a settled 4 s. Its hot-plug walk is pending. If it still crashes, the joystick API is to be replaced (raw HID through `hid.dll`).
 - **Event log re-read (2026-12-02, Beta 3 observation, static):** the development PC's Application log holds four `Reflux.exe` 0.9.31.0 faults `0xc0000374` in `ntdll.dll` (2026-11-18 12:08; 2026-11-19 18:07, 18:37, 19:34, local time) and two `java.exe` 21.0.12 ones (2026-11-19 18:42). The one of **11-18 predates the controller walk** and was not recorded here; its cause is not known (Beta 1 era; plausibly a controller, unproven). **None since 2026-11-19**, through Beta 2's and Beta 3's use on that PC. Register: BETA-3-OBSERVATION-REGISTER.md, O-003.
+- **RC 1 Part 1 (2026-12-04):** Fixed; a named limitation for V1.0 criterion 12: a DualSense through the joystick API ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-051"></a>
 ### B-051: Mouse-accessible on-screen keyboard in Search (Windows and Linux)
@@ -2167,6 +2239,7 @@ The joystick API is asked for every HID game controller, XInput ones included, e
 **Walk (Windows, packaged app, by the owner):** the keyboard button, keys clicked with no key left lit, Erase, Space: "All worked".
 
 **Outstanding:** the Linux VM.
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated). A Linux mouse walk is not possible in the VM harness (keyboard input only; xdotool would need remote-desktop consent, which is not granted): a named limitation ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-052"></a>
 ### B-052: Close playback directly from the mini-player with a controller or remote
@@ -2422,6 +2495,7 @@ Asked for a rethink, not a tweak, the page was rebuilt as **one search line with
 - pause, seek +10 s, Esc to the mini-player (the picture follows into the dock), and the mini-player's close all work.
 
 **Outstanding:** a physical Linux desktop (the owner's procedure in VERIFICATION.md), with a real GPU, on Wayland and on X11.
+- **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**: the integrated renderer draws the controls over the picture in one window (2026-12-04). A real GPU and X11 are limitations, not a Part 1 blocker ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-059"></a>
 ### B-059: A Search tab clicked with the mouse took the typing from the field, and Backspace then left Search
@@ -2580,6 +2654,7 @@ Asked for a rethink, not a tweak, the page was rebuilt as **one search line with
   - a second monitor at another scale (the scale is read once at start: moving between monitors of different scales is not followed).
 - **KDE's "Scaled by the system" mode:** it still enlarges every X11 application, Reflux included. The remedy there is the desktop's own setting, "Apply scaling themselves" (System Settings › Display & Monitor › Legacy Applications (X11)), which Reflux now honours. Its user documentation is for Phase 4's website work.
 - **Closure (2026-11-20):** accepted with Phase 3 by the owner (DECISIONS.md, "Phase 3 accepted and formally closed").
+- **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**, on its 2026-11-20 VM check; physical Linux is not required ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-064"></a>
 ### B-064: The adaptive keyboard did not follow the mouse: moving it changed only the hints, a click's first key was lost, a controller's first A typed nothing
@@ -2822,6 +2897,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Beta 3 Phase 3 (2026-12-01), a cause of the symptom found and proven:** `LibraryPipeline.refresh` lets a caller join a refresh that waits its turn. The watch is started again whenever a source is connected, removed or a profile opened (`AppState.watchSources`), which cancels the old one's jobs; a refresh of the new source that the watch had asked for first, cancelled while it waited, took with it everyone who had joined it: the caller's coroutine ended as if it had itself been cancelled, the source was left unread, and nothing was said until the next change. The state the failing wait would show ("the server's films" never come) is this one. It is a **defect of the product**, not only of the test.
 - **Proof:** `LibraryPipelineTest.aRefreshThatWasJoinedIsMadeThoughWhoAskedFirstGoes` fails on `5343382` and passes on `a67b5af`. **Not proven:** that this, and not something else, was what each hosted failure met; no run has been seen to fail with the state reported.
 - **Compared:** giving the pipeline a scope of its own (the refresh outlives its caller, and nothing then ends it with the application), patience (hides it), asking again by whoever joined (chosen: the smallest, and cancelling still cancels only who was cancelled). **Fix:** `a67b5af`.
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated): a proven cause, fixed; not seen in Part 1's runs ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-075"></a>
 ### B-075: Store "What's new" text included category headings
@@ -2987,6 +3063,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Verified (physical Linux, Hyprland 0.57.2):** a development build's two windows are class `reflux` (`hyprctl clients`).
 - **Outstanding:** pinning the entry in a dock and relaunching from it (the owner's procedure in VERIFICATION.md: it needs the owner's own dock).
 - **Update (2026-11-25, the owner's final CachyOS session; physical Linux, Noctalia's dock):** the installer's entry pinned, launched by the dock's own activation (`gio launch`): class `reflux`, focused, Reflux's logo on the pinned icon, the running window grouped on it (VERIFICATION.md, "The owner's final CachyOS session"). The dock-pin check above is **done**; only a press on the dock by a person's finger remains the owner's. Reflux now also writes the entry itself (B-102). Release placement: with B-102 (the owner's decision). **Last updated:** 2026-11-25.
+- **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**: Reflux's icon, with one grouped window, in the VM's dock (2026-12-02, 2026-12-04). Pinning in a user's own dock is not automated ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-084"></a>
 ### B-084: On Hyprland the player was two windows: a video window without controls and a controls window on a blank panel
@@ -3004,6 +3081,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Update (2026-11-25, the owner's final CachyOS session; physical Linux):** the corner fix **was** checked on the real desktop after all (the owner brought the laptop back): the docked video's own pixels stop at the curve, at the display's scale and at 1.25, during the move and at rest (`MiniPlayerCornersWalkTest`); accepted as measured. One lifecycle defect found and fixed (B-099). The player window tests passed on both renderers (B-092). The sentence above ("wait for the next Linux machine") is superseded for the corners; **still open:** the owner's formal acceptance of the integrated player and its release placement (the ledger, "Closure": recommended for the Linux beta, "Beta 3-class in size"), and its first validation on Ubuntu ([UBUNTU-TRANSITION.md](history/linux/UBUNTU-TRANSITION.md), section 4). Verified on one machine only (Intel, Mesa, Hyprland, XWayland). **Last updated:** 2026-11-25.
 - **Ubuntu (2026-11-26), physical laptop, GNOME 50.1 on Wayland (XWayland), Mesa 26.0.8, libmpv 0.41.0:** the integrated picture was selected for every playback and drew on Intel's Mesa (ARL), 0 dropped frames with the window visible, A/V ~0, the lifecycle walk 8 of 8 contexts released; decoding went to NVIDIA instead of `vaapi-copy` on Intel (new: [B-104](#b-104)). Covered XWayland windows are throttled to ~1 fps, which a perf walk must not mistake for dropped frames. [UBUNTU-VALIDATION-REPORT.md](history/verification/UBUNTU-VALIDATION-REPORT.md), section 4
 - **Beta 3 Phase 1 (2026-11-29):** VM (GNOME, integrated and forced fallback): player walks pass on both renderers and the picture is sharp (B2-003's work record). Not a physical result; the owner's acceptance still open.
+- **RC 1 Part 1 (2026-12-04):** Fixed; a named limitation: Hyprland is not reachable (CachyOS retired). The VM's GNOME session shows one window ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-085"></a>
 ### B-085: The Reflux keyboard was too large, repeated the field, and hid the results; Xbox-style shortcuts
@@ -3046,6 +3124,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Analysis (code only):** the picture is laid out at its own shape (pixel aspect included) and centred, so a correctly flagged film is boxed on two sides at most. Black on all four sides means a picture smaller than the box both ways: a source with bars of its own (a windowboxed encode), or a surface buffer (`setFixedSize`) that disagrees with what the decoder renders (rotation or crop metadata).
 - **Procedure (needs the phone and the film):** a screenshot; `adb shell dumpsys SurfaceFlinger` (the video layer's buffer and display size); `ffmpeg -i <file> -vf cropdetect -frames:v 300 -f null -` on the same file (bars in the source). Then either a zoom to fill (a source with bars) or a surface fix (a mismatch), with a test of its own.
 - **Beta 3 Phase 1 (2026-11-29):** emulator matrix right for every shape; the reported picture is what a file with its own bars looks like; a different fault (a rotated film flattened when tracks are chosen) fixed in `8491834`. The phone and the film are still needed. B2-012's work record.
+- **RC 1 Part 1 (2026-12-04):** **Not Reproduced** (the emulator matrix), with B2-012; reopen with the film and the phone (OD-6) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-089"></a>
 ### B-089: Two phone-layout UI tests depend on the machine's default font (fail on CachyOS, pass on hosted CI)
@@ -3059,6 +3138,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Lead found in the Windows repository audit (2026-11-25; not verified by a run):** the Linux CI job **already pins** the test font: `FONTCONFIG_FILE=tools/ci/fonts.conf` (Liberation Sans for `sans-serif`) around `./gradlew check`, in `ci.yml` and `tools/ci/linux-check.sh` (DECISIONS.md, "Linux CI measures text with Liberation Sans"; the first of these two tests is the one that decision was made for). Nothing in this entry or the CachyOS record says the CachyOS runs set it, and the ledger's "Likely cause" (a font wider than the CI image's) matches running without it. So the likely explanation is **the local runs' configuration, not a new defect**: on Ubuntu, run the `ui` suite with `FONTCONFIG_FILE` set and `fonts-liberation` installed ([UBUNTU-TRANSITION.md](history/linux/UBUNTU-TRANSITION.md), A1). If both pass, this becomes a documentation item (the local procedure), not a code change; the font margin DECISIONS.md notes (0 dp to spare under Liberation Sans) still stands. Status unchanged until that run. **Last updated:** 2026-11-25.
 - **Ubuntu (2026-11-26):** both tests **pass** on the owner's laptop under Ubuntu 26.04.1 with `FONTCONFIG_FILE=tools/ci/fonts.conf`, as on hosted CI; the font remains the cause found on CachyOS. Still open for Beta 3 (pin a font for UI tests). [UBUNTU-VALIDATION-REPORT.md](history/verification/UBUNTU-VALIDATION-REPORT.md)
 - **Phase 3 (2026-11-30), not run on Linux yet:** `ui/build.gradle.kts` gives the UI tests `tools/ci/fonts.conf` on Linux where FONTCONFIG_FILE is not set; it needs Liberation Sans installed. Assertions unchanged.
+- **RC 1 Part 1 (2026-12-04):** Fixed. Hosted Linux CI runs both tests with the pinned font. A named limitation: the default path without `FONTCONFIG_FILE` has not run on Linux here (WSL2 has no Liberation Sans) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-090"></a>
 ### B-090: After the dock's Stop, the details page's Back did not return Home (real-window test, reproduced on the baseline)
@@ -3078,6 +3158,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **After the fix:** (Windows on the working tree that became `662efc7`, a comment apart; the rest on `662efc7`) Windows 11 physical: **0 clicks lost in 358 rounds**, over Back in 0 of 90 measured; the full window suite green (120, 0 failed, 18 skipped). Linux (WSL, Xvfb; software drawing), fallback and native window: 0 of 112. Ubuntu **VM**, GNOME, the integrated renderer: 0 lost of 61, over Back in 0 of 30, the renderer started in all 61; the native window there: 21 rounds, 0 lost, in runs the VM's freezes ended. Android's surface tests (13, 1 skipped) pass on an **emulator**.
 - **Authority:** The plan asks Phase 2 to report a cause in the player's teardown before editing: it was said to the owner in the session before the edit, and done under their mandate of 2026-12-01 to fix legitimate Phase 2 defects; no separate answer was waited for.
 - **Reviewed** (a separate agent, the seventh reading's follow-up, the change as it was before its commit): acceptable; its Lows are in the review's answers. **Not covered:** the end of a full player (B-113). **Pending:** a person's try.
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated, real-window test) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-091"></a>
 ### B-091: A controller's Start no longer closed Quick View (regression on `cachyos-final-audit`)
@@ -3138,6 +3219,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Also seen and explained:** `PhaseTwoWalkOnDeviceTest` failed 5 TV walks twice on the Fire TV's old debug data ("Timed out waiting for Home" and similar); after the baseline had run on the same device, the branch passed **11/11** (the baseline also 11/11). Recorded as the old data's state, not a product failure.
 - **To investigate:** a clean debug data directory, then repeated runs of both builds; the player's error on the `ERROR` run.
 - **Beta 3 Phase 1 (2026-11-29):** no Fire TV attached: nothing run. Still unattributed.
+- **RC 1 Part 1 (2026-12-04):** Carried open: no Fire TV was reachable in Part 1; destination V1.0 criterion 7's device run ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-095"></a>
 ### B-095: On the phone and tablet emulators, three device walks fail on the baseline as on the branch (emulator data)
@@ -3165,6 +3247,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not known:** the mechanism (whether the reported bounds lag the page's resize or scroll while the keyboard animates in, or are computed against the window before its keyboard inset); whether a phone shows it. Not changed blind: to be measured with TalkBack on a device, then fixed with a test of its own.
 - **Cause (2026-11-30):** the first evidence was read through UiAutomation, which keeps what it read until an event says it changed; Compose sends those events only while an accessibility **service** is on, and UiAutomation is not one to it (and turns the others off). **Measured (`GroupBWalkOnDeviceTest.aScreenReaderIsToldWhereThingsHaveMoved`, `Reflux_Tablet`, emulator, Search moved with nothing cleared):** no service, 6 of 6 places wrong (by 240 px); **TalkBack on, 0 of 6.** And read fresh, what is reported is where it is: with the system keyboard up a finger put there chooses it, moved or not, 27 of 27 on three emulators; where it is under the keyboard (3 rounds, `Reflux_Tablet7`) it is not said to be in sight (`withTheKeyboardUpWhatIsReportedIsWhereItIs`). No change to Reflux. **Limits (the review):** what was read is UiAutomation's cache with TalkBack on, not TalkBack's own outline or double tap; those six places were of a scrolled page without a keyboard; the Pad 7 was not measured again.
 - **As corrected (2026-12-01, emulators):** a finger landed 6 of 6 on `Reflux_Tablet` and `Reflux_Phone`; on `Reflux_Tablet7` 3 of 6, the other three under the keyboard, not said to be in sight, and back once it is away. TalkBack on `Reflux_Tablet`: 0 wrong, three pages moved.
+- **RC 1 Part 1 (2026-12-04):** Not Reproduced (kept as it was) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-097"></a>
 ### B-097: `PlannedPlaybackWindowTest` named a film that has left the live test server
@@ -3220,6 +3303,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not a regression:** on `main` (`1d65dcf`) `SurfaceCorners` says "Only on Windows; elsewhere it does nothing and the picture stays square"; Linux's docked video has always been square on the native-window path. The branch rounds only the integrated picture (`pictureClip`, `1da6aaf`), which is what a Linux desktop with OpenGL uses.
 - **Possible fix (for the owner to place):** cut the corners from the surface's X bounding shape (a few rectangles per corner at the dock's radius), with the rim drawn beneath showing at the edge.
 - **Beta 3 Phase 1 (2026-11-29):** the corners are cut from the surface's shape (`405f139`). Before: the film in every corner pixel; after: 5 px in on all four at three sizes. B2-005's work record.
+- **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)** (corners, Phase 1) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-101"></a>
 ### B-101: Once, a Reflux whose window was closed stayed running without a window (unattributed)
@@ -3233,6 +3317,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Beta 3 Phase 3 (2026-11-30), physical Windows 11, packaged build:** 50 of 50 starts and closes ended (667 to 869 ms, median 765), without playback. Linux, where it was seen, and with playback: pending. A Reflux that lingers keeps another from opening only while it still answers (B-103, M1).
 - **2026-12-01, `662efc7`:** 20 of 20 closes on physical Windows 11 (670 to 804 ms), `e418408` 8 of 8 in the Ubuntu **VM** (0.5 to 1.3 s), none with playback. Not reproduced.
 - **Beta 3 Phase 3 (2026-12-01):** closing now ends by itself after at most 8 s whatever the playback does (`221298f`, V9); it was unbounded there. That is a cause a process could have been left by, and not shown to be the one seen. Cycles on the final code: below, as they are run.
+- **RC 1 Part 1 (2026-12-04):** **Not Reproduced** after a bounded investigation: every close in the VM on 2026-12-04 exited (Alt+F4: process gone, unit inactive), as in Beta 3 (VM 47 of 47; Windows 50 of 50) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-102"></a>
 ### B-102: Linux: Reflux's logo missing on the dock and in the file manager until `install-desktop-entry` was run
@@ -3266,6 +3351,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Supported:** one Reflux for one library in one session of one computer. Two sessions or two computers on one library each open, as Beta 2 did.
 - **Compared:** a heartbeat file (says the process lives, not its window), asking the window's thread (chosen), killing the stuck one (its playback and writes are the viewer's). Opening as well rather than a message: it is what Beta 2 does and leaves the viewer with a window.
 - **Controls:** with the answer given at once and the old `requestFocus`, 6 of `SingleInstanceTest`, and `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas`, fail on Windows 11.
+- **RC 1 Part 1 (2026-12-04):** **Verified (Linux VM)**: on `935c4d4` a second launch left one process and one window, and the launcher exited 0 ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-104"></a>
 ### B-104: Linux integrated player: `vaapi-copy` opens the first render node, which on the Ubuntu laptop is the NVIDIA GPU, so decoding wakes NVIDIA
@@ -3279,6 +3365,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Proposed fix (Beta 3, for the owner to place):** pass libmpv's `vaapi-device` the render node of the GPU Skiko draws with (the node whose PCI vendor matches the OpenGL vendor Skiko reports, from `/sys/class/drm/renderD*/device/vendor`), and keep today's request where none matches; a unit test for the node choice, and a perf walk on this laptop showing `vaapi-copy` and NVIDIA idle.
 - **Related:** the start-up decoding probe (`MpvDecodeProbe`, `auto-copy-safe`, the same on `main`) also initializes CUDA on the NVIDIA GPU at every start (the test JVM is listed by `nvidia-smi` as a compute process); whether that alone keeps the GPU awake could not be measured here (the external monitor is wired to the NVIDIA GPU, which keeps it active).
 - **Beta 3 Phase 1 (2026-11-29):** `vaapi-device` is the render node of the GPU that draws, from the DRM vendor (`256bdb1`, `DesktopPlatform.drawingNode`; `LinuxGlVideoTest.decodingIsOnTheNodeOfTheGpuThatDraws` with a made `/sys` tree). Whether NVIDIA stays asleep can only be measured on the owner's laptop: not run.
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated); a named limitation: a hybrid-GPU laptop ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-105"></a>
 ### B-105: `LocalFolderSourceTest.watchesForNewMediaIncludingNewFolders` waited a fixed 300 ms for the folder watcher to register (test race, Windows CI)
@@ -3322,6 +3409,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Suspected, not established:** the test mixes the test clock and the wall clock, the pattern of [B-044](#b-044); a busier runner could leave the engine short of the state the advanced virtual time assumes. No fix proposed until it is reproduced or understood.
 - **Phase 3 (2026-11-30):** the assertion now says, should it fail, what the engine was doing, its connections and requests. Not a fix; the loaded runs are pending.
 - **Beta 3 Phase 3 (2026-12-01), not reproduced:** the whole window suite in one JVM, as CI runs it, on `5343382` in the CI image: **54 of 54** runs green, six JVMs at once on 12 CPUs with the container's memory at its limit; then, on 3 CPUs (half a CPU each), **7 runs before the container ran out of memory**, 3 of them complete: `SilentSourceTest` passed in every one that reached it. (Those that were killed are not results.) The diagnostic stays.
+- **RC 1 Part 1 (2026-12-04):** **Not Reproduced**: not in 54 runs, and it passed in Part 1's full run ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-108"></a>
 ### B-108: Linux: while the sound server is away, libmpv can take the sound card through `sndio`
@@ -3329,10 +3417,12 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Bug (playback, sound) · **Priority:** Medium, provisional · **Platforms:** Linux desktop (seen in the VirtualBox VM only)
 - **Components:** `playback/mpv` `MpvPlayer.defaultOptions` (no `ao` is set, so libmpv tries every output it was built with)
 - **How found:** Beta 3 Phase 1, B2-002 (2026-11-29), by stopping PipeWire during playback in the VM.
-- **Phase:** none assigned (the owner allocates) · **Status:** Investigating · **Last updated:** 2026-11-30 (title: what it said of other programs rested on one check)
+- **Phase:** RC 1 Part 1 · **Status:** Fixed, Verified (Linux VM) · **Last updated:** 2026-12-04 (fixed in `935c4d4`; earlier: 2026-11-30, the title corrected)
 - **Evidence (VM):** B2-002's work record: `sndio` in 2 of 3 ten-second outages that began normally, `pulse` in the other, and `sndio` at once where the server was down at the start; there the card's owner is Reflux's own process and its pointer moves in real time, and `pw-play` was silent in one check just after Reflux closed. Without Reflux, the same outage leaves `pw-play` heard. A two-second outage recovers through `pulse`.
 - **Not known:** whether anything is heard while `sndio` plays (the monitor cannot say), whether it happens on a physical machine, and whether it has to do with B2-002's report.
 - **Candidate, not implemented:** limit the list to `pipewire,pulse,alsa` (3 of 3 outages recovered; too few to conclude). It needs physical Linux first.
+- **RC 1 Part 1 (2026-12-04): cause proven, fixed, Verified (Linux VM).** Linux is accepted in the QA VM (DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"), so OD-17's physical-Linux precondition no longer applies. A ctypes harness against the VM's own libmpv 0.41 showed the mechanism directly: with no `ao`, the server down, libmpv opens `sndio`; with `pipewire,pulse,alsa` it falls back to `null` and never touches the card. Fixed in `935c4d4` (`ao=pipewire,pulse,alsa` on Linux; [B-131](#b-131) has the detail and tests). In the VM on that build, with the server stopped before playback and again during it, Reflux held no `/dev/snd` descriptor and no process held the card; with the server back, mpv's PipeWire stream was `[active]`. An outage *during* playback still freezes the picture until the server returns (libmpv's PipeWire output blocks, with either list; the film then continued and finished): recorded as a limitation, not a Reflux defect.
+- **Status (2026-12-04):** Fixed, Verified (Linux VM). Not physical.
 
 <a id="b-109"></a>
 ### B-109: With Quick View opened by the mouse and nothing focused, a controller's first move can go behind it
@@ -3344,6 +3434,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Evidence (source):** `inert` takes the page's semantics away, not its focus, so the toolkit's search finds the sidebar or the page behind. Before Phase 2 the page's own start took it, also behind; only where it lands changed (`107f18b`).
 - **Candidate, not implemented:** a focus group with an exit trap, and the first move to the panel's own first control.
 - **Beta 3 Phase 3 (2026-12-01), reproduced** (`QuickViewFocusTest`, 6 of 7 fail on `5343382`): opened by a mouse, the first arrow went to the page or the sidebar; opened by a controller, Left at its edge went to the sidebar behind; A and Enter pressed what had focus behind. **Cause:** as read, no focus region; `inert` takes semantics, not focus. **Fix** (`51e8a4c`; V1, V3, V7 in `221298f`): the panel keeps focus while it is open (`onExit`, as the folder picker's does); a move or a press while something is over the page goes into it first; what had focus behind lets it go when a pointer opens it, and has it again after. While it reads nothing behind is moved or pressed. What goes over everything (a PIN, the launcher's card, another profile) closes what was open. **Compared:** taking focus as it opens for every input (a finger's and a pointer's focus is not shown, and Enter would play unasked), swallowing every key globally (traps Back). **Tests:** ten in `QuickViewFocusTest`; `HomeEntryMatrixTest.aQuestionOverThePageIsEnteredAtOnce` in four directions, from the page and from the navigation (S2, S3).
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-110"></a>
 ### B-110: `FirstRunTest` fails on a machine whose online lookups find its films (real-window test)
@@ -3365,6 +3456,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **How found:** the Phase 2 review's seventh reading (2026-12-01), by reading and arithmetic; **not run**. Spoken names are whole. No keyboard test sets the text size.
 - **Phase:** none assigned (Phase 2's own work) · **Status:** Fixed in source (automated) · **Last updated:** 2026-12-01
 - **Beta 3 Phase 3 (2026-12-01), reproduced** by measuring every key's text on eight screens at 1, 1.3, 2 and 2.25 (`KeyboardLargeTextTest`): words and, on a television from 1.3, whole rows of letters were cut. **Fix** (`51e8a4c`, `221298f`): keys grow with the system's text as wide as the window and to a little over half its height; where a word does not fit beside its button's picture the buttons are said beneath, as on a phone; only where the keys can grow no more do all words come down together, never below their ordinary size. Nothing changes at the ordinary size. **Compared:** smaller text (refused by the issue), wrapping (a key is one line), a cap on the text's scale (what navigation does; it says less). **Evidence:** the whole matrix 0 cut, with a controller, under a mouse, the PIN pad and the address keys; pictures looked at by the implementer.
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-112"></a>
 ### B-112: A key typed in the toolkit's folder chooser is also Reflux's shortcut (Linux without zenity or kdialog)
@@ -3383,6 +3475,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **How found:** B-090's review (2026-12-01), by reading; **not run**. Left alone by B-090's fix.
 - **Phase:** none assigned · **Status:** Fixed in source (Windows measured) · **Last updated:** 2026-12-01
 - **Beta 3 Phase 3 (2026-12-01), reproduced, physical Windows 11:** the surface was over the page after 20 of 20 closes of a full player, for 34 to 178 ms after; with the fix 1 of 20, 1 ms (the moment of asking). **Cause:** not B-090's (which was the dock's end being taken for the whole window) but its neighbour: nothing says a surface with no playback is out of sight, and the shell keeps it until its engine has let go. **Fix** (`3d86eb2`; V4 in `221298f`): out of sight unless something plays or its engine is being made. That also closes B-090's N2 (the page could be clicked while the next engine started) and N3 (the Windows controls window goes with the surface: `VideoOverlay`). No engine code was changed. **Tests:** two in `MiniPlayerTest`, which fail on the old code, with B-090's.
+- **RC 1 Part 1 (2026-12-04):** Fixed (measured on Windows) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-114"></a>
 ### B-114: `AboutWindowTest` and `PlayerChromeResizeTest` need a display larger than 1280 × 800 (real-window tests)
@@ -3400,6 +3493,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **How found:** Beta 3 Phase 3 (2026-12-01), reading for B-109. The picture is a surface above everything, and only the sheet, the folder picker and the question of who is watching put it out of sight; in a small window it covered Quick View's corner and took its clicks.
 - **Fix:** Quick View does too, and holding Back or pressing the right stick no longer act on the mini-player behind it (`3d86eb2`, `221298f`). `MiniPlayerTest.thePictureIsNotOverQuickView`.
 - **Phase:** Beta 3, Phase 3 · **Status:** Fixed in source (automated) · **Last updated:** 2026-12-01
+- **RC 1 Part 1 (2026-12-04):** Fixed (automated) ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-116"></a>
 
@@ -3460,6 +3554,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not Reflux:** the same test on `8a41dcb`, where the suite had passed it that morning, now fails the same way. No code under it changed between the two. A plain Swing window minimises on either screen. The packaged Reflux minimises and is brought forward by a second launch 4 of 4 (`second-pkg.ps1`).
 - **Open:** why the toolkit's request is refused for this window with these displays. Until then the test is a failing environment check on this machine, not evidence about B-103 (which the packaged runs cover).
 - **Phase:** Beta 3, Phase 4 · **Status:** Open (environment) · **Last updated:** 2026-12-02
+- **RC 1 Part 1 (2026-12-04):** Accepted limitation (this PC's display arrangement); the test is not weakened ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-122"></a>
 ### B-122: The website's external link check fails when github.com answers 503 to automated requests (CI, external availability)
@@ -3469,6 +3564,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Not the repository:** all three files exist on `main` (the API's contents endpoint returned their blobs: `CONTRIBUTING.md` `30312176a0ab…`, `LICENSE` `f288702d2fa1…`, `SECURITY.md` `bef62fe5e92c…`), and the repository is public. From the development PC at about 15:20 IST, the same three `blob/main` pages answered 503 to a plain automated request, and two of three still answered 503 with a browser's user agent while one answered 200; the repository's front page answered 200. So github.com was refusing or failing automated page requests at the time: an external availability failure, not a broken link or a defect in the commit. The candidate's own CI (46826944804 on `7113a04`) is green and was not affected.
 - **Not done:** the check was not weakened, skipped or given more retries. Whether the link check should treat a 5xx from a page host differently from a 404 is open (a design question for the owner, not a fix here).
 - **Phase:** Beta 3, release · **Status:** Open (external) · **Last updated:** 2026-12-02
+- **RC 1 Part 1 (2026-12-04):** Accepted limitation (external): github.com's 503 responses to automated link checks ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
 
 <a id="b-123"></a>
 ### B-123: On `main`, one UI test shard cannot resolve SQLDelight's Gradle plugin after restoring its cached Gradle state (CI)
@@ -3513,6 +3609,85 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Classification:** a transient Maven Central HTTP 429 (rate limit) during one download; external; no product or repository cause.
 - **Closed by the owner (2026-12-02): resolved, a transient failure of an external dependency.** The history above stands: Maven Central's HTTP 429 in rehearsal 46883781708; the approved targeted retry held because GitHub would re-run the dependent "Android, Windows, and provenance" job; normal CI 46883781738 passed every job on `cd18f0a`; release rehearsal 46907084942 passed on `448dad5`. No retry, no workflow or cache change.
 - **Status:** Closed (resolved: transient, external).
+
+<a id="b-125"></a>
+### B-125: Holding B to close the mini-player shows nothing on its Close button, and nothing at all while LT hides the hints (desktop, controller)
+
+- **Category:** UX (feedback) · **Priority:** Normal · **Platforms:** where the mini-player is a dock (Windows, Linux; the hold works the same on Android handhelds with a controller)
+- **How found:** reported by the developer with screenshots, 2026-12-04, at the start of RC 1 Part 1. **The report:** holding B closes the mini-player (B-052), but when LT has hidden the controller hints (B-067) nothing shows that B is being held. The X (Close) control needs its own circular hold-progress indicator: invisible at rest, appearing and completing progressively only while B is held, closing the mini-player at the existing threshold.
+- **Related:** [B-052](#b-052) (B held closes the mini-player), [B-055](#b-055) (the hint bar's hold ring), [B-067](#b-067) (LT hides every hint).
+- **Cause:** the only sign of the hold was the hint bar's ring ([B-055](#b-055)), drawn inside the hint for B; with the hints hidden there was none, and the Close button itself never showed one.
+- **Fix (2026-12-04):** `MiniPlayer.kt`: a ring around the dock's Close, drawn only while the hold that closes the mini-player is in progress (`app.backHolding && app.backWaitsForRelease`), filled linearly over the existing `BACK_HOLD_MS` (700 ms; unchanged) and gone at once when B is let go or the hold completes. Its progress is `rememberBackHoldProgress`, which the hint bar's ring now uses too (`RefluxApp.kt`), so the two can never disagree. No second close mechanism: the hold still closes through the existing `onGamepadHold` path.
+- **Tests:** `MiniPlayerTest.theMiniPlayersCloseShowsAHeldBWhetherOrNotTheHintsAreShown`: with the hints shown and with them hidden by LT: nothing at rest; a short tap shows nothing and does not close; half the hold shows the ring about half full; moving focus during the hold keeps it; letting go below the threshold removes it and leaves the dock open; a full hold closes the mini-player through the existing path; reopened, the ring is gone. **Before the fix it failed** (no ring at any point); after, it passes. Results: VERIFICATION.md, "RC 1 Part 1".
+- **Verification:** automated (desktop Compose UI test, Windows; hosted CI). Not tried with a physical controller (none attached; the hold itself is unchanged and is B-052's).
+- **Status:** Fixed (automated). Physical controller check: a limitation for V1.0's criterion 12, not a Part 1 blocker.
+
+<a id="b-126"></a>
+### B-126: The mini-player's focus and hover outlines around Play/Pause and Close are too large and crowd the dock (desktop)
+
+- **Category:** UI (visual) · **Priority:** Normal · **Platforms:** desktop (Windows, Linux); the same component on Android handhelds
+- **How found:** reported by the developer with screenshots, 2026-12-04. **The report:** the controller focus and mouse hover outlines around the mini-player's Play/Pause and Close are too large and visually interfere with the mini-player; a smaller, restrained indicator is needed.
+- **Cause:** the dock's buttons were ordinary `IconButton`s, which grow to the minimum target for the input in use (56 dp under a controller) and, focused, draw the full focus treatment (ring at a 3 dp gap, two glow rings, a lift of 0.8 dp's scale) meant for cards on a page, on a 40 dp glyph inside a small dock.
+- **Fix (2026-12-04):** `Controls.kt`: `IconButton(compact = true)` keeps the button at its drawn size where the input is not touch (touch keeps its 48 dp target), with no lift and no glow; `Pressable(glows = false)` draws the ring alone. `MiniPlayer.kt` uses it for Play/Pause and Close. The ring is still the system's focus ring (the same colour, width and gap), so a focused control stays recognisable.
+- **Tests:** `MiniPlayerTest.theMiniPlayersButtonsShowFocusAndHoverWithoutCrowdingTheDock`, at 1440 × 900 and 1024 × 640 and densities 1 and 1.5: each button is 40 dp; focus moved to it changes no pixel farther than the focus ring's reach (gap + width) + 1 dp outside the button; hover changes none outside it. **Before the fix it failed** (56 dp targets and glow); after, it passes.
+- **Verification:** automated (pixel-measured, Windows; hosted CI); not looked at by a person.
+- **Status:** Fixed (automated, measured).
+
+<a id="b-127"></a>
+### B-127: An 8BitDo controller shows PlayStation symbols, and its X and Y act reversed (desktop controller identity and mapping)
+
+- **Category:** Input (controller identity, mapping) · **Priority:** High · **Platforms:** desktop (Linux, Windows); Android is unaffected (it classifies by Sony's vendor ID only)
+- **How found:** reported by the developer, 2026-12-04. **The report:** an 8BitDo controller worked in Beta 2; in Beta 3 it is shown with PlayStation symbols instead of Xbox A/B/X/Y, and X and Y are reversed: Triangle activates X when it should activate Y; Square activates Y when it should activate X. Expected: XInput devices use Xbox glyphs; PlayStation symbols only for PlayStation identities; DInput buttons map to the correct actions; glyphs and actions agree.
+- **Related:** [B-012](#b-012), [B-039](#b-039) (the controller mapping and its glyphs), [F-005](#f-005); [INPUT_MODEL.md](product/INPUT_MODEL.md), "Controller mapping".
+- **Investigation (2026-12-04).** `ControllerFamilies.of` read a name **containing** "wireless controller" as PlayStation (Sony's own product string). 8BitDo's pads call themselves "8BitDo Ultimate Wireless Controller" (and similar), so with any vendor ID other than Microsoft's or Nintendo's they became PLAYSTATION: PlayStation glyphs. On Linux, `JoystickLayout` then read the kernel's `BTN_NORTH`/`BTN_WEST` positionally for every family but XBOX; but xpad and hid-generic report an Xbox-labelled pad's X as `BTN_X` (= `BTN_NORTH`) and Y as `BTN_Y` (= `BTN_WEST`), so X and Y were swapped: exactly the reported Triangle-acts-as-X. On Windows, a pad in DInput mode is read through the joystick API, whose button numbers for 8BitDo's DInput mode follow the Android gamepad order (A, B, -, X, Y, ...), not the DualShock order assumed for every non-Xbox pad. **Beta 2 versus Beta 3:** the classification and the Linux reading are byte for byte the same in both tags (`git show v0.9.0-beta.2:…/Gamepads.kt`), so the "worked in Beta 2" part is not explained by the desktop code; the likeliest difference is the mode the pad was in (XInput mode is read by XInput and was always XBOX). Not established.
+- **Fix (2026-12-04):** `Gamepads.kt`: "Wireless Controller" is PlayStation only as Sony's whole product string (optionally prefixed "Sony [Interactive|Computer] Entertainment"), never as part of another brand's name; explicit PlayStation names (DualSense, DualShock, PlayStation, PS3-5) are unchanged. `LinuxGamepads.kt`: only PlayStation and Nintendo pads (whose drivers report by position) are read positionally; everything else, xpad and generic HID included, by its letters. `WindowsGamepads.kt` with `NumberedButtons.layoutOf`: a joystick-API pad from 8BitDo (USB vendor `0x2DC8`) that is not PlayStation- or Nintendo-classified uses the gamepad order. No global X/Y swap; 8BitDo is not made a family: its glyphs follow its classification (XBOX), its actions its reported layout.
+- **Tests:** `GamepadTest` (desktop app), 4 new and 1 changed: a third-party "…Wireless Controller" is not PlayStation; Sony's own string, a Sony vendor and a "DualShock" HORI still are; an XInput-style pad on Linux that is not Microsoft's keeps X west and Y north; 8BitDo in DInput mode on Linux and on Windows acts by its letters (North = Y, West = X), with Xbox glyphs. **On the old code three of them failed** (the Windows one does not compile there, being a new API); now 22 of 22 pass.
+- **Verification:** automated, with event fixtures (kernel codes and joystick-API button masks) only. **No physical 8BitDo controller was available**: the fixtures reproduce the reported symptom from the reported names, but the pad's real USB IDs, names and button numbering in each mode are not confirmed on hardware. If a mode reports a name or numbering other than these, the symptom could remain for that mode.
+- **Status:** Fixed (automated, simulated). Physical controller acceptance remains (V1.0 criterion 12).
+
+<a id="b-128"></a>
+### B-128: PlayStation symbols sit too low inside their circular button caps, in the hint bar and on the keyboard (UI)
+
+- **Category:** UI (visual) · **Priority:** Low · **Platforms:** every platform with a controller's hints
+- **How found:** reported by the developer with screenshots, 2026-12-04. **The report:** PlayStation symbols sit too low inside the circular controller buttons in the hints bar; the same in the on-screen keyboard; Xbox letters look correctly centred in the hints bar.
+- **Investigation (measured from pixels, 2026-12-04).** The symbols were text glyphs (✕ ○ □ △) centred by the font's line box, not by their ink; their ink sits low in the line. Measured: in the hint bar □ 2 px low at density 1 and 4.5 px low at density 2; on the keyboard's caps every mark 1.5 to 3 px low.
+- **Fix (2026-12-04):** `Focus.kt`: PlayStation face marks are drawn as shapes (`PlayStationMark`: cross, circle, square, triangle), centred by their own bounds, in both the hint bar (`KeyCap`) and the keyboard's caps (`ButtonCap`); Xbox letters stay text, lifted 0.5 dp on the keyboard's caps for optical centring.
+- **Tests:** `ControllerGlyphTest.theHintBarsMarksAreCentredInTheirCircles` and `…theKeyboardsMarksAreCentredAndInProportionToTheirCircles`: Xbox and PlayStation, four face buttons, densities 1 and 2; every mark's visible bounds within 1 px × density of its circle's centre. **Both failed before** (the measurements above); after, every mark is within 0.5 px.
+- **Verification:** automated (pixel-measured, Windows; hosted CI).
+- **Status:** Fixed (automated, measured).
+
+<a id="b-129"></a>
+### B-129: The on-screen keyboard's letters and symbols are oversized inside their keys (UI)
+
+- **Category:** UI (visual) · **Priority:** Low · **Platforms:** every platform with the Reflux keyboard
+- **How found:** reported by the developer with screenshots, 2026-12-04. **The report:** letters and symbols look oversized inside keyboard keys. Check letters, digits, symbols, action keys, controller and mouse layouts, window sizes and scales; do not shrink every glyph globally; keep the hints bar's Xbox caps as they are.
+- **Investigation (measured).** Key text was the body style at its full size whatever the key's height; on a television's keys a digit filled a third of its key; the keyboard's button caps (B-128) filled 0.50 to 0.53 of their circle, against about 0.36 in the hint bar.
+- **Fix (2026-12-04):** `RefluxKeyboard.kt`: `keyGlyphs` sizes a key's character at most 0.36 of an ordinary key's height (medium weight) and a word (Space, Enter, Shift, …) at most 0.33, never larger than the body style, so small keys keep the body size and only large keys are capped. `Focus.kt`: the keyboard's caps use a 9 sp letter (the hint bar is unchanged).
+- **Tests:** `ControllerGlyphTest.theKeysGlyphsAreInProportionToTheKeysOnEveryFormFactor` (a digit's visible height 0.2 to 0.3 of its key, desk 1440 × 900, television 960 × 540, phone 412 × 915, densities 1 and 2; before: up to 0.333 on a television; after: 0.24 to 0.26), and the keyboard-cap proportion in the test above (before 0.50 to 0.53; after about 0.36). Existing keyboard tests unchanged and passing.
+- **Verification:** automated (pixel-measured, Windows; hosted CI).
+- **Status:** Fixed (automated, measured).
+
+<a id="b-130"></a>
+### B-130: Once on CachyOS (Hyprland), a black bar along the bottom of the window (Linux, intermittent)
+
+- **Category:** UI (rendering) · **Priority:** Low · **Platforms:** Linux desktop (seen once, CachyOS with Hyprland; that machine was retired on 2026-11-24)
+- **How found:** reported by the developer with a screenshot, 2026-12-04: once, an intermittent black bar along the bottom of Reflux's window on CachyOS/Hyprland.
+- **Related:** [B-084](#b-084) (Hyprland's two windows), [B-099](#b-099), [B-100](#b-100), [B-063](#b-063) (scaling).
+- **Investigation (one bounded pass, 2026-12-04).** *Historical images:* the CachyOS audit's `integrated-resized.png` has 40 near-black rows at the bottom, matched by the same at the top: the film's letterbox, not a bar; the `player-before-*` images predate B-084's fix. *Code:* `LinuxGlVideo.draw` renders into a texture of the Compose canvas's own size every frame and the canvas fills the window (`fillMaxSize`); nothing reserves a bottom inset on Linux. No credible code-level cause was found. *Ubuntu QA VM (`Reflux-QA-Ubuntu-26.04`, GNOME on Wayland, Reflux through XWayland, integrated renderer `linux-mpv-gl-integrated`), build `935c4d4`:* the window restored, resized to 900 × 600, 1100 × 700, 700 × 500 and maximised twice, on Home: no pure-black rows at the window's bottom at any size; playing a 16:9 film at maximised, 1000 × 700, 1200 × 600 and 950 × 720: the black rows at top and bottom are equal to within one (24/25, 69/69, 0/0, 93/93), so the picture is centred letterboxing with no extra bar.
+- **Not established:** whether the original came from Hyprland's own surface handling (not reachable: no Hyprland machine; recreating one was judged disproportionate for a single low-priority sighting).
+- **Status:** Not Reproduced (bounded investigation closed, 2026-12-04). Reopen on a new sighting with its window size, scale and log.
+
+<a id="b-131"></a>
+### B-131: Linux: a playback started while the sound server is down did not start (30 s), and could stall after the server returned
+
+- **Category:** Bug (playback, sound) · **Priority:** Normal · **Platforms:** Linux desktop
+- **How found:** RC 1 Part 1's VM walk (2026-12-04), while finishing [B-108](#b-108) and [B2-002](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-002): with PipeWire and PipeWire-Pulse stopped (`systemctl --user stop pipewire.socket pipewire-pulse.socket pipewire pipewire-pulse wireplumber`), a new playback of a local film twice ended "did not start within 30 s"; after the server came back, Try again once stalled paused at 0:11 until Space, and once started about 35 s late.
+- **Cause (proven with libmpv 0.41 itself, outside Reflux).** Reflux set no `ao`, so libmpv tried every output it was built with; with the sound server down it opened `sndio`, and with `sndio` one start in two never began within 45 s. A small ctypes harness against the VM's own `libmpv.so.2` (`vo=null`, `audio-fallback-to-null=yes`, the same film): default list, server down: `current-ao=sndio`, no start in 1 of 2; `ao=pipewire,pulse,alsa`, server down: `current-ao=null`, started in 1.2 s, 2 of 2; server up, both lists: `pipewire`. Same mechanism as B-108.
+- **Fix (`935c4d4`):** `MpvPlayer.defaultOptions(os)` sets `ao=pipewire,pulse,alsa` on Linux only (`LINUX_AUDIO_OUTPUTS`), and `ao` is a list option. With `audio-fallback-to-null` (already set), a machine with none of the three plays silently instead of not starting. Windows and Android are unchanged.
+- **Tests:** `AudioOutputTest` (2): the Linux option list holds exactly those outputs, and no other OS gets an `ao`; `ListOptionTest`, `MpvEngineTest` unchanged and passing (24 + 3). **Before the fix the first failed** (no `ao`).
+- **Verification (Linux VM)**, `Reflux-QA-Ubuntu-26.04`, build `935c4d4`, integrated renderer: server stopped before launch, Coastline S01E01 started and its picture advanced (it begins in about 9 s on this VM, as with the server up); Reflux held no `/dev/snd` file descriptor and no process held the card; the next episode, after the server was started again, played with mpv's PipeWire stream `[active]`. **Verified (Linux VM).** Not physical.
+- **What remains, recorded, not fixed here:** an outage *during* playback freezes the picture until the server returns, then playback continues (the Locale Test film resumed and finished, marked watched). The same harness shows it is libmpv's PipeWire output blocking, with the default list exactly as with the new one, so it is neither caused nor changed by this fix; at the end of an episode the same outage once led to Reflux's "Playback isn't starting" with Try again, which then worked. Kept under [B-108](#b-108)'s record as a known limitation of libmpv's output, not an open Reflux defect.
+- **Status:** Fixed, Verified (Linux VM).
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
@@ -3722,3 +3897,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-04 | **Roadmap reorganisation** (documentation only). RC 1 is planned in two parts ([Part 1](roadmap/releases/rc-1/PART-1.md): this tracker's reconciliation and the V1.0 blocker list; [Part 2](roadmap/releases/rc-1/PART-2.md): UX, the Ubuntu `.deb`, UI qualification). The RC 1 plan, the B-061 upstream draft and the V1.1 research moved to `docs/roadmap/` and their links here were updated. F-005 stays unassigned (no longer suggested for V1.5; a research candidate). No issue's status changed; no ID added. Next free ID: **B-125** | the developer |
 | 2026-12-04 | **Roadmap decisions** (documentation only). RC 1's fix-only freeze after Part 2; V1.5 Exploring; the TV mini-player an unassigned research candidate; the player's Info out of the ordinary menus ([DECISIONS.md](decisions/DECISIONS.md)). B-061's options unchanged; a recommendation, not a decision, is in [RC 1, "Release-gate questions"](roadmap/releases/rc-1/README.md#b-061). No issue's status changed; no ID added. Next free ID: **B-125** | the developer |
 | 2026-12-04 | **Release-gate decisions** (documentation only). B-061: option A, a known issue and not a V1.0 blocker; diagnostics and upstream filing deferred; OD-16 settled. Ubuntu 26.04 the `.deb`'s first target; no `.rpm` in RC 1; G-WIN's eligibility check in RC 1, G-WIN open; V1.0 criteria 7 and 12 kept as written ([RC 1](roadmap/releases/rc-1/README.md#release-gate-decisions)). B-061's status unchanged (Investigating); no ID added. Next free ID: **B-125** | the developer |
+| 2026-12-04 | **RC 1 Part 1** ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). Every entry B-001 to B-124, F-001 to F-006, F-P1 to F-P4 and B2-001 to B2-019 dispositioned; A-01 to A-12 resolved or assessed. New: B-125 to B-129 (the developer's reports; fixed), B-130 (Not Reproduced), B-131 (fixed, Verified (Linux VM)). B-108 fixed, Verified (Linux VM); B-101 and B-107 Not Reproduced; B-031, B-058, B-063, B-083, B-100, B-103 Verified (Linux VM); OD-5 and OD-17 settled, OD-10 superseded for Part 1. Next free ID: **B-132** | RC 1 Part 1 |

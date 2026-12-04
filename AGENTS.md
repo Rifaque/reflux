@@ -233,7 +233,7 @@ Status words are the tracker's (Not Started, Investigating, In Progress, Fixed, 
 | --- | --- |
 | Implemented in source | The commit, and the code read at HEAD |
 | Automated tests passed | The test names, the command, the counts, the environment; hosted CI named with its run |
-| VM or container verified | Said as such; never "Linux desktop", never physical |
+| VM or container verified | Said as such; never physical. A container is never a desktop. A pass in the Ubuntu QA VM's desktop session (`Reflux-QA-Ubuntu-26.04`) is **Verified (Linux VM)** and satisfies an issue's Linux acceptance (DECISIONS.md, 2026-12-04); physical Linux is not required |
 | Emulator verified | Said as such; never physical |
 | Physical device verified | The device and build; by whom |
 | Integrated | On the development branch, with the full suite green |
