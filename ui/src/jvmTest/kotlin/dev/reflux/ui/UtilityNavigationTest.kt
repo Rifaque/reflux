@@ -37,7 +37,7 @@ class UtilityNavigationTest {
     fun aPhonesProfileLeadsToSourcesAndSettingsAndBackComesBackToIt() = phone { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Profiles) }
-        awaitText("Clear watch history")
+        awaitText("Add a profile")
         for ((link, page) in listOf("Settings" to Destination.Settings, "Sources" to Destination.Sources)) {
             onNodeWithText(link).performScrollTo().performClick()
             await("$link above Profile") { app.navigator.current == page }
@@ -64,7 +64,7 @@ class UtilityNavigationTest {
     fun aboutFromSettingsFromProfileUnwindsOneStepAtATime() = phone { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Profiles) }
-        awaitText("Clear watch history")
+        awaitText("Add a profile")
         onNodeWithText("Settings").performScrollTo().performClick()
         awaitText("About Reflux")
         onNodeWithText("About Reflux").performScrollTo().performClick()
@@ -80,7 +80,7 @@ class UtilityNavigationTest {
     fun aControllerOnAPhoneComesBackToTheLinkItLeftFrom() = phone { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Profiles) }
-        awaitText("Clear watch history")
+        awaitText("Add a profile")
         val pad = ControllerFamily.XBOX
         runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, pad) }
         repeat(14) { if (!focusedOn("Sources")) { runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, pad) }; waitForIdle() } }
@@ -96,7 +96,7 @@ class UtilityNavigationTest {
     fun aKeyboardsEscapeIsBackFromWhatProfileOpened() = phone { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Profiles) }
-        awaitText("Clear watch history")
+        awaitText("Add a profile")
         onNodeWithText("Settings").performScrollTo().performClick()
         await("Settings") { app.navigator.current == Destination.Settings }
         assertTrue(runOnIdle { app.onKey(Key.ESCAPE) })
