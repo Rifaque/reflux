@@ -155,6 +155,8 @@ fun Pressable(
      * a remote's Menu ([FocusedControl.context]). Null where it has none.
      */
     onContext: (() -> Unit)? = null,
+    /** Whether a controller's or a remote's focus also lights the page around it; false in tight chrome (the mini-player, B-126). */
+    glows: Boolean = true,
     content: @Composable BoxScope.(active: Boolean) -> Unit,
 ) {
     val layout = LocalLayout.current
@@ -191,7 +193,7 @@ fun Pressable(
     // size: a control that moved while pressed would scroll the page that keeps it in view, out from under the press.
     val press by animateFloatAsState(if (enabled && pressed) 1f else 0f, Motion.focusChange.tween())
     // From a sofa a hairline is not enough: what a controller or a remote has focus on is also lit from behind.
-    val glow by animateFloatAsState(if (ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
+    val glow by animateFloatAsState(if (glows && ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     Box(
         modifier
             .graphicsLayer {
@@ -372,9 +374,14 @@ fun IconButton(
     lit: Boolean = true,
     /** The glyph's size where it is not half the target: a light glyph in a generous touch target (the player's transport). */
     iconSize: Dp? = null,
+    /**
+     * Tight chrome (the mini-player's buttons, B-126): it keeps [size] where nothing needs a bigger target (a pointer, a
+     * controller, a remote; a finger still gets its full target), and focus shows as the ring alone, with no lift or glow.
+     */
+    compact: Boolean = false,
 ) {
     val layout = LocalLayout.current
-    val target = maxOf(size.value, minOf(layout.minTargetDp, 56f)).dp
+    val target = if (compact && layout.modality != InputModality.TOUCH) size else maxOf(size.value, minOf(layout.minTargetDp, 56f)).dp
     // A pointer can rest on an icon and ask what it is; a finger or a remote cannot, and is not shown labels.
     // The pointer is always followed, so the input changing mid-press never changes what is being pressed.
     val pointer = remember { HoverState() }
@@ -388,8 +395,9 @@ fun IconButton(
         }.followPointer(pointer),
         CircleShape,
         enabled,
-        lift = 0.8f,
+        lift = if (compact) 0f else 0.8f,
         role = role,
+        glows = !compact,
     ) { active ->
         if (layout.modality == InputModality.POINTER) HoverLabel(pointer, if (shortcut != null) "$description  ·  $shortcut" else description)
         Box(

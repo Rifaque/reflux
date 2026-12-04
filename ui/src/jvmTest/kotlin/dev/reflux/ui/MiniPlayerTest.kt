@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.graphics.toPixelMap
 import dev.reflux.ui.player.VideoStage
 import dev.reflux.ui.player.rememberVideoPlacement
 import androidx.compose.ui.semantics.Role
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -649,6 +651,144 @@ class MiniPlayerTest {
         screen(world, platform) { app ->
             awaitText("Recently Added")
             await("still hidden after a restart") { app.hintsHidden }
+        }
+    }
+
+    // B-125 ----------------------------------------------------------------------------------------------------------------
+
+    private fun DesktopComposeUiTest.closeHold(): Int? =
+        onAllNodes(SemanticsMatcher("the Close hold ring") { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("mini-close-hold:") == true })
+            .fetchSemanticsNodes().singleOrNull()?.config?.get(SemanticsProperties.TestTag)?.removePrefix("mini-close-hold:")?.toInt()
+
+    @Test
+    fun theMiniPlayersCloseShowsAHeldBWhetherOrNotTheHintsAreShown() {
+        // The developer's report (B-125): with LT's hints hidden nothing showed that B was being held. Close itself now does.
+        val platform = docking()
+        screen(populated(), platform) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+            for (hidden in listOf(false, true)) {
+                if (hidden) {
+                    runOnIdle { app.onGamepadButton(GamepadButton.TRIGGER_LEFT, ControllerFamily.XBOX) }
+                    await("hints hidden") { app.hintsHidden }
+                }
+                playing(app, platform)
+                runOnIdle { app.onGamepadButton(GamepadButton.FACE_EAST, ControllerFamily.XBOX) }
+                await("the mini-player (hints hidden: $hidden)") { app.docked != null && exists(dock) }
+                waitForIdle()
+                assertNull(closeHold(), "nothing drawn at rest")
+                // A short B: down and up again before the hold. The ring never gets far, and is gone at once.
+                mainClock.autoAdvance = false
+                runOnIdle { app.backHold(true) }
+                mainClock.advanceTimeBy(dev.reflux.ui.state.BACK_HOLD_MS / 7)
+                runOnIdle { app.backHold(false) }
+                mainClock.advanceTimeBy(32)
+                assertNull(closeHold(), "a tap leaves no ring")
+                // Held part of the way: the ring part filled, and focus moving meanwhile does not take it away.
+                runOnIdle { app.backHold(true) }
+                mainClock.advanceTimeBy(dev.reflux.ui.state.BACK_HOLD_MS / 2)
+                val half = assertNotNull(closeHold(), "the ring shows while B is held (hints hidden: $hidden)")
+                assertTrue(half in 30..70, "half way, half filled: $half")
+                runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                mainClock.advanceTimeBy(32)
+                assertNotNull(closeHold(), "focus moving does not cancel what the ring shows")
+                if (!hidden) save("mini-player-close-hold-half")
+                // Let go below the threshold: cancelled, the ring gone, and the mini-player still there.
+                runOnIdle { app.backHold(false) }
+                mainClock.advanceTimeBy(32)
+                assertNull(closeHold(), "let go, the ring is gone")
+                assertNotNull(app.docked)
+                // Held through: the ring fills, and at the threshold the hold closes the mini-player, ring and all.
+                runOnIdle { app.backHold(true) }
+                mainClock.advanceTimeBy(dev.reflux.ui.state.BACK_HOLD_MS - 16)
+                assertTrue((closeHold() ?: 0) >= 90, "nearly full just before the threshold: ${closeHold()}")
+                mainClock.autoAdvance = true
+                runOnIdle { assertTrue(app.onGamepadHold(GamepadButton.FACE_EAST, ControllerFamily.XBOX)) }
+                await("closed by the hold") { app.playback == null && !exists(dock) }
+                assertNull(closeHold())
+            }
+            // Reopened: at rest again, with nothing left over from the last hold.
+            playing(app, platform)
+            runOnIdle { app.onGamepadButton(GamepadButton.FACE_EAST, ControllerFamily.XBOX) }
+            await("the mini-player once more") { app.docked != null && exists(dock) }
+            waitForIdle()
+            assertNull(closeHold())
+        }
+    }
+
+    // B-126 ----------------------------------------------------------------------------------------------------------------
+
+    /**
+     * How far, in pixels, what a change draws around [node] reaches past its own edge: the largest distance outside its bounds
+     * of any pixel that differs between [before] and [after], within [window] pixels of its centre.
+     */
+    private fun reach(node: SemanticsNode, before: androidx.compose.ui.graphics.ImageBitmap, after: androidx.compose.ui.graphics.ImageBitmap, window: Int): Int {
+        val a = before.toPixelMap()
+        val b = after.toPixelMap()
+        val bounds = node.boundsInRoot
+        val cx = bounds.center.x.toInt()
+        val cy = bounds.center.y.toInt()
+        var reach = 0
+        for (y in (cy - window).coerceAtLeast(0) until (cy + window).coerceAtMost(a.height)) {
+            for (x in (cx - window).coerceAtLeast(0) until (cx + window).coerceAtMost(a.width)) {
+                if (a[x, y] == b[x, y]) continue
+                val outside = maxOf(bounds.left - x, x - bounds.right, bounds.top - y, y - bounds.bottom).toInt()
+                reach = maxOf(reach, outside)
+            }
+        }
+        return reach
+    }
+
+    @Test
+    fun theMiniPlayersButtonsShowFocusAndHoverWithoutCrowdingTheDock() {
+        // The developer's report (B-126): the outlines around Play/Pause and Close were too large for the mini-player.
+        for ((width, height) in listOf(1440 to 900, 1024 to 640)) {
+            for (density in listOf(1f, 1.5f)) {
+                val platform = docking()
+                screen(populated(), platform, width = width, height = height, density = density) { app ->
+                    awaitText("Recently Added")
+                    playing(app, platform)
+                    runOnIdle { app.playback!!.collapse() }
+                    await("docked") { exists(dock) && app.videoFrame is VideoFrame.Docked }
+                    runOnIdle { app.playback!!.handle(SemanticAction.PLAY_PAUSE) } // paused, so the picture holds still
+                    waitForIdle()
+                    for (name in listOf("Play", "Stop playing")) {
+                        // A controller's focus: the ring alone, just outside the button, at the button's own size.
+                        // From focus on the page, so nothing in the dock is focused in the picture before.
+                        runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                        val dockAt = node(dock).boundsInRoot.center
+                        val far = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus) and androidx.compose.ui.test.hasClickAction() and hasAnyAncestor(dock).not())
+                            .fetchSemanticsNodes().maxBy { (it.boundsInRoot.center - dockAt).getDistance() }
+                        runOnIdle { far.config[SemanticsActions.RequestFocus].action?.invoke() }
+                        mainClock.advanceTimeBy(600)
+                        waitForIdle()
+                        for (other in listOf("Play", "Stop playing")) {
+                            assertFalse(node(inDock(other)).config.getOrNull(SemanticsProperties.Focused) == true, "$other unfocused before")
+                        }
+                        val before = captureToImage()
+                        onNode(inDock(name)).performSemanticsAction(SemanticsActions.RequestFocus)
+                        mainClock.advanceTimeBy(600)
+                        waitForIdle()
+                        val node = node(inDock(name))
+                        assertEquals(40f * density, node.size.width.toFloat(), 0.5f, "$name keeps its size under a controller (${width}x$height @$density)")
+                        val ring = reach(node, before, captureToImage(), window = (60 * density).toInt())
+                        val allowed = ((dev.reflux.ui.components.FocusRingReach.value + 1f) * density).toInt()
+                        assertTrue(ring in 1..allowed, "$name: the focus indicator reaches $ring px past the button, at most $allowed (${width}x$height @$density)")
+                        if (density == 1f && width == 1440) save("mini-player-focus-${name.replace(' ', '-')}")
+                    }
+                    // A pointer's hover: the button's own surface lit, nothing outside it.
+                    onNode(inDock("Stop playing")).performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(-200f, -200f)) }
+                    waitForIdle()
+                    val rest = captureToImage()
+                    val close = node(inDock("Stop playing"))
+                    assertEquals(40f * density, close.size.width.toFloat(), 0.5f)
+                    onNode(inDock("Stop playing")).performMouseInput { moveTo(center) }
+                    mainClock.advanceTimeBy(600)
+                    waitForIdle()
+                    val hover = reach(close, rest, captureToImage(), window = (24 * density).toInt())
+                    assertTrue(hover <= 1, "hover stays inside the button: $hover px past it")
+                }
+            }
         }
     }
 }
