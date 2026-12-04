@@ -215,7 +215,7 @@ class AboutUiTest {
     fun aRemoteReadsALicenseLongerThanTheScreenAndFindsItsWayBack() = television { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Settings) }
-        awaitText("Clear watch history")
+        awaitText("Media Atmosphere")
         // Down the settings page to Reflux itself.
         repeat(12) { if (focusedText()?.contains("About Reflux") != true) remote(app, Key.ARROW_DOWN) }
         awaitFocusOn("About Reflux")

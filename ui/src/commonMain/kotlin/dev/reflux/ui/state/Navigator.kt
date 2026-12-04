@@ -101,8 +101,8 @@ val Destination.aboutSources: Boolean
 
 /**
  * Back-stack navigation (docs/product/NAVIGATION.md, section 2). Home is always the root: another section replaces
- * whatever was above Home, pages stack on top of the section they were opened from, and Back unwinds one step
- * at a time until Home.
+ * whatever was above Home, pages (and the sections a phone's Profile leads to) stack on top of what they were opened
+ * from, and Back unwinds one step at a time until Home.
  */
 @Stable
 class Navigator {
@@ -122,6 +122,12 @@ class Navigator {
 
     val canGoBack: Boolean get() = stack.size > 1
 
+    /**
+     * Whether the page on screen has a page of its own beneath it to go back to: a page stacked on a section, or a section
+     * opened from another one ([nest]), as against a section reached from the navigation, which only Home is beneath.
+     */
+    val stacked: Boolean get() = current !is Destination.Section || stack.size > 2
+
     /** The pages from Home to here, for tests and diagnostics. */
     val path: List<Destination> get() = stack.toList()
 
@@ -140,6 +146,16 @@ class Navigator {
         stack.clear()
         stack += Destination.Home
         if (section != Destination.Home) stack += section
+    }
+
+    /**
+     * Opens [section] above the page on screen, so that Back returns to that page rather than to Home: what a phone's
+     * Profile leads to (Downloads, Sources, Settings), whose utility area is that one entry (docs/product/NAVIGATION.md,
+     * section 2). Choosing a section from the navigation still replaces everything ([show]).
+     */
+    fun nest(section: Destination.Section) {
+        finished = false
+        if (current != section) stack += section
     }
 
     /** Goes back past every destination that is part of a flow the user has just finished. */

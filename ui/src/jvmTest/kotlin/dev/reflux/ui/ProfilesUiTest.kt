@@ -178,10 +178,10 @@ class ProfilesUiTest {
             awaitText("Enter this profile's PIN.")
             onNode(hasSetTextAction()).performTextInput("1357")
             await("open") { app.profileGate == null }
-            runOnIdle { app.searchQuery = "a private search"; app.go(Destination.Settings) }
-            awaitText("Log out")
-            assertTrue(saysAnywhere("Switch profile"))
-            onNodeWithText("Log out").performScrollTo().performClick()
+            // Logging out is on the Profile page, where the profiles are (RC 1 Part 2, A).
+            runOnIdle { app.searchQuery = "a private search"; app.go(Destination.Profiles) }
+            awaitText("Log out of Main")
+            onNodeWithText("Log out of Main").performScrollTo().performClick()
             awaitText("Who's watching?")
             assertEquals(ProfileGate.Choose(required = true), app.profileGate)
             assertEquals("", app.searchQuery, "nothing of the session is left")
@@ -199,23 +199,27 @@ class ProfilesUiTest {
     }
 
     @Test
-    fun switchProfileIsOfferedInSettingsAndOnProfilesOnlyOnceThereAreSeveral() {
+    fun switchingAndLoggingOutAreOnTheProfilePageOnlyOnceThereAreSeveral() {
         val world = populated()
         screen(world) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Settings) }
+            runOnIdle { app.go(Destination.Profiles) }
             awaitText("Clear watch history")
-            assertFalse(saysAnywhere("Switch profile"), "one profile is never mentioned")
-            assertFalse(saysAnywhere("Log out"))
+            assertFalse(saysAnywhere("Log out"), "one profile is never logged out of")
             world.library.createProfile("Sam")
+            // The page reads the profiles as it opens.
+            runOnIdle { app.go(Destination.Home) }
             runOnIdle { app.go(Destination.Profiles) }
             await("two profiles") { app.profiles.size == 2 }
             awaitText("Log out of Main")
+            // Settings is the device's: no second way to switch or log out (one home for each, RC 1 Part 2, A).
             runOnIdle { app.go(Destination.Settings) }
-            awaitText("Switch profile")
-            onNodeWithText("Switch profile").performScrollTo().performClick()
-            awaitText("Who's watching?")
-            runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Sam" }) }
+            awaitText("Media Atmosphere")
+            assertFalse(saysAnywhere("Switch profile") || saysAnywhere("Log out"))
+            // Switching is choosing another profile's row.
+            runOnIdle { app.go(Destination.Profiles) }
+            awaitText("Sam")
+            onNodeWithText("Sam").performScrollTo().performClick()
             await("Sam watching") { app.activeProfile?.name == "Sam" && app.profileGate == null }
         }
     }
@@ -261,7 +265,7 @@ class ProfilesUiTest {
         world.library.stopped(heat, 40 * MINUTE, 170 * MINUTE)
         screen(world) { app ->
             awaitText("Continue Watching")
-            runOnIdle { app.go(Destination.Settings) }
+            runOnIdle { app.go(Destination.Profiles) }
             awaitText("Clear watch history")
             onNodeWithText("Clear watch history").performScrollTo().performClick()
             awaitText("Clear watch history on this device?")
@@ -391,7 +395,7 @@ class ProfilesUiTest {
     }
 
     @Test
-    fun eachProfileIsManagedFromItsOwnMenu_theOpenOneRenamedButNeverDeleted() {
+    fun eachOtherProfileIsManagedFromItsOwnMenu_theOpenOneRenamedOnThePageButNeverDeleted() {
         // The owner's walk (2026-11-20): no list of every profile's Delete; each profile's actions are under its own row.
         val world = populated()
         world.library.createProfile("Sam")
@@ -404,19 +408,18 @@ class ProfilesUiTest {
             assertFalse(saysAnywhere("Delete Sam…"), "nothing is deleted from the list itself")
             assertFalse(saysAnywhere("Delete Alex…"))
             val main = app.activeProfile!!.name
-            // The open profile: renamed here, its PIN in Settings, and never deleted while open.
-            onNode(androidx.compose.ui.test.hasContentDescription("Manage $main")).performScrollTo().performClick()
-            awaitText("Rename")
-            assertTrue(onAllNodesWithText("switch to another profile first", substring = true).fetchSemanticsNodes().isNotEmpty())
+            // The open profile: its own settings are on this page (RC 1 Part 2, A), not behind a button on its row, and it is
+            // never deleted while open.
+            assertFalse(saysAnywhere("Manage $main"))
+            assertTrue(onAllNodesWithText("switch to another one first", substring = true).fetchSemanticsNodes().isNotEmpty())
             assertFalse(saysAnywhere("Delete $main…"))
-            onNodeWithText("Rename").performClick()
+            onNodeWithText("Name").performScrollTo().performClick()
             onNode(hasSetTextAction()).performTextReplacement("Main room")
             onNodeWithText("Save").performClick()
             await("renamed") { app.activeProfile?.name == "Main room" }
             // One panel at a time: opening Alex's closes the open one's.
             onNode(androidx.compose.ui.test.hasContentDescription("Manage Alex")).performScrollTo().performClick()
             awaitText("Delete Alex…")
-            assertFalse(saysAnywhere("Rename"))
             // Back closes the panel before it leaves the page.
             runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
             await("closed") { !saysAnywhere("Delete Alex…") }

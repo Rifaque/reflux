@@ -250,7 +250,7 @@ class PhaseTwoWalkOnDeviceTest {
         shot("p2-profiles-$model")
         if (phone) assertFalse(profileButton(), "Profiles has no button leading to itself (B-046)")
         instrumentation.runOnMainSync { app.go(Destination.Settings) }
-        until("Settings") { says("Clear watch history") }
+        until("Settings") { says("Media Atmosphere") || says("Online metadata") }
         if (phone) assertTrue(profileButton(), "from Settings the profile entry leads back to Profiles")
     }
 

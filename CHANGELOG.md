@@ -17,6 +17,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Profiles & Privacy
 
+- A profile's own settings (its name, its PIN, clearing its watch history) are on its Profile page, with switching and logging out; Settings holds only this device's settings and About. Each setting is in one place.
+- On a phone, Downloads, Sources and Settings opened from your profile now go back to your profile, where you left it, instead of to Home.
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
 
 ## 0.9.0-beta.3 — 2026-12-02

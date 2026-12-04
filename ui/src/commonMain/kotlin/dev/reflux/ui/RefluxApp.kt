@@ -525,7 +525,7 @@ fun RefluxApp(
         SideEffect { lastNavigation[0] = layout.navigation }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
         val dock = layout.dock?.takeIf { app.docked != null }
-        val insets = chromeInsets(layout.navigation, app.navigator.current is Destination.Section, app.namesButtons, bars, artworkPage, dock, navigationWidth)
+        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, navigationWidth)
         // A television is only ever operated through focus, so something always has it: when a screen
         // appears, or what had focus goes away, it lands where the user left off or on the main action.
         if (layout.formFactor == FormFactor.TV) {
@@ -621,7 +621,7 @@ fun RefluxApp(
                                 deeper[0] = between == dev.reflux.design.PageRelation.DEEPER
                                 pageTransition(between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() }) using SizeTransform(clip = false)
                             },
-                        ) { (destination) ->
+                        ) { (destination, depth) ->
                             // A page on its way out stays on screen while it fades, but it is no longer there for
                             // assistive technology, which would otherwise find two pages at once.
                             val leaving = transition.targetState == EnterExitState.PostExit
@@ -635,7 +635,7 @@ fun RefluxApp(
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
-                            val own = chromeInsets(layout.navigation, destination is Destination.Section, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth)
+                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth)
                             Box(
                                 Modifier.fillMaxSize().onPlaced { arriving.at = it }.padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
@@ -660,7 +660,7 @@ fun RefluxApp(
                     // and beside the Back button (a show's season tabs on a tablet). The band is the chrome's own top
                     // inset, status bar included. A phone's corner Back is left as it was.
                     val scrimsTopBar = layout.formFactor == FormFactor.TV ||
-                        (layout.navigation.vertical && app.navigator.current !is Destination.Section)
+                        (layout.navigation.vertical && app.navigator.stacked)
                     if (scrimsTopBar) {
                         val fade by animateFloatAsState(if (page.scrolled) 1f else 0f, Motion.navigation.tween())
                         val background = RefluxColors.background
@@ -988,7 +988,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
     val entry = LocalFocusEntry.current
     val activity by app.activity.collectAsState()
     Row(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(top = 12.dp).traversal(Traversal.BEFORE_PAGE), verticalAlignment = Alignment.CenterVertically) {
-        if (navigator.current !is Destination.Section) IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true)
+        if (navigator.stacked) IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true)
         Spacer(Modifier.weight(1f))
         // The page's heading starts beside this row: the sign is the dot alone here, and on Search, whose field runs
         // across this row, it steps aside as the profile entry does (B-005); Sources says it in full.
@@ -1358,7 +1358,7 @@ private fun PageBar(app: AppState, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().height(PageBarHeight).padding(horizontal = layout.safeMarginDp.dp.coerceAtMost(24.dp)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (navigator.current !is Destination.Section && layout.formFactor != FormFactor.TV) {
+        if (navigator.stacked && layout.formFactor != FormFactor.TV) {
             IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true)
         }
         Spacer(Modifier.weight(1f))

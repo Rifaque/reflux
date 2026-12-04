@@ -14,8 +14,10 @@ Four primary destinations, the library itself, and a **utility area**, the same 
 | Search | Primary | Smart Search over the unified library |
 | Downloads | Utility | Every copy kept on this device (only where the platform keeps copies) |
 | Sources | Utility | Every source, its state, its libraries, inclusion, and the way into each source's own library |
-| Settings | Utility | The open profile's own settings (its name, its PIN, clearing its watch history), the device's (online lookups, Media Atmosphere), and the way to About |
-| Profiles | Utility | Who is watching: the profiles, switching, adding one, deleting another (docs/product/WATCH_STATE.md, "Profiles"). On a phone, also the way to Downloads, Sources, and Settings |
+| Settings | Utility | The device's and Reflux's own settings (online lookups, interface haptics, menu sounds, controller rumble, Media Atmosphere), and the way to About |
+| Profiles | Utility | Who is watching: the profiles, switching (choosing another's row), logging out, adding one, deleting another (docs/product/WATCH_STATE.md, "Profiles"); and the open profile's own settings: its name, its PIN, clearing its watch history. On a phone, also the way to Downloads, Sources, and Settings, which open above it (section 2) |
+
+**One home for each setting** (RC 1 Part 2, A, 2026-12-04). What belongs to a profile is on the Profile page and nowhere else; what belongs to the device is in Settings and nowhere else. Settings has no profile rows (no name, PIN, history, switch or log out), and the open profile's row on the Profile page has no menu of its own: its settings are on the page beneath the profiles, under "<name>'s settings" ("Your settings" while there is one profile). Another profile's row keeps its menu, which only deletes it. A choice the player remembers for a profile (a work's subtitles) is not a setting and has no row.
 
 Each is a **section** of the navigator: choosing one replaces whatever was stacked above the previous section. Home is the root. Everything else (a work's page, a listing, a source's library, forms) stacks above the section it was opened from.
 
@@ -23,11 +25,12 @@ Each is a **section** of the navigator: choosing one replaces whatever was stack
 
 `Navigator` keeps one stack: `Home`, then at most one other section, then pages opened from there.
 
-- Back pops one page. From a section other than Home it returns to Home. At Home it returns false and the platform leaves the application (Android) or does nothing (desktop).
+- Back pops one page. From a section reached from the navigation it returns to Home. At Home it returns false and the platform leaves the application (Android) or does nothing (desktop).
+- **What a phone's Profile opens is stacked above it** (RC 1 Part 2, A): Downloads, Sources, and Settings chosen on the Profile page are opened above Profile (`Navigator.nest`, `AppState.openUtility`), so Back from them, and from what they open (About from Settings), returns one step at a time to Profile and then Home. Such a page shows the Back button in its corner as any stacked page does, and the profile entry, lit. Chosen from the navigation (a rail, a sidebar, the bumpers, a shortcut, Menu for Sources) a utility destination is a section as before, and Back goes Home.
 - Choosing a section clears the pages above the previous one. Choosing the section already shown returns to its top (its stacked pages are dropped).
 - Panels (the offline sheet, the folder picker) and the player are not pages: Back closes them first, in that order: text field (desktop), folder picker, offline sheet, player (the player owns its own Back), then the stack.
 - On a television, Back on a section's own page while focus is in the page moves focus to the navigation's current destination first; Back from the navigation then pops. This is the platform convention, and it means Back never leaves the application from the middle of a row.
-- Each page keeps its scroll position, season choice, and the item it was left from (`rememberSaveableStateHolder` keyed by the page, and `rememberFocusReturn`), so returning to it finds it as it was.
+- Each page keeps its scroll position, season choice, and the item it was left from (`rememberSaveableStateHolder` keyed by the page, and `rememberFocusReturn`), so returning to it finds it as it was. Back to a phone's Profile finds it scrolled where it was, with focus (for a keyboard, a controller, or a remote) on the link that was chosen (`UtilityNavigationTest`).
 
 ## 3. Navigation by platform
 
@@ -35,7 +38,7 @@ The information architecture never changes; where the navigation sits follows th
 
 | Window | Navigation | The utility area |
 | --- | --- | --- |
-| Phone, portrait | A floating bar along the bottom, as wide as its four destinations: Home, Movies, Shows, Search as icons with no permanent words | One entry at the top right of each section's page: the profile ("Profile and settings", or the viewer's initial once there are several), which opens Profiles, where Downloads, Sources, and Settings are |
+| Phone, portrait | A floating bar along the bottom, as wide as its four destinations: Home, Movies, Shows, Search as icons with no permanent words | One entry at the top right of each section's page: the profile ("Profile and settings", or the viewer's initial once there are several), which opens Profiles, where Downloads, Sources, and Settings are, under "More"; they open above Profile, and Back returns to it |
 | Phone, landscape | A compact rail on the left: the primary four as icons | One entry at the rail's foot, the profile, as when the phone is upright: a phone's short side has the height for the library and one more, not for eight (found by the M8 architecture challenge) |
 | Tablet | A rail on the left: icons with their names beneath | At the rail's foot |
 | Desktop | A sidebar on the left: the wordmark, then icons with their names beside; shrunk to the mark and the icons alone, and back, by a controller's Start (≡) or by choosing Reflux's name at its head (F-P1; on a tablet's rail the name still goes Home) | At the sidebar's foot |
