@@ -11,19 +11,25 @@ data class SkipSegment(val kind: Kind, val startMs: Long, val endMs: Long) {
 }
 
 /**
- * Finds skippable segments from chapter names ("Intro", "Opening", "OP", "Recap", "Credits", "ED", ...).
+ * Finds skippable segments from chapter names ("Intro", "Opening", "OP", "Recap", "Credits", "ED", "Main Titles",
+ * "End Titles", ...), each the whole of a chapter's name once a leading number and trailing punctuation are set aside.
  * Deterministic and conservative: only clearly named chapters count, so nothing is ever skipped silently —
  * the player offers a "Skip" action while the position is inside a segment.
  */
 object SkipSegments {
-    private val intro = Regex("""^(?:intro(?:duction)?|opening(?: (?:credits|theme|song))?|op\d*|title sequence|main title)$""", RegexOption.IGNORE_CASE)
+    private val intro = Regex("""^(?:intro(?:duction)?(?: sequence)?|opening(?: (?:credits|theme|song|titles|sequence))?|op\d*|title sequence|main titles?)$""", RegexOption.IGNORE_CASE)
     private val recap = Regex("""^(?:recap|previously(?: on.*)?|prologue recap)$""", RegexOption.IGNORE_CASE)
-    private val credits = Regex("""^(?:credits|end(?:ing)?(?: credits| theme| song)?|ed\d*|outro|closing credits)$""", RegexOption.IGNORE_CASE)
+    private val credits = Regex("""^(?:credits(?: roll)?|end(?:ing)?(?: credits| theme| song| titles)?|ed\d*|outro|closing (?:credits|titles))$""", RegexOption.IGNORE_CASE)
+
+    /** A chapter's name without what is around it: a leading number ("01 - ", "3. ") and trailing punctuation ("Intro:"). */
+    private val numbering = Regex("""^\d+\s*[-.:)]\s*""")
+
+    private fun bare(name: String): String = name.trim().replace(numbering, "").trimEnd('.', ':', '…', ' ')
 
     fun from(chapters: List<Chapter>, durationMs: Long?): List<SkipSegment> {
         val sorted = chapters.sortedBy { it.startMs }
         return sorted.mapIndexedNotNull { index, chapter ->
-            val name = chapter.title?.trim().orEmpty()
+            val name = bare(chapter.title.orEmpty())
             val kind = when {
                 intro.matches(name) -> SkipSegment.Kind.INTRO
                 recap.matches(name) -> SkipSegment.Kind.RECAP

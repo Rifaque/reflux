@@ -27,7 +27,7 @@ enum class Icon {
     BACK, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
     HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, SERVER, NETWORK,
     VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
-    HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD,
+    HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
 }
 
 @Composable
@@ -187,6 +187,11 @@ private fun DrawScope.draw(icon: Icon, color: Color) {
             }
         }
         // A television on its stand.
+        // A screen with the edges of the ones after it behind: a season's episodes, one after another.
+        Icon.EPISODES -> {
+            drawRoundRect(color, Offset(3f, 8f), Size(14f, 11f), CornerRadius(2f), style = line)
+            stroke(color) { moveTo(7f, 5f); lineTo(19f, 5f); quadraticTo(21f, 5f, 21f, 7f); lineTo(21f, 15f) }
+        }
         Icon.SHOWS -> {
             drawRoundRect(color, Offset(3f, 5f), Size(18f, 12f), CornerRadius(2.2f), style = line)
             stroke(color) { moveTo(8.5f, 20f); lineTo(15.5f, 20f) }

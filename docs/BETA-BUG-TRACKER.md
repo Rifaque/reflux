@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-132**.
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-134** (B-132 and B-133 were found in RC 1 Part 2, Phase One).
 
 | Disposition | IDs |
 | --- | --- |
@@ -3688,6 +3688,25 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Verification (Linux VM)**, `Reflux-QA-Ubuntu-26.04`, build `935c4d4`, integrated renderer: server stopped before launch, Coastline S01E01 started and its picture advanced (it begins in about 9 s on this VM, as with the server up); Reflux held no `/dev/snd` file descriptor and no process held the card; the next episode, after the server was started again, played with mpv's PipeWire stream `[active]`. **Verified (Linux VM).** Not physical.
 - **What remains, recorded, not fixed here:** an outage *during* playback freezes the picture until the server returns, then playback continues (the Locale Test film resumed and finished, marked watched). The same harness shows it is libmpv's PipeWire output blocking, with the default list exactly as with the new one, so it is neither caused nor changed by this fix; at the end of an episode the same outage once led to Reflux's "Playback isn't starting" with Try again, which then worked. Kept under [B-108](#b-108)'s record as a known limitation of libmpv's output, not an open Reflux defect.
 - **Status:** Fixed, Verified (Linux VM).
+
+### B-132: A controller on a desk could not take a skip offer, and its D-pad's down changed the volume instead of opening the lists
+
+- **Category:** Bug (input, player) · **Priority:** Normal · **Platforms:** Windows and Linux desktop with a controller
+- **How found:** RC 1 Part 2, B's chapter-skip audit (2026-12-04), reading `PlaybackSession`'s directions against INPUT_MODEL.md's controller table ("D-pad: up/down: lists" in the player).
+- **Cause:** up and down in the player were the skip offer and the lists only where loudness is the device's (`Platform.systemVolume`: Android, a television). On a desk they were always the volume, whatever was in hand, so a controller had no way to take "Skip intro" (the button is for a pointer) and its down did not open the lists as the table says.
+- **Fix:** `PlaybackSession.directional`: where the device's volume is its own, or directional input (a controller or a remote) is in use, down opens the lists and up takes an offered skip. A desk keyboard's arrows keep the volume. The skip button shows its up arrow where directional input is in use.
+- **Tests:** `PlaybackSessionTest.aControllerOnADesktopTakesTheSkipOfferWithUpAndOpensTheListsWithDown`. **Before the fix it failed** (position 95000, expected 150000: the press changed the volume). Existing keyboard volume tests unchanged and passing.
+- **Verification:** automated (Compose harness, simulated controller). Not run with a physical controller.
+- **Status:** Fixed in source; automated.
+
+### B-133: Common chapter names for an intro or credits offered no skip
+
+- **Category:** Bug (player) · **Priority:** Low · **Platforms:** All
+- **How found:** RC 1 Part 2, B's chapter-skip audit (2026-12-04): the names recognised were a short list, and widespread ones ("Opening Titles", "Main Titles", "End Titles", "Closing Credits", "OP1", "ED", a numbered "01 - Intro") offered nothing.
+- **Fix:** `SkipSegments` recognises the names listed in docs/product/PLAYBACK.md, section 19, matched whole and in any case after a leading number and trailing punctuation are set aside; a name only containing such a word stays a scene.
+- **Tests:** `SkipSegmentsTest.commonNamesForTitlesAndEndingsAreRecognisedAndScenesAreNot`. **Before the fix it failed** ("Opening Titles": expected INTRO, was null).
+- **Verification:** automated (core unit test).
+- **Status:** Fixed in source; automated.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 

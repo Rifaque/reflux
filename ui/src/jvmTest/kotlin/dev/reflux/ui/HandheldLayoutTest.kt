@@ -149,13 +149,13 @@ class HandheldLayoutTest {
             val play = centre("Play")
             assertTrue(play.x in phoneWidth * 0.4f..phoneWidth * 0.6f && play.y in phoneHeight * 0.4f..phoneHeight * 0.6f, "play is in the middle: $play")
             assertTrue(centre("Back 10 seconds").x < play.x && centre("Forward 10 seconds").x > play.x)
-            for (control in listOf("Timeline", "Next episode", "Audio", "Subtitles", "More options", "Fullscreen")) {
+            for (control in listOf("Timeline", "Next episode", "Episodes", "Subtitles", "More options", "Fullscreen")) {
                 val bounds = onNodeWithContentDescription(control).fetchSemanticsNode().boundsInRoot
                 assertTrue(bounds.left >= 0f && bounds.right <= phoneWidth && bounds.top > phoneHeight * 0.7f, "$control fits along the bottom: $bounds")
             }
             assertTrue(!has("Volume") && !has("Mute"), "volume is the device's own buttons")
             assertTrue(!has("Previous"), "the first episode has none before it")
-            assertTrue(!has("Playback speed") && !has("Chapters"), "the lists wanted less often are behind More")
+            assertTrue(!has("Playback speed") && !has("Chapters") && !has("Audio"), "the lists wanted less often are behind More (RC 1 Part 2, B)")
             // More opens them, and their tabs lead to the rest; the panel fits the screen.
             onNodeWithContentDescription("More options").performTouchInput { click() }
             awaitText("Speed")

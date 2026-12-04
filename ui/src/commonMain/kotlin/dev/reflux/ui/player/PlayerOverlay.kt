@@ -117,6 +117,7 @@ import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
+import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.LocalAccessibility
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.Slider
@@ -345,7 +346,8 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 }
             }
 
-            val remote = app.platform.systemVolume && layout.modality == InputModality.DIRECTIONAL
+            // Up takes the offer wherever directional input is in hand (B-132), and the arrow says so.
+            val remote = layout.modality == InputModality.DIRECTIONAL
             val corner = Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = if (mode == ChromeMode.SHOWN) chrome.cornerLiftDp.dp else 40.dp)
             val prompt = session.upNext
             val segment = session.skippable(state)
@@ -370,10 +372,11 @@ private fun skipLabel(segment: SkipSegment): String = when (segment.kind) {
 }
 
 private fun menuIcon(menu: PlayerMenu): Icon = when (menu) {
+    PlayerMenu.EPISODES -> Icon.EPISODES
     PlayerMenu.CHAPTERS -> Icon.CHAPTERS
     PlayerMenu.AUDIO -> Icon.AUDIO
     PlayerMenu.SUBTITLES -> Icon.SUBTITLES
-    PlayerMenu.SPEED, PlayerMenu.EPISODES, PlayerMenu.INFO -> error("not an icon in the bar")
+    PlayerMenu.SPEED, PlayerMenu.ADVANCED, PlayerMenu.INFO -> error("not an icon in the bar")
 }
 
 /**
@@ -395,7 +398,7 @@ private fun Controls(
     val margin = (layout.safeMarginDp + chrome.sideMarginDp).dp
     val layers = mode.layers()
     val menus = session.menus(state)
-    val open = session.menu?.takeIf { it in menus }
+    val open = session.menu?.takeIf { session.showable(it, state) }
     val failed = session.error != null
     val accessibility = app.platform.accessibility
     // Where transparency is not wanted the bar is a plate, and the scrims are denser.
@@ -582,7 +585,8 @@ private fun Controls(
                         // Down opens these; the one that is open is the one lit. To the D-pad they are only names, so
                         // they take no focus; a screen reader, which goes through what is on screen, opens them directly.
                         Icon(Icon.CHEVRON_DOWN, size = 12.dp, tint = RefluxColors.contentTertiary)
-                        menus.forEach { menu ->
+                        // Advanced is the last of the lists, reached by moving along them; it is not named as one to open.
+                        menus.filter { it != PlayerMenu.ADVANCED }.forEach { menu ->
                             Text(
                                 menu.title,
                                 Modifier.semantics {
@@ -803,14 +807,16 @@ private fun transportActions(session: PlaybackSession, state: PlayerState): List
 
 /**
  * The open menu: its siblings across the top, its options beneath. The highlighted option follows
- * directional input and is what Select chooses; a pointer just clicks.
+ * directional input and is what Select chooses; a pointer just clicks. The tabs are grouped: where to go (episodes,
+ * chapters), how it plays (audio, subtitles, speed), and Advanced last. The playback details reached from Advanced have
+ * no tabs: their title, and the way back to Advanced.
  */
 @Composable
 private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: PlayerMenu, options: List<MenuOption>) {
     val showsHighlight = LocalLayout.current.showsFocus
     val touch = LocalLayout.current.modality == InputModality.TOUCH
     val list = rememberLazyListState()
-    LaunchedEffect(open) { list.scrollToItem(session.highlighted.coerceIn(0, options.lastIndex.coerceAtLeast(0))) }
+    LaunchedEffect(open, session.choosingSeason, session.browsedSeason) { list.scrollToItem(session.highlighted.coerceIn(0, options.lastIndex.coerceAtLeast(0))) }
     LaunchedEffect(session.highlighted) {
         val visible = list.layoutInfo.visibleItemsInfo
         if (visible.isNotEmpty() && (session.highlighted <= visible.first().index || session.highlighted >= visible.last().index)) {
@@ -822,20 +828,39 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
     // Five lists across the top need more room than four.
     Column(
         Modifier.width(if (menus.size > 4) 430.dp else 340.dp).glass(MaterialRole.MODAL, tint = playerTint.copy(alpha = 0.92f)).absorbsPointer()
-            .pane(open.title) { session.closeMenu() }.traversal(Traversal.AFTER_PAGE).padding(8.dp),
+            .pane(open.title) { session.closeMenu() }.traversal(Traversal.AFTER_PAGE).padding(8.dp).testTag(PLAYER_MENU),
     ) {
-        // A large text size scrolls the tabs rather than cutting off the last of them.
-        Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 2.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            menus.forEach { menu -> Tab(menu.title, menu == open, compact = true) { if (menu != open) session.toggleMenu(menu) } }
+        if (open == PlayerMenu.INFO) {
+            // Not a tab: a page of its own behind Advanced, with its way back.
+            Row(Modifier.padding(horizontal = 2.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(Icon.BACK, "Back to Advanced", { session.backFromDetails() }, size = 36.dp, iconSize = 18.dp)
+                Text(open.title, Modifier.heading(), style = LocalTypography.current.bodyStrong, maxLines = 1)
+            }
+        } else {
+            // A large text size scrolls the tabs rather than cutting off the last of them.
+            Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 2.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                menus.forEachIndexed { index, menu ->
+                    if (index > 0 && menuGroup(menus[index - 1]) != menuGroup(menu)) {
+                        Box(Modifier.padding(horizontal = 4.dp).size(width = 1.dp, height = 16.dp).background(RefluxColors.contentTertiary.copy(alpha = 0.5f)))
+                    }
+                    Tab(menu.title, menu == open, compact = true) { if (menu != open) session.toggleMenu(menu) }
+                }
+            }
+        }
+        if (open == PlayerMenu.SPEED && touch) {
+            SpeedChoice(session, options, showsHighlight)
+            return@Column
         }
         LazyColumn(Modifier.heightIn(max = 312.dp).then(if (choice) Modifier.selectableGroup() else Modifier), state = list, contentPadding = PaddingValues(vertical = FocusRingReach)) {
             itemsIndexed(options) { index, option ->
+                // A line that leads to another list (a season, the playback details) is a button among choices, never one of them.
+                val chosen = choice && !option.opens
                 Pressable(
                     { session.choose(open, index) },
-                    Modifier.fillMaxWidth().then(if (choice) Modifier.semantics { selected = option.selected } else Modifier),
+                    Modifier.fillMaxWidth().then(if (chosen) Modifier.semantics { selected = option.selected } else Modifier),
                     Shapes.large,
                     lift = 0f,
-                    role = if (choice) Role.RadioButton else Role.Button,
+                    role = if (chosen) Role.RadioButton else Role.Button,
                 ) { active ->
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else 0.dp)
@@ -844,15 +869,66 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(option.label, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, color = if (option.selected) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
+                        Text(option.label, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, color = if (option.selected || option.opens) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
                         option.detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
                         if (option.selected) Icon(Icon.CHECK, size = 16.dp, tint = RefluxColors.contentPrimary)
+                        if (option.opens) Icon(Icon.CHEVRON_RIGHT, size = 16.dp, tint = RefluxColors.contentSecondary)
                     }
                 }
             }
         }
     }
 }
+
+/** Which group of the lists [menu] is in, for the tabs' dividers: where to go, how it plays, and Advanced. */
+private fun menuGroup(menu: PlayerMenu): Int = when (menu) {
+    PlayerMenu.EPISODES, PlayerMenu.CHAPTERS -> 0
+    PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED -> 1
+    PlayerMenu.ADVANCED, PlayerMenu.INFO -> 2
+}
+
+/**
+ * The speeds by touch: one compact choice, every speed in sight at once in a grid of four across, rather than a list
+ * taller than a phone held sideways (RC 1 Part 2, B). The highlight still follows directional input.
+ */
+@Composable
+private fun SpeedChoice(session: PlaybackSession, options: List<MenuOption>, showsHighlight: Boolean) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 4.dp, vertical = 8.dp).testTag(SPEED_CHOICE),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        maxItemsInEachRow = 4,
+    ) {
+        options.forEachIndexed { index, option ->
+            Pressable(
+                { session.choose(PlayerMenu.SPEED, index) },
+                Modifier.weight(1f).semantics { selected = option.selected },
+                Shapes.large,
+                lift = 0f,
+                role = Role.RadioButton,
+            ) { active ->
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .background(States.layer(if (option.selected) 0.22f else if (active || (showsHighlight && index == session.highlighted)) 0.12f else 0.06f), Shapes.large)
+                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        if (option.label == "Normal") "1×" else option.label,
+                        Modifier.semantics { contentDescription = option.label },
+                        style = LocalTypography.current.bodyStrong,
+                        color = if (option.selected) RefluxColors.contentPrimary else RefluxColors.contentSecondary,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The open list's panel, and the touch speed choice in it, for tests. */
+internal const val PLAYER_MENU = "player-menu"
+internal const val SPEED_CHOICE = "speed-choice"
 
 @Composable
 private fun UpNextCard(session: PlaybackSession, prompt: UpNext, modifier: Modifier = Modifier) {

@@ -711,6 +711,30 @@ class PlaybackSessionTest {
     }
 
     @Test
+    fun aControllerOnADesktopTakesTheSkipOfferWithUpAndOpensTheListsWithDown() = runTest {
+        // B-132: a desktop keeps the volume on its keys, but a controller in hand has no other way to the offer on screen.
+        val playing = playing("Breaking Bad", 0, FakePlatform(systemVolume = false))
+        val session = playing.session
+        val player = playing.player
+        playing.app.onSignal(dev.reflux.core.input.InputSignal.GamepadButtonPress(dev.reflux.core.input.GamepadButton.FACE_SOUTH, dev.reflux.core.input.ControllerFamily.XBOX))
+        assertEquals(dev.reflux.core.input.InputModality.DIRECTIONAL, playing.app.input.modality)
+        player.playTo(95_000)
+        assertEquals(SkipSegment.Kind.INTRO, session.skippable()?.kind)
+        playing.app.onGamepadButton(dev.reflux.core.input.GamepadButton.DPAD_UP, dev.reflux.core.input.ControllerFamily.XBOX)
+        assertEquals(150_000L, player.state.value.positionMs, "the controller's up took the skip")
+        assertEquals(100, player.state.value.volume, "and did not change the volume")
+        playing.app.onGamepadButton(dev.reflux.core.input.GamepadButton.DPAD_DOWN, dev.reflux.core.input.ControllerFamily.XBOX)
+        assertEquals(PlayerMenu.SUBTITLES, session.menu, "down opens the lists, as INPUT_MODEL.md says")
+        assertEquals(100, player.state.value.volume)
+        session.handle(SemanticAction.BACK)
+
+        // A keyboard on the same desktop keeps its arrows for the volume.
+        playing.app.onKey(Key.ARROW_DOWN)
+        assertEquals(dev.reflux.core.input.InputModality.KEYBOARD, playing.app.input.modality)
+        assertTrue(player.state.value.volume < 100, "the keyboard's down is the volume")
+    }
+
+    @Test
     fun whereLoudnessIsTheDevicesOwnDownOpensTheListsAndUpTakesTheOffer() = runTest {
         val playing = playing("Breaking Bad", 0, FakePlatform(systemVolume = true))
         val session = playing.session
@@ -743,25 +767,57 @@ class PlaybackSessionTest {
     }
 
     @Test
-    fun theEpisodesListLeadsToTheOnesEitherSide() = runTest {
+    fun theEpisodesListBrowsesTheSeasonsWithTheOnePlayingMarked() = runTest {
         val playing = playing("Breaking Bad", 1)
         val session = playing.session
         assertEquals(PlayerMenu.EPISODES, session.menus().first())
-        assertEquals(
-            listOf("S1 · E3 · ...And the Bag's in the River" to "Next", "S1 · E1 · Pilot" to "Previous"),
-            session.options(PlayerMenu.EPISODES).map { it.label to it.detail },
-        )
         session.toggleMenu(PlayerMenu.EPISODES)
-        assertEquals(0, session.highlighted, "the next one is the one usually wanted")
-        session.handle(SemanticAction.NAVIGATE_DOWN)
+        val lines = session.options(PlayerMenu.EPISODES)
+        // The season's name first, which leads to the others; then every episode of the season, the one playing marked.
+        assertEquals("Season 1" to "Change season", lines.first().label to lines.first().detail)
+        assertTrue(lines.first().opens)
+        assertEquals(6, lines.size, "the season's five episodes after its line")
+        assertEquals(listOf(false, true, false, false, false), lines.drop(1).map { it.selected })
+        assertEquals("Playing", lines[2].detail)
+        assertEquals(2, session.highlighted, "it opens on the episode playing")
+
+        // Any episode of the season, not only the ones either side.
+        repeat(2) { session.handle(SemanticAction.NAVIGATE_DOWN) }
         session.handle(SemanticAction.SELECT)
         runCurrent()
-        assertEquals("S1 · E1 · Pilot", session.subtitle)
+        assertEquals("S1 · E4 · Cancer Man", session.subtitle)
         assertNull(session.menu)
-        // The first episode has nothing before it.
-        assertEquals(listOf("Next"), session.options(PlayerMenu.EPISODES).map { it.detail })
 
-        // A film has no neighbours, and no such list.
+        // Another season: its line, the seasons with this one chosen, then the other's episodes.
+        session.toggleMenu(PlayerMenu.EPISODES)
+        repeat(4) { session.handle(SemanticAction.NAVIGATE_UP) }
+        assertEquals(0, session.highlighted)
+        session.handle(SemanticAction.SELECT)
+        assertTrue(session.choosingSeason)
+        assertEquals(PlayerMenu.EPISODES, session.menu, "choosing a season keeps the list open")
+        assertEquals(listOf("Season 1" to true, "Season 2" to false), session.options(PlayerMenu.EPISODES).map { it.label to it.selected })
+        assertEquals("5 episodes", session.options(PlayerMenu.EPISODES).first().detail)
+        // Back from the seasons is back to the episodes, not out of the list.
+        session.handle(SemanticAction.BACK)
+        assertFalse(session.choosingSeason)
+        assertEquals(PlayerMenu.EPISODES, session.menu)
+        session.handle(SemanticAction.NAVIGATE_UP)
+        repeat(3) { session.handle(SemanticAction.NAVIGATE_UP) }
+        session.handle(SemanticAction.SELECT)
+        session.handle(SemanticAction.NAVIGATE_DOWN)
+        session.handle(SemanticAction.SELECT)
+        assertEquals(listOf("Season 2", "S2 · E1 · Seven Thirty-Seven", "S2 · E2 · Grilled", "S2 · E3 · Bit by a Dead Bee"), session.options(PlayerMenu.EPISODES).map { it.label })
+        assertTrue(session.options(PlayerMenu.EPISODES).none { it.selected }, "nothing of this season is playing")
+        assertEquals(1, session.highlighted, "a season not playing opens on its first episode")
+        session.handle(SemanticAction.SELECT)
+        runCurrent()
+        assertEquals("S2 · E1 · Seven Thirty-Seven", session.subtitle)
+
+        // Next episode is unchanged by the browser: the episode after this one, and the bar's Next plays it.
+        assertEquals("Grilled", session.next?.item?.title)
+        assertEquals("Gray Matter", session.previous?.item?.title, "and Previous the one before, across the season's end")
+
+        // A film has no episodes, and no such list.
         val film = appState(playing.world, playing.platform)
         film.play(playing.world.library.movies().first { it.item.title == "Heat" }.item.id)
         runCurrent()
@@ -773,7 +829,8 @@ class PlaybackSessionTest {
         val playing = playing("Breaking Bad", 0)
         val session = playing.session
         val player = playing.player
-        assertEquals(listOf(PlayerMenu.EPISODES, PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED, PlayerMenu.INFO), session.menus())
+        assertEquals(listOf(PlayerMenu.EPISODES, PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED, PlayerMenu.ADVANCED), session.menus())
+        assertFalse(PlayerMenu.INFO in session.menus(), "the playback details are never one of the lists")
 
         session.handle(SemanticAction.MENU)
         assertEquals(PlayerMenu.SUBTITLES, session.menu)
@@ -793,10 +850,19 @@ class PlaybackSessionTest {
         session.handle(SemanticAction.NAVIGATE_RIGHT)
         assertEquals(PlayerMenu.SPEED, session.menu)
         session.handle(SemanticAction.NAVIGATE_RIGHT)
-        assertEquals(PlayerMenu.INFO, session.menu, "why it plays as it does is the last list")
-        assertEquals("How it plays", session.options(PlayerMenu.INFO).first().detail)
+        assertEquals(PlayerMenu.ADVANCED, session.menu, "Advanced is the last list")
+        assertEquals(listOf(PLAYBACK_DETAILS), session.options(PlayerMenu.ADVANCED).map { it.label })
         session.handle(SemanticAction.NAVIGATE_RIGHT)
-        assertEquals(PlayerMenu.INFO, session.menu, "there is no menu past the last")
+        assertEquals(PlayerMenu.ADVANCED, session.menu, "there is no menu past the last")
+        // One step further in: the playback details, which left and right do not leave and Back returns from.
+        session.handle(SemanticAction.SELECT)
+        assertEquals(PlayerMenu.INFO, session.menu)
+        assertEquals("How it plays", session.options(PlayerMenu.INFO).first().detail)
+        session.handle(SemanticAction.NAVIGATE_LEFT)
+        session.handle(SemanticAction.NAVIGATE_RIGHT)
+        assertEquals(PlayerMenu.INFO, session.menu)
+        session.handle(SemanticAction.BACK)
+        assertEquals(PlayerMenu.ADVANCED, session.menu, "Back steps back to Advanced, not out of the lists")
         session.handle(SemanticAction.NAVIGATE_LEFT)
         assertEquals(PlayerMenu.SPEED, session.menu)
         assertEquals("Normal", session.options(PlayerMenu.SPEED)[session.highlighted].label)

@@ -262,9 +262,17 @@ class AccessibilityTest {
             awaitText("Recently Added")
             app.play(app.library.shows().first().item.id)
             await("the player") { app.playback?.next != null || app.playback?.previous != null }
-            runOnIdle { app.playback!!.toggleMenu(PlayerMenu.EPISODES) }
-            await("the list") { onAllNodes(titled("Episodes")).fetchSemanticsNodes().isNotEmpty() }
+            // Advanced has no choice in it: its one line leads to the playback details, a button.
+            runOnIdle { app.playback!!.toggleMenu(PlayerMenu.ADVANCED) }
+            await("the list") { onAllNodes(titled("Advanced")).fetchSemanticsNodes().isNotEmpty() }
             assertTrue(onAllNodes(SemanticsMatcher("a radio") { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton }).fetchSemanticsNodes().isEmpty())
+            assertTrue(onAllNodes(hasText("Playback details") and SemanticsMatcher("a button") { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }).fetchSemanticsNodes().isNotEmpty())
+            // The episodes are a choice since RC 1 Part 2 (the one playing is marked); their season line is a button among them.
+            runOnIdle { app.playback!!.toggleMenu(PlayerMenu.EPISODES) }
+            await("the episodes") { onAllNodes(titled("Episodes")).fetchSemanticsNodes().isNotEmpty() }
+            await("the one playing, selected") {
+                onAllNodes(SemanticsMatcher("a selected radio") { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.config.getOrNull(SemanticsProperties.Selected) == true }).fetchSemanticsNodes().size == 1
+            }
         }
     }
 

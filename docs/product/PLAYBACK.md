@@ -505,6 +505,20 @@ What does not change with the presentation: the plan and its comparison with wha
 
 **A failure stays where the viewer is.** In the full player it is read and answered there (Back closes it). In the dock it is the same dock: the picture is taken out of sight, it says "Playback stopped", offers Try again where there is one, and Close, and is announced; it does not take the screen from someone browsing. A next episode that cannot be played is such a failure, and no longer a silent end.
 
+## 19. The player's lists (RC 1 Part 2, B)
+
+The lists are `PlayerMenu` on `PlaybackSession`, each offered only when it has something to offer: **Episodes**, **Chapters**, **Audio**, **Subtitles**, **Speed**, and **Advanced**. They are one panel whose tabs are grouped as what to watch (Episodes, Chapters), how it sounds and reads (Audio, Subtitles, Speed), and Advanced, with a thin divider between groups. Left and right move between the tabs; up and down through a list; OK, Enter, A or a click chooses; Back closes (or steps back, below).
+
+**Playback details.** The technical report (the plan, delivery, tracks, why; `PlaybackReport`, unchanged in content and meaning, section 9) is not one of the ordinary lists or tabs and has no button of its own. It is the one row of **Advanced** ("Playback details", "How this is playing"), the last tab, and opens as its own panel with a Back to Advanced and no tabs. It needs no setting. Every input reaches it the same way: open the lists (Y or Menu, a remote's Down, `O`, a list's button), go right to Advanced, then OK; Back, B or Escape returns to Advanced, and again closes the lists (`PlayerMenusTest`). Holding the lists' input was considered as the route and not taken: some remotes have no Menu key, and for them a hold would leave no route. The support report keeps the last playback's report (`SupportReport.playback`) as before.
+
+**Episodes.** For an episode with others in its show, the first list is the season of the one playing: every episode, the one playing selected and said "Playing", those watched said "Watched". With more than one season, its first row is the season ("Season 1", "Change season"), which lists the seasons with their episode counts; choosing one lists its episodes, and Back from the seasons returns to the season being browsed. Opening the list again starts at the playing season with the playing episode lit. Choosing an episode plays it; choosing the one playing closes the list. Previous and Next episode, Up Next and autoplay are unchanged (docs/product/WATCH_STATE.md); on a phone, whose bar has room for fewer buttons, Previous is in this list rather than in the bar.
+
+**Where the buttons are.** On a desk and a tablet each list but Advanced has a button in the bar. On a phone the bar has Next episode, Episodes, Subtitles, More (the other lists, as tabs) and Fullscreen. A television names the ordinary lists beneath the timeline; Advanced is not named there.
+
+**Speed by touch** is a grid of choices, four to a row ("1×" for normal), that fits in the panel upright and sideways, instead of a list to scroll. With a pointer, keyboard, controller or remote it is the list, as before.
+
+**Chapter skips (audited in RC 1 Part 2).** A chapter named as an intro, recap or credits offers "Skip intro", "Skip recap" or "Skip credits" while it plays (`SkipSegment` in core). A name is matched whole, in any case, after a leading number ("01 - ", "2. ") and trailing punctuation are set aside: intro, introduction (sequence), opening (credits, theme, song, titles, sequence), OP, OP1, title sequence, main title(s); recap, previously, previously on…, prologue recap; credits, credits roll, end, ending, end or ending credits, theme, song or titles, ED, ED1, outro, closing credits or titles. A chapter whose name only contains such a word ("The Opening Night") is a scene and offers nothing (`SkipSegmentsTest`). The offer shows for the whole chapter, whether the controls are shown or not, and steps aside while a list or Up Next is showing. Taking it seeks to the chapter's end; skipping an episode's credits reaches its end, and Up Next's countdown runs from there as at any end. It is taken by a click or touch, and by up on a remote or on a controller's D-pad (on a desk too, B-132); the button shows an up arrow where directional input is in use. A desk keyboard has no key for it. Nothing detects an intro without a chapter (docs/roadmap/research/CANDIDATES.md).
+
 ## Sources
 
 | Source | Plan |
@@ -619,7 +633,7 @@ A source with no account of itself still has the engine's side compared. A plann
 
 ## 9. Diagnostics
 
-Built as `PlaybackReport` (core): the player's **Info** list and the diagnostics log, in a viewer's words. The table below was the proposal; section 17 says what it covers.
+Built as `PlaybackReport` (core): the player's **Playback details** (behind Advanced, section 19; the Info list until RC 1 Part 2) and the diagnostics log, in a viewer's words. The table below was the proposal; section 17 says what it covers.
 
 
 One `PlaybackReport`, for development first: written to the diagnostics log through `Redaction`, and printed by the developer CLI.
