@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.input.InputMapping
@@ -452,7 +453,7 @@ private fun Prompt(button: GamepadButton, family: ControllerFamily, action: Stri
  * it is held, from the top, and a small triangle above it, in the bar's margin, says "hold".
  */
 @Composable
-private fun KeyCap(button: GamepadButton, family: ControllerFamily, held: HoldPrompt?) {
+internal fun KeyCap(button: GamepadButton, family: ControllerFamily, held: HoldPrompt?) {
     val glyph = capGlyph(button, family)
     val form = capForm(button)
     val ink = RefluxColors.contentPrimary
@@ -488,7 +489,10 @@ private fun KeyCap(button: GamepadButton, family: ControllerFamily, held: HoldPr
             .padding(horizontal = form.padding),
         contentAlignment = Alignment.Center,
     ) {
-        Text(glyph, style = LocalTypography.current.label, color = ink, maxLines = 1)
+        // PlayStation's marks are drawn, centred on the circle by their own shape: as characters, a font sets them on its
+        // baseline, and the square and the triangle sat low in the circle (B-128).
+        if (isPlayStationFace(button, family)) PlayStationMark(button, ink, Modifier.size(form.height))
+        else Text(glyph, style = LocalTypography.current.label, color = ink, maxLines = 1)
     }
 }
 
@@ -503,8 +507,71 @@ internal fun ButtonCap(button: GamepadButton, family: ControllerFamily, modifier
             .defaultMinSize(minWidth = 18.dp * scale.coerceAtLeast(1f)).border(1.dp, ink.copy(alpha = 0.55f), form.shape).padding(horizontal = if (form === FaceForm) 0.dp else 5.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // The menu button by its mark: its word would leave no room for the key's own.
-        Text(if (button == GamepadButton.START) "≡" else capGlyph(button, family), style = LocalTypography.current.caption, color = ink.copy(alpha = 0.85f), maxLines = 1)
+        if (isPlayStationFace(button, family)) {
+            PlayStationMark(button, ink.copy(alpha = 0.85f), Modifier.size(18.dp * scale.coerceAtLeast(1f)))
+        } else {
+            // The menu button by its mark: its word would leave no room for the key's own. Half the circle's height, as in the
+            // hint bar (B-129), and centred by the letter's own height rather than the font's line, whose room for descenders
+            // left it low (B-128).
+            Text(
+                if (button == GamepadButton.START) "≡" else capGlyph(button, family),
+                Modifier.offset(y = -CAP_LETTER_LIFT),
+                style = LocalTypography.current.caption.copy(fontSize = CAP_LETTER_SIZE, lineHeight = CAP_LETTER_SIZE),
+                color = ink.copy(alpha = 0.85f),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** A keyboard key's button letter (B-129): half its 18 dp circle, the hint bar's own proportion (12 in 24). Grows with the text size. */
+private val CAP_LETTER_SIZE = 9.sp
+
+/** How far a capital sits below the middle of its line, from the room the font keeps for descenders (B-128); measured. */
+private val CAP_LETTER_LIFT = 0.5.dp
+
+private fun isPlayStationFace(button: GamepadButton, family: ControllerFamily): Boolean = family == ControllerFamily.PLAYSTATION &&
+    (button == GamepadButton.FACE_SOUTH || button == GamepadButton.FACE_EAST || button == GamepadButton.FACE_WEST || button == GamepadButton.FACE_NORTH)
+
+/**
+ * PlayStation's face-button marks drawn as shapes (B-128): cross, circle, square and triangle, each centred on the box by its
+ * own extent, about 0.4 of the box (the hint bar's letters are half their circle's height in a line, about 0.36 visible).
+ * For the eye only; the hint's words say what the button does.
+ */
+@Composable
+internal fun PlayStationMark(button: GamepadButton, ink: Color, modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val d = size.minDimension
+        val stroke = (d * 0.075f).coerceAtLeast(1f)
+        val style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        val c = center
+        // Every mark's outer extent, stroke included, is the same: [extent] across.
+        val extent = d * 0.40f
+        val half = (extent - stroke) / 2f
+        when (button) {
+            GamepadButton.FACE_SOUTH -> {
+                drawLine(ink, c + androidx.compose.ui.geometry.Offset(-half, -half), c + androidx.compose.ui.geometry.Offset(half, half), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(ink, c + androidx.compose.ui.geometry.Offset(-half, half), c + androidx.compose.ui.geometry.Offset(half, -half), stroke, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            GamepadButton.FACE_EAST -> drawCircle(ink, half, c, style = style)
+            GamepadButton.FACE_WEST -> {
+                val side = half * 1.7f
+                drawRect(ink, c - androidx.compose.ui.geometry.Offset(side / 2f, side / 2f), androidx.compose.ui.geometry.Size(side, side), style = style)
+            }
+            GamepadButton.FACE_NORTH -> {
+                // Equilateral, its bounding box centred: as tall as the others, a little wider.
+                val h = half * 2f
+                val w = h / 0.866f
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(c.x, c.y - h / 2f)
+                    lineTo(c.x + w / 2f, c.y + h / 2f)
+                    lineTo(c.x - w / 2f, c.y + h / 2f)
+                    close()
+                }
+                drawPath(path, ink, style = style)
+            }
+            else -> Unit
+        }
     }
 }
 

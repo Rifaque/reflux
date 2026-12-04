@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.input.InputMapping
@@ -186,7 +187,10 @@ fun RefluxKeyboard(
         }
         if (session.completions.isNotEmpty()) Completions(session, onComplete)
         val onKeys = controller && keys.buttons
-        androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(density.density, keys.textScale)) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalDensity provides Density(density.density, keys.textScale),
+            LocalKeyGlyphs provides keyGlyphs(keyHeight, LocalTypography.current.bodyStrong),
+        ) {
             KeyField(session, shown, unit, keys.height, prompts.takeIf { onKeys }, onKey)
         }
         // A phone's keys have no room for them, nor have any with the largest text, and the PIN pad has no key that closes it:
@@ -267,6 +271,29 @@ private fun capWidth(button: GamepadButton, scale: Float): Dp = when (button) {
     GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, GamepadButton.FACE_WEST, GamepadButton.FACE_NORTH -> 18.dp * scale
     else -> 10.dp + 22.dp * scale
 }
+
+/** What a key says: a [character] it types, or a [word] for what it does (Shift, &123, Enter). */
+internal class KeyGlyphs(val character: androidx.compose.ui.text.TextStyle, val word: androidx.compose.ui.text.TextStyle)
+
+/**
+ * Key glyphs in proportion to the key (B-129): a character [CHARACTER_SHARE] of the key's ordinary height, never larger than the
+ * body's strong text, at a medium weight; a key's word [WORD_SHARE] of it, at the strong weight. Before, every key said its
+ * glyph in the body's strong text, 15 sp at 600 whatever the key: on a television's 36 dp keys (16.5 sp) that was nearly half
+ * the key. Both still grow with the system's text size (B-111): the ordinary height is in dp, the size in sp.
+ */
+internal fun keyGlyphs(ordinaryKeyHeight: Dp, body: androidx.compose.ui.text.TextStyle): KeyGlyphs {
+    val character = minOf(body.fontSize.value, ordinaryKeyHeight.value * CHARACTER_SHARE).sp
+    val word = minOf(body.fontSize.value, ordinaryKeyHeight.value * WORD_SHARE).sp
+    return KeyGlyphs(
+        body.copy(fontSize = character, lineHeight = character * 1.3f, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
+        body.copy(fontSize = word, lineHeight = word * 1.3f),
+    )
+}
+
+internal const val CHARACTER_SHARE = 0.36f
+internal const val WORD_SHARE = 0.33f
+
+private val LocalKeyGlyphs = androidx.compose.runtime.staticCompositionLocalOf { keyGlyphs(40.dp, androidx.compose.ui.text.TextStyle(fontSize = 15.sp)) }
 
 /** Between a button's picture and what its key says. */
 private val CAP_GAP = 7.dp
@@ -500,7 +527,7 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
             KeyboardKey.Erase -> BackspaceGlyph(tint)
             // A spacebar is a long bar, as on a physical keyboard; its name stays "Space" for a screen reader.
             KeyboardKey.Space -> Box(Modifier.width(36.dp).height(3.dp).clip(Shapes.small).background(tint.copy(alpha = 0.8f)))
-            else -> Text(label(session, key), style = LocalTypography.current.bodyStrong, color = tint, maxLines = 1)
+            else -> Text(label(session, key), style = if (key is KeyboardKey.Type) LocalKeyGlyphs.current.character else LocalKeyGlyphs.current.word, color = tint, maxLines = 1)
         }
         }
     }
