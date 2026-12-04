@@ -3,8 +3,6 @@
 package dev.reflux.ui
 
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
@@ -1421,10 +1419,7 @@ internal fun showsProfileButton(destination: Destination): Boolean =
  */
 @Composable
 internal fun rememberBackHold(app: AppState, family: ControllerFamily): dev.reflux.ui.components.HoldPrompt? {
-    val progress by animateFloatAsState(
-        if (app.backHolding) 1f else 0f,
-        if (app.backHolding) tween(dev.reflux.ui.state.BACK_HOLD_MS.toInt(), easing = LinearEasing) else snap(),
-    )
+    val progress = dev.reflux.ui.player.rememberBackHoldProgress(app)
     if (!app.backWaitsForRelease || app.hintsHidden) return null
     return dev.reflux.ui.components.HoldPrompt(InputMapping.cancelButton(family), progress)
 }

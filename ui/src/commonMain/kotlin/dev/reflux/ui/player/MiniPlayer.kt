@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.reflux.core.input.SemanticAction
@@ -62,6 +63,7 @@ import dev.reflux.ui.components.absorbsPointer
 import dev.reflux.ui.components.announces
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.BACK_HOLD_MS
 import dev.reflux.ui.state.PlaybackSession
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -184,9 +186,16 @@ internal fun MiniPlayerDock(app: AppState, session: PlaybackSession, dock: MiniP
 
     @Composable
     fun Controls() {
-        action?.let { (icon, name) -> IconButton(icon, name, { session.handle(SemanticAction.PLAY_PAUSE) }) }
-        // After a failure there is nothing playing to stop: it is closed.
-        IconButton(Icon.CLOSE, if (session.error != null) "Close" else "Stop playing", { session.close() }, tint = RefluxColors.contentSecondary)
+        // Compact (B-126): the dock is small, and a controller's focus is the ring alone, not a lifted, glowing target.
+        action?.let { (icon, name) -> IconButton(icon, name, { session.handle(SemanticAction.PLAY_PAUSE) }, compact = true) }
+        // B-125: holding B (or a remote's Back) closes the mini-player; its Close shows that hold as a ring that fills over the
+        // hold, whether or not the hints are shown. Nothing is drawn at rest, and letting go empties it at once.
+        val hold = rememberBackHoldProgress(app)
+        Box(contentAlignment = Alignment.Center) {
+            // After a failure there is nothing playing to stop: it is closed.
+            IconButton(Icon.CLOSE, if (session.error != null) "Close" else "Stop playing", { session.close() }, tint = RefluxColors.contentSecondary, compact = true)
+            if (hold > 0f) HoldRing(hold, Modifier.matchParentSize())
+        }
     }
 
     Box(
@@ -213,6 +222,43 @@ internal fun MiniPlayerDock(app: AppState, session: PlaybackSession, dock: MiniP
         Box(Modifier.announces(attention))
     }
 }
+
+/**
+ * How far a held Back is towards closing the mini-player (B-125), 0 to 1: it fills over exactly [BACK_HOLD_MS] while Back is
+ * held where holding it closes the mini-player, and is 0 at once when let go. Shared with the hint bar's ring (B-052).
+ */
+@Composable
+internal fun rememberBackHoldProgress(app: AppState): Float {
+    val holding = app.backHolding && app.backWaitsForRelease
+    val progress by androidx.compose.animation.core.animateFloatAsState(
+        if (holding) 1f else 0f,
+        if (holding) androidx.compose.animation.core.tween(BACK_HOLD_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing)
+        else androidx.compose.animation.core.snap(),
+        label = "back hold",
+    )
+    return if (holding) progress else 0f
+}
+
+/** The ring around the mini-player's Close while Back is held (B-125): a faint track and the part done, from the top. For the eye. */
+@Composable
+private fun HoldRing(progress: Float, modifier: Modifier) {
+    val ink = RefluxColors.contentPrimary
+    val track = States.layer(0.28f)
+    Box(
+        modifier.clearAndSetSemantics { testTag = "mini-close-hold:${(progress * 100).toInt()}" }.drawBehind {
+            val stroke = HOLD_RING_STROKE.toPx()
+            val inset = stroke / 2f + HOLD_RING_INSET.toPx()
+            val arc = Size(size.minDimension - inset * 2, size.minDimension - inset * 2)
+            val topLeft = androidx.compose.ui.geometry.Offset((size.width - arc.width) / 2f, (size.height - arc.height) / 2f)
+            val style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawArc(track, 0f, 360f, false, topLeft, arc, style = style)
+            drawArc(ink, -90f, 360f * progress.coerceIn(0f, 1f), false, topLeft, arc, style = style)
+        },
+    )
+}
+
+private val HOLD_RING_STROKE = 2.dp
+private val HOLD_RING_INSET = 1.dp
 
 /** How far playback is, as a line under the picture; for the eye alone, as the full player's timeline says it. */
 @Composable
