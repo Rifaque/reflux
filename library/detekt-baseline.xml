@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InstanceOfCheckForException:ProviderGate.kt$ProviderGate$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:ProviderGate.kt$ProviderGate$e is MetadataUnavailableException</ID>
+    <ID>SwallowedException:LibraryPipeline.kt$LibraryPipeline$e: CancellationException</ID>
+  </CurrentIssues>
+</SmellBaseline>

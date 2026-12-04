@@ -6,6 +6,44 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.kmp.library) apply false
+    alias(libs.plugins.kover) apply false
+    alias(libs.plugins.detekt) apply false
+}
+
+// Kotlin static analysis (A-10): detekt's bug-finding rules over the shared and desktop code, part of `check`. The rule
+// sets and why the others are off: config/detekt/detekt.yml; findings that predate it, each read: <module>/detekt-baseline.xml.
+// KMP modules are analysed in their common code (detektMetadataMain) and JVM modules in their main code (detekt); Android's
+// own code has Android lint.
+for (path in listOf(
+    ":core", ":library", ":design", ":sources:local", ":sources:jellyfin", ":sources:webdav", ":sources:smb", ":sources:plex",
+    ":playback:mpv", ":metadata:trakt", ":ui", ":desktop:engine", ":desktop:app", ":tools:cli",
+)) {
+    val module = project(path)
+    module.pluginManager.apply("io.gitlab.arturbosch.detekt")
+    module.extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension>("detekt") {
+        buildUponDefaultConfig = true
+        config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+        baseline = module.file("detekt-baseline.xml")
+    }
+    module.afterEvaluate {
+        val analysis = listOf("detektMetadataMain", "detekt").filter { tasks.findByName(it) != null }
+        tasks.named("check") { dependsOn(analysis) }
+    }
+}
+
+// Line and branch coverage of the JVM tests (A-10), only when asked for: `./gradlew koverHtmlReport koverXmlReport
+// -Preflux.coverage=true`. Off by default, so ordinary builds and test runs are not instrumented. A report and a baseline,
+// no threshold: build/reports/kover/ (docs/engineering/QUALITY-TOOLS.md).
+if (providers.gradleProperty("reflux.coverage").orNull.toBoolean()) {
+    apply(plugin = "org.jetbrains.kotlinx.kover")
+    val covered = listOf(
+        ":core", ":library", ":design", ":sources:local", ":sources:jellyfin", ":sources:webdav", ":sources:smb",
+        ":sources:plex", ":playback:mpv", ":metadata:trakt", ":ui", ":desktop:engine", ":desktop:app", ":tools:cli",
+    )
+    for (path in covered) {
+        project(path).pluginManager.apply("org.jetbrains.kotlinx.kover")
+        dependencies.add("kover", project(path))
+    }
 }
 
 // Developers can drop libmpv into .reflux/native (ignored by Git) instead of installing it system-wide.

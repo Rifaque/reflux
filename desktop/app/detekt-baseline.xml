@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>EmptyElseBlock:SingleInstance.kt$SingleInstance$if (synchronized(guard) { !leaving }) way.raise()</ID>
+  </CurrentIssues>
+</SmellBaseline>
