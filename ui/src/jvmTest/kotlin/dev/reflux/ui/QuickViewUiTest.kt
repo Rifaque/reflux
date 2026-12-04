@@ -172,7 +172,7 @@ class QuickViewUiTest {
         screen(populated(), width = 1440, height = 900) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Settings) }
-            awaitText("Clear watch history")
+            awaitText("Media Atmosphere")
             press(app, GamepadButton.DPAD_DOWN)
             press(app, GamepadButton.FACE_WEST)
             assertNull(app.quickView)

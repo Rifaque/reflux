@@ -84,6 +84,9 @@ class NavigationTest {
         onNodeWithText("Sources").performScrollTo().performClick()
         await("Sources") { app.navigator.current == Destination.Sources }
         assertEquals(listOf("Profile and settings"), selectedDestination(), "the utility area's entry says it is where the viewer is")
+        // Opened from Profile, it is stacked above it (RC 1 Part 2, A): Back returns to Profile, and then Home.
+        assertTrue(runOnIdle { app.navigator.back() })
+        assertEquals(Destination.Profiles, app.navigator.current, "Back from what Profile opened is Profile")
         assertTrue(runOnIdle { app.navigator.back() })
         assertEquals(Destination.Home, app.navigator.current, "a destination's Back is Home")
     } }

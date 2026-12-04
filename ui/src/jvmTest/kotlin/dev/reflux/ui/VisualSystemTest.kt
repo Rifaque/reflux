@@ -155,7 +155,7 @@ class VisualSystemTest {
         val world = populated()
         screen(world) { app ->
             app.navigator.show(Destination.Settings)
-            awaitText("This device")
+            await("Settings") { app.navigator.current == Destination.Settings && onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }
             onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Media Atmosphere"))
             val switch = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch) and SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off) and hasText("Media Atmosphere", substring = true))
             switch.performClick()
