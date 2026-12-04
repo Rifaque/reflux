@@ -282,7 +282,10 @@ class MpvPlayer private constructor(
         private val RUNNING_STATES = setOf(PlayerStatus.PLAYING, PlayerStatus.PAUSED, PlayerStatus.BUFFERING)
 
         /** Options that make libmpv behave as an embedded engine with Reflux's defaults. */
-        val defaultOptions: Map<String, String> = linkedMapOf(
+        val defaultOptions: Map<String, String> = defaultOptions(System.getProperty("os.name"))
+
+        /** The options every engine starts with on [os] (an `os.name`). */
+        internal fun defaultOptions(os: String): Map<String, String> = linkedMapOf(
             "config" to "no",
             "terminal" to "no",
             "idle" to "yes",
@@ -295,10 +298,18 @@ class MpvPlayer private constructor(
             "audio-file-auto" to "no",
             "hwdec" to "auto-safe",
             // gpu-next first; plain outputs keep playback working without usable GPU drivers (VMs, remote desktops).
-            "vo" to if (System.getProperty("os.name").startsWith("Windows")) "gpu-next,gpu" else "gpu-next,gpu,xv,x11",
+            "vo" to if (os.startsWith("Windows")) "gpu-next,gpu" else "gpu-next,gpu,xv,x11",
             // A missing or disconnected audio device must not stop video playback.
             "audio-fallback-to-null" to "yes",
-        )
+        ).apply {
+            // B-108, B-131: on Linux, the sound server's outputs and ALSA only. Left to every output it was built with, libmpv
+            // took the sound card through sndio while the sound server was away, and could wait there without ever starting
+            // (measured in the QA VM, 2026-12-04); with these it falls back to no sound and the picture plays.
+            if (os.startsWith("Linux")) put("ao", LINUX_AUDIO_OUTPUTS)
+        }
+
+        /** The audio outputs libmpv may use on Linux, in order (B-108). */
+        internal const val LINUX_AUDIO_OUTPUTS = "pipewire,pulse,alsa"
 
         /**
          * Why the last engine or probe could not be made, in words for the diagnostics log (never shown as it is, and
@@ -350,7 +361,7 @@ class MpvPlayer private constructor(
         }
 
         /** Options whose value is a list of names in order of preference, any of which a build may not have. */
-        internal val LIST_OPTIONS = setOf("gpu-context", "gpu-api", "vo")
+        internal val LIST_OPTIONS = setOf("gpu-context", "gpu-api", "vo", "ao")
 
         /**
          * The entries of the list [value] that [accepts] takes one at a time, in their order, joined again; null when it
