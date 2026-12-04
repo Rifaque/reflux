@@ -378,6 +378,12 @@ configurations.configureEach {
 }
 
 dependencies {
+    constraints {
+        // Media3 1.11.1 brings Guava 33.3.1-android, which has GHSA-xxph-c9ww-hj94 (CVE-2026-102554: memory exhaustion when
+        // deserialising its collections). Reflux never uses Java serialization, but the release should not ship a version
+        // with a known advisory: the first fixed version, in the same major line (tools/ci/dependency_audit.py found it).
+        implementation("com.google.guava:guava:33.7.2-android") { because("GHSA-xxph-c9ww-hj94 is fixed in 33.7.2-android") }
+    }
     implementation(project(":ui"))
     implementation(project(":sources:local"))
     implementation(project(":sources:jellyfin"))
