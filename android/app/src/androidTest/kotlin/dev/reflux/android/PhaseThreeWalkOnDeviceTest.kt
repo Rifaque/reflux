@@ -196,13 +196,14 @@ class PhaseThreeWalkOnDeviceTest {
     }
 
     @Test
-    fun settingsOffersSwitchProfileAndLogOutOnceThereAreTwo() {
+    fun theProfilePageOffersLogOutOnceThereAreTwo() {
         val sam = environment.library.createProfile("Walk Sam")
         try {
             start()
-            instrumentation.runOnMainSync { app.go(Destination.Settings) }
-            until("Settings' profile entries") { says("Switch profile") && says("Log out") }
-            shot("settings-profile")
+            // Switching and logging out are on the Profile page, where the profiles are (RC 1 Part 2, A).
+            instrumentation.runOnMainSync { app.go(Destination.Profiles) }
+            until("the Profile page's Log out") { says("Walk Sam") && says("Log out of") }
+            shot("profiles-log-out")
             val main = app.activeProfile
             // Logging out of a profile with a PIN would ask for it again: only without a PIN, or with the run's own PIN.
             if (main?.hasPin == true && InstrumentationRegistry.getArguments().getString("unlockPin") == null) return

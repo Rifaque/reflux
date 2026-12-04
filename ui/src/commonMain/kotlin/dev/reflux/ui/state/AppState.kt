@@ -533,6 +533,15 @@ class AppState(
         navigator.show(section)
     }
 
+    /**
+     * One of the utility area's destinations from Profile, where a phone keeps them (docs/product/NAVIGATION.md, sections 2
+     * and 3): stacked above Profile, so Back comes back to it. From anywhere else it is the section, as [go].
+     */
+    fun openUtility(section: Destination.Section) {
+        if (section !in destinations) return
+        if (navigator.current == Destination.Profiles && section != Destination.Profiles) navigator.nest(section) else navigator.show(section)
+    }
+
     /** The next or previous global destination, from the one the viewer is in; the ends do not wrap. */
     private fun step(by: Int): Boolean {
         val all = destinations

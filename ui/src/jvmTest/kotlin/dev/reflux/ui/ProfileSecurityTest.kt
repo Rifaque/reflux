@@ -45,7 +45,8 @@ class ProfileSecurityTest {
             awaitText("Enter this profile's PIN.")
             onNode(hasSetTextAction()).performTextInput("1357")
             await("open") { app.profileGate == null }
-            runOnIdle { app.go(Destination.Settings) }
+            // The open profile's PIN is on its Profile page (RC 1 Part 2, A).
+            runOnIdle { app.go(Destination.Profiles) }
             awaitText("Remove PIN")
             onNodeWithText("Remove PIN").performScrollTo().performClick()
             awaitText("Remove Main's PIN?")

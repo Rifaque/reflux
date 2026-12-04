@@ -1,0 +1,160 @@
+package dev.reflux.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import dev.reflux.core.input.ControllerFamily
+import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.input.Key
+import dev.reflux.core.input.SemanticAction
+import dev.reflux.library.createProfile
+import dev.reflux.ui.state.Destination
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/**
+ * The utility area's structure (RC 1 Part 2, A; docs/product/NAVIGATION.md, sections 1 to 3): the open profile's own
+ * settings have one home, its Profile page, and the device's another, Settings; on a phone, where the utility area is
+ * the Profile entry alone, what it leads to is stacked above it, so Back comes back to it, with focus and place kept.
+ */
+@OptIn(ExperimentalTestApi::class)
+class UtilityNavigationTest {
+    private fun phone(block: androidx.compose.ui.test.DesktopComposeUiTest.(dev.reflux.ui.state.AppState) -> Unit) =
+        screen(populated(), width = 412, height = 915, block = block)
+
+    private fun androidx.compose.ui.test.DesktopComposeUiTest.focusedOn(text: String) =
+        onAllNodes(isFocused() and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    @Test
+    fun aPhonesProfileLeadsToSourcesAndSettingsAndBackComesBackToIt() = phone { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        for ((link, page) in listOf("Settings" to Destination.Settings, "Sources" to Destination.Sources)) {
+            onNodeWithText(link).performScrollTo().performClick()
+            await("$link above Profile") { app.navigator.current == page }
+            assertEquals(listOf(Destination.Home, Destination.Profiles, page), app.navigator.path)
+            // The way back is drawn, as on any page stacked on another.
+            await("$link's Back button") { onAllNodes(hasContentDescription("Back")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithContentDescription("Back").performClick()
+            await("back on Profile from $link") { app.navigator.current == Destination.Profiles }
+            // The page is as it was left: still scrolled down to the link, which is on screen.
+            awaitText(link)
+            val bounds = onNodeWithText(link).fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.top >= 0f && bounds.bottom <= 915f, "$link is still in sight on return: $bounds")
+        }
+        // The system's Back (a phone's gesture) does the same, and from Profile it goes Home.
+        onNodeWithText("Settings").performScrollTo().performClick()
+        await("Settings") { app.navigator.current == Destination.Settings }
+        assertTrue(runOnIdle { app.dispatch(SemanticAction.BACK) })
+        await("Profile again") { app.navigator.current == Destination.Profiles }
+        assertTrue(runOnIdle { app.dispatch(SemanticAction.BACK) })
+        await("Home") { app.navigator.current == Destination.Home }
+    }
+
+    @Test
+    fun aboutFromSettingsFromProfileUnwindsOneStepAtATime() = phone { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        onNodeWithText("Settings").performScrollTo().performClick()
+        awaitText("About Reflux")
+        onNodeWithText("About Reflux").performScrollTo().performClick()
+        await("About") { app.navigator.current == Destination.About }
+        assertEquals(listOf(Destination.Home, Destination.Profiles, Destination.Settings, Destination.About), app.navigator.path)
+        for (expected in listOf(Destination.Settings, Destination.Profiles, Destination.Home)) {
+            runOnIdle { app.dispatch(SemanticAction.BACK) }
+            await("back to $expected") { app.navigator.current == expected }
+        }
+    }
+
+    @Test
+    fun aControllerOnAPhoneComesBackToTheLinkItLeftFrom() = phone { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        val pad = ControllerFamily.XBOX
+        runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, pad) }
+        repeat(14) { if (!focusedOn("Sources")) { runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, pad) }; waitForIdle() } }
+        await("focus on the Sources link", { onAllNodes(isFocused()).fetchSemanticsNodes().map { it.config.toString() } }) { focusedOn("Sources") }
+        runOnIdle { app.onGamepadButton(GamepadButton.FACE_SOUTH, pad) }
+        await("Sources") { app.navigator.current == Destination.Sources }
+        runOnIdle { app.onGamepadButton(GamepadButton.FACE_EAST, pad) }
+        await("Profile") { app.navigator.current == Destination.Profiles }
+        await("focus back on the Sources link") { focusedOn("Sources") }
+    }
+
+    @Test
+    fun aKeyboardsEscapeIsBackFromWhatProfileOpened() = phone { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        onNodeWithText("Settings").performScrollTo().performClick()
+        await("Settings") { app.navigator.current == Destination.Settings }
+        assertTrue(runOnIdle { app.onKey(Key.ESCAPE) })
+        await("Profile") { app.navigator.current == Destination.Profiles }
+    }
+
+    @Test
+    fun besideASidebarTheUtilityAreaIsInTheNavigationAndItsPagesAreSections() = screen(populated()) { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        assertFalse(saysAnywhere("More"), "no links to what the sidebar already has")
+        runOnIdle { app.go(Destination.Settings) }
+        await("Settings") { app.navigator.current == Destination.Settings }
+        assertEquals(listOf(Destination.Home, Destination.Settings), app.navigator.path, "a section from the navigation replaces the one before")
+        runOnIdle { app.dispatch(SemanticAction.BACK) }
+        await("Home") { app.navigator.current == Destination.Home }
+    }
+
+    @Test
+    fun aTelevisionsProfilePageHasNoLinksAndItsBackGoesByTheRail() = television { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Add a profile")
+        assertFalse(saysAnywhere("More"))
+        assertEquals(listOf(Destination.Home, Destination.Profiles), app.navigator.path)
+    }
+
+    @Test
+    fun eachSettingHasOneHome() = screen(populated()) { app ->
+        awaitText("Recently Added")
+        // Settings: the device's and Reflux's, and nothing of a profile's.
+        runOnIdle { app.go(Destination.Settings) }
+        awaitText("Media Atmosphere")
+        for (profiles in listOf("Name", "Add a PIN", "Change PIN", "Clear watch history", "Switch profile", "Log out")) {
+            assertFalse(saysAnywhere(profiles), "Settings has no \"$profiles\"")
+        }
+        assertTrue(saysAnywhere("About Reflux"))
+        // The Profile page: the profile's own, each once.
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        for (own in listOf("Name", "Clear watch history")) assertEquals(1, onAllNodesWithText(own).fetchSemanticsNodes().size, own)
+        if (app.pinsAvailable) assertEquals(1, onAllNodesWithText("Add a PIN").fetchSemanticsNodes().size)
+        assertFalse(saysAnywhere("Rename"), "renaming is the Name row's, not a second button")
+        assertFalse(saysAnywhere("Media Atmosphere"))
+    }
+
+    @Test
+    fun withSeveralProfilesTheOpenOneHasNoSecondPlaceForItsSettings() = screen(populated().also { it.library.createProfile("Sam") }) { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Profiles) }
+        awaitText("Clear watch history")
+        await("both profiles") { app.profiles.size == 2 }
+        val open = app.activeProfile!!.name
+        assertFalse(saysAnywhere("Manage $open"), "the open profile's settings are on the page, not behind a button")
+        assertTrue(saysAnywhere("Manage Sam"), "another profile is managed from its row (deleting it)")
+        assertTrue(saysAnywhere("$open's settings"))
+        assertTrue(saysAnywhere("Log out of $open"))
+        assertEquals(1, onAllNodesWithText("Clear watch history").fetchSemanticsNodes().size)
+    }
+}

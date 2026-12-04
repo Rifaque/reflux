@@ -147,14 +147,15 @@ class InteractionContractTest {
             assertTrue(runOnIdle { app.onKey(Key.ESCAPE) })
             await("back") { app.navigator.current == Destination.Home }
 
-            runOnIdle { app.go(Destination.Settings) }
+            // The open profile's name is changed on its Profile page (RC 1 Part 2, A).
+            runOnIdle { app.go(Destination.Profiles) }
             awaitText("Name")
             onNodeWithText("Name").performClick()
             await("renaming") { runCatching { onNode(hasSetTextAction()).fetchSemanticsNode() }.isSuccess }
             onNode(hasSetTextAction()).performClick()
             onNode(hasSetTextAction()).performTextInput("x")
             keyboardKey(app, Key.BACKSPACE, androidx.compose.ui.input.key.Key.Backspace)
-            assertEquals(Destination.Settings, app.navigator.current, "Backspace in Settings' rename is not Back")
+            assertEquals(Destination.Profiles, app.navigator.current, "Backspace in the profile's rename is not Back")
         }
     }
 

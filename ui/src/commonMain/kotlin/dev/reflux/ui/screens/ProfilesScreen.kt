@@ -47,6 +47,7 @@ import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.rememberPanelReturn
+import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.components.returnsFocus
 import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
@@ -107,6 +108,7 @@ internal fun ProfilesScreen(app: AppState) {
     // Focus comes back to what opened a panel in place, when it closes (for input that shows focus).
     val addReturn = rememberPanelReturn()
     val manageReturn = rememberPanelReturn()
+    val settings = rememberProfileSettings()
     // Once the profile is gone, its panel is too.
     LaunchedEffect(app.profiles) {
         if (managing != null && app.profiles.none { it.id == managing }) {
@@ -125,10 +127,11 @@ internal fun ProfilesScreen(app: AppState) {
             item(key = "profile/${profile.id.value}") {
                 val open = managing == profile.id
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // The open profile's own settings are below, under its name: its row has nothing more to manage.
                     ProfileRow(
                         profile,
                         if (index == 0) Modifier.initialFocus() else Modifier,
-                        manage = ManageButton(open, if (open) manageReturn else null) { managing = if (open) null else profile.id },
+                        manage = if (profile.active) null else ManageButton(open, if (open) manageReturn else null) { managing = if (open) null else profile.id },
                     ) { app.chooseProfile(profile) }
                     if (open) ManageProfile(app, profile, onClose = { managing = null; app.deletionRefused = null; manageReturn.back() })
                 }
@@ -149,15 +152,33 @@ internal fun ProfilesScreen(app: AppState) {
                 Button("Add a profile", { adding = true }, Modifier.padding(top = 4.dp).returnsFocus(addReturn), icon = Icon.PLUS, style = ButtonStyle.QUIET)
             }
         }
-        // A phone's utility area is this one entry: the rest of it is reached from here.
-        if (phone) {
-            item(key = "utility") { Text("More", Modifier.padding(top = 18.dp).heading(), style = LocalTypography.current.title) }
-            if (Destination.Downloads in app.utilityDestinations) {
-                item(key = "downloads") { Option(Icon.DOWNLOAD, "Downloads", "Everything kept on this device for watching offline.") { app.go(Destination.Downloads) } }
+        // The open profile's own settings: here, their one home, and nowhere else (RC 1 Part 2, A).
+        profileSettings(app, settings)
+        if (app.profiles.size > 1) {
+            item(key = "delete-note") {
+                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
-            item(key = "sources") { Option(Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") { app.go(Destination.Sources) } }
-            item(key = "settings") { Option(Icon.SETTINGS, "Settings", "This profile, online lookups, appearance, and About Reflux.") { app.go(Destination.Settings) } }
         }
+        // A phone's utility area is this one entry: the rest of it is reached from here, and Back comes back here
+        // (docs/product/NAVIGATION.md, section 2).
+        if (phone) {
+            item(key = "utility") { Section("More") }
+            if (Destination.Downloads in app.utilityDestinations) {
+                item(key = "downloads") { UtilityLink(app, Destination.Downloads, Icon.DOWNLOAD, "Downloads", "Everything kept on this device for watching offline.") }
+            }
+            item(key = "sources") { UtilityLink(app, Destination.Sources, Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") }
+            item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", "This device: online lookups, sounds, haptics, appearance, and About Reflux.") }
+        }
+    }
+}
+
+/** One of the utility area's other destinations, from a phone's Profile: opened above it, and focus comes back to it. */
+@Composable
+private fun UtilityLink(app: AppState, section: Destination.Section, icon: Icon, title: String, body: String) {
+    val back = rememberFocusReturn("profiles/${title.lowercase()}")
+    Option(icon, title, body, back.modifier) {
+        back.leaving()
+        app.openUtility(section)
     }
 }
 
@@ -182,19 +203,17 @@ private fun ProfileRow(profile: Profile, modifier: Modifier = Modifier, manage: 
 }
 
 /**
- * What can be done with one profile, under its row. The open profile: its name, changed here, and its PIN, in Settings,
- * where it is set and changed with the current one; it is not deleted while open (switch first), so Reflux is never left
- * without one. Another profile: deleted, after a confirmation, and with its own PIN where it has one (docs/product/WATCH_STATE.md,
- * "Profiles"). Its name and PIN are its owner's, changed from within it.
+ * What can be done with another profile than the open one, under its row: deleted, after a confirmation, and with its own
+ * PIN where it has one (docs/product/WATCH_STATE.md, "Profiles"). Its name and PIN are its owner's, changed from within it.
+ * The open profile is not deleted while open (switch first), so Reflux is never left without one; its own settings are
+ * further down the page.
  */
 @Composable
 private fun ManageProfile(app: AppState, profile: Profile, onClose: () -> Unit) {
-    var renaming by remember(profile.id) { mutableStateOf(false) }
     var confirming by remember(profile.id) { mutableStateOf(false) }
     var askingPin by remember(profile.id) { mutableStateOf(false) }
     val backOut = {
         when {
-            renaming -> renaming = false
             confirming || askingPin -> { confirming = false; askingPin = false; app.deletionRefused = null }
             else -> onClose()
         }
@@ -205,15 +224,6 @@ private fun ManageProfile(app: AppState, profile: Profile, onClose: () -> Unit) 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when {
-            renaming -> {
-                var name by remember { mutableStateOf(profile.name) }
-                val save = { if (name.isNotBlank()) { renaming = false; app.renameProfile(name.trim()) } }
-                TextInput(name, { name = it.take(40) }, "Name", Modifier.initialFocus().takesFocus(), last = true, onDone = { save() })
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button("Save", { save() }, style = ButtonStyle.PRIMARY, enabled = name.isNotBlank())
-                    Button("Cancel", { renaming = false }, style = ButtonStyle.QUIET)
-                }
-            }
             askingPin -> DeletionPin(app, profile, onCancel = { askingPin = false; confirming = false; app.deletionRefused = null })
             confirming -> Confirm(
                 app,
@@ -223,17 +233,6 @@ private fun ManageProfile(app: AppState, profile: Profile, onClose: () -> Unit) 
                 onConfirm = { if (profile.hasPin) askingPin = true else { confirming = false; app.deleteProfile(profile) } },
                 onCancel = { confirming = false },
             )
-            profile.active -> {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button("Rename", { renaming = true }, Modifier.initialFocus().takesFocus(), icon = Icon.PROFILE, style = ButtonStyle.QUIET)
-                    Button(if (profile.hasPin) "Change PIN" else "Add a PIN", { app.go(Destination.Settings) }, icon = Icon.LOCK, style = ButtonStyle.QUIET)
-                }
-                Text(
-                    if (app.profiles.size > 1) "This profile is open. To delete it, switch to another profile first." else "Reflux keeps at least one profile, so this one can't be deleted.",
-                    style = LocalTypography.current.caption,
-                    color = RefluxColors.contentTertiary,
-                )
-            }
             else -> {
                 Button("Delete ${profile.name}…", { confirming = true }, Modifier.initialFocus().takesFocus(), style = ButtonStyle.QUIET)
                 Text(
