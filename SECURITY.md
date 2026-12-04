@@ -6,7 +6,7 @@ Report security problems privately through GitHub's private vulnerability report
 
 ## Supported versions
 
-None yet: Reflux has not been released. Once it is, the latest release on each platform receives security fixes.
+Reflux is in beta: there is no stable release yet. Beta builds have been published since 17 November 2026 (GitHub pre-releases for Windows and Linux, Google Play closed testing, Amazon Live App Testing); the current one is named in [docs/ROADMAP.md](docs/ROADMAP.md#where-reflux-is). Security fixes go into the next beta or release candidate; earlier betas are not patched.
 
 ## What the project does
 
@@ -20,7 +20,7 @@ None yet: Reflux has not been released. Once it is, the latest release on each p
 ## How Reflux handles credentials
 
 - Jellyfin and Plex passwords are used once to sign in and are never stored. The resulting session token, and WebDAV and SMB passwords, are a source's connection.
-- Where a connection is kept: on Windows in Credential Manager and on Linux in the Secret Service where one runs, with only a reference in the library database; on Android in the library database, encrypted with a key held in the Android keystore; on a Linux desktop without a Secret Service, in the library database as it is (the diagnostics log says so). Details: docs/release/RELEASE.md, Credentials.
+- Where a connection is kept: on Windows in Credential Manager and on Linux in the Secret Service where one runs, with only a reference in the library database; on Android in the library database, encrypted with a key held in the Android keystore; on a Linux desktop without a Secret Service, a new sign-in is kept in memory for that run only and never written to disk (the connect screen and the diagnostics log say so); a connection an earlier version stored in the database there is left as it was, unmoved. Details: docs/release/RELEASE.md, Credentials.
 - Removing a Jellyfin server forgets its token and asks the server to end that session (`POST /Sessions/Logout` with that token, which revokes it and nothing else). The removal never waits for the server.
 - Reflux only sends `PROPFIND` and `GET` to WebDAV shares, and XML responses are parsed with DTDs disabled. SMB share files are opened read-only and streamed to the player through a server bound to the loopback interface only, with an unguessable token per file.
 - Logs (the diagnostics log, the Android system log, libmpv's verbose log when enabled) pass through redaction of credentials in addresses, parameters, headers (including Jellyfin's and Plex's token headers), and quoted tokens.

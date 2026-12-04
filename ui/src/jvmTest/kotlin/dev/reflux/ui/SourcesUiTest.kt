@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -152,13 +153,13 @@ internal object HomeNetwork {
 class SourcesUiTest {
     private fun DesktopComposeUiTest.shows(text: String) = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    private fun world(empty: Boolean = false): Pair<TestWorld, FakePlatform> {
+    private fun world(empty: Boolean = false, seal: dev.reflux.library.ConfigSeal = dev.reflux.library.ConfigSeal.None): Pair<TestWorld, FakePlatform> {
         HomeNetwork.serverUp = true
         HomeNetwork.signOutHangs = false
         HomeNetwork.signedOut.clear()
         val world = if (empty) TestWorld().also { it.library.removeSource(it.source.descriptor.id); it.registry.unregister(it.source.descriptor.id) } else populated()
         world.factories["home"] = { record -> HomeNetwork.recreate(record.config) }
-        val connections = SourceConnections(world.library, world.registry, listOf(HomeNetwork.server, HomeNetwork.share))
+        val connections = SourceConnections(world.library, world.registry, listOf(HomeNetwork.server, HomeNetwork.share), seal = seal)
         // As the platforms remove: at once, with the server's sign-out left to run on its own.
         return world to FakePlatform(connections = connections).also { it.remove = { id -> connections.remove(id) } }
     }
@@ -169,6 +170,33 @@ class SourcesUiTest {
         onNodeWithContentDescription("User name").performTextReplacement("alex")
         onNodeWithContentDescription("Password").performTextReplacement(password)
         if (byPointer) onNodeWithText("Connect").performClick() else onNodeWithText("Connect").performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    /** A-09: where sign-ins cannot be kept (a Linux desktop without a Secret Service), the form says so before signing in. */
+    @Test
+    fun whereSignInsCannotBeKeptTheFormSaysSoAndWhereTheyCanItSaysNothing() {
+        val forTheSession = object : dev.reflux.library.ConfigSeal {
+            override fun seal(id: dev.reflux.core.model.SourceId, config: String) = "session:v1:${id.value}"
+            override fun open(id: dev.reflux.core.model.SourceId, stored: String) = stored
+            override fun sealed(stored: String) = true
+            override val keepsAcrossRestarts = false
+        }
+        for ((seal, said) in listOf(forTheSession to true, dev.reflux.library.ConfigSeal.None to false)) {
+            val (world, platform) = world(empty = true, seal = seal)
+            screen(world, platform) { _ ->
+                awaitText("Point Reflux at your media")
+                onNodeWithText("Connect a server or share").performClick()
+                awaitText("Add media")
+                onNodeWithText("Jellyfin").performClick()
+                awaitText("Connect to Jellyfin")
+                waitForIdle()
+                assertEquals(said, onAllNodesWithTag("session-only").fetchSemanticsNodes().isNotEmpty(), "the note, where sign-ins are kept: ${!said}")
+                if (said) {
+                    assertTrue(shows("keeps this one only until it closes"), "in words")
+                    save("connect-session-only")
+                }
+            }
+        }
     }
 
     @Test

@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** A credential store in memory, which can be told to refuse. */
@@ -145,5 +146,98 @@ class CredentialStorageTest {
         }
         assertNull(store.read(name))
         store.delete(name) // deleting what is not there is fine
+    }
+
+    // A-09: a Linux desktop without a Secret Service ---------------------------------------------------------------------------
+
+    @Test
+    fun withoutASecretServiceLinuxKeepsNewSignInsForTheSessionOnly() {
+        val reports = mutableListOf<String>()
+        val seal = DesktopSecrets.seal(data, os = "Linux", report = { reports += it }, secretService = { false })
+        assertTrue(seal is SessionSeal, "no plaintext seal on Linux any more")
+        assertFalse(seal.keepsAcrossRestarts)
+        assertTrue(reports.single().contains("kept until Reflux closes"), "the diagnostics say what happens, once: $reports")
+        assertFalse(reports.single().contains("secret-token"))
+
+        val environment = DesktopEnvironment(data, sealFor = { _, _ -> seal })
+        assertFalse(environment.connections.keepsSignIns, "the connect screen is told")
+        // As the connect flow stores a new connection: through the seal, the database given what the seal returns.
+        val source = JellyfinSource(credentials, HttpFetcher { HttpResult(503, ByteArray(0)) }, "RS-X1")
+        environment.library.addSource(source, seal.seal(source.descriptor.id, credentials.encode()))
+        val record = stored(environment)
+        assertTrue(record.config.startsWith("session:v1:"), "the database holds a reference: ${record.config}")
+        assertFalse("secret-token" in record.config)
+        assertFalse(Files.readAllBytes(data.resolve("library.db")).toString(Charsets.ISO_8859_1).contains("secret-token"), "nothing of the token in the database file")
+        assertEquals(credentials.encode(), environment.connections.open(record), "it works for this session")
+
+        // After a restart the session's connection is gone: the source asks to be signed in to again, and nothing is thrown.
+        val restarted = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        assertEquals("", restarted.connections.open(stored(restarted)))
+        assertNull(restarted.source(stored(restarted).id), "not connected until signed in again")
+        assertTrue(stored(restarted).config.startsWith("session:v1:"), "and its record is kept")
+    }
+
+    @Test
+    fun withoutASecretServiceAConnectionStoredByAnEarlierVersionIsLeftAsItWasAndWorks() {
+        plaintextLibrary()
+        val before = Files.readAllBytes(data.resolve("library.db"))
+        val environment = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        val record = stored(environment)
+        assertEquals(credentials.encode(), record.config, "not moved, rewritten or deleted")
+        assertNotNull(environment.source(record.id), "and still connected")
+        assertEquals(credentials.encode(), environment.connections.open(record))
+        assertTrue(before.isNotEmpty())
+    }
+
+    @Test
+    fun whenASecretServiceAnswersAgainNewSignInsAreStoredSecurelyAndAnOldSessionsReferenceIsNotMoved() {
+        val sessionSeal = SessionSeal()
+        val first = DesktopEnvironment(data, sealFor = { _, _ -> sessionSeal })
+        val source = JellyfinSource(credentials, HttpFetcher { HttpResult(503, ByteArray(0)) }, "RS-X1")
+        first.library.addSource(source, sessionSeal.seal(source.descriptor.id, credentials.encode()))
+        val id = source.descriptor.id
+
+        val store = MemoryStore()
+        val reports = mutableListOf<String>()
+        val seal = DesktopSecrets.seal(data, os = "Linux", report = { reports += it }, secretService = { true })
+        assertTrue(seal is KeychainSeal)
+        assertTrue(reports.isEmpty())
+        val environment = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        assertTrue(environment.connections.keepsSignIns)
+        assertTrue(store.entries.isEmpty(), "a session's reference is not a secret, and is not moved into the store")
+        assertEquals("", environment.connections.open(stored(environment)), "signed in to again")
+        // Signed in to again, the connection goes to the store and the database gets a reference, as on any desktop with one.
+        val reference = KeychainSeal(store, data).seal(id, credentials.encode())
+        assertTrue(reference.startsWith("keychain:v1:"))
+        assertEquals(credentials.encode(), store.entries.values.single())
+    }
+
+    @Test
+    fun aSessionSealLetsGoOfARemovedSourcesConnection() {
+        val seal = SessionSeal()
+        val id = dev.reflux.core.model.SourceId("s1")
+        val reference = seal.seal(id, "connection")
+        assertEquals("connection", seal.open(id, reference))
+        seal.forget(id)
+        assertEquals("", seal.open(id, reference))
+        assertEquals("plain", seal.open(id, "plain"), "what is not a reference is what an earlier version stored, as it is")
+    }
+
+    @Test
+    fun thePinKeyIsNotKeptForTheSessionOnly() {
+        // A key lost at every restart would stop every PIN matching: without a store it is kept as before (PRIVACY.md).
+        assertSame(ConfigSeal.None, DesktopSecrets.forPinKey(SessionSeal()))
+        val keychain = KeychainSeal(MemoryStore(), data)
+        assertSame(keychain, DesktopSecrets.forPinKey(keychain))
+        val first = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        val mac = first.pinKey.mac(byteArrayOf(1, 2, 3))
+        val again = DesktopEnvironment(data, sealFor = { _, _ -> SessionSeal() })
+        assertTrue(mac.contentEquals(again.pinKey.mac(byteArrayOf(1, 2, 3))), "the same key after a restart")
+    }
+
+    @Test
+    fun windowsAndOtherSystemsAreUnchanged() {
+        assertTrue(DesktopSecrets.seal(data, os = "Windows 11") is KeychainSeal)
+        assertSame(ConfigSeal.None, DesktopSecrets.seal(data, os = "Mac OS X"))
     }
 }

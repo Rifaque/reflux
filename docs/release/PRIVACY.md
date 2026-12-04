@@ -7,7 +7,7 @@ What Reflux stores, sends, and to whom, as the code does it (checked 2026-11-08 
 | Data | Where | Protection | Leaves the device? |
 | --- | --- | --- | --- |
 | Library: sources added, titles found, descriptions and pictures, watch state, favorites, collections, choices | Library database (Android: app-private storage; Windows `%LOCALAPPDATA%\Reflux`; Linux `~/.local/share/reflux`) | App-private on Android | No. Android backup and device-to-device transfer excluded (`allowBackup="false"`, `dataExtractionRules`) |
-| Source connections (Jellyfin/Plex session tokens, SMB and WebDAV passwords) | Android: database, sealed with an AES key in the Android keystore. Windows: Credential Manager. Linux: Secret Service where one runs, otherwise the database as it is (the log says so) | As stated | No |
+| Source connections (Jellyfin/Plex session tokens, SMB and WebDAV passwords) | Android: database, sealed with an AES key in the Android keystore. Windows: Credential Manager. Linux: Secret Service where one runs; without one, a new sign-in is kept in memory until Reflux closes and never written to disk (Sources says so; a connection an earlier version stored in the database is left as it was) | As stated | No |
 | Passwords typed for Jellyfin and Plex | Used once to sign in, never stored | — | Sent to that server (Plex: to plex.tv) to sign in |
 | Downloads (copies for offline) | App-private storage / data directory | App-private on Android | No |
 | Artwork cache | Data directory | — | No |

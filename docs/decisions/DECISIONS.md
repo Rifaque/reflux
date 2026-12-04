@@ -1395,6 +1395,17 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-04 — Linux without a Secret Service: sign-ins for the session only, never written down in the open (A-09)
+
+**Decided by the developer (2026-12-04)**, in the RC 1 Part 1 brief, for the security finding A-09 of the Beta 3 audit. This **supersedes one clause** of the entry "2026-10-14 — Desktop source connections live in the system's credential store" ("Where no Secret Service answers …, connections stay in the database"); that entry is not changed, and the rest of it stands.
+
+- **The finding.** On a Linux desktop without a Secret Service (a bare window manager, a locked-down session, a container), a new server token or share password was stored in the library database as it was. The diagnostics log said so; the person signing in was not told.
+- **Decision.** A new sign-in is never written to disk in the open. Without a Secret Service the desktop keeps it **in memory for this run of Reflux only** (`SessionSeal`): the database holds a reference (`session:v1:<id>`), never the secret. The source works until Reflux closes; after a restart it stays in the library, with everything read from it, and shows as not connected until it is signed in to again (its reference opens to nothing; nothing is thrown). The Sources connect screen says so before the person signs in, and how to get secure storage (install or unlock GNOME Keyring or KWallet). The diagnostics log says the same once at start, with no secret.
+- **What is not done.** No encryption scheme of Reflux's own: a key kept beside the database protects nothing and would look as if it did. No migration: a connection an earlier version stored in the open is **left exactly as it is and keeps working**; it is neither moved, rewritten nor deleted (moving it needs a store, and deleting it needs the person's consent). When a Secret Service answers again, new sign-ins go to it as before; an old session reference is not moved.
+- **The PIN key** (a profile PIN's verifier key; 2026-11-19) is not kept for the session only: a PIN that stopped working at every restart would lock a profile. Without a Secret Service it is kept as before (stated as a lock on the interface only).
+- **Windows, Android, and Linux with a Secret Service are unchanged.**
+- **Evidence and tests:** `CredentialStorageTest` (desktop engine); `SourcesUiTest` for the note; VERIFICATION.md, "RC 1 Part 1". V1.3's "Linux credentials without a Secret Service" (an encrypted local store after a security review) stays where it is: this decision is the safe behaviour until then, not that feature.
+
 ## 2026-12-04 — RC 1 release-gate decisions: B-061, Ubuntu, .rpm, G-WIN and physical hardware
 
 **Decided by the developer (2026-12-04)**, on the evidence and recommendations in [RC 1, "Release-gate decisions"](../roadmap/releases/rc-1/README.md#release-gate-decisions). This settles the five questions the entry below left open; that entry is not changed.

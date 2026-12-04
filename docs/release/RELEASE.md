@@ -244,14 +244,15 @@ Source credentials (Jellyfin access tokens, WebDAV and SMB passwords) are kept o
 | --- | --- | --- |
 | Windows | Credential Manager, as a generic credential of the signed-in user (`Reflux/<library>/<source id>`) | A reference, `keychain:v1:<source id>` |
 | Linux with a running Secret Service (GNOME Keyring, KWallet, KeePassXC) | The Secret Service, through `secret-tool` | A reference |
-| Linux without one (a bare window manager, a container) | The library database, as it is; the diagnostics log says so at start | The connection |
+| Linux without one (a bare window manager, a container) | Memory, for this run of Reflux only (`SessionSeal`); the connect screen and the diagnostics log say so; after a restart the source shows as not connected until signed in to again | A reference, `session:v1:<id>` |
 | Android | The library database, encrypted with an AES key held in the Android keystore | Ciphertext |
 
 - A connection stored in the open by an earlier version is moved at start, and keeps working; if the store refuses it, it is left as it was and the problem is logged. A new connection that cannot be kept securely where secure storage exists is not kept at all.
 - Removing a source removes its entry from the store. Removing a Jellyfin server also asks the server to revoke that token (best-effort; decision log, 2026-10-19).
 - Nothing outside the source adapters reads a connection, and nothing in the Media Core sees one.
 - Verified: the Windows store with a real round trip, and the migration and failure paths with a store in memory. The Linux Secret Service path is tested through its command protocol only; no Linux desktop with a running keyring was available, and the Linux container has none, so there the fallback is what ran.
-- Still open: Linux desktops without a Secret Service keep connections in the open; on Android the database holds ciphertext rather than a reference.
+- Linux without a Secret Service (2026-12-04, A-09; decision log): new sign-ins are no longer kept in the open. A connection an earlier version stored there in the open is left exactly as it was and keeps working (moving it needs a store; deleting it needs the person). Tested: `CredentialStorageTest` (both paths, a restart, a store that answers again, the PIN key).
+- Still open: on Android the database holds ciphertext rather than a reference; a Linux desktop without a Secret Service cannot keep a sign-in across restarts (V1.3, after a security review).
 
 The diagnostics log, the Android system log, and Reflux's own log file pass everything through `Redaction`: credentials in addresses, query parameters, and headers, a Jellyfin token quoted on its own (`Token="..."`), and the per-file tokens of the SMB stream server's loopback addresses. So does the engine's own verbose log that the developer switch `REFLUX_MPV_LOG` turns on: Reflux takes libmpv's log messages and writes them itself, rather than letting libmpv write a file it cannot redact (libmpv records every option it is given, a Jellyfin stream's authorization among them).
 

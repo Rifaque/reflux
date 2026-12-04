@@ -150,7 +150,7 @@ class DesktopEnvironment(
     }
 
     /** What profile PINs are checked with: a key kept in the system's credential store, like the connections. */
-    val pinKey: PinKey by lazy { SealedPinKey(library, seal) }
+    val pinKey: PinKey by lazy { SealedPinKey(library, DesktopSecrets.forPinKey(seal)) }
 
     /**
      * Trakt is enabled when the environment or the build provides its Client ID: the environment first (a
