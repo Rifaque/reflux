@@ -50,13 +50,14 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-134** (B-132 and B-133 were found in RC 1 Part 2, Phase One).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-136** (B-132 to B-135 were found in RC 1 Part 2, Phase One).
 
 | Disposition | IDs |
 | --- | --- |
 | Blocker or critical, open | None |
 | Accepted known issue (decided) | [B-061](#b-061) (Windows: a Skia crash after a Direct3D failure; one occurrence; cause a hypothesis). Option A, 2026-12-04: a known issue, not a V1.0 blocker; diagnostics and upstream filing deferred; status kept Investigating |
 | Fixed in RC 1 Part 1 | [B-108](#b-108), [B-131](#b-131) (Verified, Linux VM); [B-125](#b-125), [B-126](#b-126), [B-128](#b-128), [B-129](#b-129) (automated, measured); [B-127](#b-127) (automated, simulated); A-09 (Linux sign-ins without a keyring, [below](#a-01-to-a-12)) |
+| Fixed in RC 1 Part 2, Phase One | [B-132](#b-132) (automated, simulated controller), [B-133](#b-133) (automated), [B-134](#b-134) (automated, simulated controller); [B-135](#b-135) observed once (a test's timing under load), not reproduced |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
@@ -84,8 +85,8 @@ The developer's own Beta 3 issues, entered on 2026-11-29. **Their IDs are separa
 | [B2-010](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-010) | Quick View takes 5–6 seconds for large TV series | Medium | Evidence largely complete | Fixed, measured on the Pad 7 and the Fire TV (physical) |
 | [B2-011](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-011) | Linux dock/taskbar Reflux icon and branding are inconsistent | Low | Unverified: physical Linux | Verified (Linux VM): the dock shows Reflux's icon and groups its one window (2026-12-02, 2026-12-04) |
 | [B2-012](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-012) | Android playback sometimes appears tiny with black bars on all four sides | Medium | Blocked on evidence (OD-6) | Not Reproduced (the emulator matrix); with [B-088](#b-088). Reopen with the film and the phone |
-| [B2-013](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013) | Complete Xbox-style on-screen keyboard redesign | High | Open by the developer's word (OD-4) | Deferred to [RC 1 Part 2, C](roadmap/releases/rc-1/PART-2.md#c-search-keyboard); the keyboard as built (B-085) is kept; its sizing defect is [B-129](#b-129), fixed |
-| [B2-014](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-014) | Dedicated compact PIN keypad | Medium | Open by the developer's word (OD-4) | Deferred with B2-013 (OD-4 open); the PIN pad as built (B-086) is kept |
+| [B2-013](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013) | Complete Xbox-style on-screen keyboard redesign | High | Open by the developer's word (OD-4) | Measured against every listed requirement in [RC 1 Part 2, C2](roadmap/releases/rc-1/PART-2.md#c-search-keyboard-and-the-keyboard-and-pin-pad) (2026-12-04): no objective gap left in the keyboard itself; results partly covered on a television is the placement question (C1, open). Not accepted; OD-4's questions remain. Its sizing defect is [B-129](#b-129), fixed |
+| [B2-014](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-014) | Dedicated compact PIN keypad | Medium | Open by the developer's word (OD-4) | Measured in RC 1 Part 2, C2 (2026-12-04): one gap found and fixed, the pad covering and repeating the gate's field on a television ([B-134](#b-134)). Not accepted; OD-4 remains |
 | [B2-015](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-015) | Desktop trackpad scrolling lacks natural momentum | Medium | Blocked on evidence | Deferred: no change without a physical recording of trackpad events (kept as decided) |
 | [B2-016](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-016) | Jellyfin incorrectly reported as disconnected during application startup | High | Unverified: physical devices; two addresses (OD-9) | Fixed (automated: `StartupAvailabilityTest`). Limitation: the live two-address procedure (VERIFICATION.md) |
 | [B2-017](history/beta-3/PERSONAL-BUG-REGISTER.md#b2-017) | Controller scrolling cuts off media card labels | Medium | Unverified: physical | Fixed (automated, emulators). Limitation: a physical controller |
@@ -98,7 +99,7 @@ Decisions the Beta 3 programme left open, from its [status page](history/beta-3/
 
 | ID | Decision or input | State |
 | --- | --- | --- |
-| OD-4 | B2-013, B2-014: what in the keyboard and PIN pad (B-085, B-086) is incomplete; a reference picture if one is meant; whether Done is the required Enter | Open; B2-013 and B2-014 deferred to RC 1 Part 2, C (2026-12-04) |
+| OD-4 | B2-013, B2-014: what in the keyboard and PIN pad (B-085, B-086) is incomplete; a reference picture if one is meant; whether Done is the required Enter | Open. RC 1 Part 2, C2 (2026-12-04) measured both against their recorded requirements and fixed the one objective gap (B-134); the questions that only the developer can answer are listed in [PHASE-ONE-RESULT.md](roadmap/releases/rc-1/PHASE-ONE-RESULT.md#6-b2-013-and-b2-014) |
 | OD-5 | B2-003: what stands for its acceptance now the CachyOS machine is gone | **Settled** by the Linux VM acceptance rule (DECISIONS.md, 2026-12-04) |
 | OD-6 | B2-012: the film, the phone and the steps | Open; B2-012 and B-088 Not Reproduced until it is given |
 | OD-7 | B-084 and B-083/B-102: formal acceptance and release placement | Shipped in Beta 3; Linux acceptance is the VM's (2026-12-04); Hyprland a limitation |
@@ -3689,6 +3690,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **What remains, recorded, not fixed here:** an outage *during* playback freezes the picture until the server returns, then playback continues (the Locale Test film resumed and finished, marked watched). The same harness shows it is libmpv's PipeWire output blocking, with the default list exactly as with the new one, so it is neither caused nor changed by this fix; at the end of an episode the same outage once led to Reflux's "Playback isn't starting" with Try again, which then worked. Kept under [B-108](#b-108)'s record as a known limitation of libmpv's output, not an open Reflux defect.
 - **Status:** Fixed, Verified (Linux VM).
 
+<a id="b-132"></a>
 ### B-132: A controller on a desk could not take a skip offer, and its D-pad's down changed the volume instead of opening the lists
 
 - **Category:** Bug (input, player) · **Priority:** Normal · **Platforms:** Windows and Linux desktop with a controller
@@ -3699,6 +3701,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Verification:** automated (Compose harness, simulated controller). Not run with a physical controller.
 - **Status:** Fixed in source; automated.
 
+<a id="b-133"></a>
 ### B-133: Common chapter names for an intro or credits offered no skip
 
 - **Category:** Bug (player) · **Priority:** Low · **Platforms:** All
@@ -3707,6 +3710,26 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Tests:** `SkipSegmentsTest.commonNamesForTitlesAndEndingsAreRecognisedAndScenesAreNot`. **Before the fix it failed** ("Opening Titles": expected INTRO, was null).
 - **Verification:** automated (core unit test).
 - **Status:** Fixed in source; automated.
+
+<a id="b-134"></a>
+### B-134: On a television the PIN pad covered the gate's PIN field and repeated it; at a desk it covered Forgot PIN
+
+- **Category:** Bug (layout, profiles) · **Priority:** Normal · **Platforms:** Android TV and Fire TV layouts (960 × 540 dp), desktop
+- **How found:** RC 1 Part 2, C2's measurement of B2-014 against its requirements (2026-12-04), from renders of the PIN gate with the pad open (`KeyboardPlacementTest`, `KeyboardRendersTest`).
+- **Cause:** the pad is docked at the window's foot, over the gate, and the gate stayed centred in the whole window. On a 540 dp television the pad (327 dp with the field repeated) reached above the gate's field (y 285 to 333 under a pad whose top was 201), so the pad repeated the field, which B2-014 rules out ("No duplicate PIN field"). At a desk the field was clear, but Forgot PIN was under the pad.
+- **Fix:** while the PIN pad is open over the gate, the gate keeps to the room above the pad (`AppState.keyboardTop`, `ProfileGateOverlay`) and scrolls its field, Someone else and Forgot PIN into it; the pad then sees the field and does not repeat it. Where the room is short (a television) the profile's name scrolls up out of sight while the pad is open and comes back with it. PIN checking, attempts and waiting are unchanged.
+- **Tests:** `TypingWalkTest.theGateKeepsItsFieldAboveThePadOnEveryScreen` (television, desk, phone: field and buttons above the pad, no second field, the PIN accepted). **Before the fix it failed** on the television ("the gate's field is above the pad: 350, 285, 610, 333, the pad at 201").
+- **Verification:** automated (Compose harness, simulated controller). Not run on an emulator or device.
+- **Status:** Fixed in source; automated.
+
+<a id="b-135"></a>
+### B-135: `HomeEntryMatrixTest.whateverWasLeftOnHomeIsFoundAgain` failed once on its wall-clock budget during a full UI run
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** Windows (the UI test harness)
+- **How found:** RC 1 Part 2, Phase One's full `./gradlew :ui:jvmTest --rerun --continue` (2026-12-04, Windows 11, 49 min): one cell of 18, "a poster far down, back from Settings", returned focus to the right poster ("Arrival") but in 711 ms against the test's 700 ms. The time is measured with `System.nanoTime` while frames are rendered in software, so it depends on the machine's load.
+- **Investigation:** the same test passed in the full `check` run on the same day, and in two isolated reruns of the class (9 of 9 each, that cell "ok" both times). Focus was correct in the failure; only the time was over. Nothing in Phase One changed Home or how focus returns to it; Settings, the page left from, has fewer rows than before.
+- **Disposition:** recorded as a load-dependent intermittent, not a product defect, and not "fixed" by loosening the budget. Phase Two's CI runs (the UI shards) are where it would show again.
+- **Status:** Observed once; not reproduced in isolation.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
