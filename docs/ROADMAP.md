@@ -79,7 +79,7 @@ What the code does today is described with a separate vocabulary (implemented an
 - **[Part 1: bug and finding consolidation](roadmap/releases/rc-1/PART-1.md).** Reconcile the tracker, the personal issues B2-001 to B2-019, audits and earlier fixes against the current code; find duplicates, regressions and unrecorded findings; dispose of each entry on evidence; produce the V1.0 blocker list; B-061's disposition. The developer will add smaller findings when Part 1 begins.
 - **[Part 2: UX, Linux installer and quality of life](roadmap/releases/rc-1/PART-2.md).** Settings and profile structure (with nested Back on phones); the player's menus, an episode browser, Info out of the ordinary menus and behind an advanced route that needs no setting, the speed selector, the chapter-skip audit; the search keyboard's placement compared by prototype; the Windows installer audit; the Ubuntu `.deb`; a walk of every screen on every form factor; automated UI coverage.
 - **Then:** `0.9.0-rc.1` through the existing release chain, the upgrade from Beta 3 kept, physical acceptance on the developer's devices.
-- **Open release-gate questions** (B-061, the supported Ubuntu versions, an `.rpm`, G-WIN, physical hardware at 1.0): evidence and recommendations, none of them decided, in [RC 1, "Release-gate questions"](roadmap/releases/rc-1/README.md#release-gate-questions).
+- **Release-gate decisions** (2026-12-04; [details](roadmap/releases/rc-1/README.md#release-gate-decisions)): B-061 a known issue, not a V1.0 blocker; the `.deb` targets Ubuntu 26.04 first (pending its qualification), 24.04 only after a desktop check, no `.rpm`; G-WIN's eligibility check runs in RC 1 and G-WIN stays open; V1.0's physical-hardware criteria stay as written.
 
 ## V1.0: stable
 

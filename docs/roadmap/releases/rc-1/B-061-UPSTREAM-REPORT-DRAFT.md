@@ -2,6 +2,8 @@
 
 **Status:** an internal draft, prepared 2026-12-02 under the owner's continuation mandate. **Filing it is an external communication: only the owner submits it, or approves its submission.** Nothing here has been posted anywhere. The tracker entry [B-061](../../../BETA-BUG-TRACKER.md#b-061) remains the record; this file is only the text a report would carry.
 
+**Not to be filed at this stage** (the developer, 2026-12-04): B-061 is carried as a known issue (option A); filing is deferred and reconsidered only if the crash recurs or new evidence justifies it ([RC 1, B-061](README.md#b-061)).
+
 Before filing:
 - search Skiko's and Compose Multiplatform's issue trackers again, since a matching issue may have appeared;
 - attach the `hs_err` file if a recurrence produces one. The original `hs_err_pid40688.log` is no longer on disk; only its summary survives.

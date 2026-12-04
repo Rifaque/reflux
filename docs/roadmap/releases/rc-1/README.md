@@ -53,9 +53,9 @@ At every stage, capabilities planned for V1.1 and later stay out (separate libra
 | Version `0.9.0-rc.1` through the existing release workflow | [VERSIONING.md](../../../release/VERSIONING.md); no new pipeline. Cut only when the developer asks |
 | Upgrade 90033 → RC 1 keeps library, profiles, sources, downloads and watch state (Android and Windows; Linux from the tarball to the `.deb`) | V1.0 criterion 11 |
 | Release notes, known issues, the website's download page for the new Linux format | V1.0 criterion 16; [WEBSITE.md](../../../release/WEBSITE.md) |
-| G-WIN: the Windows signing gate (**Decision**; [below](#g-win)) | V1.0 criterion 17; decided early enough that any signing or Store work fits before 1.0's candidate |
+| G-WIN's eligibility check, with its evidence recorded ([below](#g-win)); the route chosen afterwards | V1.0 criterion 17; early enough that any signing or Store work fits before 1.0's candidate |
 
-**Optional, each only if the developer adds it:** an `.rpm` beside the `.deb`; Windows code signing; Play's production access and the stores' public review (otherwise 1.0's).
+**Optional, each only if the developer adds it:** Windows code signing or a Store package, if G-WIN chooses one in time; Play's production access and the stores' public review (otherwise 1.0's).
 
 ## Cross-platform acceptance
 
@@ -64,13 +64,13 @@ Proportionate to a project whose primary user is its developer. Mandatory means 
 | Platform | Mandatory | Optional |
 | --- | --- | --- |
 | Windows 11 | The developer's use of the RC installer: install over Beta 3, upgrade keeps data, uninstall; CI | Windows 10; 150–200 % scaling |
-| Linux (Ubuntu) | The `.deb` in containers and the Ubuntu VM **and on the developer's Ubuntu laptop** | Other distributions; the tarball on the laptop |
+| Linux (Ubuntu) | The `.deb` on Ubuntu 26.04: in containers, the Ubuntu VM **and on the developer's Ubuntu laptop** | A desktop check on 24.04 (the condition for supporting it); other distributions; the tarball on the laptop |
 | Android phone / tablet | The RC from Play over Beta 3 on the developer's phone or tablet, whichever is at hand | Both devices |
 | Fire TV | Install from Amazon's Live App Test on the developer's stick | Outside testers |
 | Google TV | Emulator (no device exists; recorded as a gap) | A device if one becomes available |
 | Controller | The developer's controller on Windows or Fire TV (the B2-009 checklist) | — |
 
-V1.0 criteria 7 and 12 (physical hardware on every target) remain 1.0's criteria; the evidence they require, and what exists, is in [V1.0.md](../V1.0.md#physical-hardware-evidence-at-the-gate). Whether 1.0 keeps them as written, or records a missing device as an accepted gap, is a **Decision** for the 1.0 gate, not for RC 1.
+V1.0 criteria 7 and 12 (physical hardware on every target) remain 1.0's criteria; the evidence they require, and what exists, is in [V1.0.md](../V1.0.md#physical-hardware-evidence-at-the-gate). They are kept as written; no missing device is waived ([below](#physical-hardware-qualification)).
 
 ## Regression testing
 
@@ -87,7 +87,7 @@ Unchanged: one version (`gradle.properties`); the candidate run, then promotion 
 
 ## Documentation and website
 
-CHANGELOG and release notes (known issues, B-061's state); RC notes for testers; WEBSITE.md and the download page (the `.deb` for Ubuntu with `sudo apt install ./reflux_<version>_amd64.deb`, the tarball for other distributions, the Windows installer); RELEASE.md (the Linux formats and their verification); the README's install section; [ROADMAP.md](../../../ROADMAP.md)'s status; the store listings' "What's new" through `release.py notes`.
+CHANGELOG and release notes (known issues, B-061 among them in cautious words); RC notes for testers; WEBSITE.md and the download page (the `.deb` for Ubuntu with `sudo apt install ./reflux_<version>_amd64.deb`, the tarball for other distributions, the Windows installer); RELEASE.md (the Linux formats and their verification); the README's install section; [ROADMAP.md](../../../ROADMAP.md)'s status; the store listings' "What's new" through `release.py notes`.
 
 ## Steps and dependencies
 
@@ -115,80 +115,78 @@ CHANGELOG and release notes (known issues, B-061's state); RC notes for testers;
 
 1. Candidate identity, checksums, attestations and signing verified, as for Beta 3.
 2. CI and the release rehearsal green on the candidate.
-3. Part 1 complete: every ledger entry has an evidence-based disposition; no open blocker or critical defect; B-061 dispositioned by the developer.
+3. Part 1 complete: every ledger entry has an evidence-based disposition; no open blocker or critical defect; B-061 carried as a known issue (option A).
 4. Part 2 complete: each of sections A to G closed as its own exit says, its findings filed in the tracker and dispositioned.
 5. The Linux `.deb` installs, appears in the menu and dock with Reflux's name and icon, launches, upgrades and uninstalls cleanly, in containers and the VM and **on the developer's Ubuntu laptop**.
 6. The upgrade from Beta 3 keeps users' data on Windows and Android (physical on at least the developer's own device for each), and on the emulator for Android TV.
 7. The mandatory physical checks above done and recorded with their environment in [VERIFICATION.md](../../../verification/VERIFICATION.md).
 8. Release notes, known issues and the website updated for the RC.
-9. No unapproved change; every decision below recorded in DECISIONS.md.
+9. No unapproved change; every decision recorded in DECISIONS.md; G-WIN's eligibility check recorded.
 
 The gate from RC to 1.0 stays [BETA.md](../../../release/BETA.md)'s exit and the [V1.0 criteria](../V1.0.md#criteria), as the developer then decides them.
 
-## Release-gate questions
+## Release-gate decisions
 
-Five questions stay open. For each: what the repository's evidence shows, a recommendation where the evidence supports one, and what still needs the developer. **None of the recommendations is a decision.**
+The five questions left open on 2026-12-04 were decided by the developer the same day ([DECISIONS.md](../../../decisions/DECISIONS.md#2026-12-04--rc-1-release-gate-decisions-b-061-ubuntu-rpm-g-win-and-physical-hardware)). What remains is execution: tests and evidence, not policy.
+
+Labels: **Decided** (the policy is approved); **Pending qualification** (decided, with required evidence still outstanding); **Deferred** (intentionally outside RC 1); **Conditional** (a later change depends on a stated test or evidence).
+
+| Question | Status | In short |
+| --- | --- | --- |
+| [B-061](#b-061) | **Decided**; diagnostics and upstream filing **Deferred** | Option A: a known issue, not a V1.0 blocker |
+| [Ubuntu versions](#supported-ubuntu-versions) | 26.04 **Decided, pending qualification**; 24.04 **Conditional**; 22.04 **Decided** (no `.deb`) | 26.04 is the initial `.deb` target |
+| [`.rpm`](#rpm) | **Decided** | No `.rpm` in RC 1 |
+| [G-WIN](#g-win) | Eligibility check **Decided** (required in RC 1); the route **open until the check's evidence exists**; G-WIN as a whole **open** | Installer half provisionally met; signing half not |
+| [Physical hardware](#physical-hardware-qualification) | **Decided**; **Pending qualification** | Criteria 7 and 12 stay as written; no gap waived |
 
 ### B-061
 
-**Evidence.** One crash in Skia's native code, found on 2026-11-20 as a crash log from the developer's packaged build after 11 h 43 min of running: on the AWT thread during a resize, with normal heap use ([tracker](../../../BETA-BUG-TRACKER.md#b-061)). Reading Skiko's source points to a removed Direct3D device whose Skia context is closed instead of abandoned; that mechanism is a hypothesis. Skiko 0.157.0 keeps the same teardown, so waiting for a newer Compose or Skiko is not shown to fix it. No recurrence was found (no `hs_err` file, no Windows Error Reporting entry for Reflux, checked to 2026-12-02), and the original crash log is gone. The packaged launcher sets no `-XX:ErrorFile`, so a recurrence's log would land in an unpredictable folder. The crash-log diagnostic was "not to be implemented now" on 2026-12-02, while Beta 3 was frozen, and kept as a candidate for a future authorised build. The [upstream report](B-061-UPSTREAM-REPORT-DRAFT.md) is drafted and unsent.
+**Decision: option A.** B-061 is not a V1.0 blocker on the available evidence. RC 1's release notes list it as a known issue, worded cautiously: a rare crash of the Windows app seen once, cause not confirmed.
 
-**Recommendation.** In Part 1, option B (the fixed crash-log location carried by the support report) as its own change, with option A (a known issue in the release notes). Option C (the upstream report) once the developer approves it as an external communication, after searching Skiko's and Compose Multiplatform's trackers again. Option D only if a captured recurrence or a measurement on the developer's PC justifies it. Not a V1.0 blocker on present evidence (one occurrence, not reproduced), subject to Part 1's disposition.
+**Deferred:** option B (the fixed crash-log location carried by the support report) is not implemented in RC 1; the [upstream report](B-061-UPSTREAM-REPORT-DRAFT.md) is not filed. **Not authorised:** option D. **Conditional:** further diagnostics or upstream action are reconsidered only if the crash recurs or new evidence justifies it, with the developer's approval where it is needed (filing is an external communication).
 
-**The developer's.** The disposition ([options A to D](PART-1.md#b-061-disposition-options)); approval to build B; approval to file C.
+**Evidence (unchanged).** One crash, found on 2026-11-20 as a crash log from the developer's packaged build after 11 h 43 min of running, on the AWT thread during a resize, with normal heap use ([tracker](../../../BETA-BUG-TRACKER.md#b-061)). Never reproduced. Its suspected cause, a removed Direct3D device whose Skia context is closed instead of abandoned, is a **hypothesis** from reading Skiko's source, not an established fact. Skiko 0.157.0 keeps the same teardown, so waiting for a newer Skiko is not shown to fix it. No crash log or Windows Error Reporting entry was found afterwards (checked to 2026-12-02), and the original log is no longer on disk.
 
 ### Supported Ubuntu versions
 
-**Evidence.**
-- **Ubuntu 26.04 LTS:** the developer's physical laptop (26.04.1, libmpv 0.41.0, validated 2026-11-26) and the QA VM (libmpv2 0.41.0); the integrated renderer is verified on libmpv 0.41 and 0.42 only ([LINUX-PLAYBACK-ACCEPTANCE.md](../../../verification/LINUX-PLAYBACK-ACCEPTANCE.md)).
-- **Ubuntu 24.04 LTS:** clean containers (the tarball starts, its engine starts, a clip plays through the CLI) and WSL2 (libmpv2 0.37.0, tests only); CI builds there. **No desktop session on 24.04** has been walked, and libmpv 0.37 is unverified for the integrated renderer.
-- **Ubuntu 22.04:** has `libmpv1`, not `libmpv2`, so a package depending on `libmpv2` cannot install there; the tarball's documented path stays.
-- Nothing yet shows how a `.deb` behaves on any of them: none has been built. A package that builds is not a supported version.
+| Ubuntu | Decision | Status |
+| --- | --- | --- |
+| **26.04 LTS** | The initial `.deb` target | **Pending qualification:** not described as supported until the `.deb` passes [Part 2, section E](PART-2.md#e-linux-installer-ubuntu-deb)'s checks there (containers, the VM, the developer's laptop) |
+| **24.04 LTS** | Not supported initially | **Conditional:** added only after a desktop session on 24.04 plays through the current renderer on its libmpv (0.37), recorded with its environment, and a decision to add it |
+| **22.04 LTS** | No `.deb` | **Decided:** it has `libmpv1`, not `libmpv2`, so the package cannot install; the tarball's documented path remains |
 
-**Recommendation.** Ubuntu 26.04 LTS and 24.04 LTS, amd64, both LTS releases with `libmpv2`. 26.04 is supported once the `.deb` passes section E's checks there (containers, VM, the laptop). 24.04 is supported only after a desktop session on it (a VM is enough for a VM-level claim, recorded as such) plays through the integrated renderer on its libmpv 0.37; until then it is listed as "installs; playback in a desktop session not yet verified", or left out. 22.04 is not supported by the `.deb`.
-
-**The developer's.** The supported list, and whether 24.04 is held to a desktop check before it is named.
+**Evidence.** 26.04: the developer's physical laptop (26.04.1, libmpv 0.41.0, validated 2026-11-26) and the QA VM (libmpv2 0.41.0); the renderer is verified on libmpv 0.41 and 0.42 ([LINUX-PLAYBACK-ACCEPTANCE.md](../../../verification/LINUX-PLAYBACK-ACCEPTANCE.md)). 24.04: clean containers and WSL2 only; no desktop session walked; libmpv 0.37 unverified with the renderer. No `.deb` has been built yet; a package that builds is not a supported version.
 
 ### `.rpm`
 
-**Evidence.** The developer's RC 1 requirement is a proper installation **on Ubuntu** (DECISIONS.md, 2026-12-02). Fedora has container evidence only (the tarball starts and its engine starts); no physical or VM Fedora desktop exists. An `.rpm` would be a second package format to build, verify, attest, document and keep working with each release, and to qualify on a desktop. The tarball already serves other distributions, and V1.3 evaluates Flatpak for them.
-
-**Recommendation.** No `.rpm` in RC 1; other distributions keep the tarball, and V1.3's Flatpak evaluation is where broader Linux packaging is decided. Reconsider only if users of RPM-based distributions report that the tarball does not serve them.
-
-**The developer's.** Confirming "no `.rpm` in RC 1" (it stays optional until then).
+**Decision: no `.rpm` in RC 1.** RC 1's Linux installer scope is the Ubuntu `.deb` (the developer's requirement of 2026-12-02). Fedora has container evidence only. Other distributions keep the tarball; broader Linux packaging belongs to [V1.3](../V1.3.md)'s Flatpak evaluation and later packaging decisions. No `.rpm` is planned in any release.
 
 ### G-WIN
 
-**Definition** (DECISIONS.md, 2026-11-13; [M11-DISTRIBUTION-PLAN.md](../../../history/milestones/M11-DISTRIBUTION-PLAN.md), section M11.5). Before broad 1.0 public distribution the developer decides between (a) trusted direct signing of Reflux's Windows executables and libraries, (b) Microsoft Store distribution (a Store-signed package), or (c) knowingly staying unsigned for 1.0, recorded with the reason. The eligibility check (entity, country, account) was due at M12's midpoint and the decision by M13's start, so that any work fits before the final candidate.
+**Definition** (DECISIONS.md, 2026-11-13; [M11-DISTRIBUTION-PLAN.md](../../../history/milestones/M11-DISTRIBUTION-PLAN.md), section M11.5). Before broad 1.0 public distribution, the developer chooses between (a) trusted direct signing of Reflux's Windows executables and libraries, (b) Microsoft Store distribution (a Store-signed package), or (c) knowingly staying unsigned for 1.0, recorded with the reason. It gates **V1.0 criterion 17** ("G-WIN (Windows signing and installer) decided and applied").
 
-**What it gates.** V1.0 criterion 17 ("G-WIN (Windows signing and installer) decided and applied"); broad 1.0 distribution on Windows. Not the betas, which use unsigned builds by decision.
+**Decision: the eligibility check is run during RC 1**, and its evidence recorded (entity, country and account; signing options available to the developer, rechecking the facts of 2026-11-13; Microsoft Store requirements, fees, packaging and certification, never researched so far). **The route is not chosen yet:** it stays among (a), (b) and (c), chosen by the developer once the check's evidence exists. The repository holds no evidence that would favour one of them.
 
-**State: not satisfied.** No eligibility check and no decision is recorded (the last record, VERIFICATION-ALPHA-TO-BETA-1, has it "Pending"). The facts gathered on 2026-11-13 (Azure Artifact Signing open to individual developers only in the US and Canada; no instant SmartScreen reputation from any certificate; Smart App Control's handling of unsigned and ECC-signed files) were to be rechecked when the gate opens; Microsoft Store requirements were never researched.
-
-**Ambiguity, kept for the developer.** G-WIN originally decided "signing and installer" together, and an installer only if signing made it worth it. The Inno Setup installer has since shipped unsigned in Beta 3 by a separate decision (DECISIONS.md, 2026-12-02, "Beta 3 Phase 4"), and was accepted by the developer the same day. Whether the installer half of criterion 17 is therefore met, leaving only signing, has not been decided.
-
-**Evidence the gate needs.** The eligibility facts rechecked; the decision recorded in DECISIONS.md; for (a) or (b), the signing or Store package built through the release chain and checked (signature verification, what SmartScreen and Smart App Control show on a clean Windows account); for (c), the reason and the download page's wording.
-
-**Recommendation.** Run the eligibility check during RC 1, so the decision is not made at 1.0's gate under time pressure. Which option to take cannot be recommended from the repository: it depends on facts only the developer can establish.
-
-**The developer's.** The eligibility check; the choice of (a), (b) or (c); whether the installer half of criterion 17 is met.
+**The two halves.**
+- **Installer half: provisionally satisfied.** The original gate chose an installer only if signing made it worth it; the Inno Setup installer was instead decided separately and shipped in Beta 3 (DECISIONS.md, 2026-12-02, "Beta 3 Phase 4"), tested ([PHASE-4-REPORT.md](../../../history/beta-3/PHASE-4-REPORT.md)) and accepted by the developer the same day. "Provisionally" because that evidence is to be confirmed against the requirement by [Part 2, section D](PART-2.md#d-windows-installer)'s audit.
+- **Signing and distribution half: not satisfied.**
+- **G-WIN overall: open.** Running the eligibility check does not complete it; it is complete when the route is chosen, recorded in DECISIONS.md and applied (for (a) or (b), built through the release chain and checked: signature verification, and what SmartScreen and Smart App Control show on a clean Windows account; for (c), the reason and the download page's wording).
 
 ### Physical-hardware qualification
 
-The evidence V1.0 requires, what exists and what is missing are in [V1.0.md](../V1.0.md#physical-hardware-evidence-at-the-gate). RC 1 adds only the mandatory checks in [Cross-platform acceptance](#cross-platform-acceptance). Emulator, VM and container results and automated UI tests are recorded separately and never count as physical qualification.
+**Decision: V1.0 criteria 7 and 12 stay as written.** No missing physical qualification is waived or recorded as an accepted gap. The evidence they require, and what is missing (a Google TV device and its remote, a PlayStation controller, physical results on a released build, a large-library baseline), is in [V1.0.md](../V1.0.md#physical-hardware-evidence-at-the-gate). Automated tests, emulator and VM runs, physical-device qualification and release acceptance are recorded separately; none stands in for another.
 
-**The developer's.** At the 1.0 gate: whether criteria 7 and 12 stand as written (which needs a Google TV device, its remote and a PlayStation controller) or record those as accepted gaps.
+**The tester target.** [BETA.md](../../../release/BETA.md#from-beta-3-to-10)'s 15–20 testers is a beta-testing target. It is not a V1.0 release gate; no V1.0 criterion sets a tester count.
+
+**Pending qualification:** RC 1's mandatory physical checks ([Cross-platform acceptance](#cross-platform-acceptance)); the rest at the 1.0 gate.
 
 ## Open decisions
 
 | Decision | Where |
 | --- | --- |
-| B-061's disposition (options A to D) | [Above](#b-061); [PART-1.md](PART-1.md#b-061-disposition-options) |
 | The search keyboard's placement after the prototype comparison | [PART-2.md, section C](PART-2.md#c-search-keyboard) |
-| Supported Ubuntu versions | [Above](#supported-ubuntu-versions) |
-| `.rpm` in RC 1 | [Above](#rpm) |
-| G-WIN | [Above](#g-win) |
-| Physical-hardware criteria 7 and 12 at the 1.0 gate | [Above](#physical-hardware-qualification); [V1.0.md](../V1.0.md#physical-hardware-evidence-at-the-gate) |
+| G-WIN's route, once the eligibility check's evidence exists | [Above](#g-win) |
+| Adding Ubuntu 24.04, once its desktop check passes | [Above](#supported-ubuntu-versions) |
 | Exceptions to the fix-only freeze | As they arise |
 
 ## Related documents

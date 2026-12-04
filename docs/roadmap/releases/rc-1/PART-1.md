@@ -13,7 +13,7 @@ Establish, from evidence, what genuinely remains to be fixed before [V1.0](../V1
 3. **Find duplicates, regressions and gaps.** Reports of the same defect under different IDs; regressions of earlier fixes; findings in audits or registers that never became tracker entries.
 4. **The developer's additional findings.** The developer will report a few smaller bugs when Part 1 begins. They are not known today and are not listed here; each is entered with the tracker's next free ID when it is reported.
 5. **Dispose of each entry on evidence:** blocks V1.0; fix in RC 1 (not a blocker); known issue for 1.0's release notes; deferred to a named version; not reproduced (kept open); closed (with the evidence). Phase changes and deferrals are the developer's decisions.
-6. **B-061's disposition** (below).
+6. **B-061's disposition:** decided, option A (below); carried into the ledger as a known issue.
 
 ## Out of scope
 
@@ -50,7 +50,7 @@ Windows: a Skia crash after a Direct3D failure; one occurrence. The mechanism re
 | C. Upstream report | File [the draft](B-061-UPSTREAM-REPORT-DRAFT.md) with JetBrains | The developer's approval (an external communication) | A fix lands only in a future Skiko |
 | D. Avoid Direct3D on Windows | `skiko.renderApi=OPENGL` (or software) for the packaged app | A build; a performance and video measurement on the developer's PC and at 150–200 % | Removes the path; may cost smoothness or change video behaviour |
 
-**Recommendation, not a decision:** B as its own change in RC 1 with A in the release notes; C once the developer approves filing it; D only if B captures a recurrence or a measurement shows no cost. The evidence behind it is in [RC 1, "Release-gate questions"](README.md#b-061). On 2026-12-02 the developer declined B for Beta 3 ("not to be implemented now") and kept it as a candidate for a future authorised build; building it in RC 1 needs the developer's approval. **Decision** (the developer's; supersedes OD-16's wording).
+**Decided by the developer (2026-12-04): option A.** B-061 is not a V1.0 blocker on the available evidence; the release notes list it as a known issue in cautious words. **Deferred:** B (not implemented in RC 1) and C (the report is not filed). **Not authorised:** D. Reconsidered only if the crash recurs or new evidence justifies it. Evidence and conditions: [RC 1, "Release-gate decisions"](README.md#b-061). This supersedes OD-16.
 
 ## Dependencies
 
@@ -58,11 +58,11 @@ The developer's additional findings at the start; the developer's devices for an
 
 ## Exit
 
-Every open entry has a disposition with evidence; the V1.0 blocker list is written and agreed by the developer; the developer's additional findings are entered; B-061 is dispositioned.
+Every open entry has a disposition with evidence; the V1.0 blocker list is written and agreed by the developer; the developer's additional findings are entered; B-061 is in the ledger as a known issue (option A).
 
 ## Open decisions
 
-B-061 (above); OD-4 to OD-19 as the tracker lists them; each personal issue's acceptance, rejection or deferral.
+OD-4 to OD-19 as the tracker lists them (OD-16 is settled by B-061's decision); each personal issue's acceptance, rejection or deferral.
 
 ## Related documents
 
