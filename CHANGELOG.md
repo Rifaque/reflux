@@ -6,10 +6,15 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Playback & Media
 
+- The player's Episodes list shows the whole season, with the episode playing marked, and lets you change season; on a phone, Previous moved there to make room.
+- The technical playback details are no longer one of the player's lists: they are under Advanced, the last tab, as "Playback details", with every input.
+- On a phone or tablet, the speeds are a compact grid of choices instead of a long list, and the player's lists are grouped more clearly.
+- More chapter names offer Skip intro or Skip credits (such as "Opening Titles", "End Titles", "OP1", or a numbered "01 - Intro").
 - On Linux, a film started while the sound server (PipeWire or PulseAudio) is not running now plays without sound instead of not starting, and Reflux no longer takes the sound card for itself in that moment; sound returns with the next playback once the server is back.
 
 ### Navigation & Controllers
 
+- With a controller on a computer, up on the D-pad takes "Skip intro" and down opens the player's lists, as on a television; the keyboard's arrows still change the volume.
 - 8BitDo and other controllers that call themselves a "Wireless Controller" are shown with Xbox letters, and their X and Y do what the letters say; PlayStation symbols are kept for PlayStation controllers.
 - Holding B to close the mini-player now fills a ring around its Close button, also while LT hides the hints; let go early and it stays open.
 - The mini-player's Play/Pause and Close show focus and the mouse with a slim outline that keeps to the button.
@@ -19,6 +24,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - A profile's own settings (its name, its PIN, clearing its watch history) are on its Profile page, with switching and logging out; Settings holds only this device's settings and About. Each setting is in one place.
 - On a phone, Downloads, Sources and Settings opened from your profile now go back to your profile, where you left it, instead of to Home.
+- Entering a profile's PIN with the on-screen number pad, the PIN field and Forgot PIN stay in sight above the pad; on a television the pad used to cover the field and show a second one.
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
 
 ## 0.9.0-beta.3 — 2026-12-02

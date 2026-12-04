@@ -34,7 +34,7 @@ import kotlin.test.assertTrue
  * each step kept in the app's files (`walks/`):
  *
  * - **F-P3:** Quick View from a card, by a long touch (handheld) or a remote's Menu (television), and Back closing it;
- * - **B-017:** Switch profile and Log out in Settings once there are two profiles, Log out asking who is watching;
+ * - **B-017:** Log out on the Profile page once there are two profiles (Settings had them until RC 1 Part 2), Log out asking who is watching;
  * - **F-P4:** on a television, the remote types on the controller's grid (its action column), the presentation never the
  *   desk keyboard.
  *

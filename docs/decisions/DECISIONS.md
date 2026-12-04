@@ -1395,6 +1395,16 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-04 — RC 1 Part 2, Phase One: one home for each setting, Profile's pages stacked on a phone, the playback details behind Advanced
+
+**Context.** RC 1 Part 2's sections A to C, within the scope approved for Part 2 ([PART-2.md](../roadmap/releases/rc-1/PART-2.md)). The direction for the player's Info was decided earlier the same day ("RC 1's fix-only freeze, V1.5 exploring, the TV mini-player, and the player's Info"); the route was left to a prototype. The result is [PHASE-ONE-RESULT.md](../roadmap/releases/rc-1/PHASE-ONE-RESULT.md).
+
+- **One home for each setting.** The open profile's own settings (name, PIN, clearing its watch history) are on its Profile page with switching and logging out; Settings is the device's and Reflux's. The duplicates go: Settings' Switch profile and Log out, and the open profile's own Manage menu (NAVIGATION.md, section 1).
+- **What a phone's Profile opens is stacked above it.** Downloads, Sources and Settings chosen on a phone's Profile page open above it, and Back returns to it with its place and focus; chosen from the navigation, utility destinations stay sections. This amends NAVIGATION.md's rule that Back from a section goes Home, for that one case.
+- **The playback details' route is Advanced.** The details are the one row of an Advanced tab, last among the lists; holding the lists' input was not taken, because a remote without a Menu key would have no route. The report's contents are unchanged (PLAYBACK.md, section 19).
+- **The keyboard stays docked.** The placement comparison (C1) recommends keeping it; the choice is the developer's and is open. The prototype under the field is test-only.
+- **Not decided here:** OD-4's questions on the keyboard and PIN pad; B2-013 and B2-014 stay open by the developer's word.
+
 ## 2026-12-04 — Linux without a Secret Service: sign-ins for the session only, never written down in the open (A-09)
 
 **Decided by the developer (2026-12-04)**, in the RC 1 Part 1 brief, for the security finding A-09 of the Beta 3 audit. This **supersedes one clause** of the entry "2026-10-14 — Desktop source connections live in the system's credential store" ("Where no Secret Service answers …, connections stay in the database"); that entry is not changed, and the rest of it stands.

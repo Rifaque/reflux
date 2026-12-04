@@ -1,6 +1,6 @@
 # RC 1, Part 2: UX, Linux installer and quality of life
 
-**Status: planned, not started.** Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
+**Status: in progress.** Phase One (sections A, B and C) was done on 2026-12-04; its result and the handover are [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md). Phase Two (D, E, F and the rest of G) has not started. Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
 
 ## Purpose
 
@@ -12,13 +12,24 @@ Refine the experience Reflux already has so that it holds up on every form facto
 | --- | --- | --- |
 | [A](#a-settings-and-profile-experience) | Settings and profile experience | Restructure and navigation fixes |
 | [B](#b-player-ux) | Player menus, episode browser, speed, chapter skips | Redesign of existing menus |
-| [C](#c-search-keyboard) | Keyboard placement on Search | Prototype and compare, then decide |
+| [C](#c-search-keyboard-and-the-keyboard-and-pin-pad) | Keyboard placement on Search (C1); the keyboard and PIN pad, B2-013 and B2-014 (C2) | Prototype and compare, then decide; measure against the recorded requirements and fix objective gaps |
 | [D](#d-windows-installer) | Windows installer | Audit; fix only substantiated shortcomings |
 | [E](#e-linux-installer-ubuntu-deb) | Ubuntu `.deb` | Implement and qualify |
 | [F](#f-full-ui-and-ux-qualification) | Every screen and state, every form factor | Walkthrough and findings |
 | [G](#g-automated-ui-testing) | UI tests for screens and interaction contracts | Tests |
 
 Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRACKER.md) with the next free ID, as Part 1's ledger.
+
+## Phases
+
+Part 2 is done in two phases, each able to run on its own from what the other committed.
+
+| Phase | Sections | State |
+| --- | --- | --- |
+| One: product UX and interaction | A, B, C, and G's coverage map with the tests for A, B and C | Done 2026-12-04 ([result](PHASE-ONE-RESULT.md)); C1's placement decision and OD-4 left open for the developer |
+| Two: release engineering and qualification | D, E, F, and the rest of G | Not started; starts from [PHASE-ONE-RESULT.md, section 9](PHASE-ONE-RESULT.md#9-where-phase-two-starts) |
+
+Phase Two depends on Phase One for F (the walk covers the new settings, player lists and PIN gate) and G (the coverage map). D and E do not depend on it. The fix-only freeze applies only once both phases are complete.
 
 ## A. Settings and profile experience
 
@@ -39,6 +50,8 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 **Specification.** [NAVIGATION.md](../../../product/NAVIGATION.md) (structure and Back); the settings' defaults are acceptance criteria in [CLAUDE.md](../../../../CLAUDE.md) and do not change.
 
 **Exit.** The new structure is written into NAVIGATION.md; every nested path's Back is covered by a UI test (section G); walked on a phone, a tablet, the desktop and a television layout.
+
+**Phase One result (2026-12-04).** Done in `39a0835` and `e727140`. Settings holds the device's settings and About; the open profile's name, PIN and watch history are on its Profile page with switching and logging out; the duplicates (Settings' Switch profile and Log out, the open profile's own Manage menu) are gone. On a phone, Downloads, Sources and Settings opened from Profile are stacked above it, and Back returns to Profile with its scroll position and focused link. NAVIGATION.md, sections 1 to 3, and WATCH_STATE.md describe it. Tests: `UtilityNavigationTest` (8; touch, pointer, keyboard, controller, a sidebar, a television), with the existing profile and focus suites updated. The layouts were walked in the Compose harness at phone, desk and television sizes; a device walk is section F's.
 
 ## B. Player UX
 
@@ -65,15 +78,31 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 
 **Exit.** The new menu structure documented; the episode browser and speed selector built and tested; Info absent from the ordinary lists and reachable by the chosen advanced route with every input; walked on phone, tablet, desktop and television.
 
-## C. Search keyboard
+**Phase One result (2026-12-04).** Done in `9c20b15`; specified in [PLAYBACK.md, section 19](../../../product/PLAYBACK.md#19-the-players-lists-rc-1-part-2-b) and INPUT_MODEL.md. The route to the playback details is candidate (2): **Advanced**, the last tab, whose one row opens "Playback details"; candidate (1), a hold, was not taken because remotes without a Menu key would have no route. The episode browser lists the playing season with the current episode marked and changes season; the phone's bar is Next, Episodes, Subtitles, More and Fullscreen; tabs are grouped; speed by touch is a grid. The chapter-skip audit found two defects, fixed: [B-132](../../../BETA-BUG-TRACKER.md#b-132) (a controller on a desk could not take the offer) and [B-133](../../../BETA-BUG-TRACKER.md#b-133) (common names missed). Tests: `PlayerMenusTest` (7: pointer, keyboard, controller, remote, touch, phone upright and sideways, tablet), `PlaybackSessionTest`, `PlayerControlsTest`, `SkipSegmentsTest`; the existing player suites pass. Walked in the harness at phone, tablet, desk and television sizes; not on an emulator or device.
+
+## C. Search keyboard, and the keyboard and PIN pad
+
+Two pieces of work share this section and the keyboard's code, and are kept apart: **C1**, where the Search keyboard is placed; **C2**, the keyboard and PIN pad themselves, B2-013 and B2-014. Until 2026-12-04 the tracker deferred B2-013 and B2-014 here while this section described only C1; C2 corrects that.
+
+### C1. Placement
 
 **Today.** The Reflux keyboard is docked at the foot of the window, as console and television keyboards are. A dropdown under the field was considered and not taken: on Search it would cover the first results, and lower fields (sign-in) would leave it no room ([INPUT_MODEL.md](../../../product/INPUT_MODEL.md), "Text entry by input"; DECISIONS.md, 2026-11-24).
 
 **Work.** Prototype the alternative (the keyboard directly below the search field) beside the current one and compare them on: how many results and suggestions stay visible; focus movement between field, keyboard and results; controller and remote navigation; typing speed; large text; phone, tablet, desktop and television windows; the sign-in and PIN fields. The comparison and its evidence are written down before anything changes.
 
-**Decision.** Which placement, per form factor if they differ. The bottom-docked rationale stands until the comparison shows otherwise; nothing is replaced on preference alone.
+**Decision.** Which placement, per form factor if they differ. The bottom-docked rationale stands until the comparison shows otherwise; nothing is replaced on preference alone. **The developer's decision; open.**
 
 **Exit.** The comparison recorded; the developer's decision in DECISIONS.md; INPUT_MODEL.md updated if the placement changes.
+
+**Phase One result (2026-12-04).** The prototype is `KeyboardPlacement.BELOW_FIELD`, reachable only from tests; the product stays docked. The comparison, its measurements on 16 cases (Search on desk, tablet, phone upright and sideways, television, large text; sign-in's first and last field; the PIN gate) and the recommendation are in [PHASE-ONE-RESULT.md, section 5](PHASE-ONE-RESULT.md#5-c1-keyboard-placement). The recommendation is to keep the docked keyboard; the decision is left to the developer.
+
+### C2. The keyboard and PIN pad (B2-013, B2-014)
+
+**Work.** Measure the keyboard ([B2-013](../../../history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013)) and the PIN pad ([B2-014](../../../history/beta-3/PERSONAL-BUG-REGISTER.md#b2-014)) against each requirement their entries record, on desk, tablet, phone and television layouts and by every input; fix the gaps that are objective; leave what only the developer can say (OD-4: what is incomplete, a reference picture, whether Done is the required Enter) as open questions. B-085 and B-086 are implementations, not acceptance. No other company's artwork is copied, and no real profile's PIN is used.
+
+**Exit.** Each requirement measured with evidence; objective gaps fixed with tests; the open questions written down; neither issue marked accepted.
+
+**Phase One result (2026-12-04).** One gap found and fixed: [B-134](../../../BETA-BUG-TRACKER.md#b-134) (on a television the PIN pad covered the gate's field and repeated it; at a desk it covered Forgot PIN). No objective gap in the keyboard itself. Both issues stay open by the developer's word; the measurements and OD-4's questions are in [PHASE-ONE-RESULT.md, section 6](PHASE-ONE-RESULT.md#6-b2-013-and-b2-014).
 
 ## D. Windows installer
 
@@ -135,13 +164,15 @@ Look for small inconsistencies, broken layouts, focus problems, navigation and B
 
 **Exit.** The coverage map written; the gaps it lists covered or dispositioned; CI green.
 
+**Phase One result (2026-12-04).** The initial coverage map, for the screens and interactions A, B and C touched, is [PHASE-ONE-RESULT.md, section 8](PHASE-ONE-RESULT.md#8-initial-ui-coverage-map), with the tests Phase One added. The application-wide map and its gaps are Phase Two's.
+
 ## Dependencies
 
 Part 1's blocker list; the developer's devices for section F's physical walks and section E's laptop check; approval of workflow and release-tool changes for section E.
 
 ## Open decisions
 
-Section C's placement; adding Ubuntu 24.04 once its desktop check passes (section E); any finding the walk raises that changes a documented decision. **Implementation detail, not a decision to wait for:** Info's exact advanced route (section B), chosen by prototype within the decided direction.
+Section C1's placement; OD-4's questions on the keyboard and PIN pad (section C2); adding Ubuntu 24.04 once its desktop check passes (section E); any finding the walk raises that changes a documented decision. Info's route (section B) was an implementation detail and is settled: Advanced, then Playback details.
 
 ## Related documents
 
