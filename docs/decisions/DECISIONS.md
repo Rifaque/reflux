@@ -1395,6 +1395,32 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-04 — RC 1 release-gate decisions: B-061, Ubuntu, .rpm, G-WIN and physical hardware
+
+**Decided by the developer (2026-12-04)**, on the evidence and recommendations in [RC 1, "Release-gate decisions"](../roadmap/releases/rc-1/README.md#release-gate-decisions). This settles the five questions the entry below left open; that entry is not changed.
+
+- **B-061: option A.**
+  - *Decision:* not a V1.0 blocker on the available evidence; RC 1's release notes list it as a known issue, worded cautiously. This settles OD-16.
+  - *Evidence:* one crash, never reproduced; the suspected cause (a removed Direct3D device whose Skia context is closed, not abandoned) is a hypothesis from reading Skiko's source; Skiko 0.157 tears down the same way, so a newer Skiko is not shown to fix it; no crash log was found afterwards.
+  - *Deferred:* option B (the fixed crash-log location carried by the support report) is not implemented in RC 1; the upstream report is not filed. *Not authorised:* option D.
+  - *Conditional:* further diagnostics or upstream action only if the crash recurs or new evidence justifies it, with the developer's approval where needed.
+- **Ubuntu: 26.04 is the `.deb`'s initial target.**
+  - *Decision:* 26.04 first; 24.04 not supported initially; no `.deb` for 22.04 (it lacks `libmpv2`), whose users keep the tarball.
+  - *Evidence:* 26.04 with libmpv 0.41 on the developer's laptop and the QA VM; 24.04 in containers and WSL only, with desktop playback and the current renderer unverified.
+  - *Condition:* 26.04 is not described as supported until the `.deb` passes RC 1 Part 2 section E's qualification. 24.04 is added only after a desktop-session playback check there succeeds and is recorded.
+- **No `.rpm` in RC 1.**
+  - *Decision:* RC 1's Linux installer scope is the Ubuntu `.deb`; RPM packaging is not required. Other distributions keep the tarball.
+  - *Evidence:* Fedora has container evidence only.
+  - *Deferred:* broader Linux packaging stays with V1.3's Flatpak evaluation and later packaging decisions. No `.rpm` is committed anywhere.
+- **G-WIN: the eligibility check runs during RC 1; the route is not chosen yet.**
+  - *Decision:* the check is done and its evidence recorded in RC 1 (eligibility, signing options, and the Microsoft Store's requirements, which have not been researched). The route stays among code signing, Microsoft Store distribution, and intentionally unsigned with a documented reason; the repository holds no evidence to recommend one.
+  - *Installer half:* provisionally satisfied by the installer shipped in Beta 3 (2026-12-02, "Beta 3 Phase 4"), subject to RC 1 Part 2 section D's audit confirming its evidence meets the requirement.
+  - *Signing and distribution half:* not satisfied. **G-WIN stays open**, and V1.0 criterion 17 with it, until the route is chosen and applied; running the check does not complete it.
+- **Physical hardware: V1.0 criteria 7 and 12 stay as written.**
+  - *Decision:* no missing physical qualification is waived or accepted as a gap: a Google TV device and its remote, a PlayStation controller, physical results on a released build, and a large-library baseline remain required. Automated tests, emulator and VM runs, physical qualification and release acceptance stay distinct; none substitutes for another.
+  - *Tester target:* BETA.md's 15–20 testers is a beta-testing target, not a V1.0 release gate; no criterion sets a tester count, and none is added.
+- **Open as execution, not policy:** the `.deb`'s qualification on 26.04; the 24.04 desktop check if 24.04 is to be added; G-WIN's eligibility check and then the developer's choice of route; the installer audit; the physical checks of RC 1 and the 1.0 gate.
+
 ## 2026-12-04 — RC 1's fix-only freeze, V1.5 exploring, the TV mini-player, and the player's Info
 
 **Decided by the developer (2026-12-04).** These settle questions the entry below left open.
@@ -1403,7 +1429,7 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **The TV mini-player is an unassigned research candidate.** No release; to be reconsidered when the television experience and playback workflows are planned.
 - **V1.4 is Planned** (personalisation and power-user customisation; customisable Home sections belong to it; its other items stay candidates). **V1.5 is Exploring** (the household and profiles direction is approved; its detailed scope is not established, and none of its candidates is committed). The public roadmap shows the same.
 - **The player's Info.** The technical Info list is not an ordinary item of the player's menus. It stays reachable through a deliberate advanced shortcut or secondary route that needs no setting turned on. The support report may include or link to it but must not be the only way in. The exact route is an implementation detail of RC 1 Part 2, section B, chosen by prototype with every input.
-- **Not decided here, and still the developer's:** B-061's disposition, the supported Ubuntu versions, an `.rpm`, G-WIN, and the physical-hardware criteria at the 1.0 gate. Their evidence and recommendations (not decisions) are in [RC 1, "Release-gate questions"](../roadmap/releases/rc-1/README.md#release-gate-questions).
+- **Not decided here, and still the developer's:** B-061's disposition, the supported Ubuntu versions, an `.rpm`, G-WIN, and the physical-hardware criteria at the 1.0 gate. Their evidence and recommendations (not decisions) are in [RC 1, "Release-gate questions"](../roadmap/releases/rc-1/README.md#release-gate-decisions).
 
 ## 2026-12-04 — RC 1 in two parts, V1.4 and V1.5 themes, and the roadmap under docs/roadmap
 

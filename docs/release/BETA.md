@@ -25,10 +25,10 @@ Beta 2's frozen scope, its gate, the held release attempt of 2026-11-21, the rel
 
 What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.0.md#criteria), in order:
 
-1. **Testers on real hardware** (the size target: 15–20 testers, at least 3 on Google TV, 3 on Fire TV, 2 with controllers). The project holds no physical Google TV device and one Fire TV stick.
+1. **Testers on real hardware** (a beta-testing target, not a V1.0 release gate: 15–20 testers, at least 3 on Google TV, 3 on Fire TV, 2 with controllers). The project holds no physical Google TV device and one Fire TV stick.
 2. **Play's production access:** 12 testers opted in for 14 continuous days on an approved closed-track build ([Beta operations](#beta-operations)).
 3. **An upgrade test** from one beta to the next keeping library, profiles, and downloads (criterion 11): first possible with Beta 2 over Beta 1.
-4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's; the tarball stays), Watch Next certification.
+4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's, for 26.04 first; the tarball stays; no `.rpm`), Watch Next certification.
 5. **The release candidate:** after RC 1 Part 2, a fix-only freeze ([RC 1](../roadmap/releases/rc-1/README.md#scope-lifecycle-and-the-fix-only-freeze)), store reviews, a targeted re-qualification, the website's 1.0 state.
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.

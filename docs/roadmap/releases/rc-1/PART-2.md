@@ -83,7 +83,7 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 
 **Out of scope.** A rewrite or a different installer technology without a demonstrated need; code signing (G-WIN is a separate decision).
 
-**Exit.** The audit recorded in VERIFICATION.md with its environment; each substantiated shortcoming filed and fixed or dispositioned.
+**Exit.** The audit recorded in VERIFICATION.md with its environment; each substantiated shortcoming filed and fixed or dispositioned. The audit also confirms, or not, that the shipped installer's evidence meets G-WIN's installer half, which is provisionally treated as satisfied ([RC 1, G-WIN](README.md#g-win)).
 
 ## E. Linux installer (Ubuntu `.deb`)
 
@@ -100,14 +100,14 @@ Every finding from any section is entered in the [tracker](../../../BETA-BUG-TRA
 1. **Identity:** package `reflux`, version from `reflux.linuxVersion` in Debian syntax (`0.9.0~rc.1`, so that 1.0.0 sorts above it); maintainer `RSX Develops`, section `video`, GPL-3.0-or-later, the description.
 2. **Desktop entry:** jpackage's generated entry lacks `StartupWMClass`, so it is replaced through the resource directory with the same contents `install-desktop-entry` writes (`Name=Reflux`, `StartupWMClass=reflux`, categories, keywords, `Exec=/opt/reflux/bin/Reflux`); the icon at hicolor sizes, so the dock and App Center show Reflux's icon.
 3. **No duplicate per-user entry:** `LinuxDesktopEntry` must not write `~/.local/share/applications/reflux.desktop` when Reflux runs from the package (it would shadow the system entry and survive `apt remove` as a broken launcher). The smallest change: skip self-registration when the launcher is not in a user-writable folder, or when a package marker is present. Product code.
-4. **libmpv:** `Depends: libmpv2`, through a custom `control` template in jpackage's resource directory (jpackage derives dependencies only from the bundled runtime; **to be confirmed**). **Decision:** the supported Ubuntu versions. Recommended, with its evidence, in [RC 1, "Supported Ubuntu versions"](README.md#supported-ubuntu-versions): 26.04 LTS, and 24.04 LTS once a desktop session there plays through its libmpv 0.37; 22.04 has no `libmpv2` and keeps the tarball's documented path.
+4. **libmpv:** `Depends: libmpv2`, through a custom `control` template in jpackage's resource directory (jpackage derives dependencies only from the bundled runtime; **to be confirmed**). **Supported Ubuntu versions (decided, 2026-12-04; [RC 1](README.md#supported-ubuntu-versions)):** 26.04 LTS is the initial target, supported only once the `.deb` passes the checks below there; 24.04 LTS is not supported initially and is added only after a desktop session there plays through the current renderer on its libmpv 0.37; 22.04 has no `libmpv2`, gets no `.deb`, and keeps the tarball's documented path.
 5. **Clean install and removal:** nothing written outside `/opt/reflux`, `/usr/share/applications`, the icon theme and the package database; `apt remove` and `purge` leave the user's data folder (as the Windows uninstaller does); menu caches refreshed by the maintainer scripts.
 6. **Upgrade:** a newer `.deb` replaces the old one in place and keeps the data folder; the tarball-to-package path is documented.
 7. **Release chain:** the `.deb` is a new release asset (`SHA256SUMS`, `manifest.json`, provenance, `release.py verify`); the download page offers it for Ubuntu, the tarball for other distributions; unsigned, with integrity from checksum and attestation. **Changes to `release.yml` and `release.py` are workflow and release configuration: each needs the developer's approval.**
 8. **Package integrity:** `dpkg-deb` and `lintian` read without errors that matter; file list and permissions checked.
-9. **Verification:** containers (Ubuntu 24.04 and 26.04, Debian 12: install, start, remove, purge, upgrade over the previous `.deb`); the Ubuntu VM (menu, dock icon and name, launch, uninstall); **the developer's Ubuntu laptop** (the physical check the tarball never had).
+9. **Verification:** containers (Ubuntu 26.04, the target; Ubuntu 24.04 and Debian 12 as compatibility checks only, which do not make them supported: install, start, remove, purge, upgrade over the previous `.deb`); the Ubuntu VM (menu, dock icon and name, launch, uninstall); **the developer's Ubuntu laptop** (the physical check the tarball never had).
 
-**Decisions.** Supported Ubuntu versions; `.rpm` in RC 1 (recommended: no; [evidence](README.md#rpm)). No `.rpm` is built unless the developer adds it.
+**Decided.** Ubuntu 26.04 first, as above; **no `.rpm` in RC 1** ([RC 1](README.md#rpm)): other distributions keep the tarball.
 
 **Exit.** RC 1's exit criterion 5 ([README.md](README.md#exit-criteria)).
 
@@ -141,7 +141,7 @@ Part 1's blocker list; the developer's devices for section F's physical walks an
 
 ## Open decisions
 
-Section C's placement; section E's Ubuntu versions and `.rpm`; any finding the walk raises that changes a documented decision. **Implementation detail, not a decision to wait for:** Info's exact advanced route (section B), chosen by prototype within the decided direction.
+Section C's placement; adding Ubuntu 24.04 once its desktop check passes (section E); any finding the walk raises that changes a documented decision. **Implementation detail, not a decision to wait for:** Info's exact advanced route (section B), chosen by prototype within the decided direction.
 
 ## Related documents
 
