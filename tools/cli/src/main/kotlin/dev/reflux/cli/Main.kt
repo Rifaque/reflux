@@ -49,16 +49,35 @@ Metadata needs a Trakt Client ID in REFLUX_TRAKT_CLIENT_ID."""
 fun main(args: Array<String>) {
     // libmpv needs the numeric locale to be C (B-031; NumericLocale).
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
+    exitProcess(run(args))
+}
+
+/**
+ * Runs one command and returns the process's exit code: 0 when it did what was asked, 1 when it could not (a usage error, an
+ * unknown command, a library from a newer Reflux, something not found). The library is opened only for commands that need it.
+ */
+internal fun run(args: Array<String>, environment: () -> DesktopEnvironment = { DesktopEnvironment() }): Int {
     val command = args.firstOrNull() ?: run {
         println(USAGE)
-        return
+        return 0
+    }
+    when (command) {
+        "help", "--help", "-h" -> {
+            println(USAGE)
+            return 0
+        }
+        !in COMMANDS -> {
+            System.err.println("Unknown command '$command'.\n\n$USAGE")
+            return 1
+        }
     }
     val rest = args.drop(1)
     val env = try {
-        DesktopEnvironment()
+        environment()
     } catch (e: dev.reflux.library.NewerLibraryException) {
+        // A library this version cannot read is a failure, not success: scripts must be able to tell.
         System.err.println(e.message)
-        return
+        return 1
     }
     val ok = runBlocking {
         when (command) {
@@ -72,13 +91,14 @@ fun main(args: Array<String>) {
             "search" -> search(env, rest.joinToString(" "))
             "info" -> info(env, rest.joinToString(" "))
             "play" -> play(env, rest.filter { it != "--from-start" }.joinToString(" "), resume = "--from-start" !in rest)
-            "doctor" -> doctor(env)
-            "help", "--help", "-h" -> { println(USAGE); true }
-            else -> { System.err.println("Unknown command '$command'.\n\n$USAGE"); false }
+            else -> doctor(env)
         }
     }
-    exitProcess(if (ok) 0 else 1)
+    return if (ok) 0 else 1
 }
+
+/** The commands that work on the library, as [USAGE] lists them. */
+internal val COMMANDS = setOf("add", "jellyfin", "webdav", "smb", "sources", "refresh", "library", "search", "info", "play", "doctor")
 
 private suspend fun add(env: DesktopEnvironment, args: List<String>): Boolean {
     val folder = args.firstOrNull()?.let { Path.of(it) } ?: return usage("add <folder> [name]")
