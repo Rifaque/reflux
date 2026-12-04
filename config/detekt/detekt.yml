@@ -1,0 +1,24 @@
+# detekt (A-10): Kotlin static analysis, adopted for what finds bugs, not for style. The code's style is its own
+# (long, explanatory lines and comments; docs/engineering/QUALITY-TOOLS.md), so the style, naming, complexity and
+# comment rule sets are off: turned on, they report hundreds of findings in `:core` alone that are not defects.
+# Findings that existed when this was adopted (2026-12-04) and were each read and found deliberate are in each module's
+# detekt-baseline.xml; anything new fails `check`.
+build:
+  maxIssues: 0
+style:
+  active: false
+complexity:
+  active: false
+naming:
+  active: false
+comments:
+  active: false
+exceptions:
+  # Catching Exception at a boundary (a source, the engine, a platform call) and reporting it is how Reflux keeps one
+  # failing server or file from taking the app down; CancellationException is rethrown first where it matters.
+  TooGenericExceptionCaught:
+    active: false
+performance:
+  # A spread into a vararg is a copy of a few elements, here in tests and command lines.
+  SpreadOperator:
+    active: false

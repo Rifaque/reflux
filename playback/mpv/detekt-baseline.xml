@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>EmptyFunctionBlock:MpvEngineTest.kt$MpvEngineTest.&lt;no name provided&gt;${}</ID>
+  </CurrentIssues>
+</SmellBaseline>
