@@ -1,0 +1,5 @@
+# Advisories accepted for the dependency audit (tools/ci/dependency_audit.py), one per line:
+#   <advisory ID> # <why it does not apply, or why it is accepted, and until when>
+# An entry without a reason is an error; an entry that no longer matches any library fails the audit until removed.
+# None at present (2026-12-04: 221 libraries of the desktop app, the CLI and the Android release; Guava raised to
+# 33.7.2-android for GHSA-xxph-c9ww-hj94 rather than accepted).

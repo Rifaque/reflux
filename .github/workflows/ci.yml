@@ -304,6 +304,32 @@ jobs:
       - name: gitleaks over the whole history
         run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git /repo --redact --no-banner --gitleaks-ignore-path /repo/.gitleaksignore
 
+  # Known vulnerabilities in what Reflux ships (A-10): the resolved runtime trees of the desktop app, the CLI and the
+  # Android release, asked of OSV (tools/ci/dependency_audit.py). An advisory not accepted in tools/ci/dependency-allow.txt
+  # fails; OSV being unreachable only warns, so an outage of a third-party service is never read as "no vulnerabilities".
+  dependency-audit:
+    name: Dependency audit (OSV)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - name: Resolve the shipped dependency trees
+        run: |
+          mkdir -p build/dependency-audit
+          ./gradlew -q :desktop:app:dependencies --configuration runtimeClasspath > build/dependency-audit/desktop-app.txt
+          ./gradlew -q :tools:cli:dependencies --configuration runtimeClasspath > build/dependency-audit/tools-cli.txt
+          ./gradlew -q :android:app:dependencies --configuration releaseRuntimeClasspath > build/dependency-audit/android-app.txt
+      - name: Ask OSV
+        run: python3 -I tools/ci/dependency_audit.py --gradle-output build/dependency-audit/*.txt --allow tools/ci/dependency-allow.txt --summary "$GITHUB_STEP_SUMMARY" --offline-ok
+
   # One check that stands for all of them (docs/engineering/CI-PERFORMANCE-AUDIT.md, S2): it runs whatever happened to
   # the others and passes only if every job above succeeded. Failed, cancelled or skipped all count against it (no job
   # here is skipped on purpose; the Windows check has no window-test step, and the window tests are a Linux job), so a
@@ -311,7 +337,7 @@ jobs:
   all-checks:
     name: All checks passed
     if: always()
-    needs: [check, ui-tests, ui-test-coverage, window-tests, android, website, release-tools, workflows, secrets]
+    needs: [check, ui-tests, ui-test-coverage, window-tests, android, website, release-tools, workflows, secrets, dependency-audit]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -324,7 +350,7 @@ jobs:
           results = {job: value["result"] for job, value in json.loads(os.environ["RESULTS"]).items()}
           for job, result in sorted(results.items()):
               print(f"{job}: {result}")
-          expected = {"check", "ui-tests", "ui-test-coverage", "window-tests", "android", "website", "release-tools", "workflows", "secrets"}
+          expected = {"check", "ui-tests", "ui-test-coverage", "window-tests", "android", "website", "release-tools", "workflows", "secrets", "dependency-audit"}
           if set(results) != expected:
               sys.exit(f"the jobs reported are not the jobs expected: {sorted(set(results) ^ expected)}")
           failed = sorted(job for job, result in results.items() if result != "success")
