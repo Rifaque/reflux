@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.reflux.core.input.InputModality
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.core.model.Episode
 import dev.reflux.core.model.MediaId
@@ -64,19 +65,25 @@ import kotlin.math.abs
 data class UpNext(val entry: LibraryEntry, val totalMs: Long, val remainingMs: Long, val asks: Boolean)
 
 /**
- * The player's lists, one level below the transport controls. [EPISODES] is the way to the episode before
- * and after for hands that hold nothing with a next button on it.
+ * The player's lists, one level below the transport controls (docs/product/PLAYBACK.md, "The player's lists"). [EPISODES]
+ * browses the show's seasons, the one playing marked. [ADVANCED] is the last list, and the one way to [INFO], the playback
+ * report, which is never an ordinary list of its own (RC 1 Part 2, B).
  */
-enum class PlayerMenu(val title: String) { EPISODES("Episodes"), CHAPTERS("Chapters"), AUDIO("Audio"), SUBTITLES("Subtitles"), INFO("Info"), SPEED("Speed") }
+enum class PlayerMenu(val title: String) {
+    EPISODES("Episodes"), CHAPTERS("Chapters"), AUDIO("Audio"), SUBTITLES("Subtitles"), SPEED("Speed"), ADVANCED("Advanced"),
 
-/** One line of a [PlayerMenu]; [selected] marks what is in effect now. */
+    /** The playback report, reached from [ADVANCED]: not a tab, and not what any button opens. */
+    INFO("Playback details"),
+}
+
 /**
  * The right stick's scene navigation while it is under way (B-029): where playback was when it began ([originMs]) and
  * the scene chosen now ([targetMs]). Playback is not moved until it is committed; cancelling leaves it where it is.
  */
 data class SceneScrub(val originMs: Long, val targetMs: Long)
 
-data class MenuOption(val label: String, val detail: String? = null, val selected: Boolean = false)
+/** One line of a [PlayerMenu]. [selected] marks what is in effect now; [opens] marks a line that leads to another list. */
+data class MenuOption(val label: String, val detail: String? = null, val selected: Boolean = false, val opens: Boolean = false)
 
 /**
  * One visit to the player: the work being played, its neighbours, and what happens when it ends.
@@ -146,6 +153,17 @@ class PlaybackSession internal constructor(
         private set
 
     var next: LibraryEntry? by mutableStateOf(null)
+        private set
+
+    /** The show's seasons and their episodes, in the scope it plays in, for the episode browser; empty for a film. */
+    private var seasons: List<EpisodeSeason> by mutableStateOf(emptyList())
+
+    /** The season the episode browser shows, by its place in [seasons]. */
+    var browsedSeason by mutableIntStateOf(0)
+        private set
+
+    /** Whether the episode browser lists the seasons, to change which one it shows. */
+    var choosingSeason by mutableStateOf(false)
         private set
 
     var upNext: UpNext? by mutableStateOf(null)
@@ -259,7 +277,12 @@ class PlaybackSession internal constructor(
         val itemId = plan.itemId
         val details = app.read {
             val entry = entry(itemId)
-            Details(entry, entry?.item?.let { heading(it) } ?: (plan.request.title to null), entry?.item?.let { neighbours(it, libraryScope) } ?: (null to null))
+            Details(
+                entry,
+                entry?.item?.let { heading(it) } ?: (plan.request.title to null),
+                entry?.item?.let { neighbours(it, libraryScope) } ?: (null to null),
+                entry?.item?.let { episodeSeasons(it, libraryScope) }.orEmpty(),
+            )
         }
         controller?.stop()
         countdown?.cancel()
@@ -294,6 +317,7 @@ class PlaybackSession internal constructor(
         subtitle = details.heading.second
         previous = details.neighbours.first
         next = details.neighbours.second
+        seasons = details.seasons
         sourceId = plan.version.version.location.sourceId
         val reporter = SerialWatchReporter(
             SyncingWatchReporter(app.library, plan.version.version, plan.source, app.scope + app.background, profile = owner),
@@ -529,11 +553,11 @@ class PlaybackSession internal constructor(
                 prompt.asks -> continueWatching()
                 else -> playNext()
             }
-            // Where loudness is the device's own (a television's remote, a phone's keys), down is the way
-            // to everything the player offers beyond play and seek, and up takes what is on offer above
-            // the controls (skipping an intro), or just brings the controls back.
-            action == SemanticAction.NAVIGATE_DOWN && app.platform.systemVolume -> showMenu(defaultMenu())
-            action == SemanticAction.NAVIGATE_UP && app.platform.systemVolume -> skippable()?.let(::skip)
+            // Where loudness is the device's own (a television's remote, a phone's keys), or a controller is in hand (B-132:
+            // on a desktop it has nothing else for these), down is the way to everything the player offers beyond play and
+            // seek, and up takes what is on offer above the controls (skipping an intro), or just brings the controls back.
+            action == SemanticAction.NAVIGATE_DOWN && directional -> showMenu(defaultMenu())
+            action == SemanticAction.NAVIGATE_UP && directional -> skippable()?.let(::skip)
             // Otherwise, without directional focus in the player, up and down are the volume, as in every desktop player.
             action == SemanticAction.NAVIGATE_UP -> controller?.handle(SemanticAction.VOLUME_UP)
             action == SemanticAction.NAVIGATE_DOWN -> controller?.handle(SemanticAction.VOLUME_DOWN)
@@ -542,7 +566,17 @@ class PlaybackSession internal constructor(
         return true
     }
 
+    /** Up and down are the lists and the offer on screen, not the volume: a remote's or a phone's keys, or a controller in hand. */
+    private val directional: Boolean get() = app.platform.systemVolume || app.input.modality == InputModality.DIRECTIONAL
+
     private fun handleInMenu(open: PlayerMenu, action: SemanticAction) {
+        // Inside a list's own second level, Back (and only Back) steps back to its first: the playback details to Advanced,
+        // the seasons to the season's episodes. Left and right do not leave the details, which are not a tab.
+        when {
+            open == PlayerMenu.INFO && action == SemanticAction.BACK -> return showMenu(PlayerMenu.ADVANCED)
+            open == PlayerMenu.INFO && (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.NAVIGATE_RIGHT) -> return
+            open == PlayerMenu.EPISODES && choosingSeason && action == SemanticAction.BACK -> return browseSeason(browsedSeason)
+        }
         when (action) {
             SemanticAction.NAVIGATE_UP -> highlighted = (highlighted - 1).coerceAtLeast(0)
             SemanticAction.NAVIGATE_DOWN -> highlighted = (highlighted + 1).coerceAtMost(options(open).lastIndex)
@@ -558,6 +592,12 @@ class PlaybackSession internal constructor(
 
     /** The menu a button opens: subtitles, the one most often wanted, when there are any. */
     private fun defaultMenu(): PlayerMenu = menus().let { all -> PlayerMenu.SUBTITLES.takeIf { it in all } ?: all.first { it != PlayerMenu.EPISODES } }
+
+    /** Back from the playback details to the list they were reached from (a pointer's or a finger's way). */
+    fun backFromDetails() {
+        touch()
+        if (menu == PlayerMenu.INFO) showMenu(PlayerMenu.ADVANCED)
+    }
 
     /** The intro, recap, or credits the position is in, which the player offers to skip. */
     fun skippable(state: PlayerState = player.state.value): SkipSegment? =
@@ -626,13 +666,17 @@ class PlaybackSession internal constructor(
 
     /** The menus that have something to choose from for what is playing, in the order they are offered. */
     fun menus(state: PlayerState = player.state.value): List<PlayerMenu> = listOfNotNull(
-        PlayerMenu.EPISODES.takeIf { next != null || previous != null },
+        PlayerMenu.EPISODES.takeIf { seasons.sumOf { it.episodes.size } > 1 },
         PlayerMenu.CHAPTERS.takeIf { state.chapters.size > 1 },
         PlayerMenu.AUDIO.takeIf { (fileAudio() ?: state.audioTracks).size > 1 },
         PlayerMenu.SUBTITLES.takeIf { (fileSubtitles() ?: state.subtitleTracks).isNotEmpty() || sidecarsUnreadable(state) },
         PlayerMenu.SPEED,
-        PlayerMenu.INFO.takeIf { current?.planned != null },
+        PlayerMenu.ADVANCED.takeIf { current?.planned != null },
     )
+
+    /** Whether [menu] can be open now: one of [menus], or the playback details reached from its last. */
+    fun showable(menu: PlayerMenu, state: PlayerState = player.state.value): Boolean =
+        menu in menus(state) || (menu == PlayerMenu.INFO && PlayerMenu.ADVANCED in menus(state))
 
     private fun info(planned: dev.reflux.core.playback.PlannedPlayback, compared: PlaybackComparison) = PlaybackReport.summary(PlaybackReport.of(planned, compared, player.state.value))
 
@@ -686,7 +730,7 @@ class PlaybackSession internal constructor(
     }
 
     fun options(menu: PlayerMenu, state: PlayerState = player.state.value): List<MenuOption> = when (menu) {
-        PlayerMenu.EPISODES -> neighbours().map { (entry, forward) -> MenuOption(episodeLabel(entry), if (forward) "Next" else "Previous") }
+        PlayerMenu.EPISODES -> episodeOptions()
         PlayerMenu.CHAPTERS -> {
             val current = state.chapters.indexOfLast { it.startMs <= state.positionMs }
             state.chapters.mapIndexed { index, chapter ->
@@ -704,6 +748,7 @@ class PlaybackSession internal constructor(
                 state.subtitleTracks.map { MenuOption(Formatting.track(it), selected = it.id == state.selectedSubtitleId) }
             )
         PlayerMenu.INFO -> report(state).map { MenuOption(it.text, it.heading) }
+        PlayerMenu.ADVANCED -> listOf(MenuOption(PLAYBACK_DETAILS, "How this is playing", opens = true))
         PlayerMenu.SPEED -> {
             val current = PlaybackController.SPEEDS.minBy { abs(it - state.speed) }
             PlaybackController.SPEEDS.map { MenuOption(if (it == 1.0) "Normal" else Formatting.speed(it), selected = it == current) }
@@ -720,21 +765,61 @@ class PlaybackSession internal constructor(
         menu = null
     }
 
-    /** The episodes either side of this one, the next one first: it is the one usually wanted. */
-    private fun neighbours(): List<Pair<LibraryEntry, Boolean>> = listOfNotNull(next?.let { it to true }, previous?.let { it to false })
-
     private fun episodeLabel(entry: LibraryEntry): String = (entry.item as? Episode)?.let { "${Formatting.episodeNumber(it)} · ${it.title}" } ?: entry.item.title
 
+    /** Whether the episode browser has more than one season, and so a first line that changes which it shows. */
+    private val seasonLine: Boolean get() = seasons.size > 1
+
+    /**
+     * The episode browser's lines: while [choosingSeason], the seasons; otherwise the browsed season's name (a line that
+     * leads to the seasons, where there are several), then its episodes, the one playing marked.
+     */
+    private fun episodeOptions(): List<MenuOption> {
+        if (choosingSeason) return seasons.mapIndexed { index, season -> MenuOption(season.title, if (season.episodes.size == 1) "1 episode" else "${season.episodes.size} episodes", selected = index == browsedSeason) }
+        val season = seasons.getOrNull(browsedSeason) ?: return emptyList()
+        val playing = itemId
+        val episodes = season.episodes.map { entry ->
+            val watched = entry.watchState?.completed == true
+            MenuOption(episodeLabel(entry), if (entry.item.id == playing) "Playing" else "Watched".takeIf { watched }, selected = entry.item.id == playing)
+        }
+        return if (seasonLine) listOf(MenuOption(season.title, "Change season", opens = true)) + episodes else episodes
+    }
+
+    /** The season of the episode playing, by its place in [seasons]. */
+    private fun playingSeason(): Int = seasons.indexOfFirst { season -> season.episodes.any { it.item.id == itemId } }.coerceAtLeast(0)
+
     private fun showMenu(menu: PlayerMenu) {
-        highlighted = options(menu).indexOfFirst { it.selected }.coerceAtLeast(0)
+        if (menu == PlayerMenu.EPISODES) {
+            browsedSeason = playingSeason()
+            choosingSeason = false
+        }
+        // The season line is the first; the episode playing is where the list opens.
+        highlighted = options(menu).indexOfFirst { it.selected }.coerceAtLeast(if (menu == PlayerMenu.EPISODES && seasonLine) 1 else 0)
         this.menu = menu
+    }
+
+    /** The episode browser goes from its seasons to one season's episodes, or back; the menu stays open. */
+    private fun browseSeason(index: Int) {
+        browsedSeason = index.coerceIn(0, (seasons.size - 1).coerceAtLeast(0))
+        choosingSeason = false
+        highlighted = options(PlayerMenu.EPISODES).indexOfFirst { it.selected }.takeIf { it >= 0 } ?: if (seasonLine) 1 else 0
     }
 
     /** Puts option [index] of [menu] into effect and closes the menu. */
     fun choose(menu: PlayerMenu, index: Int) {
         val state = player.state.value
         when (menu) {
-            PlayerMenu.EPISODES -> neighbours().getOrNull(index)?.let { (_, forward) -> if (forward) playNext() else playPrevious() }
+            PlayerMenu.EPISODES -> when {
+                choosingSeason -> return browseSeason(index)
+                seasonLine && index == 0 -> {
+                    choosingSeason = true
+                    highlighted = browsedSeason
+                    return
+                }
+                else -> seasons.getOrNull(browsedSeason)?.episodes?.getOrNull(index - if (seasonLine) 1 else 0)?.let { entry ->
+                    if (entry.item.id != itemId) switchTo(entry)
+                }
+            }
             PlayerMenu.CHAPTERS -> state.chapters.getOrNull(index)?.let { seekTo(it.startMs) }
             PlayerMenu.AUDIO -> {
                 val inFile = fileAudio()
@@ -753,6 +838,7 @@ class PlaybackSession internal constructor(
             PlayerMenu.SPEED -> PlaybackController.SPEEDS.getOrNull(index)?.let(::setSpeed)
             // Read, not chosen.
             PlayerMenu.INFO -> Unit
+            PlayerMenu.ADVANCED -> return showMenu(PlayerMenu.INFO)
         }
         this.menu = null
     }
@@ -1119,6 +1205,7 @@ class PlaybackSession internal constructor(
         val entry: LibraryEntry?,
         val heading: Pair<String, String?>,
         val neighbours: Pair<LibraryEntry?, LibraryEntry?>,
+        val seasons: List<EpisodeSeason>,
     )
 
     internal companion object {
@@ -1155,6 +1242,18 @@ internal fun Library.heading(item: MediaItem): Pair<String, String?> = when (ite
     }
     else -> item.title to Formatting.year(item)?.toString()
 }
+
+/** A season of the show playing, as the episode browser lists it. */
+internal data class EpisodeSeason(val title: String, val episodes: List<LibraryEntry>)
+
+/** The seasons of [item]'s show that have episodes in [scope], in the library's order (specials included), for the episode browser. */
+internal fun Library.episodeSeasons(item: MediaItem, scope: LibraryScope = LibraryScope.Unified): List<EpisodeSeason> {
+    val episode = item as? Episode ?: return emptyList()
+    return showDetail(episode.showId, scope)?.seasons.orEmpty().filter { it.episodes.isNotEmpty() }.map { EpisodeSeason(it.season.title, it.episodes) }
+}
+
+/** The line of the Advanced list that leads to the playback report (RC 1 Part 2, B). */
+const val PLAYBACK_DETAILS = "Playback details"
 
 /** The episodes before and after [item] in viewing order, in [scope]; specials are not part of the sequence. */
 internal fun Library.neighbours(item: MediaItem, scope: LibraryScope = LibraryScope.Unified): Pair<LibraryEntry?, LibraryEntry?> {

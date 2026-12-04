@@ -273,12 +273,13 @@ class TelevisionTest {
             assertNull(session.menu)
             assertEquals(150_000L, player.state.value.positionMs, "moving through a list did not seek")
 
-            // The episode after this one is in the first list, for a remote with no key for it.
+            // The season's episodes are the first list, the one playing lit, for a remote with no key for the next.
             remote(app, Key.ARROW_DOWN)
             remote(app, Key.ARROW_LEFT, 3)
             assertEquals(PlayerMenu.EPISODES, session.menu)
-            awaitText("Next")
+            awaitText("Playing")
             save("tv-player-episodes")
+            remote(app, Key.ARROW_DOWN)
             remote(app, Key.DPAD_CENTER)
             await("the next episode") { session.subtitle == "S1 · E2 · Cat's in the Bag..." }
 

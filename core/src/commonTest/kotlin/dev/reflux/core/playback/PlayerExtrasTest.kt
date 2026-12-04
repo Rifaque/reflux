@@ -36,6 +36,22 @@ class SkipSegmentsTest {
         assertEquals(emptyList(), SkipSegments.from(listOf(Chapter("Chapter 1", 0), Chapter(null, 10)), 100))
         assertEquals(emptyList(), SkipSegments.from(listOf(Chapter("Credits", 0)), durationMs = null), "no end known")
     }
+
+    @Test
+    fun commonNamesForTitlesAndEndingsAreRecognisedAndScenesAreNot() {
+        // The RC 1 Part 2 audit: names release groups and authoring tools write that were missed, each one a whole
+        // chapter's name; numbering and punctuation around them are not part of the name.
+        fun kind(name: String) = SkipSegments.from(listOf(Chapter(name, 0), Chapter("Story", 60_000)), 120_000).firstOrNull()?.kind
+        for (name in listOf("Opening Titles", "Main Titles", "Intro Sequence", "Opening Sequence", "Title Sequence", "Intro.", "01 - Intro", "Intro:")) {
+            assertEquals(SkipSegment.Kind.INTRO, kind(name), name)
+        }
+        for (name in listOf("End Titles", "Closing Titles", "End Credits.", "Credits Roll")) assertEquals(SkipSegment.Kind.CREDITS, kind(name), name)
+        for (name in listOf("Previously", "Previously On...", "Recap:")) assertEquals(SkipSegment.Kind.RECAP, kind(name), name)
+        // A scene is never something to skip, whatever it is next to.
+        for (name in listOf("Post-Credits Scene", "Mid-Credits Scene", "Cold Open", "Introducing Walter", "Opening Night", "The End", "Credits Scene")) {
+            assertEquals(null, kind(name), name)
+        }
+    }
 }
 
 class AutoplayPolicyTest {

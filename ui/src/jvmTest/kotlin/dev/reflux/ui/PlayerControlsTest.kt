@@ -15,7 +15,8 @@ import kotlin.test.assertTrue
 
 /** Which player controls each kind of device shows, and why: the policy itself, without drawing anything. */
 class PlayerControlsTest {
-    private val allLists = PlayerMenu.entries.toList()
+    /** Every list a session can offer (PlaybackSession.menus): the playback details are never among them. */
+    private val allLists = PlayerMenu.entries.filter { it != PlayerMenu.INFO }
 
     private fun controls(
         formFactor: FormFactor,
@@ -56,10 +57,16 @@ class PlayerControlsTest {
         assertEquals(Transport.CENTRE, upright.transport)
         assertTrue(upright.back)
         assertFalse(upright.volume, "its own keys are the volume")
-        assertEquals(listOf(PlayerMenu.AUDIO, PlayerMenu.SUBTITLES), upright.lists, "the lists most often wanted keep a button")
+        assertEquals(listOf(PlayerMenu.EPISODES, PlayerMenu.SUBTITLES), upright.lists, "the episodes and the subtitles keep a button")
         assertEquals(PlayerMenu.CHAPTERS, upright.more, "the rest wait behind More, which opens on the first of them")
+        assertFalse(upright.previous, "the episode before is in the Episodes list: one button fewer in a narrow bar")
+        assertTrue(upright.next, "the next one keeps its button")
         // With only subtitles and speed, speed is still behind More rather than given a button of its own.
-        assertEquals(PlayerMenu.SPEED, phone(menus = listOf(PlayerMenu.SUBTITLES, PlayerMenu.SPEED)).more)
+        assertEquals(PlayerMenu.SPEED, phone(menus = listOf(PlayerMenu.SUBTITLES, PlayerMenu.SPEED, PlayerMenu.ADVANCED)).more)
+        // A film: no episodes, so Previous is not in question; More holds what has no button.
+        val film = phone(menus = listOf(PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED, PlayerMenu.ADVANCED))
+        assertEquals(listOf(PlayerMenu.SUBTITLES), film.lists)
+        assertEquals(PlayerMenu.AUDIO, film.more)
     }
 
     @Test
@@ -80,7 +87,7 @@ class PlayerControlsTest {
         val tablet = tablet()
         assertEquals(Transport.CENTRE, tablet.transport, "the transport is where the hands are")
         assertFalse(tablet.volume, "its keys are the volume")
-        assertEquals(listOf(PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED), tablet.lists, "room for every list")
+        assertEquals(listOf(PlayerMenu.EPISODES, PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED), tablet.lists, "room for every list")
         assertNull(tablet.more)
         // The same tablet with a mouse and keyboard attached is driven like a desktop, with its own volume keys still.
         val docked = controls(FormFactor.TABLET, InputModality.POINTER, systemVolume = true, mode = FullscreenMode.LANDSCAPE)
@@ -94,7 +101,8 @@ class PlayerControlsTest {
             val desktop = desktop(modality)
             assertEquals(Transport.BAR, desktop.transport)
             assertTrue(desktop.back && desktop.volume && desktop.fullscreen)
-            assertEquals(listOf(PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED), desktop.lists)
+            assertEquals(listOf(PlayerMenu.EPISODES, PlayerMenu.CHAPTERS, PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED), desktop.lists)
+            assertNull(desktop.more, "every list has its button; Advanced is reached from the lists' own tabs")
         }
         // A small desktop window is laid out as a tablet, but it is still a desktop: a pointer, a window, no volume keys.
         val small = desktop(formFactor = FormFactor.TABLET)
@@ -104,9 +112,12 @@ class PlayerControlsTest {
 
     @Test
     fun previousAndNextAppearOnlyWhereThereIsSomewhereToGo() {
-        for (set in listOf(phone(), tablet(), desktop())) {
+        for (set in listOf(tablet(), desktop())) {
             assertTrue(set.previous && set.next)
         }
+        // A phone's episode before is in its Episodes list (aPhoneKeeps...); without that list it keeps its button.
+        assertTrue(phone().next)
+        assertTrue(phone(menus = listOf(PlayerMenu.SUBTITLES, PlayerMenu.SPEED)).previous)
         val film = controls(FormFactor.DESKTOP, InputModality.POINTER, systemVolume = false, mode = FullscreenMode.WINDOW, previous = false, next = false)
         assertFalse(film.previous || film.next, "a film's start is on its timeline; there is no episode either side")
         val first = controls(FormFactor.DESKTOP, InputModality.POINTER, systemVolume = false, mode = FullscreenMode.WINDOW, previous = false, next = true)
@@ -115,10 +126,14 @@ class PlayerControlsTest {
     }
 
     @Test
-    fun episodesAreATabNeverAButton() {
-        for (set in listOf(phone(), tablet(), desktop(), television())) {
-            assertFalse(PlayerMenu.EPISODES in set.lists)
-            assertTrue(set.more != PlayerMenu.EPISODES)
+    fun theEpisodeBrowserHasAButtonAndThePlaybackDetailsNever() {
+        // RC 1 Part 2, B: the season's episodes are a list worth a button wherever there are buttons; the playback details
+        // are behind Advanced, which is a tab only, never a button and never what More opens.
+        for (set in listOf(phone(), tablet(), desktop())) {
+            assertTrue(PlayerMenu.EPISODES in set.lists, "$set")
+            assertFalse(PlayerMenu.ADVANCED in set.lists || PlayerMenu.INFO in set.lists, "$set")
+            assertTrue(set.more != PlayerMenu.ADVANCED && set.more != PlayerMenu.INFO)
         }
+        assertTrue(television().lists.isEmpty(), "a remote opens the lists with Down")
     }
 }

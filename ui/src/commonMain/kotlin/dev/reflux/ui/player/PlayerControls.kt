@@ -42,8 +42,14 @@ data class PlayerControlSet(
  * Everything left out stays reachable: by the remote, the keyboard, a gesture, or the lists' own tabs.
  */
 object PlayerControls {
-    /** On a phone, the lists that keep a button of their own; the rest are behind "More options". */
-    private val phoneLists = listOf(PlayerMenu.SUBTITLES, PlayerMenu.AUDIO)
+    /**
+     * On a phone, the lists that keep a button of their own: the show's episodes and the subtitles. The rest (chapters, audio,
+     * speed, Advanced) wait behind "More options" (RC 1 Part 2, B).
+     */
+    private val phoneLists = listOf(PlayerMenu.EPISODES, PlayerMenu.SUBTITLES)
+
+    /** Never a button: Advanced is the last tab, and the playback details are reached only from it. */
+    private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO)
 
     fun of(
         formFactor: FormFactor,
@@ -63,15 +69,14 @@ object PlayerControls {
             return PlayerControlSet(Transport.REMOTE, back = false, previous = false, next = false, volume = false, fullscreen = false, lists = emptyList(), more = null, listHints = true)
         }
         val phone = formFactor == FormFactor.PHONE
-        // Episodes are a tab among the lists; Previous and Next are their buttons in the bar.
-        val lists = menus.filter { it != PlayerMenu.EPISODES }
-        // Playback info is read, not used while watching: it is always one step away, behind the other lists.
-        val inline = (if (phone) lists.filter { it in phoneLists } else lists).filter { it != PlayerMenu.INFO }
+        val lists = menus.filter { it !in tabsOnly }
+        val inline = if (phone) lists.filter { it in phoneLists } else lists
         return PlayerControlSet(
             transport = if (phone || modality == InputModality.TOUCH) Transport.CENTRE else Transport.BAR,
             back = true,
-            // Previous at the start of a film would only go back to its beginning, which the timeline does.
-            previous = hasPrevious,
+            // Previous at the start of a film would only go back to its beginning, which the timeline does. A phone's
+            // episode before is in its Episodes list, which has a button: one fewer in a narrow bar.
+            previous = hasPrevious && !(phone && PlayerMenu.EPISODES in inline),
             next = hasNext,
             volume = !systemVolume && !phone,
             fullscreen = when (fullscreenMode) {
@@ -81,8 +86,8 @@ object PlayerControls {
                 FullscreenMode.NONE -> false
             },
             lists = inline,
-            // Playback info is reached from the tabs of any list, and is never what a button opens.
-            more = lists.firstOrNull { it !in inline && it != PlayerMenu.INFO },
+            // What has no button of its own is one tap away, the first of it open; Advanced is reached only from the tabs.
+            more = lists.firstOrNull { it !in inline },
             listHints = false,
         )
     }
