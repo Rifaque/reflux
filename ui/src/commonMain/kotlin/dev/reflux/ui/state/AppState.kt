@@ -987,6 +987,16 @@ class AppState(
     var keyboard: KeyboardSession? by mutableStateOf(null)
         private set
 
+    /**
+     * Where the Reflux keyboard is drawn. [KeyboardPlacement.DOCKED] is the product's (DECISIONS.md, 2026-11-24);
+     * [KeyboardPlacement.BELOW_FIELD] exists only so the alternative can be measured beside it (RC 1 Part 2, C1,
+     * `KeyboardPlacementTest`): no setting or input reaches it, and nothing keeps it.
+     */
+    internal var keyboardPlacement by mutableStateOf(KeyboardPlacement.DOCKED)
+
+    /** The Reflux keyboard's top edge in the window (root px) while it is shown, for what must stay above it (B2-014). */
+    internal var keyboardTop: Float? by mutableStateOf(null)
+
     /** Which of the keyboard's presentations is shown, decided with hysteresis while it is open (F-P4, §7). */
     private var keyboardArbiter: dev.reflux.core.input.KeyboardModeArbiter? = null
 

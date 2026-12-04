@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
@@ -219,6 +220,45 @@ class TypingWalkTest {
                     }
                 }
                 await("Sam open by $input") { app.activeProfile?.name == "Sam" && app.profileGate == null }
+            }
+        }
+    }
+
+    /**
+     * B2-014: wherever the pad is docked, the gate's own field and its buttons are above it, in sight, and the pad does not
+     * draw the field again. On a television's 960 × 540 the pad was taller than the room under the field, so it covered
+     * the field and repeated it (RC 1 Part 2, C2).
+     */
+    @Test
+    fun theGateKeepsItsFieldAboveThePadOnEveryScreen() {
+        for ((name, size, television) in listOf(Triple("television", 960 to 540, true), Triple("desk", 1440 to 900, false), Triple("phone", 412 to 915, false))) {
+            val world = populated()
+            val platform = FakePlatform(television = television)
+            val sam = world.library.createProfile("Sam")
+            world.library.setPin(sam, "2580", platform.pinKey!!)
+            screen(world, platform, width = size.first, height = size.second) { app ->
+                awaitText("Recently Added")
+                await("the profiles") { app.profiles.size == 2 }
+                runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Sam" }) }
+                awaitText("Enter this profile's PIN.")
+                press(app, GamepadButton.DPAD_DOWN)
+                await("the field") { app.textInputActive }
+                press(app, GamepadButton.FACE_SOUTH)
+                await("the pad") { app.keyboard?.kind == InputKind.PIN }
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                val top = onNode(androidx.compose.ui.test.SemanticsMatcher("the pad") { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.PaneTitle)?.startsWith("Keyboard") == true }).fetchSemanticsNode().boundsInRoot.top
+                val field = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+                assertTrue(field.top >= 0f && field.bottom <= top, "$name: the gate's field is above the pad: $field, the pad at $top")
+                for (button in listOf("Someone else", "Forgot PIN")) {
+                    onAllNodesWithText(button).fetchSemanticsNodes().forEach { assertTrue(it.boundsInRoot.bottom <= top, "$name: $button is above the pad: ${it.boundsInRoot}") }
+                }
+                val repeated = onAllNodes(androidx.compose.ui.test.SemanticsMatcher("the field again") { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith("keyboard-text:") == true }).fetchSemanticsNodes()
+                assertTrue(repeated.none { it.boundsInRoot.height > 2f }, "$name: the pad does not show the field a second time: ${repeated.map { it.boundsInRoot }}")
+                save("pin-gate-$name")
+                // And it still takes the PIN.
+                for (c in "2580") choose(app, letter(c))
+                await("Sam open on the $name") { app.activeProfile?.name == "Sam" && app.profileGate == null }
             }
         }
     }

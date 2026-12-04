@@ -317,12 +317,21 @@ internal fun ClosesOnBack(app: AppState, close: () -> Unit) {
 @Composable
 internal fun ProfileGateOverlay(app: AppState, gate: ProfileGate) {
     val layout = LocalLayout.current
-    Box(
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier.fillMaxSize().background(RefluxColors.background).absorbsPointer().pane(if (gate is ProfileGate.Unlock) "Enter PIN" else "Who's watching"),
         contentAlignment = Alignment.Center,
     ) {
+        // The PIN pad is docked at the foot, over the gate (B2-014): the gate keeps to the room above it, and shows its
+        // field and what follows it there, so the field is in sight and the pad never repeats it, on a television too.
+        val padTop = app.keyboardTop.takeIf { app.keyboard?.kind == InputKind.PIN && app.keyboardPlacement == dev.reflux.ui.state.KeyboardPlacement.DOCKED }
+        val underPad = padTop?.let { with(density) { (constraints.maxHeight - it).coerceAtLeast(0f).toDp() } } ?: 0.dp
+        val scroll = rememberScrollState()
+        if (underPad > 0.dp) {
+            LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
+        }
         Column(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 32.dp),
+            Modifier.padding(bottom = underPad).widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
