@@ -57,7 +57,7 @@ internal class WindowsGamepads : GamepadReader {
         return synchronized(vibration) { api.XInputSetState(slot, vibration) == 0 }
     }
 
-    private class Joystick(val id: Int, val family: ControllerFamily, val hasHat: Boolean, val xMin: Int, val xMax: Int, val yMin: Int, val yMax: Int, val zMin: Int, val zMax: Int)
+    private class Joystick(val id: Int, val family: ControllerFamily, val layout: NumberedButtons.Layout, val hasHat: Boolean, val xMin: Int, val xMax: Int, val yMin: Int, val yMax: Int, val zMin: Int, val zMax: Int)
 
     override fun poll(): List<GamepadState> {
         val now = System.nanoTime() / 1_000_000
@@ -109,7 +109,8 @@ internal class WindowsGamepads : GamepadReader {
             if (!Joysticks.isGameController(buttons = caps.getInt(92), axes = caps.getInt(136))) return@mapNotNull null
             val hasHat = caps.getInt(128) and Joysticks.CAPS_HAS_POV != 0
             // The right stick's horizontal axis is the joystick API's Z on PlayStation and most HID pads (B-029).
-            Joystick(id, ControllerFamilies.of(vendor, caps.getWideString(4)), hasHat, caps.getInt(68), caps.getInt(72), caps.getInt(76), caps.getInt(80), caps.getInt(84), caps.getInt(88))
+            val family = ControllerFamilies.of(vendor, caps.getWideString(4))
+            Joystick(id, family, NumberedButtons.layoutOf(vendor, family), hasHat, caps.getInt(68), caps.getInt(72), caps.getInt(76), caps.getInt(80), caps.getInt(84), caps.getInt(88))
         }
     }
 
@@ -124,7 +125,7 @@ internal class WindowsGamepads : GamepadReader {
             return null
         }
         return Joysticks.decode(
-            joystick.id, joystick.family,
+            joystick.id, joystick.family, joystick.layout,
             buttons = info.getInt(32), pov = info.getInt(40).takeIf { joystick.hasHat },
             x = Joysticks.normalize(info.getInt(8), joystick.xMin, joystick.xMax),
             y = Joysticks.normalize(info.getInt(12), joystick.yMin, joystick.yMax),
@@ -241,8 +242,11 @@ internal interface Joysticks : Library {
          * `JOYINFOEX` as a [GamepadState]. The hat reports its angle in hundredths of a degree, clockwise from
          * up; [pov] is null for a device without a hat, whose reading of 0 would otherwise mean "up".
          */
-        fun decode(id: Int, family: ControllerFamily, buttons: Int, pov: Int?, x: Float, y: Float, rightX: Float = 0f): GamepadState {
-            val pressed = NumberedButtons.fromMask(buttons, family).toMutableSet()
+        fun decode(id: Int, family: ControllerFamily, buttons: Int, pov: Int?, x: Float, y: Float, rightX: Float = 0f): GamepadState =
+            decode(id, family, NumberedButtons.layoutOf(0, family), buttons, pov, x, y, rightX)
+
+        fun decode(id: Int, family: ControllerFamily, layout: NumberedButtons.Layout, buttons: Int, pov: Int?, x: Float, y: Float, rightX: Float = 0f): GamepadState {
+            val pressed = NumberedButtons.fromMask(buttons, layout).toMutableSet()
             val angle = pov?.and(0xFFFF) ?: POV_CENTERED
             if (angle != POV_CENTERED) {
                 if (angle >= 29250 || angle <= 6750) pressed += GamepadButton.DPAD_UP

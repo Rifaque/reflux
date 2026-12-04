@@ -135,15 +135,19 @@ internal class JoystickState(private val id: String, private val layout: Joystic
  * @param absolutes axis codes by axis number.
  */
 internal class JoystickLayout(val family: ControllerFamily, private val keys: List<Int>, private val absolutes: List<Int>) {
+    /** Whether this device's driver names its face buttons by position (hid-playstation, hid-sony, hid-nintendo). */
+    private val positional = family == ControllerFamily.PLAYSTATION || family == ControllerFamily.NINTENDO
+
     fun button(number: Int): GamepadButton? {
         val code = keys.getOrNull(number) ?: return null
         return when (code) {
             BTN_SOUTH -> GamepadButton.FACE_SOUTH
             BTN_EAST -> GamepadButton.FACE_EAST
-            // The Xbox driver reports its X and Y buttons under the names BTN_X and BTN_Y, which are the
-            // codes of the north and west positions; on the controller they are west and north.
-            BTN_NORTH -> if (family == ControllerFamily.XBOX) GamepadButton.FACE_WEST else GamepadButton.FACE_NORTH
-            BTN_WEST -> if (family == ControllerFamily.XBOX) GamepadButton.FACE_NORTH else GamepadButton.FACE_WEST
+            // Only the PlayStation and Nintendo drivers report BTN_NORTH and BTN_WEST by position. The Xbox driver (xpad, used by
+            // every XInput pad, 8BitDo's included) and the generic HID driver report the X and Y buttons as BTN_X and BTN_Y,
+            // the same codes, on the west and north buttons; SDL reads them so too. Read positionally, X and Y swapped (B-127).
+            BTN_NORTH -> if (positional) GamepadButton.FACE_NORTH else GamepadButton.FACE_WEST
+            BTN_WEST -> if (positional) GamepadButton.FACE_WEST else GamepadButton.FACE_NORTH
             BTN_TL -> GamepadButton.SHOULDER_LEFT
             BTN_TR -> GamepadButton.SHOULDER_RIGHT
             BTN_TL2 -> GamepadButton.TRIGGER_LEFT

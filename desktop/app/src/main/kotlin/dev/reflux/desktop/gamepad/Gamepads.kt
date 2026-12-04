@@ -36,7 +36,13 @@ internal interface GamepadReader : AutoCloseable {
     override fun close() {}
 }
 
-/** Controller families by USB vendor, with the product name as a fallback for adapters and clones. */
+/**
+ * Controller families by USB vendor, with the product name as a fallback for adapters and clones.
+ *
+ * The name is a fallback only where it identifies the family by itself. "Wireless Controller" is Sony's own product string
+ * for the DualShock 4 and DualSense, which clones copy verbatim; inside a longer name it says nothing about the layout:
+ * 8BitDo's pads call themselves "8BitDo Ultimate Wireless Controller" and are Xbox-labelled (B-127).
+ */
 internal object ControllerFamilies {
     const val SONY = 0x054C
     const val MICROSOFT = 0x045E
@@ -46,13 +52,14 @@ internal object ControllerFamilies {
         vendorId == SONY -> ControllerFamily.PLAYSTATION
         vendorId == MICROSOFT -> ControllerFamily.XBOX
         vendorId == NINTENDO -> ControllerFamily.NINTENDO
-        NAMES_PLAYSTATION.containsMatchIn(name) -> ControllerFamily.PLAYSTATION
+        NAMES_PLAYSTATION.containsMatchIn(name) || SONY_PRODUCT_STRING.matches(name.trim()) -> ControllerFamily.PLAYSTATION
         NAMES_XBOX.containsMatchIn(name) -> ControllerFamily.XBOX
         NAMES_NINTENDO.containsMatchIn(name) -> ControllerFamily.NINTENDO
         else -> ControllerFamily.GENERIC
     }
 
-    private val NAMES_PLAYSTATION = Regex("""dualsense|dualshock|playstation|\bps[345]\b|wireless controller""", RegexOption.IGNORE_CASE)
+    private val NAMES_PLAYSTATION = Regex("""dualsense|dualshock|playstation|\bps[345]\b""", RegexOption.IGNORE_CASE)
+    private val SONY_PRODUCT_STRING = Regex("""(sony(\s+(interactive|computer)\s+entertainment)?\s+)?wireless controller""", RegexOption.IGNORE_CASE)
     private val NAMES_XBOX = Regex("""x-?box|xinput""", RegexOption.IGNORE_CASE)
     private val NAMES_NINTENDO = Regex("""nintendo|switch|joy-?con""", RegexOption.IGNORE_CASE)
 }
@@ -61,22 +68,52 @@ internal object ControllerFamilies {
  * Button positions by button number for controllers that report plain numbered buttons (HID game
  * controllers without a vendor driver). PlayStation controllers and most generic pads number them west,
  * south, east, north; Nintendo's start at south.
+ *
+ * 8BitDo's pads in their DInput mode number them in the HID gamepad order instead (A, B, C, X, Y, Z, L, R, L2, R2, Select,
+ * Start, Home, L3, R3; 8BitDo's manuals, and SDL's controller database), with C and Z unused. That is a button layout keyed by
+ * the vendor, not a family: the glyphs stay generic (Xbox letters), and each lettered button acts as its letter (B-127).
  */
 internal object NumberedButtons {
+    /** How a controller numbers its buttons. */
+    enum class Layout { STANDARD, NINTENDO, GAMEPAD_ORDER }
+
+    const val EIGHTBITDO = 0x2DC8
+
     private val shared = listOf(
         GamepadButton.SHOULDER_LEFT, GamepadButton.SHOULDER_RIGHT, GamepadButton.TRIGGER_LEFT, GamepadButton.TRIGGER_RIGHT,
         GamepadButton.SELECT, GamepadButton.START, GamepadButton.STICK_LEFT, GamepadButton.STICK_RIGHT, GamepadButton.HOME,
     )
     private val standard = listOf(GamepadButton.FACE_WEST, GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, GamepadButton.FACE_NORTH) + shared
     private val nintendo = listOf(GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, GamepadButton.FACE_WEST, GamepadButton.FACE_NORTH) + shared
+    private val gamepadOrder = listOf(
+        GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, null, GamepadButton.FACE_WEST, GamepadButton.FACE_NORTH, null,
+        GamepadButton.SHOULDER_LEFT, GamepadButton.SHOULDER_RIGHT, GamepadButton.TRIGGER_LEFT, GamepadButton.TRIGGER_RIGHT,
+        GamepadButton.SELECT, GamepadButton.START, GamepadButton.HOME, GamepadButton.STICK_LEFT, GamepadButton.STICK_RIGHT,
+    )
+
+    /** The numbering of a controller from [vendorId] that Reflux reads as [family]. */
+    fun layoutOf(vendorId: Int, family: ControllerFamily): Layout = when {
+        family == ControllerFamily.NINTENDO -> Layout.NINTENDO
+        vendorId == EIGHTBITDO && family == ControllerFamily.GENERIC -> Layout.GAMEPAD_ORDER
+        else -> Layout.STANDARD
+    }
 
     /** The position of button [index] (0-based) on a controller of [family], or null for buttons Reflux has no use for. */
     fun position(index: Int, family: ControllerFamily): GamepadButton? =
-        (if (family == ControllerFamily.NINTENDO) nintendo else standard).getOrNull(index)
+        position(index, if (family == ControllerFamily.NINTENDO) Layout.NINTENDO else Layout.STANDARD)
+
+    fun position(index: Int, layout: Layout): GamepadButton? = when (layout) {
+        Layout.STANDARD -> standard.getOrNull(index)
+        Layout.NINTENDO -> nintendo.getOrNull(index)
+        Layout.GAMEPAD_ORDER -> gamepadOrder.getOrNull(index)
+    }
 
     /** The buttons set in a bit mask whose bit 0 is button 1. */
     fun fromMask(mask: Int, family: ControllerFamily): Set<GamepadButton> =
-        (0 until Int.SIZE_BITS).filter { mask and (1 shl it) != 0 }.mapNotNullTo(mutableSetOf()) { position(it, family) }
+        fromMask(mask, if (family == ControllerFamily.NINTENDO) Layout.NINTENDO else Layout.STANDARD)
+
+    fun fromMask(mask: Int, layout: Layout): Set<GamepadButton> =
+        (0 until Int.SIZE_BITS).filter { mask and (1 shl it) != 0 }.mapNotNullTo(mutableSetOf()) { position(it, layout) }
 }
 
 /**
