@@ -623,6 +623,6 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
  * happens, why, and how to change it.
  */
 internal const val SESSION_ONLY_NOTE =
-    "This computer has no secure place to keep sign-ins (no keyring answers), so Reflux keeps this one only until it closes, and " +
-        "doesn't save your password or the server's permission. To stay signed in, install and unlock a keyring such as GNOME " +
-        "Keyring or KWallet, then restart Reflux."
+    "Reflux can't reach a secure place to keep sign-ins on this computer, so it keeps this one only until it closes, and " +
+        "doesn't save your password or the server's permission. To stay signed in, install secret-tool (on Ubuntu and Debian, " +
+        "the libsecret-tools package) and have a keyring such as GNOME Keyring or KWallet running and unlocked, then restart Reflux."

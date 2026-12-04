@@ -178,6 +178,28 @@ class CredentialStorageTest {
     }
 
     @Test
+    fun theDiagnosticsSayWhetherSecretToolOrTheKeyringIsMissing() {
+        // Ubuntu's desktop runs GNOME Keyring without installing secret-tool (found in the QA VM, 2026-12-04): what to install
+        // differs, so the log says which.
+        val withoutTool = mutableListOf<String>()
+        assertTrue(DesktopSecrets.seal(data, os = "Linux", report = { withoutTool += it }, secretService = { false }, secretTool = { false }) is SessionSeal)
+        assertTrue(withoutTool.single().contains("libsecret-tools"), "$withoutTool")
+        val withoutKeyring = mutableListOf<String>()
+        assertTrue(DesktopSecrets.seal(data, os = "Linux", report = { withoutKeyring += it }, secretService = { false }, secretTool = { true }) is SessionSeal)
+        assertTrue(withoutKeyring.single().contains("no Secret Service"), "$withoutKeyring")
+        assertFalse(withoutKeyring.single().contains("libsecret-tools"))
+    }
+
+    @Test
+    fun aMissingSecretToolIsToldApartFromOneThatRuns() {
+        val missing = SecretServiceStore { _, _ -> throw java.io.IOException("Cannot run program \"secret-tool\"") }
+        assertFalse(missing.installed())
+        assertFalse(missing.available())
+        val present = SecretServiceStore { _, _ -> CommandRunner.Result(2, "", "usage: secret-tool ...") }
+        assertTrue(present.installed())
+    }
+
+    @Test
     fun withoutASecretServiceAConnectionStoredByAnEarlierVersionIsLeftAsItWasAndWorks() {
         plaintextLibrary()
         val before = Files.readAllBytes(data.resolve("library.db"))
