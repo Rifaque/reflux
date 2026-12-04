@@ -162,6 +162,7 @@ import dev.reflux.ui.components.selectionMark
 import dev.reflux.ui.components.selectionPlace
 import dev.reflux.library.Profile
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.focus.FocusRequester
@@ -918,6 +919,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         // window, clear of the system's bars, rising as a sheet does.
         var typing by remember { mutableStateOf(app.keyboard) }
         app.keyboard?.let { typing = it }
+        LaunchedEffect(app.keyboard == null) { if (app.keyboard == null) app.keyboardTop = null }
         AnimatedVisibility(
             app.keyboard != null,
             Modifier.align(Alignment.BottomCenter),
@@ -929,7 +931,25 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 // measured, it does (the cautious way); a field above the panel's top, wholly in the window, is in sight.
                 var panelTop by remember(session) { mutableStateOf<Float?>(null) }
                 val fieldShown = session.request.bounds()?.let { field -> panelTop?.let { top -> field.top >= 0f && field.bottom <= top } } == true
-                Box(Modifier.fillMaxWidth().padding(start = bars.start + 12.dp, end = bars.end + 12.dp, bottom = bars.bottom + 12.dp), contentAlignment = Alignment.BottomCenter) {
+                // The C1 prototype (KeyboardPlacement.BELOW_FIELD, tests only): the panel's top just under the field, moved up
+                // only as far as it must to stay in the window, which is where it covers the field.
+                val below = app.keyboardPlacement == dev.reflux.ui.state.KeyboardPlacement.BELOW_FIELD
+                val fieldBottom = if (below) session.request.bounds()?.bottom else null
+                val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
+                Box(
+                    Modifier.fillMaxWidth().padding(start = bars.start + 12.dp, end = bars.end + 12.dp, bottom = bars.bottom + 12.dp)
+                        .then(
+                            if (fieldBottom == null) Modifier
+                            // As tall as the room above the window's foot, so its top is the window's: the panel goes at the field.
+                            else Modifier.layout { measurable, constraints ->
+                                val panel = measurable.measure(constraints.copy(minHeight = 0))
+                                val room = constraints.maxHeight
+                                val top = minOf(fieldBottom.toInt() + gap, room - panel.height).coerceAtLeast(0)
+                                layout(panel.width, room) { panel.place(0, top) }
+                            },
+                        ),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
                     // Title completions as the query changes (D2), on Search's own typing pause; never taking focus.
                     if (session.kind == dev.reflux.ui.state.InputKind.SEARCH) {
                         LaunchedEffect(session, session.text, session.mode) {
@@ -945,7 +965,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                         onPointerTravel = app::keyboardPointerTravel,
                         onPanelClick = app::keyboardClicked,
                         fieldShown = fieldShown,
-                        panelTop = { panelTop = it },
+                        panelTop = { panelTop = it; app.keyboardTop = it },
                     )
                 }
             }

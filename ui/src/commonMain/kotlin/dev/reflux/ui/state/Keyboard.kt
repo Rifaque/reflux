@@ -27,6 +27,9 @@ class KeyboardRequest(
     val bounds: () -> androidx.compose.ui.geometry.Rect? = { null },
 )
 
+/** Where the Reflux keyboard is drawn: docked at the window's foot (the product's), or the C1 prototype under its field. */
+enum class KeyboardPlacement { DOCKED, BELOW_FIELD }
+
 /**
  * One key of the Reflux keyboard, by what it is (F-P4's stable key identity): the same key in the controller's grid and
  * on the desk keyboard is one key, wherever each layout puts it ([KeyboardLayouts]).
