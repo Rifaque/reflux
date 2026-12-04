@@ -76,6 +76,13 @@ interface ConfigSeal {
     /** Lets go of whatever was kept for [id], when the source is removed. */
     fun forget(id: SourceId) {}
 
+    /**
+     * Whether what is sealed is still there after Reflux restarts. False where the platform has no secure store and new
+     * connections are kept for the session only (A-09: a Linux desktop without a Secret Service): a sign-in then lasts
+     * until Reflux closes, and the connect screen says so.
+     */
+    val keepsAcrossRestarts: Boolean get() = true
+
     /** Stored as it is; used where the platform has nothing better (see docs/release/RELEASE.md). */
     object None : ConfigSeal {
         override fun seal(id: SourceId, config: String) = config
@@ -110,6 +117,9 @@ class SourceConnections(
     private val signOutWithinMs: Long = SIGN_OUT_WITHIN_MS,
 ) {
     private val signOuts = CoroutineScope(SupervisorJob() + signOutContext)
+
+    /** Whether a sign-in made now is kept when Reflux restarts ([ConfigSeal.keepsAcrossRestarts]). */
+    val keepsSignIns: Boolean get() = seal.keepsAcrossRestarts
 
     /** The kinds of thing that can be connected here, in the order they are offered. */
     val kinds: List<ConnectionKind> get() = ConnectionKind.entries.filter { kind -> connectors.any { it.kind == kind } }

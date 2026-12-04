@@ -51,6 +51,7 @@ import dev.reflux.core.source.SectionKind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.heightIn
@@ -586,6 +587,17 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                 )
             }
         }
+        if (!connections.keepsSignIns) {
+            item(key = "session-only") {
+                // A-09: said before anything is typed, so that nobody is surprised to sign in again after a restart.
+                Text(
+                    SESSION_ONLY_NOTE,
+                    Modifier.semantics { testTag = "session-only" },
+                    style = LocalTypography.current.caption,
+                    color = RefluxColors.contentSecondary,
+                )
+            }
+        }
         item(key = "problem") {
             // What went wrong is said when it happens, not only where someone is looking.
             Box(Modifier.fillMaxWidth().announces(setup.problem)) {
@@ -605,3 +617,12 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
         }
     }
 }
+
+/**
+ * Where this device has no secure place for sign-ins (A-09: a Linux desktop without a Secret Service). Plain words: what
+ * happens, why, and how to change it.
+ */
+internal const val SESSION_ONLY_NOTE =
+    "This computer has no secure place to keep sign-ins (no keyring answers), so Reflux keeps this one only until it closes, and " +
+        "doesn't save your password or the server's permission. To stay signed in, install and unlock a keyring such as GNOME " +
+        "Keyring or KWallet, then restart Reflux."

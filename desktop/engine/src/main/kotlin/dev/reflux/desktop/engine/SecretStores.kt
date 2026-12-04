@@ -44,18 +44,60 @@ class KeychainSeal(private val store: SecretStore, dataDirectory: Path) : Config
     }
 
     override fun open(id: SourceId, stored: String): String {
+        // Kept for a session without a store (A-09): that session is over, and its connection with it.
+        if (SessionSeal.isReference(stored)) return ""
         if (!sealed(stored)) return stored
         // An entry the store no longer has opens as nothing: the source shows as not connected until the
         // user signs in again. Nothing else about it is lost.
         return runCatching { store.read(name(id)) }.getOrNull().orEmpty()
     }
 
-    override fun sealed(stored: String): Boolean = stored.startsWith(PREFIX)
+    // A session's reference is not a secret to move into the store: there is nothing behind it any more.
+    override fun sealed(stored: String): Boolean = stored.startsWith(PREFIX) || SessionSeal.isReference(stored)
 
     override fun forget(id: SourceId) = store.delete(name(id))
 
     private companion object {
         const val PREFIX = "keychain:v1:"
+    }
+}
+
+/**
+ * Connections kept for this session only, in memory (A-09; DECISIONS.md, 2026-12-04): what a Linux desktop without a Secret
+ * Service uses instead of writing new tokens and passwords into the library database as they are. The database keeps only a
+ * reference (`session:v1:<source id>`); when Reflux closes the connection is gone, and the source asks to be signed in to
+ * again, as one whose keyring entry was removed does.
+ *
+ * Nothing already stored is touched. A connection an earlier version wrote into the database as it is stays there and keeps
+ * working ([sealed] is true for it, so nothing moves it, rewrites it or deletes it); signing in to that source again replaces
+ * it with a reference, as any new sign-in does. Once a Secret Service answers at start, [KeychainSeal] is used again, and
+ * moves such a connection into it as it always has.
+ *
+ * Not a cipher with its key beside the database: that would only look like protection.
+ */
+class SessionSeal : ConfigSeal {
+    private val held = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    override fun seal(id: SourceId, config: String): String {
+        held[id.value] = config
+        return PREFIX + id.value
+    }
+
+    override fun open(id: SourceId, stored: String): String =
+        if (isReference(stored)) held[stored.removePrefix(PREFIX)].orEmpty() else stored
+
+    override fun sealed(stored: String): Boolean = true
+
+    override fun forget(id: SourceId) {
+        held.remove(id.value)
+    }
+
+    override val keepsAcrossRestarts: Boolean get() = false
+
+    companion object {
+        private const val PREFIX = "session:v1:"
+
+        fun isReference(stored: String): Boolean = stored.startsWith(PREFIX)
     }
 }
 
@@ -205,12 +247,28 @@ object ProcessRunner : CommandRunner {
 
 /** The seal this desktop offers, and what it is, for the diagnostics. */
 object DesktopSecrets {
-    fun seal(dataDirectory: Path, os: String = System.getProperty("os.name"), report: (String) -> Unit = {}): ConfigSeal = when {
+    fun seal(
+        dataDirectory: Path,
+        os: String = System.getProperty("os.name"),
+        report: (String) -> Unit = {},
+        secretService: () -> Boolean = { SecretServiceStore().available() },
+    ): ConfigSeal = when {
         os.startsWith("Windows") -> KeychainSeal(WindowsCredentials(), dataDirectory)
-        os.startsWith("Linux") && SecretServiceStore().available() -> KeychainSeal(SecretServiceStore(), dataDirectory)
+        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(), dataDirectory)
+        os.startsWith("Linux") -> {
+            // A-09: no new token or password is written into the database as it is.
+            report("No Secret Service answers in this session: new source sign-ins are kept until Reflux closes, not stored; connections stored by an earlier version are left as they are")
+            SessionSeal()
+        }
         else -> {
             report("No system credential store is available; source connections are kept in the library database as they are")
             ConfigSeal.None
         }
     }
+
+    /**
+     * What the profile PIN key is kept with. Not a session's seal: a key lost at every restart would stop every PIN matching. Where
+     * there is no store, the key stays as before, and the PIN locks the interface only (PRIVACY.md).
+     */
+    fun forPinKey(connections: ConfigSeal): ConfigSeal = if (connections is SessionSeal) ConfigSeal.None else connections
 }
