@@ -152,15 +152,8 @@ internal fun ProfilesScreen(app: AppState) {
                 Button("Add a profile", { adding = true }, Modifier.padding(top = 4.dp).returnsFocus(addReturn), icon = Icon.PLUS, style = ButtonStyle.QUIET)
             }
         }
-        // The open profile's own settings: here, their one home, and nowhere else (RC 1 Part 2, A).
-        profileSettings(app, settings)
-        if (app.profiles.size > 1) {
-            item(key = "delete-note") {
-                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-            }
-        }
-        // A phone's utility area is this one entry: the rest of it is reached from here, and Back comes back here
-        // (docs/product/NAVIGATION.md, section 2).
+        // A phone's utility area is this one entry: the rest of it is reached from here, before the profile's own settings
+        // so that it is in sight, and Back comes back here (docs/product/NAVIGATION.md, section 2).
         if (phone) {
             item(key = "utility") { Section("More") }
             if (Destination.Downloads in app.utilityDestinations) {
@@ -168,6 +161,13 @@ internal fun ProfilesScreen(app: AppState) {
             }
             item(key = "sources") { UtilityLink(app, Destination.Sources, Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") }
             item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", "This device: online lookups, sounds, haptics, appearance, and About Reflux.") }
+        }
+        // The open profile's own settings: here, their one home, and nowhere else (RC 1 Part 2, A).
+        profileSettings(app, settings)
+        if (app.profiles.size > 1) {
+            item(key = "delete-note") {
+                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+            }
         }
     }
 }
