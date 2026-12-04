@@ -63,9 +63,14 @@ class ControllerGlyphTest {
                 val inner = diameter / 2f * 0.7f
                 var top = Int.MAX_VALUE; var bottom = -1; var left = Int.MAX_VALUE; var right = -1
                 for (y in bounds.top.toInt() until bounds.bottom.toInt()) for (x in bounds.left.toInt() until bounds.right.toInt()) {
-                    if (abs(x + 0.5f - cx) > inner || abs(y + 0.5f - cy) > inner) continue
+                    // A disc, not a square: a square's corners reach the circle's own outline.
+                    val ox = x + 0.5f - cx; val oy = y + 0.5f - cy
+                    if (ox * ox + oy * oy > inner * inner) continue
                     val c = pixels[x, y]
-                    if ((c.red + c.green + c.blue) / 3f < 0.7f) continue
+                    // Visible ink, anti-aliased edges included: a stricter cut sees only fragments of a 9 sp letter at
+                    // density 1 (Liberation Sans on Linux CI measured 2 to 3 of its rows), so its centre and height
+                    // would be those of a fragment, not of the letter a person sees.
+                    if ((c.red + c.green + c.blue) / 3f < 0.35f) continue
                     top = minOf(top, y); bottom = maxOf(bottom, y); left = minOf(left, x); right = maxOf(right, x)
                 }
                 check(bottom >= 0) { "no mark drawn for $family $button" }
