@@ -199,8 +199,74 @@ class GamepadTest {
         assertEquals(ControllerFamily.XBOX, ControllerFamilies.of(0x045E))
         assertEquals(ControllerFamily.NINTENDO, ControllerFamilies.of(0x057E))
         assertEquals(ControllerFamily.XBOX, ControllerFamilies.of(0x24C6, "PowerA Xbox One Controller"))
-        assertEquals(ControllerFamily.PLAYSTATION, ControllerFamilies.of(0x0F0D, "HORI Wireless Controller"))
+        assertEquals(ControllerFamily.PLAYSTATION, ControllerFamilies.of(0x0F0D, "Wireless Controller"), "a clone that copies Sony's product string")
+        assertEquals(ControllerFamily.PLAYSTATION, ControllerFamilies.of(0, "Sony Interactive Entertainment Wireless Controller"))
+        assertEquals(ControllerFamily.PLAYSTATION, ControllerFamilies.of(0x0F0D, "HORI DualShock 4 Compatible Pad"))
         assertEquals(ControllerFamily.GENERIC, ControllerFamilies.of(0x046D, "Logitech Dual Action"))
+    }
+
+    /** 8BitDo's USB vendor. */
+    private val EIGHTBITDO = 0x2DC8
+
+    // B-127: an 8BitDo pad was shown with PlayStation shapes, and its X and Y did each other's actions.
+
+    @Test
+    fun aThirdPartyWirelessControllerIsNotAPlayStationController() {
+        // The names 8BitDo's pads report, in their XInput (xpad) and DInput (HID) modes.
+        for (name in listOf("8BitDo Ultimate Wireless Controller", "8BitDo Ultimate 2 Wireless Controller", "8BitDo Pro 2 Wired Controller", "8BitDo Ultimate Wired Controller")) {
+            assertEquals(ControllerFamily.GENERIC, ControllerFamilies.of(EIGHTBITDO, name), name)
+            assertEquals(ControllerFamily.GENERIC, ControllerFamilies.of(0, name), "$name, its vendor hidden by an adapter")
+        }
+        assertEquals(ControllerFamily.XBOX, ControllerFamilies.of(EIGHTBITDO, "8BitDo Xbox Wired Controller"))
+    }
+
+    @Test
+    fun anXInputPadOnLinuxThatIsNotMicrosoftsKeepsXWestAndYNorth() {
+        // xpad's key bits are the same for every XInput pad; the family now comes from the name, and is generic.
+        val family = ControllerFamilies.of(EIGHTBITDO, "8BitDo Ultimate Wireless Controller")
+        val pad = layout(family, xboxKeys)
+        assertEquals(
+            listOf(GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, GamepadButton.FACE_WEST, GamepadButton.FACE_NORTH),
+            (0..3).map { pad.button(it) },
+            "A, B, X, Y where they are on the pad",
+        )
+        // The actions agree with the glyphs: X is the contextual action, Y the navigation, and both are labelled as letters.
+        assertEquals(dev.reflux.core.input.SemanticAction.CONTEXT, dev.reflux.core.input.InputMapping.map(pad.button(2)!!, family, dev.reflux.core.input.InputContext.BROWSE))
+        assertEquals(dev.reflux.core.input.SemanticAction.TOGGLE_NAVIGATION, dev.reflux.core.input.InputMapping.map(pad.button(3)!!, family, dev.reflux.core.input.InputContext.BROWSE))
+        assertEquals("X", dev.reflux.core.input.InputMapping.glyph(pad.button(2)!!, family))
+        assertEquals("Y", dev.reflux.core.input.InputMapping.glyph(pad.button(3)!!, family))
+    }
+
+    @Test
+    fun anEightBitDoPadInDInputModeOnLinuxActsByItsLetters() {
+        // hid-generic gives a HID gamepad's buttons 1 to 15 the codes BTN_A (0x130) to BTN_THUMBR (0x13E): A, B, C, X, Y, Z, ...
+        val keys = (0x130..0x13E).toSet()
+        val pad = JoystickLayout.of(ControllerFamilies.of(EIGHTBITDO, "8BitDo Ultimate Wireless Controller"), keys, setOf(0, 1, 2, 3, 4, 5, 0x10, 0x11))
+        assertEquals(GamepadButton.FACE_SOUTH, pad.button(0), "A")
+        assertEquals(GamepadButton.FACE_EAST, pad.button(1), "B")
+        assertEquals(GamepadButton.FACE_WEST, pad.button(3), "X")
+        assertEquals(GamepadButton.FACE_NORTH, pad.button(4), "Y")
+    }
+
+    @Test
+    fun anEightBitDoPadInDInputModeOnWindowsActsByItsLetters() {
+        val family = ControllerFamilies.of(NumberedButtons.EIGHTBITDO, "8BitDo Ultimate Wireless Controller")
+        val layout = NumberedButtons.layoutOf(NumberedButtons.EIGHTBITDO, family)
+        assertEquals(NumberedButtons.Layout.GAMEPAD_ORDER, layout)
+        fun press(button: Int) = Joysticks.decode(0, family, layout, 1 shl button, null, 0f, 0f).buttons
+        assertEquals(setOf(GamepadButton.FACE_SOUTH), press(0), "A")
+        assertEquals(setOf(GamepadButton.FACE_EAST), press(1), "B")
+        assertTrue(press(2).isEmpty(), "C, which the pad does not have")
+        assertEquals(setOf(GamepadButton.FACE_WEST), press(3), "X")
+        assertEquals(setOf(GamepadButton.FACE_NORTH), press(4), "Y")
+        assertEquals(setOf(GamepadButton.SHOULDER_LEFT), press(6))
+        assertEquals(setOf(GamepadButton.TRIGGER_RIGHT), press(9))
+        assertEquals(setOf(GamepadButton.START), press(11))
+        assertEquals(setOf(GamepadButton.STICK_RIGHT), press(14))
+        // Every other controller numbers its buttons as before.
+        assertEquals(NumberedButtons.Layout.STANDARD, NumberedButtons.layoutOf(0x054C, ControllerFamily.PLAYSTATION))
+        assertEquals(NumberedButtons.Layout.STANDARD, NumberedButtons.layoutOf(0x046D, ControllerFamily.GENERIC))
+        assertEquals(NumberedButtons.Layout.NINTENDO, NumberedButtons.layoutOf(0x057E, ControllerFamily.NINTENDO))
     }
 
     @Test
