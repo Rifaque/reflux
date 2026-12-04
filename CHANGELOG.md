@@ -4,6 +4,21 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ## Unreleased
 
+### Playback & Media
+
+- On Linux, a film started while the sound server (PipeWire or PulseAudio) is not running now plays without sound instead of not starting, and Reflux no longer takes the sound card for itself in that moment; sound returns with the next playback once the server is back.
+
+### Navigation & Controllers
+
+- 8BitDo and other controllers that call themselves a "Wireless Controller" are shown with Xbox letters, and their X and Y do what the letters say; PlayStation symbols are kept for PlayStation controllers.
+- Holding B to close the mini-player now fills a ring around its Close button, also while LT hides the hints; let go early and it stays open.
+- The mini-player's Play/Pause and Close show focus and the mouse with a slim outline that keeps to the button.
+- PlayStation symbols sit in the middle of their circles, in the hints and on the on-screen keyboard, and the keyboard's letters and symbols are sized to their keys.
+
+### Profiles & Privacy
+
+- On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
+
 ## 0.9.0-beta.3 — 2026-12-02
 
 ### Playback & Media

@@ -1,6 +1,6 @@
 # RC 1 (`0.9.0-rc.1`): the release candidate
 
-**Status: planned. Nothing here is implemented, built or scheduled.** Part 1 begins when the developer starts it; Part 2 follows. Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 not started. No RC build is made or published.** Part 2 follows. Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`, moved here with `git mv`; its earlier text is in Git history). Restructured 2026-12-04 into **two parts**, by the developer's decision ([DECISIONS.md, 2026-12-04](../../../decisions/DECISIONS.md#2026-12-04--rc-1-in-two-parts-v14-and-v15-themes-and-the-roadmap-under-docsroadmap)).
 

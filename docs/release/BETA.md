@@ -15,7 +15,7 @@ Written in Phase 4 (2026-11-21). It replaces [planning/BETA-2.md](../history/pha
 
 ## Known issues
 
-Every open issue and its state is the [tracker's current status](../BETA-BUG-TRACKER.md#current-status-2026-12-03); what testers are told is [BETA-NOTES.md](BETA-NOTES.md). The table of issues carried from Beta 2 into Beta 3, as it stood, is in [the Beta 2 record](../history/release/BETA-2-RELEASE.md#known-issues-carried-to-beta-3).
+Every open issue and its state is the [tracker's current status](../BETA-BUG-TRACKER.md#current-status-2026-12-04-after-rc-1-part-1); what testers are told is [BETA-NOTES.md](BETA-NOTES.md). The table of issues carried from Beta 2 into Beta 3, as it stood, is in [the Beta 2 record](../history/release/BETA-2-RELEASE.md#known-issues-carried-to-beta-3).
 
 ## Beta 2 records
 

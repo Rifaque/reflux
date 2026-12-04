@@ -1406,6 +1406,15 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **Windows, Android, and Linux with a Secret Service are unchanged.**
 - **Evidence and tests:** `CredentialStorageTest` (desktop engine); `SourcesUiTest` for the note; VERIFICATION.md, "RC 1 Part 1". V1.3's "Linux credentials without a Secret Service" (an encrypted local store after a security review) stays where it is: this decision is the safe behaviour until then, not that feature.
 
+## 2026-12-04 — RC 1 Part 1: how it is accepted (the Linux VM, automation) and the authority it runs under
+
+**Decided by the developer (2026-12-04)**, in the RC 1 Part 1 brief.
+
+- **Linux desktop acceptance takes place in the Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`: Ubuntu 26.04, GNOME on Wayland with Reflux through XWayland, VirtualBox 7.2 with 3D acceleration, libmpv 0.41). A pass there satisfies an issue's Linux acceptance and is recorded as **Verified (Linux VM)**, never as physical. Physical Linux testing is not required to close an issue. Automated Linux tests, containers, the desktop VM and physical Linux stay distinct kinds of evidence; a container alone never stands for a desktop. This replaces the earlier rule that Linux issues waited for a physical Linux desktop (CLAUDE.md, AGENTS.md and VERIFICATION.md now say the same). **V1.0's criteria are not changed**: criteria 7 and 12 stay as written (2026-12-04, release-gate decisions).
+- **Part 1 is accepted without manual testing.** Automated, simulated, fixture-based, emulator and VM evidence; physical devices only where attached and driven by automation. A behaviour that cannot be tested this way is recorded with its exact limitation, and the strongest evidence available, never as passed. Simulation is never said to prove a controller's firmware, a driver or a device's hardware.
+- **Authority.** The developer delegated Part 1's technical, implementation, prioritisation and disposition decisions to the work itself, within these limits: no release or publication, no store console change, no tag change or history rewrite, no deletion of evidence or IDs, no Part 2 scope (the `.deb`), no change to the version, and no change to a decision already recorded here (OD-3, B-061's option A, B2-015's need for a physical recording, V1.1's features B-027, B-038 and B-040, B-056's deferral).
+- **Acceptance is the developer's, per release.** Tracker entries whose only outstanding item was the developer's acceptance or look are not left open for it: Part 1 records their evidence as it stands, and the developer's acceptance of a release is the release's own step, not each issue's.
+
 ## 2026-12-04 — RC 1 release-gate decisions: B-061, Ubuntu, .rpm, G-WIN and physical hardware
 
 **Decided by the developer (2026-12-04)**, on the evidence and recommendations in [RC 1, "Release-gate decisions"](../roadmap/releases/rc-1/README.md#release-gate-decisions). This settles the five questions the entry below left open; that entry is not changed.
