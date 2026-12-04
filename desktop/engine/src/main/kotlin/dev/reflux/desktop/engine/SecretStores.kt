@@ -223,6 +223,12 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner) : Se
         runner.run(listOf("secret-tool", "clear") + attributes(name), null)
     }
 
+    /**
+     * Whether `secret-tool` can be started at all. Ubuntu's desktop runs GNOME Keyring but does not install `secret-tool`
+     * (the `libsecret-tools` package), so a keyring can be there and still unreachable (A-09).
+     */
+    fun installed(): Boolean = runCatching { runner.run(listOf("secret-tool"), null); true }.getOrDefault(false)
+
     /** Whether `secret-tool` is installed and a Secret Service answers it in this session. */
     fun available(): Boolean = runCatching {
         val probe = runner.run(listOf("secret-tool", "lookup") + attributes("reflux-probe"), null)
@@ -252,12 +258,15 @@ object DesktopSecrets {
         os: String = System.getProperty("os.name"),
         report: (String) -> Unit = {},
         secretService: () -> Boolean = { SecretServiceStore().available() },
+        secretTool: () -> Boolean = { SecretServiceStore().installed() },
     ): ConfigSeal = when {
         os.startsWith("Windows") -> KeychainSeal(WindowsCredentials(), dataDirectory)
         os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(), dataDirectory)
         os.startsWith("Linux") -> {
             // A-09: no new token or password is written into the database as it is.
-            report("No Secret Service answers in this session: new source sign-ins are kept until Reflux closes, not stored; connections stored by an earlier version are left as they are")
+            val why = if (secretTool()) "no Secret Service (a keyring such as GNOME Keyring or KWallet) answers in this session"
+            else "secret-tool, which Reflux reaches the keyring through, is not installed (on Debian and Ubuntu: the libsecret-tools package)"
+            report("Sign-ins cannot be kept securely: $why. New source sign-ins are kept until Reflux closes, not stored; connections stored by an earlier version are left as they are")
             SessionSeal()
         }
         else -> {
