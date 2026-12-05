@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-141** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-147** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-146 in the RC 1 completion work, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
 
 | Disposition | IDs |
 | --- | --- |
@@ -59,7 +59,8 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Fixed in RC 1 Part 1 | [B-108](#b-108), [B-131](#b-131) (Verified, Linux VM); [B-125](#b-125), [B-126](#b-126), [B-128](#b-128), [B-129](#b-129) (automated, measured); [B-127](#b-127) (automated, simulated); A-09 (Linux sign-ins without a keyring, [below](#a-01-to-a-12)) |
 | Fixed in RC 1 Part 2, Phase One | [B-132](#b-132) (automated, simulated controller), [B-133](#b-133) (automated), [B-134](#b-134) (automated, simulated controller); [B-135](#b-135) observed once (a test's timing under load), not reproduced |
 | Fixed in RC 1 Part 2, Phase Two | [B-136](#b-136) (automated, rendered, simulated controller and pointer), [B-137](#b-137) (automated, rendered) |
-| Open from RC 1 Part 2, Phase Two | [B-138](#b-138): Home's hero carousel slows focus's return to Home about threefold (a regression; `HomeEntryMatrixTest` fails on it) |
+| Fixed after RC 1 Part 2, Phase Two | [B-138](#b-138) (automated; hosted CI), [B-140](#b-140) (automated); [B-141](#b-141), [B-143](#b-143) (automated, measured: a long show's page, Home), [B-142](#b-142) (automated, reader fixtures; an 8BitDo on Linux, physical pending), [B-144](#b-144), [B-145](#b-145) (automated, rendered), [B-146](#b-146) (automated) |
+| Open from RC 1 Part 2, Phase Two | [B-139](#b-139): playback slowing and the sound running ahead, a tester's report; not reproduced (Windows physical, Ubuntu QA VM) |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
@@ -2800,6 +2801,10 @@ The existing `AdaptiveKeyboardTest`, `PointerKeyboardTest` and `KeyboardTest` pa
 - **Not applied in Steam:** Steam on this machine is the owner's, and adding a shortcut there changes their library. The owner's (or the cousin's) check.
 - **Not checked against a client:** Steam's slot sizes are from Valve's library-asset sizes and current community guides, not checked against a client here.
 - **Closure (2026-11-20):** accepted with Phase 3 by the owner (DECISIONS.md, "Phase 3 accepted and formally closed").
+- **RC 1 Part 2, P3 (2026-12-05), `0de03db`:** Reflux now adds itself. Settings has **Add Reflux to Steam** and **Remove Reflux from Steam** in a packaged Reflux on a computer with Steam (`SteamShortcuts`, `design/brand/steam/README.md`). For each Steam account it writes the non-Steam shortcut to `shortcuts.vdf` and places the five images in `grid/` under the shortcut's ID: the CRC-32 of the quoted target and the name, with the top bit set. Every other shortcut is kept byte for byte, including types Reflux does not write. The file is backed up beside itself and replaced whole. Nothing is changed while Steam runs, and a file Reflux cannot parse is refused without being rewritten. Removing takes out only Reflux's entry and images. Steam has no description field for a non-Steam game, so none is set.
+  - **Tests:** `SteamShortcutsTest` (9): format round trip, the ID, preservation, idempotent add keeping play time, removal, refusal while running, several accounts, no Steam, an unreadable file. `SteamSettingsTest` (2): the row, the refusal message, add and remove.
+  - **Checked read-only** against this machine's real `shortcuts.vdf` (one shortcut; parsed and written back identical; Steam not running).
+  - **Not done:** adding Reflux to a real Steam client and seeing the artwork there. Steam on this machine is the developer's own library, and a packaged build was not installed for it. **Steam-client verification pending.**
 
 <a id="b-071"></a>
 ### B-071: Hidden hints left a small dot where the bar was
@@ -3770,6 +3775,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix:** a suggestion is a film or a show, its own details page, and its entry already holds its overview: it is taken from there, and only something else (none today) reads its details page (`Models.kt`, `overview`). Checked against the old lookup on all 324 suggestions the test read: the same overview every time.
 - **Measured after:** 16 frames, medians 304.5 and 303 ms (two runs), against 15 frames and about 300 ms before the carousel. `HomeEntryMatrixTest`, `HomeChoicesTest`, `HomeFocusTest`, `AccessibilityTest`, `TelevisionTest` and `SmartLibraryTest`: 64 tests, all pass. The test's budget is unchanged.
 - **The crossfade:** fixed at the same time. Each layer now draws its own suggestion's picture, so the old one fades out under the new. `HomeChoicesTest.theHerosPictureFadesFromTheOldSuggestionToTheNew` fits the picture a quarter of the way through a step as a mix of the old and new ones: the old one's share is 0.71; **with the old crossfade put back it is 0.005 and the test fails**.
+- **The crossfade test, corrected (2026-12-06):** it failed in the full run on `6015e17`, and 3 times in 15 runs of its own, on its precondition ("the two suggestions' pictures differ"). The hero's order after the first suggestion is shuffled for each session (`AppState.homeSession`, a random seed), and the test world paints each backdrop in a hue from its address: Mad Max: Fury Road's is 294 and Heat's 286, and under the hero's tint the two pictures are alike within the test's threshold, so the run failed whenever Heat came next. The test now steps on until a suggestion's picture differs from the one before and measures the crossfade there; it fails if no step changes the picture. 20 runs pass (shares 0.70 to 0.72); with its first step forced to be skipped it measured at step 4 and passed. The fit and its 0.1 floor are unchanged; the old crossfade was not put back again to re-check the negative control.
 - **Hosted CI:** run 47510290742 on `4d32722` (the fix and the two commits after it): every job passed, every UI shard included.
 - **Status:** Fixed (automated, Windows 11; hosted CI, Windows and Ubuntu).
 
@@ -3798,6 +3804,79 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Tests:** `DownloadsUiTest.aPageThatCannotBeReadSaysSoAndTriesAgain`: storage that cannot be asked (a drive gone) gives the message and Try again; once storage answers, Try again shows the page. **With the old page the test fails**: the failure escaped the page's read unhandled (`IOException`) and nothing was drawn. The other seven `DownloadsUiTest` cases pass (Windows 11).
 - **Not shown:** which failure the developer met; the storage query is one path that produces it, not proven to be theirs.
 - **Status:** Fixed (automated, Windows 11). The redesign (M2) is not done.
+- **M2 (2026-12-05), `92b9582`:** the redesign is done. A show's episodes (two or more) are gathered under a heading with the show's poster, how many there are and their size; a film or a single episode stays on its own row; every button keeps the episode's full name. `DownloadsUiTest.aShowsEpisodesAreGatheredUnderTheShowAndAFilmStandsAlone`; the nine `DownloadsUiTest` cases pass (Windows 11).
+
+<a id="b-141"></a>
+### B-141: A long show's page read every episode's versions in full to know whether to offer Identify
+
+- **Category:** Performance · **Priority:** Medium · **Platforms:** all (shared `library` code)
+- **How found:** the RC 1 performance audit ([PERFORMANCE-AUDIT.md](roadmap/releases/rc-1/PERFORMANCE-AUDIT.md)), 2026-12-05. Measured on B-006's large library (1,000 films and 200 shows of 50 episodes: 11,000 files), the show page was the slowest screen to enter: about 1.45 s cold and 1.5 s warm, against about 0.46 s for Settings, a page with nothing to read.
+- **Cause:** measured: of the page's model build (`detailsModel`, a median of 592 ms on that library), `identificationStatus` took 300 ms. To know whether a show was weakly identified or corrected, it read each episode's versions one by one with their tracks and subtitles (`versions()`), and kept only each file's location and confidence.
+- **Fix:** (`21ff885`) one query for the whole work (`identifiedFilesOfShow`, `identifiedFilesOfItem`): the same files in the unified library, in the same order, with only those two fields. Nothing the page shows changed.
+- **Measured after (same machine, same library):** `identificationStatus` 15 ms (was 300); the show page's model build 287 ms (was 592), in one process. Paired runs (the fix reverted, then put back): the model 580 to 222 ms (with B-143's fix too), `identificationStatus` 359 to 12 ms, the page 832 / 767 to 633 / 545 ms cold / warm. On the busier first runs the page went from about 1.45 / 1.5 s to 0.65 / 0.6 s.
+- **Tests:** `IdentifyTest` (4), with a show's corrected state now checked for the identified folder and the untouched one; the 298 `library` tests pass. The measurement is `ScreenEntryPerformanceTest` (`-Preflux.perf=true`).
+- **Status:** Fixed (automated, measured; Windows 11, JVM harness).
+
+<a id="b-142"></a>
+### B-142: On Linux, an 8BitDo that reports numbered buttons was read with another layout than on Windows
+
+- **Category:** Bug (controller) · **Priority:** Medium · **Platforms:** Linux (the joystick reader)
+- **How found:** RC 1 Part 2, I3: a report that an 8BitDo works on Windows and misbehaves on Linux, traced through both readers.
+- **Cause:** Windows numbers an 8BitDo's DInput buttons in 8BitDo's gamepad order (A, B, C, X, Y, Z, …; `NumberedButtons.layoutOf`, B-127). On Linux, buttons the kernel reports with their own codes (xpad's `BTN_SOUTH` and the rest, or hid-generic's gamepad codes `0x130` onward) were already read by those codes, and B-127's tests cover both. But buttons reported only by number (`BTN_TRIGGER`, `0x120` onward: a HID joystick collection) were read with the standard numbering (west, south, east, north) whatever the vendor. So an 8BitDo reporting that way had its A on B, its B on X and its X and Y elsewhere, where Windows read the same pad by its letters.
+- **Fix:** (`6edb0f0`) the Linux layout is told the device's vendor (sysfs `id/vendor`, already read for its family) and numbers such buttons with the same `NumberedButtons.layoutOf` as Windows. It is a vendor layout that was already established, not a device-name rule. Every other pad keeps its numbering.
+- **Tests:** `GamepadTest.anEightBitDoPadThatOnlyNumbersItsButtonsOnLinuxActsAsItDoesOnWindows` (each of the 15 buttons as on Windows; another vendor's pad unchanged) and `GamepadTest.anEightBitDoPadOnLinuxIsReadFromItsSysfsDescriptionAndItsEvents` (sysfs description, then events: a tap between polls, a hold, a release).
+- **Not shown:** which mode and connection the reporter's pad used; this is the one difference between the two readers that the code shows, and it is not proven to be theirs. **Physical verification pending:** no 8BitDo and no physical Linux machine here.
+- **Status:** Fixed (automated, realistic reader fixtures). Physical verification pending.
+
+<a id="b-143"></a>
+### B-143: Home read every film and show again for each of its smart-search rows
+
+- **Category:** Performance · **Priority:** Medium · **Platforms:** all (shared `library` code)
+- **How found:** the RC 1 performance audit ([PERFORMANCE-AUDIT.md](roadmap/releases/rc-1/PERFORMANCE-AUDIT.md)), 2026-12-05. With [B-141](#b-141) fixed, Home was the slowest screen on the busier runs (1.0 to 1.2 s), and its model read alone took 967 ms on one of them.
+- **Cause:** measured in one process on the 11,000-file library: Home's feed (`home`) took 561 ms, of which the "Stunning in 4K HDR" row's `smartSearch` took 318 ms. The smart search read the whole film and show lists again (45 and 144 ms), although Home had just read them. In a library with metadata, each of Home's four genre rows does the same.
+- **Fix:** (`23ff99f`) Home hands the lists it has read to its smart searches (`Library.smartSearch(query, limit, movies, shows)`, internal; the public `smartSearch` reads them as before). The same rows, in the same order.
+- **Measured after:** `home` 353 ms (was 561), Home's model 433 ms (was 652), in one process. Paired runs: Home's model 515 to 347 ms, the screen 807 / 708 to 554 / 507 ms cold / warm.
+- **Tests:** the `library` tests (Home's rows, smart search) and the Home UI suites pass; see VERIFICATION.md. The measurement is `ScreenEntryPerformanceTest` (`-Preflux.perf=true`).
+- **Status:** Fixed (automated, measured; Windows 11, JVM harness).
+
+<a id="b-144"></a>
+### B-144: Focus rings cut off, crossing their neighbours, or with focus under the phone's top row
+
+- **Category:** Interface (focus) · **Priority:** Medium · **Platforms:** all (shared `ui` code); found in the JVM harness's phone, tablet, desktop and television layouts
+- **How found:** the app-wide focus collision audit (RC 1 Part 2, H2 to H4), `CollisionAuditTest`, 2026-12-05: focus walked by a simulated controller (a remote on the television layout) through Home, Movies, Shows, Search, both Details pages, Quick View, Identify, Sources, Profiles, Settings and the player, with every ring drawn in a colour nothing else uses and read from the frame. Each finding was looked at in its marked render (`ui/build/collision/evidence/`).
+- **Found (before the fixes):**
+  1. **The phone's bottom bar** (with a controller or a keyboard): each destination's ring was cut by the bar's top, bottom and rounded ends and ran into the next destination: under a controller each button is 56 dp tall, the bar's own height, 4 dp from the next, and its ring reaches 5 dp out.
+  2. **Sources:** the source row's ring was cut away by its card, which clips to its shape: on a desktop and a tablet only a sliver beside its actions showed; on a phone and a television nothing did. Refresh's ring crossed into In your library beside it.
+  3. **Details, phone:** "Always play this" sat 2 dp beneath its version, and each one's ring crossed the other. **At 150 %** (desktop), Add to favorites' ring touched Mark as watched (the icons 6 dp apart).
+  4. **Search:** the filter tabs (All, Movies, Shows), 2 dp apart, each ring crossing the next (desktop and television).
+  5. **Phone:** a focused card on a section page could stop under the profile button (Home's Whiplash): focus stopped 20 dp from the top, where the page's heading starts, beside the button that runs from 12 to 56 dp.
+  6. **Television with a controller:** the prompts across the top covered the top of Search's field and its clear button's ring: the field is the page's first item and cannot scroll below where the page starts (36 dp), while the prompts end at 64 dp.
+  7. **Phone grids under a controller** (Movies, Shows, Search): a focused poster, lifted 8 %, and its ring reached into the poster beside it across the 10 dp gutter.
+- **Cause:** spacing and clipping below the ring's reach (`FocusRingReach`, 6 dp; 5 dp drawn) where focus is shown, and on the phone and the television a focus inset that ignored the chrome over the top of the page.
+- **Fix:** (`36024ea`) the bar draws its destinations compact (52 × 44 dp, 16 dp apart) where focus is shown; a finger keeps the wide targets and sees no ring. The source row's ring is drawn inside it (`inset = FocusRingReach`); its actions are 10 dp apart. The phone's version choice is 10 dp below its version; Details' icon group 8 dp apart. Search's tabs 8 dp apart where focus is shown. A phone's gutter is 16 dp under a controller, as on a tablet or a desk (10 dp by touch). On a phone, focus stops beneath the top row (`CompactRowBottom` and the ring's reach); on a television with the prompts shown, a page that does not open on artwork starts beneath them.
+- **Not counted as collisions** (the audit's rules, in the test): controls behind Quick View (a pane over the page), and a floating control's ring (Back, the profile button, the television's rail) over the page that scrolls beneath it; a page control with focus under floating chrome is counted (OBSCURED). Text fields show focus by their own border and caret.
+- **Tests:** `CollisionAuditTest` (a desk at 100 % and 150 %) and `CollisionAuditDevicesTest` (a television by remote, a tablet and a phone by controller) fail on any finding; both passed with no findings after the fixes, and in both full UI runs of 2026-12-06. B-144's 10 dp beneath the phone's versions brought out [B-146](#b-146).
+- **Status:** Fixed (automated, rendered; Windows 11, JVM harness). Not seen on a device.
+
+<a id="b-145"></a>
+### B-145: Settings' rows cut their words short at the largest text size
+
+- **Category:** Accessibility · **Priority:** Medium · **Platforms:** all (shared `ui` code)
+- **How found:** the coverage map's largest-text check (RC 1 Part 2, G), `AccessibilityTest.everyOtherPageSurvivesTheLargestTextSize`, 2026-12-05: its render of Settings at 360 dp and text at 200 % showed "Online metadat…", "Media Atmosph…" and their descriptions cut short.
+- **Cause:** the rows Settings and Sources are built from (`SwitchRow`, `Option`) held their name to one line and their description to two at every text size.
+- **Fix:** (`ad9539e`) both rows let their words wrap.
+- **Tests:** the test now fails on any text on Settings or About that runs past the lines it may show (`didOverflowHeight`; Skia's text does not report `isLineEllipsized`). With the old rows put back it fails ("settings: "Online metadata & artwork" is cut short … 1 lines at most"); with the fix it passes.
+- **Status:** Fixed (automated, rendered; Windows 11, JVM harness).
+
+<a id="b-146"></a>
+### B-146: A mouse's press near the phone's bar moved the button away before the release
+
+- **Category:** Input · **Priority:** Medium · **Platforms:** all (shared `ui` code); seen with a pointer on the phone layout
+- **How found:** the full UI run of 2026-12-06 on `36024ea`: `EpisodeVersionsUiTest.theVersionsAreBeneathTheEpisodeOnAPhone` timed out waiting for "Always play this" to keep the choice. It failed on every run, and passed with B-144's 10 dp spacing of the phone's versions put back to 2 dp. The harness's `performClick` is a mouse's click; a touch's tap on the same button worked.
+- **Cause:** a pointer's press focuses the control it presses, and the page's scrolling then brings the focused control clear of the floating chrome (`FocusScrollInsets`, the bottom bar's inset). "Always play this" sat just inside that inset (817 to 857 px of 915), so the press scrolled it 44 px up (to 773 to 813) and the release landed where it no longer was: the click was lost. B-144's spacing moved this button into the inset; the behaviour itself is older, and any control there was affected.
+- **Fix:** (`6015e17`) the insets apply only while focus is shown (a controller, a remote or a keyboard); a pointer's or a touch's focus scrolls a control only as far as it takes to be seen.
+- **Tests:** `EpisodeVersionsUiTest.aMousePressNearTheBarKeepsTheButtonUnderThePointer` presses the button with a mouse, checks it has not moved while held, releases, and waits for the choice to be kept. Without the fix it fails ("the button stayed under the pointer: …817.0…857.0, then …773.0…813.0") and so does `theVersionsAreBeneathTheEpisodeOnAPhone`; with it all eight of the class's tests pass.
+- **Status:** Fixed (automated; Windows 11, JVM harness).
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 

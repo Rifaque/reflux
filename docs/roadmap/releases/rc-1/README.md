@@ -1,6 +1,6 @@
 # RC 1 (`0.9.0-rc.1`): the release candidate
 
-**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 in progress: its Phase One (sections A, B and C) done on 2026-12-04 ([its result](PHASE-ONE-RESULT.md)), its Phase Two (D, E, F and the rest of G) not started. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 in progress: its Phase One (sections A, B and C) done on 2026-12-04 ([its result](PHASE-ONE-RESULT.md)), its Phase Two partly done on 2026-12-05 ([its result](PHASE-TWO-RESULT.md), with the completion pass in its section K): D, F's walk on devices, the Android controller audits, the `.deb`'s physical check and the playback report B-139 outstanding. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`, moved here with `git mv`; its earlier text is in Git history). Restructured 2026-12-04 into **two parts**, by the developer's decision ([DECISIONS.md, 2026-12-04](../../../decisions/DECISIONS.md#2026-12-04--rc-1-in-two-parts-v14-and-v15-themes-and-the-roadmap-under-docsroadmap)).
 
@@ -194,4 +194,4 @@ Labels: **Decided** (the policy is approved); **Pending qualification** (decided
 
 ## Related documents
 
-[PART-1.md](PART-1.md) · [PART-2.md](PART-2.md) · [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) · [B-061-UPSTREAM-REPORT-DRAFT.md](B-061-UPSTREAM-REPORT-DRAFT.md) · [V1.0.md](../V1.0.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA.md](../../../release/BETA.md) · [RELEASE.md](../../../release/RELEASE.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)
+[PART-1.md](PART-1.md) · [PART-2.md](PART-2.md) · [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) · [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md) · [BUG-AUDIT.md](BUG-AUDIT.md) · [UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md) · [PERFORMANCE-AUDIT.md](PERFORMANCE-AUDIT.md) · [PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md) · [B-061-UPSTREAM-REPORT-DRAFT.md](B-061-UPSTREAM-REPORT-DRAFT.md) · [V1.0.md](../V1.0.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA.md](../../../release/BETA.md) · [RELEASE.md](../../../release/RELEASE.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)

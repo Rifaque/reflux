@@ -153,3 +153,14 @@ Not ruled out:
 **Evidence that would settle it**, from the tester's machine: the diagnostics log of one playback that shows the problem, started with `REFLUX_PLAYBACK_TIMING=1` (no file names or addresses are in it); the distribution, desktop and session type, GPU and driver; whether the film was local or from a server; whether it is full screen. Then the same file with `REFLUX_NATIVE_VIDEO_WINDOW=1` (libmpv's own window), which takes Reflux's drawing out of the picture's path. A physical Linux machine with Intel or AMD graphics can run the same matrix with VA-API.
 
 Not run: Android phone and tablet, Android TV, and Fire TV (no device attached; the Fire TV's network address was not available; an emulator run needs a playback harness not written yet). Android's picture does not go through Reflux's drawing (section 2), so the integrated renderer's mechanism does not apply there; that is an architectural difference, not a measurement.
+
+## 9. RC 1 completion pass (2026-12-05)
+
+**Still open. No new evidence was available, and no playback change was made.** In this pass:
+
+- **The tester's evidence:** no diagnostics log with `REFLUX_PLAYBACK_TIMING=1` and no system details have been received.
+- **A physical Linux machine with VA-API:** none is available here. The Ubuntu QA VM has no VA-API and paces playback by VirtualBox's emulated audio device (section 7), so it cannot test the two open mechanisms (late drawing on a real GPU and compositor; copy-back decoding at high bit rates).
+- **Android, Android TV and Fire TV:** no device was attached (`adb devices` listed none), and the Fire TV's address was not available.
+- **No speculative change:** `video-sync`, the audio backend and hardware decoding are as they were. Section 8's list of what is ruled out, what is not, and the evidence that would settle it is unchanged.
+
+B-139 is not closed; its release impact stays unknown until one of section 8's pieces of evidence exists.
