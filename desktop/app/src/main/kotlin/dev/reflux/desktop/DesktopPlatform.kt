@@ -177,6 +177,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
             if (engine != null) glPlaying = true
             if (engine != null && gl.attach(engine)) {
                 environment.diagnostics.record("Video renderer: ${LinuxGlVideo.RENDERER} (libmpv render API into Skiko ${SkikoGl.version}'s OpenGL context, vo=libmpv, hwdec=$hwdec)")
+                timeKept(engine, gl)
                 return engine
             }
             glPlaying = false
@@ -203,10 +204,21 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
             x11Errors?.release()
             video.hide()
         }
+        (player as? dev.reflux.playback.mpv.MpvPlayer)?.let { timeKept(it, null) }
         return player
     }
 
+    /** The opt-in playback timing log (B-139), for the engine now playing. */
+    private var timing: PlaybackTimingLog? = null
+
+    private fun timeKept(engine: dev.reflux.playback.mpv.MpvPlayer, renderer: LinuxGlVideo?) {
+        timing?.stop()
+        timing = if (PlaybackTimingLog.enabled) PlaybackTimingLog(engine, renderer, environment.diagnostics::record).also { it.start() } else null
+    }
+
     override suspend fun releasePlayer(player: Player) {
+        timing?.stop()
+        timing = null
         if (glPlaying) {
             // The render context goes first, with OpenGL current, as libmpv requires; then the engine.
             try {

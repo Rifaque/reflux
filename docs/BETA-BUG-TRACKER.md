@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-139** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-140** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
 
 | Disposition | IDs |
 | --- | --- |
@@ -3768,6 +3768,17 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Measured after:** 16 frames, medians 304.5 and 303 ms (two runs), against 15 frames and about 300 ms before the carousel. `HomeEntryMatrixTest`, `HomeChoicesTest`, `HomeFocusTest`, `AccessibilityTest`, `TelevisionTest` and `SmartLibraryTest`: 64 tests, all pass. The test's budget is unchanged.
 - **The crossfade:** fixed at the same time. Each layer now draws its own suggestion's picture, so the old one fades out under the new. `HomeChoicesTest.theHerosPictureFadesFromTheOldSuggestionToTheNew` fits the picture a quarter of the way through a step as a mix of the old and new ones: the old one's share is 0.71; **with the old crossfade put back it is 0.005 and the test fails**.
 - **Status:** Fixed (automated, Windows 11). Hosted CI on the fix commit is recorded in VERIFICATION.md.
+
+<a id="b-139"></a>
+### B-139: Playback slows down and the sound runs ahead of the picture as a film goes on
+
+- **Category:** Playback (audio and video synchronization, frame rate) · **Priority:** High (treated as release-blocking until its scope and severity are known) · **Platforms:** reported on Linux; Windows, Android, Android TV and Fire TV not yet known
+- **How found:** a tester's report, given to RC 1 Part 2, Phase Two: "When you start playing a video, as you go further in the video, the FPS starts getting lower and the audio starts playing ahead of the video." The tester's machine, distribution, GPU, desktop and media are not known.
+- **Investigation:** [PLAYBACK-SYNC-INVESTIGATION.md](roadmap/releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md) holds the research, the media, the platform matrix, the measurements and the experiments.
+- **Diagnostics:** an opt-in timing log on the desktop (`REFLUX_PLAYBACK_TIMING` in the environment): every 10 s while a film plays, and at its end, the position, libmpv's A/V offset and its total correction, dropped, delayed and mistimed frames, the container's and the measured frame rates, the display's rate and sync mode, the cache, the decoder, video and audio outputs, the integrated renderer's draws, frames and longest gap (Linux), and the process's memory and processor time; never a path, an address or a title. `PlaybackTimingLogTest` (real libmpv, Windows 11) checks the fields and that nothing names the film.
+- **Reproduction:** not yet reproduced.
+- **Cause:** not known.
+- **Status:** Open.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
