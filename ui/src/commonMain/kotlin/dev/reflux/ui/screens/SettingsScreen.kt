@@ -3,6 +3,9 @@ package dev.reflux.ui.screens
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.reflux.ui.components.Icon
@@ -105,6 +108,8 @@ internal fun SettingsScreen(app: AppState) {
                 next = dev.reflux.ui.state.UI_SCALES.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
             )
         }
+        // A computer with Steam (P3): Reflux in its library, with its artwork, for Big Picture and a Steam Deck.
+        app.platform.steam?.let { steam -> item(key = "steam") { SteamRow(steam) } }
         // Reflux itself: its version, privacy, credits, and help.
         item(key = "about") {
             val back = rememberFocusReturn("settings/about")
@@ -161,3 +166,33 @@ internal fun Section(title: String) {
     Text(title, Modifier.padding(top = 14.dp, bottom = 2.dp).heading(), style = LocalTypography.current.title)
 }
 
+/**
+ * Reflux in Steam's library (P3): whether it is there, and adding or taking it out, with what happened said beneath. Steam's
+ * files are read and written off the interface's thread; while Steam runs nothing is changed, and the row says to close it.
+ */
+@Composable
+private fun SteamRow(steam: dev.reflux.ui.state.SteamLibrary) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var present by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Boolean?>(null) }
+    var said by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var busy by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(steam) { present = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { steam.present() } }
+    val inLibrary = present == true
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
+        Option(
+            if (inLibrary) Icon.CLOSE else Icon.PLUS,
+            if (inLibrary) "Remove Reflux from Steam" else "Add Reflux to Steam",
+            said ?: if (inLibrary) "Reflux is in your Steam library on this computer." else "Put Reflux in your Steam library with its artwork, for Big Picture mode and a Steam Deck. Close Steam first.",
+            Modifier.padding(top = 12.dp).semantics { if (busy) stateDescription = "Working" },
+        ) {
+            if (busy || present == null) return@Option
+            busy = true
+            scope.launch {
+                val change = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { if (inLibrary) steam.remove() else steam.add() }
+                said = change.message
+                present = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { steam.present() }
+                busy = false
+            }
+        }
+    }
+}
