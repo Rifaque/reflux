@@ -11,6 +11,7 @@ shards 4
 skip dev.reflux.ui.AboutUiTest/aKeyboardGoesInAndComesBackToWhereItWas    # headless Linux (VERIFICATION.md, M7)
 skip dev.reflux.ui.WebsiteShowcaseTest/theWebsitesProductImages           # on request
 skip dev.reflux.ui.state.QuickViewTimingTest/measure                      # on request
+skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on request (-Preflux.perf=true)
 
 # 393 s, and QuickViewFocusTest (2026-12-01)
 1 dev.reflux.ui.AdaptiveKeyboardTest
