@@ -36,9 +36,7 @@ internal class WindowsGamepads : GamepadReader {
     private var joystickScanAt = 0L
     private var connectedJoysticks = emptyList<Joystick>()
 
-    /** The game controllers raw input listed last time, and since when that list has been the same. */
-    private var controllersSeen: Controllers? = null
-    private var controllersSince = 0L
+    private val gate = JoystickGate(SETTLE_MS)
 
     private val vibration = Memory(4)
 
@@ -82,19 +80,16 @@ internal class WindowsGamepads : GamepadReader {
     private fun scanJoysticks(): List<Joystick> {
         val api = joysticks ?: return emptyList()
         val now = System.nanoTime() / 1_000_000
-        val controllers = controllers() ?: return emptyList()
-        if (controllers != controllersSeen) {
-            controllersSeen = controllers
-            controllersSince = now
+        val paths = controllers() ?: return emptyList()
+        when (val verdict = gate.check(paths, now)) {
+            JoystickGate.Verdict.Ask -> Unit
+            JoystickGate.Verdict.OnlyXInput -> return emptyList()
+            is JoystickGate.Verdict.Wait -> {
+                joystickScanAt = verdict.until
+                return emptyList()
+            }
         }
-        // Only XInput pads (or none): nothing for the joystick API to read, so it is never asked.
-        if (controllers.others == 0) return emptyList()
-        // Something came or went a moment ago: the joystick API is not asked until that has settled.
-        if (now - controllersSince < SETTLE_MS) {
-            joystickScanAt = controllersSince + SETTLE_MS
-            return emptyList()
-        }
-        val xinputDevices = controllers.xinput
+        val xinputDevices = paths.mapNotNull(Joysticks::xinputIds).toSet()
         return (0 until api.joyGetNumDevs().coerceAtMost(Joysticks.MAX_DEVICES)).mapNotNull { id ->
             info.clear()
             info.setInt(0, Joysticks.INFO_SIZE.toInt())
@@ -133,21 +128,13 @@ internal class WindowsGamepads : GamepadReader {
         )
     }
 
-    /**
-     * The game controllers raw input lists (HID joysticks and gamepads): the vendor and product of those XInput reads, from
-     * the `IG_` marker in their device paths, and the device paths of all of them. Null where raw input cannot be asked.
-     */
-    private data class Controllers(val paths: Set<String>) {
-        val xinput: Set<Pair<Int, Int>> = paths.mapNotNull(Joysticks::xinputIds).toSet()
-        val others: Int = paths.count { Joysticks.xinputIds(it) == null }
-    }
-
-    private fun controllers(): Controllers? {
+    /** The device paths of the game controllers raw input lists (HID joysticks and gamepads). Null where raw input cannot be asked. */
+    private fun controllers(): Set<String>? {
         val api = rawInput ?: return null
         return runCatching {
             val count = IntByReference()
             if (api.GetRawInputDeviceList(null, count, RawInput.ENTRY_SIZE) != 0) return null
-            if (count.value == 0) return Controllers(emptySet())
+            if (count.value == 0) return emptySet()
             val list = Memory(RawInput.ENTRY_SIZE.toLong() * count.value)
             val read = api.GetRawInputDeviceList(list, count, RawInput.ENTRY_SIZE)
             if (read < 0) return null
@@ -169,7 +156,7 @@ internal class WindowsGamepads : GamepadReader {
                 if (api.GetRawInputDeviceInfoW(handle, RawInput.DEVICE_NAME, name, length) <= 0) return@mapNotNull null
                 name.getWideString(0)
             }
-            Controllers(paths.toSet())
+            paths.toSet()
         }.getOrNull()
     }
 
@@ -178,6 +165,37 @@ internal class WindowsGamepads : GamepadReader {
 
         /** How long the set of game controllers must stay the same before the joystick API is asked again (B-050). */
         const val SETTLE_MS = 4_000L
+    }
+}
+
+/**
+ * When the joystick API may be asked (B-050). It corrupts the process's heap when a controller comes or goes while it is
+ * being asked, so it is asked only when raw input lists a game controller that XInput does not read (an XInput pad is never
+ * read through it), and only once the list of controllers has stayed the same for [settleMs].
+ */
+internal class JoystickGate(private val settleMs: Long) {
+    sealed interface Verdict {
+        /** Every controller listed is XInput's (or none is): the joystick API has nothing to read and is not asked. */
+        data object OnlyXInput : Verdict
+
+        /** The controllers changed a moment ago: not asked before [until]. */
+        data class Wait(val until: Long) : Verdict
+
+        data object Ask : Verdict
+    }
+
+    private var seen: Set<String>? = null
+    private var since = 0L
+
+    /** [paths]: the game controllers' device paths raw input lists now; [now]: a monotonic time in milliseconds. */
+    fun check(paths: Set<String>, now: Long): Verdict {
+        if (paths != seen) {
+            seen = paths
+            since = now
+        }
+        if (paths.all { Joysticks.xinputIds(it) != null }) return Verdict.OnlyXInput
+        if (now - since < settleMs) return Verdict.Wait(since + settleMs)
+        return Verdict.Ask
     }
 }
 

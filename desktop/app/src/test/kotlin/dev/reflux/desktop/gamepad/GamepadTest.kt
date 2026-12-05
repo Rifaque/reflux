@@ -361,6 +361,30 @@ class GamepadTest {
         assertTrue(state.snapshot().buttons.isEmpty(), "that is its right stick")
     }
 
+    /** B-050: the joystick API, which corrupted the heap when a pad came or went while it was asked, waits for the controllers to settle. */
+    @Test
+    fun theJoystickApiIsAskedOnlyForOtherPadsAndOnlyOnceTheControllersHaveSettled() {
+        val xbox = """\\?\HID#VID_045E&PID_02FF&IG_00#8&1a2b3c4d&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}"""
+        val dualSense = """\\?\HID#VID_054C&PID_0CE6&MI_03#8&2f1e3a7&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}"""
+        val gate = JoystickGate(settleMs = 4_000)
+
+        assertEquals(JoystickGate.Verdict.OnlyXInput, gate.check(emptySet(), now = 0))
+        assertEquals(JoystickGate.Verdict.OnlyXInput, gate.check(setOf(xbox), now = 1_000), "an XInput pad is never read through the joystick API")
+        assertEquals(JoystickGate.Verdict.OnlyXInput, gate.check(setOf(xbox), now = 60_000))
+
+        // A DualSense is switched on: not asked until the list has stayed the same for 4 s.
+        assertEquals(JoystickGate.Verdict.Wait(until = 64_000), gate.check(setOf(xbox, dualSense), now = 60_000))
+        assertEquals(JoystickGate.Verdict.Wait(until = 64_000), gate.check(setOf(xbox, dualSense), now = 63_999))
+        assertEquals(JoystickGate.Verdict.Ask, gate.check(setOf(xbox, dualSense), now = 64_000))
+        assertEquals(JoystickGate.Verdict.Ask, gate.check(setOf(xbox, dualSense), now = 90_000))
+
+        // Switched off and on again quickly: each change starts the wait again.
+        assertEquals(JoystickGate.Verdict.OnlyXInput, gate.check(setOf(xbox), now = 91_000))
+        assertEquals(JoystickGate.Verdict.Wait(until = 95_500), gate.check(setOf(xbox, dualSense), now = 91_500))
+        assertEquals(JoystickGate.Verdict.Wait(until = 95_500), gate.check(setOf(xbox, dualSense), now = 93_000))
+        assertEquals(JoystickGate.Verdict.Ask, gate.check(setOf(xbox, dualSense), now = 95_500))
+    }
+
     @Test
     fun linuxControllersAreFoundAndReadFromDeviceNodes() {
         val root = Files.createTempDirectory("reflux-gamepads").also { it.toFile().deleteOnExit() }
