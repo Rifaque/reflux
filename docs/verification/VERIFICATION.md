@@ -1093,6 +1093,29 @@ On `rc-1`, from `5506d14` to the commits in [PHASE-TWO-RESULT.md](../roadmap/rel
 
 **Hosted CI on `5142c71`** (run 47496706821): failed on two jobs. `UI tests (windows-2025, shard 1)`: `HomeEntryMatrixTest.whateverWasLeftOnHomeIsFoundAgain`, 736 and 808 ms against 700, the only UI failure of 680 ("UI tests, every one once": not run 0, run twice 0); every Linux shard passed. `Check (ubuntu-24.04)`: `MpvEngineTest.startPositionPauseSeekAndTrackSelection`, because libmpv 0.37 (Ubuntu 24.04) has no `sub-border-style` and no `sub-outline-*` (read with libmpv's own API in `ubuntu:24.04` and `ubuntu:26.04` containers: 0.37.0 refuses both, "property not found"; 0.41.0 takes them); the test now checks whichever form the engine has and passes on 0.42 (Windows). The Release workflow (run 47496706838) passed, including "Linux archive and Ubuntu package".
 
-**B-138, the matrix's time.** Measured, not load: at `5506d14` the cells take about 350 ms (two runs), at `c148dd6` about 1,250 ms; the breakdown is in [B-138](../BETA-BUG-TRACKER.md#b-138). Open.
+**B-138, the matrix's time.** Measured, not load: at `5506d14` the cells take about 350 ms (two runs), at `c148dd6` about 1,250 ms; the breakdown is in [B-138](../BETA-BUG-TRACKER.md#b-138). Fixed later the same day (below).
 
 **Documentation:** `python -I tools/docs/check_links.py`: 1,575 relative links, 0 broken.
+
+### Phase Two, continued (2026-12-05)
+
+**Hosted CI on `1228f18`** (run 47502606861): Check passed on Ubuntu 24.04 and Windows (the libmpv 0.37 subtitle test fixed); `HomeEntryMatrixTest` failed in one Windows UI shard (615 ms), and the Android job could not resolve the Kover plugin (the plugin repository). The rerun of the failed jobs passed.
+
+**B-138, the cause.** Windows 11 (physical), the UI harness, the test's one case with each cell's time and the frames drawn before focus entered printed by a change not committed, two alternating runs each: `5506d14` 15 frames (medians 307 and 300 ms), `1228f18` 24 and 25 frames (431, 448 ms). Taken away one at a time without effect: the turning, the dots, both, the hero's hover and focus hooks, the crossfade, the card's heart, the session's shuffle (24 to 24.5 frames each). The suggestions cut to the featured work: 15.5 frames. Inside `homeModel`: the suggestions 171 ms a read, their cards 20 ms; the rest was a second entry lookup per suggestion. Fixed in `4f07d41`: 16 frames, medians 304.5 and 303 ms. The overview read the new way equalled the old lookup's on all 324 suggestions read. `HomeEntryMatrixTest`, `HomeChoicesTest`, `HomeFocusTest`, `AccessibilityTest`, `TelevisionTest`, `SmartLibraryTest`: 64, all pass. The hero's crossfade: `HomeChoicesTest.theHerosPictureFadesFromTheOldSuggestionToTheNew` measures the old picture's share a quarter of the way through a step, 0.71; with the old crossfade put back, 0.005, and the test fails.
+
+**Hosted CI on `4d32722`** (run 47510290742): every job passed, all eight UI shards included.
+
+**B-140, Downloads.** `DownloadsUiTest` 8: pass, including `aPageThatCannotBeReadSaysSoAndTriesAgain`; with the old page put back that test fails (the storage failure escaped the page's read unhandled).
+
+**B-139, the playback timing log.** `PlaybackTimingLogTest` (real libmpv 0.42, Windows 11): pass, not skipped. The playback measurements (Ubuntu QA VM: **VM**; Windows: **physical**) are in [PLAYBACK-SYNC-INVESTIGATION.md](../roadmap/releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md#7-measurements): no drift and no progressive loss reproduced in 30 minutes on either; not run on Android, Android TV or Fire TV.
+
+**E, the `.deb` in the Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`, **VM, not physical**; Ubuntu 26.04, GNOME on Wayland, libmpv 0.41). The package built in the `reflux-linux-check` container from `601508d` and again with the timing log's fix (`188f240`), installed with `apt-get install` (the developer's password given for the session, passed on standard input, written nowhere):
+- `dpkg -s reflux`: `install ok installed`, version `0.9.0~beta.3`; `/usr/share/applications/reflux.desktop` with `Exec=/opt/reflux/bin/Reflux`, `Icon=reflux`, `StartupWMClass=reflux`; 5 icons in hicolor.
+- Started from its menu entry (`gio launch` in the GNOME session): the window and the dock's icon are the package's (screenshot taken in the VM); the log says "Reflux's desktop entry: removed …/reflux.desktop, an archive's, so the package's entry is the one shown", and the archive's entry was gone.
+- Playback through the interface (Search, the film, Play) with `linux-mpv-gl-integrated` in the log ("libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe"); a 30-minute film played to its end, and a 5-minute 4K one (the investigation, section 7).
+- Found and fixed before the playback: with `REFLUX_PLAYBACK_TIMING` on, the first package ended at Play (`ClassNotFoundException: java.lang.management.ManagementFactory`; `188f240`).
+- `apt-get remove`: `/opt/reflux`, the menu entry and the icons gone, the package in `rc` state; `apt-get purge`: the package gone. Reflux's data (`~/.local/share/reflux`, 184 MB, the library) kept through both.
+- Restored afterwards: the archive's own entry, GNOME's screen lock and idle delay; the VM powered off. Left in the VM: the test media under `~/b139`, the local source's folder `~/b3/media/Films` (made for the test) and `~/deb-check`.
+- **Physical Ubuntu laptop: not done** (no physical Linux machine). Ubuntu 26.04 is verified in the VM only.
+
+**D, the Windows installer:** not run. Running Setup here would change the development machine's installed Reflux, its uninstall entry and shortcuts; Windows 11 Home has no Windows Sandbox. The Inno Setup script's rules were read (the data folder refused, an open Reflux waited for, the old version kept aside until the update finishes).
