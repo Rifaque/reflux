@@ -533,6 +533,16 @@ The lists are `PlayerMenu` on `PlaybackSession`, each offered only when it has s
 
 **Place, with the controls (B-137).** While the bar shows, subtitles are kept above it: the bar's measured height and 8 dp of air, never what is playing above it or an open list beside it, which may cover them while open but never move them. The viewer's position and the bar's clearance are one lift, the higher of the two, never added (`SubtitleStyle.lift`), and never more than 35 % of the picture.
 
+## 21. The bar's layout (RC 1 Part 2, N)
+
+The desktop bar holds, from left to right, the transport (Previous where there is one, back 10 seconds, Play or Pause, forward 10 seconds, Next episode), then the volume (Mute and its slider), a button for each list (Episodes, Chapters, Subtitles, Audio, the speed shown as its value), and Fullscreen. Every one stays at its size: the timeline gets room, nothing is shrunk or dropped for it.
+
+- **The timeline above the buttons.** Where, beside the buttons, the timeline would have less than half the bar or less than 320 dp (`PlayerControls.timelineAbove`), it takes a row of its own across the whole bar, with its clocks, and the buttons go on the row beneath, the transport at the left and the rest at the right. On a desktop, with its volume and five lists, that is every window size: measured at 960 × 600 the timeline went from 230 dp (24 % of the window) beside the buttons to 807 dp (84 %); at 1280 × 720, 441 to 1,090 dp; at 1920 × 1080, 680 to 1,573 dp.
+- **Next episode costs the timeline nothing.** It sits with the transport, on the buttons' row, so an episode's timeline is as wide as a film's.
+- **One row where it fits.** A phone or tablet in landscape, with the transport in the middle of the picture and two lists and More options in the bar, keeps the timeline beside its few buttons when it still has the room (at 800 × 500, 437 dp).
+- **Unchanged:** the buttons, their order, their shortcuts, their focus order and what each does; the television's bar (the timeline, with the lists named beneath it); the subtitles, which are lifted by the bar's height wherever it is (section 20).
+- **Tests:** `PlayerChromeLayoutTest.theTimelineKeepsRealWidthAtEverySizeAndNextEpisodeTakesNoneOfIt` (six window sizes from 600 × 400 to 1920 × 1080, an episode and a film: the timeline at least half the window and 320 dp, every button inside the window, none overlapping another or the timeline).
+
 ## Sources
 
 | Source | Plan |
