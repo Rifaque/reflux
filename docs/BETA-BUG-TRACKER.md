@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-140** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-141** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
 
 | Disposition | IDs |
 | --- | --- |
@@ -3779,6 +3779,17 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Reproduction:** not yet reproduced.
 - **Cause:** not known.
 - **Status:** Open.
+
+<a id="b-140"></a>
+### B-140: The Downloads page was sometimes blank, then worked again
+
+- **Category:** Reliability (Downloads) · **Priority:** Medium · **Platforms:** every one with downloads (shared ui code)
+- **How found:** the developer's report, given to RC 1 Part 2, Phase Two, M: the page was intermittently blank, then started working again, for no known reason. Not reproduced as reported.
+- **Investigation (the code):** the page was drawn only once its model was read (`DownloadsScreen`: `val model = loaded ?: return`), so it was blank while the read lasted, and a read that failed left it blank: nothing caught the failure, and only the next change to the library or to a download read it again, which is "then it worked again". The model reads the library's downloads, their works and versions, and the storage's free space on every read; a work no longer in the library is already handled ("No longer in your library"), the storage query is not.
+- **Fix:** the page shows a loader while it reads (only if the wait lasts), and a failed read says "Downloads couldn't be read just now." with Try again, and is reported to the diagnostics; where a device has no downloads at all the page says so. Nothing about downloading itself changed.
+- **Tests:** `DownloadsUiTest.aPageThatCannotBeReadSaysSoAndTriesAgain`: storage that cannot be asked (a drive gone) gives the message and Try again; once storage answers, Try again shows the page. **With the old page the test fails**: the failure escaped the page's read unhandled (`IOException`) and nothing was drawn. The other seven `DownloadsUiTest` cases pass (Windows 11).
+- **Not shown:** which failure the developer met; the storage query is one path that produces it, not proven to be theirs.
+- **Status:** Fixed (automated, Windows 11). The redesign (M2) is not done.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 

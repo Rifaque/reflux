@@ -64,10 +64,20 @@ import dev.reflux.ui.theme.Text
 @Composable
 internal fun DownloadsScreen(app: AppState) {
     val offline = app.platform.offline
-    val loaded by app.offlineState { offline?.let { downloadsModel(it) } }
+    // A read that fails is kept as the failure, not left as nothing: an empty page was what a failed read showed, until the next
+    // change of a download read it again (RC 1 Part 2, M1).
+    val loaded by app.offlineState { if (offline == null) null else runCatching { downloadsModel(offline) } }
     // What Reflux would keep of what is being watched changes with watching, not with every megabyte.
-    val suggestion by app.libraryState { offline?.suggest()?.empty == false }
-    val model = loaded ?: return
+    val suggestion by app.libraryState { runCatching { offline?.suggest()?.empty == false }.getOrDefault(false) }
+    if (offline == null) return DownloadsUnavailable("Downloads aren't available on this device.")
+    val result = loaded ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Shows only if the wait lasts (DESIGN.md, "Motion language").
+        dev.reflux.ui.components.RefluxLoader(size = 64.dp, label = "Loading downloads")
+    }
+    val model = result.getOrElse { failure ->
+        LaunchedEffect(failure) { app.platform.report("Downloads could not be read", failure) }
+        return DownloadsUnavailable("Downloads couldn't be read just now.", retry = { app.invalidate() })
+    }
     // The first line is where a remote starts; without any, the one action there is.
     val lines = model.active + model.stopped + model.completed
     val first = lines.firstOrNull()?.id
@@ -103,6 +113,16 @@ internal fun DownloadsScreen(app: AppState) {
         section("downloading", "Downloading", model.active, app, focus, removing) { removing = it }
         section("stopped", "Didn't finish", model.stopped, app, focus, removing) { removing = it }
         section("kept", "On this device", model.completed, app, focus, removing) { removing = it }
+    }
+}
+
+/** Downloads' page when there is no list to show: why, and, where reading again may help, a way to. */
+@Composable
+private fun DownloadsUnavailable(message: String, retry: (() -> Unit)? = null) {
+    Page {
+        item(key = "heading") { Heading("Downloads", null) }
+        item(key = "why") { Text(message, color = RefluxColors.contentSecondary) }
+        if (retry != null) item(key = "retry") { Button("Try again", retry, Modifier.initialFocus(), icon = Icon.REFRESH) }
     }
 }
 
