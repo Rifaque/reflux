@@ -68,6 +68,9 @@ export const distributionOf = (a) => a.distribution ?? (a.platform === 'android'
 /** The Windows installer's name in a release that has one (from Beta 3; docs/release/WEBSITE.md, "Release data"). */
 export const installerName = (version) => `reflux-${version}-windows-x64-setup.exe`
 
+/** The Ubuntu package's name in a release that has one (from RC 1). */
+export const debName = (version) => `reflux-${version}-linux-amd64.deb`
+
 /**
  * Problems with the publication records ({ file, record } each), against the version in development and the changelog's
  * version headings. The stale-record check: the site presents the newest record, and it must be a record that agrees
@@ -104,6 +107,15 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
         if (d !== 'github-release') problems.push(`${what}: the Windows installer is distributed from GitHub only`)
       }
     }
+    // The Ubuntu package: one name, one kind, from GitHub, beside the Linux archive.
+    for (const a of m.artifacts.filter((a) => a.kind === 'deb' || /\.deb$/i.test(a.name ?? ''))) {
+      const what = `${at}: ${a.name}`
+      if (a.kind !== 'deb') problems.push(`${what}: a Debian package must be of kind "deb"`)
+      if (a.name !== debName(m.version)) problems.push(`${what}: the Ubuntu package must be named ${debName(m.version)}`)
+      if (a.platform !== 'linux') problems.push(`${what}: a deb artifact is for Linux, not ${a.platform}`)
+      if (distributionOf(a) !== 'github-release') problems.push(`${what}: the Ubuntu package is distributed from GitHub only`)
+    }
+    if (m.artifacts.some((a) => a.kind === 'deb') && !m.artifacts.some((a) => a.kind === 'tar.gz' && a.platform === 'linux')) problems.push(`${at}: an Ubuntu package without the Linux archive`)
     // The installer comes beside the archive, never instead of it: the site always offers both.
     const setups = m.artifacts.filter((a) => a.kind === 'setup')
     if (setups.length > 1) problems.push(`${at}: more than one Windows installer`)

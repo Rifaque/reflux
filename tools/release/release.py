@@ -18,6 +18,7 @@ build
       reflux-<version>-android.aab         Google Play bundle
       reflux-<version>-windows-x64.zip     or reflux-<version>-linux-x64.tar.gz, as this machine builds
       reflux-<version>-windows-x64-setup.exe  on Windows, the installer with that zip's contents (kind "setup")
+      reflux-<version>-linux-amd64.deb     with --add, the Ubuntu package with the Linux archive's contents (kind "deb")
       SHA256SUMS                           sha256sum format; lists only the files of the public GitHub release
       manifest.json                        release identity and every artifact (platform, arch, size, SHA-256,
                                            and "distribution": "github-release" or "store")
@@ -25,7 +26,8 @@ build
 
     On Windows it needs the pinned Inno Setup compiler for the installer: REFLUX_ISCC (tools/release/inno_setup.py).
 
-    --add includes an artifact built elsewhere (the Linux archive from tools/ci), checked against the same commit.
+    --add includes an artifact built elsewhere (the Linux archive and the Ubuntu package from the release workflow's Linux
+    job), checked against the same commit.
     --tag v<version> (the release workflow passes it) refuses a tag that is not v<version> or is not an annotated tag
     on this commit; --candidate (the workflow's, instead) is a release build before its tag exists. The APK must be exactly the permanent package (never a debug-suffixed one) and not debuggable;
     --expect-signer-sha256 (or REFLUX_EXPECTED_SIGNER_SHA256) also refuses an APK signed by any other certificate.
@@ -254,9 +256,9 @@ def build(args) -> int:
         add(bundle, "reflux-%s-libmpv-source.tar.xz" % version, "source", "any", "source", {"of": "libmpv-2.dll in the Windows archive"})
     for extra in args.add or []:
         path = pathlib.Path(extra)
-        m = re.match(r"reflux-(.+)-(linux|windows)-x64\.(tar\.gz|zip)$", path.name)
+        m = re.match(r"reflux-(.+)-(linux|windows)-x64\.(tar\.gz|zip)$", path.name) or re.match(r"reflux-(.+)-(linux)-amd64\.(deb)$", path.name)
         if not m or m.group(1) != version:
-            sys.exit("--add %s is not a desktop archive of %s" % (path.name, version))
+            sys.exit("--add %s is not a desktop archive or package of %s" % (path.name, version))
         # An archive built elsewhere (tools/ci/linux-check.sh package) says which commit it is from; it must be this one.
         built = path.with_name(path.name + ".release-info.json")
         if not built.exists():
@@ -264,7 +266,10 @@ def build(args) -> int:
         other = json.loads(built.read_text(encoding="utf-8"))
         if other.get("commit") != commit[:7] or other.get("modified") is not False:
             sys.exit("--add %s was built from %s%s, not %s" % (path.name, other.get("commit"), " (modified)" if other.get("modified") else "", commit[:7]))
-        add(path, path.name, m.group(2), "x64", m.group(3), {"signed": False} if m.group(2) == "windows" else {})
+        extra_fields = {"signed": False} if m.group(2) == "windows" else {}
+        if m.group(3) == "deb":
+            extra_fields = {"package": DEB_PACKAGE, "packageVersion": info["linuxVersion"], "depends": "libmpv2"}
+        add(path, path.name, m.group(2), "x64", m.group(3), extra_fields)
 
     finished = datetime.datetime.now(datetime.timezone.utc)
     manifest = {
@@ -303,6 +308,28 @@ def build(args) -> int:
     for a in artifacts:
         print("  %s  %s  %d bytes" % (a["sha256"], a["name"], a["size"]))
     return 0
+
+
+DEB_PACKAGE = "reflux"
+
+
+def deb_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
+    """Problems with the Ubuntu package: its name, a Debian package (an ar archive whose first member says 2.0), the package and
+    version the manifest names, and the Linux archive beside it (the package holds that archive's contents)."""
+    name, problems = artifact["name"], []
+    if name != "reflux-%s-linux-amd64.deb" % manifest.get("version"):
+        problems.append(name + ": not the Ubuntu package's name")
+    if artifact.get("platform") != "linux" or artifact.get("package") != DEB_PACKAGE:
+        problems.append(name + ": the Ubuntu package is for Linux, package %r" % DEB_PACKAGE)
+    if manifest.get("linuxVersion") and artifact.get("packageVersion") != manifest.get("linuxVersion"):
+        problems.append("%s: package version %r, the release's is %r" % (name, artifact.get("packageVersion"), manifest.get("linuxVersion")))
+    with open(path, "rb") as f:
+        head = f.read(8 + 60 + 4)
+    if head[:8] != b"!<arch>\n" or head[8:24].rstrip() != b"debian-binary" or head[68:72] != b"2.0\n":
+        problems.append(name + ": not a Debian package")
+    if not any(a["kind"] == "tar.gz" and a["platform"] == "linux" for a in manifest["artifacts"]):
+        problems.append(name + ": an Ubuntu package without the Linux archive")
+    return problems
 
 
 def installer_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
@@ -377,6 +404,8 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
                 problems.append("%s: %s" % (name, problem))
         if artifact["kind"] == "setup" or name.lower().endswith(".exe"):
             problems += installer_problems(artifact, path, manifest)
+        if artifact["kind"] == "deb" or name.lower().endswith(".deb"):
+            problems += deb_problems(artifact, path, manifest)
         if artifact["kind"] == "zip":
             with zipfile.ZipFile(path) as z:
                 if z.testzip() is not None:

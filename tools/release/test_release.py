@@ -28,6 +28,10 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 DLL = b"MZ stand-in for libmpv-2.dll"
 
 
+# The start of a real .deb: an ar archive whose first member, debian-binary, holds "2.0".
+DEB = b"!<arch>\n" + b"debian-binary   1733376000  0     0     100644  4         `\n" + b"2.0\n" + b"control.tar.zst stand-in"
+
+
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -36,6 +40,7 @@ class Verify(unittest.TestCase):
     def setUp(self):
         self.dir = pathlib.Path(tempfile.mkdtemp())
         self.installer_extra = {"signed": False}
+        self.deb_extra = {"package": "reflux", "packageVersion": "0.9.0~beta.1", "depends": "libmpv2"}
         zipped = io.BytesIO()
         with zipfile.ZipFile(zipped, "w") as z:
             z.writestr("reflux-0.9.0-beta.1-windows-x64/app/resources/libmpv-2.dll", DLL)
@@ -44,6 +49,7 @@ class Verify(unittest.TestCase):
             "reflux-0.9.0-beta.1-windows-x64.zip": (zipped.getvalue(), "windows", "zip"),
             "reflux-0.9.0-beta.1-windows-x64-setup.exe": (b"MZ installer stand-in", "windows", "setup"),
             "reflux-0.9.0-beta.1-linux-x64.tar.gz": (b"tar.gz stand-in", "linux", "tar.gz"),
+            "reflux-0.9.0-beta.1-linux-amd64.deb": (DEB, "linux", "deb"),
             "reflux-0.9.0-beta.1-libmpv-source.tar.xz": (b"source stand-in", "source", "source"),
             "reflux-0.9.0-beta.1-android.aab": (b"aab stand-in", "android", "aab"),
         }
@@ -57,7 +63,9 @@ class Verify(unittest.TestCase):
                               "distribution": "store" if kind in ("apk", "aab") else "github-release"})
             if kind == "setup":
                 artifacts[-1].update(self.installer_extra)
-        manifest = {"schema": 2, "version": "0.9.0-beta.1", "tag": "v0.9.0-beta.1", "androidPackage": "dev.rsxdevelops.reflux", "commit": commit, "artifacts": artifacts}
+            if kind == "deb":
+                artifacts[-1].update(self.deb_extra)
+        manifest = {"schema": 2, "version": "0.9.0-beta.1", "linuxVersion": "0.9.0~beta.1", "tag": "v0.9.0-beta.1", "androidPackage": "dev.rsxdevelops.reflux", "commit": commit, "artifacts": artifacts}
         (self.dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         public = [a for a in artifacts if a["distribution"] == "github-release"]
         (self.dir / "SHA256SUMS").write_text(sums if sums is not None else "".join("%s  %s\n" % (a["sha256"], a["name"]) for a in public), newline="\n")
@@ -87,7 +95,34 @@ class Verify(unittest.TestCase):
     def test_a_good_release_verifies(self):
         code, out = self.verify()
         self.assertEqual(0, code, out)
-        self.assertIn("verified 5 artifacts", out)
+        self.assertIn("verified 6 artifacts", out)
+
+    def test_the_ubuntu_package_is_checked_as_a_debian_package_of_this_release(self):
+        name = "reflux-0.9.0-beta.1-linux-amd64.deb"
+        self.files[name] = (b"<html>not found</html>", "linux", "deb")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("not a Debian package", out)
+        self.files[name] = (DEB, "linux", "deb")
+        self.deb_extra["packageVersion"] = "0.9.0~beta.2"
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("package version", out)
+
+    def test_an_ubuntu_package_without_the_linux_archive_is_refused(self):
+        del self.files["reflux-0.9.0-beta.1-linux-x64.tar.gz"]
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("an Ubuntu package without the Linux archive", out)
+
+    def test_the_ubuntu_package_is_on_the_public_release(self):
+        public = self.public_dir()
+        self.assertTrue((public / "reflux-0.9.0-beta.1-linux-amd64.deb").exists())
+        code, out = self.verify(public, public=True)
+        self.assertEqual(0, code, out)
 
     def test_a_changed_byte_is_refused(self):
         path = self.dir / "reflux-0.9.0-beta.1-linux-x64.tar.gz"
@@ -189,13 +224,13 @@ class Verify(unittest.TestCase):
     def test_the_manifest_says_where_each_artifact_is_distributed(self):
         manifest = json.loads((self.dir / "manifest.json").read_text())
         where = {a["kind"]: a["distribution"] for a in manifest["artifacts"]}
-        self.assertEqual({"zip": "github-release", "setup": "github-release", "tar.gz": "github-release", "source": "github-release", "aab": "store"}, where)
+        self.assertEqual({"zip": "github-release", "setup": "github-release", "tar.gz": "github-release", "deb": "github-release", "source": "github-release", "aab": "store"}, where)
         self.assertEqual("store", release.distribution_of({"kind": "apk"}))
         self.assertEqual("github-release", release.distribution_of({"kind": "zip"}))
 
     def test_sha256sums_lists_only_the_public_files_and_sha256sum_c_passes_on_them(self):
         names = [line.split()[1] for line in (self.dir / "SHA256SUMS").read_text().splitlines()]
-        self.assertEqual(4, len(names))
+        self.assertEqual(5, len(names))
         self.assertNotIn("reflux-0.9.0-beta.1-android.aab", names)
         public = self.public_dir()
         for line in (public / "SHA256SUMS").read_text().splitlines():  # `sha256sum -c SHA256SUMS`, with no flags
@@ -214,7 +249,7 @@ class Verify(unittest.TestCase):
                          {p.name for p in public.iterdir()})
         code, out = self.verify(public, public=True)
         self.assertEqual(0, code, out)
-        self.assertIn("verified 4 artifacts", out)
+        self.assertIn("verified 5 artifacts", out)
         # ... and as a full build it is refused: the AAB is missing.
         code, out = self.verify(public)
         self.assertEqual(1, code)

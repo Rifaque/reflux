@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { compareVersions, distributionOf, presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
-import { availability, desktopFile, installerFile } from '../src/availability.js'
+import { availability, desktopFile, installerFile, packageFile } from '../src/availability.js'
 import { stagesFor } from '../src/roadmap.js'
 
 const PKG = 'dev.rsxdevelops.reflux'
@@ -184,6 +184,22 @@ test('availability: Windows points at the installer when there is one, the zip o
   const [a] = presentPublished([entry(withSetup())]), [b] = presentPublished([entry(record())])
   assert.match(availability({ stores: stores(), latest: a })[3].url, /-windows-x64-setup\.exe$/)
   assert.match(availability({ stores: stores(), latest: b })[3].url, /-windows-x64\.zip$/)
+})
+
+const deb = (version = '1.0.0', over = {}) => ({ name: `reflux-${version}-linux-amd64.deb`, platform: 'linux', arch: 'x64', kind: 'deb', size: 1048576 * 80, sha256: sha('7'), distribution: 'github-release', ...over })
+const withDeb = (over = {}) => { const r = record(); r.artifacts.push(deb('1.0.0', over)); return r }
+test('the Ubuntu package is checked: its name, kind, platform and place, beside the tar.gz', () => {
+  assert.deepEqual(check(withDeb()), [])
+  assert.match(check(withDeb({ name: 'reflux-1.0.0-ubuntu.deb' }))[0], /must be named reflux-1\.0\.0-linux-amd64\.deb/)
+  assert.match(check(withDeb({ kind: 'package' }))[0], /kind "deb"/)
+  assert.match(check(withDeb({ distribution: 'store' })).join(' '), /GitHub only/)
+  const alone = withDeb(); alone.artifacts = alone.artifacts.filter((a) => a.kind !== 'tar.gz')
+  assert.match(check(alone).join(' '), /without the Linux archive/)
+})
+test('the Ubuntu package is found when the record has one, and not otherwise', () => {
+  const [a] = presentPublished([entry(withDeb())]), [b] = presentPublished([entry(record())])
+  assert.match(packageFile(a).url, /\/reflux-1\.0\.0-linux-amd64\.deb$/)
+  assert.equal(packageFile(b), null)
 })
 
 // What the site says about a version waits for its record.

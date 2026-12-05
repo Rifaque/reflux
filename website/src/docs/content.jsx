@@ -3,7 +3,7 @@
 // (docs/verification/VERIFICATION.md). Linux package names were read from each distribution's own repositories on 2026-11-19.
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import { desktopFile, installerFile } from '../availability.js'
+import { desktopFile, installerFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
 import { beta3Out } from '../released.js'
 
@@ -12,6 +12,8 @@ const version = latest?.version ?? release.version
 const windowsFile = desktopFile(latest, 'windows')
 const linuxFile = desktopFile(latest, 'linux')
 const setupFile = installerFile(latest)
+// The Ubuntu package: described only once a published release carries it.
+const debFile = packageFile(latest)
 const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
@@ -105,8 +107,15 @@ export const DOC_BODIES = {
       <ul className="plain">
         <li>A 64-bit x86 (x86-64) computer with a graphical desktop. Reflux runs on X11, and on Wayland desktops through XWayland.</li>
         <li>Your distribution's libmpv, the playback engine (below). Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
-        <li>Reflux itself is a tar.gz with its own Java runtime: there is no AppImage, Flatpak, or distribution package of it yet.</li>
+        {debFile
+          ? <li>On Ubuntu 26.04, a .deb package that brings libmpv with it. On every other distribution, a tar.gz with its own Java runtime. There is no AppImage or Flatpak.</li>
+          : <li>Reflux itself is a tar.gz with its own Java runtime: there is no AppImage, Flatpak, or distribution package of it yet.</li>}
       </ul>
+      {debFile && <h2>Ubuntu 26.04: the package</h2>}
+      {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}
+      {debFile && <Code>{`sudo apt install ./${debFile.name}`}</Code>}
+      {debFile && <p>A newer package installs over it the same way. <code>sudo apt remove reflux</code> takes Reflux away; your library in <code>~/.local/share/reflux</code> stays, with <code>remove</code> and with <code>purge</code> alike. The package is made for Ubuntu 26.04; on other distributions, use the tar.gz below.</p>}
+      {debFile && <h2>Other distributions: the tar.gz</h2>}
       <h2>Choose your distribution</h2>
       <Tabs
         label="Linux distribution"

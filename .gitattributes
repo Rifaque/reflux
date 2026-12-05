@@ -2,6 +2,8 @@
 *.sh text eol=lf
 gradlew text eol=lf
 desktop/app/packaging/linux/install-desktop-entry text eol=lf
+# The Ubuntu package's control file and maintainer scripts, read by dpkg.
+desktop/app/packaging/linux/deb/** text eol=lf
 tools/ci/linux-packages.txt text eol=lf
 tools/ci/ui-test-shards.txt text eol=lf
 tools/ci/Dockerfile text eol=lf

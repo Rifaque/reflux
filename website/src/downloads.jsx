@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import release from './generated/release.json'
 import { Out } from './components.jsx'
-import { STATE_LABELS, desktopFile, installerFile } from './availability.js'
+import { STATE_LABELS, desktopFile, installerFile, packageFile } from './availability.js'
 
 const latest = release.latest
 const play = release.stores.googlePlay
@@ -14,6 +14,8 @@ const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`
 const desktopState = (platform) => (desktopFile(latest, platform) ? (latest.version.includes('-') ? 'beta' : 'available') : 'not listed')
 // The installer is offered only when the published record has one; the zip is always beside it.
 const setup = installerFile(latest)
+// The Ubuntu package likewise: offered when the record has one, with the tar.gz for every other distribution.
+const deb = packageFile(latest)
 
 export const PLATFORMS = [
   {
@@ -32,8 +34,13 @@ export const PLATFORMS = [
   {
     id: 'linux', name: 'Linux', state: desktopState('linux'), guide: '/docs/install/linux',
     needs: '64-bit x86, on X11 or XWayland',
-    facts: ['A tar.gz with its own Java runtime', 'Needs your distribution’s libmpv: one command, in the guide'],
-    files: [{ file: desktopFile(latest, 'linux'), label: 'Download for Linux', what: 'tar.gz' }],
+    facts: deb
+      ? ['A .deb for Ubuntu 26.04, which brings libmpv with it', 'A tar.gz for other distributions, with its own Java runtime']
+      : ['A tar.gz with its own Java runtime', 'Needs your distribution’s libmpv: one command, in the guide'],
+    files: [
+      { file: deb, label: 'Download for Ubuntu', what: '.deb' },
+      { file: desktopFile(latest, 'linux'), label: deb ? 'Download the tar.gz' : 'Download for Linux', what: 'tar.gz' },
+    ],
   },
   {
     id: 'android', name: 'Android phones and tablets', state: play?.state ?? 'not listed', guide: '/docs/install/android',
