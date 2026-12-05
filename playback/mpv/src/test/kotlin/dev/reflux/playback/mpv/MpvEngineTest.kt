@@ -364,7 +364,10 @@ class MpvEngineTest {
             reads("sub-scale") { it.toDouble() == 1.5 }
             reads("sub-pos") { it.toDouble() == 90.0 }
             reads("sub-ass-override") { it == "scale" }
-            reads("sub-border-style") { it == "background-box" }
+            // The box is mpv's sub-border-style where it has one (0.41, 0.42); libmpv 0.37 (Ubuntu 24.04) has neither it nor
+            // sub-outline-*, and takes the older sub-border-* that are set beside them, with the background as its back colour.
+            if (player.property("sub-border-style") != null) reads("sub-border-style") { it == "background-box" }
+            else reads("sub-back-color") { it.uppercase() != "#00000000" }
             player.setSubtitleClearance(0.05f)
             reads("sub-pos") { it.toDouble() == 90.0 }
             player.setSubtitleClearance(0.2f)
