@@ -98,6 +98,7 @@ import dev.reflux.design.MaterialRole
 import dev.reflux.design.Motion
 import dev.reflux.library.PipelineActivity
 import dev.reflux.ui.components.ButtonPrompts
+import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.FocusEntry
 import dev.reflux.ui.components.FocusScrollInsets
 import dev.reflux.ui.components.FocusedControl
@@ -214,6 +215,9 @@ private const val PAGE_AS_IT_IS_NANOS = 350_000_000L
 /** The height of the floating navigation bar. */
 internal val NavigationBarHeight = 56.dp
 
+/** Where the row across the top of a phone's page (Back, the profile button: 44 dp, 12 dp down) ends. */
+internal val CompactRowBottom = 12.dp + 44.dp
+
 /**
  * How much of a screen the navigation occupies. Screens start their content below [top] and let it scroll out
  * from under [bottom]; the whole page area starts [start] from the left, where a rail or a sidebar runs down the
@@ -279,13 +283,15 @@ internal val PageBarHeight = 64.dp
 /** How far below the top bar its scrim fades out, once a page has scrolled. */
 internal val TopBarScrimFade = 24.dp
 
-private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompts: Boolean, bars: SystemBars, artworkPage: Boolean, dock: MiniPlayerDock? = null, navigationWidth: Float = navigation.widthDp): ChromeInsets {
+private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompts: Boolean, bars: SystemBars, artworkPage: Boolean, dock: MiniPlayerDock? = null, navigationWidth: Float = navigation.widthDp, topPrompts: Boolean = false): ChromeInsets {
     val insets = when (navigation) {
         // A page reached from somewhere has a way back in its top corner; with a controller in hand, its
         // button prompts sit above the sections, and the page ends clear of them too.
         NavigationStyle.BOTTOM_BAR -> ChromeInsets(top = if (onSection) 20.dp else 72.dp, bottom = 10.dp + NavigationBarHeight + 28.dp + if (prompts) 52.dp else 0.dp)
         // A remote has its own Back: a television's pages start close to the top of its safe area.
-        NavigationStyle.TV_RAIL -> ChromeInsets(top = 36.dp, bottom = 32.dp, start = navigationWidth.dp)
+        // With a controller's prompts across its top, a page that starts with a control (Search's field) starts beneath them,
+        // where focus already stops (B2-017): the field cannot scroll any lower than where the page starts (H2 to H4, B-144).
+        NavigationStyle.TV_RAIL -> ChromeInsets(top = if (topPrompts && !artworkPage) PageBarHeight else 36.dp, bottom = 32.dp, start = navigationWidth.dp)
         else -> ChromeInsets(top = PageBarHeight, bottom = 32.dp, start = navigationWidth.dp)
     }
     // Edge to edge: the page is drawn under the system's bars, and its content starts clear of them.
@@ -536,7 +542,8 @@ fun RefluxApp(
         SideEffect { lastNavigation[0] = layout.navigation }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
         val dock = layout.dock?.takeIf { app.docked != null }
-        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, navigationWidth)
+        val topPrompts = app.namesButtons && !app.hintsHidden && app.keyboard == null
+        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, navigationWidth, topPrompts)
         // A television is only ever operated through focus, so something always has it: when a screen
         // appears, or what had focus goes away, it lands where the user left off or on the main action.
         if (layout.formFactor == FormFactor.TV) {
@@ -622,7 +629,10 @@ fun RefluxApp(
                     // A television's pages begin within the bar (a remote has no prompts); with a controller's prompts in it, what
                     // has focus stops beneath them, as beneath every other form factor's bar (B2-017).
                     val prompted = layout.formFactor == FormFactor.TV && app.namesButtons && !app.hintsHidden && app.keyboard == null
-                    FocusScrollInsets(start = if (prompted) maxOf(insets.top, PageBarHeight) else insets.top, end = insets.bottom + 8.dp) {
+                    // On a phone the page's heading starts beside the row across its top (Back, the profile button), but what has focus
+                    // stops beneath that row, with room for its ring, never under the button (H2 to H4, B-144).
+                    val compactRow = if (layout.navigation == NavigationStyle.BOTTOM_BAR) bars.top + CompactRowBottom + FocusRingReach else 0.dp
+                    FocusScrollInsets(start = maxOf(if (prompted) maxOf(insets.top, PageBarHeight) else insets.top, compactRow), end = insets.bottom + 8.dp) {
                         val deeper = remember { BooleanArray(1) }
                         AnimatedContent(
                             targetState = PageAt(app.navigator.current, app.navigator.path.size, app.navigator.section, app.navigator.finished),
@@ -648,7 +658,7 @@ fun RefluxApp(
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
-                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth)
+                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth, topPrompts)
                             Box(
                                 Modifier.fillMaxSize().onPlaced { arriving.at = it }.padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
@@ -1045,12 +1055,16 @@ private fun BoxScope.CompactNavigation(app: AppState) {
             }
             // The bar is as wide as its four destinations and no wider: a compact capsule that floats over the page.
             val track = remember { SelectionTrack() }
+            // Where focus is shown (a controller, a keyboard), each destination is drawn smaller than the bar, with room
+            // between them, so its ring is whole inside the bar and clear of its neighbours (H2 to H4, B-144). A finger
+            // sees no ring and keeps the wide targets.
+            val rings = LocalLayout.current.showsFocus
             Row(
                 Modifier.align(Alignment.CenterHorizontally).height(NavigationBarHeight).glass(MaterialRole.FLOATING, CircleShape).absorbsPointer()
                     .onFocusChanged { entry?.chrome = SemanticAction.NAVIGATE_UP.takeIf { _ -> it.hasFocus } }.selectableGroup().padding(horizontal = 6.dp)
                     // Where the viewer is: one lit pill, which travels to the destination they go to.
                     .selectionMark(track, navigator.highlighted.takeIf { it in PrimaryDestinations }),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (rings) 16.dp else 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Icons, with no words beneath them: each still says its name and whether it is where the viewer is.
@@ -1058,7 +1072,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
                     val here = navigator.highlighted == destination
                     // A white icon in the lit pill. Shape and light, not color alone.
                     Box(Modifier.selectionPlace(track, destination)) {
-                        IconButton(icon(destination), label(destination), { app.go(destination) }, size = 44.dp, width = 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false)
+                        IconButton(icon(destination), label(destination), { app.go(destination) }, size = 44.dp, width = if (rings) 52.dp else 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false, compact = rings)
                     }
                 }
             }
