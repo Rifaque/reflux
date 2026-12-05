@@ -54,6 +54,16 @@ object PlayerControls {
      */
     private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE)
 
+    /** The narrowest the timeline may be beside the buttons, in dp; below it, it takes a row of its own (RC 1 Part 2, N). */
+    const val MIN_TIMELINE_DP = 320f
+
+    /**
+     * Whether the timeline goes above the buttons, across the whole bar, rather than between them: when beside them it would have
+     * less than half the bar or less than [MIN_TIMELINE_DP]. [barDp] is the bar's width; [buttonsDp] what the buttons and the
+     * two clocks beside the timeline take. The buttons keep their size: the timeline gets room, nothing is shrunk.
+     */
+    fun timelineAbove(barDp: Float, buttonsDp: Float): Boolean = barDp - buttonsDp < maxOf(MIN_TIMELINE_DP, barDp / 2)
+
     fun of(
         formFactor: FormFactor,
         modality: InputModality,

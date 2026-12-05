@@ -419,7 +419,10 @@ private fun Controls(
     )
     val compact = layout.formFactor == FormFactor.PHONE
     val centre = controls.transport == Transport.CENTRE
-    val wide = maxWidth >= 560.dp
+    // The timeline beside the buttons only where that leaves it real width (N): on a desktop, with its volume and five lists,
+    // that is never; on a phone or tablet in landscape, with a few buttons, it usually is.
+    val bar = minOf(maxWidth.value - 2 * margin.value - 8f, chrome.barMaxWidthDp)
+    val wide = maxWidth >= 560.dp && !PlayerControls.timelineAbove(bar, buttonsWidth(controls, chrome))
     // Lists the player's own keys reach; named in a pointer's label, and they are the same on every list.
     val listsKey = "O"
     val shown = mode == ChromeMode.SHOWN
@@ -626,6 +629,25 @@ private fun Controls(
         }
     }
 }
+
+/**
+ * What the bar's buttons take beside the timeline, in dp: each button at its size with the gaps between, the volume slider, the
+ * speed's button (its value as text), and the two clocks and their padding. An estimate on the generous side, so the timeline
+ * is never squeezed by one that is wider than thought.
+ */
+private fun buttonsWidth(controls: PlayerControlSet, chrome: PlayerChromeSpec): Float {
+    val transport = if (controls.transport == Transport.BAR) 2 else 0
+    val buttons = transport + listOf(controls.previous, controls.next, controls.volume, controls.more != null, controls.fullscreen).count { it } +
+        controls.lists.count { it != PlayerMenu.SPEED }
+    val speed = if (PlayerMenu.SPEED in controls.lists) 64f else 0f
+    val play = if (controls.transport == Transport.BAR) chrome.playButtonDp else 0f
+    val volume = if (controls.volume) chrome.volumeWidthDp + 8f else 0f
+    val pieces = buttons + (if (play > 0f) 1 else 0) + (if (speed > 0f) 1 else 0) + 1
+    return buttons * chrome.buttonDp + play + speed + volume + pieces * chrome.buttonGapDp + CLOCKS_DP
+}
+
+/** The two clocks beside the timeline and the padding around it, for a film of some hours. */
+private const val CLOCKS_DP = 130f
 
 /** The title of what is playing, with the episode or year beneath it. */
 @Composable
