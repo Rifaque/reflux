@@ -69,6 +69,8 @@ object InputMapping {
                 // the triggers no longer change it.
                 GamepadButton.TRIGGER_LEFT -> SemanticAction.TOGGLE_HINTS
                 GamepadButton.START, GamepadButton.FACE_NORTH -> SemanticAction.MENU
+                // X takes the skip on offer (Skip intro, recap, credits) while it is shown (RC 1 Part 2, I5); otherwise nothing.
+                GamepadButton.FACE_WEST -> SemanticAction.CONTEXT
                 else -> null
             }
         }
