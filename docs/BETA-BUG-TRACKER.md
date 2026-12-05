@@ -2207,6 +2207,7 @@ The joystick API is asked for every HID game controller, XInput ones included, e
 
 **Verification.**
 - **Windows, physical:** the same three off/on cycles with Reflux open and the full-reader probe running. No crash: the reader went pads 1→0→1 three times, Reflux stayed open, and the controller still navigated. No new Application Error events.
+- **Regression test (added 2026-12-05, the RC 1 bug audit):** the gate was moved, unchanged in behaviour, into `JoystickGate` (`WindowsGamepads.kt`); `GamepadTest.theJoystickApiIsAskedOnlyForOtherPadsAndOnlyOnceTheControllersHaveSettled` checks that an XInput pad never reaches the joystick API and that another pad is not read until the list has stayed the same for 4 s, a quick off and on starting the wait again. Without the wait, it fails.
 - **Outstanding:** a non-XInput controller (the owner's DualSense) still goes through the joystick API, now only after a settled 4 s. Its hot-plug walk is pending. If it still crashes, the joystick API is to be replaced (raw HID through `hid.dll`).
 - **Event log re-read (2026-12-02, Beta 3 observation, static):** the development PC's Application log holds four `Reflux.exe` 0.9.31.0 faults `0xc0000374` in `ntdll.dll` (2026-11-18 12:08; 2026-11-19 18:07, 18:37, 19:34, local time) and two `java.exe` 21.0.12 ones (2026-11-19 18:42). The one of **11-18 predates the controller walk** and was not recorded here; its cause is not known (Beta 1 era; plausibly a controller, unproven). **None since 2026-11-19**, through Beta 2's and Beta 3's use on that PC. Register: BETA-3-OBSERVATION-REGISTER.md, O-003.
 - **RC 1 Part 1 (2026-12-04):** Fixed; a named limitation for V1.0 criterion 12: a DualSense through the joystick API ([reconciliation](#rc-1-part-1-reconciliation-2026-12-04)).
@@ -2715,7 +2716,7 @@ The existing `AdaptiveKeyboardTest`, `PointerKeyboardTest` and `KeyboardTest` pa
 - **Add a profile** stays apart from any one profile.
 - **The navigation's initial** is icon-sized (20 dp beside 20 dp icons; its letter about half the circle). Profiles' own large initials are unchanged.
 
-**Tests:** `ProfilesUiTest.eachProfileIsManagedFromItsOwnMenu_theOpenOneRenamedButNeverDeleted`. The deletion tests (B-018, B-019) go through the new menu and pass.
+**Tests:** `ProfilesUiTest.eachOtherProfileIsManagedFromItsOwnMenu_theOpenOneRenamedOnThePageButNeverDeleted` (renamed in `39a0835`, RC 1 Part 2 Phase One, when the open profile moved to its page). The deletion tests (B-018, B-019) go through the new menu and pass.
 - **Closure (2026-11-20):** accepted with Phase 3 by the owner (DECISIONS.md, "Phase 3 accepted and formally closed").
 
 <a id="b-067"></a>
@@ -3116,6 +3117,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **How found:** the session's keyboard renders (2026-11-24): "Y Sidebar" stayed at the top of the page while Y typed a space. CACHY-008 in [the CachyOS audit ledger](verification/CACHYOS-FINAL-AUDIT-LEDGER.md).
 - **Phase:** the owner's CachyOS audit · **Status:** Fixed · **Last updated:** 2026-11-24
 - **Fix:** the page's hint bars step aside while the keyboard is open; the keyboard names its own buttons.
+
+**Regression test (added 2026-12-05, the RC 1 bug audit):** `HintsTest.thePagesHintsStepAsideWhileTheKeyboardIsOpen`: the page's hints, then the keyboard open (they are gone), then closed (back). With the fix's three conditions taken out, it fails.
 
 <a id="b-088"></a>
 ### B-088: Android: a film sometimes plays in a small box with black on all four sides

@@ -4,6 +4,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.InputKind
+import dev.reflux.ui.state.KeyboardRequest
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -49,6 +51,30 @@ class HintsTest {
             assertFalse(prompted("LT"))
             runOnIdle { app.go(Destination.Search) }
             await("search") { app.navigator.current == Destination.Search }
+        }
+    }
+
+    /** B-087: while the Reflux keyboard is open, the page's hints step aside; the keyboard names its own buttons. */
+    @Test
+    fun thePagesHintsStepAsideWhileTheKeyboardIsOpen() {
+        screen(populated()) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Search) }
+            await("search") { app.navigator.current == Destination.Search }
+            runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+            await("the page's hints") { prompted("Y Sidebar") && prompted("LT Hide hints") }
+            val field = Any()
+            runOnIdle {
+                app.openKeyboard(KeyboardRequest(field, "Search", InputKind.SEARCH, { app.searchQuery }, { app.searchQuery = it }, {}))
+            }
+            await("the keyboard") { app.keyboard != null }
+            mainClock.advanceTimeBy(800)
+            await("the page's hints gone", { "Sidebar shown: ${prompted("Y Sidebar")}, Hide hints shown: ${prompted("Hide hints")}" }) {
+                !prompted("Y Sidebar") && !prompted("Hide hints")
+            }
+            runOnIdle { app.closeKeyboard(field) }
+            await("closed") { app.keyboard == null }
+            await("the page's hints back") { prompted("Y Sidebar") && prompted("LT Hide hints") }
         }
     }
 }
