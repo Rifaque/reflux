@@ -134,7 +134,16 @@ internal class JoystickState(private val id: String, private val layout: Joystic
  * @param keys event codes by button number.
  * @param absolutes axis codes by axis number.
  */
-internal class JoystickLayout(val family: ControllerFamily, private val keys: List<Int>, private val absolutes: List<Int>) {
+internal class JoystickLayout(
+    val family: ControllerFamily,
+    private val keys: List<Int>,
+    private val absolutes: List<Int>,
+    /**
+     * How the device numbers buttons it reports only by number (`BTN_TRIGGER` onward, a HID joystick collection): the same
+     * vendor layout Windows reads them with ([NumberedButtons.layoutOf]), so a pad acts alike on both (RC 1 Part 2, I3).
+     */
+    private val numbered: NumberedButtons.Layout = if (family == ControllerFamily.NINTENDO) NumberedButtons.Layout.NINTENDO else NumberedButtons.Layout.STANDARD,
+) {
     /** Whether this device's driver names its face buttons by position (hid-playstation, hid-sony, hid-nintendo). */
     private val positional = family == ControllerFamily.PLAYSTATION || family == ControllerFamily.NINTENDO
 
@@ -162,7 +171,7 @@ internal class JoystickLayout(val family: ControllerFamily, private val keys: Li
             BTN_DPAD_LEFT -> GamepadButton.DPAD_LEFT
             BTN_DPAD_RIGHT -> GamepadButton.DPAD_RIGHT
             // Controllers without a dedicated driver only number their buttons.
-            in BTN_JOYSTICK until BTN_GAMEPAD -> NumberedButtons.position(code - BTN_JOYSTICK, family)
+            in BTN_JOYSTICK until BTN_GAMEPAD -> NumberedButtons.position(code - BTN_JOYSTICK, numbered)
             else -> null
         }
     }
@@ -241,6 +250,7 @@ internal class JoystickLayout(val family: ControllerFamily, private val keys: Li
                 ControllerFamilies.of(vendor, name),
                 bits(Files.readString(device.resolve("capabilities/key"))),
                 bits(Files.readString(device.resolve("capabilities/abs"))),
+                vendor,
             ).takeIf { it.isController }
         } catch (_: IOException) {
             null
@@ -253,9 +263,9 @@ internal class JoystickLayout(val family: ControllerFamily, private val keys: Li
          * joystick interface numbers them: buttons from `BTN_JOYSTICK` upward first, then the ones below
          * it, and axes in code order.
          */
-        fun of(family: ControllerFamily, keyBits: Set<Int>, absBits: Set<Int>): JoystickLayout {
+        fun of(family: ControllerFamily, keyBits: Set<Int>, absBits: Set<Int>, vendorId: Int = 0): JoystickLayout {
             val keys = (BTN_JOYSTICK..KEY_MAX).filter { it in keyBits } + (BTN_MISC until BTN_JOYSTICK).filter { it in keyBits }
-            return JoystickLayout(family, keys, absBits.filter { it < ABS_COUNT }.sorted())
+            return JoystickLayout(family, keys, absBits.filter { it < ABS_COUNT }.sorted(), NumberedButtons.layoutOf(vendorId, family))
         }
 
         /** The set bits of a sysfs capability bitmap: hexadecimal words, most significant first. */
