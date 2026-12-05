@@ -162,6 +162,9 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
         }
         val engine = player ?: return false
         draws++
+        val drawnAt = System.nanoTime()
+        lastDrawAt.takeIf { it != 0L }?.let { longestDrawGap = maxOf(longestDrawGap, drawnAt - it) }
+        lastDrawAt = drawnAt
         val gl = gl ?: return fail("OpenGL (libGL) could not be loaded")
         val skia = SkikoGl.directContext(window) ?: return unreachable()
         // A context Skiko replaced takes the texture with it: everything is made again in the new one.
@@ -216,7 +219,9 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
             if (!complete) return fail("the ${w}x$h framebuffer on the texture was not complete")
         }
         if (fresh || mpv.update() and MpvGlRender.UPDATE_FRAME != 0L) {
+            val renderStarted = System.nanoTime()
             val code = mpv.render(framebuffer, w, h, flipY = false)
+            renderNanos += System.nanoTime() - renderStarted
             gl.bindFramebuffer(GL_FRAMEBUFFER, 0)
             // libmpv changed OpenGL's state behind Skia's back.
             skia.resetGLAll()
@@ -321,6 +326,10 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
         rendered = 0
         draws = 0
         updates.set(0)
+        sampledDraws = 0
+        sampledRendered = 0
+        sampledUpdates = 0
+        lastDrawAt = 0L
         lastReport = null
         renderErrorLogged = false
         unreachableLogged = false
@@ -349,6 +358,29 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
 
     private val updates = AtomicInteger()
     private var draws = 0
+
+    // For the opt-in playback timing log (PlaybackTimingLog): written while drawing, read and reset by its sampler. A sample may
+    // straddle a frame; these are diagnostics, not accounting.
+    @Volatile private var lastDrawAt = 0L
+    @Volatile private var longestDrawGap = 0L
+    @Volatile private var renderNanos = 0L
+    private var sampledDraws = 0
+    private var sampledRendered = 0
+    private var sampledUpdates = 0
+
+    /**
+     * Since the last call: the window's draws, the frames libmpv rendered in them, libmpv's update callbacks, the longest gap
+     * between two draws, and the time spent in libmpv's render call. For the playback timing log (RC 1 Part 2, B-139).
+     */
+    internal fun timingSample(): String {
+        val d = draws; val r = rendered; val u = updates.get()
+        val line = "draws=${d - sampledDraws} rendered=${r - sampledRendered} updates=${u - sampledUpdates} " +
+            "longestDrawGapMs=${longestDrawGap / 1_000_000} renderMs=${renderNanos / 1_000_000}"
+        sampledDraws = d; sampledRendered = r; sampledUpdates = u
+        longestDrawGap = 0L
+        renderNanos = 0L
+        return line
+    }
 
     private val onUpdate = MpvGlRender.Update {
         updates.incrementAndGet()
