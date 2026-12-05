@@ -1,7 +1,6 @@
 package dev.reflux.desktop
 
 import dev.reflux.playback.mpv.MpvPlayer
-import java.lang.management.ManagementFactory
 
 /**
  * An opt-in record of how playback keeps time (RC 1 Part 2, B-139: a tester saw the picture slow down and the sound run ahead of
@@ -67,8 +66,12 @@ internal class PlaybackTimingLog(
         const val INTERVAL_MS = 10_000L
         val enabled: Boolean get() = System.getenv("REFLUX_PLAYBACK_TIMING") != null
 
+        /**
+         * The process's processor time, from `java.base` alone: the packaged runtime is linked without `java.management`, and
+         * reaching for it there ended Reflux as playback started (found in the QA VM, 2026-12-05).
+         */
         private fun processCpuNanos(): Long =
-            (ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean)?.processCpuTime ?: 0L
+            runCatching { ProcessHandle.current().info().totalCpuDuration().orElse(null)?.toNanos() }.getOrNull() ?: 0L
 
         /** Resident memory, on Linux from the kernel; null elsewhere. */
         private fun residentMb(): Long? = runCatching {
