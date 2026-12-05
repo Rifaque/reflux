@@ -11,6 +11,10 @@ export const desktopFile = (latest, platform) =>
 export const installerFile = (latest) =>
   latest?.artifacts.find((a) => a.platform === 'windows' && a.kind === 'setup' && a.distribution === 'github-release') ?? null
 
+/** The Ubuntu package, in a record that has one (from RC 1): beside the tar.gz, never instead of it. */
+export const packageFile = (latest) =>
+  latest?.artifacts.find((a) => a.platform === 'linux' && a.kind === 'deb' && a.distribution === 'github-release') ?? null
+
 /** The rows of the availability table: name, channel, state, and the address once there is one. */
 export function availability({ stores, latest }) {
   const store = (channel, listing) => ({ channel, state: listing.state, url: listing.state === 'available' ? listing.url : null })

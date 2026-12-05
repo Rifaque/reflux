@@ -1,0 +1,13 @@
+Package: APPLICATION_PACKAGE
+Version: APPLICATION_VERSION_WITH_RELEASE
+Section: APPLICATION_SECTION
+Maintainer: APPLICATION_MAINTAINER
+Priority: optional
+Architecture: APPLICATION_ARCH
+Depends: PACKAGE_DEFAULT_DEPENDENCIES PACKAGE_CUSTOM_DEPENDENCIES
+Installed-Size: APPLICATION_INSTALLED_SIZE
+Homepage: https://reflux.rsxdevelops.dev
+Description: Media player for your own films and shows
+ Reflux finds the films and shows in your folders and on your servers,
+ identifies them, and plays them with mpv. Built for a mouse, a keyboard,
+ a controller and a television remote alike.

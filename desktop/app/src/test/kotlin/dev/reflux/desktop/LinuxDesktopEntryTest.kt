@@ -109,6 +109,37 @@ class LinuxDesktopEntryTest {
         assertEquals(own, Files.readString(target))
     }
 
+    /**
+     * RC 1 Part 2, E: installed by the Ubuntu package, Reflux keeps no entry of its own (the package's system entry is the one), and
+     * takes away the one it wrote from an archive before, which would shadow the package's and outlive its removal. A person's own
+     * entry stays.
+     */
+    @Test
+    fun aRefluxInstalledByThePackageWritesNoEntryAndYieldsItsArchiveOne() {
+        val home = Files.createTempDirectory("reflux-home")
+        val refluxData = Files.createTempDirectory("reflux-own")
+        val target = home.resolve("applications/reflux.desktop")
+        // Run from an archive first: Reflux's own entry.
+        val archive = extracted("Reflux").canonicalFile.toPath()
+        LinuxDesktopEntry.keep(archive.resolve("bin/Reflux"), home, refluxData, os = "Linux")
+        assertTrue(Files.exists(target))
+        // Then the package's /opt/reflux, marked as installed by it.
+        val packaged = extracted("reflux").canonicalFile.toPath()
+        Files.writeString(packaged.resolve("lib/${LinuxDesktopEntry.PACKAGED_MARK}"), "deb\n")
+        val said = LinuxDesktopEntry.keep(packaged.resolve("bin/Reflux"), home, refluxData, os = "Linux")
+        assertTrue(said.orEmpty().contains("removed"), said)
+        assertFalse(Files.exists(target), "the archive's entry no longer shadows the package's")
+        assertFalse(Files.exists(packaged.resolve("Reflux.desktop")), "and nothing is written beside the package's launcher")
+        // Every later start writes nothing, and a person's own entry is theirs.
+        assertEquals(null, LinuxDesktopEntry.keep(packaged.resolve("bin/Reflux"), home, refluxData, os = "Linux"))
+        assertFalse(Files.exists(target))
+        val own = "[Desktop Entry]\nName=My Reflux\n"
+        Files.createDirectories(target.parent)
+        Files.writeString(target, own)
+        assertEquals(null, LinuxDesktopEntry.keep(packaged.resolve("bin/Reflux"), home, refluxData, os = "Linux"))
+        assertEquals(own, Files.readString(target))
+    }
+
     @Test
     fun aFolderAMenuCannotStartFromGetsNoEntry() {
         assertEquals(null, LinuxDesktopEntry.entry(java.nio.file.Path.of("/opt/Reflux 100%")))

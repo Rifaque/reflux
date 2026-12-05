@@ -20,10 +20,18 @@ import java.nio.file.StandardCopyOption
  *
  * Only a packaged Reflux does this (`jpackage.app-path` is the launcher's path); a build run from Gradle or a test never writes
  * outside its own data folder. Everything is written atomically; a failure is only logged.
+ *
+ * Installed by the Ubuntu package ([PACKAGED_MARK] in its `lib`), Reflux writes nothing: the package puts the system's entry in
+ * place, and a user's own would shadow it and outlive `apt remove` as a launcher to nothing (RC 1 Part 2, E). An entry Reflux
+ * wrote from an archive earlier ([MANAGED]) is taken away then, so the package's is the one menus show; one made or edited by
+ * someone is left as it is.
  */
 internal object LinuxDesktopEntry {
     const val MANAGED = "X-Reflux-Managed=true"
     const val INSTALLED_MARK = "desktop-entry-installed"
+
+    /** In an installed image's `lib`: a package installed it (desktop/app/build.gradle.kts, packageLinuxDeb). */
+    const val PACKAGED_MARK = "installed-by-package"
 
     /** What was done, for the log; null when nothing was written. */
     fun keep(launcher: Path?, dataHome: Path, refluxData: Path, os: String = System.getProperty("os.name").orEmpty()): String? {
@@ -31,6 +39,7 @@ internal object LinuxDesktopEntry {
         val folder = launcher.toAbsolutePath().parent?.parent ?: return null
         val icon = folder.resolve("lib/Reflux.png")
         if (!Files.isRegularFile(icon)) return null
+        if (Files.exists(folder.resolve("lib/$PACKAGED_MARK"))) return yieldToPackage(dataHome.resolve("applications/$LINUX_WINDOW_CLASS.desktop"))
         val text = entry(folder) ?: return "Reflux's desktop entry was not written: its folder's path ($folder) cannot be started from a menu"
         val done = mutableListOf<String>()
         val applications = dataHome.resolve("applications")
@@ -53,6 +62,14 @@ internal object LinuxDesktopEntry {
                 .onSuccess { done += "added $beside" }
         }
         return done.takeIf { it.isNotEmpty() }?.joinToString("; ", prefix = "Reflux's desktop entry: ")
+    }
+
+    /** Installed by a package: no entry of Reflux's own, and an archive's earlier one ([MANAGED]) removed so the package's shows. */
+    private fun yieldToPackage(target: Path): String? {
+        val existing = runCatching { Files.readString(target) }.getOrNull() ?: return null
+        if (MANAGED !in existing) return null
+        return runCatching { Files.delete(target); "Reflux's desktop entry: removed $target, an archive's, so the package's entry is the one shown" }
+            .getOrElse { "Reflux's desktop entry: could not remove $target: ${it.message}" }
     }
 
     /** The entry for Reflux unpacked in [folder], as `bin/install-desktop-entry` writes it; null where a menu could not start it. */

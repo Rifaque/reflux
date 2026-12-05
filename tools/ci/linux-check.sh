@@ -38,8 +38,12 @@ if [ "${1:-}" = "package" ]; then
     git config --global --add safe.directory /work
     # A checkout made on Windows has CRLF working files; only a real change, not a line ending, is "modified".
     git config --global core.autocrlf true
-    ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive --stacktrace
-    for archive in desktop/app/build/release/*.tar.gz; do
+    # The Ubuntu package beside it where dpkg-deb and fakeroot are (the release workflow installs fakeroot).
+    tasks=(:desktop:app:packageDesktopArchive)
+    if command -v dpkg-deb >/dev/null && command -v fakeroot >/dev/null; then tasks+=(:desktop:app:packageLinuxDeb); fi
+    ./gradlew --no-configuration-cache releaseInfo "${tasks[@]}" --stacktrace
+    for archive in desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb; do
+        [ -e "$archive" ] || continue
         cp "$archive" /out/
         cp build/release/release-info.json "/out/$(basename "$archive").release-info.json"
     done

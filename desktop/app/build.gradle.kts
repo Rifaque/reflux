@@ -1,3 +1,6 @@
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
 import java.security.MessageDigest
 import java.io.File
 import java.util.Properties
@@ -274,6 +277,105 @@ tasks.register<PackageWindowsInstaller>("packageWindowsInstaller") {
         "AppGuid" to windowsIdentity.uppercase(), "Publisher" to refluxVendor, "Copyright" to refluxCopyright,
     ))
     installer.set(layout.buildDirectory.file("release/reflux-$refluxVersion-windows-x64-setup.exe"))
+}
+
+/**
+ * The Ubuntu package (docs/release/RELEASE.md, "The Ubuntu package"; RC 1 Part 2, E): the Linux archive's contents, byte for
+ * byte, made a `.deb` by the same jpackage that made the application image (the Temurin toolchain's), with Reflux's own control
+ * file and maintainer scripts from its resource directory (packaging/linux/deb). It installs to /opt/reflux, depends on the
+ * distribution's libmpv2, and puts `reflux.desktop` and the icon at the theme's sizes in place from postinst. The image gets a
+ * mark that it was installed by a package ([LinuxDesktopEntry] then writes no entry of its own), and loses the archive's
+ * `bin/install-desktop-entry`, which a package does not need. Built on Linux only, with dpkg-deb and fakeroot.
+ */
+abstract class PackageLinuxDeb : DefaultTask() {
+    @get:InputFile @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val archive: RegularFileProperty
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resources: DirectoryProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val icon: RegularFileProperty
+    @get:Input abstract val jpackage: Property<String>
+    @get:Input abstract val definitions: MapProperty<String, String>
+    @get:OutputFile abstract val deb: RegularFileProperty
+    @get:Inject abstract val execute: ExecOperations
+
+    @TaskAction
+    fun pack() {
+        if (!System.getProperty("os.name").startsWith("Linux")) throw GradleException("The Ubuntu package is built on Linux only")
+        val work = temporaryDir.apply { deleteRecursively(); mkdirs() }
+        // The archive, unpacked with its permissions (tar keeps them): its one folder is the application image.
+        execute.exec { commandLine("tar", "-xzf", archive.get().asFile.path, "-C", work.path) }
+        val image = work.listFiles()!!.single { it.isDirectory }
+        if (!image.resolve("lib/app/.jpackage.xml").isFile) throw GradleException("${archive.get().asFile.name} holds no jpackage application image")
+        image.resolve("bin/install-desktop-entry").delete()
+        image.resolve("lib/$PACKAGED_MARK").writeText("deb\n")
+        // jpackage takes only bin and lib from an image: the archive's licence, notice and third-party texts go into lib.
+        image.listFiles()!!.filter { it.name != "bin" && it.name != "lib" }.forEach { extra ->
+            if (!extra.renameTo(image.resolve("lib/${extra.name}"))) throw GradleException("could not move ${extra.name} into lib")
+        }
+        // What postinst installs: the menu's entry, and the icon at the sizes a theme looks for.
+        resources.get().asFile.resolve("reflux.desktop").copyTo(image.resolve("lib/share/applications/reflux.desktop"), overwrite = true)
+        val master = ImageIO.read(icon.get().asFile)
+        for (size in listOf(48, 64, 128, 256, 512)) {
+            val target = image.resolve("lib/share/icons/hicolor/${size}x$size/apps/reflux.png").apply { parentFile.mkdirs() }
+            ImageIO.write(scaled(master, size), "png", target)
+        }
+        // jpackage takes the launcher's icon from the resource directory by the application's name, or uses Java's.
+        val res = work.resolve("resources").apply { mkdirs() }
+        resources.get().asFile.listFiles()!!.filter { it.name != "reflux.desktop" }.forEach { it.copyTo(res.resolve(it.name), overwrite = true) }
+        icon.get().asFile.copyTo(res.resolve("Reflux.png"), overwrite = true)
+        val out = work.resolve("out").apply { mkdirs() }
+        val given = definitions.get()
+        execute.exec {
+            commandLine(
+                jpackage.get(), "--type", "deb", "--app-image", image.path, "--name", "Reflux", "--dest", out.path, "--resource-dir", res.path,
+                "--app-version", given.getValue("version"), "--vendor", given.getValue("vendor"), "--copyright", given.getValue("copyright"),
+                "--description", "Reflux", "--linux-package-name", "reflux", "--linux-deb-maintainer", given.getValue("maintainer"),
+                "--linux-app-category", "video", "--linux-package-deps", "libmpv2",
+            )
+        }
+        val made = out.listFiles()!!.single { it.name.endsWith(".deb") }
+        val target = deb.get().asFile.apply { parentFile.mkdirs(); delete() }
+        made.copyTo(target)
+        println("packed ${target.path}")
+    }
+
+    /** [master] at [size] pixels, by halving until near and then one last smooth step, as a downscale keeps its edges. */
+    private fun scaled(master: BufferedImage, size: Int): BufferedImage {
+        var image = master
+        while (image.width / 2 >= size) image = draw(image, image.width / 2)
+        return if (image.width == size) image else draw(image, size)
+    }
+
+    private fun draw(from: BufferedImage, size: Int) = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB).also { to ->
+        to.createGraphics().apply {
+            setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            drawImage(from, 0, 0, size, size, null)
+            dispose()
+        }
+    }
+
+    companion object {
+        /** The file in an installed image's `lib` that says a package installed it (read by LinuxDesktopEntry). */
+        const val PACKAGED_MARK = "installed-by-package"
+    }
+}
+
+tasks.register<PackageLinuxDeb>("packageLinuxDeb") {
+    group = "release"
+    description = "Packs the Linux archive's contents into build/release/reflux-<version>-linux-amd64.deb (Linux, with dpkg-deb and fakeroot)."
+    dependsOn(packageDesktopArchive)
+    archive.set(layout.buildDirectory.file("release/reflux-$refluxVersion-linux-x64.tar.gz"))
+    resources.set(layout.projectDirectory.dir("packaging/linux/deb"))
+    icon.set(layout.projectDirectory.file("packaging/reflux.png"))
+    // The jpackage of the runtime the image was made with: another one refuses the image.
+    jpackage.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+        vendor.set(JvmVendorSpec.ADOPTIUM)
+    }.map { it.metadata.installationPath.file("bin/jpackage").asFile.absolutePath })
+    definitions.set(mapOf(
+        "version" to rootProject.extra["reflux.linuxVersion"] as String, "vendor" to refluxVendor, "copyright" to refluxCopyright,
+        "maintainer" to "support@rsxdevelops.dev",
+    ))
+    deb.set(layout.buildDirectory.file("release/reflux-$refluxVersion-linux-amd64.deb"))
 }
 
 tasks.withType<Test>().configureEach {

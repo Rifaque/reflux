@@ -1,0 +1,16 @@
+#!/bin/sh
+# Reflux's postrm: nothing beyond what prerm did. Neither remove nor purge touches a user's data folder (~/.local/share/reflux
+# and the folders they chose for downloads): it is theirs, as the Windows uninstaller leaves it too.
+set -e
+
+case "$1" in
+    purge|remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    ;;
+
+    *)
+        echo "postrm called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0
