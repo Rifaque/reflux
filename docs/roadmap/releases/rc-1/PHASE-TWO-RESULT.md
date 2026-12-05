@@ -19,7 +19,7 @@
 | M1, B-140 | `b5fbf7e` fix(downloads): show loading and a failed read instead of a blank page |
 | Documentation | the commit that brings this report up to date |
 
-Hosted CI on `4d32722` (run 47510290742), with B-138's fix: **every job passed**. Earlier, hosted CI on `5142c71` failed on two tests: `MpvEngineTest` on libmpv 0.37 (the test assumed properties 0.37 lacks; fixed in the commit after this report's) and `HomeEntryMatrixTest`, a measured regression from K, open as [B-138](../../../BETA-BUG-TRACKER.md#b-138). The Release workflow passed, including the `.deb` job. Details: [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-phase-two-2026-12-05).
+Hosted CI on `4d32722` (run 47510290742), with B-138's fix, and on `3ffafc9` (run 47516424237), with everything up to this report's update: **every job passed**; the Release workflow passed on both. Earlier, hosted CI on `5142c71` failed on two tests: `MpvEngineTest` on libmpv 0.37 (the test assumed properties 0.37 lacks; fixed in the commit after this report's) and `HomeEntryMatrixTest`, a measured regression from K, open as [B-138](../../../BETA-BUG-TRACKER.md#b-138). The Release workflow passed, including the `.deb` job. Details: [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-phase-two-2026-12-05).
 
 ## B. Stage 0: the baseline
 
