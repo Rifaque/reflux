@@ -27,6 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.hoverable
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -350,7 +353,11 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
     val lifted = liftedBy(interaction, posterHeight)
     // What focus brings into view is the whole card, its words included, and the step they take with the lift (B2-017).
     val reach = with(density) { liftReach(posterHeight, layout.focusScale).toPx() }
+    // The heart (P1): a film's or a show's, offered where a pointer rests on the card; a screen reader has it as an action.
+    val favorite = LocalFavoriteToggle.current?.takeIf { card.entry.item is dev.reflux.core.model.Movie || card.entry.item is dev.reflux.core.model.Show }
+    val hovered by interaction.collectIsHoveredAsState()
     Column((if (fill) modifier.fillMaxWidth() else modifier.width(width)).bringsAllIntoView { reach }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Box {
         Pressable(
             {
                 focusReturn.leaving()
@@ -358,7 +365,14 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 connection?.leaves(card.detailsId, at[0])
                 onClick()
             },
-            focusReturn.modifier.semantics { contentDescription = describe(card) }
+            focusReturn.modifier.semantics {
+                contentDescription = describe(card)
+                if (favorite != null) {
+                    customActions = listOf(
+                        androidx.compose.ui.semantics.CustomAccessibilityAction(if (card.entry.favorite) "Remove from favorites" else "Add to favorites") { favorite(card.entry); true },
+                    )
+                }
+            }
                 .onPlaced { at[0] = it }
                 .onSizeChanged { posterHeight = with(density) { it.height.toDp() } },
             shape,
@@ -378,6 +392,18 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), shape))
             }
         }
+        // Over the poster, not inside it (a control within a control is two targets in one): a pointer's alone, so it is
+        // no stop for focus, and kept while the pointer is on it.
+        if (favorite != null && LocalLayout.current.hoverShows && hovered) {
+            IconButton(
+                if (card.entry.favorite) Icon.HEART_FILLED else Icon.HEART,
+                if (card.entry.favorite) "Remove from favorites" else "Add to favorites",
+                { favorite(card.entry) },
+                Modifier.align(Alignment.TopEnd).padding(4.dp).focusProperties { canFocus = false }.hoverable(interaction),
+                size = 36.dp, iconSize = 16.dp, compact = true, drawn = 30.dp,
+            )
+        }
+      }
         // Two lines are always reserved so rows line up; a placeholder already says the title, so only the caption follows it.
         // The card has said all of this, as one stop. While the poster is lifted the words step down with it, clear
         // of its ring (B-009); nothing else in the row moves.

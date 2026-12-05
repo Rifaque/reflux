@@ -350,6 +350,18 @@ class AppState(
     }
 
     /**
+     * Changes the open profile's Home layout and keeps it; Home follows at once (the library's revision moves on, as for any
+     * change Home shows). The default is kept as nothing.
+     */
+    fun setHomeLayout(layout: dev.reflux.library.HomeLayout): Job = attempt("That couldn't be saved. Try again.") {
+        read { setProfileSetting(dev.reflux.library.HomeLayout.KEY, if (layout.isDefault) null else layout.encode()) }
+        revision++
+    }
+
+    /** This run of the app, for what is shuffled once per run: the order of Home's hero suggestions (RC 1 Part 2, K). */
+    val homeSession: Long = kotlin.random.Random.nextLong()
+
+    /**
      * The open profile's subtitle style (RC 1 Part 2, J): read when playback starts (who is watching is known by then) and
      * changed from the player's Subtitle appearance list, which gives it to the engine at once.
      */
@@ -363,6 +375,19 @@ class AppState(
         return attempt("That couldn't be saved. Try again.") {
             read { setProfileSetting(dev.reflux.core.playback.SubtitleStyle.KEY, if (kept.isDefault) null else kept.encode()) }
         }
+    }
+
+    /**
+     * The interface's size on this device (RC 1 Part 2, O), in percent: one of [UI_SCALES], 100 by default. It scales everything
+     * Reflux draws, as the system's own display scaling does, on top of it and of the system's text size; the picture and the
+     * subtitles mpv draws are the engine's own and are not scaled.
+     */
+    var uiScale by mutableIntStateOf(100)
+        private set
+
+    fun setUiScale(percent: Int): Job {
+        uiScale = UI_SCALES.minBy { kotlin.math.abs(it - percent) }
+        return attempt("That couldn't be saved. Try again.") { read { setSetting(UI_SCALE, if (uiScale == 100) null else uiScale.toString()) } }
     }
 
     fun setMediaAtmosphere(on: Boolean): Job {
@@ -2070,6 +2095,7 @@ class AppState(
     // this is still being made (B-106).
     init {
         scope.launch { runCatching { read { setting(MEDIA_ATMOSPHERE) } }.getOrNull()?.let { mediaAtmosphere = it == "on" } }
+        scope.launch { runCatching { read { setting(UI_SCALE) } }.getOrNull()?.toIntOrNull()?.let { stored -> uiScale = UI_SCALES.minBy { kotlin.math.abs(it - stored) } } }
         scope.launch {
             // Both are off until turned on (F-001, F-006). A rumble choice never made, or made before F-006 as "on" (which was kept as
             // nothing at all), is off: nothing tells the two apart.
@@ -2112,6 +2138,12 @@ fun <T> AppState.offlineState(vararg keys: Any?, block: Library.() -> T): State<
 
 /** Where the Media Atmosphere choice is kept ([Library.setting]). */
 internal const val MEDIA_ATMOSPHERE = "appearance.mediaAtmosphere"
+
+/** The interface's size, a device setting (RC 1 Part 2, O). */
+internal const val UI_SCALE = "appearance.uiScale"
+
+/** The sizes offered, in percent: a step smaller, the usual, and larger ones. */
+val UI_SCALES = listOf(90, 100, 110, 125, 150)
 
 /** Where people get help and send feedback: the website's support page. */
 const val SUPPORT_URL = "https://reflux.rsxdevelops.dev/support"

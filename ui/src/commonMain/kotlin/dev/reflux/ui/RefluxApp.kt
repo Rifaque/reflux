@@ -316,6 +316,15 @@ private suspend fun awaitStart(into: () -> Boolean, start: () -> Boolean?): Bool
  */
 @Composable
 fun RefluxTheme(app: AppState, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // The interface's size (O): the device's density times the viewer's choice, before anything is measured, so the layout
+    // follows (a larger interface on a narrow window is laid out as the narrower window it now is), as a browser's zoom does.
+    val system = LocalDensity.current
+    val scaled = remember(system, app.uiScale) { Density(system.density * app.uiScale / 100f, system.fontScale) }
+    CompositionLocalProvider(LocalDensity provides scaled) { ScaledTheme(app, modifier, content) }
+}
+
+@Composable
+private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable () -> Unit) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed)
         val accessibility = app.platform.accessibility
@@ -594,7 +603,9 @@ fun RefluxApp(
                 app.openQuickView(id)
             }
         }
+        val favorite: (dev.reflux.library.LibraryEntry) -> Unit = remember(app) { { work -> app.toggleFavorite(work) } }
         CompositionLocalProvider(
+            dev.reflux.ui.components.LocalFavoriteToggle provides favorite,
             LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalChromeInsets provides insets, LocalPageScroll provides page,
             dev.reflux.ui.components.LocalPressed provides pressed, dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
             LocalSystemBars provides bars, LocalMaterialBackdrop provides materialBackdrop, dev.reflux.ui.components.LocalTextEntry provides textEntry,
@@ -777,6 +788,7 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.Notices -> NoticesScreen(app)
         Destination.Credits -> CreditsScreen(app)
         is Destination.Notice -> NoticeScreen(app, destination.name)
+        Destination.HomeLayout -> dev.reflux.ui.screens.HomeLayoutScreen(app)
     }
 }
 
@@ -1546,6 +1558,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     Destination.Notices -> "Third-party software"
     Destination.Credits -> "Credits and technology"
     is Destination.Notice -> destination.name
+    Destination.HomeLayout -> "Home"
     is Destination.Details -> null
     is Destination.Identify -> "Identify"
 }

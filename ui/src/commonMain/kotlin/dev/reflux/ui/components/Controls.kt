@@ -125,6 +125,9 @@ val LocalFocusedControl = staticCompositionLocalOf<FocusedControl?> { null }
 /** Opens Media Quick View for a film or show (F-P3); null where there is none to open (a preview, a test of a card alone). */
 val LocalQuickView = staticCompositionLocalOf<((dev.reflux.core.model.MediaId) -> Unit)?> { null }
 
+/** Marks a work as a favorite or no longer (RC 1 Part 2, P1); null where cards offer no heart (a preview, a card alone). */
+val LocalFavoriteToggle = staticCompositionLocalOf<((dev.reflux.library.LibraryEntry) -> Unit)?> { null }
+
 /**
  * Makes a surface solid to the pointer: taps, hovers, and scrolls on it stop here instead of reaching what
  * is drawn beneath it. Floating chrome needs this, or a click on its background lands on the content below.

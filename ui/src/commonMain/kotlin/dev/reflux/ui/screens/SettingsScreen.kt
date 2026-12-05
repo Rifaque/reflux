@@ -10,6 +10,13 @@ import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.readable
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -88,6 +95,16 @@ internal fun SettingsScreen(app: AppState) {
                 app.setMediaAtmosphere(!app.mediaAtmosphere)
             }
         }
+        // How large Reflux draws itself (O): a device setting, as the display's own scaling is.
+        item(key = "ui-scale") {
+            StepRow(
+                "Interface size",
+                "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
+                "${app.uiScale}%",
+                previous = dev.reflux.ui.state.UI_SCALES.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
+                next = dev.reflux.ui.state.UI_SCALES.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
+            )
+        }
         // Reflux itself: its version, privacy, credits, and help.
         item(key = "about") {
             val back = rememberFocusReturn("settings/about")
@@ -96,6 +113,43 @@ internal fun SettingsScreen(app: AppState) {
                 app.navigator.open(Destination.About)
             }
         }
+    }
+}
+
+/**
+ * A setting with a value among a few steps: its name and what it does, then a step down, the value, and a step up. Left and
+ * right (and a screen reader's actions) step it while the row has focus; the arrows are a pointer's and a finger's.
+ */
+@Composable
+internal fun StepRow(title: String, body: String, value: String, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Row(
+        modifier.fillMaxWidth().readable(Shapes.medium)
+            .onPreviewKeyEvent { event ->
+                if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                when (event.key) {
+                    androidx.compose.ui.input.key.Key.DirectionLeft -> previous?.let { it(); true } ?: false
+                    androidx.compose.ui.input.key.Key.DirectionRight -> next?.let { it(); true } ?: false
+                    else -> false
+                }
+            }
+            .semantics(mergeDescendants = true) {
+                stateDescription = value
+                customActions = listOfNotNull(
+                    previous?.let { step -> androidx.compose.ui.semantics.CustomAccessibilityAction("Smaller") { step(); true } },
+                    next?.let { step -> androidx.compose.ui.semantics.CustomAccessibilityAction("Larger") { step(); true } },
+                )
+            }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text(title, style = LocalTypography.current.bodyStrong)
+            Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+        }
+        dev.reflux.ui.components.IconButton(Icon.CHEVRON_LEFT, "Smaller", { previous?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = previous != null)
+        Text(value, Modifier.widthIn(min = 52.dp), style = LocalTypography.current.bodyStrong.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
+        dev.reflux.ui.components.IconButton(Icon.CHEVRON_RIGHT, "Larger", { next?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = next != null)
     }
 }
 

@@ -117,6 +117,14 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
             }
         }
     }
+    // Which of Home's rows this profile sees, and their order (RC 1 Part 2, L).
+    item(key = "home-layout") {
+        val back = dev.reflux.ui.components.rememberFocusReturn("profile/home-layout")
+        Option(Icon.HOME, "Home", "Choose which rows Home shows, and their order", back.modifier) {
+            back.leaving()
+            app.navigator.open(dev.reflux.ui.state.Destination.HomeLayout)
+        }
+    }
     item(key = "clear") {
         if (state.clearing) {
             Confirm(

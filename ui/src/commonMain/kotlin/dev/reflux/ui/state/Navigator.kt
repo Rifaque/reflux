@@ -77,6 +77,9 @@ sealed interface Destination {
 
     /** One component's notice and license texts, by its [name] in the notices (or Reflux's own license). */
     data class Notice(val name: String) : Destination
+
+    /** Which of Home's rows the open profile shows, and in what order (RC 1 Part 2, L). Reached from the profile's settings. */
+    data object HomeLayout : Destination
 }
 
 /** The primary destinations (docs/product/NAVIGATION.md, section 1): the library itself, in the navigation's order. */
