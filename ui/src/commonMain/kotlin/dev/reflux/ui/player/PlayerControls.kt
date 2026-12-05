@@ -48,8 +48,11 @@ object PlayerControls {
      */
     private val phoneLists = listOf(PlayerMenu.EPISODES, PlayerMenu.SUBTITLES)
 
-    /** Never a button: Advanced is the last tab, and the playback details are reached only from it. */
-    private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO)
+    /**
+     * Never a button: Advanced is the last tab, and the playback details are reached only from it; subtitle appearance only from
+     * the last line of Subtitles.
+     */
+    private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE)
 
     fun of(
         formFactor: FormFactor,

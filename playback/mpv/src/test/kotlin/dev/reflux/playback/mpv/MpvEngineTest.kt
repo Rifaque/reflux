@@ -10,6 +10,8 @@ import dev.reflux.core.playback.PlaybackFailure
 import dev.reflux.core.playback.PlaybackRequest
 import dev.reflux.core.playback.PlayerState
 import dev.reflux.core.playback.PlayerStatus
+import dev.reflux.core.playback.SubtitleColor
+import dev.reflux.core.playback.SubtitleStyle
 import dev.reflux.core.playback.SubtitleAttachment
 import dev.reflux.core.playback.SubtitleFormat
 import dev.reflux.core.playback.TrackPreferences
@@ -351,6 +353,27 @@ class MpvEngineTest {
             assertEquals(82, MpvPlayer.subtitlePosition(0.18f))
             player.setSubtitleClearance(0.18f)
             player.setSubtitleClearance(0f)
+            // A profile's subtitle style reaches the engine as its own properties, and the bar's clearance and the viewer's
+            // place are one lift, never added (RC 1 Part 2, J3).
+            player.setSubtitleStyle(SubtitleStyle(size = 150, position = 10, text = SubtitleColor.YELLOW, background = SubtitleColor.BLACK, backgroundOpacity = 60))
+            fun reads(name: String, expected: (String) -> Boolean) {
+                val until = System.currentTimeMillis() + 5_000
+                while (System.currentTimeMillis() < until && player.property(name)?.let(expected) != true) Thread.sleep(20)
+                assertTrue(player.property(name)?.let(expected) == true, "$name is ${player.property(name)}")
+            }
+            reads("sub-scale") { it.toDouble() == 1.5 }
+            reads("sub-pos") { it.toDouble() == 90.0 }
+            reads("sub-ass-override") { it == "scale" }
+            reads("sub-border-style") { it == "background-box" }
+            player.setSubtitleClearance(0.05f)
+            reads("sub-pos") { it.toDouble() == 90.0 }
+            player.setSubtitleClearance(0.2f)
+            reads("sub-pos") { it.toDouble() == 80.0 }
+            player.setSubtitleStyle(SubtitleStyle.DEFAULT)
+            reads("sub-scale") { it.toDouble() == 1.0 }
+            reads("sub-pos") { it.toDouble() == 80.0 }
+            player.setSubtitleClearance(0f)
+            reads("sub-pos") { it.toDouble() == 100.0 }
             player.setSpeed(1.0)
             player.await { it.speed == 1.0 && it.failure == null }
 

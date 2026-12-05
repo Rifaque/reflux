@@ -84,6 +84,18 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         mutableClearance.value = fraction.coerceIn(0f, 1f)
     }
 
+    private val mutableStyle = MutableStateFlow(dev.reflux.core.playback.SubtitleStyle.DEFAULT)
+
+    /** How the profile likes subtitles to look (RC 1 Part 2, J); drawn by the player's subtitle layer. */
+    val subtitleStyle: StateFlow<dev.reflux.core.playback.SubtitleStyle> = mutableStyle.asStateFlow()
+
+    override fun setSubtitleStyle(style: dev.reflux.core.playback.SubtitleStyle) {
+        mutableStyle.value = style.normalized()
+    }
+
+    /** Media3 gives every text track as plain cues, which Reflux draws: a styled track's own look is not kept, and the style applies. */
+    override val keepsStyledSubtitles: Boolean get() = false
+
     private val mutableAspect = MutableStateFlow<Float?>(null)
 
     /** The shape of the picture (width over height) once known. The surface is laid out to it; the engine fills whatever it is given. */

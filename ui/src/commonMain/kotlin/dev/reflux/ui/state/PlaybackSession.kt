@@ -25,7 +25,11 @@ import dev.reflux.core.playback.PlaybackController
 import dev.reflux.core.playback.PlaybackEvidence
 import dev.reflux.core.playback.PlayerTrack
 import dev.reflux.core.playback.SubtitleChoice
+import dev.reflux.core.playback.SubtitleColor
+import dev.reflux.core.playback.SubtitleKind
+import dev.reflux.core.playback.SubtitleOutline
 import dev.reflux.core.playback.SubtitlePreference
+import dev.reflux.core.playback.SubtitleStyle
 import dev.reflux.core.playback.TrackType
 import dev.reflux.core.playback.PlaybackFailure
 import dev.reflux.core.playback.Player
@@ -74,6 +78,9 @@ enum class PlayerMenu(val title: String) {
 
     /** The playback report, reached from [ADVANCED]: not a tab, and not what any button opens. */
     INFO("Playback details"),
+
+    /** How subtitles look (RC 1 Part 2, J), reached from the last line of [SUBTITLES]: not a tab of its own. */
+    SUBTITLE_STYLE("Subtitle appearance"),
 }
 
 /**
@@ -82,8 +89,18 @@ enum class PlayerMenu(val title: String) {
  */
 data class SceneScrub(val originMs: Long, val targetMs: Long)
 
-/** One line of a [PlayerMenu]. [selected] marks what is in effect now; [opens] marks a line that leads to another list. */
-data class MenuOption(val label: String, val detail: String? = null, val selected: Boolean = false, val opens: Boolean = false)
+/**
+ * One line of a [PlayerMenu]. [selected] marks what is in effect now; [opens] marks a line that leads to another list; [adjusts]
+ * marks a setting whose value ([detail]) steps with left and right ([PlaybackSession.adjust]); [inert] a line that only says something.
+ */
+data class MenuOption(
+    val label: String,
+    val detail: String? = null,
+    val selected: Boolean = false,
+    val opens: Boolean = false,
+    val adjusts: Boolean = false,
+    val inert: Boolean = false,
+)
 
 /**
  * One visit to the player: the work being played, its neighbours, and what happens when it ends.
@@ -576,6 +593,10 @@ class PlaybackSession internal constructor(
             open == PlayerMenu.INFO && action == SemanticAction.BACK -> return showMenu(PlayerMenu.ADVANCED)
             open == PlayerMenu.INFO && (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.NAVIGATE_RIGHT) -> return
             open == PlayerMenu.EPISODES && choosingSeason && action == SemanticAction.BACK -> return browseSeason(browsedSeason)
+            // Subtitle appearance is a level below Subtitles: Back returns there, and left and right change the line's value.
+            open == PlayerMenu.SUBTITLE_STYLE && action == SemanticAction.BACK -> return showMenu(PlayerMenu.SUBTITLES)
+            open == PlayerMenu.SUBTITLE_STYLE && action == SemanticAction.NAVIGATE_LEFT -> return adjust(highlighted, -1)
+            open == PlayerMenu.SUBTITLE_STYLE && action == SemanticAction.NAVIGATE_RIGHT -> return adjust(highlighted, +1)
         }
         when (action) {
             SemanticAction.NAVIGATE_UP -> highlighted = (highlighted - 1).coerceAtLeast(0)
@@ -597,6 +618,7 @@ class PlaybackSession internal constructor(
     fun backFromDetails() {
         touch()
         if (menu == PlayerMenu.INFO) showMenu(PlayerMenu.ADVANCED)
+        if (menu == PlayerMenu.SUBTITLE_STYLE) showMenu(PlayerMenu.SUBTITLES)
     }
 
     /** The intro, recap, or credits the position is in, which the player offers to skip. */
@@ -676,7 +698,8 @@ class PlaybackSession internal constructor(
 
     /** Whether [menu] can be open now: one of [menus], or the playback details reached from its last. */
     fun showable(menu: PlayerMenu, state: PlayerState = player.state.value): Boolean =
-        menu in menus(state) || (menu == PlayerMenu.INFO && PlayerMenu.ADVANCED in menus(state))
+        menu in menus(state) || (menu == PlayerMenu.INFO && PlayerMenu.ADVANCED in menus(state)) ||
+            (menu == PlayerMenu.SUBTITLE_STYLE && PlayerMenu.SUBTITLES in menus(state))
 
     private fun info(planned: dev.reflux.core.playback.PlannedPlayback, compared: PlaybackComparison) = PlaybackReport.summary(PlaybackReport.of(planned, compared, player.state.value))
 
@@ -739,14 +762,15 @@ class PlaybackSession internal constructor(
         }
         PlayerMenu.AUDIO -> fileAudio()?.map { MenuOption(Formatting.track(it), selected = it.position == current?.planned?.audioIndex) }
             ?: state.audioTracks.map { MenuOption(Formatting.track(it), selected = it.id == state.selectedAudioId) }
-        PlayerMenu.SUBTITLES -> if (sidecarsUnreadable(state)) listOf(MenuOption(Problems.SIDECARS_UNREADABLE)) else fileSubtitles()?.let { tracks ->
+        PlayerMenu.SUBTITLES -> if (sidecarsUnreadable(state)) listOf(MenuOption(Problems.SIDECARS_UNREADABLE)) else (fileSubtitles()?.let { tracks ->
             val planned = current?.planned
             listOf(MenuOption("Off", selected = planned?.subtitleIndex == null)) +
                 tracks.map { MenuOption(Formatting.track(it), selected = it.position == planned?.subtitleIndex && it.external == planned?.subtitleExternal) }
         } ?: (
             listOf(MenuOption("Off", selected = state.selectedSubtitleId == null)) +
                 state.subtitleTracks.map { MenuOption(Formatting.track(it), selected = it.id == state.selectedSubtitleId) }
-            )
+            )) + MenuOption(SUBTITLE_APPEARANCE, "Size, colour, place", opens = true)
+        PlayerMenu.SUBTITLE_STYLE -> styleLines(state).map { it.second }
         PlayerMenu.INFO -> report(state).map { MenuOption(it.text, it.heading) }
         PlayerMenu.ADVANCED -> listOf(MenuOption(PLAYBACK_DETAILS, "How this is playing", opens = true))
         PlayerMenu.SPEED -> {
@@ -830,6 +854,8 @@ class PlaybackSession internal constructor(
                 when {
                     // The one line says why; there is nothing to choose.
                     sidecarsUnreadable(state) -> Unit
+                    // The last line leads to how they look; the menu stays open, a level down.
+                    index == options(PlayerMenu.SUBTITLES, state).lastIndex -> return showMenu(PlayerMenu.SUBTITLE_STYLE)
                     inFile == null -> if (index == 0) selectSubtitle(null) else state.subtitleTracks.getOrNull(index - 1)?.let { selectSubtitle(it.id) }
                     index == 0 -> chooseInFile(null, SubtitleChoice.Off)
                     else -> inFile.getOrNull(index - 1)?.let { chooseInFile(null, SubtitleChoice.Explicit(it.position!!, it.external)) }
@@ -839,9 +865,75 @@ class PlaybackSession internal constructor(
             // Read, not chosen.
             PlayerMenu.INFO -> Unit
             PlayerMenu.ADVANCED -> return showMenu(PlayerMenu.INFO)
+            // A setting's next value, and the list stays open to see it.
+            PlayerMenu.SUBTITLE_STYLE -> return adjust(index, +1)
         }
         this.menu = null
     }
+
+    // Subtitle appearance (RC 1 Part 2, J) ---------------------------------------------------------
+
+    /** The lines of Subtitle appearance: what each is, and how it reads now. */
+    private enum class StyleLine { NOTE, SIZE, POSITION, TEXT, BACKGROUND, OPACITY, OUTLINE, SHADOW, STYLED, RESET }
+
+    /** The kind of the subtitle showing now, which decides what of the style it takes; text when none shows. */
+    fun subtitleKind(state: PlayerState = player.state.value): SubtitleKind {
+        val planned = current?.planned
+        val codec = fileSubtitles()?.firstOrNull { it.position == planned?.subtitleIndex && it.external == planned?.subtitleExternal }?.codec
+            ?: state.subtitleTracks.firstOrNull { it.id == state.selectedSubtitleId }?.codec
+        return SubtitleKind.of(codec).let { if (it == SubtitleKind.STYLED && !player.keepsStyledSubtitles) SubtitleKind.TEXT else it }
+    }
+
+    private fun styleLines(state: PlayerState): List<Pair<StyleLine, MenuOption>> {
+        val style = app.subtitleStyle
+        val kind = subtitleKind(state)
+        val colours = kind.recolourable(style)
+        // Where the subtitle showing cannot take a line's change, the line still keeps the profile's choice for the others, and says so.
+        val later = " · not this subtitle"
+        fun line(line: StyleLine, label: String, value: String, applies: Boolean = true) = line to MenuOption(label, value + if (applies) "" else later, adjusts = true)
+        return listOfNotNull(
+            when (kind) {
+                SubtitleKind.IMAGE -> StyleLine.NOTE to MenuOption("This subtitle is a picture: its colours, outline and background can't change.", inert = true)
+                SubtitleKind.STYLED -> if (style.restyleStyled) null else StyleLine.NOTE to MenuOption("This subtitle has its own styles: its size and place change; its look stays as made.", inert = true)
+                SubtitleKind.TEXT -> null
+            },
+            line(StyleLine.SIZE, "Size", "${style.size}%"),
+            line(StyleLine.POSITION, "Position", if (style.position == 0) "Lowest" else "Raised ${style.position}%"),
+            line(StyleLine.TEXT, "Text colour", style.text.label, colours),
+            line(StyleLine.BACKGROUND, "Background", style.background?.label ?: "None", colours),
+            style.background?.let { line(StyleLine.OPACITY, "Background opacity", "${style.backgroundOpacity}%", colours) },
+            line(StyleLine.OUTLINE, "Outline", style.outline.label, colours),
+            line(StyleLine.SHADOW, "Shadow", if (style.shadow) "On" else "Off", colours),
+            line(StyleLine.STYLED, "Styled subtitles", if (style.restyleStyled) "Use this style" else "Keep their own look"),
+            (StyleLine.RESET to MenuOption("Reset to default", if (style.isDefault) "In use" else null)),
+        )
+    }
+
+    /** Steps line [index] of Subtitle appearance by [by] (wrapping round its values), or resets, and keeps it for the profile. */
+    fun adjust(index: Int, by: Int) {
+        touch()
+        val (line, _) = styleLines(player.state.value).getOrNull(index) ?: return
+        val style = app.subtitleStyle
+        fun <T> List<T>.step(current: T): T = this[((indexOf(current).coerceAtLeast(0) + by) % size + size) % size]
+        val changed = when (line) {
+            StyleLine.NOTE -> return
+            StyleLine.SIZE -> style.copy(size = SubtitleStyle.SIZES.step(style.size))
+            StyleLine.POSITION -> style.copy(position = SubtitleStyle.POSITIONS.step(style.position))
+            StyleLine.TEXT -> style.copy(text = TEXT_COLOURS.step(style.text))
+            StyleLine.BACKGROUND -> style.copy(background = BACKGROUNDS.step(style.background))
+            StyleLine.OPACITY -> style.copy(backgroundOpacity = SubtitleStyle.OPACITIES.step(style.backgroundOpacity))
+            StyleLine.OUTLINE -> style.copy(outline = SubtitleOutline.entries.step(style.outline))
+            StyleLine.SHADOW -> style.copy(shadow = !style.shadow)
+            StyleLine.STYLED -> style.copy(restyleStyled = !style.restyleStyled)
+            StyleLine.RESET -> SubtitleStyle.DEFAULT
+        }
+        app.setSubtitleStyle(changed)
+        // The highlight stays on the line that changed, though a line above it (the note) may come or go.
+        highlighted = styleLines(player.state.value).indexOfFirst { it.first == line }.coerceAtLeast(0)
+    }
+
+    /** The profile's subtitle style, given to this session's engine (at its start, and whenever it changes). */
+    internal fun applySubtitleStyle(style: SubtitleStyle) = player.setSubtitleStyle(style)
 
     // Scene previews and the right stick (B-030, B-029) ------------------------------------------
 
@@ -1254,6 +1346,13 @@ internal fun Library.episodeSeasons(item: MediaItem, scope: LibraryScope = Libra
 
 /** The line of the Advanced list that leads to the playback report (RC 1 Part 2, B). */
 const val PLAYBACK_DETAILS = "Playback details"
+
+/** The last line of the Subtitles list, which leads to how they look (RC 1 Part 2, J). */
+const val SUBTITLE_APPEARANCE = "Subtitle appearance"
+
+/** The text colours offered, and the backgrounds (none first). */
+private val TEXT_COLOURS = listOf(SubtitleColor.WHITE, SubtitleColor.YELLOW, SubtitleColor.CYAN, SubtitleColor.GREEN)
+private val BACKGROUNDS = listOf(null, SubtitleColor.BLACK, SubtitleColor.GREY)
 
 /** The episodes before and after [item] in viewing order, in [scope]; specials are not part of the sequence. */
 internal fun Library.neighbours(item: MediaItem, scope: LibraryScope = LibraryScope.Unified): Pair<LibraryEntry?, LibraryEntry?> {

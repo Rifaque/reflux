@@ -164,6 +164,19 @@ interface Player : AutoCloseable {
      */
     fun setSubtitleClearance(fraction: Float) {}
 
+    /**
+     * How subtitles look ([SubtitleStyle]): their size, place, colours and outline, applied to what the engine can change of
+     * the track showing (its [SubtitleKind]). Kept by the engine across loads until it is told otherwise. An engine that cannot
+     * style its subtitles ignores it.
+     */
+    fun setSubtitleStyle(style: SubtitleStyle) {}
+
+    /**
+     * Whether this engine draws a styled (ASS/SSA) track with its author's own look. mpv does; an engine that draws every
+     * track as plain text (Media3's cues, drawn by Reflux on Android) does not, and there a [SubtitleStyle] applies to all of it.
+     */
+    val keepsStyledSubtitles: Boolean get() = true
+
     /** Stops playback and unloads the current media. The player can be reused. */
     fun stop()
 }
