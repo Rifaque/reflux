@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-138** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-139** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
 
 | Disposition | IDs |
 | --- | --- |
@@ -59,6 +59,7 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Fixed in RC 1 Part 1 | [B-108](#b-108), [B-131](#b-131) (Verified, Linux VM); [B-125](#b-125), [B-126](#b-126), [B-128](#b-128), [B-129](#b-129) (automated, measured); [B-127](#b-127) (automated, simulated); A-09 (Linux sign-ins without a keyring, [below](#a-01-to-a-12)) |
 | Fixed in RC 1 Part 2, Phase One | [B-132](#b-132) (automated, simulated controller), [B-133](#b-133) (automated), [B-134](#b-134) (automated, simulated controller); [B-135](#b-135) observed once (a test's timing under load), not reproduced |
 | Fixed in RC 1 Part 2, Phase Two | [B-136](#b-136) (automated, rendered, simulated controller and pointer), [B-137](#b-137) (automated, rendered) |
+| Open from RC 1 Part 2, Phase Two | [B-138](#b-138): Home's hero carousel slows focus's return to Home about threefold (a regression; `HomeEntryMatrixTest` fails on it) |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
@@ -3753,6 +3754,15 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix:** only the bar is measured, with 8 dp of air instead of a share of the window; the viewer's chosen position (J) and the bar's clearance are one lift, the higher of the two, never added (`SubtitleStyle.lift`), capped at 35 % of the picture. A list may cover subtitles while it is open; it no longer moves them.
 - **Tests:** `SubtitlePlacementTest` (rendered, 1440 × 900): the clearance with the bar showing is the same with Subtitles open, a level down in Subtitle appearance, and after closing it. **Negative control:** with the old measurement put back, it fails ("expected 0.177, was 0.354"). `SubtitleStyleTest.theBarAndTheViewersPlaceAreOneLiftNeverAdded`; `MpvEngineTest` (real libmpv 0.42 on Windows) reads `sub-pos` back.
 - **Status:** Fixed (automated, rendered). Not walked on a physical device or in the Linux VM.
+
+<a id="b-138"></a>
+### B-138: Since Home's hero carousel, focus takes about three times as long to come back to Home
+
+- **Category:** Performance (focus, Home) · **Priority:** High (a regression; RC 1 blocker until fixed or dispositioned) · **Platforms:** Shared ui code; measured on Windows
+- **How found:** RC 1 Part 2, Phase Two. `HomeEntryMatrixTest.whateverWasLeftOnHomeIsFoundAgain` failed in hosted CI on `5142c71` (windows-2025, shard 1: 736 and 808 ms against its 700 ms budget) and in the local full UI run; CI on `5506d14` had passed. Focus lands on the right control every time; only the time is over.
+- **Investigation (Windows 11, the UI harness, the class's one test with each cell's time printed by a change not committed):** at `5506d14` the cells take 291 to 469 ms (two runs, median about 350); at `c148dd6` 1,037 to 1,530 ms (median about 1,250). Taking parts away one at a time: the hero with one suggestion (no dots, no turning) about 600 ms; several suggestions with both the dots and the turning off about 600 ms; the dots alone off, about 1,340 ms; the turning alone off, about 1,200 ms; the crossfade removed, about 1,200 ms. So the dots and the turning each cost about 600 ms on their own, and something else in Phase Two's changes about 250 ms. `homeModel` takes the same time at both commits (566 against 590 ms per call on the test library), so the library and the model are not the cause. The test draws real frames at 60 Hz and measures wall time, so this is either more work per frame or more frames before Home's start control exists; which was not established. The hero's crossfade was also found to draw the new image in both layers, so it does not fade from the old one.
+- **Not done:** the budget was not loosened, and the carousel was not deferred to move its cost outside the measured time without knowing the cause.
+- **Status:** Open (cause not found). Known: Phase Two's K.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
