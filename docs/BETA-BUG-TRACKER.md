@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-147** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-146 in the RC 1 completion work, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-148** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-147 in the RC 1 completion work, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
 
 | Disposition | IDs |
 | --- | --- |
@@ -59,7 +59,7 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Fixed in RC 1 Part 1 | [B-108](#b-108), [B-131](#b-131) (Verified, Linux VM); [B-125](#b-125), [B-126](#b-126), [B-128](#b-128), [B-129](#b-129) (automated, measured); [B-127](#b-127) (automated, simulated); A-09 (Linux sign-ins without a keyring, [below](#a-01-to-a-12)) |
 | Fixed in RC 1 Part 2, Phase One | [B-132](#b-132) (automated, simulated controller), [B-133](#b-133) (automated), [B-134](#b-134) (automated, simulated controller); [B-135](#b-135) observed once (a test's timing under load), not reproduced |
 | Fixed in RC 1 Part 2, Phase Two | [B-136](#b-136) (automated, rendered, simulated controller and pointer), [B-137](#b-137) (automated, rendered) |
-| Fixed after RC 1 Part 2, Phase Two | [B-138](#b-138) (automated; hosted CI), [B-140](#b-140) (automated); [B-141](#b-141), [B-143](#b-143) (automated, measured: a long show's page, Home), [B-142](#b-142) (automated, reader fixtures; an 8BitDo on Linux, physical pending), [B-144](#b-144), [B-145](#b-145) (automated, rendered), [B-146](#b-146) (automated) |
+| Fixed after RC 1 Part 2, Phase Two | [B-138](#b-138) (automated; hosted CI), [B-140](#b-140) (automated); [B-141](#b-141), [B-143](#b-143) (automated, measured: a long show's page, Home), [B-142](#b-142) (automated, reader fixtures; an 8BitDo on Linux, physical pending), [B-144](#b-144), [B-145](#b-145) (automated, rendered), [B-146](#b-146) (automated), [B-147](#b-147) (automated; hosted Linux pending) |
 | Open from RC 1 Part 2, Phase Two | [B-139](#b-139): playback slowing and the sound running ahead, a tester's report; not reproduced (Windows physical, Ubuntu QA VM) |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
@@ -3855,7 +3855,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Cause:** spacing and clipping below the ring's reach (`FocusRingReach`, 6 dp; 5 dp drawn) where focus is shown, and on the phone and the television a focus inset that ignored the chrome over the top of the page.
 - **Fix:** (`36024ea`) the bar draws its destinations compact (52 × 44 dp, 16 dp apart) where focus is shown; a finger keeps the wide targets and sees no ring. The source row's ring is drawn inside it (`inset = FocusRingReach`); its actions are 10 dp apart. The phone's version choice is 10 dp below its version; Details' icon group 8 dp apart. Search's tabs 8 dp apart where focus is shown. A phone's gutter is 16 dp under a controller, as on a tablet or a desk (10 dp by touch). On a phone, focus stops beneath the top row (`CompactRowBottom` and the ring's reach); on a television with the prompts shown, a page that does not open on artwork starts beneath them.
 - **Not counted as collisions** (the audit's rules, in the test): controls behind Quick View (a pane over the page), and a floating control's ring (Back, the profile button, the television's rail) over the page that scrolls beneath it; a page control with focus under floating chrome is counted (OBSCURED). Text fields show focus by their own border and caret.
-- **Tests:** `CollisionAuditTest` (a desk at 100 % and 150 %) and `CollisionAuditDevicesTest` (a television by remote, a tablet and a phone by controller) fail on any finding; both passed with no findings after the fixes, and in both full UI runs of 2026-12-06. B-144's 10 dp beneath the phone's versions brought out [B-146](#b-146).
+- **Tests:** `CollisionAuditTest` (a desk at 100 % and 150 %) and `CollisionAuditDevicesTest` (a television by remote, a tablet and a phone by controller) fail on any finding; both passed with no findings after the fixes, and in both full UI runs of 2026-12-06. B-144's 10 dp beneath the phone's versions brought out [B-146](#b-146), and its 8 dp between Details' icons [B-147](#b-147). In hosted CI (run 47578852176, on `741a176`) the audit's walks on Ubuntu took longer than the harness's five minutes and failed on time, not on a finding (desk at 100 % and 150 %, the television): Linux runs the walk about three times as slowly as Windows. Each layout's walk is now two tests, the browsing pages and the rest (the longest about a minute on Windows), and the audit's harness limit is 10 minutes; every part passed on Windows with no findings.
 - **Status:** Fixed (automated, rendered; Windows 11, JVM harness). Not seen on a device.
 
 <a id="b-145"></a>
@@ -3877,6 +3877,16 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix:** (`6015e17`) the insets apply only while focus is shown (a controller, a remote or a keyboard); a pointer's or a touch's focus scrolls a control only as far as it takes to be seen.
 - **Tests:** `EpisodeVersionsUiTest.aMousePressNearTheBarKeepsTheButtonUnderThePointer` presses the button with a mouse, checks it has not moved while held, releases, and waits for the choice to be kept. Without the fix it fails ("the button stayed under the pointer: …817.0…857.0, then …773.0…813.0") and so does `theVersionsAreBeneathTheEpisodeOnAPhone`; with it all eight of the class's tests pass.
 - **Status:** Fixed (automated; Windows 11, JVM harness).
+
+<a id="b-147"></a>
+### B-147: On a phone held in hand, Details' four actions no longer fitted one line on Linux
+
+- **Category:** Layout (regression from B-144) · **Priority:** Medium · **Platforms:** shared `ui` code; seen in the harness on hosted Ubuntu
+- **How found:** hosted CI run 47578852176 on `741a176`, UI shard 1 on ubuntu-24.04: `DetailActionsLayoutTest.withAFingerAllFourActionsStillSitOnOneLine` failed ("all four share a line: primary=…16.0, 454.0, 145.0, 502.0 fromStart=…155.0, 454.0, 284.0, 502.0 watched=…16.0, 512.0…"). It passed on Windows and had passed on Ubuntu before `36024ea`.
+- **Cause:** B-144 widened the gap between Details' icons from 6 to 8 dp everywhere but a television, for the focus ring at 150 %. At 412 dp with a finger, Linux's text makes Resume and From the start 9 px wider than on Windows; with 8 dp the row needed 398 px of 396, and the icons wrapped. A finger sees no focus ring, so the wider gap bought nothing there.
+- **Fix:** the 8 dp gap only where focus is shown; 6 dp by touch and pointer, as before B-144.
+- **Tests:** `DetailActionsLayoutTest` passes on Windows (four actions at 412 dp by touch: 16 to 387 px). The audit at 150 % (focus shown, 8 dp) still passes. **Not yet run on Linux**: the next hosted CI run is the check.
+- **Status:** Fixed (automated, Windows 11; hosted Linux pending).
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
