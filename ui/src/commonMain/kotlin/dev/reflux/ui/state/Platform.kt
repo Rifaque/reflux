@@ -91,6 +91,22 @@ interface FolderBrowser {
  * What the experience layer needs from a platform shell. Everything here is a platform capability; the
  * experience layer checks it instead of assuming it (docs/engineering/ARCHITECTURE.md).
  */
+/** What adding Reflux to Steam, or taking it out, did, in a sentence (RC 1 Part 2, P3). */
+data class SteamChange(val done: Boolean, val message: String)
+
+/**
+ * Reflux in the Steam library of this computer, as a non-Steam game with its artwork (P3). Its calls read and write Steam's files,
+ * so they are made off the interface's thread.
+ */
+interface SteamLibrary {
+    /** Whether Reflux is in Steam's library now. */
+    fun present(): Boolean
+
+    fun add(): SteamChange
+
+    fun remove(): SteamChange
+}
+
 interface Platform {
     val artwork: ArtworkLoader
 
@@ -165,6 +181,9 @@ interface Platform {
 
     /** The storage to choose a media folder from, where the platform has no picker of its own; null where it does. */
     val folderBrowser: FolderBrowser? get() = null
+
+    /** Reflux in Steam's library (P3): a packaged desktop Reflux on a computer with Steam; null elsewhere. */
+    val steam: SteamLibrary? get() = null
 
     /** Which build this is: the version, and the commit the shell's build recorded (About, diagnostics). */
     val build: BuildIdentity get() = BuildIdentity()

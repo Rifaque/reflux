@@ -324,6 +324,7 @@ class FakePlatform(
     override val systemVolume: Boolean = television,
     override val fullscreenMode: FullscreenMode = if (television) FullscreenMode.NONE else FullscreenMode.WINDOW,
     override val folderBrowser: FolderBrowser? = null,
+    override val steam: dev.reflux.ui.state.SteamLibrary? = null,
     override val offline: Offline? = null,
     override val connections: SourceConnections? = null,
     override val build: BuildIdentity = BuildIdentity(commit = "8bd4bba"),

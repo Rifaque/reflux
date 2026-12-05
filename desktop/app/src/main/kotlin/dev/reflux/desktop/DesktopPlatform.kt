@@ -92,6 +92,8 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
 
     override val notices: NoticeTarget = NoticeTarget.DESKTOP
 
+    override val steam: dev.reflux.ui.state.SteamLibrary? by lazy { dev.reflux.desktop.steam.DesktopSteamLibrary.forThisReflux() }
+
     override val publisherMark: androidx.compose.ui.graphics.ImageBitmap? by lazy {
         runCatching {
             DesktopPlatform::class.java.getResourceAsStream("/rsx-develops-wordmark.png")!!.use { org.jetbrains.skia.Image.makeFromEncoded(it.readBytes()) }

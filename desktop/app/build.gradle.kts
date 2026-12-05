@@ -59,7 +59,15 @@ val generateProviderCredential by tasks.registering {
         if (token.get().isBlank()) file.delete() else file.writeText("trakt.clientId=" + token.get().trim() + System.lineSeparator())
     }
 }
-sourceSets.main { resources.srcDir(generateBuildIdentity); resources.srcDir(generateProviderCredential) }
+// The Steam library artwork (design/brand/steam, P3), for adding Reflux to Steam from Settings: the images only, under steam/.
+val bundleSteamArtwork by tasks.registering(Sync::class) {
+    from(rootProject.layout.projectDirectory.dir("design/brand/steam")) { include("*.png") }
+    into(layout.buildDirectory.dir("generated/steam-artwork/steam"))
+}
+sourceSets.main {
+    resources.srcDir(generateBuildIdentity); resources.srcDir(generateProviderCredential)
+    resources.srcDir(bundleSteamArtwork.map { layout.buildDirectory.dir("generated/steam-artwork").get() })
+}
 
 // Release packaging (docs/release/RELEASE.md, "Desktop artifacts"). The version and every number derived from it come
 // from the root build (docs/release/VERSIONING.md); nothing here declares one.
