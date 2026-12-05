@@ -1,6 +1,6 @@
 # RC 1, Part 2: UX, Linux installer and quality of life
 
-**Status: in progress.** Phase One (sections A, B and C) was done on 2026-12-04; its result and the handover are [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md). Phase Two was partly done on 2026-12-05 (E but its physical check, the subtitle, Home, interface-size and controller work below); its result is [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md). Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
+**Status: in progress.** Phase One (sections A, B and C) was done on 2026-12-04; its result and the handover are [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md). Phase Two was partly done on 2026-12-05 (E but its physical check, the subtitle, Home, interface-size and controller work below, the Downloads page's blank state, and the playback report added to the phase, investigated and still open); its result is [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md). Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Part 2 is done in two phases, each able to run on its own from what the other co
 | Phase | Sections | State |
 | --- | --- | --- |
 | One: product UX and interaction | A, B, C, and G's coverage map with the tests for A, B and C | Done 2026-12-04 ([result](PHASE-ONE-RESULT.md)); C1's placement decision and OD-4 left open for the developer |
-| Two: release engineering and qualification | D, E, F, and the rest of G; the Phase Two mandate added H to R (below) | Partially complete 2026-12-05 ([result](PHASE-TWO-RESULT.md)): E implemented without its physical laptop check; H1, I5, J, K, L, O, P1 and R done (K with an open regression, [B-138](../../../BETA-BUG-TRACKER.md#b-138)); D, F, M, N, P2, P3, Q, H2 to H4 and the rest of I not done |
+| Two: release engineering and qualification | D, E, F, and the rest of G; the Phase Two mandate added H to R (below) | Partially complete 2026-12-05 ([result](PHASE-TWO-RESULT.md)): E implemented and verified in the Linux VM, without its physical laptop check; H1, I5, J, K, L, O, P1 and R done (K's regression, [B-138](../../../BETA-BUG-TRACKER.md#b-138), fixed); M1 done ([B-140](../../../BETA-BUG-TRACKER.md#b-140)); the playback report [B-139](../../../BETA-BUG-TRACKER.md#b-139) investigated, not reproduced, open; D, F, M2, N, P2, P3, Q, H2 to H4 and the rest of I not done |
 
 Phase Two depends on Phase One for F (the walk covers the new settings, player lists and PIN gate) and G (the coverage map). D and E do not depend on it. The fix-only freeze applies only once both phases are complete.
 
@@ -140,7 +140,7 @@ Two pieces of work share this section and the keyboard's code, and are kept apar
 
 **Exit.** RC 1's exit criterion 5 ([README.md](README.md#exit-criteria)).
 
-**Phase Two result (2026-12-05).** Implemented as above ([RELEASE.md, "The Ubuntu package"](../../../release/RELEASE.md)); `Depends: libmpv2` is added beside the runtime's own derived dependencies, whose t64 names keep Debian 12 out. Containers: Ubuntu 26.04 and 24.04 pass the install test. The VM ran the payload but not `apt install` (it needs the developer's password). **The physical laptop check is outstanding**, so 26.04 is not yet supported.
+**Phase Two result (2026-12-05).** Implemented as above ([RELEASE.md, "The Ubuntu package"](../../../release/RELEASE.md)); `Depends: libmpv2` is added beside the runtime's own derived dependencies, whose t64 names keep Debian 12 out. Containers: Ubuntu 26.04 and 24.04 pass the install test. The Ubuntu QA VM (a VM, not physical) installed it with apt, launched it from its menu entry with the archive's entry removed, played through `linux-mpv-gl-integrated` to the end, and removed and purged it with the data kept ([VERIFICATION.md](../../../verification/VERIFICATION.md#phase-two-continued-2026-12-05)): **Verified (Linux VM)**. **The physical laptop check is outstanding**, so 26.04 is not yet supported.
 
 ## F. Full UI and UX qualification
 
@@ -170,7 +170,7 @@ Look for small inconsistencies, broken layouts, focus problems, navigation and B
 
 ## H to R. Added by the Phase Two mandate (2026-12-05)
 
-Hover, focus and controller collisions (H), controller audits (I), subtitle appearance (J), Home's hero suggestions (K) and rows (L), Downloads (M), the player's control layout (N), the interface size (O), the desktop heart, the minimized sidebar and Steam shortcuts (P), the keyboard's look (Q), and IntroSkipper (R). What was done and what is outstanding: [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md); the decisions: [DECISIONS.md, 2026-12-05](../../../decisions/DECISIONS.md).
+Hover, focus and controller collisions (H), controller audits (I), subtitle appearance (J), Home's hero suggestions (K) and rows (L), Downloads (M), the player's control layout (N), the interface size (O), the desktop heart, the minimized sidebar and Steam shortcuts (P), the keyboard's look (Q), and IntroSkipper (R). A later addition to the mandate: a tester's report of playback slowing and the sound running ahead, investigated Linux first and across platforms ([B-139](../../../BETA-BUG-TRACKER.md#b-139), [PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md)). What was done and what is outstanding: [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md); the decisions: [DECISIONS.md, 2026-12-05](../../../decisions/DECISIONS.md).
 
 ## Dependencies
 

@@ -3767,7 +3767,8 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Fix:** a suggestion is a film or a show, its own details page, and its entry already holds its overview: it is taken from there, and only something else (none today) reads its details page (`Models.kt`, `overview`). Checked against the old lookup on all 324 suggestions the test read: the same overview every time.
 - **Measured after:** 16 frames, medians 304.5 and 303 ms (two runs), against 15 frames and about 300 ms before the carousel. `HomeEntryMatrixTest`, `HomeChoicesTest`, `HomeFocusTest`, `AccessibilityTest`, `TelevisionTest` and `SmartLibraryTest`: 64 tests, all pass. The test's budget is unchanged.
 - **The crossfade:** fixed at the same time. Each layer now draws its own suggestion's picture, so the old one fades out under the new. `HomeChoicesTest.theHerosPictureFadesFromTheOldSuggestionToTheNew` fits the picture a quarter of the way through a step as a mix of the old and new ones: the old one's share is 0.71; **with the old crossfade put back it is 0.005 and the test fails**.
-- **Status:** Fixed (automated, Windows 11). Hosted CI on the fix commit is recorded in VERIFICATION.md.
+- **Hosted CI:** run 47510290742 on `4d32722` (the fix and the two commits after it): every job passed, every UI shard included.
+- **Status:** Fixed (automated, Windows 11; hosted CI, Windows and Ubuntu).
 
 <a id="b-139"></a>
 ### B-139: Playback slows down and the sound runs ahead of the picture as a film goes on
@@ -3776,9 +3777,13 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **How found:** a tester's report, given to RC 1 Part 2, Phase Two: "When you start playing a video, as you go further in the video, the FPS starts getting lower and the audio starts playing ahead of the video." The tester's machine, distribution, GPU, desktop and media are not known.
 - **Investigation:** [PLAYBACK-SYNC-INVESTIGATION.md](roadmap/releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md) holds the research, the media, the platform matrix, the measurements and the experiments.
 - **Diagnostics:** an opt-in timing log on the desktop (`REFLUX_PLAYBACK_TIMING` in the environment): every 10 s while a film plays, and at its end, the position, libmpv's A/V offset and its total correction, dropped, delayed and mistimed frames, the container's and the measured frame rates, the display's rate and sync mode, the cache, the decoder, video and audio outputs, the integrated renderer's draws, frames and longest gap (Linux), and the process's memory and processor time; never a path, an address or a title. `PlaybackTimingLogTest` (real libmpv, Windows 11) checks the fields and that nothing names the film.
-- **Reproduction:** not yet reproduced.
-- **Cause:** not known.
-- **Status:** Open.
+- **Measured (2026-12-05; details in the investigation, section 7):** in the Ubuntu QA VM (**VM**, software decoding, PipeWire), Reflux's integrated renderer played a 30-minute H.264 1080p 23.976 file to the end with the A/V offset within 0.012 ms, libmpv's correction unchanged, 43,150 of 43,157 frames rendered, 8 dropped (all in the first 6.5 minutes), and render time and memory flat; a 4K HEVC 10-bit file for 5 minutes, 2 dropped, offset within 0.085 ms. Standalone libmpv in the same VM: no drops. Windows 11 (**physical**), Reflux's libmpv 0.42 with `d3d11va` for 30 minutes: no drops, no drift.
+- **Reproduction:** not reproduced, in the VM or on Windows. Android, Android TV and Fire TV were not run (no device attached).
+- **Mechanism measured:** the integrated renderer loses a frame when the window's draw comes more than 200 ms late (libmpv counts a frame not taken in time as dropped); every interval with a drop had such a gap. Small and not cumulative here; a credible cause on a machine that draws slowly, not shown to be the tester's.
+- **Cause:** not confirmed. Not ruled out: late drawing in the integrated renderer on the tester's machine, copy-back VA-API decoding at high bit rates, their audio path or files. Nothing was changed in playback: the measurements give no reason to.
+- **Needed:** a diagnostics log of a playback that shows it, with `REFLUX_PLAYBACK_TIMING=1`, and the tester's system, GPU, session and source; then the same file with `REFLUX_NATIVE_VIDEO_WINDOW=1`. A physical Linux machine with Intel or AMD graphics for the matrix with VA-API.
+- **Found on the way:** the log's first version ended Reflux as playback started when it was on (the packaged runtime has no `java.management`); fixed in `188f240`, before any release.
+- **Status:** Open (not reproduced; release impact unknown until the tester's evidence or a physical Linux run).
 
 <a id="b-140"></a>
 ### B-140: The Downloads page was sometimes blank, then worked again

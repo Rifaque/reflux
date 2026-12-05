@@ -29,6 +29,11 @@ What changes for people using Reflux, version by version. The rules for versions
 - Home's top shows up to ten suggestions in turn, with dots to go to any of them, previous and next, and a pause; it never moves by itself with reduced motion or a screen reader, or while you point at it.
 - Each profile can hide Home's rows and change their order, from its settings ("Home"), and reset them.
 - On a computer, a heart appears on a film's or a show's poster under the mouse, to add it to your favorites or remove it.
+- Each suggestion's picture fades into the next.
+
+### Downloads
+
+- The Downloads page shows that it is loading, and says when it cannot read your downloads, with Try again; it could stay blank.
 
 ### Profiles & Privacy
 
@@ -43,6 +48,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Platforms & Installation
 
+- On a computer, `REFLUX_PLAYBACK_TIMING` in the environment adds how playback keeps time to the diagnostics log, every ten seconds, without file names or addresses, for reporting playback that slows down or goes out of sync.
 - An Ubuntu package (`.deb`) for Ubuntu 26.04, beside the Linux archive: it installs Reflux in the menu and dock with its icon, needs `libmpv2` from Ubuntu, and keeps your library when removed.
 
 ## 0.9.0-beta.3 — 2026-12-02

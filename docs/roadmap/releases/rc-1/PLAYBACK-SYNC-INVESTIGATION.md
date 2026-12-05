@@ -86,8 +86,70 @@ One variable at a time; the same file on each platform; at least 30 minutes for 
 
 ## 7. Measurements
 
-Recorded as they are taken, below.
+### Environments
+
+| | Ubuntu QA VM (`Reflux-QA-Ubuntu-26.04`) | Windows 11 development machine |
+| --- | --- | --- |
+| Kind | **VM** (VirtualBox 7.2) | **Physical** |
+| System | Ubuntu 26.04, kernel 7.0.0-44, GNOME on Wayland, Reflux through XWayland | Windows 11 Home 10.0.26300 |
+| Processor | 4 vCPU of an Intel Core Ultra 7 255HX, 8 GB | Intel Core Ultra 7 255HX (20 threads) |
+| GPU | VMSVGA with 3D: OpenGL "VMware, Inc. SVGA3D" (LLVM), 128 MB video memory | Intel Graphics (driver 32.0.101.8860) and NVIDIA GeForce RTX 5060 Laptop GPU (32.0.16.2135); which one decoded was not recorded |
+| Decoding | software only (no VA-API in the VM): `hwdec-current=no` | `d3d11va` |
+| Display | 1280 × 800, rate not reported to libmpv under the render API | 143.9 Hz |
+| Audio | PipeWire (`ao=pipewire`), 48 kHz, VirtualBox's emulated device | `wasapi`, 48 kHz |
+| libmpv | 0.41.0 (Ubuntu's `libmpv2`) | 0.42 (bundled with Reflux) |
+| Reflux | the `.deb` built from `601508d` plus `188f240`, installed with apt | (standalone client only) |
+| Window | windowed, about 1213 × 731 | windowed, off-screen, 640 × 360 |
+
+No physical Linux machine, Android device or Fire TV was available for this work.
+
+### Media hashes (SHA-256)
+
+| File | SHA-256 |
+| --- | --- |
+| `h264-1080p23976-aac48k-30min.mp4` | `f3e476a17f7d2c7673a0380827eb9e95b9970d9b39ff3ef85122dde04a04b3de` |
+| `h264-1080p60-aac48k-10min.mp4` | `fb3fb4745a51f6abf95a0b0c477e06bbbac0039d23683e93a4fc3a3d537e0bbd` |
+| `hevc-1080p24-eac3-44k-10min.mkv` | `9ac0feae77c9a69ca47f88ef4cb2b930a977855cf54fb684e2e442ba2adfdf6a` |
+| `h264-1080p30vfr-opus48k-10min.mkv` | `3b0410ea07f7f933851b0e4357a2cd53143fcb8df79062c1bc5feff305bbf9b8` |
+| `hevc10-2160p23976-aac48k-5min.mp4` | `d73134250857b34b825962d55af5f81a6e6e2cf3f135c32c995ef989e3dfc29f` |
+| `av1-1080p23976-opus48k-5min.mkv` | `7f3a1c219d45db0620a55b771de432a021d4f9fdbccc8ac1ca84c88ce3ef7780` |
+
+### Runs (2026-12-05)
+
+| Run | Kind | Length played | Dropped (output / decoder / delayed) | A/V offset, largest | `total-avsync-change` | Other |
+| --- | --- | --- | --- | --- | --- | --- |
+| Reflux, integrated renderer, H.264 1080p 23.976, 30 min | VM | 1,795.6 s, to the end | 8 / 0 / 0 | 0.012 ms | −0.0417 s at 10 s, unchanged to the end | 43,150 frames rendered of 43,157; one draw per frame; all 8 drops in the first 6.5 min, none in the last 23; render 5.7 ms a frame in the first 5 min, 5.4 ms in the last 5; resident memory 805 MB at 20 s, 839 MB at the end; about 47 % of one processor |
+| Reflux, integrated renderer, HEVC 10-bit 2160p 23.976, 5 min | VM | 298.8 s, to the end | 2 / 0 / 0 | 0.085 ms | unchanged | render about 10 ms a frame; resident memory 1,128 to 1,143 MB |
+| Standalone libmpv, `vo=gpu`, H.264 1080p 23.976 | VM | 623 s | 0 / 0 / 0 | 0.008 ms | unchanged | |
+| Standalone libmpv, `vo=gpu`, HEVC 10-bit 2160p | VM | 249 s in 300 s | 0 / 0 / 0 | 0.008 ms | unchanged | the whole playback, sound included, ran at 0.83 × (see below) |
+| Standalone libmpv, `vo=gpu`, H.264 1080p 60 | VM | 305 s | 0 / 0 / 0 | 0.006 ms | unchanged | |
+| Standalone libmpv 0.42, `vo=gpu-next`, `d3d11va`, H.264 1080p 23.976, 30 min | **Physical** (Windows) | 1,799.6 s at 1,800 s | 0 / 0 / 0 | 0.010 ms | −0.0204 s, unchanged | 72 s of processor time in all |
+
+The raw logs (one line every 10 s, or 30 s on Windows) were kept outside the repository; the figures above are taken from them.
+
+### What the runs show
+
+- **No progressive degradation was reproduced.** Over 30 minutes in Reflux's integrated renderer the A/V offset stayed within 0.012 ms, libmpv's correction did not move after the first seconds, the frames rendered matched the film's, render time per frame and memory did not grow, and drops did not accumulate. The same held for 4K HEVC 10-bit, which the VM can only decode in software.
+- **The integrated renderer loses frames when the window draws late, and only then.** Reflux dropped 8 frames in 30 minutes where libmpv's own window dropped none on the same file in the same VM. Each interval with a drop had a gap between the window's draws of 125 to 230 ms, against a median longest gap of 79 ms. libmpv counts a frame the client did not take within 200 ms as dropped (section 3). Late draws, not decoding, cost those frames. Here the loss is small and not cumulative; on a machine where the window's drawing is slow or often late, the same mechanism would drop frames while the sound plays on. That fits the first failure in section 1, but it is a mechanism, not a reproduction of the report.
+- **In the VM, playback's speed follows the emulated audio device.** Position advanced against the VM's own clock at 1.02 to 1.06 × in some runs and 0.83 × in one, with the picture and the sound together (the offset stayed under 0.1 ms). With `video-sync=audio` the audio device sets the pace, and VirtualBox's emulated device is fed at the host's pace. On Windows the position matched the wall clock to 0.4 s in 30 minutes. This is the VM's, not a desync.
+- **Windows (physical): no drops, no drift**, with the engine and options Reflux uses there.
+
+### Found on the way
+
+The timing log's first version reached for `java.management`, which the packaged runtime does not include: with the log on, Reflux ended as playback started. Found in the VM, fixed in `188f240` (processor time from `ProcessHandle`; a log that cannot start is recorded and left out). It never affected Reflux without `REFLUX_PLAYBACK_TIMING`.
 
 ## 8. Status
 
-Open. Not reproduced yet; no cause; no fix.
+**Open. Not reproduced; cause not confirmed; no playback change made.** No setting was changed: the measurements give no reason to change `video-sync`, decoding or the audio output, and the report's environment is unknown.
+
+Ruled out in the environments measured: a clock drifting over time (A/V offset bounded, correction constant); a leak or growing work per frame in the integrated renderer (memory and render time flat over 30 minutes); the synthetic files' timestamps, CFR and VFR (no drift with any).
+
+Not ruled out:
+
+1. **Late window drawing in the integrated renderer** on the tester's machine, for example a slow OpenGL driver, a large or full-screen 4K window, or a compositor that holds Reflux's frames; measured here as a mechanism that drops frames.
+2. **Copy-back hardware decoding** (`vaapi-copy` on Intel and AMD) at high bit rates or 4K: each frame is copied from the GPU to memory and uploaded again. Not measurable in the VM (no VA-API).
+3. The tester's audio path (PipeWire, PulseAudio or ALSA, a Bluetooth device's latency) and their files.
+
+**Evidence that would settle it**, from the tester's machine: the diagnostics log of one playback that shows the problem, started with `REFLUX_PLAYBACK_TIMING=1` (no file names or addresses are in it); the distribution, desktop and session type, GPU and driver; whether the film was local or from a server; whether it is full screen. Then the same file with `REFLUX_NATIVE_VIDEO_WINDOW=1` (libmpv's own window), which takes Reflux's drawing out of the picture's path. A physical Linux machine with Intel or AMD graphics can run the same matrix with VA-API.
+
+Not run: Android phone and tablet, Android TV, and Fire TV (no device attached; the Fire TV's network address was not available; an emulator run needs a playback harness not written yet). Android's picture does not go through Reflux's drawing (section 2), so the integrated renderer's mechanism does not apply there; that is an architectural difference, not a measurement.
