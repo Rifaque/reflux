@@ -86,19 +86,30 @@ class HomeChoicesTest {
                         pixels[x, y].let { add(it.red.toDouble()); add(it.green.toDouble()); add(it.blue.toDouble()) }
             }.toDoubleArray()
         }
-        val old = picture()
-        mainClock.autoAdvance = false
-        onNodeWithContentDescription("Next suggestion").performClick()
-        mainClock.advanceTimeBy(150)
-        val during = picture()
-        mainClock.autoAdvance = true
-        mainClock.advanceTimeBy(1_000)
-        waitForIdle()
-        val new = picture()
-        assertTrue(old.indices.any { kotlin.math.abs(old[it] - new[it]) > 0.05 }, "the two suggestions' pictures differ")
-        val share = oldShare(old, new, during)
-        println("B-138 crossfade: the old picture's share = $share")
-        assertTrue(share > 0.1, "part way, the old picture still shows through the new: its share is $share")
+        // The suggestions' order is shuffled for each session, and two neighbours can have test pictures of nearly the
+        // same hue: step on until a suggestion's picture differs from the one before it, and measure that change.
+        var old = picture()
+        var measured = false
+        for (step in 1 until dots().size) {
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Next suggestion").performClick()
+            mainClock.advanceTimeBy(150)
+            val during = picture()
+            mainClock.autoAdvance = true
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            val new = picture()
+            if (old.indices.none { kotlin.math.abs(old[it] - new[it]) > 0.05 }) {
+                old = new
+                continue
+            }
+            val share = oldShare(old, new, during)
+            println("B-138 crossfade (step $step): the old picture's share = $share")
+            assertTrue(share > 0.1, "part way, the old picture still shows through the new: its share is $share")
+            measured = true
+            break
+        }
+        assertTrue(measured, "two neighbouring suggestions' pictures differ")
     }
 
     /** Least squares of during = a·old + b·new + c; returns a. */
