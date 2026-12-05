@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import dev.reflux.core.input.Key
 import dev.reflux.core.model.Availability
@@ -120,6 +121,24 @@ class EpisodeVersionsUiTest {
         onAllNodesWithText("Always play this").onFirst().performScrollTo().performClick()
         await("the choice to be kept") { world.library.pinnedVersions(pilot).isNotEmpty() }
         save("episode-versions-pinned-phone")
+    }
+
+    /** A mouse's press focuses the button; the page must not move it out from under the pointer before the release (B-146). */
+    @Test
+    fun aMousePressNearTheBarKeepsTheButtonUnderThePointer() = screen(world, width = 412, height = 915) { app ->
+        app.navigator.open(Destination.Details(show))
+        awaitText("2 versions")
+        onNodeWithText("2 versions").performScrollTo().performClick()
+        awaitText("Versions")
+        val button = onAllNodesWithText("Always play this").onFirst().performScrollTo()
+        val before = button.fetchSemanticsNode().boundsInRoot
+        button.performMouseInput { moveTo(center); press() }
+        waitForIdle()
+        val pressed = onAllNodesWithText("Always play this").onFirst().fetchSemanticsNode().boundsInRoot
+        onAllNodesWithText("Always play this").onFirst().performMouseInput { release() }
+        // Pressed, it grows a little about its centre; it must not move.
+        assertTrue((pressed.center - before.center).getDistance() < 1f, "the button stayed under the pointer: $before, then $pressed")
+        await("the click to land") { world.library.pinnedVersions(pilot).isNotEmpty() }
     }
 
     @Test
