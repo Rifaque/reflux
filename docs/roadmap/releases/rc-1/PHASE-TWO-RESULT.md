@@ -1,6 +1,6 @@
 # RC 1 Part 2, Phase Two: result
 
-**Verdict: Partially complete.** Sections E, J, K, L and O, H1 and I5, P1 and R are implemented and pass their automated tests; B-138, the regression K brought, is fixed; M's blank page (B-140) is fixed, its redesign not done. The playback report added to the phase (B-139) was investigated and not reproduced; it stays open. E is verified in the Ubuntu QA VM; its physical laptop check is outstanding. D, F, M2, N, P2, P3, Q, H2 to H4, the rest of I, the walkthrough and the application-wide coverage map were not done. The version is unchanged (`0.9.0-beta.3`); no tag, build for distribution or release was made. [PART-2.md](PART-2.md) is the plan; [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) is the phase before.
+**Verdict: Partially complete.** Sections E, J, K, L and O, H1 and I5, P1 and R are implemented and pass their automated tests; B-138, the regression K brought, is fixed; M's blank page (B-140) is fixed, its redesign not done. The playback report added to the phase (B-139) was investigated and not reproduced; it stays open. E is verified in the Ubuntu QA VM; its physical laptop check is outstanding. The completion pass the same day ([section K](#k-rc-1-completion-pass-2026-12-05)) did M2, N, P2, P3, Q, H2 to H4, I3, the application-wide coverage map and a performance audit, and fixed what they found (B-141 to B-145). Still not done: D, F's walk, I1 and I2 (no Android device or emulator run), E's physical check; B-139 stays open. The version is unchanged (`0.9.0-beta.3`); no tag, build for distribution or release was made. [PART-2.md](PART-2.md) is the plan; [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) is the phase before.
 
 ## A. Commits
 
@@ -17,7 +17,20 @@
 | B-138 | `4f07d41` fix(home): read suggestions' overviews from their entries, fade the hero |
 | B-139 | `601508d` feat(desktop): add an opt-in playback timing log; `188f240` fix(desktop): keep the timing log to java.base and out of playback's way; `4d32722` docs: start the B-139 playback synchronization investigation |
 | M1, B-140 | `b5fbf7e` fix(downloads): show loading and a failed read instead of a blank page |
-| Documentation | the commit that brings this report up to date |
+| Documentation | `d6f8ce8` (hosted CI for the second pass) |
+| B-050, B-087 tests | `d679084` test: cover B-050's joystick gate and B-087's hidden hints |
+| N | `962fcc1` feat(player): give the timeline its own row when the buttons crowd it; `571e67f` docs: describe the player bar's layout |
+| Q | `1c257ce` feat(keyboard): keep suggestions whole and round the panel with its keys |
+| M2 | `92b9582` feat(downloads): gather a show's episodes under the show |
+| P2 | `9c4fd39` fix(navigation): name a shrunk sidebar's icons to a resting pointer |
+| P3 | `0de03db` feat(desktop): add Reflux to Steam's library from Settings |
+| Performance audit, B-141, B-143 | `21ff885` perf(library): read a work's identified files in one query; `23ff99f` perf(home): reuse Home's film and show lists in its smart searches; `207032d` test(ui): time every screen's entry on a large library |
+| I3, B-142 | `6edb0f0` fix(gamepad): number Linux joystick buttons by the vendor's layout |
+| G, B-145 | `ad9539e` fix(ui): let Settings' rows wrap at the largest text size |
+| H2 to H4, B-144 | `36024ea` fix(ui): keep focus rings whole and clear of their neighbours |
+| B-146 | `6015e17` fix(ui): keep a pressed control under the pointer |
+| B-138 | `503115b` test(ui): measure the hero's crossfade on a step whose picture changes |
+| Documentation | the commit that records the completion pass |
 
 Hosted CI on `4d32722` (run 47510290742), with B-138's fix, and on `3ffafc9` (run 47516424237), with everything up to this report's update: **every job passed**; the Release workflow passed on both. Earlier, hosted CI on `5142c71` failed on two tests: `MpvEngineTest` on libmpv 0.37 (the test assumed properties 0.37 lacks; fixed in the commit after this report's) and `HomeEntryMatrixTest`, a measured regression from K, open as [B-138](../../../BETA-BUG-TRACKER.md#b-138). The Release workflow passed, including the `.deb` job. Details: [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-phase-two-2026-12-05).
 
@@ -70,6 +83,10 @@ All on the Windows 11 development machine (physical), in the JVM harness with si
 | B-139 | **Physical**: 30 min with Reflux's libmpv and options, no drops, no drift | **VM**: Reflux 30 min (1080p) and 5 min (4K), standalone libmpv 20 min; no drift, no progressive loss; **physical: not run** | Not run (no device attached) | Not run (no device; the Fire TV's address not available) |
 | B-140 | Automated | Same shared code; not run | Same shared code; not run | Same shared code; not run |
 | K, L, O, P1 | Automated, rendered | Not run | Not run | Not run |
+| H2 to H4 (B-144), G (B-145) | Automated, rendered: desk, tablet, phone and television layouts in the harness | Same shared code; not run in the VM | Harness layouts only; no device | Harness layout only; no device |
+| I3 (B-142) | n/a | Automated: the reader against sysfs and event fixtures of an 8BitDo; **no physical 8BitDo on Linux** | n/a | n/a |
+| P3 (Steam) | Automated; the real `shortcuts.vdf` read and written back unchanged (Steam closed); **not seen in a Steam client** | Automated (the Linux paths); not run on Linux | n/a | n/a |
+| Performance (B-141, B-143) | Measured, JVM harness | Same shared code; not measured | Not measured on a device | Not measured on a device |
 
 No emulator, VM or container result here is a physical result.
 
@@ -82,15 +99,11 @@ No emulator, VM or container result here is a physical result.
 - **B-139:** the tester's playback report is not reproduced and its cause not confirmed; it stays open, treated as release-blocking until the tester's diagnostics log or a physical Linux run shows its scope. What would settle it: [the investigation, section 8](PLAYBACK-SYNC-INVESTIGATION.md#8-status).
 - **E:** the physical Ubuntu 26.04 laptop check (mandatory; the VM does not replace it).
 
+- **The completion pass ([section K](#k-rc-1-completion-pass-2026-12-05))** did M2, N, P2, P3, Q, H2 to H4, I3 and the application-wide coverage map; what each still lacks is listed there. The items below remain.
 - **D:** Setup was not run: here it would change the development machine's installed Reflux, and Windows 11 Home has no Windows Sandbox. It needs a clean Windows machine or VM.
-- **F and the walkthrough 5.1 to 5.10:** not walked.
-- **G:** the application-wide coverage map was not written; the tests above extend Phase One's map.
-- **H2 to H4:** the app-wide hover, focus and controller collision audit, per input and per scale.
-- **I:** the Android controller audits and the Linux 8BitDo issue.
-- **M2:** the grouped redesign of Downloads was not made (M1's blank page is fixed, B-140).
-- **N:** the player's control layout for the seek bar.
-- **P2, P3:** the minimized sidebar's polish; Steam shortcuts.
-- **Q:** the keyboard's radius and the suggestion strip. The keyboard stays bottom-docked; OD-4, B2-013 and B2-014 remain open.
+- **F and the walkthrough 5.1 to 5.10:** not walked on devices. Its automated parts (the coverage map, the focus audit, the largest text, the performance audit) are done; the walk itself needs the physical devices this environment does not have.
+- **I1, I2:** the Android controller audits (no device attached; no emulator run in this pass).
+- **Q's open decisions:** the keyboard stays bottom-docked; OD-4, B2-013 and B2-014 remain open.
 
 ## H. Limitations
 
@@ -118,5 +131,27 @@ No emulator, VM or container result here is a physical result.
 
 1. B-139: the tester's diagnostics log (`REFLUX_PLAYBACK_TIMING=1`) and system details; a physical Linux run of the investigation's matrix with VA-API; Android, Android TV and Fire TV runs.
 2. The physical Ubuntu 26.04 laptop check of the `.deb` (install, menu and dock icon, launch with `linux-mpv-gl-integrated` in the log, playback, remove, purge), then Ubuntu 26.04's support is confirmed.
-3. Section G of this report, in this order: M2, D (on a clean Windows machine), N, Q, H2 to H4, I, P2, P3; then F's walk and the application-wide coverage map.
+3. D on a clean Windows machine or VM; I1 and I2 on an Android device or emulator; F's walk on the physical devices; P3 in a real Steam client (Big Picture, a Steam Deck); I3 with a physical 8BitDo on Linux.
 4. On-device runs of J and K on an Android phone or tablet.
+
+## K. RC 1 completion pass (2026-12-05)
+
+On `rc-1`, from `d6f8ce8` to the commits in [section A](#a-commits). Every result is **automated, on the Windows 11 development machine (physical)**, in the JVM harness with simulated input, unless named otherwise; no Android device, Fire TV or physical Linux machine was attached (`adb devices` empty). Details and counts: [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-completion-2026-12-05).
+
+| Section | What | Evidence kind |
+| --- | --- | --- |
+| M2 | A show's downloaded episodes gathered under the show, with its poster, count and size; a film or a single episode on its own | Automated |
+| N | The timeline gets its own row above the buttons when they leave it too little room; never under half the bar | Automated, rendered |
+| P2 | A shrunk sidebar names its icons beside them to a resting pointer; its button says Expand or Shrink | Automated (simulated pointer) |
+| P3 | Settings adds Reflux to Steam's library (Windows, Linux) with its artwork, and removes it; Steam's file backed up and written atomically, other shortcuts kept | Automated; the real `shortcuts.vdf` of this machine read and written back byte for byte (Steam closed); **not seen in a Steam client** ([B-070](../../../BETA-BUG-TRACKER.md#b-070)) |
+| Q | The keyboard's panel rounded with its keys; suggestions whole, a long one scrolled into view | Automated, rendered |
+| H2 to H4 | The app-wide focus collision audit: every screen by controller (and remote on a television), desk at 100 % and 150 %, tablet, phone, television. Found and fixed [B-144](../../../BETA-BUG-TRACKER.md#b-144) (seven kinds: the phone's bar, Sources' row, spacing on Details, Search's tabs and a phone's grid, focus under the phone's top row, the television's prompts over Search). Hover was not audited app-wide | Automated, rendered, each finding looked at in its render |
+| I3 | Linux reads an 8BitDo that reports numbered buttons in 8BitDo's own order, as Windows does ([B-142](../../../BETA-BUG-TRACKER.md#b-142)) | Automated against sysfs and event fixtures, with a negative control; **no physical 8BitDo on Linux** |
+| G | The application-wide coverage map ([UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md)); its gaps covered or dispositioned. Its largest-text check found [B-145](../../../BETA-BUG-TRACKER.md#b-145) (Settings' rows cut short), fixed | Automated, rendered, with a negative control |
+| Performance | Screen entry on an 11,000-file library, cold and warm ([PERFORMANCE-AUDIT.md](PERFORMANCE-AUDIT.md)): the slowest screen was a 50-episode show's page, [B-141](../../../BETA-BUG-TRACKER.md#b-141); then Home, [B-143](../../../BETA-BUG-TRACKER.md#b-143); both fixed. Slowest after: the player, about 1.1 s cold, 0.75 s warm, unchanged | Measured, JVM harness (Windows, physical); paired runs |
+| Bug audit | Every issue classified ([BUG-AUDIT.md](BUG-AUDIT.md)) | Read from the tracker, the code and the tests |
+| B-139 | Continued: no tester log, no physical Linux with VA-API, no device; no speculative change ([the investigation, section 9](PLAYBACK-SYNC-INVESTIGATION.md#9-rc-1-completion-pass-2026-12-05)) | Not reproduced; open |
+
+**Still outstanding:** D (a clean Windows machine), E's physical Ubuntu laptop, F's walk on physical devices, I1 and I2 (Android controller audits), P3 in a real Steam client, I3 with a physical 8BitDo, B-139.
+
+**The full run** (2026-12-06, details in [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-completion-2026-12-05)): `./gradlew check :ui:jvmTest --continue` on `6015e17`, 1,948 tests, 45 skipped, 1 failed: `HomeChoicesTest`'s crossfade test, intermittently, on its precondition (two suggestions with test pictures alike); corrected in `503115b`, its class and 20 runs of the test alone then pass. The suite was not run whole again after that test-only commit. The run before, on `36024ea`, found [B-146](../../../BETA-BUG-TRACKER.md#b-146) (a mouse's press lost near the phone's bar), fixed in `6015e17`. Hosted CI: not run; nothing pushed.

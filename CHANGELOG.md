@@ -13,6 +13,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux, a film started while the sound server (PipeWire or PulseAudio) is not running now plays without sound instead of not starting, and Reflux no longer takes the sound card for itself in that moment; sound returns with the next playback once the server is back.
 - Subtitles can be made larger or smaller, raised, and given another colour, a background, an outline or a shadow, from the last line of the player's Subtitles list; each profile keeps its own. Picture subtitles keep their colours, and styled subtitles keep their own look.
 - Subtitles stay where they are when one of the player's lists opens; they used to jump up.
+- When the player's buttons leave the timeline too little room beside them (a small window, a long title's episode with Next episode), the timeline gets its own row above the buttons, always at least half the bar wide.
 
 ### Navigation & Controllers
 
@@ -23,6 +24,10 @@ What changes for people using Reflux, version by version. The rules for versions
 - Holding B to close the mini-player now fills a ring around its Close button, also while LT hides the hints; let go early and it stays open.
 - The mini-player's Play/Pause and Close show focus and the mouse with a slim outline that keeps to the button.
 - PlayStation symbols sit in the middle of their circles, in the hints and on the on-screen keyboard, and the keyboard's letters and symbols are sized to their keys.
+- With the sidebar shrunk to its icons, resting the mouse on an icon names it beside the icon, and the sidebar's own button says Expand or Shrink.
+- On Linux, an 8BitDo pad that reports its buttons only by number reads them as it does on Windows, so its X and Y do what the letters say on both.
+- With a controller or a keyboard, the focus outline is whole everywhere and never runs into the control beside it: on a phone's bottom bar, Search's filters, the Sources page, a title's icons and versions. On a phone, what has focus no longer stops under the profile button, and on a television with a controller, Search's field is no longer under the button hints.
+- A mouse's click on a button just above a phone's bottom bar no longer goes astray: the page used to move the button out from under the pointer while it was pressed.
 
 ### Home & Discovery
 
@@ -30,10 +35,12 @@ What changes for people using Reflux, version by version. The rules for versions
 - Each profile can hide Home's rows and change their order, from its settings ("Home"), and reset them.
 - On a computer, a heart appears on a film's or a show's poster under the mouse, to add it to your favorites or remove it.
 - Each suggestion's picture fades into the next.
+- Home opens faster on a large library: its rows no longer read every film and show again for each of them. A show with many episodes opens its page faster too.
 
 ### Downloads
 
 - The Downloads page shows that it is loading, and says when it cannot read your downloads, with Try again; it could stay blank.
+- A show's downloaded episodes are gathered under the show, with its poster, how many there are and their size; a film, or a single episode, stays on its own.
 
 ### Profiles & Privacy
 
@@ -45,11 +52,14 @@ What changes for people using Reflux, version by version. The rules for versions
 ### Look & Feel
 
 - Settings has an interface size, from 90 % to 150 %, for everything Reflux shows; the picture and subtitles keep their size.
+- The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.
+- With the largest text, Settings' and Sources' options show their names and descriptions whole instead of cutting them short.
 
 ### Platforms & Installation
 
 - On a computer, `REFLUX_PLAYBACK_TIMING` in the environment adds how playback keeps time to the diagnostics log, every ten seconds, without file names or addresses, for reporting playback that slows down or goes out of sync.
 - An Ubuntu package (`.deb`) for Ubuntu 26.04, beside the Linux archive: it installs Reflux in the menu and dock with its icon, needs `libmpv2` from Ubuntu, and keeps your library when removed.
+- On Windows and Linux, Settings can add Reflux to your Steam library with its cover, banner, logo and icon, for Big Picture mode and a Steam Deck, and take it out again. Close Steam first; your other games and shortcuts are kept as they were, and Steam's file is backed up before it changes.
 
 ## 0.9.0-beta.3 — 2026-12-02
 
