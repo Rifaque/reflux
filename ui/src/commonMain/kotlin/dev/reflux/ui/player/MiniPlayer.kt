@@ -187,13 +187,13 @@ internal fun MiniPlayerDock(app: AppState, session: PlaybackSession, dock: MiniP
     @Composable
     fun Controls() {
         // Compact (B-126): the dock is small, and a controller's focus is the ring alone, not a lifted, glowing target.
-        action?.let { (icon, name) -> IconButton(icon, name, { session.handle(SemanticAction.PLAY_PAUSE) }, compact = true) }
+        action?.let { (icon, name) -> IconButton(icon, name, { session.handle(SemanticAction.PLAY_PAUSE) }, compact = true, drawn = DOCK_BUTTON) }
         // B-125: holding B (or a remote's Back) closes the mini-player; its Close shows that hold as a ring that fills over the
         // hold, whether or not the hints are shown. Nothing is drawn at rest, and letting go empties it at once.
         val hold = rememberBackHoldProgress(app)
         Box(contentAlignment = Alignment.Center) {
             // After a failure there is nothing playing to stop: it is closed.
-            IconButton(Icon.CLOSE, if (session.error != null) "Close" else "Stop playing", { session.close() }, tint = RefluxColors.contentSecondary, compact = true)
+            IconButton(Icon.CLOSE, if (session.error != null) "Close" else "Stop playing", { session.close() }, tint = RefluxColors.contentSecondary, compact = true, drawn = DOCK_BUTTON)
             if (hold > 0f) HoldRing(hold, Modifier.matchParentSize())
         }
     }
@@ -323,3 +323,6 @@ val DockFlat: Color = run {
     }
     Color(mix(16), mix(8), mix(0))
 }
+
+/** What is drawn of the dock's buttons (H1): a ring around them stays clear of the progress line above and the dock's own edge. */
+private val DOCK_BUTTON = 32.dp

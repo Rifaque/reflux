@@ -207,6 +207,12 @@ internal fun SearchScreen(app: AppState) {
     }
 }
 
+/**
+ * What is drawn of a button inside the search field (H1): its lit disc and ring stay inside the field's rim at every input, while
+ * the target keeps the layout's full size.
+ */
+private val FIELD_BUTTON = 36.dp
+
 /** The field: the page's lead, its focus shown by a brighter rim, its clear and (on a desk) keyboard buttons inside it. */
 @Composable
 private fun SearchField(app: AppState, query: String, field: FocusRequester, modifier: Modifier, results: FocusRequester?, onDone: () -> Unit) {
@@ -255,14 +261,14 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
             IconButton(Icon.CLOSE, "Clear search", {
                 app.searchQuery = ""
                 runCatching { field.requestFocus() }
-            }, tint = RefluxColors.contentSecondary)
+            }, tint = RefluxColors.contentSecondary, drawn = FIELD_BUTTON)
         }
         // B-051: on a Windows or Linux desk, the Reflux keyboard for someone with only a mouse; always there.
         if (app.platform.pointerKeyboard) {
             IconButton(Icon.KEYBOARD, "On-screen keyboard", {
                 runCatching { field.requestFocus() }
                 opener.open()
-            }, tint = RefluxColors.contentSecondary)
+            }, tint = RefluxColors.contentSecondary, drawn = FIELD_BUTTON)
         }
     }
 }
