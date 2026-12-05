@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import dev.reflux.core.input.SemanticAction
@@ -411,6 +412,8 @@ class ProfilesUiTest {
             // The open profile: its own settings are on this page (RC 1 Part 2, A), not behind a button on its row, and it is
             // never deleted while open.
             assertFalse(saysAnywhere("Manage $main"))
+            // Below the profile's settings, which since Home's rows (RC 1 Part 2, L) run past the first screen.
+            onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("switch to another one first", substring = true))
             assertTrue(onAllNodesWithText("switch to another one first", substring = true).fetchSemanticsNodes().isNotEmpty())
             assertFalse(saysAnywhere("Delete $main…"))
             onNodeWithText("Name").performScrollTo().performClick()

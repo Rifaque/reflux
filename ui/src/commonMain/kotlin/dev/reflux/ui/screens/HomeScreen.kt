@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -298,6 +299,20 @@ internal class HeroCarousel(val count: Int) {
 @Composable
 internal fun rememberHeroCarousel(count: Int): HeroCarousel = remember(count) { HeroCarousel(count) }
 
+/**
+ * The dots are reached across from the hero's buttons (right from the last), never on the way up from the rows: arriving from below,
+ * focus goes on to the hero's main action, as it did before there were dots (B-013, B-062).
+ */
+private fun Modifier.arrivingFromBelowGoesTo(main: androidx.compose.ui.focus.FocusRequester): Modifier =
+    focusProperties {
+        onEnter = {
+            if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up) {
+                cancelFocusChange()
+                main.requestFocus()
+            }
+        }
+    }.focusGroup()
+
 /** How long a suggestion stays before the next, without an interaction. */
 internal const val HERO_DWELL_MS = 8_000L
 
@@ -321,6 +336,8 @@ private fun Hero(
     val reduce = accessibility.reduceMotion
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
+    // The hero's main action: where focus coming up from the rows goes, even past the dots level with it.
+    val main = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(hovered) { if (hovered) carousel.touched() }
     // Moving on by itself: only where it may (above), and only after a quiet spell.
     val rotates = carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered
@@ -354,7 +371,7 @@ private fun Hero(
                 if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
                 if (!overview.isNullOrBlank()) Text(overview, Modifier.widthIn(max = 540.dp), color = RefluxColors.contentSecondary, maxLines = if (compact) 2 else 3)
             }
-            if (compact && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp))
+            if (compact && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp).arrivingFromBelowGoesTo(main))
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
@@ -362,13 +379,13 @@ private fun Hero(
                 // Where focus was here is where it comes back to, as with every card below (B2-018).
                 val play = rememberFocusReturn("hero/play")
                 val details = rememberFocusReturn("hero/details")
-                Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus() else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
-                Button("Details", { app.navigator.open(Destination.Details(card.detailsId)) }, (if (playable) Modifier else Modifier.initialFocus()).then(details.modifier))
+                Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus().focusRequester(main) else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
+                Button("Details", { app.navigator.open(Destination.Details(card.detailsId)) }, (if (playable) Modifier else Modifier.initialFocus().focusRequester(main)).then(details.modifier))
             }
         }
         // Bottom right, level with the buttons; on a phone, under the words (above), where the width is.
         if (!compact && carousel.count > 1) {
-            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp))
+            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main))
         }
     }
 }
