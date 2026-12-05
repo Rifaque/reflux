@@ -27,7 +27,7 @@ Part 2 is done in two phases, each able to run on its own from what the other co
 | Phase | Sections | State |
 | --- | --- | --- |
 | One: product UX and interaction | A, B, C, and G's coverage map with the tests for A, B and C | Done 2026-12-04 ([result](PHASE-ONE-RESULT.md)); C1's placement decision and OD-4 left open for the developer |
-| Two: release engineering and qualification | D, E, F, and the rest of G; the Phase Two mandate added H to R (below) | Partially complete 2026-12-05 ([result](PHASE-TWO-RESULT.md)): E implemented without its physical laptop check; H1, I5, J, K, L, O, P1 and R done; D, F, M, N, P2, P3, Q, H2 to H4 and the rest of I not done |
+| Two: release engineering and qualification | D, E, F, and the rest of G; the Phase Two mandate added H to R (below) | Partially complete 2026-12-05 ([result](PHASE-TWO-RESULT.md)): E implemented without its physical laptop check; H1, I5, J, K, L, O, P1 and R done (K with an open regression, [B-138](../../../BETA-BUG-TRACKER.md#b-138)); D, F, M, N, P2, P3, Q, H2 to H4 and the rest of I not done |
 
 Phase Two depends on Phase One for F (the walk covers the new settings, player lists and PIN gate) and G (the coverage map). D and E do not depend on it. The fix-only freeze applies only once both phases are complete.
 

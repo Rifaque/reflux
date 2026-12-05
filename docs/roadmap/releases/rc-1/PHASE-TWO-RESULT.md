@@ -15,7 +15,7 @@
 | K, follow-up | `c148dd6` fix(home): keep focus from below on the hero's action, one live region |
 | Documentation | "docs: record RC 1 Part 2 Phase Two", the commit that adds this report |
 
-Hosted CI for the pushed branch is recorded in [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-phase-two-2026-12-05).
+Hosted CI on `5142c71` failed on two tests: `MpvEngineTest` on libmpv 0.37 (the test assumed properties 0.37 lacks; fixed in the commit after this report's) and `HomeEntryMatrixTest`, a measured regression from K, open as [B-138](../../../BETA-BUG-TRACKER.md#b-138). The Release workflow passed, including the `.deb` job. Details: [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-phase-two-2026-12-05).
 
 ## B. Stage 0: the baseline
 
@@ -32,7 +32,7 @@ Hosted CI for the pushed branch is recorded in [VERIFICATION.md](../../../verifi
 | J3 | Subtitles no longer jump when the controls show or a list opens ([B-137](../../../BETA-BUG-TRACKER.md#b-137)) | Automated, rendered, with a negative control |
 | I5 | A controller's X takes the skip on offer in the full player, with its hint; X stays Quick View while browsing | Automated (simulated controller) |
 | E | The Ubuntu `.deb`: package, maintainer scripts, no per-user entry when packaged, the release workflow, `release.py`, the download page and docs ([RELEASE.md, "The Ubuntu package"](../../../release/RELEASE.md)) | Containers (Ubuntu 26.04 and 24.04 pass; Debian 12 cannot install, expected); the VM (payload only); **no physical laptop check** |
-| K | Home's hero: up to ten suggestions, featured first, shuffled once per run and profile; dots bottom right, previous, next, pause; turns every 8 s; never under reduced motion or a screen reader, while hovered or focused, or scrolled away | Automated, rendered |
+| K | Home's hero (with a regression, [B-138](../../../BETA-BUG-TRACKER.md#b-138)): up to ten suggestions, featured first, shuffled once per run and profile; dots bottom right, previous, next, pause; turns every 8 s; never under reduced motion or a screen reader, while hovered or focused, or scrolled away | Automated, rendered |
 | L | Home's rows per profile: hide, reorder, reset, from the profile's settings | Automated (library and UI), rendered |
 | O | Interface size 90 % to 150 %, a device setting, applied before layout; the picture and the engine's subtitles not scaled | Automated |
 | P1 | A heart on a film's or show's poster under a pointer; a screen reader's action on every card; no extra focus stop | Automated (simulated pointer), rendered |
@@ -68,6 +68,8 @@ No emulator, VM or container result here is a physical result.
 
 ## G. Not done
 
+- **B-138:** the hero carousel (K) makes focus three times slower to return to Home; the cause is not found, and `HomeEntryMatrixTest` fails on it in CI. It must be fixed or dispositioned before RC 1.
+
 - **D:** the Windows installer audit was not run.
 - **E:** the physical Ubuntu laptop check (mandatory; no VM or container replaces it); `apt install` in the Ubuntu QA VM (needs the developer's password); the integrated renderer and playback from the installed package.
 - **F and the walkthrough 5.1 to 5.10:** not walked.
@@ -99,6 +101,7 @@ No emulator, VM or container result here is a physical result.
 
 ## J. Where the next work starts
 
-1. The physical Ubuntu 26.04 laptop check of the `.deb` (install, menu and dock icon, launch with `linux-mpv-gl-integrated` in the log, playback, remove, purge), then Ubuntu 26.04's support is confirmed.
-2. Section G of this report, in this order: M (a blank page is a defect), D, N, Q, H2 to H4, I, P2, P3; then F's walk and the application-wide coverage map.
-3. On-device runs of J and K on an Android phone or tablet.
+1. B-138: find why the hero's dots and turning each slow Home's return, and fix it without loosening the test.
+2. The physical Ubuntu 26.04 laptop check of the `.deb` (install, menu and dock icon, launch with `linux-mpv-gl-integrated` in the log, playback, remove, purge), then Ubuntu 26.04's support is confirmed.
+3. Section G of this report, in this order: M (a blank page is a defect), D, N, Q, H2 to H4, I, P2, P3; then F's walk and the application-wide coverage map.
+4. On-device runs of J and K on an Android phone or tablet.

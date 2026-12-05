@@ -1091,4 +1091,8 @@ On `rc-1`, from `5506d14` to the commits in [PHASE-TWO-RESULT.md](../roadmap/rel
 
 **The UI suite on `c148dd6`.** `./gradlew :ui:jvmTest --continue` (1 h 5 min 32 s): 680 tests, 2 skipped, **1 failed**: `HomeEntryMatrixTest.whateverWasLeftOnHomeIsFoundAgain`, every cell over its 700 ms wall-clock budget (836 to 1,250 ms) with focus on the right control each time ([B-135](../BETA-BUG-TRACKER.md#b-135), seen again; the run took far longer than the 37 min one before it). The class alone, `--rerun`, twice: 9 of 9 each. Not loosened.
 
+**Hosted CI on `5142c71`** (run 47496706821): failed on two jobs. `UI tests (windows-2025, shard 1)`: `HomeEntryMatrixTest.whateverWasLeftOnHomeIsFoundAgain`, 736 and 808 ms against 700, the only UI failure of 680 ("UI tests, every one once": not run 0, run twice 0); every Linux shard passed. `Check (ubuntu-24.04)`: `MpvEngineTest.startPositionPauseSeekAndTrackSelection`, because libmpv 0.37 (Ubuntu 24.04) has no `sub-border-style` and no `sub-outline-*` (read with libmpv's own API in `ubuntu:24.04` and `ubuntu:26.04` containers: 0.37.0 refuses both, "property not found"; 0.41.0 takes them); the test now checks whichever form the engine has and passes on 0.42 (Windows). The Release workflow (run 47496706838) passed, including "Linux archive and Ubuntu package".
+
+**B-138, the matrix's time.** Measured, not load: at `5506d14` the cells take about 350 ms (two runs), at `c148dd6` about 1,250 ms; the breakdown is in [B-138](../BETA-BUG-TRACKER.md#b-138). Open.
+
 **Documentation:** `python -I tools/docs/check_links.py`: 1,575 relative links, 0 broken.
