@@ -162,7 +162,9 @@ object AdaptiveLayout {
             FormFactor.DESKTOP -> 40f
         }
         val gutter = when (formFactor) {
-            FormFactor.PHONE -> 10f
+            // A controller's focus lifts a phone's two wide columns by 8 % and rings them: 16 keeps that clear of the poster
+            // beside it, as on a tablet or a desk (H2 to H4, B-144). A finger has no lift and no ring.
+            FormFactor.PHONE -> if (directional) 16f else 10f
             FormFactor.TV -> 18f
             else -> 16f
         }

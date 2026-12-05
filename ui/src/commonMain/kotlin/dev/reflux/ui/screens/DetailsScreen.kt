@@ -349,9 +349,10 @@ private fun Header(
                         Button(details.playLabel, { playId?.let { app.play(it, scope = libraryScope) } }, if (playable) Modifier.initialFocus(onArrival = true) else Modifier, icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
                         if (details.resumes && playId != null) Button("From the start", { app.play(playId, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
                         // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
-                        // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room).
+                        // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere
+                        // it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to H4: 150 %).
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.TV) gap else 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.TV) gap else 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             IconButton(
@@ -468,7 +469,8 @@ private fun VersionItem(row: VersionRow, bestReason: SelectionCriterion?, onPlay
         if (row.pinned || row.pinnable) Button(if (row.pinned) "Let Reflux choose" else "Always play this", onPin, style = ButtonStyle.QUIET)
     }
     if (narrow) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
+        // Far enough beneath the version that the ring of either stays clear of the other (H2 to H4).
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.End) {
             VersionCard(row, bestReason, onPlay, narrow)
             choice()
         }

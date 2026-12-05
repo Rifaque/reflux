@@ -65,6 +65,7 @@ import dev.reflux.ui.LocalChromeInsets
 import dev.reflux.ui.ReportPageScroll
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
+import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.InputKind
 import dev.reflux.ui.components.Pressable
@@ -215,6 +216,8 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                 Modifier.weight(1f).focusProperties { if (expanded) down = firstAction }.semantics { stateDescription = if (expanded) "Open" else "Closed" },
                 shape,
                 lift = 0f,
+                // The card clips to its shape, and the row is its edge: a ring outside it would be cut away (H2 to H4, B-144).
+                inset = FocusRingReach,
             ) { active ->
                 Row(
                     Modifier.fillMaxWidth().background(States.layer(if (active) 0.06f else 0f)).padding(start = 16.dp, end = if (inline) 10.dp else 16.dp, top = 14.dp, bottom = 14.dp),
@@ -252,7 +255,8 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
             if (inline) {
                 // Down from either goes into the open card's first control, as from the card itself.
                 val intoCard = Modifier.focusProperties { if (expanded) down = firstAction }
-                Row(Modifier.padding(start = 4.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Far enough apart that the ring of either, lifted, stays clear of the other (H2 to H4).
+                Row(Modifier.padding(start = 4.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     InlineSwitch("In your library", "In your library, ${row.name}", row.included, intoCard) { app.setSourceIncluded(row.id, !row.included, row.name) }
                     Button(refreshLabel, { app.checkSource(row.id) }, intoCard, icon = Icon.REFRESH, style = ButtonStyle.QUIET, enabled = !scanning, name = "$refreshLabel ${row.name}")
                 }

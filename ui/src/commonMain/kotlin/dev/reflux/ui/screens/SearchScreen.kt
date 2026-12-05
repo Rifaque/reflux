@@ -303,7 +303,8 @@ private fun SearchLine(app: AppState, model: SearchModel?, count: Int, idle: Boo
 private fun ScopeTabs(app: AppState, field: FocusRequester) {
     val layout = LocalLayout.current
     val ink = RefluxColors.contentPrimary
-    Row(Modifier.semantics { contentDescription = "Search in" }, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    // Where focus is shown, the tabs stand far enough apart that the ring of one stays clear of the next (H2 to H4, B-144).
+    Row(Modifier.semantics { contentDescription = "Search in" }, horizontalArrangement = Arrangement.spacedBy(if (layout.showsFocus) 8.dp else 2.dp)) {
         for (scope in SearchScope.entries) {
             val chosen = app.searchScope == scope
             Pressable(

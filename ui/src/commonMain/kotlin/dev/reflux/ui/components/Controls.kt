@@ -282,7 +282,15 @@ private fun Modifier.focusRing(shape: Shape, inset: Dp = 0.dp): Modifier = drawB
     val stroke = (if (AppearancePolicy.roles.stateStrength > 1f) RING_WIDTH_STRONG else RING_WIDTH).toPx()
     val spread = gap + stroke / 2 - inset.toPx()
     val outline = shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this)
-    translate(-spread, -spread) { drawOutline(outline, RefluxColors.focused, style = Stroke(stroke)) }
+    translate(-spread, -spread) { drawOutline(outline, FocusRingProbe.color ?: RefluxColors.focused, style = Stroke(stroke)) }
+}
+
+/**
+ * Draws every focus ring in [color] instead of the focus colour, so a test can find exactly what the rings draw in one
+ * frame: `CollisionAuditTest` (RC 1 Part 2, H2 to H4). Null, as it always is in the app, draws them as they are.
+ */
+internal object FocusRingProbe {
+    var color by mutableStateOf<Color?>(null)
 }
 
 private val RING_GAP = 3.dp

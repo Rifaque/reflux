@@ -22,8 +22,9 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 1 dev.reflux.ui.SourcesInlineAndBrandHomeTest
 1 dev.reflux.ui.state.PlaybackSessionTest
 
-# 384 s, and KeyboardLargeTextTest (2026-12-01)
+# 384 s, and KeyboardLargeTextTest (2026-12-01); the focus audit at a desk, about 420 s (2026-12-05)
 2 dev.reflux.ui.CardFocusTest
+2 dev.reflux.ui.CollisionAuditTest
 2 dev.reflux.ui.DirectionalInputTest
 2 dev.reflux.ui.EpisodeVersionsUiTest
 2 dev.reflux.ui.KeyboardLargeTextTest
@@ -34,10 +35,11 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 2 dev.reflux.ui.TelevisionTest
 2 dev.reflux.ui.state.PlayerM10Test
 
-# 393 s
+# 393 s; the focus audit on a television, a tablet and a phone, about 430 s (2026-12-05)
 3 dev.reflux.ui.AboutUiTest
 3 dev.reflux.ui.AccessibilityTest
 3 dev.reflux.ui.ActivityIndicatorLayoutTest
+3 dev.reflux.ui.CollisionAuditDevicesTest
 3 dev.reflux.ui.InteractionContractTest
 3 dev.reflux.ui.KeyboardWalkTest
 3 dev.reflux.ui.MiniPlayerTest
