@@ -425,8 +425,9 @@ internal fun SwitchRow(title: String, body: String?, on: Boolean, modifier: Modi
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, color = if (on && !dimmed) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
-                body?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
+                Text(title, style = LocalTypography.current.bodyStrong, color = if (on && !dimmed) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
+                // Whole at every text size: a setting cut short cannot be read (RC 1 Part 2, G, B-145: the largest text on a phone).
+                body?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
             }
             val mark = if (dimmed) 0.45f else 1f
             Box(
@@ -494,8 +495,8 @@ internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier 
                 Icon(icon, size = 22.dp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 1)
-                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2)
+                Text(title, style = LocalTypography.current.bodyStrong)
+                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
             }
             Icon(Icon.CHEVRON_RIGHT, size = 16.dp, tint = RefluxColors.contentTertiary)
         }

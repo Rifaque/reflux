@@ -533,6 +533,19 @@ class AccessibilityTest {
 
     private fun DesktopComposeUiTest.firstEpisode(app: AppState) = app.library.showDetail(app.library.shows().first().item.id)!!.seasons.first().episodes.first()
 
+    private fun DesktopComposeUiTest.assertNoTextCutShort(page: String) {
+        waitForIdle()
+        for (node in onAllNodes(SemanticsMatcher("text") { SemanticsActions.GetTextLayoutResult in it.config }, useUnmergedTree = true).fetchSemanticsNodes()) {
+            if (node.boundsInRoot.isEmpty) continue
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val layout = layouts.singleOrNull() ?: continue
+            // More lines than it may show: what is cut is not read. (Skia does not report isLineEllipsized.)
+            val cut = layout.didOverflowHeight
+            assertTrue(!cut, "$page: \"${layout.layoutInput.text}\" is cut short (at ${node.positionInRoot}, ${layout.size} of ${layout.multiParagraph.width.toInt()} x ${layout.multiParagraph.height.toInt()}, ${layout.layoutInput.maxLines} lines at most)")
+        }
+    }
+
     private fun DesktopComposeUiTest.assertNothingCutOff(width: Int) {
         waitForIdle()
         val everything = onAllNodes(SemanticsMatcher("clickable") { SemanticsActions.OnClick in it.config }, useUnmergedTree = true).fetchSemanticsNodes()
@@ -552,6 +565,35 @@ class AccessibilityTest {
         // The bar's destinations are icons: the largest text cannot push them off the screen or squeeze them.
         val home = onNode(destination("Home")).fetchSemanticsNode().boundsInRoot
         assertTrue(home.height >= 40f && home.left >= 0f, "Home keeps its size: $home")
+    }
+
+    /**
+     * RC 1 Part 2, G: the pages the coverage map found never drawn at the largest text size (Shows, Identify, Sources, Profiles,
+     * Settings, About), on a phone and at a desk: every control stays inside the window, and each page is saved to be looked at.
+     */
+    @Test
+    fun everyOtherPageSurvivesTheLargestTextSize() {
+        for ((width, height) in listOf(360 to 780, 1440 to 900)) {
+            screen(populated(), width = width, height = height, fontScale = 2f) { app ->
+                awaitText("Recently Added")
+                val pages = listOf<Pair<String, () -> Unit>>(
+                    "shows" to { app.go(Destination.Shows) },
+                    "identify" to { app.navigator.open(Destination.Identify(app.library.movies().first { it.item.title == "Dune" }.item.id)) },
+                    "sources" to { app.go(Destination.Sources) },
+                    "profiles" to { app.go(Destination.Profiles) },
+                    "settings" to { app.go(Destination.Settings) },
+                    "about" to { app.navigator.open(Destination.About) },
+                )
+                for ((name, open) in pages) {
+                    runOnIdle { open() }
+                    await(name) { !saysAnywhere("Recently Added") }
+                    assertNothingCutOff(width)
+                    // A setting's words are whole: none of what Settings or About says is cut short with an ellipsis.
+                    if (name == "settings" || name == "about") assertNoTextCutShort(name)
+                    save("largest-text-$name-$width")
+                }
+            }
+        }
     }
 
     @Test
