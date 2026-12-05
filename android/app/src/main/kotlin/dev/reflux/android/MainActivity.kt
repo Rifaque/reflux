@@ -590,6 +590,7 @@ private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: android
     val size by player.videoSize.collectAsState()
     val cues by player.cues.collectAsState()
     val clearance by player.subtitleClearance.collectAsState()
+    val style by player.subtitleStyle.collectAsState()
     var view by remember { mutableStateOf<SurfaceView?>(null) }
     // A buffer of the picture's own size, so that putting the surface in the dock and back is the compositor scaling it, not a
     // buffer made again (VERIFICATION.md, M10 probe P1: no jank counted under it, 95% of frames legacy-janky without).
@@ -626,7 +627,7 @@ private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: android
                 onRelease = { view = null },
             )
             // The dock's picture is too small to read lines on; they are on in the full player and in the system's window.
-            if (subtitles) Subtitles(cues, textSize, lift)
+            if (subtitles) Subtitles(cues, textSize, lift, style)
         }
     }
 }
@@ -674,14 +675,23 @@ internal fun imagePlacement(left: Float, top: Float, size: Float, bitmapHeight: 
 
 /** Subtitle text along the bottom of the picture, and image subtitles where their stream places them. */
 @Composable
-private fun Subtitles(cues: List<Cue>, textSize: Float, lift: Dp) {
+private fun Subtitles(cues: List<Cue>, textSize: Float, lift: Dp, style: dev.reflux.core.playback.SubtitleStyle = dev.reflux.core.playback.SubtitleStyle.DEFAULT) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The viewer's place (raised above the usual one) and the bar's are one lift, never added (SubtitleStyle.lift).
+        val raised = maxHeight * (style.position / 100f)
+        val scale = style.size / 100f
         for (cue in cues) {
             val image = cue.bitmap ?: continue
             val left = if (cue.position == Cue.DIMEN_UNSET) 0f else cue.position
             val top = if (cue.line == Cue.DIMEN_UNSET || cue.lineType != Cue.LINE_TYPE_FRACTION) 0f else cue.line
             val width = if (cue.size == Cue.DIMEN_UNSET) 1f else cue.size
-            val place = imagePlacement(left, top, width, cue.bitmapHeight, image.width, image.height, maxWidth.value, maxHeight.value)
+            val made = imagePlacement(left, top, width, cue.bitmapHeight, image.width, image.height, maxWidth.value, maxHeight.value)
+            // A picture subtitle takes the size and the place (about its bottom centre), never colours: it is a picture.
+            val up = maxOf(raised.value, lift.value - (maxHeight.value - (made.y + made.height))).coerceAtLeast(0f)
+            val place = made.copy(
+                x = made.x + made.width * (1 - scale) / 2, y = made.y + made.height * (1 - scale) - up,
+                width = made.width * scale, height = made.height * scale,
+            )
             Image(
                 bitmap = image.asImageBitmap(),
                 contentDescription = null,
@@ -693,17 +703,24 @@ private fun Subtitles(cues: List<Cue>, textSize: Float, lift: Dp) {
         }
         val text = cues.mapNotNull { it.text?.toString()?.trim()?.takeIf(String::isNotEmpty) }.joinToString("\n")
         if (text.isNotEmpty()) {
-            BasicText(
-                text,
-                Modifier.align(Alignment.BottomCenter).padding(horizontal = 24.dp).padding(bottom = maxOf(maxHeight * 0.07f, lift)),
-                style = TextStyle(
-                    color = Color.White,
-                    fontSize = textSize.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    shadow = Shadow(Color.Black, Offset(0f, 1.5f), blurRadius = 6f),
-                ),
-            )
+            val base = TextStyle(fontSize = (textSize * scale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+            val back = style.background
+            Box(
+                Modifier.align(Alignment.BottomCenter).padding(horizontal = 24.dp).padding(bottom = maxOf(maxHeight * 0.07f + raised, lift))
+                    .then(if (back != null) Modifier.background(Color(back.argb).copy(alpha = style.backgroundOpacity / 100f), androidx.compose.foundation.shape.RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier),
+            ) {
+                // The outline is the same text stroked beneath it; the shadow is the text's own.
+                if (style.outline.sizePx > 0f) {
+                    BasicText(text, style = base.copy(color = Color.Black, drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = style.outline.sizePx * 1.5f)))
+                }
+                BasicText(
+                    text,
+                    style = base.copy(
+                        color = Color(style.text.argb),
+                        shadow = if (style.shadow) Shadow(Color.Black, Offset(0f, 1.5f), blurRadius = 6f) else null,
+                    ),
+                )
+            }
         }
     }
 }

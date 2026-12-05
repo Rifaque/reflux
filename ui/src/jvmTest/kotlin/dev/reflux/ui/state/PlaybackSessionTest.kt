@@ -450,7 +450,7 @@ class PlaybackSessionTest {
         assertEquals(DeliveryMode.VIDEO_TRANSCODE, served.server.plans.last().delivery)
         assertTrue(PlayerMenu.AUDIO in session.menus())
         assertEquals(2, session.options(PlayerMenu.AUDIO).size, "both of the file's tracks, whatever the stream carries")
-        assertEquals(2, session.options(PlayerMenu.SUBTITLES).size)
+        assertEquals(3, session.options(PlayerMenu.SUBTITLES).size, "Off, the file's one track, and the appearance line")
 
         session.choose(PlayerMenu.AUDIO, 1)
         runCurrent()
@@ -839,7 +839,8 @@ class PlaybackSessionTest {
         session.handle(SemanticAction.NAVIGATE_UP)
         assertEquals(0, session.highlighted)
         repeat(5) { session.handle(SemanticAction.NAVIGATE_DOWN) }
-        assertEquals(2, session.highlighted, "the highlight stops at the last option")
+        assertEquals(3, session.highlighted, "the highlight stops at the last line: the subtitles' appearance (RC 1 Part 2, J)")
+        session.handle(SemanticAction.NAVIGATE_UP)
         session.handle(SemanticAction.NAVIGATE_UP)
         session.handle(SemanticAction.SELECT)
         assertEquals("1", player.state.value.selectedSubtitleId)

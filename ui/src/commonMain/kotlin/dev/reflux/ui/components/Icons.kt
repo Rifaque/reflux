@@ -24,7 +24,7 @@ import dev.reflux.ui.theme.RefluxColors
 /** The icon set, drawn on a 24-unit grid with one stroke weight so every glyph has the same optical weight. */
 enum class Icon {
     PLAY, PAUSE, NEXT, PREVIOUS, REWIND, FORWARD,
-    BACK, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
+    BACK, CHEVRON_LEFT, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
     HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, SERVER, NETWORK,
     VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
@@ -96,6 +96,7 @@ private fun DrawScope.draw(icon: Icon, color: Color) {
         Icon.MORE -> listOf(5.5f, 12f, 18.5f).forEach { drawCircle(color, radius = 1.7f, center = Offset(it, 12f)) }
         Icon.BACK -> stroke(color) { moveTo(14.5f, 5.5f); lineTo(8f, 12f); lineTo(14.5f, 18.5f) }
         Icon.CHEVRON_RIGHT -> stroke(color) { moveTo(9.5f, 5.5f); lineTo(16f, 12f); lineTo(9.5f, 18.5f) }
+        Icon.CHEVRON_LEFT -> stroke(color) { moveTo(14.5f, 5.5f); lineTo(8f, 12f); lineTo(14.5f, 18.5f) }
         Icon.DOWNLOAD -> stroke(color) {
             moveTo(12f, 4.5f); lineTo(12f, 14.5f)
             moveTo(7.5f, 10.5f); lineTo(12f, 15f); lineTo(16.5f, 10.5f)

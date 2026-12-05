@@ -525,6 +525,16 @@ class FakePlayer(override val capabilities: DeviceCapabilities) : Player {
     var clearance = 0f
     override fun setSubtitleClearance(fraction: Float) {
         clearance = fraction
+        clearances += fraction
+    }
+
+    /** Every subtitle clearance asked for, in order (J3: a list opening asks for none). */
+    val clearances = mutableListOf<Float>()
+
+    /** How subtitles were last asked to look (RC 1 Part 2, J). */
+    var appliedStyle: dev.reflux.core.playback.SubtitleStyle? = null
+    override fun setSubtitleStyle(style: dev.reflux.core.playback.SubtitleStyle) {
+        appliedStyle = style
     }
 
     override fun stop() = mutable.update { it.copy(status = PlayerStatus.IDLE) }

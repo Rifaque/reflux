@@ -10,6 +10,8 @@ import dev.reflux.core.playback.Player
 import dev.reflux.core.playback.PlayerState
 import dev.reflux.core.playback.PlayerStatus
 import dev.reflux.core.playback.SubtitleAttachment
+import dev.reflux.core.playback.SubtitleColor
+import dev.reflux.core.playback.SubtitleStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -84,8 +86,20 @@ class MpvPlayer private constructor(
     override fun selectNoAudio() = setProperty("aid", "no")
     override fun selectSubtitle(trackId: String?) = setProperty("sid", trackId ?: "no")
 
+    private var subtitleStyle = SubtitleStyle.DEFAULT
+    private var subtitleClearance = 0f
+
     // sub-pos is where the bottom of a subtitle sits, in percent of the window's height from the top.
-    override fun setSubtitleClearance(fraction: Float) = setProperty("sub-pos", subtitlePosition(fraction).toString())
+    override fun setSubtitleClearance(fraction: Float) {
+        subtitleClearance = fraction
+        setProperty("sub-pos", subtitlePosition(SubtitleStyle.lift(subtitleStyle, fraction)).toString())
+    }
+
+    override fun setSubtitleStyle(style: SubtitleStyle) {
+        subtitleStyle = style.normalized()
+        subtitleProperties(subtitleStyle).forEach { (name, value) -> setProperty(name, value) }
+        setProperty("sub-pos", subtitlePosition(SubtitleStyle.lift(subtitleStyle, subtitleClearance)).toString())
+    }
 
     override fun stop() {
         command("stop")
@@ -394,7 +408,32 @@ class MpvPlayer private constructor(
         internal fun mpvPath(uri: String): String =
             if (uri.startsWith("file:")) Path.of(URI(uri)).toString() else uri
 
-        /** The `sub-pos` that keeps subtitles above the bottom [clearance] of the window (100 is mpv's own place). */
-        internal fun subtitlePosition(clearance: Float): Int = 100 - (clearance.coerceIn(0f, 0.6f) * 100).roundToInt()
+        /** The `sub-pos` that puts the bottom line [lift] (0–1) of the window above its usual place (100 is mpv's own place). */
+        internal fun subtitlePosition(lift: Float): Int = 100 - (lift.coerceIn(0f, SubtitleStyle.MAX_CLEARANCE) * 100).roundToInt()
+
+        /**
+         * The engine's properties for [style] (RC 1 Part 2, J), by mpv 0.38 and later's names and, after them, 0.37's (Ubuntu 24.04),
+         * which a newer engine keeps as aliases or refuses without effect. Text subtitles take all of it. A styled (ASS/SSA) track
+         * keeps its author's look: `sub-ass-override` stays `scale` (its size follows `sub-scale`, nothing else changes) unless
+         * the viewer asked to restyle it, which is `force`. Picture subtitles take only the scale and the place.
+         */
+        internal fun subtitleProperties(style: SubtitleStyle): List<Pair<String, String>> {
+            val outline = style.outline.sizePx
+            val box = style.background
+            return listOf(
+                "sub-scale" to (style.size / 100.0).toString(),
+                "sub-ass-override" to if (style.restyleStyled) "force" else "scale",
+                "sub-color" to style.text.mpv(),
+                "sub-border-style" to if (box != null) "background-box" else "outline-and-shadow",
+                "sub-back-color" to (box?.mpv(style.backgroundOpacity) ?: "#00000000"),
+                "sub-outline-size" to outline.toString(),
+                "sub-outline-color" to SubtitleColor.BLACK.mpv(),
+                "sub-shadow-offset" to if (style.shadow) "1.5" else "0",
+                "sub-shadow-color" to SubtitleColor.BLACK.mpv(if (style.shadow) 70 else 0),
+                // mpv 0.37's names for the outline.
+                "sub-border-size" to outline.toString(),
+                "sub-border-color" to SubtitleColor.BLACK.mpv(),
+            )
+        }
     }
 }

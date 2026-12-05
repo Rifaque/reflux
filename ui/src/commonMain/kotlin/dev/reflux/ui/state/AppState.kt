@@ -1,6 +1,8 @@
 package dev.reflux.ui.state
 
 import androidx.compose.runtime.mutableStateListOf
+import dev.reflux.library.profileSetting
+import dev.reflux.library.setProfileSetting
 import dev.reflux.library.MetadataRefresh
 import dev.reflux.library.onlineMetadata
 import dev.reflux.library.setOnlineMetadata
@@ -345,6 +347,22 @@ class AppState(
         hintsHidden = !hintsHidden
         val hidden = hintsHidden
         return attempt("That couldn't be saved. Try again.") { read { setSetting(CONTROLLER_HINTS, if (hidden) "hidden" else null) } }
+    }
+
+    /**
+     * The open profile's subtitle style (RC 1 Part 2, J): read when playback starts (who is watching is known by then) and
+     * changed from the player's Subtitle appearance list, which gives it to the engine at once.
+     */
+    var subtitleStyle by mutableStateOf(dev.reflux.core.playback.SubtitleStyle.DEFAULT)
+        private set
+
+    fun setSubtitleStyle(style: dev.reflux.core.playback.SubtitleStyle): Job {
+        val kept = style.normalized()
+        subtitleStyle = kept
+        playback?.applySubtitleStyle(kept)
+        return attempt("That couldn't be saved. Try again.") {
+            read { setProfileSetting(dev.reflux.core.playback.SubtitleStyle.KEY, if (kept.isDefault) null else kept.encode()) }
+        }
     }
 
     fun setMediaAtmosphere(on: Boolean): Job {
@@ -790,6 +808,10 @@ class AppState(
                 return@attempt notify(Problems.PLAYBACK_DID_NOT_START)
             }
             val session = PlaybackSession(this@AppState, player, scope)
+            // How this profile likes its subtitles, before the first line shows.
+            subtitleStyle = runCatching { read { dev.reflux.core.playback.SubtitleStyle.decode(profileSetting(dev.reflux.core.playback.SubtitleStyle.KEY)) } }
+                .getOrDefault(dev.reflux.core.playback.SubtitleStyle.DEFAULT)
+            session.applySubtitleStyle(subtitleStyle)
             try {
                 session.load(plan)
             } catch (e: Exception) {

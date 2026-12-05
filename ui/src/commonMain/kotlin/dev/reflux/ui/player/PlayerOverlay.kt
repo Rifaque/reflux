@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -376,7 +377,7 @@ private fun menuIcon(menu: PlayerMenu): Icon = when (menu) {
     PlayerMenu.CHAPTERS -> Icon.CHAPTERS
     PlayerMenu.AUDIO -> Icon.AUDIO
     PlayerMenu.SUBTITLES -> Icon.SUBTITLES
-    PlayerMenu.SPEED, PlayerMenu.ADVANCED, PlayerMenu.INFO -> error("not an icon in the bar")
+    PlayerMenu.SPEED, PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE -> error("not an icon in the bar")
 }
 
 /**
@@ -555,13 +556,7 @@ private fun Controls(
 
     Column(
         Modifier.align(Alignment.BottomCenter).padding(horizontal = margin).padding(bottom = if (compact) 8.dp else chrome.bottomPaddingDp.dp).widthIn(max = chrome.barMaxWidthDp.dp)
-            .cutsVideo()
-            .onGloballyPositioned { bottom ->
-                // The share of the window this block covers (what is playing, the bar, an open list), and a
-                // little air: subtitles are kept above it.
-                val window = bottom.findRootCoordinates().size.height.toFloat()
-                if (window > 0f) onBar(((window - bottom.positionInRoot().y) / window + 0.02f).coerceIn(0f, 1f))
-            },
+            .cutsVideo(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.End,
     ) {
@@ -570,8 +565,16 @@ private fun Controls(
             if (layers.menus && open != null) MenuPanel(session, menus, open, session.options(open, state))
         }
         // One row, on the scrim: no panel of glass over the picture. Clicks on it must not reach the video's click-to-pause.
+        val air = with(LocalDensity.current) { SUBTITLE_AIR.toPx() }
         Column(
             Modifier.fillMaxWidth().hoverable(hover).absorbsPointer()
+                .onGloballyPositioned { bar ->
+                    // The share of the window the bar covers, and a little air: subtitles are kept above it (J3). Only
+                    // the bar: what is playing above it and an open list beside it come and go without moving the
+                    // subtitles, which a list may cover for as long as it is open.
+                    val window = bar.findRootCoordinates().size.height.toFloat()
+                    if (window > 0f) onBar(((window - bar.positionInRoot().y + air) / window).coerceIn(0f, 1f))
+                }
                 .then(if (solid) Modifier.background(RefluxColors.surface, Shapes.large).padding(horizontal = 12.dp, vertical = 6.dp) else Modifier.padding(horizontal = 4.dp)),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -830,10 +833,11 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
         Modifier.width(if (menus.size > 4) 430.dp else 340.dp).glass(MaterialRole.MODAL, tint = playerTint.copy(alpha = 0.92f)).absorbsPointer()
             .pane(open.title) { session.closeMenu() }.traversal(Traversal.AFTER_PAGE).padding(8.dp).testTag(PLAYER_MENU),
     ) {
-        if (open == PlayerMenu.INFO) {
-            // Not a tab: a page of its own behind Advanced, with its way back.
+        if (open == PlayerMenu.INFO || open == PlayerMenu.SUBTITLE_STYLE) {
+            // Not a tab: a page of its own behind Advanced (or Subtitles), with its way back.
             Row(Modifier.padding(horizontal = 2.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(Icon.BACK, "Back to Advanced", { session.backFromDetails() }, size = 36.dp, iconSize = 18.dp)
+                val back = if (open == PlayerMenu.INFO) "Back to Advanced" else "Back to Subtitles"
+                IconButton(Icon.BACK, back, { session.backFromDetails() }, size = 36.dp, iconSize = 18.dp)
                 Text(open.title, Modifier.heading(), style = LocalTypography.current.bodyStrong, maxLines = 1)
             }
         } else {
@@ -855,6 +859,14 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
             itemsIndexed(options) { index, option ->
                 // A line that leads to another list (a season, the playback details) is a button among choices, never one of them.
                 val chosen = choice && !option.opens
+                if (option.inert) {
+                    Text(option.label, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                    return@itemsIndexed
+                }
+                if (option.adjusts) {
+                    AdjustLine(session, index, option, highlightedNow = showsHighlight && index == session.highlighted, touch = touch)
+                    return@itemsIndexed
+                }
                 Pressable(
                     { session.choose(open, index) },
                     Modifier.fillMaxWidth().then(if (chosen) Modifier.semantics { selected = option.selected } else Modifier),
@@ -880,10 +892,49 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
     }
 }
 
+/**
+ * A setting in Subtitle appearance (RC 1 Part 2, J): its name, and its value between a step back and a step on. A pointer or a
+ * finger takes the arrows (or the line, for the next value); a keyboard, a controller and a remote move along the line with left
+ * and right. The value is said with the name, and the two steps are a screen reader's actions.
+ */
+@Composable
+private fun AdjustLine(session: PlaybackSession, index: Int, option: MenuOption, highlightedNow: Boolean, touch: Boolean) {
+    val value = option.detail.orEmpty()
+    Pressable(
+        { session.adjust(index, +1) },
+        Modifier.fillMaxWidth().semantics {
+            stateDescription = value
+            customActions = listOf(
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Previous value") { session.adjust(index, -1); true },
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Next value") { session.adjust(index, +1); true },
+            )
+        },
+        Shapes.large,
+        lift = 0f,
+        actionLabel = "change",
+    ) { active ->
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else 0.dp)
+                .background(States.layer(if (active || highlightedNow) 0.12f else 0f))
+                .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(option.label, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, color = RefluxColors.contentPrimary, maxLines = 1)
+            IconButton(Icon.CHEVRON_LEFT, "Previous ${option.label.lowercase()}", { session.adjust(index, -1) }, Modifier.focusProperties { canFocus = false }, size = 28.dp, tint = RefluxColors.contentSecondary, compact = true)
+            Text(value, Modifier.widthIn(min = 72.dp).clearAndSetSemantics { }, style = LocalTypography.current.caption.copy(textAlign = TextAlign.Center), color = RefluxColors.contentSecondary, maxLines = 1)
+            IconButton(Icon.CHEVRON_RIGHT, "Next ${option.label.lowercase()}", { session.adjust(index, +1) }, Modifier.focusProperties { canFocus = false }, size = 28.dp, tint = RefluxColors.contentSecondary, compact = true)
+        }
+    }
+}
+
+/** The space kept between the bar's top and the lowest subtitle line. */
+private val SUBTITLE_AIR = 8.dp
+
 /** Which group of the lists [menu] is in, for the tabs' dividers: where to go, how it plays, and Advanced. */
 private fun menuGroup(menu: PlayerMenu): Int = when (menu) {
     PlayerMenu.EPISODES, PlayerMenu.CHAPTERS -> 0
-    PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SPEED -> 1
+    PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.SPEED -> 1
     PlayerMenu.ADVANCED, PlayerMenu.INFO -> 2
 }
 
