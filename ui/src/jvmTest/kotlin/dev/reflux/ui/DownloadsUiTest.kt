@@ -43,6 +43,8 @@ import dev.reflux.core.source.SourceUnavailableException
 import dev.reflux.library.DownloadException
 import dev.reflux.library.DownloadReceiver
 import dev.reflux.library.DownloadTransport
+import dev.reflux.library.DownloadStore
+import dev.reflux.core.offline.StorageSnapshot
 import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.Offline
 import dev.reflux.library.downloads
@@ -266,6 +268,37 @@ class DownloadsUiTest {
             await("the season's copies to be gone") { app.library.downloads().size == 2 }
             assertEquals(before, (1..4).associateWith { app.library.watchState(downloads.episode(1, it)) })
             assertEquals(6, app.library.showDetail(downloads.show)!!.seasons.sumOf { it.episodes.size }, "every episode stays in the library")
+        }
+    }
+
+    /**
+     * M1: the page was reported blank at times, then fine again. A read of it that failed left nothing on the page until a
+     * download's next change read it again. Here the storage behind the downloads cannot be asked (a drive that went away):
+     * the page says so and offers to try again, and once storage answers, trying again shows the page.
+     */
+    @Test
+    fun aPageThatCannotBeReadSaysSoAndTriesAgain() {
+        val world = populated()
+        val directory = Files.createTempDirectory("reflux-ui-downloads-flaky").toFile().also { it.deleteOnExit() }
+        var storageGone = true
+        val store = object : DownloadStore by RoomyStore(FileDownloadStore(directory)) {
+            override fun storage(): StorageSnapshot {
+                if (storageGone) throw java.io.IOException("the drive went away")
+                return StorageSnapshot(freeBytes = 400_000_000_000, totalBytes = 500_000_000_000)
+            }
+        }
+        val offline = Offline(world.library, store, ShowServer().transport, world.registry::resolve, { testDevice }, listOf("en"), world.registry::register, Dispatchers.Default)
+        screen(world, FakePlatform(offline = offline)) { app ->
+            awaitText("Recently Added")
+            onNode(destination("Downloads")).performClick()
+            awaitText("Downloads couldn't be read just now.")
+            assertTrue(onAllNodesWithText("Try again").fetchSemanticsNodes().isNotEmpty(), "a way to read it again")
+            save("downloads-page-unreadable")
+
+            storageGone = false
+            onNodeWithText("Try again").performClick()
+            awaitText("Nothing is downloaded. Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.")
+            assertTrue(onAllNodesWithText("Downloads couldn't be read just now.").fetchSemanticsNodes().isEmpty())
         }
     }
 
