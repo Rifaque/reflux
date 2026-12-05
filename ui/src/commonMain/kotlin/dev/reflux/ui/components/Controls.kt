@@ -157,6 +157,11 @@ fun Pressable(
     onContext: (() -> Unit)? = null,
     /** Whether a controller's or a remote's focus also lights the page around it; false in tight chrome (the mini-player, B-126). */
     glows: Boolean = true,
+    /**
+     * How far inside its bounds the control is drawn (H1): the ring, the glow and the press are set this far in, so a control can
+     * keep a generous target while what is drawn of it stays the size of what it shows. 0 for a control drawn to its edges.
+     */
+    inset: Dp = 0.dp,
     content: @Composable BoxScope.(active: Boolean) -> Unit,
 ) {
     val layout = LocalLayout.current
@@ -200,12 +205,18 @@ fun Pressable(
                 scaleX = scale
                 scaleY = scale
             }
-            .focusGlow(shape, glow)
-            .then(if (ring) Modifier.focusRing(shape) else Modifier)
+            .focusGlow(shape, glow, inset)
+            .then(if (ring) Modifier.focusRing(shape, inset) else Modifier)
             .clip(shape)
             .drawWithContent {
                 drawContent()
-                if (press > 0f) drawRect(RefluxColors.scrim.copy(alpha = PRESSED_DIM * press))
+                if (press > 0f) {
+                    val at = inset.toPx()
+                    if (at <= 0f) drawRect(RefluxColors.scrim.copy(alpha = PRESSED_DIM * press))
+                    else translate(at, at) {
+                        drawOutline(shape.createOutline(Size(size.width - at * 2, size.height - at * 2), layoutDirection, this), RefluxColors.scrim.copy(alpha = PRESSED_DIM * press))
+                    }
+                }
             }
             .focusRequester(self)
             .then(
@@ -262,11 +273,11 @@ fun Modifier.readable(shape: Shape = Shapes.medium): Modifier {
  * A white ring set just outside [shape], with a sliver of the page between them, so it reads the same around
  * a white button as around a poster or a dark row.
  */
-private fun Modifier.focusRing(shape: Shape): Modifier = drawBehind {
+private fun Modifier.focusRing(shape: Shape, inset: Dp = 0.dp): Modifier = drawBehind {
     val gap = RING_GAP.toPx()
     // At high contrast the ring is heavier as well as the edges around it.
     val stroke = (if (AppearancePolicy.roles.stateStrength > 1f) RING_WIDTH_STRONG else RING_WIDTH).toPx()
-    val spread = gap + stroke / 2
+    val spread = gap + stroke / 2 - inset.toPx()
     val outline = shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this)
     translate(-spread, -spread) { drawOutline(outline, RefluxColors.focused, style = Stroke(stroke)) }
 }
@@ -287,9 +298,9 @@ fun liftReach(height: androidx.compose.ui.unit.Dp, focusScale: Float, lift: Floa
     height * ((focusScale - 1f) * lift / 2f) + if (ring) FocusRingReach else 0.dp
 
 /** A soft light around [shape], fading outwards from the focus ring. Drawn outside the control's own bounds. */
-private fun Modifier.focusGlow(shape: Shape, strength: Float): Modifier = if (strength <= 0f) this else drawBehind {
+private fun Modifier.focusGlow(shape: Shape, strength: Float, inset: Dp = 0.dp): Modifier = if (strength <= 0f) this else drawBehind {
     val step = 2.dp.toPx()
-    val start = (RING_GAP + RING_WIDTH).toPx()
+    val start = (RING_GAP + RING_WIDTH - inset).toPx()
     for (ring in 1..GLOW_RINGS) {
         val spread = start + ring * step
         val outline = shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this)
@@ -379,9 +390,16 @@ fun IconButton(
      * controller, a remote; a finger still gets its full target), and focus shows as the ring alone, with no lift or glow.
      */
     compact: Boolean = false,
+    /**
+     * What is drawn of it (H1), where that is smaller than what can be hit: its lit disc, its ring and its press are this size,
+     * centred in the target, which keeps its full size. For a button inside something tight (a field, the mini-player's strip),
+     * whose ring must not reach the edge of what holds it. Null draws the whole target.
+     */
+    drawn: Dp? = null,
 ) {
     val layout = LocalLayout.current
     val target = if (compact && layout.modality != InputModality.TOUCH) size else maxOf(size.value, minOf(layout.minTargetDp, 56f)).dp
+    val face = drawn?.coerceAtMost(target) ?: target
     // A pointer can rest on an icon and ask what it is; a finger or a remote cannot, and is not shown labels.
     // The pointer is always followed, so the input changing mid-press never changes what is being pressed.
     val pointer = remember { HoverState() }
@@ -395,18 +413,21 @@ fun IconButton(
         }.followPointer(pointer),
         CircleShape,
         enabled,
-        lift = if (compact) 0f else 0.8f,
+        lift = if (compact || drawn != null) 0f else 0.8f,
         role = role,
-        glows = !compact,
+        glows = !compact && drawn == null,
+        inset = if (width == null) (target - face) / 2 else 0.dp,
     ) { active ->
         if (layout.modality == InputModality.POINTER) HoverLabel(pointer, if (shortcut != null) "$description  ·  $shortcut" else description)
-        Box(
-            Modifier.size(width?.coerceAtLeast(target) ?: target, target)
-                .then(if (glass) Modifier.glass(MaterialRole.INTERACTIVE, CircleShape) else Modifier)
-                .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (active) StateLayers.ACTIVE_ON_GLASS else 0f))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, size = iconSize ?: (target.value * 0.5f).dp, tint = if (enabled) tint else RefluxColors.contentTertiary)
+        Box(Modifier.size(width?.coerceAtLeast(target) ?: target, target), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(width?.coerceAtLeast(target) ?: face, if (width == null) face else target)
+                    .then(if (glass) Modifier.glass(MaterialRole.INTERACTIVE, CircleShape) else Modifier)
+                    .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (active) StateLayers.ACTIVE_ON_GLASS else 0f)), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, size = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp, tint = if (enabled) tint else RefluxColors.contentTertiary)
+            }
         }
     }
 }
