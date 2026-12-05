@@ -11,14 +11,24 @@ What changes for people using Reflux, version by version. The rules for versions
 - On a phone or tablet, the speeds are a compact grid of choices instead of a long list, and the player's lists are grouped more clearly.
 - More chapter names offer Skip intro or Skip credits (such as "Opening Titles", "End Titles", "OP1", or a numbered "01 - Intro").
 - On Linux, a film started while the sound server (PipeWire or PulseAudio) is not running now plays without sound instead of not starting, and Reflux no longer takes the sound card for itself in that moment; sound returns with the next playback once the server is back.
+- Subtitles can be made larger or smaller, raised, and given another colour, a background, an outline or a shadow, from the last line of the player's Subtitles list; each profile keeps its own. Picture subtitles keep their colours, and styled subtitles keep their own look.
+- Subtitles stay where they are when one of the player's lists opens; they used to jump up.
 
 ### Navigation & Controllers
 
 - With a controller on a computer, up on the D-pad takes "Skip intro" and down opens the player's lists, as on a television; the keyboard's arrows still change the volume.
+- With a controller, X takes "Skip intro" (or recap, or credits) while it is shown; elsewhere X still opens Quick View.
+- The focus ring of the Search field's buttons and of the mini-player's buttons keeps to the button instead of reaching past the field.
 - 8BitDo and other controllers that call themselves a "Wireless Controller" are shown with Xbox letters, and their X and Y do what the letters say; PlayStation symbols are kept for PlayStation controllers.
 - Holding B to close the mini-player now fills a ring around its Close button, also while LT hides the hints; let go early and it stays open.
 - The mini-player's Play/Pause and Close show focus and the mouse with a slim outline that keeps to the button.
 - PlayStation symbols sit in the middle of their circles, in the hints and on the on-screen keyboard, and the keyboard's letters and symbols are sized to their keys.
+
+### Home & Discovery
+
+- Home's top shows up to ten suggestions in turn, with dots to go to any of them, previous and next, and a pause; it never moves by itself with reduced motion or a screen reader, or while you point at it.
+- Each profile can hide Home's rows and change their order, from its settings ("Home"), and reset them.
+- On a computer, a heart appears on a film's or a show's poster under the mouse, to add it to your favorites or remove it.
 
 ### Profiles & Privacy
 
@@ -26,6 +36,14 @@ What changes for people using Reflux, version by version. The rules for versions
 - On a phone, Downloads, Sources and Settings opened from your profile now go back to your profile, where you left it, instead of to Home.
 - Entering a profile's PIN with the on-screen number pad, the PIN field and Forgot PIN stay in sight above the pad; on a television the pad used to cover the field and show a second one.
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
+
+### Look & Feel
+
+- Settings has an interface size, from 90 % to 150 %, for everything Reflux shows; the picture and subtitles keep their size.
+
+### Platforms & Installation
+
+- An Ubuntu package (`.deb`) for Ubuntu 26.04, beside the Linux archive: it installs Reflux in the menu and dock with its icon, needs `libmpv2` from Ubuntu, and keeps your library when removed.
 
 ## 0.9.0-beta.3 — 2026-12-02
 

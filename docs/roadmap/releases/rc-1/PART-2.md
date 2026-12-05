@@ -1,6 +1,6 @@
 # RC 1, Part 2: UX, Linux installer and quality of life
 
-**Status: in progress.** Phase One (sections A, B and C) was done on 2026-12-04; its result and the handover are [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md). Phase Two (D, E, F and the rest of G) has not started. Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
+**Status: in progress.** Phase One (sections A, B and C) was done on 2026-12-04; its result and the handover are [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md). Phase Two was partly done on 2026-12-05 (E but its physical check, the subtitle, Home, interface-size and controller work below); its result is [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md). Part of [RC 1](README.md). Follows [Part 1](PART-1.md), whose V1.0 blocker list may reorder the work below.
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Part 2 is done in two phases, each able to run on its own from what the other co
 | Phase | Sections | State |
 | --- | --- | --- |
 | One: product UX and interaction | A, B, C, and G's coverage map with the tests for A, B and C | Done 2026-12-04 ([result](PHASE-ONE-RESULT.md)); C1's placement decision and OD-4 left open for the developer |
-| Two: release engineering and qualification | D, E, F, and the rest of G | Not started; starts from [PHASE-ONE-RESULT.md, section 9](PHASE-ONE-RESULT.md#9-where-phase-two-starts) |
+| Two: release engineering and qualification | D, E, F, and the rest of G; the Phase Two mandate added H to R (below) | Partially complete 2026-12-05 ([result](PHASE-TWO-RESULT.md)): E implemented without its physical laptop check; H1, I5, J, K, L, O, P1 and R done; D, F, M, N, P2, P3, Q, H2 to H4 and the rest of I not done |
 
 Phase Two depends on Phase One for F (the walk covers the new settings, player lists and PIN gate) and G (the coverage map). D and E do not depend on it. The fix-only freeze applies only once both phases are complete.
 
@@ -140,6 +140,8 @@ Two pieces of work share this section and the keyboard's code, and are kept apar
 
 **Exit.** RC 1's exit criterion 5 ([README.md](README.md#exit-criteria)).
 
+**Phase Two result (2026-12-05).** Implemented as above ([RELEASE.md, "The Ubuntu package"](../../../release/RELEASE.md)); `Depends: libmpv2` is added beside the runtime's own derived dependencies, whose t64 names keep Debian 12 out. Containers: Ubuntu 26.04 and 24.04 pass the install test. The VM ran the payload but not `apt install` (it needs the developer's password). **The physical laptop check is outstanding**, so 26.04 is not yet supported.
+
 ## F. Full UI and UX qualification
 
 **Work.** Walk every screen and important state on each form factor: Home, Movies, Shows, Search, Details (film, show, season, episode), Quick View, Identify, Downloads and the offline sheet, Sources and a source's own library, Profiles and the PIN pad, Settings, About, the player (full, mini-player, picture-in-picture), first run. For each: loading, empty, error, offline source, confirmation, modal and long-text states. Layouts: phone portrait and landscape, tablet (rail and sidebar widths), desktop window sizes, television. Inputs where they apply: touch, mouse, keyboard, controller, remote.
@@ -165,6 +167,10 @@ Look for small inconsistencies, broken layouts, focus problems, navigation and B
 **Exit.** The coverage map written; the gaps it lists covered or dispositioned; CI green.
 
 **Phase One result (2026-12-04).** The initial coverage map, for the screens and interactions A, B and C touched, is [PHASE-ONE-RESULT.md, section 8](PHASE-ONE-RESULT.md#8-initial-ui-coverage-map), with the tests Phase One added. The application-wide map and its gaps are Phase Two's.
+
+## H to R. Added by the Phase Two mandate (2026-12-05)
+
+Hover, focus and controller collisions (H), controller audits (I), subtitle appearance (J), Home's hero suggestions (K) and rows (L), Downloads (M), the player's control layout (N), the interface size (O), the desktop heart, the minimized sidebar and Steam shortcuts (P), the keyboard's look (Q), and IntroSkipper (R). What was done and what is outstanding: [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md); the decisions: [DECISIONS.md, 2026-12-05](../../../decisions/DECISIONS.md).
 
 ## Dependencies
 
