@@ -12,8 +12,8 @@ Phase One of [RC 1 Part 2](PART-2.md#phases) covers sections A (settings and pro
 | B | `9c20b15` feat(player): browse the season, move playback details behind Advanced |
 | C | `1a328ff` fix(ui): keep the PIN gate above its pad; measure keyboard placement |
 | Tests | `2a0f0c9` test(ui): follow the settings' new homes in navigation and Quick View tests |
-| Documentation | "docs: record RC 1 Part 2 Phase One", the commit that adds this report |
-| End | That documentation commit, pushed to `origin/rc-1` |
+| Documentation | `5506d14` docs: record RC 1 Part 2 Phase One |
+| End | `5506d14`, pushed to `origin/rc-1` |
 
 The version is unchanged (`0.9.0-beta.3`); no tag, build or release was made.
 

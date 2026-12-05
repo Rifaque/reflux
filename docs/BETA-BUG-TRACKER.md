@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-136** (B-132 to B-135 were found in RC 1 Part 2, Phase One).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-138** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 onward in Phase Two).
 
 | Disposition | IDs |
 | --- | --- |
@@ -58,6 +58,7 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Accepted known issue (decided) | [B-061](#b-061) (Windows: a Skia crash after a Direct3D failure; one occurrence; cause a hypothesis). Option A, 2026-12-04: a known issue, not a V1.0 blocker; diagnostics and upstream filing deferred; status kept Investigating |
 | Fixed in RC 1 Part 1 | [B-108](#b-108), [B-131](#b-131) (Verified, Linux VM); [B-125](#b-125), [B-126](#b-126), [B-128](#b-128), [B-129](#b-129) (automated, measured); [B-127](#b-127) (automated, simulated); A-09 (Linux sign-ins without a keyring, [below](#a-01-to-a-12)) |
 | Fixed in RC 1 Part 2, Phase One | [B-132](#b-132) (automated, simulated controller), [B-133](#b-133) (automated), [B-134](#b-134) (automated, simulated controller); [B-135](#b-135) observed once (a test's timing under load), not reproduced |
+| Fixed in RC 1 Part 2, Phase Two | [B-136](#b-136) (automated, rendered, simulated controller and pointer), [B-137](#b-137) (automated, rendered) |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
@@ -3729,7 +3730,29 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **How found:** RC 1 Part 2, Phase One's full `./gradlew :ui:jvmTest --rerun --continue` (2026-12-04, Windows 11, 49 min): one cell of 18, "a poster far down, back from Settings", returned focus to the right poster ("Arrival") but in 711 ms against the test's 700 ms. The time is measured with `System.nanoTime` while frames are rendered in software, so it depends on the machine's load.
 - **Investigation:** the same test passed in the full `check` run on the same day, and in two isolated reruns of the class (9 of 9 each, that cell "ok" both times). Focus was correct in the failure; only the time was over. Nothing in Phase One changed Home or how focus returns to it; Settings, the page left from, has fewer rows than before.
 - **Disposition:** recorded as a load-dependent intermittent, not a product defect, and not "fixed" by loosening the budget. Phase Two's CI runs (the UI shards) are where it would show again.
-- **Status:** Observed once; not reproduced in isolation.
+- **Seen again (2026-12-05, RC 1 Part 2, Phase Two):** the full `./gradlew :ui:jvmTest --continue` on `c148dd6` ran 1 h 5 min (37 min for a larger run earlier the same day), and every cell of the matrix was over budget (836 to 1,250 ms), each with focus on the right control. The class alone, twice: 9 of 9 each time. Phase Two's hero carousel (K) adds work to Home's first frames; whether it contributes is not measured. The budget was not loosened.
+- **Status:** Observed twice, both under a slow full run; not reproduced in isolation.
+
+<a id="b-136"></a>
+### B-136: The focus and hover light of Search's field buttons and the mini-player's buttons spread past the field and the dock
+
+- **Category:** Visual (interaction states) · **Priority:** Medium · **Platforms:** Desktop and every form factor with Search's field and the dock (shared ui code)
+- **How found:** RC 1 Part 2, Phase Two, H1 (the developer's report of oversized circles on Search's keyboard and clear buttons and the mini-player's play/pause and close). Reproduced on renders before any change (Windows 11, the UI test renderer, 1440 × 900).
+- **Cause:** `IconButton` drew its face, focus ring and glow at its whole touch target (`minTargetDp`, 44 to 48 dp, with a 0.8 lift), while these buttons sit in a 64 dp field and a 32 dp dock row. The ring (3 dp gap and 2 dp stroke outside the target) and the glow went past the field's rim and onto the dock's progress line and edge. The hit target was right; what was drawn was the target's size.
+- **Fix:** the drawn size is separate from the hit target: `IconButton(drawn = …)` draws its face, ring and press at that size, centred in the full target, with no lift or glow; `Pressable(inset = …)` draws the ring inside the target. Search's field buttons are drawn at 36 dp, the dock's at 32 dp; their targets are unchanged.
+- **Tests:** `InteractionCollisionTest` (2): on the rendered picture, a controller's ring on Clear search and On-screen keyboard stays inside the button and the field's rim; a pointer's and a controller's light on the dock's buttons stays inside the target and the dock. **Both failed before the fix** (the working tree stashed) and **pass after** (Windows 11).
+- **Not changed:** the pointer's tooltips (`HoverLabel`) still overlap the field's rim and the dock's progress line; they cover no text and are noted for the H2 matrix.
+- **Status:** Fixed (automated, rendered; simulated controller and pointer). No physical device walk.
+
+<a id="b-137"></a>
+### B-137: Subtitles jumped when the player's controls showed and again when a list opened
+
+- **Category:** Playback (subtitle layout) · **Priority:** Medium · **Platforms:** Desktop (mpv) and Android (Compose subtitle layer), the same session code
+- **How found:** RC 1 Part 2, Phase Two, J3 (the developer's report). Confirmed in the code: `PlayerOverlay` measured the whole bottom block (what is playing, an open list, the bar) and gave its height to the engine as the subtitles' clearance, with a fixed 2 % of the window added.
+- **Cause:** opening a list made the measured block several times taller, so subtitles were thrown up the picture and dropped again when it closed; the title's line above the bar did the same.
+- **Fix:** only the bar is measured, with 8 dp of air instead of a share of the window; the viewer's chosen position (J) and the bar's clearance are one lift, the higher of the two, never added (`SubtitleStyle.lift`), capped at 35 % of the picture. A list may cover subtitles while it is open; it no longer moves them.
+- **Tests:** `SubtitlePlacementTest` (rendered, 1440 × 900): the clearance with the bar showing is the same with Subtitles open, a level down in Subtitle appearance, and after closing it. **Negative control:** with the old measurement put back, it fails ("expected 0.177, was 0.354"). `SubtitleStyleTest.theBarAndTheViewersPlaceAreOneLiftNeverAdded`; `MpvEngineTest` (real libmpv 0.42 on Windows) reads `sub-pos` back.
+- **Status:** Fixed (automated, rendered). Not walked on a physical device or in the Linux VM.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
 
