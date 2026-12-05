@@ -1,5 +1,11 @@
 package dev.reflux.ui.components
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.RoundedCornerShape
+import dev.reflux.design.Radius
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -151,7 +157,7 @@ fun RefluxKeyboard(
     Column(
         Modifier.width(panelWidth)
             .onGloballyPositioned { panelTop(it.boundsInRoot().top) }
-            .glass(MaterialRole.MODAL, Shapes.xlarge).absorbsPointer()
+            .glass(MaterialRole.MODAL, panelShape(pad)).absorbsPointer()
             .pane("Keyboard, ${session.label}")
             .pointerInput(Unit) {
                 // Pointer travel over the keyboard, for switching presentations only after a deliberate move (§7).
@@ -410,16 +416,32 @@ private fun MovingKey(session: KeyboardSession, placed: PlacedKey, unit: Dp, key
     ) { onKey(placed.key) }
 }
 
-/** Title completions (D2): a row above the keys; lit only when a controller moved into it. */
+/**
+ * The panel's corners, concentric with the keys' (Q1): a key's radius and the panel's padding around it, so the corner keys sit in
+ * the curve the same distance from it all the way round, rather than the panel's larger curve leaving a wedge of glass.
+ */
+private fun panelShape(pad: Dp) = RoundedCornerShape(Radius.SMALL.dp + pad)
+
+/**
+ * Title completions (D2): a strip above the keys, divided from them by a hairline; lit only when a controller moved into it.
+ * Each title is whole: the strip scrolls sideways when they do not all fit (Q2), and the lit one is brought into sight.
+ */
 @Composable
 private fun Completions(session: KeyboardSession, onComplete: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().semantics { contentDescription = "Suggestions, ${session.completions.size} titles" }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(scroll).semantics { contentDescription = "Suggestions, ${session.completions.size} titles" },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         session.completions.forEachIndexed { index, title ->
             val lit = session.completion == index
             val interaction = remember { MutableInteractionSource() }
             val hovered by interaction.collectIsHoveredAsState()
+            val sight = remember { BringIntoViewRequester() }
+            LaunchedEffect(lit) { if (lit) sight.bringIntoView() }
             Box(
-                Modifier.weight(1f, fill = false).clip(Shapes.small)
+                Modifier.bringIntoViewRequester(sight).clip(Shapes.small)
                     .background(if (lit) RefluxColors.contentPrimary else States.layer(if (hovered) 0.14f else 0.08f))
                     .hoverable(interaction)
                     .clickable(interaction, indication = null) { onComplete(index) }
@@ -434,6 +456,8 @@ private fun Completions(session: KeyboardSession, onComplete: (Int) -> Unit) {
                 Text(title, style = LocalTypography.current.bodyStrong, color = if (lit) RefluxColors.background else RefluxColors.contentPrimary, maxLines = 1)
             }
         }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(RefluxColors.divider).semantics { testTag = "completions-divider" })
     }
 }
 
@@ -452,7 +476,7 @@ private fun Preview(session: KeyboardSession, drawn: Boolean = true) {
         return
     }
     Column(
-        Modifier.fillMaxWidth().clip(Shapes.medium).background(States.layer(0.06f)).padding(horizontal = 14.dp, vertical = 8.dp).then(said),
+        Modifier.fillMaxWidth().clip(Shapes.small).background(States.layer(0.06f)).padding(horizontal = 14.dp, vertical = 8.dp).then(said),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(session.label, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)

@@ -18,6 +18,7 @@ import dev.reflux.ui.state.KeyboardKey
 import dev.reflux.ui.state.KeyboardMode
 import dev.reflux.ui.state.SystemKey
 import dev.reflux.ui.state.SystemKeymap
+import androidx.compose.ui.unit.toSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -138,6 +139,31 @@ class AdaptiveKeyboardTest {
             assertEquals("Blade Runner 2049", app.searchQuery)
             assertNotNull(app.keyboard, "the keyboard stays open")
             assertEquals(Destination.Search, app.navigator.current, "nothing was opened")
+        }
+    }
+
+    /** Q2: suggestions are whole, in a strip that scrolls sideways; the one a controller lights is in sight; a hairline below. */
+    @Test
+    fun longSuggestionsStayWholeAndTheLitOneIsBroughtIntoSight() {
+        screen(populated(), width = 412, height = 915) { app ->
+            awaitText("Recently Added")
+            openSearchKeyboard(app)
+            val titles = listOf("Blade Runner 2049: The Final Cut", "Breaking Bad: Original Minisodes", "Better Call Saul Employee Training")
+            runOnIdle { app.keyboard!!.offer(titles) }
+            mainClock.advanceTimeBy(300)
+            waitForIdle()
+            fun chip(title: String) = onNode(hasTestTag("completion:$title"), useUnmergedTree = true).fetchSemanticsNode().let { androidx.compose.ui.geometry.Rect(it.positionInRoot, it.size.toSize()) }
+            val panel = onNode(hasTestTag("completions-divider"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            for (title in titles) assertTrue(chip(title).width > 200f, "$title is whole: ${chip(title).width} dp wide")
+            assertTrue(chip(titles[0]).left >= panel.left - 1f && chip(titles[0]).right <= panel.right + 1f, "the first is in sight")
+            assertTrue(chip(titles[2]).left > panel.right, "the last waits beyond the edge")
+            press(app, GamepadButton.DPAD_UP)
+            runOnIdle { app.keyboard!!.enterCompletions(2) }
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            val lit = chip(titles[2])
+            assertTrue(lit.left >= panel.left - 1f && lit.right <= panel.right + 1f, "the lit one is brought into sight: $lit within $panel")
+            assertEquals(2, app.keyboard?.completion)
         }
     }
 
