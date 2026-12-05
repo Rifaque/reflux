@@ -138,6 +138,8 @@ tasks.withType<Test>().configureEach {
     }
     // -Preflux.screenshots=<dir> makes the screen tests save what they rendered, for visual review.
     providers.gradleProperty("reflux.screenshots").orNull?.let { systemProperty("reflux.screenshots", it) }
+    // -Preflux.perf=true runs the screen-entry measurements on a large library (ScreenEntryPerformanceTest), skipped otherwise.
+    providers.gradleProperty("reflux.perf").orNull?.let { systemProperty("reflux.perf", it) }
     // -Preflux.showcase=<dir> renders the website's product images (WebsiteShowcaseTest) from the artwork in <dir>/art.
     providers.gradleProperty("reflux.showcase").orNull?.let { systemProperty("reflux.showcase", it) }
 }
