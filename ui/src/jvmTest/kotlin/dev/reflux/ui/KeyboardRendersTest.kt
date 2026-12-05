@@ -50,6 +50,22 @@ class KeyboardRendersTest {
     }
 
     @Test
+    fun suggestionsOnAPhone() = screen(populated(), width = 412, height = 915) { app ->
+        openSearch(app, "")
+        runOnIdle { app.searchQuery = "b" }
+        await("suggestions", { app.keyboard?.completions }) { mainClock.advanceTimeBy(50); (app.keyboard?.completions?.size ?: 0) >= 2 }
+        mainClock.advanceTimeBy(500)
+        save("keyboard-suggestions-phone")
+        // Long titles, more than fit: each whole, the strip scrolled to the one a controller lights.
+        runOnIdle { app.keyboard!!.offer(listOf("Blade Runner 2049: The Final Cut", "Breaking Bad: Original Minisodes", "Better Call Saul Employee Training")) }
+        mainClock.advanceTimeBy(300)
+        save("keyboard-suggestions-long-phone")
+        runOnIdle { app.keyboard!!.enterCompletions(2) }
+        mainClock.advanceTimeBy(600)
+        save("keyboard-suggestions-long-lit-phone")
+    }
+
+    @Test
     fun television() = screen(populated(), FakePlatform(television = true), width = 960, height = 540) { app ->
         openSearch(app, "he")
         save("keyboard-controller-tv")
