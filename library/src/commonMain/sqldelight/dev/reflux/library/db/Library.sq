@@ -632,6 +632,17 @@ FROM version JOIN source ON source.id = version.source_id
 WHERE version.item_id = :itemId AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section)))
 ORDER BY version.id;
 
+-- The files of a movie, or of every episode of a show, in the unified library, with how confidently each was identified:
+-- what Identify needs to know of a work, read at once instead of version by version (the RC 1 performance audit).
+identifiedFilesOfItem:
+SELECT source_id, path, confidence FROM version WHERE item_id = ? AND included = 1 ORDER BY id;
+
+identifiedFilesOfShow:
+SELECT version.source_id, version.path, version.confidence
+FROM version JOIN item ON item.id = version.item_id
+WHERE item.show_id = ? AND item.kind = 'EPISODE' AND version.included = 1
+ORDER BY item.rowid, version.id;
+
 -- Every version of every episode of a show, by episode: how many there are to choose between.
 versionIdsOfShow:
 SELECT version.id, version.item_id
