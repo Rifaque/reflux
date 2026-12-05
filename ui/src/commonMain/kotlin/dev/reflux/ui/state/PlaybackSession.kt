@@ -575,6 +575,9 @@ class PlaybackSession internal constructor(
             // seek, and up takes what is on offer above the controls (skipping an intro), or just brings the controls back.
             action == SemanticAction.NAVIGATE_DOWN && directional -> showMenu(defaultMenu())
             action == SemanticAction.NAVIGATE_UP && directional -> skippable()?.let(::skip)
+            // A controller's X takes the skip on offer, and only while it is on screen: no list open (above), no Up Next in
+            // its corner (RC 1 Part 2, I5). Browsing, X stays Quick View; with nothing on offer it does nothing here.
+            action == SemanticAction.CONTEXT -> if (prompt == null) skippable()?.let(::skip)
             // Otherwise, without directional focus in the player, up and down are the volume, as in every desktop player.
             action == SemanticAction.NAVIGATE_UP -> controller?.handle(SemanticAction.VOLUME_UP)
             action == SemanticAction.NAVIGATE_DOWN -> controller?.handle(SemanticAction.VOLUME_DOWN)

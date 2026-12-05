@@ -456,6 +456,8 @@ private fun Controls(
                         InputMapping.cancelButton(family) to if (minimizes) "Minimize" else "Back",
                         GamepadButton.START to "Options",
                         (GamepadButton.SHOULDER_RIGHT to "Next").takeIf { session.next != null },
+                        // X takes a skip while it is offered (I5), named as the offer is.
+                        session.skippable(state)?.takeIf { session.upNext == null }?.let { GamepadButton.FACE_WEST to skipLabel(it) },
                         GamepadButton.TRIGGER_LEFT to "Hide hints",
                     )
                 },
