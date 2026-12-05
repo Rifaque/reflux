@@ -103,13 +103,13 @@ fun Library.home(rowLimit: Int = 20, session: Long = 0, layout: HomeLayout = Hom
     val shows = shows()
     val unwatchedMovies = movies.filter { it.watchState?.completed != true }
     add("unwatched", "Ready to Watch", unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "movies I haven't watched", minimum = 4)
-    add("quality", "Stunning in 4K HDR", smartSearch("4k hdr").results, "4k hdr", minimum = 4)
+    add("quality", "Stunning in 4K HDR", smartSearch("4k hdr", 100, movies, shows).results, "4k hdr", minimum = 4)
     franchises().forEach { franchise ->
         add("franchise:${franchise.id}", franchise.name, collectionEntries(franchise), minimum = 2)
     }
     if (shows.isNotEmpty()) add("shows", "TV Shows", shows, "shows")
     for (genre in topGenres(movies, count = 4)) {
-        add("genre:$genre", genre, smartSearch("$genre movies").results, "$genre movies", minimum = 4)
+        add("genre:$genre", genre, smartSearch("$genre movies", 100, movies, shows).results, "$genre movies", minimum = 4)
     }
     if (movies.isNotEmpty()) add("movies", "Movies", movies, "movies")
 
