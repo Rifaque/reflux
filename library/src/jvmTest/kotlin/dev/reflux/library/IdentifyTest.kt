@@ -151,6 +151,9 @@ class IdentifyTest {
 
         assertEquals(listOf("Firefly", "Videos"), library.shows().map { it.item.title }.sorted())
         assertEquals(videos.item.id, library.shows().single { it.item.title == "Videos" }.item.id, "the other folder is untouched")
+        // Every episode file of the identified show is the user's word now; the untouched folder's are not.
+        assertEquals(true, library.identificationStatus(identified)?.corrected)
+        assertEquals(false, library.identificationStatus(videos.item.id)?.corrected)
         val episodes = library.showDetail(identified)!!.seasons.single().episodes
         assertEquals(2, episodes.size)
         assertEquals(5 * 60_000L, episodes.first().watchState?.positionMs, "the episode's place follows it")

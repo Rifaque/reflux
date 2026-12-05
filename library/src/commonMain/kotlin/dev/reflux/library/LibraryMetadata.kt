@@ -17,6 +17,7 @@ import dev.reflux.core.model.Episode
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaKind
 import dev.reflux.core.model.MediaLocation
+import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.Movie
 import dev.reflux.core.model.Show
 import dev.reflux.core.model.StableIds
@@ -232,12 +233,14 @@ private fun Library.carryUserState(from: MediaId, to: MediaId) {
 
 /** Every file of a movie, or of a show's episodes, with how confidently it was identified. */
 private fun Library.filesOf(itemId: MediaId): List<IdentifiedFile> {
-    val playables = when (rawItem(itemId)) {
-        is Show -> queries.episodesOfShow(itemId.value).executeAsList().map { MediaId(it.id) }
-        is Movie -> listOf(itemId)
-        else -> emptyList()
+    // One read for the whole work: reading each episode's versions in full (tracks, subtitles) cost a long show's page
+    // about 300 ms on a library of 11,000 files, for two fields of each (the RC 1 performance audit).
+    val rows = when (rawItem(itemId)) {
+        is Show -> queries.identifiedFilesOfShow(itemId.value) { source, path, confidence -> IdentifiedFile(MediaLocation(SourceId(source), path), confidence) }
+        is Movie -> queries.identifiedFilesOfItem(itemId.value) { source, path, confidence -> IdentifiedFile(MediaLocation(SourceId(source), path), confidence) }
+        else -> return emptyList()
     }
-    return playables.flatMap { versions(it) }.map { IdentifiedFile(it.version.location, it.confidence) }
+    return rows.executeAsList()
 }
 
 private data class IdentifiedFile(val location: MediaLocation, val confidence: Double)
