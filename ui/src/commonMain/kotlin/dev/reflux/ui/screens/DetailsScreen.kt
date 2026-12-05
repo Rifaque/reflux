@@ -349,10 +349,17 @@ private fun Header(
                         Button(details.playLabel, { playId?.let { app.play(it, scope = libraryScope) } }, if (playable) Modifier.initialFocus(onArrival = true) else Modifier, icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
                         if (details.resumes && playId != null) Button("From the start", { app.play(playId, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
                         // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
-                        // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere
-                        // it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to H4: 150 %).
+                        // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere,
+                        // where focus is shown, it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to
+                        // H4: 150 %); a finger sees no ring and keeps the tighter gap, so four actions still fit a phone's line (B-147).
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.TV) gap else 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(
+                                when {
+                                    LocalLayout.current.formFactor == FormFactor.TV -> gap
+                                    LocalLayout.current.showsFocus -> 8.dp
+                                    else -> 6.dp
+                                },
+                            ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             IconButton(
