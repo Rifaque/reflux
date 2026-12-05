@@ -104,6 +104,14 @@ class SmartLibraryTest {
         val batman = library.movies().first()
         library.stopped(batman.item.id, 20 * 60_000L, 120 * 60_000L)
         assertEquals("continue", library.home().rows.first().id)
+
+        // A profile's Home layout (RC 1 Part 2, L): its order, without what it hid; the hero stays; another profile's is its own.
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -8).toggled(HomeSection.COLLECTIONS).encode())
+        val arranged = library.home()
+        assertEquals(listOf("movies", "continue", "recent", "shows"), arranged.rows.map { it.id })
+        assertNotNull(arranged.featured)
+        library.switchProfile(library.createProfile("Sam"))
+        assertEquals("recent", library.home().rows.first().id, "Sam has the default (and nothing to continue)")
     }
 
     @Test

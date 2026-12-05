@@ -30,6 +30,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import dev.reflux.ui.components.LocalAccessibility
+import dev.reflux.ui.components.Pressable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -99,7 +108,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun HomeScreen(app: AppState) {
-    val model by app.libraryState { homeModel() }
+    val model by app.libraryState { homeModel(app.homeSession) }
     // Reading a large library on a cold start is a genuine wait: the loader, which shows only if it lasts (DESIGN.md,
     // "Motion language").
     val home = model ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -110,7 +119,10 @@ internal fun HomeScreen(app: AppState) {
         // The hero leaves the first row in view, so Home never opens on artwork alone.
         val heroHeight = (maxHeight * 0.62f).coerceIn(340.dp, 720.dp)
         val width = maxWidth
-        val featured = home.featured
+        // The hero's suggestion on show (RC 1 Part 2, K): the featured work first, then the others in turn.
+        val carousel = rememberHeroCarousel(home.suggestions.size)
+        val featured = home.suggestions.getOrNull(carousel.current)?.first ?: home.featured
+        val featuredOverview = home.suggestions.getOrNull(carousel.current)?.second ?: home.featuredOverview
         // Without wide artwork the poster fills the hero where the hero is not too wide for it (a phone held
         // upright); otherwise the hero is generated, in the color of the poster where there is one.
         val heroImage = rememberArtwork(featured?.let { ArtworkChoice.landscape(it.wide, it.poster, width / heroHeight) }.orEmpty(), width)
@@ -132,7 +144,13 @@ internal fun HomeScreen(app: AppState) {
                 contentPadding = PaddingValues(start = contentStart, bottom = LocalChromeInsets.current.bottom),
                 verticalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.PHONE) 26.dp else 36.dp),
             ) {
-                featured?.let { featured -> item(key = "featured") { Box(place(0).bleedStart(contentStart)) { Hero(app, featured, heroImage, heroPoster, tone, home.featuredOverview, heroHeight) } } }
+                featured?.let { featured ->
+                    item(key = "featured") {
+                        Box(place(0).bleedStart(contentStart)) {
+                            Hero(app, featured, heroImage, heroPoster, tone, featuredOverview, heroHeight, carousel, home.suggestions.map { it.first.title }, onScreen = { list.firstVisibleItemIndex == 0 })
+                        }
+                    }
+                }
                 val first = if (home.featured == null) 0 else 1
                 itemsIndexed(home.rows, key = { _, row -> row.id }) { index, row -> Box(place(first + index)) { RowSection(app, row) } }
             }
@@ -245,14 +263,77 @@ private val NAVIGATION_SCRIM = 160.dp
 /** How far below the artwork its atmosphere reaches before the page is plain again. */
 private val ATMOSPHERE_FADE = 520.dp
 
+/**
+ * Which of the hero's suggestions is on show, and whether it may move on by itself (RC 1 Part 2, K). It moves on after
+ * [HERO_DWELL_MS] without an interaction with the hero; never with reduced motion or a screen reader (moving content they did not
+ * ask for: WCAG 2.2.2), while the viewer has paused it, or while the hero is scrolled away.
+ */
+@androidx.compose.runtime.Stable
+internal class HeroCarousel(val count: Int) {
+    var current by mutableIntStateOf(0)
+        private set
+    var paused by mutableStateOf(false)
+    /** Bumped by every interaction with the hero, which restarts the wait. */
+    var interactions by mutableIntStateOf(0)
+        private set
+
+    fun show(index: Int) {
+        if (count == 0) return
+        current = ((index % count) + count) % count
+        interactions++
+    }
+
+    fun step(by: Int) = show(current + by)
+
+    fun touched() {
+        interactions++
+    }
+
+    /** Moves on by itself: not an interaction. */
+    fun advance() {
+        if (count > 1) current = (current + 1) % count
+    }
+}
+
+@Composable
+internal fun rememberHeroCarousel(count: Int): HeroCarousel = remember(count) { HeroCarousel(count) }
+
+/** How long a suggestion stays before the next, without an interaction. */
+internal const val HERO_DWELL_MS = 8_000L
+
 /** The work Home opens on, over its backdrop (or one generated in the color of its poster, or its title). */
 @Composable
-private fun Hero(app: AppState, card: MediaCard, image: ImageBitmap?, poster: ImageBitmap?, tone: () -> Color, overview: String?, height: Dp) {
+private fun Hero(
+    app: AppState,
+    card: MediaCard,
+    image: ImageBitmap?,
+    poster: ImageBitmap?,
+    tone: () -> Color,
+    overview: String?,
+    height: Dp,
+    carousel: HeroCarousel = HeroCarousel(1),
+    titles: List<String> = listOf(card.title),
+    onScreen: () -> Boolean = { true },
+) {
     val layout = LocalLayout.current
     val compact = layout.formFactor == FormFactor.PHONE
+    val accessibility = LocalAccessibility.current
+    val reduce = accessibility.reduceMotion
+    val hover = remember { MutableInteractionSource() }
+    val hovered by hover.collectIsHoveredAsState()
+    LaunchedEffect(hovered) { if (hovered) carousel.touched() }
+    // Moving on by itself: only where it may (above), and only after a quiet spell.
+    val rotates = carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered
+    LaunchedEffect(rotates, carousel.current, carousel.interactions) {
+        if (!rotates) return@LaunchedEffect
+        kotlinx.coroutines.delay(HERO_DWELL_MS)
+        if (onScreen()) carousel.advance()
+    }
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
-    Box(Modifier.fillMaxWidth().heightIn(min = height)) {
-        ArtworkImage(image, Modifier.matchParentSize(), alignment = Alignment.TopCenter) { TitleBackdrop(card.title, poster = poster) }
+    Box(Modifier.fillMaxWidth().heightIn(min = height).hoverable(hover).onFocusChanged { if (it.hasFocus) carousel.touched() }) {
+        androidx.compose.animation.Crossfade(card.id, Modifier.matchParentSize(), animationSpec = androidx.compose.animation.core.tween(if (reduce) 0 else 600), label = "hero") { _ ->
+            ArtworkImage(image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(card.title, poster = poster) }
+        }
         Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.9f, right = 0f, start = LocalChromeInsets.current.contentStart))
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
@@ -260,13 +341,20 @@ private fun Hero(app: AppState, card: MediaCard, image: ImageBitmap?, poster: Im
             verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
             val inProgress = card.entry.watchState?.inProgress == true
-            // The title speaks for itself; only something worth knowing is said above it, quietly.
-            if (inProgress) Text("Continue watching", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary)
-            Text(card.title, Modifier.heading(), style = LocalTypography.current.display, maxLines = 2)
-            val facts = (listOfNotNull("Not connected".takeIf { card.offline }, card.caption.takeIf { card.detailsId != card.id }) + Formatting.facts(card.entry) +
-                listOfNotNull(Formatting.remaining(card.entry.watchState))).distinct()
-            if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
-            if (!overview.isNullOrBlank()) Text(overview, Modifier.widthIn(max = 540.dp), color = RefluxColors.contentSecondary, maxLines = if (compact) 2 else 3)
+            // The words change with the suggestion; the buttons below stay, so focus on them stays where it is.
+            // Not a live region: Reflux has one, for its notices. A screen reader hears which suggestion is on show from the dots.
+            Column(
+                verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
+            ) {
+                // The title speaks for itself; only something worth knowing is said above it, quietly.
+                if (inProgress) Text("Continue watching", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary)
+                Text(card.title, Modifier.heading(), style = LocalTypography.current.display, maxLines = 2)
+                val facts = (listOfNotNull("Not connected".takeIf { card.offline }, card.caption.takeIf { card.detailsId != card.id }) + Formatting.facts(card.entry) +
+                    listOfNotNull(Formatting.remaining(card.entry.watchState))).distinct()
+                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
+                if (!overview.isNullOrBlank()) Text(overview, Modifier.widthIn(max = 540.dp), color = RefluxColors.contentSecondary, maxLines = if (compact) 2 else 3)
+            }
+            if (compact && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp))
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
@@ -277,6 +365,49 @@ private fun Hero(app: AppState, card: MediaCard, image: ImageBitmap?, poster: Im
                 Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus() else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
                 Button("Details", { app.navigator.open(Destination.Details(card.detailsId)) }, (if (playable) Modifier else Modifier.initialFocus()).then(details.modifier))
             }
+        }
+        // Bottom right, level with the buttons; on a phone, under the words (above), where the width is.
+        if (!compact && carousel.count > 1) {
+            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp))
+        }
+    }
+}
+
+/**
+ * The hero's place among its suggestions (K): a dot each, the one on show longer and lit, each one a way to it; a step back and
+ * a step on beside them; and a pause for the moving on. Every one is a control of its own, for every input: a pointer and a
+ * finger take them, focus moves along them with the arrows and the D-pad. The dots are drawn small, with a full target.
+ */
+@Composable
+private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
+        for (index in 0 until carousel.count) {
+            val on = index == carousel.current
+            val width by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, androidx.compose.animation.core.tween(if (reduce) 0 else 200), label = "dot")
+            Pressable(
+                { carousel.show(index) },
+                Modifier.size(width = 26.dp, height = 32.dp).semantics {
+                    contentDescription = "Suggestion ${index + 1} of ${carousel.count}: ${titles.getOrElse(index) { "" }}"
+                    selected = on
+                },
+                CircleShape,
+                lift = 0f,
+                inset = 6.dp,
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(width = width, height = 6.dp).background(if (on) RefluxColors.contentPrimary else RefluxColors.contentTertiary, CircleShape))
+                }
+            }
+        }
+        IconButton(Icon.CHEVRON_RIGHT, "Next suggestion", { carousel.step(1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
+        if (!reduce) {
+            IconButton(
+                if (carousel.paused) Icon.PLAY else Icon.PAUSE,
+                if (carousel.paused) "Move through suggestions" else "Stop moving through suggestions",
+                { carousel.paused = !carousel.paused },
+                size = 32.dp, iconSize = 12.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary,
+            )
         }
     }
 }

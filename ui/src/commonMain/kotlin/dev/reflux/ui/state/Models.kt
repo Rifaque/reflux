@@ -130,17 +130,26 @@ data class HomeRowModel(
 )
 
 @Immutable
-data class HomeModel(val featured: MediaCard?, val featuredOverview: String?, val rows: List<HomeRowModel>, val sources: List<SourceRecord>) {
+data class HomeModel(
+    val featured: MediaCard?,
+    val featuredOverview: String?,
+    val rows: List<HomeRowModel>,
+    val sources: List<SourceRecord>,
+    /** The hero's suggestions with their overviews (RC 1 Part 2, K): [featured] first. */
+    val suggestions: List<Pair<MediaCard, String?>> = listOfNotNull(featured?.let { it to featuredOverview }),
+) {
     val empty: Boolean get() = rows.isEmpty()
 }
 
-internal fun Library.homeModel(): HomeModel {
-    val feed = home()
+internal fun Library.homeModel(session: Long = 0): HomeModel {
+    val feed = home(session = session)
     val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.id == "continue") }
     // Home always opens on something: without backdrops (no metadata yet), the first work of the first row.
     val featured = feed.featured?.let { cards(listOf(it)).single() } ?: rows.firstOrNull()?.cards?.firstOrNull()
     val overview = featured?.let { entry(it.detailsId)?.metadata?.overview ?: it.entry.metadata?.overview }
-    return HomeModel(featured, overview, rows, userSources())
+    val suggestions = if (featured == null) emptyList() else listOf(featured to overview) +
+        cards(feed.suggestions.drop(1)).map { card -> card to (entry(card.detailsId)?.metadata?.overview ?: card.entry.metadata?.overview) }
+    return HomeModel(featured, overview, rows, userSources(), suggestions)
 }
 
 @Immutable
