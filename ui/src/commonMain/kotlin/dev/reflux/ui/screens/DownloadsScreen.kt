@@ -1,5 +1,9 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.state.DownloadGroup
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.foundation.background
@@ -110,9 +114,9 @@ internal fun DownloadsScreen(app: AppState) {
             }
         }
         val focus = LineFocus(first, focusing, removed, lineFocused)
-        section("downloading", "Downloading", model.active, app, focus, removing) { removing = it }
-        section("stopped", "Didn't finish", model.stopped, app, focus, removing) { removing = it }
-        section("kept", "On this device", model.completed, app, focus, removing) { removing = it }
+        section("downloading", "Downloading", model.activeGroups, app, focus, removing) { removing = it }
+        section("stopped", "Didn't finish", model.stoppedGroups, app, focus, removing) { removing = it }
+        section("kept", "On this device", model.completedGroups, app, focus, removing) { removing = it }
     }
 }
 
@@ -132,19 +136,48 @@ private class LineFocus(val first: String?, val focusing: String?, val removed: 
 private fun LazyListScope.section(
     key: String,
     title: String,
-    items: List<DownloadItem>,
+    groups: List<DownloadGroup>,
     app: AppState,
     focus: LineFocus,
     removing: String?,
     onRemoving: (String?) -> Unit,
 ) {
-    if (items.isEmpty()) return
+    if (groups.isEmpty()) return
     item(key = "header-$key") { SectionHeader(title, Modifier.padding(top = 12.dp)) }
-    items(items, key = { it.id }) { item ->
-        if (removing == item.id) {
-            RemoveQuestion(item, onRemove = { onRemoving(null); focus.removed(item.id); app.removeDownload(item.id) }, onKeep = { onRemoving(null) })
-        } else {
-            DownloadRow(app, item, focus, onRemove = { onRemoving(item.id) })
+    for ((index, group) in groups.withIndex()) {
+        // A show's episodes under the show, named once (M2): the heading is for the eye, not a stop for the remote.
+        if (group.show != null) item(key = "show-$key-$index-${group.show}") { ShowHeading(group) }
+        items(group.items, key = { it.id }) { item ->
+            if (removing == item.id) {
+                RemoveQuestion(item, onRemove = { onRemoving(null); focus.removed(item.id); app.removeDownload(item.id) }, onKeep = { onRemoving(null) })
+            } else {
+                DownloadRow(app, item, focus, onRemove = { onRemoving(item.id) }, episode = group.show != null)
+            }
+        }
+    }
+}
+
+/** A show whose episodes follow: its poster, its name, and how many of them there are and their size. */
+@Composable
+private fun ShowHeading(group: DownloadGroup) {
+    val phone = LocalLayout.current.formFactor == FormFactor.PHONE
+    val width = if (phone) 44.dp else 52.dp
+    Row(
+        Modifier.fillMaxWidth().padding(start = 8.dp, top = 10.dp, bottom = 2.dp).semantics(mergeDescendants = true) { heading() },
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val poster = Shapes.small
+        Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
+            ArtworkImage(group.poster, width, Modifier.fillMaxSize()) {
+                val (light, dark) = titleTones(group.title.orEmpty())
+                Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(light, dark))))
+            }
+            Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(group.title.orEmpty(), style = LocalTypography.current.bodyStrong, maxLines = 1)
+            group.detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1) }
         }
     }
 }
@@ -155,7 +188,7 @@ private fun LazyListScope.section(
  * ring stays clear of the line's text.
  */
 @Composable
-private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onRemove: () -> Unit) {
+private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onRemove: () -> Unit, episode: Boolean = false) {
     val layout = LocalLayout.current
     val television = layout.formFactor == FormFactor.TV
     val phone = layout.formFactor == FormFactor.PHONE
@@ -187,7 +220,8 @@ private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onR
             ) {
                 val poster = Shapes.small
                 val width = if (phone) 44.dp else 52.dp
-                Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
+                // An episode sits under its show's poster, which it does not repeat: its line starts where the show's name does.
+                if (episode) Spacer(Modifier.width(width)) else Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
                     // Too small for a title of its own, and the title is beside it: the work's colors stand in.
                     ArtworkImage(item.poster, width, Modifier.fillMaxSize()) {
                         val (light, dark) = titleTones(item.title)
@@ -196,8 +230,9 @@ private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onR
                     Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(item.title, style = LocalTypography.current.bodyStrong, maxLines = 1)
-                    item.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1) }
+                    // Under its show, an episode is its number and name; the show's name is the heading above it.
+                    Text(if (episode) item.caption ?: item.title else item.title, style = LocalTypography.current.bodyStrong, maxLines = 1)
+                    if (!episode) item.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1) }
                     if (item.version.isNotEmpty()) Text(item.version, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                     // Under "On this device" a kept copy needs no line saying so.
                     if (item.state != DownloadState.COMPLETED) {

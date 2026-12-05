@@ -230,7 +230,46 @@ data class DownloadItem(
     val status: String,
     val progress: Float?,
     val poster: ArtworkLocator?,
+    /** The show an episode belongs to: its lines are gathered under the show (RC 1 Part 2, M2). Null for a film. */
+    val show: MediaId? = null,
+    /** The copy's size, where it is known. */
+    val bytes: Long? = null,
 )
+
+/**
+ * Lines that belong together on the Downloads page (M2): a show's episodes, two or more together, under the show, once, with its
+ * poster, its name and how many there are; a film, or a show's one episode, alone, as its own line. [title] and [poster] are the show's; null for a film's group of one.
+ */
+@Immutable
+data class DownloadGroup(val title: String?, val detail: String?, val poster: ArtworkLocator?, val show: MediaId?, val items: List<DownloadItem>)
+
+/** [items] in their order, a show's lines that come together gathered under it. Each keeps its full name, which its buttons say. */
+internal fun groupDownloads(items: List<DownloadItem>, showPoster: (MediaId) -> ArtworkLocator?): List<DownloadGroup> {
+    val groups = mutableListOf<DownloadGroup>()
+    var at = 0
+    while (at < items.size) {
+        val show = items[at].show
+        // A show's one episode is a line of its own, named by its show: a heading over a single line would be a row for nothing.
+        if (show == null || items.getOrNull(at + 1)?.show != show) {
+            groups += DownloadGroup(null, null, null, null, listOf(items[at]))
+            at++
+            continue
+        }
+        var end = at
+        while (end + 1 < items.size && items[end + 1].show == show) end++
+        val lines = items.subList(at, end + 1)
+        val size = lines.mapNotNull { it.bytes }.takeIf { it.size == lines.size }?.sum()
+        groups += DownloadGroup(
+            title = lines.first().title,
+            detail = listOfNotNull("${lines.size} episodes", size?.let { Formatting.size(it) }).joinToString("  ·  "),
+            poster = showPoster(show) ?: lines.first().poster,
+            show = show,
+            items = lines,
+        )
+        at = end + 1
+    }
+    return groups
+}
 
 /** Every copy there is, grouped by what the user may want to do about it. Not a second library: only what is kept. */
 @Immutable
@@ -243,6 +282,10 @@ data class DownloadsModel(
     val completed: List<DownloadItem>,
     /** "3 on this device · 9.1 GB · 41 GB available". */
     val summary: String,
+    /** The page's lines as they are shown, a show's episodes under it ([groupDownloads]), section by section. */
+    val activeGroups: List<DownloadGroup> = groupDownloads(active) { null },
+    val stoppedGroups: List<DownloadGroup> = groupDownloads(stopped) { null },
+    val completedGroups: List<DownloadGroup> = groupDownloads(completed) { null },
 ) {
     val empty: Boolean get() = active.isEmpty() && stopped.isEmpty() && completed.isEmpty()
 }
@@ -273,15 +316,25 @@ internal fun Library.downloadsModel(offline: Offline): DownloadsModel {
             // How far it got is worth showing while it is on its way, or paused; not once it stopped or finished.
             progress = download.progress.takeIf { download.active || download.state == DownloadState.PAUSED },
             poster = cards[download.itemId]?.let { it.poster ?: it.wide },
+            show = (item(download.itemId) as? Episode)?.showId,
+            bytes = download.totalBytes ?: version?.sizeBytes?.takeIf { it > 0 },
         )
     }
     // What is kept reads as the library does: by work, and a show's episodes in their order.
     val order = compareBy<Download>({ lineTitle(it.itemId).first.lowercase() }, { (item(it.itemId) as? Episode)?.seasonNumber ?: 0 }, { (item(it.itemId) as? Episode)?.let { episode -> episode.episodeNumber ?: episode.absoluteNumber } ?: 0 })
     val completed = all.filter { it.state == DownloadState.COMPLETED }
+    val showPosters = mutableMapOf<MediaId, ArtworkLocator?>()
+    val showPoster: (MediaId) -> ArtworkLocator? = { show -> showPosters.getOrPut(show) { entry(show)?.let { cards(listOf(it)).firstOrNull() }?.let { it.poster ?: it.wide } } }
+    val active = all.filter { it.active || it.state == DownloadState.PAUSED }.map(::item)
+    val stopped = all.filter { it.state == DownloadState.FAILED || it.state == DownloadState.UNAVAILABLE }.map(::item)
+    val kept = completed.sortedWith(order).map(::item)
     return DownloadsModel(
-        active = all.filter { it.active || it.state == DownloadState.PAUSED }.map(::item),
-        stopped = all.filter { it.state == DownloadState.FAILED || it.state == DownloadState.UNAVAILABLE }.map(::item),
-        completed = completed.sortedWith(order).map(::item),
+        active = active,
+        stopped = stopped,
+        completed = kept,
+        activeGroups = groupDownloads(active, showPoster),
+        stoppedGroups = groupDownloads(stopped, showPoster),
+        completedGroups = groupDownloads(kept, showPoster),
         summary = listOfNotNull(
             "${completed.size} on this device",
             completed.takeIf { it.isNotEmpty() }?.let { kept -> Formatting.size(kept.sumOf { it.totalBytes ?: it.bytesDownloaded }) },

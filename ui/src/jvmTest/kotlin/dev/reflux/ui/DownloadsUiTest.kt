@@ -407,6 +407,51 @@ class DownloadsUiTest {
         }
     }
 
+    /**
+     * M2: a show's episodes are gathered under it, the show named once with how many and how much; each episode is its number and
+     * name, its buttons still saying the show. A film, and a show's one episode, stay lines of their own. The heading is no stop
+     * for a remote: Down goes from one episode to the next.
+     */
+    @Test
+    fun aShowsEpisodesAreGatheredUnderTheShowAndAFilmStandsAlone() {
+        val downloads = DownloadsWorld()
+        screen(downloads.world, downloads.platform) { app ->
+            awaitText("Recently Added")
+            with(downloads) { begin(app) }
+            runBlocking {
+                with(downloads.offline) {
+                    enqueue(planFor(listOf(downloads.ronin)))
+                    enqueue(planFor((1..3).map { downloads.episode(1, it) }))
+                }
+            }
+            await("all four kept") { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
+            runOnIdle { app.invalidate() }
+            onNode(destination("Downloads")).performClick()
+            await("the show's heading") { shows("3 episodes") }
+            assertEquals(1, onAllNodesWithText("Slow Horses").fetchSemanticsNodes().size, "the show is named once")
+            for (name in listOf("S1 · E1 · Good News About Hell", "S1 · E2 · Half Loop", "S1 · E3 · In Perpetuity")) assertTrue(shows(name), "$name, by its number and name")
+            assertTrue(onAllNodesWithContentDescription("Remove Slow Horses, S1 · E2 · Half Loop from this device").fetchSemanticsNodes().isNotEmpty(), "its button still says the show")
+            assertTrue(shows("Ronin"), "the film, a line of its own")
+            val heading = onNodeWithText("Slow Horses").fetchSemanticsNode().boundsInRoot
+            val first = onNodeWithText("S1 · E1 · Good News About Hell").fetchSemanticsNode().boundsInRoot
+            assertTrue(first.top > heading.bottom, "the episodes beneath their show")
+            save("downloads-page-grouped")
+        }
+        // One episode of a show stays a line of its own, with the show's name, and no heading.
+        val single = DownloadsWorld()
+        screen(single.world, single.platform) { app ->
+            awaitText("Recently Added")
+            with(single) { begin(app) }
+            runBlocking { single.offline.enqueue(single.offline.planFor(listOf(single.episode(1, 2)))) }
+            await("kept") { app.library.downloads().singleOrNull()?.state == DownloadState.COMPLETED }
+            runOnIdle { app.invalidate() }
+            onNode(destination("Downloads")).performClick()
+            awaitText("On this device")
+            assertTrue(shows("Slow Horses") && shows("S1 · E2 · Half Loop"))
+            assertFalse(shows("episodes"), "no heading over a single line")
+        }
+    }
+
     @Test
     fun aRemoteReachesEveryDownloadControlAndFocusComesBack() {
         val downloads = DownloadsWorld()
