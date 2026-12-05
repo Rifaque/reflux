@@ -18,6 +18,7 @@ import java.io.File
 import androidx.compose.ui.graphics.toAwtImage
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * RC 1 Part 2, H2 to H4: the application-wide focus collision audit ([B-144](docs/BETA-BUG-TRACKER.md)). Focus is walked through
@@ -167,7 +168,16 @@ abstract class FocusRingAudit {
     private val sweep = List(6) { GamepadButton.DPAD_DOWN } + List(5) { GamepadButton.DPAD_RIGHT } + List(3) { GamepadButton.DPAD_DOWN } +
         List(4) { GamepadButton.DPAD_LEFT } + List(6) { GamepadButton.DPAD_UP }
 
-    protected fun DesktopComposeUiTest.screens(app: AppState, layout: String, input: String) {
+    /**
+     * Half of the screens each, so that one walk stays well inside the harness's five minutes on hosted Linux, which runs
+     * the walk about three times as slowly as Windows: the browsing pages, and the rest.
+     */
+    protected enum class Part { BROWSING, PAGES }
+
+    /** Each half took up to about a minute on Windows (2026-12-06); hosted Linux runs it about three times as slowly. */
+    protected val WALK = 10.minutes
+
+    protected fun DesktopComposeUiTest.screens(app: AppState, layout: String, input: String, part: Part) {
         val film = app.library.movies().first { it.item.title == "Heat" }.item.id
         val show = app.library.shows().first { it.item.title == "Breaking Bad" }.item.id
         fun audit(screen: String, open: () -> Unit, ready: () -> Boolean, moves: List<GamepadButton> = sweep) {
@@ -176,21 +186,24 @@ abstract class FocusRingAudit {
             mainClock.advanceTimeBy(600)
             walk(app, layout, screen, input, moves)
         }
-        audit("Home", { app.go(Destination.Home) }, { saysAnywhere("Recently Added") })
-        audit("Movies", { app.go(Destination.Movies) }, { saysAnywhere("Heat") && !saysAnywhere("Recently Added") })
-        audit("Shows", { app.go(Destination.Shows) }, { saysAnywhere("Breaking Bad") && !saysAnywhere("Recently Added") })
-        audit("Search", { app.go(Destination.Search); app.searchQuery = "the" }, { saysAnywhere("The Matrix") })
-        audit("Details: film", { app.navigator.open(Destination.Details(film)) }, { saysAnywhere("Mark as watched") })
-        audit("Details: show", { app.navigator.open(Destination.Details(show)) }, { saysAnywhere("Season 1") })
-        audit("Quick View", { app.go(Destination.Home); app.openQuickView(film) }, {
-            onAllNodes(SemanticsMatcher("Quick view") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Quick view" }).fetchSemanticsNodes().isNotEmpty()
-        })
-        runOnIdle { app.closeQuickView() }
-        audit("Identify", { app.navigator.open(Destination.Identify(app.library.movies().first { it.item.title == "Dune" }.item.id)) }, { saysAnywhere("1984") })
-        audit("Sources", { app.go(Destination.Sources) }, { saysAnywhere("Add media") })
-        audit("Profiles", { app.go(Destination.Profiles) }, { saysAnywhere("Add a profile") })
-        audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Interface size") })
-        audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
+        if (part == Part.BROWSING) {
+            audit("Home", { app.go(Destination.Home) }, { saysAnywhere("Recently Added") })
+            audit("Movies", { app.go(Destination.Movies) }, { saysAnywhere("Heat") && !saysAnywhere("Recently Added") })
+            audit("Shows", { app.go(Destination.Shows) }, { saysAnywhere("Breaking Bad") && !saysAnywhere("Recently Added") })
+            audit("Search", { app.go(Destination.Search); app.searchQuery = "the" }, { saysAnywhere("The Matrix") })
+            audit("Details: film", { app.navigator.open(Destination.Details(film)) }, { saysAnywhere("Mark as watched") })
+            audit("Details: show", { app.navigator.open(Destination.Details(show)) }, { saysAnywhere("Season 1") })
+        } else {
+            audit("Quick View", { app.go(Destination.Home); app.openQuickView(film) }, {
+                onAllNodes(SemanticsMatcher("Quick view") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Quick view" }).fetchSemanticsNodes().isNotEmpty()
+            })
+            runOnIdle { app.closeQuickView() }
+            audit("Identify", { app.navigator.open(Destination.Identify(app.library.movies().first { it.item.title == "Dune" }.item.id)) }, { saysAnywhere("1984") })
+            audit("Sources", { app.go(Destination.Sources) }, { saysAnywhere("Add media") })
+            audit("Profiles", { app.go(Destination.Profiles) }, { saysAnywhere("Add a profile") })
+            audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Interface size") })
+            audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
+        }
     }
 
     /** Runs [audit] with every ring drawn in the probe's colour, and puts the rings back as they are afterwards. */
@@ -212,57 +225,56 @@ abstract class FocusRingAudit {
 /** The audit at a desk, at 100 % and at the largest interface size (H2 to H4, B-144). */
 @OptIn(ExperimentalTestApi::class)
 class CollisionAuditTest : FocusRingAudit() {
-    @Test
-    fun aDeskAtNormalSize() {
+    private fun desk(part: Part, largest: Boolean) {
         probed {
-            screen(populated()) { app ->
+            screen(populated(), timeout = WALK) { app ->
                 awaitText("Recently Added")
-                screens(app, "desktop 1440x900, 100 %", "controller")
+                val scale = if (largest) dev.reflux.ui.state.UI_SCALES.max() else 100
+                if (largest) {
+                    runOnIdle { app.setUiScale(scale) }
+                    waitForIdle()
+                }
+                screens(app, "desktop 1440x900, $scale %", "controller", part)
             }
         }
         report()
     }
 
-    @Test
-    fun aDeskAtTheLargestInterfaceSize() {
-        probed {
-            screen(populated()) { app ->
-                awaitText("Recently Added")
-                runOnIdle { app.setUiScale(dev.reflux.ui.state.UI_SCALES.max()) }
-                waitForIdle()
-                screens(app, "desktop 1440x900, ${dev.reflux.ui.state.UI_SCALES.max()} %", "controller")
-            }
-        }
-        report()
-    }
+    @Test fun aDeskAtNormalSizeBrowsing() = desk(Part.BROWSING, largest = false)
+
+    @Test fun aDeskAtNormalSizeOtherPages() = desk(Part.PAGES, largest = false)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeBrowsing() = desk(Part.BROWSING, largest = true)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeOtherPages() = desk(Part.PAGES, largest = true)
 }
 
 /** The audit on a television by remote, and on a tablet and a phone by controller (H2 to H4, B-144). */
 @OptIn(ExperimentalTestApi::class)
 class CollisionAuditDevicesTest : FocusRingAudit() {
-    @Test
-    fun aTelevisionByRemote() {
+    private fun device(layout: String, input: String, part: Part, width: Int, height: Int, platform: FakePlatform = FakePlatform()) {
         probed {
-            screen(populated(), FakePlatform(television = true), width = 1920, height = 1080) { app ->
+            screen(populated(), platform, width = width, height = height, timeout = WALK) { app ->
                 awaitText("Recently Added")
-                screens(app, "television 1920x1080", "remote")
+                screens(app, layout, input, part)
             }
         }
         report()
     }
 
-    @Test
-    fun aTabletAndAPhoneByController() {
-        probed {
-            screen(populated(), width = 1180, height = 820) { app ->
-                awaitText("Recently Added")
-                screens(app, "tablet 1180x820 (rail)", "controller")
-            }
-            screen(populated(), width = 412, height = 915) { app ->
-                awaitText("Recently Added")
-                screens(app, "phone 412x915", "controller")
-            }
-        }
-        report()
-    }
+    private fun television(part: Part) = device("television 1920x1080", "remote", part, 1920, 1080, FakePlatform(television = true))
+    private fun tablet(part: Part) = device("tablet 1180x820 (rail)", "controller", part, 1180, 820)
+    private fun phone(part: Part) = device("phone 412x915", "controller", part, 412, 915)
+
+    @Test fun aTelevisionByRemoteBrowsing() = television(Part.BROWSING)
+
+    @Test fun aTelevisionByRemoteOtherPages() = television(Part.PAGES)
+
+    @Test fun aTabletByControllerBrowsing() = tablet(Part.BROWSING)
+
+    @Test fun aTabletByControllerOtherPages() = tablet(Part.PAGES)
+
+    @Test fun aPhoneByControllerBrowsing() = phone(Part.BROWSING)
+
+    @Test fun aPhoneByControllerOtherPages() = phone(Part.PAGES)
 }
