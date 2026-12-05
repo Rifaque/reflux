@@ -212,12 +212,20 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
     private var timing: PlaybackTimingLog? = null
 
     private fun timeKept(engine: dev.reflux.playback.mpv.MpvPlayer, renderer: LinuxGlVideo?) {
-        timing?.stop()
-        timing = if (PlaybackTimingLog.enabled) PlaybackTimingLog(engine, renderer, environment.diagnostics::record).also { it.start() } else null
+        runCatching { timing?.stop() }
+        timing = null
+        if (!PlaybackTimingLog.enabled) return
+        // A diagnostic never stops playback: whatever it fails on is recorded, and the film plays without it.
+        timing = try {
+            PlaybackTimingLog(engine, renderer, environment.diagnostics::record).also { it.start() }
+        } catch (e: Throwable) {
+            environment.diagnostics.record("Playback timing: could not start (${e::class.simpleName})")
+            null
+        }
     }
 
     override suspend fun releasePlayer(player: Player) {
-        timing?.stop()
+        runCatching { timing?.stop() }
         timing = null
         if (glPlaying) {
             // The render context goes first, with OpenGL current, as libmpv requires; then the engine.
