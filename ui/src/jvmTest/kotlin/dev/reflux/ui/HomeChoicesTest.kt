@@ -10,6 +10,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performMouseInput
 import dev.reflux.ui.state.AccessibilityPreferences
@@ -62,6 +65,59 @@ class HomeChoicesTest {
         waitForIdle()
         assertEquals(0, shown(), "paused, it stays")
         assertTrue(onAllNodesWithContentDescription("Move through suggestions").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /**
+     * B-138's finding: the crossfade drew the new picture in both layers, so the old one never faded out. A quarter of the way through a step,
+     * the hero's picture (top right, clear of its words) is fitted as a mix of the old picture, the new one and a constant; the old
+     * one must count in it. Drawn twice, the new picture alone explains it.
+     */
+    @Test
+    fun theHerosPictureFadesFromTheOldSuggestionToTheNew() = screen(populated()) { _ ->
+        awaitText("Recently Added")
+        await("the hero's dots", state = { dots() }) { dots().size >= 2 }
+        onNodeWithContentDescription("Stop moving through suggestions").performClick()
+        waitForIdle()
+        fun picture(): DoubleArray {
+            val pixels = onRoot().captureToImage().toPixelMap()
+            return buildList {
+                for (y in (pixels.height * 5 / 100) until (pixels.height * 35 / 100) step 7)
+                    for (x in (pixels.width * 60 / 100) until (pixels.width * 95 / 100) step 7)
+                        pixels[x, y].let { add(it.red.toDouble()); add(it.green.toDouble()); add(it.blue.toDouble()) }
+            }.toDoubleArray()
+        }
+        val old = picture()
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription("Next suggestion").performClick()
+        mainClock.advanceTimeBy(150)
+        val during = picture()
+        mainClock.autoAdvance = true
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        val new = picture()
+        assertTrue(old.indices.any { kotlin.math.abs(old[it] - new[it]) > 0.05 }, "the two suggestions' pictures differ")
+        val share = oldShare(old, new, during)
+        println("B-138 crossfade: the old picture's share = $share")
+        assertTrue(share > 0.1, "part way, the old picture still shows through the new: its share is $share")
+    }
+
+    /** Least squares of during = a·old + b·new + c; returns a. */
+    private fun oldShare(old: DoubleArray, new: DoubleArray, during: DoubleArray): Double {
+        val m = Array(3) { DoubleArray(3) }
+        val v = DoubleArray(3)
+        for (i in old.indices) {
+            val row = doubleArrayOf(old[i], new[i], 1.0)
+            for (r in 0..2) {
+                v[r] += row[r] * during[i]
+                for (c in 0..2) m[r][c] += row[r] * row[c]
+            }
+        }
+        // Cramer's rule.
+        fun det(a: Array<DoubleArray>) = a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) -
+            a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0])
+        val d = det(m)
+        val withV = Array(3) { r -> doubleArrayOf(v[r], m[r][1], m[r][2]) }
+        return det(withV) / d
     }
 
     @Test

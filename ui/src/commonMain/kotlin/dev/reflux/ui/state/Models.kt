@@ -148,9 +148,18 @@ internal fun Library.homeModel(session: Long = 0): HomeModel {
     val featured = feed.featured?.let { cards(listOf(it)).single() } ?: rows.firstOrNull()?.cards?.firstOrNull()
     val overview = featured?.let { entry(it.detailsId)?.metadata?.overview ?: it.entry.metadata?.overview }
     val suggestions = if (featured == null) emptyList() else listOf(featured to overview) +
-        cards(feed.suggestions.drop(1)).map { card -> card to (entry(card.detailsId)?.metadata?.overview ?: card.entry.metadata?.overview) }
+        cards(feed.suggestions.drop(1)).map { card -> card to overview(card) }
     return HomeModel(featured, overview, rows, userSources(), suggestions)
 }
+
+/**
+ * A suggestion's overview. A film or show is its own details page, and its entry already holds the overview: reading the entry
+ * again cost about 17 ms a suggestion every time Home was read, and held focus back from Home by ten frames (B-138). Anything
+ * else takes its details page's.
+ */
+private fun Library.overview(card: MediaCard): String? =
+    if (card.detailsId == card.id) card.entry.metadata?.overview
+    else entry(card.detailsId)?.metadata?.overview ?: card.entry.metadata?.overview
 
 @Immutable
 data class SearchModel(val interpretation: List<String>, val cards: List<MediaCard>)
