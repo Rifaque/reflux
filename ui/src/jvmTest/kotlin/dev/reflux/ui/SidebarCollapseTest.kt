@@ -16,6 +16,10 @@ import dev.reflux.core.input.GamepadButton
 import dev.reflux.design.NavigationStyle
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.unit.toSize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -139,6 +143,34 @@ class SidebarCollapseTest {
             save("sidebar-collapsed-pointer")
             onNode(hasContentDescription(BRAND_EXPAND_NAME)).performTouchInput { click() }
             await("full") { !app.navigationCollapsed }
+        }
+    }
+
+    /** P2: shrunk, each icon names itself to a resting pointer, beside it, clear of the icons above and below and inside the window. */
+    @Test
+    fun aShrunkSidebarsIconSaysWhatItIsBesideIt() {
+        screen(populated()) { app ->
+            awaitText("Recently Added")
+            onNode(hasContentDescription(BRAND_SHRINK_NAME)).performClick()
+            await("shrunk") { app.navigationCollapsed }
+            fun labels() = onAllNodes(SemanticsMatcher("a hover label") { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("hover:") == true })
+                .fetchSemanticsNodes()
+            assertTrue(labels().isEmpty())
+            val movies = onNode(hasContentDescription("Movies") and hasClickAction())
+            movies.performMouseInput { moveTo(center) }
+            await("the label", { labels().map { it.config[SemanticsProperties.TestTag] } }) { labels().map { it.config[SemanticsProperties.TestTag] } == listOf("hover:Movies") }
+            val icon = movies.fetchSemanticsNode().boundsInRoot
+            val label = labels().single().let { Rect(it.positionInWindow, it.size.toSize()) }
+            assertTrue(label.left >= icon.right, "beside the icon, not over it: $label by $icon")
+            assertTrue(label.center.y in icon.top..icon.bottom, "level with it: $label by $icon")
+            save("sidebar-collapsed-hover")
+            // Full again, the words are there and no label is wanted.
+            onNode(hasContentDescription(BRAND_EXPAND_NAME)).performClick()
+            await("full") { !app.navigationCollapsed }
+            onNode(hasText("Shows") and hasClickAction()).performMouseInput { moveTo(center) }
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
+            assertTrue(labels().isEmpty(), "a sidebar with its words needs no label")
         }
     }
 

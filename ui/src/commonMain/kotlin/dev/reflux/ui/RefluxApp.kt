@@ -2,6 +2,7 @@
 
 package dev.reflux.ui
 
+import dev.reflux.ui.components.followPointer
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SizeTransform
@@ -1252,13 +1253,18 @@ internal const val BRAND_HOME_NAME = "Reflux, Home"
 @Composable
 private fun BrandToggle(app: AppState, collapsed: Boolean, modifier: Modifier, mark: @Composable () -> Unit) {
     val name = if (collapsed) BRAND_EXPAND_NAME else BRAND_SHRINK_NAME
+    // The mark alone does not say it widens the sidebar again: a resting pointer is told, beside it (P2).
+    val pointer = remember { dev.reflux.ui.components.HoverState() }
     Pressable(
         { app.toggleNavigationCollapsed() },
-        modifier.semantics { contentDescription = name },
+        modifier.semantics { contentDescription = name }.followPointer(pointer),
         Shapes.medium,
         lift = 0f,
         actionLabel = if (collapsed) "expand the sidebar" else "shrink the sidebar",
     ) { active ->
+        if (LocalLayout.current.modality == dev.reflux.core.input.InputModality.POINTER) {
+            dev.reflux.ui.components.HoverLabel(pointer, if (collapsed) "Expand sidebar" else "Shrink sidebar", beside = collapsed)
+        }
         Box(Modifier.background(States.layer(if (active) 0.06f else 0f)).clearAndSetSemantics { }) { mark() }
     }
 }
@@ -1315,6 +1321,8 @@ private fun NavigationItem(
     }
     val layout = LocalLayout.current
     val television = layout.formFactor == FormFactor.TV
+    // A shrunk sidebar's icon names itself to a resting pointer, beside it (P2), as every icon alone does.
+    val pointer = remember { dev.reflux.ui.components.HoverState() }
     Pressable(
         onClick,
         place.then(modifier).fillMaxWidth()
@@ -1322,11 +1330,13 @@ private fun NavigationItem(
                 this.selected = selected
                 if (busy) stateDescription = "Downloading"
                 if (shown == NavigationLabel.HIDDEN) contentDescription = label
-            },
+            }
+            .then(if (shown == NavigationLabel.HIDDEN && !television) Modifier.followPointer(pointer) else Modifier),
         Shapes.medium,
         lift = 0f,
         role = Role.Tab,
     ) { active ->
+        if (shown == NavigationLabel.HIDDEN && !television && layout.modality == dev.reflux.core.input.InputModality.POINTER) dev.reflux.ui.components.HoverLabel(pointer, name, beside = true)
         val tint = tabColor(selected || active)
         val fill by animateColorAsState(States.layer(if (active) StateLayers.HOVER else 0f), Motion.focusChange.tween())
         val background = Modifier.background(fill)
