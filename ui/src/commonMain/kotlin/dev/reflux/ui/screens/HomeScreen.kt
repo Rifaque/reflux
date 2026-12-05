@@ -313,6 +313,9 @@ private fun Modifier.arrivingFromBelowGoesTo(main: androidx.compose.ui.focus.Foc
         }
     }.focusGroup()
 
+/** What one layer of the hero's crossfade draws. */
+private data class HeroPicture(val title: String, val image: ImageBitmap?, val poster: ImageBitmap?)
+
 /** How long a suggestion stays before the next, without an interaction. */
 internal const val HERO_DWELL_MS = 8_000L
 
@@ -348,8 +351,14 @@ private fun Hero(
     }
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
     Box(Modifier.fillMaxWidth().heightIn(min = height).hoverable(hover).onFocusChanged { if (it.hasFocus) carousel.touched() }) {
-        androidx.compose.animation.Crossfade(card.id, Modifier.matchParentSize(), animationSpec = androidx.compose.animation.core.tween(if (reduce) 0 else 600), label = "hero") { _ ->
-            ArtworkImage(image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(card.title, poster = poster) }
+        // Each layer draws its own suggestion's picture, so the old one fades out under the new; a picture arriving for the
+        // suggestion on show replaces it in place. One picture per suggestion is kept, at most ten.
+        val live = HeroPicture(card.title, image, poster)
+        val pictures = remember { HashMap<Any, HeroPicture>() }
+        androidx.compose.runtime.SideEffect { pictures[card.id] = live }
+        androidx.compose.animation.Crossfade(card.id, Modifier.matchParentSize(), animationSpec = androidx.compose.animation.core.tween(if (reduce) 0 else 600), label = "hero") { id ->
+            val shown = if (id == card.id) live else pictures[id] ?: live
+            ArtworkImage(shown.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(shown.title, poster = shown.poster) }
         }
         Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.9f, right = 0f, start = LocalChromeInsets.current.contentStart))
         Column(
