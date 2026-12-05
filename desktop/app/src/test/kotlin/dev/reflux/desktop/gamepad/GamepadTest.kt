@@ -249,6 +249,49 @@ class GamepadTest {
     }
 
     @Test
+    fun anEightBitDoPadThatOnlyNumbersItsButtonsOnLinuxActsAsItDoesOnWindows() {
+        // A HID joystick collection: hid-input gives buttons 1 to 15 the codes BTN_TRIGGER (0x120) onward, numbers and nothing more.
+        // Windows reads the same buttons with 8BitDo's gamepad order (A, B, C, X, Y, Z, ...); Linux now does too (RC 1 Part 2, I3).
+        val keys = (0x120..0x12E).toSet()
+        val axes = setOf(0, 1, 2, 3, 4, 5, 0x10, 0x11)
+        val family = ControllerFamilies.of(EIGHTBITDO, "8BitDo Ultimate Wireless Controller")
+        val pad = JoystickLayout.of(family, keys, axes, EIGHTBITDO)
+        val windows = NumberedButtons.layoutOf(EIGHTBITDO, family)
+        for (number in 0..14) assertEquals(NumberedButtons.position(number, windows), pad.button(number), "button ${number + 1} as on Windows")
+        assertEquals(GamepadButton.FACE_SOUTH, pad.button(0), "A")
+        assertEquals(GamepadButton.FACE_WEST, pad.button(3), "X")
+        assertEquals(GamepadButton.FACE_NORTH, pad.button(4), "Y")
+        assertNull(pad.button(2), "C, which the pad does not have")
+        // Another vendor's driverless pad keeps the usual numbering: west, south, east, north.
+        val other = JoystickLayout.of(ControllerFamilies.of(0x046D, "Logitech Dual Action"), keys, axes, 0x046D)
+        assertEquals(listOf(GamepadButton.FACE_WEST, GamepadButton.FACE_SOUTH, GamepadButton.FACE_EAST, GamepadButton.FACE_NORTH), (0..3).map { other.button(it) })
+    }
+
+    @Test
+    fun anEightBitDoPadOnLinuxIsReadFromItsSysfsDescriptionAndItsEvents() {
+        // The whole path on Linux: the device's sysfs description (name, vendor, capabilities), then its joystick events.
+        val root = java.nio.file.Files.createTempDirectory("reflux-js")
+        val device = root.resolve("js0/device").also { java.nio.file.Files.createDirectories(it.resolve("id")); java.nio.file.Files.createDirectories(it.resolve("capabilities")) }
+        java.nio.file.Files.writeString(device.resolve("name"), "8BitDo Ultimate Wireless Controller\n")
+        java.nio.file.Files.writeString(device.resolve("id/vendor"), "2dc8\n")
+        // Buttons 0x120 to 0x12E (a joystick collection) and the sticks, triggers and hat.
+        java.nio.file.Files.writeString(device.resolve("capabilities/key"), "7fff00000000 0 0 0 0\n")
+        java.nio.file.Files.writeString(device.resolve("capabilities/abs"), "3003f\n")
+        val layout = assertNotNull(JoystickLayout.read(device))
+        val state = JoystickState("js:js0", layout)
+        // X pressed and released between two polls, then Y held: both are seen, as the pad's letters.
+        state.apply(1, JoystickLayout.EVENT_BUTTON, 3)
+        state.apply(0, JoystickLayout.EVENT_BUTTON, 3)
+        assertEquals(setOf(GamepadButton.FACE_WEST), state.snapshot().buttons)
+        state.apply(1, JoystickLayout.EVENT_BUTTON, 4)
+        assertEquals(setOf(GamepadButton.FACE_NORTH), state.snapshot().buttons)
+        assertEquals(setOf(GamepadButton.FACE_NORTH), state.snapshot().buttons, "still held")
+        state.apply(0, JoystickLayout.EVENT_BUTTON, 4)
+        assertTrue(state.snapshot().buttons.isEmpty())
+        root.toFile().deleteRecursively()
+    }
+
+    @Test
     fun anEightBitDoPadInDInputModeOnWindowsActsByItsLetters() {
         val family = ControllerFamilies.of(NumberedButtons.EIGHTBITDO, "8BitDo Ultimate Wireless Controller")
         val layout = NumberedButtons.layoutOf(NumberedButtons.EIGHTBITDO, family)
