@@ -317,8 +317,11 @@ class FocusReturn internal constructor(val modifier: Modifier, val leaving: () -
 @Composable
 fun FocusScrollInsets(start: Dp, end: Dp, content: @Composable () -> Unit) {
     val density = LocalDensity.current
-    val spec = remember(density, start, end) {
-        with(density) { InsetBringIntoViewSpec(start.toPx(), end.toPx()) }
+    // Only focus that is shown is kept clear of the chrome. A pointer's press also focuses what it presses, and
+    // moving that control out from under the pointer before the release would lose the click (B-146).
+    val shown = LocalLayout.current.showsFocus
+    val spec = remember(density, start, end, shown) {
+        if (shown) with(density) { InsetBringIntoViewSpec(start.toPx(), end.toPx()) } else InsetBringIntoViewSpec(0f, 0f)
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
 }
