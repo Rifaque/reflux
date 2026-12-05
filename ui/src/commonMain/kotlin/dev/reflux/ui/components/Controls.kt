@@ -440,7 +440,7 @@ fun IconButton(
  * for the eye only; assistive technology already has the control's description.
  */
 @Composable
-private fun HoverLabel(pointer: HoverState, text: String) {
+internal fun HoverLabel(pointer: HoverState, text: String, beside: Boolean = false) {
     val wanted = pointer.over && !pointer.pressed
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(wanted) {
@@ -448,7 +448,7 @@ private fun HoverLabel(pointer: HoverState, text: String) {
         shown = wanted
     }
     if (!shown) return
-    Popup(popupPositionProvider = AboveOrBelow) {
+    Popup(popupPositionProvider = if (beside) Beside else AboveOrBelow) {
         // Nothing for a screen reader to read twice; tagged so tests can see it is there. Over the player's picture it must be
         // seen as the controls are, where the picture is a native window above them (B2-006).
         Box(Modifier.cutsVideo().clearAndSetSemantics { testTag = "hover:$text" }.glass(MaterialRole.MODAL, Shapes.small).padding(horizontal = 10.dp, vertical = 5.dp)) {
@@ -460,12 +460,12 @@ private fun HoverLabel(pointer: HoverState, text: String) {
 private const val HOVER_LABEL_DELAY_MS = 600L
 
 /** Whether the pointer is over a control, and whether it has pressed it since it came (which puts the label away until it leaves). */
-private class HoverState {
+internal class HoverState {
     var over by mutableStateOf(false)
     var pressed by mutableStateOf(false)
 }
 
-private fun Modifier.followPointer(state: HoverState): Modifier = pointerInput(state) {
+internal fun Modifier.followPointer(state: HoverState): Modifier = pointerInput(state) {
     awaitPointerEventScope {
         while (true) {
             when (awaitPointerEvent(PointerEventPass.Initial).type) {
@@ -474,6 +474,18 @@ private fun Modifier.followPointer(state: HoverState): Modifier = pointerInput(s
                 PointerEventType.Press -> state.pressed = true
             }
         }
+    }
+}
+
+/**
+ * To the right of the control, centred on it, for a column of icons (a shrunk sidebar, P2), where a label above one would cover the
+ * one above it; inside the window.
+ */
+private object Beside : PopupPositionProvider {
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+        val gap = 10
+        val y = (anchorBounds.center.y - popupContentSize.height / 2).coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0))
+        return IntOffset((anchorBounds.right + gap).coerceAtMost((windowSize.width - popupContentSize.width).coerceAtLeast(0)), y)
     }
 }
 
