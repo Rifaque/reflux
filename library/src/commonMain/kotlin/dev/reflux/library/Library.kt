@@ -685,13 +685,19 @@ class Library(
      * runtimes ("4k movies I haven't watched", "Nolan movies", "90s comedies under 2 hours"). Queries with
      * nothing structured fall back to title search. The interpretation is returned for display.
      */
-    fun smartSearch(query: String, limit: Int = 100): SmartSearchResult {
+    fun smartSearch(query: String, limit: Int = 100): SmartSearchResult = smartSearch(query, limit, null, null)
+
+    /**
+     * [smartSearch] over films and shows already read: Home reads every film and show once and asks several smart searches of
+     * them (its quality and genre rows), which otherwise each read them again (the RC 1 performance audit). Null reads them.
+     */
+    internal fun smartSearch(query: String, limit: Int, movies: List<LibraryEntry>?, shows: List<LibraryEntry>?): SmartSearchResult {
         val parsed = SmartQueryParser.parse(query, smartSearch.vocabulary(), yearOf(now()))
         if (!parsed.structured) return SmartSearchResult(parsed, search(query, limit))
         val kinds = parsed.kinds.ifEmpty { setOf(MediaKind.MOVIE, MediaKind.SHOW) }
         val candidates = buildList {
-            if (MediaKind.MOVIE in kinds) addAll(movies())
-            if (MediaKind.SHOW in kinds) addAll(shows())
+            if (MediaKind.MOVIE in kinds) addAll(movies ?: movies())
+            if (MediaKind.SHOW in kinds) addAll(shows ?: shows())
             if (MediaKind.EPISODE in kinds) {
                 addAll(entries(queries.presentPlayables(null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }.map { it.toModel() }))
             }
