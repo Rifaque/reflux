@@ -104,7 +104,7 @@ No emulator, VM or container result here is a physical result.
 - **The completion pass ([section K](#k-rc-1-completion-pass-2026-12-05))** did M2, N, P2, P3, Q, H2 to H4, I3 and the application-wide coverage map; what each still lacks is listed there. The items below remain.
 - **D:** Setup was not run: here it would change the development machine's installed Reflux, and Windows 11 Home has no Windows Sandbox. It needs a clean Windows machine or VM.
 - **F and the walkthrough 5.1 to 5.10:** not walked on devices. Its automated parts (the coverage map, the focus audit, the largest text, the performance audit) are done; the walk itself needs the physical devices this environment does not have.
-- **I1, I2:** the Android controller audits (no device attached; no emulator run in this pass).
+- **I1, I2:** the Android controller audits. Simulated 2026-12-06: `HandheldControllerAuditTest` (a phone and a tablet, every main screen, reach, visibility and the way back) passes; with a physical controller on the phone and tablet, rotation and the system's overlays still to check ([VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-close-out-windows-2026-12-06)).
 - **Q's open decisions:** the keyboard stays bottom-docked; OD-4, B2-013 and B2-014 remain open.
 
 ## H. Limitations

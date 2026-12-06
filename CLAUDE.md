@@ -31,7 +31,7 @@ Record every result in docs/verification/VERIFICATION.md with the environment it
 | --- | --- | --- |
 | Windows 11 development machine | Physical | Desktop app, packaged builds, the full `./gradlew check`, window tests (`-Preflux.windowTests=true`) |
 | Xiaomi Pad 7 (HyperOS, Android 16) | Physical, USB adb | Tablet. HyperOS refuses USB installs (`INSTALL_FAILED_USER_RESTRICTED`) until the owner accepts them on the device |
-| Nothing Phone (2a) (Android 16) | Physical, USB adb | Phone |
+| Nothing Phone (2a) (Android 17) | Physical, USB adb | Phone |
 | Fire TV Stick 4K Plus | Physical, network adb (its address changes; ask) | Fire TV |
 | Google TV emulator (AVD `Reflux_TV`, Android 16) | **Emulator** | Android TV / Google TV. There is no physical Google TV; results are "Verified on emulator" |
 | Phone and tablet emulators (AVDs `Reflux_Phone`; `Reflux_Tablet`, 2560 × 1600 at 320 dpi, made 2026-11-19) | **Emulator** | When the physical phone or tablet is not attached, or cannot be used. Run them headless (`-no-window`) so nothing appears on the owner's screens. At 1280 dp wide `Reflux_Tablet` is laid out with the desktop sidebar. `Reflux_Tablet7` (1920 × 1200 at 320 dpi, 960 × 600 dp: the tablet rail; made 2026-11-21 for store captures; its `skin.name` must match the size or the emulator keeps 2560 × 1600) |
