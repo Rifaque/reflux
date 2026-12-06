@@ -1395,6 +1395,16 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-06 — RC 1 gains Part 3 (physical Linux) and Part 4 (back to Windows); trakt.tv out of the link check; diagnostics a future proposal
+
+**Decided by the developer (2026-12-06)**, in the RC 1 Part 2 final completion brief. This is the explicit decision RC 1's plan required before a part could be added ("No Part 3 is planned … extended only by an explicit decision").
+
+- **RC 1 has four parts, then release preparation.** Part 1 (consolidation) and Part 2 (UX, installers, quality of life, and the Windows-side qualification it can do) as before. **Part 3: physical Linux qualification** on the developer's Ubuntu laptop: the `.deb`, GPU and drivers, hardware decoding, playback and audio (with B-139), desktop integration, performance, and every historical Linux issue ([its plan](../roadmap/releases/rc-1/RC1-PART-3-LINUX-QUALIFICATION.md)). **Part 4: back to Windows**: synchronise, the full suite, the installer in the clean VM, Steam, controllers, and the cross-platform regression of Part 3's changes ([its plan](../roadmap/releases/rc-1/RC1-PART-4-WINDOWS-QUALIFICATION.md)). Release preparation (version, tag, notes, stores) comes after all four and is not part of any of them.
+- **The fix-only freeze** begins when Part 2 is complete, as decided on 2026-12-04; Parts 3 and 4 are qualification and fixes within it.
+- **Windows installer qualification (D) uses a clean Windows 11 VM** (VirtualBox on the development machine, from a Microsoft ISO), recorded as a VM, never as physical.
+- **trakt.tv is not asked by the website's link check** (`website/scripts/check-links.mjs`): it answers 403 to automated requests from GitHub's runners and from the development machine, while the pages are up for a person; the same treatment as gnu.org (B-098). The links stay on the site.
+- **Diagnostics reporting and optional analytics** are a future product proposal, not RC 1 scope ([DIAGNOSTICS-PROPOSAL.md](../roadmap/research/DIAGNOSTICS-PROPOSAL.md)); nothing is implemented, and statistics stay off.
+
 ## 2026-12-05 — RC 1 Part 2, Phase Two: the Ubuntu package, subtitle appearance, Home's hero suggestions and rows, the interface size
 
 **Context.** RC 1 Part 2's Phase Two mandate (sections D to R; [PART-2.md](../roadmap/releases/rc-1/PART-2.md)). What was done and what is outstanding is [PHASE-TWO-RESULT.md](../roadmap/releases/rc-1/PHASE-TWO-RESULT.md).
