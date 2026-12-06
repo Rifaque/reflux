@@ -101,24 +101,22 @@ foreach ($way in $ways) {
             }
             if (-not [RefluxLifecycle]::InUse($exe)) { $failures.Add("${label}: Setup's test does not see the running Reflux"); continue }
 
-            $asked = Get-Date
+            $asked = [Diagnostics.Stopwatch]::StartNew()   # Process.ExitTime can read as 1601 once the process is gone: timed here
             switch ($way) {
                 'taskkill /pid' { & taskkill.exe /pid $reflux.Id | Out-Host }
                 'taskkill /im' { & taskkill.exe /im Reflux.exe | Out-Host }
                 'the window' { [void][RefluxLifecycle]::PostMessage($window, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero) }
             }
             $boxes = $false
-            $deadline = $asked.AddSeconds($CloseSeconds)
-            while ((Get-Date) -lt $deadline -and -not $reflux.HasExited) {
+            while ($asked.Elapsed.TotalSeconds -lt $CloseSeconds -and -not $reflux.WaitForExit(250)) {
                 if ([RefluxLifecycle]::Windows($reflux.Id) | Where-Object { $_.Value -eq '#32770' }) { $boxes = $true }
-                Start-Sleep -Milliseconds 250
             }
+            $took = $asked.Elapsed.TotalSeconds
             if (-not $reflux.HasExited) {
                 $failures.Add("${label}: Reflux was still running $CloseSeconds s after it was asked to close" + $(if ($boxes) { ', behind a message box' } else { '' }))
                 continue
             }
-            $took = ($reflux.ExitTime - $asked).TotalSeconds
-            Write-Host ("{0}: ended {1:N2} s after it was asked, exit code {2}" -f $label, $took, $reflux.ExitCode)
+            Write-Host ("{0}: ended within {1:N2} s of being asked, exit code {2}" -f $label, $took, $reflux.ExitCode)
             if ($reflux.ExitCode -ne 0) { $failures.Add("${label}: exit code $($reflux.ExitCode), not 0") }
             if ($boxes) { $failures.Add("${label}: a message box was shown as it closed") }
             Start-Sleep -Seconds 1

@@ -527,10 +527,17 @@ private interface Dwm : Library {
 
 /** [width] x [height] at the desktop's scale where Reflux applies it itself (B-063), at most nine tenths of the screen. */
 internal fun scaledWindowSize(width: Float, height: Float): DpSize {
-    val extra = LinuxDisplayScale.extra
-    if (extra == 1f) return DpSize(width.dp, height.dp)
     val screen = runCatching { java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }.getOrNull()
-    val w = (width * extra).let { if (screen != null) it.coerceAtMost(screen.width * 0.9f) else it }
-    val h = (height * extra).let { if (screen != null) it.coerceAtMost(screen.height * 0.9f) else it }
+    return windowSize(width, height, LinuxDisplayScale.extra, screen?.let { DpSize(it.width.dp, it.height.dp) })
+}
+
+/**
+ * [width] x [height] times [extra], at most nine tenths of [screen] (the work area: the screen less the taskbar) on every
+ * system. Unbounded, a window taller than the work area was cut to the screen by Windows and centred with its title bar
+ * above the top edge (B-150: 860 of a 1366 x 768 screen at 100 %, or of 1920 x 1080 at 125 % and 150 %).
+ */
+internal fun windowSize(width: Float, height: Float, extra: Float, screen: DpSize?): DpSize {
+    val w = (width * extra).let { if (screen != null) it.coerceAtMost(screen.width.value * 0.9f) else it }
+    val h = (height * extra).let { if (screen != null) it.coerceAtMost(screen.height.value * 0.9f) else it }
     return DpSize(w.dp, h.dp)
 }
