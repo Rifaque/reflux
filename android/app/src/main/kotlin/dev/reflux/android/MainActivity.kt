@@ -18,6 +18,7 @@ import android.graphics.Color.TRANSPARENT
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Rational
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -451,6 +452,10 @@ class MainActivity : ComponentActivity() {
         override fun onInputDeviceAdded(deviceId: Int) = Unit
         override fun onInputDeviceChanged(deviceId: Int) = Unit
         override fun onInputDeviceRemoved(deviceId: Int) {
+            if (deviceId == directionsDevice) {
+                directionsDevice = null
+                stopDirections()
+            }
             if (deviceId != stickDevice) return
             stickDevice = null
             app.onRightStick(null, dev.reflux.core.input.ControllerFamily.GENERIC)
@@ -470,12 +475,44 @@ class MainActivity : ComponentActivity() {
                 if (value != 0f || stickDevice == event.deviceId) app.onRightStick(value, Input.family(event.device))
                 stickDevice = if (value != 0f) event.deviceId else null
             }
-            val presses = sticks.presses(event)
-            if (presses.isNotEmpty()) platform.rumble?.used(event.deviceId)
+            val presses = sticks.presses(event, SystemClock.uptimeMillis())
+            if (presses.isNotEmpty()) {
+                platform.rumble?.used(event.deviceId)
+                directionsFamily = Input.family(event.device)
+                directionsDevice = event.deviceId
+            }
             presses.forEach { app.onGamepadButton(it, Input.family(event.device)) }
-            if (presses.isNotEmpty()) return true
+            repeatDirections()
+            // Every joystick motion is Reflux's: one left unhandled is turned by the system into directional keys of its
+            // own, which moved focus a second time and raced while the stick was held (B-153).
+            return true
         }
         return super.dispatchGenericMotionEvent(event)
+    }
+
+    private var directionsFamily = dev.reflux.core.input.ControllerFamily.GENERIC
+    private var directionsDevice: Int? = null
+    private val directionRepeat = Runnable {
+        sticks.repeat(SystemClock.uptimeMillis())?.let { app.onGamepadButton(it, directionsFamily) }
+        repeatDirections()
+    }
+
+    /** Schedules the held direction's next press, or stops when nothing is held. */
+    private fun repeatDirections() {
+        window.decorView.removeCallbacks(directionRepeat)
+        val at = sticks.nextRepeatAt ?: return
+        window.decorView.postDelayed(directionRepeat, (at - SystemClock.uptimeMillis()).coerceAtLeast(0L))
+    }
+
+    private fun stopDirections() {
+        sticks.reset()
+        window.decorView.removeCallbacks(directionRepeat)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // A stick held while a system window took the input never reports its release here.
+        if (!hasFocus) stopDirections()
     }
 
     private var windowOnLeave = false
