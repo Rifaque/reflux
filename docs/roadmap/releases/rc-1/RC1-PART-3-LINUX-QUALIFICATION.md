@@ -21,7 +21,8 @@
 
 Run `tools/qa/linux-inventory.sh > inventory.txt` in the desktop session (not over SSH, so the session type and display are the real ones) and copy it into the results template, section 1. It reads only, and prints no serial, MAC or IP address, host name or user name. From it, record:
 
-- Distribution, kernel, session type (X11 or Wayland), desktop and compositor.
+- Distribution, kernel, architecture, session type (X11 or Wayland), desktop and compositor.
+- Processor, memory (total and available), free storage on `/`, `/opt` and the home folder, Secure Boot state (read only).
 - Every GPU, which drives the internal display and which an external one, the kernel driver of each (`i915`/`xe`, `amdgpu`, `nvidia`, `nouveau`), Mesa and NVIDIA versions.
 - OpenGL renderer string (GLX and EGL), Vulkan devices.
 - VA-API: the driver per render node and the profiles for H.264, HEVC Main and Main10, AV1, VP9.
@@ -118,7 +119,7 @@ Follow [LINUX-PLAYBACK-ACCEPTANCE.md](../../../verification/LINUX-PLAYBACK-ACCEP
 | E6 | Tooltips over the video (B2-006) | In front of the video |
 | E7 | High DPI: 100 %, 125 %, 200 % desktop scale (and `REFLUX_SCALE`) | Sharp, right size (B-063) |
 | E8 | Multi-monitor, different refresh rates | Window and video move cleanly; playback rate follows the display |
-| E9 | Controller (if a physical one is attached): Xbox, PlayStation, 8BitDo; D-pad, A/B/X/Y, Start, View, sticks, triggers (INPUT_MODEL.md, "Controller mapping"); disconnect and reconnect while browsing and while playing | Layout and glyphs right for the family (B-127, B-142: an 8BitDo's numbered buttons); no stuck input; reconnect resumes |
+| E9 | Controller (if a physical one is attached; the procedure is [section 10](#10-controllers-e9-in-full)): Xbox, PlayStation, 8BitDo; D-pad, A/B/X/Y, Start, View, sticks, triggers (INPUT_MODEL.md, "Controller mapping"); disconnect and reconnect while browsing and while playing | Layout and glyphs right for the family (B-127, B-142: an 8BitDo's numbered buttons); no stuck input; reconnect resumes |
 | E10 | Lifecycle: close the window while playing (position kept); quit; `pgrep -f Reflux` empty (B-101) | Process ends every time (10 tries) |
 | E11 | Folder chooser keys (B-112) | Typing in the chooser does not trigger Reflux's shortcuts |
 
@@ -161,12 +162,62 @@ Each issue below is retested on the laptop and its tracker entry updated with th
 | B-089 | Phone-layout tests and fonts | Fixed in source | A1 of the acceptance procedure (`check` with CI's fonts) |
 | B-076 to B-081, B-106, B-107 | Hosted-CI intermittents | Fixed / not reproduced | A1 to A3 of the acceptance procedure on the laptop |
 | B-147 | Details' actions on one line by touch (Linux text width) | Fixed; hosted Ubuntu | Covered by A1 (`DetailActionsLayoutTest`) |
+| B2-008 | `SQLITE_BUSY` under concurrent writes (a PIN set while the library wrote; the WAL snapshot history in [VERIFICATION.md](../../../verification/VERIFICATION.md)) | Fixed | F4: no "database is locked" or `SQLITE_BUSY` in the log while a large source refreshes during playback |
+| B-026 | Windows only: the JDK 21 launcher's second process | Fixed (Windows VM, hosted) | Not applicable to Linux's launcher; E10 is Linux's lifecycle check |
+| B-150, B-152 | The first window's size; the minimum size above 100 % (Windows) | B-150 fixed on every system; B-152 open, Windows | E4 and E7: the first window fits the work area at 100 % and 200 %; note whether the window can be made smaller than the minimum (B-152 has been seen only on Windows) |
 
 ## 9. Automated checks on the laptop
 
 From the checkout, as LINUX-PLAYBACK-ACCEPTANCE.md A1 to A3: `FONTCONFIG_FILE=$PWD/tools/ci/fonts.conf REFLUX_REQUIRE_ENGINE_TESTS=true ./gradlew check :tools:cli:installDist -Preflux.android=false --continue --rerun-tasks`, then `tools/ci/desktop-window-tests.sh --no-daemon --rerun` in the desktop session with windows visible. Record test counts and failures; compare with hosted CI.
 
-## 10. Exit
+## 10. Controllers (E9 in full)
+
+Three kinds of evidence, never counted as one another:
+
+| Kind | Where it stands | What it shows |
+| --- | --- | --- |
+| Simulated (automated) | `GamepadTest` (event fixtures for 8BitDo in XInput and DInput modes, Linux and Windows), `ControllerGlyphTest`, `TypingWalkTest`, the controller walks in the UI harness | That the mapping and glyphs follow from the names and button numbers the fixtures assume; not that a real pad reports them |
+| Android, physical | The phone, tablet and Fire TV walks (Part 2, I1 and I2) | Android's input stack only; says nothing of Linux's |
+| Linux, physical | This section, on the laptop | The real pad's identity, numbering and behaviour under Linux's kernel drivers |
+
+For each pad available (an 8BitDo first, in every mode its switch offers; then Xbox and PlayStation if at hand), USB and then Bluetooth:
+
+1. Before Reflux: `cat /proc/bus/input/devices` (the pad's `Name` and `Vendor`/`Product` only; drop `Uniq`, which is the Bluetooth address), and `evtest` on its event node for each button. Record name, vendor:product, mode, connection, and the kernel code of each face button.
+2. Launch Reflux. The hint bar's glyphs: Xbox letters for XInput and 8BitDo pads, PlayStation symbols only for a Sony pad (B-127). A, B, X (Media Quick View on a film), Y (sidebar), Start (sidebar to icons), View, LB/RB, LT (hints), RT, both sticks and their presses, the D-pad: each as [INPUT_MODEL.md](../../../product/INPUT_MODEL.md), "Controller mapping". The face button marked Y opens the sidebar and the one marked X Quick View, whatever their numbers (B-127, B-142).
+3. Type a search with the Reflux keyboard; enter a profile PIN.
+4. Player: play, pause, seek with the right stick (B-029), the mini-player and back (B-068), close with RT or B held (B-052).
+5. Unplug (or switch off) while browsing and while playing; reconnect: input resumes, nothing stuck, no repeated press.
+6. Rumble: off by default (F-006); turned on, a tick on move and a firmer one at a row's end, if the pad has motors.
+
+Record each pad as a row: model, mode, connection, name and IDs as the kernel reports them, glyphs shown, each mapping step pass or fail. A pad whose name or numbering differs from `GamepadTest`'s fixtures gets a fixture of its own and a tracker entry.
+
+## 11. The first session (commands)
+
+In a terminal **in the laptop's graphical session** (not over SSH), from the checkout at the commit under test:
+
+```sh
+git fetch origin && git checkout rc-1 && git pull --ff-only && git rev-parse --short HEAD
+ev=~/reflux-part3/$(date +%Y%m%d)-$(git rev-parse --short HEAD)
+mkdir -p "$ev"/inventory "$ev"/package "$ev"/playback "$ev"/audio "$ev"/desktop "$ev"/controllers "$ev"/perf "$ev"/automated
+tools/qa/linux-inventory.sh > "$ev/inventory/inventory.txt"; less "$ev/inventory/inventory.txt"   # read it before keeping it
+tools/qa/make-sync-media.sh ~/reflux-media --short > "$ev/playback/media-short.txt"            # the decoders, quickly
+sha256sum reflux_*_amd64.deb > "$ev/package/deb.sha256"; dpkg-deb --info reflux_*_amd64.deb > "$ev/package/info.txt"
+```
+
+Then section 2 (A1 onward), then the full media (`tools/qa/make-sync-media.sh ~/reflux-media`, about 20 minutes) while A runs. Launch for every playback check with `REFLUX_PLAYBACK_TIMING=1 /opt/reflux/bin/Reflux` and copy `~/.local/share/reflux/reflux.log` into `"$ev/playback/<check>.log"` after each (it names no files or titles). Fill [the results template](RC1-PART-3-RESULTS-TEMPLATE.md) as each check finishes; commit evidence from `$ev` only after reading it (no names, addresses or serials).
+
+**Evidence layout** in the repository, when committed: `docs/verification/rc-1-part-3-linux/` with the same folders (`inventory/`, `package/`, `playback/`, `audio/`, `desktop/`, `controllers/`, `perf/`, `automated/`); screenshots of Reflux's own window only.
+
+## 12. Prerequisites and known risks
+
+- **Prerequisites:** the laptop on mains power, sleep disabled for the long runs (C1, C2, F5) and restored after; the Jellyfin test server reachable for A6 and C15 (its address is not written down); about 25 GB free for the media and logs; the user in the `video` and `render` groups; `sudo` for the package checks only.
+- **Nothing in Part 3 changes the boot configuration, Secure Boot, the boot loader, partitions or drivers.** If a driver is missing (VA-API, NVIDIA), record it as found; installing one is a separate decision of the developer's, and its result is labelled with it.
+- **Hybrid graphics** (B-104): which GPU decodes depends on the render node order; record it, and do not force a GPU with environment variables except in B3's comparison.
+- **Wayland vs XWayland:** Reflux runs through XWayland; `xrandr` sees XWayland's outputs, GNOME's own view is the inventory's "Monitors" line.
+- **B-139 may not reproduce** on this hardware; a recorded non-reproduction is a result, not a fix (section 4).
+- **The `.deb` upgrade** needs two package versions (A7): a build from the Part 2 closing commit and one from Part 3's, or a local build with `-Preflux.version=` of a version the developer names; a build made only for the test is labelled so and never published.
+
+## 13. Exit
 
 - Every check above has a result (pass, fail with a tracker entry, or not applicable with the reason).
 - Ubuntu 26.04 is supported for the `.deb` only if section 2 passes (RC 1, "Supported Ubuntu versions").

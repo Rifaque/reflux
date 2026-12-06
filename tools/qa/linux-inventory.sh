@@ -7,6 +7,8 @@
 # for that (none of them prints a network address), and a last filter removes MAC addresses, home paths and serials. Read the
 # output before sharing it anyway. A tool that is not installed is reported, not installed; the Part 3 plan lists the packages.
 
+case "${1:-}" in -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0;; esac
+
 have() { command -v "$1" >/dev/null 2>&1; }
 section() { printf '\n## %s\n' "$1"; }
 # label tool shell-command: runs the command where the tool is installed, and says so where it is not.
@@ -22,7 +24,11 @@ printf 'Architecture: %s\n' "$(uname -m)"
 printf 'Session: %s, desktop %s\n' "${XDG_SESSION_TYPE:-unknown}" "${XDG_CURRENT_DESKTOP:-unknown}"
 printf 'Wayland display set: %s; X display set: %s\n' "$([ -n "${WAYLAND_DISPLAY:-}" ] && echo yes || echo no)" "$([ -n "${DISPLAY:-}" ] && echo yes || echo no)"
 run "Processor" lscpu "lscpu | grep -E '^(Model name|CPU\(s\)|Thread|Core|Socket)'"
-printf 'Memory: %s\n' "$(free -h 2>/dev/null | awk '/^Mem:/{print $2}')"
+printf 'Memory: %s total, %s available; swap %s\n' "$(free -h 2>/dev/null | awk '/^Mem:/{print $2}')" \
+  "$(free -h 2>/dev/null | awk '/^Mem:/{print $7}')" "$(free -h 2>/dev/null | awk '/^Swap:/{print $2}')"
+# Free space where the package installs and where Reflux keeps its library and downloads (mount points only).
+run "Storage (/, /opt, home)" df "df -h --output=target,fstype,size,avail / /opt \"\$HOME\" 2>/dev/null | awk '!seen[\$1]++'"
+run "Secure Boot (read only)" mokutil "mokutil --sb-state"
 
 section "Graphics hardware and drivers"
 run "GPUs" lspci "lspci -nnk | grep -EA3 'VGA|3D|Display' | grep -v Subsystem"
@@ -41,7 +47,8 @@ done
 run "VDPAU" vdpauinfo "vdpauinfo | grep -E 'Information string|H264|HEVC|AV1' | head -10"
 
 section "Display"
-run "Outputs (X11 or XWayland)" xrandr "xrandr --query | grep -E ' connected|\*'"
+run "Outputs (X11 or XWayland; the current mode and refresh rate are marked *)" xrandr "xrandr --query | grep -E ' connected|\*'"
+run "Monitors as GNOME sees them (Wayland)" gdbus "gdbus call --session --dest org.gnome.Mutter.DisplayConfig --object-path /org/gnome/Mutter/DisplayConfig --method org.gnome.Mutter.DisplayConfig.GetCurrentState 2>/dev/null | grep -oE \"'[0-9]+x[0-9]+@[0-9.]+'\" | sort -u | head -12"
 run "GNOME scale" gsettings "gsettings get org.gnome.desktop.interface scaling-factor"
 run "GNOME text scale" gsettings "gsettings get org.gnome.desktop.interface text-scaling-factor"
 run "Mutter features" gsettings "gsettings get org.gnome.mutter experimental-features"
