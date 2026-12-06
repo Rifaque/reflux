@@ -1,0 +1,14 @@
+﻿=== 0-start 2026-12-06 07:53:03
+Reflux.exe: FileVersion 0.9.33, 501760 bytes, sha256 029FD653DB7AB23B934D760C298344197C6358452F2A71FA2BE56B63742E64A8
+cfg: [Application] / win.norestart=true
+main jar: app-67b8a5c618352d61ae8e10555417a71f.jar
+registry: DisplayName 'Reflux', DisplayVersion '0.9.0-beta.3', Publisher 'RSX Develops', App Path '%USERPROFILE%\AppData\Local\Programs\Reflux'
+start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+desktop shortcuts: 0
+Reflux processes: 0
+data: \device-id 36 bytes EC195820E5172F7E
+data: \instance 77 bytes C30F06063177756B
+data: \instance.lock 0 bytes E3B0C44298FC1C14
+data: \library.db 294912 bytes F6CF35F2D89DD450
+data: \downloads\dc02db90e1af248e2.mp4 1727455 bytes DEE9D36D311B927A
+=== end

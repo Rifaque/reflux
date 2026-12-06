@@ -1,0 +1,6 @@
+﻿=== 2-upgraded
+set-aside folder (.previous) present: False
+manifest: install-manifest.txt
+files in the folder: 279
+listed in the manifest: 277; in the folder but not listed: 0
+main jars: app-ee5399f35715bbdaddac6391ca5788.jar

@@ -1,0 +1,14 @@
+﻿08:42:58.273  === display timeout before: AC 300 s, DC 180 s
+08:42:58.363  === A: the lifecycle check, display kept on
+08:43:14.376    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-9af56595\reflux-1.0.0-rc.1-windows-x64\Reflux.exe (1.0.61)
+08:45:58.754    SUCCESS: Sent termination signal to the process with PID 3636.
+08:46:01.068    taskkill /pid, round 2: ended within 3.59 s of being asked, exit code 0
+08:48:43.199    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 4040.
+09:10:47.136    the window, round 2: ended within 1.08 s of being asked, exit code 0
+09:10:49.123    FAILED taskkill /pid, round 1: Reflux showed no window within 120 s
+09:10:49.131    FAILED taskkill /im, round 1: Reflux was still running 30 s after it was asked to close
+09:10:49.139    FAILED taskkill /im, round 2: Reflux showed no window within 120 s
+09:10:49.152    FAILED the window, round 1: Reflux was still running 30 s after it was asked to close
+09:10:49.262    exit 1
+09:10:49.534    display timeout put back: Current AC Power Setting Index: 0x0000012c
+09:10:49.540  === done

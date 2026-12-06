@@ -1,0 +1,35 @@
+﻿2026-12-06T11:07:15.655653100Z  Display for playback: 1024x768, HDR not supported
+2026-12-06T11:07:15.806008800Z  Reflux 0.9.0-beta.3 (2cbd626, modified) started
+2026-12-06T11:07:21.982105700Z  Hardware decoding (885 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T11:08:49.438765900Z  Display for playback: 1024x768, HDR not supported
+2026-12-06T11:08:49.558743300Z  Reflux 0.9.0-beta.3 (2cbd626, modified) started
+2026-12-06T11:08:54.589492600Z  Hardware decoding (779 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T11:10:23.402346300Z  A playback changed what is known of the audio output: 2 channels at least
+2026-12-06T11:24:34.047820Z  Display for playback: 1920x1080, HDR not supported
+2026-12-06T11:25:53.075322300Z  Display for playback: 1920x1080, HDR not supported
+2026-12-06T11:25:53.189583700Z  Reflux 0.9.0-beta.3 (2cbd626, modified) started
+2026-12-06T11:25:57.824911100Z  Hardware decoding (1170 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T11:36:55.587169Z  A playback changed what is known of the audio output: 2 channels at least
+2026-12-06T11:55:11.831175600Z  Display for playback: 1920x1080, HDR not supported
+2026-12-06T11:55:11.930549200Z  Reflux 0.9.0-beta.3 (7c9faad, modified) started
+2026-12-06T11:55:16.802827600Z  Hardware decoding (917 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T12:00:30.903918600Z  Display for playback: 1920x1080, HDR not supported
+2026-12-06T12:00:31.042283500Z  Reflux 0.9.0-beta.3 (7c9faad, modified) started
+2026-12-06T12:00:34.638472300Z  Hardware decoding (750 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T12:02:04.384941200Z  Display for playback: 1920x1080, HDR not supported
+2026-12-06T12:02:05.281007600Z  Reflux 0.9.0-beta.3 (7c9faad, modified) started
+2026-12-06T12:02:16.396848600Z  Hardware decoding (3359 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T12:03:18.646356100Z  Display for playback: 2560x1440, HDR not supported
+2026-12-06T12:04:39.749942200Z  Display for playback: 2560x1440, HDR not supported
+2026-12-06T12:04:39.902885700Z  Reflux 0.9.0-beta.3 (7c9faad, modified) started
+2026-12-06T12:04:45.316891100Z  Hardware decoding (1049 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T12:08:45.353841400Z  Display for playback: 1024x768, HDR not supported
+2026-12-06T12:08:45.507722200Z  Reflux 0.9.0-beta.3 (7c9faad, modified) started
+2026-12-06T12:08:51.671708Z  Hardware decoding (1758 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T15:55:40.107225500Z  Display for playback: 1024x768, HDR not supported
+2026-12-06T15:55:40.227843100Z  Reflux 0.9.0-beta.3 (7113a04) started
+2026-12-06T15:55:45.107653700Z  Hardware decoding (1248 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T16:00:51.633407100Z  Display for playback: 1024x768, HDR not supported
+2026-12-06T16:00:51.734383100Z  Reflux 1.0.0-rc.1 (7ea83b3, modified) started
+2026-12-06T16:00:56.291495100Z  Hardware decoding (899 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-06T16:04:44.362283700Z  A playback changed what is known of the audio output: 2 channels at least

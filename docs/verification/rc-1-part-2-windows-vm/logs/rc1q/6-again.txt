@@ -1,0 +1,5 @@
+﻿08:08:32.007  === same version, silent: C9AB316E7198699BA049F0336C14EC692FE0817E06E27D3B824B3FC09234103D over 1.0.61
+08:08:43.710    exit 0
+08:08:43.718    Reflux.exe after: 1.0.61; library.db unchanged: True
+08:08:43.729    set-aside folder present: False
+08:08:43.736  === done

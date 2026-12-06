@@ -1,0 +1,14 @@
+﻿=== 1-beta3 2026-12-06 07:57:49
+Reflux.exe: FileVersion 0.9.33, 449024 bytes, sha256 4B38BE1C027A0F1721A9D1C0F6C71CF875667BC49BDAEABBCA0FF91C13516991
+cfg: [Application] / app.classpath=$APPDIR\app-83aea4221a0cdefb3c865873bc97460.jar
+main jar: app-83aea4221a0cdefb3c865873bc97460.jar
+registry: DisplayName 'Reflux', DisplayVersion '0.9.0-beta.3', Publisher 'RSX Develops', App Path '%USERPROFILE%\AppData\Local\Programs\Reflux'
+start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+desktop shortcuts: 0
+Reflux processes: 0
+data: \device-id 36 bytes EC195820E5172F7E
+data: \instance 77 bytes AFF34246DF485CF3
+data: \instance.lock 0 bytes E3B0C44298FC1C14
+data: \library.db 294912 bytes E60EF81C9D21A3C6
+data: \downloads\dc02db90e1af248e2.mp4 1727455 bytes DEE9D36D311B927A
+=== end

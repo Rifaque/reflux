@@ -1,0 +1,16 @@
+user_version 8
+rows catalog_description=1 download=1 item=1 metadata_attempt=1 profile=2 server_endpoint=1 setting=2 source=3 source_metadata=1 source_section=1 track=3 version=3 watch_state=2 watch_sync=1
+profile {'id': 'default', 'name': 'Main', 'position': 0, 'created_at': 1796555233316, 'active': 1, 'history_cleared_at': None}
+profile {'id': 'p055fe75a2d0b81e2', 'name': 'Guest', 'position': 1, 'created_at': 1796556470387, 'active': 0, 'history_cleared_at': None}
+profile pin_salt: set in 1 row(s)
+profile pin_verifier: set in 1 row(s)
+profile pin_failures: set in 2 row(s)
+profile pin_locked_until: set in 0 row(s)
+source {'id': 'local-534b81ba5b77e41a', 'type': 'local', 'display_name': 'media', 'locality': 'DEVICE', 'config': 'Q:\\media', 'availability': 'AVAILABLE', 'added_at': 1796555394213, 'last_scan_at': 1796558929136, 'last_available_at': 1796558965820, 'included': 0, 'sign_in_required': 0, 'endpoint_id': None, 'profile_id': None, 'sync_profile_id': None}
+source {'id': 'jellyfin-9d65b595fdc24c06', 'type': 'jellyfin', 'display_name': 'QA Server', 'locality': 'LOCAL_NETWORK', 'config': 'keychain:v1:jellyfin-9d65b595fdc24c06', 'availability': 'UNAVAILABLE', 'added_at': 1796556759899, 'last_scan_at': 1796556760616, 'last_available_at': 1796556912064, 'included': 1, 'sign_in_required': 0, 'endpoint_id': 'e6b129eafe0d91e9c', 'profile_id': 'p055fe75a2d0b81e2', 'sync_profile_id': 'p055fe75a2d0b81e2'}
+source {'id': 'downloads-7c5f6f1cf0cc10ef', 'type': 'downloads', 'display_name': 'Downloaded', 'locality': 'DEVICE', 'config': '', 'availability': 'AVAILABLE', 'added_at': 1796556915731, 'last_scan_at': None, 'last_available_at': 1796558965812, 'included': 1, 'sign_in_required': 0, 'endpoint_id': None, 'profile_id': None, 'sync_profile_id': None}
+download {'id': 'dc02db90e1af248e2', 'item_id': 'm6f55f9ff83de38fb', 'origin_version_id': 'va1c8ccf8c324d091', 'origin_source_id': 'jellyfin-9d65b595fdc24c06', 'state': 'COMPLETED', 'failure': None, 'bytes_downloaded': 1727455, 'total_bytes': 1727455, 'created_at': 1796556915743, 'updated_at': 1796556916076, 'completed_at': 1796556916076, 'profile_id': 'p055fe75a2d0b81e2'}
+download origin_path: set in 1 row(s)
+download path: set in 1 row(s)
+watch_state {'profile_id': 'default', 'item_id': 'm6f55f9ff83de38fb', 'position_ms': 74600, 'duration_ms': 180000, 'completed': 1, 'play_count': 1, 'last_played_at': 1796556145109, 'updated_at': 1796556145109, 'version_id': 'v8694e298885e7a01', 'cut': None}
+watch_state {'profile_id': 'p055fe75a2d0b81e2', 'item_id': 'm6f55f9ff83de38fb', 'position_ms': 0, 'duration_ms': 180000, 'completed': 1, 'play_count': 1, 'last_played_at': 1796557164728, 'updated_at': 1796557164728, 'version_id': 'v234e2605d58c3eed', 'cut': None}
