@@ -2807,6 +2807,16 @@ The existing `AdaptiveKeyboardTest`, `PointerKeyboardTest` and `KeyboardTest` pa
   - **Tests:** `SteamShortcutsTest` (9): format round trip, the ID, preservation, idempotent add keeping play time, removal, refusal while running, several accounts, no Steam, an unreadable file. `SteamSettingsTest` (2): the row, the refusal message, add and remove.
   - **Checked read-only** against this machine's real `shortcuts.vdf` (one shortcut; parsed and written back identical; Steam not running).
   - **Not done:** adding Reflux to a real Steam client and seeing the artwork there. Steam on this machine is the developer's own library, and a packaged build was not installed for it. **Steam-client verification pending.**
+- **Steam client check (2026-12-06), with the developer's approval, Windows 11 development machine (physical), the real Steam client:** an isolated copy, the Windows zip built locally from `e4f6cb1` unpacked into its own folder, with its own data folder (`REFLUX_HOME`, also given to Steam's environment so a launch from Steam used it); the everyday installation and its data were compared file by file before and after: **unchanged**. Steam's `shortcuts.vdf` (one account had one, a Reflux entry of the everyday installation) was backed up first.
+  - **Add** (Steam closed): "Reflux is in Steam's library for the 6 Steam accounts on this computer, with its artwork." Each account's `shortcuts.vdf` gained one entry named Reflux, target the isolated `Reflux.exe`, appid 2953878409, beside the existing entry, which was kept; five images under that ID in each `grid/`. **Pass.**
+  - **In Steam:** a second "Reflux" in the library, with its hero and logo on its page (the existing everyday entry, which Reflux did not add, has none). **Pass.**
+  - **Launch from Steam:** Play started the isolated copy (its path; its log "Reflux 0.9.0-beta.3 (e4f6cb1, modified) started" in the isolated data folder). **Pass.**
+  - **Persistence:** after Steam was shut down and started again, the entry, its images and its page were as before. **Pass.**
+  - **Remove** (Steam closed): only that entry and its five images went from each account; the everyday entry stayed; Steam then listed 41 games and one Reflux. **Pass.**
+  - **Add again:** as before, the same ID and 30 images; launched from Steam again. **Pass.**
+  - **Afterwards:** removed again; the account's `shortcuts.vdf` is byte for byte its backup; the files and folders the add created in the five other accounts were deleted; Steam left closed, as it was found.
+  - **Not checked:** Big Picture mode, a Steam Deck, and Steam Input with a controller (none attached).
+  - **Status:** P3 verified in a real Steam client on Windows (physical), Big Picture and the Deck aside.
 
 <a id="b-071"></a>
 ### B-071: Hidden hints left a small dot where the bar was
@@ -3898,6 +3908,7 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Investigation:** the test alone, `--rerun-tasks`, 10 runs on the Windows 11 development machine (physical): **10 of 10 pass**. Not reproduced. Whether a key went unchosen, Start was not taken, or the check of the PIN did not finish in time is not known: the failure gives only the timed-out condition. No product or test change; the test is not loosened.
 - **Status:** Not reproduced (one hosted occurrence); watched in later runs.
 
+<a id="b-149"></a>
 ### B-149: Once in hosted CI, focus was not back on the card after a poster's page was left
 
 - **Category:** Test reliability (cause not established) · **Priority:** Low · **Platforms:** seen on the hosted windows-2025 runner, JVM harness
