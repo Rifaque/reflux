@@ -154,19 +154,29 @@ class HandheldControllerAuditTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
-    private val browsing = setOf("Home", "Movies", "Shows", "Search")
-    private val utility = setOf("Downloads", "Sources", "Profile", "Settings")
-    private val stacked = setOf("Details: film", "Details: show", "Quick View", "Player")
+    // Two screens a test: a walk is a few hundred frames, and a test body has five minutes in the harness
+    // (kotlinx.coroutines.test.default_timeout), which hosted Linux, about three times slower, must also meet.
+    @Test fun aPhoneByControllerHomeAndMovies() = audit(phone, setOf("Home", "Movies"))
 
-    @Test fun aPhoneByControllerBrowsing() = audit(phone, browsing)
+    @Test fun aPhoneByControllerShowsAndSearch() = audit(phone, setOf("Shows", "Search"))
 
-    @Test fun aPhoneByControllerUtilityPages() = audit(phone, utility)
+    @Test fun aPhoneByControllerDownloadsAndSources() = audit(phone, setOf("Downloads", "Sources"))
 
-    @Test fun aPhoneByControllerStackedPagesAndBack() = audit(phone, stacked)
+    @Test fun aPhoneByControllerProfileAndSettings() = audit(phone, setOf("Profile", "Settings"))
 
-    @Test fun aTabletByControllerBrowsing() = audit(tablet, browsing)
+    @Test fun aPhoneByControllerDetailsAndBack() = audit(phone, setOf("Details: film", "Details: show"))
 
-    @Test fun aTabletByControllerUtilityPages() = audit(tablet, utility)
+    @Test fun aPhoneByControllerQuickViewThePlayerAndBack() = audit(phone, setOf("Quick View", "Player"))
 
-    @Test fun aTabletByControllerStackedPagesAndBack() = audit(tablet, stacked)
+    @Test fun aTabletByControllerHomeAndMovies() = audit(tablet, setOf("Home", "Movies"))
+
+    @Test fun aTabletByControllerShowsAndSearch() = audit(tablet, setOf("Shows", "Search"))
+
+    @Test fun aTabletByControllerDownloadsAndSources() = audit(tablet, setOf("Downloads", "Sources"))
+
+    @Test fun aTabletByControllerProfileAndSettings() = audit(tablet, setOf("Profile", "Settings"))
+
+    @Test fun aTabletByControllerDetailsAndBack() = audit(tablet, setOf("Details: film", "Details: show"))
+
+    @Test fun aTabletByControllerQuickViewThePlayerAndBack() = audit(tablet, setOf("Quick View", "Player"))
 }
