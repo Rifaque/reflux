@@ -1,0 +1,100 @@
+=== E: Beta 3's published installer, then this one over it 
+closing application 7832
+SUCCESS: Sent termination signal to the process with PID 7832.
+INFO: No tasks are running which match the specified criteria.
+uninstall exit 0 
+SHA256 hash of Q:\beta3-release-setup.exe:
+579f6abf9d5a094920f21ef099f5648c34e356a54db742c7245021f9329bd61c
+CertUtil: -hashfile command completed successfully.
+beta3 install exit 0 
+--- state Sun 12/06/2026  0:38:02.17 
+app: C:\Users\tester\AppData\Local\Programs\Reflux present 
+app
+install-manifest.txt
+LICENSE.txt
+NOTICE.txt
+Reflux.exe
+runtime
+third-party
+unins000.dat
+unins000.exe
+data: present  
+C:\Users\tester\AppData\Local\Reflux\artwork
+C:\Users\tester\AppData\Local\Reflux\device-id
+C:\Users\tester\AppData\Local\Reflux\downloads
+C:\Users\tester\AppData\Local\Reflux\instance
+C:\Users\tester\AppData\Local\Reflux\instance.lock
+C:\Users\tester\AppData\Local\Reflux\library.db
+C:\Users\tester\AppData\Local\Reflux\reflux.log
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayName    REG_SZ    Reflux
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayVersion    REG_SZ    0.9.0-beta.3
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Publisher    REG_SZ    RSX Develops
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Inno Setup: App Path    REG_SZ    C:\Users\tester\AppData\Local\Programs\Reflux
+
+C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+File Not Found
+File Not Found
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Reflux.exe                    4340 Console                    1      7,868 K
+Reflux.exe                    5488 Console                    1    276,460 K
+closing application 5488
+SUCCESS: Sent termination signal to the process with PID 5488.
+INFO: No tasks are running which match the specified criteria.
+over-install exit 0 
+--- state Sun 12/06/2026  0:39:16.26 
+app: C:\Users\tester\AppData\Local\Programs\Reflux present 
+app
+install-manifest.txt
+LICENSE.txt
+NOTICE.txt
+Reflux.exe
+runtime
+third-party
+unins000.dat
+unins000.exe
+data: present  
+C:\Users\tester\AppData\Local\Reflux\artwork
+C:\Users\tester\AppData\Local\Reflux\device-id
+C:\Users\tester\AppData\Local\Reflux\downloads
+C:\Users\tester\AppData\Local\Reflux\instance
+C:\Users\tester\AppData\Local\Reflux\instance.lock
+C:\Users\tester\AppData\Local\Reflux\library.db
+C:\Users\tester\AppData\Local\Reflux\reflux.log
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayName    REG_SZ    Reflux
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayVersion    REG_SZ    0.9.0-beta.3
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Publisher    REG_SZ    RSX Develops
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Inno Setup: App Path    REG_SZ    C:\Users\tester\AppData\Local\Programs\Reflux
+
+C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+File Not Found
+File Not Found
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Reflux.exe                    5276 Console                    1      7,844 K
+Reflux.exe                    1392 Console                    1    260,416 K
+=== E done 

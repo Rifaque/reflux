@@ -1,0 +1,3 @@
+closing application 1392
+SUCCESS: Sent termination signal to the process with PID 1392.
+INFO: No tasks are running which match the specified criteria.

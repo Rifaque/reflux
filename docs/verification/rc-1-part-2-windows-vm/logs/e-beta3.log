@@ -1,0 +1,1622 @@
+﻿2026-12-06 00:37:10.712   Log opened. (Time zone: UTC-08:00)
+2026-12-06 00:37:10.714   Setup version: Inno Setup version 7.1.1 (32-bit)
+2026-12-06 00:37:10.714   Original Setup EXE: \\VBoxSvr\qa\beta3-release-setup.exe
+2026-12-06 00:37:10.715   Setup command line: /SL5="$170252,90602305,855040,\\VBoxSvr\qa\beta3-release-setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=Q:\logs\e-beta3.log
+2026-12-06 00:37:10.715   Windows version: 10.0.26300
+2026-12-06 00:37:10.715   Windows architecture: x64 (64-bit)
+2026-12-06 00:37:10.717   Machine types supported by system: x86 x64
+2026-12-06 00:37:10.717   User privileges: None
+2026-12-06 00:37:10.847   Administrative install mode: No
+2026-12-06 00:37:10.849   Install mode root key: HKEY_CURRENT_USER
+2026-12-06 00:37:10.850   64-bit install mode: Yes
+2026-12-06 00:37:10.850   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-06 00:37:10.852   Created temporary directory: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp
+2026-12-06 00:37:10.852   -- DLL function import --
+2026-12-06 00:37:10.855   Function and DLL name: SetWindowSubclass@comctl32.dll
+2026-12-06 00:37:10.855   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-06 00:37:10.855   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.855   -- DLL function import --
+2026-12-06 00:37:10.855   Function and DLL name: RemoveWindowSubclass@comctl32.dll
+2026-12-06 00:37:10.855   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-06 00:37:10.855   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.855   -- DLL function import --
+2026-12-06 00:37:10.855   Function and DLL name: DefSubclassProc@comctl32.dll
+2026-12-06 00:37:10.855   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-06 00:37:10.855   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.857   -- DLL function import --
+2026-12-06 00:37:10.857   Function and DLL name: BeginPaint@user32.dll
+2026-12-06 00:37:10.857   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.857   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.857   -- DLL function import --
+2026-12-06 00:37:10.857   Function and DLL name: EndPaint@user32.dll
+2026-12-06 00:37:10.857   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.857   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.857   -- DLL function import --
+2026-12-06 00:37:10.859   Function and DLL name: GetClientRect@user32.dll
+2026-12-06 00:37:10.859   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.859   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.859   -- DLL function import --
+2026-12-06 00:37:10.859   Function and DLL name: InvalidateRect@user32.dll
+2026-12-06 00:37:10.859   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.859   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.859   -- DLL function import --
+2026-12-06 00:37:10.859   Function and DLL name: GetFocus@user32.dll
+2026-12-06 00:37:10.859   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.859   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.859   -- DLL function import --
+2026-12-06 00:37:10.859   Function and DLL name: IsWindowEnabled@user32.dll
+2026-12-06 00:37:10.859   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.859   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.859   -- DLL function import --
+2026-12-06 00:37:10.859   Function and DLL name: GetCursorPos@user32.dll
+2026-12-06 00:37:10.861   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.861   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.861   -- DLL function import --
+2026-12-06 00:37:10.861   Function and DLL name: ScreenToClient@user32.dll
+2026-12-06 00:37:10.861   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.861   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.861   -- DLL function import --
+2026-12-06 00:37:10.861   Function and DLL name: WindowFromPoint@user32.dll
+2026-12-06 00:37:10.861   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.861   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.861   -- DLL function import --
+2026-12-06 00:37:10.861   Function and DLL name: GetWindowTextW@user32.dll
+2026-12-06 00:37:10.861   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.864   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.864   -- DLL function import --
+2026-12-06 00:37:10.864   Function and DLL name: DrawTextW@user32.dll
+2026-12-06 00:37:10.864   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.864   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.864   -- DLL function import --
+2026-12-06 00:37:10.864   Function and DLL name: FillRect@user32.dll
+2026-12-06 00:37:10.864   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-06 00:37:10.864   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.864   -- DLL function import --
+2026-12-06 00:37:10.864   Function and DLL name: CreateSolidBrush@gdi32.dll
+2026-12-06 00:37:10.866   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.866   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.866   -- DLL function import --
+2026-12-06 00:37:10.866   Function and DLL name: CreateCompatibleDC@gdi32.dll
+2026-12-06 00:37:10.866   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.866   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.866   -- DLL function import --
+2026-12-06 00:37:10.866   Function and DLL name: CreateCompatibleBitmap@gdi32.dll
+2026-12-06 00:37:10.866   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.868   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.868   -- DLL function import --
+2026-12-06 00:37:10.868   Function and DLL name: SelectObject@gdi32.dll
+2026-12-06 00:37:10.868   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.868   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.868   -- DLL function import --
+2026-12-06 00:37:10.868   Function and DLL name: DeleteObject@gdi32.dll
+2026-12-06 00:37:10.868   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.868   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.868   -- DLL function import --
+2026-12-06 00:37:10.868   Function and DLL name: DeleteDC@gdi32.dll
+2026-12-06 00:37:10.868   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.870   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.870   -- DLL function import --
+2026-12-06 00:37:10.870   Function and DLL name: BitBlt@gdi32.dll
+2026-12-06 00:37:10.870   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.870   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.870   -- DLL function import --
+2026-12-06 00:37:10.870   Function and DLL name: SetTextColor@gdi32.dll
+2026-12-06 00:37:10.870   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.870   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.870   -- DLL function import --
+2026-12-06 00:37:10.870   Function and DLL name: SetBkMode@gdi32.dll
+2026-12-06 00:37:10.870   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-06 00:37:10.873   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.873   -- DLL function import --
+2026-12-06 00:37:10.873   Function and DLL name: DwmSetWindowAttribute@dwmapi.dll
+2026-12-06 00:37:10.873   Importing the DLL function. Dest DLL name: dwmapi.dll
+2026-12-06 00:37:10.873   Successfully imported the DLL function. Delay loaded? Yes
+2026-12-06 00:37:10.873   -- DLL function import --
+2026-12-06 00:37:10.873   Function and DLL name: GdiplusStartup@gdiplus.dll
+2026-12-06 00:37:10.873   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.873   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.873   -- DLL function import --
+2026-12-06 00:37:10.876   Function and DLL name: GdiplusShutdown@gdiplus.dll
+2026-12-06 00:37:10.876   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.876   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.876   -- DLL function import --
+2026-12-06 00:37:10.876   Function and DLL name: GdipCreateFromHDC@gdiplus.dll
+2026-12-06 00:37:10.876   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.876   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.876   -- DLL function import --
+2026-12-06 00:37:10.876   Function and DLL name: GdipDeleteGraphics@gdiplus.dll
+2026-12-06 00:37:10.876   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.876   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.876   -- DLL function import --
+2026-12-06 00:37:10.876   Function and DLL name: GdipSetSmoothingMode@gdiplus.dll
+2026-12-06 00:37:10.876   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.876   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.876   -- DLL function import --
+2026-12-06 00:37:10.878   Function and DLL name: GdipSetPixelOffsetMode@gdiplus.dll
+2026-12-06 00:37:10.878   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.878   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.878   -- DLL function import --
+2026-12-06 00:37:10.878   Function and DLL name: GdipCreatePath@gdiplus.dll
+2026-12-06 00:37:10.878   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.878   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.878   -- DLL function import --
+2026-12-06 00:37:10.878   Function and DLL name: GdipDeletePath@gdiplus.dll
+2026-12-06 00:37:10.878   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.878   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.878   -- DLL function import --
+2026-12-06 00:37:10.878   Function and DLL name: GdipAddPathArc@gdiplus.dll
+2026-12-06 00:37:10.878   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.878   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.880   -- DLL function import --
+2026-12-06 00:37:10.880   Function and DLL name: GdipClosePathFigure@gdiplus.dll
+2026-12-06 00:37:10.880   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.880   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.880   -- DLL function import --
+2026-12-06 00:37:10.880   Function and DLL name: GdipCreateSolidFill@gdiplus.dll
+2026-12-06 00:37:10.880   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.880   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.880   -- DLL function import --
+2026-12-06 00:37:10.880   Function and DLL name: GdipDeleteBrush@gdiplus.dll
+2026-12-06 00:37:10.880   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.880   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.883   -- DLL function import --
+2026-12-06 00:37:10.883   Function and DLL name: GdipFillPath@gdiplus.dll
+2026-12-06 00:37:10.883   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-06 00:37:10.883   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.883   -- DLL function import --
+2026-12-06 00:37:10.883   Function and DLL name: CreateFileW@kernel32.dll
+2026-12-06 00:37:10.883   Importing the DLL function. Dest DLL name: kernel32.dll
+2026-12-06 00:37:10.883   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.883   -- DLL function import --
+2026-12-06 00:37:10.883   Function and DLL name: CloseHandle@kernel32.dll
+2026-12-06 00:37:10.883   Importing the DLL function. Dest DLL name: kernel32.dll
+2026-12-06 00:37:10.883   Successfully imported the DLL function. Delay loaded? No
+2026-12-06 00:37:10.993   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\hero-745.png
+2026-12-06 00:37:11.041   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\hero-995.png
+2026-12-06 00:37:11.064   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\hero-1243.png
+2026-12-06 00:37:11.092   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\hero-1590.png
+2026-12-06 00:37:11.125   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\hero-2038.png
+2026-12-06 00:37:11.176   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\page-745.png
+2026-12-06 00:37:11.187   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\page-995.png
+2026-12-06 00:37:11.204   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\page-1243.png
+2026-12-06 00:37:11.220   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\page-1590.png
+2026-12-06 00:37:11.242   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-IGP43TMYCB.tmp\page-2038.png
+2026-12-06 00:37:11.331   Starting the installation process.
+2026-12-06 00:37:11.335   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs
+2026-12-06 00:37:11.337   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux
+2026-12-06 00:37:11.337   Directory for uninstall files: C:\Users\tester\AppData\Local\Programs\Reflux
+2026-12-06 00:37:11.339   Creating new uninstall log: C:\Users\tester\AppData\Local\Programs\Reflux\unins000.dat
+2026-12-06 00:37:11.346   -- File entry --
+2026-12-06 00:37:11.346   Dest filename: C:\Users\tester\AppData\Local\Programs\Reflux\unins000.exe
+2026-12-06 00:37:11.346   Non-default bitness: 32-bit
+2026-12-06 00:37:11.355   Time stamp of our file: 2026-12-06T08:37:09.219Z
+2026-12-06 00:37:11.355   Installing the file.
+2026-12-06 00:37:11.413   Successfully installed the file.
+2026-12-06 00:37:11.417   -- File entry --
+2026-12-06 00:37:11.418   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\install-manifest.txt
+2026-12-06 00:37:11.420   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.421   Installing the file.
+2026-12-06 00:37:11.439   Successfully installed the file.
+2026-12-06 00:37:11.462   -- File entry --
+2026-12-06 00:37:11.462   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\LICENSE.txt
+2026-12-06 00:37:11.463   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.463   Installing the file.
+2026-12-06 00:37:11.467   Successfully installed the file.
+2026-12-06 00:37:11.467   -- File entry --
+2026-12-06 00:37:11.468   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\NOTICE.txt
+2026-12-06 00:37:11.468   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.469   Installing the file.
+2026-12-06 00:37:11.470   Successfully installed the file.
+2026-12-06 00:37:11.472   -- File entry --
+2026-12-06 00:37:11.473   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe
+2026-12-06 00:37:11.473   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.473   Installing the file.
+2026-12-06 00:37:11.486   Successfully installed the file.
+2026-12-06 00:37:11.493   -- File entry --
+2026-12-06 00:37:11.493   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\.jpackage.xml
+2026-12-06 00:37:11.493   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.493   Installing the file.
+2026-12-06 00:37:11.493   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app
+2026-12-06 00:37:11.497   Successfully installed the file.
+2026-12-06 00:37:11.498   -- File entry --
+2026-12-06 00:37:11.498   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\animation-core-desktop-1.12.1-e9420621a5a999d679c6cbd2f1a42.jar
+2026-12-06 00:37:11.499   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.499   Installing the file.
+2026-12-06 00:37:11.527   Successfully installed the file.
+2026-12-06 00:37:11.528   -- File entry --
+2026-12-06 00:37:11.528   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\animation-desktop-1.12.1-fdae3e449cd09fba75baf68dd23ffc.jar
+2026-12-06 00:37:11.529   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.529   Installing the file.
+2026-12-06 00:37:11.562   Successfully installed the file.
+2026-12-06 00:37:11.562   -- File entry --
+2026-12-06 00:37:11.564   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\annotation-jvm-1.9.1-1d6a04b3b9847638d0529df8ef76a.jar
+2026-12-06 00:37:11.565   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.565   Installing the file.
+2026-12-06 00:37:11.569   Successfully installed the file.
+2026-12-06 00:37:11.571   -- File entry --
+2026-12-06 00:37:11.571   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\annotations-23.0.0-8484cd17d040d837983323f760b2c660.jar
+2026-12-06 00:37:11.571   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.573   Installing the file.
+2026-12-06 00:37:11.576   Successfully installed the file.
+2026-12-06 00:37:11.576   -- File entry --
+2026-12-06 00:37:11.576   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\app-83aea4221a0cdefb3c865873bc97460.jar
+2026-12-06 00:37:11.576   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.577   Installing the file.
+2026-12-06 00:37:11.606   Successfully installed the file.
+2026-12-06 00:37:11.609   -- File entry --
+2026-12-06 00:37:11.610   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\asn-one-0.6.0-5012b14a62f3369439eeeb62c7d34f9.jar
+2026-12-06 00:37:11.611   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.612   Installing the file.
+2026-12-06 00:37:11.617   Successfully installed the file.
+2026-12-06 00:37:11.617   -- File entry --
+2026-12-06 00:37:11.618   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\atomicfu-jvm-0.28.0-70921245a0aed3c3e3d17c34ca3dbd87.jar
+2026-12-06 00:37:11.618   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.620   Installing the file.
+2026-12-06 00:37:11.624   Successfully installed the file.
+2026-12-06 00:37:11.626   -- File entry --
+2026-12-06 00:37:11.626   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\bcprov-jdk18on-1.85.2-9eaa522def18463e3d8a559ac4c37492.jar
+2026-12-06 00:37:11.628   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:11.628   Installing the file.
+2026-12-06 00:37:12.182   Successfully installed the file.
+2026-12-06 00:37:12.182   -- File entry --
+2026-12-06 00:37:12.184   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\collection-jvm-1.5.0-4421442c114a4f8c8fe587cf2d668237.jar
+2026-12-06 00:37:12.184   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.187   Installing the file.
+2026-12-06 00:37:12.247   Successfully installed the file.
+2026-12-06 00:37:12.247   -- File entry --
+2026-12-06 00:37:12.249   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\core-common-2.2.0-2212d240dfe1e8a7598ee117ccc316d.jar
+2026-12-06 00:37:12.249   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.249   Installing the file.
+2026-12-06 00:37:12.252   Successfully installed the file.
+2026-12-06 00:37:12.252   -- File entry --
+2026-12-06 00:37:12.252   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\core-jvm-a49658795b6142aee8944da7dc7a23b.jar
+2026-12-06 00:37:12.253   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.253   Installing the file.
+2026-12-06 00:37:12.308   Successfully installed the file.
+2026-12-06 00:37:12.309   -- File entry --
+2026-12-06 00:37:12.310   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\design-jvm-467c4c4cec505d3221adbb8c1799e9.jar
+2026-12-06 00:37:12.310   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.310   Installing the file.
+2026-12-06 00:37:12.315   Successfully installed the file.
+2026-12-06 00:37:12.318   -- File entry --
+2026-12-06 00:37:12.320   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\desktop-jvm-1.12.1-4ae609894295d208af37cd66a73dcb.jar
+2026-12-06 00:37:12.320   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.321   Installing the file.
+2026-12-06 00:37:12.323   Successfully installed the file.
+2026-12-06 00:37:12.326   -- File entry --
+2026-12-06 00:37:12.326   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\engine-a19d214469f1bd7e9b62b6c9913565.jar
+2026-12-06 00:37:12.328   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.328   Installing the file.
+2026-12-06 00:37:12.333   Successfully installed the file.
+2026-12-06 00:37:12.337   -- File entry --
+2026-12-06 00:37:12.337   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\foundation-desktop-1.12.1-af970f7348edc832f57bd29a9aceaf.jar
+2026-12-06 00:37:12.339   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.339   Installing the file.
+2026-12-06 00:37:12.663   Successfully installed the file.
+2026-12-06 00:37:12.666   -- File entry --
+2026-12-06 00:37:12.668   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\foundation-layout-desktop-1.12.1-a74242b69b6ea3e0269ad27af719fbe5.jar
+2026-12-06 00:37:12.668   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.668   Installing the file.
+2026-12-06 00:37:12.715   Successfully installed the file.
+2026-12-06 00:37:12.716   -- File entry --
+2026-12-06 00:37:12.716   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\icudtl.dat
+2026-12-06 00:37:12.716   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:12.716   Installing the file.
+2026-12-06 00:37:13.006   Successfully installed the file.
+2026-12-06 00:37:13.007   -- File entry --
+2026-12-06 00:37:13.008   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jbr-api-1.9.0-4ae6ce27bcafb233efdbf54395d03.jar
+2026-12-06 00:37:13.010   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.010   Installing the file.
+2026-12-06 00:37:13.013   Successfully installed the file.
+2026-12-06 00:37:13.016   -- File entry --
+2026-12-06 00:37:13.016   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jdbc-driver-2.4.1-c2b1660aea4b6ec856c328814804dcb.jar
+2026-12-06 00:37:13.018   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.018   Installing the file.
+2026-12-06 00:37:13.021   Successfully installed the file.
+2026-12-06 00:37:13.021   -- File entry --
+2026-12-06 00:37:13.021   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jellyfin-jvm-6c47a82fb0c5a1cb45365f8a99dcc84d.jar
+2026-12-06 00:37:13.021   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.021   Installing the file.
+2026-12-06 00:37:13.033   Successfully installed the file.
+2026-12-06 00:37:13.035   -- File entry --
+2026-12-06 00:37:13.036   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jna-5.19.1-cf327da3e9cf5a5d77c8a4354032929.jar
+2026-12-06 00:37:13.036   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.036   Installing the file.
+2026-12-06 00:37:13.128   Successfully installed the file.
+2026-12-06 00:37:13.131   -- File entry --
+2026-12-06 00:37:13.132   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jspecify-1.0.0-9133aba420d0ca3b01dbb6ae9992cf6.jar
+2026-12-06 00:37:13.134   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.135   Installing the file.
+2026-12-06 00:37:13.137   Successfully installed the file.
+2026-12-06 00:37:13.139   -- File entry --
+2026-12-06 00:37:13.139   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlin-stdlib-2.4.21-16295f9a23d9d5828a2ac2385e0ded0.jar
+2026-12-06 00:37:13.139   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.141   Installing the file.
+2026-12-06 00:37:13.267   Successfully installed the file.
+2026-12-06 00:37:13.269   -- File entry --
+2026-12-06 00:37:13.270   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlinx-coroutines-core-jvm-1.11.0-41a5e9a2f2c9affb9d9ab254be5a984f.jar
+2026-12-06 00:37:13.270   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.273   Installing the file.
+2026-12-06 00:37:13.380   Successfully installed the file.
+2026-12-06 00:37:13.384   -- File entry --
+2026-12-06 00:37:13.386   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlinx-serialization-core-jvm-1.11.0-cce19040b3217192d383e28af7ffcb58.jar
+2026-12-06 00:37:13.386   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.386   Installing the file.
+2026-12-06 00:37:13.411   Successfully installed the file.
+2026-12-06 00:37:13.415   -- File entry --
+2026-12-06 00:37:13.416   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlinx-serialization-json-jvm-1.11.0-22c7504f2965bec48288d5efa4886c52.jar
+2026-12-06 00:37:13.417   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.417   Installing the file.
+2026-12-06 00:37:13.440   Successfully installed the file.
+2026-12-06 00:37:13.441   -- File entry --
+2026-12-06 00:37:13.441   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\library-jvm-644f4c45789fce12d4a4766adec5484d.jar
+2026-12-06 00:37:13.442   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.443   Installing the file.
+2026-12-06 00:37:13.521   Successfully installed the file.
+2026-12-06 00:37:13.523   -- File entry --
+2026-12-06 00:37:13.523   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-common-jvm-2.11.0-14b667ae927764855aedc4f3c099.jar
+2026-12-06 00:37:13.523   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.523   Installing the file.
+2026-12-06 00:37:13.529   Successfully installed the file.
+2026-12-06 00:37:13.529   -- File entry --
+2026-12-06 00:37:13.529   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-runtime-compose-desktop-2.11.0-b176c793de60d9c31bc2ae3987f7d29e.jar
+2026-12-06 00:37:13.529   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.529   Installing the file.
+2026-12-06 00:37:13.532   Successfully installed the file.
+2026-12-06 00:37:13.532   -- File entry --
+2026-12-06 00:37:13.532   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-runtime-compose-desktop-2.9.6-497e8fcabac8a5f5ee68cb2a1c8e70a4.jar
+2026-12-06 00:37:13.532   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.532   Installing the file.
+2026-12-06 00:37:13.537   Successfully installed the file.
+2026-12-06 00:37:13.537   -- File entry --
+2026-12-06 00:37:13.539   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-runtime-desktop-2.11.0-f14af19f336c43981285f2b83ea88f.jar
+2026-12-06 00:37:13.539   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.539   Installing the file.
+2026-12-06 00:37:13.543   Successfully installed the file.
+2026-12-06 00:37:13.545   -- File entry --
+2026-12-06 00:37:13.546   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-viewmodel-compose-desktop-2.11.0-9b8cf0a583b9f95d6c80da92f398b5.jar
+2026-12-06 00:37:13.546   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.548   Installing the file.
+2026-12-06 00:37:13.550   Successfully installed the file.
+2026-12-06 00:37:13.553   -- File entry --
+2026-12-06 00:37:13.555   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-viewmodel-desktop-2.11.0-f82f9216259467601fb180d915a6b118.jar
+2026-12-06 00:37:13.555   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.555   Installing the file.
+2026-12-06 00:37:13.560   Successfully installed the file.
+2026-12-06 00:37:13.562   -- File entry --
+2026-12-06 00:37:13.564   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-viewmodel-savedstate-desktop-2.11.0-32f127f2f7fce65ea95a871fd81b1a2.jar
+2026-12-06 00:37:13.564   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.564   Installing the file.
+2026-12-06 00:37:13.571   Successfully installed the file.
+2026-12-06 00:37:13.572   -- File entry --
+2026-12-06 00:37:13.572   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\local-27155ecf3b1c976a5550be11fa95299d.jar
+2026-12-06 00:37:13.574   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.574   Installing the file.
+2026-12-06 00:37:13.576   Successfully installed the file.
+2026-12-06 00:37:13.578   -- File entry --
+2026-12-06 00:37:13.578   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\material-desktop-1.12.1-921af98aef5117e3c225b2aa7fe7b5d9.jar
+2026-12-06 00:37:13.578   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.578   Installing the file.
+2026-12-06 00:37:13.678   Successfully installed the file.
+2026-12-06 00:37:13.680   -- File entry --
+2026-12-06 00:37:13.680   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\material-ripple-desktop-1.12.1-14de3de9fc704811971ae5fc7fe212a.jar
+2026-12-06 00:37:13.682   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.682   Installing the file.
+2026-12-06 00:37:13.688   Successfully installed the file.
+2026-12-06 00:37:13.688   -- File entry --
+2026-12-06 00:37:13.690   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\mbassador-1.3.2-6844d922e623fa491776e38a61f29a2.jar
+2026-12-06 00:37:13.690   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.692   Installing the file.
+2026-12-06 00:37:13.696   Successfully installed the file.
+2026-12-06 00:37:13.699   -- File entry --
+2026-12-06 00:37:13.701   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\mpv-a726731536683098e489ce41d22c1a5.jar
+2026-12-06 00:37:13.701   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.702   Installing the file.
+2026-12-06 00:37:13.710   Successfully installed the file.
+2026-12-06 00:37:13.712   -- File entry --
+2026-12-06 00:37:13.714   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\navigationevent-compose-desktop-1.1.0-6370d5c46488f619be7b5e63333545d2.jar
+2026-12-06 00:37:13.715   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.717   Installing the file.
+2026-12-06 00:37:13.717   Successfully installed the file.
+2026-12-06 00:37:13.721   -- File entry --
+2026-12-06 00:37:13.721   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\navigationevent-compose-desktop-1.1.1-7c81c6a8aa54e8beed4bae895cb91.jar
+2026-12-06 00:37:13.722   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.724   Installing the file.
+2026-12-06 00:37:13.728   Successfully installed the file.
+2026-12-06 00:37:13.728   -- File entry --
+2026-12-06 00:37:13.729   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\navigationevent-desktop-1.1.1-5d6b5b7abab9bd6abdc6485ffd91541.jar
+2026-12-06 00:37:13.729   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.729   Installing the file.
+2026-12-06 00:37:13.734   Successfully installed the file.
+2026-12-06 00:37:13.734   -- File entry --
+2026-12-06 00:37:13.737   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\plex-jvm-aab2bb7a50fae83d14c7bf5c462c6984.jar
+2026-12-06 00:37:13.737   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.739   Installing the file.
+2026-12-06 00:37:13.747   Successfully installed the file.
+2026-12-06 00:37:13.747   -- File entry --
+2026-12-06 00:37:13.747   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\Reflux.cfg
+2026-12-06 00:37:13.747   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.747   Installing the file.
+2026-12-06 00:37:13.749   Successfully installed the file.
+2026-12-06 00:37:13.749   -- File entry --
+2026-12-06 00:37:13.749   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-annotation-jvm-1.12.1-4190aa9d3047cacca43687b075ca9f41.jar
+2026-12-06 00:37:13.749   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.752   Installing the file.
+2026-12-06 00:37:13.752   Successfully installed the file.
+2026-12-06 00:37:13.752   -- File entry --
+2026-12-06 00:37:13.752   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-desktop-1.12.1-1f10feae5687d5ddef2226983a95b8e.jar
+2026-12-06 00:37:13.754   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.754   Installing the file.
+2026-12-06 00:37:13.877   Successfully installed the file.
+2026-12-06 00:37:13.878   -- File entry --
+2026-12-06 00:37:13.879   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-desktop-1.12.1-b7d07b28974ce573c251fcf21c78ac5.jar
+2026-12-06 00:37:13.880   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.880   Installing the file.
+2026-12-06 00:37:13.884   Successfully installed the file.
+2026-12-06 00:37:13.884   -- File entry --
+2026-12-06 00:37:13.884   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-jvm-2.4.1-7dd97cb3ef7e662f58acf221e8eaadf.jar
+2026-12-06 00:37:13.887   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.887   Installing the file.
+2026-12-06 00:37:13.893   Successfully installed the file.
+2026-12-06 00:37:13.893   -- File entry --
+2026-12-06 00:37:13.894   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-retain-desktop-1.12.1-1a6731c44f232c5d9e1fb10edac28de.jar
+2026-12-06 00:37:13.896   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.896   Installing the file.
+2026-12-06 00:37:13.899   Successfully installed the file.
+2026-12-06 00:37:13.902   -- File entry --
+2026-12-06 00:37:13.902   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-saveable-desktop-1.12.1-20894c61e27fb5db944c2ca8876eb2.jar
+2026-12-06 00:37:13.902   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.902   Installing the file.
+2026-12-06 00:37:13.907   Successfully installed the file.
+2026-12-06 00:37:13.909   -- File entry --
+2026-12-06 00:37:13.909   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-saveable-desktop-1.12.1-b997262ae4482c23c7c8a0c47e846924.jar
+2026-12-06 00:37:13.909   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.911   Installing the file.
+2026-12-06 00:37:13.911   Successfully installed the file.
+2026-12-06 00:37:13.911   -- File entry --
+2026-12-06 00:37:13.913   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\savedstate-compose-desktop-1.3.6-8de11644e97845eaa45d9e74fdec755.jar
+2026-12-06 00:37:13.913   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.913   Installing the file.
+2026-12-06 00:37:13.913   Successfully installed the file.
+2026-12-06 00:37:13.913   -- File entry --
+2026-12-06 00:37:13.916   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\savedstate-compose-desktop-1.4.0-84ed9710e312be7017fd7498fe747a.jar
+2026-12-06 00:37:13.916   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.916   Installing the file.
+2026-12-06 00:37:13.919   Successfully installed the file.
+2026-12-06 00:37:13.919   -- File entry --
+2026-12-06 00:37:13.919   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\savedstate-desktop-1.4.0-e2a50762f9c6de234b04b12926df6b3.jar
+2026-12-06 00:37:13.919   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.919   Installing the file.
+2026-12-06 00:37:13.928   Successfully installed the file.
+2026-12-06 00:37:13.928   -- File entry --
+2026-12-06 00:37:13.928   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-awt-0.150.1-68b78f48c75f4f82c8e747df5df4883a.jar
+2026-12-06 00:37:13.929   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:13.929   Installing the file.
+2026-12-06 00:37:14.012   Successfully installed the file.
+2026-12-06 00:37:14.012   -- File entry --
+2026-12-06 00:37:14.012   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-awt-runtime-windows-x64-0.150.1-de1326364e0ca9ca8e197c9cbac26aa.jar
+2026-12-06 00:37:14.016   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.016   Installing the file.
+2026-12-06 00:37:14.019   Successfully installed the file.
+2026-12-06 00:37:14.019   -- File entry --
+2026-12-06 00:37:14.021   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-windows-x64.dll
+2026-12-06 00:37:14.021   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.022   Installing the file.
+2026-12-06 00:37:14.404   Successfully installed the file.
+2026-12-06 00:37:14.405   -- File entry --
+2026-12-06 00:37:14.405   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-windows-x64.dll.sha256
+2026-12-06 00:37:14.407   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.409   Installing the file.
+2026-12-06 00:37:14.412   Successfully installed the file.
+2026-12-06 00:37:14.412   -- File entry --
+2026-12-06 00:37:14.412   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\slf4j-api-2.0.18-fe2837bd49bfb7665741902fed2ca9.jar
+2026-12-06 00:37:14.414   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.414   Installing the file.
+2026-12-06 00:37:14.420   Successfully installed the file.
+2026-12-06 00:37:14.420   -- File entry --
+2026-12-06 00:37:14.422   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\slf4j-nop-2.0.17-fd3afdcef8427ba66cfbe2769c5e134.jar
+2026-12-06 00:37:14.422   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.422   Installing the file.
+2026-12-06 00:37:14.424   Successfully installed the file.
+2026-12-06 00:37:14.424   -- File entry --
+2026-12-06 00:37:14.426   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\smb-6b3c471da9261be47f5bda3f549270.jar
+2026-12-06 00:37:14.426   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.426   Installing the file.
+2026-12-06 00:37:14.429   Successfully installed the file.
+2026-12-06 00:37:14.433   -- File entry --
+2026-12-06 00:37:14.433   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\smbj-0.15.0-103c86d1368474ebbeca99cbd9ea6c.jar
+2026-12-06 00:37:14.434   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.434   Installing the file.
+2026-12-06 00:37:14.486   Successfully installed the file.
+2026-12-06 00:37:14.487   -- File entry --
+2026-12-06 00:37:14.488   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqldelight-async-extensions-jvm-2.4.1-9f3dfc26d9b7cab987d1c37ceb4a8b81.jar
+2026-12-06 00:37:14.490   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.490   Installing the file.
+2026-12-06 00:37:14.492   Successfully installed the file.
+2026-12-06 00:37:14.495   -- File entry --
+2026-12-06 00:37:14.495   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqldelight-coroutines-extensions-jvm-2.4.1-a5a4b533c275851ef369afce55eef2e3.jar
+2026-12-06 00:37:14.497   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.497   Installing the file.
+2026-12-06 00:37:14.499   Successfully installed the file.
+2026-12-06 00:37:14.502   -- File entry --
+2026-12-06 00:37:14.504   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqlite-driver-2.4.1-5ca98d6102674639f1fa1c35c89975.jar
+2026-12-06 00:37:14.506   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.506   Installing the file.
+2026-12-06 00:37:14.509   Successfully installed the file.
+2026-12-06 00:37:14.509   -- File entry --
+2026-12-06 00:37:14.511   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqlite-jdbc-3.53.4.0-f4efbbf74fd258368ebb6529ec099dc.jar
+2026-12-06 00:37:14.511   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.511   Installing the file.
+2026-12-06 00:37:14.734   Successfully installed the file.
+2026-12-06 00:37:14.736   -- File entry --
+2026-12-06 00:37:14.737   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\trakt-jvm-193d82e9b96da3cb41554f47d8210ec.jar
+2026-12-06 00:37:14.739   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.739   Installing the file.
+2026-12-06 00:37:14.747   Successfully installed the file.
+2026-12-06 00:37:14.747   -- File entry --
+2026-12-06 00:37:14.747   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-desktop-1.12.1-c4ace5714b95bdaa8dfbefbef8c45514.jar
+2026-12-06 00:37:14.750   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.752   Installing the file.
+2026-12-06 00:37:14.996   Successfully installed the file.
+2026-12-06 00:37:14.997   -- File entry --
+2026-12-06 00:37:14.997   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-geometry-desktop-1.12.1-29a565e9b56c42fc9a78ad6247868345.jar
+2026-12-06 00:37:14.999   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:14.999   Installing the file.
+2026-12-06 00:37:15.006   Successfully installed the file.
+2026-12-06 00:37:15.007   -- File entry --
+2026-12-06 00:37:15.009   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-graphics-desktop-1.12.1-6fa07bde255e7be1447cd8eabce6901d.jar
+2026-12-06 00:37:15.009   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.010   Installing the file.
+2026-12-06 00:37:15.054   Successfully installed the file.
+2026-12-06 00:37:15.054   -- File entry --
+2026-12-06 00:37:15.054   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-jvm-52313229a2743243bb3d98b5528c727f.jar
+2026-12-06 00:37:15.058   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.058   Installing the file.
+2026-12-06 00:37:15.200   Successfully installed the file.
+2026-12-06 00:37:15.203   -- File entry --
+2026-12-06 00:37:15.204   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-text-desktop-1.12.1-5e3686245ced4825d1d811c323ec58fb.jar
+2026-12-06 00:37:15.205   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.205   Installing the file.
+2026-12-06 00:37:15.252   Successfully installed the file.
+2026-12-06 00:37:15.256   -- File entry --
+2026-12-06 00:37:15.256   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-tooling-preview-desktop-1.12.1-3548dd9011fded88e7f44967f5c29e4.jar
+2026-12-06 00:37:15.257   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.257   Installing the file.
+2026-12-06 00:37:15.259   Successfully installed the file.
+2026-12-06 00:37:15.263   -- File entry --
+2026-12-06 00:37:15.263   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-unit-desktop-1.12.1-7ef6fe1b7eef6348891d94869166a6f7.jar
+2026-12-06 00:37:15.265   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.265   Installing the file.
+2026-12-06 00:37:15.271   Successfully installed the file.
+2026-12-06 00:37:15.273   -- File entry --
+2026-12-06 00:37:15.273   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-util-desktop-1.12.1-8f9524bdc94dc578c1cf5d640b48d99.jar
+2026-12-06 00:37:15.273   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.273   Installing the file.
+2026-12-06 00:37:15.275   Successfully installed the file.
+2026-12-06 00:37:15.278   -- File entry --
+2026-12-06 00:37:15.278   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\webdav-d027c5411ccd489d14c4cecbdf0f8d5.jar
+2026-12-06 00:37:15.278   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.278   Installing the file.
+2026-12-06 00:37:15.280   Successfully installed the file.
+2026-12-06 00:37:15.280   -- File entry --
+2026-12-06 00:37:15.283   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\resources\libmpv-2.dll
+2026-12-06 00:37:15.283   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:15.283   Installing the file.
+2026-12-06 00:37:15.283   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\resources
+2026-12-06 00:37:16.602   Successfully installed the file.
+2026-12-06 00:37:16.602   -- File entry --
+2026-12-06 00:37:16.602   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\release
+2026-12-06 00:37:16.604   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.605   Installing the file.
+2026-12-06 00:37:16.605   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime
+2026-12-06 00:37:16.607   Successfully installed the file.
+2026-12-06 00:37:16.607   -- File entry --
+2026-12-06 00:37:16.607   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-console-l1-1-0.dll
+2026-12-06 00:37:16.609   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.609   Installing the file.
+2026-12-06 00:37:16.609   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin
+2026-12-06 00:37:16.611   Successfully installed the file.
+2026-12-06 00:37:16.611   -- File entry --
+2026-12-06 00:37:16.611   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-console-l1-2-0.dll
+2026-12-06 00:37:16.611   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.611   Installing the file.
+2026-12-06 00:37:16.611   Successfully installed the file.
+2026-12-06 00:37:16.611   -- File entry --
+2026-12-06 00:37:16.615   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-datetime-l1-1-0.dll
+2026-12-06 00:37:16.615   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.615   Installing the file.
+2026-12-06 00:37:16.617   Successfully installed the file.
+2026-12-06 00:37:16.617   -- File entry --
+2026-12-06 00:37:16.617   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-debug-l1-1-0.dll
+2026-12-06 00:37:16.617   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.617   Installing the file.
+2026-12-06 00:37:16.619   Successfully installed the file.
+2026-12-06 00:37:16.621   -- File entry --
+2026-12-06 00:37:16.621   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-errorhandling-l1-1-0.dll
+2026-12-06 00:37:16.621   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.621   Installing the file.
+2026-12-06 00:37:16.624   Successfully installed the file.
+2026-12-06 00:37:16.624   -- File entry --
+2026-12-06 00:37:16.624   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-fibers-l1-1-0.dll
+2026-12-06 00:37:16.624   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.624   Installing the file.
+2026-12-06 00:37:16.627   Successfully installed the file.
+2026-12-06 00:37:16.627   -- File entry --
+2026-12-06 00:37:16.629   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-fibers-l1-1-1.dll
+2026-12-06 00:37:16.629   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.631   Installing the file.
+2026-12-06 00:37:16.631   Successfully installed the file.
+2026-12-06 00:37:16.634   -- File entry --
+2026-12-06 00:37:16.634   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-file-l1-1-0.dll
+2026-12-06 00:37:16.634   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.634   Installing the file.
+2026-12-06 00:37:16.636   Successfully installed the file.
+2026-12-06 00:37:16.636   -- File entry --
+2026-12-06 00:37:16.638   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-file-l1-2-0.dll
+2026-12-06 00:37:16.638   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.638   Installing the file.
+2026-12-06 00:37:16.638   Successfully installed the file.
+2026-12-06 00:37:16.638   -- File entry --
+2026-12-06 00:37:16.641   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-file-l2-1-0.dll
+2026-12-06 00:37:16.641   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.641   Installing the file.
+2026-12-06 00:37:16.641   Successfully installed the file.
+2026-12-06 00:37:16.644   -- File entry --
+2026-12-06 00:37:16.644   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-handle-l1-1-0.dll
+2026-12-06 00:37:16.644   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.644   Installing the file.
+2026-12-06 00:37:16.645   Successfully installed the file.
+2026-12-06 00:37:16.645   -- File entry --
+2026-12-06 00:37:16.645   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-heap-l1-1-0.dll
+2026-12-06 00:37:16.647   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.647   Installing the file.
+2026-12-06 00:37:16.647   Successfully installed the file.
+2026-12-06 00:37:16.647   -- File entry --
+2026-12-06 00:37:16.650   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-interlocked-l1-1-0.dll
+2026-12-06 00:37:16.650   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.650   Installing the file.
+2026-12-06 00:37:16.650   Successfully installed the file.
+2026-12-06 00:37:16.653   -- File entry --
+2026-12-06 00:37:16.653   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-kernel32-legacy-l1-1-1.dll
+2026-12-06 00:37:16.655   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.656   Installing the file.
+2026-12-06 00:37:16.659   Successfully installed the file.
+2026-12-06 00:37:16.659   -- File entry --
+2026-12-06 00:37:16.661   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-libraryloader-l1-1-0.dll
+2026-12-06 00:37:16.661   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.661   Installing the file.
+2026-12-06 00:37:16.663   Successfully installed the file.
+2026-12-06 00:37:16.665   -- File entry --
+2026-12-06 00:37:16.665   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-localization-l1-2-0.dll
+2026-12-06 00:37:16.668   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.668   Installing the file.
+2026-12-06 00:37:16.670   Successfully installed the file.
+2026-12-06 00:37:16.673   -- File entry --
+2026-12-06 00:37:16.675   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-memory-l1-1-0.dll
+2026-12-06 00:37:16.675   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.675   Installing the file.
+2026-12-06 00:37:16.677   Successfully installed the file.
+2026-12-06 00:37:16.680   -- File entry --
+2026-12-06 00:37:16.680   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-namedpipe-l1-1-0.dll
+2026-12-06 00:37:16.680   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.680   Installing the file.
+2026-12-06 00:37:16.682   Successfully installed the file.
+2026-12-06 00:37:16.682   -- File entry --
+2026-12-06 00:37:16.682   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-processenvironment-l1-1-0.dll
+2026-12-06 00:37:16.682   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.682   Installing the file.
+2026-12-06 00:37:16.685   Successfully installed the file.
+2026-12-06 00:37:16.685   -- File entry --
+2026-12-06 00:37:16.687   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-processthreads-l1-1-0.dll
+2026-12-06 00:37:16.687   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.687   Installing the file.
+2026-12-06 00:37:16.687   Successfully installed the file.
+2026-12-06 00:37:16.687   -- File entry --
+2026-12-06 00:37:16.690   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-processthreads-l1-1-1.dll
+2026-12-06 00:37:16.690   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.690   Installing the file.
+2026-12-06 00:37:16.690   Successfully installed the file.
+2026-12-06 00:37:16.690   -- File entry --
+2026-12-06 00:37:16.693   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-profile-l1-1-0.dll
+2026-12-06 00:37:16.693   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.693   Installing the file.
+2026-12-06 00:37:16.695   Successfully installed the file.
+2026-12-06 00:37:16.695   -- File entry --
+2026-12-06 00:37:16.695   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-rtlsupport-l1-1-0.dll
+2026-12-06 00:37:16.695   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.695   Installing the file.
+2026-12-06 00:37:16.697   Successfully installed the file.
+2026-12-06 00:37:16.697   -- File entry --
+2026-12-06 00:37:16.700   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-string-l1-1-0.dll
+2026-12-06 00:37:16.700   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.701   Installing the file.
+2026-12-06 00:37:16.704   Successfully installed the file.
+2026-12-06 00:37:16.704   -- File entry --
+2026-12-06 00:37:16.704   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-synch-l1-1-0.dll
+2026-12-06 00:37:16.704   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.707   Installing the file.
+2026-12-06 00:37:16.707   Successfully installed the file.
+2026-12-06 00:37:16.707   -- File entry --
+2026-12-06 00:37:16.709   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-synch-l1-2-0.dll
+2026-12-06 00:37:16.709   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.709   Installing the file.
+2026-12-06 00:37:16.709   Successfully installed the file.
+2026-12-06 00:37:16.712   -- File entry --
+2026-12-06 00:37:16.712   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-sysinfo-l1-1-0.dll
+2026-12-06 00:37:16.712   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.712   Installing the file.
+2026-12-06 00:37:16.714   Successfully installed the file.
+2026-12-06 00:37:16.714   -- File entry --
+2026-12-06 00:37:16.714   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-sysinfo-l1-2-0.dll
+2026-12-06 00:37:16.714   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.714   Installing the file.
+2026-12-06 00:37:16.716   Successfully installed the file.
+2026-12-06 00:37:16.719   -- File entry --
+2026-12-06 00:37:16.719   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-timezone-l1-1-0.dll
+2026-12-06 00:37:16.719   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.721   Installing the file.
+2026-12-06 00:37:16.721   Successfully installed the file.
+2026-12-06 00:37:16.721   -- File entry --
+2026-12-06 00:37:16.724   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-util-l1-1-0.dll
+2026-12-06 00:37:16.724   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.724   Installing the file.
+2026-12-06 00:37:16.724   Successfully installed the file.
+2026-12-06 00:37:16.724   -- File entry --
+2026-12-06 00:37:16.726   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-conio-l1-1-0.dll
+2026-12-06 00:37:16.726   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.726   Installing the file.
+2026-12-06 00:37:16.726   Successfully installed the file.
+2026-12-06 00:37:16.726   -- File entry --
+2026-12-06 00:37:16.726   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-convert-l1-1-0.dll
+2026-12-06 00:37:16.730   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.730   Installing the file.
+2026-12-06 00:37:16.730   Successfully installed the file.
+2026-12-06 00:37:16.733   -- File entry --
+2026-12-06 00:37:16.733   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-environment-l1-1-0.dll
+2026-12-06 00:37:16.733   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.733   Installing the file.
+2026-12-06 00:37:16.734   Successfully installed the file.
+2026-12-06 00:37:16.737   -- File entry --
+2026-12-06 00:37:16.739   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-filesystem-l1-1-0.dll
+2026-12-06 00:37:16.739   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.739   Installing the file.
+2026-12-06 00:37:16.739   Successfully installed the file.
+2026-12-06 00:37:16.742   -- File entry --
+2026-12-06 00:37:16.742   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-heap-l1-1-0.dll
+2026-12-06 00:37:16.742   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.742   Installing the file.
+2026-12-06 00:37:16.746   Successfully installed the file.
+2026-12-06 00:37:16.746   -- File entry --
+2026-12-06 00:37:16.748   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-locale-l1-1-0.dll
+2026-12-06 00:37:16.748   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.748   Installing the file.
+2026-12-06 00:37:16.750   Successfully installed the file.
+2026-12-06 00:37:16.750   -- File entry --
+2026-12-06 00:37:16.752   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-math-l1-1-0.dll
+2026-12-06 00:37:16.752   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.752   Installing the file.
+2026-12-06 00:37:16.752   Successfully installed the file.
+2026-12-06 00:37:16.755   -- File entry --
+2026-12-06 00:37:16.755   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-multibyte-l1-1-0.dll
+2026-12-06 00:37:16.755   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.755   Installing the file.
+2026-12-06 00:37:16.755   Successfully installed the file.
+2026-12-06 00:37:16.759   -- File entry --
+2026-12-06 00:37:16.759   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-private-l1-1-0.dll
+2026-12-06 00:37:16.759   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.759   Installing the file.
+2026-12-06 00:37:16.761   Successfully installed the file.
+2026-12-06 00:37:16.763   -- File entry --
+2026-12-06 00:37:16.763   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-process-l1-1-0.dll
+2026-12-06 00:37:16.765   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.766   Installing the file.
+2026-12-06 00:37:16.768   Successfully installed the file.
+2026-12-06 00:37:16.771   -- File entry --
+2026-12-06 00:37:16.771   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-runtime-l1-1-0.dll
+2026-12-06 00:37:16.773   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.773   Installing the file.
+2026-12-06 00:37:16.776   Successfully installed the file.
+2026-12-06 00:37:16.778   -- File entry --
+2026-12-06 00:37:16.778   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-stdio-l1-1-0.dll
+2026-12-06 00:37:16.778   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.780   Installing the file.
+2026-12-06 00:37:16.780   Successfully installed the file.
+2026-12-06 00:37:16.783   -- File entry --
+2026-12-06 00:37:16.783   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-string-l1-1-0.dll
+2026-12-06 00:37:16.783   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.783   Installing the file.
+2026-12-06 00:37:16.787   Successfully installed the file.
+2026-12-06 00:37:16.787   -- File entry --
+2026-12-06 00:37:16.787   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-time-l1-1-0.dll
+2026-12-06 00:37:16.789   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.789   Installing the file.
+2026-12-06 00:37:16.792   Successfully installed the file.
+2026-12-06 00:37:16.795   -- File entry --
+2026-12-06 00:37:16.795   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-utility-l1-1-0.dll
+2026-12-06 00:37:16.797   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.797   Installing the file.
+2026-12-06 00:37:16.800   Successfully installed the file.
+2026-12-06 00:37:16.800   -- File entry --
+2026-12-06 00:37:16.800   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\awt.dll
+2026-12-06 00:37:16.800   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.800   Installing the file.
+2026-12-06 00:37:16.843   Successfully installed the file.
+2026-12-06 00:37:16.844   -- File entry --
+2026-12-06 00:37:16.845   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\fontmanager.dll
+2026-12-06 00:37:16.847   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.847   Installing the file.
+2026-12-06 00:37:16.876   Successfully installed the file.
+2026-12-06 00:37:16.880   -- File entry --
+2026-12-06 00:37:16.881   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\freetype.dll
+2026-12-06 00:37:16.882   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.882   Installing the file.
+2026-12-06 00:37:16.904   Successfully installed the file.
+2026-12-06 00:37:16.905   -- File entry --
+2026-12-06 00:37:16.905   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\instrument.dll
+2026-12-06 00:37:16.906   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.907   Installing the file.
+2026-12-06 00:37:16.910   Successfully installed the file.
+2026-12-06 00:37:16.912   -- File entry --
+2026-12-06 00:37:16.912   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\j2gss.dll
+2026-12-06 00:37:16.914   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.914   Installing the file.
+2026-12-06 00:37:16.914   Successfully installed the file.
+2026-12-06 00:37:16.917   -- File entry --
+2026-12-06 00:37:16.917   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\java.dll
+2026-12-06 00:37:16.919   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.919   Installing the file.
+2026-12-06 00:37:16.922   Successfully installed the file.
+2026-12-06 00:37:16.922   -- File entry --
+2026-12-06 00:37:16.922   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\javajpeg.dll
+2026-12-06 00:37:16.926   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.926   Installing the file.
+2026-12-06 00:37:16.933   Successfully installed the file.
+2026-12-06 00:37:16.935   -- File entry --
+2026-12-06 00:37:16.935   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jawt.dll
+2026-12-06 00:37:16.937   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.937   Installing the file.
+2026-12-06 00:37:16.937   Successfully installed the file.
+2026-12-06 00:37:16.939   -- File entry --
+2026-12-06 00:37:16.939   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jimage.dll
+2026-12-06 00:37:16.939   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.939   Installing the file.
+2026-12-06 00:37:16.941   Successfully installed the file.
+2026-12-06 00:37:16.941   -- File entry --
+2026-12-06 00:37:16.941   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jli.dll
+2026-12-06 00:37:16.941   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.941   Installing the file.
+2026-12-06 00:37:16.947   Successfully installed the file.
+2026-12-06 00:37:16.947   -- File entry --
+2026-12-06 00:37:16.949   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jsound.dll
+2026-12-06 00:37:16.949   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.949   Installing the file.
+2026-12-06 00:37:16.954   Successfully installed the file.
+2026-12-06 00:37:16.954   -- File entry --
+2026-12-06 00:37:16.956   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\lcms.dll
+2026-12-06 00:37:16.956   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.956   Installing the file.
+2026-12-06 00:37:16.966   Successfully installed the file.
+2026-12-06 00:37:16.966   -- File entry --
+2026-12-06 00:37:16.968   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\mlib_image.dll
+2026-12-06 00:37:16.969   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.971   Installing the file.
+2026-12-06 00:37:16.986   Successfully installed the file.
+2026-12-06 00:37:16.986   -- File entry --
+2026-12-06 00:37:16.988   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\msvcp140.dll
+2026-12-06 00:37:16.989   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:16.989   Installing the file.
+2026-12-06 00:37:17.004   Successfully installed the file.
+2026-12-06 00:37:17.005   -- File entry --
+2026-12-06 00:37:17.006   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\net.dll
+2026-12-06 00:37:17.007   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.007   Installing the file.
+2026-12-06 00:37:17.010   Successfully installed the file.
+2026-12-06 00:37:17.010   -- File entry --
+2026-12-06 00:37:17.013   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\nio.dll
+2026-12-06 00:37:17.013   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.013   Installing the file.
+2026-12-06 00:37:17.015   Successfully installed the file.
+2026-12-06 00:37:17.015   -- File entry --
+2026-12-06 00:37:17.018   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\prefs.dll
+2026-12-06 00:37:17.018   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.018   Installing the file.
+2026-12-06 00:37:17.020   Successfully installed the file.
+2026-12-06 00:37:17.022   -- File entry --
+2026-12-06 00:37:17.022   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\splashscreen.dll
+2026-12-06 00:37:17.022   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.022   Installing the file.
+2026-12-06 00:37:17.030   Successfully installed the file.
+2026-12-06 00:37:17.030   -- File entry --
+2026-12-06 00:37:17.032   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\sspi_bridge.dll
+2026-12-06 00:37:17.032   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.034   Installing the file.
+2026-12-06 00:37:17.037   Successfully installed the file.
+2026-12-06 00:37:17.037   -- File entry --
+2026-12-06 00:37:17.039   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\syslookup.dll
+2026-12-06 00:37:17.039   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.041   Installing the file.
+2026-12-06 00:37:17.041   Successfully installed the file.
+2026-12-06 00:37:17.043   -- File entry --
+2026-12-06 00:37:17.043   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\ucrtbase.dll
+2026-12-06 00:37:17.043   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.043   Installing the file.
+2026-12-06 00:37:17.085   Successfully installed the file.
+2026-12-06 00:37:17.088   -- File entry --
+2026-12-06 00:37:17.089   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\vcruntime140.dll
+2026-12-06 00:37:17.090   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.090   Installing the file.
+2026-12-06 00:37:17.092   Successfully installed the file.
+2026-12-06 00:37:17.096   -- File entry --
+2026-12-06 00:37:17.096   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\vcruntime140_1.dll
+2026-12-06 00:37:17.096   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.098   Installing the file.
+2026-12-06 00:37:17.098   Successfully installed the file.
+2026-12-06 00:37:17.098   -- File entry --
+2026-12-06 00:37:17.098   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\verify.dll
+2026-12-06 00:37:17.101   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.101   Installing the file.
+2026-12-06 00:37:17.102   Successfully installed the file.
+2026-12-06 00:37:17.105   -- File entry --
+2026-12-06 00:37:17.107   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\w2k_lsa_auth.dll
+2026-12-06 00:37:17.107   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.108   Installing the file.
+2026-12-06 00:37:17.110   Successfully installed the file.
+2026-12-06 00:37:17.110   -- File entry --
+2026-12-06 00:37:17.113   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\zip.dll
+2026-12-06 00:37:17.113   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.115   Installing the file.
+2026-12-06 00:37:17.115   Successfully installed the file.
+2026-12-06 00:37:17.118   -- File entry --
+2026-12-06 00:37:17.118   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\server\jvm.dll
+2026-12-06 00:37:17.118   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.118   Installing the file.
+2026-12-06 00:37:17.118   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\server
+2026-12-06 00:37:17.458   Successfully installed the file.
+2026-12-06 00:37:17.461   -- File entry --
+2026-12-06 00:37:17.462   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\jaxp.properties
+2026-12-06 00:37:17.462   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.462   Installing the file.
+2026-12-06 00:37:17.462   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf
+2026-12-06 00:37:17.464   Successfully installed the file.
+2026-12-06 00:37:17.464   -- File entry --
+2026-12-06 00:37:17.464   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\logging.properties
+2026-12-06 00:37:17.464   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.464   Installing the file.
+2026-12-06 00:37:17.466   Successfully installed the file.
+2026-12-06 00:37:17.466   -- File entry --
+2026-12-06 00:37:17.469   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\net.properties
+2026-12-06 00:37:17.469   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.469   Installing the file.
+2026-12-06 00:37:17.471   Successfully installed the file.
+2026-12-06 00:37:17.473   -- File entry --
+2026-12-06 00:37:17.473   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\sound.properties
+2026-12-06 00:37:17.476   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.476   Installing the file.
+2026-12-06 00:37:17.478   Successfully installed the file.
+2026-12-06 00:37:17.480   -- File entry --
+2026-12-06 00:37:17.480   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\java.policy
+2026-12-06 00:37:17.480   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.483   Installing the file.
+2026-12-06 00:37:17.483   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security
+2026-12-06 00:37:17.486   Successfully installed the file.
+2026-12-06 00:37:17.486   -- File entry --
+2026-12-06 00:37:17.486   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\java.security
+2026-12-06 00:37:17.486   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.486   Installing the file.
+2026-12-06 00:37:17.489   Successfully installed the file.
+2026-12-06 00:37:17.492   -- File entry --
+2026-12-06 00:37:17.492   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\README.txt
+2026-12-06 00:37:17.492   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.492   Installing the file.
+2026-12-06 00:37:17.492   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy
+2026-12-06 00:37:17.494   Successfully installed the file.
+2026-12-06 00:37:17.494   -- File entry --
+2026-12-06 00:37:17.494   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited\default_local.policy
+2026-12-06 00:37:17.494   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.497   Installing the file.
+2026-12-06 00:37:17.497   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited
+2026-12-06 00:37:17.497   Successfully installed the file.
+2026-12-06 00:37:17.497   -- File entry --
+2026-12-06 00:37:17.499   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited\default_US_export.policy
+2026-12-06 00:37:17.499   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.499   Installing the file.
+2026-12-06 00:37:17.499   Successfully installed the file.
+2026-12-06 00:37:17.499   -- File entry --
+2026-12-06 00:37:17.502   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited\exempt_local.policy
+2026-12-06 00:37:17.502   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.502   Installing the file.
+2026-12-06 00:37:17.504   Successfully installed the file.
+2026-12-06 00:37:17.504   -- File entry --
+2026-12-06 00:37:17.504   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\unlimited\default_local.policy
+2026-12-06 00:37:17.504   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.504   Installing the file.
+2026-12-06 00:37:17.506   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\unlimited
+2026-12-06 00:37:17.506   Successfully installed the file.
+2026-12-06 00:37:17.509   -- File entry --
+2026-12-06 00:37:17.509   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\unlimited\default_US_export.policy
+2026-12-06 00:37:17.511   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.511   Installing the file.
+2026-12-06 00:37:17.513   Successfully installed the file.
+2026-12-06 00:37:17.513   -- File entry --
+2026-12-06 00:37:17.516   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.516   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.518   Installing the file.
+2026-12-06 00:37:17.518   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal
+2026-12-06 00:37:17.518   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base
+2026-12-06 00:37:17.521   Successfully installed the file.
+2026-12-06 00:37:17.521   -- File entry --
+2026-12-06 00:37:17.524   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\aes.md
+2026-12-06 00:37:17.525   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.525   Installing the file.
+2026-12-06 00:37:17.525   Successfully installed the file.
+2026-12-06 00:37:17.525   -- File entry --
+2026-12-06 00:37:17.525   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\asm.md
+2026-12-06 00:37:17.528   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.528   Installing the file.
+2026-12-06 00:37:17.528   Successfully installed the file.
+2026-12-06 00:37:17.530   -- File entry --
+2026-12-06 00:37:17.530   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.530   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.530   Installing the file.
+2026-12-06 00:37:17.530   Successfully installed the file.
+2026-12-06 00:37:17.533   -- File entry --
+2026-12-06 00:37:17.533   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\c-libutl.md
+2026-12-06 00:37:17.533   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.533   Installing the file.
+2026-12-06 00:37:17.536   Successfully installed the file.
+2026-12-06 00:37:17.536   -- File entry --
+2026-12-06 00:37:17.536   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\cldr.md
+2026-12-06 00:37:17.536   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.536   Installing the file.
+2026-12-06 00:37:17.538   Successfully installed the file.
+2026-12-06 00:37:17.538   -- File entry --
+2026-12-06 00:37:17.541   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\icu.md
+2026-12-06 00:37:17.541   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.541   Installing the file.
+2026-12-06 00:37:17.543   Successfully installed the file.
+2026-12-06 00:37:17.543   -- File entry --
+2026-12-06 00:37:17.543   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\LICENSE
+2026-12-06 00:37:17.543   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.543   Installing the file.
+2026-12-06 00:37:17.546   Successfully installed the file.
+2026-12-06 00:37:17.546   -- File entry --
+2026-12-06 00:37:17.546   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\public_suffix.md
+2026-12-06 00:37:17.546   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.546   Installing the file.
+2026-12-06 00:37:17.549   Successfully installed the file.
+2026-12-06 00:37:17.549   -- File entry --
+2026-12-06 00:37:17.549   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\siphash.md
+2026-12-06 00:37:17.549   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.549   Installing the file.
+2026-12-06 00:37:17.551   Successfully installed the file.
+2026-12-06 00:37:17.551   -- File entry --
+2026-12-06 00:37:17.551   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\unicode.md
+2026-12-06 00:37:17.553   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.553   Installing the file.
+2026-12-06 00:37:17.553   Successfully installed the file.
+2026-12-06 00:37:17.553   -- File entry --
+2026-12-06 00:37:17.553   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\wepoll.md
+2026-12-06 00:37:17.555   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.555   Installing the file.
+2026-12-06 00:37:17.555   Successfully installed the file.
+2026-12-06 00:37:17.555   -- File entry --
+2026-12-06 00:37:17.558   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\zlib.md
+2026-12-06 00:37:17.558   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.558   Installing the file.
+2026-12-06 00:37:17.558   Successfully installed the file.
+2026-12-06 00:37:17.558   -- File entry --
+2026-12-06 00:37:17.558   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.560   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.560   Installing the file.
+2026-12-06 00:37:17.560   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer
+2026-12-06 00:37:17.560   Successfully installed the file.
+2026-12-06 00:37:17.560   -- File entry --
+2026-12-06 00:37:17.564   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.564   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.564   Installing the file.
+2026-12-06 00:37:17.564   Successfully installed the file.
+2026-12-06 00:37:17.564   -- File entry --
+2026-12-06 00:37:17.564   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer\LICENSE
+2026-12-06 00:37:17.566   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.566   Installing the file.
+2026-12-06 00:37:17.569   Successfully installed the file.
+2026-12-06 00:37:17.569   -- File entry --
+2026-12-06 00:37:17.569   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.569   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.569   Installing the file.
+2026-12-06 00:37:17.571   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop
+2026-12-06 00:37:17.571   Successfully installed the file.
+2026-12-06 00:37:17.571   -- File entry --
+2026-12-06 00:37:17.573   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.573   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.573   Installing the file.
+2026-12-06 00:37:17.573   Successfully installed the file.
+2026-12-06 00:37:17.573   -- File entry --
+2026-12-06 00:37:17.576   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\colorimaging.md
+2026-12-06 00:37:17.576   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.576   Installing the file.
+2026-12-06 00:37:17.578   Successfully installed the file.
+2026-12-06 00:37:17.578   -- File entry --
+2026-12-06 00:37:17.578   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\freetype.md
+2026-12-06 00:37:17.578   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.581   Installing the file.
+2026-12-06 00:37:17.581   Successfully installed the file.
+2026-12-06 00:37:17.581   -- File entry --
+2026-12-06 00:37:17.583   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\giflib.md
+2026-12-06 00:37:17.583   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.583   Installing the file.
+2026-12-06 00:37:17.583   Successfully installed the file.
+2026-12-06 00:37:17.586   -- File entry --
+2026-12-06 00:37:17.586   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\harfbuzz.md
+2026-12-06 00:37:17.586   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.586   Installing the file.
+2026-12-06 00:37:17.589   Successfully installed the file.
+2026-12-06 00:37:17.589   -- File entry --
+2026-12-06 00:37:17.589   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\jpeg.md
+2026-12-06 00:37:17.589   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.589   Installing the file.
+2026-12-06 00:37:17.591   Successfully installed the file.
+2026-12-06 00:37:17.591   -- File entry --
+2026-12-06 00:37:17.591   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\lcms.md
+2026-12-06 00:37:17.593   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.593   Installing the file.
+2026-12-06 00:37:17.593   Successfully installed the file.
+2026-12-06 00:37:17.593   -- File entry --
+2026-12-06 00:37:17.593   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\libpng.md
+2026-12-06 00:37:17.596   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.596   Installing the file.
+2026-12-06 00:37:17.598   Successfully installed the file.
+2026-12-06 00:37:17.598   -- File entry --
+2026-12-06 00:37:17.598   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\LICENSE
+2026-12-06 00:37:17.598   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.598   Installing the file.
+2026-12-06 00:37:17.601   Successfully installed the file.
+2026-12-06 00:37:17.601   -- File entry --
+2026-12-06 00:37:17.601   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\mesa3d.md
+2026-12-06 00:37:17.601   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.601   Installing the file.
+2026-12-06 00:37:17.604   Successfully installed the file.
+2026-12-06 00:37:17.604   -- File entry --
+2026-12-06 00:37:17.604   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.604   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.604   Installing the file.
+2026-12-06 00:37:17.606   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument
+2026-12-06 00:37:17.606   Successfully installed the file.
+2026-12-06 00:37:17.608   -- File entry --
+2026-12-06 00:37:17.608   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.608   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.610   Installing the file.
+2026-12-06 00:37:17.610   Successfully installed the file.
+2026-12-06 00:37:17.610   -- File entry --
+2026-12-06 00:37:17.610   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument\LICENSE
+2026-12-06 00:37:17.610   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.613   Installing the file.
+2026-12-06 00:37:17.615   Successfully installed the file.
+2026-12-06 00:37:17.615   -- File entry --
+2026-12-06 00:37:17.617   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.617   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.617   Installing the file.
+2026-12-06 00:37:17.620   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging
+2026-12-06 00:37:17.622   Successfully installed the file.
+2026-12-06 00:37:17.622   -- File entry --
+2026-12-06 00:37:17.622   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.625   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.625   Installing the file.
+2026-12-06 00:37:17.627   Successfully installed the file.
+2026-12-06 00:37:17.627   -- File entry --
+2026-12-06 00:37:17.630   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging\LICENSE
+2026-12-06 00:37:17.630   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.630   Installing the file.
+2026-12-06 00:37:17.632   Successfully installed the file.
+2026-12-06 00:37:17.633   -- File entry --
+2026-12-06 00:37:17.633   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.633   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.636   Installing the file.
+2026-12-06 00:37:17.636   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming
+2026-12-06 00:37:17.636   Successfully installed the file.
+2026-12-06 00:37:17.638   -- File entry --
+2026-12-06 00:37:17.638   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.638   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.638   Installing the file.
+2026-12-06 00:37:17.638   Successfully installed the file.
+2026-12-06 00:37:17.641   -- File entry --
+2026-12-06 00:37:17.641   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming\LICENSE
+2026-12-06 00:37:17.641   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.641   Installing the file.
+2026-12-06 00:37:17.643   Successfully installed the file.
+2026-12-06 00:37:17.643   -- File entry --
+2026-12-06 00:37:17.645   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.645   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.645   Installing the file.
+2026-12-06 00:37:17.645   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http
+2026-12-06 00:37:17.648   Successfully installed the file.
+2026-12-06 00:37:17.648   -- File entry --
+2026-12-06 00:37:17.648   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.648   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.648   Installing the file.
+2026-12-06 00:37:17.651   Successfully installed the file.
+2026-12-06 00:37:17.651   -- File entry --
+2026-12-06 00:37:17.652   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http\LICENSE
+2026-12-06 00:37:17.652   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.652   Installing the file.
+2026-12-06 00:37:17.655   Successfully installed the file.
+2026-12-06 00:37:17.655   -- File entry --
+2026-12-06 00:37:17.655   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.655   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.655   Installing the file.
+2026-12-06 00:37:17.655   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs
+2026-12-06 00:37:17.658   Successfully installed the file.
+2026-12-06 00:37:17.658   -- File entry --
+2026-12-06 00:37:17.658   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.658   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.658   Installing the file.
+2026-12-06 00:37:17.660   Successfully installed the file.
+2026-12-06 00:37:17.660   -- File entry --
+2026-12-06 00:37:17.660   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs\LICENSE
+2026-12-06 00:37:17.660   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.662   Installing the file.
+2026-12-06 00:37:17.662   Successfully installed the file.
+2026-12-06 00:37:17.665   -- File entry --
+2026-12-06 00:37:17.665   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.667   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.667   Installing the file.
+2026-12-06 00:37:17.667   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss
+2026-12-06 00:37:17.669   Successfully installed the file.
+2026-12-06 00:37:17.672   -- File entry --
+2026-12-06 00:37:17.672   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.672   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.672   Installing the file.
+2026-12-06 00:37:17.674   Successfully installed the file.
+2026-12-06 00:37:17.674   -- File entry --
+2026-12-06 00:37:17.674   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss\LICENSE
+2026-12-06 00:37:17.674   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.674   Installing the file.
+2026-12-06 00:37:17.677   Successfully installed the file.
+2026-12-06 00:37:17.679   -- File entry --
+2026-12-06 00:37:17.679   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.679   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.681   Installing the file.
+2026-12-06 00:37:17.681   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl
+2026-12-06 00:37:17.684   Successfully installed the file.
+2026-12-06 00:37:17.686   -- File entry --
+2026-12-06 00:37:17.686   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.687   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.687   Installing the file.
+2026-12-06 00:37:17.690   Successfully installed the file.
+2026-12-06 00:37:17.690   -- File entry --
+2026-12-06 00:37:17.690   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl\LICENSE
+2026-12-06 00:37:17.690   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.690   Installing the file.
+2026-12-06 00:37:17.693   Successfully installed the file.
+2026-12-06 00:37:17.695   -- File entry --
+2026-12-06 00:37:17.695   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.695   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.697   Installing the file.
+2026-12-06 00:37:17.697   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql
+2026-12-06 00:37:17.697   Successfully installed the file.
+2026-12-06 00:37:17.697   -- File entry --
+2026-12-06 00:37:17.700   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.700   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.700   Installing the file.
+2026-12-06 00:37:17.700   Successfully installed the file.
+2026-12-06 00:37:17.700   -- File entry --
+2026-12-06 00:37:17.703   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql\LICENSE
+2026-12-06 00:37:17.703   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.703   Installing the file.
+2026-12-06 00:37:17.703   Successfully installed the file.
+2026-12-06 00:37:17.705   -- File entry --
+2026-12-06 00:37:17.705   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.705   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.705   Installing the file.
+2026-12-06 00:37:17.707   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa
+2026-12-06 00:37:17.707   Successfully installed the file.
+2026-12-06 00:37:17.707   -- File entry --
+2026-12-06 00:37:17.710   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.710   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.710   Installing the file.
+2026-12-06 00:37:17.710   Successfully installed the file.
+2026-12-06 00:37:17.712   -- File entry --
+2026-12-06 00:37:17.712   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa\LICENSE
+2026-12-06 00:37:17.712   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.712   Installing the file.
+2026-12-06 00:37:17.715   Successfully installed the file.
+2026-12-06 00:37:17.715   -- File entry --
+2026-12-06 00:37:17.717   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.717   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.717   Installing the file.
+2026-12-06 00:37:17.717   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml
+2026-12-06 00:37:17.719   Successfully installed the file.
+2026-12-06 00:37:17.719   -- File entry --
+2026-12-06 00:37:17.719   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.719   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.719   Installing the file.
+2026-12-06 00:37:17.722   Successfully installed the file.
+2026-12-06 00:37:17.724   -- File entry --
+2026-12-06 00:37:17.724   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\bcel.md
+2026-12-06 00:37:17.724   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.724   Installing the file.
+2026-12-06 00:37:17.726   Successfully installed the file.
+2026-12-06 00:37:17.729   -- File entry --
+2026-12-06 00:37:17.729   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\dom.md
+2026-12-06 00:37:17.729   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.731   Installing the file.
+2026-12-06 00:37:17.731   Successfully installed the file.
+2026-12-06 00:37:17.734   -- File entry --
+2026-12-06 00:37:17.734   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\jcup.md
+2026-12-06 00:37:17.734   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.734   Installing the file.
+2026-12-06 00:37:17.736   Successfully installed the file.
+2026-12-06 00:37:17.736   -- File entry --
+2026-12-06 00:37:17.736   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\LICENSE
+2026-12-06 00:37:17.738   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.738   Installing the file.
+2026-12-06 00:37:17.738   Successfully installed the file.
+2026-12-06 00:37:17.741   -- File entry --
+2026-12-06 00:37:17.741   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\xalan.md
+2026-12-06 00:37:17.741   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.741   Installing the file.
+2026-12-06 00:37:17.741   Successfully installed the file.
+2026-12-06 00:37:17.744   -- File entry --
+2026-12-06 00:37:17.744   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\xerces.md
+2026-12-06 00:37:17.744   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.744   Installing the file.
+2026-12-06 00:37:17.744   Successfully installed the file.
+2026-12-06 00:37:17.746   -- File entry --
+2026-12-06 00:37:17.746   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.746   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.746   Installing the file.
+2026-12-06 00:37:17.746   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec
+2026-12-06 00:37:17.749   Successfully installed the file.
+2026-12-06 00:37:17.749   -- File entry --
+2026-12-06 00:37:17.749   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.749   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.751   Installing the file.
+2026-12-06 00:37:17.751   Successfully installed the file.
+2026-12-06 00:37:17.751   -- File entry --
+2026-12-06 00:37:17.751   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec\LICENSE
+2026-12-06 00:37:17.751   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.751   Installing the file.
+2026-12-06 00:37:17.754   Successfully installed the file.
+2026-12-06 00:37:17.756   -- File entry --
+2026-12-06 00:37:17.756   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported\ADDITIONAL_LICENSE_INFO
+2026-12-06 00:37:17.758   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.758   Installing the file.
+2026-12-06 00:37:17.761   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported
+2026-12-06 00:37:17.761   Successfully installed the file.
+2026-12-06 00:37:17.761   -- File entry --
+2026-12-06 00:37:17.765   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported\ASSEMBLY_EXCEPTION
+2026-12-06 00:37:17.765   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.765   Installing the file.
+2026-12-06 00:37:17.765   Successfully installed the file.
+2026-12-06 00:37:17.767   -- File entry --
+2026-12-06 00:37:17.767   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported\LICENSE
+2026-12-06 00:37:17.767   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.767   Installing the file.
+2026-12-06 00:37:17.769   Successfully installed the file.
+2026-12-06 00:37:17.771   -- File entry --
+2026-12-06 00:37:17.771   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\classlist
+2026-12-06 00:37:17.773   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.773   Installing the file.
+2026-12-06 00:37:17.773   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib
+2026-12-06 00:37:17.777   Successfully installed the file.
+2026-12-06 00:37:17.780   -- File entry --
+2026-12-06 00:37:17.780   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\fontconfig.bfc
+2026-12-06 00:37:17.780   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.780   Installing the file.
+2026-12-06 00:37:17.783   Successfully installed the file.
+2026-12-06 00:37:17.783   -- File entry --
+2026-12-06 00:37:17.783   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\fontconfig.properties.src
+2026-12-06 00:37:17.783   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.785   Installing the file.
+2026-12-06 00:37:17.785   Successfully installed the file.
+2026-12-06 00:37:17.787   -- File entry --
+2026-12-06 00:37:17.787   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jawt.lib
+2026-12-06 00:37:17.787   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.787   Installing the file.
+2026-12-06 00:37:17.789   Successfully installed the file.
+2026-12-06 00:37:17.792   -- File entry --
+2026-12-06 00:37:17.792   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jrt-fs.jar
+2026-12-06 00:37:17.792   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.792   Installing the file.
+2026-12-06 00:37:17.802   Successfully installed the file.
+2026-12-06 00:37:17.802   -- File entry --
+2026-12-06 00:37:17.804   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jvm.cfg
+2026-12-06 00:37:17.804   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.806   Installing the file.
+2026-12-06 00:37:17.806   Successfully installed the file.
+2026-12-06 00:37:17.808   -- File entry --
+2026-12-06 00:37:17.808   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jvm.lib
+2026-12-06 00:37:17.808   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.808   Installing the file.
+2026-12-06 00:37:17.825   Successfully installed the file.
+2026-12-06 00:37:17.825   -- File entry --
+2026-12-06 00:37:17.826   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\modules
+2026-12-06 00:37:17.828   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:17.828   Installing the file.
+2026-12-06 00:37:18.973   Successfully installed the file.
+2026-12-06 00:37:18.973   -- File entry --
+2026-12-06 00:37:18.973   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\psfont.properties.ja
+2026-12-06 00:37:18.976   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:18.977   Installing the file.
+2026-12-06 00:37:18.977   Successfully installed the file.
+2026-12-06 00:37:18.980   -- File entry --
+2026-12-06 00:37:18.980   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\psfontj2d.properties
+2026-12-06 00:37:18.982   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:18.983   Installing the file.
+2026-12-06 00:37:18.983   Successfully installed the file.
+2026-12-06 00:37:18.986   -- File entry --
+2026-12-06 00:37:18.986   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\tzdb.dat
+2026-12-06 00:37:18.988   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:18.988   Installing the file.
+2026-12-06 00:37:18.991   Successfully installed the file.
+2026-12-06 00:37:18.994   -- File entry --
+2026-12-06 00:37:18.994   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\tzmappings
+2026-12-06 00:37:18.996   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:18.996   Installing the file.
+2026-12-06 00:37:18.996   Successfully installed the file.
+2026-12-06 00:37:18.999   -- File entry --
+2026-12-06 00:37:18.999   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\blocked.certs
+2026-12-06 00:37:18.999   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:18.999   Installing the file.
+2026-12-06 00:37:18.999   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security
+2026-12-06 00:37:19.001   Successfully installed the file.
+2026-12-06 00:37:19.001   -- File entry --
+2026-12-06 00:37:19.001   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\cacerts
+2026-12-06 00:37:19.003   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.003   Installing the file.
+2026-12-06 00:37:19.008   Successfully installed the file.
+2026-12-06 00:37:19.012   -- File entry --
+2026-12-06 00:37:19.013   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\default.policy
+2026-12-06 00:37:19.013   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.015   Installing the file.
+2026-12-06 00:37:19.015   Successfully installed the file.
+2026-12-06 00:37:19.018   -- File entry --
+2026-12-06 00:37:19.018   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\public_suffix_list.dat
+2026-12-06 00:37:19.018   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.018   Installing the file.
+2026-12-06 00:37:19.027   Successfully installed the file.
+2026-12-06 00:37:19.029   -- File entry --
+2026-12-06 00:37:19.029   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\components.txt
+2026-12-06 00:37:19.031   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.031   Installing the file.
+2026-12-06 00:37:19.032   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party
+2026-12-06 00:37:19.035   Successfully installed the file.
+2026-12-06 00:37:19.035   -- File entry --
+2026-12-06 00:37:19.036   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\credits.txt
+2026-12-06 00:37:19.036   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.039   Installing the file.
+2026-12-06 00:37:19.039   Successfully installed the file.
+2026-12-06 00:37:19.042   -- File entry --
+2026-12-06 00:37:19.042   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\libmpv-SOURCE-OFFER.txt
+2026-12-06 00:37:19.044   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.044   Installing the file.
+2026-12-06 00:37:19.046   Successfully installed the file.
+2026-12-06 00:37:19.046   -- File entry --
+2026-12-06 00:37:19.046   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\apache-2.0.txt
+2026-12-06 00:37:19.046   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.049   Installing the file.
+2026-12-06 00:37:19.049   Creating directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses
+2026-12-06 00:37:19.051   Successfully installed the file.
+2026-12-06 00:37:19.051   -- File entry --
+2026-12-06 00:37:19.053   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\bouncycastle.txt
+2026-12-06 00:37:19.055   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.055   Installing the file.
+2026-12-06 00:37:19.058   Successfully installed the file.
+2026-12-06 00:37:19.060   -- File entry --
+2026-12-06 00:37:19.060   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\dav1d.txt
+2026-12-06 00:37:19.062   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.062   Installing the file.
+2026-12-06 00:37:19.065   Successfully installed the file.
+2026-12-06 00:37:19.065   -- File entry --
+2026-12-06 00:37:19.067   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\fast-float.txt
+2026-12-06 00:37:19.067   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.067   Installing the file.
+2026-12-06 00:37:19.069   Successfully installed the file.
+2026-12-06 00:37:19.069   -- File entry --
+2026-12-06 00:37:19.069   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\ffmpeg.txt
+2026-12-06 00:37:19.069   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.069   Installing the file.
+2026-12-06 00:37:19.073   Successfully installed the file.
+2026-12-06 00:37:19.073   -- File entry --
+2026-12-06 00:37:19.073   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\freetype.txt
+2026-12-06 00:37:19.073   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.073   Installing the file.
+2026-12-06 00:37:19.075   Successfully installed the file.
+2026-12-06 00:37:19.075   -- File entry --
+2026-12-06 00:37:19.075   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\gcc-runtime.txt
+2026-12-06 00:37:19.075   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.075   Installing the file.
+2026-12-06 00:37:19.079   Successfully installed the file.
+2026-12-06 00:37:19.079   -- File entry --
+2026-12-06 00:37:19.079   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\glad.txt
+2026-12-06 00:37:19.079   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.079   Installing the file.
+2026-12-06 00:37:19.082   Successfully installed the file.
+2026-12-06 00:37:19.082   -- File entry --
+2026-12-06 00:37:19.082   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\glslang.txt
+2026-12-06 00:37:19.085   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.085   Installing the file.
+2026-12-06 00:37:19.087   Successfully installed the file.
+2026-12-06 00:37:19.090   -- File entry --
+2026-12-06 00:37:19.090   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\harfbuzz.txt
+2026-12-06 00:37:19.090   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.090   Installing the file.
+2026-12-06 00:37:19.093   Successfully installed the file.
+2026-12-06 00:37:19.093   -- File entry --
+2026-12-06 00:37:19.093   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\icu.txt
+2026-12-06 00:37:19.093   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.095   Installing the file.
+2026-12-06 00:37:19.095   Successfully installed the file.
+2026-12-06 00:37:19.095   -- File entry --
+2026-12-06 00:37:19.098   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\jna.txt
+2026-12-06 00:37:19.098   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.098   Installing the file.
+2026-12-06 00:37:19.098   Successfully installed the file.
+2026-12-06 00:37:19.101   -- File entry --
+2026-12-06 00:37:19.101   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\lgpl-2.1.txt
+2026-12-06 00:37:19.101   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.103   Installing the file.
+2026-12-06 00:37:19.103   Successfully installed the file.
+2026-12-06 00:37:19.106   -- File entry --
+2026-12-06 00:37:19.106   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\libass.txt
+2026-12-06 00:37:19.106   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.106   Installing the file.
+2026-12-06 00:37:19.106   Successfully installed the file.
+2026-12-06 00:37:19.109   -- File entry --
+2026-12-06 00:37:19.109   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\mbassador.txt
+2026-12-06 00:37:19.109   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.109   Installing the file.
+2026-12-06 00:37:19.109   Successfully installed the file.
+2026-12-06 00:37:19.111   -- File entry --
+2026-12-06 00:37:19.111   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\mingw-w64.txt
+2026-12-06 00:37:19.111   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.111   Installing the file.
+2026-12-06 00:37:19.114   Successfully installed the file.
+2026-12-06 00:37:19.114   -- File entry --
+2026-12-06 00:37:19.114   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\mpv.txt
+2026-12-06 00:37:19.116   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.116   Installing the file.
+2026-12-06 00:37:19.117   Successfully installed the file.
+2026-12-06 00:37:19.117   -- File entry --
+2026-12-06 00:37:19.117   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\openjdk.txt
+2026-12-06 00:37:19.117   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.117   Installing the file.
+2026-12-06 00:37:19.120   Successfully installed the file.
+2026-12-06 00:37:19.120   -- File entry --
+2026-12-06 00:37:19.120   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\skia.txt
+2026-12-06 00:37:19.120   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.122   Installing the file.
+2026-12-06 00:37:19.122   Successfully installed the file.
+2026-12-06 00:37:19.125   -- File entry --
+2026-12-06 00:37:19.125   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\slf4j.txt
+2026-12-06 00:37:19.125   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.127   Installing the file.
+2026-12-06 00:37:19.127   Successfully installed the file.
+2026-12-06 00:37:19.130   -- File entry --
+2026-12-06 00:37:19.130   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\spirv-headers.txt
+2026-12-06 00:37:19.132   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.132   Installing the file.
+2026-12-06 00:37:19.134   Successfully installed the file.
+2026-12-06 00:37:19.136   -- File entry --
+2026-12-06 00:37:19.136   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\sqlite-jdbc-zentus.txt
+2026-12-06 00:37:19.139   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.139   Installing the file.
+2026-12-06 00:37:19.142   Successfully installed the file.
+2026-12-06 00:37:19.142   -- File entry --
+2026-12-06 00:37:19.142   Dest filename: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\zlib.txt
+2026-12-06 00:37:19.144   Time stamp of our file: 1980-01-01T00:00:00.000Z
+2026-12-06 00:37:19.144   Installing the file.
+2026-12-06 00:37:19.146   Successfully installed the file.
+2026-12-06 00:37:19.146   -- Icon entry --
+2026-12-06 00:37:19.146   Dest filename: C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+2026-12-06 00:37:19.146   Creating the icon.
+2026-12-06 00:37:19.217   Successfully created the icon.
+2026-12-06 00:37:19.223   Saving uninstall information.
+2026-12-06 00:37:19.223   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4F0D1D0E-5D2B-4C7E-9A52-7F3B6C1E8A21}_is1
+2026-12-06 00:37:19.224   Writing uninstall key values.
+2026-12-06 00:37:19.224   Detected previous administrative 64-bit install? No
+2026-12-06 00:37:19.224   Detected previous administrative 32-bit install? No
+2026-12-06 00:37:19.234   Installation process succeeded.
+2026-12-06 00:37:19.238   Need to restart Windows? No
+2026-12-06 00:37:19.243   Deinitializing Setup.
+2026-12-06 00:37:19.259   Log closed.
