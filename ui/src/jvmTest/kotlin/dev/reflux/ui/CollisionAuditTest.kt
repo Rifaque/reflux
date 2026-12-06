@@ -18,7 +18,6 @@ import java.io.File
 import androidx.compose.ui.graphics.toAwtImage
 import kotlin.test.Test
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * RC 1 Part 2, H2 to H4: the application-wide focus collision audit ([B-144](docs/BETA-BUG-TRACKER.md)). Focus is walked through
@@ -169,41 +168,44 @@ abstract class FocusRingAudit {
         List(4) { GamepadButton.DPAD_LEFT } + List(6) { GamepadButton.DPAD_UP }
 
     /**
-     * Half of the screens each, so that one walk stays well inside the harness's five minutes on hosted Linux, which runs
-     * the walk about three times as slowly as Windows: the browsing pages, and the rest.
+     * Two screens each, so that one walk stays well inside the harness's five minutes (the test body's limit,
+     * `kotlinx.coroutines.test.default_timeout` in ui/build.gradle.kts; the harness's own timeout argument does not raise
+     * it) on hosted Linux, which runs the walk three to five times as slowly as Windows. Together they are the twelve screens.
      */
-    protected enum class Part { BROWSING, PAGES }
-
-    /** Each half took up to about a minute on Windows (2026-12-06); hosted Linux runs it about three times as slowly. */
-    protected val WALK = 10.minutes
+    protected enum class Part(vararg val screens: String) {
+        HOME_AND_MOVIES("Home", "Movies"),
+        SHOWS_AND_SEARCH("Shows", "Search"),
+        DETAILS("Details: film", "Details: show"),
+        QUICK_VIEW_AND_IDENTIFY("Quick View", "Identify"),
+        SOURCES_AND_PROFILES("Sources", "Profiles"),
+        SETTINGS_AND_PLAYER("Settings", "Player"),
+    }
 
     protected fun DesktopComposeUiTest.screens(app: AppState, layout: String, input: String, part: Part) {
         val film = app.library.movies().first { it.item.title == "Heat" }.item.id
         val show = app.library.shows().first { it.item.title == "Breaking Bad" }.item.id
         fun audit(screen: String, open: () -> Unit, ready: () -> Boolean, moves: List<GamepadButton> = sweep) {
+            if (screen !in part.screens) return
             runOnIdle { open() }
             await(screen) { ready() }
             mainClock.advanceTimeBy(600)
             walk(app, layout, screen, input, moves)
         }
-        if (part == Part.BROWSING) {
-            audit("Home", { app.go(Destination.Home) }, { saysAnywhere("Recently Added") })
-            audit("Movies", { app.go(Destination.Movies) }, { saysAnywhere("Heat") && !saysAnywhere("Recently Added") })
-            audit("Shows", { app.go(Destination.Shows) }, { saysAnywhere("Breaking Bad") && !saysAnywhere("Recently Added") })
-            audit("Search", { app.go(Destination.Search); app.searchQuery = "the" }, { saysAnywhere("The Matrix") })
-            audit("Details: film", { app.navigator.open(Destination.Details(film)) }, { saysAnywhere("Mark as watched") })
-            audit("Details: show", { app.navigator.open(Destination.Details(show)) }, { saysAnywhere("Season 1") })
-        } else {
-            audit("Quick View", { app.go(Destination.Home); app.openQuickView(film) }, {
-                onAllNodes(SemanticsMatcher("Quick view") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Quick view" }).fetchSemanticsNodes().isNotEmpty()
-            })
-            runOnIdle { app.closeQuickView() }
-            audit("Identify", { app.navigator.open(Destination.Identify(app.library.movies().first { it.item.title == "Dune" }.item.id)) }, { saysAnywhere("1984") })
-            audit("Sources", { app.go(Destination.Sources) }, { saysAnywhere("Add media") })
-            audit("Profiles", { app.go(Destination.Profiles) }, { saysAnywhere("Add a profile") })
-            audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Interface size") })
-            audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
-        }
+        audit("Home", { app.go(Destination.Home) }, { saysAnywhere("Recently Added") })
+        audit("Movies", { app.go(Destination.Movies) }, { saysAnywhere("Heat") && !saysAnywhere("Recently Added") })
+        audit("Shows", { app.go(Destination.Shows) }, { saysAnywhere("Breaking Bad") && !saysAnywhere("Recently Added") })
+        audit("Search", { app.go(Destination.Search); app.searchQuery = "the" }, { saysAnywhere("The Matrix") })
+        audit("Details: film", { app.navigator.open(Destination.Details(film)) }, { saysAnywhere("Mark as watched") })
+        audit("Details: show", { app.navigator.open(Destination.Details(show)) }, { saysAnywhere("Season 1") })
+        audit("Quick View", { app.go(Destination.Home); app.openQuickView(film) }, {
+            onAllNodes(SemanticsMatcher("Quick view") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Quick view" }).fetchSemanticsNodes().isNotEmpty()
+        })
+        if (part == Part.QUICK_VIEW_AND_IDENTIFY) runOnIdle { app.closeQuickView() }
+        audit("Identify", { app.navigator.open(Destination.Identify(app.library.movies().first { it.item.title == "Dune" }.item.id)) }, { saysAnywhere("1984") })
+        audit("Sources", { app.go(Destination.Sources) }, { saysAnywhere("Add media") })
+        audit("Profiles", { app.go(Destination.Profiles) }, { saysAnywhere("Add a profile") })
+        audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Interface size") })
+        audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
     }
 
     /** Runs [audit] with every ring drawn in the probe's colour, and puts the rings back as they are afterwards. */
@@ -227,7 +229,7 @@ abstract class FocusRingAudit {
 class CollisionAuditTest : FocusRingAudit() {
     private fun desk(part: Part, largest: Boolean) {
         probed {
-            screen(populated(), timeout = WALK) { app ->
+            screen(populated()) { app ->
                 awaitText("Recently Added")
                 val scale = if (largest) dev.reflux.ui.state.UI_SCALES.max() else 100
                 if (largest) {
@@ -240,13 +242,29 @@ class CollisionAuditTest : FocusRingAudit() {
         report()
     }
 
-    @Test fun aDeskAtNormalSizeBrowsing() = desk(Part.BROWSING, largest = false)
+    @Test fun aDeskAtNormalSizeHomeAndMovies() = desk(Part.HOME_AND_MOVIES, largest = false)
 
-    @Test fun aDeskAtNormalSizeOtherPages() = desk(Part.PAGES, largest = false)
+    @Test fun aDeskAtNormalSizeShowsAndSearch() = desk(Part.SHOWS_AND_SEARCH, largest = false)
 
-    @Test fun aDeskAtTheLargestInterfaceSizeBrowsing() = desk(Part.BROWSING, largest = true)
+    @Test fun aDeskAtNormalSizeDetails() = desk(Part.DETAILS, largest = false)
 
-    @Test fun aDeskAtTheLargestInterfaceSizeOtherPages() = desk(Part.PAGES, largest = true)
+    @Test fun aDeskAtNormalSizeQuickViewAndIdentify() = desk(Part.QUICK_VIEW_AND_IDENTIFY, largest = false)
+
+    @Test fun aDeskAtNormalSizeSourcesAndProfiles() = desk(Part.SOURCES_AND_PROFILES, largest = false)
+
+    @Test fun aDeskAtNormalSizeSettingsAndPlayer() = desk(Part.SETTINGS_AND_PLAYER, largest = false)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeHomeAndMovies() = desk(Part.HOME_AND_MOVIES, largest = true)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeShowsAndSearch() = desk(Part.SHOWS_AND_SEARCH, largest = true)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeDetails() = desk(Part.DETAILS, largest = true)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeQuickViewAndIdentify() = desk(Part.QUICK_VIEW_AND_IDENTIFY, largest = true)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeSourcesAndProfiles() = desk(Part.SOURCES_AND_PROFILES, largest = true)
+
+    @Test fun aDeskAtTheLargestInterfaceSizeSettingsAndPlayer() = desk(Part.SETTINGS_AND_PLAYER, largest = true)
 }
 
 /** The audit on a television by remote, and on a tablet and a phone by controller (H2 to H4, B-144). */
@@ -254,7 +272,7 @@ class CollisionAuditTest : FocusRingAudit() {
 class CollisionAuditDevicesTest : FocusRingAudit() {
     private fun device(layout: String, input: String, part: Part, width: Int, height: Int, platform: FakePlatform = FakePlatform()) {
         probed {
-            screen(populated(), platform, width = width, height = height, timeout = WALK) { app ->
+            screen(populated(), platform, width = width, height = height) { app ->
                 awaitText("Recently Added")
                 screens(app, layout, input, part)
             }
@@ -266,15 +284,39 @@ class CollisionAuditDevicesTest : FocusRingAudit() {
     private fun tablet(part: Part) = device("tablet 1180x820 (rail)", "controller", part, 1180, 820)
     private fun phone(part: Part) = device("phone 412x915", "controller", part, 412, 915)
 
-    @Test fun aTelevisionByRemoteBrowsing() = television(Part.BROWSING)
+    @Test fun aTelevisionByRemoteHomeAndMovies() = television(Part.HOME_AND_MOVIES)
 
-    @Test fun aTelevisionByRemoteOtherPages() = television(Part.PAGES)
+    @Test fun aTelevisionByRemoteShowsAndSearch() = television(Part.SHOWS_AND_SEARCH)
 
-    @Test fun aTabletByControllerBrowsing() = tablet(Part.BROWSING)
+    @Test fun aTelevisionByRemoteDetails() = television(Part.DETAILS)
 
-    @Test fun aTabletByControllerOtherPages() = tablet(Part.PAGES)
+    @Test fun aTelevisionByRemoteQuickViewAndIdentify() = television(Part.QUICK_VIEW_AND_IDENTIFY)
 
-    @Test fun aPhoneByControllerBrowsing() = phone(Part.BROWSING)
+    @Test fun aTelevisionByRemoteSourcesAndProfiles() = television(Part.SOURCES_AND_PROFILES)
 
-    @Test fun aPhoneByControllerOtherPages() = phone(Part.PAGES)
+    @Test fun aTelevisionByRemoteSettingsAndPlayer() = television(Part.SETTINGS_AND_PLAYER)
+
+    @Test fun aTabletByControllerHomeAndMovies() = tablet(Part.HOME_AND_MOVIES)
+
+    @Test fun aTabletByControllerShowsAndSearch() = tablet(Part.SHOWS_AND_SEARCH)
+
+    @Test fun aTabletByControllerDetails() = tablet(Part.DETAILS)
+
+    @Test fun aTabletByControllerQuickViewAndIdentify() = tablet(Part.QUICK_VIEW_AND_IDENTIFY)
+
+    @Test fun aTabletByControllerSourcesAndProfiles() = tablet(Part.SOURCES_AND_PROFILES)
+
+    @Test fun aTabletByControllerSettingsAndPlayer() = tablet(Part.SETTINGS_AND_PLAYER)
+
+    @Test fun aPhoneByControllerHomeAndMovies() = phone(Part.HOME_AND_MOVIES)
+
+    @Test fun aPhoneByControllerShowsAndSearch() = phone(Part.SHOWS_AND_SEARCH)
+
+    @Test fun aPhoneByControllerDetails() = phone(Part.DETAILS)
+
+    @Test fun aPhoneByControllerQuickViewAndIdentify() = phone(Part.QUICK_VIEW_AND_IDENTIFY)
+
+    @Test fun aPhoneByControllerSourcesAndProfiles() = phone(Part.SOURCES_AND_PROFILES)
+
+    @Test fun aPhoneByControllerSettingsAndPlayer() = phone(Part.SETTINGS_AND_PLAYER)
 }

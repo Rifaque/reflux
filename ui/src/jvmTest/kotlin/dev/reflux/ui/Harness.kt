@@ -34,8 +34,6 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.io.File
 import kotlin.test.assertNotNull
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 
 /** The stand-in for a shell's video surface, for tests that ask where it is. */
 internal const val VIDEO_SURFACE = "video-surface"
@@ -64,10 +62,8 @@ internal fun screen(
     keyboard: Modifier = Modifier,
     /** Where library reads run: a slow one shows what a large library looks like while it is read. */
     background: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.Default,
-    /** How long the whole test may take; only a long walk (the focus audit on hosted Linux) needs more than the default. */
-    timeout: Duration = 5.minutes,
     block: DesktopComposeUiTest.(AppState) -> Unit,
-) = runDesktopComposeUiTest((width * density).toInt(), (height * density).toInt(), testTimeout = timeout) {
+) = runDesktopComposeUiTest((width * density).toInt(), (height * density).toInt()) {
     var app: AppState? = null
     setContent {
         val scope = rememberCoroutineScope()
