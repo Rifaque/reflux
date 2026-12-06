@@ -233,6 +233,12 @@ class GroupBWalkOnDeviceTest {
         val info = instrumentation.uiAutomation.serviceInfo
         info.flags = info.flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         instrumentation.uiAutomation.serviceInfo = info
+        // Recent searches (the walks' own) listed above the index put it under the keyboard on a tablet on its side (the Pad 7,
+        // 2026-12-07): they are cleared first, with the page's own Clear.
+        instrumentation.runOnMainSync { app.go(Destination.Search) }
+        until("Search to clear") { app.navigator.current == Destination.Search && nodes().any { it.isEditable } }
+        nodes().firstOrNull { it.words() == "Clear" && it.isVisibleToUser }?.pressable()?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(500)
         val failures = mutableListOf<String>()
         var chosen = 0
         repeat(6) { round ->

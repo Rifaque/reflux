@@ -203,6 +203,9 @@ class PhaseTwoWalkOnDeviceTest {
         val short = !phone && context.resources.configuration.screenHeightDp < 700
         if (short) keyboardAway()
         until("the index") { says("Start with") }
+        // Recent searches listed above the index can put it under the system keyboard on any tablet (the Pad 7 on its side,
+        // 2026-12-07): then it is looked for with the keyboard away, as on a short screen.
+        if (withWords("Not seen yet") == null) keyboardAway()
         val chip = assertNotNull(withWords("Not seen yet")?.let { var n: AccessibilityNodeInfo? = it; while (n != null && !n.isClickable) n = n.parent; n })
         assertTrue(chip.bounds().height() >= (48 * density).toInt() - 1, "a quick find is at least 48 dp tall: ${chip.bounds().height() / density} dp")
         shot("p2-search-$model")
