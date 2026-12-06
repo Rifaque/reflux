@@ -249,6 +249,11 @@ jobs:
       - name: Verify the release locally
         shell: bash
         run: python -I tools/release/release.py verify out
+      # B-026: the Windows archive runs as one Reflux process, which ends however it is asked to close, and leaves nothing
+      # for Setup to find running.
+      - name: Reflux closes as one process
+        shell: pwsh
+        run: tools/release/check_windows_lifecycle.ps1 -Archive (Get-ChildItem out -Filter 'reflux-*-windows-x64.zip' | Select-Object -First 1).FullName
       # What the draft will carry: the public files only (never the APK or AAB), checked as a downloader would, and the
       # release notes and the store "What's new" from CHANGELOG.md. A release needs the version's own section; a
       # rehearsal (an unreleased version) uses Unreleased.

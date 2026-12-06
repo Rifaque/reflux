@@ -1,0 +1,29 @@
+02:45:41.040  === the regression check on the fixed archive (3 rounds)
+02:45:57.111    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-1a802b65\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+02:46:08.656    SUCCESS: Sent termination signal to the process with PID 4008.
+02:46:09.289    taskkill /pid, round 1: ended 0.73 s after it was asked, exit code 0
+02:46:18.798    SUCCESS: Sent termination signal to the process with PID 8952.
+02:46:19.354    taskkill /pid, round 2: ended 0.58 s after it was asked, exit code 0
+02:46:28.915    SUCCESS: Sent termination signal to the process with PID 6596.
+02:46:29.537    taskkill /pid, round 3: ended 0.64 s after it was asked, exit code 0
+02:46:40.091    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 9136.
+02:46:40.822    taskkill /im, round 1: ended 0.77 s after it was asked, exit code 0
+02:46:53.178    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 1000.
+02:46:53.976    taskkill /im, round 2: ended 0.84 s after it was asked, exit code 0
+02:47:07.965    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 6424.
+02:47:08.890    taskkill /im, round 3: ended 0.99 s after it was asked, exit code 0
+02:47:26.068    the window, round 1: ended 1.03 s after it was asked, exit code 0
+02:47:45.385    the window, round 2: ended 1.10 s after it was asked, exit code 0
+02:48:05.487    the window, round 3: ended 1.01 s after it was asked, exit code 0
+02:48:07.104    One Reflux process, ended each time it was asked to close (3 ways, 3 rounds each).
+02:48:07.196    exit 0
+02:48:18.620  === negative control: that archive with JDK 21's launcher and no win.norestart (must fail); 116843404 bytes
+02:48:35.034    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-5e0a43b0\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+02:48:49.686    ERROR: The process "424" not found.
+02:48:59.879    ERROR: The process "6632" not found.
+02:49:08.800    ERROR: The process "6952" not found.
+02:49:08.926    FAILED taskkill /pid, round 1: 2 Reflux processes, not one: 8016 (parent 5364), 424 (parent 8016)
+02:49:08.929    FAILED taskkill /im, round 1: 2 Reflux processes, not one: 2156 (parent 5364), 6632 (parent 2156)
+02:49:08.929    FAILED the window, round 1: 2 Reflux processes, not one: 7392 (parent 5364), 6952 (parent 7392)
+02:49:08.984    exit 1
+02:49:08.989  === done

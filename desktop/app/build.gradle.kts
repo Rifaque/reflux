@@ -160,6 +160,81 @@ compose.desktop {
 if (windows) tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(prepareLibmpv) }
 
 /**
+ * B-026: the Windows launcher, `Reflux.exe`, that runs Reflux in its own process.
+ *
+ * The launcher of JDK 21's jpackage starts the application as a second `Reflux.exe` in a kill-on-close job, and waits for
+ * it with a message loop on a hidden window. A close sent to the launcher (`taskkill` without `/f`, by name or by its
+ * process) destroys that window: the loop fails, the job ends the application at once, without saving what was playing,
+ * and the launcher stays behind two "GetMessage() failed" boxes, holding `Reflux.exe`, so Setup and the uninstaller say
+ * Reflux is open. The launcher of a later jpackage (JDK 24 onwards, JDK-8340311) starts the Java runtime in its own process
+ * when the configuration's `[Application]` section says `win.norestart=true`: one process, closed as its window is.
+ *
+ * Only the launcher is taken from it, branded as jpackage brands it (name, icon, version, vendor, copyright); the runtime
+ * packed with Reflux stays the Temurin 21 of [compose.desktop]. The archive puts it in place of the image's launcher.
+ */
+abstract class WindowsLauncher : DefaultTask() {
+    @get:Input abstract val jpackage: Property<String>
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val image: DirectoryProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val icon: RegularFileProperty
+    @get:Input abstract val definitions: MapProperty<String, String>
+    @get:OutputFile abstract val launcher: RegularFileProperty
+    @get:Inject abstract val execute: ExecOperations
+
+    @TaskAction
+    fun make() {
+        val work = temporaryDir.apply { deleteRecursively(); mkdirs() }
+        val app = image.get().asFile.resolve("app")
+        // jpackage wants the application's main jar to make an image; nothing of that image but its launcher is kept.
+        val main = app.listFiles()!!.single { it.name.startsWith("app-") && it.name.endsWith(".jar") }
+        val input = work.resolve("input").apply { mkdirs() }
+        main.copyTo(input.resolve(main.name))
+        val out = work.resolve("out")
+        val given = definitions.get()
+        execute.exec {
+            commandLine(
+                jpackage.get(), "--type", "app-image", "--name", "Reflux", "--input", input.path, "--main-jar", main.name,
+                "--main-class", given.getValue("mainClass"), "--runtime-image", image.get().asFile.resolve("runtime").path,
+                "--dest", out.path, "--icon", icon.get().asFile.path, "--app-version", given.getValue("version"),
+                "--vendor", given.getValue("vendor"), "--copyright", given.getValue("copyright"), "--description", "Reflux",
+            )
+        }
+        val target = launcher.get().asFile.apply { parentFile.mkdirs(); delete() }
+        out.resolve("Reflux/Reflux.exe").copyTo(target)
+    }
+
+    companion object {
+        /** The line in `app/Reflux.cfg`'s `[Application]` section that keeps the launcher one process (JDK-8340311). */
+        const val NO_RESTART = "win.norestart=true"
+
+        /** [cfg] (an `app/Reflux.cfg`) with [NO_RESTART] at the head of its `[Application]` section. */
+        fun withoutRestart(cfg: String): String {
+            val lines = cfg.lines().filter { it.trim() != NO_RESTART }
+            val at = lines.indexOfFirst { it.trim() == "[Application]" }
+            if (at < 0) throw GradleException("Reflux.cfg has no [Application] section")
+            return (lines.take(at + 1) + NO_RESTART + lines.drop(at + 1)).joinToString("\r\n")
+        }
+    }
+}
+
+val windowsLauncher = tasks.register<WindowsLauncher>("windowsLauncher") {
+    group = "release"
+    description = "Makes the Windows launcher that runs Reflux in one process (B-026), with a later jpackage's launcher."
+    dependsOn("createDistributable")
+    // A Temurin with JDK-8340311's launcher (JDK 24 or later), pinned to the LTS; only its launcher is used.
+    jpackage.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(25))
+        vendor.set(JvmVendorSpec.ADOPTIUM)
+    }.map { it.metadata.installationPath.file("bin/jpackage.exe").asFile.absolutePath })
+    image.set(layout.buildDirectory.dir("compose/binaries/main/app/Reflux"))
+    icon.set(layout.projectDirectory.file("packaging/reflux.ico"))
+    definitions.set(mapOf(
+        "mainClass" to "dev.reflux.desktop.MainKt", "version" to rootProject.extra["reflux.windowsVersion"] as String,
+        "vendor" to refluxVendor, "copyright" to refluxCopyright,
+    ))
+    launcher.set(layout.buildDirectory.file("windows-launcher/Reflux.exe"))
+}
+
+/**
  * The desktop release archive for this machine's OS (docs/release/RELEASE.md, "Desktop artifacts"): the application with its
  * own Java runtime (and, on Windows, libmpv), Reflux's notice, the third-party license texts, and the libmpv
  * source offer, named `reflux-<version>-<os>-x64`. Not minified: the desktop keeps JNA's interfaces as they are.
@@ -178,10 +253,18 @@ val packageDesktopArchive = tasks.register("packageDesktopArchive") {
     val offer = layout.projectDirectory.file("packaging/libmpv-SOURCE-OFFER.txt")
     val desktopEntry = layout.projectDirectory.file("packaging/linux/install-desktop-entry")
     inputs.dir(image); inputs.dir(legal); inputs.file(notice); inputs.file(ownNotice); inputs.file(offer); inputs.file(desktopEntry)
+    val oneProcess = if (windows) windowsLauncher.flatMap { it.launcher } else null
+    if (oneProcess != null) inputs.file(oneProcess)
     outputs.file(output)
     doLast {
         val staging = temporaryDir.resolve(name).apply { deleteRecursively(); mkdirs() }
         image.get().asFile.copyRecursively(staging)
+        if (oneProcess != null) {
+            // B-026: the launcher that runs Reflux in one process, and the configuration line that tells it to.
+            oneProcess.get().asFile.copyTo(staging.resolve("Reflux.exe"), overwrite = true)
+            val cfg = staging.resolve("app/Reflux.cfg")
+            cfg.writeText(WindowsLauncher.withoutRestart(cfg.readText()))
+        }
         // copyRecursively keeps no permissions: the launcher, the runtime's tools, and its helpers must stay executable.
         image.get().asFile.walkTopDown().filter { it.isFile && it.canExecute() }.forEach { source ->
             staging.resolve(source.relativeTo(image.get().asFile)).setExecutable(true, false)

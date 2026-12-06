@@ -1,0 +1,20 @@
+02:57:01.988  === sc_close, with a film playing: the running Reflux (4816)
+02:57:02.147  -- before
+02:57:02.228    pid 4816 ppid 8980 threads 58 ws 438 MB started 02:54:34.686 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:57:02.268      top     0x601E4 class=SunAwtFrame visible=True title=[Reflux]
+02:57:02.274      top     0xB018A class=SunAwtToolkit visible=False title=[theAwtToolkitWindow]
+02:57:02.283      top     0x70298 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:57:02.290      top     0x700A2 class=IME visible=False title=[Default IME]
+02:57:02.290      message 0x210302 class=SystemUserAdapterWindowClass visible=False title=[]
+02:57:02.309      message 0x701F8 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:57:02.317      message 0x701E2 class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:57:02.537    in use (installer's test): Reflux.exe True, jvm.dll True, libmpv-2.dll True
+02:57:02.569    libmpv-2.dll loaded in Reflux: True
+02:57:02.588    SC_CLOSE to the window: True
+02:57:03.415    application 4816: ended 0.78 s after the action, exit code 0
+02:57:03.425    launcher 4816: ended 0.78 s after the action, exit code 0
+02:57:03.449    nothing left; installer's test: in use False
+02:57:03.473    log: 2026-12-06T10:54:40.175088Z  Reflux 0.9.0-beta.3 (2cbd626, modified) started
+02:57:03.479    log: 2026-12-06T10:54:45.448695100Z  Hardware decoding (1768 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+02:57:03.486    log: 2026-12-06T10:55:42.381544300Z  A playback changed what is known of the audio output: 2 channels at least
+02:57:03.530  === done

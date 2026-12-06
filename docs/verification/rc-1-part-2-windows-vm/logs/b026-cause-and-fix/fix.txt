@@ -1,0 +1,48 @@
+02:31:09.080  === B-026 fix: 3C40F42582C80BD1BBFF396547B0F5D2AC346835385AF18E27F7FBFCBB7888D0 setup-fix.exe
+02:31:09.374    launcher now: 448512 bytes; cfg head: [Application] / app.classpath=$APPDIR\app-4e87d85ff402ea61957ca7ca0cdb5.jar
+02:31:26.167    the fixed build installed over the installed one: exit 0
+02:31:26.196    installed Reflux.exe: 501760 bytes, FileVersion 0.9.33, FileDescription Reflux; cfg: [Application] / win.norestart=true
+02:31:26.219    left from the prototype: Reflux.exe.jdk21, Reflux.cfg.orig
+02:31:26.223  === the regression check on the fixed archive
+02:31:42.428    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-4a615711\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+02:33:51.876    FAILED taskkill /pid, round 1:  Reflux processes, not one: 2660 (parent 6088)
+02:33:51.892    FAILED taskkill /pid, round 2:  Reflux processes, not one: 3880 (parent 6088)
+02:33:51.898    FAILED taskkill /pid, round 3:  Reflux processes, not one: 6696 (parent 6088)
+02:33:51.898    FAILED taskkill /im, round 1:  Reflux processes, not one: 4916 (parent 6088)
+02:33:51.908    FAILED taskkill /im, round 2:  Reflux processes, not one: 5576 (parent 6088)
+02:33:51.913    FAILED taskkill /im, round 3:  Reflux processes, not one: 7468 (parent 6088)
+02:33:51.919    FAILED the window, round 1:  Reflux processes, not one: 4628 (parent 6088)
+02:33:51.926    FAILED the window, round 2:  Reflux processes, not one: 2908 (parent 6088)
+02:33:51.926    FAILED the window, round 3:  Reflux processes, not one: 4232 (parent 6088)
+02:33:51.990    exit 1
+02:34:05.620  === negative control: the same archive with JDK 21's launcher and no win.norestart (the check must fail)
+02:34:10.245    Expand-Archive : The path 'C:\b026\archive-jdk21-launcher.zip' either does not exist or is not a valid file 
+02:34:10.248    system path.
+02:34:10.265    At Q:\b026\check_windows_lifecycle.ps1:64 char:1
+02:34:10.271    + Expand-Archive -Path $Archive -DestinationPath $work
+02:34:10.276    + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+02:34:10.281        + CategoryInfo          : InvalidArgument: (C:\b026\archive-jdk21-launcher.zip:String) [Expand-Archive], 
+02:34:10.285        InvalidOperationException
+02:34:10.288        + FullyQualifiedErrorId : ArchiveCmdletPathNotFound,Expand-Archive
+02:34:10.295     
+02:34:10.302    exit 1
+02:34:10.313  === Setup and the uninstaller while Reflux runs
+02:34:23.157    one process: the launcher runs Reflux itself (pid 5240)
+02:34:34.427  -- running
+02:34:34.491    pid 5240 ppid 1284 threads 51 ws 356 MB started 02:34:11.064 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:34:34.504      top     0x220294 class=SunAwtFrame visible=True title=[Reflux]
+02:34:34.510      top     0xF01F4 class=SunAwtToolkit visible=False title=[theAwtToolkitWindow]
+02:34:34.511      top     0x14030C class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:34:34.519      top     0x1302FC class=IME visible=False title=[Default IME]
+02:34:34.529      message 0x3002B8 class=SystemUserAdapterWindowClass visible=False title=[]
+02:34:34.533      message 0x230300 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:34:34.538      message 0x1E02FE class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:34:34.642    in use (installer's test): Reflux.exe True, jvm.dll True, libmpv-2.dll True
+02:34:43.901    Setup while Reflux runs: exit 7 (7: refused); Reflux still running: True
+02:34:54.091    the uninstaller while Reflux runs: exit 1; Reflux still running: True; Reflux.exe present: True
+02:34:54.176    SUCCESS: Sent termination signal to the process with PID 5240.
+02:34:54.987    application 5240: ended 0.81 s after the action, exit code 0
+02:34:54.993    launcher 5240: ended 0.81 s after the action, exit code 0
+02:34:55.015    nothing left; installer's test: in use False
+02:35:08.046    Setup after Reflux ended: exit 0
+02:35:08.050  === done

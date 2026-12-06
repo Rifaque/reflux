@@ -1,0 +1,29 @@
+02:35:47.310  === the regression check on the fixed archive (3 rounds)
+02:36:02.667    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-e8e8bf58\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+02:36:18.795    SUCCESS: Sent termination signal to the process with PID 3628.
+02:36:19.608    taskkill /pid, round 1: ended 0.86 s after it was asked, exit code 0
+02:36:31.630    SUCCESS: Sent termination signal to the process with PID 7568.
+02:36:32.344    taskkill /pid, round 2: ended 0.88 s after it was asked, exit code 0
+02:36:49.443    SUCCESS: Sent termination signal to the process with PID 8264.
+02:36:50.297    taskkill /pid, round 3: ended 1.09 s after it was asked, exit code 0
+02:37:11.218    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 4644.
+02:37:12.216    taskkill /im, round 1: ended 1.05 s after it was asked, exit code 0
+02:37:38.819    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 1684.
+02:37:39.973    taskkill /im, round 2: ended 1.32 s after it was asked, exit code 0
+02:38:02.175    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 4500.
+02:38:03.472    taskkill /im, round 3: ended 1.48 s after it was asked, exit code 0
+02:38:22.175    the window, round 1: ended 0.82 s after it was asked, exit code 0
+02:38:35.529    the window, round 2: ended 0.71 s after it was asked, exit code 0
+02:38:47.612    the window, round 3: ended 0.66 s after it was asked, exit code 0
+02:38:48.622    One Reflux process, ended each time it was asked to close (3 ways, 3 rounds each).
+02:38:48.731    exit 0
+02:38:55.600  === negative control: that archive with JDK 21's launcher and no win.norestart (must fail); 116843404 bytes
+02:39:05.720    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-3e86aed4\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+02:41:07.121    ERROR: The process "2428" not found.
+02:43:07.675    ERROR: The process "1716" not found.
+02:45:08.330    ERROR: The process "8908" not found.
+02:45:08.592    FAILED taskkill /pid, round 1: Reflux.exe (4124) showed no window within 120 s
+02:45:08.605    FAILED taskkill /im, round 1: Reflux.exe (7880) showed no window within 120 s
+02:45:08.605    FAILED the window, round 1: Reflux.exe (8508) showed no window within 120 s
+02:45:08.702    exit 1
+02:45:08.712  === done

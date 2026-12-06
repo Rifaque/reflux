@@ -1216,3 +1216,25 @@ Also seen: opened from the wizard's last page, Home was blank with "Scanning" fo
 | Player, a film | 1,097 / 597 | 574 / 594 | 1,091 / 757 |
 
 Model reads, median: a 50-episode show's details 134 and 147 ms; a film's 43 and 42 ms; Home 263 and 231 ms. Every screen is at or below the audit's figures; the difference is the idle machine as much as the code (no code changed since), so these are a baseline for Part 3 and 4, not a new finding.
+
+## RC 1 Part 2 completion pass, Windows (2026-12-06, second pass)
+
+Starting point: `rc-1` at `2cbd626`, equal to `origin/rc-1`, the working tree clean but for an untracked `tools/ci/__pycache__/`. Hosted runs on `2cbd626`: CI run 47629674200 **passed** (every job, both UI matrices); its Release run 47629674197 was **cancelled** by the workflow's concurrency group when the re-run of `c31175c`'s Release (run 47629427436, attempt 2) started after it; that re-run **passed**. Each result below names its environment.
+
+**B-026, cause established and fixed (VM `Reflux-QA-Windows-11`; not a physical machine).** The VM froze once about 100 s after a headless start (guest heartbeat lost, its clock stopped; VirtualBox runs it through Hyper-V's platform, VT-x being unavailable); it did not answer an ACPI shutdown and was powered off and started again, after which it ran for the rest of the pass. Probes and scripts: [rc-1-part-2-windows-vm/scripts/b026](rc-1-part-2-windows-vm/scripts/b026); logs and screenshots: [logs/b026-cause-and-fix](rc-1-part-2-windows-vm/logs/b026-cause-and-fix). Every probe lists each `Reflux.exe` (PID, parent, path, command line, start time, threads, working set), its top-level and message-only windows with any message box's text, the installer's own in-use test on `Reflux.exe`, `jvm.dll` and `libmpv-2.dll`, and each process's exit time and code; each wait is bounded, and anything left is ended with `/f`.
+
+| Way of closing (idle, installed build of `e4f6cb1`, JDK 21's launcher) | Application | Launcher |
+| --- | --- | --- |
+| Alt+F4 (`WM_SYSCOMMAND SC_CLOSE`); `WM_CLOSE` to the window; `taskkill /pid` of the application | ended 0.8 to 1.4 s, code 0 | ended with it, code 0 |
+| `taskkill /f` of the application; of the launcher | ended at once | ended at once (the job ends the application) |
+| `taskkill /pid` of the launcher; `taskkill /im Reflux.exe`; `WM_CLOSE` to the launcher's hidden window alone | **ended 0.09 to 0.16 s later, by the job** | **stayed, behind two "GetMessage() failed. System error [1400]" boxes, holding `Reflux.exe`** |
+
+Cause, from jdk21u's `WinLauncher.cpp` and the matrix: the launcher restarts itself as a second process in a kill-on-close job and pumps a message loop filtered to a hidden window; a close sent to it destroys the window, the loop fails, the job ends the application, and the error is shown in message boxes. Detail and the fix: [B-026](../BETA-BUG-TRACKER.md#b-026). The fix (`desktop/app/build.gradle.kts`, `windowsLauncher`) takes the launcher of a pinned Temurin 25's jpackage with `win.norestart=true` (JDK-8340311), and keeps the Temurin 21 runtime: Reflux is one process.
+
+- **Prototype:** JDK 25's launcher with the restart (no `win.norestart`): the same failure (`proto-restart.txt`). With `win.norestart=true`: one process; every graceful way, `taskkill /pid` and `/im` included, ended it in 0.75 to 1.0 s with code 0 (`proto-norestart.txt`).
+- **The fixed build** (installer from `2cbd626` plus the fix, SHA-256 `3c40f42582c80bd1bbff396547b0f5d2ac346835385af18e27f7fbfcbb7888d0`), installed over the installed copy, exit 0; `Reflux.exe` FileVersion 0.9.33, FileDescription Reflux; `app/Reflux.cfg` begins `[Application]`, `win.norestart=true`.
+- **Regression check** `tools/release/check_windows_lifecycle.ps1` on the fixed archive: 9 of 9, twice (0.58 to 1.48 s); on the same archive with JDK 21's launcher back: fails, "2 Reflux processes, not one". It runs in the Release workflow's Windows job from this commit on.
+- **During playback** (the guest's own library, a 3-minute H.264 film, libmpv loaded in the one process): `taskkill /pid` while playing, 1.27 s; `taskkill /im` paused in the mini-player at 1:38, 1.12 s, and reopened Reflux offered "Continue watching, 1 min left"; Alt+F4's close while playing at about 2:43, 0.78 s, and the film reopened marked watched. Each code 0, nothing left.
+- **Task Manager's End task** on Reflux (Windows 11 26300): ends it forcibly (exit code 1) in about a second; nothing left, files free. Not one of the failing paths.
+- **Installer protection kept:** with the fixed Reflux running, Setup exit 7 and the uninstaller exit 1, Reflux untouched and nothing removed; once it had ended (`taskkill /pid`, 0.81 s), Setup exit 0.
+- **Not done:** the hung-engine close (5 s patience); End task on the old build; any physical Windows machine (Part 4).

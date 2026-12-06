@@ -1,0 +1,81 @@
+02:19:36.829  === B-026 proto-restart on Microsoft Windows NT 10.0.26300.0, reflux-qa-win11\tester; installed: 25.0.1.0 12/06/2026 02:18:58
+02:19:37.349  === taskkill_launcher, round 1
+02:20:07.324  -- before
+02:20:07.375    pid 8896 ppid 8428 threads 4 ws 16 MB started 02:19:37.852 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:20:07.400      message 0x602FA class=Static visible=False title=[]
+02:20:07.511      thread 8900 Wait UserRequest start 0x0
+02:20:07.517      thread 8904 Wait EventPairLow start 0x0
+02:20:07.523      thread 8908 Wait EventPairLow start 0x0
+02:20:07.528      thread 8916 Wait UserRequest start 0x0
+02:20:07.539    pid 8920 ppid 8896 threads 52 ws 239 MB started 02:19:37.898 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd [C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe]
+02:20:07.546      top     0x402F8 class=SunAwtFrame visible=True title=[Reflux]
+02:20:07.554      top     0x401E0 class=SunAwtToolkit visible=False title=[theAwtToolkitWindow]
+02:20:07.566      top     0x70302 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:20:07.574      top     0xB02A0 class=IME visible=False title=[Default IME]
+02:20:07.582      message 0x701F4 class=SystemUserAdapterWindowClass visible=False title=[]
+02:20:07.592      message 0x80300 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:20:07.598      message 0xB01EA class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:20:07.707    in use (installer's test): Reflux.exe True, jvm.dll True, libmpv-2.dll True
+02:20:07.839    SUCCESS: Sent termination signal to the process with PID 8896.
+02:20:09.358  -- 1.5 s after the action
+02:20:09.402    pid 8896 ppid 8428 threads 3 ws 19 MB started 02:19:37.852 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:20:09.412      top     0x402BC class=#32770 visible=True title=[Reflux.exe] | child Button: [OK] | child Static: [GetMessage() failed. System error [1400](system error 1400 (Invalid window handle))]
+02:20:09.419      top     0xC01EA class=#32770 visible=True title=[Reflux.exe] | child Button: [OK] | child Static: [GetMessage() failed. System error [1400](system error 1400 (Invalid window handle))]
+02:20:09.425      top     0x160296 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:20:09.435      top     0x501E0 class=IME visible=False title=[Default IME]
+02:20:09.441      top     0x40308 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:20:09.450      top     0x801F4 class=IME visible=False title=[Default IME]
+02:20:09.463      message 0xC02FE class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:20:09.467      message 0x902B2 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:20:09.477      message 0x702FA class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:20:09.483      thread 8900 Wait UserRequest start 0x0
+02:20:09.495      thread 8904 Wait EventPairLow start 0x0
+02:20:09.504      thread 8916 Wait UserRequest start 0x0
+02:20:09.552    in use (installer's test): Reflux.exe True, jvm.dll False, libmpv-2.dll False
+02:20:47.821    application 8920: ended 0.16 s after the action, exit code 0
+02:20:47.851    launcher 8896: STILL RUNNING 40 s after the action
+02:20:47.857  -- left after 40 s
+02:20:47.899    pid 8896 ppid 8428 threads 5 ws 19 MB started 02:19:37.852 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:20:47.909      top     0x402BC class=#32770 visible=True title=[Reflux.exe] | child Button: [OK] | child Static: [GetMessage() failed. System error [1400](system error 1400 (Invalid window handle))]
+02:20:47.917      top     0xC01EA class=#32770 visible=True title=[Reflux.exe] | child Button: [OK] | child Static: [GetMessage() failed. System error [1400](system error 1400 (Invalid window handle))]
+02:20:47.924      top     0x160296 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:20:47.932      top     0x501E0 class=IME visible=False title=[Default IME]
+02:20:47.938      top     0x40308 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:20:47.947      top     0x801F4 class=IME visible=False title=[Default IME]
+02:20:47.955      message 0xC02FE class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:20:47.965      message 0x902B2 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:20:47.972      message 0x702FA class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:20:47.972      thread 8900 Wait UserRequest start 0x0
+02:20:47.972      thread 8904 Wait EventPairLow start 0x0
+02:20:48.002      thread 8916 Wait UserRequest start 0x0
+02:20:48.009      thread 8740 Wait EventPairLow start 0x0
+02:20:48.017      thread 8736 Wait EventPairLow start 0x0
+02:20:48.029    in use (installer's test): Reflux.exe True, jvm.dll False, libmpv-2.dll False
+02:20:48.157    cleanup: SUCCESS: The process with PID 8896 has been terminated.
+02:20:50.206    nothing left; installer's test: in use False
+02:20:50.206  === sc_close, round 1
+02:21:17.362  -- before
+02:21:17.394    pid 9056 ppid 8428 threads 5 ws 16 MB started 02:20:50.226 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:21:17.402      message 0xD02A0 class=Static visible=False title=[]
+02:21:17.412      thread 9060 Wait UserRequest start 0x0
+02:21:17.421      thread 8864 Wait EventPairLow start 0x0
+02:21:17.429      thread 5084 Wait EventPairLow start 0x0
+02:21:17.435      thread 1652 Wait EventPairLow start 0x0
+02:21:17.439      thread 9148 Wait UserRequest start 0x0
+02:21:17.449    pid 7900 ppid 9056 threads 52 ws 238 MB started 02:20:50.250 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd [C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe]
+02:21:17.457      top     0x90302 class=SunAwtFrame visible=True title=[Reflux]
+02:21:17.462      top     0x1402B8 class=SunAwtToolkit visible=False title=[theAwtToolkitWindow]
+02:21:17.471      top     0x502BC class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:21:17.477      top     0x802FA class=IME visible=False title=[Default IME]
+02:21:17.485      message 0xD029C class=SystemUserAdapterWindowClass visible=False title=[]
+02:21:17.485      message 0xB02B2 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:21:17.485      message 0xD02FE class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:21:17.565    in use (installer's test): Reflux.exe True, jvm.dll True, libmpv-2.dll True
+02:21:17.577    WM_SYSCOMMAND SC_CLOSE to the window (Alt+F4, the title bar's X): True
+02:21:19.093  -- 1.5 s after the action
+02:21:19.120    in use (installer's test): Reflux.exe False, jvm.dll False, libmpv-2.dll False
+02:21:19.141    application 7900: ended 0.75 s after the action, exit code 0
+02:21:19.148    launcher 9056: ended 0.77 s after the action, exit code 0
+02:21:19.181    nothing left; installer's test: in use False
+02:21:19.192  === done
+launcher now: 491520 bytes; cfg head: [Application] / app.classpath=$APPDIR\app-4e87d85ff402ea61957ca7ca0cdb5.jar

@@ -1,0 +1,28 @@
+02:55:20.679  === sc_close, with a film playing (the guest's own library)
+02:55:21.920    started pid 9176; waiting for the go
+02:56:08.413  -- before
+02:56:08.839    pid 4816 ppid 8980 threads 75 ws 486 MB started 02:54:34.686 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:56:08.887      top     0x50304 class=SunAwtDialog visible=True title=[]
+02:56:08.904      top     0x601E4 class=SunAwtFrame visible=True title=[Reflux] | child mpv: [Night Drive (2024) - mpv]
+02:56:08.912      top     0xB018A class=SunAwtToolkit visible=False title=[theAwtToolkitWindow]
+02:56:08.921      top     0x14032E class=IME visible=False title=[Default IME]
+02:56:08.928      top     0x70298 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:56:08.934      top     0x700A2 class=IME visible=False title=[Default IME]
+02:56:08.943      message 0xD0340 class=OleMainThreadWndClass visible=False title=[OLEChannelWnd]
+02:56:08.950      message 0x210302 class=SystemUserAdapterWindowClass visible=False title=[]
+02:56:08.958      message 0x701F8 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:56:08.966      message 0x701E2 class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:56:09.163    in use (installer's test): Reflux.exe True, jvm.dll True, libmpv-2.dll True
+02:56:09.411    libmpv-2.dll loaded in Reflux: False
+02:56:09.511    SC_CLOSE to the window: 
+02:56:09.587    application 9176: ended -47.63 s after the action, exit code 0
+02:56:09.599    launcher 9176: ended -47.63 s after the action, exit code 0
+02:56:09.627  !! still listed after cleanup: 4816
+02:56:09.675    log: 2026-12-06T10:52:30.781232900Z  Hardware decoding (1674 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+02:56:09.686    log: 2026-12-06T10:52:45.453565900Z  A playback changed what is known of the audio output: 2 channels at least
+02:56:09.695    log: 2026-12-06T10:54:40.040517800Z  Display for playback: 1024x768, HDR not supported
+02:56:09.702    log: 2026-12-06T10:54:40.175088Z  Reflux 0.9.0-beta.3 (2cbd626, modified) started
+02:56:09.702    log: 2026-12-06T10:54:45.448695100Z  Hardware decoding (1768 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+02:56:09.702    log: 2026-12-06T10:55:42.381544300Z  A playback changed what is known of the audio output: 2 channels at least
+02:56:09.758    reopening Reflux, to see what it kept
+02:56:09.781  === done
