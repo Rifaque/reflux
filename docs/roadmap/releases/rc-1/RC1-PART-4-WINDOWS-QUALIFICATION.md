@@ -51,6 +51,13 @@ On the clean VM, from its snapshot "clean, before Reflux" (Part 2 made it; resto
 
 Then the same on the development machine's installed copy only if the developer agrees to replacing it (it is their everyday Reflux).
 
+**From Part 2's run (2026-12-06; results in [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-close-out-windows-2026-12-06)).** 3.1 (silent), 3.2, 3.9, 3.10 (silent) and 3.11 passed; 3.3 to 3.7 partly; 3.8 and 3.12 not run. What to know before the run:
+
+- The VM runs with **3D acceleration off**: with it on, Windows setup hung on a black screen. Its snapshot "clean, before Reflux" was taken powered off.
+- VirtualBox's guest control cannot sign in to this guest. The checks are scripts on a shared folder (Q:) started by typed keystrokes (`VBoxManage controlvm … keyboardputstring`), with the screen captured by `screenshotpng`; the scripts are in [rc-1-part-2-windows-vm/scripts](../../../verification/rc-1-part-2-windows-vm/scripts).
+- Close Reflux as a person does (Alt+F4, or a close to the application process only, as `close.ps1` does), never `taskkill /im Reflux.exe`: that leaves the launcher behind (B-026) and every later install step then refuses.
+- 3.7 and 3.8 need two installers of **different version codes**: Part 2's Beta 3 and RC 1 builds both carry 0.9.33, so Setup treated the second as the same version again. Use RC 1's version once the developer has changed it.
+
 ## 4. Steam (P3)
 
 The integration registers the Reflux that is running (its own launcher path) in the Steam library, so use an **isolated copy**: the Windows zip from the same release run, unpacked into its own folder, never the everyday installation. Steam must be closed while Reflux changes its library (Reflux says so otherwise).

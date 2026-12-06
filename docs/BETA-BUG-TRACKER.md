@@ -64,7 +64,8 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Observed once in hosted CI, not reproduced | [B-148](#b-148): `TypingWalkTest.aPinByEachInput`, a wrong PIN not refused within 30 s (hosted Windows, one run); 10 of 10 local runs pass |
 | Observed once in hosted CI, not reproduced | [B-149](#b-149): `PageMotionTest.aPosterGoesWithTheViewerOnASlowMachine`, focus not back on the card after B (hosted Windows, one run); 5 of 5 local runs pass |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
-| Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
+| Reproduced in RC 1 Part 2 (VM), open | [B-026](#b-026): after `taskkill /im Reflux.exe` (a close to both processes) the launcher stays without its application and blocks the installer and uninstaller; a close from the window ends both. Cause not established |
+| Not Reproduced after a bounded investigation | [B-015](#b-015), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
 | Deferred | [B-056](#b-056), [F-003](#f-003) |
 | Planned for later versions, or features | [B-027](#b-027), [B-038](#b-038), [B-040](#b-040) (V1.1); [F-004](#f-004) (in progress by design); [F-005](#f-005) (a research candidate) |
@@ -1158,7 +1159,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Investigation (lifecycle) · **Priority:** Medium, provisional · **Platforms:** W
 - **Components:** `desktop:app` (`Main`, `exitApplication`, the packaged launcher); `playback:mpv` (release); `ui` (`finishPlayback`)
-- **Phase:** 1, step 4 · **Status:** Not Reproduced · **Last updated:** 2026-11-19
+- **Phase:** 1, step 4 · **Status:** Investigating (reproduced 2026-12-06, VM; cause not established) · **Last updated:** 2026-12-06
 - **Related:** B-041 (shutdown is one of its measurements)
 
 **Original description.** Reported by a tester on their PC. Reflux appeared to remain in Task Manager under Background Processes after closing, with two entries around 22 MB each. The owner could not reproduce this. *Expected:* Reflux should fully exit after closing unless an intentional, user-visible background activity is in progress. *Investigate:* window shutdown, coroutines, native media player processes, background workers, JVM processes, child processes, disposal, tray/background modes, and lifecycle cleanup. Do not label this explained or resolved without evidence; record attempts and actual observations.
@@ -1183,6 +1184,9 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 - **Evidence:** VERIFICATION.md, "Phase 1", B-026 (with the tester procedure: `Get-CimInstance Win32_Process | ? ExecutablePath -like '*Reflux*' | select ProcessId,ParentProcessId,ThreadCount,CreationDate,CommandLine`, plus a support report, and whether something was playing).
 - **Closing during playback (Phase 1 closeout, 2026-11-19):** the packaged app (`createDistributable` of `556887b`), a scratch library with one local film, five rounds: started, the film played (Tab, Enter; screenshot of each round with the clock running; `libmpv-2.dll` loaded in the application process), then WM_CLOSE to the window as the title bar's X sends. Before closing: the launcher (5 threads, 8 MB) and the application (160–168 threads, 595–646 MB). Every round: both processes gone 738–816 ms after the close, launcher exit code 0, nothing left. Still not reproduced; the report is still not explained.
 - **Outstanding work:** a hung engine (the 5 s release patience); the tester's process listing if it recurs (procedure in VERIFICATION.md); an attempt on a second Windows machine.
+- **Reproduced (RC 1 Part 2, 2026-12-06; VM `Reflux-QA-Windows-11`, a clean Windows 11 Home 10.0.26300; the installer built from `e4f6cb1`):** with a film paused in the mini-player, `taskkill /im Reflux.exe` (no `/f`) sent its close to both processes, the launcher included. The application (270 MB) ended within 15 s; the **launcher (PID 9024, four threads, 12 MB) stayed, without a child, for the more than six minutes it was watched**, until it was ended with `/f`. While it stayed, the silent uninstaller refused (exit 1) and the installer refused (exit 7, "Reflux is open"), since the launcher holds `Reflux.exe`. Alt+F4 on the window, and a close sent to the application alone (`taskkill /pid` of the child), ended both processes each time (three times). Listings: `docs/verification/rc-1-part-2-windows-vm/logs/b026-first-pass/`.
+  - **What it suggests (not established):** the launcher does not end when its application ends if it has itself been asked to close. Windows sends such a close to every process of an application from Task Manager's "End task" on the group, from `taskkill` and from some uninstall and update tools, which would leave one launcher per such close: the tester's "two entries of about 22 MB" could be two of them. The earlier rounds that closed the launcher (this entry's first measurement, "not counted") are the same path.
+  - **Not done:** the launcher's source path (jpackage's) not traced; End task from Task Manager not tried; no fix. Status set to Investigating; whether it is a V1.0 blocker is the developer's decision.
 
 <a id="b-027"></a>
 ### B-027: Separate Jellyfin libraries and aggregate views

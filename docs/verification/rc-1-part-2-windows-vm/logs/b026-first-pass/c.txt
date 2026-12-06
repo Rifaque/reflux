@@ -1,0 +1,139 @@
+=== C: close Reflux, uninstall silently 
+SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 9024.
+SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 7320.
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Reflux.exe                    9024 Console                    1     12,592 K
+--- state Sun 12/06/2026  0:28:36.25 
+app: C:\Users\tester\AppData\Local\Programs\Reflux present 
+app
+install-manifest.txt
+LICENSE.txt
+NOTICE.txt
+Reflux.exe
+runtime
+third-party
+unins000.dat
+unins000.exe
+data: present  
+C:\Users\tester\AppData\Local\Reflux\artwork
+C:\Users\tester\AppData\Local\Reflux\device-id
+C:\Users\tester\AppData\Local\Reflux\downloads
+C:\Users\tester\AppData\Local\Reflux\instance
+C:\Users\tester\AppData\Local\Reflux\instance.lock
+C:\Users\tester\AppData\Local\Reflux\library.db
+C:\Users\tester\AppData\Local\Reflux\reflux.log
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayName    REG_SZ    Reflux
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayVersion    REG_SZ    0.9.0-beta.3
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Publisher    REG_SZ    RSX Develops
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Inno Setup: App Path    REG_SZ    C:\Users\tester\AppData\Local\Programs\Reflux
+
+C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+File Not Found
+File Not Found
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Reflux.exe                    9024 Console                    1     12,592 K
+uninstall exit 1 
+--- state Sun 12/06/2026  0:28:44.22 
+app: C:\Users\tester\AppData\Local\Programs\Reflux present 
+app
+install-manifest.txt
+LICENSE.txt
+NOTICE.txt
+Reflux.exe
+runtime
+third-party
+unins000.dat
+unins000.exe
+data: present  
+C:\Users\tester\AppData\Local\Reflux\artwork
+C:\Users\tester\AppData\Local\Reflux\device-id
+C:\Users\tester\AppData\Local\Reflux\downloads
+C:\Users\tester\AppData\Local\Reflux\instance
+C:\Users\tester\AppData\Local\Reflux\instance.lock
+C:\Users\tester\AppData\Local\Reflux\library.db
+C:\Users\tester\AppData\Local\Reflux\reflux.log
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayName    REG_SZ    Reflux
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayVersion    REG_SZ    0.9.0-beta.3
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Publisher    REG_SZ    RSX Develops
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Inno Setup: App Path    REG_SZ    C:\Users\tester\AppData\Local\Programs\Reflux
+
+C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+File Not Found
+File Not Found
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Reflux.exe                    9024 Console                    1     12,592 K
+=== D: reinstall, the kept library 
+reinstall exit 7 
+--- state Sun 12/06/2026  0:29:30.19 
+app: C:\Users\tester\AppData\Local\Programs\Reflux present 
+app
+install-manifest.txt
+LICENSE.txt
+NOTICE.txt
+Reflux.exe
+runtime
+third-party
+unins000.dat
+unins000.exe
+data: present  
+C:\Users\tester\AppData\Local\Reflux\artwork
+C:\Users\tester\AppData\Local\Reflux\device-id
+C:\Users\tester\AppData\Local\Reflux\downloads
+C:\Users\tester\AppData\Local\Reflux\instance
+C:\Users\tester\AppData\Local\Reflux\instance.lock
+C:\Users\tester\AppData\Local\Reflux\library.db
+C:\Users\tester\AppData\Local\Reflux\reflux.log
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayName    REG_SZ    Reflux
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    DisplayVersion    REG_SZ    0.9.0-beta.3
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Publisher    REG_SZ    RSX Develops
+
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1
+    Inno Setup: App Path    REG_SZ    C:\Users\tester\AppData\Local\Programs\Reflux
+
+C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+File Not Found
+File Not Found
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Reflux.exe                    9024 Console                    1     12,580 K
+Reflux.exe                    8612 Console                    1      7,896 K
+Reflux.exe                    3576 Console                    1    251,760 K
+=== C and D done 
