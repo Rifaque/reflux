@@ -22,7 +22,8 @@ Paste the output of `tools/qa/linux-inventory.sh` (read it first), then summaris
 | Laptop model (make and model only) | |
 | Distribution, kernel | |
 | Session, desktop, compositor | |
-| CPU, memory | |
+| CPU, architecture, memory (total / available) | |
+| Free storage (/, /opt, home); Secure Boot | |
 | GPU 1 (driver, version, render node, drives which display) | |
 | GPU 2 | |
 | OpenGL renderer (GLX / EGL) | |
@@ -154,6 +155,16 @@ Acceptance procedure IDs (E1, R1–R6, P1–P9, D1–D4, A1–A3) with results, 
 | B-139 | | | |
 | B-089 and the CI intermittents | | | |
 | B-147 | | | |
+| B2-008 (`SQLITE_BUSY`) | | | |
+| B-150, B-152 (window size) | | | |
+
+## 8a. Controllers (plan, section 10)
+
+| Pad (model, mode, USB / Bluetooth) | Name and vendor:product (kernel) | Glyphs | A/B/X/Y, Start, View | Sticks, triggers, D-pad | Keyboard, PIN | Player | Reconnect | Rumble | Issue |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | | |
+
+Simulated (`GamepadTest`) and Android results are not entered here.
 
 ## 9. Automated checks on the laptop
 

@@ -9,6 +9,7 @@
 # libx265, libsvtav1 (or libaom-av1), libopus and the E-AC-3 encoder. A file whose encoder is missing is reported and skipped.
 # The files' hashes depend on the ffmpeg build: record them (SHA256SUMS is written) beside the results.
 set -eu
+case "${1:-}" in -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0;; esac
 
 out=${1:?usage: make-sync-media.sh OUTPUT_DIR [--short]}
 short=${2:-}
