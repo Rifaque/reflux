@@ -29,7 +29,9 @@ for (const [page, s] of Object.entries(html)) {
 // Hosts not asked from CI, each by the owner's decision, with the reason (B-098). Only these exact hosts; every other external
 // link is checked as above. gnu.org: GitHub-hosted runners cannot connect to it (ETIMEDOUT on every attempt, on fresh runners
 // too, 2026-11-25) while it answers 200 from the owner's machine; the site serves the GPL's full text itself at /license.
-const NOT_ASKED = new Map([['gnu.org', 'unreachable from GitHub-hosted runners (B-098)'], ['www.gnu.org', 'unreachable from GitHub-hosted runners (B-098)']])
+// trakt.tv (decided 2026-12-06): it answers 403 to automated requests, from GitHub-hosted runners and from the development
+// machine alike, while the pages are up for a person in a browser; the Legal page names it as the metadata service.
+const NOT_ASKED = new Map([['gnu.org', 'unreachable from GitHub-hosted runners (B-098)'], ['www.gnu.org', 'unreachable from GitHub-hosted runners (B-098)'], ['trakt.tv', 'refuses automated requests (403), 2026-12-06']])
 let notAsked = 0
 if (!process.argv.includes('--offline')) {
   const asked = [...external].filter((link) => {
