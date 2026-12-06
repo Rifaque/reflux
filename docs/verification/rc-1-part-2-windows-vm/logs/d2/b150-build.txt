@@ -1,0 +1,17 @@
+03:52:39.832  === B-150 build: setup A1632C209D4C47209A660C3888F55F01AE3E47BF000AB2815EB44E5A5E48804F
+03:52:58.757    installed: exit 0
+03:52:58.764  === the lifecycle check on its archive
+03:53:14.663    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-da00d6ee\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+03:53:34.938    SUCCESS: Sent termination signal to the process with PID 1300.
+03:53:35.666    taskkill /pid, round 1: ended within 0.90 s of being asked, exit code 0
+03:53:47.697    SUCCESS: Sent termination signal to the process with PID 9244.
+03:53:48.498    taskkill /pid, round 2: ended within 0.89 s of being asked, exit code 0
+03:54:01.966    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 1200.
+03:54:02.821    taskkill /im, round 1: ended within 0.87 s of being asked, exit code 0
+03:54:17.222    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 8804.
+03:54:18.045    taskkill /im, round 2: ended within 0.83 s of being asked, exit code 0
+03:54:32.114    the window, round 1: ended within 0.80 s of being asked, exit code 0
+03:54:44.340    the window, round 2: ended within 0.76 s of being asked, exit code 0
+03:54:45.424    One Reflux process, ended each time it was asked to close (3 ways, 2 rounds each).
+03:54:45.461    exit 0
+03:54:45.465  === done
