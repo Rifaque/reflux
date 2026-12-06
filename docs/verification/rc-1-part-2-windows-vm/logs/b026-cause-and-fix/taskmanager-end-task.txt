@@ -1,0 +1,16 @@
+02:58:03.522  === Task Manager, End task on Reflux (1332)
+02:58:03.573  -- before
+02:58:03.647    pid 1332 ppid 2060 threads 51 ws 354 MB started 02:57:03.524 path C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe cmd ["C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe" ]
+02:58:03.677      top     0x1002B0 class=SunAwtFrame visible=True title=[Reflux]
+02:58:03.686      top     0x190018 class=SunAwtToolkit visible=False title=[theAwtToolkitWindow]
+02:58:03.693      top     0x1902F8 class=MSCTFIME UI visible=False title=[MSCTFIME UI]
+02:58:03.702      top     0xD0214 class=IME visible=False title=[Default IME]
+02:58:03.715      message 0x1501EA class=SystemUserAdapterWindowClass visible=False title=[]
+02:58:03.721      message 0x1302F6 class=CicMarshalWndClass visible=False title=[CicMarshalWnd]
+02:58:03.728      message 0xB021E class=OleMainThreadWndClass visible=False title=[OleMainThreadWndName]
+02:58:03.880    in use (installer's test): Reflux.exe True, jvm.dll True, libmpv-2.dll True
+02:58:14.782    Reflux 1332 ended at 02:58:14.739, exit code 1
+02:58:15.824    left: 0; installer's test: in use False
+02:58:15.847    log: 2026-12-06T10:57:08.946076600Z  Reflux 0.9.0-beta.3 (2cbd626, modified) started
+02:58:15.857    log: 2026-12-06T10:57:13.129923200Z  Hardware decoding (846 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+02:58:15.865  === done
