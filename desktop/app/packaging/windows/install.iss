@@ -284,7 +284,7 @@ begin
   Result := True;
   while RefluxIsOpen(ExpandConstant('{app}')) do begin
     Log('Reflux is open');
-    if UninstallSilent or (MsgBox('Reflux is open. Close it, then choose Retry.', mbInformation, MB_RETRYCANCEL) <> IDRETRY) then begin
+    if UninstallSilent or (MsgBox('Reflux is open. Close it, then try again.', mbInformation, MB_RETRYCANCEL) <> IDRETRY) then begin
       Result := False;
       exit;
     end;
