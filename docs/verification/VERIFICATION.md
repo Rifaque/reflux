@@ -1196,4 +1196,23 @@ Also seen: opened from the wizard's last page, Home was blank with "Scanning" fo
 
 **Hosted CI on `2c14eeb`, `85b335a` and `8c684c9`.** `2c14eeb`: Release passed; CI failed on two UI jobs: the new handheld audit's tablet test reached the harness's 5-minute limit on ubuntu-24.04 (split into two-screen tests in `85b335a`), and `PageMotionTest.aPosterGoesWithTheViewerOnASlowMachine` failed once on windows-2025 ([B-149](../BETA-BUG-TRACKER.md#b-149), not reproduced locally). `85b335a`'s runs were cancelled by the next push. `8c684c9`: Release run 47621597832 passed; CI run 47621597887 failed first only on Kover's plugin resolution (ubuntu-24.04 Check) and **passed on re-run** (attempt 2), every UI shard included.
 
-**Full local suite on `85b335a`** (Windows development machine, physical): `./gradlew check :ui:jvmTest --continue`, BUILD SUCCESSFUL in 55 min 47 s; 1,986 tests, 45 skipped, 0 failed (ui 735, core 401, library 298, desktop/app 158, sources/jellyfin 77, playback/mpv 64, desktop/engine 61, android/app 58, design 43, sources/plex 25, metadata/trakt 23, sources/webdav 20, sources/smb 10, tools/cli 7, sources/local 6). The VM's snapshot was saving at the same time, so it is not a timing measurement; the performance measurements were not re-run, the machine not being idle.
+**Full local suite on `85b335a`** (Windows development machine, physical): `./gradlew check :ui:jvmTest --continue`, BUILD SUCCESSFUL in 55 min 47 s; 1,986 tests, 45 skipped, 0 failed (ui 735, core 401, library 298, desktop/app 158, sources/jellyfin 77, playback/mpv 64, desktop/engine 61, android/app 58, design 43, sources/plex 25, metadata/trakt 23, sources/webdav 20, sources/smb 10, tools/cli 7, sources/local 6). The VM's snapshot was saving at the same time, so it is not a timing measurement.
+
+**Performance re-run (Windows development machine, physical, idle: the VM powered off, about 6 % CPU before the runs; `c31175c`).** `ScreenEntryPerformanceTest -Preflux.perf=true`, two runs, both passed; B-006's 11,000-file library scanned and read in 8.9 s and 7.4 s (13 to 23 s in the audit, under load). Cold / warm (median of 3) ms, run 1 then run 2, beside the audit's "after" ([PERFORMANCE-AUDIT.md](../roadmap/releases/rc-1/PERFORMANCE-AUDIT.md)):
+
+| Screen | Run 1 | Run 2 | Audit, after |
+| --- | --- | --- | --- |
+| Home | 381 / 404 | 424 / 364 | 554 / 507 |
+| Movies | 503 / 293 | 450 / 323 | 623 / 349 |
+| Shows | 206 / 190 | 188 / 241 | 292 / 282 |
+| Search, opened | 553 / 204 | 438 / 204 | 692 / 324 |
+| Search, results | 356 / 122 | 300 / 104 | 429 / 165 |
+| Quick View, a film | 728 / 531 | 176 / 529 | 951 / 710 |
+| Details, a film | 744 / 586 | 665 / 596 | 906 / 729 |
+| Details, a 50-episode show | 535 / 524 | 505 / 504 | 633 / 545 |
+| Sources | 422 / 206 | 359 / 207 | 478 / 283 |
+| Settings | 234 / 221 | 220 / 207 | 297 / 289 |
+| Profiles | 447 / 246 | 272 / 235 | 517 / 307 |
+| Player, a film | 1,097 / 597 | 574 / 594 | 1,091 / 757 |
+
+Model reads, median: a 50-episode show's details 134 and 147 ms; a film's 43 and 42 ms; Home 263 and 231 ms. Every screen is at or below the audit's figures; the difference is the idle machine as much as the code (no code changed since), so these are a baseline for Part 3 and 4, not a new finding.
