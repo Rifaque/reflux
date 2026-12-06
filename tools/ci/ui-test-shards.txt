@@ -13,9 +13,10 @@ skip dev.reflux.ui.WebsiteShowcaseTest/theWebsitesProductImages           # on r
 skip dev.reflux.ui.state.QuickViewTimingTest/measure                      # on request
 skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on request (-Preflux.perf=true)
 
-# 393 s, and QuickViewFocusTest (2026-12-01)
+# 393 s, and QuickViewFocusTest (2026-12-01); the handheld controller audit, about 230 s (2026-12-06)
 1 dev.reflux.ui.AdaptiveKeyboardTest
 1 dev.reflux.ui.DetailActionsLayoutTest
+1 dev.reflux.ui.HandheldControllerAuditTest
 1 dev.reflux.ui.HandheldLayoutTest
 1 dev.reflux.ui.HomeEntryMatrixTest
 1 dev.reflux.ui.QuickViewFocusTest
