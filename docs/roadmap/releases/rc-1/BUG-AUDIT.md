@@ -1,6 +1,6 @@
 # RC 1 bug audit
 
-Every issue recorded for Reflux, read against the tracker, the code and the tests on `rc-1` (2026-12-05; B-146 added 2026-12-06). **The [tracker](../../../BETA-BUG-TRACKER.md) stays the source of truth for each issue's detail**; this matrix is its classification at one point in time, generated from the tracker's entries and checked by hand, and it never renumbers or deletes an ID. Earlier reconciliations: [RC 1 Part 1](../../../BETA-BUG-TRACKER.md#rc-1-part-1-reconciliation-2026-12-04).
+Every issue recorded for Reflux, read against the tracker, the code and the tests on `rc-1` (2026-12-05; B-146 and B-147 added 2026-12-06). **The [tracker](../../../BETA-BUG-TRACKER.md) stays the source of truth for each issue's detail**; this matrix is its classification at one point in time, generated from the tracker's entries and checked by hand, and it never renumbers or deletes an ID. Earlier reconciliations: [RC 1 Part 1](../../../BETA-BUG-TRACKER.md#rc-1-part-1-reconciliation-2026-12-04).
 
 ## Classes
 
@@ -17,13 +17,13 @@ Every issue recorded for Reflux, read against the tracker, the code and the test
 
 | Class | B-, F- and B2- IDs |
 | --- | --- |
-| Fixed and verified | 121 |
+| Fixed and verified | 122 |
 | Fixed, insufficiently verified | 27 |
 | Open | 6 |
 | Not reproducible | 9 |
 | Accepted / deferred | 13 |
 | Duplicate | 1 |
-| **All** | **177** |
+| **All** | **178** |
 
 The 11 CACHY IDs and the 12 A IDs are not counted again: every CACHY ID is a B- or F- ID (below), and the A IDs are the Beta 3 final audit's findings, all closed or assessed ([the tracker](../../../BETA-BUG-TRACKER.md#a-01-to-a-12)).
 
@@ -201,6 +201,7 @@ Columns: the issue; where it came from; its class; the cause as recorded; the fi
 | [B-144](../../../BETA-BUG-TRACKER.md#b-144) | Focus rings cut off, crossing their neighbours, or with focus under the phone's top row | Interface (focus) | Fixed and verified | Spacing and clipping below the ring's reach (`FocusRingReach`, 6 dp; 5 dp drawn) where focus is shown, and on the phone and the television … | `36024ea` | `CollisionAuditDevicesTest`, `CollisionAuditTest` | — | Fixed (automated, rendered; Windows 11, JVM harness). | None |
 | [B-145](../../../BETA-BUG-TRACKER.md#b-145) | Settings' rows cut their words short at the largest text size | Accessibility | Fixed and verified | The rows Settings and Sources are built from (`SwitchRow`, `Option`) held their name to one line and their description to two at every text … | `ad9539e` | `AccessibilityTest` | — | Fixed (automated, rendered; Windows 11, JVM harness). | None |
 | [B-146](../../../BETA-BUG-TRACKER.md#b-146) | A mouse's press near the phone's bar moved the button away before the release | Input | Fixed and verified | A pointer's press focuses the control it presses, and the page's scrolling then brings the focused control clear of the floating chrome … | `6015e17` | `EpisodeVersionsUiTest` | — | Fixed (automated; Windows 11, JVM harness). | None |
+| [B-147](../../../BETA-BUG-TRACKER.md#b-147) | On a phone held in hand, Details' four actions no longer fitted one line on Linux | Layout (regression from B-144) | Fixed and verified | B-144 widened the gap between Details' icons from 6 to 8 dp everywhere but a television, for the focus ring at 150 %. | `a00cb0c` | `DetailActionsLayoutTest` | — | Fixed (automated; Windows 11 and hosted ubuntu-24.04, JVM harness). | None |
 
 ## Personal issues (B2-001 to B2-019)
 
