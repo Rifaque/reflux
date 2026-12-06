@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-149** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-150** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work and B-149 in Part 2's close-out, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
 
 | Disposition | IDs |
 | --- | --- |
@@ -62,6 +62,7 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Fixed after RC 1 Part 2, Phase Two | [B-138](#b-138) (automated; hosted CI), [B-140](#b-140) (automated); [B-141](#b-141), [B-143](#b-143) (automated, measured: a long show's page, Home), [B-142](#b-142) (automated, reader fixtures; an 8BitDo on Linux, physical pending), [B-144](#b-144), [B-145](#b-145) (automated, rendered), [B-146](#b-146) (automated), [B-147](#b-147) (automated; hosted CI) |
 | Open from RC 1 Part 2, Phase Two | [B-139](#b-139): playback slowing and the sound running ahead, a tester's report; not reproduced (Windows physical, Ubuntu QA VM) |
 | Observed once in hosted CI, not reproduced | [B-148](#b-148): `TypingWalkTest.aPinByEachInput`, a wrong PIN not refused within 30 s (hosted Windows, one run); 10 of 10 local runs pass |
+| Observed once in hosted CI, not reproduced | [B-149](#b-149): `PageMotionTest.aPosterGoesWithTheViewerOnASlowMachine`, focus not back on the card after B (hosted Windows, one run); 5 of 5 local runs pass |
 | Carried, open, with a named destination | [B-006](#b-006), [B-022](#b-022) (measurement, V1.0's performance check); [B-094](#b-094) (Fire TV; V1.0 criterion 7's device run) |
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-026](#b-026), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
@@ -3895,6 +3896,13 @@ A second Right always worked. Every slower route tried (by Left or Y, after Quic
 - **Category:** Test reliability (cause not established) · **Priority:** Low · **Platforms:** seen on the hosted windows-2025 runner, JVM harness
 - **How found:** hosted CI run 47590404990 on `8ddf857` (a documentation commit; the same code passed every job in run 47585355132 on `9d1e0e4`), UI shard 3 on windows-2025: `TypingWalkTest.aPinByEachInput` failed at line 194, "Timed out waiting for refused" (`ComposeTimeoutException`, 30,000 ms): by controller, after a mouse took over and gave the pad back, "2589" was chosen and Start pressed, and the gate's attempt count never reached 1. 173 tests in the shard, 1 failed.
 - **Investigation:** the test alone, `--rerun-tasks`, 10 runs on the Windows 11 development machine (physical): **10 of 10 pass**. Not reproduced. Whether a key went unchosen, Start was not taken, or the check of the PIN did not finish in time is not known: the failure gives only the timed-out condition. No product or test change; the test is not loosened.
+- **Status:** Not reproduced (one hosted occurrence); watched in later runs.
+
+### B-149: Once in hosted CI, focus was not back on the card after a poster's page was left
+
+- **Category:** Test reliability (cause not established) · **Priority:** Low · **Platforms:** seen on the hosted windows-2025 runner, JVM harness
+- **How found:** hosted CI run 47616508514 on `2c14eeb` (documentation, a new test class and a shard assignment; no product code changed since run 47597930825 passed), UI shard 3 on windows-2025: `PageMotionTest.aPosterGoesWithTheViewerOnASlowMachine` failed at line 312, "back on the card it was opened from": after B from a film's page, 600 ms of the test clock later, the focused node was not the Heat card. The poster's own motion checks before it passed. 185 tests in the shard, 1 failed.
+- **Investigation:** this case paces its frames with the wall clock (`Thread.sleep`, a slow machine's frames) while the focus check after B runs on the test clock, the mix B-044 describes; a loaded runner is a plausible difference, not a proven one. `PageMotionTest` alone, `--rerun`, 5 runs on the Windows 11 development machine (physical): **5 of 5 pass**. No product or test change; the test is not loosened.
 - **Status:** Not reproduced (one hosted occurrence); watched in later runs.
 
 ## Beta 3 backlog (from Phase 3's closure, 2026-11-20)
