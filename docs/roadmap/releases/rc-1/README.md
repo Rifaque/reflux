@@ -1,6 +1,6 @@
 # RC 1 (`0.9.0-rc.1`): the release candidate
 
-**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 in progress: its Phase One (sections A, B and C) done on 2026-12-04 ([its result](PHASE-ONE-RESULT.md)), its Phase Two partly done on 2026-12-05 ([its result](PHASE-TWO-RESULT.md), with the completion pass in its section K): D, F's walk on devices, the Android controller audits, the `.deb`'s physical check and the playback report B-139 outstanding. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 in progress: its Phase One (sections A, B and C) done on 2026-12-04 ([its result](PHASE-ONE-RESULT.md)), its Phase Two partly done on 2026-12-05 ([its result](PHASE-TWO-RESULT.md), with the completion pass in its section K): D (its clean-VM run under way), F's walk on devices, P3 in a real Steam client and the physical controller checks outstanding; the Android controller audits simulated (2026-12-06). The `.deb`'s physical check and B-139 move to [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md); [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md) returns to Windows. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`, moved here with `git mv`; its earlier text is in Git history). Restructured 2026-12-04 into **two parts**, by the developer's decision ([DECISIONS.md, 2026-12-04](../../../decisions/DECISIONS.md#2026-12-04--rc-1-in-two-parts-v14-and-v15-themes-and-the-roadmap-under-docsroadmap)).
 
@@ -8,18 +8,21 @@ First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`,
 
 RC 1 turns Beta 3 into a candidate for [V1.0](../V1.0.md). It establishes what genuinely blocks 1.0, refines the experience that already exists so it holds up on every form factor, gives Ubuntu a proper installer, and proves the result through the existing release chain. It adds no capability planned for V1.1 or later.
 
-## Two parts
+## Four parts, then release preparation
 
-RC 1 is **one release candidate with two workstreams**, not two versions. Both feed the same `0.9.0-rc.1` build.
+RC 1 is **one release candidate with four parts**, not four versions. All feed the same `0.9.0-rc.1` build. Parts 3 and 4 were added by the developer on 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 | Part | Purpose | Plan |
 | --- | --- | --- |
 | **Part 1: bug and finding consolidation** | Reconcile every recorded bug, finding, audit and earlier fix against the current code; produce a reconciled ledger, an evidence-based disposition for each entry, and the list of what genuinely blocks V1.0 | [PART-1.md](PART-1.md) |
 | **Part 2: UX, Linux installer and quality of life** | Settings and profile structure, player menus and episode browsing, the search keyboard's placement, the Windows installer audit, the Ubuntu `.deb`, a full UI walk on every form factor, and automated UI coverage | [PART-2.md](PART-2.md) |
+| **Part 3: physical Linux qualification** | The `.deb`, GPU, drivers and hardware decoding, playback and audio (B-139), desktop integration, performance and every historical Linux issue, on the developer's Ubuntu laptop | [RC1-PART-3-LINUX-QUALIFICATION.md](RC1-PART-3-LINUX-QUALIFICATION.md) |
+| **Part 4: back to Windows** | Synchronise, the full suite, the installer in the clean VM, Steam, controllers, and Windows regression of Part 3's changes | [RC1-PART-4-WINDOWS-QUALIFICATION.md](RC1-PART-4-WINDOWS-QUALIFICATION.md) |
+| **Release preparation** | Version, tag, release notes, stores: only after Part 4, when the developer decides | [RELEASE.md](../../../release/RELEASE.md) |
 
 **Order.** Part 1 first: its blocker list may change Part 2's priorities, and Part 2's walkthrough files new findings into the same ledger. Part 1's scope will be supplemented by smaller bugs the developer reports when it begins; they are not known yet and are not listed here.
 
-**No Part 3 is planned.** RC 1 has two confirmed parts. It is extended only by an explicit decision of the developer, recorded in DECISIONS.md and here.
+**Order after Part 2:** Part 3 on the Ubuntu laptop, then Part 4 on Windows, then release preparation. Further parts only by an explicit decision of the developer, recorded in DECISIONS.md and here.
 
 ## Scope lifecycle and the fix-only freeze
 
