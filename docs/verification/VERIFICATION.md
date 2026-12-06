@@ -1261,3 +1261,7 @@ Every result here is from **`Reflux-QA-Windows-11`** (VirtualBox, Windows 11 Hom
 | A physical Windows machine | **Not run.** The development machine is in use and its installed Reflux is not to be touched; Part 4 | — |
 
 **The full local suite** on `7c9faad` (Windows 11 development machine, physical): `./gradlew check :ui:jvmTest --continue --rerun-tasks -Preflux.android=true`, BUILD SUCCESSFUL in 49 min 45 s, 1,986 tests, 45 skipped, **0 failed**; B-149's `PageMotionTest.aPosterGoesWithTheViewerOnASlowMachine` among those that passed. `WindowSizeTest` (B-150) on the working tree: 3 of 3; with the old bound, 1 fails.
+
+**Hosted runs.** On `7c9faad`: Release run 47641415923 passed ("Reflux closes as one process", 6 of 6, on the hosted windows-2025 runner); CI run 47641415930 failed on attempt 1 only in "UI tests, every one once", which could not resolve the Kover plugin from the plugin repository, and passed on attempt 2 (failed jobs re-run). On `7bbde51` (B-150's fix and this record): Release run 47648213740 passed; CI run 47648213747 failed on attempt 1 only in the dependency audit, the same plugin resolution, and **passed on attempt 2** (failed jobs re-run): every job, both UI matrices included.
+
+**Devices (2026-12-06).** `adb devices` listed only the Fire TV Stick 4K Plus, asleep with its display off; the Nothing Phone (2a) and the Xiaomi Pad 7 were not attached. F's walk on devices and I1/I2 with a physical controller are left for the developer to make possible (the devices attached, the television on); nothing was run on the Fire TV.
