@@ -90,18 +90,31 @@ internal object Input {
 }
 
 /**
- * Turns a controller's stick and hat into directional presses: one press when a direction is pushed, none
- * while it is held, another after it was let go. Android reports them as positions, not as buttons.
+ * Turns a controller's stick and hat into directional presses: one press when a direction is pushed, and, as on the
+ * desktop and as a held D-pad does, more while it is held (after [REPEAT_DELAY_MS], every [REPEAT_INTERVAL_MS]). Android
+ * reports them as positions, not as buttons. A stick engages past [STICK_ENGAGE] and lets go below [STICK_RELEASE], so a
+ * stick resting near the line does not press again and again (B-153).
  */
 internal class StickDirections {
     private var horizontal = 0
     private var vertical = 0
+    private var held: GamepadButton? = null
+    private var repeatAt = 0L
 
-    /** The directions newly pushed by [event], which must be a joystick motion. */
-    fun presses(event: MotionEvent): List<GamepadButton> {
-        val x = direction(event.getAxisValue(MotionEvent.AXIS_HAT_X), event.getAxisValue(MotionEvent.AXIS_X))
-        val y = direction(event.getAxisValue(MotionEvent.AXIS_HAT_Y), event.getAxisValue(MotionEvent.AXIS_Y))
-        return changes(x, y)
+    /** The directions newly pushed by [event], which must be a joystick motion, at [nowMs] (uptime). */
+    fun presses(event: MotionEvent, nowMs: Long): List<GamepadButton> = update(
+        event.getAxisValue(MotionEvent.AXIS_HAT_X), event.getAxisValue(MotionEvent.AXIS_X),
+        event.getAxisValue(MotionEvent.AXIS_HAT_Y), event.getAxisValue(MotionEvent.AXIS_Y), nowMs,
+    )
+
+    internal fun update(hatX: Float, stickX: Float, hatY: Float, stickY: Float, nowMs: Long): List<GamepadButton> {
+        val pressed = changes(direction(hatX, stickX, horizontal), direction(hatY, stickY, vertical))
+        held = when {
+            pressed.isNotEmpty() -> pressed.last().also { repeatAt = nowMs + REPEAT_DELAY_MS }
+            held == button(horizontal, vertical, held) -> held
+            else -> button(horizontal, vertical, null)?.also { repeatAt = nowMs + REPEAT_DELAY_MS }
+        }
+        return pressed
     }
 
     internal fun changes(x: Int, y: Int): List<GamepadButton> = buildList {
@@ -115,13 +128,44 @@ internal class StickDirections {
         }
     }
 
-    private fun direction(hat: Float, stick: Float): Int = when {
+    /** When the held direction next repeats (uptime), or null when nothing is held. */
+    val nextRepeatAt: Long? get() = held?.let { repeatAt }
+
+    /** The held direction if its repeat is due at [nowMs]; the next is then scheduled. */
+    fun repeat(nowMs: Long): GamepadButton? {
+        val direction = held ?: return null
+        if (nowMs < repeatAt) return null
+        repeatAt = nowMs + REPEAT_INTERVAL_MS
+        return direction
+    }
+
+    /** Forgets what is held: the controller went away, or the window lost the input. */
+    fun reset() {
+        horizontal = 0
+        vertical = 0
+        held = null
+    }
+
+    /** The direction held on either axis, [preferred] when it still is. */
+    private fun button(x: Int, y: Int, preferred: GamepadButton?): GamepadButton? {
+        val onX = if (x < 0) GamepadButton.DPAD_LEFT else if (x > 0) GamepadButton.DPAD_RIGHT else null
+        val onY = if (y < 0) GamepadButton.DPAD_UP else if (y > 0) GamepadButton.DPAD_DOWN else null
+        return if (preferred != null && (preferred == onX || preferred == onY)) preferred else onY ?: onX
+    }
+
+    private fun direction(hat: Float, stick: Float, current: Int): Int = when {
         abs(hat) > 0.5f -> if (hat < 0) -1 else 1
-        abs(stick) > STICK_THRESHOLD -> if (stick < 0) -1 else 1
+        abs(stick) > STICK_ENGAGE -> if (stick < 0) -1 else 1
+        // Held: it lets go only below the lower line, and only in the direction it was pushed.
+        current != 0 && stick * current > STICK_RELEASE -> current
         else -> 0
     }
 
-    private companion object {
-        const val STICK_THRESHOLD = 0.6f
+    internal companion object {
+        /** The desktop's values (`Gamepads`): engage at 60%, let go below 35%; repeat after 420 ms, then every 110 ms. */
+        const val STICK_ENGAGE = 0.6f
+        const val STICK_RELEASE = 0.35f
+        const val REPEAT_DELAY_MS = 420L
+        const val REPEAT_INTERVAL_MS = 110L
     }
 }

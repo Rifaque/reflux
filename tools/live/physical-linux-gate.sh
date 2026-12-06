@@ -11,6 +11,7 @@
 # synthetic audio device is not evidence, and this refuses them rather than skipping. Nothing here prints a credential:
 # it is searched for, and only the number of matches is shown.
 set -uo pipefail
+case "${1:-}" in -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0;; esac
 cd "$(dirname "$0")/../.."
 out="${1:-$HOME/reflux-physical-gate-$(date +%Y%m%d-%H%M%S)}"
 
