@@ -1,0 +1,15 @@
+
+C:\Windows\System32>call Q:\common.cmd 
+
+C:\Windows\System32>set L=Q:\logs 
+
+C:\Windows\System32>set APP=C:\Users\tester\AppData\Local\Programs\Reflux 
+
+C:\Windows\System32>set DATA=C:\Users\tester\AppData\Local\Reflux 
+
+C:\Windows\System32>set KEY=HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4f0d1d0e-5d2b-4c7e-9a52-7f3b6c1e8a21}_is1 
+
+C:\Windows\System32>set SM=C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs 
+The syntax of the command is incorrect.
+
+C:\Windows\System32>echo --- state Sun 12/06/2026  3:05:11.12 >> 

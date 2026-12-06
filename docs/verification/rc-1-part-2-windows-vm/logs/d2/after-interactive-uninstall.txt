@@ -1,0 +1,19 @@
+--- state Sun 12/06/2026  3:40:09.07 
+app: absent 
+data: present  
+C:\Users\tester\AppData\Local\Reflux\artwork
+C:\Users\tester\AppData\Local\Reflux\device-id
+C:\Users\tester\AppData\Local\Reflux\downloads
+C:\Users\tester\AppData\Local\Reflux\instance
+C:\Users\tester\AppData\Local\Reflux\instance.lock
+C:\Users\tester\AppData\Local\Reflux\library.db
+C:\Users\tester\AppData\Local\Reflux\reflux.log
+C:\Users\tester\AppData\Local\Reflux\downloads\dc02db90e1af248e2.mp4
+ERROR: The system was unable to find the specified registry key or value.
+ERROR: The system was unable to find the specified registry key or value.
+ERROR: The system was unable to find the specified registry key or value.
+ERROR: The system was unable to find the specified registry key or value.
+File Not Found
+File Not Found
+File Not Found
+INFO: No tasks are running which match the specified criteria.
