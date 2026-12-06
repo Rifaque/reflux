@@ -1,0 +1,5 @@
+﻿08:06:29.257  === downgrade, silent: 579F6ABF9D5A094920F21EF099F5648C34E356A54DB742C7245021F9329BD61C over 1.0.61
+08:06:35.284    exit 7
+08:06:35.290    Reflux.exe after: 1.0.61, unchanged: True
+08:06:35.299    set-aside folder present: False
+08:06:35.303  === done

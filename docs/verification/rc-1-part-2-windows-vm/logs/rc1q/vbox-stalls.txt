@@ -1,0 +1,49 @@
+# VirtualBox's log of the VM session 2026-12-06 11:02 UTC onward: the virtualization mode, and every heartbeat flatline and clock catch-up it gave up on (elapsed time since the VM started, h:m:s).
+00:00:01.009226 HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+00:00:01.111814 NEM:  info: Found optional import WinHvPlatform.dll!WHvQueryGpaRangeDirtyBitmap.
+00:57:54.605643 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 6 seconds ago
+01:32:01.973215 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 4 seconds ago
+01:52:11.590809 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 5 seconds ago
+02:06:53.039962 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 6 seconds ago
+05:13:12.499387 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 55 seconds ago
+05:13:15.178885 TM: Giving up catch-up attempt at a 60 246 183 862 ns lag; new total: 62 431 777 261 ns
+05:13:36.796697 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 11 seconds ago
+05:13:43.674401 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 6 seconds ago
+05:14:42.952331 TM: Giving up catch-up attempt at a 76 829 071 264 ns lag; new total: 139 260 848 525 ns
+05:14:42.952369 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 42 seconds ago
+05:16:09.720267 TM: Giving up catch-up attempt at a 85 995 026 040 ns lag; new total: 225 255 874 565 ns
+05:16:09.720296 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 85 seconds ago
+05:19:40.262695 TM: Giving up catch-up attempt at a 210 417 429 671 ns lag; new total: 435 673 304 236 ns
+05:19:40.262723 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 210 seconds ago
+05:21:46.081313 TM: Giving up catch-up attempt at a 118 114 001 006 ns lag; new total: 553 787 305 242 ns
+05:21:46.081352 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 117 seconds ago
+05:21:51.656622 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 4 seconds ago
+05:25:40.263967 TM: Giving up catch-up attempt at a 233 064 280 758 ns lag; new total: 786 851 586 000 ns
+05:25:40.264001 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 228 seconds ago
+05:29:40.264872 TM: Giving up catch-up attempt at a 232 260 665 972 ns lag; new total: 1 019 112 251 972 ns
+05:29:40.264990 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 229 seconds ago
+05:30:34.904874 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 53 seconds ago
+05:34:40.265440 TM: Giving up catch-up attempt at a 294 047 115 220 ns lag; new total: 1 313 159 367 192 ns
+05:34:40.265486 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 239 seconds ago
+05:38:40.267817 TM: Giving up catch-up attempt at a 232 029 519 992 ns lag; new total: 1 545 188 887 184 ns
+05:38:40.267856 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 229 seconds ago
+05:40:06.461465 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 19 seconds ago
+05:40:23.838590 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 12 seconds ago
+05:40:29.296129 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 4 seconds ago
+05:40:35.937052 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 6 seconds ago
+05:44:42.577142 TM: Giving up catch-up attempt at a 291 059 792 225 ns lag; new total: 1 836 248 679 409 ns
+05:44:42.577174 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 238 seconds ago
+05:45:42.577249 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 54 seconds ago
+05:45:45.772841 TM: Giving up catch-up attempt at a 60 331 354 925 ns lag; new total: 1 896 580 034 334 ns
+05:49:42.579267 TM: Giving up catch-up attempt at a 220 687 996 664 ns lag; new total: 2 117 268 030 998 ns
+05:49:42.579304 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 210 seconds ago
+05:53:42.579644 TM: Giving up catch-up attempt at a 239 522 133 983 ns lag; new total: 2 356 790 164 981 ns
+05:53:42.579685 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 239 seconds ago
+06:02:25.001030 TM: Giving up catch-up attempt at a 521 858 710 534 ns lag; new total: 2 878 648 875 515 ns
+06:02:25.001106 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 520 seconds ago
+06:04:27.165441 TM: Giving up catch-up attempt at a 114 029 792 506 ns lag; new total: 2 992 678 668 021 ns
+06:04:27.165473 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 111 seconds ago
+06:07:42.659500 TM: Giving up catch-up attempt at a 195 170 878 659 ns lag; new total: 3 187 849 546 680 ns
+06:07:42.659526 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 194 seconds ago
+06:11:42.660146 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 58 seconds ago
+06:11:53.048341 TM: Giving up catch-up attempt at a 60 938 622 401 ns lag; new total: 3 428 788 198 018 ns

@@ -1,0 +1,15 @@
+﻿08:14:27.847  === reinstall: C9AB316E7198699BA049F0336C14EC692FE0817E06E27D3B824B3FC09234103D
+08:15:33.932    exit 0; Reflux.exe 1.0.61
+08:15:34.685  === the lifecycle check (B-026) on FFF155D972C3048311D8BB5D536C80E760E857673EEAB3DCF5A45073BE2DCB68
+08:16:00.892    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-8455df11\reflux-1.0.0-rc.1-windows-x64\Reflux.exe (1.0.61)
+08:16:40.284    SUCCESS: Sent termination signal to the process with PID 7424.
+08:22:26.710    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 6716.
+08:22:32.494    taskkill /im, round 1: ended within 5.61 s of being asked, exit code 0
+08:31:34.455    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 4360.
+08:42:03.357    the window, round 2: ended within 0.98 s of being asked, exit code 0
+08:42:05.783    FAILED taskkill /pid, round 1: Reflux was still running 30 s after it was asked to close
+08:42:05.786    FAILED taskkill /pid, round 2: Reflux showed no window within 120 s
+08:42:05.793    FAILED taskkill /im, round 2: Reflux was still running 30 s after it was asked to close
+08:42:05.796    FAILED the window, round 1: Reflux showed no window within 120 s
+08:42:05.852    exit 1
+08:42:05.852  === done

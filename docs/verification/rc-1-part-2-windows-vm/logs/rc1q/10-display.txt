@@ -1,0 +1,5 @@
+﻿09:41:35.081  === display timeout before: AC 300 s, DC 180 s
+09:41:35.225  === A: the lifecycle check, display kept on
+09:41:52.569    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-644ae806\reflux-1.0.0-rc.1-windows-x64\Reflux.exe (1.0.61)
+09:44:43.130    SUCCESS: Sent termination signal to the process with PID 5172.
+09:44:43.806    taskkill /pid, round 1: ended within 1.27 s of being asked, exit code 0
