@@ -1,6 +1,6 @@
 # RC 1 Part 2, Phase Two: result
 
-**Verdict: Partially complete.** Sections E, J, K, L and O, H1 and I5, P1 and R are implemented and pass their automated tests; B-138, the regression K brought, is fixed; M's blank page (B-140) is fixed, its redesign not done. The playback report added to the phase (B-139) was investigated and not reproduced; it stays open. E is verified in the Ubuntu QA VM; its physical laptop check is outstanding. The completion pass the same day ([section K](#k-rc-1-completion-pass-2026-12-05)) did M2, N, P2, P3, Q, H2 to H4, I3, the application-wide coverage map and a performance audit, and fixed what they found (B-141 to B-145). Still not done: F's walk (D is done in a clean Windows 11 VM, 2026-12-06 to 07, its version-dependent checks with a local qualification build included), I1 and I2 on a device (simulated 2026-12-06), E's physical check; B-139 stays open, and B-026 was reproduced in the VM. The version is unchanged (`0.9.0-beta.3`); no tag, build for distribution or release was made. [PART-2.md](PART-2.md) is the plan; [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) is the phase before.
+**Part 2 is complete (2026-12-07; [section M](#m-part-2-complete-2026-12-07)).** The phase's verdict of 2026-12-05 follows, kept as written: **Partially complete.** Sections E, J, K, L and O, H1 and I5, P1 and R are implemented and pass their automated tests; B-138, the regression K brought, is fixed; M's blank page (B-140) is fixed, its redesign not done. The playback report added to the phase (B-139) was investigated and not reproduced; it stays open. E is verified in the Ubuntu QA VM; its physical laptop check is outstanding. The completion pass the same day ([section K](#k-rc-1-completion-pass-2026-12-05)) did M2, N, P2, P3, Q, H2 to H4, I3, the application-wide coverage map and a performance audit, and fixed what they found (B-141 to B-145). Still not done: F's walk (D is done in a clean Windows 11 VM, 2026-12-06 to 07, its version-dependent checks with a local qualification build included), I1 and I2 on a device (simulated 2026-12-06), E's physical check; B-139 stays open, and B-026 was reproduced in the VM. The version is unchanged (`0.9.0-beta.3`); no tag, build for distribution or release was made. [PART-2.md](PART-2.md) is the plan; [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) is the phase before.
 
 ## A. Commits
 
@@ -107,7 +107,7 @@ No emulator, VM or container result here is a physical result.
 - **F and the walkthrough 5.1 to 5.10:** walked on 2026-12-07 on the Pad 7 and the Phone (2a) (physical, controller input injected), the television on the `Reflux_TV` emulator; what remains is [section L](#l-part-2-qualification-2026-12-07).
 - **The controller after a touch on Android ([B-155](../../../BETA-BUG-TRACKER.md#b-155), 2026-12-07):** found in the developer's walk on the Pad 7 with a GameSir G7 Pro; fixed; on the Pad 7 (physical, injected input) the whole on-device suite passes (106 tests, 23 skipped), including a fresh-installation walk by controller, and the television walks pass on the `Reflux_TV` emulator ([VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-the-controller-on-android-after-a-touch-b-155-2026-12-07)). A hand on the controller after the fix is still the developer's.
 - **I1, I2:** the Android controller audits. Simulated 2026-12-06: `HandheldControllerAuditTest` (a phone and a tablet, every main screen, reach, visibility and the way back) passes; with a physical controller on the phone and tablet, rotation and the system's overlays still to check ([VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-close-out-windows-2026-12-06)).
-- **Q's open decisions:** the keyboard stays bottom-docked; OD-4, B2-013 and B2-014 remain open.
+- **Q's decisions:** resolved 2026-12-07: the keyboard stays docked (C1); OD-4, B2-013 and B2-014 resolved ([section M](#m-part-2-complete-2026-12-07)).
 
 ## H. Limitations
 
@@ -172,19 +172,39 @@ Evidence: [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-th
 | 5.2 | Adding media: the server form, the folder picker (the system's; Reflux's own on a television) and back | Pass (injected) | Pass (injected) | Pass | Pass; choosing a real folder in the system's picker is a person's |
 | 5.3 | Browsing: Home, Movies, Shows, Search, Details, Quick View | Pass | Pass | Pass | Pass |
 | 5.4 | Playback before, during and after; mini-player; picture-in-picture | Pass | Pass | Pass | Pass |
-| 5.5 | Controller and focus: D-pad, stick, A, B, X, Y, LB/RB, LT, a held stick | Pass (injected) | Pass (injected; B-155's follow-up and B-156 found and fixed) | Pass (injected) | **Partial**: a controller in hand (below) |
+| 5.5 | Controller and focus: D-pad, stick, A, B, X, Y, LB/RB, LT, a held stick | Pass (injected); Pass by hand, GameSir | Pass (injected; B-155's follow-up and B-156 found and fixed); Pass by hand, GameSir | Pass (injected); Pass by hand, GameSir | Pass |
 | 5.6 | Settings, profiles, the PIN pad | Pass | Pass | Pass | Pass |
 | 5.7 | Rotation and the keyboard | Pass | Pass | n/a (no rotation); the Reflux keyboard Pass | Pass |
 | 5.8 | Permissions and their denial | n/a | n/a | Pass on the Fire TV: denied, then allowed | Pass |
 | 5.9 | Deep links: Watch Next | n/a | n/a | Pass on `Reflux_TV`'s TV provider; the Fire TV keeps no programs in it (by design) | Pass |
 | 5.10 | Offline, errors, start-up time | Pass | Pass; cold start 1.4 to 2.0 s (debug build) | Pass | Pass; a live server's errors need a server (a procedure in VERIFICATION.md) |
 
-**Part 2's issues.** B-026, B-150, B-151: fixed and verified in the Windows VM (B-026's physical check is Part 4's). B-152: open, low. B-153: fixed; the feel of a held stick in hand outstanding. B-154: fixed, verified in the Windows VM. B-155 and B-156: fixed, verified on the Pad 7, the Phone (2a) and the Fire TV with injected input, and on emulators. Intermittents seen once and recorded: `TelevisionOnDeviceTest.aFolderChosenByItsPath…` and `PhaseOneWalkOnDeviceTest.theLibrarysSignNeverCoversALabelOrAField` on the phone, `afterATouchAControllerPlaysAFilmAndComesBackToIt` on the tablet emulator. B-149: watched; not seen again in hosted CI on `a9c1f66`, `3112a87`.
+**Part 2's issues.** B-026, B-150, B-151: fixed and verified in the Windows VM (B-026's physical check is Part 4's). B-152: open, low. B-153: verified, physical (the developer's check); closed. B-154: fixed, verified in the Windows VM. B-155 and B-156: verified on the Pad 7, the Phone (2a) and the Fire TV with injected input and by the developer's hand, and on emulators; closed. Intermittents seen once and recorded: `TelevisionOnDeviceTest.aFolderChosenByItsPath…` and `PhaseOneWalkOnDeviceTest.theLibrarysSignNeverCoversALabelOrAField` on the phone, `afterATouchAControllerPlaysAFilmAndComesBackToIt` on the tablet emulator. B-149: watched; not seen again in hosted CI on `a9c1f66`, `3112a87`.
 
-**Verdict.** Part 2 is **not complete**. Every software-side requirement and every walkthrough row has passed on physical devices (input injected) or emulators, except what needs the developer:
-1. **A controller in hand** (I1, I2; 5.5): the GameSir on the Pad 7 and on the Phone (2a), after B-153, B-155 and B-156: from a touch, the D-pad and stick reach Home's items, A opens and B comes back, Y on the tablet, a held stick repeats at a comfortable pace and stops when let go, nothing moves on its own. The same with a controller on the Fire TV.
-2. **Q's open decisions** (OD-4, B2-013, B2-014): the developer's.
+**Verdict.** See [section M](#m-part-2-complete-2026-12-07): the controller in hand and Q's decisions, the two items left here, were done by the developer on 2026-12-07.
 
 Not Part 2's: the physical Ubuntu laptop, B-139 and I3 (Part 3); physical Windows, Steam Input, Big Picture and the Steam Deck (Part 4).
 
 **Part 3** starts from [its plan](RC1-PART-3-LINUX-QUALIFICATION.md) and [results template](RC1-PART-3-RESULTS-TEMPLATE.md), unchanged by this work: the laptop's inventory, the `.deb` installed, upgraded, removed and purged, GPU and VA-API, the playback and audio matrix with `tools/qa/make-sync-media.sh`, performance, B-139, and I3 with the 8BitDo. What was run before in WSL2, containers and the Ubuntu QA VM is software-side evidence only; none of it stands for the laptop.
+
+## M. Part 2 complete (2026-12-07)
+
+**Verdict: RC 1 Part 2 is complete**, on `3c4a875` (code and tests; later commits are documentation), on 2026-12-07.
+
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| A, B, C (settings and profiles, player menus and episodes, the keyboard) | Done; C1 decided (docked), C2's B2-013 and B2-014 resolved by the developer | [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md); [decision](../../../decisions/DECISIONS.md#2026-12-07--rc-1-part-2-complete-od-4-b2-013-and-b2-014-resolved) |
+| D, the Windows installer | Done in the clean Windows 11 VM, its version-dependent checks too; B-154 fixed and verified there | [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-d-the-version-dependent-installer-checks-2026-12-06-to-07) |
+| E, the Ubuntu `.deb` | Built, tested, verified in the Ubuntu QA VM; the physical laptop is Part 3's by the 2026-12-06 decision | Sections E and K |
+| F and the walkthrough 5.1 to 5.10 | Pass on every row, physical Pad 7, Phone (2a) and Fire TV, and emulators | [Section L](#l-part-2-qualification-2026-12-07) |
+| G, the coverage map and tests | Done | Section K; [UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md) |
+| H to R (the Phase Two mandate) | Done as sections D to K record; I1 and I2 now physical by hand; I3 (8BitDo) and P3's Big Picture and Steam Deck are Parts 3 and 4's | Sections K, L; [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-the-developers-controller-check-and-the-closing-evidence-2026-12-07) |
+| Hosted CI and Release on `3c4a875` | CI 47810455042 success (attempt 2; attempt 1 an infrastructure failure fetching a Gradle plugin), Release 47810455055 success | [VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-the-developers-controller-check-and-the-closing-evidence-2026-12-07) |
+
+**Carried, not blocking Part 2:**
+- [B-152](../../../BETA-BUG-TRACKER.md#b-152): open, low (Windows above 100 %: a window dragged below the minimum; pages scroll). Physical Windows is Part 4's.
+- [B-149](../../../BETA-BUG-TRACKER.md#b-149): watched; not seen again in hosted CI on `a9c1f66`, `3112a87` or `3c4a875`.
+- `PhaseOneWalkOnDeviceTest.theLibrarysSignNeverCoversALabelOrAField`: intermittent on the Phone (2a); failed once in a full run, passed twice alone, a third run alone hung and was stopped. A test-timing question with no product symptom seen; watched, re-run and recorded when it recurs. Also once each: `TelevisionOnDeviceTest.aFolderChosenByItsPath…` (phone), `afterATouchAControllerPlaysAFilmAndComesBackToIt` (tablet emulator).
+- B-026's physical Windows check: Part 4's. [B-139](../../../BETA-BUG-TRACKER.md#b-139) and the physical `.deb`: Part 3's. No physical Linux qualification has happened yet.
+
+**The fix-only freeze** now applies ([README.md](README.md#scope-lifecycle-and-the-fix-only-freeze)). Next: [Part 3, physical Linux](RC1-PART-3-LINUX-QUALIFICATION.md), with its [first session's plan](RC1-PART-3-LINUX-QUALIFICATION.md#14-the-first-session-a-three-hour-plan). The version stays `0.9.0-beta.3`; no candidate is cut or published.

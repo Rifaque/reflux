@@ -1,6 +1,6 @@
 # RC 1, Part 3: physical Linux qualification
 
-**Status: planned, not started.** Added by the developer's decision of 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)). Part of [RC 1](README.md); follows [Part 2](PART-2.md), followed by [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md). Release preparation is separate and comes after Part 4.
+**Status: planned, not started; Part 2 closed on 2026-12-07, and the first session is planned in [section 14](#14-the-first-session-a-three-hour-plan).** Added by the developer's decision of 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)). Part of [RC 1](README.md); follows [Part 2](PART-2.md), followed by [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md). Release preparation is separate and comes after Part 4.
 
 **Where:** the developer's physical Ubuntu laptop. **What:** everything Linux that a VM, a container or hosted CI cannot establish: the `.deb` on real hardware, the GPU, its drivers and hardware decoding, the real sound path, a real compositor, physical input, and [B-139](../../../BETA-BUG-TRACKER.md#b-139). Results go in [VERIFICATION.md](../../../verification/VERIFICATION.md) (the environment named with each), findings in the [tracker](../../../BETA-BUG-TRACKER.md) with the next free ID; the filled-in [results template](RC1-PART-3-RESULTS-TEMPLATE.md) is the record of the run.
 
@@ -224,3 +224,33 @@ Then section 2 (A1 onward), then the full media (`tools/qa/make-sync-media.sh ~/
 - B-139: either evidence that settles it, or a recorded "not reproduced on physical Linux" with this hardware.
 - Every change made in Part 3 is listed for [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md)'s cross-platform regression.
 - Results and logs committed (logs without names or addresses), the tracker updated, `rc-1` pushed, hosted CI green.
+
+## 14. The first session: a three-hour plan
+
+Part 2 closed on 2026-12-07 ([its verdict](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07)). The first session is a focused qualification and debugging session of **three hours at most**. What does not fit is recorded as not run, with the reason; no acceptance criterion is weakened to fit.
+
+**Scope:** sections 1 to 10 only. Windows (Part 4: B-026's physical check, B-152, Steam Input, Big Picture, the Steam Deck) is out of scope.
+
+**Hardware and what to confirm before starting:**
+
+| Item | Needed for | State known on 2026-12-07 |
+| --- | --- | --- |
+| The Ubuntu 26.04 laptop, on mains power, sleep off | Everything | The developer's; confirm the release, GPUs and session in step 1 |
+| GameSir G7 Pro (USB, then Bluetooth if offered) | E9 | Available (used for Part 2's check) |
+| An 8BitDo pad | E9 for B-127 and B-142 | Confirm whether it is at hand; if not, E9's 8BitDo row is "not run: no pad" |
+| An external display, headphones or HDMI sound | B1's second display, D3 | Optional; record what exists |
+| The Jellyfin test server | A6, C15 | Optional for this session; its address stays out of the repository |
+| A checkout of `rc-1` at the Part 2 closing head or later | Building the `.deb`, section 9, `tools/qa/` | Push builds do not produce a `.deb` artifact; build it on the laptop (section 0) |
+
+**Reused, not repeated:** the `.deb`'s structure, lintian, install, upgrade, remove and purge in containers and the Ubuntu QA VM (Part 2, E; software-side only); the Linux unit and engine tests in hosted CI on `3c4a875`; B-139's investigation so far ([PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md)); the Android and Windows results of Part 2. None of these stands for the laptop. They only mean a laptop failure is compared with them before it is called new.
+
+**Acceptance for this session:** each check below meets its "Pass when" in sections 2 to 10. Section 13 is still Part 3's exit.
+
+| Time | Block | Checks, in priority order |
+| --- | --- | --- |
+| 0:00 to 0:15 | Environment | Pull `rc-1`; start `./gradlew :desktop:app:packageLinuxDeb -Preflux.android=false` (section 0). Run `tools/qa/linux-inventory.sh` in the desktop session (section 1): GPUs, driver, VA-API profiles, sound server. Run `make-sync-media.sh --short`, then start the full media in the background. Any missing prerequisite is recorded and decides what follows (for example, no VA-API driver means B2 is recorded as found). |
+| 0:15 to 1:30 | Install, render, play, controller | A1 to A5 and A12 (package, install, menu and icon, first launch with `linux-mpv-gl-integrated`). B1, B2 per codec on the short media; B3 if the laptop is hybrid (B-104). C1, 30 min windowed with `REFLUX_PLAYBACK_TIMING=1`, run while D1 and D2 are read. Then C5, C7 and C11 (B-139's sharpest cases). E9 with the GameSir, and the 8BitDo if present. E10 (lifecycle, B-101). Then A9, A10 and A11 (remove, purge, reinstall, data kept). A7 (upgrade) needs a second version: a test-only build with `-Preflux.version=` the developer names, never published; without one, A7 is "not run". |
+| 1:30 to 2:30 | Targeted debugging | Only for a mandatory check above that failed: reproduce it, find the likely cause, compare with Beta 3, apply the smallest safe fix with a test, and add a tracker entry (next free ID). B-139 evidence, if it appears, is kept whole (section 4). Unrelated findings are filed, not chased. |
+| 2:30 to 3:00 | Regression and records | Re-run the failed checks and the automated tests for anything changed. Fill the [results template](RC1-PART-3-RESULTS-TEMPLATE.md) and VERIFICATION.md (labelled "physical Linux"), update the tracker, then commit, push and watch hosted CI. |
+
+**Left for a second session, stated as not run rather than dropped:** C2 to C4, C6, C8 to C10, C12 to C16; D3 to D8; E1 to E8 and E11; F1 to F7; section 9's full `check` (about an hour on a laptop, and it loads the machine during playback measurements); G's rows not covered above. B-139 is settled only by evidence or a recorded non-reproduction on this hardware (section 13).
