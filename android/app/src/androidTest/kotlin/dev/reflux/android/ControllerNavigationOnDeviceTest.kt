@@ -163,15 +163,16 @@ class ControllerNavigationOnDeviceTest {
         dpad(hatY = 1f)
         val first = focused()
         assertNotNull(first, "the D-pad after a touch gave something focus (touch mode now ${inTouchMode()})")
-        dpad(hatX = 1f)
-        dpad(hatX = 1f)
+        val path = mutableListOf<String?>(first)
+        dpad(hatX = 1f); path += focused()
+        dpad(hatX = 1f); path += focused()
         val moved = focused()
-        assertNotNull(moved, "focus kept")
+        assertNotNull(moved, "focus kept: $path")
         // A chooses what has focus: from Home's cards or rows it goes somewhere.
         val before = app.navigator.current to app.quickView
-        var tries = 0
-        while (focused()?.contains("Pad Walk") != true && tries++ < 12) dpad(hatY = 1f)
-        assertTrue(focused()?.contains("Pad Walk") == true, "the D-pad reached the film; focus on ${focused()}")
+        val trail = mutableListOf(focused())
+        while (focused()?.contains("Pad Walk") != true && trail.size < 13) { dpad(hatY = 1f); trail += focused() }
+        assertTrue(focused()?.contains("Pad Walk") == true, "the D-pad reached the film; on the way: $trail")
         button(KeyEvent.KEYCODE_BUTTON_A)
         until("A to open the film", 5_000) { (app.navigator.current to app.quickView) != before }
         // B goes back.
@@ -221,17 +222,27 @@ class ControllerNavigationOnDeviceTest {
         org.junit.Assume.assumeFalse(television)
         start()
         touched()
-        // A with nothing focused shows where the viewer is: the navigation's current destination.
+        // A with no focus of the viewer's shows where they are, as a first direction does: the page's start. It chooses
+        // nothing, whatever Android focused by itself on leaving touch mode (on a phone, the top bar's Profile button).
         button(KeyEvent.KEYCODE_BUTTON_A)
         val shown = focused()
-        assertTrue(shown?.startsWith("Home") == true, "A after a touch focused the navigation's Home: $shown")
+        assertNotNull(shown, "A after a touch showed focus")
+        assertTrue(!shown.startsWith("Profile"), "not on what Android chose by itself: $shown")
         assertEquals(Destination.Home, app.navigator.current, "and chose nothing")
-        // Y (F-P2): into the page, and back to the navigation.
+        kotlin.test.assertNull(app.quickView, "nothing opened")
+        // Y (F-P2) goes between a sidebar or rail and the page. A phone's bar has no such move: Y leaves focus where it is.
+        if (context.resources.configuration.smallestScreenWidthDp < 600) {
+            button(KeyEvent.KEYCODE_BUTTON_Y)
+            assertEquals(shown, focused(), "on a phone Y moved nothing")
+            assertEquals(Destination.Home, app.navigator.current)
+            return
+        }
+        // Into the navigation, and back to the page.
         button(KeyEvent.KEYCODE_BUTTON_Y)
         val inPage = focused()
-        assertTrue(inPage != null && inPage != shown, "Y went into the page: $inPage")
+        assertTrue(inPage != null && inPage != shown, "Y went between the page and the navigation: $shown, then $inPage")
         button(KeyEvent.KEYCODE_BUTTON_Y)
-        assertEquals(shown, focused(), "Y came back to the navigation")
+        assertEquals(shown, focused(), "Y came back")
     }
 
     /** B-153 on the device: a held stick moves once, then repeats at Reflux's pace, and stops when it is let go. */

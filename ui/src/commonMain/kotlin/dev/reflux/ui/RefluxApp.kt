@@ -519,7 +519,18 @@ fun RefluxApp(
             app.clearFocus = { focus.clearFocus() }
             // Nor is what is behind a panel pressed: the first press goes into the panel.
             app.panelWaits = { app.covered && app.profileGate == null && !entry.inPanel }
-            app.activateFocused = { entry.unchosen = false; if (app.panelWaits()) entry.enterPanel() else focused.activate() }
+            app.activateFocused = activate@{
+                // Focus Android placed by itself is no choice of the viewer's (B-155): A shows where they are, as a first
+                // direction would, the page's start or else the navigation's current destination, and chooses nothing.
+                // Where focus already is the page's start (Search's field, which takes it as the page opens), A is the
+                // viewer's choice of it, as before.
+                if (entry.unchosen) {
+                    entry.unchosen = false
+                    val was = focused.requester
+                    if (!app.covered && (entry.start() || rail.focusCurrent()) && focused.requester != was) return@activate true
+                }
+                if (app.panelWaits()) entry.enterPanel() else focused.activate()
+            }
             // F-P3: the focused card's Quick View; focus comes back to that card when it closes.
             app.focusedContext = {
                 val card = focused.requester
@@ -1060,7 +1071,13 @@ private fun BoxScope.CompactNavigation(app: AppState) {
     val navigator = app.navigator
     val entry = LocalFocusEntry.current
     val activity by app.activity.collectAsState()
-    Row(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(top = 12.dp).traversal(Traversal.BEFORE_PAGE), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.align(Alignment.TopStart).fillMaxWidth().padding(top = 12.dp).traversal(Traversal.BEFORE_PAGE)
+            // Above the page, gone into by Up; never sideways from the page below it (B-156).
+            .focusProperties { onEnter = { if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange() } }
+            .focusGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (navigator.stacked) IconButton(Icon.BACK, "Back", { navigator.back() }, size = 44.dp, glass = true)
         Spacer(Modifier.weight(1f))
         // The page's heading starts beside this row: the sign is the dot alone here, and on Search, whose field runs
@@ -1091,7 +1108,16 @@ private fun BoxScope.CompactNavigation(app: AppState) {
             val rings = LocalLayout.current.showsFocus
             Row(
                 Modifier.align(Alignment.CenterHorizontally).height(NavigationBarHeight).glass(MaterialRole.FLOATING, CircleShape).absorbsPointer()
-                    .onFocusChanged { entry?.chrome = SemanticAction.NAVIGATE_UP.takeIf { _ -> it.hasFocus } }.selectableGroup().padding(horizontal = 6.dp)
+                    .onFocusChanged { entry?.chrome = SemanticAction.NAVIGATE_UP.takeIf { _ -> it.hasFocus } }
+                    // The bar is below the page: it is gone into by Down. Left or Right at the end of a row in the page
+                    // (the hero's last button, a page's last column) stays where it is, rather than dropping into the bar
+                    // because one of its destinations lies further across (B-156).
+                    .focusProperties {
+                        onEnter = {
+                            if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange()
+                        }
+                    }.focusGroup()
+                    .selectableGroup().padding(horizontal = 6.dp)
                     // Where the viewer is: one lit pill, which travels to the destination they go to.
                     .selectionMark(track, navigator.highlighted.takeIf { it in PrimaryDestinations }),
                 horizontalArrangement = Arrangement.spacedBy(if (rings) 16.dp else 4.dp),
