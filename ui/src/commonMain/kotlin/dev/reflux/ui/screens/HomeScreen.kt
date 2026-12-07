@@ -570,11 +570,17 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
                 icon = Icon.FOLDER,
                 style = ButtonStyle.PRIMARY,
             )
-            // The fastest way in is a folder; a server or a share is one step aside, not in the way.
+            // The fastest way in is a folder; a server or a share is one step aside, not in the way. Back from either comes
+            // back to it for a controller, not to the navigation (B-155, the Pad 7's fresh installation).
             when {
-                sources.isEmpty() && app.platform.connections?.kinds?.isNotEmpty() == true ->
-                    Button("Connect a server or share", { app.navigator.open(Destination.AddSource) }, style = ButtonStyle.QUIET)
-                sources.isNotEmpty() -> Button("Media sources", { app.navigator.open(Destination.Sources) }, style = ButtonStyle.QUIET)
+                sources.isEmpty() && app.platform.connections?.kinds?.isNotEmpty() == true -> {
+                    val back = dev.reflux.ui.components.rememberFocusReturn("home/empty/connect")
+                    Button("Connect a server or share", { back.leaving(); app.navigator.open(Destination.AddSource) }, back.modifier, style = ButtonStyle.QUIET)
+                }
+                sources.isNotEmpty() -> {
+                    val back = dev.reflux.ui.components.rememberFocusReturn("home/empty/sources")
+                    Button("Media sources", { back.leaving(); app.navigator.open(Destination.Sources) }, back.modifier, style = ButtonStyle.QUIET)
+                }
             }
         }
     }

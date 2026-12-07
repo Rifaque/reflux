@@ -187,6 +187,12 @@ class MainActivity : ComponentActivity() {
         // Back is handled where the state says so, by handlers that are enabled only while Reflux has something to do with it
         // (see Shell): nothing is enabled at the root, so the system's own Back runs there, with its animation.
         setContent { Shell() }
+        // Outside touch mode Android gives the window's focus back to the first control it finds whenever the focused one
+        // goes (a page left, a button gone), and when a controller takes the window out of touch mode. Reflux is told, so
+        // that such focus counts as none and the page's own start, or the item to come back to, takes it (B-155).
+        window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
+            if (old == null && new != null && !new.isInTouchMode) app.onFocusPlacedByPlatform()
+        }
         keepWatchNextCurrent()
         // Launched from a Watch Next card: the first time only, not again when the activity is recreated.
         if (savedInstanceState == null) continueFromLauncher(intent)

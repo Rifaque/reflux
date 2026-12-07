@@ -77,6 +77,14 @@ class FocusEntry {
     internal var hasFocus by mutableStateOf(false)
 
     /**
+     * Whether what has focus was put there by the platform, not by the viewer or by Reflux (B-155). Android gives focus
+     * back to the first control it finds whenever the focused one goes (a page left, a button gone) and when a controller
+     * takes the window out of touch mode: the page's Back button, or the navigation. Such focus is treated as none: an item
+     * to come back to still takes it, and the next direction starts the page, as where the platform leaves nothing focused.
+     */
+    internal var unchosen = false
+
+    /**
      * Each page's starting control and the control to come back to, kept per page. While one page gives way to
      * another both are composed for a moment, and the leaving one can still offer: a list item that arrives late
      * (Home's featured title, once the library has been read) composes on the page being left. Kept in one slot,
@@ -295,7 +303,11 @@ fun rememberFocusReturn(key: String): FocusReturn {
         }
         // Only on the page being come back to: the same item on the page being left has just been activated. Not while
         // focus is on the navigation (a destination chosen there): it stays there until the viewer comes back in.
-        LaunchedEffect(Unit) { if (cameBackTo && showsFocus && entry!!.screen == screen && !entry.inChrome) runCatching { requester.requestFocus() } }
+        LaunchedEffect(Unit) {
+            if (cameBackTo && showsFocus && entry!!.screen == screen && (!entry.inChrome || entry.unchosen)) {
+                if (runCatching { requester.requestFocus() }.getOrDefault(false)) entry.unchosen = false
+            }
+        }
     }
     // The item with focus is also the one to come back to (B-008): leaving the page by the navigation, the bumpers, or a
     // shortcut, and not only by opening an item, finds it again on return, instead of the page's first control.

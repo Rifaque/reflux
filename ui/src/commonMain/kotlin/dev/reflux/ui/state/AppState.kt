@@ -1213,6 +1213,23 @@ class AppState(
     internal var activateFocused: (() -> Boolean)? = null
 
     /**
+     * Asks the toolkit for its keyboard input mode, the one in which focus is shown and moves. Installed by the root
+     * composable. On Android a touch leaves the window in touch mode, where nothing a finger presses can take focus, and
+     * only a directional key passing through the window takes it out; a controller's D-pad and sticks are positions, not
+     * keys, so without this a controller picked up after a touch moved nothing (B-155).
+     */
+    internal var keyboardInputMode: () -> Unit = {}
+
+    /** Installed by the root composable; the platform calls [focusPlacedByPlatform] when it, not the viewer, gave focus. */
+    internal var focusPlacedByPlatform: () -> Unit = {}
+
+    /**
+     * The platform gave focus to the first control it found, on its own (B-155): Android does whenever the focused control
+     * goes, outside touch mode. That focus is no choice of the viewer's; the next direction starts the page instead.
+     */
+    fun onFocusPlacedByPlatform() = focusPlacedByPlatform()
+
+    /**
      * The player is one context, everything with focus and lists another: browsing, and the player's menus. The Reflux
      * keyboard is a third, above both while it is open.
      */
@@ -1226,6 +1243,9 @@ class AppState(
     /** Reports raw input evidence (pointer travel, touches, controller use) from the shell or the UI. */
     fun onSignal(signal: InputSignal) {
         val next = modality.onSignal(signal)
+        // Every controller or remote signal, not only the one that changes the modality: a touch the tracker did not see
+        // (one Reflux does not report) can have put the window back in touch mode.
+        if (next.modality == InputModality.DIRECTIONAL) keyboardInputMode()
         if (next != input) {
             val pointerTookOver = next.modality == InputModality.POINTER && input.modality != InputModality.POINTER
             input = next
