@@ -1,0 +1,10 @@
+﻿01:22:52.254  === prep: rc.1 silent
+01:23:05.941    exit 0; installed: 1.0.61 43B90D52C2095358
+01:23:15.422  === run b154 interactively over: 1.0.61 43B90D52C2095358
+01:23:51.910    state: 1.0.61 43B90D52C2095358; setup running: False
+01:24:02.807  === run b154 interactively over: 1.0.61 43B90D52C2095358
+01:25:33.748    state: 0.9.33 029FD653DB7AB23B; setup running: False
+01:25:42.391  === prep: rc.1 silent
+01:25:58.977    exit 0; installed: 1.0.61 43B90D52C2095358
+01:26:06.340  === silent b154 over: 1.0.61 43B90D52C2095358
+01:26:12.002    exit 7; after: 1.0.61 43B90D52C2095358
