@@ -419,6 +419,32 @@ fun RefluxApp(
         val waitedFor = remember { arrayOfNulls<Any>(1) }
         // The page on screen as a whole, to go into where it has nothing it starts on.
         val pageAsItIs = remember { FocusRequester() }
+        val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
+        // The platform's focus is replaced, a frame later, by the page's own: the item to come back to, or its start, for
+        // input that shows focus. A page with nothing to start on yet keeps it until the viewer's first direction.
+        val placedByPlatform = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val showsFocusNow by androidx.compose.runtime.rememberUpdatedState(LocalLayout.current.showsFocus)
+        LaunchedEffect(placedByPlatform.intValue) {
+            if (placedByPlatform.intValue == 0) return@LaunchedEffect
+            androidx.compose.runtime.withFrameNanos { }
+            if (entry.unchosen && showsFocusNow && !app.covered && entry.start()) entry.unchosen = false
+        }
+        DisposableEffect(app, inputModes, entry) {
+            // Leaving touch mode, Android gives focus to whatever its own search finds first: no choice of the viewer's (B-155).
+            app.keyboardInputMode = {
+                if (inputModes.inputMode != androidx.compose.ui.input.InputMode.Keyboard &&
+                    inputModes.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard)
+                ) entry.unchosen = true
+            }
+            app.focusPlacedByPlatform = {
+                entry.unchosen = true
+                placedByPlatform.intValue++
+            }
+            onDispose {
+                app.keyboardInputMode = {}
+                app.focusPlacedByPlatform = {}
+            }
+        }
         DisposableEffect(app, focus, sideNavigation) {
             app.moveWaits = { waitingMove[0]?.isActive == true }
             app.moveFocus = moveFocus@{ action ->
@@ -444,6 +470,10 @@ fun RefluxApp(
                 // The page focus goes to is the one now chosen, even before it is composed (B-072): until the next frame
                 // the entry still named the page that was leaving, and its start was taken, and lost with it.
                 entry.screen = app.navigator.current
+                if (entry.unchosen) {
+                    entry.unchosen = false
+                    if (!app.covered && entry.start()) return@moveFocus true
+                }
                 // Nothing has focus and the page has nothing to start on yet (it is still being read: a large library
                 // takes a moment on its way back to Home). The toolkit's own search would land on the navigation beside
                 // it, which is what made Right from Home "sometimes not enter the content" (B-008). The press waits for
@@ -489,7 +519,7 @@ fun RefluxApp(
             app.clearFocus = { focus.clearFocus() }
             // Nor is what is behind a panel pressed: the first press goes into the panel.
             app.panelWaits = { app.covered && app.profileGate == null && !entry.inPanel }
-            app.activateFocused = { if (app.panelWaits()) entry.enterPanel() else focused.activate() }
+            app.activateFocused = { entry.unchosen = false; if (app.panelWaits()) entry.enterPanel() else focused.activate() }
             // F-P3: the focused card's Quick View; focus comes back to that card when it closes.
             app.focusedContext = {
                 val card = focused.requester
