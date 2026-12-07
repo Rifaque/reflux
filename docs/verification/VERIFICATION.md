@@ -1306,3 +1306,35 @@ The interactive downgrade warning's default button, "Install anyway", is filed a
 **After B-153's fix, on `0ebee43`.** The full local suite (Windows 11 development machine, physical): `./gradlew check :ui:jvmTest --continue --rerun-tasks -Preflux.android=true`, BUILD SUCCESSFUL in 45 min 30 s, 1,994 tests, 45 skipped, 0 failed. Documentation links: `tools/docs/check_links.py`, 1,945 relative links, 0 broken. Hosted: CI run 47693825634 and Release run 47693825635 passed on the first attempt.
 
 **Part 3's QA scripts** (WSL2 Ubuntu 24.04.4, **a VM, not the physical laptop**): `linux-inventory.sh`, `make-sync-media.sh` and `physical-linux-gate.sh` pass `sh -n`/`bash -n` and print their usage with `--help`; the inventory ran to the end (exit 0) and names no user or host; `make-sync-media.sh OUT --short` (ffmpeg 6.1.1) made all eight files of the matrix, 20 s each, and their `SHA256SUMS`, in 35 s.
+
+## RC 1 Part 2: the controller on Android after a touch, B-155 (2026-12-07)
+
+**The report.** The developer, Xiaomi Pad 7 (physical) with a GameSir G7 Pro, the debug build of `0ebee43`, a fresh installation: the D-pad and the stick did not navigate, A did nothing on Home, Y did not open the navigation, Settings could not be walked; LB/RB, LT, Search's keyboard and the player worked. Investigation, cause and fix: [B-155](../BETA-BUG-TRACKER.md#b-155) (and its effect on [B-153](../BETA-BUG-TRACKER.md#b-153)).
+
+**Environment.** Xiaomi Pad 7 (HyperOS, Android 16), **physical**, USB adb; the GameSir G7 Pro paired (its D-pad reads as `ABS_HAT0X/Y`, its buttons as keys: `getevent -p`, `dumpsys input`). Controller input in the tests is **injected** through the whole input pipeline (`UiAutomation.injectInputEvent`: joystick positions for the hat and stick, `SOURCE_GAMEPAD` keys for the buttons), not pressed by a hand. Google TV emulator `Reflux_TV` (Android 16, **emulator**) for televisions. The debug build's data on the Pad 7 was cleared (`pm clear`) for the fresh-installation walk; the store build was not touched.
+
+**The cause, measured** with `ControllerNavigationOnDeviceTest` (5 tests) against three builds installed in turn on the Pad 7:
+
+| Build | Result |
+| --- | --- |
+| `7ea83b3` (before B-153) | 2 of 5 pass: the left stick's two, through the directional keys the system made from motions Reflux left unhandled. The D-pad after a touch gives nothing focus, A and Y nothing, Settings not walked |
+| `0ebee43` (B-153) | 0 of 5 |
+| B-155's fix | 5 of 5 |
+
+**The fresh installation** (`FreshInstallControllerOnDeviceTest`, a cleared debug build, after a touch): the D-pad's first press lands on "Choose a folder", the next on "Connect a server or share"; A opens "Add media" and the D-pad moves there; B comes back to "Connect a server or share" (before the fix: to the navigation's Home, after "Add media" had started on its Back button, from which Down went to the navigation); A on "Choose a folder" opens the system's folder picker (`com.google.android.documentsui`) and Back returns to Reflux with focus on it; RB and LB change destination and back; the D-pad walks Settings; LT hides the hints and shows them again: **pass**.
+
+**Suites on the fix.**
+- Pad 7, the whole on-device suite (34 classes, `ControllerNavigationOnDeviceTest` and `FreshInstallControllerOnDeviceTest` added): **OK (106 tests)**, 23 skipped by assumption (television only, or a device or server not present), 1,089 s.
+- `Reflux_TV` (emulator), the walks and television classes (`GroupBWalk`, `PhaseOneWalk`, `PhaseTwoWalk`, `PhaseThreeWalk`, `Television`, `PlayerWalk`, `QuickViewTiming`, `Stick`, `ControllerNavigation`): **OK (33 tests)**, 13 skipped (handheld only). A first attempt over the whole suite ended when the emulator itself crashed (exit 139, SwiftShader) in `GroupBWalkOnDeviceTest` after 18 passes; its restart found the half-added source that crash left (`Invalid URI: test://walkb`, 24 setup failures); with the debug build's data cleared the run above passed. Both are the emulator's, not Reflux's.
+- Windows 11 development machine (physical): `./gradlew :ui:jvmTest :android:app:testDebugUnitTest --continue` on the fix (1 h 1 min): UI **736 tests, 0 failures, 3 skipped**; Android unit tests 63, 0 failures.
+- JVM: `ControllerInputModeTest` 1, `DirectionalInputTest` 10, `HandheldControllerAuditTest` 12, `FocusEntryTest` 3, `HomeFocusTest` 6: pass.
+
+**Not done.** A hand on the GameSir: the feel of the D-pad and of a held stick on the tablet after the fix, and a physical television, are the developer's to check (I1, I2).
+
+## RC 1 Part 2: B-154, the older-version warning's default (2026-12-07)
+
+**Change.** On the welcome page shown over a newer Reflux, Cancel is the default button and has focus; Next ("Install anyway") is the default everywhere else; silent installs unchanged ([B-154](../BETA-BUG-TRACKER.md#b-154)).
+
+**Checked.** Windows 11 development machine (physical): `WindowsInstallerScriptTest` 1, pass; `:desktop:app:packageWindowsInstaller` with the pinned Inno Setup 7.1.1 compiler built `reflux-0.9.0-beta.3-windows-x64-setup.exe` (95,879,612 bytes; a local build, not a release artifact).
+
+**Not checked.** The warning drawn and pressed in the Windows QA VM over the local `1.0.0-rc.1` build: not run, the host being under load. Until it is, B-154 is fixed in source only.
