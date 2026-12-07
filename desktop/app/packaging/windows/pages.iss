@@ -363,6 +363,11 @@ begin
   end;
   Background((CurPageID = wpWelcome) or (CurPageID = wpFinished));
   if (CurPageID = wpWelcome) or (CurPageID = wpSelectDir) or (CurPageID = OpenPage.ID) then WizardForm.NextButton.Visible := True;
+  // Over a newer Reflux, going on is the step that may leave the library unopenable: Enter cancels there, and Install
+  // anyway must be chosen (B-154). Everywhere else Enter goes on, as before.
+  WizardForm.NextButton.Default := not ((CurPageID = wpWelcome) and (Mode = MODE_OLDER));
+  WizardForm.CancelButton.Default := not WizardForm.NextButton.Default;
+  if (CurPageID = wpWelcome) and (Mode = MODE_OLDER) and not WizardSilent then WizardForm.ActiveControl := WizardForm.CancelButton;
   case CurPageID of
     wpWelcome:
       case Mode of
