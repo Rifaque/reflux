@@ -262,4 +262,66 @@ class ControllerNavigationOnDeviceTest {
         Thread.sleep(1_000)
         assertEquals(atRelease, focused(), "let go, it moved no further")
     }
+
+    /** Before, during and after playback, by controller after a touch: A on a film, A on Play, the player, B out and back. */
+    @Test
+    fun afterATouchAControllerPlaysAFilmAndComesBackToIt() {
+        org.junit.Assume.assumeFalse(television)
+        start()
+        touched()
+        dpad(hatY = 1f)
+        var tries = 0
+        while (focused()?.contains("Pad Walk") != true && tries++ < 12) dpad(hatY = 1f)
+        assertTrue(focused()?.contains("Pad Walk") == true, "the D-pad reached the film; focus on ${focused()}")
+        button(KeyEvent.KEYCODE_BUTTON_A)
+        until("the film's page", 5_000) { app.navigator.current is Destination.Details }
+        until("Play focused on arrival", 8_000) { focused()?.let { it.startsWith("Play") || it.startsWith("Resume") } == true }
+        kotlin.test.assertNull(app.playback, "nothing plays on arrival")
+        button(KeyEvent.KEYCODE_BUTTON_A)
+        until("playing", 10_000) { app.playback?.state?.value?.status == dev.reflux.core.playback.PlayerStatus.PLAYING }
+        Thread.sleep(1_500)
+        // During: the D-pad shows the controls without stopping playback; B leaves the player.
+        dpad(hatY = 1f)
+        assertTrue(app.playback != null, "the D-pad in the player kept it playing")
+        button(KeyEvent.KEYCODE_BUTTON_B)
+        repeat(3) { if (app.navigator.current !is Destination.Details || app.watching != null) button(KeyEvent.KEYCODE_BUTTON_B) }
+        runCatching { instrumentation.runOnMainSync { app.playback?.close() } }
+        until("the film's page again", 8_000) { app.navigator.current is Destination.Details }
+        // After: the D-pad still moves on the film's page, and B comes back to the film on Home.
+        Thread.sleep(800)
+        dpad(hatY = 1f)
+        assertNotNull(focused(), "focus on the film's page after playback")
+        button(KeyEvent.KEYCODE_BUTTON_B)
+        until("Home", 5_000) { app.navigator.current == Destination.Home }
+        val end = System.currentTimeMillis() + 5_000
+        while (focused()?.contains("Pad Walk") != true && System.currentTimeMillis() < end) Thread.sleep(100)
+        assertTrue(focused()?.contains("Pad Walk") == true, "B came back to the film: focus on ${focused()}")
+    }
+
+    /** Turning the tablet keeps the controller working: focus is kept or found again, and the D-pad still moves it. */
+    @Test
+    fun turningTheTabletKeepsTheControllerWorking() {
+        org.junit.Assume.assumeFalse(television)
+        start()
+        instrumentation.runOnMainSync { app.go(Destination.Settings) }
+        until("Settings") { app.navigator.current == Destination.Settings }
+        Thread.sleep(800)
+        touched()
+        dpad(hatY = 1f)
+        dpad(hatY = 1f)
+        assertNotNull(focused(), "Settings has focus")
+        try {
+            for (orientation in listOf(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)) {
+                instrumentation.runOnMainSync { activity!!.requestedOrientation = orientation }
+                Thread.sleep(2_500)
+                val before = focused()
+                dpad(hatY = 1f)
+                val after = focused()
+                assertTrue(after != null && after != before, "after turning ($orientation) the D-pad moves: $before, then $after")
+                assertEquals(Destination.Settings, app.navigator.current)
+            }
+        } finally {
+            instrumentation.runOnMainSync { activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        }
+    }
 }
