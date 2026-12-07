@@ -1376,3 +1376,24 @@ After the fixes, `Reflux_Phone` (`-gpu host`): `ControllerNavigationOnDeviceTest
 **JVM:** the focus and handheld classes (`CardFocus`, `ControllerFeel`, `ControllerInputMode`, `DetailsFocus`, `DirectionalInput`, `FocusEntry`, `FocusPatience`, `HandheldControllerAudit`, `HandheldLayout`, `HeroFocus`, `HomeFocus`, `Navigation`, `PanelFocus`, `QuickViewFocus`, `UtilityNavigation`) on the fixes: 93 tests, 0 failures (Windows 11 development machine).
 
 **Not done on the phone.** A controller in hand (none was paired). Permission denial does not apply to a phone (folders come through the system's picker; the storage question is a television's, checked on the Fire TV above), nor do deep links (Watch Next is a television's launcher).
+
+## RC 1 Part 2: the developer's controller check and the closing evidence (2026-12-07)
+
+**The developer's own check (physical, by hand; not automated evidence).** A GameSir G7 Pro, starting each time from a touch on the screen, on `3c4a875`'s debug build. No issue found on any device.
+
+| Device | Checked | Result |
+| --- | --- | --- |
+| Xiaomi Pad 7 (physical) | From a touch the controller takes focus; the D-pad and the left stick through Home's items; A opens, B comes back; Y between the sidebar and the page; a held stick repeats at a comfortable pace and stops when let go | Pass |
+| Nothing Phone (2a) (physical) | From a touch the controller takes focus; the D-pad and the left stick through Home's items, Left and Right at a row's end staying in the page (B-156); A opens, B comes back; a held stick repeats and stops when let go | Pass |
+| Fire TV Stick 4K Plus (physical) | The controller's focus after a touch where one applies; the D-pad and the left stick through Home's items; A opens, B comes back; a held stick repeats and stops when let go | Pass |
+
+Y between a sidebar and the page was checked on the tablet only (the phone has no side navigation; on the television it was not part of this check). With the injected-input results above, this closes [B-153](../BETA-BUG-TRACKER.md#b-153), [B-155](../BETA-BUG-TRACKER.md#b-155) and [B-156](../BETA-BUG-TRACKER.md#b-156) and I1 and I2. The keyboard and the PIN pad were checked by hand at the same time (B2-013, B2-014; [the decision](../decisions/DECISIONS.md#2026-12-07--rc-1-part-2-complete-od-4-b2-013-and-b2-014-resolved)).
+
+**Hosted runs on `3c4a875`** (the last commit that changes a build input; the commits after it change only documentation):
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| CI | 47810455042 | Success on attempt 2. Attempt 1: `Check (ubuntu-24.04)` failed after 15 s, Gradle unable to fetch the Kover 0.9.11 plugin (`Plugin [id: 'org.jetbrains.kotlinx.kover', version: '0.9.11'] was not found`); every other job resolved it. Infrastructure, not a regression; the failed job re-run passed |
+| Release | 47810455055 | Success (candidate build; promote, draft and verify skipped by design) |
+
+B-149 was not seen in either run.

@@ -1395,6 +1395,15 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-07 — RC 1 Part 2 complete; OD-4, B2-013 and B2-014 resolved
+
+**Decided by the developer (2026-12-07)**, after checking the keyboard, the PIN pad and a controller by hand on the Pad 7, the Phone (2a) and the Fire TV.
+
+- **OD-4 is resolved.** The keyboard and PIN pad are accepted as implemented under the 2026-11-30 decision in code (above, "The controller's keyboard"): an Xbox keyboard's order with its buttons on its keys, in Reflux's own look; Enter is the word on the key that was Done, and the PIN pad keeps Done. No reference picture was needed. **B2-013** (the Xbox-style keyboard) and **B2-014** (the compact PIN pad) are resolved: implemented and checked by hand.
+- **C1, the Search keyboard's placement: it stays docked at the foot**, as the Phase One comparison recommended ([PHASE-ONE-RESULT.md, section 5](../roadmap/releases/rc-1/PHASE-ONE-RESULT.md#5-c1-keyboard-placement)). The prototype under the field stays test-only.
+- **The controller after a touch (I1, I2; B-153, B-155, B-156)** is accepted on the developer's own check with the GameSir G7 Pro on all three devices ([VERIFICATION.md](../verification/VERIFICATION.md#rc-1-part-2-the-developers-controller-check-and-the-closing-evidence-2026-12-07)).
+- **RC 1 Part 2 is complete** on `3c4a875` and its record ([PHASE-TWO-RESULT.md, section M](../roadmap/releases/rc-1/PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07)). The fix-only freeze begins, as decided on 2026-12-04. Part 3 (physical Linux) is next; Part 4 (Windows) follows it.
+
 ## 2026-12-06 — RC 1 gains Part 3 (physical Linux) and Part 4 (back to Windows); trakt.tv out of the link check; diagnostics a future proposal
 
 **Decided by the developer (2026-12-06)**, in the RC 1 Part 2 final completion brief. This is the explicit decision RC 1's plan required before a part could be added ("No Part 3 is planned … extended only by an explicit decision").

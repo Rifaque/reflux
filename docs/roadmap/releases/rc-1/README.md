@@ -1,6 +1,6 @@
 # RC 1 (`0.9.0-rc.1`): the release candidate
 
-**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 in progress: its Phase One (sections A, B and C) done on 2026-12-04 ([its result](PHASE-ONE-RESULT.md)), its Phase Two partly done on 2026-12-05 ([its result](PHASE-TWO-RESULT.md), with the completion pass in its section K): D done in a clean Windows 11 VM on 2026-12-06 but for a higher-version update, the downgrade refusal and the version collision, which need a version the developer chooses ([VERIFICATION.md](../../../verification/VERIFICATION.md#rc-1-part-2-d-windows-qualification-in-the-vm-2026-12-06); B-026 and B-150 fixed, B-152 open and low), F's walk on devices, P3 in a real Steam client and the physical controller checks outstanding; the Android controller audits simulated (2026-12-06). The `.deb`'s physical check and B-139 move to [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md); [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md) returns to Windows. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 complete on 2026-12-07 on `3c4a875` ([its verdict](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07); Phase One's [result](PHASE-ONE-RESULT.md), Phase Two's [result](PHASE-TWO-RESULT.md)); the fix-only freeze applies. Next: [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md), physical Linux (the `.deb` on the laptop, GPU and VA-API, playback and audio with B-139, a controller); then [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md), back to Windows. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`, moved here with `git mv`; its earlier text is in Git history). Restructured 2026-12-04 into **two parts**, by the developer's decision ([DECISIONS.md, 2026-12-04](../../../decisions/DECISIONS.md#2026-12-04--rc-1-in-two-parts-v14-and-v15-themes-and-the-roadmap-under-docsroadmap)).
 
@@ -99,8 +99,8 @@ CHANGELOG and release notes (known issues, B-061 among them in cautious words); 
 | R0. RC 1 started; Part 1 begins with the developer's additional findings | — | The developer |
 | R1. Part 1: reconciled ledger, dispositions, V1.0 blocker list | R0 | The developer disposes of each entry |
 | R2. Part 2: sections A to G, each with its own review, in two phases ([PART-2.md, "Phases"](PART-2.md#phases)) | R1's blocker list (priorities); workflow and `release.py` changes approved for E | The developer reviews each section |
-| R2a. Part 2, Phase One: A, B, C, and G's coverage map with their tests | R1 | Done 2026-12-04 ([PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md)); C1's placement and OD-4 open |
-| R2b. Part 2, Phase Two: D, E, F, the rest of G | R2a for F and G; none for D and E | Not started |
+| R2a. Part 2, Phase One: A, B, C, and G's coverage map with their tests | R1 | Done 2026-12-04 ([PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md)); C1 (docked) and OD-4 decided 2026-12-07 |
+| R2b. Part 2, Phase Two: D, E, F, the rest of G | R2a for F and G; none for D and E | Done 2026-12-07 ([PHASE-TWO-RESULT.md, section M](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07)) |
 | R3. Blocker fixes from Part 1 | R1 | — |
 | Fix-only freeze begins | R2 complete | Exceptions: the developer |
 | R4. Documentation and website for RC 1 | R2, R3 | — |
@@ -189,8 +189,6 @@ Labels: **Decided** (the policy is approved); **Pending qualification** (decided
 
 | Decision | Where |
 | --- | --- |
-| The search keyboard's placement after the prototype comparison (the comparison is done; keeping it docked is recommended) | [PART-2.md, section C1](PART-2.md#c1-placement); [PHASE-ONE-RESULT.md, section 5](PHASE-ONE-RESULT.md#5-c1-keyboard-placement) |
-| OD-4: the keyboard and PIN pad's remaining questions (B2-013, B2-014) | [PHASE-ONE-RESULT.md, section 6](PHASE-ONE-RESULT.md#6-b2-013-and-b2-014) |
 | G-WIN's route, once the eligibility check's evidence exists | [Above](#g-win) |
 | Adding Ubuntu 24.04, once its desktop check passes | [Above](#supported-ubuntu-versions) |
 | Exceptions to the fix-only freeze | As they arise |

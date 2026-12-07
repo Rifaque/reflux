@@ -35,7 +35,7 @@ The 11 CACHY IDs and the 12 A IDs are not counted again: every CACHY ID is a B- 
 | [B-006](../../../BETA-BUG-TRACKER.md#b-006) | Online provider, artwork and enrichment latency not measured (local search is Fixed) | V1.0's performance check with a provider build |
 | [B-022](../../../BETA-BUG-TRACKER.md#b-022) | Windows startup felt slower than Android (3 to 4 s); measured with a breakdown in Phase 3, no optimisation justified yet | V1.0's performance check; a startup budget is the developer's to set |
 | [B-094](../../../BETA-BUG-TRACKER.md#b-094) | Fire TV, intermittent, unattributed | A Fire TV run (no Fire TV reachable) |
-| B2-013, B2-014 | OD-4: the keyboard and PIN pad are measured against every recorded requirement; the developer's questions remain | The developer's answers to OD-4 |
+| B2-013, B2-014 | Resolved 2026-12-07: accepted as implemented and checked by hand (OD-4) | Done ([decision](../../../decisions/DECISIONS.md#2026-12-07--rc-1-part-2-complete-od-4-b2-013-and-b2-014-resolved)) |
 
 ## Matrix
 
@@ -222,8 +222,8 @@ Their current state is the [tracker's index](../../../BETA-BUG-TRACKER.md#person
 | B2-010 | Quick View slow on large series | Fixed and verified | Measured on the Pad 7 and Fire TV (physical) | None |
 | B2-011 | Linux dock icon and branding | Fixed and verified | Linux VM | None |
 | B2-012 | Android playback tiny with black bars | Duplicate | Duplicate of B-088 (Not reproduced) | OD-6 |
-| B2-013 | Xbox-style keyboard redesign | Open | Measured against its requirements (C2); Q (`1c257ce`) rounded the panel and kept suggestions whole | OD-4: the developer's acceptance questions |
-| B2-014 | Compact PIN keypad | Open | Measured (C2); gap fixed as B-134 | OD-4 |
+| B2-013 | Xbox-style keyboard redesign | Resolved (2026-12-07) | Measured against its requirements (C2); Q (`1c257ce`) rounded the panel and kept suggestions whole; accepted and checked by hand 2026-12-07 (OD-4) | None |
+| B2-014 | Compact PIN keypad | Resolved (2026-12-07) | Measured (C2); gap fixed as B-134; accepted and checked by hand 2026-12-07 (OD-4) | None |
 | B2-015 | Trackpad scrolling lacks momentum | Accepted / deferred | Deferred: needs a physical trackpad event recording | A recording of trackpad events |
 | B2-016 | Jellyfin reported disconnected at startup | Fixed, insufficiently verified | Automated (`StartupAvailabilityTest`) | Live two-address procedure (OD-9) |
 | B2-017 | Controller scrolling cuts card labels | Fixed, insufficiently verified | Automated, emulators | A physical controller |
