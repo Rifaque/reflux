@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-157** (B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, B-149 in Part 2's close-out B-150 to B-152 in its Windows completion pass, 2026-12-06, and B-153 to B-156 in its qualification, 2026-12-07, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-159** (B-157 and B-158 were found in RC 1 Part 3, 2026-12-08; B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, B-149 in Part 2's close-out B-150 to B-152 in its Windows completion pass, 2026-12-06, and B-153 to B-156 in its qualification, 2026-12-07, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
 
 | Disposition | IDs |
 | --- | --- |
@@ -4215,3 +4215,23 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Tests:** `ControllerNavigationOnDeviceTest` on a phone (the D-pad from the hero reaches the film in Home's rows; A opens it, B comes back to it).
 - **Status:** Verified (physical). Injected input on the Phone (2a) (`ControllerNavigationOnDeviceTest` 7 of 7), the `Reflux_Phone` emulator, and the developer's own check with the GameSir on the Phone (2a), 2026-12-07 ([VERIFICATION.md](verification/VERIFICATION.md#rc-1-part-2-the-developers-controller-check-and-the-closing-evidence-2026-12-07)). Closed.
 
+
+<a id="b-157"></a>
+### B-157: lintian reports the `.deb`'s empty `preinst` and `postrm`, which RELEASE.md does not list
+
+- **Category:** Packaging (documentation of the package's lintian report) · **Priority:** Low (no effect on installing, upgrading or removing; lintian is not a gate) · **Platforms:** Linux (`.deb`)
+- **How found:** RC 1 Part 3, A1, on the physical Ubuntu laptop, 2026-12-08: `lintian` on the `.deb` built from `b338c38` reported, beyond what [RELEASE.md, "The Ubuntu package"](release/RELEASE.md) says it always reports, `W: maintainer-script-empty [preinst]`, `W: maintainer-script-empty [postrm]`, `E: shared-library-is-executable 0755 [opt/reflux/lib/libapplauncher.so]` and `W: codeless-jar` (6). A1's "Pass when" asks for nothing about the control file, scripts or menu entry, so A1 is a fail on the first two.
+- **Cause:** the two scripts are deliberately empty (each says why: they stand in for jpackage's own, which handle services Reflux does not have); lintian flags a script with no commands. `libapplauncher.so`'s mode and the codeless jars come from jpackage's image.
+- **Proposed:** the developer's choice: list these tags in RELEASE.md with the reason (no change to the package), or drop the two scripts from the resource directory if jpackage's defaults are shown to be harmless. Nothing was changed in Part 3.
+- **Status:** Open (Low; for the developer to decide). Evidence: `docs/verification/rc-1-part-3-linux/package/lintian.txt`.
+
+<a id="b-158"></a>
+### B-158: Linux: the screen dims, blanks and locks during a film nobody touches
+
+- **Category:** Bug (playback, desktop integration) · **Priority:** High (every film longer than the session's idle delay is interrupted by a dark and locked screen on a default GNOME; the picture also stalls for about half a second as the screen goes and as it comes back) · **Platforms:** Linux with the integrated picture (the default renderer); not Windows (mpv's own window prevents the screen saver there), not Android
+- **How found:** RC 1 Part 3, the physical Ubuntu 26.04.1 laptop (GNOME 50.1 on Wayland, Reflux through XWayland), 2026-12-08, C1's first run (`REFLUX_PLAYBACK_TIMING=1`, H.264 1080p 23.976, windowed, untouched): GNOME's screen saver activated at 5 min 27 s (`org.gnome.ScreenSaver.ActiveChanged (true)`, idle delay 300 s, lock delay 0) and the screen locked; the developer confirmed it. No idle inhibitor was held by Reflux (`org.gnome.SessionManager.GetInhibitors` listed only the terminal's).
+- **Effect measured (timing log):** A/V offset unaffected (≤ 0.008 ms throughout); one 502 ms gap between draws and 10 dropped frames as the screen went, one 596 ms gap and 11 dropped frames as it came back; otherwise 240 draws per 10 s, no drops.
+- **Cause:** mpv keeps the screen on itself (`stop-screensaver`, on by default) only through a video output with a window of its own. The integrated picture (B-084) uses `vo=libmpv`, which has none, and Reflux asked the session for nothing.
+- **Fix:** `LinuxIdleInhibitor` asks the session's `org.freedesktop.ScreenSaver` (GNOME's screen-saver proxy, KDE and other freedesktop sessions provide it) to `Inhibit` while the engine's status is playing, buffering or loading, and `UnInhibit`s when it pauses, ends, stops or fails, and when the player is released (`DesktopPlatform.keptAwake`). Through libdbus (a library libmpv itself links), on a private connection of Reflux's own, so the session forgets the request if Reflux ends. A session without the service is recorded once in the log and playback goes on. Both Linux renderers (integrated and fallback) are covered; nothing changes elsewhere.
+- **Tests:** `LinuxIdleInhibitorTest`: which states hold the screen; the session bus's address; with no bus, nothing fails and the reason is given once; on a real GNOME session (window tests), holding makes `org.gnome.SessionManager.IsInhibited(8)` true and letting go or closing ends it. 4 of 4 on the physical laptop.
+- **Status:** Fixed (automated, physical GNOME session). Physical re-verification in the fixed package: pending (below).
