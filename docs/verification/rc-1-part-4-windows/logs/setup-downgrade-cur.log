@@ -1,0 +1,192 @@
+﻿2026-12-08 12:22:14.819   Log opened. (Time zone: UTC-08:00)
+2026-12-08 12:22:14.821   Setup version: Inno Setup version 7.1.1 (32-bit)
+2026-12-08 12:22:14.821   Original Setup EXE: \\VBoxSvr\qa\p4\cur-setup.exe
+2026-12-08 12:22:14.821   Setup command line: /SL5="$1202EA,93862217,855040,\\VBoxSvr\qa\p4\cur-setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=Q:\logs\p4\setup-downgrade-cur.log 
+2026-12-08 12:22:14.821   Windows version: 10.0.26300
+2026-12-08 12:22:14.821   Windows architecture: x64 (64-bit)
+2026-12-08 12:22:14.821   Machine types supported by system: x86 x64
+2026-12-08 12:22:14.823   User privileges: None
+2026-12-08 12:22:14.932   Administrative install mode: No
+2026-12-08 12:22:14.932   Install mode root key: HKEY_CURRENT_USER
+2026-12-08 12:22:14.934   64-bit install mode: Yes
+2026-12-08 12:22:14.936   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-08 12:22:14.936   Created temporary directory: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp
+2026-12-08 12:22:14.938   -- DLL function import --
+2026-12-08 12:22:14.940   Function and DLL name: SetWindowSubclass@comctl32.dll
+2026-12-08 12:22:14.940   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-08 12:22:14.942   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.942   -- DLL function import --
+2026-12-08 12:22:14.942   Function and DLL name: RemoveWindowSubclass@comctl32.dll
+2026-12-08 12:22:14.942   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-08 12:22:14.942   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.943   -- DLL function import --
+2026-12-08 12:22:14.943   Function and DLL name: DefSubclassProc@comctl32.dll
+2026-12-08 12:22:14.943   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-08 12:22:14.943   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.943   -- DLL function import --
+2026-12-08 12:22:14.943   Function and DLL name: BeginPaint@user32.dll
+2026-12-08 12:22:14.943   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.943   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.943   -- DLL function import --
+2026-12-08 12:22:14.946   Function and DLL name: EndPaint@user32.dll
+2026-12-08 12:22:14.946   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.946   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.946   -- DLL function import --
+2026-12-08 12:22:14.946   Function and DLL name: GetClientRect@user32.dll
+2026-12-08 12:22:14.946   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.946   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.946   -- DLL function import --
+2026-12-08 12:22:14.946   Function and DLL name: InvalidateRect@user32.dll
+2026-12-08 12:22:14.946   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.946   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.946   -- DLL function import --
+2026-12-08 12:22:14.946   Function and DLL name: GetFocus@user32.dll
+2026-12-08 12:22:14.947   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.947   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.947   -- DLL function import --
+2026-12-08 12:22:14.947   Function and DLL name: IsWindowEnabled@user32.dll
+2026-12-08 12:22:14.947   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.947   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.947   -- DLL function import --
+2026-12-08 12:22:14.947   Function and DLL name: GetCursorPos@user32.dll
+2026-12-08 12:22:14.947   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.949   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.949   -- DLL function import --
+2026-12-08 12:22:14.949   Function and DLL name: ScreenToClient@user32.dll
+2026-12-08 12:22:14.949   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.949   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.949   -- DLL function import --
+2026-12-08 12:22:14.949   Function and DLL name: WindowFromPoint@user32.dll
+2026-12-08 12:22:14.949   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.949   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.949   -- DLL function import --
+2026-12-08 12:22:14.949   Function and DLL name: GetWindowTextW@user32.dll
+2026-12-08 12:22:14.949   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.949   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.949   -- DLL function import --
+2026-12-08 12:22:14.952   Function and DLL name: DrawTextW@user32.dll
+2026-12-08 12:22:14.952   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.952   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.954   -- DLL function import --
+2026-12-08 12:22:14.954   Function and DLL name: FillRect@user32.dll
+2026-12-08 12:22:14.954   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:22:14.954   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.954   -- DLL function import --
+2026-12-08 12:22:14.954   Function and DLL name: CreateSolidBrush@gdi32.dll
+2026-12-08 12:22:14.954   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.954   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.954   -- DLL function import --
+2026-12-08 12:22:14.954   Function and DLL name: CreateCompatibleDC@gdi32.dll
+2026-12-08 12:22:14.956   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.956   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.956   -- DLL function import --
+2026-12-08 12:22:14.956   Function and DLL name: CreateCompatibleBitmap@gdi32.dll
+2026-12-08 12:22:14.956   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.956   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.956   -- DLL function import --
+2026-12-08 12:22:14.956   Function and DLL name: SelectObject@gdi32.dll
+2026-12-08 12:22:14.956   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.956   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.958   -- DLL function import --
+2026-12-08 12:22:14.958   Function and DLL name: DeleteObject@gdi32.dll
+2026-12-08 12:22:14.958   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.958   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.958   -- DLL function import --
+2026-12-08 12:22:14.958   Function and DLL name: DeleteDC@gdi32.dll
+2026-12-08 12:22:14.960   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.960   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.960   -- DLL function import --
+2026-12-08 12:22:14.960   Function and DLL name: BitBlt@gdi32.dll
+2026-12-08 12:22:14.960   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.960   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.962   -- DLL function import --
+2026-12-08 12:22:14.964   Function and DLL name: SetTextColor@gdi32.dll
+2026-12-08 12:22:14.964   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.964   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.964   -- DLL function import --
+2026-12-08 12:22:14.966   Function and DLL name: SetBkMode@gdi32.dll
+2026-12-08 12:22:14.966   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:22:14.966   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.966   -- DLL function import --
+2026-12-08 12:22:14.968   Function and DLL name: DwmSetWindowAttribute@dwmapi.dll
+2026-12-08 12:22:14.968   Importing the DLL function. Dest DLL name: dwmapi.dll
+2026-12-08 12:22:14.968   Successfully imported the DLL function. Delay loaded? Yes
+2026-12-08 12:22:14.968   -- DLL function import --
+2026-12-08 12:22:14.968   Function and DLL name: GdiplusStartup@gdiplus.dll
+2026-12-08 12:22:14.968   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.970   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.970   -- DLL function import --
+2026-12-08 12:22:14.970   Function and DLL name: GdiplusShutdown@gdiplus.dll
+2026-12-08 12:22:14.970   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.970   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.970   -- DLL function import --
+2026-12-08 12:22:14.970   Function and DLL name: GdipCreateFromHDC@gdiplus.dll
+2026-12-08 12:22:14.970   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.973   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.973   -- DLL function import --
+2026-12-08 12:22:14.973   Function and DLL name: GdipDeleteGraphics@gdiplus.dll
+2026-12-08 12:22:14.973   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.973   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.973   -- DLL function import --
+2026-12-08 12:22:14.973   Function and DLL name: GdipSetSmoothingMode@gdiplus.dll
+2026-12-08 12:22:14.973   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.975   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.975   -- DLL function import --
+2026-12-08 12:22:14.975   Function and DLL name: GdipSetPixelOffsetMode@gdiplus.dll
+2026-12-08 12:22:14.977   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.977   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.977   -- DLL function import --
+2026-12-08 12:22:14.977   Function and DLL name: GdipCreatePath@gdiplus.dll
+2026-12-08 12:22:14.979   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.979   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.979   -- DLL function import --
+2026-12-08 12:22:14.980   Function and DLL name: GdipDeletePath@gdiplus.dll
+2026-12-08 12:22:14.980   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.980   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.980   -- DLL function import --
+2026-12-08 12:22:14.980   Function and DLL name: GdipAddPathArc@gdiplus.dll
+2026-12-08 12:22:14.982   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.982   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.982   -- DLL function import --
+2026-12-08 12:22:14.982   Function and DLL name: GdipClosePathFigure@gdiplus.dll
+2026-12-08 12:22:14.982   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.982   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.982   -- DLL function import --
+2026-12-08 12:22:14.982   Function and DLL name: GdipCreateSolidFill@gdiplus.dll
+2026-12-08 12:22:14.982   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.982   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.982   -- DLL function import --
+2026-12-08 12:22:14.984   Function and DLL name: GdipDeleteBrush@gdiplus.dll
+2026-12-08 12:22:14.984   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.984   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.984   -- DLL function import --
+2026-12-08 12:22:14.986   Function and DLL name: GdipFillPath@gdiplus.dll
+2026-12-08 12:22:14.986   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:22:14.986   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.986   -- DLL function import --
+2026-12-08 12:22:14.986   Function and DLL name: CreateFileW@kernel32.dll
+2026-12-08 12:22:14.988   Importing the DLL function. Dest DLL name: kernel32.dll
+2026-12-08 12:22:14.988   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.988   -- DLL function import --
+2026-12-08 12:22:14.988   Function and DLL name: CloseHandle@kernel32.dll
+2026-12-08 12:22:14.988   Importing the DLL function. Dest DLL name: kernel32.dll
+2026-12-08 12:22:14.988   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:22:14.990   Installed in C:\Users\tester\AppData\Local\Programs\Reflux: 1.0.0-rc.1 (1.0.61.0); this is 0.9.0-beta.3 (0.9.33); mode 3
+2026-12-08 12:22:15.076   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\hero-745.png
+2026-12-08 12:22:15.120   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\hero-995.png
+2026-12-08 12:22:15.140   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\hero-1243.png
+2026-12-08 12:22:15.168   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\hero-1590.png
+2026-12-08 12:22:15.199   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\hero-2038.png
+2026-12-08 12:22:15.241   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\page-745.png
+2026-12-08 12:22:15.252   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\page-995.png
+2026-12-08 12:22:15.270   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\page-1243.png
+2026-12-08 12:22:15.285   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\page-1590.png
+2026-12-08 12:22:15.305   Extracting temporary file: C:\Users\tester\AppData\Local\Temp\is-TP74XB269P.tmp\page-2038.png
+2026-12-08 12:22:15.376   Not installing: Reflux 1.0.0-rc.1 is installed, and this is an older one (0.9.0-beta.3), which may not open the newer one's library. Nothing was changed. To install it anyway, add /ALLOWDOWNGRADE.
+2026-12-08 12:22:15.378   PrepareToInstall failed: Reflux 1.0.0-rc.1 is installed, and this is an older one (0.9.0-beta.3), which may not open the newer one's library. Nothing was changed. To install it anyway, add /ALLOWDOWNGRADE.
+2026-12-08 12:22:15.378   Need to restart Windows? No
+2026-12-08 12:22:15.380   Defaulting to OK for suppressed message box (OK):
+                          Reflux 1.0.0-rc.1 is installed, and this is an older one (0.9.0-beta.3), which may not open the newer one's library. Nothing was changed. To install it anyway, add /ALLOWDOWNGRADE.
+2026-12-08 12:22:15.382   Caught EAbort exception.
+2026-12-08 12:22:15.382   Deinitializing Setup.
+2026-12-08 12:22:15.399   Log closed.

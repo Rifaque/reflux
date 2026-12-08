@@ -1,0 +1,16 @@
+﻿12:29:52.917  === lifecycle  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:29:54.879  archive 5CE24E1500FBB05C93B5BBA3BD227BC72F159F63E120497F7E36F27F1A41549F
+12:30:11.131    Reflux: C:\Users\tester\AppData\Local\Temp\reflux-lifecycle-3576f351\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+12:30:25.627    SUCCESS: Sent termination signal to the process with PID 5884.
+12:30:26.361    taskkill /pid, round 1: ended within 0.88 s of being asked, exit code 0
+12:30:39.237    SUCCESS: Sent termination signal to the process with PID 2980.
+12:30:40.010    taskkill /pid, round 2: ended within 0.85 s of being asked, exit code 0
+12:30:52.720    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 6192.
+12:30:53.515    taskkill /im, round 1: ended within 0.87 s of being asked, exit code 0
+12:31:05.872    SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 4132.
+12:31:06.744    taskkill /im, round 2: ended within 0.95 s of being asked, exit code 0
+12:31:20.178    the window, round 1: ended within 0.77 s of being asked, exit code 0
+12:31:33.656    the window, round 2: ended within 0.77 s of being asked, exit code 0
+12:31:34.858    One Reflux process, ended each time it was asked to close (3 ways, 2 rounds each).
+12:31:34.909    exit 0
+12:31:34.913  === done

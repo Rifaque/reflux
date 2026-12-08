@@ -1,0 +1,85 @@
+﻿12:16:17.403  === launch  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:16:32.143  launched: window True after 14.1 s, title 'Reflux'
+12:17:03.285  Reflux.exe: FileVersion 0.9.33, ProductVersion 0.9.33, sha256 029FD653DB7AB23B
+12:17:03.295  cfg: [Application] / win.norestart=true
+12:17:03.317  Installed apps: DisplayName 'Reflux', DisplayVersion '0.9.0-beta.3', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:17:03.369  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:17:03.386  desktop shortcuts: 0
+12:17:03.400  Reflux processes: 1
+12:17:03.432  data folder: 5 files
+12:17:03.510    \library.db 294912 bytes 8C642EB57D325DB9
+12:17:03.686    log: 2026-12-08T20:16:28.350350600Z  Reflux 0.9.0-beta.3 (b185284) started
+12:17:03.695    log: 2026-12-08T20:16:34.228141800Z  Hardware decoding (1186 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:17:03.700  === done
+12:21:09.583  === launch  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:21:23.296  launched: window True after 13.7 s, title 'Reflux'
+12:21:48.466  Reflux.exe: FileVersion 1.0.61, ProductVersion 1.0.61, sha256 43B90D52C2095358
+12:21:48.476  cfg: [Application] / win.norestart=true
+12:21:48.492  Installed apps: DisplayName 'Reflux', DisplayVersion '1.0.0-rc.1', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:21:48.562  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:21:48.573  desktop shortcuts: 0
+12:21:48.585  Reflux processes: 1
+12:21:48.601  data folder: 5 files
+12:21:48.622    \library.db 294912 bytes 8C642EB57D325DB9
+12:21:48.691    log: 2026-12-08T20:16:28.350350600Z  Reflux 0.9.0-beta.3 (b185284) started
+12:21:48.696    log: 2026-12-08T20:16:34.228141800Z  Hardware decoding (1186 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:21:48.700    log: 2026-12-08T20:21:20.220562800Z  Reflux 1.0.0-rc.1 (b185284) started
+12:21:48.704    log: 2026-12-08T20:21:24.589330400Z  Hardware decoding (821 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:21:48.707  === done
+12:26:23.312  === launch  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:27:18.778  launched: window True after 55.4 s, title ''
+12:27:43.874  Reflux.exe: FileVersion 1.0.61, ProductVersion 1.0.61, sha256 43B90D52C2095358
+12:27:43.881  cfg: [Application] / win.norestart=true
+12:27:43.896  Installed apps: DisplayName 'Reflux', DisplayVersion '1.0.0-rc.1', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:27:43.931  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:27:43.939  desktop shortcuts: 0
+12:27:43.946  Reflux processes: 0
+12:27:43.963  data folder: 5 files
+12:27:43.990    \library.db 294912 bytes 8C642EB57D325DB9
+12:27:44.036    log: 2026-12-08T20:16:28.350350600Z  Reflux 0.9.0-beta.3 (b185284) started
+12:27:44.041    log: 2026-12-08T20:16:34.228141800Z  Hardware decoding (1186 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:27:44.045    log: 2026-12-08T20:21:20.220562800Z  Reflux 1.0.0-rc.1 (b185284) started
+12:27:44.049    log: 2026-12-08T20:21:24.589330400Z  Hardware decoding (821 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:27:44.051    log: 2026-12-08T20:26:42.035024500Z  Reflux 0.9.0-beta.3 (7113a04) started
+12:27:44.055    log: 2026-12-08T20:26:47.145607800Z  Hardware decoding (1218 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:27:44.059  === done
+12:28:22.754  === launch  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:28:34.221  launched: window True after 11.4 s, title 'Reflux'
+12:28:59.341  Reflux.exe: FileVersion 1.0.61, ProductVersion 1.0.61, sha256 43B90D52C2095358
+12:28:59.350  cfg: [Application] / win.norestart=true
+12:28:59.363  Installed apps: DisplayName 'Reflux', DisplayVersion '1.0.0-rc.1', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:28:59.401  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:28:59.411  desktop shortcuts: 0
+12:28:59.416  Reflux processes: 1
+12:28:59.431  data folder: 5 files
+12:28:59.447    \library.db 294912 bytes 8C642EB57D325DB9
+12:28:59.473    log: 2026-12-08T20:16:28.350350600Z  Reflux 0.9.0-beta.3 (b185284) started
+12:28:59.476    log: 2026-12-08T20:16:34.228141800Z  Hardware decoding (1186 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:28:59.480    log: 2026-12-08T20:21:20.220562800Z  Reflux 1.0.0-rc.1 (b185284) started
+12:28:59.483    log: 2026-12-08T20:21:24.589330400Z  Hardware decoding (821 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:28:59.485    log: 2026-12-08T20:26:42.035024500Z  Reflux 0.9.0-beta.3 (7113a04) started
+12:28:59.489    log: 2026-12-08T20:26:47.145607800Z  Hardware decoding (1218 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:28:59.491    log: 2026-12-08T20:28:31.499875700Z  Reflux 1.0.0-rc.1 (b185284) started
+12:28:59.495    log: 2026-12-08T20:28:37.038957600Z  Hardware decoding (2033 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:28:59.497  === done
+12:34:27.464  === launch  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:34:33.606  launched: window True after 6.1 s, title 'Reflux'
+12:34:58.713  Reflux.exe: FileVersion 1.0.61, ProductVersion 1.0.61, sha256 43B90D52C2095358
+12:34:58.734  cfg: [Application] / win.norestart=true
+12:34:58.778  Installed apps: DisplayName 'Reflux', DisplayVersion '1.0.0-rc.1', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:34:58.878  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:34:58.886  desktop shortcuts: 0
+12:34:58.901  Reflux processes: 1
+12:34:58.919  data folder: 5 files
+12:34:58.941    \library.db 294912 bytes 8C642EB57D325DB9
+12:34:58.987    log: 2026-12-08T20:16:28.350350600Z  Reflux 0.9.0-beta.3 (b185284) started
+12:34:58.991    log: 2026-12-08T20:16:34.228141800Z  Hardware decoding (1186 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:34:58.995    log: 2026-12-08T20:21:20.220562800Z  Reflux 1.0.0-rc.1 (b185284) started
+12:34:58.998    log: 2026-12-08T20:21:24.589330400Z  Hardware decoding (821 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:34:59.001    log: 2026-12-08T20:26:42.035024500Z  Reflux 0.9.0-beta.3 (7113a04) started
+12:34:59.004    log: 2026-12-08T20:26:47.145607800Z  Hardware decoding (1218 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:34:59.009    log: 2026-12-08T20:28:31.499875700Z  Reflux 1.0.0-rc.1 (b185284) started
+12:34:59.011    log: 2026-12-08T20:28:37.038957600Z  Hardware decoding (2033 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:34:59.015    log: 2026-12-08T20:34:30.841059900Z  Reflux 1.0.0-rc.1 (b185284) started
+12:34:59.017    log: 2026-12-08T20:34:35.099495500Z  Hardware decoding (723 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+12:34:59.021  === done

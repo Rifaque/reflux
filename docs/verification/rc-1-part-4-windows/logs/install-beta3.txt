@@ -1,0 +1,19 @@
+﻿12:25:00.141  === install beta3 on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:25:00.193  Reflux.exe: absent
+12:25:00.223  Installed apps: no entry
+12:25:00.258  Start menu: none
+12:25:00.269  desktop shortcuts: 0
+12:25:00.277  Reflux processes: 0
+12:25:00.309  data folder: 5 files
+12:25:00.439    \library.db 294912 bytes 8C642EB57D325DB9
+12:25:01.709  === beta3 silently: 579F6ABF9D5A094920F21EF099F5648C34E356A54DB742C7245021F9329BD61C
+12:25:15.479    exit 0
+12:25:15.512  Reflux.exe: FileVersion 0.9.33, ProductVersion 0.9.33, sha256 4B38BE1C027A0F17
+12:25:15.527  cfg: [Application] / app.classpath=$APPDIR\app-83aea4221a0cdefb3c865873bc97460.jar
+12:25:15.539  Installed apps: DisplayName 'Reflux', DisplayVersion '0.9.0-beta.3', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:25:15.615  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:25:15.621  desktop shortcuts: 0
+12:25:15.628  Reflux processes: 0
+12:25:15.633  data folder: 5 files
+12:25:15.637    \library.db 294912 bytes 8C642EB57D325DB9
+12:25:15.641  === done

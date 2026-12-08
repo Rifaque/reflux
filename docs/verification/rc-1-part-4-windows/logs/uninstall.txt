@@ -1,0 +1,21 @@
+﻿12:24:05.321  === uninstall  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:24:05.372  closing: 0 Reflux process(es)
+12:24:07.387    Reflux processes left: 0
+12:24:07.462  Reflux.exe: FileVersion 1.0.61, ProductVersion 1.0.61, sha256 43B90D52C2095358
+12:24:07.469  cfg: [Application] / win.norestart=true
+12:24:07.485  Installed apps: DisplayName 'Reflux', DisplayVersion '1.0.0-rc.1', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:24:07.567  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:24:07.591  desktop shortcuts: 0
+12:24:07.599  Reflux processes: 0
+12:24:07.609  data folder: 5 files
+12:24:07.627    \library.db 294912 bytes 8C642EB57D325DB9
+12:24:11.336  uninstall exit 0
+12:24:16.351  install folder present: False
+12:24:16.353  Reflux.exe: absent
+12:24:16.369  Installed apps: no entry
+12:24:16.373  Start menu: none
+12:24:16.377  desktop shortcuts: 0
+12:24:16.383  Reflux processes: 0
+12:24:16.388  data folder: 5 files
+12:24:16.393    \library.db 294912 bytes 8C642EB57D325DB9
+12:24:16.395  === done

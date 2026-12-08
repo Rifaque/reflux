@@ -1,0 +1,17 @@
+﻿12:14:23.542  === state  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:14:23.603  Reflux.exe: absent
+12:14:23.618  Installed apps: no entry
+12:14:23.634  Start menu: none
+12:14:23.646  desktop shortcuts: 0
+12:14:23.659  Reflux processes: 0
+12:14:23.665  data folder: absent
+12:14:23.667  === done
+12:16:00.268  === state  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:16:00.379  Reflux.exe: FileVersion 0.9.33, ProductVersion 0.9.33, sha256 029FD653DB7AB23B
+12:16:00.534  cfg: [Application] / win.norestart=true
+12:16:00.554  Installed apps: DisplayName 'Reflux', DisplayVersion '0.9.0-beta.3', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:16:00.683  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:16:00.692  desktop shortcuts: 0
+12:16:00.697  Reflux processes: 0
+12:16:00.701  data folder: absent
+12:16:00.704  === done

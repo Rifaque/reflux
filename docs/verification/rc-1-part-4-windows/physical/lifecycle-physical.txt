@@ -1,0 +1,12 @@
+Reflux: %USERPROFILE%\AppData\Local\Temp\reflux-lifecycle-e0aee707\reflux-0.9.0-beta.3-windows-x64\Reflux.exe (0.9.33)
+SUCCESS: Sent termination signal to the process with PID 26904.
+taskkill /pid, round 1: ended within 0.79 s of being asked, exit code 0
+SUCCESS: Sent termination signal to the process with PID 32432.
+taskkill /pid, round 2: ended within 0.77 s of being asked, exit code 0
+SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 31748.
+taskkill /im, round 1: ended within 0.85 s of being asked, exit code 0
+SUCCESS: Sent termination signal to the process "Reflux.exe" with PID 9456.
+taskkill /im, round 2: ended within 0.76 s of being asked, exit code 0
+the window, round 1: ended within 0.68 s of being asked, exit code 0
+the window, round 2: ended within 0.67 s of being asked, exit code 0
+One Reflux process, ended each time it was asked to close (3 ways, 2 rounds each).
