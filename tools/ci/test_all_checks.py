@@ -62,7 +62,14 @@ class AllChecksTest(unittest.TestCase):
 
     def test_the_limits_are_the_owners(self):
         for job in ("check", "ui-tests"):
-            self.assertEqual(["timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 75 || 60 }}"], re.findall(r"timeout-minutes: .*", self.jobs[job]))
+            # The job's own limit (a job's keys are indented four spaces, a step's eight).
+            self.assertEqual(["timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 75 || 60 }}"], re.findall(r"^    (timeout-minutes: .*)", self.jobs[job], re.M))
+
+    def test_a_stalled_package_mirror_cannot_use_a_jobs_whole_limit(self):
+        # The packages normally install in under a minute; on 2026-12-08 a slow mirror took 51 to 75 minutes of the UI shards' 75.
+        for job in ("check", "ui-tests", "window-tests"):
+            step = re.search(r"- name: Install libmpv, FFmpeg, and a virtual desktop\n(?:        .*\n)*", self.jobs[job]).group(0)
+            self.assertIn("        timeout-minutes: 10\n", step, job)
 
     def test_the_ui_tests_are_left_out_only_where_the_shards_run_them(self):
         self.assertEqual(1, self.text.count("-x :ui:jvmTest"))

@@ -309,3 +309,44 @@ H1 to H6 as in section 6. S1 is section 11.
 **Infrastructure seen.** 46669100582, attempt 1: Ubuntu's package mirror answered 503 in three shards before any test (attempt 2 passed there). 46729553522: the same step took 17 to 25 minutes in three shards, against 3 in the fourth.
 
 **Heavy tests.** `QuickViewFocusTest` (936 s hosted, two tests over the five minutes one may take) draws fewer frames after each press and looks once more when all is at rest; no press, direction, way of opening or assertion was taken out (a first version that did was not kept). Hosted Linux now: 519 s in all, the two heaviest 161 and 170 s. `KeyboardLargeTextTest`: 521 s to 311 s, the same screens and sizes. Both are in shards of their own choosing (1 and 2).
+
+## 13. RC 1 Part 4 audit (2026-12-09)
+
+**Scope.** The RC 1 Part 4 brief's CI workstream: does the workflow match what sections 6 to 12 approved, does it duplicate expensive work, are the shards balanced, is the aggregation sound, and is it worth its complexity. Measured from the GitHub Actions API (job and step timestamps, all attempts) for the last 20 CI runs on `rc-1` (2026-12-06 to 2026-12-08), the jobs' logs, the UI shards' result files of CI 48087328685 (`a0ff9a5`, attempt 3) and `gh cache list`. Tracker: [B-162](../BETA-BUG-TRACKER.md#b-162), [B-123](../BETA-BUG-TRACKER.md#b-123).
+
+**Against what was approved.** L2 (test inputs, `build.gradle.kts`), L3 (the window tests' own job), L4 (`libmpv_cache_key.sh`), L5 (`fetch_libmpv_sources.py`), S1 and S2 (the shards, "UI tests, every one once", "All checks passed"), section 12 (Windows in the same shards) and the later dependency audit are all in place as described. **L1 is not**, for the branch now worked on: its condition named `main` and `beta-3`, so `rc-1` never wrote a cache.
+
+**Measured.**
+
+| | Value |
+| --- | --- |
+| CI wall, green, code pushes on `rc-1` | about 60 to 75 min (the slowest Linux UI shard; e.g. 3112a87: 71 min, a9c1f66: 64 min) |
+| Runner time per run | 320 to 400 min (the last five final attempts) |
+| Linux UI shards, "UI tests" step (24 to 26 green runs each) | shard 1 mean 45.1, max 60.2 min; 2: 47.5, 57.5; **3: 56.3, 67.7**; 4: 43.1, 56.9. Limit 75 |
+| Windows UI shards (27 to 29 each) | 22.3 to 25.4 mean, max 31.8. Limit 60 |
+| Test time per Linux shard, `a0ff9a5` (result files) | 42.6, 54.7, **65.2**, 46.5 min (209 in all); Windows 23.4, 21.4, 20.0, 18.1 |
+| Documentation-only push (`a0ff9a5`) | every test run again: no `rc-1` cache (above) |
+| Package step, Linux (330 steps) | median 19 s, 90th percentile 50 s; four steps of 51 to 75 min, all on 2026-12-08 14:56 to 17:06 (a slow mirror), which cost `a0ff9a5` two attempts |
+| Plugin resolution failures | 3 jobs in 3 days (Kover, not in `main`'s cached dependencies) |
+| Cache storage | 10.7 GB used of 10 GB: `main` 5.6 GB (last written 2026-12-03), `beta-3` 4.5 GB (not used since 2026-12-03), `rc-1` none |
+
+**Conclusions.**
+
+1. **Duplicated work:** none worth removing. Each job compiles what it tests (about 1 to 2 minutes per runner), inherent to running in parallel; the Android release is built in CI and in the rehearsal on separate runners (section 4), neither on the critical path.
+2. **The aggregation is sound.** "All checks passed" needs all ten jobs, runs whatever happened, and fails on any result but `success`, on a job missing or an extra one (its script and `test_all_checks.py`); "UI tests, every one once" fails a missing, doubled or misplaced test and runs when a shard failed. A skipped or cancelled shard cannot pass.
+3. **The shards are not balanced on Linux:** shard 3 carries 31 % of the test time and reached 90 % of its limit. Moved, by the measured Linux times: `PageMotionTest` (5.5 min) to shard 1, `ScreensTest` (3.1 min) to shard 4: expected 48.1, 54.7, 56.6, 49.6 test minutes on Linux, and on Windows 24.9, 21.4, 17.5, 19.1.
+4. **The structure is justified and is kept.** Nineteen jobs is a lot for a project of this size, but each exists for a measured reason (sections 10 to 12): without the shards the UI suite does not fit a job's limit on either system. Every job has a name that says what failed, keeps its reports on failure, and the coverage check says which test is missing. No simplification was found that keeps every check.
+5. **What costs reliability is outside the tests:** a slow package mirror and plugin resolution, both made worse by `rc-1` reading only `main`'s caches.
+
+**Changed** (B-162; the brief's policy: only what this evidence supports):
+
+| Change | Why | Expected effect (to be measured) |
+| --- | --- | --- |
+| `cache-read-only: ${{ github.event_name != 'push' }}` in CI's five `setup-gradle` steps | L1's intent on any branch, without naming it: `rc-1` (and a later release branch) writes its own caches; pull requests still only read; `main` never reads them | The second push with unchanged test inputs takes the UI tests from the cache, as `beta-3` did in section 10 (about 27 min wall then, now likely the window tests' 9); Kover and every other dependency restored, not fetched |
+| `gradle-home-cache-strict-match: true` in the same steps | B-123: one job's failed home restored by another | A job restores only its own job's Gradle home |
+| `timeout-minutes: 10` on the three Linux package steps | The four stalls above | A stall fails in 10 minutes, named, instead of cancelling a shard at 75 |
+| Shard 3 to 1 and 4 (`tools/ci/ui-test-shards.txt`) | Shard 3 at 90 % of its limit | Linux's longest shard about 57 test minutes instead of 65 |
+
+Kept as they are: every job, platform, test, limit and the aggregation; no retry, no `continue-on-error`, no new dependency, no more test JVMs. Cache storage: `beta-3`'s 4.5 GB, unused since 2026-12-03, is evicted first as `rc-1` writes (least recently used); deleting it is not needed and was not done.
+
+**Validation.** Locally (Windows 11, physical): `tools/ci`'s tests: 52 with the change (45 pass), 51 at `a0ff9a5` (44 pass); the same 7 fail in both, for the same reason (`test_libmpv_cache_key` runs `bash` with a Windows path; CI runs them on Linux); `test_all_checks.py`'s two limit assertions each fail on their mutation (a job limit raised to 90; one package step's limit removed). actionlint not run locally (Docker Desktop not running); hosted CI's "Workflow lint" runs it. Hosted: the results of the push that carries this, and of the next, below.
