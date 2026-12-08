@@ -157,6 +157,8 @@ internal class RunningReflux(
     val integratedPicture: () -> androidx.compose.ui.geometry.Rect? = { null },
     /** Frames the Linux integrated picture has rendered in this playback (B-084); null without it. For tests. */
     val integratedFrames: () -> Int? = { null },
+    /** Reads the Linux integrated picture's frame texture back at the next draw (B-159); false without it. For tests. */
+    val integratedCapture: ((ByteArray, Int, Int) -> Unit) -> Boolean = { false },
 )
 
 /**
@@ -310,7 +312,14 @@ internal fun runReflux(
                     override fun windowGainedFocus(event: WindowEvent) = platform.refreshAccessibility()
                 }
                 window.addWindowFocusListener(settings)
-                onStarted(RunningReflux(app, window, leave, { platform.glVideo?.placed?.takeIf { platform.glPlaying } }) { platform.glVideo?.renderedFrames?.takeIf { platform.glPlaying } })
+                onStarted(
+                    RunningReflux(
+                        app, window, leave,
+                        integratedPicture = { platform.glVideo?.placed?.takeIf { platform.glPlaying } },
+                        integratedFrames = { platform.glVideo?.renderedFrames?.takeIf { platform.glPlaying } },
+                        integratedCapture = { onFrame -> platform.glVideo?.takeIf { platform.glPlaying }?.captureFrame(onFrame) != null },
+                    ),
+                )
                 onDispose {
                     window.removeWindowFocusListener(settings)
                     displays.close()

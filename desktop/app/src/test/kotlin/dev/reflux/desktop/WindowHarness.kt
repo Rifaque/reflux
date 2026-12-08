@@ -79,6 +79,13 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
     /** Frames the Linux integrated picture has rendered in this playback; null without it (B-084). */
     val integratedFrames: Int? get() = ui { running.integratedFrames() }
 
+    /** The integrated picture's frame texture read back at its next draw (B-159): RGBA, top row first; null without it. */
+    fun integratedFrame(timeoutMs: Long = 10_000): Triple<ByteArray, Int, Int>? {
+        val got = CompletableFuture<Triple<ByteArray, Int, Int>>()
+        if (!ui { running.integratedCapture { bytes, w, h -> got.complete(Triple(bytes, w, h)) } }) return null
+        return got.get(timeoutMs, TimeUnit.MILLISECONDS)
+    }
+
     /** The player's controls window, while something plays; none on Linux, where the controls are in [window] (B-084). */
     val overlay: ComposeDialog? get() = window.ownedWindows.filterIsInstance<ComposeDialog>().firstOrNull { it.isShowing }
 

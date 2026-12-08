@@ -234,8 +234,27 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
             if (rendered == REPORT_AFTER_FRAMES) log("$RENDERER: ${report(engine).also { lastReport = it }}")
             else if (rendered % REPORT_AFTER_FRAMES == 0) lastReport = report(engine)
         }
+        capture?.let { take ->
+            capture = null
+            gl.bindFramebuffer(GL_FRAMEBUFFER, framebuffer)
+            val pixels = gl.readPixels(w, h)
+            gl.bindFramebuffer(GL_FRAMEBUFFER, 0)
+            skia.resetGLAll()
+            take(pixels, w, h)
+        }
         image?.let { canvas.drawImage(it, 0f, 0f) }
         return true
+    }
+
+    @Volatile private var capture: ((ByteArray, Int, Int) -> Unit)? = null
+
+    /**
+     * For tests (B-159): at the next draw, the frame texture as libmpv left it, read back (`glReadPixels`, RGBA, the frame's top
+     * row first, libmpv rendering it unflipped) and handed to [onFrame] with its width and height, on the event thread.
+     */
+    internal fun captureFrame(onFrame: (ByteArray, Int, Int) -> Unit) {
+        capture = onFrame
+        requestDraw()
     }
 
     /**
@@ -405,6 +424,10 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
         fun framebufferTexture2D(target: Int, attachment: Int, texTarget: Int, texture: Int, level: Int) =
             fn("glFramebufferTexture2D").invoke(arrayOf(target, attachment, texTarget, texture, level))
         fun checkFramebufferStatus(target: Int): Int = fn("glCheckFramebufferStatus").invokeInt(arrayOf(target))
+        fun readPixels(w: Int, h: Int): ByteArray = Memory(w.toLong() * h * 4).let { out ->
+            fn("glReadPixels").invoke(arrayOf(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out))
+            out.getByteArray(0, w * h * 4)
+        }
         fun deleteFramebuffer(id: Int) = fn("glDeleteFramebuffers").invoke(arrayOf(1, scratch.apply { setInt(0, id) }))
 
         /** The GLX context current on this thread, which is then made not current; null when there was none. */
