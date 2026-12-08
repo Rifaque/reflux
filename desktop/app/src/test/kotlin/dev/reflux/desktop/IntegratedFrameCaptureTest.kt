@@ -23,6 +23,14 @@ class IntegratedFrameCaptureTest {
     private val sessions = System.getenv("REFLUX_CAPTURE_SESSIONS")?.toIntOrNull() ?: 10
     private val atMs = (System.getenv("REFLUX_CAPTURE_AT_S")?.toLongOrNull() ?: 600L) * 1_000
 
+    /** A sustained run instead of one capture: `REFLUX_CAPTURE_HOLD_S` seconds, the window read every `REFLUX_CAPTURE_EVERY_S`. */
+    private val holdS = System.getenv("REFLUX_CAPTURE_HOLD_S")?.toLongOrNull() ?: 0L
+    private val everyS = System.getenv("REFLUX_CAPTURE_EVERY_S")?.toLongOrNull() ?: 300L
+    private val full = System.getenv("REFLUX_CAPTURE_FULL") == "1"
+
+    /** E8: the playing window moved to the next screen at every read of the window (`REFLUX_CAPTURE_MOVE=1`). */
+    private val move = System.getenv("REFLUX_CAPTURE_MOVE") == "1"
+
     /** Files played for a few seconds each before every capture (`REFLUX_CAPTURE_WARMUP`, `;`-separated): a session's history. */
     private val warmup = System.getenv("REFLUX_CAPTURE_WARMUP").orEmpty().split(';').filter { it.isNotBlank() }.map(::File)
 
@@ -62,7 +70,22 @@ class IntegratedFrameCaptureTest {
                 shell.await("playback $n") { shell.app.playback?.state?.value?.let { it.positionMs > 500 } == true }
                 val session = shell.app.playback!!
                 val mpv = engine(session)
-                if (atMs == 0L) {
+                if (holdS > 0) {
+                    // A sustained run (RC 1 Part 3, C2 after B-159's change): played untouched for holdS seconds, full screen when
+                    // asked, the window read every everyS seconds; run with REFLUX_PLAYBACK_TIMING=1 for the timing log.
+                    if (full) shell.ui { shell.app.platform.requestFullscreen(true) }
+                    environment.diagnostics.record("CAPTURE HOLD START ${holdS} s ${if (full) "full screen" else "windowed"}")
+                    val until = System.nanoTime() + holdS * 1_000_000_000L
+                    var k = 0
+                    while (System.nanoTime() < until) {
+                        Thread.sleep(minOf(everyS * 1_000L, (until - System.nanoTime()) / 1_000_000).coerceAtLeast(0))
+                        if (move) moveToNextScreen(shell, environment)
+                        window(shell, File(out, "hold-%02d-%02d.ppm".format(n, ++k)))
+                    }
+                    val end = session.state.value
+                    environment.diagnostics.record("CAPTURE HOLD END at ${end.positionMs} ms, ${end.status}, failure ${end.failure}")
+                    if (full) shell.ui { shell.app.platform.requestFullscreen(false) }
+                } else if (atMs == 0L) {
                     // As a viewer plays: no seek, the film goes on, and the picture is read while it plays.
                     Thread.sleep(PLAY_MS)
                 } else {
@@ -97,6 +120,20 @@ class IntegratedFrameCaptureTest {
         }
     }
 
+    /** Moves the window, keeping its size where it fits, onto the screen after the one it is on; recorded in the log. */
+    private fun moveToNextScreen(shell: Shell, environment: DesktopEnvironment) {
+        val screens = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }
+        if (screens.size < 2) return
+        val to = shell.ui {
+            val here = screens.indexOfFirst { it.contains(shell.window.bounds.location) }.coerceAtLeast(0)
+            val target = screens[(here + 1) % screens.size]
+            shell.window.setLocation(target.x + 40, target.y + 40)
+            "screen ${(here + 1) % screens.size} at ${target.x},${target.y} ${target.width}x${target.height}"
+        }
+        environment.diagnostics.record("CAPTURE MOVED to $to")
+        Thread.sleep(3_000)
+    }
+
     /** This window's contents as the X server has them, by its window id, through FFmpeg; nothing outside the window. */
     private fun window(shell: Shell, file: File) {
         Thread.sleep(600)
@@ -128,7 +165,7 @@ class IntegratedFrameCaptureTest {
 
     private companion object {
         const val WARM_MS = 6_000L
-        const val PLAY_MS = 10_000L
+        val PLAY_MS = System.getenv("REFLUX_CAPTURE_PLAY_MS")?.toLongOrNull() ?: 10_000L
     }
 
     private fun engine(session: PlaybackSession): MpvPlayer? =
