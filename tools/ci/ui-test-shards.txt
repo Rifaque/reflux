@@ -13,12 +13,13 @@ skip dev.reflux.ui.WebsiteShowcaseTest/theWebsitesProductImages           # on r
 skip dev.reflux.ui.state.QuickViewTimingTest/measure                      # on request
 skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on request (-Preflux.perf=true)
 
-# 393 s, and QuickViewFocusTest (2026-12-01); the handheld controller audit, about 230 s (2026-12-06)
+# 393 s, and QuickViewFocusTest (2026-12-01); the handheld controller audit, about 230 s (2026-12-06); PageMotionTest from 3 (2026-12-09)
 1 dev.reflux.ui.AdaptiveKeyboardTest
 1 dev.reflux.ui.DetailActionsLayoutTest
 1 dev.reflux.ui.HandheldControllerAuditTest
 1 dev.reflux.ui.HandheldLayoutTest
 1 dev.reflux.ui.HomeEntryMatrixTest
+1 dev.reflux.ui.PageMotionTest
 1 dev.reflux.ui.QuickViewFocusTest
 1 dev.reflux.ui.SourcesInlineAndBrandHomeTest
 1 dev.reflux.ui.state.PlaybackSessionTest
@@ -36,7 +37,9 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 2 dev.reflux.ui.TelevisionTest
 2 dev.reflux.ui.state.PlayerM10Test
 
-# 393 s; the focus audit on a television, a tablet and a phone, about 430 s (2026-12-05)
+# 393 s; the focus audit on a television, a tablet and a phone, about 430 s (2026-12-05). PageMotionTest went to 1 and
+# ScreensTest to 4 on 2026-12-09: hosted Linux had this shard at 65 test minutes (CI 48087328685; the step's longest 68 of
+# its 75), the others 43 to 55
 3 dev.reflux.ui.AboutUiTest
 3 dev.reflux.ui.AccessibilityTest
 3 dev.reflux.ui.ActivityIndicatorLayoutTest
@@ -44,12 +47,10 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 3 dev.reflux.ui.InteractionContractTest
 3 dev.reflux.ui.KeyboardWalkTest
 3 dev.reflux.ui.MiniPlayerTest
-3 dev.reflux.ui.PageMotionTest
 3 dev.reflux.ui.PlayerChromeLayoutTest
 3 dev.reflux.ui.PointerTest
 3 dev.reflux.ui.QuickViewUiTest
-3 dev.reflux.ui.ScreensTest
 3 dev.reflux.ui.TypingWalkTest
 3 dev.reflux.ui.VisualSystemTest
 
-# Shard 4: every other class, 384 s
+# Shard 4: every other class, 384 s; ScreensTest from 3 (2026-12-09)

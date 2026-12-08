@@ -36,17 +36,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # Caches are written only by pushes to main and beta-3 (by default setup-gradle writes only on the default branch,
-      # so beta-3 kept restoring main's old build cache); pull requests and other branches only read. GitHub scopes
-      # caches by branch, so nothing written here is read by main (docs/engineering/CI-PERFORMANCE-AUDIT.md, L1).
+      # Caches are written by every push, so the branch being worked on reuses its own build cache (by default setup-gradle
+      # writes only on the default branch; rc-1 restored main's of 2026-12-03 and re-ran every test on every push); pull
+      # requests only read. GitHub scopes caches by branch, so nothing written here is read by main (CI-PERFORMANCE-AUDIT.md,
+      # L1 and section 13). A job restores only its own job's Gradle home, never another's (B-123: one failed job's home,
+      # restored by the others, broke plugin resolution).
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+          cache-read-only: ${{ github.event_name != 'push' }}
+          gradle-home-cache-strict-match: true
 
       # Real-engine tests (libmpv playback/probing against FFmpeg-generated media) run where libmpv is available
       # and are skipped elsewhere. The X server, window manager, and compositor are for the window tests below.
       - name: Install libmpv, FFmpeg, and a virtual desktop
         if: runner.os == 'Linux'
+        timeout-minutes: 10
         run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
 
       # The runner image and the installed system packages (libmpv, Mesa, fonts) as one value the test tasks declare as
@@ -103,9 +107,11 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+          cache-read-only: ${{ github.event_name != 'push' }}
+          gradle-home-cache-strict-match: true
       - name: Install libmpv, FFmpeg, and a virtual desktop
         if: runner.os == 'Linux'
+        timeout-minutes: 10
         run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
       - name: Fingerprint the test environment
         shell: bash
@@ -155,7 +161,8 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+          cache-read-only: ${{ github.event_name != 'push' }}
+          gradle-home-cache-strict-match: true
       - name: List every UI test
         run: ./gradlew :ui:jvmTest --test-dry-run -Preflux.android=false --stacktrace
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -191,8 +198,10 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+          cache-read-only: ${{ github.event_name != 'push' }}
+          gradle-home-cache-strict-match: true
       - name: Install libmpv, FFmpeg, and a virtual desktop
+        timeout-minutes: 10
         run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
       - name: Fingerprint the test environment
         shell: bash
@@ -224,7 +233,8 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta-3')) }}
+          cache-read-only: ${{ github.event_name != 'push' }}
+          gradle-home-cache-strict-match: true
       # The release variant is built minified and unsigned here: R8 and its keep rules are checked on every change;
       # signing happens only in the release workflow. checkDebugPlatformApi is the Java-on-old-Android check.
       - name: Unit tests, lint, platform API, a release build, and the third-party notices
