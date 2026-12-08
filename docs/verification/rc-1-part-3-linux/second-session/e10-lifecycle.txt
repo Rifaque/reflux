@@ -1,0 +1,10 @@
+try  1: window after 2.1 s; process gone 1.2 s after close; left running: 0
+try  2: window after 1.7 s; process gone 1.3 s after close; left running: 0
+try  3: window after 1.7 s; process gone 1.2 s after close; left running: 0
+try  4: window after 1.7 s; process gone 1.4 s after close; left running: 0
+try  5: window after 1.6 s; process gone 1.4 s after close; left running: 0
+try  6: window after 1.6 s; process gone 1.4 s after close; left running: 0
+try  7: window after 1.7 s; process gone 1.4 s after close; left running: 0
+try  8: window after 1.7 s; process gone 1.4 s after close; left running: 0
+try  9: window after 1.7 s; process gone 1.3 s after close; left running: 0
+try 10: window after 1.7 s; process gone 1.4 s after close; left running: 0

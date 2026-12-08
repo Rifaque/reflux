@@ -1414,3 +1414,26 @@ B-149 was not seen in either run.
 | Automated, `5e2b2a2`, CI's fonts, no windows | `:desktop:app:test` 166, `:playback:mpv:test` 64: 0 failures. The full `check` and the desktop window tests were not run |
 
 Not run in this session (the results' section 12 lists them): A8, B5 (full screen), B6, C2, C3, C13, C14, D3 to D6, most of E and F, most of G.
+
+## RC 1 Part 3, second session: the bounded closeout, physical Linux (2026-12-08)
+
+**Environment: physical Linux**, the same laptop and session as the first. "Automated" means a script or the window harness run on that laptop (not a VM, not a container). The final `.deb` and tarball from `94b14f4` (clean). The full reconciliation and every deferral with its reason: [RC1-PART-3-RESULTS.md, section 13](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#13-second-session-the-bounded-closeout-2026-12-08).
+
+| What | Result |
+| --- | --- |
+| B-159 located | In Reflux's own window pixels (x11grab of its window alone during a dashed Jellyfin play), and in libmpv's per-playback picture texture (they survived Reflux's frame texture being made again) |
+| B-159 mitigated (`641935e`, `opengl-pbo=yes`) | About 1 dashed play in 41 to 46 with it, about 13 in 44 without (the developer's plays of Jellyfin films); in force and Intel still decoding (read from the engine); 0 of 54 captured local plays dashed in automation; cost +15 points of one core on 4K HEVC 10-bit only. **Open, High**, by the developer's decision |
+| B-157 | Resolved by documentation (RELEASE.md); lintian on `94b14f4` gives exactly the documented set |
+| A8 tarball to package | Pass: the package's Reflux removed the tarball's per-user entry; `library.db`'s tables all kept or grew against the morning's backup |
+| Final `.deb` installed; B-158 | The screen-on request held by "Reflux" while playing and released after |
+| E10, 10 launches of the installed `.deb` closed by the window manager's close request | The process ended every time, 1.2 to 1.4 s after the close |
+| D4 sound server restarted mid-film (automated) | Played on; `pipewire` → `pulse`; one 0.4 s slip; 0 drops |
+| D5 | Blocked: the desktop restarts PipeWire on demand; B-131's VM evidence stands |
+| D8 (automated) | 44.1 then 48 kHz back to back at real-time speed |
+| E8 (automated) | The playing window moved between the two screens and back: picture present, 0 drops, gaps ≤ 55 ms |
+| C13, D3, E1, E2, E6 | Pass, by the developer (one short batch) |
+| C2, full screen 30 min (window harness, final code, 4096 × 2304 HDMI) | **Fail**: about 164 output drops per 10 min, steady (criterion ≤ 1); offset ≤ 0.007 ms, memory and render time flat, no gap over 100 ms after the first minute, no dashes. B-161 |
+| Full `check` with CI's fonts, `94b14f4` | 1,939 tests, 0 failed, 58 skipped; BUILD SUCCESSFUL in 2 h 17 min (the laptop's `rc-1` tree at `94b14f4`) |
+| Window tests on the GNOME session | 168 tests, 4 failed, 18 skipped. The four run again once, alone: `IntegratedContextReplacementTest` and `EmbeddedPlaybackTest` passed; `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas` and `PlayerChromeResizeTest` failed again (B-160: GNOME gave no focus, or not the size asked for) |
+
+Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3, C4 to C10 at full length, C14, C15's 10-minute streamed run, D6, E3, E7 at other scales, F1 to F5, B-031, B-043, B-130, B-150, B-152, B2-008. Blocked: D5 (as above) and the 8BitDo (no pad).

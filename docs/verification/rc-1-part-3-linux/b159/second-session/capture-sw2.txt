@@ -1,0 +1,3 @@
+hwdec requested: no
+session-01.ppm: 2720x1684 at 600.016000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10
+session-02.ppm: 2720x1684 at 600.016000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10

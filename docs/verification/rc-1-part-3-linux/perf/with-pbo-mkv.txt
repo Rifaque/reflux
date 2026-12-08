@@ -1,0 +1,11 @@
+renderer requested: linux-mpv-gl-integrated
+idle (library shown): cpu 9% of one core; intel: -; nvidia gpu 1% dec 0% 7.8 W; rss 708 MB
+  state before sampling: PLAYING at 4004 ms, failure null
+av1-1080p23976-opus48k-5min.mkv: vo=- hwdec-current=- codec=- -x- dec-format=- hw-format=- gamma=- primaries=-; fps container - shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed - avsync -; cpu 32% of one core; intel: -; nvidia gpu 14% dec 0% 11.2 W; rss 827 -> 662 MB
+  state before sampling: PLAYING at 4040 ms, failure null
+h264-1080p25-ac3-51-48k-5min.mkv: vo=- hwdec-current=- codec=- -x- dec-format=- hw-format=- gamma=- primaries=-; fps container - shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed - avsync -; cpu 28% of one core; intel: -; nvidia gpu 15% dec 0% 11.3 W; rss 737 -> 683 MB
+  state before sampling: PLAYING at 4067 ms, failure null
+h264-1080p30vfr-opus48k-10min.mkv: vo=- hwdec-current=- codec=- -x- dec-format=- hw-format=- gamma=- primaries=-; fps container - shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed - avsync -; cpu 27% of one core; intel: -; nvidia gpu 16% dec 0% 11.4 W; rss 763 -> 717 MB
+  state before sampling: PLAYING at 4042 ms, failure null
+hevc-1080p24-eac3-44k-10min.mkv: vo=- hwdec-current=- codec=- -x- dec-format=- hw-format=- gamma=- primaries=-; fps container - shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed - avsync -; cpu 24% of one core; intel: -; nvidia gpu 12% dec 0% 11.1 W; rss 797 -> 741 MB
+after all: rss 741 MB
