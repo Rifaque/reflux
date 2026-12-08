@@ -71,4 +71,5 @@ run "Package" dpkg-query "dpkg-query -W -f='\${Package} \${Version} \${Status}\n
 } | sed -E \
   -e 's/([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}/[mac]/g' \
   -e "s#/home/[^/ ]+#/home/[user]#g" \
+  -e 's/(usb-[^ ]*_)[0-9A-Za-z]{8,}(-[0-9]{2})/\1[id]\2/g' \
   -e 's/(Serial|serial|UUID|uuid)[^,]*/\1 [removed]/g'
