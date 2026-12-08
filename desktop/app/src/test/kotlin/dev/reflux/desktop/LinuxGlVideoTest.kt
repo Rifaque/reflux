@@ -63,6 +63,13 @@ class LinuxGlVideoTest {
         assertFalse("hwdec" in options, "decoding is chosen per OpenGL, when the engine is made")
     }
 
+    /** B-159: frames reach libmpv's textures through a pixel buffer, not written into them directly (dashes on Intel, Mesa). */
+    @Test
+    fun framesAreUploadedThroughAPixelBuffer() {
+        assertEquals("yes", DesktopPlatform.RENDERED_OPTIONS["opengl-pbo"])
+        assertFalse("opengl-pbo" in DesktopPlatform.embeddedOptions(1L, linux = true, guarded = true), "mpv's own window is unchanged")
+    }
+
     @Test
     fun aComponentWithoutSkikosOpenGLIsNotTakenForIt() {
         val panel = JPanel()

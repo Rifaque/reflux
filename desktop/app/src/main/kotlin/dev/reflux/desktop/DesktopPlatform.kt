@@ -330,8 +330,16 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         /**
          * The engine for the Linux picture drawn in Reflux's scene (LinuxGlVideo): no window of its own, its frames rendered
          * through libmpv's render API, hardware decoding where the machine has it.
+         *
+         * Each decoded frame reaches libmpv's textures through a pixel buffer (`opengl-pbo`), copied into them by the GPU, rather
+         * than written into them directly (B-159). Written directly, in Skiko's GLX context on Intel Arrow Lake (Mesa 26.0.8,
+         * `vaapi-copy`, HEVC 10-bit), about one playback in three showed black dashes and coloured specks in fixed places for the
+         * whole playback: they were in the window's own pixels and stayed when Reflux's frame texture was made again, so they
+         * were in libmpv's texture for the picture; with Mesa's lossless compression off (`INTEL_DEBUG=noccs`) or through a
+         * buffer they did not appear (0 of 30 plays, against 13 of 44 without, on the physical laptop, 2026-12-08). The cause in
+         * the driver is not established. A libmpv without the option ignores it and plays as before.
          */
-        val RENDERED_OPTIONS: Map<String, String> = EMBEDDED_OPTIONS + mapOf("vo" to "libmpv")
+        val RENDERED_OPTIONS: Map<String, String> = EMBEDDED_OPTIONS + mapOf("vo" to "libmpv", "opengl-pbo" to "yes")
 
         /**
          * The decoding asked for with the integrated picture, by the OpenGL Skiko draws with ([info], its render info). Skiko
