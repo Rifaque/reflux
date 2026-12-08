@@ -19,7 +19,14 @@ import dev.reflux.ui.state.FolderChoice
 import dev.reflux.ui.state.Platform
 import dev.reflux.ui.state.SupportReportOutlet
 import dev.reflux.core.diagnostics.SupportReport
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.Window
 import java.util.Locale
@@ -180,6 +187,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
             if (engine != null && gl.attach(engine)) {
                 environment.diagnostics.record("Video renderer: ${LinuxGlVideo.RENDERER} (libmpv render API into Skiko ${SkikoGl.version}'s OpenGL context, vo=libmpv, hwdec=$hwdec)")
                 timeKept(engine, gl)
+                keptAwake(engine)
                 return engine
             }
             glPlaying = false
@@ -207,6 +215,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
             video.hide()
         }
         (player as? dev.reflux.playback.mpv.MpvPlayer)?.let { timeKept(it, null) }
+        player?.let(::keptAwake)
         return player
     }
 
@@ -226,9 +235,28 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         }
     }
 
+    /**
+     * B-158: on Linux the screen is kept from dimming and locking while the engine now playing has a film under way; mpv
+     * would do it itself only through a window of its own, which the integrated picture does not have.
+     */
+    private fun keptAwake(engine: Player) {
+        awake?.cancel()
+        if (!LINUX) return
+        awake = awakeScope.launch {
+            engine.state.map { LinuxIdleInhibitor.wanted(it.status) }.distinctUntilChanged().collect(idle::hold)
+        }
+    }
+
+    private var awake: Job? = null
+    private val awakeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val idle by lazy { LinuxIdleInhibitor(environment.diagnostics::record) }
+
     override suspend fun releasePlayer(player: Player) {
         runCatching { timing?.stop() }
         timing = null
+        awake?.cancelAndJoin()
+        awake = null
+        if (LINUX) withContext(Dispatchers.IO) { idle.hold(false) }
         if (glPlaying) {
             // The render context goes first, with OpenGL current, as libmpv requires; then the engine.
             try {
