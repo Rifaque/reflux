@@ -1,0 +1,108 @@
+02:21:13.774  started %USERPROFILE%\AppData\Local\Temp\claude\s\808230803553\scratchpad\host\iso\reflux-0.9.0-beta.3-windows-x64\Reflux.exe pid 26172, window after 4.4 s; processes named Reflux: 1
+02:21:34.421  shot s01 (1 windows)
+02:21:51.334  keys Tab Shift+Tab Enter
+02:21:54.782  shot s02 (1 windows)
+02:22:00.911  keys Right
+02:22:02.360  shot s03 (1 windows)
+02:22:08.592  keys Enter
+02:22:12.076  shot s04 (2 windows)
+02:22:14.821  text typed (75 chars)
+02:22:15.598  keys Enter
+02:22:18.390  keys Enter
+02:22:43.845  shot s05 (1 windows)
+02:22:51.148  keys Tab
+02:22:52.604  shot s06 (1 windows)
+02:22:59.000  keys Enter
+02:23:24.490  shot c1-start (2 windows)
+03:08:03.681  idle 2705.032 s
+03:08:38.701  shot c1-end (1 windows)
+03:08:44.708  keys Down Right
+03:08:47.140  shot nav1 (1 windows)
+03:08:52.630  keys Enter
+03:08:56.061  shot nav2 (1 windows)
+03:09:03.610  keys Enter
+03:09:24.084  shot c4w (2 windows)
+03:19:20.546  shot c4w-end (1 windows)
+03:19:33.714  keys Enter
+03:19:38.543  keys F
+03:19:59.059  shot c4f (2 windows)
+03:29:44.095  shot c4f-end (1 windows)
+03:29:53.677  keys Esc
+03:29:58.194  keys Down Right Right
+03:29:59.997  keys Enter
+03:30:03.442  shot nav3 (1 windows)
+03:30:10.267  keys Enter
+03:35:25.065  keys Esc
+03:35:29.943  keys Down Right Right Right
+03:35:31.742  keys Enter
+03:35:35.163  shot nav4 (1 windows)
+03:35:40.167  keys Down
+03:35:41.601  shot nav5 (1 windows)
+03:35:46.922  keys Right Right Enter
+03:35:50.408  shot nav6 (1 windows)
+03:35:56.781  keys Enter
+03:36:01.587  keys F
+03:41:18.991  keys Enter
+03:41:31.474  shot ctl-play (2 windows)
+03:41:32.261  keys Space
+03:41:35.744  shot ctl-paused (2 windows)
+03:41:36.518  keys Space
+03:41:40.031  keys Right Right Right
+03:41:43.515  shot ctl-seek (2 windows)
+03:41:44.294  keys Esc
+03:41:48.735  shot ctl-mini (2 windows)
+03:42:15.204  keys Alt+F4
+03:42:55.543  started %USERPROFILE%\AppData\Local\Temp\claude\s\808230803553\scratchpad\host\iso\reflux-0.9.0-beta.3-windows-x64\Reflux.exe pid 32772, window after 0.3 s; processes named Reflux: 1
+03:43:02.344  keys Left
+03:43:05.923  keys Down Down Down Down Down Down
+03:43:07.334  shot st1 (1 windows)
+03:43:30.912  close: pid 32772 ended True after 2 s, exit ; processes of this copy left: 0
+03:43:40.895  started %USERPROFILE%\RefluxQA-P4\reflux-0.9.0-beta.3-windows-x64\Reflux.exe pid 12588, window after 4.4 s; processes named Reflux: 1
+03:43:49.708  keys Left
+03:43:53.299  keys Down Down Down Down Down Down
+03:43:54.724  shot st1 (1 windows)
+03:44:01.099  keys Left
+03:44:02.534  shot st2 (1 windows)
+03:44:10.998  keys Down Down Down Down Down Down Enter
+03:44:14.440  shot st3 (1 windows)
+03:44:22.509  keys Right Down Down Down Down Down
+03:44:24.950  shot st4 (1 windows)
+03:44:31.851  keys Enter
+03:44:35.290  shot st5 (1 windows)
+03:44:47.822  close: pid 12588 ended True after 2.7 s, exit ; processes of this copy left: 0
+03:46:44.595  close: pid 7260 ended True after 2.7 s, exit ; processes of this copy left: 0
+03:47:56.777  started %USERPROFILE%\RefluxQA-P4\reflux-0.9.0-beta.3-windows-x64\Reflux.exe pid 30984, window after 2.2 s; processes named Reflux: 1
+03:48:05.585  keys Left
+03:48:07.389  keys Left
+03:48:08.851  shot rm0 (1 windows)
+03:48:16.253  keys Down Down Down Down Down Down Enter
+03:48:21.867  keys Right Down Down Down Down Down
+03:48:24.300  shot rm1 (1 windows)
+03:48:30.560  keys Enter
+03:48:34.005  shot rm2 (1 windows)
+03:48:46.630  close: pid 30984 ended True after 2.7 s, exit ; processes of this copy left: 0
+03:49:42.130  started %USERPROFILE%\RefluxQA-P4\reflux-0.9.0-beta.3-windows-x64\Reflux.exe pid 25968, window after 2.2 s; processes named Reflux: 1
+03:49:50.943  keys Left
+03:49:52.733  keys Left
+03:49:56.696  keys Down Down Down Down Down Down Enter
+03:50:02.297  keys Right Down Down Down Down Down
+03:50:04.731  shot re1 (1 windows)
+03:50:05.510  keys Enter
+03:50:09.285  shot re2 (1 windows)
+03:50:15.068  keys Enter
+03:50:21.534  close: pid 25968 ended True after 2.7 s, exit ; processes of this copy left: 0
+03:50:41.646  started %USERPROFILE%\RefluxQA-P4\reflux-0.9.0-beta.3-windows-x64\Reflux.exe pid 29576, window after 2.2 s; processes named Reflux: 1
+03:50:50.455  keys Left
+03:50:52.264  keys Left
+03:50:55.154  keys Down Down Down Enter
+03:50:57.587  shot w-search (1 windows)
+03:50:58.364  keys Left
+03:51:00.501  keys Down Enter
+03:51:02.944  shot w-downloads (1 windows)
+03:51:03.733  keys Left
+03:51:05.895  keys Down Enter
+03:51:08.329  shot w-sources (1 windows)
+03:51:09.102  keys Left
+03:51:11.612  keys Down Down Enter
+03:51:14.056  shot w-profiles (1 windows)
+03:51:33.753  close: pid 29576 ended True after 2.7 s, exit ; processes of this copy left: 0

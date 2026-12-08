@@ -1,0 +1,15 @@
+﻿12:22:59.738  === downgrade beta3 on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:22:59.805  closing: 0 Reflux process(es)
+12:23:01.828    Reflux processes left: 0
+12:23:05.621  === beta3 silently: 579F6ABF9D5A094920F21EF099F5648C34E356A54DB742C7245021F9329BD61C
+12:23:12.856    exit 7
+12:23:12.864    Reflux.exe unchanged: True
+12:23:12.893  Reflux.exe: FileVersion 1.0.61, ProductVersion 1.0.61, sha256 43B90D52C2095358
+12:23:12.901  cfg: [Application] / win.norestart=true
+12:23:12.934  Installed apps: DisplayName 'Reflux', DisplayVersion '1.0.0-rc.1', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:23:13.015  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:23:13.019  desktop shortcuts: 0
+12:23:13.026  Reflux processes: 0
+12:23:13.041  data folder: 5 files
+12:23:13.056    \library.db 294912 bytes 8C642EB57D325DB9
+12:23:13.060  === done

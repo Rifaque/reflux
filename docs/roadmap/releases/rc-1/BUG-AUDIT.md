@@ -17,15 +17,15 @@ Every issue recorded for Reflux, read against the tracker, the code and the test
 
 | Class | B-, F- and B2- IDs |
 | --- | --- |
-| Fixed and verified | 122 |
+| Fixed and verified | 123 |
 | Fixed, insufficiently verified | 27 |
 | Open | 6 |
-| Not reproducible | 10 |
+| Not reproducible | 9 |
 | Accepted / deferred | 13 |
 | Duplicate | 1 |
 | **All** | **179** |
 
-The 11 CACHY IDs and the 12 A IDs are not counted again: every CACHY ID is a B- or F- ID (below), and the A IDs are the Beta 3 final audit's findings, all closed or assessed ([the tracker](../../../BETA-BUG-TRACKER.md#a-01-to-a-12)).
+RC 1 Part 4 (2026-12-09) moved B-026 to Fixed and verified (physical Windows); its new issues B-162 to B-164 are in the tracker, not in this matrix. The 11 CACHY IDs and the 12 A IDs are not counted again: every CACHY ID is a B- or F- ID (below), and the A IDs are the Beta 3 final audit's findings, all closed or assessed ([the tracker](../../../BETA-BUG-TRACKER.md#a-01-to-a-12)).
 
 ## Open issues
 
@@ -68,7 +68,7 @@ Columns: the issue; where it came from; its class; the cause as recorded; the fi
 | [B-023](../../../BETA-BUG-TRACKER.md#b-023) | Reflux-designed controller keyboard | Feature / UX improvement | Fixed, insufficiently verified | — | — | `InteractionContractTest`, `KeyboardSessionTest`, `KeyboardTest` | — | Fixed (automated; device and TV emulator walks below) | Physical evidence for V1.0 criteria 7 and 12 (no device in this environment) |
 | [B-024](../../../BETA-BUG-TRACKER.md#b-024) | Conflicting resolution values in media descriptions | Bug (metadata) | Fixed and verified | Established in code. | `c1ca1d1` | `FormattingTest`, `JellyfinSourceTest`, `VersionNamesTest` | `core` (`VersionNames`, release-name lexicon); … | Fixed | A Windows walk of the reported version list (real library); the release's acceptance step. |
 | [B-025](../../../BETA-BUG-TRACKER.md#b-025) | Robust whole-app controller support | Product requirement (cross-platform UX) | Fixed, insufficiently verified | — | — | `AccessibilityTest`, `CardLayoutTest`, `DirectionalInputTest` … | — | Fixed (shared architecture and contract implemented and tested; device and controller walks partly done: see below) | Physical evidence for V1.0 criteria 7 and 12 (no device in this environment) |
-| [B-026](../../../BETA-BUG-TRACKER.md#b-026) | Windows process persists after close | Investigation (lifecycle) | Not reproducible | Not established. | `556887b` | — | `desktop:app` (`Main`, `exitApplication`, the … | Not Reproduced | Reopen with new evidence |
+| [B-026](../../../BETA-BUG-TRACKER.md#b-026) | Windows process persists after close | Investigation (lifecycle) | Fixed and verified | jpackage's Windows launcher restarts itself and outlives its application when asked to close (established 2026-12-06). | `win.norestart=true` (RC 1 Part 2) | `tools/release/check_windows_lifecycle.ps1` (Release workflow) | W | VM, hosted Release runs, and physical Windows 11 (RC 1 Part 4, 2026-12-09) | — |
 | [B-027](../../../BETA-BUG-TRACKER.md#b-027) | Separate Jellyfin libraries and aggregate views | Feature / product requirement | Accepted / deferred | — | — | — | — | Not Started (researched: V1.1-LIBRARY-RESEARCH.md) | Planned for V1.1 |
 | [B-028](../../../BETA-BUG-TRACKER.md#b-028) | Media atmosphere changes have little/no visible effect | Bug (UX/feature) | Fixed and verified | — | — | `ArtworkAtmosphereTest`, `VisualSystemTest` | `design` (`ArtworkAtmosphere.kt`); `ui` … | Fixed (automated with a perceptibility threshold; rendered; no finding in the developer's walk) | Walks (TV, phone, tablet) per the matrix; the release's acceptance step. |
 | [B-029](../../../BETA-BUG-TRACKER.md#b-029) | Right analogue stick Trickplay navigation | Feature requirement | Fixed and verified | — | — | `StickStepperTest`, `TrickplayUiTest` | — | Verified (physical: the developer's controller walk on Windows, 2026-11-20) | Walks with physical controllers (Windows: the developer's Xbox controller; Fire TV and the Pad 7 with a … |

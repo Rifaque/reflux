@@ -1,0 +1,36 @@
+playback 1: 179 samples, t 10s..1790s, pos 9.80145..1790.16, paused samples 0
+  hwdec=d3d11va vo=gpu-next ao=wasapi fps=23.976025 display-fps=59.951000 video-sync=audio
+  |avsync| max 0.0 ms, samples over 40 ms: 0 of 179
+  total-avsync-change first -0.0204 last -0.0204 (min -0.0204, max -0.0204)
+  after the first minute (28.8 min): dropped(vo) +0, dropped(decoder) +0, delayed +0; per 10 min 0.00
+  totals at the last sample: vo 0 decoder 0 delayed 0; heapMb 73..41 cpuS 127.0
+playback 2: 60 samples, t 10s..600s, pos 9.76666..599.950, paused samples 0
+  hwdec=d3d11va vo=gpu-next ao=wasapi fps=60.000000 display-fps=59.951000 video-sync=audio
+  |avsync| max 0.3 ms, samples over 40 ms: 0 of 60
+  total-avsync-change first -0.0120 last -0.0120 (min -0.0120, max -0.0120)
+  after the first minute (9.0 min): dropped(vo) +48, dropped(decoder) +0, delayed +0; per 10 min 53.33
+  totals at the last sample: vo 52 decoder 0 delayed 0; heapMb 88..59 cpuS 68.1
+playback 3: 59 samples, t 10s..590s, pos 9.75000..590.066, paused samples 0
+  hwdec=d3d11va vo=gpu-next ao=wasapi fps=60.000000 display-fps=59.951000 video-sync=audio
+  |avsync| max 0.0 ms, samples over 40 ms: 0 of 59
+  total-avsync-change first -0.0120 last -0.0120 (min -0.0120, max -0.0120)
+  after the first minute (8.8 min): dropped(vo) +42, dropped(decoder) +0, delayed +0; per 10 min 47.55
+  totals at the last sample: vo 47 decoder 0 delayed 0; heapMb 73..64 cpuS 64.8
+playback 4: 30 samples, t 10s..300s, pos 9.80100..299.841, paused samples 0
+  hwdec=d3d11va vo=gpu-next ao=wasapi fps=23.976025 display-fps=59.951000 video-sync=audio
+  |avsync| max 0.0 ms, samples over 40 ms: 0 of 30
+  total-avsync-change first -0.0400 last -0.0400 (min -0.0400, max -0.0400)
+  after the first minute (4.0 min): dropped(vo) +0, dropped(decoder) +0, delayed +0; per 10 min 0.00
+  totals at the last sample: vo 0 decoder 0 delayed 0; heapMb 65..61 cpuS 21.1
+playback 5: 30 samples, t 10s..300s, pos 9.75975..299.841, paused samples 0
+  hwdec=d3d11va vo=gpu-next ao=wasapi fps=23.976025 display-fps=59.951000 video-sync=audio
+  |avsync| max 0.0 ms, samples over 40 ms: 0 of 30
+  total-avsync-change first -0.0204 last -0.0204 (min -0.0204, max -0.0204)
+  after the first minute (4.0 min): dropped(vo) +0, dropped(decoder) +0, delayed +0; per 10 min 0.00
+  totals at the last sample: vo 0 decoder 0 delayed 0; heapMb 70..60 cpuS 23.8
+playback 6: 5 samples, t 10s..50s, pos 9.80145..75.2835, paused samples 0
+  hwdec=d3d11va vo=gpu-next ao=wasapi fps=23.976025 display-fps=59.951000 video-sync=audio
+  |avsync| max 0.0 ms, samples over 40 ms: 0 of 5
+  total-avsync-change first -0.0204 last -0.0000 (min -0.0204, max -0.0000)
+  after the first minute (0.7 min): dropped(vo) +0, dropped(decoder) +0, delayed +0; per 10 min 0.00
+  totals at the last sample: vo 0 decoder 0 delayed 0; heapMb 55..54 cpuS 6.2

@@ -1,0 +1,18 @@
+﻿12:17:31.283  === running  on Microsoft Windows NT 10.0.26300.0, Microsoft Windows 11 Home
+12:17:33.758  === cur silently: 1691993B13403F498EA31A58FAE0D16F0FA892E3C4E50B81663B3DF6B6852576
+12:17:40.894    exit 7
+12:17:40.907    Reflux.exe unchanged: True; still running: 1
+12:17:40.918  closing: 1 Reflux process(es)
+12:17:41.617    WM_CLOSE to 4504: ended True in 0.77 s, exit code 0
+12:17:43.398    Reflux processes left: 0
+12:17:44.849  === cur silently: 1691993B13403F498EA31A58FAE0D16F0FA892E3C4E50B81663B3DF6B6852576
+12:17:56.070    exit 0
+12:17:56.114  Reflux.exe: FileVersion 0.9.33, ProductVersion 0.9.33, sha256 029FD653DB7AB23B
+12:17:56.125  cfg: [Application] / win.norestart=true
+12:17:56.138  Installed apps: DisplayName 'Reflux', DisplayVersion '0.9.0-beta.3', Publisher 'RSX Develops', DisplayIcon set: True, location '%USERPROFILE%\AppData\Local\Programs\Reflux\'
+12:17:56.204  Start menu: Reflux.lnk -> %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+12:17:56.211  desktop shortcuts: 0
+12:17:56.214  Reflux processes: 0
+12:17:56.224  data folder: 5 files
+12:17:56.246    \library.db 294912 bytes 8C642EB57D325DB9
+12:17:56.251  === done

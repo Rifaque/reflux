@@ -1,0 +1,500 @@
+﻿2026-12-08 12:24:09.749   Log opened. (Time zone: UTC-08:00)
+2026-12-08 12:24:09.750   Setup version: Inno Setup version 7.1.1 (32-bit)
+2026-12-08 12:24:09.750   Original Uninstall EXE: C:\Users\tester\AppData\Local\Programs\Reflux\unins000.exe
+2026-12-08 12:24:09.750   Uninstall DAT: C:\Users\tester\AppData\Local\Programs\Reflux\unins000.dat
+2026-12-08 12:24:09.750   Current Uninstall EXE: C:\Users\tester\AppData\Local\Temp\is-YZO6WYGHMH-uninstall.tmp\_unins.tmp
+2026-12-08 12:24:09.750   Uninstall command line: /SECONDPHASE="C:\Users\tester\AppData\Local\Programs\Reflux\unins000.exe" /FIRSTPHASEWND=$90360 /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=Q:\logs\p4\uninstall.log 
+2026-12-08 12:24:09.752   Windows version: 10.0.26300
+2026-12-08 12:24:09.752   Windows architecture: x64 (64-bit)
+2026-12-08 12:24:09.752   Machine types supported by system: x86 x64
+2026-12-08 12:24:09.752   User privileges: None
+2026-12-08 12:24:09.778   Administrative install mode: No
+2026-12-08 12:24:09.778   Install mode root key: HKEY_CURRENT_USER
+2026-12-08 12:24:09.780   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-08 12:24:09.781   Cleaning up any residual temporary files from previous Uninstall runs.
+2026-12-08 12:24:09.781   Cleanup finished (1 directories found, 1 directories checked, 0 files deleted).
+2026-12-08 12:24:09.781   Created temporary directory: C:\Users\tester\AppData\Local\Temp\is-5H7NZHBDCO.tmp
+2026-12-08 12:24:09.784   -- DLL function import --
+2026-12-08 12:24:09.784   Function and DLL name: SetWindowSubclass@comctl32.dll
+2026-12-08 12:24:09.784   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-08 12:24:09.784   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.784   -- DLL function import --
+2026-12-08 12:24:09.784   Function and DLL name: RemoveWindowSubclass@comctl32.dll
+2026-12-08 12:24:09.784   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-08 12:24:09.785   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.785   -- DLL function import --
+2026-12-08 12:24:09.785   Function and DLL name: DefSubclassProc@comctl32.dll
+2026-12-08 12:24:09.785   Importing the DLL function. Dest DLL name: comctl32.dll
+2026-12-08 12:24:09.785   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.785   -- DLL function import --
+2026-12-08 12:24:09.785   Function and DLL name: BeginPaint@user32.dll
+2026-12-08 12:24:09.785   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.785   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.785   -- DLL function import --
+2026-12-08 12:24:09.785   Function and DLL name: EndPaint@user32.dll
+2026-12-08 12:24:09.785   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.785   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.787   -- DLL function import --
+2026-12-08 12:24:09.787   Function and DLL name: GetClientRect@user32.dll
+2026-12-08 12:24:09.787   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.787   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.787   -- DLL function import --
+2026-12-08 12:24:09.787   Function and DLL name: InvalidateRect@user32.dll
+2026-12-08 12:24:09.787   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.787   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.787   -- DLL function import --
+2026-12-08 12:24:09.787   Function and DLL name: GetFocus@user32.dll
+2026-12-08 12:24:09.787   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.789   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.789   -- DLL function import --
+2026-12-08 12:24:09.789   Function and DLL name: IsWindowEnabled@user32.dll
+2026-12-08 12:24:09.789   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.789   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.789   -- DLL function import --
+2026-12-08 12:24:09.789   Function and DLL name: GetCursorPos@user32.dll
+2026-12-08 12:24:09.789   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.789   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.789   -- DLL function import --
+2026-12-08 12:24:09.789   Function and DLL name: ScreenToClient@user32.dll
+2026-12-08 12:24:09.789   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.789   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.791   -- DLL function import --
+2026-12-08 12:24:09.791   Function and DLL name: WindowFromPoint@user32.dll
+2026-12-08 12:24:09.791   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.791   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.791   -- DLL function import --
+2026-12-08 12:24:09.791   Function and DLL name: GetWindowTextW@user32.dll
+2026-12-08 12:24:09.791   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.791   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.791   -- DLL function import --
+2026-12-08 12:24:09.791   Function and DLL name: DrawTextW@user32.dll
+2026-12-08 12:24:09.791   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.791   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.791   -- DLL function import --
+2026-12-08 12:24:09.791   Function and DLL name: FillRect@user32.dll
+2026-12-08 12:24:09.793   Importing the DLL function. Dest DLL name: user32.dll
+2026-12-08 12:24:09.793   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.793   -- DLL function import --
+2026-12-08 12:24:09.793   Function and DLL name: CreateSolidBrush@gdi32.dll
+2026-12-08 12:24:09.793   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.793   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.793   -- DLL function import --
+2026-12-08 12:24:09.793   Function and DLL name: CreateCompatibleDC@gdi32.dll
+2026-12-08 12:24:09.793   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.793   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.793   -- DLL function import --
+2026-12-08 12:24:09.793   Function and DLL name: CreateCompatibleBitmap@gdi32.dll
+2026-12-08 12:24:09.793   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.793   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.793   -- DLL function import --
+2026-12-08 12:24:09.793   Function and DLL name: SelectObject@gdi32.dll
+2026-12-08 12:24:09.793   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.795   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.795   -- DLL function import --
+2026-12-08 12:24:09.795   Function and DLL name: DeleteObject@gdi32.dll
+2026-12-08 12:24:09.795   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.795   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.795   -- DLL function import --
+2026-12-08 12:24:09.795   Function and DLL name: DeleteDC@gdi32.dll
+2026-12-08 12:24:09.795   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.795   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.795   -- DLL function import --
+2026-12-08 12:24:09.795   Function and DLL name: BitBlt@gdi32.dll
+2026-12-08 12:24:09.795   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.795   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.795   -- DLL function import --
+2026-12-08 12:24:09.797   Function and DLL name: SetTextColor@gdi32.dll
+2026-12-08 12:24:09.797   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.797   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.797   -- DLL function import --
+2026-12-08 12:24:09.797   Function and DLL name: SetBkMode@gdi32.dll
+2026-12-08 12:24:09.797   Importing the DLL function. Dest DLL name: gdi32.dll
+2026-12-08 12:24:09.797   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.797   -- DLL function import --
+2026-12-08 12:24:09.797   Function and DLL name: DwmSetWindowAttribute@dwmapi.dll
+2026-12-08 12:24:09.799   Importing the DLL function. Dest DLL name: dwmapi.dll
+2026-12-08 12:24:09.799   Successfully imported the DLL function. Delay loaded? Yes
+2026-12-08 12:24:09.799   -- DLL function import --
+2026-12-08 12:24:09.799   Function and DLL name: GdiplusStartup@gdiplus.dll
+2026-12-08 12:24:09.799   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.799   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.799   -- DLL function import --
+2026-12-08 12:24:09.799   Function and DLL name: GdiplusShutdown@gdiplus.dll
+2026-12-08 12:24:09.799   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.802   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.802   -- DLL function import --
+2026-12-08 12:24:09.802   Function and DLL name: GdipCreateFromHDC@gdiplus.dll
+2026-12-08 12:24:09.802   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.802   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.802   -- DLL function import --
+2026-12-08 12:24:09.802   Function and DLL name: GdipDeleteGraphics@gdiplus.dll
+2026-12-08 12:24:09.802   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.802   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.802   -- DLL function import --
+2026-12-08 12:24:09.802   Function and DLL name: GdipSetSmoothingMode@gdiplus.dll
+2026-12-08 12:24:09.802   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.802   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.802   -- DLL function import --
+2026-12-08 12:24:09.802   Function and DLL name: GdipSetPixelOffsetMode@gdiplus.dll
+2026-12-08 12:24:09.804   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.804   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.804   -- DLL function import --
+2026-12-08 12:24:09.804   Function and DLL name: GdipCreatePath@gdiplus.dll
+2026-12-08 12:24:09.804   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.804   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.804   -- DLL function import --
+2026-12-08 12:24:09.804   Function and DLL name: GdipDeletePath@gdiplus.dll
+2026-12-08 12:24:09.806   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.806   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.806   -- DLL function import --
+2026-12-08 12:24:09.806   Function and DLL name: GdipAddPathArc@gdiplus.dll
+2026-12-08 12:24:09.806   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.806   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.807   -- DLL function import --
+2026-12-08 12:24:09.807   Function and DLL name: GdipClosePathFigure@gdiplus.dll
+2026-12-08 12:24:09.807   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.807   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.807   -- DLL function import --
+2026-12-08 12:24:09.807   Function and DLL name: GdipCreateSolidFill@gdiplus.dll
+2026-12-08 12:24:09.807   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.809   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.809   -- DLL function import --
+2026-12-08 12:24:09.809   Function and DLL name: GdipDeleteBrush@gdiplus.dll
+2026-12-08 12:24:09.809   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.809   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.809   -- DLL function import --
+2026-12-08 12:24:09.809   Function and DLL name: GdipFillPath@gdiplus.dll
+2026-12-08 12:24:09.809   Importing the DLL function. Dest DLL name: gdiplus.dll
+2026-12-08 12:24:09.809   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.809   -- DLL function import --
+2026-12-08 12:24:09.811   Function and DLL name: CreateFileW@kernel32.dll
+2026-12-08 12:24:09.811   Importing the DLL function. Dest DLL name: kernel32.dll
+2026-12-08 12:24:09.811   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.811   -- DLL function import --
+2026-12-08 12:24:09.811   Function and DLL name: CloseHandle@kernel32.dll
+2026-12-08 12:24:09.811   Importing the DLL function. Dest DLL name: kernel32.dll
+2026-12-08 12:24:09.811   Successfully imported the DLL function. Delay loaded? No
+2026-12-08 12:24:09.839   Starting the uninstallation process.
+2026-12-08 12:24:09.843   Deleting registry key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4F0D1D0E-5D2B-4C7E-9A52-7F3B6C1E8A21}_is1
+2026-12-08 12:24:10.359   Deleting file: \\?\C:\Users\tester\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Reflux.lnk
+2026-12-08 12:24:10.364   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\zlib.txt
+2026-12-08 12:24:10.366   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\sqlite-jdbc-zentus.txt
+2026-12-08 12:24:10.366   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\spirv-headers.txt
+2026-12-08 12:24:10.368   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\slf4j.txt
+2026-12-08 12:24:10.368   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\skia.txt
+2026-12-08 12:24:10.368   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\openjdk.txt
+2026-12-08 12:24:10.370   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\mpv.txt
+2026-12-08 12:24:10.370   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\mingw-w64.txt
+2026-12-08 12:24:10.370   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\mbassador.txt
+2026-12-08 12:24:10.372   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\libass.txt
+2026-12-08 12:24:10.372   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\lgpl-2.1.txt
+2026-12-08 12:24:10.372   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\jna.txt
+2026-12-08 12:24:10.372   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\icu.txt
+2026-12-08 12:24:10.372   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\harfbuzz.txt
+2026-12-08 12:24:10.374   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\glslang.txt
+2026-12-08 12:24:10.374   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\glad.txt
+2026-12-08 12:24:10.374   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\gcc-runtime.txt
+2026-12-08 12:24:10.374   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\freetype.txt
+2026-12-08 12:24:10.374   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\ffmpeg.txt
+2026-12-08 12:24:10.376   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\fast-float.txt
+2026-12-08 12:24:10.376   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\dav1d.txt
+2026-12-08 12:24:10.376   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\bouncycastle.txt
+2026-12-08 12:24:10.376   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses\apache-2.0.txt
+2026-12-08 12:24:10.378   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\licenses
+2026-12-08 12:24:10.378   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\libmpv-SOURCE-OFFER.txt
+2026-12-08 12:24:10.378   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\credits.txt
+2026-12-08 12:24:10.378   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party\components.txt
+2026-12-08 12:24:10.378   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\third-party
+2026-12-08 12:24:10.378   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\public_suffix_list.dat
+2026-12-08 12:24:10.378   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\default.policy
+2026-12-08 12:24:10.378   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\cacerts
+2026-12-08 12:24:10.381   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security\blocked.certs
+2026-12-08 12:24:10.381   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\security
+2026-12-08 12:24:10.383   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\tzmappings
+2026-12-08 12:24:10.383   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\tzdb.dat
+2026-12-08 12:24:10.383   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\psfontj2d.properties
+2026-12-08 12:24:10.383   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\psfont.properties.ja
+2026-12-08 12:24:10.383   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\modules
+2026-12-08 12:24:10.390   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jvm.lib
+2026-12-08 12:24:10.391   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jvm.cfg
+2026-12-08 12:24:10.391   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jrt-fs.jar
+2026-12-08 12:24:10.392   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\jawt.lib
+2026-12-08 12:24:10.394   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\fontconfig.properties.src
+2026-12-08 12:24:10.394   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\fontconfig.bfc
+2026-12-08 12:24:10.395   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib\classlist
+2026-12-08 12:24:10.395   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\lib
+2026-12-08 12:24:10.395   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported\LICENSE
+2026-12-08 12:24:10.397   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.397   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.397   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.unsupported
+2026-12-08 12:24:10.397   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec\LICENSE
+2026-12-08 12:24:10.397   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.397   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.399   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\jdk.crypto.ec
+2026-12-08 12:24:10.399   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\xerces.md
+2026-12-08 12:24:10.399   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\xalan.md
+2026-12-08 12:24:10.399   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\LICENSE
+2026-12-08 12:24:10.399   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\jcup.md
+2026-12-08 12:24:10.399   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\dom.md
+2026-12-08 12:24:10.399   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\bcel.md
+2026-12-08 12:24:10.401   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.401   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.401   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.xml
+2026-12-08 12:24:10.401   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa\LICENSE
+2026-12-08 12:24:10.401   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.401   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.403   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.transaction.xa
+2026-12-08 12:24:10.403   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql\LICENSE
+2026-12-08 12:24:10.403   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.403   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.405   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.sql
+2026-12-08 12:24:10.405   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl\LICENSE
+2026-12-08 12:24:10.405   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.405   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.405   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.sasl
+2026-12-08 12:24:10.405   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss\LICENSE
+2026-12-08 12:24:10.405   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.407   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.407   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.security.jgss
+2026-12-08 12:24:10.407   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs\LICENSE
+2026-12-08 12:24:10.407   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.407   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.409   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.prefs
+2026-12-08 12:24:10.409   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http\LICENSE
+2026-12-08 12:24:10.409   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.409   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.411   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.net.http
+2026-12-08 12:24:10.411   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming\LICENSE
+2026-12-08 12:24:10.411   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.411   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.411   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.naming
+2026-12-08 12:24:10.414   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging\LICENSE
+2026-12-08 12:24:10.414   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.414   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.414   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.logging
+2026-12-08 12:24:10.414   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument\LICENSE
+2026-12-08 12:24:10.414   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.416   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.416   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.instrument
+2026-12-08 12:24:10.416   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\mesa3d.md
+2026-12-08 12:24:10.416   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\LICENSE
+2026-12-08 12:24:10.416   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\libpng.md
+2026-12-08 12:24:10.416   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\lcms.md
+2026-12-08 12:24:10.418   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\jpeg.md
+2026-12-08 12:24:10.418   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\harfbuzz.md
+2026-12-08 12:24:10.418   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\giflib.md
+2026-12-08 12:24:10.418   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\freetype.md
+2026-12-08 12:24:10.418   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\colorimaging.md
+2026-12-08 12:24:10.418   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.420   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.420   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.desktop
+2026-12-08 12:24:10.420   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer\LICENSE
+2026-12-08 12:24:10.420   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.422   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.422   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.datatransfer
+2026-12-08 12:24:10.422   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\zlib.md
+2026-12-08 12:24:10.422   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\wepoll.md
+2026-12-08 12:24:10.424   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\unicode.md
+2026-12-08 12:24:10.424   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\siphash.md
+2026-12-08 12:24:10.424   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\public_suffix.md
+2026-12-08 12:24:10.424   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\LICENSE
+2026-12-08 12:24:10.424   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\icu.md
+2026-12-08 12:24:10.424   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\cldr.md
+2026-12-08 12:24:10.425   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\c-libutl.md
+2026-12-08 12:24:10.425   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\ASSEMBLY_EXCEPTION
+2026-12-08 12:24:10.425   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\asm.md
+2026-12-08 12:24:10.425   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\aes.md
+2026-12-08 12:24:10.425   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base\ADDITIONAL_LICENSE_INFO
+2026-12-08 12:24:10.425   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal\java.base
+2026-12-08 12:24:10.427   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\legal
+2026-12-08 12:24:10.427   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\unlimited\default_US_export.policy
+2026-12-08 12:24:10.427   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\unlimited\default_local.policy
+2026-12-08 12:24:10.427   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\unlimited
+2026-12-08 12:24:10.427   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited\exempt_local.policy
+2026-12-08 12:24:10.430   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited\default_US_export.policy
+2026-12-08 12:24:10.430   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited\default_local.policy
+2026-12-08 12:24:10.430   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\limited
+2026-12-08 12:24:10.430   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy\README.txt
+2026-12-08 12:24:10.430   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\policy
+2026-12-08 12:24:10.430   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\java.security
+2026-12-08 12:24:10.430   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security\java.policy
+2026-12-08 12:24:10.432   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\security
+2026-12-08 12:24:10.432   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\sound.properties
+2026-12-08 12:24:10.432   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\net.properties
+2026-12-08 12:24:10.432   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\logging.properties
+2026-12-08 12:24:10.432   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf\jaxp.properties
+2026-12-08 12:24:10.432   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\conf
+2026-12-08 12:24:10.434   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\server\jvm.dll
+2026-12-08 12:24:10.434   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\server
+2026-12-08 12:24:10.434   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\zip.dll
+2026-12-08 12:24:10.436   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\w2k_lsa_auth.dll
+2026-12-08 12:24:10.436   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\verify.dll
+2026-12-08 12:24:10.438   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\vcruntime140_1.dll
+2026-12-08 12:24:10.438   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\vcruntime140.dll
+2026-12-08 12:24:10.440   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\ucrtbase.dll
+2026-12-08 12:24:10.441   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\syslookup.dll
+2026-12-08 12:24:10.441   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\sspi_bridge.dll
+2026-12-08 12:24:10.441   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\splashscreen.dll
+2026-12-08 12:24:10.441   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\prefs.dll
+2026-12-08 12:24:10.441   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\nio.dll
+2026-12-08 12:24:10.444   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\net.dll
+2026-12-08 12:24:10.444   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\msvcp140.dll
+2026-12-08 12:24:10.445   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\mlib_image.dll
+2026-12-08 12:24:10.445   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\lcms.dll
+2026-12-08 12:24:10.445   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jsound.dll
+2026-12-08 12:24:10.448   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jli.dll
+2026-12-08 12:24:10.448   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jimage.dll
+2026-12-08 12:24:10.448   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\jawt.dll
+2026-12-08 12:24:10.448   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\javajpeg.dll
+2026-12-08 12:24:10.450   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\java.dll
+2026-12-08 12:24:10.450   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\j2gss.dll
+2026-12-08 12:24:10.450   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\instrument.dll
+2026-12-08 12:24:10.450   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\freetype.dll
+2026-12-08 12:24:10.450   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\fontmanager.dll
+2026-12-08 12:24:10.452   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\awt.dll
+2026-12-08 12:24:10.452   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-utility-l1-1-0.dll
+2026-12-08 12:24:10.452   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-time-l1-1-0.dll
+2026-12-08 12:24:10.454   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-string-l1-1-0.dll
+2026-12-08 12:24:10.454   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-stdio-l1-1-0.dll
+2026-12-08 12:24:10.456   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-runtime-l1-1-0.dll
+2026-12-08 12:24:10.457   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-process-l1-1-0.dll
+2026-12-08 12:24:10.457   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-private-l1-1-0.dll
+2026-12-08 12:24:10.457   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-multibyte-l1-1-0.dll
+2026-12-08 12:24:10.457   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-math-l1-1-0.dll
+2026-12-08 12:24:10.459   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-locale-l1-1-0.dll
+2026-12-08 12:24:10.459   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-heap-l1-1-0.dll
+2026-12-08 12:24:10.459   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-filesystem-l1-1-0.dll
+2026-12-08 12:24:10.459   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-environment-l1-1-0.dll
+2026-12-08 12:24:10.459   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-convert-l1-1-0.dll
+2026-12-08 12:24:10.461   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-crt-conio-l1-1-0.dll
+2026-12-08 12:24:10.461   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-util-l1-1-0.dll
+2026-12-08 12:24:10.461   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-timezone-l1-1-0.dll
+2026-12-08 12:24:10.461   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-sysinfo-l1-2-0.dll
+2026-12-08 12:24:10.461   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-sysinfo-l1-1-0.dll
+2026-12-08 12:24:10.463   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-synch-l1-2-0.dll
+2026-12-08 12:24:10.463   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-synch-l1-1-0.dll
+2026-12-08 12:24:10.463   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-string-l1-1-0.dll
+2026-12-08 12:24:10.463   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-rtlsupport-l1-1-0.dll
+2026-12-08 12:24:10.463   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-profile-l1-1-0.dll
+2026-12-08 12:24:10.465   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-processthreads-l1-1-1.dll
+2026-12-08 12:24:10.465   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-processthreads-l1-1-0.dll
+2026-12-08 12:24:10.465   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-processenvironment-l1-1-0.dll
+2026-12-08 12:24:10.465   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-namedpipe-l1-1-0.dll
+2026-12-08 12:24:10.465   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-memory-l1-1-0.dll
+2026-12-08 12:24:10.465   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-localization-l1-2-0.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-libraryloader-l1-1-0.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-kernel32-legacy-l1-1-1.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-interlocked-l1-1-0.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-heap-l1-1-0.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-handle-l1-1-0.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-file-l2-1-0.dll
+2026-12-08 12:24:10.467   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-file-l1-2-0.dll
+2026-12-08 12:24:10.469   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-file-l1-1-0.dll
+2026-12-08 12:24:10.469   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-fibers-l1-1-1.dll
+2026-12-08 12:24:10.469   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-fibers-l1-1-0.dll
+2026-12-08 12:24:10.469   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-errorhandling-l1-1-0.dll
+2026-12-08 12:24:10.469   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-debug-l1-1-0.dll
+2026-12-08 12:24:10.469   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-datetime-l1-1-0.dll
+2026-12-08 12:24:10.471   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-console-l1-2-0.dll
+2026-12-08 12:24:10.471   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin\api-ms-win-core-console-l1-1-0.dll
+2026-12-08 12:24:10.478   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\bin
+2026-12-08 12:24:10.480   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime\release
+2026-12-08 12:24:10.480   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\runtime
+2026-12-08 12:24:10.480   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\resources\libmpv-2.dll
+2026-12-08 12:24:10.485   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\resources
+2026-12-08 12:24:10.485   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\webdav-d027c5411ccd489d14c4cecbdf0f8d5.jar
+2026-12-08 12:24:10.487   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-util-desktop-1.12.1-8f9524bdc94dc578c1cf5d640b48d99.jar
+2026-12-08 12:24:10.487   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-unit-desktop-1.12.1-7ef6fe1b7eef6348891d94869166a6f7.jar
+2026-12-08 12:24:10.489   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-tooling-preview-desktop-1.12.1-3548dd9011fded88e7f44967f5c29e4.jar
+2026-12-08 12:24:10.489   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-text-desktop-1.12.1-5e3686245ced4825d1d811c323ec58fb.jar
+2026-12-08 12:24:10.491   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-jvm-853d52f2262e094bde6d9252c28955f.jar
+2026-12-08 12:24:10.491   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-graphics-desktop-1.12.1-6fa07bde255e7be1447cd8eabce6901d.jar
+2026-12-08 12:24:10.491   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-geometry-desktop-1.12.1-29a565e9b56c42fc9a78ad6247868345.jar
+2026-12-08 12:24:10.494   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\ui-desktop-1.12.1-c4ace5714b95bdaa8dfbefbef8c45514.jar
+2026-12-08 12:24:10.494   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\trakt-jvm-193d82e9b96da3cb41554f47d8210ec.jar
+2026-12-08 12:24:10.494   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqlite-jdbc-3.53.4.0-f4efbbf74fd258368ebb6529ec099dc.jar
+2026-12-08 12:24:10.496   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqlite-driver-2.4.1-5ca98d6102674639f1fa1c35c89975.jar
+2026-12-08 12:24:10.498   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqldelight-coroutines-extensions-jvm-2.4.1-a5a4b533c275851ef369afce55eef2e3.jar
+2026-12-08 12:24:10.498   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\sqldelight-async-extensions-jvm-2.4.1-9f3dfc26d9b7cab987d1c37ceb4a8b81.jar
+2026-12-08 12:24:10.500   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\smbj-0.15.0-103c86d1368474ebbeca99cbd9ea6c.jar
+2026-12-08 12:24:10.500   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\smb-6b3c471da9261be47f5bda3f549270.jar
+2026-12-08 12:24:10.502   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\slf4j-nop-2.0.17-fd3afdcef8427ba66cfbe2769c5e134.jar
+2026-12-08 12:24:10.502   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\slf4j-api-2.0.18-fe2837bd49bfb7665741902fed2ca9.jar
+2026-12-08 12:24:10.502   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-windows-x64.dll.sha256
+2026-12-08 12:24:10.504   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-windows-x64.dll
+2026-12-08 12:24:10.508   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-awt-runtime-windows-x64-0.150.1-71e8439fc183bd043587fcdb185184.jar
+2026-12-08 12:24:10.508   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\skiko-awt-0.150.1-68b78f48c75f4f82c8e747df5df4883a.jar
+2026-12-08 12:24:10.508   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\savedstate-desktop-1.4.0-e2a50762f9c6de234b04b12926df6b3.jar
+2026-12-08 12:24:10.508   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\savedstate-compose-desktop-1.4.0-84ed9710e312be7017fd7498fe747a.jar
+2026-12-08 12:24:10.510   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\savedstate-compose-desktop-1.3.6-8de11644e97845eaa45d9e74fdec755.jar
+2026-12-08 12:24:10.510   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-saveable-desktop-1.12.1-b997262ae4482c23c7c8a0c47e846924.jar
+2026-12-08 12:24:10.510   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-saveable-desktop-1.12.1-20894c61e27fb5db944c2ca8876eb2.jar
+2026-12-08 12:24:10.510   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-retain-desktop-1.12.1-1a6731c44f232c5d9e1fb10edac28de.jar
+2026-12-08 12:24:10.512   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-jvm-2.4.1-7dd97cb3ef7e662f58acf221e8eaadf.jar
+2026-12-08 12:24:10.512   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-desktop-1.12.1-b7d07b28974ce573c251fcf21c78ac5.jar
+2026-12-08 12:24:10.512   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-desktop-1.12.1-1f10feae5687d5ddef2226983a95b8e.jar
+2026-12-08 12:24:10.512   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\runtime-annotation-jvm-1.12.1-4190aa9d3047cacca43687b075ca9f41.jar
+2026-12-08 12:24:10.514   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\Reflux.cfg
+2026-12-08 12:24:10.514   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\plex-jvm-3f36ec276bc4d225f3963913eb96b1f.jar
+2026-12-08 12:24:10.514   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\navigationevent-desktop-1.1.1-5d6b5b7abab9bd6abdc6485ffd91541.jar
+2026-12-08 12:24:10.516   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\navigationevent-compose-desktop-1.1.1-7c81c6a8aa54e8beed4bae895cb91.jar
+2026-12-08 12:24:10.516   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\navigationevent-compose-desktop-1.1.0-6370d5c46488f619be7b5e63333545d2.jar
+2026-12-08 12:24:10.516   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\mpv-363d67cadfb080ba14f56d517a993aee.jar
+2026-12-08 12:24:10.516   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\mbassador-1.3.2-6844d922e623fa491776e38a61f29a2.jar
+2026-12-08 12:24:10.516   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\material-ripple-desktop-1.12.1-14de3de9fc704811971ae5fc7fe212a.jar
+2026-12-08 12:24:10.518   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\material-desktop-1.12.1-921af98aef5117e3c225b2aa7fe7b5d9.jar
+2026-12-08 12:24:10.518   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\local-27155ecf3b1c976a5550be11fa95299d.jar
+2026-12-08 12:24:10.518   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-viewmodel-savedstate-desktop-2.11.0-32f127f2f7fce65ea95a871fd81b1a2.jar
+2026-12-08 12:24:10.518   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-viewmodel-desktop-2.11.0-f82f9216259467601fb180d915a6b118.jar
+2026-12-08 12:24:10.518   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-viewmodel-compose-desktop-2.11.0-9b8cf0a583b9f95d6c80da92f398b5.jar
+2026-12-08 12:24:10.518   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-runtime-desktop-2.11.0-f14af19f336c43981285f2b83ea88f.jar
+2026-12-08 12:24:10.520   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-runtime-compose-desktop-2.9.6-497e8fcabac8a5f5ee68cb2a1c8e70a4.jar
+2026-12-08 12:24:10.524   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-runtime-compose-desktop-2.11.0-b176c793de60d9c31bc2ae3987f7d29e.jar
+2026-12-08 12:24:10.526   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\lifecycle-common-jvm-2.11.0-14b667ae927764855aedc4f3c099.jar
+2026-12-08 12:24:10.526   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\library-jvm-24d0915a6ac7b3aab7cf8b1e5e706d38.jar
+2026-12-08 12:24:10.527   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlinx-serialization-json-jvm-1.11.0-22c7504f2965bec48288d5efa4886c52.jar
+2026-12-08 12:24:10.527   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlinx-serialization-core-jvm-1.11.0-cce19040b3217192d383e28af7ffcb58.jar
+2026-12-08 12:24:10.529   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlinx-coroutines-core-jvm-1.11.0-41a5e9a2f2c9affb9d9ab254be5a984f.jar
+2026-12-08 12:24:10.529   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\kotlin-stdlib-2.4.21-16295f9a23d9d5828a2ac2385e0ded0.jar
+2026-12-08 12:24:10.529   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jspecify-1.0.0-9133aba420d0ca3b01dbb6ae9992cf6.jar
+2026-12-08 12:24:10.531   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jna-5.19.1-cf327da3e9cf5a5d77c8a4354032929.jar
+2026-12-08 12:24:10.531   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jellyfin-jvm-b0e4c75484f0a773a9d835a0b940ce40.jar
+2026-12-08 12:24:10.531   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jdbc-driver-2.4.1-c2b1660aea4b6ec856c328814804dcb.jar
+2026-12-08 12:24:10.531   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\jbr-api-1.9.0-4ae6ce27bcafb233efdbf54395d03.jar
+2026-12-08 12:24:10.531   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\icudtl.dat
+2026-12-08 12:24:10.534   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\foundation-layout-desktop-1.12.1-a74242b69b6ea3e0269ad27af719fbe5.jar
+2026-12-08 12:24:10.534   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\foundation-desktop-1.12.1-af970f7348edc832f57bd29a9aceaf.jar
+2026-12-08 12:24:10.534   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\engine-38f81c8a8377a344d859bb919f1a6b7.jar
+2026-12-08 12:24:10.536   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\desktop-jvm-1.12.1-4ae609894295d208af37cd66a73dcb.jar
+2026-12-08 12:24:10.536   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\design-jvm-2e923f7067d98afca4aec7de1c373.jar
+2026-12-08 12:24:10.538   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\core-jvm-b28e39a6393f4b7f5fcd73ed98bc54.jar
+2026-12-08 12:24:10.538   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\core-common-2.2.0-2212d240dfe1e8a7598ee117ccc316d.jar
+2026-12-08 12:24:10.538   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\collection-jvm-1.5.0-4421442c114a4f8c8fe587cf2d668237.jar
+2026-12-08 12:24:10.540   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\bcprov-jdk18on-1.85.2-9eaa522def18463e3d8a559ac4c37492.jar
+2026-12-08 12:24:10.540   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\atomicfu-jvm-0.28.0-70921245a0aed3c3e3d17c34ca3dbd87.jar
+2026-12-08 12:24:10.542   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\asn-one-0.6.0-5012b14a62f3369439eeeb62c7d34f9.jar
+2026-12-08 12:24:10.542   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\app-524ef4b7cd39cd91d6cdd6da363f4b26.jar
+2026-12-08 12:24:10.544   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\annotations-23.0.0-8484cd17d040d837983323f760b2c660.jar
+2026-12-08 12:24:10.544   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\annotation-jvm-1.9.1-1d6a04b3b9847638d0529df8ef76a.jar
+2026-12-08 12:24:10.546   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\animation-desktop-1.12.1-fdae3e449cd09fba75baf68dd23ffc.jar
+2026-12-08 12:24:10.546   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\animation-core-desktop-1.12.1-e9420621a5a999d679c6cbd2f1a42.jar
+2026-12-08 12:24:10.548   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app\.jpackage.xml
+2026-12-08 12:24:10.552   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\app
+2026-12-08 12:24:10.552   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\Reflux.exe
+2026-12-08 12:24:10.555   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\NOTICE.txt
+2026-12-08 12:24:10.557   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\LICENSE.txt
+2026-12-08 12:24:10.557   Deleting file: \\?\C:\Users\tester\AppData\Local\Programs\Reflux\install-manifest.txt
+2026-12-08 12:24:10.557   Deleting registry key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4F0D1D0E-5D2B-4C7E-9A52-7F3B6C1E8A21}_is1
+2026-12-08 12:24:10.563   Deleting registry key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{4F0D1D0E-5D2B-4C7E-9A52-7F3B6C1E8A21}_is1
+2026-12-08 12:24:10.568   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux
+2026-12-08 12:24:10.571   Failed to delete directory (145). Will retry later.
+2026-12-08 12:24:10.572   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs
+2026-12-08 12:24:10.572   Failed to delete directory (145). Will retry later.
+2026-12-08 12:24:10.572   Deleting Uninstall data files.
+2026-12-08 12:24:10.573   Creating "_unins-done.tmp" file.
+2026-12-08 12:24:11.087   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs\Reflux
+2026-12-08 12:24:11.088   Deleting directory: \\?\C:\Users\tester\AppData\Local\Programs
+2026-12-08 12:24:11.096   Uninstallation process succeeded.
+2026-12-08 12:24:11.096   Removed all? Yes
+2026-12-08 12:24:11.098   Need to restart Windows? No
+2026-12-08 12:24:11.100   Log closed.

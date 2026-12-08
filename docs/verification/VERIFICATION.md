@@ -1450,3 +1450,19 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 | B-160 triage (no new runs) | `PlayerChromeResizeTest`: a test limitation of the window manager. `ChooserKeysWindowTest`: a possible product issue on GNOME, unverified (Open, Low) |
 
 **Part 3 closed administratively** with B-159 (High), B-161 (Medium), B-160 (Low) and B-139 open and the deferred and blocked checks unchanged ([section 14](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover)).
+
+## RC 1 Part 4: Windows qualification (2026-12-09)
+
+**Environments, each named:** the Windows 11 development machine (**physical**; NVIDIA GeForce RTX 5060 Laptop GPU driving a 2560 × 1440 display at 59.951 Hz); the clean Windows 11 Home VM `Reflux-QA-Windows-11` (**VM**, VirtualBox, restored to "clean, before Reflux" before and after); hosted CI. The commit under test is `b185284` (version `0.9.0-beta.3`; a `1.0.0-rc.1` installer built from it in a separate worktree for upgrade and downgrade only, not published). Full results: [RC1-PART-4-RESULTS.md](../roadmap/releases/rc-1/RC1-PART-4-RESULTS.md); evidence: [rc-1-part-4-windows/](rc-1-part-4-windows/).
+
+| What | Environment | Result |
+| --- | --- | --- |
+| `check` and the UI suite, `--rerun-tasks` | physical | 1,939 tests, 48 skipped; one failure, `BuildIdentityTest`, from files edited during the run; it passed alone on the clean commit. B-044's two tests passed at the first attempt |
+| Desktop window tests | physical | 168, 22 skipped; one failure, B-121 (the second display), reproduced alone; accepted |
+| Installer lifecycle 3.1 to 3.12 | VM | PASS: fresh (interactive, silent), first launch, identity, playback (software decoding), upgrade (to 1.0.0-rc.1, and from Beta 3 as published), downgrade refused (exit 7), refused while running (exit 7) then installed after a normal close, uninstall keeping the library, reinstall, 150 % and high contrast. Not run: 200 %, Start-menu grouping, PIN and download |
+| B-026 | VM and physical | PASS both: one process, ended within 0.77 to 0.95 s (VM) and 0.67 to 0.85 s (physical) each of 6 times; Alt+F4 while playing clean. **Verified (physical)** |
+| Playback, `REFLUX_PLAYBACK_TIMING=1` | physical | `d3d11va`, `vo=gpu-next`, on the NVIDIA GPU. C1 (30 min), C7 (2160p HEVC 10-bit), C8 (AV1): 0 drops, offset ≤ 0.0 ms, PASS. C4 (60 fps), windowed and full screen: 48 and 42 output drops in 9 minutes, none by the decoder: FAIL (B-164, the display's 59.951 Hz) |
+| Steam, the isolated copy | physical | PASS: add, launch from Steam, restart, remove (account 1's file restored byte for byte), add again; Steam's library window not looked at; Steam Input not run |
+| Keyboard walk | physical | Home, Movies, a title, the player and mini-player, Search, Settings: focus whole, no finding. Mouse, Downloads, Sources, Profiles, Quick View: not walked |
+| Physical controllers | — | NOT RUN (need a person) |
+| Hosted CI on `b185284` | CI 48156441614 | all green but one test (B-163, fixed in the test); Release rehearsal 48156441694 green |
