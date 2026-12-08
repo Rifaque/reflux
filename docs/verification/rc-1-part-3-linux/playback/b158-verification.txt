@@ -1,0 +1,3 @@
+/org/gnome/SessionManager/Inhibitor41 ('',) (uint32 1,) ('A foreground process is running',)
+/org/gnome/SessionManager/Inhibitor45 ('Reflux',) (uint32 8,) ('Playing a film',)
+06:46:22 idle=(uint64 470107,) screensaver-active=(false,) idle-delay=uint32 300

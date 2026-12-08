@@ -1,0 +1,72 @@
+2026-12-08T08:02:07.274921317Z  Reflux 0.9.0-beta.3 (5e2b2a2) started
+2026-12-08T08:02:16.903307190Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:16.907273190Z  linux-mpv-gl-integrated: drawing frames into a 2720x1684 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-08T08:02:16.912047070Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:16.913722682Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:20.707043180Z  Playback timing: at the end: t=4s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=25 rendered=19 updates=17 longestDrawGapMs=999 renderMs=75 heapMb=32 rssMb=904 cpuS=3.1
+2026-12-08T08:02:20.729120005Z  linux-mpv-gl-integrated: released after 19 frames (25 draws, 17 updates from libmpv); last seen -
+2026-12-08T08:02:21.384000303Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:21.387773240Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:21.388213973Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:22.904065927Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=35 rendered=33 updates=33 longestDrawGapMs=178 renderMs=70 heapMb=177 rssMb=1044 cpuS=1.2
+2026-12-08T08:02:22.910277521Z  linux-mpv-gl-integrated: released after 33 frames (35 draws, 33 updates from libmpv); last seen -
+2026-12-08T08:02:24.445062244Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:24.447967691Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:24.448352381Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:25.387353424Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=16 rendered=15 updates=15 longestDrawGapMs=350 renderMs=61 heapMb=151 rssMb=1023 cpuS=0.9
+2026-12-08T08:02:25.407359487Z  linux-mpv-gl-integrated: released after 15 frames (16 draws, 15 updates from libmpv); last seen -
+2026-12-08T08:02:26.000218392Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:26.003056548Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:26.003777064Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:27.067931095Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=25 rendered=23 updates=23 longestDrawGapMs=162 renderMs=49 heapMb=125 rssMb=1070 cpuS=0.8
+2026-12-08T08:02:27.070771340Z  linux-mpv-gl-integrated: released after 23 frames (25 draws, 23 updates from libmpv); last seen -
+2026-12-08T08:02:27.839727627Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:27.843210654Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:27.843870413Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:28.702052408Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=23 rendered=20 updates=20 longestDrawGapMs=104 renderMs=48 heapMb=96 rssMb=1059 cpuS=0.7
+2026-12-08T08:02:28.706135022Z  linux-mpv-gl-integrated: released after 20 frames (23 draws, 20 updates from libmpv); last seen -
+2026-12-08T08:02:29.484872095Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:29.487685921Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:29.488120520Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:31.013187671Z  Playback timing: at the end: t=2s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=30 rendered=27 updates=27 longestDrawGapMs=423 renderMs=72 heapMb=68 rssMb=1160 cpuS=1.1
+2026-12-08T08:02:31.017249642Z  linux-mpv-gl-integrated: released after 27 frames (30 draws, 27 updates from libmpv); last seen -
+2026-12-08T08:02:31.672298582Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:31.675380621Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:31.675848013Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:32.456662942Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=17 rendered=16 updates=16 longestDrawGapMs=179 renderMs=57 heapMb=36 rssMb=1121 cpuS=0.6
+2026-12-08T08:02:32.477244966Z  linux-mpv-gl-integrated: released after 16 frames (17 draws, 16 updates from libmpv); last seen -
+2026-12-08T08:02:33.105259549Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:33.108761249Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:33.109527148Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:33.865012160Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=19 rendered=17 updates=17 longestDrawGapMs=102 renderMs=54 heapMb=171 rssMb=1087 cpuS=0.7
+2026-12-08T08:02:33.880838217Z  linux-mpv-gl-integrated: released after 17 frames (19 draws, 17 updates from libmpv); last seen -
+2026-12-08T08:02:35.217483964Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:35.220477668Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:35.220918658Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:36.070428654Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=18 rendered=15 updates=15 longestDrawGapMs=262 renderMs=66 heapMb=139 rssMb=1116 cpuS=0.7
+2026-12-08T08:02:36.076386888Z  linux-mpv-gl-integrated: released after 15 frames (18 draws, 15 updates from libmpv); last seen -
+2026-12-08T08:02:36.787765235Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:02:36.790330680Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:02:36.790890973Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:02:37.965553509Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=24 rendered=22 updates=22 longestDrawGapMs=274 renderMs=35 heapMb=29 rssMb=1001 cpuS=0.8
+2026-12-08T08:02:37.970221669Z  linux-mpv-gl-integrated: released after 22 frames (24 draws, 22 updates from libmpv); last seen -
+2026-12-08T08:03:14.455300621Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:03:14.459472997Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:03:14.460232116Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:03:16.855311401Z  Playback timing: at the end: t=2s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=58 rendered=55 updates=55 longestDrawGapMs=179 renderMs=113 heapMb=30 rssMb=1144 cpuS=1.3
+2026-12-08T08:03:16.862623052Z  linux-mpv-gl-integrated: released after 55 frames (58 draws, 55 updates from libmpv); last seen -
+2026-12-08T08:03:17.728188033Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:03:17.731054382Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:03:17.731451871Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:03:18.972570648Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=27 rendered=24 updates=24 longestDrawGapMs=260 renderMs=61 heapMb=43 rssMb=1149 cpuS=0.8
+2026-12-08T08:03:18.987040459Z  linux-mpv-gl-integrated: released after 24 frames (27 draws, 24 updates from libmpv); last seen -
+2026-12-08T08:03:19.629619131Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:03:19.633541024Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:03:19.633940550Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:03:20.575264836Z  Playback timing: at the end: t=1s pos=- pause=no speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=19 rendered=17 updates=17 longestDrawGapMs=288 renderMs=54 heapMb=53 rssMb=1081 cpuS=0.6
+2026-12-08T08:03:20.576510820Z  linux-mpv-gl-integrated: released after 17 frames (19 draws, 17 updates from libmpv); last seen -
+2026-12-08T08:03:22.882126369Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-08T08:03:22.884823326Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-08T08:03:22.885564772Z  Playback timing: on, every 10 s (REFLUX_PLAYBACK_TIMING)
+2026-12-08T08:03:24.383154320Z  Playback timing: at the end: t=1s pos=- pause=yes speed=1.000000 avsync=- total-avsync-change=- dropped(vo)=- dropped(decoder)=- delayed=- mistimed=- fps(container)=- fps(estimated)=- display-fps=- estimated-display-fps=- vsync-ratio=- video-sync=audio display-sync-active=no cache=- paused-for-cache=- vo=- hwdec=- ao=- audio-rate=- draws=28 rendered=26 updates=26 longestDrawGapMs=253 renderMs=82 heapMb=81 rssMb=1045 cpuS=0.9
+2026-12-08T08:03:24.389404614Z  linux-mpv-gl-integrated: released after 26 frames (28 draws, 26 updates from libmpv); last seen -

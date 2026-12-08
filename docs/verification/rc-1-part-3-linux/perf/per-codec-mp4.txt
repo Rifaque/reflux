@@ -1,0 +1,11 @@
+renderer requested: linux-mpv-gl-integrated
+idle (library shown): cpu 11% of one core; intel: -; nvidia gpu 4% dec 0% 9.9 W; rss 1010 MB
+  state before sampling: PLAYING at 4004 ms, failure null
+h264-1080p23976-aac48k-30min.mkv: vo=libmpv hwdec-current=vaapi-copy codec=h264 1920x1080 dec-format=nv12 hw-format=- gamma=bt.1886 primaries=bt.709; fps container 23.976025 shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed 0 avsync 0.000006; cpu 36% of one core; intel: -; nvidia gpu 16% dec 0% 11.9 W; rss 1144 -> 1174 MB
+  state before sampling: PLAYING at 4083 ms, failure null
+h264-1080p60-aac48k-10min.mkv: vo=libmpv hwdec-current=vaapi-copy codec=h264 1920x1080 dec-format=nv12 hw-format=- gamma=bt.1886 primaries=bt.709; fps container 60.000000 shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed 0 avsync 0.000006; cpu 47% of one core; intel: -; nvidia gpu 20% dec 0% 12.5 W; rss 900 -> 914 MB
+  state before sampling: PLAYING at 4033 ms, failure null
+h264-2160p60-aac48k-5min.mkv: vo=libmpv hwdec-current=vaapi-copy codec=h264 3840x2160 dec-format=nv12 hw-format=- gamma=bt.1886 primaries=bt.709; fps container 60.000000 shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed 0 avsync 0.000005; cpu 87% of one core; intel: -; nvidia gpu 20% dec 0% 12.5 W; rss 1019 -> 1022 MB
+  state before sampling: PLAYING at 4046 ms, failure null
+hevc10-2160p23976-aac48k-5min.mkv: vo=libmpv hwdec-current=vaapi-copy codec=hevc 3840x2160 dec-format=p010 hw-format=- gamma=bt.1886 primaries=bt.709; fps container 23.976025 shown -; dropped(vo) +0 dropped(decoder) +0 mistimed - delayed 0 avsync 0.000007; cpu 91% of one core; intel: -; nvidia gpu 18% dec 0% 11.8 W; rss 1087 -> 1095 MB
+after all: rss 1098 MB

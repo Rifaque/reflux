@@ -1397,3 +1397,20 @@ Y between a sidebar and the page was checked on the tablet only (the phone has n
 | Release | 47810455055 | Success (candidate build; promote, draft and verify skipped by design) |
 
 B-149 was not seen in either run.
+
+## RC 1 Part 3, first session: physical Linux (2026-12-08)
+
+**Environment: physical Linux.** The developer's laptop: Ubuntu 26.04.1 LTS (kernel 7.0.0-44) on an external SSD, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Core Ultra 7 255HX, 30 GiB; Intel Arrow Lake (`i915`, Mesa 26.0.8, iHD 26.1.2, `renderD129`, the internal panel) and NVIDIA RTX 5060 Laptop (595.99.02, `renderD128`, the external display); PipeWire 1.6.2; libmpv2 0.41.0. Not a VM. The `.deb` built on the laptop from `b338c38`, then `5e2b2a2`. The record of every check, its result and its evidence is [RC1-PART-3-RESULTS.md](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md); the evidence is in [rc-1-part-3-linux/](rc-1-part-3-linux/).
+
+| What | Result |
+| --- | --- |
+| Package (A1 to A14 except A8) | Install, menu and dock identity, data, upgrade (test-only `0.9.0~beta.2` → `0.9.0~beta.3`), remove, purge and reinstall with the data kept: pass. lintian: two script warnings RELEASE.md does not list (B-157, Low). A8 not run |
+| C1, 30 min untouched, H.264 1080p 23.976 windowed, `vaapi-copy` on Intel | 0 dropped frames, A/V offset ≤ 0.017 ms, correction constant, memory and render time flat, longest gap between draws 83 ms: **pass**. B-139 not reproduced |
+| Hardware decoding, 8 files (H.264 to 2160p60, HEVC 8- and 10-bit, AV1; AAC, AC-3 5.1, E-AC-3 44.1, Opus), 20 s each | All `vaapi-copy` on Intel, 0 drops; NVIDIA's decoder idle (B-104 verified). The 5 to 10 minutes C4 to C10 ask for were not run |
+| Standalone libmpv, 10 min (C16) | Within 0.007 ms, one burst of 9 output drops |
+| B-158: the screen locked 5 min 27 s into the film (found here) | Fixed (`5e2b2a2`); verified on the laptop: Reflux's idle inhibitor held while playing, the screen saver never activated in C1's 30 minutes; `LinuxIdleInhibitorTest` 4 of 4 on the live session |
+| GameSir G7 Pro, USB (`3537:109c`, `xpad`), by the developer's hand | Glyphs, every mapping, the keyboard, player, mini-player, unplug and replug, no rumble by default: pass. No 8BitDo (not run) |
+| B-159: fixed dots in the picture (found here) | Open, High: with the integrated renderer and Intel `vaapi-copy` on HEVC 10-bit films, 5 of 8 and 3 of 10 plays; none with mpv's own window, with software decoding, or with Mesa's compression off; Intel's decoding bit-identical to software |
+| Automated, `5e2b2a2`, CI's fonts, no windows | `:desktop:app:test` 166, `:playback:mpv:test` 64: 0 failures. The full `check` and the desktop window tests were not run |
+
+Not run in this session (the results' section 12 lists them): A8, B5 (full screen), B6, C2, C3, C13, C14, D3 to D6, most of E and F, most of G.

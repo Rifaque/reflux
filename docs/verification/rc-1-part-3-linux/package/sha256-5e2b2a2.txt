@@ -1,0 +1,2 @@
+d6139a5bced3d08ed4f3b44b3f9367774fe67d40fcbc04975d2ab6f7eb72fa01  ~/reflux-part3/5e2b2a2/reflux-0.9.0-beta.3-linux-amd64.deb
+3f4ec699b275aeaa386f5cf034f3a0aeac3905cc41acb8891c3a4e8c7941c55f  ~/reflux-part3/5e2b2a2/reflux-0.9.0-beta.3-linux-x64.tar.gz

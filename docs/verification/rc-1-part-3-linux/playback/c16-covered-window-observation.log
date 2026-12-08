@@ -1,0 +1,20 @@
+timing: t=10s pos=9.509500 avsync=0.000003 total-avsync-change=-0.041708 dropped(vo)=0 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+Audio device underrun detected.
+
+Audio/Video desynchronisation detected! Possible reasons include too slow
+hardware, temporary CPU spikes, broken drivers, and broken files. Audio
+position will not match to the video (see A-V status field).
+Consider trying `--profile=fast` and/or `--hwdec=auto` as they may help.
+
+timing: t=20s pos=17.809458 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=165 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=30s pos=27.819458 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=395 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=40s pos=37.829458 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=625 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=50s pos=47.839458 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=855 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=60s pos=57.891167 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=1086 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=70s pos=67.901167 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=1316 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=80s pos=77.911167 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=1546 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+timing: t=90s pos=87.921167 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=1776 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+Audio device underrun detected.
+timing: t=100s pos=97.514083 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=1977 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000
+Audio device underrun detected.
+timing: t=110s pos=107.190417 avsync=0.000001 total-avsync-change=-0.041708 dropped(vo)=2144 dropped(decoder)=0 delayed=0 mistimed=- fps(container)=23.976025 fps(estimated)=23.976024 display-fps=143.854887 vo=gpu hwdec=vaapi-copy ao=pipewire audio-rate=48000

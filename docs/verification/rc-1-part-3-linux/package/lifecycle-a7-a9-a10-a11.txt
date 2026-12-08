@@ -1,0 +1,131 @@
+== start (06:29:37)
+package: reflux 0.9.0~beta.3 installed
+/opt/reflux: present (236 files)
+menu entry: present
+icons: 5 of 5
+desktop cache mentions reflux: 0
+0
+user data: 7 entries; library.db 55db377439ef42d7
+per-user entry: absent
+-- apt-get remove -y reflux
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following packages will be REMOVED:
+  reflux
+0 upgraded, 0 newly installed, 1 to remove and 47 not upgraded.
+After this operation, 183 MB disk space will be freed.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 183544 files and directories currently installed.)
+Removing reflux (0.9.0~beta.3)…
+exit 0
+== A9 after remove (06:29:40)
+package: reflux 0.9.0~beta.3 config-files
+/opt/reflux: absent
+menu entry: absent
+icons: 0 of 5
+desktop cache mentions reflux: 0
+0
+user data: 7 entries; library.db 55db377439ef42d7
+per-user entry: absent
+-- apt-get install -y ~/reflux-part3/5e2b2a2/reflux-0.9.0-beta.3-linux-amd64.deb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following NEW packages will be installed:
+  reflux
+0 upgraded, 1 newly installed, 0 to remove and 47 not upgraded.
+Need to get 0 B/85.4 MB of archives.
+After this operation, 183 MB of additional disk space will be used.
+Get:1 ~/reflux-part3/5e2b2a2/reflux-0.9.0-beta.3-linux-amd64.deb reflux amd64 0.9.0~beta.3 [85.4 MB]
+Selecting previously unselected package reflux.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 183261 files and directories currently installed.)
+Preparing to unpack …/reflux-0.9.0-beta.3-linux-amd64.deb…
+Unpacking reflux (0.9.0~beta.3)…
+
+Setting up reflux (0.9.0~beta.3)…
+exit 0
+== A10 reinstalled before purge (06:29:44)
+package: reflux 0.9.0~beta.3 installed
+/opt/reflux: present (236 files)
+menu entry: present
+icons: 5 of 5
+desktop cache mentions reflux: 0
+0
+user data: 7 entries; library.db 55db377439ef42d7
+per-user entry: absent
+-- apt-get purge -y reflux
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following packages will be REMOVED:
+  reflux*
+0 upgraded, 0 newly installed, 1 to remove and 47 not upgraded.
+After this operation, 183 MB disk space will be freed.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 183544 files and directories currently installed.)
+Removing reflux (0.9.0~beta.3)…
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 183259 files and directories currently installed.)
+Purging configuration files for reflux (0.9.0~beta.3)…
+exit 0
+== A10 after purge (06:29:47)
+package: no packages found matching reflux
+/opt/reflux: absent
+menu entry: absent
+icons: 0 of 5
+desktop cache mentions reflux: 0
+0
+user data: 7 entries; library.db 55db377439ef42d7
+per-user entry: absent
+-- apt-get install -y ~/reflux-part3/old-artifacts/TEST-ONLY-not-for-release/reflux-0.9.0-beta.2-linux-amd64.deb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following NEW packages will be installed:
+  reflux
+0 upgraded, 1 newly installed, 0 to remove and 47 not upgraded.
+Need to get 0 B/85.4 MB of archives.
+After this operation, 183 MB of additional disk space will be used.
+Get:1 ~/reflux-part3/old-artifacts/TEST-ONLY-not-for-release/reflux-0.9.0-beta.2-linux-amd64.deb reflux amd64 0.9.0~beta.2 [85.4 MB]
+Selecting previously unselected package reflux.
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 183261 files and directories currently installed.)
+Preparing to unpack …/reflux-0.9.0-beta.2-linux-amd64.deb…
+Unpacking reflux (0.9.0~beta.2)…
+Setting up reflux (0.9.0~beta.2)…
+exit 0
+== A11 fresh install after purge (TEST-ONLY 0.9.0~beta.2, never published) (06:29:52)
+package: reflux 0.9.0~beta.2 installed
+/opt/reflux: present (236 files)
+menu entry: present
+icons: 5 of 5
+desktop cache mentions reflux: 0
+0
+user data: 7 entries; library.db 55db377439ef42d7
+per-user entry: absent
+-- apt-get install -y ~/reflux-part3/5e2b2a2/reflux-0.9.0-beta.3-linux-amd64.deb
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following packages will be upgraded:
+  reflux
+1 upgraded, 0 newly installed, 0 to remove and 47 not upgraded.
+Need to get 0 B/85.4 MB of archives.
+After this operation, 24.6 kB of additional disk space will be used.
+Get:1 ~/reflux-part3/5e2b2a2/reflux-0.9.0-beta.3-linux-amd64.deb reflux amd64 0.9.0~beta.3 [85.4 MB]
+(Reading database… (Reading database… 5%(Reading database… 10%(Reading database… 15%(Reading database… 20%(Reading database… 25%(Reading database… 30%(Reading database… 35%(Reading database… 40%(Reading database… 45%(Reading database… 50%(Reading database… 55%(Reading database… 60%(Reading database… 65%(Reading database… 70%(Reading database… 75%(Reading database… 80%(Reading database… 85%(Reading database… 90%(Reading database… 95%(Reading database… 100%(Reading database… 183546 files and directories currently installed.)
+Preparing to unpack …/reflux-0.9.0-beta.3-linux-amd64.deb…
+Unpacking reflux (0.9.0~beta.3) over (0.9.0~beta.2)…
+Setting up reflux (0.9.0~beta.3)…
+exit 0
+== A7 after upgrade to 0.9.0~beta.3 (5e2b2a2) (06:29:56)
+package: reflux 0.9.0~beta.3 installed
+/opt/reflux: present (236 files)
+menu entry: present
+icons: 5 of 5
+desktop cache mentions reflux: 0
+0
+user data: 7 entries; library.db 55db377439ef42d7
+per-user entry: absent
