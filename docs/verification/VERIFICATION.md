@@ -1437,3 +1437,16 @@ Not run in this session (the results' section 12 lists them): A8, B5 (full scree
 | Window tests on the GNOME session | 168 tests, 4 failed, 18 skipped. The four run again once, alone: `IntegratedContextReplacementTest` and `EmbeddedPlaybackTest` passed; `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas` and `PlayerChromeResizeTest` failed again (B-160: GNOME gave no focus, or not the size asked for) |
 
 Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3, C4 to C10 at full length, C14, C15's 10-minute streamed run, D6, E3, E7 at other scales, F1 to F5, B-031, B-043, B-130, B-150, B-152, B2-008. Blocked: D5 (as above) and the 8BitDo (no pad).
+
+## RC 1 Part 3, final session: B-161's diagnostic and the closeout, physical Linux (2026-12-08)
+
+**Environment: physical Linux**, the same laptop; both runs automated through the window harness, 5 minutes each, full screen, C1's file; `opengl-pbo` set by a temporary, uncommitted edit and read back from the engine ([evidence](rc-1-part-3-linux/b161/)).
+
+| What | Result |
+| --- | --- |
+| HDMI (4096 × 2304, 143.85 Hz, NVIDIA output), `opengl-pbo=no` | 89 output drops after the first minute (C2 with it on: 60 over the same span); offset ≤ 0.019 ms; no interruption |
+| Laptop panel (3840 × 2400, 164.97 Hz, Intel output), `opengl-pbo=yes` | 0 drops; offset ≤ 0.037 ms; no interruption |
+| Reading | B-161 follows the HDMI screen, not `opengl-pbo`: a correlation, cause not established (Open, Medium) |
+| B-160 triage (no new runs) | `PlayerChromeResizeTest`: a test limitation of the window manager. `ChooserKeysWindowTest`: a possible product issue on GNOME, unverified (Open, Low) |
+
+**Part 3 closed administratively** with B-159 (High), B-161 (Medium), B-160 (Low) and B-139 open and the deferred and blocked checks unchanged ([section 14](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover)).

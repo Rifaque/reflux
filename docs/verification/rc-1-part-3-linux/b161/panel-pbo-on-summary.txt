@@ -1,0 +1,14 @@
+hwdec-current=vaapi-copy
+opengl-pbo=yes
+samples=31 span=10s..305s (4.9 min) pos_last=-
+hwdec=['-', 'vaapi-copy'] ao=['-', 'pipewire'] audio-rate=['-', '48000'] display-fps=['-']
+max|avsync|=0.037 ms (samples over 40 ms: 0) total-avsync-change -0.041708 -> -0.041708
+dropped(vo) total=0.0 after first minute=0.0 (per 10 min 0.00)
+dropped(decoder) last=0.0 delayed last=0.0
+rssMb: first5min mean=840.7 last5min mean=840.7
+heapMb: first5min mean=27.7 last5min mean=27.7
+renderMs: first5min mean=325.3 last5min mean=325.3
+draws: first5min mean=236.2 last5min mean=236.2
+rendered: first5min mean=236.0 last5min mean=236.0
+longestDrawGapMs after 1 min: max=90 (>200 ms: 0; >100 ms: 0)
+  gaps >100 ms at t= [(10.0, 149.0)]

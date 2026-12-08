@@ -6,7 +6,9 @@ Results are one of: **PASS** (acceptance met, with evidence), **FAIL** (tested a
 
 **Verdict of the session (2026-12-08): Part 3 is INCOMPLETE.** The package, the B-139 investigation, the 30-minute sustained run, hardware decoding per codec, the hybrid GPU (B-104) and the GameSir walk passed; B-158 (the screen locking during a film) was found, fixed and verified on the laptop; **B-159 (intermittent fixed dots in the picture with Intel hardware decoding in the integrated renderer) was found and is open, High**; and a set of checks was not reached (section 12).
 
-**Second session, the bounded closeout (2026-12-08, afternoon; [section 13](#13-second-session-the-bounded-closeout-2026-12-08)).** B-159 was located (libmpv's per-playback picture texture, inside Reflux's own pixels) and mitigated (`641935e`, libmpv's `opengl-pbo`): from about 13 in 44 plays to about 1 in 41 to 46, but **not fixed**; it stays open, High, for the developer's decision. B-157 was resolved by documentation. C2 (30 min full screen) **failed** on dropped frames (B-161, new); A8, E10 (10 of 10), D4, D8, E8 and the developer's checks of subtitles, sound switching, keyboard and mouse passed; the final `.deb` (`94b14f4`) installed and B-158 held on it. **Part 3 stays INCOMPLETE** until the developer decides B-159 and the deferrals listed in section 13.
+**Second session, the bounded closeout (2026-12-08, afternoon; [section 13](#13-second-session-the-bounded-closeout-2026-12-08)).** B-159 was located (libmpv's per-playback picture texture, inside Reflux's own pixels) and mitigated (`641935e`, libmpv's `opengl-pbo`): from about 13 in 44 plays to about 1 in 41 to 46, but **not fixed**; it stays open, High, for the developer's decision. B-157 was resolved by documentation. C2 (30 min full screen) **failed** on dropped frames (B-161, new); A8, E10 (10 of 10), D4, D8, E8 and the developer's checks of subtitles, sound switching, keyboard and mouse passed; the final `.deb` (`94b14f4`) installed and B-158 held on it. Part 3 was INCOMPLETE at the end of that session.
+
+**Final disposition (2026-12-08, the final Linux session): Part 3 is CLOSED administratively, with its unresolved risks carried forward** ([section 14](#14-final-disposition-and-part-4-handover)). It is **not** a pass of every check: C2 failed (B-161: the drops follow the HDMI screen, not `opengl-pbo`), B-159 (High), B-160 (Low) and B-161 (Medium) are open, and the deferred and blocked checks keep their status. No further Linux qualification, investigation or fixes under Part 3.
 
 ## Run
 
@@ -183,6 +185,9 @@ Simulated (`GamepadTest`) and Android results are not entered here. Bluetooth wa
 | --- | --- | --- | --- |
 | `bdc6c4c` | `tools/qa/linux-inventory.sh`: a USB device's serial filtered out | No (a Linux QA script) | No |
 | `5e2b2a2` | B-158: `LinuxIdleInhibitor`; `DesktopPlatform.createPlayer` and `releasePlayer` hold and let go of it | `desktop/app` (shared by Windows and Linux); the inhibitor runs on Linux only (`keptAwake` returns at once elsewhere) | Yes: a Windows playback start, pause and close, and the desktop tests, in Part 4 |
+| `641935e` | B-159: `opengl-pbo=yes` added to `DesktopPlatform.RENDERED_OPTIONS` | `desktop/app`, but the options apply only in the Linux integrated renderer (`LINUX && gl`); Windows never receives them | A Windows playback start and the desktop tests (the file is shared) |
+| `94b14f4` | `LinuxGlVideo.captureFrame` and `Gl.readPixels` (Linux); `RunningReflux.integratedCapture` in `Main.kt` (default: nothing captured); the capture test | `Main.kt` is shared: one new constructor field with a no-op default | Windows start-up and the window tests |
+| `d082de2` | The capture test's sustained mode (opt-in, test only) | Test only | No |
 
 ## 11. B-159: the dots in the picture (found in this session)
 
@@ -246,9 +251,9 @@ The first 9 fresh-process captures were taken at 3 s, on the film's opening blac
 | A1 package integrity | FAIL (minor, B-157) | B-157 resolved by documentation; lintian on `94b14f4` gives exactly the documented set | **PASS** (as documented) |
 | A2 to A7, A9 to A14 | PASS | Not repeated (no package change); the final `.deb` installed cleanly | Previously passed, still valid |
 | A8 tarball to package | NOT RUN | The package removed; the tarball's Reflux run (its per-user entry written); the final `.deb` installed; the package's Reflux removed the tarball's entry on first start ("an archive's, so the package's entry is the one shown"); one menu entry. Data: every table of `library.db` kept or grew against the morning's backup (3 sources, 34 watch states), nothing lost ([a8](../../../verification/rc-1-part-3-linux/second-session/a8-tarball-to-package.txt)) | **PASS** |
-| B5 windowed vs full screen | INCOMPLETE | Both play; full screen drops about one frame in 90, windowed none (C1, C2) | Difference recorded (B-161) |
+| B5 windowed vs full screen | INCOMPLETE | Both play; full screen on the HDMI screen drops about one frame in 90, windowed none (C1, C2); full screen on the laptop panel none (B-161's diagnostic) | Difference recorded (B-161) |
 | B6 Wayland vs X11 | NOT RUN | Ubuntu 26.04's GNOME 50 offers no X11 session ("Ubuntu on Xorg" is gone; only an Openbox session happens to be installed) | **DEFERRED** (not applicable as written; a GNOME-less X11 session is not the plan's target) |
-| C2 full screen 30 min | NOT RUN | Automated (the window harness, final code): 30 min untouched, full screen on the HDMI screen (4096 × 2304, 143.85 Hz), `vaapi-copy` on Intel, `opengl-pbo=yes`. A/V offset ≤ 0.007 ms, `total-avsync-change` constant, memory 836 → 861 MB and render time flat, longest gap after the first minute 83 ms (none over 100 ms); **output drops 476 after the first minute, about 164 per 10 min**, steady throughout (2 to 3 every 10 s), against the criterion's ≤ 1 per 10 min (C1, windowed, before the buffer change: 0). Five full-screen grabs of the window: no dashes. The test's exit 1 is the harness's: the 30-minute film ended with the hold, so the last read found no picture ([log](../../../verification/rc-1-part-3-linux/second-session/c2-fullscreen-30min.log), [summary](../../../verification/rc-1-part-3-linux/second-session/c2-fullscreen-30min-summary.txt)) | **FAIL** (drops; B-161). F7 for it: PASS |
+| C2 full screen 30 min | NOT RUN | Automated (the window harness, final code): 30 min untouched, full screen on the HDMI screen (4096 × 2304, 143.85 Hz), `vaapi-copy` on Intel, `opengl-pbo=yes`. A/V offset ≤ 0.007 ms, `total-avsync-change` constant, memory 836 → 861 MB and render time flat, longest gap after the first minute 83 ms (none over 100 ms); **output drops 476 after the first minute, about 164 per 10 min**, steady throughout (2 to 3 every 10 s), against the criterion's ≤ 1 per 10 min (C1, windowed, before the buffer change: 0). Five full-screen grabs of the window: no dashes. The test's exit 1 is the harness's: the 30-minute film ended with the hold, so the last read found no picture ([log](../../../verification/rc-1-part-3-linux/second-session/c2-fullscreen-30min.log), [summary](../../../verification/rc-1-part-3-linux/second-session/c2-fullscreen-30min-summary.txt)) | **FAIL** (drops, on the HDMI screen; B-161). F7 for it: PASS. The same full screen on the laptop panel: 0 drops in 5 min (B-161's diagnostic) |
 | C3 software 10 min | NOT RUN (short) | Not run | **DEFERRED** (software decoding played in the first session; only one sustained run authorised) |
 | C4 to C10 at full length | INCOMPLETE (20 s each) | Repeated short after the change (20 s each, 0 drops; `vaapi-copy` read for the four MP4-set files, the MKV set's decoder not read in that run) | **DEFERRED** at full length; the short checks passed before the change, and after it as stated. Not a full qualification |
 | C13 subtitles | NOT RUN | The developer, a Jellyfin episode: tracks switched while playing, shown and timed | **PASS** (physical, by the developer; the formats were not identified) |
@@ -295,6 +300,52 @@ The first 9 fresh-process captures were taken at 3 s, on the film's opening blac
 
 1. **B-159 (Open, High):** with the integrated renderer and Intel `vaapi-copy`, a streamed 10-bit HEVC film can show fixed black dashes for its whole playback, now about one play in forty (was about one in three). Workarounds as above. Cause unknown.
 2. **B-139 (Open):** not reproduced on physical Linux; the tester's own log is still the evidence that would settle it.
-3. **B-161 (Open; priority the developer's):** full-screen playback on the 4K HDMI screen drops about one frame in 90 (C2); whether full screen or the buffer change causes it is not established.
-4. **B-160 (Open, Low):** two window tests fail on GNOME Wayland (focus after the chooser; a set window size); untriaged.
+3. **B-161 (Open, Medium):** full-screen playback on the HDMI screen (4096 × 2304 at 143.85 Hz, driven by the NVIDIA GPU while Intel renders) drops about one frame in 90 (C2). With `opengl-pbo` off it still dropped (89 after the first minute in 5 min); on the laptop panel with it on, none. A display-specific correlation, not a PBO regression; cause not established.
+4. **B-160 (Open, Low):** on GNOME Wayland, after Reflux comes forward (a second launch, a restore) the toolkit's keyboard focus owner can be empty, so keys may need a click first (`ChooserKeysWindowTest`; possible product issue, unverified by hand). `PlayerChromeResizeTest`'s failure is a test limitation of the window manager.
 5. The deferred checks above: C3, C4 to C10 at full length, C14, C15's 10-minute streamed run, D6, E3, E7 at other scales, F1 to F5, B6, B-031, B-043, B-130, B-150, B-152, B2-008; and D5 and the 8BitDo, blocked. None is reported as passed.
+
+## 14. Final disposition and Part 4 handover
+
+**Final session, 2026-12-08**, on the developer's final instruction: exactly two diagnostic runs for B-161, B-160's triage from the evidence, and the closeout. Physical Linux (the laptop); the two runs automated through the window harness.
+
+### B-161's diagnostic
+
+The same file (C1's H.264 1080p 23.976, AAC 48 kHz), harness and full screen; 5 minutes each, enough because C2's drops were steady at 2 to 3 every 10 s. `opengl-pbo` set by a temporary, uncommitted edit in a scratch worktree of `c3756a9`, read back from the engine for each run; the worktree was removed after ([evidence](../../../verification/rc-1-part-3-linux/b161/)).
+
+| Run | Screen, its GPU | `opengl-pbo` | Drops after the first minute | Max A/V offset | Longest gap after 1 min | Draws per 10 s | Interruptions |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C2's same span | HDMI 4096 × 2304, 143.85 Hz, NVIDIA | yes | 60 in 4 min | 0.007 ms | 83 ms | 230 to 238 | None |
+| 1 | HDMI, the same | **no** | 89 in about 4 min | 0.019 ms | 147 ms | 228 | None |
+| 2 | Laptop panel 3840 × 2400, 164.97 Hz, Intel | yes | **0** | 0.037 ms | 90 ms | 236 | None |
+
+Reflux rendered on Intel (Mesa 26.0.8, ARL) in every run, `vaapi-copy`, `vo=libmpv`, no decoder drops, memory (about 840 MB) and render time flat. **Reading:** turning the buffer off did not remove the drops; moving to the panel did. A display-specific correlation (full screen on the screen the NVIDIA GPU drives, at 4096 × 2304 and 143.85 Hz, with Intel rendering), not a likely `opengl-pbo` regression. Two runs do not show the cause: the cross-GPU path, the resolution and the refresh rate were not separated.
+
+### Final statuses
+
+| | Status |
+| --- | --- |
+| **Part 3** | **CLOSED administratively**, 2026-12-08, with its unresolved risks carried forward. Not reopened: no further Linux qualification, investigation, fixes or manual testing under it. Linux issues found during Part 4 are recorded for a future, separately authorised task |
+| B-157 | Fixed (documentation) |
+| B-158 | Verified (physical Linux), on the final package too |
+| B-159 | **Open, High**, mitigated (`opengl-pbo=yes`, about 1 dashed play in 41 to 46 against about 13 in 44), not fixed; seen only in plays streamed from Jellyfin (0 of 54 local plays in automation); cause unproven. Workarounds: play again; `REFLUX_RENDER_HWDEC=no`; `REFLUX_NATIVE_VIDEO_WINDOW=1`. A known issue and release risk |
+| B-160 | **Open, Low**: `ChooserKeysWindowTest`, a possible product issue on GNOME (keys may need a click after Reflux comes forward), unverified; `PlayerChromeResizeTest`, a test limitation of the window manager |
+| B-161 | **Open, Medium**: full-screen drops on the HDMI screen; display-specific correlation; cause not established |
+| B-139 | Open: not reproduced on physical Linux |
+
+### Checks
+
+- **Passed:** A1 (as documented), A2 to A14 (A8 in the second session); B1 to B4, B7, B8 (first session); C1, C11, C12, C16 (first session); C13; D1, D2, D4, D7 (first session's records stand), D8 (speed); E1, E2, E5, E6, E8 (moves), E9 (GameSir), E10; F7 (C1 and C2); the full `check` (1,939 tests, 0 failed); B-058, B-084, B-099 (on the rerun), B-101, B-104, B-158.
+- **Recorded (a measurement, no pass mark):** F6.
+- **Failed:** C2 (drops on the HDMI screen; B-161).
+- **Open (issues):** B-139, B-159, B-160, B-161.
+- **Incomplete:** E4, E11 (B-160).
+- **Deferred, with the reason in section 13:** B6 (no GNOME X11 session on Ubuntu 26.04); C3; C4 to C10 at full length (only 20-second runs: not a full qualification); C14 (refresh-rate changes); C15's 10-minute streamed run; D6 (suspend); E3; E7 at other scales; F1 to F5; B-031, B-043 (system changes); B-130, B-150, B-152; B2-008.
+- **Blocked:** D5 (the session restarts PipeWire on demand; VM evidence stands); the 8BitDo (no pad).
+
+### Part 4 handover
+
+- **Commits of Part 3 on `rc-1`:** `bdc6c4c`, `5e2b2a2` (B-158), `abf0b33`, `641935e` (B-159), `94b14f4`, `d082de2`, `c3756a9`, and this record's commit. Hosted CI: green on `c3756a9` (second attempt; the first failed only the dependency audit, Gradle not reaching the Kover plugin). Version `0.9.0-beta.3`; no tag, release or upload.
+- **Linux environment (for reference):** Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), scale 2.0; Intel Core Ultra 7 255HX (Arrow Lake graphics, Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop; the panel 3840 × 2400 at 164.97 Hz (Intel), HDMI 4096 × 2304 at 143.85 Hz (NVIDIA); PipeWire; libmpv2 0.41 from Ubuntu ([inventory](../../../verification/rc-1-part-3-linux/inventory/inventory.txt)).
+- **Shared code Part 4 must check on Windows** (section 10): `DesktopPlatform.createPlayer` and `releasePlayer` (B-158's hold and release; a no-op off Linux); `DesktopPlatform.RENDERED_OPTIONS` (B-159; Linux's integrated renderer only); `Main.kt`'s `RunningReflux` (a new field, no-op by default). On Windows: playback start, pause, seek and close; the player's chrome; the window tests (`-Preflux.windowTests=true`); the full `check`.
+- **Risks for Windows testing:** none of B-159, B-160 or B-161 is expected on Windows (each lives in Linux-only code or the GNOME session), but that is not tested; B-161's correlation with a screen driven by another GPU is worth watching on a hybrid Windows laptop. Anything Linux found during Part 4 is recorded, not worked on.
+
