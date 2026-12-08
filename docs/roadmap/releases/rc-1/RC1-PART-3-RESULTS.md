@@ -6,6 +6,8 @@ Results are one of: **PASS** (acceptance met, with evidence), **FAIL** (tested a
 
 **Verdict of the session (2026-12-08): Part 3 is INCOMPLETE.** The package, the B-139 investigation, the 30-minute sustained run, hardware decoding per codec, the hybrid GPU (B-104) and the GameSir walk passed; B-158 (the screen locking during a film) was found, fixed and verified on the laptop; **B-159 (intermittent fixed dots in the picture with Intel hardware decoding in the integrated renderer) was found and is open, High**; and a set of checks was not reached (section 12).
 
+**Second session, the bounded closeout (2026-12-08, afternoon; [section 13](#13-second-session-the-bounded-closeout-2026-12-08)).** B-159 was located (libmpv's per-playback picture texture, inside Reflux's own pixels) and mitigated (`641935e`, libmpv's `opengl-pbo`): from about 13 in 44 plays to about 1 in 41 to 46, but **not fixed**; it stays open, High, for the developer's decision. B-157 was resolved by documentation. C2 (30 min full screen) **failed** on dropped frames (B-161, new); A8, E10 (10 of 10), D4, D8, E8 and the developer's checks of subtitles, sound switching, keyboard and mouse passed; the final `.deb` (`94b14f4`) installed and B-158 held on it. **Part 3 stays INCOMPLETE** until the developer decides B-159 and the deferrals listed in section 13.
+
 ## Run
 
 | | |
@@ -203,3 +205,96 @@ What it shows: the decoder's output is right; the dots arise after it, only wher
 - [x] B-139: recorded as not reproduced on physical Linux with this hardware.
 - [ ] B-159 settled: **no**; open, High (it is seen in ordinary playback of HEVC 10-bit films on this Intel GPU).
 - [ ] Tracker, VERIFICATION.md and this record committed; `rc-1` pushed; hosted CI green: committed and pushed with this record; CI to be watched.
+
+## 13. Second session: the bounded closeout (2026-12-08)
+
+The afternoon of the same day, on the developer's instruction a bounded closeout rather than a second full session: B-159 investigated within a fixed budget, the remaining checks automated where they could be (the window harness on the final code, scripts against the installed package), the developer's own hands used once (one short batch), and everything else **deferred with its reason**, not dropped. Physical Linux throughout, the same laptop; "automated" below means driven by a script or the window harness on that laptop, not a VM.
+
+### Build tested
+
+| | |
+| --- | --- |
+| Commits | `641935e` (B-159's mitigation), `94b14f4` (the capture test); the `.deb` and tarball from `94b14f4`, clean (`"modified": false`) |
+| `.deb` | `reflux-0.9.0-beta.3-linux-amd64.deb`, `0.9.0~beta.3`, SHA-256 `bf7947a9…` ([sha256-94b14f4](../../../verification/rc-1-part-3-linux/package/sha256-94b14f4.txt)); `Depends` unchanged; lintian exactly the documented set ([lintian-94b14f4](../../../verification/rc-1-part-3-linux/package/lintian-94b14f4.txt)) |
+| Tarball | `reflux-0.9.0-beta.3-linux-x64.tar.gz`, SHA-256 `3fd139d4…` |
+| Installed | The final `.deb`, by the developer (`sudo apt`), after the package was removed for A8 |
+
+### B-159
+
+Located and mitigated, **not fixed**; Open, High, by the developer's decision of 2026-12-08 (keep `opengl-pbo=yes`; no software-decoding default without evidence that it addresses the Jellyfin reproduction; no further investigation in Part 3). The tracker entry ([B-159](../../../BETA-BUG-TRACKER.md#b-159)) has the detail; in short:
+
+| Finding | Evidence |
+| --- | --- |
+| The dashes are in Reflux's own window pixels | A dashed play of a Jellyfin film in the installed `.deb`: FFmpeg's x11grab of Reflux's X window alone held them (the dash detector: 5,947 runs; clean frames tens to hundreds) |
+| They are in libmpv's per-playback picture texture, not Reflux's frame texture | The window made smaller while paused (Reflux's texture made again, libmpv drawing the paused frame into it again): still there, moved with the picture |
+| `opengl-pbo=yes` reduces them | With it: 0 of 15 mixed films, 0 of 15 plays of one episode, then 1 dashed (the first play after launch, heavily) in about 11 to 16 on the final `.deb`. Without it: 2 to 4 of 9 plays of that episode, about 13 of 44 over the day |
+| It is in force, and Intel still decodes | `opengl-pbo=yes`, `hwdec-current=vaapi-copy`, `p010` read from the engine in every captured play ([captures](../../../verification/rc-1-part-3-linux/b159/second-session/)) |
+| Its cost | One core's share, 20 s per file, against `5e2b2a2`: H.264 1080p 36 → 38 %, 1080p60 47 → 47 %, 2160p60 87 → 89 %, HEVC 10-bit 2160p 91 → 106 %; 0 drops ([with-pbo-mp4](../../../verification/rc-1-part-3-linux/perf/with-pbo-mp4.txt)); the MKV set 24 to 32 % (was 33 to 38 %), its engine counters not read in that run ([with-pbo-mkv](../../../verification/rc-1-part-3-linux/perf/with-pbo-mkv.txt)) |
+| Ruled out | The decoder (bit-exact); the compositor and the NVIDIA output; Reflux's frame texture; the first play only (dashed plays were 1st, 9th and deep in a session); the process's age |
+| Not reproduced in automation | 0 of 54 captured plays of a local copy of a 10-bit HEVC film (41 without the buffer, 13 with it, 8 of those a fresh process's first play). Every dashed play was streamed from Jellyfin; the harness cannot reach the server without its credentials |
+| Not established | The mechanism (Mesa's compression off also prevented it in the first session: a hypothesis, no upstream claim) |
+| Workarounds | `REFLUX_RENDER_HWDEC=no`; `REFLUX_NATIVE_VIDEO_WINDOW=1`; closing a dashed playback and playing again |
+
+The first 9 fresh-process captures were taken at 3 s, on the film's opening black, where dashes cannot show; they were discarded and taken again at 12 s. The dash detector flags line art too (a comic page scored 405): a flagged frame was looked at, never counted by its number alone.
+
+### Reconciliation of every check left open by the first session
+
+"First session" results stand unless the row says otherwise; B-159's change touches only the integrated renderer's upload of decoded frames, so package, desktop and controller results are not invalidated by it.
+
+| Check | First session | Second session | Result |
+| --- | --- | --- | --- |
+| A1 package integrity | FAIL (minor, B-157) | B-157 resolved by documentation; lintian on `94b14f4` gives exactly the documented set | **PASS** (as documented) |
+| A2 to A7, A9 to A14 | PASS | Not repeated (no package change); the final `.deb` installed cleanly | Previously passed, still valid |
+| A8 tarball to package | NOT RUN | The package removed; the tarball's Reflux run (its per-user entry written); the final `.deb` installed; the package's Reflux removed the tarball's entry on first start ("an archive's, so the package's entry is the one shown"); one menu entry. Data: every table of `library.db` kept or grew against the morning's backup (3 sources, 34 watch states), nothing lost ([a8](../../../verification/rc-1-part-3-linux/second-session/a8-tarball-to-package.txt)) | **PASS** |
+| B5 windowed vs full screen | INCOMPLETE | Both play; full screen drops about one frame in 90, windowed none (C1, C2) | Difference recorded (B-161) |
+| B6 Wayland vs X11 | NOT RUN | Ubuntu 26.04's GNOME 50 offers no X11 session ("Ubuntu on Xorg" is gone; only an Openbox session happens to be installed) | **DEFERRED** (not applicable as written; a GNOME-less X11 session is not the plan's target) |
+| C2 full screen 30 min | NOT RUN | Automated (the window harness, final code): 30 min untouched, full screen on the HDMI screen (4096 × 2304, 143.85 Hz), `vaapi-copy` on Intel, `opengl-pbo=yes`. A/V offset ≤ 0.007 ms, `total-avsync-change` constant, memory 836 → 861 MB and render time flat, longest gap after the first minute 83 ms (none over 100 ms); **output drops 476 after the first minute, about 164 per 10 min**, steady throughout (2 to 3 every 10 s), against the criterion's ≤ 1 per 10 min (C1, windowed, before the buffer change: 0). Five full-screen grabs of the window: no dashes. The test's exit 1 is the harness's: the 30-minute film ended with the hold, so the last read found no picture ([log](../../../verification/rc-1-part-3-linux/second-session/c2-fullscreen-30min.log), [summary](../../../verification/rc-1-part-3-linux/second-session/c2-fullscreen-30min-summary.txt)) | **FAIL** (drops; B-161). F7 for it: PASS |
+| C3 software 10 min | NOT RUN (short) | Not run | **DEFERRED** (software decoding played in the first session; only one sustained run authorised) |
+| C4 to C10 at full length | INCOMPLETE (20 s each) | Repeated short after the change (20 s each, 0 drops; `vaapi-copy` read for the four MP4-set files, the MKV set's decoder not read in that run) | **DEFERRED** at full length; the short checks passed before the change, and after it as stated. Not a full qualification |
+| C13 subtitles | NOT RUN | The developer, a Jellyfin episode: tracks switched while playing, shown and timed | **PASS** (physical, by the developer; the formats were not identified) |
+| C14 refresh rates | NOT RUN | Not run (a display mode change is not safely automated on the developer's session) | **DEFERRED** |
+| C15 streamed | INCOMPLETE | Many short Jellyfin plays in both sessions; no 10-minute streamed run | **DEFERRED** (B-159 found here) |
+| D3 device switching | NOT RUN | The developer: output switched in Settings while playing, sound moved, picture went on | **PASS** (physical, by the developer; the time to move not measured) |
+| D4 server restart | NOT RUN | Automated: `systemctl --user restart pipewire pipewire-pulse wireplumber` 50 s into a film: it went on, libmpv moved from `pipewire` to `pulse`, one 0.4 s slip in position, 0 drops, offset ≤ 0.13 ms ([d4](../../../verification/rc-1-part-3-linux/second-session/d4.log)) | **PASS** |
+| D5 start without a sound server | NOT RUN | Attempted: the session restarts PipeWire on demand (socket activation), so the film still had `ao=pipewire`; masking the user's services was judged too intrusive | **BLOCKED** on this desktop; B-131's VM evidence stands |
+| D6 suspend and resume | NOT RUN | Not run (suspending the developer's laptop is not automated) | **DEFERRED** |
+| D8 sample rates | INCOMPLETE | Automated: 44.1 kHz E-AC-3 then 48 kHz AAC back to back, `ao=pipewire`, each at exactly real-time speed, offset ≤ 0.007 ms ([d8](../../../verification/rc-1-part-3-linux/second-session/)) | **PASS** (speed measured; pitch not judged by ear) |
+| E1 keyboard | NOT RUN | The developer: Space, F, M, arrows, Escape in the player; Tab, arrows and Enter on Home | **PASS** (physical, by the developer) |
+| E2 mouse, E6 tooltips | NOT RUN | The developer: controls with the pointer and hiding, tooltips in front of the video | **PASS** (physical, by the developer) |
+| E3 focus rings at 150 % | NOT RUN | Not run | **DEFERRED** (covered in the automated UI tests, H2 to H4) |
+| E4 window | NOT RUN | Window tests on the GNOME session: 146 passed, 18 skipped and 4 failed of 168 in the full run (two of the four passed alone); `PlayerChromeResizeTest` fails twice (the window not given the size asked for, B-160). Full screen in and out: C2 | **INCOMPLETE** (B-160 open, Low) |
+| E7 high DPI | NOT RUN | Not run at other desktop scales; the session at 2.0 throughout; `LinuxDisplayScaleTest`, `WindowSizeTest` in the window tests | **DEFERRED** (other scales) |
+| E8 two screens | NOT RUN | Automated: the playing window moved laptop → HDMI → laptop; picture present after each move, 0 drops, draw gaps ≤ 55 ms ([e8](../../../verification/rc-1-part-3-linux/second-session/e8.log)). libmpv reports no display rate with `vo=libmpv`, so "the rate follows the display" cannot be read | **PASS** (moves); the rate part not measurable |
+| E10 lifecycle | INCOMPLETE (4) | Automated against the installed `.deb`: launched, closed by the window manager's close request (WM_DELETE_WINDOW to Reflux's window alone), 10 times: the process gone 1.2 to 1.4 s after each, none left ([e10](../../../verification/rc-1-part-3-linux/second-session/e10-lifecycle.txt)). Closing while playing: the first session | **PASS** |
+| E11 folder chooser | NOT RUN | `ChooserKeysWindowTest`: typing goes to the chooser (pass); focus where it was when Reflux comes forward fails twice (GNOME gives the window no focus, B-160) | **INCOMPLETE** (B-160 open, Low) |
+| F1 start-up | NOT RUN | Warm: the window mapped 1.6 to 2.1 s after launch (E10's runs, under the `check`'s load); "Recently Added visible" not timed; cold not run | **DEFERRED** |
+| F2 screen entry, F3 large library, F4 refresh during playback, F5 long session | NOT RUN | Not run | **DEFERRED** (performance, not gating Linux behaviour) |
+| F6, F7 | Recorded (C1) | C2 below | See C2 |
+| B-031 numeric locale | NOT RUN | Attempted; the laptop has no `de_DE` locale, so the run proved nothing; generating one is a system change | **DEFERRED**; VM evidence stands |
+| B-043 install hint | NOT RUN | Needs libmpv2 removed (a system change) | **DEFERRED**; container evidence stands |
+| B-058 controls over the video | NOT RUN | The developer saw the controls in front of the video throughout | **PASS** |
+| B-084 one window | — | One window in every launch (E10, A14) | **PASS** |
+| B-099 context replaced | — | `IntegratedContextReplacementTest`: failed once in the full window run, passed alone (6 s) | **PASS** on the rerun; the first failure recorded |
+| B-101 lingering process | 4 ends | E10, 10 of 10 | **PASS** |
+| B-108, B-131 sound server away | NOT RUN | D4 PASS; D5 blocked | D4 PASS; D5 on VM evidence |
+| B-112 chooser keys | NOT RUN | E11 | See E11 |
+| B-130, B-150, B-152 | NOT RUN | Not seen in the windows used; not checked as written | **DEFERRED** |
+| B2-008 database under load | NOT RUN | F4 deferred | **DEFERRED** |
+| B-147, B-089, CI intermittents | NOT RUN | The full `check` with CI's fonts: 1,939 tests, 0 failed, 58 skipped; BUILD SUCCESSFUL in 2 h 17 min (the laptop's `rc-1` tree at `94b14f4`) | **PASS** |
+| 8BitDo (E9) | Not run, no pad | No pad | **BLOCKED** (no hardware) |
+
+### Automated checks on the laptop
+
+| Run | Result |
+| --- | --- |
+| `:desktop:app:test :playback:mpv:test` with CI's fonts, `641935e` | 168 + 64 tests, 0 failed (31 + 1 skipped: window and opt-in tests) |
+| Full `check :tools:cli:installDist` with CI's fonts, `REFLUX_REQUIRE_ENGINE_TESTS=true`, `--rerun-tasks`, `94b14f4` | 1,939 tests, 0 failed, 58 skipped; BUILD SUCCESSFUL in 2 h 17 min (the laptop's `rc-1` tree at `94b14f4`) |
+| Window tests (`tools/ci/desktop-window-tests.sh`) on the GNOME session, after the `check` | 168 tests, 4 failed, 18 skipped. The four run again once, alone: `IntegratedContextReplacementTest` and `EmbeddedPlaybackTest` passed; `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas` and `PlayerChromeResizeTest` failed again (B-160: GNOME gave no focus, or not the size asked for) |
+
+### Release risks carried out of Part 3
+
+1. **B-159 (Open, High):** with the integrated renderer and Intel `vaapi-copy`, a streamed 10-bit HEVC film can show fixed black dashes for its whole playback, now about one play in forty (was about one in three). Workarounds as above. Cause unknown.
+2. **B-139 (Open):** not reproduced on physical Linux; the tester's own log is still the evidence that would settle it.
+3. **B-161 (Open; priority the developer's):** full-screen playback on the 4K HDMI screen drops about one frame in 90 (C2); whether full screen or the buffer change causes it is not established.
+4. **B-160 (Open, Low):** two window tests fail on GNOME Wayland (focus after the chooser; a set window size); untriaged.
+5. The deferred checks above: C3, C4 to C10 at full length, C14, C15's 10-minute streamed run, D6, E3, E7 at other scales, F1 to F5, B6, B-031, B-043, B-130, B-150, B-152, B2-008; and D5 and the 8BitDo, blocked. None is reported as passed.

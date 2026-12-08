@@ -1,0 +1,14 @@
+2026-12-08T10:27:14Z
+library.db 14e959cc6254e294
+7
+ls: cannot access '~/.local/share/applications/reflux.desktop': No such file or directory
+0.9.0~beta.3
+== A8 after the tarball's Reflux ran
+Exec="~/reflux-part3/a8-tarball/reflux-0.9.0-beta.3-linux-x64/bin/Reflux"
+== A8 after the package's Reflux started (10:30:15)
+package: 0.9.0~beta.3 installed
+per-user entry: absent
+menu entry: /usr/share/applications/reflux.desktop
+library.db c5f3c7af3e0cfc0a; 8 entries
+2026-12-08T10:30:06.264663257Z  Reflux 0.9.0-beta.3 (94b14f4) started
+2026-12-08T10:30:06.275838166Z  Reflux's desktop entry: removed ~/.local/share/applications/reflux.desktop, an archive's, so the package's entry is the one shown

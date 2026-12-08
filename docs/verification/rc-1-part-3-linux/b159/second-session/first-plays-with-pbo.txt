@@ -1,0 +1,16 @@
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.347000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.388000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.347000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.347000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.347000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.347000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.347000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
+hwdec requested: (Reflux's default)
+session-01.ppm: 2720x1684 at 13.388000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes
