@@ -1,0 +1,27 @@
+made h264-1080p23976-aac48k-30min.mp4
+made h264-1080p60-aac48k-10min.mp4
+made hevc-1080p24-eac3-44k-10min.mkv
+made h264-1080p30vfr-opus48k-10min.mkv
+made hevc10-2160p23976-aac48k-5min.mp4
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v2.3.0
+Svt[info]: SVT [build]  :	GCC 15.2.0	 64 bit
+Svt[info]: -------------------------------------------
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 1920 / 1080 / 24000 / 1001
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 161 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 35 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: -------------------------------------------
+made av1-1080p23976-opus48k-5min.mkv
+made h264-2160p60-aac48k-5min.mp4
+made h264-1080p25-ac3-51-48k-5min.mkv
+hashes in ~/reflux-media/SHA256SUMS; ffmpeg: ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+FULL-DONE

@@ -1,0 +1,8 @@
+DRM clients of 42120:
+ /dev/dri/renderD128   
+286 /dev/dri/renderD129 i915 0000:00:02.0 drm-engine-render:=727509068 drm-engine-copy:=24440 drm-engine-video:=0 drm-engine-video-enhance:=0 
+NVIDIA device files open: 15
+      4 /dev/nvidia0
+      9 /dev/nvidiactl
+      2 /dev/nvidia-uvm
+16 %, 0 %, 7.87 W, P8

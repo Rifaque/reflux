@@ -1,0 +1,2 @@
+aeffb306c870cebf8fa38932f9080ce8ce2896da9aac3898b81f5f78fb08e91b  reflux-0.9.0-beta.3-linux-amd64.deb
+85b795599452878e7f20ef422585341be69a411353499931a93d00bcf7267e5a  reflux-0.9.0-beta.3-linux-x64.tar.gz
