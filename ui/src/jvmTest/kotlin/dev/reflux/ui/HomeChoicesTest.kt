@@ -181,14 +181,16 @@ class HomeChoicesTest {
             awaitText("Recently Added")
             fun height() = onAllNodesWithText("Recently Added").fetchSemanticsNodes().first().size.height
             val usual = height()
-            app.setUiScale(125)
+            val saves = mutableListOf(app.setUiScale(125))
             await("larger", state = { height() }) { height() > usual * 1.15 }
-            app.setUiScale(130)
+            saves += app.setUiScale(130)
             assertEquals(125, app.uiScale, "only the sizes offered")
-            app.setUiScale(100)
+            saves += app.setUiScale(100)
             await("back to the usual", state = { height() }) { height() == usual }
-            app.setUiScale(150)
-            waitForIdle()
+            saves += app.setUiScale(150)
+            // Saved before this screen ends: its scope goes with it, and a save not yet run would go too (hosted Windows,
+            // CI 48156441614, found 100 at the next start). waitForIdle does not wait for work on other threads.
+            await("saved", state = { saves.count { it.isCompleted } }) { saves.all { it.isCompleted } }
         }
         screen(world) { app ->
             await("kept for the next start", state = { app.uiScale }) { app.uiScale == 150 }

@@ -50,7 +50,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-162** (B-157 to B-161 were found in RC 1 Part 3, 2026-12-08; B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, B-149 in Part 2's close-out B-150 to B-152 in its Windows completion pass, 2026-12-06, and B-153 to B-156 in its qualification, 2026-12-07, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-164** (B-162 and B-163 were found in RC 1 Part 4, 2026-12-09; B-157 to B-161 in RC 1 Part 3, 2026-12-08; B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, B-149 in Part 2's close-out B-150 to B-152 in its Windows completion pass, 2026-12-06, and B-153 to B-156 in its qualification, 2026-12-07, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
 
 | Disposition | IDs |
 | --- | --- |
@@ -4310,4 +4310,13 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Changes (Part 4, 2026-12-09; `.github/workflows/ci.yml`, `tools/ci/ui-test-shards.txt`, `tools/ci/test_all_checks.py`):** every push writes its branch's Gradle caches (`cache-read-only: ${{ github.event_name != 'push' }}`; pull requests read only); a job restores only its own job's Gradle home (B-123); the package step of the three Linux jobs that have one is limited to 10 minutes, so a stalled mirror fails that step quickly and says so instead of spending the job's limit; Linux shard 3 (65 test minutes, its step up to 68 of 75) gives `PageMotionTest` to shard 1 and `ScreensTest` to shard 4. No test, job, platform, limit or gate removed or loosened. `test_all_checks.py` asserts the job limits exactly as before and the new step limit (each fails on its mutation).
 - **Not done:** nothing retries the mirror or the plugin portal (a retry would hide which happened); a cached `.deb` set was not added (more machinery for a rare stall).
 - **Status:** Fixed (in the workflow), pending hosted measurement: the first push writes `rc-1`'s caches; a later push with unchanged test inputs is expected to take the UI tests from the cache. · **Last updated:** 2026-12-09
+
+<a id="b-163"></a>
+### B-163: `HomeChoicesTest.theInterfaceSizeScalesWhatRefluxDrawsAndIsKept` left its screen before its saves had run (hosted Windows)
+
+- **Category:** Test reliability · **Priority:** Low · **Platforms:** hosted CI, `windows-2025` (UI shard 4)
+- **How found:** CI 48156441614 (`b185284`), the first push of RC 1 Part 4: "Timed out waiting for kept for the next start. Instead: 100" after the test had chosen 125, 100 and 150; 361 tests in the shard, this one failed. The coverage gate and "All checks passed" failed with it, as they should.
+- **Investigation (bounded):** `AppState.setUiScale` returns the save's `Job`; the test ignored it and ended its first screen after `waitForIdle`, which does not wait for work on other threads, and the screen's scope is cancelled with it. Locally (physical Windows 11) the test passed 3 of 3, and passed with every library write delayed 300 ms on a single thread; 300 rounds of 125, 100 and 150 saved on real threads kept 150 every time, so out-of-order saves are not the cause and no product defect was shown. The hosted failure was not reproduced; its cause is not proven.
+- **Fix (test):** the test keeps the four saves' jobs and waits until all have completed before the screen ends. The assertion is unchanged. `ui/src/jvmTest/kotlin/dev/reflux/ui/HomeChoicesTest.kt`.
+- **Status:** Fixed (test); watched in later hosted runs · **Last updated:** 2026-12-09
 
