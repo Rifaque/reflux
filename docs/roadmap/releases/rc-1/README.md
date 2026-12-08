@@ -1,6 +1,6 @@
-# RC 1 (`0.9.0-rc.1`): the release candidate
+# RC 1 (`1.0.0-rc.1`): the release candidate
 
-**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 complete on 2026-12-07 on `3c4a875` ([its verdict](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07); Phase One's [result](PHASE-ONE-RESULT.md), Phase Two's [result](PHASE-TWO-RESULT.md)); the fix-only freeze applies. Next: [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md), physical Linux (the `.deb` on the laptop, GPU and VA-API, playback and audio with B-139, a controller); then [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md), back to Windows. No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 complete on 2026-12-07 on `3c4a875` ([its verdict](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07); Phase One's [result](PHASE-ONE-RESULT.md), Phase Two's [result](PHASE-TWO-RESULT.md)); the fix-only freeze applies. [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md), physical Linux, closed administratively on 2026-12-08 on `a0ff9a5` with its risks carried forward ([its results and handover](RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover): B-159 High, B-161 Medium, B-160 Low open). Current: [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md), back to Windows, from 2026-12-09. The version is still `0.9.0-beta.3`; RC 1 will be `1.0.0-rc.1` (DECISIONS.md, 2026-12-09). No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`, moved here with `git mv`; its earlier text is in Git history). Restructured 2026-12-04 into **two parts**, by the developer's decision ([DECISIONS.md, 2026-12-04](../../../decisions/DECISIONS.md#2026-12-04--rc-1-in-two-parts-v14-and-v15-themes-and-the-roadmap-under-docsroadmap)).
 
@@ -10,7 +10,7 @@ RC 1 turns Beta 3 into a candidate for [V1.0](../V1.0.md). It establishes what g
 
 ## Four parts, then release preparation
 
-RC 1 is **one release candidate with four parts**, not four versions. All feed the same `0.9.0-rc.1` build. Parts 3 and 4 were added by the developer on 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+RC 1 is **one release candidate with four parts**, not four versions. All feed the same `1.0.0-rc.1` build. Parts 3 and 4 were added by the developer on 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 | Part | Purpose | Plan |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ At every stage, capabilities planned for V1.1 and later stay out (separate libra
 
 | Item | Why |
 | --- | --- |
-| Version `0.9.0-rc.1` through the existing release workflow | [VERSIONING.md](../../../release/VERSIONING.md); no new pipeline. Cut only when the developer asks |
+| Version `1.0.0-rc.1` through the existing release workflow | [VERSIONING.md](../../../release/VERSIONING.md); no new pipeline. Cut only when the developer asks |
 | Upgrade 90033 → RC 1 keeps library, profiles, sources, downloads and watch state (Android and Windows; Linux from the tarball to the `.deb`) | V1.0 criterion 11 |
 | Release notes, known issues, the website's download page for the new Linux format | V1.0 criterion 16; [WEBSITE.md](../../../release/WEBSITE.md) |
 | G-WIN's eligibility check, with its evidence recorded ([below](#g-win)); the route chosen afterwards | V1.0 criterion 17; early enough that any signing or Store work fits before 1.0's candidate |
@@ -104,7 +104,7 @@ CHANGELOG and release notes (known issues, B-061 among them in cautious words); 
 | R3. Blocker fixes from Part 1 | R1 | — |
 | Fix-only freeze begins | R2 complete | Exceptions: the developer |
 | R4. Documentation and website for RC 1 | R2, R3 | — |
-| R5. Version `0.9.0-rc.1`, candidate run, CI green | R2–R4; the developer's approval of the version and the candidate | The developer |
+| R5. Version `1.0.0-rc.1`, candidate run, CI green | R2–R4; the developer's approval of the version and the candidate | The developer |
 | R6. Physical acceptance on the candidate | R5; the developer's devices and time | The developer, with checklists |
 | R7. Promotion, tag, GitHub pre-release, Play and Amazon tracks | R6; the developer's release word | The developer |
 

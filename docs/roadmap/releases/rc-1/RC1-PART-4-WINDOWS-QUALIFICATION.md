@@ -1,13 +1,14 @@
 # RC 1, Part 4: return to Windows
 
-**Status: planned; starts after [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md) is complete.** Added by the developer's decision of 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)). Part of [RC 1](README.md). Release preparation (version, tag, notes, stores) is separate and comes after this part.
+**Status: in progress from 2026-12-09.** [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md) was closed administratively on 2026-12-08 with its risks carried forward; it stays closed, and Linux findings made here are recorded for a separately authorised task, not worked on. Added by the developer's decision of 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)). Part of [RC 1](README.md). Release preparation (the version `1.0.0-rc.1`, tag, notes, stores) is separate and comes after this part; the version stays `0.9.0-beta.3` throughout it. Results: [RC1-PART-4-RESULTS.md](RC1-PART-4-RESULTS.md).
 
 **Where:** the Windows 11 development machine (physical), the clean Windows 11 VM (`Reflux-QA-Windows-11`, VirtualBox), the attached Android devices, hosted CI. **What:** re-establish everything on Windows after Part 3's changes, and qualify the installed Windows application end to end. Results in [VERIFICATION.md](../../../verification/VERIFICATION.md) with their environment; findings in the [tracker](../../../BETA-BUG-TRACKER.md).
 
 ## 0. Starting point
 
-- **Branch:** `rc-1` at the commit that closes Part 3 (its results record, section 10, lists the commits Part 3 added). Part 2's commits are listed in [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md).
-- **Dependencies:** Part 3 complete and pushed; hosted CI green on its last commit.
+- **Branch:** `rc-1` at `a0ff9a5`, the commit that closed Part 3 ([its handover, section 14](RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover), lists Part 3's commits; section 10 says which touched shared code). Part 2's commits are listed in [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md).
+- **Dependencies:** Part 3 closed and pushed (done 2026-12-08); hosted CI green on `a0ff9a5` (CI 48087328685, third attempt: the first two lost Linux UI shards to a stalled package mirror and a plugin-portal failure, no test failed).
+- **Part 3's shared code to regress on Windows:** `DesktopPlatform.createPlayer` and `releasePlayer` (B-158's hold, a no-op off Linux), `DesktopPlatform.RENDERED_OPTIONS` (B-159's `opengl-pbo`, applied only in Linux's integrated renderer), and `RunningReflux` in `Main.kt` (a new field, no-op by default). Nothing under `core`, `library`, `ui`, `playback`, `sources` or `android` changed after Part 2 (`git diff 3c4a875 a0ff9a5`), so no Android walk is needed for Part 3's changes.
 
 ## 1. Repository and build
 
@@ -23,16 +24,17 @@
 
 | # | Run | Pass when |
 | --- | --- | --- |
-| 2.1 | `./gradlew check :ui:jvmTest --continue --rerun-tasks` (about 40 minutes) | 0 failed; known intermittents (CLAUDE.md, B-044) re-run and both runs recorded |
-| 2.2 | Window tests: `./gradlew :desktop:app:test -Preflux.windowTests=true --rerun-tasks` (they open windows: run with the screen free) | 0 failed |
-| 2.3 | Tool tests: `python -I tools/ci/test_ui_test_shards.py`; `python -I -m unittest discover -s tools/release -p "test_*.py"`; `python -I tools/docs/check_links.py` | All pass; 0 broken links |
-| 2.4 | Website: `npm test`, `npm run build`, `npm run check-dist`, `npm run check-links`, `node scripts/check-layout.mjs --screenshots` in `website/` (screenshots looked at) | All pass |
-| 2.5 | Android unit tests and lint: in 2.1 (`check`) | Pass |
-| 2.6 | On-device suite on the phone, the tablet and the Fire TV (debug build, `am instrument -w -r dev.rsxdevelops.reflux.debug.test/androidx.test.runner.AndroidJUnitRunner`); the Fire TV's screensaver off for the run and restored after | 0 failed (opt-in cases skip) |
+| 2.1 | Once, on the physical machine: `./gradlew check :ui:jvmTest :tools:cli:installDist -Preflux.android=false --continue --rerun-tasks` (hosted CI's check plus the UI tests it runs in shards; locally `check` already includes `:ui:jvmTest`, named only to make it explicit). Unlike hosted Windows, the machine has libmpv, so the engine tests run, and `~/.reflux-live`, so the live-server tests run | 0 failed; known intermittents (CLAUDE.md, B-044) re-run and both runs recorded; live-server timeouts re-run alone and recorded |
+| 2.2 | Window tests: `./gradlew :desktop:app:test -Preflux.windowTests=true --rerun-tasks` (they open windows: run with the screen free; hosted CI's Windows runner has no window tests) | 0 failed |
+| 2.3 | Tool tests as CI runs them: `python -I -m unittest discover -s tools/release -p "test_*.py"`; `python -I -m unittest discover -s tools/ci -p "test_*.py"` (the shard plan's tests among them); `python -I tools/docs/check_links.py .` | All pass; 0 broken links |
+| 2.4 | Website: `npm test`, `npm run build`, `npm run check-dist`, `npm run check-links`, `node scripts/check-layout.mjs --screenshots` in `website/` (screenshots looked at). Hosted CI's Website job runs the same on every push; locally only if `website/` changed | All pass |
+| 2.5 | Android unit tests, lint, platform API and the minified release: hosted CI's Android job (not in 2.1, which leaves the Android modules out) | Pass |
+| 2.6 | On-device suite on the phone, the tablet and the Fire TV (debug build, `am instrument -w -r dev.rsxdevelops.reflux.debug.test/androidx.test.runner.AndroidJUnitRunner`); the Fire TV's screensaver off for the run and restored after. Needed only if Android or shared code changed after Part 2's device runs (nothing did in Part 3) | 0 failed (opt-in cases skip) |
+| 2.7 | Hosted CI's Linux jobs (check, UI shards, window tests) stand for Linux here; no physical Linux run (Part 3 is closed) | Green |
 
 ## 3. The installer and the installed application
 
-On the clean VM, from its snapshot "clean, before Reflux" (Part 2 made it; restore it first), with the installer from the Release workflow's run on the starting commit (`reflux-<version>-windows-x64-setup.exe`; record its SHA-256), as Part 2's section D audit did (VERIFICATION.md, "RC 1 Part 2 close-out, Windows"):
+On the clean VM, from its snapshot "clean, before Reflux" (Part 2 made it; restore it first), as Part 2's section D audit did (VERIFICATION.md, "RC 1 Part 2 close-out, Windows"). **The installer:** the Release rehearsal builds and checks one on every push but keeps it only on tag and candidate runs, so it is built locally from the commit under test with the pinned compiler (`python -I tools/release/inno_setup.py --dir <folder>`, then `./gradlew -Preflux.iscc=<folder>\ISCC.exe :desktop:app:packageWindowsInstaller :desktop:app:packageDesktopArchive`); record its SHA-256 and the build identity About shows. **Version-dependent checks (3.7, 3.8, B-154):** a second, `QUALIFICATION-ONLY-` build with the build's existing override `-Preflux.version=1.0.0-rc.1` (Windows 1.0.61), as Part 2 did on 2026-12-06; `gradle.properties` unchanged, never published or tagged, deleted after. The published Beta 3 installer (0.9.33) is the older version.
 
 | # | Check | Pass when |
 | --- | --- | --- |
@@ -56,7 +58,11 @@ Then the same on the development machine's installed copy only if the developer 
 - The VM runs with **3D acceleration off**: with it on, Windows setup hung on a black screen. Its snapshot "clean, before Reflux" was taken powered off.
 - VirtualBox's guest control cannot sign in to this guest. The checks are scripts on a shared folder (Q:) started by typed keystrokes (`VBoxManage controlvm … keyboardputstring`), with the screen captured by `screenshotpng`; the scripts are in [rc-1-part-2-windows-vm/scripts](../../../verification/rc-1-part-2-windows-vm/scripts).
 - Close Reflux as a person does (Alt+F4, or a close to the application process only, as `close.ps1` does), never `taskkill /im Reflux.exe`: that leaves the launcher behind (B-026) and every later install step then refuses.
-- 3.7 and 3.8 need two installers of **different version codes**: Part 2's Beta 3 and RC 1 builds both carry 0.9.33, so Setup treated the second as the same version again. Use RC 1's version once the developer has changed it.
+- 3.7 and 3.8 need two installers of **different version codes**: a build of the starting commit carries 0.9.33, like Beta 3, so Setup treats it as the same version again. Use the qualification-only `1.0.0-rc.1` build above; the official version is not changed for this.
+
+### B-026 on the physical machine
+
+Part 2 fixed B-026 and verified it in the VM and in the hosted Release run; **its physical confirmation is Part 4's** (the tracker keeps it Fixed until then). On the development machine, without touching its installed Reflux: the Windows zip of the build under test, unpacked into its own folder with its own `REFLUX_HOME`, and `tools/release/check_windows_lifecycle.ps1` on it (one process; Setup's in-use test sees it; `taskkill /pid`, `taskkill /im` and the window's close each end it with code 0, no message box, nothing left), plus a close by Alt+F4 while a film plays. Never `taskkill /im Reflux.exe` as a stand-in for a person's close outside that script's own cases. Then Setup run against that state: it must not report Reflux as open once Reflux is closed. Replacing the everyday installation needs the developer's permission.
 
 ## 4. Steam (P3)
 

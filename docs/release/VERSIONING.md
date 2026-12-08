@@ -26,11 +26,11 @@ STAGE = alpha | beta | rc        N = 1..29
 | --- | --- | --- | --- |
 | Development (alpha) | `0.9.0-alpha.N` | The developer's own devices, internal test installs | Pre-beta work towards the beta line. N increases whenever a build is installed anywhere other than an emulator or CI, and at the completion of each roadmap milestone |
 | Beta | `0.9.0-beta.N` | Testers through Google Play closed testing, Amazon's testing, and the website's desktop downloads | Feature-complete for V1 per the roadmap; N increases for every build given to testers |
-| Release candidate | `0.9.0-rc.N` | Testers and store review | Feature freeze. N increases only for fixes |
+| Release candidate | `1.0.0-rc.N` | Testers and store review | Feature freeze. N increases only for fixes |
 | 1.0 | `1.0.0` | Everyone | Built from the final `rc.N` commit with **only** `reflux.version` changed. Any code change after the final release candidate means a new `rc.N+1` |
 | After 1.0 | `1.MINOR.PATCH` | Everyone | See below |
 
-The pre-1.0 line is deliberately one line (`0.9.0`) so that every build from now to 1.0 orders correctly in both stores and in package managers.
+The alpha and beta builds share one line (`0.9.0`), and the release candidates are pre-releases of the version they lead to (`1.0.0-rc.N`, decided 2026-12-09), so every build from the first alpha to 1.0 orders correctly in both stores, in Windows Setup and in package managers: `0.9.0-beta.3` (90033) < `1.0.0-rc.1` (1000061) < `1.0.0` (1000099).
 
 ## SemVer rules after 1.0
 
@@ -63,7 +63,7 @@ S = 99         for a release
 | --- | --- |
 | `0.9.0-alpha.1` | 90001 |
 | `0.9.0-beta.1` | 90031 |
-| `0.9.0-rc.2` | 90062 |
+| `1.0.0-rc.1` | 1000061 |
 | `1.0.0` | 1000099 |
 | `1.0.1` | 1000199 |
 | `1.1.0-beta.1` | 1010031 |

@@ -1395,6 +1395,14 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-09 — RC 1 is numbered `1.0.0-rc.1`; Part 4 begins
+
+**Decided by the developer (2026-12-09)**, in the RC 1 Part 4 brief.
+
+- **The release candidates for 1.0 are `1.0.0-rc.N`, starting with `1.0.0-rc.1`; never `0.9.0-rc.N`.** This replaces "then release candidates `0.9.0-rc.N`" in the 2026-10-17 rebaseline and VERSIONING.md's stage table, which now says so. The order is unchanged (beta, then rc, then release) and every number still increases: `1.0.0-rc.1` is `versionCode` 1000061 and Windows 1.0.61, above Beta 3's 90033 and 0.9.33, and `1.0.0` (1000099, 1.0.99) is built from the final `1.0.0-rc.N` with only the version changed. It is the number Part 2's local qualification build already carried (2026-12-06).
+- **The official version stays `0.9.0-beta.3` throughout Part 4.** Cutting `1.0.0-rc.1` (the version change, tag, release, stores) is release preparation, after Part 4, and only when the developer asks.
+- **Part 4 (Windows) starts from `a0ff9a5`**, the commit that closed Part 3 administratively on 2026-12-08 ([its handover](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover)). Part 3 stays closed: Linux findings made during Part 4 are recorded for a separately authorised task, not worked on.
+
 ## 2026-12-07 — RC 1 Part 2 complete; OD-4, B2-013 and B2-014 resolved
 
 **Decided by the developer (2026-12-07)**, after checking the keyboard, the PIN pad and a controller by hand on the Pad 7, the Phone (2a) and the Fire TV.

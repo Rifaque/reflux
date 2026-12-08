@@ -9,9 +9,11 @@ docs/
     README.md                   this index
     releases/
       rc-1/
-        README.md               RC 1: purpose, its two parts, release-level work, acceptance, exit
+        README.md               RC 1: purpose, its four parts, release-level work, acceptance, exit
         PART-1.md               bug and finding consolidation
         PART-2.md               UX, Linux installer and quality of life
+        RC1-PART-3-LINUX-QUALIFICATION.md, RC1-PART-3-RESULTS.md     physical Linux (closed)
+        RC1-PART-4-WINDOWS-QUALIFICATION.md, RC1-PART-4-RESULTS.md   back to Windows
         B-061-UPSTREAM-REPORT-DRAFT.md
       V1.0.md                   stable foundation, with the V1.0 criteria
       V1.1.md  V1.2.md  V1.3.md  V1.4.md  V1.5.md  V2.0.md
