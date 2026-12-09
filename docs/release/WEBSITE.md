@@ -1,6 +1,6 @@
 # Reflux Website
 
-reflux.rsxdevelops.dev: Reflux's public home (history/milestones/LAUNCH.md for its stages and visual direction, ROADMAP.md for when each is due). This document is how it is built, checked, and deployed. The Beta 3 redesign (Phase 4, 2026-12-02) replaced M7's presentation; the foundation's routing, prerendering, release data, and security model are kept.
+reflux.rsxdevelops.dev: Reflux's public home (history/milestones/LAUNCH.md for its stages and visual direction, ROADMAP.md for when each is due). This document is how it is built, checked, and deployed. The Beta 3 redesign (Phase 4, 2026-12-02) replaced M7's presentation; the foundation's routing, prerendering, release data, and security model are kept. A further redesign is planned for RC 1 ([Part 5, Phase 2](../roadmap/releases/rc-1/part-5/PHASE-2-WEBSITE-AND-READINESS.md): an audit, a direction the developer approves, then implementation, verified on previews and deployed only with the release); until it is done, this document describes the site as it is.
 
 ## Architecture
 

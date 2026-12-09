@@ -1,6 +1,6 @@
 # RC 1 (`1.0.0-rc.1`): the release candidate
 
-**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 complete on 2026-12-07 on `3c4a875` ([its verdict](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07); Phase One's [result](PHASE-ONE-RESULT.md), Phase Two's [result](PHASE-TWO-RESULT.md)); the fix-only freeze applies. [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md), physical Linux, closed administratively on 2026-12-08 on `a0ff9a5` with its risks carried forward ([its results and handover](RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover): B-159 High, B-161 Medium, B-160 Low open). [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md), back to Windows, closed on 2026-12-09: everything automation, the VM, the physical machine and the developer's own session could reach passed; the DualSense checks are blocked (no device) and carried; B-164 not reproduced beyond the refresh rate's minimum, C4 judged on a display at least as fast as the film ([its results](RC1-PART-4-RESULTS.md), [what remains](RC1-PART-4-RESULTS.md#14-what-remains-before-rc-1)). Next: a decision on the Linux risks B-159 and B-161, then release preparation when the developer asks. The version is still `0.9.0-beta.3`; RC 1 will be `1.0.0-rc.1` (DECISIONS.md, 2026-12-09). No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+**Status: Part 1 done on `rc-1` (2026-12-04, [its result](PART-1.md#result-2026-12-04)); Part 2 complete on 2026-12-07 on `3c4a875` ([its verdict](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07); Phase One's [result](PHASE-ONE-RESULT.md), Phase Two's [result](PHASE-TWO-RESULT.md)); the fix-only freeze applies. [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md), physical Linux, closed administratively on 2026-12-08 on `a0ff9a5` with its risks carried forward ([its results and handover](RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover): B-159 High, B-161 Medium, B-160 Low open). [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md), back to Windows, closed on 2026-12-09: everything automation, the VM, the physical machine and the developer's own session could reach passed; the DualSense checks are blocked (no device) and carried; B-164 not reproduced beyond the refresh rate's minimum, C4 judged on a display at least as fast as the film ([its results](RC1-PART-4-RESULTS.md), [what remains](RC1-PART-4-RESULTS.md#14-what-remains-before-rc-1)). [Part 5](part-5/README.md), added on 2026-12-09, is planned: Phase 0 (its documentation) current; Phase 1 (the Linux risks B-159, B-160 and B-161, qualified in VMs), Phase 2 (the website and release readiness) and Phase 3 (the release of `1.0.0-rc.1`) not started. The version is still `0.9.0-beta.3`; RC 1 will be `1.0.0-rc.1` (DECISIONS.md, 2026-12-09). No RC build is made or published.** Items marked **Decision** are the developer's. Where this plan and an existing decision differ, the decision holds until the developer changes it ([DECISIONS.md](../../../decisions/DECISIONS.md)).
 
 First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`, moved here with `git mv`; its earlier text is in Git history). Restructured 2026-12-04 into **two parts**, by the developer's decision ([DECISIONS.md, 2026-12-04](../../../decisions/DECISIONS.md#2026-12-04--rc-1-in-two-parts-v14-and-v15-themes-and-the-roadmap-under-docsroadmap)).
 
@@ -8,9 +8,9 @@ First written 2026-12-02 as a single proposal (`docs/release/rc-1/RC-1-PLAN.md`,
 
 RC 1 turns Beta 3 into a candidate for [V1.0](../V1.0.md). It establishes what genuinely blocks 1.0, refines the experience that already exists so it holds up on every form factor, gives Ubuntu a proper installer, and proves the result through the existing release chain. It adds no capability planned for V1.1 or later.
 
-## Four parts, then release preparation
+## Five parts
 
-RC 1 is **one release candidate with four parts**, not four versions. All feed the same `1.0.0-rc.1` build. Parts 3 and 4 were added by the developer on 2026-12-06 ([DECISIONS.md](../../../decisions/DECISIONS.md)).
+RC 1 is **one release candidate with five parts**, not five versions. All feed the same `1.0.0-rc.1` build. Parts 3 and 4 were added by the developer on 2026-12-06, and Part 5, which includes release preparation and the release itself, on 2026-12-09 ([DECISIONS.md](../../../decisions/DECISIONS.md#2026-12-09--rc-1-gains-part-5-linux-risks-website-release-readiness-and-the-release-of-100-rc1)).
 
 | Part | Purpose | Plan |
 | --- | --- | --- |
@@ -18,11 +18,11 @@ RC 1 is **one release candidate with four parts**, not four versions. All feed t
 | **Part 2: UX, Linux installer and quality of life** | Settings and profile structure, player menus and episode browsing, the search keyboard's placement, the Windows installer audit, the Ubuntu `.deb`, a full UI walk on every form factor, and automated UI coverage | [PART-2.md](PART-2.md) |
 | **Part 3: physical Linux qualification** | The `.deb`, GPU, drivers and hardware decoding, playback and audio (B-139), desktop integration, performance and every historical Linux issue, on the developer's Ubuntu laptop | [RC1-PART-3-LINUX-QUALIFICATION.md](RC1-PART-3-LINUX-QUALIFICATION.md) |
 | **Part 4: back to Windows** | Synchronise, the full suite, the installer in the clean VM, Steam, controllers, and Windows regression of Part 3's changes | [RC1-PART-4-WINDOWS-QUALIFICATION.md](RC1-PART-4-WINDOWS-QUALIFICATION.md) |
-| **Release preparation** | Version, tag, release notes, stores: only after Part 4, when the developer decides | [RELEASE.md](../../../release/RELEASE.md) |
+| **Part 5: Linux risks, website, release readiness and release** | Phase 0, documentation; Phase 1, B-159, B-160, B-161 and a Linux regression pass in the Ubuntu 26.04 and CachyOS VMs; Phase 2, the website's redesign, store and website images, a product video, every channel prepared; Phase 3, the release of `1.0.0-rc.1` and its verification | [part-5/README.md](part-5/README.md) |
 
 **Order.** Part 1 first: its blocker list may change Part 2's priorities, and Part 2's walkthrough files new findings into the same ledger. Part 1's scope will be supplemented by smaller bugs the developer reports when it begins; they are not known yet and are not listed here.
 
-**Order after Part 2:** Part 3 on the Ubuntu laptop, then Part 4 on Windows, then release preparation. Further parts only by an explicit decision of the developer, recorded in DECISIONS.md and here.
+**Order after Part 2:** Part 3 on the Ubuntu laptop, then Part 4 on Windows, then Part 5 (its phases in [their order](part-5/README.md#phases)); release preparation and the release are Part 5's Phases 2 and 3. Further parts only by an explicit decision of the developer, recorded in DECISIONS.md and here.
 
 ## Scope lifecycle and the fix-only freeze
 
@@ -90,7 +90,7 @@ Unchanged: one version (`gradle.properties`); the candidate run, then promotion 
 
 ## Documentation and website
 
-CHANGELOG and release notes (known issues, B-061 among them in cautious words); RC notes for testers; WEBSITE.md and the download page (the `.deb` for Ubuntu with `sudo apt install ./reflux_<version>_amd64.deb`, the tarball for other distributions, the Windows installer); RELEASE.md (the Linux formats and their verification); the README's install section; [ROADMAP.md](../../../ROADMAP.md)'s status; the store listings' "What's new" through `release.py notes`.
+CHANGELOG and release notes (known issues, B-061 among them in cautious words); RC notes for testers; WEBSITE.md and the download page (the `.deb` for Ubuntu with `sudo apt install ./reflux-<version>-linux-amd64.deb`, the name the build and `release.py` give it, the tarball for other distributions, the Windows installer); RELEASE.md (the Linux formats and their verification); the README's install section; [ROADMAP.md](../../../ROADMAP.md)'s status; the store listings' "What's new" through `release.py notes`.
 
 ## Steps and dependencies
 
@@ -103,16 +103,18 @@ CHANGELOG and release notes (known issues, B-061 among them in cautious words); 
 | R2b. Part 2, Phase Two: D, E, F, the rest of G | R2a for F and G; none for D and E | Done 2026-12-07 ([PHASE-TWO-RESULT.md, section M](PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07)) |
 | R3. Blocker fixes from Part 1 | R1 | — |
 | Fix-only freeze begins | R2 complete | Exceptions: the developer |
-| R4. Documentation and website for RC 1 | R2, R3 | — |
-| R5. Version `1.0.0-rc.1`, candidate run, CI green | R2–R4; the developer's approval of the version and the candidate | The developer |
-| R6. Physical acceptance on the candidate | R5; the developer's devices and time | The developer, with checklists |
-| R7. Promotion, tag, GitHub pre-release, Play and Amazon tracks | R6; the developer's release word | The developer |
+| R3a. Part 3 (physical Linux) and Part 4 (Windows) | R2 | Closed 2026-12-08 (administratively) and 2026-12-09 |
+| R3b. Part 5, Phase 1: the Linux risks and the Linux regression pass, in VMs | R3a | The developer approves the remaining risks ([plan](part-5/PHASE-1-LINUX.md)) |
+| R4. Documentation and website for RC 1 (Part 5, Phase 2, with the stores' preparation) | R2, R3, R3b for the notes | The developer approves the design direction and signs off ([plan](part-5/PHASE-2-WEBSITE-AND-READINESS.md)) |
+| R5. Version `1.0.0-rc.1`, candidate run, CI green (Part 5, Phase 3) | R2–R4; the developer's approval of the version and the candidate | The developer |
+| R6. Physical acceptance on the candidate (Part 5, Phase 3) | R5; the developer's devices and time | The developer, with checklists |
+| R7. Promotion, tag, GitHub pre-release, Play and Amazon tracks, the website (Part 5, Phase 3) | R6; the developer's release word | The developer ([plan](part-5/PHASE-3-RC1-RELEASE.md)) |
 
 ## Exclusions
 
 - Capabilities planned for V1.1 and later ([ROADMAP.md](../../../ROADMAP.md#the-path)); research candidates ([CANDIDATES.md](../../research/CANDIDATES.md)).
 - Flatpak, AppImage, Snap and an apt repository (V1.3's evaluation unless the developer moves one in).
-- Production access on Play, Open testing, and production releases: 1.0's, by the developer's decision.
+- Production access on Play and production releases: 1.0's, by the developer's decision. Open testing likewise, **except** that RC 1 may go to Open testing if the account already has production access and the developer approves the track (DECISIONS.md, 2026-12-09; [Part 5, Phase 2](part-5/PHASE-2-WEBSITE-AND-READINESS.md#h-google-play)).
 - Tester recruitment or communication, unless the developer starts it.
 - Any change to Beta 3's tag, release or artifacts; history rewriting of published release references.
 
@@ -192,7 +194,8 @@ Labels: **Decided** (the policy is approved); **Pending qualification** (decided
 | G-WIN's route, once the eligibility check's evidence exists | [Above](#g-win) |
 | Adding Ubuntu 24.04, once its desktop check passes | [Above](#supported-ubuntu-versions) |
 | Exceptions to the fix-only freeze | As they arise |
+| Part 5's decisions (the Linux risks, the website's direction, the store tracks, the candidate's branch, exit criterion 5 on the laptop, the DualSense gap, Path A or B after RC 1) | [Part 5, "Open decisions"](part-5/README.md#open-decisions) |
 
 ## Related documents
 
-[PART-1.md](PART-1.md) · [PART-2.md](PART-2.md) · [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) · [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md) · [BUG-AUDIT.md](BUG-AUDIT.md) · [UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md) · [PERFORMANCE-AUDIT.md](PERFORMANCE-AUDIT.md) · [PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md) · [B-061-UPSTREAM-REPORT-DRAFT.md](B-061-UPSTREAM-REPORT-DRAFT.md) · [V1.0.md](../V1.0.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA.md](../../../release/BETA.md) · [RELEASE.md](../../../release/RELEASE.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)
+[PART-1.md](PART-1.md) · [PART-2.md](PART-2.md) · [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md) ([results](RC1-PART-3-RESULTS.md)) · [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md) ([results](RC1-PART-4-RESULTS.md)) · [Part 5](part-5/README.md) · [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) · [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md) · [BUG-AUDIT.md](BUG-AUDIT.md) · [UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md) · [PERFORMANCE-AUDIT.md](PERFORMANCE-AUDIT.md) · [PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md) · [B-061-UPSTREAM-REPORT-DRAFT.md](B-061-UPSTREAM-REPORT-DRAFT.md) · [V1.0.md](../V1.0.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA.md](../../../release/BETA.md) · [RELEASE.md](../../../release/RELEASE.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)
