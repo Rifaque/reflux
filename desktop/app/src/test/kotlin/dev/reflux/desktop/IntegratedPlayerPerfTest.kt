@@ -30,7 +30,10 @@ class IntegratedPlayerPerfTest {
 
     private fun rc6(): Long? = runCatching { File("/sys/class/drm/card1/gt/gt0/rc6_residency_ms").readText().trim().toLong() }.getOrNull()
 
-    private fun rssMb(): Long = File("/proc/self/status").readLines().first { it.startsWith("VmRSS:") }.split(Regex("\\s+"))[1].toLong() / 1024
+    /** Resident memory from Linux's `/proc`; -1 elsewhere (B-164 runs this on Windows). */
+    private fun rssMb(): Long = runCatching {
+        File("/proc/self/status").readLines().first { it.startsWith("VmRSS:") }.split(Regex("\\s+"))[1].toLong() / 1024
+    }.getOrDefault(-1)
 
     /** nvidia-smi sampled once a second while [block] runs: mean GPU %, decoder %, power W. */
     private fun <T> withNvidia(block: () -> T): Pair<T, String> {
@@ -62,7 +65,7 @@ class IntegratedPlayerPerfTest {
     fun measure() {
         assumeTrue("measurement not requested", windowTestsRequested && media != null && out != null)
         out!!.mkdirs()
-        val files = media!!.listFiles { f -> f.extension == "mkv" }!!.sortedBy { it.name }
+        val files = media!!.listFiles { f -> f.extension == "mkv" || f.extension == "mp4" }!!.sortedBy { it.name }
         val root = Files.createTempDirectory("reflux-perf")
         val library = root.resolve("Media").createDirectories()
         // Plain titles: the library reads codec and size words in a file's name as such, not as its title.
@@ -70,18 +73,20 @@ class IntegratedPlayerPerfTest {
         val titles = files.mapIndexed { i, f ->
             val title = names[i]
             val dir = library.resolve("$title (2020)").createDirectories()
-            Files.createSymbolicLink(dir.resolve("$title (2020).mkv"), f.toPath())
+            // A hard link where a symbolic one needs a privilege (Windows); the same file either way.
+            val link = dir.resolve("$title (2020).${f.extension}")
+            runCatching { Files.createSymbolicLink(link, f.toPath()) }.getOrElse { Files.createLink(link, f.toPath()) }
             title to f.name
         }
         val environment = DesktopEnvironment(root.resolve("data"))
         environment.addLocalFolder(library)
         runBlocking { environment.pipeline.refresh() }
-        val report = StringBuilder("renderer requested: ${if (System.getenv("REFLUX_NATIVE_VIDEO_WINDOW") != null) LinuxGlVideo.FALLBACK else LinuxGlVideo.RENDERER}\n")
+        val report = StringBuilder("${System.getProperty("os.name")}; Linux renderer requested (unused elsewhere): ${if (System.getenv("REFLUX_NATIVE_VIDEO_WINDOW") != null) LinuxGlVideo.FALLBACK else LinuxGlVideo.RENDERER}\n")
         val shell = Shell(environment)
         try {
             shell.awaitShown("Recently Added")
             Thread.sleep(3_000)
-            val (idle, idleGpu) = withNvidia { sample().let { a -> Thread.sleep(SECONDS * 1_000L); cost(a, sample()) } }
+            val (idle, idleGpu) = withNvidia { sample().let { a -> Thread.sleep(IDLE_SECONDS * 1_000L); cost(a, sample()) } }
             report.append("idle (library shown): $idle; $idleGpu; rss ${rssMb()} MB\n")
             for ((title, file) in titles) {
                 shell.click("Home")
@@ -106,7 +111,9 @@ class IntegratedPlayerPerfTest {
                         "hw-format=${p("video-dec-params/hw-pixelformat")} gamma=${p("video-params/gamma")} primaries=${p("video-params/primaries")}; " +
                         "fps container ${p("container-fps")} shown ${p("estimated-display-fps")}; " +
                         "dropped(vo) +${(p("frame-drop-count").toLongOrNull() ?: 0) - drops0} dropped(decoder) +${(p("decoder-frame-drop-count").toLongOrNull() ?: 0) - dec0} " +
-                        "mistimed ${p("mistimed-frame-count")} delayed ${p("vo-delayed-frame-count")} avsync ${p("avsync")}; " +
+                        "mistimed ${p("mistimed-frame-count")} delayed ${p("vo-delayed-frame-count")} avsync ${p("avsync")} " +
+                        "total-avsync-change ${p("total-avsync-change")} display-fps ${p("display-fps")} video-sync ${p("video-sync")} " +
+                        "sampled $SECONDS s from ${state?.positionMs} ms; " +
                         "$cost; $gpu; rss $rss0 -> ${rssMb()} MB\n",
                 )
                 runCatching { shell.app.playback?.close() }
@@ -122,6 +129,10 @@ class IntegratedPlayerPerfTest {
     }
 
     private companion object {
-        const val SECONDS = 20
+        /** How long each film is sampled: `REFLUX_PERF_SECONDS`, 20 by default. */
+        val SECONDS: Int = System.getenv("REFLUX_PERF_SECONDS")?.toIntOrNull() ?: 20
+
+        /** The idle sample before the films. */
+        const val IDLE_SECONDS = 20
     }
 }
