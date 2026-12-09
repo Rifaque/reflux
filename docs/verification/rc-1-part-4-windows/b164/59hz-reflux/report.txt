@@ -1,0 +1,5 @@
+Windows 11; Linux renderer requested (unused elsewhere): linux-mpv-gl-integrated
+idle (library shown): cpu 0% of one core; intel: -; nvidia gpu 9% dec 0% 12.2 W; rss -1 MB
+  state before sampling: PLAYING at 4033 ms, failure null
+c4.mp4: vo=gpu-next hwdec-current=d3d11va codec=h264 1920x1080 dec-format=d3d11 hw-format=nv12 gamma=bt.1886 primaries=bt.709; fps container 60.000000 shown -; dropped(vo) +10 dropped(decoder) +0 mistimed - delayed 0 avsync 0.000003 total-avsync-change -0.012000 display-fps 59.951000 video-sync audio sampled 240 s from 4033 ms; cpu 15% of one core; intel: -; nvidia gpu 12% dec 2% 14.5 W; rss -1 -> -1 MB
+after all: rss -1 MB

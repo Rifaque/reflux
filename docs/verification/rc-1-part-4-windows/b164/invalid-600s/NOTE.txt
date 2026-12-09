@@ -1,0 +1,1 @@
+Not a measurement: Sync C4 is 600 s long and the 600-second sample began about 7 s in, so it ended after the film; the engine then reported no properties ("-"), and "+0" means nothing was counted. Replaced by 144hz-reflux-570s.
