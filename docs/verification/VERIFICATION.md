@@ -1484,3 +1484,4 @@ The developer's session and B-164's comparison, on `b185284`'s isolated copy (it
 | Start-menu grouping E1, E2 | physical, the developer | PASS |
 | `SteamShortcutsTest` (another copy's entry kept) | physical | 10 of 10 |
 | Setup at 200 % | VM | PASS; its bottom margin under the taskbar at 960 × 600 effective (minor) |
+| Hosted CI on `4c5f6f3` (the closeout's test and records commits) | CI 48268287215; Release 48268278134 | green: every job, "UI tests, every one once" and "All checks passed", 9.8 min; the Release rehearsal green, 12.1 min, nothing promoted, drafted or published |
