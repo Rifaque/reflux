@@ -170,7 +170,9 @@ None of these changed the Android or shared UI code; no Android walk was needed.
 | --- | --- | --- |
 | CI 48156441614, 53 min | `b185284` | Everything green but Windows UI shard 4 (B-163), and with it the coverage gate and "All checks passed" |
 | Release 48156441694, 11 min | `b185284` | Green (nothing promoted, drafted or published) |
-| The final run | the final commit of Part 4 | recorded in VERIFICATION.md and the handover once it ends |
+| CI 48179370901, 66 min | `682b834` (B-163's fix and these records) | **Green**: every job, the coverage gate and "All checks passed". Check 1 min on each system (5.3 and 6.4 before: `rc-1`'s caches now restore); UI steps Linux 64.2 (shard 1), 45, 44, 45 min, Windows 21, 23, 19, 25 min; B-163's test passed on Windows. Shard 1's 64.2 min (49.9 on the same classes one run earlier) is runner variance within the 75-minute limit; watched, not changed on one measurement |
+| Release 48179371011 | `682b834` | Attempt 1 failed in "Linux archive and Ubuntu package" before any build: Maven Central answered **429 Too Many Requests** for a Compose plugin's POM (infrastructure). Attempt 2 of that job: **green**, and with it the run (Android, Windows and provenance, including B-026's "Reflux closes as one process"; nothing promoted, drafted or published) |
+| The final run | the last commit of Part 4 (this record) | a documentation-only push: its CI result is in the handover message, and its cache use is B-162's measurement |
 
 ## 12. Dispositions
 

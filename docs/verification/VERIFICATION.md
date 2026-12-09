@@ -1466,3 +1466,4 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 | Keyboard walk | physical | Home, Movies, a title, the player and mini-player, Search, Settings: focus whole, no finding. Mouse, Downloads, Sources, Profiles, Quick View: not walked |
 | Physical controllers | — | NOT RUN (need a person) |
 | Hosted CI on `b185284` | CI 48156441614 | all green but one test (B-163, fixed in the test); Release rehearsal 48156441694 green |
+| Hosted CI on `682b834` | CI 48179370901; Release 48179371011 | CI green, every job. Release green at its second attempt (the first lost to Maven Central's 429 before building) |
