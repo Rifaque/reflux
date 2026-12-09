@@ -93,6 +93,30 @@ class SteamShortcutsTest {
         assertTrue(tool.present())
     }
 
+    /** Another copy of Reflux in Steam (the installed one, with this copy unpacked elsewhere): same name, another target and ID. */
+    @Test
+    fun anotherCopysShortcutIsKeptWhenThisOneIsAddedAndRemoved() {
+        val config = account("12345")
+        val installed = Value.Map(
+            listOf(
+                "appid" to Value.Int32(SteamShortcuts.appId("\"C:\\Users\\someone\\AppData\\Local\\Programs\\Reflux\\Reflux.exe\"", "Reflux").toInt()),
+                "AppName" to Value.Text("Reflux"),
+                "Exe" to Value.Text("\"C:\\Users\\someone\\AppData\\Local\\Programs\\Reflux\\Reflux.exe\""),
+                "StartDir" to Value.Text("\"C:\\Users\\someone\\AppData\\Local\\Programs\\Reflux\\\""),
+                "LastPlayTime" to Value.Int32(1_700_000_000),
+            ),
+        )
+        val before = fileWith(installed)
+        config.resolve("shortcuts.vdf").writeBytes(before)
+        assertIs<SteamShortcuts.Outcome.Done>(shortcuts().add())
+        val library = read(config)
+        assertEquals(2, library.entries.size, "the installed copy's shortcut and this one")
+        assertEquals(installed, library["0"], "the installed copy's shortcut, exactly as it was")
+        assertEquals(Value.Text("\"$exe\""), (library["1"] as Value.Map)["Exe"])
+        assertIs<SteamShortcuts.Outcome.Done>(shortcuts(time = 1).remove())
+        assertContentEquals(before, config.resolve("shortcuts.vdf").readBytes(), "back to the installed copy's alone, byte for byte")
+    }
+
     @Test
     fun addingTwiceUpdatesTheOneShortcutAndKeepsItsPlayTime() {
         val config = account("12345")
