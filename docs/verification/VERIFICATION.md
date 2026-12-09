@@ -1485,3 +1485,15 @@ The developer's session and B-164's comparison, on `b185284`'s isolated copy (it
 | `SteamShortcutsTest` (another copy's entry kept) | physical | 10 of 10 |
 | Setup at 200 % | VM | PASS; its bottom margin under the taskbar at 960 × 600 effective (minor) |
 | Hosted CI on `4c5f6f3` (the closeout's test and records commits) | CI 48268287215; Release 48268278134 | green: every job, "UI tests, every one once" and "All checks passed", 9.8 min; the Release rehearsal green, 12.1 min, nothing promoted, drafted or published |
+
+## RC 1 Part 5, Phase 0: documentation baseline (2026-12-09)
+
+Documentation only, on `rc-1` at `2ddf263` (clean, equal to `origin/rc-1` after `git fetch`); plan: [part-5/PHASE-0-DOCUMENTATION.md](../roadmap/releases/rc-1/part-5/PHASE-0-DOCUMENTATION.md). Nothing was built, installed, tested on a device or VM, or published.
+
+| What | Environment | Result |
+| --- | --- | --- |
+| Hosted CI on `2ddf263` | CI 48270432856; Release 48270432778 (`gh run view`) | Read: CI success on attempt 1, 19 jobs, none other than success; the Release rehearsal success. Not re-run |
+| VirtualBox inventory | `VBoxManage list vms` on the development machine (read-only) | `Reflux-QA-Ubuntu-26.04` and `Reflux-QA-Windows-11` registered; **no CachyOS VM** |
+| Version references | `git grep` | `reflux.version=0.9.0-beta.3`; no `0.9.0-rc.N` in code, workflows, scripts or the website; one forward-looking documentation reference annotated (PART-2.md, section E); the `.deb`'s name in RC 1's plan corrected to `reflux-<version>-linux-amd64.deb` |
+| Release workflow's candidate branches | `.github/workflows/release.yml`, read | A candidate is built only from `beta-3` or `main`; recorded for Phase 2 and 3 |
+| Documentation links | `python -I tools/docs/check_links.py` | Before the changes: 2,109 relative links, 0 broken. After them: 2,268, 0 broken (anchors included) |
