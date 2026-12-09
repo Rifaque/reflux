@@ -1,0 +1,46 @@
+﻿2026-12-09 11:57:33  B-164 run starts; 240 s a playback
+2026-12-09 11:57:33  display at start: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 11:57:33  film: %USERPROFILE%\AppData\Local\Temp\claude\s\808230803553\scratchpad\b164\media\c4.mp4 (564484190 bytes); libmpv: %USERPROFILE%\Documents\Projects\reflux\build\libmpv\libmpv-2.dll (SHA-256 E52F3F45E6A924843114EB696208FB764F7337226B0B0F03A39DF8BD399090A4)
+2026-12-09 11:57:33  GPU: NVIDIA GeForce RTX 5060 Laptop GPU, 621.35
+2026-12-09 11:57:33  compiling the measurement test (no window)
+2026-12-09 11:57:47  59hz-reflux: set \\.\DISPLAY5 2560x1440@59 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:02:39  59hz-reflux: test exit 0; report %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\59hz-reflux\report.txt
+2026-12-09 12:02:39  59hz-reflux: display after the run: current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:02:43  59hz-mpv: set \\.\DISPLAY5 2560x1440@59 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:06:49  59hz-mpv: comparator exit 0; %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\59hz-mpv.out.txt
+2026-12-09 12:06:49  59hz-mpv: display after the run: current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:06:53  60hz-reflux: set \\.\DISPLAY5 2560x1440@60 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:06:53  60hz-reflux: NOT RUN, the mode did not apply
+2026-12-09 12:06:58  60hz-mpv: set \\.\DISPLAY5 2560x1440@60 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:06:58  60hz-mpv: NOT RUN, the mode did not apply
+2026-12-09 12:07:02  144hz-reflux: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 12:11:50  144hz-reflux: test exit 0; report %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\144hz-reflux\report.txt
+2026-12-09 12:11:50  144hz-reflux: display after the run: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 12:11:55  144hz-mpv: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 12:16:00  144hz-mpv: comparator exit 0; %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\144hz-mpv.out.txt
+2026-12-09 12:16:00  144hz-mpv: display after the run: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 12:16:05  59hz-mpv-resample: set \\.\DISPLAY5 2560x1440@59 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:20:10  59hz-mpv-resample: comparator exit 0; %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\59hz-mpv-resample.out.txt
+2026-12-09 12:20:11  59hz-mpv-resample: display after the run: current \\.\DISPLAY5 2560x1440@59
+2026-12-09 12:20:15  restored: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 12:20:15  B-164 run ends
+2026-12-09 13:03:02  B-164 run starts; 600 s a playback
+2026-12-09 13:03:02  display at start: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:03:02  film: %USERPROFILE%\AppData\Local\Temp\claude\s\808230803553\scratchpad\b164\media\c4.mp4 (564484190 bytes); libmpv: %USERPROFILE%\Documents\Projects\reflux\build\libmpv\libmpv-2.dll (SHA-256 E52F3F45E6A924843114EB696208FB764F7337226B0B0F03A39DF8BD399090A4)
+2026-12-09 13:03:02  GPU: NVIDIA GeForce RTX 5060 Laptop GPU, 621.35
+2026-12-09 13:03:02  compiling the measurement test (no window)
+2026-12-09 13:03:16  144hz-reflux-600s: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:14:04  144hz-reflux-600s: test exit 0; report %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\144hz-reflux-600s\report.txt
+2026-12-09 13:14:04  144hz-reflux-600s: display after the run: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:14:09  restored: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:14:09  B-164 run ends
+2026-12-09 13:16:20  B-164 run starts; 570 s a playback
+2026-12-09 13:16:20  display at start: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:16:20  film: %USERPROFILE%\AppData\Local\Temp\claude\s\808230803553\scratchpad\b164\media\c4.mp4 (564484190 bytes); libmpv: %USERPROFILE%\Documents\Projects\reflux\build\libmpv\libmpv-2.dll (SHA-256 E52F3F45E6A924843114EB696208FB764F7337226B0B0F03A39DF8BD399090A4)
+2026-12-09 13:16:20  GPU: NVIDIA GeForce RTX 5060 Laptop GPU, 621.35
+2026-12-09 13:16:20  compiling the measurement test (no window)
+2026-12-09 13:16:34  144hz-reflux-570s: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:26:52  144hz-reflux-570s: test exit 0; report %USERPROFILE%\Documents\Projects\reflux\docs\verification\rc-1-part-4-windows\b164\144hz-reflux-570s\report.txt
+2026-12-09 13:26:52  144hz-reflux-570s: display after the run: current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:26:56  restored: set \\.\DISPLAY5 2560x1440@144 -> 0 (0 = applied) current \\.\DISPLAY5 2560x1440@144
+2026-12-09 13:26:56  B-164 run ends

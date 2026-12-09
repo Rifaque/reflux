@@ -1395,6 +1395,14 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-09 — RC 1 Part 4 closed; the DualSense checks carried, C4 judged on a display at least as fast as the film
+
+**Decided by the developer (2026-12-09)**, at Part 4's closeout ([results](../roadmap/releases/rc-1/RC1-PART-4-RESULTS.md)).
+
+- **Part 4 is closed.** Every check has a result; what was not passed is named as such.
+- **The DualSense checks are blocked, not passed:** no DualSense is available, so they cannot be done physically. They are carried as a known gap; the evidence for PlayStation controllers stays the simulated controller tests and `ControllerGlyphTest`'s measured marks (the triangle among them). Not to be reported as verified.
+- **C4 (60 fps) is judged on a display at least as fast as the film.** On a slower display a player that keeps the picture with the sound must drop at least (film rate − display rate) frames a second; those drops are recorded, not counted against C4. Measured for B-164: at 59.951 Hz Reflux dropped 10 frames in 4 minutes and the same libmpv in its own window 11 (the minimum is about 11.8); at 143.912 Hz none, windowed and full screen. Part 3's plan, where C4 is written, is closed and is not edited; this entry and Part 4's plan carry the reading.
+
 ## 2026-12-09 — RC 1 is numbered `1.0.0-rc.1`; Part 4 begins
 
 **Decided by the developer (2026-12-09)**, in the RC 1 Part 4 brief.

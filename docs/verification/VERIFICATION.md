@@ -1459,11 +1459,28 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 | --- | --- | --- |
 | `check` and the UI suite, `--rerun-tasks` | physical | 1,939 tests, 48 skipped; one failure, `BuildIdentityTest`, from files edited during the run; it passed alone on the clean commit. B-044's two tests passed at the first attempt |
 | Desktop window tests | physical | 168, 22 skipped; one failure, B-121 (the second display), reproduced alone; accepted |
-| Installer lifecycle 3.1 to 3.12 | VM | PASS: fresh (interactive, silent), first launch, identity, playback (software decoding), upgrade (to 1.0.0-rc.1, and from Beta 3 as published), downgrade refused (exit 7), refused while running (exit 7) then installed after a normal close, uninstall keeping the library, reinstall, 150 % and high contrast. Not run: 200 %, Start-menu grouping, PIN and download |
+| Installer lifecycle 3.1 to 3.12 | VM | PASS: fresh (interactive, silent), first launch, identity, playback (software decoding), upgrade (to 1.0.0-rc.1, and from Beta 3 as published), downgrade refused (exit 7), refused while running (exit 7) then installed after a normal close, uninstall keeping the library, reinstall, 150 %, 200 % (the window slightly taller than the work area at 960 × 600 effective) and high contrast. Not run: Start-menu grouping, PIN and download |
 | B-026 | VM and physical | PASS both: one process, ended within 0.77 to 0.95 s (VM) and 0.67 to 0.85 s (physical) each of 6 times; Alt+F4 while playing clean. **Verified (physical)** |
 | Playback, `REFLUX_PLAYBACK_TIMING=1` | physical | `d3d11va`, `vo=gpu-next`, on the NVIDIA GPU. C1 (30 min), C7 (2160p HEVC 10-bit), C8 (AV1): 0 drops, offset ≤ 0.0 ms, PASS. C4 (60 fps), windowed and full screen: 48 and 42 output drops in 9 minutes, none by the decoder: FAIL (B-164, the display's 59.951 Hz) |
 | Steam, the isolated copy | physical | PASS: add, launch from Steam, restart, remove (account 1's file restored byte for byte), add again; Steam's library window not looked at; Steam Input not run |
 | Keyboard walk | physical | Home, Movies, a title, the player and mini-player, Search, Settings: focus whole, no finding. Mouse, Downloads, Sources, Profiles, Quick View: not walked |
-| Physical controllers | — | NOT RUN (need a person) |
+| Physical controllers | — | NOT RUN overnight; the Xbox controller PASS in the closeout session, the DualSense BLOCKED (below) |
 | Hosted CI on `b185284` | CI 48156441614 | all green but one test (B-163, fixed in the test); Release rehearsal 48156441694 green |
 | Hosted CI on `682b834` | CI 48179370901; Release 48179371011 | CI green, every job. Release green at its second attempt (the first lost to Maven Central's 429 before building) |
+
+### RC 1 Part 4 closeout (2026-12-09)
+
+The developer's session and B-164's comparison, on `b185284`'s isolated copy (its own data folder) on the **physical** development machine; the display on the NVIDIA GPU. [Results](../roadmap/releases/rc-1/RC1-PART-4-RESULTS.md); evidence in [rc-1-part-4-windows/b164/](rc-1-part-4-windows/b164/).
+
+| What | Environment | Result |
+| --- | --- | --- |
+| Hosted CI on `16579b0` | CI 48192160136; Release 48192160054 | green, 7 min 24 s (UI tests from `rc-1`'s cache): B-162 Verified |
+| B-164: Reflux and libmpv alone, 4 min each, started by a script (no input sent) | physical | 59.951 Hz: Reflux 10 output drops, libmpv alone 11, the rate's minimum about 11.8; 0 decoder drops. 143.912 Hz: 0 and 0. `display-resample` at 59.951 Hz worse (94). 60 Hz BLOCKED (the driver kept 59.951). Not Reproduced beyond the minimum |
+| C4 at 143.912 Hz | physical | PASS: windowed 570 s and full screen 600 s, 0 output, decoder or delayed, offset 0.0 ms |
+| Mouse walk C1 to C6 | physical, the developer | PASS |
+| Xbox Wireless Controller A1 to A9 | physical, the developer | PASS |
+| DualSense | — | BLOCKED (no device); carried. `ControllerGlyphTest` 3 of 3 (PlayStation marks, the triangle included, centred within half a pixel) |
+| Steam: the library's artwork, Steam Input | physical, the developer | PASS: the entry with its artwork; launched from Steam, the Xbox controller worked, closed from Steam |
+| Start-menu grouping E1, E2 | physical, the developer | PASS |
+| `SteamShortcutsTest` (another copy's entry kept) | physical | 10 of 10 |
+| Setup at 200 % | VM | PASS; its bottom margin under the taskbar at 960 × 600 effective (minor) |
