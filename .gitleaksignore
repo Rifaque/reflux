@@ -13,3 +13,5 @@ a9a46928ee24a92f19d676bd475f0b716c1b366c:playback/mpv/src/test/kotlin/dev/reflux
 5aa2c291792fafb9ae439a5d7fcbeda9a203a48d:ui/src/jvmTest/kotlin/dev/reflux/ui/SupportReportUiTest.kt:generic-api-key:28
 b66ba7bae2ee145d6f8f7a7560d2f2c09540856a:core/src/commonTest/kotlin/dev/reflux/core/playback/PlaybackReportTest.kt:generic-api-key:112
 e9cfc2162dd14c54c0deb6172e72af9495a9eb1d:playback/mpv/src/test/kotlin/dev/reflux/playback/mpv/MpvEngineTest.kt:generic-api-key:131
+# RC 1 Part 7 (2026-12-11): the upload certificate's public-key SHA-256 digest printed by apksigner in the candidate's evidence. A public fingerprint, not a secret; reviewed.
+feb34071c0522c3fbac89ff63c670bc07549d11a:docs/verification/rc-1-part-7-release/apk-signature.txt:generic-api-key:9
