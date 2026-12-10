@@ -267,3 +267,35 @@ See section 1, C1 to C7.
   - Amazon's App Setup pages (General, Store Listing, Pricing, Policies) and the testers on Live App Test 1;
   - the Play tester list itself; Google's tick is the evidence used;
   - a physical phone, the Fire TV, or physical Linux: none was attached or available.
+
+## Addendum: release preparation (2026-12-10, later)
+
+**Website (preview `https://reflux-git-rc-1-rifaques-projects.vercel.app`, commit `5a45703`).** It is team-only; production is unchanged.
+- The preview loads with no console errors and shows Beta 3 as current. The Download page lists only Beta 3's files, with their checksums.
+- On a desktop the hero is the LCP element at 176 ms over HTTP/2.
+- Lighthouse 12.8.2, mobile, against the production build (`scripts/serve.mjs`, no compression):
+
+  | Throttling | Runs | LCP | Main cause |
+  | --- | --- | --- | --- |
+  | simulated (default) | 3 | 5,808 / 5,826 / 5,832 ms | Render delay 5,256 ms (90 %) |
+  | devtools (applied) | 2 | 2,584 / 2,558 ms | Load time 1,290 ms, render delay 650 ms |
+
+  Total blocking time is 0 to 2 ms and script boot-up 83 to 90 ms. The script itself is cheap. The simulated figure is Lighthouse modelling the 497 KB uncompressed script on a slow network before the first paint. Vercel serves the script compressed (146 KB), which is why the earlier deployed figure was 3,079 ms.
+- **Not addressed:** the site is still one script, and the mobile LCP is still above 2.5 s in every measurement. This doesn't block RC 1. Splitting the code would fix it.
+
+**Amazon (read 2026-12-10, nothing changed).**
+- Live App Test 1 still runs `0.9.0-beta.3` (FOS, "Test in-progress"), and "Add upcoming version" is enabled.
+- App Setup:
+  - Store listing text is complete.
+  - **Images and videos: Incomplete.** The Tablet assets have no screenshots. Reflux targets Fire TV only, as Beta 3 did, which went through Live App Testing in this state.
+  - Fire TV assets: icon plus 3 screenshots (Beta 3's).
+  - Content rating complete; user data privacy "Saved for review"; the privacy policy URL is set.
+- Not done, because each needs an RC 1 file or a decision first: creating the upcoming version, uploading the APK, re-capturing on the Fire TV.
+- The procedure is in [release/amazon-appstore.md](../../../../../release/amazon-appstore.md).
+
+**Google Play production access (read 2026-12-10, nothing submitted).**
+- The three criteria are still ticked and **Apply for production** is enabled.
+- Step 1 can't be passed with empty answers: Next returns to it. So steps 2 and 3 were read from Google's help page (answer 14151465), not from the form:
+  - **Step 2, About your app:** target audience; how the app provides value; estimated installs in the first year.
+  - **Step 3, Production readiness:** changes made because of the closed test; how readiness was decided.
+- Review usually takes seven days or less. If engagement is judged too low, Google may ask for more closed testing. The form was discarded.
