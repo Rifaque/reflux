@@ -20,6 +20,28 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 - **Listing completed:** DRM **No**; APK3's targeting arrived as Fire Tablets 12, Fire TV 3, Automotive 2 and was set to **Fire TV only: Fire Tablets 0, Fire TV 86, Automotive 0** (Vega OS devices are greyed out); touch No, offline No (as copied); tester group **Reflux** ticked (it came unticked); artwork from `store-assets/release-0.9.0-beta.3/amazon-appstore/`: six Fire TV screenshots, the background, the 1280 x 720 Fire TV icon and the 512 icon, Beta 2's removed; content rating "Complete"; export compliance ticked. Saved (the form saves as it goes: "Last saved …").
 - **Submitted** on the owner's explicit word (about 15:42): Test 1 then listed `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", **"Test submitted"**, and `0.9.0-beta.2` still "Test in-progress". **Processed:** by about 15:48 IST (10:18 UTC) the list read `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", **"Test in-progress"**, and `0.9.0-beta.2` was no longer listed: the test is live, available to the tester group Reflux (Amazon e-mails the invitations). No install through Beta Hub was made in this session.
 
+## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
+
+Nothing here is claimed as done. Uploaded, submitted, approved and published are different states, each recorded with its time. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10). Fire OS only; no Vega OS release or claim.
+
+**Read in the console first (the developer's session):**
+
+1. App entry `dev.rsxdevelops.reflux`: App Setup shows its green check; Release Tracks, the Fire OS track.
+2. Live App Test 1: the state of `0.9.0-beta.3` (read as "Test in-progress" on 2026-12-02), whether an upcoming-version slot is free, the testers on it.
+3. Device targeting of the current binary (Fire TV only: Fire Tablets 0, Fire TV 86, Automotive 0 on 2026-12-02).
+4. Images against Amazon's current Fire TV set: app icon 1280 x 720 (PNG, no transparency, subject within 882 x 448), 3 to 10 screenshots 1920 x 1080 (JPG or 24-bit PNG, no transparency), background 1920 x 1080 (required, subject within 1214 x 830 on the right), icons 114 and 512; privacy questionnaire and content rating unchanged or updated.
+
+**Decide (the developer):** RC 1 as a new Live App Test version ("Add upcoming version", as Beta 3), or a submission for public listing. RC 1's acceptance names the Live App Test; a public listing is 1.0's unless decided otherwise.
+
+**Steps, after the candidate and its promotion exist (docs/roadmap/releases/rc-1/part-5/PHASE-3-RC1-RELEASE.md, E):**
+
+1. Take `reflux-1.0.0-rc.1-android.apk` from the promotion run's `release` artifact (14 days); `release.py verify` has checked its package (`dev.rsxdevelops.reflux`, not debuggable), `versionCode` 1000061 and signer. Amazon removes the upload signature and re-signs.
+2. Release Tracks, Fire OS track, the Live App Test: "Add upcoming version", release name `1.0.0-rc.1`, data copied from the previous test version; upload the APK; targeting Fire TV only (clear tablets, Automotive and anything Vega).
+3. Complete what the version needs (release notes from `store-whats-new.txt`; images per the reading above; declarations).
+4. "Submit for review" on the developer's word; record the time and then the status as Amazon shows it.
+5. When live for the test: the developer installs through Beta Hub or the invitation on the Fire TV Stick over Beta 3 (uninstall nothing that is store-signed; a sideloaded copy of the permanent package must be removed first): data kept, launch, playback.
+6. Record uploaded, submitted, approved and available, each with its time, in the State lines above.
+
 ## Order of work
 
 | # | Console | Action | Why | Needs first | Expected result |

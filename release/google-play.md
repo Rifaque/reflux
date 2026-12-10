@@ -20,6 +20,29 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
 - **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
 
+## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
+
+Nothing here is claimed as done. Each state (uploaded, sent for review, approved, available) is recorded separately with its time when it happens, as for Beta 3. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10); the console state is the developer's to read.
+
+**Read in the console first (the developer's session; nothing is changed by reading):**
+
+1. Account type, creation date, developer verification state.
+2. Dashboard: whether the Production page is enabled (production access), and the closed test's opted-in testers and for how long. A personal account created after 2023-11-13 needs 12 testers opted in continuously for 14 days, then Google's review; Open testing exists only after production access.
+3. Testing, Closed testing - Alpha: the live release (`90033 (0.9.0-beta.3)` on 2026-12-02), countries (178), the tester list, whether Managed publishing is still on.
+4. Release, Device catalogue (phones, tablets, TV; Android XR still excluded), App integrity (upload and app-signing certificates; the upload certificate's SHA-256 equals the repository variable `REFLUX_UPLOAD_CERT_SHA256`).
+5. Store listing: icon 512, feature graphic 1024 x 500, phone screenshots (2 to 8), tablet screenshots (at least 4 recommended), TV banner 1280 x 720 and at least one TV screenshot, from `store-assets/release-1.0.0-rc.1/` once it exists; App content declarations and the privacy policy URL unchanged or updated.
+
+**Decide (the developer):** the track. Open testing only if production access is shown and the developer approves it; otherwise Closed testing - Alpha. Applying for production access is not part of RC 1 unless the developer decides it.
+
+**Steps, after the candidate and its promotion exist (docs/roadmap/releases/rc-1/part-5/PHASE-3-RC1-RELEASE.md, D):**
+
+1. Take `reflux-1.0.0-rc.1-android.aab` from the promotion run's `release` artifact (14 days); check its SHA-256 against its `manifest.json` entry (the AAB is not in `SHA256SUMS`, which lists public files only; `release.py verify` has checked it, signer included). Never build or upload a local AAB.
+2. Testing, the chosen track, Create new release (or edit the draft): upload the AAB; release name `1000061 (1.0.0-rc.1)`; en-US notes from `store-whats-new.txt` (`release.py notes`, at most 500 characters); the next `versionCode` is 1000061, higher than 90033.
+3. Check the console's reading of the bundle (version 1000061, API 26 and up, target SDK 36 as for Beta 3; any warning recorded).
+4. Send for review and record the time; with Managed publishing on, publication waits for the developer's word: record "approved" and "published" as separate events.
+5. When available: the testing link installs it; the developer checks an upgrade over Beta 3 on a phone or tablet (data kept) and a TV from the store if possible.
+6. Record in the State lines above: uploaded, sent for review, approved, available, each with its time.
+
 ## 1. Account type and developer verification
 
 - **Where:** Play Console → Settings → Developer account (account details), and the Android developer verification page (Play Console → the page named "Android developer verification").

@@ -5,7 +5,8 @@
 #
 # The candidate is the Release workflow's run with `candidate` (docs/release/RELEASE.md, "Release system"). Exit 0 only when:
 # the run is that workflow's, by hand, finished and green, its artifacts still kept; the commit it built has the version and
-# a green CI run of its own; origin/beta-3 holds the commit and origin/main can be fast-forwarded to it; the tag does not exist
+# a green CI run of its own; origin/beta-3 holds the commit and origin/main can be fast-forwarded to it (a release candidate,
+# 1.0.0-rc.N: origin/rc-1 holds the commit, and the merge to main is not a condition); the tag does not exist
 # yet, or is the annotated tag of that commit; no release of that tag exists but a draft. Every failure is said; none is fatal
 # before all have been looked at.
 set -uo pipefail
@@ -30,8 +31,13 @@ at=$(git show "$sha:gradle.properties" 2>/dev/null | sed -n 's/^reflux.version=/
 git show "$sha:CHANGELOG.md" 2>/dev/null | grep -q "^## $version " && ok "CHANGELOG.md has its section" || no "CHANGELOG.md at $sha has no '## $version' section"
 ci=$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' 2>/dev/null)
 [ "${ci:-0}" -ge 1 ] && ok "CI green on $sha" || no "no green CI run on $sha"
-git merge-base --is-ancestor "$sha" origin/beta-3 && ok "origin/beta-3 holds $sha" || no "origin/beta-3 does not hold $sha"
-git merge-base --is-ancestor origin/main "$sha" && ok "origin/main fast-forwards to $sha" || no "origin/main is not an ancestor of $sha"
+case $version in
+    *-rc.[0-9]*)  # a release candidate is built and tagged on rc-1 (release.yml); main may follow later
+        git merge-base --is-ancestor "$sha" origin/rc-1 && ok "origin/rc-1 holds $sha" || no "origin/rc-1 does not hold $sha";;
+    *)
+        git merge-base --is-ancestor "$sha" origin/beta-3 && ok "origin/beta-3 holds $sha" || no "origin/beta-3 does not hold $sha"
+        git merge-base --is-ancestor origin/main "$sha" && ok "origin/main fast-forwards to $sha" || no "origin/main is not an ancestor of $sha";;
+esac
 if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
     [ "$(git cat-file -t "refs/tags/$tag")" = tag ] && [ "$(git rev-parse "$tag^{commit}")" = "$sha" ] && ok "$tag exists, annotated, on $sha" || no "$tag exists and is not the annotated tag of $sha"
 else

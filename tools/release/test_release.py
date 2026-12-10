@@ -409,6 +409,18 @@ class Notes(unittest.TestCase):
         self.assertIn("Install", (folder / "notes.md").read_text(encoding="utf-8"))
         self.assertTrue((folder / "store.txt").read_text(encoding="utf-8").startswith("• The player"))
 
+    def test_a_versions_own_section_with_a_pending_marker_is_refused(self):
+        folder = pathlib.Path(tempfile.mkdtemp())
+        (folder / "CHANGELOG.md").write_text("## Unreleased\n\n- Draft. <!-- pending Phase 1 -->\n\n## 0.9.0-beta.1 — 2026-11-16\n\n- Done. <!-- pending Phase 1 -->\n", encoding="utf-8")
+        args = type("Args", (), {"version": "0.9.0-beta.1", "changelog": str(folder / "CHANGELOG.md"), "allow_unreleased": False,
+                                 "out_notes": None, "out_store": None, "limit": 500})()
+        with self.assertRaises(SystemExit) as refused:
+            release.notes(args)
+        self.assertIn("pending", str(refused.exception))
+        args.version, args.allow_unreleased = "0.9.0-beta.2", True  # the Unreleased draft may carry markers
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(0, release.notes(args))
+
 
 class PublishRecord(Verify):
     """release/published/<version>.json: the verified manifest verbatim, never edited."""
