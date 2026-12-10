@@ -4,6 +4,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ## Unreleased
 
+## 1.0.0-rc.1 — 2026-12-10
+
 ### Playback & Media
 
 - The player's Episodes list shows the whole season, with the episode playing marked, and lets you change season; on a phone, Previous moved there to make room.
