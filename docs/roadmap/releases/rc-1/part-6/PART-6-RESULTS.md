@@ -291,7 +291,7 @@ None touches shared code, Android or Windows. B-159's filter applies only to Lin
 | B-159 captures, with and without the fix | Physical, on screen | 0 of 70 with the fix |
 | H.264 and HEVC at 2160p, with and without the fix | Physical, on screen | About a third of a core more; see the [report, section 9](PART-6-QUALIFICATION-REPORT.md#9-physical-playback-evidence) |
 | `:desktop:app:check` (unit tests, detekt, third-party notices) | No display | 183 tests, 0 failed, 33 skipped (window tests need a display) |
-| Hosted CI | GitHub Actions | Recorded after the push, in the follow-up commit |
+| Hosted CI | GitHub Actions | CI 48609387653: 19 jobs, all passed; release rehearsal 48609387870: passed (3 jobs, and the 3 that run only for a tag or a candidate skipped), on `a604cb2` |
 
 **Intermittents:** none was seen in Part 6's suites. The one failure, `FirstRunTest`, was deterministic and was a harness defect.
 
@@ -309,5 +309,5 @@ The first verdict, FAIL because of B-159, was superseded the same day, once B-15
 ## Stage 6: documentation, commit and CI
 
 - **Documents updated:** the bug tracker, VERIFICATION.md, DECISIONS.md, the roadmap, RC 1's plan, the changelog and CLAUDE.md.
-- **Commit and CI:** Part 6's closing commit, then CI on it, recorded in a follow-up commit.
+- **Commit and CI:** `a604cb2`, pushed to `origin/rc-1`; CI 48609387653: 19 jobs, all passed; release rehearsal 48609387870: passed (3 jobs, and the 3 that run only for a tag or a candidate skipped), on `a604cb2`.
 - **Nothing published:** no tag, release, store upload or website deployment; Part 7 not started.

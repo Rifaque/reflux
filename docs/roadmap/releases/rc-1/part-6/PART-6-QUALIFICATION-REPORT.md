@@ -126,7 +126,7 @@ None ran: `Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS` are VirtualBox VMs of
 
 ## 7. Fixes and affected commits
 
-All in Part 6's closing commit on `rc-1`, "fix(linux): draw Intel's two-plane frames as three planes (B-159); close RC 1 Part 6" (its hash is in the follow-up commit that records CI):
+All in Part 6's closing commit on `rc-1`, "fix(linux): draw Intel's two-plane frames as three planes (B-159); close RC 1 Part 6" `a604cb2`:
 
 | Change | Files | Kind |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ All in Part 6's closing commit on `rc-1`, "fix(linux): draw Intel's two-plane fr
 | `BrowsingWindowTest`, `EmbeddedPlaybackTest` at scales 1.0, 1.25, 1.5, 2.0 | Physical, on screen | 3, 0 failed, at each |
 | B-159 on-screen captures | Physical, on screen | Section 9 |
 | `:desktop:app:check` (unit tests, detekt, third-party notices) | No display | 183 tests, 0 failed, 33 skipped (window tests need a display); BUILD SUCCESSFUL |
-| Hosted CI | GitHub Actions | Recorded after the push, in the follow-up commit |
+| Hosted CI | GitHub Actions | CI 48609387653: 19 jobs, all passed; release rehearsal 48609387870: passed (3 jobs, and the 3 that run only for a tag or a candidate skipped), on `a604cb2` |
 
 The raw logs of the first four window-suite rows were lost when the session's temporary folder was cleared; their totals were read at the time ([earlier runs](../../../../verification/rc-1-part-6-linux/stage3/EARLIER-RUNS.md)).
 
@@ -266,7 +266,7 @@ Each opened its window (class `reflux`, title "Reflux") within 3 s, and its proc
 ## 15. Part 7 prerequisites (Linux)
 
 Before RC 1 includes Linux:
-1. **Hosted CI green** on Part 6's commit: recorded after the push, in the follow-up commit.
+1. **Hosted CI green** on Part 6's commit: **met**, CI 48609387653: 19 jobs, all passed; release rehearsal 48609387870: passed (3 jobs, and the 3 that run only for a tag or a candidate skipped), on `a604cb2`.
 2. **The release candidate's own `.deb`:** its `dpkg` install, upgrade from Beta 3, removal and purge, in the Ubuntu QA VM or on a machine with root. Part 6 could not run them.
 3. **Optionally, B-161 after a reboot:** one 5-minute full-screen run on the HDMI screen once NVIDIA's libraries and module match again, to see whether the drops return. Its result does not change this verdict: B-161 is Medium.
 4. **Optionally:** the developer's own look at the candidate on this laptop, playing films as on 2026-12-10. Not required by this verdict, which rests on byte-level captures of the same conditions.
