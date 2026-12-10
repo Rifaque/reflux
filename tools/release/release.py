@@ -550,7 +550,7 @@ def release_notes(version: str, body: str, unreleased: bool = False) -> str:
         heading, "", body, "",
         "## Install", "",
         "- Windows: download and run `reflux-%s-windows-x64-setup.exe`, or extract the zip and run Reflux.exe; both are the same app." % version,
-        "- Linux: download the archive below and follow %s/docs/getting-started (all downloads: %s/download)." % (SITE, SITE),
+        "- Linux: on Ubuntu 26.04, download `reflux-%s-linux-amd64.deb` and run `sudo apt install ./reflux-%s-linux-amd64.deb`; on other distributions, download the archive and follow %s/docs/getting-started (all downloads: %s/download)." % (version, version, SITE, SITE),
         "- Android, Google TV, and Fire TV: from Google Play and the Amazon Appstore; this release has no Android file. See %s/download." % SITE,
         "- The Windows installer and archive are not code-signed, so Windows may warn before they run. `reflux-%s-libmpv-source.tar.xz` is the complete source of the libmpv inside it." % version, "",
         "## Verify what you downloaded", "",
