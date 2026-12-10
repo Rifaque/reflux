@@ -6,7 +6,6 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Playback & Media
 
-- Linux with Intel graphics: black dashes and coloured specks no longer appear in the picture. They came in about half of all plays, in films and episodes alike, and stayed for the whole play. Frames in the layout Intel's hardware decoding gives were drawn wrongly on Intel's graphics. Reflux now rearranges those frames, losslessly, before drawing them. Hardware decoding stays on.
 - The player's Episodes list shows the whole season, with the episode playing marked, and lets you change season; on a phone, Previous moved there to make room.
 - The technical playback details are no longer one of the player's lists: they are under Advanced, the last tab, as "Playback details", with every input.
 - On a phone or tablet, the speeds are a compact grid of choices instead of a long list, and the player's lists are grouped more clearly.
@@ -18,6 +17,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux, the screen no longer dims, blanks or locks during a film nobody touches; it may again once the film is paused or has ended.
 - On Linux with KDE Plasma, full screen fills the whole screen; the picture and the player's controls used to keep the window's size, leaving a strip at the right and bottom edges.
 - On Linux, a film paused and then moved to another point no longer leaves the picture black until it plays on.
+- Linux with Intel graphics: black dashes and coloured specks no longer appear in the picture. They came in about half of all plays, in films and episodes alike, and stayed for the whole play. Frames in the layout Intel's hardware decoding gives were drawn wrongly on Intel's graphics. Reflux now rearranges those frames, losslessly, before drawing them. Hardware decoding stays on.
 
 ### Navigation & Controllers
 
@@ -86,6 +86,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Linux, full screen on a 4K HDMI screen: on one laptop, where the screen is driven by a different graphics chip from the one that draws Reflux, about one frame in 90 was dropped; it has not been measured on other hardware.
 - Linux: in a virtual machine (CachyOS in VirtualBox) the sound broke up while Reflux played, most on its first film after signing in. On a physical Ubuntu laptop it did not: the sound was continuous in every play measured, apart from one single 21-millisecond gap in one play. The virtual machine's cause is not known.
 - A film at 60 frames a second on a 60 Hz display (59.95 Hz in practice) drops a few frames a minute, which the difference between the two rates requires; on a display faster than the film nothing drops.
+- Android phone: with a film in the mini-player, typing in Search can show the video as a strip above the keyboard and no results. It was seen twice on an emulator and has not been tried on a physical phone; closing the mini-player first, or pressing Back, brings the normal Search page back.
 - PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
 
 ## 0.9.0-beta.3 — 2026-12-02
