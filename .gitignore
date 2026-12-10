@@ -51,6 +51,7 @@ skills-lock.json
 .playwright-mcp/
 
 brag-output/
+brag-output-*/
 # Local test virtual machines (CLAUDE.md, "Testing environment"): disks, saved states, and machine files never belong in Git.
 *.vdi
 *.vmdk
