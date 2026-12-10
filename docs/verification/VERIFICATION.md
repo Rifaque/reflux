@@ -1533,3 +1533,10 @@ Nothing deployed to production, tagged, uploaded, submitted or published. Result
 | LaunchFrame RC 1 set | Emulators `Reflux_Phone`, `Reflux_Tablet7`, `Reflux_Tablet`, `Reflux_TV` (headless); Fire TV reused from Beta 3's physical captures | `validate_assets.py --final` PASS, 0 errors, 0 warnings; `captures.py verify` OK |
 | Local rehearsal of `1.0.0-rc.1` (throwaway key; local branch, not pushed) | Physical Windows 11 | `release.py build` and `verify`: 5 artifacts verified; versionCode 1000061; notes from the `1.0.0-rc.1` section, store text 452 of 500 |
 | Hosted CI on `9b89dad` and `dd2a4ae` | CI 48484406959, 48486998192; Release 48484406999, 48486998240 | All success: 19 and 6 jobs each |
+| Hosted CI on `6ce23c5`, `5a45703`, `3830bc0` | CI 48490924559, 48500504706, 48506892625; Release 48490924493, 48500504701, 48506892636 | All success: 19 and 6 jobs each |
+| Website preview, mobile LCP re-measured | Physical Windows 11; Lighthouse 12.8.2 against the production build, no compression | Simulated throttling 5,808 to 5,832 ms (render delay 90 %); devtools throttling 2,558 to 2,584 ms; blocking time 0 to 2 ms. Above 2.5 s; not addressed ([review addendum](../roadmap/releases/rc-1/part-5/FINAL-RC1-READINESS-REVIEW.md#addendum-release-preparation-2026-12-10-later)) |
+| Store consoles read | The developer's browser | Play: closed track on Beta 3; production access **applied for by the developer, 2026-12-10, under review** (dashboard). Amazon: Live App Test 1 on Beta 3, unchanged |
+
+## RC 1 Part 5 closed (2026-12-10)
+
+Part 5 closed as preparation and review ([closeout](../roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md)). No new test was run for the closeout, and no result above changes. The Linux issues go to RC 1 Part 6, and the release to Part 7. No tag, release, upload, submission or deployment.

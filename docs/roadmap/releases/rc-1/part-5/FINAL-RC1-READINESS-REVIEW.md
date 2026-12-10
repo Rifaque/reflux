@@ -1,5 +1,7 @@
 # Reflux 1.0.0-rc.1: final readiness review (2026-12-10)
 
+> **How to read this review (2026-12-10, at Part 5's close).** Its conditional GO is an assessment of preparation, **not approval to publish**. The developer has since decided that RC 1 is not published with a known major or release-blocking defect, and that Part 6 (Linux qualification and stabilisation) comes before Part 7 (the release) ([closeout](PART-5-CLOSEOUT.md)). Condition C4 has moved on: the developer **applied for production access on 2026-12-10**; it is under Google's review.
+
 This review covers the repository, the hosted runs, the live website, and the two store consoles, read in the developer's signed-in browser. It is meant for the GO or NO-GO decision on an RC 1 **open beta**.
 
 Nothing was published:
