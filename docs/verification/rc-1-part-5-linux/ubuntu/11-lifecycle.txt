@@ -1,0 +1,43 @@
+== close rc.1
+processes left: 0
+data before:
+source=2 profile=1 item=1172 watch_state=26 watch_sync=1060 metadata=603 artwork=2491 setting=1 
+== M7 remove
+Removing reflux (1.0.0~rc.1)…
+exit=0
+Status: deinstall ok config-files
+  ls: cannot access '/opt/reflux': No such file or directory
+  ls: cannot access '/usr/share/applications/reflux.desktop': No such file or directory
+  icons left: 0
+  mimeinfo refs: 0
+0
+data after remove:
+source=2 profile=1 item=1172 watch_state=26 watch_sync=1060 metadata=603 artwork=2491 setting=1 
+== M7 purge (from installed)
+Removing reflux (1.0.0~rc.1)…
+Purging configuration files for reflux (1.0.0~rc.1)…
+exit=0
+dpkg-query: package 'reflux' is not installed and no information is available
+  ls: cannot access '/opt/reflux': No such file or directory
+  ls: cannot access '/usr/share/applications/reflux.desktop': No such file or directory
+  icons left: 0
+  mimeinfo refs: 0
+0
+dpkg -l: dpkg-query: no packages found matching r
+data after purge:
+source=2 profile=1 item=1172 watch_state=26 watch_sync=1060 metadata=603 artwork=2491 setting=1 
+== M6 deb upgrade: 0.9.0~beta.3 (working-tree qualification build) -> 1.0.0~rc.1
+Setting up reflux (0.9.0~beta.3)…
+Version: 0.9.0~beta.3
+2026-12-10T05:17:23.558884398Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+Unpacking reflux (1.0.0~rc.1) over (0.9.0~beta.3)…
+Setting up reflux (1.0.0~rc.1)…
+exit=0
+Status: install ok installed
+Version: 1.0.0~rc.1
+menu entries: 1; icons: 5; per-user: 0
+== M7 reinstall launch (after upgrade)
+2026-12-10T05:17:55.763492011Z  Reflux 1.0.0-rc.1 (1b421f5, modified) started
+processes: 1
+data now:
+source=2 profile=1 item=1172 watch_state=26 watch_sync=1060 metadata=603 artwork=2491 setting=1 

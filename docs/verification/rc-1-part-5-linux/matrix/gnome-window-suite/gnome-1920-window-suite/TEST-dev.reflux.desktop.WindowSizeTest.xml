@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.WindowSizeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:24:13.151Z" hostname="reflux-cachyos" time="0.003">
+  <properties/>
+  <testcase name="onAScreenWithRoomTheWindowIsTheSizeAskedFor" classname="dev.reflux.desktop.WindowSizeTest" time="0.001"/>
+  <testcase name="withoutAnyScaleOfReflux_sOwnTheWindowStillFitsTheWorkArea" classname="dev.reflux.desktop.WindowSizeTest" time="0.0"/>
+  <testcase name="linuxsScaleIsAppliedThenBounded" classname="dev.reflux.desktop.WindowSizeTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

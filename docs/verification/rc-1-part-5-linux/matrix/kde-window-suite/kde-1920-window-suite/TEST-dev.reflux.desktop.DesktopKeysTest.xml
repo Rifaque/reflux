@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.DesktopKeysTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:54:26.894Z" hostname="reflux-cachyos" time="0.014">
+  <properties/>
+  <testcase name="theMediaKeysAWindowsKeyboardSendAreTheProductsMediaKeys" classname="dev.reflux.desktop.DesktopKeysTest" time="0.003"/>
+  <testcase name="theMediaKeysMeanWhatTheInputModelSays" classname="dev.reflux.desktop.DesktopKeysTest" time="0.0"/>
+  <testcase name="eachKeyIsHeldOnItsOwn" classname="dev.reflux.desktop.DesktopKeysTest" time="0.001"/>
+  <testcase name="aKeyHeldOnX11IsAReleaseAndAPressAMomentApartAndStillHeld" classname="dev.reflux.desktop.DesktopKeysTest" time="0.0"/>
+  <testcase name="aMediaKeyEventBecomesTheMediaKeyWithoutAKeyCode" classname="dev.reflux.desktop.DesktopKeysTest" time="0.006"/>
+  <testcase name="theVolumeKeysAreTheSystemsAndNothingElseIsGuessedAt" classname="dev.reflux.desktop.DesktopKeysTest" time="0.0"/>
+  <testcase name="aKeyHeldOnWindowsRepeatsWithNoReleaseBetween" classname="dev.reflux.desktop.DesktopKeysTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

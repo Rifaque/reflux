@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.FirstRunTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:15:50.183Z" hostname="reflux-cachyos" time="9.529">
+  <properties/>
+  <testcase name="choosingAFolderBuildsTheLibraryAndTheNextLaunchRemembersIt" classname="dev.reflux.desktop.FirstRunTest" time="9.523"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:15:50.908401442Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:15:51.050243361Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:15:55.328789475Z  Hardware decoding (1098 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T20:15:57.201813540Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:15:57.205580Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:15:58.056953308Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:15:58.059925407Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:15:59.159521512Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:15:59.195550887Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+## the menu entry postinst installs (/opt/reflux/lib/share/applications/reflux.desktop)
+[Desktop Entry]
+Type=Application
+Name=Reflux
+GenericName=Media Player
+Comment=Play and organise your own films and shows
+Exec=/opt/reflux/bin/Reflux
+Icon=reflux
+Terminal=false
+StartupNotify=false
+StartupWMClass=reflux
+Categories=AudioVideo;Video;Player;
+Keywords=movies;films;shows;tv;player;jellyfin;plex;
+desktop-file-validate: no errors
+
+## jpackage leaves its own reflux-Reflux.desktop in /opt/reflux/lib; postinst does not install it (see above)

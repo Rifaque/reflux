@@ -1497,3 +1497,26 @@ Documentation only, on `rc-1` at `2ddf263` (clean, equal to `origin/rc-1` after 
 | Version references | `git grep` | `reflux.version=0.9.0-beta.3`; no `0.9.0-rc.N` in code, workflows, scripts or the website; one forward-looking documentation reference annotated (PART-2.md, section E); the `.deb`'s name in RC 1's plan corrected to `reflux-<version>-linux-amd64.deb` |
 | Release workflow's candidate branches | `.github/workflows/release.yml`, read | A candidate is built only from `beta-3` or `main`; recorded for Phase 2 and 3 |
 | Documentation links | `python -I tools/docs/check_links.py` | Before the changes: 2,109 relative links, 0 broken. After them: 2,268, 0 broken (anchors included) |
+
+## RC 1 Part 5, Phase 1: Linux qualification in VMs (2026-12-09 to 2026-12-10)
+
+Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, VirtualBox 7.2 through Hyper-V; no physical Linux) or the CI **container**, never physical. Windows rows are the **physical** development machine. The build is `rc-1` at `1b421f5` with Phase 1's working-tree changes, which were committed with this record. The `1.0.0-rc.1` packages are qualification-only builds; the project's version stays `0.9.0-beta.3`. Results and dispositions: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md). Evidence: [rc-1-part-5-linux/](rc-1-part-5-linux/).
+
+| What | Environment | Result |
+| --- | --- | --- |
+| B-160, `ChooserKeysWindowTest` | VM: CachyOS GNOME; CachyOS KDE; Ubuntu GNOME | Failed 3 of 3 before the fix (GNOME); with it: 3 of 3 (GNOME), 4 of 4 (KDE), 3 of 3 (Ubuntu) |
+| B-160, a person's steps (Search, minimise, second launch, type) | VM: the three desktops | PASS on each ("abcxyz") |
+| B-166, paused-seek plays | VM: CachyOS KDE, GNOME | Before the fix 15 of 40 streamed KDE plays black; after it 20 of 20 (KDE), 70 of 70 (GNOME; 21 with the drop forced) |
+| B-167, KDE full screen | VM: CachyOS KDE | Reproduced (KWin's `_NET_FRAME_EXTENTS` against Java's insets), fixed; `EmbeddedPlaybackTest`, `MiniPlayerWindowTest` pass; screenshots |
+| B-168, KDE maximise | VM: CachyOS KDE | Reproduced, also on the released Beta 3; not fixed |
+| B-159, 10-bit HEVC same-frame plays | VM: CachyOS GNOME, KDE; local and streamed | 170 plays, no dash, all software-decoded; not reproduced in the VM, Intel decoding not reachable |
+| B-161, frame pacing | VM: CachyOS GNOME | One clean 10-minute full-screen run (1 drop after the first minute); the rest blocked by the environment (VirtualBox timing under Hyper-V) |
+| Window suite, 1920 × 1200 | VM: CachyOS KDE; CachyOS GNOME; Ubuntu GNOME | 175 / 0 failed; 171 / 1 (`FirstRunTest`, GTK look: test limitation); 175 / 1 (the same) |
+| Window suite, 1280 × 800 | VM: CachyOS KDE, GNOME | 4 failed each: window-size assumption (2), B-167 (fixed since) or the Remote Desktop prompt left open by `PlayerChromeResizeTest` |
+| `.deb` checks (M1) | Container (Ubuntu 24.04) | Version `1.0.0~rc.1`, amd64, `libmpv2`, entry valid; four lintian tags added to RELEASE.md's list |
+| `.deb` install, upgrades, remove, purge, reinstall (M2, M3, M6, M7) | VM: Ubuntu GNOME | PASS; the user's data unchanged throughout |
+| Scaling 100, 125, 150, 200 % (M9) | VM: Ubuntu GNOME; CachyOS GNOME (200 %) | PASS, keyboard only |
+| Secret Service (M16) | VM: Ubuntu (gnome-keyring), CachyOS KDE (gnome-keyring) | PASS; stock Ubuntu lacks `secret-tool` (session-only sign-ins, A-09) |
+| Rendering paths (M12) | VM: CachyOS GNOME; Ubuntu GNOME | `REFLUX_RENDER_HWDEC=no` 2 of 2; native-window fallback 2 of 2 on Ubuntu (both CachyOS attempts overlapped freezes) |
+| Engine tests | VM: CachyOS KDE | `CredentialStorageTest`, `DesktopEnvironmentTest`, `DesktopOfflineTest`, `JellyfinLiveTest`: passed |
+| `./gradlew check` | Physical Windows 11, the working tree | BUILD SUCCESSFUL: 2,009 tests, 0 failed, 48 skipped |

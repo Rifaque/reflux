@@ -1,6 +1,6 @@
 # RC 1 Part 5, Phase 1: Linux qualification and fixes
 
-**Status: planned, not started.** Part of [Part 5](README.md). Starts on the developer's instruction after Phase 0's exit.
+**Status: complete for what the VMs can reach (2026-12-10); the exit gate waits for the developer's decision on the remaining Linux risks.** Results: [PHASE-1-RESULTS.md](PHASE-1-RESULTS.md). Part of [Part 5](README.md).
 
 ## Objective
 
@@ -26,7 +26,7 @@ Give B-159, B-160 and B-161 evidence-based dispositions, fixing what the evidenc
 | --- | --- | --- |
 | P1 | Phase 0 committed, pushed, CI green | Phase 0's exit |
 | P2 | `Reflux-QA-Ubuntu-26.04` (VirtualBox 7.2, Ubuntu 26.04, GNOME on Wayland, Reflux through XWayland, VMSVGA with 3D acceleration, libmpv2 0.41, SSH by key at `127.0.0.1:2222`; [CLAUDE.md](../../../../../CLAUDE.md#testing-environment)). A snapshot taken before Phase 1 installs anything | Registered; its state is checked at start |
-| P3 | **A CachyOS VM**, proposed name `Reflux-QA-CachyOS`: VirtualBox 7.2, EFI, 4 vCPU, 8 GB, VMSVGA with 3D acceleration, from CachyOS's official ISO; the `mpv` package (libmpv) from CachyOS's repositories; ffmpeg; an SSH server by key on a NAT forward; a snapshot "clean, before Reflux". Added to CLAUDE.md's environment table when made. **Decision:** its desktop. Proposed: KDE Plasma on Wayland (CachyOS's default), which also gives Phase 1 a second window manager beside GNOME | **Does not exist** |
+| P3 | **A CachyOS VM**, proposed name `Reflux-QA-CachyOS`: VirtualBox 7.2, EFI, 4 vCPU, 8 GB, VMSVGA with 3D acceleration, from CachyOS's official ISO; the `mpv` package (libmpv) from CachyOS's repositories; ffmpeg; an SSH server by key on a NAT forward; a snapshot "clean, before Reflux". Added to CLAUDE.md's environment table when made. **Decision:** its desktop. Proposed: KDE Plasma on Wayland (CachyOS's default), which also gives Phase 1 a second window manager beside GNOME | **Created 2026-12-09** (Phase 1): `Reflux-QA-CachyOS`, VirtualBox 7.2, EFI, 4 vCPU, **6 GB** (not 8: the host's memory), VMSVGA with 3D acceleration, 128 MB; CachyOS rolling (ISO 261123), kernel 7.3.7-2-cachyos, **both** KDE Plasma 6.8.4 and GNOME 51.2 (Wayland sessions, chosen at Plasma Login Manager); mpv 0.42.0; SSH by key on a NAT forward; audio output off; snapshot "clean, before Reflux" |
 | P4 | Docker Desktop running, for the throwaway Jellyfin (`tools/ci/jellyfin-test-server.sh`) and the container checks | Installed |
 | P5 | Test media: the synthetic files of `tools/qa/make-sync-media.sh`; a 10-bit HEVC file of the kind B-159 was seen on (HEVC Main 10, `p010`, 1920 × 804 to 1080); Part 3's C1 file (H.264 1080p 23.976, AAC 48 kHz) for B-161. Only media the project may use (open films or synthetic) | Synthetic tools present; a suitable 10-bit HEVC open film to be chosen and recorded by hash |
 | P6 | The developer's desktop not in use when a VM window or the host is driven ([CLAUDE.md](../../../../../CLAUDE.md#testing-environment)). VMs run headless where possible; input through `VBoxManage controlvm … keyboardputscancode` and SSH, never xdotool or host keystrokes | Checked at each session |

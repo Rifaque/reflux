@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.ChooserKeysWindowTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:13:33.885Z" hostname="reflux-cachyos" time="10.709">
+  <properties/>
+  <testcase name="whatIsTypedInTheChooserIsTheChoosers" classname="dev.reflux.desktop.ChooserKeysWindowTest" time="4.847"/>
+  <testcase name="comingForwardLeavesFocusWhereItWas" classname="dev.reflux.desktop.ChooserKeysWindowTest" time="5.856"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:13:34.615730520Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:13:34.761554310Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:13:38.733679620Z  Hardware decoding (772 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T20:13:38.778956529Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:13:38.781540652Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:13:42.415162516Z  Hardware decoding (623 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

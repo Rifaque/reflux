@@ -1,0 +1,6 @@
+run 1 exit=0
+tests="2" skipped="0" failures="0" errors="0" 
+run 2 exit=0
+tests="2" skipped="0" failures="0" errors="0" 
+run 3 exit=0
+tests="2" skipped="0" failures="0" errors="0" 

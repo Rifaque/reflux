@@ -1,0 +1,27 @@
+2026-12-09T15:37:11.212360283Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T15:37:11.252863744Z  Reflux 1.0.0-rc.1 (1b421f5, modified) started
+2026-12-09T15:37:14.922249596Z  Hardware decoding (360 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T16:06:29.250090768Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T16:06:29.314415079Z  Reflux 1.0.0-rc.1 (1b421f5, modified) started
+2026-12-09T16:06:29.355487791Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-09T16:06:29.362058957Z  Reflux's desktop entry: added /home/reflux/qa/reflux-1.0.0-rc.1-linux-x64/Reflux.desktop
+2026-12-09T16:06:33.136472512Z  Hardware decoding (507 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T21:09:58.741776277Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T21:09:58.812604571Z  Reflux 1.0.0-rc.1 (1b421f5, modified) started
+2026-12-09T21:09:58.863796362Z  Reflux's desktop entry: added /home/reflux/qa/reflux-1.0.0-rc.1-linux-x64/Reflux.desktop
+2026-12-09T21:10:02.737247825Z  Hardware decoding (556 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T21:12:42.376159837Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T21:12:42.385432786Z  Another Reflux holds this library and was still closing after 10 s; this one opens as well
+2026-12-09T21:12:42.425586207Z  Reflux 0.9.0-beta.3 (7113a04) started
+2026-12-09T21:12:42.472157756Z  Reflux's desktop entry: updated /home/reflux/.local/share/applications/reflux.desktop for /home/reflux/p5/beta3/reflux-0.9.0-beta.3-linux-x64; added /home/reflux/p5/beta3/reflux-0.9.0-beta.3-linux-x64/Reflux.desktop
+2026-12-09T21:12:46.449076650Z  Hardware decoding (744 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T21:14:07.762314490Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T21:14:07.825010944Z  Reflux 0.9.0-beta.3 (7113a04) started
+2026-12-09T21:14:27.987771834Z  Hardware decoding (474 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T21:15:50.428231158Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T21:15:50.498210917Z  Reflux 1.0.0-rc.1 (1b421f5, modified) started
+2026-12-09T21:15:54.310888383Z  Hardware decoding (476 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T21:19:03.550730593Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T21:19:03.555295557Z  linux-mpv-gl-integrated: drawing frames into a 1350x830 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T21:19:03.642365320Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T21:19:04.188403239Z  linux-mpv-gl-integrated: released after 4 frames (5 draws, 4 updates from libmpv); last seen -

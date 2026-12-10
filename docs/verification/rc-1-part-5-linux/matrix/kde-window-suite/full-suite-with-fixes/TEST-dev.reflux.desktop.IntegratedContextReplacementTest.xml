@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.IntegratedContextReplacementTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T16:08:57.870Z" hostname="reflux-cachyos" time="8.453">
+  <properties/>
+  <testcase name="thePictureSurvivesANewOpenGLContext" classname="dev.reflux.desktop.IntegratedContextReplacementTest" time="8.453"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T16:09:00.936870397Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T16:09:01.010520505Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T16:09:02.067466719Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T16:09:02.068505925Z  linux-mpv-gl-integrated: drawing frames into a 1142x663 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T16:09:02.077042324Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T16:09:02.212305298Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-09T16:09:02.213169476Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T16:09:03.980266700Z  linux-mpv-gl-integrated: Skiko's OpenGL context was not reachable (Skiko 0.150.1) in one draw, Skiko between contexts; the picture is made again in the next
+2026-12-09T16:09:04.177908397Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T16:09:04.179117331Z  linux-mpv-gl-integrated: Skiko replaced its OpenGL context during playback; the render context was made again in the new one and video track 1 selected again
+2026-12-09T16:09:04.625468022Z  Hardware decoding (607 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T16:09:06.231603817Z  linux-mpv-gl-integrated: released after 94 frames (98 draws, 95 updates from libmpv); last seen -
+]]></system-err>
+</testsuite>

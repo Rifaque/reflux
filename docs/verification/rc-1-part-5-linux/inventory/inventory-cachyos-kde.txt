@@ -1,0 +1,89 @@
+
+## System
+Distribution: CachyOS
+Kernel: 7.3.7-2-cachyos
+Architecture: x86_64
+Session: wayland, desktop KDE
+Wayland display set: yes; X display set: yes
+Processor:
+  CPU(s):                                  4
+  Model name:                              Intel(R) Core(TM) Ultra 7 255HX
+  Thread(s) per core:                      1
+  Core(s) per socket:                      4
+  Socket(s):                               1
+Memory: 5.8Gi total, 4.9Gi available; swap 5.8Gi
+Storage (/, /opt, home):
+  Mounted on Type  Size Avail
+  /          ext4   47G   32G
+Secure Boot (read only): (mokutil not installed)
+
+## Graphics hardware and drivers
+GPUs:
+  00:02.0 VGA compatible controller [0300]: VMware SVGA II Adapter [15ad:0405]
+  	Kernel driver in use: vmwgfx
+  	Kernel modules: vmwgfx
+  00:03.0 Ethernet controller [0200]: Intel Corporation 82540EM Gigabit Ethernet Controller [8086:100e] (rev 02)
+  /sys/class/drm/card0 -> vmwgfx
+  render nodes: by-path
+  render nodes: card0
+  render nodes: renderD128
+NVIDIA driver: (nvidia-smi not installed)
+OpenGL (GLX):
+  direct rendering: Yes
+  OpenGL vendor string: VMware, Inc.
+  OpenGL renderer string: SVGA3D; build: RELEASE;  LLVM;
+  OpenGL core profile version string: 4.1 (Core Profile) Mesa 26.3.1-arch3.5
+  OpenGL version string: 4.1 (Compatibility Profile) Mesa 26.3.1-arch3.5
+EGL:
+Vulkan:
+  ERROR: [Loader Message] Code 0 : vkCreateInstance: Found no drivers!
+  Cannot create Vulkan instance.
+  This problem is often caused by a faulty installation of the Vulkan driver or attempting to use a GPU that does not support Vulkan.
+  ERROR at /usr/src/debug/vulkan-tools/Vulkan-Tools/vulkaninfo/./vulkaninfo.h:627:vkCreateInstance failed with ERROR_INCOMPATIBLE_DRIVER
+
+## Hardware decoding
+VA-API (default device):
+  vaInitialize failed with error code -1 (unknown libva error),exit
+  Trying display: wayland
+VA-API on /dev/dri/renderD128:
+VDPAU: (vdpauinfo not installed)
+
+## Display
+Outputs (X11 or XWayland; the current mode and refresh rate are marked *):
+  WARNING: running xrandr against an Xwayland server. See the xrandr man page for details.
+  Virtual-1 connected primary 1280x800+0+0 (normal left inverted right x axis y axis) 0mm x 0mm
+     1280x800      59.81*+
+Monitors as GNOME sees them (Wayland):
+GNOME scale:
+  uint32 1
+GNOME text scale:
+  1.0
+Mutter features:
+  No such key “experimental-features”
+
+## Sound
+Sound server:
+  Server Name: PulseAudio (on PipeWire 1.6.12)
+  Server Version: 15.0.0
+  Default Sample Specification: float32le 2ch 48000Hz
+  Default Sink: alsa_output.pci-0000_00_05.0.analog-stereo
+PipeWire:
+  pipewire
+  Compiled with libpipewire 1.6.12
+  Linked with libpipewire 1.6.12
+Sinks:
+  alsa_output.pci-0000_00_05.0.analog-stereo s16le 2ch 48000Hz
+ALSA cards:
+   0 [I82801AAICH    ]: ICH - Intel 82801AA-ICH
+                        Intel 82801AA-ICH with STAC9700,83,84 at irq 21
+
+## Playback libraries
+libmpv package: (dpkg-query not installed)
+FFmpeg:
+  ffmpeg version n9.1 Copyright (c) 2000-2026 the FFmpeg developers
+VA and Mesa packages: (dpkg-query not installed)
+Java (for the CLI only):
+  openjdk version "21.0.13.1" 2026-11-17
+
+## Reflux
+Package: (dpkg-query not installed)

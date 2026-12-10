@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.LinuxGlVideoTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:19:19.870Z" hostname="reflux-cachyos" time="0.008">
+  <properties/>
+  <testcase name="theEngineHasNoWindowOfItsOwn" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.0"/>
+  <testcase name="aFrameAnnouncedIsDrawnEvenAfterLibmpvLetItGo" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.0"/>
+  <testcase name="onMesaTheFrameIsDecodedByTheGpuThatDrawsIt" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.0"/>
+  <testcase name="aComponentWithoutSkikosOpenGLIsNotTakenForIt" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.004"/>
+  <testcase name="theLogNamesEachRendererApart" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.0"/>
+  <testcase name="framesAreUploadedThroughAPixelBuffer" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.0"/>
+  <testcase name="decodingIsOnTheNodeOfTheGpuThatDraws" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.001"/>
+  <testcase name="onNvidiasOpenGLDecodingNeedsNoCopy" classname="dev.reflux.desktop.LinuxGlVideoTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

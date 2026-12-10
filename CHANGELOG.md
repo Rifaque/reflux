@@ -14,6 +14,9 @@ What changes for people using Reflux, version by version. The rules for versions
 - Subtitles can be made larger or smaller, raised, and given another colour, a background, an outline or a shadow, from the last line of the player's Subtitles list; each profile keeps its own. Picture subtitles keep their colours, and styled subtitles keep their own look.
 - Subtitles stay where they are when one of the player's lists opens; they used to jump up.
 - When the player's buttons leave the timeline too little room beside them (a small window, a long title's episode with Next episode), the timeline gets its own row above the buttons, always at least half the bar wide.
+- On Linux, the screen no longer dims, blanks or locks during a film nobody touches; it may again once the film is paused or has ended.
+- On Linux with KDE Plasma, full screen fills the whole screen; the picture and the player's controls used to keep the window's size, leaving a strip at the right and bottom edges.
+- On Linux, a film paused and then moved to another point no longer leaves the picture black until it plays on.
 
 ### Navigation & Controllers
 
@@ -28,6 +31,12 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux, an 8BitDo pad that reports its buttons only by number reads them as it does on Windows, so its X and Y do what the letters say on both.
 - With a controller or a keyboard, the focus outline is whole everywhere and never runs into the control beside it: on a phone's bottom bar, Search's filters, the Sources page, a title's icons and versions. On a phone, what has focus no longer stops under the profile button, and on a television with a controller, Search's field is no longer under the button hints.
 - A mouse's click on a button just above a phone's bottom bar no longer goes astray: the page used to move the button out from under the pointer while it was pressed.
+- On Android, a controller's D-pad and stick work again after you have touched the screen, and the left stick moves one step for each push instead of two; holding it repeats at the pace of a computer's.
+- On a phone, Left or Right at the end of a row no longer drops the focus into the top or the bottom bar.
+
+### Search & Typing
+
+- On Linux (GNOME), after Reflux is brought back to the front, for example by starting it a second time, the field you were typing in takes your keys again without a click.
 
 ### Home & Discovery
 
@@ -37,7 +46,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Each suggestion's picture fades into the next.
 - Home opens faster on a large library: its rows no longer read every film and show again for each of them. A show with many episodes opens its page faster too.
 
-### Downloads
+### Offline
 
 - The Downloads page shows that it is loading, and says when it cannot read your downloads, with Try again; it could stay blank.
 - A show's downloaded episodes are gathered under the show, with its poster, how many there are and their size; a film, or a single episode, stays on its own.
@@ -55,11 +64,29 @@ What changes for people using Reflux, version by version. The rules for versions
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.
 - With the largest text, Settings' and Sources' options show their names and descriptions whole instead of cutting them short.
 
+### Stability & Sources
+
+- On Windows, Reflux runs as one process that ends however it is closed, so nothing is left running in Task Manager and the installer finds nothing in its way.
+
 ### Platforms & Installation
 
+- On Windows, Reflux's first window fits a small screen's work area instead of starting with its title bar above the top edge.
+- On Windows, when Setup finds a newer Reflux already installed, its warning has Cancel as the default button; installing the older version over it needs a deliberate choice.
 - On a computer, `REFLUX_PLAYBACK_TIMING` in the environment adds how playback keeps time to the diagnostics log, every ten seconds, without file names or addresses, for reporting playback that slows down or goes out of sync.
 - An Ubuntu package (`.deb`) for Ubuntu 26.04, beside the Linux archive: it installs Reflux in the menu and dock with its icon, needs `libmpv2` from Ubuntu, and keeps your library when removed.
 - On Windows and Linux, Settings can add Reflux to your Steam library with its cover, banner, logo and icon, for Big Picture mode and a Steam Deck, and take it out again. Close Steam first; your other games and shortcuts are kept as they were, and Steam's file is backed up before it changes.
+
+### Known issues
+
+- Windows: Reflux has closed once in the graphics library's native code (Skia, after Direct3D failed while the window was being resized, in a session that had run almost twelve hours). It has been seen once, and the cause is not confirmed; it is not fixed. If it happens, starting Reflux again is enough; the diagnostics log helps if you report it.
+- Windows: the installer and the zip are not publisher-signed, so Windows (SmartScreen) may warn before you run them. Each file's SHA-256 and its build provenance are published with the release.
+- Linux: the Ubuntu package (`.deb`) is for Ubuntu 26.04 only. On other distributions use the Linux archive (`.tar.gz`), which needs your distribution's libmpv.
+- Linux with Intel graphics and hardware decoding: fixed dots or short lines may show in the picture in some plays. This was seen on one physical laptop and not reproduced in virtual machines. If you see it, start Reflux with `REFLUX_RENDER_HWDEC=no` in the environment (software decoding, which uses more of the processor).
+- Linux, full screen on a 4K HDMI screen: on one laptop, where the screen is driven by a different graphics chip from the one that draws Reflux, about one frame in 90 was dropped; it has not been measured on other hardware.
+- Linux, KDE Plasma: maximising Reflux, or resizing it with the window manager, leaves its content at the size it had, with the rest of the window black; full screen is unaffected. It does not happen on GNOME. It was seen in a virtual machine and is not fixed.
+- Linux: in a virtual machine (CachyOS in VirtualBox) the sound breaks up while Reflux plays, most on its first film after signing in; a plain test tone and mpv do not. The cause is not known yet, and it has not been checked on a physical Linux computer.
+- A film at 60 frames a second on a 60 Hz display (59.95 Hz in practice) drops a few frames a minute, which the difference between the two rates requires; on a display faster than the film nothing drops.
+- PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
 
 ## 0.9.0-beta.3 — 2026-12-02
 

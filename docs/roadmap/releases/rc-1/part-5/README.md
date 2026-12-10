@@ -1,6 +1,6 @@
 # RC 1, Part 5: Linux risks, the website, release readiness and the release of `1.0.0-rc.1`
 
-**Status: planned (2026-12-09).** Phase 0, this documentation, is current; Phases 1 to 3 are planned and not started. Added by the developer's RC 1 Part 5 brief of 2026-12-09 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-09--rc-1-gains-part-5-linux-risks-website-release-readiness-and-the-release-of-100-rc1)). The version is `0.9.0-beta.3`; RC 1 will be `1.0.0-rc.1`. Nothing is built, tagged, submitted, deployed or published before Phase 3, and in Phase 3 only on the developer's word for each action. Items marked **Decision** are the developer's.
+**Status: in progress.** Phase 0 complete (2026-12-09); Phase 1 complete for what the VMs can reach (2026-12-10, [results](PHASE-1-RESULTS.md)), its exit gate waiting for the developer's decision on the remaining Linux risks; Phases 2 and 3 in progress, nothing published. Added by the developer's RC 1 Part 5 brief of 2026-12-09 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-09--rc-1-gains-part-5-linux-risks-website-release-readiness-and-the-release-of-100-rc1)). The version is `0.9.0-beta.3`; RC 1 will be `1.0.0-rc.1`. Nothing is built, tagged, submitted, deployed or published before Phase 3, and in Phase 3 only on the developer's word for each action. Items marked **Decision** are the developer's.
 
 This file is Part 5's plan: why it exists, its phases, their gates, its rules and its risks. Each phase's detail is its own file. Results are recorded as each phase runs ([below](#how-completion-is-recorded)); status words are [ROADMAP.md](../../../../ROADMAP.md#where-reflux-is)'s, issue states the [tracker](../../../../BETA-BUG-TRACKER.md)'s.
 
@@ -28,7 +28,7 @@ Part 5 does not reopen Part 3 or Part 4. Their records stay as written; anything
 | Phase | Purpose | Status | Plan |
 | --- | --- | --- | --- |
 | **Phase 0: documentation and planning foundation** | Establish the state, document Part 5, its phases, gates, rules and risks | **Current** (2026-12-09) | [PHASE-0-DOCUMENTATION.md](PHASE-0-DOCUMENTATION.md) |
-| **Phase 1: Linux qualification and fixes** | Evidence-based dispositions for B-159, B-160 and B-161; a targeted Linux regression pass in the Ubuntu 26.04 and CachyOS VMs; the `.deb` verified for `1.0.0-rc.1`'s identity | Planned, not started | [PHASE-1-LINUX.md](PHASE-1-LINUX.md) |
+| **Phase 1: Linux qualification and fixes** | Evidence-based dispositions for B-159, B-160 and B-161; a targeted Linux regression pass in the Ubuntu 26.04 and CachyOS VMs; the `.deb` verified for `1.0.0-rc.1`'s identity | Complete for what the VMs can reach (2026-12-10); exit gate: the developer's risk decision | [PHASE-1-LINUX.md](PHASE-1-LINUX.md); [results](PHASE-1-RESULTS.md) |
 | **Phase 2: website redesign and release readiness** | The website audited, redesigned and verified (not deployed); store and website images through LaunchFrame; a product video through the brag skill; GitHub, Google Play and Amazon releases prepared (not submitted); release notes; the version audit; the rehearsal green | Planned, not started | [PHASE-2-WEBSITE-AND-READINESS.md](PHASE-2-WEBSITE-AND-READINESS.md) |
 | **Phase 3: RC 1 release execution** | The freeze, the promotion commit, the candidate build, the tag, the GitHub pre-release, the store tracks, the website's deployment, verification of what was published, the handover | Planned, not started | [PHASE-3-RC1-RELEASE.md](PHASE-3-RC1-RELEASE.md) |
 
@@ -111,7 +111,7 @@ The repository's standing rules apply throughout: [CLAUDE.md](../../../../../CLA
 | Store reviews take their own time | Phase 3 cannot promise availability | Uploaded, submitted, approved and available are recorded as separate states |
 | A fix late in Phase 2 or 3 changes a captured screen | Store images or the video would show an older screen | Captures are taken from the frozen candidate code; a changed screen is captured again before Phase 3's freeze |
 | The website redesign grows | Phase 2 never ends | The direction is approved before implementation; pages outside the plan's list need a decision |
-| CachyOS VM does not exist yet | Phase 1 cannot start its CachyOS half | Creating it is Phase 1's first prerequisite ([Phase 1](PHASE-1-LINUX.md#prerequisites)) |
+| The CachyOS VM (created 2026-12-09) and the Ubuntu VM share a host short of memory | Guests stall for minutes while another VM writes a live snapshot | Runs are checked against VirtualBox's log for stalls; a run that overlaps one is not counted ([Phase 1 results](PHASE-1-RESULTS.md)) |
 | Hosted CI's Linux jobs depend on Ubuntu's mirrors and plugin resolution (B-162) | A gate can be delayed by an external failure | Re-run as an attempt, recorded with every attempt's result; never weakened |
 
 ## Out of scope
@@ -133,7 +133,7 @@ The repository's standing rules apply throughout: [CLAUDE.md](../../../../../CLA
 | Each phase's results, in the result words below | `PHASE-1-RESULTS.md`, `PHASE-2-RESULTS.md`, `PHASE-3-RESULTS.md` in this folder, created when the phase starts |
 | Evidence (logs, screenshots, measurements, scripts) | `docs/verification/rc-1-part-5-linux/`, `…-website/`, `…-release/`; user paths replaced, no serials, addresses or credentials |
 | What was run, by environment | [VERIFICATION.md](../../../../verification/VERIFICATION.md), one dated section per session |
-| Each issue's state and evidence | The [tracker](../../../../BETA-BUG-TRACKER.md); new issues take the next free ID (**B-165** on 2026-12-09) |
+| Each issue's state and evidence | The [tracker](../../../../BETA-BUG-TRACKER.md); new issues take the next free ID (**B-169** after Phase 1 found B-165 to B-168) |
 | Decisions | [DECISIONS.md](../../../../decisions/DECISIONS.md) |
 | Status | [ROADMAP.md](../../../../ROADMAP.md#where-reflux-is) and [RC 1's status line](../README.md), at each phase's exit |
 | Store states | `release/google-play.md`, `release/amazon-appstore.md`, `release/stores.json` |
@@ -146,7 +146,7 @@ The repository's standing rules apply throughout: [CLAUDE.md](../../../../../CLA
 | --- | --- | --- |
 | Whether Part 3's physical `.deb` evidence (laptop, `94b14f4`) with Phase 1's VM evidence on `1.0.0-rc.1`'s identity meets RC 1 exit criterion 5 | Phase 3's freeze | [Above](#rc-1s-exit-criteria-and-where-part-5-meets-them) |
 | The remaining risk of B-159, B-160 and B-161 after Phase 1 (known issue, accepted limitation, or a blocker) | Phase 1's exit | [Phase 1](PHASE-1-LINUX.md#exit-gate) |
-| The CachyOS VM's desktop (KDE Plasma proposed, CachyOS's default) | Phase 1's start | [Phase 1](PHASE-1-LINUX.md#prerequisites) |
+| ~~The CachyOS VM's desktop~~ Settled at Phase 1's start: both KDE Plasma and GNOME, in one installation, as the developer asked | Phase 1's start | [Phase 1](PHASE-1-LINUX.md#prerequisites) |
 | The website's design direction | Before Phase 2's implementation | [Phase 2](PHASE-2-WEBSITE-AND-READINESS.md#b-design-direction) |
 | Whether the site gains an About page | Phase 2's direction | [Phase 2](PHASE-2-WEBSITE-AND-READINESS.md#c-pages) |
 | The Google Play track for RC 1 (Open testing only if the account has production access; otherwise Closed testing) | Phase 2's exit | [Phase 2](PHASE-2-WEBSITE-AND-READINESS.md#h-google-play) |

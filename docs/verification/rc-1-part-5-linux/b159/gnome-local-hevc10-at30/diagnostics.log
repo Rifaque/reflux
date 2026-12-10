@@ -1,0 +1,66 @@
+2026-12-09T14:53:21.721506251Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T14:53:22.239064709Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T14:53:24.906913728Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:53:24.911674473Z  linux-mpv-gl-integrated: drawing frames into a 1152x657 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T14:53:24.926085601Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:53:25.208769644Z  A playback changed what is known of decoding: HEVC 10-bit software; software decoders not read
+2026-12-09T14:53:25.214033646Z  A playback changed what is known of the audio output: 6 channels at least
+2026-12-09T14:53:26.370069204Z  Hardware decoding (977 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T14:53:30.223075612Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -
+2026-12-09T14:53:31.645826350Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:53:31.653481742Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:53:36.599082203Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:53:38.021561462Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:53:38.026459517Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:53:42.995805489Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:53:44.324058593Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:53:44.331274847Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:53:48.952953195Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -
+2026-12-09T14:53:50.237362330Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:53:50.244623614Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:53:54.826345958Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:53:56.213859075Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:53:56.219419196Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:00.742574993Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:54:01.961521388Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:01.967449442Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:06.489911554Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -
+2026-12-09T14:54:07.867278878Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:07.874185005Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:12.422613811Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -
+2026-12-09T14:54:13.808139975Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:13.813498571Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:18.303849405Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -
+2026-12-09T14:54:19.663771777Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:19.670423700Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:24.506486062Z  linux-mpv-gl-integrated: released after 18 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:54:25.781382122Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:25.785298341Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:31.398334392Z  linux-mpv-gl-integrated: released after 21 frames (25 draws, 21 updates from libmpv); last seen -
+2026-12-09T14:54:32.899427710Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:32.903626547Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:37.953615908Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:54:39.197911864Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:39.203579749Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:43.977371744Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -
+2026-12-09T14:54:45.363741116Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:45.369071282Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:51.619350034Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:54:52.884326450Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:52.889666956Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:54:57.540799457Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:54:58.916687382Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:54:58.921749238Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:55:03.626229312Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:55:04.877138179Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:55:04.882880638Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:55:09.716824536Z  linux-mpv-gl-integrated: released after 18 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:55:11.095890116Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:55:11.100728922Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:55:15.855182119Z  linux-mpv-gl-integrated: released after 22 frames (26 draws, 22 updates from libmpv); last seen -
+2026-12-09T14:55:17.224989382Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:55:17.230515771Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:55:21.805838890Z  linux-mpv-gl-integrated: released after 19 frames (23 draws, 19 updates from libmpv); last seen -
+2026-12-09T14:55:23.361415829Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T14:55:23.370511206Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T14:55:27.981537934Z  linux-mpv-gl-integrated: released after 20 frames (24 draws, 20 updates from libmpv); last seen -

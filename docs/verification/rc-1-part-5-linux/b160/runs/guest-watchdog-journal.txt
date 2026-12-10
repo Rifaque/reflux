@@ -1,0 +1,53 @@
+Dec 09 11:44:01 reflux-cachyos plasmalogin[522]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter
+Dec 09 11:55:11 reflux-cachyos plasmalogin[529]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter
+Dec 09 11:56:48 reflux-cachyos plasmalogin[521]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter
+Dec 09 13:13:17 reflux-cachyos plasmalogin[526]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter
+Dec 09 13:36:41 reflux-cachyos systemd-coredump[10419]: Process 237 (systemd-journal) of user 0 dumped core.
+Dec 09 13:36:40 reflux-cachyos systemd[1]: systemd-journald.service: Watchdog timeout (limit 3min)!
+Dec 09 13:36:40 reflux-cachyos systemd-coredump[10419]: Process 237 (systemd-journal) of user 0 dumped core.
+Dec 09 13:48:05 reflux-cachyos systemd[1]: systemd-oomd.service: Watchdog timeout (limit 3min)!
+Dec 09 13:48:05 reflux-cachyos systemd[1]: systemd-timesyncd.service: Watchdog timeout (limit 3min)!
+Dec 09 13:48:05 reflux-cachyos systemd-coredump[15189]: Process 309 (systemd-timesyn) of user 973 dumped core.
+Dec 09 13:48:05 reflux-cachyos systemd-coredump[15188]: Process 421 (systemd-oomd) of user 976 dumped core.
+Dec 09 14:20:44 reflux-cachyos systemd[1]: systemd-logind.service: Watchdog timeout (limit 3min)!
+Dec 09 14:20:44 reflux-cachyos systemd[1]: systemd-resolved.service: Watchdog timeout (limit 3min)!
+Dec 09 14:20:44 reflux-cachyos systemd[1]: systemd-timesyncd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:20:44 reflux-cachyos systemd[1]: systemd-userdbd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:20:44 reflux-cachyos systemd[1]: systemd-oomd.service: Watchdog timeout (limit 3min)!
+Dec 09 13:57:33 reflux-cachyos systemd[1]: systemd-udevd.service: Watchdog timeout (limit 3min)!
+Dec 09 13:57:33 reflux-cachyos systemd[1]: systemd-journald.service: Watchdog timeout (limit 3min)!
+Dec 09 14:20:44 reflux-cachyos plasmalogin[526]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter
+Dec 09 14:29:26 reflux-cachyos systemd[1]: systemd-logind.service: Watchdog timeout (limit 3min)!
+Dec 09 14:29:26 reflux-cachyos systemd[1]: systemd-timesyncd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:29:26 reflux-cachyos systemd[1]: systemd-resolved.service: Watchdog timeout (limit 3min)!
+Dec 09 14:29:26 reflux-cachyos systemd[1]: systemd-udevd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:29:26 reflux-cachyos systemd[1]: systemd-userdbd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19816]: Process 18804 (systemd-journal) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd[1]: systemd-journald.service: Watchdog timeout (limit 3min)!
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19830]: Process 18813 (systemd-udevd) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19816]: Process 18804 (systemd-journal) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19831]: Process 18808 (systemd-logind) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19834]: Process 18905 (systemd-timesyn) of user 973 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19838]: Process 18844 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19837]: Process 18845 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19841]: Process 18842 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19842]: Process 18819 (systemd-userdbd) of user 0 dumped core.
+Dec 09 14:29:26 reflux-cachyos systemd-coredump[19843]: Process 18840 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:29:27 reflux-cachyos plasmalogin[526]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter
+Dec 09 14:30:29 reflux-cachyos systemd-coredump[20604]: Process 19948 (startplasma-log) of user 959 dumped core.
+Dec 09 14:31:42 reflux-cachyos systemd-coredump[21136]: Process 721 (gnome-session-i) of user 1000 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd[1]: systemd-udevd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:36:31 reflux-cachyos systemd[1]: systemd-localed.service: Watchdog timeout (limit 3min)!
+Dec 09 14:36:31 reflux-cachyos systemd[1]: systemd-userdbd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:36:31 reflux-cachyos systemd[1]: systemd-resolved.service: Watchdog timeout (limit 3min)!
+Dec 09 14:36:31 reflux-cachyos systemd[1]: systemd-timesyncd.service: Watchdog timeout (limit 3min)!
+Dec 09 14:36:31 reflux-cachyos systemd[1]: systemd-logind.service: Watchdog timeout (limit 3min)!
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21312]: Process 21193 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21314]: Process 21175 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21319]: Process 19913 (systemd-userdbd) of user 0 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21311]: Process 21196 (systemd-userwor) of user 0 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21322]: Process 21291 (systemd-localed) of user 0 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21320]: Process 19851 (systemd-resolve) of user 974 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21323]: Process 19873 (systemd-udevd) of user 0 dumped core.
+Dec 09 14:36:31 reflux-cachyos systemd-coredump[21324]: Process 19928 (systemd-timesyn) of user 973 dumped core.
+Dec 09 14:36:32 reflux-cachyos plasmalogin[526]: Unable to find autologin session entry "" for user "reflux" on seat "seat0" — falling back to the greeter

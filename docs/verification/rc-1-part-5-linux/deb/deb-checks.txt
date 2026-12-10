@@ -1,0 +1,64 @@
+## dpkg-deb --info
+ new Debian package, version 2.0.
+ size 85518236 bytes: control archive=1473 bytes.
+     738 bytes,    13 lines      control
+    1084 bytes,    26 lines   *  postinst             #!/bin/sh
+     449 bytes,    16 lines   *  postrm               #!/bin/sh
+     308 bytes,    15 lines   *  preinst              #!/bin/sh
+     897 bytes,    25 lines   *  prerm                #!/bin/sh
+ Package: reflux
+ Version: 1.0.0~rc.1
+ Section: video
+ Maintainer: RSX Develops <support@rsxdevelops.dev>
+ Priority: optional
+ Architecture: amd64
+ Depends: libasound2t64, libbrotli1, libbsd0, libbz2-1.0, libc6, libexpat1, libfontconfig1, libfreetype6, libgcc-s1, libgl1, libglvnd0, libglx0, libmd0, libpng16-16t64, libstdc++6, libx11-6, libxau6, libxcb1, libxdmcp6, libxext6, libxi6, libxrender1, libxtst6, xdg-utils, zlib1g , libmpv2
+ Installed-Size: 178416
+ Homepage: https://reflux.rsxdevelops.dev
+ Description: Media player for your own films and shows
+  Reflux finds the films and shows in your folders and on your servers,
+  identifies them, and plays them with mpv. Built for a mouse, a keyboard,
+  a controller and a television remote alike.
+
+## version order
+0.9.0~beta.3 lt 1.0.0~rc.1: true
+1.0.0~rc.1 lt 1.0.0: true
+
+## desktop entry
+[Desktop Entry]
+Name=Reflux
+Comment=Reflux
+Exec=/opt/reflux/bin/Reflux
+Icon=/opt/reflux/lib/Reflux.png
+Terminal=false
+Type=Application
+Categories=Unknown
+MimeType=
+/x/opt/reflux/lib/reflux-Reflux.desktop: warning: value "Reflux" for key "Comment" in group "Desktop Entry" looks the same as that of key "Name"
+/x/opt/reflux/lib/reflux-Reflux.desktop: error: value "Unknown" for key "Categories" in group "Desktop Entry" contains an unregistered value "Unknown"; values extending the format should start with "X-"
+/x/opt/reflux/lib/reflux-Reflux.desktop: hint: value "Unknown" for key "Categories" in group "Desktop Entry" does not contain a registered main category; application might only show up in a "catch-all" section of the application menu
+
+## postinst (menu entry install)
+2:# Reflux's postinst (desktop/app/packaging/linux/deb, docs/release/RELEASE.md, "The Ubuntu package"): puts Reflux in the
+3:# applications menu as reflux.desktop, the name its window's class matches, with its icon at the theme's sizes. Nothing of
+9:        install -D -m 0644 /opt/reflux/lib/share/applications/reflux.desktop /usr/share/applications/reflux.desktop
+13:        if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications || true; fi
+
+## icons
+/x/opt/reflux/lib/share/icons/hicolor/128x128/apps/reflux.png
+/x/opt/reflux/lib/share/icons/hicolor/256x256/apps/reflux.png
+/x/opt/reflux/lib/share/icons/hicolor/48x48/apps/reflux.png
+/x/opt/reflux/lib/share/icons/hicolor/512x512/apps/reflux.png
+/x/opt/reflux/lib/share/icons/hicolor/64x64/apps/reflux.png
+
+## lintian (tags counted)
+    285 E: dir-or-file-in-opt
+     73 W: jar-not-in-usr-share
+     30 E: unstripped-binary-or-object
+     11 E: embedded-library
+      6 W: codeless-jar
+      2 W: maintainer-script-empty
+      1 W: unknown-java-class-version
+      1 E: shared-library-is-executable
+      1 E: no-copyright-file
+      1 E: no-changelog

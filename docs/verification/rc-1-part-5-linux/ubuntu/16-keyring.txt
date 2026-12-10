@@ -1,0 +1,48 @@
+== M16 Secret Service on Ubuntu GNOME
+1604 /usr/bin/gnome-keyring-daemon --foreground --components=pkcs11,secrets --co
+installed libsecret-tools for this check
+stored
+lookup matches
+cleared
+gone after clear
+(<[objectpath '/org/freedesktop/secrets/collection/session', '/org/freedesktop/secrets/collection/login']>,)
+== Reflux credentials in its log (no values)
+2026-12-10T05:15:32.913665960Z  No system credential store is available; source connections are kept in the library database as they are
+2026-12-10T05:16:15.736466173Z  Sign-ins cannot be kept securely: secret-tool, which Reflux reaches the keyring through, is not installed (on Debian and Ubuntu:
+2026-12-10T05:17:23.357212714Z  Sign-ins cannot be kept securely: secret-tool, which Reflux reaches the keyring through, is not installed (on Debian and Ubuntu:
+2026-12-10T05:17:55.557766681Z  Sign-ins cannot be kept securely: secret-tool, which Reflux reaches the keyring through, is not installed (on Debian and Ubuntu:
+== M9 display state
+Monitors:
+└──Monitor Virtual-1 (Unknown Display)
+   ├──Vendor: unknown
+   ├──Product: unknown
+   ├──Serial: unknown
+   ├──Current mode
+   │   └──1280x800@60.000
+   └──Preferences
+       └──Backlight: None
+
+Logical monitors:
+└──Logical monitor #1
+   ├──Position: (0, 0)
+   ├──Scale: 1.0
+   ├──Transform: normal
+   ├──Primary: yes
+   └──Monitors: (1)
+       └──Virtual-1 (Unknown Display)
+['scale-monitor-framebuffer', 'xwayland-native-scaling']
+Xft.dpi:	96
+== relaunch with libsecret-tools present
+== modes
+       ├──4096x2160@60.000
+       ├──4096x2160@59.940
+       ├──2560x1600@59.987
+       ├──2560x1600@59.972
+       ├──2048x1152@60.000
+       ├──1920x1440@60.000
+       ├──1920x1200@59.950
+       ├──1920x1200@59.885
+       ├──1920x1080@60.000
+       ├──1856x1392@59.995
+       ├──1792x1344@60.000
+       ├──1680x1050@59.954

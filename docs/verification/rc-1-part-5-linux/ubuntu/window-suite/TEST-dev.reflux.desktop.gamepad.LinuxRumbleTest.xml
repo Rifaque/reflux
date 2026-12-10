@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.gamepad.LinuxRumbleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:40:00.967Z" hostname="rs-vm" time="0.006">
+  <properties/>
+  <testcase name="onLinuxTheKernelInterfaceLoadsAndAMissingNodeIsRefusedQuietly" classname="dev.reflux.desktop.gamepad.LinuxRumbleTest" time="0.001"/>
+  <testcase name="theRequestIsTheKernelsOwn" classname="dev.reflux.desktop.gamepad.LinuxRumbleTest" time="0.0"/>
+  <testcase name="aControllerThatCanRumbleIsDrivenThroughItsEventNode" classname="dev.reflux.desktop.gamepad.LinuxRumbleTest" time="0.002"/>
+  <testcase name="anUnpluggedControllerIsForgotten" classname="dev.reflux.desktop.gamepad.LinuxRumbleTest" time="0.001"/>
+  <testcase name="withoutMotorsOrPermissionNothingIsOffered" classname="dev.reflux.desktop.gamepad.LinuxRumbleTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

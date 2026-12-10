@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.ToolkitPreparationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:10:11.265Z" hostname="reflux-cachyos" time="0.0">
+  <properties/>
+  <testcase name="onWindowsJava2dsDirect3dPipelineIsTurnedOff" classname="dev.reflux.desktop.ToolkitPreparationTest" time="0.0"/>
+  <testcase name="elsewhereNothingIsChanged" classname="dev.reflux.desktop.ToolkitPreparationTest" time="0.0"/>
+  <testcase name="aChoiceGivenOnTheCommandLineIsKept" classname="dev.reflux.desktop.ToolkitPreparationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

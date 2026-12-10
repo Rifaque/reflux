@@ -1,0 +1,5 @@
+display back to 1280x800 x1
+lock-enabled=true idle-delay=uint32 300
+left installed for later Linux checks: reflux 1.0.0~rc.1 (qualification build), sqlite3, libsecret-tools
+temporary sudoers drop-in removed
+sudo now asks for the password again

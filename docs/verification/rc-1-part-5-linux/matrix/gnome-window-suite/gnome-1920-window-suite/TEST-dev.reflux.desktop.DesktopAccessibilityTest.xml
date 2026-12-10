@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.DesktopAccessibilityTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:18:05.034Z" hostname="reflux-cachyos" time="0.062">
+  <properties/>
+  <testcase name="whatIsNotAPlausibleSizeIsIgnored" classname="dev.reflux.desktop.DesktopAccessibilityTest" time="0.003"/>
+  <testcase name="windowsSaysAPercentage" classname="dev.reflux.desktop.DesktopAccessibilityTest" time="0.0"/>
+  <testcase name="windowsWithoutTheSettingSaysNothing" classname="dev.reflux.desktop.DesktopAccessibilityTest" time="0.0"/>
+  <testcase name="readingTheRealSystemNeverFails" classname="dev.reflux.desktop.DesktopAccessibilityTest" time="0.058"/>
+  <testcase name="gnomeSaysAFactor" classname="dev.reflux.desktop.DesktopAccessibilityTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

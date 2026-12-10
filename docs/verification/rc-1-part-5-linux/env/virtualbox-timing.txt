@@ -1,0 +1,36 @@
+== Reflux-QA-Ubuntu-26.04 (2026-12-10T05:13:25.361282700Z)
+00:00:00.919088 Using execution engine 1
+00:00:01.145683 HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+00:00:01.251411 NEM:       making use of Hyper-V.  That is a moving target, so google how and carefully
+clock catch-ups given up: 11; heartbeat flatlines: 1
+00:02:02.927236 TM: Giving up catch-up attempt at a 60 022 394 122 ns lag; new total: 60 022 394 122
+00:03:47.759915 TM: Giving up catch-up attempt at a 60 281 231 473 ns lag; new total: 120 303 625 59
+00:05:48.347819 TM: Giving up catch-up attempt at a 60 004 850 894 ns lag; new total: 180 308 476 48
+00:07:24.682409 TM: Giving up catch-up attempt at a 60 005 695 669 ns lag; new total: 240 314 172 15
+00:09:04.371391 TM: Giving up catch-up attempt at a 60 005 985 134 ns lag; new total: 300 320 157 29
+00:10:52.432565 TM: Giving up catch-up attempt at a 60 006 984 477 ns lag; new total: 360 327 141 76
+00:14:39.099018 TM: Giving up catch-up attempt at a 60 001 365 121 ns lag; new total: 420 328 506 89
+00:16:15.157859 TM: Giving up catch-up attempt at a 60 001 131 154 ns lag; new total: 480 329 638 04
+00:17:58.515362 TM: Giving up catch-up attempt at a 60 000 773 012 ns lag; new total: 540 330 411 05
+00:20:04.807851 TM: Giving up catch-up attempt at a 60 000 212 912 ns lag; new total: 600 330 623 96
+00:22:15.209598 TM: Giving up catch-up attempt at a 74 528 123 551 ns lag; new total: 674 858 747 51
+00:22:15.209624 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+
+== Reflux-QA-CachyOS (2026-12-09T14:41:02.685169300Z)
+00:00:00.545680 Using execution engine 1
+00:00:00.757298 HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
+00:00:00.860255 NEM:       making use of Hyper-V.  That is a moving target, so google how and carefully
+clock catch-ups given up: 175; heartbeat flatlines: 20
+00:09:03.426527 TM: Giving up catch-up attempt at a 352 933 601 360 ns lag; new total: 352 933 601 3
+00:09:03.426527 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+00:12:05.685350 TM: Giving up catch-up attempt at a 60 000 830 168 ns lag; new total: 412 934 431 52
+00:18:53.942542 TM: Giving up catch-up attempt at a 269 217 578 970 ns lag; new total: 682 152 010 4
+00:18:53.942588 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+00:25:40.221199 TM: Giving up catch-up attempt at a 202 545 808 017 ns lag; new total: 884 697 818 5
+00:25:40.221223 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+00:30:18.349380 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+00:41:42.280209 TM: Giving up catch-up attempt at a 190 912 851 096 ns lag; new total: 1 075 610 669
+00:41:42.280231 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+00:55:06.372338 TM: Giving up catch-up attempt at a 191 143 234 359 ns lag; new total: 1 266 809 676
+00:55:06.372358 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbea
+

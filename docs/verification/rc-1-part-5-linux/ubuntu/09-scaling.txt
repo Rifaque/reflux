@@ -1,0 +1,19 @@
+scale 100:  │ └──1920x1200@59.950  ├──Scale: 1.0  dpi=96
+Window 12582913
+  Position: 10,10 (screen: 0)
+  Geometry: 10x10
+scale 125:  │ └──1920x1200@59.950  ├──Scale: 1.25  dpi=192
+2026-12-10T05:24:01.653367770Z  The desktop's scale is applied by Reflux: x2.0 over the toolkit's
+Window 12582913
+  Position: 20,20 (screen: 0)
+  Geometry: 20x20
+scale 150:  │ └──1920x1200@59.950  ├──Scale: 1.5  dpi=192
+2026-12-10T05:24:29.853226356Z  The desktop's scale is applied by Reflux: x2.0 over the toolkit's
+Window 12582913
+  Position: 20,20 (screen: 0)
+  Geometry: 20x20
+scale 200:  │ └──2560x1600@59.987  ├──Scale: 2.0  dpi=192
+2026-12-10T05:24:56.503036222Z  The desktop's scale is applied by Reflux: x2.0 over the toolkit's
+Window 12582913
+  Position: 20,20 (screen: 0)
+  Geometry: 20x20

@@ -1,0 +1,9 @@
+round 1 tone: device errors 0 -> 0 (0) over 66 s
+round 1 mpvp: device errors 0 -> 1 (1) over 58 s
+round 1 refl: device errors 1 -> 119 (118) over 97 s
+round 2 refl: device errors 119 -> 126 (7) over 73 s
+round 2 tone: device errors 126 -> 126 (0) over 65 s
+round 2 mpvp: device errors 126 -> 126 (0) over 62 s
+round 3 mpvp: device errors 126 -> 126 (0) over 63 s
+round 3 refl: device errors 126 -> 129 (3) over 72 s
+round 3 tone: device errors 130 -> 130 (0) over 68 s

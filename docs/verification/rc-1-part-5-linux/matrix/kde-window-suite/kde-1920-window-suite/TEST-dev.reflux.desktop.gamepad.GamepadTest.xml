@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.gamepad.GamepadTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:59:44.685Z" hostname="reflux-cachyos" time="0.074">
+  <properties/>
+  <testcase name="theJoystickApiIsAskedOnlyForOtherPadsAndOnlyOnceTheControllersHaveSettled" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.004"/>
+  <testcase name="xinputStatesAreReadByPosition" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.002"/>
+  <testcase name="hidControllersAreReadByTheirFamilysLayout" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <testcase name="aButtonThatWaitsForItsReleaseIsAPressWhenTappedAndAHoldWhenHeldNeverBoth" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <testcase name="thePlatformReaderLoadsAndReportsWhatIsConnected" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.01"/>
+  <testcase name="anEightBitDoPadThatOnlyNumbersItsButtonsOnLinuxActsAsItDoesOnWindows" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="linuxButtonNumbersAreResolvedThroughTheDevicesCapabilities" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <testcase name="aButtonTheAppSaysRepeatsRepeatsLikeADirectionAndStopsWhenItNoLongerDoes" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="onAPadWithoutTriggersTheThirdAxesAreNotTriggers" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <testcase name="anEightBitDoPadInDInputModeOnLinuxActsByItsLetters" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="familiesComeFromTheVendorOrTheName" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <testcase name="theStickNavigatesOnlyWhenClearlyDeflected" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="buttonsPressedWhileRefluxIsNotInUseDoNothing" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="anEightBitDoPadOnLinuxIsReadFromItsSysfsDescriptionAndItsEvents" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <testcase name="aButtonIsPressedOnceHoweverLongItIsHeld" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="anEightBitDoPadInDInputModeOnWindowsActsByItsLetters" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="xinputDevicesAreRecognizedSoTheyAreNotReadTwice" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="anXInputPadOnLinuxThatIsNotMicrosoftsKeepsXWestAndYNorth" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="aThirdPartyWirelessControllerIsNotAPlayStationController" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="controllersAreTrackedSeparatelyAndForgottenWhenUnplugged" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="whateverIsHeldWhenAControllerAppearsIsNotAPress" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="linuxEventsBecomeControllerState" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="linuxControllersAreFoundAndReadFromDeviceNodes" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.049"/>
+  <testcase name="aHeldDirectionRepeatsAfterAPause" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.0"/>
+  <testcase name="aControllersMotionSensorsAreNotAController" classname="dev.reflux.desktop.gamepad.GamepadTest" time="0.001"/>
+  <system-out><![CDATA[Connected controllers: none
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
