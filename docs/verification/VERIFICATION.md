@@ -1565,4 +1565,4 @@ Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel 
 | `.deb` install, upgrade, removal, purge (`dpkg`) | — | Not run (no root, VM or container); Part 5's VM run stands, packaging unchanged |
 | Plex; VM suspend | — | Blocked (no account; no VM) |
 | `:desktop:app:check` | Physical, no display | 183 tests, 0 failed, 33 skipped; detekt and the third-party notices check passed |
-| Hosted CI | GitHub Actions | Recorded after the push, in the follow-up commit |
+| Hosted CI | GitHub Actions | CI 48609387653: 19 jobs, all passed; release rehearsal 48609387870: passed (3 jobs, and the 3 that run only for a tag or a candidate skipped), on `a604cb2` |
