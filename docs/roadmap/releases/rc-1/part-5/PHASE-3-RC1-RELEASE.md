@@ -1,6 +1,6 @@
 # RC 1 Part 5, Phase 3: RC 1 release execution
 
-**Status: planned, not started.** Part of [Part 5](README.md). Starts only after Phases 1 and 2 are signed off, and each outward step (the promotion commit, the push, the tag, the GitHub publication, each store action, the merge to `main`) waits for the developer's word for that step ([CLAUDE.md](../../../../../CLAUDE.md#where-the-work-stands)).
+**Status: prepared and rehearsed (2026-12-10, [results](PHASE-3-RESULTS.md)); nothing released.** Was: planned, not started. Part of [Part 5](README.md). Starts only after Phases 1 and 2 are signed off, and each outward step (the promotion commit, the push, the tag, the GitHub publication, each store action, the merge to `main`) waits for the developer's word for that step ([CLAUDE.md](../../../../../CLAUDE.md#where-the-work-stands)).
 
 ## Objective
 
