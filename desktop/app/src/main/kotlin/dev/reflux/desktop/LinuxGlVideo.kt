@@ -218,7 +218,11 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
             skia.resetGLAll()
             if (!complete) return fail("the ${w}x$h framebuffer on the texture was not complete")
         }
-        if (fresh || mpv.update() and MpvGlRender.UPDATE_FRAME != 0L) {
+        // B-166: libmpv waits only a short while for a frame it announced to be rendered, then makes it its current frame itself,
+        // counted as dropped, and no longer reports it. A draw that comes later (paused after a seek, nothing following it) would
+        // then never show that frame; rendering whenever libmpv has called back since the last draw redraws its current frame.
+        val announced = this.announced.getAndSet(false)
+        if (shouldRender(mpv.update(), fresh, announced)) {
             val renderStarted = System.nanoTime()
             val code = mpv.render(framebuffer, w, h, flipY = false)
             renderNanos += System.nanoTime() - renderStarted
@@ -345,6 +349,7 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
         rendered = 0
         draws = 0
         updates.set(0)
+        announced.set(false)
         sampledDraws = 0
         sampledRendered = 0
         sampledUpdates = 0
@@ -401,8 +406,12 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
         return line
     }
 
+    /** Whether libmpv has called back since the last draw looked (B-166). */
+    private val announced = AtomicBoolean(false)
+
     private val onUpdate = MpvGlRender.Update {
         updates.incrementAndGet()
+        announced.set(true)
         requestDraw()
     }
 
@@ -463,6 +472,13 @@ internal class LinuxGlVideo(private val window: Component, private val log: (Str
         const val RENDERER = "linux-mpv-gl-integrated"
         const val FALLBACK = "linux-x11-shape-fallback"
         private const val REPORT_AFTER_FRAMES = 120
+
+        /**
+         * Whether a draw renders a frame: libmpv says there is a new one ([updateFlags]), the texture is new ([fresh]), or libmpv
+         * called back since the last draw ([announced]), which also covers a frame it announced and let go of unrendered (B-166).
+         */
+        internal fun shouldRender(updateFlags: Long, fresh: Boolean, announced: Boolean): Boolean =
+            updateFlags and MpvGlRender.UPDATE_FRAME != 0L || fresh || announced
 
         const val GL_TEXTURE_2D = 0x0DE1
         const val GL_TEXTURE_MIN_FILTER = 0x2801

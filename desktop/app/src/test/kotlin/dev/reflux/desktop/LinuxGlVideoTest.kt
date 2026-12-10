@@ -15,6 +15,20 @@ import kotlin.test.assertTrue
  * mistakes the fallback for the integrated picture.
  */
 class LinuxGlVideoTest {
+    /**
+     * B-166: a frame libmpv announced is drawn even when libmpv no longer reports it (it let it go unrendered after waiting), so
+     * a seek while paused never leaves the picture on the frame before it; a draw with nothing announced renders nothing.
+     */
+    @Test
+    fun aFrameAnnouncedIsDrawnEvenAfterLibmpvLetItGo() {
+        val frame = dev.reflux.playback.mpv.MpvGlRender.UPDATE_FRAME
+        assertTrue(LinuxGlVideo.shouldRender(frame, fresh = false, announced = true))
+        assertTrue(LinuxGlVideo.shouldRender(0L, fresh = false, announced = true), "announced, then let go by libmpv")
+        assertTrue(LinuxGlVideo.shouldRender(frame, fresh = false, announced = false))
+        assertTrue(LinuxGlVideo.shouldRender(0L, fresh = true, announced = false), "a new texture")
+        assertFalse(LinuxGlVideo.shouldRender(0L, fresh = false, announced = false), "nothing new: the texture is drawn as it is")
+    }
+
     @Test
     fun onMesaTheFrameIsDecodedByTheGpuThatDrawsIt() {
         val intel = "GraphicsApi: OPENGL\nOS: linux x64\nVendor: Intel\nModel: Mesa Intel(R) Graphics (ARL)"

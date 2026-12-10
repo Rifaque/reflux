@@ -12,6 +12,7 @@ import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -54,6 +55,16 @@ class SingleInstanceTest {
     private fun connect() = Socket(InetAddress.getByName("127.0.0.1"), port()).apply { soTimeout = 5_000 }
 
     private fun secret() = Files.readString(directory.resolve("instance")).split(' ')[1]
+
+    /** B-160: a window brought forward gets its focus back only where nothing in it has the focus; nothing that has it is moved. */
+    @Test
+    fun focusIsRestoredOnlyWhereNothingHasIt() {
+        val field = javax.swing.JTextField()
+        assertTrue(shouldRestoreFocus(windowFocused = true, focusOwner = null, ownerShowing = true))
+        assertFalse(shouldRestoreFocus(windowFocused = true, focusOwner = field, ownerShowing = true), "something has the focus")
+        assertFalse(shouldRestoreFocus(windowFocused = false, focusOwner = null, ownerShowing = true), "a dialog or another window has it")
+        assertFalse(shouldRestoreFocus(windowFocused = true, focusOwner = null, ownerShowing = false), "the part is no longer shown")
+    }
 
     @Test
     fun theSecondBringsTheFirstForwardAndDoesNotOpen() {

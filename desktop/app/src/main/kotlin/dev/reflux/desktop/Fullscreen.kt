@@ -34,6 +34,13 @@ internal class Fullscreen(private val window: ComposeWindow, private val state: 
             windowed = state.placement
             bounds = window.bounds
             state.placement = WindowPlacement.Fullscreen
+            // B-167: where the toolkit keeps insets on a full-screen window (KWin through XWayland), its content is made to fill it.
+            repeat(SETTLE_CHECKS) {
+                delay(SETTLE_CHECK_MS)
+                if (!active) return
+                val screen = window.graphicsConfiguration.bounds
+                fullscreenBoundsFor(window.bounds, screen, window.insets)?.let { window.bounds = it }
+            }
         } else {
             state.placement = windowed
             // A window manager puts the frame back on its own schedule, and not always where it was
@@ -51,7 +58,28 @@ internal class Fullscreen(private val window: ComposeWindow, private val state: 
     private companion object {
         const val RESTORE_CHECKS = 6
         const val RESTORE_CHECK_MS = 80L
+        const val SETTLE_CHECKS = 10
+        const val SETTLE_CHECK_MS = 100L
     }
+}
+
+/**
+ * B-167: the bounds that give a full-screen window a content area as large as its screen, or null when it has one.
+ *
+ * Under KDE Plasma on Wayland (through XWayland) KWin makes the window fill the screen and says it has no frame
+ * (`_NET_FRAME_EXTENTS` 0, 0, 0, 0), but the toolkit keeps insets of its own (top 25, sides and bottom 5, which match
+ * neither that nor the windowed frame, 28 at the top only), so the content is laid out in the window's bounds less those
+ * insets: a strip is left at the right and bottom. The toolkit derives the content size from the bounds and the insets it
+ * holds, so growing the bounds by exactly those insets makes the content fill the screen whichever insets are true. When
+ * the insets are zero (GNOME), or the window is not at the screen's size, nothing is asked for.
+ */
+internal fun fullscreenBoundsFor(bounds: Rectangle, screen: Rectangle, insets: java.awt.Insets): Rectangle? {
+    if (bounds != screen) return null
+    if (insets.left <= 0 && insets.right <= 0 && insets.top <= 0 && insets.bottom <= 0) return null
+    return Rectangle(
+        screen.x - insets.left, screen.y - insets.top,
+        screen.width + insets.left + insets.right, screen.height + insets.top + insets.bottom,
+    )
 }
 
 private class Borderless(private val window: ComposeWindow) {
