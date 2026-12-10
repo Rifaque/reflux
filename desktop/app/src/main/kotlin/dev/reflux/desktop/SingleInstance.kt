@@ -320,7 +320,8 @@ internal class SingleInstance private constructor(private val channel: FileChann
 /**
  * Brings [window] in front of the person, out of the taskbar if it is there. On the interface's thread. Where the system lets
  * it be the active window, focus is where it was in it, so nobody's typing is moved; where the system does not (Windows' own
- * rule, or a Wayland compositor's), its button asks for attention and whatever has the focus keeps it.
+ * rule, or a Wayland compositor's), its button asks for attention and whatever has the focus keeps it. Where the window is
+ * activated with nothing in it given the focus (GNOME, B-160), the part that had it gets it back ([restoreFocusOnceSettled]).
  */
 internal fun bringForward(window: java.awt.Window) {
     if (window is java.awt.Frame && window.extendedState and java.awt.Frame.ICONIFIED != 0) window.extendedState = window.extendedState and java.awt.Frame.ICONIFIED.inv()
@@ -328,5 +329,50 @@ internal fun bringForward(window: java.awt.Window) {
     window.toFront()
     // In front already, it has whatever focus it has; one of its own windows (a dialog) that has it keeps it.
     if (active != null) return
-    (window.mostRecentFocusOwner ?: window).requestFocus()
+    val owner = window.mostRecentFocusOwner
+    (owner ?: window).requestFocus()
+    if (owner != null) restoreFocusOnceSettled(window, owner)
 }
+
+/**
+ * B-160 (RC 1 Part 5, Phase 1): on GNOME (Mutter, Reflux through XWayland), a window brought back from the taskbar this way is
+ * made active by the compositor a moment after the request above, and the focus events that follow leave the toolkit with no
+ * focus owner at all: the window has the keyboard, but nothing in it takes the keys, so what is typed into the field that was in
+ * use goes nowhere until it is clicked. Shown on CachyOS GNOME 51 in a VM with the person's own keys, and by
+ * `ChooserKeysWindowTest.comingForwardLeavesFocusWhereItWas`. KDE Plasma and GNOME's own restore (Alt+Tab) do not do it. For a
+ * few seconds after the request, whenever the window has the focus and nothing in it has, the part that had it before gets it
+ * back once that has lasted a moment: what the person has since chosen, or a dialog of its own that has the focus, is never moved.
+ */
+private fun restoreFocusOnceSettled(window: java.awt.Window, owner: java.awt.Component) {
+    stopFocusWatch?.invoke()
+    val focus = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager()
+    // Looked at once the focus has stayed put a moment: the compositor's events come in a short burst, and the last of them may
+    // be the window gaining the focus with nothing in it given it, which is no change of focus owner at all (the trace on GNOME 51).
+    val settled = javax.swing.Timer(FOCUS_SETTLE_MS) {
+        if (shouldRestoreFocus(window.isFocused, focus.focusOwner, owner.isShowing)) owner.requestFocusInWindow()
+    }.apply { isRepeats = false }
+    val changed = java.beans.PropertyChangeListener { if (focus.focusOwner == null && window.isFocused) settled.restart() }
+    lateinit var deadline: javax.swing.Timer
+    fun stop() {
+        focus.removePropertyChangeListener("focusOwner", changed); focus.removePropertyChangeListener("focusedWindow", changed)
+        settled.stop(); deadline.stop(); stopFocusWatch = null
+    }
+    // Watched for a bounded time only, and one watch at a time: a window that is never activated leaves nothing behind.
+    deadline = javax.swing.Timer(FOCUS_WATCH_MS) { stop() }.apply { isRepeats = false; start() }
+    focus.addPropertyChangeListener("focusOwner", changed); focus.addPropertyChangeListener("focusedWindow", changed)
+    stopFocusWatch = ::stop
+    if (window.isFocused && focus.focusOwner == null) settled.restart()
+}
+
+/** Whether the part that had the focus is given it back: only into a window that has the focus, where nothing has it. */
+internal fun shouldRestoreFocus(windowFocused: Boolean, focusOwner: java.awt.Component?, ownerShowing: Boolean): Boolean =
+    windowFocused && focusOwner == null && ownerShowing
+
+/** The watch in progress, if any (on the interface's thread only). */
+private var stopFocusWatch: (() -> Unit)? = null
+
+/** How long the focus owner stays empty before it is restored: the burst on GNOME 51 lasted about 100 ms, its gaps a few. */
+private const val FOCUS_SETTLE_MS = 60
+
+/** How long after a bring-forward the focus is watched: activation came about 1.6 s after the request in the trace. */
+private const val FOCUS_WATCH_MS = 4_000
