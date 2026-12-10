@@ -1,0 +1,1 @@
+exit 0 36 s; :0 --rerun --tests *BrowsingWindowTest* --tests *EmbeddedPlaybackTest* REFLUX_SCALE=1.0

@@ -1,0 +1,4 @@
+start 2026-12-10T22:51:16+05:30; REFLUX_CAPTURE_FILM=~/reflux-media/h264-2160p60-aac48k-5min.mp4 REFLUX_CAPTURE_SESSIONS=1 REFLUX_CAPTURE_HOLD_S=60 REFLUX_CAPTURE_EVERY_S=30 REFLUX_CAPTURE_NOTE=default
+eDP-1 connected 3840x2400+0+0 (normal left inverted right x axis y axis) 340mm x 220mm
+HDMI-1 connected primary 4096x2304+3840+0 (normal left inverted right x axis y axis) 600mm x 340mm
+exit 0 2026-12-10T22:52:28+05:30

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.BrowsingWindowTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:33.021Z" hostname="rs-ubuntu" time="16.233">
+  <properties/>
+  <testcase name="theMouseBrowsesTheRealWindow" classname="dev.reflux.desktop.BrowsingWindowTest" time="8.453"/>
+  <testcase name="aControllerBrowsesTheRealWindow" classname="dev.reflux.desktop.BrowsingWindowTest" time="7.777"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-10T17:22:33.302012746Z  Display for playback: 4096x2304, HDR not reported
+2026-12-10T17:22:33.420995048Z  Reflux 0.9.0-beta.3 (692cb9f, modified) started
+2026-12-10T17:22:33.423461288Z  The desktop's scale is applied by Reflux: x1.5 over the toolkit's
+2026-12-10T17:22:38.949415057Z  Hardware decoding (2449 ms to find out): H264 8-bit hardware up to 3840x2160, H264 10-bit hardware up to 3840x2160, HEVC 8-bit hardware up to 3840x2160, HEVC 10-bit hardware up to 3840x2160, AV1 8-bit hardware up to 3840x2160, AV1 10-bit hardware up to 3840x2160, VP9 8-bit hardware up to 3840x2160, VP9 10-bit hardware up to 3840x2160; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-10T17:22:41.494835085Z  Display for playback: 4096x2304, HDR not reported
+2026-12-10T17:22:41.508047053Z  Reflux 0.9.0-beta.3 (692cb9f, modified) started
+2026-12-10T17:22:41.508337899Z  The desktop's scale is applied by Reflux: x1.5 over the toolkit's
+2026-12-10T17:22:41.508585291Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-10T17:22:46.718510035Z  Hardware decoding (2205 ms to find out): H264 8-bit hardware up to 3840x2160, H264 10-bit hardware up to 3840x2160, HEVC 8-bit hardware up to 3840x2160, HEVC 10-bit hardware up to 3840x2160, AV1 8-bit hardware up to 3840x2160, AV1 10-bit hardware up to 3840x2160, VP9 8-bit hardware up to 3840x2160, VP9 10-bit hardware up to 3840x2160; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

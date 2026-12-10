@@ -1,0 +1,3 @@
+hwdec requested: (Reflux's default)
+source: local file hevc10-2160p23976-aac48k-5min.mp4
+session-01.ppm: 2720x1684 at 64.022292 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 drawn=yuv420p10 vf=lavfi=graph=%144%noformat=pix_fmts=nv12|nv21|p010le|p010be|p016le|p016be|nv16|nv20le|nv20be|nv24|nv42|yuv420p10be|yuv420p12be|yuv420p16be|yuv422p10be|yuv444p10be opengl-pbo=yes frame-drop-count=-->0

@@ -1,0 +1,5 @@
+hwdec requested: (Reflux's default)
+source: local file tone-hevc10-2160p.mkv
+session-01.ppm: 1360x823 at 64.022000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes frame-drop-count=-->0
+session-02.ppm: 1360x823 at 127.044000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes frame-drop-count=-->0
+session-03.ppm: 1360x823 at 189.731000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=yes frame-drop-count=-->0

@@ -186,6 +186,8 @@ internal fun runReflux(
     if (System.getProperty("os.name").orEmpty().startsWith("Linux") && !nameTheWindowClass()) {
         environment.diagnostics.record("The window class could not be set; docks may not show Reflux's icon")
     }
+    // B-168: before the first window, so KWin's maximise and resizes on Wayland reach Reflux's content.
+    if (followKWinResizes()) environment.diagnostics.record("KWin on Wayland: the toolkit takes the window manager's sizes (B-168)")
     // A dock finds Reflux's logo only through its desktop entry: a packaged Reflux keeps one (LinuxDesktopEntry).
     runCatching {
         LinuxDesktopEntry.keep(LinuxDesktopEntry.launcher(), LinuxDesktopEntry.dataHome(), environment.diagnostics.file.parent)

@@ -1540,3 +1540,29 @@ Nothing deployed to production, tagged, uploaded, submitted or published. Result
 ## RC 1 Part 5 closed (2026-12-10)
 
 Part 5 closed as preparation and review ([closeout](../roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md)). No new test was run for the closeout, and no result above changes. The Linux issues go to RC 1 Part 6, and the release to Part 7. No tag, release, upload, submission or deployment.
+
+## RC 1 Part 6: Linux qualification and stabilisation, physical Linux (2026-12-10)
+
+Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel Arrow Lake drawing, Mesa 26.0.8; libmpv 0.41.0). **No VM ran.** Rows marked *off-screen* ran in a nested GNOME or KWin on the real GPU, with sound to a private PipeWire graph: physical hardware, but not the display path or a sound card. Rows marked *on screen* ran on the developer's real session, authorised by them for the B-159 incident. The build is `rc-1` at `692cb9f` with Part 6's changes, committed with this record; the `1.0.0-rc.1` package is a qualification-only build, and the project's version stays `0.9.0-beta.3`. Verdict: [qualification report](../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md); runs: [PART-6-RESULTS.md](../roadmap/releases/rc-1/part-6/PART-6-RESULTS.md); evidence: [rc-1-part-6-linux/](rc-1-part-6-linux/README.md).
+
+| What | Environment | Result |
+| --- | --- | --- |
+| B-159, 10-bit HEVC same-frame plays, every variable | Physical, off-screen (nested GNOME), local and streamed | 160 plays, 0 dashed: not reproduced off-screen |
+| B-159, the developer's test of the Part 6 build | Physical, on screen; the developer | Dashes over the whole picture on the third play (an episode of a series, H.264, streamed, `vaapi-copy`, NV12). Reproduced |
+| B-159, one variable at a time | Physical, on screen | Corrupted whenever two-plane frames (NV12, P010) are drawn, whoever made them; never with three-plane frames; decoded frames identical; `opengl-pbo`, `noccs`, `nofc` no cure |
+| B-159, the fix (`DesktopPlatform.planarFilter`) | Physical, on screen; `vaapi-copy` read back in every play | The developer's episode after their two films: 10 of 10 corrupted without, **0 of 10 with**; 0 of 70 with it in all (10-bit HEVC local and streamed, 2160p synthetic, H.264); two 10-minute full-screen holds clean; the first form of the fix failed (10 of 20) and was corrected |
+| B-159, the fix's cost | Physical, on screen | 2160p: about a third of a core more; decoder drops 0; one start-up burst of 714 output drops in 4 plays of 2160p60, not repeated |
+| `LinuxGlVideoTest`, `KWinResizeTest` | Physical, no display | 10 and 5, 0 failed |
+| B-168, KWin maximise | Physical, off-screen (nested KWin 6.6.7) | Reproduced (also with a plain Java frame), fixed, failed with the fix off, passed with it |
+| Window suite | Physical, off-screen: nested GNOME; nested KWin | 181 / 1 failed (`FirstRunTest`, harness, fixed: 3 of 3); 180 / 0 failed (without `PlayerChromeResizeTest`) |
+| Native-window fallback | Physical, off-screen (nested GNOME) | 3 / 0 failed, 1 skipped |
+| B-165, sound continuity (997 Hz tone, sample-exact) | Physical, private PipeWire graph | Reflux 33 plays: one 21.3 ms gap, 0 device errors; `mpv` on 5.1 AC-3 at 4 cores: gaps in 2 of 3 runs (up to 490.7 ms). The VM's 118/7/3 not seen |
+| B-161, full screen on the HDMI screen (4096 × 2304, 143.85 Hz, NVIDIA-driven, Intel drawing) | Physical, on screen | Not reproduced: 0, 4, 0, 0 drops after the first minute in 4 runs of 5 minutes, B-159's fix off and on (Part 3: 60 and 89); NVIDIA's libraries newer than Part 3's |
+| Scaling 1.0, 1.25, 1.5, 2.0: `BrowsingWindowTest`, `EmbeddedPlaybackTest` | Physical, on screen (`REFLUX_SCALE`) | 3 / 0 failed at each; the scale read back from Reflux's log |
+| M11/M15 engine live tests | Physical, no display; throwaway Jellyfin 12.4 on 127.0.0.1 | 10: 9 passed, the trickplay test then passed (1 / 0) once the server's images existed |
+| `.deb` with B-159's fix: control data, lintian, menu entry, maintainer scripts | Physical | `1.0.0~rc.1`, `libmpv2`; lintian only RELEASE.md's accepted tags (unchanged counts); entry valid; scripts unchanged |
+| `.deb` payload: Beta 3, then this build on Beta 3's data, then again | Physical, on screen | Each window (class `reflux`) within 3 s; each process ended within 2 s of closing |
+| `.deb` install, upgrade, removal, purge (`dpkg`) | — | Not run (no root, VM or container); Part 5's VM run stands, packaging unchanged |
+| Plex; VM suspend | — | Blocked (no account; no VM) |
+| `:desktop:app:check` | Physical, no display | 183 tests, 0 failed, 33 skipped; detekt and the third-party notices check passed |
+| Hosted CI | GitHub Actions | Recorded after the push, in the follow-up commit |

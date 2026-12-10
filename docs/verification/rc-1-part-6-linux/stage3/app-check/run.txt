@@ -1,0 +1,1 @@
+exit 0 66 s; none :desktop:app:check --rerun -Preflux.android=false

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Reflux
+GenericName=Media Player
+Comment=Play and organise your own films and shows
+Exec=/opt/reflux/bin/Reflux
+Icon=reflux
+Terminal=false
+StartupNotify=false
+StartupWMClass=reflux
+Categories=AudioVideo;Video;Player;
+Keywords=movies;films;shows;tv;player;jellyfin;plex;

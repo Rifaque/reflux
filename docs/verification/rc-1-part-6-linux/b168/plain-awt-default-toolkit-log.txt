@@ -1,0 +1,2 @@
+      6 FINE: reparented=false, visible=true, WM=8, decorations=1
+      6 FINE: - visible but not reparented, skipping

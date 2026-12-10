@@ -1,0 +1,15 @@
+#!/bin/sh
+# Reflux's preinst: nothing to prepare. Present so that jpackage's own (which handles services Reflux does not have) is not used.
+set -e
+
+case "$1" in
+    install|upgrade|abort-upgrade)
+    ;;
+
+    *)
+        echo "preinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

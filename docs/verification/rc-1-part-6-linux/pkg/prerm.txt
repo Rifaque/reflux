@@ -1,0 +1,25 @@
+#!/bin/sh
+# Reflux's prerm: on removal, takes Reflux out of the applications menu again (what postinst put there). An upgrade leaves
+# it, and the new postinst writes it afresh. The user's library, settings and downloads are in their home folder and stay.
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        rm -f /usr/share/applications/reflux.desktop
+        for size in 48 64 128 256 512; do
+            rm -f "/usr/share/icons/hicolor/${size}x${size}/apps/reflux.png"
+        done
+        if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications || true; fi
+        if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true; fi
+    ;;
+
+    upgrade|failed-upgrade)
+    ;;
+
+    *)
+        echo "prerm called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

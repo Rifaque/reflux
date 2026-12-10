@@ -1395,6 +1395,32 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-10 — RC 1 Part 6: Linux qualified with documented limitations; B-159 fixed by drawing three-plane frames on Intel; B-168 fixed in Java's toolkit
+
+**Made in RC 1 Part 6 under the developer's delegation for that phase (2026-12-10).** Part 6's brief delegates its technical decisions and its verdict. It does not delegate the release, or a decision to ship with or without Linux. Evidence: the [qualification report](../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md) and [results](../roadmap/releases/rc-1/part-6/PART-6-RESULTS.md).
+
+- **Verdict: PASS WITH DOCUMENTED LIMITATIONS** for the scope the report states (Ubuntu 26.04, GNOME on Wayland, Intel Arrow Lake rendering, physical; KWin nested on the same machine). The limitations it lists are not release blockers; none hides a known serious defect.
+  - **The first verdict, FAIL, is superseded.** It was written the same day, before the developer's own test, because B-159 was demonstrated, not reproduced off-screen and not fixed. The developer then reproduced it on screen; Part 6 reproduced it under capture, found where it is and fixed it. The rule that gave FAIL ("a demonstrated serious playback defect fails qualification") is unchanged; B-159 no longer meets it.
+  - **Consequence:** Part 7's Linux prerequisites are those in the report's section 15. Whether RC 1 is released, and with what, stays the developer's decision.
+- **B-159 is fixed by converting two-plane frames to three planes before libmpv draws them, on Intel's OpenGL only.**
+  - **Evidence:** on the developer's screen, two-plane frames (NV12, P010) were drawn corrupted whatever made them, hardware or software decoding, while the decoded frames themselves were identical; three-plane frames were never corrupted. The original episode, after the developer's own order of play: 10 of 10 corrupted without the change, 0 of 10 with it.
+  - **Mechanism:** mpv's `lavfi=[noformat=…]`, naming the two-plane formats and the big-endian three-plane ones (without them, FFmpeg's choice for 10-bit was converted straight back to P010: the first form failed under test). Applied only when the drawing GPU is Intel's; `REFLUX_RENDER_PLANAR=no` turns it off.
+  - **Alternatives rejected:**
+    - software decoding on Intel: it avoids two-plane frames too, but gives up the hardware decoder for every film, and would still corrupt any software-decoded film whose format is two-plane;
+    - `vf=format=yuv420p10` (V8, V11): correct for 10-bit, but forces one depth on every film;
+    - `opengl-pbo=no`, `INTEL_DEBUG=noccs` or `nofc`: measured on screen, none removes the corruption;
+    - a newer Mesa or Intel media driver: changes the developer's system, and nothing found upstream says one fixes it.
+  - **Cost:** about a third of one processor core more at 2160p; the decoder never dropped a frame.
+  - **Consequence:** which part of Intel's driver corrupts two-plane textures remains unknown. If a later Mesa is shown to draw them correctly, the filter can be limited by version.
+- **B-168 is fixed by telling Java's X11 toolkit that KWin on Wayland does not reparent.**
+  - **Mechanism:** the toolkit's own switch (the one `_JAVA_AWT_WM_NONREPARENTING` sets), set once at start-up, only on a Wayland session with KWin as XWayland's window manager. `REFLUX_KWIN_RESIZES=0` turns it off.
+  - **Evidence:** a plain Java frame reproduces the defect and the switch removes it. The fix passed with and without it in a nested KWin 6.6.7.
+  - **Alternatives rejected:**
+    - setting the environment variable from a launcher script: it would not cover every launcher (the tarball, the `.deb`, Steam, a desktop entry);
+    - forcing sizes or a delay after KWin's resize: it would hide the dropped events, not fix them.
+  - **Consequence:** under KWin on Wayland, Java now reads KWin's frame extents for its insets.
+- **Evidence classes.** A nested compositor on the physical GPU, with a private sound graph, was used while the developer's session was in use and the VMs could not run: physical (off-screen). After the developer authorised control of the desktop (the B-159 incident), runs on the real session are physical (on screen). Neither is presented as a VM result, and off-screen results are never presented as display-path or sound-card results.
+
 ## 2026-12-10 — RC 1 Part 5 closed; Part 6 (Linux qualification) and Part 7 (the release)
 
 **Decided by the developer (2026-12-10)**, in the Part 5 closeout brief.

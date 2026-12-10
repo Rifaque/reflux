@@ -1,0 +1,11 @@
+A1-local-default | 10 | hwdec-current=vaapi-copy opengl-pbo=yes dec-format=p010 | 13-54
+J1-stream-default | 10 | hwdec-current=vaapi-copy opengl-pbo=yes dec-format=p010 | 13-54
+A2-local-pbo-no | 20 | hwdec-current=vaapi-copy opengl-pbo=no dec-format=p010 | 13-54
+J2-stream-pbo-no | 20 | hwdec-current=vaapi-copy opengl-pbo=no dec-format=p010 | 13-54
+J3-stream-sw | 10 | hwdec-current=no opengl-pbo=yes dec-format=yuv420p10 | 14-54
+A3-local-sw | 10 | hwdec-current=no opengl-pbo=yes dec-format=yuv420p10 | 14-54
+J4-stream-pbo-no-paused600 | 10 | hwdec-current=vaapi-copy opengl-pbo=no dec-format=p010 | 12-12
+A4-local-pbo-no-paused600 | 10 | hwdec-current=vaapi-copy opengl-pbo=no dec-format=p010 | 12-12
+W1-local-pbo-no-wiggle | 20 | hwdec-current=vaapi-copy opengl-pbo=no dec-format=p010 | 0-415
+W2-stream-pbo-no-wiggle | 20 | hwdec-current=vaapi-copy opengl-pbo=no dec-format=p010 | 201-415
+W3-stream-default-wiggle | 20 | hwdec-current=vaapi-copy opengl-pbo=yes dec-format=p010 | 201-415

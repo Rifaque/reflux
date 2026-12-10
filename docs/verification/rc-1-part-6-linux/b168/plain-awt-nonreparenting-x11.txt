@@ -1,0 +1,91 @@
+wid=0x400007
+=== before ===
+_NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 36, 0
+_NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED
+_NET_WM_NAME(UTF8_STRING) = "B168-awt"
+_NET_SUPPORTING_WM_CHECK(WINDOW): window id # 0x200002
+
+xwininfo: Window id: 0x400007 "B168-awt"
+
+  Root window id: 0x242 (the root window) (has no name)
+  Parent window id: 0x242 (the root window) (has no name)
+     2 children:
+     0x40001f "FocusProxy": ("Focus-Proxy-Window" "FocusProxy")  1x1+-1+-1  +99+135
+     0x40001c "Content window": ("B168" "B168")  1350x830+0+-36  +100+100
+        1 child:
+        0x400020 "sun-awt-X11-XCanvasPeer": ("B168" "B168")  1350x794+0+36  +100+136
+
+     0x200002 "KWin": ()  1x1+0+0  +0+0
+     0x400007 "B168-awt": ("B168" "B168")  1350x794+100+136  +100+136
+        2 children:
+        0x40001f "FocusProxy": ("Focus-Proxy-Window" "FocusProxy")  1x1+-1+-1  +99+135
+        0x40001c "Content window": ("B168" "B168")  1350x830+0+-36  +100+100
+           1 child:
+           0x400020 "sun-awt-X11-XCanvasPeer": ("B168" "B168")  1350x794+0+36  +100+136
+     0x200001 (has no name): ()  1920x1200+0+0  +0+0
+
+Name: KWin
+Class: N/A
+PID: N/A
+Window manager's "showing the desktop" mode: N/A
+0x00400007  0 200  272  1350 794  rs-ubuntu B168-awt
+=== after-maximize ===
+_NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 36, 0
+_NET_WM_STATE(ATOM) = _NET_WM_STATE_MAXIMIZED_VERT, _NET_WM_STATE_MAXIMIZED_HORZ, _NET_WM_STATE_FOCUSED
+_NET_WM_NAME(UTF8_STRING) = "B168-awt"
+_NET_SUPPORTING_WM_CHECK(WINDOW): window id # 0x200002
+
+xwininfo: Window id: 0x400007 "B168-awt"
+
+  Root window id: 0x242 (the root window) (has no name)
+  Parent window id: 0x242 (the root window) (has no name)
+     2 children:
+     0x40001f "FocusProxy": ("Focus-Proxy-Window" "FocusProxy")  1x1+-1+-1  +-1+35
+     0x40001c "Content window": ("B168" "B168")  1920x1200+0+-36  +0+0
+        1 child:
+        0x400020 "sun-awt-X11-XCanvasPeer": ("B168" "B168")  1920x1164+0+36  +0+36
+
+     0x200002 "KWin": ()  1x1+0+0  +0+0
+     0x400007 "B168-awt": ("B168" "B168")  1920x1164+0+36  +0+36
+        2 children:
+        0x40001f "FocusProxy": ("Focus-Proxy-Window" "FocusProxy")  1x1+-1+-1  +-1+35
+        0x40001c "Content window": ("B168" "B168")  1920x1200+0+-36  +0+0
+           1 child:
+           0x400020 "sun-awt-X11-XCanvasPeer": ("B168" "B168")  1920x1164+0+36  +0+36
+     0x200001 (has no name): ()  1920x1200+0+0  +0+0
+
+Name: KWin
+Class: N/A
+PID: N/A
+Window manager's "showing the desktop" mode: N/A
+0x00400007  0 0    72   1920 1164 rs-ubuntu B168-awt
+=== after-unmax ===
+_NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 36, 0
+_NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED
+_NET_WM_NAME(UTF8_STRING) = "B168-awt"
+_NET_SUPPORTING_WM_CHECK(WINDOW): window id # 0x200002
+
+xwininfo: Window id: 0x400007 "B168-awt"
+
+  Root window id: 0x242 (the root window) (has no name)
+  Parent window id: 0x242 (the root window) (has no name)
+     2 children:
+     0x40001f "FocusProxy": ("Focus-Proxy-Window" "FocusProxy")  1x1+-1+-1  +99+135
+     0x40001c "Content window": ("B168" "B168")  1350x830+0+-36  +100+100
+        1 child:
+        0x400020 "sun-awt-X11-XCanvasPeer": ("B168" "B168")  1350x794+0+36  +100+136
+
+     0x200002 "KWin": ()  1x1+0+0  +0+0
+     0x400007 "B168-awt": ("B168" "B168")  1350x794+100+136  +100+136
+        2 children:
+        0x40001f "FocusProxy": ("Focus-Proxy-Window" "FocusProxy")  1x1+-1+-1  +99+135
+        0x40001c "Content window": ("B168" "B168")  1350x830+0+-36  +100+100
+           1 child:
+           0x400020 "sun-awt-X11-XCanvasPeer": ("B168" "B168")  1350x794+0+36  +100+136
+     0x200001 (has no name): ()  1920x1200+0+0  +0+0
+
+Name: KWin
+Class: N/A
+PID: N/A
+Window manager's "showing the desktop" mode: N/A
+0x00400007  0 200  272  1350 794  rs-ubuntu B168-awt
