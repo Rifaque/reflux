@@ -12,8 +12,8 @@ name: Release
 #   verified, and attested, and reach the stores as this run's artifacts, never the public release), which a separate
 #   job downloads and verifies on another operating system. Publishing the draft, and uploading to the stores, are
 #   people's decisions, made after the release checklist.
-# - Candidate, run by hand on beta-3 or main with `candidate`: the release build of that branch's head, signed with the
-#   upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
+# - Candidate, run by hand on beta-3 or main (and on rc-1, for a release candidate's version only) with `candidate`: the
+#   release build of that branch's head, signed with the upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
 #   is tagged, drafted or published.
 # - Promotion, run by hand with a tag and `candidate_run`: that candidate's own files, not a new build, once the tag is on
 #   the commit they were built from: every check again, then the same draft and independent verification as a release.
@@ -187,7 +187,8 @@ jobs:
           python -I tools/release/inno_setup.py --dir "$RUNNER_TEMP/inno" | tee "$RUNNER_TEMP/inno.txt"
           echo "REFLUX_ISCC=$(tail -n 1 "$RUNNER_TEMP/inno.txt" | tr -d '\r')" >> "$GITHUB_ENV"
       # The tag is v<reflux.version>, an annotated tag, on the commit this run built, and that commit is on main
-      # (docs/release/VERSIONING.md). release.py build checks the first three again from the Gradle release identity.
+      # (docs/release/VERSIONING.md); a release candidate's may instead be on rc-1, the branch its candidate was built
+      # on. release.py build checks the first three again from the Gradle release identity.
       - name: The tag is the version
         if: inputs.tag != ''
         shell: bash
@@ -198,9 +199,13 @@ jobs:
           test "v$version" = "$TAG" || { echo "tag $TAG is not v$version"; exit 1; }
           test "$(git cat-file -t "refs/tags/$TAG")" = tag || { echo "tag $TAG is not an annotated tag"; exit 1; }
           test "$(git rev-parse "$TAG^{commit}")" = "$(git rev-parse HEAD)" || { echo "tag $TAG is not the checked-out commit"; exit 1; }
-          # On main, or on its own hotfix branch (docs/release/VERSIONING.md, "Hotfixes": hotfix/<version>).
-          git merge-base --is-ancestor HEAD origin/main || git merge-base --is-ancestor HEAD "origin/hotfix/$version" 2>/dev/null \
-            || { echo "$TAG is neither on main nor on hotfix/$version"; exit 1; }
+          # On main, or on its own hotfix branch (docs/release/VERSIONING.md, "Hotfixes": hotfix/<version>), or, for a
+          # release candidate (1.0.0-rc.N) only, on rc-1. A stable version is never tagged anywhere but main or its hotfix.
+          on=no
+          git merge-base --is-ancestor HEAD origin/main && on=yes
+          git merge-base --is-ancestor HEAD "origin/hotfix/$version" 2>/dev/null && on=yes
+          case "$version" in *-rc.[0-9]*) git merge-base --is-ancestor HEAD origin/rc-1 2>/dev/null && on=yes;; esac
+          [ "$on" = yes ] || { echo "$TAG is on none of main, hotfix/$version and (a release candidate only) rc-1"; exit 1; }
       # A candidate is the version's, not Unreleased's, and is never built twice: no tag of it may exist yet.
       - name: The candidate is a version not yet released
         if: inputs.candidate
@@ -210,8 +215,13 @@ jobs:
           RUN: ${{ inputs.candidate_run }}
         run: |
           test -z "$TAG$RUN" || { echo "a candidate is built without a tag"; exit 1; }
-          case "$GITHUB_REF" in refs/heads/beta-3|refs/heads/main) ;; *) echo "a candidate is built from beta-3 or main, not $GITHUB_REF"; exit 1;; esac
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
+          # rc-1 builds release candidates only (1.0.0-rc.N); a beta or a stable version is built on beta-3 or main.
+          case "$GITHUB_REF" in
+            refs/heads/beta-3|refs/heads/main) ;;
+            refs/heads/rc-1) case "$version" in *-rc.[0-9]*) ;; *) echo "rc-1 builds release candidates, not $version"; exit 1;; esac;;
+            *) echo "a candidate is built from beta-3, main or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
+          esac
           if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then echo "v$version exists already"; exit 1; fi
           test ! -e "release/published/$version.json" || { echo "$version is published already"; exit 1; }
           grep -q "^## $version " CHANGELOG.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
@@ -343,7 +353,11 @@ jobs:
           test "v$version" = "$TAG" || { echo "tag $TAG is not v$version"; exit 1; }
           test "$(git cat-file -t "refs/tags/$TAG")" = tag || { echo "tag $TAG is not an annotated tag"; exit 1; }
           sha=$(git rev-parse HEAD)
-          git merge-base --is-ancestor HEAD origin/main || { echo "$TAG is not on main"; exit 1; }
+          # On main; a release candidate's tag may instead be on rc-1, where its candidate was built (as in the release job).
+          on=no
+          git merge-base --is-ancestor HEAD origin/main && on=yes
+          case "$version" in *-rc.[0-9]*) git merge-base --is-ancestor HEAD origin/rc-1 2>/dev/null && on=yes;; esac
+          [ "$on" = yes ] || { echo "$TAG is not on main, nor (a release candidate only) on rc-1"; exit 1; }
           case "$RUN" in ""|*[!0-9]*) echo "not a run: $RUN"; exit 1;; esac
           said=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[(.path | split("@")[0]), .event, .status, .conclusion, .head_sha] | join(" ")')
           test "$said" = ".github/workflows/release.yml workflow_dispatch completed success $sha" || { echo "run $RUN is not a candidate of $sha: $said"; exit 1; }

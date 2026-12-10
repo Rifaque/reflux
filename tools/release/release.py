@@ -567,6 +567,9 @@ def notes(args) -> int:
         sys.exit("%r is not a version" % version)
     heading, body = changelog_section(pathlib.Path(args.changelog).read_text(encoding="utf-8"), version, args.allow_unreleased)
     unreleased = heading == "Unreleased"
+    # A draft's marker ("<!-- pending ... -->") is for the people finishing the notes; a version's own section is final.
+    if not unreleased and "<!-- pending" in body:
+        sys.exit("CHANGELOG.md's section %r still has a '<!-- pending' marker; finish and remove it before the release" % heading)
     if args.out_notes:
         pathlib.Path(args.out_notes).write_text(release_notes(version, body, unreleased), encoding="utf-8", newline="\n")
     store = store_text(body, args.limit)
