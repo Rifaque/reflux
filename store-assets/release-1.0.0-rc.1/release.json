@@ -1,0 +1,36 @@
+{
+  "app": "reflux",
+  "release": "1.0.0-rc.1",
+  "created": "2026-12-10",
+  "repo": "C:\\Users\\rifaq\\Documents\\Projects\\reflux",
+  "targets": [
+    "google-play/phone",
+    "google-play/tablet-7-inch",
+    "google-play/tablet-10-inch",
+    "google-play/tv",
+    "google-play/feature-graphic",
+    "google-play/tv-banner",
+    "google-play/app-icon",
+    "amazon-appstore/fire-tv",
+    "amazon-appstore/fire-tv-icon",
+    "amazon-appstore/fire-tv-background",
+    "amazon-appstore/fire-tablet-icons"
+  ],
+  "expected": {
+    "google-play/phone": 6,
+    "google-play/tablet-7-inch": 5,
+    "google-play/tablet-10-inch": 5,
+    "google-play/tv": 6,
+    "amazon-appstore/fire-tv": 6
+  },
+  "forced": {
+    "google-play/tablet-7-inch": "Layout.kt formFactor(): min side >=600dp -> TABLET rail, >=1200dp -> sidebar; walked on the physical Xiaomi Pad 7 and the tablet emulators (docs/verification/VERIFICATION.md)",
+    "google-play/tablet-10-inch": "Layout.kt formFactor(): min side >=600dp -> TABLET rail, >=1200dp -> sidebar; walked on the physical Xiaomi Pad 7 and the tablet emulators (docs/verification/VERIFICATION.md)",
+    "amazon-appstore/fire-tablet-icons": "Icons only (114 and 512), which the Amazon console asks of every listing (release/store-listing.md); LaunchFrame's only key for them. No Fire tablet is listed or claimed."
+  },
+  "notes": [
+    "google-play/tablet-7-inch: Probable (Android tablet); confirmed by: Layout.kt formFactor(): min side >=600dp -> TABLET rail, >=1200dp -> sidebar; walked on the physical Xiaomi Pad 7 and the tablet emulators (docs/verification/VERIFICATION.md)",
+    "google-play/tablet-10-inch: Probable (Android tablet); confirmed by: Layout.kt formFactor(): min side >=600dp -> TABLET rail, >=1200dp -> sidebar; walked on the physical Xiaomi Pad 7 and the tablet emulators (docs/verification/VERIFICATION.md)",
+    "amazon-appstore/fire-tablet-icons: Unknown (Amazon Fire Tablet); forced: Icons only (114 and 512), which the Amazon console asks of every listing (release/store-listing.md); LaunchFrame's only key for them. No Fire tablet is listed or claimed."
+  ]
+}

@@ -1,6 +1,6 @@
 # RC 1 Part 5, Phase 2: website redesign and release readiness
 
-**Status: planned, not started.** Part of [Part 5](README.md). Its website and store research may start before Phase 1 ends; its exit needs Phase 1's.
+**Status: work done (2026-12-10); the exit gate waits for the developer (design direction, the video, the store consoles, sign-off).** Results: [PHASE-2-RESULTS.md](PHASE-2-RESULTS.md). Part of [Part 5](README.md).
 
 ## Objective
 
