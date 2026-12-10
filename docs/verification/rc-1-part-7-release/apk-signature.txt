@@ -1,0 +1,9 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Signer #1 certificate DN: CN=RSX Develops, O=RSX Develops, L=Bhatkal, ST=Karnataka, C=IN
+Signer #1 certificate SHA-256 digest: 288c3810d9509c9732fccc333ff17813db4a73a228ca2f6773b148537c3b1370
+Signer #1 public key SHA-256 digest: d6df2dd8e65f8e3766e9d26fa28476d3b712dcbe171f0648502296fef442137e

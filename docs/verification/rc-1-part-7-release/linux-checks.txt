@@ -1,0 +1,25 @@
+Linux files of the candidate, checked 2026-12-11 in Reflux-QA-Ubuntu-26.04 (VM, VirtualBox 7.2.22; Ubuntu 26.04 LTS, kernel 7.0.0-48; unprivileged: no sudo)
+
+SHA-256 in the VM (sha256sum -c SHA256SUMS): reflux-1.0.0-rc.1-linux-amd64.deb OK; reflux-1.0.0-rc.1-linux-x64.tar.gz OK
+
+.deb control data (read from the package):
+  Package: reflux   Version: 1.0.0~rc.1   Architecture: amd64   Section: video
+  Maintainer: RSX Develops <support@rsxdevelops.dev>
+  Depends: libasound2t64, libbrotli1, libbsd0, libbz2-1.0, libc6, libexpat1, libfontconfig1, libfreetype6, libgcc-s1, libgl1, libglvnd0, libglx0, libmd0, libpng16-16t64, libstdc++6, libx11-6, libxau6, libxcb1, libxdmcp6, libxext6, libxi6, libxrender1, libxtst6, xdg-utils, zlib1g , libmpv2
+  maintainer scripts preinst, postinst, prerm, postrm: byte-identical to desktop/app/packaging/linux/deb/ (compared after line-ending normalisation)
+  contents: 287 entries; /opt/reflux/bin/Reflux 0755 root; menu entry /opt/reflux/lib/share/applications/reflux.desktop (StartupWMClass=reflux, Exec=/opt/reflux/bin/Reflux, Icon=reflux); icons 48 to 512 px
+
+apt-get -s install ./reflux-1.0.0-rc.1-linux-amd64.deb (simulation, no root), with Part 5's qualification build installed:
+  1 upgraded, 0 newly installed, 0 to remove; "Inst reflux [1.0.0~rc.1] (1.0.0~rc.1 local-deb [amd64])", "Conf reflux" (dependencies resolve on 26.04)
+  NOTE: a simulation. The real install, upgrade, removal and purge were NOT run (no sudo): see PHASE-1-RESULTS.md
+
+lintian (VM's lintian, tag counts): dir-or-file-in-opt 285, jar-not-in-usr-share 73, unstripped-binary-or-object 30, embedded-library 11, codeless-jar 6, maintainer-script-empty 2, shared-library-is-executable 1, no-copyright-file 1, no-changelog 1.
+  The tags RELEASE.md lists as expected for a self-contained /opt package (and the four Ubuntu 24.04 adds, here embedded-library, jar-not-in-usr-share, no-copyright-file); nothing about the control file or the menu entry.
+
+Tarball smoke test (VM, the logged-in GNOME session through XWayland, REFLUX_HOME in /tmp; not the package):
+  tar -xzf reflux-1.0.0-rc.1-linux-x64.tar.gz; bin/Reflux started: window class reflux.reflux, title Reflux; log:
+    Reflux 1.0.0-rc.1 (77f4aac) started
+    Reflux's desktop entry: added ~/.local/share/applications/reflux.desktop; added <extracted folder>/Reflux.desktop
+    Hardware decoding: software only (the VM has no VA-API)
+  closed with wmctrl: no Reflux process left. The entry the run wrote and the extracted files were removed afterwards.
+  The candidate .deb was left in the VM's /tmp (cleared at its next boot) for the developer's lifecycle run.

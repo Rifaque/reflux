@@ -4222,6 +4222,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-10 | **RC 1 Part 5, Phase 1, Linux qualification in VMs** ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)). B-160 → Verified (Linux VM) (fixed: the focus restored after a second launch). New, found in the VMs: B-165 (sound in the CachyOS VM), B-166 (black picture after a paused seek; fixed, Verified (Linux VM)), B-167 (KDE full screen keeping the windowed size; fixed, Verified (Linux VM)), B-168 (KDE: a window-manager resize never reaches the content; Not Started, predates RC 1). B-159 and B-161: not reproduced in the VMs, hardware-specific; Open, for the developer's risk decision. The next free ID is B-169 | RC 1 Part 5, Phase 1 |
 | 2026-12-10 | **RC 1 Part 5, Phase 2** (the store screenshots' captures): new B-169 (Not Started, emulator). The next free ID is B-170 | RC 1 Part 5, Phase 2 |
 | 2026-12-10 | **RC 1 Part 6, Linux qualification and stabilisation** (the physical laptop; [qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)). B-159 → Verified (physical, on screen): reproduced by the developer, then under capture; fixed (two-plane frames drawn as three on Intel). B-168 → Verified (KWin 6.6.7 nested, physical machine, off-screen). B-165 → Not reproduced on physical hardware. B-161 → Not reproduced in its exact condition (physical, on screen). No new issue; the next free ID is still B-170 | RC 1 Part 6 |
+| 2026-12-11 | **RC 1 Part 7, Phases 7.0 and 7.1** ([results](roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md)). No issue opened, closed or changed in status. B-161 and B-165 carried as known issues with physical or person-judged retest procedures; B-169 added to the release's known issues; the `.deb`'s `dpkg` lifecycle BLOCKED (no privileged environment). Next free ID B-170 | RC 1 Part 7 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -4422,6 +4423,8 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Status:** **Not reproduced** (RC 1 Part 6: VERIFIED NON-REPRODUCTION in its exact condition, physical, on screen, 4 runs of 5 minutes and 2 of 10; not fixed, cause not established). Remains Medium if it returns; not a release blocker in Part 6's verdict · **Last updated:** 2026-12-10
 
 <a id="b-162"></a>
+- **RC 1 Part 7, Phase 7.1 (2026-12-11; [results](roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md#3-b-161-nvidia-driven-4k-hdmi-full-screen)): still open, still not fixed; no new run.** The laptop has been rebooted since Part 6 (its NVIDIA module and libraries should now match, a third condition), but it is running Windows and a Windows VM cannot reproduce the condition. A physical retest procedure (4 runs of 5 minutes on the HDMI screen, B-159's fix on and off) is written. Judged not release-blocking on the evidence (Medium; 0 to 4 drops in four recent runs; no stall; sound and sync unaffected), carried as a known issue; the developer's to accept.
+
 ### B-162: Hosted CI on `rc-1`: Linux jobs lost to a stalled package mirror and to plugin resolution, and every push re-running every test
 
 - **Category:** CI reliability and cost · **Priority:** Medium (no product effect; Part 3's last commit needed three attempts, about 3 h 15 min, to show green) · **Platforms:** hosted CI, `ubuntu-24.04` jobs on `refs/heads/rc-1`
@@ -4509,6 +4512,8 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Status:** **Not reproduced on physical hardware** (RC 1 Part 6: VERIFIED NON-REPRODUCTION on the physical laptop's private sound graph; the VM's own condition ENVIRONMENT UNQUALIFIED). Reflux added no measurable break that `mpv` did not; whether the VM's dropouts were the VM is not established. Not a release blocker in Part 6's verdict · **Last updated:** 2026-12-10
 
 <a id="b-166"></a>
+- **RC 1 Part 7, Phase 7.1 (2026-12-11; [results](roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md#4-b-165-sound-breaking-up)): still open; the VM condition was not re-run.** Judging sound needs a person's ears and the VM's sound output, which is off at the developer's request; a counter-only run would repeat Part 5's measurement and prove nothing about what is audible. A procedure for the developer is written. Carried as a known issue (seen in a VM only; not reproduced on physical Ubuntu).
+
 ### B-166: Linux: after a seek while paused, the integrated picture can stay black
 
 - **Category:** Bug (playback, picture) · **Priority:** not set (the developer's) · **Platforms:** L, the integrated renderer (`linux-mpv-gl-integrated`); seen in a VM only (`Reflux-QA-CachyOS`, GNOME 51.2 on Wayland, Reflux through XWayland, VMSVGA with Mesa 26.3.1, software decoding). Not known on physical hardware or on Windows
@@ -4579,3 +4584,4 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **What a person sees:** with a film in the mini-player, opening Search and typing a letter shows the video as a wide strip above the on-screen keyboard and a black area where the results should be (2 of 2 tries). Back, which hides the keyboard, brings the normal Search page back with the mini-player. With the player closed, Search behaves normally.
 - **Not known:** whether it happens on the physical phone, on a tablet, or in Beta 3. It was not investigated: Phase 2 records it.
 - **Status:** Not Started · **Last updated:** 2026-12-10
+- **RC 1 Part 7 (2026-12-11):** listed under Known issues in `1.0.0-rc.1`'s changelog (emulator only, not tried on a physical phone, not investigated). No physical phone was attached. Status unchanged: Not Started.

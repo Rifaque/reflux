@@ -1,20 +1,20 @@
 # RC 1 Part 7: dependencies and risks
 
-Opened in Phase 7.0 (2026-12-11); each phase updates it at its exit, and Phase 7.1 brings the release risks to their final form. It continues Part 5's [risk register](../part-5/PHASE-3-RESULTS.md#risk-register-for-the-rc-1-decision) and Part 6's [remaining limitations](../part-6/PART-6-QUALIFICATION-REPORT.md#13-remaining-limitations); issue detail stays in the [tracker](../../../../BETA-BUG-TRACKER.md). Recommendations are judgements for the developer to accept or reject.
+Opened in Phase 7.0 (2026-12-11); each phase updates it at its exit. **Updated at the end of Phase 7.4 (2026-12-11): the table below is the form the go/no-go review used.** It continues Part 5's [risk register](../part-5/PHASE-3-RESULTS.md#risk-register-for-the-rc-1-decision) and Part 6's [remaining limitations](../part-6/PART-6-QUALIFICATION-REPORT.md#13-remaining-limitations); issue detail stays in the [tracker](../../../../BETA-BUG-TRACKER.md). Recommendations are judgements for the developer to accept or reject.
 
 ## Dependencies
 
 | # | Dependency | Needed by | State (2026-12-11) |
 | --- | --- | --- | --- |
 | D1 | `Reflux-QA-Ubuntu-26.04` boots and is reachable over SSH from Windows | 7.1, 7.2 | **Met**: started headless, SSH by key, shut down by ACPI ([results](PHASE-0-RESULTS.md#6-vm-availability)) |
-| D2 | `sudo` in the Ubuntu VM for `dpkg` | 7.1 | **Not met**: `sudo` asks for a password. The developer's decision how it is given; never written down |
-| D3 | A clean starting state in the Ubuntu VM for a fresh install | 7.1 | Part 5's `reflux 1.0.0~rc.1` is installed, with user data. Purge in place (needs D2) or restore the snapshot "before-part5-phase1" (the developer's decision) |
+| D2 | `sudo` in a disposable Ubuntu 26.04 machine for `dpkg` | 7.1 | **Not met (7.1: BLOCKED).** `sudo` asks for a password; a throwaway root-by-default WSL distribution was tried and refused by the session's permission check and was not worked around. The developer runs `tools/qa/deb-lifecycle.sh` ([PHASE-1-RESULTS.md](PHASE-1-RESULTS.md#2-the-deb-lifecycle-blocked)) |
+| D3 | A clean starting state in the Ubuntu VM for a fresh install | 7.1 | Part 5's `reflux 1.0.0~rc.1` is installed, with user data. Left as it was. A clone from the snapshot is possible (23 GB chain, 77 GB free) but carries the same account |
 | D4 | `Reflux-QA-CachyOS` | 7.1 (B-165, if re-run), 7.2 (tarball smoke) | Registered, powered off, snapshot "clean, before Reflux"; SSH forward on 127.0.0.1:2223; not started in 7.0 |
 | D5 | `Reflux-QA-Windows-11` | 7.2 (installer smoke) | Registered, powered off, snapshot "clean, before Reflux"; no SSH forward; not started in 7.0 |
 | D6 | Docker Desktop | 7.1 (container checks, optional) | Installed (client 29.9.3); engine not running |
 | D7 | The physical laptop booted into Ubuntu | 7.1 (B-161 re-run, optional) | Needs the developer to reboot the host into Ubuntu; not done without them |
 | D8 | Physical devices: phone, tablet, Fire TV Stick | 7.1 (B-169), 7.3 (Fire TV screenshots), 7.5 (acceptance) | None attached (`adb devices`: 0) |
-| D9 | Google Play production-access decision | 7.3 (the track) | Applied for 2026-12-10, under Google's review at last reading; not re-read in 7.0 |
+| D9 | Google Play production-access decision | 7.5 (the track) | **PENDING** on 2026-12-11 ("We're reviewing your application form"); Open testing not available ([PHASE-3-RESULTS.md](PHASE-3-RESULTS.md#3-google-play)) |
 | D10 | The developer's word for each outward step | 7.2 (promotion commit, candidate), 7.5 (everything) | Not given; not asked for in 7.0 |
 | D11 | Maven Central and Ubuntu mirrors for hosted runs | 7.2 | External; `710312a`'s rehearsal failed once on a Maven Central 429 and passed on re-run |
 
@@ -39,6 +39,17 @@ Opened in Phase 7.0 (2026-12-11); each phase updates it at its exit, and Phase 7
 | R15 | Mobile LCP of `/` above 2.5 s (lab) | Low | Part 5 | Revisit in 7.3 |
 | R16 | Immutable releases' setting unknown | Low | Not returned by the API | Read in the repository settings before 7.5 |
 
+## Added in Phases 7.1 to 7.4
+
+| # | Risk | Severity | Evidence | Handling |
+| --- | --- | --- | --- | --- |
+| R17 | The candidate's `.deb` lifecycle is unrun | High for Linux in RC 1 | [PHASE-1-RESULTS.md](PHASE-1-RESULTS.md); static checks of the candidate's own package in [PHASE-2-RESULTS.md](PHASE-2-RESULTS.md) | A condition of the go/no-go: the developer runs the script before the Linux files are published, or accepts publishing them without it |
+| R18 | Maven Central rate-limits the Linux job's `checkRuntime` probe on a first attempt | Low (tooling) | HTTP 429 on the first attempt of three runs across two commits (`710312a` rehearsal, `77f4aac` rehearsal, `77f4aac` candidate); each passed when only the failed job was re-run | Re-run the failed job (same run, no new dispatch); not a source defect. Caching or retrying the probe in the workflow would be a fix; not done (the freeze) |
+| R19 | The candidate's files expire on **2026-12-24 20:47:54 UTC** (the `release` artifact) | Medium | Artifact API | Phase 7.5 must tag and promote before then, or build a new candidate |
+| R20 | Amazon App Setup reads "Incomplete" | Low to medium | Console, 2026-12-11 | The developer reads which item; Live App Testing ran with it for Beta 3 |
+| R21 | Play production access pending | Gating | Console | The release waits for Google; no workaround is proposed |
+| R22 | B-169 on a physical phone unknown | Low | Emulator only | In the known issues; check when a phone is attached |
+
 ## Release blockers
 
-**None known on 2026-12-11.** Phase 7.1 decides the final list.
+**None known on 2026-12-11.** The conditions and accepted limitations are in [PHASE-4-RESULTS.md](PHASE-4-RESULTS.md).

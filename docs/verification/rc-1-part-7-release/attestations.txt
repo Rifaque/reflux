@@ -1,0 +1,7 @@
+Independent checks of the candidate (run 48641121371, commit 77f4aac703545b5b2e00701416171838bb01cabb), 2026-12-11, on the Windows workstation, after downloading the run's `release` artifact:
+  sha256sum -c SHA256SUMS: 5 of 5 OK. Own sha256sum of all 7 package files equals the values the workflow logged ("verified 7 artifacts of Reflux 1.0.0-rc.1 (77f4aac)").
+  python -I tools/release/release.py verify <folder>: verified 7 artifacts of Reflux 1.0.0-rc.1 (77f4aac)
+  gh attestation verify <file> --repo Rifaque/reflux --signer-workflow Rifaque/reflux/.github/workflows/release.yml --source-digest 77f4aac703545b5b2e00701416171838bb01cabb:
+    ATTESTED: android.aab, android.apk, linux-amd64.deb, linux-x64.tar.gz, windows-x64.zip, windows-x64-setup.exe, libmpv-source.tar.xz
+  APK certificate SHA-256 288c3810d9509c9732fccc333ff17813db4a73a228ca2f6773b148537c3b1370 = the repository variable REFLUX_UPLOAD_CERT_SHA256 = Beta 3's APK signer; the AAB carries the same certificate (keytool -printcert -jarfile)
+  The release artifact: a zip of 468,794,235 bytes downloaded in 30 MB ranges and reassembled; zip CRC test passed.
