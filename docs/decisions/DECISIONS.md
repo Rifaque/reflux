@@ -1395,6 +1395,16 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-10 — RC 1 Part 5 closed; Part 6 (Linux qualification) and Part 7 (the release)
+
+**Decided by the developer (2026-12-10)**, in the Part 5 closeout brief.
+
+- **Part 5 is complete** as preparation and review ([closeout](../roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md)). Its completion does not mean every platform is qualified.
+- **RC 1 gains two parts.** **Part 6: Linux Qualification and Stabilisation** takes the Linux issues Part 5 handed over (B-159, B-161, B-165, B-168 and the limitations in the closeout). **Part 7: Release Candidate 1 Execution and Publication** takes Part 5 Phase 3's execution: the promotion commit, the candidate run, the tag, the GitHub pre-release, the store tracks, the website, and physical acceptance. **Part 6 must be complete before Part 7 begins.** Part 6 is planned separately.
+- **RC 1 is a genuine candidate.** It is a build expected to become `1.0.0` if nothing significant is found. It is not published with a known major or release-blocking defect. A significant problem found after RC 1 is published is evaluated and may lead to `1.0.0-rc.2`. This does not permit carrying known blockers into RC 1. Path A and Path B (2026-12-09) stand.
+- **The final readiness review's conditional GO** (2026-12-10) is an assessment of preparation, not approval to publish. Whether a Linux issue blocks RC 1 is decided after Part 6.
+- **Google Play production access** was applied for by the developer on 2026-12-10 and is under Google's review. No outcome is assumed. Open testing stays unavailable until Google approves, and the track for RC 1 remains the developer's decision (2026-12-09, "Store tracks").
+
 ## 2026-12-09 — RC 1 gains Part 5: Linux risks, website, release readiness and the release of `1.0.0-rc.1`
 
 **Decided by the developer (2026-12-09)**, in the RC 1 Part 5 brief. This is the explicit decision RC 1's plan requires before a part is added ("Further parts only by an explicit decision of the developer"). The plan is [part-5/README.md](../roadmap/releases/rc-1/part-5/README.md).
