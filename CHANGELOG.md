@@ -6,6 +6,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Playback & Media
 
+- Linux with Intel graphics: black dashes and coloured specks no longer appear in the picture. They came in about half of all plays, in films and episodes alike, and stayed for the whole play. Frames in the layout Intel's hardware decoding gives were drawn wrongly on Intel's graphics. Reflux now rearranges those frames, losslessly, before drawing them. Hardware decoding stays on.
 - The player's Episodes list shows the whole season, with the episode playing marked, and lets you change season; on a phone, Previous moved there to make room.
 - The technical playback details are no longer one of the player's lists: they are under Advanced, the last tab, as "Playback details", with every input.
 - On a phone or tablet, the speeds are a compact grid of choices instead of a long list, and the player's lists are grouped more clearly.
@@ -74,6 +75,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Windows, when Setup finds a newer Reflux already installed, its warning has Cancel as the default button; installing the older version over it needs a deliberate choice.
 - On a computer, `REFLUX_PLAYBACK_TIMING` in the environment adds how playback keeps time to the diagnostics log, every ten seconds, without file names or addresses, for reporting playback that slows down or goes out of sync.
 - An Ubuntu package (`.deb`) for Ubuntu 26.04, beside the Linux archive: it installs Reflux in the menu and dock with its icon, needs `libmpv2` from Ubuntu, and keeps your library when removed.
+- Linux, KDE Plasma on Wayland: maximising Reflux, restoring it, or resizing it with the window manager now resizes what Reflux shows with it. Before, the content kept its old size and the rest of the window stayed black.
 - On Windows and Linux, Settings can add Reflux to your Steam library with its cover, banner, logo and icon, for Big Picture mode and a Steam Deck, and take it out again. Close Steam first; your other games and shortcuts are kept as they were, and Steam's file is backed up before it changes.
 
 ### Known issues
@@ -81,10 +83,8 @@ What changes for people using Reflux, version by version. The rules for versions
 - Windows: Reflux has closed once in the graphics library's native code (Skia, after Direct3D failed while the window was being resized, in a session that had run almost twelve hours). It has been seen once, and the cause is not confirmed; it is not fixed. If it happens, starting Reflux again is enough; the diagnostics log helps if you report it.
 - Windows: the installer and the zip are not publisher-signed, so Windows (SmartScreen) may warn before you run them. Each file's SHA-256 and its build provenance are published with the release.
 - Linux: the Ubuntu package (`.deb`) is for Ubuntu 26.04 only. On other distributions use the Linux archive (`.tar.gz`), which needs your distribution's libmpv.
-- Linux with Intel graphics and hardware decoding: fixed dots or short lines may show in the picture in some plays. This was seen on one physical laptop and not reproduced in virtual machines. If you see it, start Reflux with `REFLUX_RENDER_HWDEC=no` in the environment (software decoding, which uses more of the processor).
 - Linux, full screen on a 4K HDMI screen: on one laptop, where the screen is driven by a different graphics chip from the one that draws Reflux, about one frame in 90 was dropped; it has not been measured on other hardware.
-- Linux, KDE Plasma: maximising Reflux, or resizing it with the window manager, leaves its content at the size it had, with the rest of the window black; full screen is unaffected. It does not happen on GNOME. It was seen in a virtual machine and is not fixed.
-- Linux: in a virtual machine (CachyOS in VirtualBox) the sound breaks up while Reflux plays, most on its first film after signing in; a plain test tone and mpv do not. The cause is not known yet, and it has not been checked on a physical Linux computer.
+- Linux: in a virtual machine (CachyOS in VirtualBox) the sound broke up while Reflux played, most on its first film after signing in. On a physical Ubuntu laptop it did not: the sound was continuous in every play measured, apart from one single 21-millisecond gap in one play. The virtual machine's cause is not known.
 - A film at 60 frames a second on a 60 Hz display (59.95 Hz in practice) drops a few frames a minute, which the difference between the two rates requires; on a display faster than the film nothing drops.
 - PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
 

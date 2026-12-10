@@ -1,0 +1,8 @@
+dev.reflux.desktop.KWinMaximiseWindowTest tests 1 failures 0 errors 0 skipped 0 time 2.445
+   aMaximiseAndARestoreByKWinReachTheContent passed
+dev.reflux.desktop.KWinResizeTest tests 5 failures 0 errors 0 skipped 0 time 0.0
+   nothingHappensOffLinux passed
+   kwinOnX11IsLeftAlone passed
+   theUsersOwnSettingWins passed
+   otherWindowManagersAreLeftAlone passed
+   kwinOnWaylandNeedsIt passed

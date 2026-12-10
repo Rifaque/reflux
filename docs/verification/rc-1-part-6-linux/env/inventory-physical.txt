@@ -1,0 +1,242 @@
+
+## System
+Distribution: Ubuntu 26.04.1 LTS
+Kernel: 7.0.0-44-generic
+Architecture: x86_64
+Session: wayland, desktop ubuntu:GNOME
+Wayland display set: yes; X display set: yes
+Processor:
+  CPU(s):                                  20
+  Model name:                              Intel(R) Core(TM) Ultra 7 255HX
+  Thread(s) per core:                      1
+  Core(s) per socket:                      20
+  Socket(s):                               1
+  CPU(s) scaling MHz:                      67%
+Memory: 30Gi total, 18Gi available; swap 8.0Gi
+Storage (/, /opt, home):
+  Mounted on Type  Size Avail
+  /          ext4  218G   73G
+Secure Boot (read only):
+  SecureBoot enabled
+
+## Graphics hardware and drivers
+GPUs:
+  00:02.0 VGA compatible controller [0300]: Intel Corporation Arrow Lake-S [Intel Graphics] [8086:7d67] (rev 06)
+    Kernel driver in use: i915
+    Kernel modules: i915, xe
+  --
+  02:00.0 VGA compatible controller [0300]: NVIDIA Corporation GB206M [GeForce RTX 5060 Max-Q / Mobile] [10de:2d59] (rev a1)
+    Kernel driver in use: nvidia
+    Kernel modules: nvidiafb, nouveau, nvidia_drm, nvidia
+  --
+  80:14.5 Non-VGA unclassified device [0000]: Intel Corporation Device [8086:7f2f] (rev 10)
+  80:15.0 Serial [removed]
+  /sys/class/drm/card1 -> i915
+  /sys/class/drm/card2 -> nvidia
+  render nodes: by-path
+  render nodes: card1
+  render nodes: card2
+  render nodes: renderD128
+  render nodes: renderD129
+NVIDIA driver:
+  Failed to initialize NVML: Driver/library version mismatch
+  NVML library version: 595.112
+OpenGL (GLX):
+  direct rendering: Yes
+  OpenGL vendor string: Intel
+  OpenGL renderer string: Mesa Intel(R) Graphics (ARL)
+  OpenGL core profile version string: 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3
+  OpenGL version string: 4.6 (Compatibility Profile) Mesa 26.0.8-1ubuntu0.3
+EGL:
+  libEGL warning: pci id for fd 3: 10de:2d59, driver (null)
+
+  pci id for fd 5: 10de:2d59, driver (null)
+  pci id for fd 6: 10de:2d59, driver (null)
+  libEGL warning: egl: failed to create dri2 screen
+  libEGL warning: DRI2: failed to create screen
+  libEGL warning: pci id for fd 3: 10de:2d59, driver (null)
+
+  pci id for fd 5: 10de:2d59, driver (null)
+  pci id for fd 6: 10de:2d59, driver (null)
+  libEGL warning: egl: failed to create dri2 screen
+  libEGL warning: pci id for fd 3: 10de:2d59, driver (null)
+
+  pci id for fd 5: 10de:2d59, driver (null)
+  pci id for fd 6: 10de:2d59, driver (null)
+  libEGL warning: egl: failed to create dri2 screen
+  libEGL warning: pci id for fd 3: 10de:2d59, driver (null)
+
+Vulkan:
+  WARNING: [Loader Message] Code 0 : ICD for selected physical device does not export vkGetPhysicalDeviceDisplayPlanePropertiesKHR!
+  WARNING: [Loader Message] Code 0 : ICD for selected physical device does not export vkGetPhysicalDeviceDisplayPropertiesKHR!
+    apiVersion         = 1.4.335
+    deviceName         = Intel(R) Graphics (ARL)
+    driverName         = Intel open-source Mesa driver
+    driverInfo         = Mesa 26.0.8-1ubuntu0.3
+    apiVersion         = 1.4.335
+    deviceName         = llvmpipe (LLVM 21.1.8, 256 bits)
+    driverName         = llvmpipe
+    driverInfo         = Mesa 26.0.8-1ubuntu0.3 (LLVM 21.1.8)
+
+## Hardware decoding
+VA-API (default device):
+  libva info: VA-API version 1.23.0
+  libva info: Trying to open /usr/lib/x86_64-linux-gnu/dri/iHD_drv_video.so
+  libva info: Found init function __vaDriverInit_1_22
+  libva info: va_openDriver() returns 0
+  Trying display: wayland
+  vainfo: VA-API version: 1.23 (libva 2.22.0)
+  vainfo: Driver version: Intel iHD driver for Intel(R) Gen Graphics - 26.1.2 ()
+  vainfo: Supported profile and entrypoints
+        VAProfileNone                   :	VAEntrypointVideoProc
+        VAProfileMPEG2Simple            :	VAEntrypointVLD
+        VAProfileMPEG2Main              :	VAEntrypointVLD
+        VAProfileH264Main               :	VAEntrypointVLD
+        VAProfileH264Main               :	VAEntrypointEncSlice
+        VAProfileH264High               :	VAEntrypointVLD
+        VAProfileH264High               :	VAEntrypointEncSlice
+        VAProfileJPEGBaseline           :	VAEntrypointVLD
+        VAProfileJPEGBaseline           :	VAEntrypointEncPicture
+        VAProfileH264ConstrainedBaseline:	VAEntrypointVLD
+        VAProfileH264ConstrainedBaseline:	VAEntrypointEncSlice
+        VAProfileVP8Version0_3          :	VAEntrypointVLD
+        VAProfileHEVCMain               :	VAEntrypointVLD
+        VAProfileHEVCMain               :	VAEntrypointEncSlice
+        VAProfileHEVCMain10             :	VAEntrypointVLD
+        VAProfileHEVCMain10             :	VAEntrypointEncSlice
+        VAProfileVP9Profile0            :	VAEntrypointVLD
+        VAProfileVP9Profile0            :	VAEntrypointEncSlice
+        VAProfileVP9Profile1            :	VAEntrypointVLD
+        VAProfileVP9Profile1            :	VAEntrypointEncSlice
+        VAProfileVP9Profile2            :	VAEntrypointVLD
+        VAProfileVP9Profile2            :	VAEntrypointEncSlice
+        VAProfileVP9Profile3            :	VAEntrypointVLD
+        VAProfileVP9Profile3            :	VAEntrypointEncSlice
+        VAProfileHEVCMain12             :	VAEntrypointVLD
+        VAProfileHEVCMain422_10         :	VAEntrypointVLD
+        VAProfileHEVCMain422_12         :	VAEntrypointVLD
+        VAProfileHEVCMain444            :	VAEntrypointVLD
+        VAProfileHEVCMain444            :	VAEntrypointEncSlice
+        VAProfileHEVCMain444_10         :	VAEntrypointVLD
+        VAProfileHEVCMain444_10         :	VAEntrypointEncSlice
+        VAProfileHEVCMain444_12         :	VAEntrypointVLD
+        VAProfileHEVCSccMain            :	VAEntrypointVLD
+        VAProfileHEVCSccMain            :	VAEntrypointEncSlice
+        VAProfileHEVCSccMain10          :	VAEntrypointVLD
+        VAProfileHEVCSccMain10          :	VAEntrypointEncSlice
+        VAProfileHEVCSccMain444         :	VAEntrypointVLD
+        VAProfileHEVCSccMain444         :	VAEntrypointEncSlice
+        VAProfileAV1Profile0            :	VAEntrypointVLD
+        VAProfileAV1Profile0            :	VAEntrypointEncSlice
+        VAProfileHEVCSccMain444_10      :	VAEntrypointVLD
+        VAProfileHEVCSccMain444_10      :	VAEntrypointEncSlice
+VA-API on /dev/dri/renderD128:
+  vainfo: Driver version: Intel iHD driver for Intel(R) Gen Graphics - 26.1.2 ()
+        VAProfileH264Main               :	VAEntrypointVLD
+        VAProfileH264Main               :	VAEntrypointEncSlice
+        VAProfileH264High               :	VAEntrypointVLD
+        VAProfileH264High               :	VAEntrypointEncSlice
+        VAProfileH264ConstrainedBaseline:	VAEntrypointVLD
+        VAProfileH264ConstrainedBaseline:	VAEntrypointEncSlice
+        VAProfileHEVCMain               :	VAEntrypointVLD
+        VAProfileHEVCMain               :	VAEntrypointEncSlice
+        VAProfileHEVCMain10             :	VAEntrypointVLD
+        VAProfileHEVCMain10             :	VAEntrypointEncSlice
+        VAProfileVP9Profile0            :	VAEntrypointVLD
+        VAProfileVP9Profile0            :	VAEntrypointEncSlice
+        VAProfileVP9Profile1            :	VAEntrypointVLD
+        VAProfileVP9Profile1            :	VAEntrypointEncSlice
+        VAProfileVP9Profile2            :	VAEntrypointVLD
+        VAProfileVP9Profile2            :	VAEntrypointEncSlice
+        VAProfileVP9Profile3            :	VAEntrypointVLD
+        VAProfileVP9Profile3            :	VAEntrypointEncSlice
+        VAProfileHEVCMain12             :	VAEntrypointVLD
+        VAProfileHEVCMain422_10         :	VAEntrypointVLD
+        VAProfileHEVCMain422_12         :	VAEntrypointVLD
+        VAProfileHEVCMain444            :	VAEntrypointVLD
+        VAProfileHEVCMain444            :	VAEntrypointEncSlice
+        VAProfileHEVCMain444_10         :	VAEntrypointVLD
+        VAProfileHEVCMain444_10         :	VAEntrypointEncSlice
+        VAProfileHEVCMain444_12         :	VAEntrypointVLD
+        VAProfileHEVCSccMain            :	VAEntrypointVLD
+        VAProfileHEVCSccMain            :	VAEntrypointEncSlice
+        VAProfileHEVCSccMain10          :	VAEntrypointVLD
+        VAProfileHEVCSccMain10          :	VAEntrypointEncSlice
+        VAProfileHEVCSccMain444         :	VAEntrypointVLD
+        VAProfileHEVCSccMain444         :	VAEntrypointEncSlice
+        VAProfileAV1Profile0            :	VAEntrypointVLD
+        VAProfileAV1Profile0            :	VAEntrypointEncSlice
+        VAProfileHEVCSccMain444_10      :	VAEntrypointVLD
+        VAProfileHEVCSccMain444_10      :	VAEntrypointEncSlice
+VA-API on /dev/dri/renderD129:
+VDPAU:
+  Error creating VDPAU device: 1
+
+## Display
+Outputs (X11 or XWayland; the current mode and refresh rate are marked *):
+  eDP-1 connected 3840x2400+0+0 (normal left inverted right x axis y axis) 340mm x 220mm
+     3840x2400    164.97*+
+  HDMI-1 connected primary 4096x2304+3840+0 (normal left inverted right x axis y axis) 600mm x 340mm
+     4096x2304    143.85*+
+Monitors as GNOME sees them (Wayland):
+  '1024x768@100.001'
+  '1024x768@119.989'
+  '1024x768@164.784'
+  '1024x768@59.870'
+  '1024x768@59.920'
+  '1024x768@60.004'
+  '1024x768@70.069'
+  '1024x768@75.029'
+  '1152x864@164.767'
+  '1152x864@59.801'
+  '1152x864@59.959'
+  '1280x1024@60.020'
+GNOME scale:
+  uint32 0
+GNOME text scale:
+  1.0
+Mutter features:
+  ['scale-monitor-framebuffer', 'xwayland-native-scaling']
+
+## Sound
+Sound server:
+  Server Name: PulseAudio (on PipeWire 1.6.2)
+  Server Version: 15.0.0
+  Default Sample Specification: float32le 2ch 48000Hz
+  Default Sink: alsa_output.pci-0000_80_1f.3.analog-stereo
+PipeWire:
+  pipewire
+  Compiled with libpipewire 1.6.2
+  Linked with libpipewire 1.6.2
+Sinks:
+  alsa_output.usb-352f_PD200X_Podcast_Microphone_[id]-00.analog-stereo s24le 2ch 48000Hz
+  alsa_output.pci-0000_80_1f.3.analog-stereo s32le 2ch 48000Hz
+  alsa_output.pci-0000_02_00.1.hdmi-stereo s32le 2ch 48000Hz
+ALSA cards:
+   0 [NVidia         ]: HDA-Intel - HDA NVidia
+                        HDA NVidia at 0x84080000 irq 17
+   1 [Microphone     ]: USB-Audio - PD200X Podcast Microphone
+                        PD200X Podcast Microphone at usb-0000:80:14.0-10.1.3, full speed
+   2 [PCH            ]: HDA-Intel - HDA Intel PCH
+                        HDA Intel PCH at 0x4000210000 irq 197
+
+## Playback libraries
+libmpv package:
+  libmpv2 0.41.0-2ubuntu4
+FFmpeg:
+  ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+VA and Mesa packages:
+  i965-va-driver 2.4.1+dfsg1-2build1
+  intel-media-va-driver 26.1.2+dfsg1-1
+  intel-media-va-driver-non-free
+  libgl1-mesa-dri 26.0.8-1ubuntu0.3
+  libva2 2.23.0-1ubuntu1
+  mesa-va-drivers
+  mesa-vulkan-drivers 26.0.8-1ubuntu0.3
+Java (for the CLI only):
+  openjdk version "21.0.13.1" 2026-11-17
+
+## Reflux
+Package:
+  reflux 0.9.0~beta.3 install ok installed
+  /opt/reflux/bin/Reflux present

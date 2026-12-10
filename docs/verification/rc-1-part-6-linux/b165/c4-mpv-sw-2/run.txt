@@ -1,0 +1,3 @@
+c4-mpv-sw-2 mpv ~/.cache/reflux-part6/media/tone-hevc10-1080p.mkv start 2026-12-10T18:29:27+05:30 cores=0-3 hwdec=no/default
+ 18:29:27 up  1:46,  1 user,  load average: 0.88, 0.87, 0.97
+exit 0 2026-12-10T18:30:29+05:30

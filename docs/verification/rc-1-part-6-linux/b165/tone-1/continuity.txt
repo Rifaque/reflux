@@ -1,0 +1,1 @@
+plays 1, tone 59.9 s, gaps 0 (total 0.0 ms, longest 0.0 ms), discontinuities 0, worst residual 0.001

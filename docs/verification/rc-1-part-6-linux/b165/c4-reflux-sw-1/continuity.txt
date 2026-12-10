@@ -1,0 +1,3 @@
+   64.064 s  pause between plays  1365.3 ms
+  128.896 s  pause between plays  1450.7 ms
+plays 3, tone 191.0 s, gaps 0 (total 0.0 ms, longest 0.0 ms), discontinuities 0, worst residual 0.001

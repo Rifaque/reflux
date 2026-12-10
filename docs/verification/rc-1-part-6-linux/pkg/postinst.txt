@@ -1,0 +1,26 @@
+#!/bin/sh
+# Reflux's postinst (desktop/app/packaging/linux/deb, docs/release/RELEASE.md, "The Ubuntu package"): puts Reflux in the
+# applications menu as reflux.desktop, the name its window's class matches, with its icon at the theme's sizes. Nothing of
+# a user's own is touched.
+set -e
+
+case "$1" in
+    configure)
+        install -D -m 0644 /opt/reflux/lib/share/applications/reflux.desktop /usr/share/applications/reflux.desktop
+        for size in 48 64 128 256 512; do
+            install -D -m 0644 "/opt/reflux/lib/share/icons/hicolor/${size}x${size}/apps/reflux.png" "/usr/share/icons/hicolor/${size}x${size}/apps/reflux.png"
+        done
+        if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications || true; fi
+        if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true; fi
+    ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+
+    *)
+        echo "postinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+exit 0

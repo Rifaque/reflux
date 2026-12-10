@@ -1,0 +1,3 @@
+reflux-2 reflux ~/.cache/reflux-part6/media/tone-hevc10-2160p.mkv start 2026-12-10T17:58:47+05:30 cores=all hwdec=default/default
+ 17:58:47 up  1:15,  1 user,  load average: 0.41, 1.13, 1.62
+exit 0 2026-12-10T18:02:11+05:30

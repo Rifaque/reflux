@@ -4,7 +4,7 @@
 
 **Scope.** B-001 to B-042 and F-001 to F-005 (the owner's original findings), two registered sidebar proposals (F-P1, F-P2), every issue found since (B-043 onward), and an index of the personal issues B2-001 to B2-019, whose detail is [archived](history/beta-3/PERSONAL-BUG-REGISTER.md). Release gates, phase scope, phase order, and exit criteria are **not** here: they are in [BETA-2.md](history/phases/BETA-2-PHASES.md), which links back to this file. What each test run was, in full, is in [VERIFICATION.md](verification/VERIFICATION.md); decisions and their reasons are in [DECISIONS.md](decisions/DECISIONS.md).
 
-**Last updated:** 2026-12-10: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
+**Last updated:** 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
 
 ## Contents
 
@@ -80,6 +80,7 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Resolved operationally or closed | [B-098](#b-098), [B-123](#b-123), [B-124](#b-124) |
 | Carried into [RC 1 Part 5, Phase 1](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md) and dispositioned there (2026-12-10) | [B-160](#b-160) Verified (Linux VM); [B-159](#b-159) (High, mitigated) and [B-161](#b-161) (Medium) Open: not reproduced in the VMs, hardware-specific, the developer deciding the remaining risk |
 | Found in RC 1 Part 5, Phase 1 (2026-12-09 to 2026-12-10) | [B-165](#b-165) (sound in the CachyOS VM), [B-166](#b-166) Verified (Linux VM), [B-167](#b-167) Verified (Linux VM), [B-168](#b-168) Not Started (KDE maximise; predates RC 1) |
+| Dispositioned in [RC 1 Part 6](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md) (2026-12-10) | [B-159](#b-159) Verified (physical, on screen; fixed); [B-168](#b-168) Verified (KWin nested on the physical laptop; fixed); [B-165](#b-165) Not reproduced on physical hardware; [B-161](#b-161) Not reproduced in its exact condition (physical, on screen) |
 | Found in RC 1 Part 5, Phase 2 (2026-12-10) | [B-169](#b-169) Not Started (phone Search with the mini-player open; emulator) |
 | From RC 1 Part 4 | [B-164](#b-164): Not Reproduced beyond the refresh rate's minimum; the DualSense checks blocked (no device), carried as a gap, not passed |
 | Every other entry | Fixed or Verified, as its own entry says; what each still lacks is physical-device evidence for V1.0's criteria 7 and 12 ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)) |
@@ -4220,6 +4221,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-09 | **RC 1 Part 5 planned** ([plan](roadmap/releases/rc-1/part-5/README.md); DECISIONS.md, 2026-12-09). Phase 0 (documentation) only: B-159, B-160 and B-161 carried into Part 5's Phase 1, their statuses unchanged (Open: High, Low, Medium); B-164 stays Not Reproduced; the DualSense checks stay blocked, not passed. No issue opened, closed or changed. Next free ID: **B-165** | Part 5, Phase 0 |
 | 2026-12-10 | **RC 1 Part 5, Phase 1, Linux qualification in VMs** ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)). B-160 → Verified (Linux VM) (fixed: the focus restored after a second launch). New, found in the VMs: B-165 (sound in the CachyOS VM), B-166 (black picture after a paused seek; fixed, Verified (Linux VM)), B-167 (KDE full screen keeping the windowed size; fixed, Verified (Linux VM)), B-168 (KDE: a window-manager resize never reaches the content; Not Started, predates RC 1). B-159 and B-161: not reproduced in the VMs, hardware-specific; Open, for the developer's risk decision. The next free ID is B-169 | RC 1 Part 5, Phase 1 |
 | 2026-12-10 | **RC 1 Part 5, Phase 2** (the store screenshots' captures): new B-169 (Not Started, emulator). The next free ID is B-170 | RC 1 Part 5, Phase 2 |
+| 2026-12-10 | **RC 1 Part 6, Linux qualification and stabilisation** (the physical laptop; [qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)). B-159 → Verified (physical, on screen): reproduced by the developer, then under capture; fixed (two-plane frames drawn as three on Intel). B-168 → Verified (KWin 6.6.7 nested, physical machine, off-screen). B-165 → Not reproduced on physical hardware. B-161 → Not reproduced in its exact condition (physical, on screen). No new issue; the next free ID is still B-170 | RC 1 Part 6 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -4273,7 +4275,77 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Decision (the developer, 2026-12-08):** keep `opengl-pbo=yes`; no software-decoding default for Intel 10-bit HEVC without evidence that it addresses the Jellyfin reproduction; no further investigation in Part 3.
 - **RC 1 Part 5, Phase 1 (2026-12-09; [evidence](verification/rc-1-part-5-linux/b159/)):** in the `Reflux-QA-CachyOS` **VM** (VMSVGA, Mesa's SVGA3D driver; no VA-API device, so every play was software-decoded although Reflux asked for `vaapi-copy`), a 10-bit HEVC film (Sintel re-encoded, HEVC Main 10, 1920 × 818) was paused at a fixed time in each play and Reflux's frame texture and window read back and compared play against play (byte for byte, and against the median frame): **170 plays**, GNOME 51.2 and KDE Plasma 6.8.4, local and streamed through a throwaway Jellyfin server (direct play): **no dash in any**. The frame textures of streamed and local plays are byte-identical, so streaming does not change the decoded picture in this path (software decoding, one paused frame per play). The one defect found is [B-166](#b-166) (the whole picture black after a paused seek, a different symptom; fixed in the working tree, checked in 20 plays on KDE). Limits: one paused frame per play; every play with `opengl-pbo=yes` (the configuration Part 3 already found clean in software decoding); no positive control; the last 20 KDE plays ran with B-166's change to the same renderer. **Disposition: not reproduced in the VM.** The VM cannot reach Intel's hardware decoder on Arrow Lake graphics, which is where the dashes were seen; nothing here shows they are gone there. No rendering change was made for B-159 (no reproduction).
 - **RC 1 Part 5 closed (2026-12-10):** carried to RC 1 Part 6 (Linux qualification and stabilisation) with its status unchanged ([handover](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)); whether it blocks RC 1 is decided after Part 6.
-- **Status:** Open (High). **RC 1 Part 5, Phase 1 (2026-12-09): not reproduced in the VM; hardware-specific, not testable there** (above); unchanged otherwise, and not fixed. **Before Phase 1:** Open (High), mitigated (`641935e`), not fixed; a **known issue and release risk carried out of Part 3** (closed administratively 2026-12-08; no further Linux work under Part 3) ([RC1-PART-3-RESULTS.md, section 13](roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#13-second-session-the-bounded-closeout-2026-12-08)). What would settle it: a reproduction without the Jellyfin server (or the live gate's credentials given for one run), then the driver's part established or ruled out. **Carried into [RC 1 Part 5, Phase 1](roadmap/releases/rc-1/part-5/PHASE-1-LINUX.md)** (planned 2026-12-09, not started): investigation in the Ubuntu 26.04 and CachyOS VMs, including plays streamed from a throwaway Jellyfin; a VirtualBox guest is not expected to have Intel hardware decoding, so a clean VM result is "not reproduced in the VM", never Verified (DECISIONS.md, 2026-12-09). Status unchanged.
+- **RC 1 Part 6 (2026-12-10; [results](roadmap/releases/rc-1/part-6/PART-6-RESULTS.md#b-159-dashes-with-intel-hardware-decoding-physical-off-screen), [evidence](verification/rc-1-part-6-linux/b159/)): not reproduced off-screen on the physical Intel GPU; not fixed.**
+  - **Setting:** the developer's laptop, in a nested GNOME (`gnome-shell --headless`) rendering on the Arrow Lake GPU (Mesa 26.0.8 iris, iHD 26.1.2), so the harness's windows stayed off the developer's screens. The same 10-bit HEVC film as Part 3, local and streamed from a throwaway Jellyfin 12.4 on 127.0.0.1.
+  - **Decoding read back in every play:** `vaapi-copy` with `p010`, or software decoding with `yuv420p10`; and `opengl-pbo` as set.
+  - **The pixel buffer:** switched by a new diagnostic variable, `REFLUX_RENDER_PBO`, which changes nothing unless it is set.
+  - **The batches, one variable apart:**
+    - local and streamed, with the buffer on and off;
+    - software decoding;
+    - paused at 600 s;
+    - playing for 20 s with the pointer moving over the picture, so the controls come and go over it.
+  - **Result: 160 plays, 0 dashed.** That includes 70 plays with the buffer off, the condition that gave about 13 dashed plays in 44 on screen in Part 3.
+    - Streamed and local frames at the same time are identical byte for byte.
+    - The highest scores (201 to 415) are the film's own halftone logo, checked by eye.
+  - **Reading:**
+    - The dashes need something an off-screen session does not have: the developer's real session (Wayland at scale 2, the window on the HDMI screen driven by NVIDIA while Intel renders), their server across the network, or their pattern of use.
+    - Together with Part 3's 54 automated plays, **no automated play has ever been dashed**. Every dashed play was the developer's own, on screen, streamed from their server.
+  - **On-screen batches:** none ran while the owner was away; superseded by the incident below.
+- **RC 1 Part 6, the developer's physical test and the fix (2026-12-10; [evidence](verification/rc-1-part-6-linux/b159-incident/)).**
+  - **Reproduced by the developer, physically.**
+    - **The build:** the Part 6 build (`692cb9f` with Part 6's changes, `.deb` `337fd73c…`), installed apart from their own Reflux, with a test profile signed in to their Jellyfin server.
+    - **What happened:** on the third playback of the process, an episode of a series, it showed the dashes and coloured specks all over the picture (their screenshot, kept on the laptop with the other frames: they show the developer's own media, so they are not committed; [what was kept](verification/rc-1-part-6-linux/b159-incident/README.md#images)).
+    - **What it was playing:** H.264 8-bit, 1280 × 544, streamed by direct play, decoded with `vaapi-copy` to **NV12**, `opengl-pbo=yes`. Not HEVC 10-bit, so B-159 was never specific to 10-bit HEVC.
+    - **How it behaved:** the dashes stayed while paused, through new frames (playback from 115 s to 126 s) and through a resize. Their positions in video coordinates matched across two different frames (overlap 0.25, against 0.02 for a shifted control): a surface kept for the whole playback, not the decoded pictures.
+  - **Reproduced under automation, on the developer's own screen.** The owner authorised visible testing: `IntegratedFrameCaptureTest` on their real session (`:0`, GNOME on Wayland, the window on the NVIDIA-driven HDMI screen, Intel drawing).
+    - **The method:** 10 playbacks per row, each after two warm-up plays, paused at the same frame. Every frame read back from the frame texture and compared pixel by pixel with a verified clean frame (`classify.py`: more than 500 pixels off by more than 8 is corrupted; clean frames differ by at most 1).
+    - **The result:** the dashes came back with nothing changed, the first automated reproduction ever. The 160 off-screen plays, in a nested GNOME on the same GPU and driver, had none. What in the real session matters is not established.
+
+    | Run | Decoding | Planes drawn | Corrupted |
+    | --- | --- | --- | --- |
+    | V1, V6 | `vaapi-copy` (P010) | two | 6 of 10, 6 of 10 |
+    | V5 | the same, `opengl-pbo=no` | two | 5 of 10 |
+    | V2 | the same, `INTEL_DEBUG=noccs` | two | 8 of 10, smaller (about 29,000 pixels, the same in each) |
+    | V3 | the same, `INTEL_DEBUG=nofc` | two | 6 of 10 |
+    | V4, V7 | software (`yuv420p10`; V7 without direct rendering) | three | 0 of 10, 0 of 10 |
+    | V8, V11 | `vaapi-copy`, then `vf=format=yuv420p10` | three | 0 of 10, 0 of 10 |
+    | V9 | software, then converted to P010 | two | 3 of 10 |
+    | V10 | software, then converted to NV12 | two | 7 of 10 |
+    | H1 | `vaapi-copy`, H.264 (NV12) | two | 5 of 10 |
+
+  - **Where it is not:**
+    - **Decoding and copy-back:** in V6, libmpv saved each paused frame as decoded and copied back, without OpenGL (`screenshot-to-file … video`). All ten were identical byte for byte (`decoded-sha256.txt`), the six whose drawn frame was corrupted among them.
+    - **The pixel buffer:** V5 made no difference.
+    - **Mesa's compression:** `noccs` only made the damage smaller and not rarer.
+    - **Fast clears:** `nofc` changed nothing.
+  - **Cause, as far as it is established:** in the integrated renderer (libmpv's OpenGL renderer in Skiko's GLX context) on Intel Arrow Lake with Mesa 26.0.8, a frame in a **two-plane layout** (NV12 or P010: luma, then one plane holding both chroma samples) is sometimes drawn from corrupted textures. When it happens, it lasts the whole playback and stays in fixed places. It happens whoever produced the frame (V9, V10). The same frames in three planes are never corrupted.
+    - `vaapi-copy` always delivers two-plane frames, which is why it looked like a fault of hardware decoding.
+    - Which part of the driver goes wrong is not established. The research found no matching upstream report ([notes](verification/rc-1-part-6-linux/b159-incident/RESEARCH.md)).
+    - Why Part 3's pixel buffer seemed to help: Part 3's comparisons were small and on different days. On screen today it made no difference.
+  - **The fix:** on Intel's OpenGL, the integrated renderer gives libmpv the filter `lavfi=[noformat=…]`.
+    - **What it does:** it converts only two-plane frames, each to its three-plane equivalent at the same depth (NV12 to `yuv420p`, P010 to `yuv420p10`), and passes every other format untouched.
+    - **What doesn't change:** hardware decoding stays on. NVIDIA (frames through CUDA, uncopied), Windows and the native-window fallback are unchanged. `REFLUX_RENDER_PLANAR=no` turns it off for comparisons.
+    - **The first form failed, and was found failing by the test:** it named only the two-plane layouts. For 10-bit frames FFmpeg then chose the big-endian `yuv420p10be`, which libmpv converted back to P010: 10 of 20 corrupted (F1). The filter now also names the big-endian formats.
+    - **The code:** `DesktopPlatform.planarFilter`.
+    - **Regression tests:** `LinuxGlVideoTest.onIntelTwoPlaneFramesAreMadeThreePlaneBeforeTheyAreDrawn` and `thePlanarFilterLeavesOnlyFormatsTheRendererDraws`.
+  - **Verified physically, on the developer's screen, with hardware decoding read back as `vaapi-copy` in every play** (Reflux on the real session `:0`, its window on the HDMI screen; every drawn frame read back from the window and compared byte for byte with the same frame decoded in software; [runs](verification/rc-1-part-6-linux/b159-incident/README.md)):
+
+    | Run | Media, source | Filter | Corrupted |
+    | --- | --- | --- | --- |
+    | **P5** | **The episode (H.264, NV12), streamed from the developer's Jellyfin, after an H.264 film and a 10-bit HEVC film, as the developer played them** | off | **10 of 10** (the developer's dashes; about a million pixels each) |
+    | **P6** | the same | **on** | **0 of 10**, every frame identical to software decoding |
+    | P1, P2 | The episode, streamed, without the plays before it | off, on | 0 of 10, 0 of 10 (without that history it did not reproduce) |
+    | P4 | The 10-bit HEVC film, streamed | on | 0 of 10 |
+    | F2 | Part 3's 10-bit HEVC film, local, after two other films | on | 0 of 20 (the first form: 10 of 20) |
+    | S1 | 10-bit HEVC 2160p, synthetic, local | on | 0 of 10 |
+    | H2 | H.264 1080p, local | on | 0 of 10 (off: 5 of 10) |
+    | E1, E2 | The episode and the 10-bit HEVC film, streamed, **10 minutes playing, full screen on the 4096 × 2304 HDMI screen** | on | none of the 20 window reads corrupted (each looked at; high scores were the films' own fences, wire and spray) |
+
+    - **Each play:** opened from its card, sought to its position and paused, or held playing; the plays before it were played for 6 s each and closed, as the developer went from film to film.
+    - **Drawn format:** `yuv420p` (8-bit) and `yuv420p10` (10-bit), read back from libmpv; decoding `vaapi-copy` in every play.
+    - **Cost, measured on screen** (60 s of playing, `REFLUX_PLAYBACK_TIMING`): 2160p60 H.264, four pairs: 78.6 to 83.2 processor-seconds with the filter, 58.1 to 60.9 without (about a third of one core more); 2160p 10-bit HEVC, one pair: 82.5 and 65.0. The decoder dropped nothing in any play. Frames dropped at output in 60 s: with the filter 714, 5, 1 and 4; without, 2, 0, 1 and 1. The 714 were all in the first 20 s of the first play (the sound 0.5 s ahead at 10 s, then in step), not repeated in the three plays after; what caused them is not established. Decoding alone, without drawing (`mpv --vo=null --untimed`, 900 frames of 2160p60): 15.6 s without the filter and 15.6 s with it, so the conversion is not what limits the rate.
+    - **Not done:** the developer's own look at the fixed build. The verification above used the developer's screen, GPU, server, films and order of play, and read every frame, so it does not depend on one.
+- **Status:** **Verified fixed (physical: Intel Arrow Lake, Ubuntu 26.04, on the developer's screen), RC 1 Part 6, 2026-12-10.** Reproduced on screen (the developer, then the harness: 10 of 10 with the fix off), cause narrowed to two-plane frames drawn on Intel's OpenGL, fixed in `DesktopPlatform.planarFilter`, regression tests, and 0 corrupted in 70 on-screen plays and two 10-minute holds with it ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)). Which part of Intel's driver corrupts two-plane frames is not established; the fix avoids them. Not verified: other Intel generations, and Intel driving an external screen through its own output. **Earlier in Part 6 (2026-12-10, superseded the same day):** not reproduced off-screen (160 plays); the Linux release blocker in Part 6's first verdict. Before Part 6: Open (High). **RC 1 Part 5, Phase 1 (2026-12-09): not reproduced in the VM; hardware-specific, not testable there** (above); unchanged otherwise, and not fixed. **Before Phase 1:** Open (High), mitigated (`641935e`), not fixed; a **known issue and release risk carried out of Part 3** (closed administratively 2026-12-08; no further Linux work under Part 3) ([RC1-PART-3-RESULTS.md, section 13](roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#13-second-session-the-bounded-closeout-2026-12-08)). What would settle it: a reproduction without the Jellyfin server (or the live gate's credentials given for one run), then the driver's part established or ruled out. **Carried into [RC 1 Part 5, Phase 1](roadmap/releases/rc-1/part-5/PHASE-1-LINUX.md)** (planned 2026-12-09, not started): investigation in the Ubuntu 26.04 and CachyOS VMs, including plays streamed from a throwaway Jellyfin; a VirtualBox guest is not expected to have Intel hardware decoding, so a clean VM result is "not reproduced in the VM", never Verified (DECISIONS.md, 2026-12-09). Status unchanged.
 
 <a id="b-160"></a>
 ### B-160: Linux: two desktop window tests fail on a real GNOME Wayland session
@@ -4300,6 +4372,18 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Windows regression (2026-12-10, the development machine, **physical**):** the full `./gradlew check` on the working tree with every Phase 1 change (B-160, B-166, B-167): BUILD SUCCESSFUL, 2,009 tests, 0 failed, 48 skipped.
 - **Full window suites with the fix (2026-12-10, CachyOS VM; [evidence](verification/rc-1-part-5-linux/matrix/)):** GNOME at 1920 × 1200, 171 tests, 1 failed (`FirstRunTest`, below), `ChooserKeysWindowTest` passed; KDE at 1920 × 1200, 175 tests, 0 failed. At 1280 × 800 on GNOME, `ChooserKeysWindowTest` failed inside the full suite and in three runs after it: `PlayerChromeResizeTest`, earlier in the suite, had raised GNOME's Remote Desktop prompt (refused, as always; it stays open and holds the keyboard). With the prompt dismissed (by restarting `xdg-desktop-portal-gnome`, which grants nothing) it passed 3 of 3; the three runs with the prompt open are kept as `INVALID-remote-desktop-prompt-open-*`. The prompt is the test limitation recorded above, now also seen to spill into the tests after it. `FirstRunTest` fails on GNOME only: the test answers the toolkit's folder chooser, and under GNOME Java uses its GTK look, whose chooser does not take the test's programmatic choice; with the Metal look (`-Dswing.systemlaf`) it passes. A test limitation of the harness on GNOME (a person on GNOME gets `zenity`'s or `kdialog`'s dialog; the toolkit chooser is the fallback when neither is installed, and its GTK look was not checked by hand).
 - **Ubuntu GNOME (2026-12-10, `Reflux-QA-Ubuntu-26.04`, **VM**):** `ChooserKeysWindowTest` 3 of 3 at 1920 × 1200 with the fix; the person's check with the packaged `1.0.0-rc.1` qualification `.deb` (Search, "abc", minimised, Reflux launched again, "xyz"): the field read "abcxyz", with another window (Ubuntu's crash-report dialog) in front while Reflux was minimised; the full window suite 175 tests, 1 failed (`FirstRunTest`, the GTK look, a test limitation), 18 skipped ([evidence](verification/rc-1-part-5-linux/ubuntu/)).
+- **RC 1 Part 6 (2026-12-10; [earlier runs](verification/rc-1-part-6-linux/stage3/EARLIER-RUNS.md)):** the full window suite on the physical laptop, in a nested GNOME 50 and a nested KWin 6.6.7 (off-screen).
+  - **GNOME:** 181 tests, 1 failed: `FirstRunTest`, Part 5's limitation under GTK's chooser.
+  - **Its cause:**
+    - Java's GTK look drops a folder given in code to a folder-only chooser (`setSelectedFile` leaves the selection empty, and approving returns nothing).
+    - A person types or picks the folder into the name field and presses Open, which the look accepts: checked with a plain chooser, typed path returned.
+    - Opening a folder and pressing Open with an empty name field does nothing, as in GTK's own chooser.
+    - So it was the harness, not the product. Reflux's own path on GNOME is `zenity`; this chooser is the last fallback.
+  - **The fix:** `NativeDialogs` now answers it as a person does. `FirstRunTest` and `ChooserKeysWindowTest` passed on GNOME, and the KWin suite (with them) 180 tests, 0 failed.
+  - **`PlayerChromeResizeTest`:**
+    - its real pointer (XTest) blocks under KWin's Xwayland, as GNOME's remote-interaction prompt did in Part 5;
+    - the test is unchanged, and it was excluded only from the KWin run;
+    - recorded as a test limitation.
 - **Status:** Verified (Linux VM), RC 1 Part 5 Phase 1 (2026-12-10): reproduced in the CachyOS VM's GNOME session, fixed, and the fix passed there, on KDE Plasma and on Ubuntu GNOME, in the test and in a person's steps on all three, and in all three desktops' full window suites; Windows' full `./gradlew check` passed with it. `PlayerChromeResizeTest`'s GNOME prompt remains a test limitation (above), for the developer · **Last updated:** 2026-12-10
 
 <a id="b-161"></a>
@@ -4321,7 +4405,21 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Interpretation:** turning the buffer off did not remove the drops; moving to the panel did. A **display-specific correlation**: full screen on the HDMI screen, which the NVIDIA GPU drives while Intel renders (frames cross GPUs), at 4096 × 2304 and 143.85 Hz. **Not a likely `opengl-pbo` regression.** Two runs show a correlation, not a cause: the cross-GPU path, the resolution and the refresh rate were not separated.
 - **RC 1 Part 5, Phase 1 (2026-12-10; [evidence](verification/rc-1-part-5-linux/b161/)):** in `Reflux-QA-CachyOS` (**VM**, GNOME 51.2), one 10-minute full-screen run at 1280 × 800 (60 Hz) counts: 1 frame dropped after the first minute, no decoder drops, A/V within 0.1 ms, no stall or clock catch-up over the run (the host's CPU 26 %, above the protocol's 20 %). The other eleven runs of the planned twelve (windowed and full screen, 1280 × 800 and 4096 × 2160, the VM's closest mode to 4096 × 2304) did not run or did not finish: the guest stalled, and VirtualBox runs here through Hyper-V, under which the guests' clocks fall a minute behind every few minutes even with one VM on a quiet host ([env](verification/rc-1-part-5-linux/env/)), so a frame-pacing comparison in these VMs is not a qualification. **Disposition: hardware-specific, not testable** (the NVIDIA-driven 4K HDMI screen at 143.85 Hz); the VM comparison is blocked by the environment. Nothing shows B-161 gone.
 - **RC 1 Part 5 closed (2026-12-10):** carried to RC 1 Part 6 (Linux qualification and stabilisation) with its status unchanged ([handover](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)); whether it blocks RC 1 is decided after Part 6.
-- **Status:** Open (Medium), cause not established; carried out of Part 3 and through RC 1 Part 5 Phase 1 with the disposition above; a known issue for RC 1 unless the developer decides otherwise · **Last updated:** 2026-12-10
+- **RC 1 Part 6 (2026-12-10; [evidence](verification/rc-1-part-6-linux/b161/)): not reproduced in its exact condition, physical, on screen.**
+  - **The condition:** C2's film (H.264 1080p 23.976, local) played full screen on the HDMI screen (4096 × 2304 at 143.85 Hz, driven by NVIDIA) while Intel draws, `vaapi-copy`, `REFLUX_PLAYBACK_TIMING=1`. Each run lasted 5 minutes, as in Part 3's diagnostic. B-159's fix was off in two runs and on in two, alternating.
+  - **Results:**
+
+    | Run | B-159's fix | Drops in the first minute | After it (4 min) | Longest gap after it | Draws per 10 s |
+    | --- | --- | --- | --- | --- | --- |
+    | 1 | off | 5 | **0** | 83 ms | 239–241 |
+    | 1 | on | 5 | **0** | 84 ms | 239–241 |
+    | 2 | on | 8 | **0** | 83 ms | 239–241 |
+    | 2 | off | 5 | **4** | 83 ms | 234–241 |
+
+  - **Part 3, same span:** 60 and 89.
+  - **Two 10-minute holds with the fix** (B-159's E1 and E2, other films, the same screen): 7 and 0 drops after the first 20 s.
+  - **What changed since Part 3:** the same laptop, screen, kernel, Mesa and libmpv. NVIDIA's libraries are now 595.112 against its 595.99.02 kernel module (Part 3: 595.99.02 throughout; an update waiting for a reboot). GNOME Shell still drives the HDMI screen through NVIDIA's GBM. Whether that difference is why the drops are gone is not established.
+- **Status:** **Not reproduced** (RC 1 Part 6: VERIFIED NON-REPRODUCTION in its exact condition, physical, on screen, 4 runs of 5 minutes and 2 of 10; not fixed, cause not established). Remains Medium if it returns; not a release blocker in Part 6's verdict · **Last updated:** 2026-12-10
 
 <a id="b-162"></a>
 ### B-162: Hosted CI on `rc-1`: Linux jobs lost to a stalled package mirror and to plugin resolution, and every push re-running every test
@@ -4394,7 +4492,21 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 
   Reproduced without host load: Reflux's process causes the dropouts, most on its first play of a session. Cause not established. No physical Linux count exists.
 - **RC 1 Part 5 closed (2026-12-10):** carried to RC 1 Part 6 (Linux qualification and stabilisation) with its status unchanged ([handover](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)); whether it blocks RC 1 is decided after Part 6.
-- **Status:** Open (reproduced in the VM; cause not established; not fixed), for the developer's decision for RC 1 · **Last updated:** 2026-12-10
+- **RC 1 Part 6 (2026-12-10; [results](roadmap/releases/rc-1/part-6/PART-6-RESULTS.md#b-165-sound-breaking-up-physical-off-screen-sound), [evidence](verification/rc-1-part-6-linux/b165/)): not reproduced on the physical laptop.**
+  - **Method:**
+    - **The graph:** a private PipeWire 1.6.2 graph, its only device a null sink (48 kHz, quantum 1024), with the session's real-time scheduling. The developer's speakers and settings were not touched.
+    - **The films:** each has a 997 Hz tone as its sound. The sink was recorded sample by sample and checked by `tools/qa/audio-continuity.py` for gaps (1 ms of silence or more) and discontinuities; the analyser found three 20 ms holes planted in a clean tone.
+    - **The counters:** `pw-top` read every 3 s.
+    - **The order:** the VM's sequence: idle, a tone, `mpv` with Reflux's settings, then Reflux's first, second and third plays in one process.
+  - **Results:**
+    - **Reflux:** 33 plays, on all cores and on 4 (the VM's count), hardware and software decoding, stereo and 5.1 AC-3. One gap of 21.3 ms (one cycle of the graph, the stream's own error count 1) in one play; no device error in any.
+    - **Standalone `mpv`:** on the 5.1 AC-3 film at 4 cores, it had gaps in 2 of its 3 runs: 42.7 ms with 4 device errors, then 490.7 ms with 23.
+    - **The VM's figures:** 118, 7 and 3 errors a minute were not seen.
+  - **Not covered:**
+    - a sound card's own clock and driver (the null sink keeps time by a timer);
+    - listening by a person;
+    - the VM, which could not run.
+- **Status:** **Not reproduced on physical hardware** (RC 1 Part 6: VERIFIED NON-REPRODUCTION on the physical laptop's private sound graph; the VM's own condition ENVIRONMENT UNQUALIFIED). Reflux added no measurable break that `mpv` did not; whether the VM's dropouts were the VM is not established. Not a release blocker in Part 6's verdict · **Last updated:** 2026-12-10
 
 <a id="b-166"></a>
 ### B-166: Linux: after a seek while paused, the integrated picture can stay black
@@ -4420,6 +4532,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Fix:** `Fullscreen.set` on Linux checks the window for a second after entering full screen; when the window is at the screen's size and Java still holds insets, it grows the bounds by exactly those insets (`fullscreenBoundsFor`), so the content Java derives is the whole screen. Where Java reports no insets (GNOME) or the window is not at the screen's size, nothing changes; Windows has its own path, unchanged. `FullscreenBoundsTest` pins the arithmetic (4 tests). **After, KDE in the VM:** `EmbeddedPlaybackTest` and `MiniPlayerWindowTest` passed 3 of 3 runs at 1280 × 800 (all eight steps of the playback test, including resume, Up Next, restart and close-saves, which had never been reached on KDE); KWin's state shows the window full screen at 1280 × 800 and back at its windowed place afterwards ([watch](verification/rc-1-part-5-linux/matrix/b167/b167-patch-xwatch.txt)); the screen and the window's own pixels show the film across the whole width, letterboxed and centred ([screen](verification/rc-1-part-5-linux/matrix/screens/kde-fullscreen-after-b167-patch-screen.png), [window, 1280 × 800](verification/rc-1-part-5-linux/matrix/screens/kde-fullscreen-after-b167-patch-window.png)). The whole KDE window suite at 1920 × 1200 with every Phase 1 fix: 175 tests, 0 failed, 19 skipped.
 - **The other two KDE failures are not this:** `BrowsingWindowTest.aControllerBrowsesTheRealWindow` and `OfflineWindowTest` fail at 1280 × 800 because Reflux sizes its first window to at most 0.9 of the screen (1152 dp wide), which is the tablet layout (a rail, no sidebar to shrink; the episode's download mark below the fold), while the tests assume a desktop-sized window (CI's virtual screen is 1600 × 1000). Both pass at 1920 × 1200, on GNOME and on KDE. A test assumption, not a product defect.
 - **Not established:** why Java keeps its own insets under KWin through XWayland (a JDK matter, not investigated); a physical KDE installation.
+- **RC 1 Part 6 (2026-12-10):** the "not established" above appears to be [B-168](#b-168)'s cause. Java's toolkit takes KWin for a window manager that reparents, so under KWin on Wayland it guesses its insets instead of reading KWin's frame. With B-168's fix it reads them (top 36 from `_NET_FRAME_EXTENTS`, in a nested KWin 6.6.7). This entry's full-screen correction is kept. With both in place, `EmbeddedPlaybackTest`, `MiniPlayerWindowTest` and `FullscreenBoundsTest` passed in the nested KWin. Status unchanged.
 - **Status:** Verified (Linux VM), RC 1 Part 5 Phase 1 (2026-12-10): reproduced and fixed in the CachyOS VM, where it was found (KWin's state read before and after, `EmbeddedPlaybackTest` and `MiniPlayerWindowTest` on KDE, screenshots; the KDE window suite at 1920 × 1200 175 tests, 0 failed). Not tried on a physical KDE installation · **Last updated:** 2026-12-10
 
 <a id="b-168"></a>
@@ -4432,7 +4545,31 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Not from Phase 1:** the released `0.9.0-beta.3` tarball (`7113a04`, from the GitHub release, checksum verified) does the same in the same session ([maximised](verification/rc-1-part-5-linux/matrix/screens/kde-b168-maximised-beta3.png)). KWin names itself (`_NET_WM_NAME` "KWin" on the supporting window) and reports the frame correctly (`_NET_FRAME_EXTENTS` 0, 0, 28, 0).
 - **Likely the same family as B-167:** Java's X11 toolkit keeps its own idea of the frame under KWin through XWayland (insets 25/5/5/5 where KWin's frame is 28 at the top only) and does not take KWin's new geometry. Not established: whether Java receives KWin's configure events at all, which window manager Java's toolkit believes it is under, and whether a physical KDE installation behaves the same. Not investigated further in Phase 1.
 - **RC 1 Part 5 closed (2026-12-10):** carried to RC 1 Part 6 (Linux qualification and stabilisation) with its status unchanged ([handover](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)); whether it blocks RC 1 is decided after Part 6.
-- **Status:** Not Started · **Last updated:** 2026-12-10
+- **RC 1 Part 6 (2026-12-10; [results](roadmap/releases/rc-1/part-6/PART-6-RESULTS.md#b-168-kwins-maximise-never-reached-the-content-physical-off-screen-nested-kwin-667), [evidence](verification/rc-1-part-6-linux/b168/)): cause found and fixed.**
+  - **Reproduction, without the VMs** (not reachable in Part 6):
+    - KWin 6.6.7 from Ubuntu's packages, unpacked into a private folder and run nested (`kwin_wayland --virtual --xwayland`, 1920 × 1200) on the physical laptop.
+    - Reflux maximised there showed the exact symptom.
+    - A plain Java `Frame` with no Reflux code did the same: Java reported the window maximised, and the frame and its content kept the old size.
+  - **Cause:**
+    - Java's X11 toolkit recognises KWin by name (its window-manager id 8) and assumes it puts every window in a frame window of its own (reparents).
+    - Until a window is reparented, `XDecoratedPeer.handleConfigureNotifyEvent` drops every size the window manager gives it; the toolkit's log says "visible but not reparented, skipping".
+    - KWin on Wayland manages XWayland's windows without reparenting, so every KWin resize was dropped.
+    - The same assumption makes Java guess its insets (25/5/5/5) instead of reading KWin's frame (`_NET_FRAME_EXTENTS`), probably the source of [B-167](#b-167)'s strip as well.
+    - GNOME's XWayland window manager reparents, which is why GNOME was unaffected. KWin on X11 also reparents.
+  - **Fix:** `LinuxWindowManager.kt`, `followKWinResizes()`, called from `runReflux` before the first window.
+    - It sets the toolkit's switch for window managers that do not reparent, which `_JAVA_AWT_WM_NONREPARENTING` also sets.
+    - It applies only to a Wayland session with Java's X11 toolkit and KWin as the window manager, when the user has not set the variable. `REFLUX_KWIN_RESIZES=0` leaves the toolkit as it was.
+    - With it, the plain `Frame` followed the maximise (1920 × 1200, content 1920 × 1164, KWin's insets) and the restore.
+  - **Tests:** `KWinResizeTest` (unit: when the switch is set and when not) and `KWinMaximiseWindowTest` (window test, KWin on Wayland only):
+    - three maximise and restore cycles and a resize by the window manager;
+    - each checks the content pane against the window less its insets, not only the frame.
+  - **Results in the nested KWin:**
+    - with the fix, passed;
+    - with `REFLUX_KWIN_RESIZES=0`, failed with this issue's symptom ("window 1360x860, insets 25/5/5/5, content 1350x830, work area 1920x1200");
+    - with the fix again, passed;
+    - in the full window suite on KWin, `EmbeddedPlaybackTest`, `MiniPlayerWindowTest` and `FullscreenBoundsTest` (B-167's correction) also passed.
+  - **Not tested:** KDE Plasma 6.8.4 (the VM's), a physical KDE installation, a scaled KDE desktop, moving between screens under KWin.
+- **Status:** **Verified (KWin 6.6.7, nested on the physical laptop; off-screen)**, RC 1 Part 6 (2026-12-10): reproduced, cause found, fixed and the fix checked with and without it in the environment where it was reproduced. Not a physical KDE installation, and not Part 5's Plasma 6.8.4. Before Part 6: Not Started · **Last updated:** 2026-12-10
 
 <a id="b-169"></a>
 ### B-169: Android phone: typing in Search while the mini-player is open shows the video as a strip and no results

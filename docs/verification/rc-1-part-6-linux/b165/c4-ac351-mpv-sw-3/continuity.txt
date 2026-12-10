@@ -1,0 +1,4 @@
+    2.155 s  gap  490.7 ms
+    2.155 s  break  residual 0.35
+    2.645 s  break  residual 0.35
+plays 1, tone 60.5 s, gaps 1 (total 490.7 ms, longest 490.7 ms), discontinuities 2, worst residual 0.345

@@ -9,7 +9,9 @@ import java.awt.Component
 import java.awt.Container
 import java.awt.Window
 import java.nio.file.Path
+import javax.swing.JButton
 import javax.swing.JFileChooser
+import javax.swing.JTextField
 import javax.swing.SwingUtilities
 
 /**
@@ -54,7 +56,20 @@ internal object NativeDialogs {
             chooser.cancelSelection()
         } else {
             chooser.selectedFile = folder.toFile()
-            chooser.approveSelection()
+            if (chooser.selectedFile == null) {
+                // Java's GTK look (the system look on GNOME) drops a folder given in code to a folder-only chooser, and
+                // approving then returns nothing (RC 1 Part 6; Part 5's FirstRunTest failure). A person types or picks the
+                // folder into the name field and presses Open, which the look does accept: so does this.
+                val parts = generateSequence(listOf<Component>(chooser)) { level -> level.flatMap { (it as? Container)?.components?.toList().orEmpty() }.ifEmpty { null } }.flatten()
+                val name = parts.filterIsInstance<JTextField>().firstOrNull { it.isShowing && it.isEditable }
+                val open = chooser.ui.getApproveButtonText(chooser)
+                val button = parts.filterIsInstance<JButton>().firstOrNull { it.isShowing && it.text == open }
+                if (name == null || button == null) return@onUiThread true
+                name.text = folder.toAbsolutePath().toString()
+                button.doClick()
+            } else {
+                chooser.approveSelection()
+            }
         }
         true
     }

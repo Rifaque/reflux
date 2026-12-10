@@ -1,0 +1,3 @@
+c4-ac351-reflux-sw-1 reflux ~/.cache/reflux-part6/media/tone-hevc10-1080p-ac3-51.mkv start 2026-12-10T22:39:30+05:30 cores=0-3 hwdec=default/no
+ 22:39:30 up  2:42,  1 user,  load average: 1.50, 1.28, 1.24
+exit 0 2026-12-10T22:42:53+05:30

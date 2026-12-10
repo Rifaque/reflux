@@ -179,13 +179,19 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         if (LINUX && gl?.available == true && System.getenv("REFLUX_NATIVE_VIDEO_WINDOW") == null) {
             val info = window?.let(SkikoGl::renderInfo)
             val hwdec = System.getenv("REFLUX_RENDER_HWDEC") ?: renderedHwdec(info)
-            val player = withContext(Dispatchers.IO) { environment.createPlayer(RENDERED_OPTIONS + ("hwdec" to hwdec) + listOfNotNull(drawingNode(info)?.let { "vaapi-device" to it })) }
+            val options = RENDERED_OPTIONS + ("hwdec" to hwdec) + listOfNotNull(drawingNode(info)?.let { "vaapi-device" to it }) +
+                listOfNotNull(planarFilter(info, System.getenv("REFLUX_RENDER_PLANAR"))?.let { "vf" to it }) +
+                // A diagnostic, like REFLUX_RENDER_HWDEC: B-159's comparisons with libmpv's pixel buffer off (RC 1 Part 6).
+                listOfNotNull(System.getenv("REFLUX_RENDER_PBO")?.takeIf { it == "yes" || it == "no" }?.let { "opengl-pbo" to it }) +
+                // Also a diagnostic (B-159's incident): further libmpv options, `name=value` separated by `;`.
+                System.getenv("REFLUX_RENDER_MPV").orEmpty().split(';').filter { '=' in it }.map { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+            val player = withContext(Dispatchers.IO) { environment.createPlayer(options) }
             val engine = player as? dev.reflux.playback.mpv.MpvPlayer
             // The picture's canvas is composed while glPlaying, and the render context is made in its first draw, before the
             // engine is given anything to play (LinuxGlVideo.attach).
             if (engine != null) glPlaying = true
             if (engine != null && gl.attach(engine)) {
-                environment.diagnostics.record("Video renderer: ${LinuxGlVideo.RENDERER} (libmpv render API into Skiko ${SkikoGl.version}'s OpenGL context, vo=libmpv, hwdec=$hwdec)")
+                environment.diagnostics.record("Video renderer: ${LinuxGlVideo.RENDERER} (libmpv render API into Skiko ${SkikoGl.version}'s OpenGL context, vo=libmpv, hwdec=$hwdec" + (options["vf"]?.let { ", vf=$it" } ?: "") + ")")
                 timeKept(engine, gl)
                 keptAwake(engine)
                 return engine
@@ -338,8 +344,51 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
          * were in libmpv's texture for the picture; with Mesa's lossless compression off (`INTEL_DEBUG=noccs`) or through a
          * buffer they did not appear (0 of 30 plays, against 13 of 44 without, on the physical laptop, 2026-12-08). The cause in
          * the driver is not established. A libmpv without the option ignores it and plays as before.
+         *
+         * RC 1 Part 6 measured it on the laptop's own screen and found the buffer made no clear difference (6 of 10 playbacks
+         * dashed with it, 5 of 10 without): what brings the dashes is two-plane frames, which [planarFilter] keeps from the
+         * picture. The buffer stays, as it was released.
          */
         val RENDERED_OPTIONS: Map<String, String> = EMBEDDED_OPTIONS + mapOf("vo" to "libmpv", "opengl-pbo" to "yes")
+
+        /**
+         * The filter that keeps two-plane frames from the integrated picture on Intel's OpenGL (B-159), or null where it is not
+         * needed: the drawing GPU not Intel ([info], Skiko's render info), or turned off for comparisons (`REFLUX_RENDER_PLANAR=no`).
+         *
+         * Frames in a two-plane layout (NV12, P010: the luma plane, then one plane with both chroma samples side by side), drawn
+         * by libmpv into Skiko's GLX context on Intel Arrow Lake (Mesa 26.0.8, the physical laptop's own session), came out with
+         * black dashes and coloured specks in fixed places for a whole playback in about half of the playbacks, while the same
+         * frames in three planes never did. Measured on screen, 10 playbacks of one paused frame each (RC 1 Part 6, 2026-12-10):
+         * `vaapi-copy` as decoded (P010) 23 of 40 corrupted; the same converted to three planes 0 of 20; software decoding (three
+         * planes) 0 of 20, and software decoding converted *into* P010 or NV12 3 of 10 and 7 of 10. The decoded frames themselves
+         * were right in every playback (mpv's own copy of each, made without OpenGL, identical across all ten). `vaapi-copy`
+         * always gives two-plane frames, which is why it looked like a fault of hardware decoding; the pixel buffer (`opengl-pbo`)
+         * and Mesa's compression off (`INTEL_DEBUG=noccs`) only made it rarer or smaller. Which part of the driver goes wrong
+         * is not established.
+         *
+         * FFmpeg's `noformat` converts only the formats named and passes every other format through untouched; a frame in one of
+         * them goes to the nearest format not named, which for each two-plane layout is its three-plane equivalent at the same
+         * depth (NV12 to `yuv420p`, P010 to `yuv420p10`). The big-endian three-plane formats are named too: left to choose,
+         * FFmpeg took `yuv420p10be`, which libmpv's OpenGL cannot draw, and libmpv then converted it back to P010, so a list of
+         * the two-plane layouts alone changed nothing (measured: 10 of 20 playbacks still dashed). Hardware decoding stays on.
+         * The names are all ones FFmpeg 4.4 already knows. Not on NVIDIA, whose frames reach the picture through CUDA uncopied.
+         */
+        internal fun planarFilter(info: String?, setting: String? = null): String? =
+            if (setting == "no" || !drawnByIntel(info)) null else PLANAR_FILTER
+
+        /** Whether Skiko's render info ([info]) names Intel's GPU: by its vendor, or by its model where Mesa names itself. */
+        internal fun drawnByIntel(info: String?): Boolean {
+            val vendor = info?.lineSequence()?.firstOrNull { it.startsWith("Vendor:") }?.lowercase() ?: return false
+            return "intel" in vendor || ("mesa" in vendor && info.contains("Intel", ignoreCase = true))
+        }
+
+        /** The two-plane layouts (both byte orders), and the big-endian three-plane formats FFmpeg would otherwise pick. */
+        val PLANAR_AVOIDED = listOf(
+            "nv12", "nv21", "p010le", "p010be", "p016le", "p016be", "nv16", "nv20le", "nv20be", "nv24", "nv42",
+            "yuv420p10be", "yuv420p12be", "yuv420p16be", "yuv422p10be", "yuv444p10be",
+        )
+
+        val PLANAR_FILTER = "lavfi=[noformat=pix_fmts=${PLANAR_AVOIDED.joinToString("|")}]"
 
         /**
          * The decoding asked for with the integrated picture, by the OpenGL Skiko draws with ([info], its render info). Skiko

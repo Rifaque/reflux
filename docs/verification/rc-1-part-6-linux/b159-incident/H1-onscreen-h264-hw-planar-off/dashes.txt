@@ -1,0 +1,10 @@
+session-01.ppm 14460
+session-02.ppm 15
+session-03.ppm 14436
+session-04.ppm 15
+session-05.ppm 15
+session-06.ppm 20
+session-07.ppm 15
+session-08.ppm 15
+session-09.ppm 8209
+session-10.ppm 14070

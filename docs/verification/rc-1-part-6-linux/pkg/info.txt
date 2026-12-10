@@ -1,0 +1,20 @@
+ new Debian package, version 2.0.
+ size 85439980 bytes: control archive=1468 bytes.
+     721 bytes,    13 lines      control
+    1084 bytes,    26 lines   *  postinst             #!/bin/sh
+     449 bytes,    16 lines   *  postrm               #!/bin/sh
+     308 bytes,    15 lines   *  preinst              #!/bin/sh
+     897 bytes,    25 lines   *  prerm                #!/bin/sh
+ Package: reflux
+ Version: 1.0.0~rc.1
+ Section: video
+ Maintainer: RSX Develops <support@rsxdevelops.dev>
+ Priority: optional
+ Architecture: amd64
+ Depends: libasound2t64, libbrotli1, libbz2-1.0, libc6, libexpat1, libfontconfig1, libfreetype6, libgcc-s1, libgl1, libglvnd0, libglx0, libpng16-16t64, libstdc++6, libx11-6, libxau6, libxcb1, libxdmcp6, libxext6, libxi6, libxrender1, libxtst6, xdg-utils, zlib1g , libmpv2
+ Installed-Size: 178445
+ Homepage: https://reflux.rsxdevelops.dev
+ Description: Media player for your own films and shows
+  Reflux finds the films and shows in your folders and on your servers,
+  identifies them, and plays them with mpv. Built for a mouse, a keyboard,
+  a controller and a television remote alike.

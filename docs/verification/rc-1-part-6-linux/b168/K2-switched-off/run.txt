@@ -1,0 +1,1 @@
+exit 1 REFLUX_KWIN_RESIZES=0

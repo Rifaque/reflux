@@ -1,0 +1,30 @@
+@ 1796904774.808445419
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+C   30      0      0    ---     ---   ---   ---     0                  reflux-qa-sink
+C   31      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+C   32      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+C   48      0      0    ---     ---   ---   ---     0                  pw-record
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+R   30   1024  48000   4.7us  39.1us  0.00  0.00    0     F32P 2 48000 reflux-qa-sink
+R   48      0  48000   0.0us   0.0us  0.00  0.00    0    F32LE 2 48000  = pw-record
+I   31      0      0   0.0us   0.0us  ???   ???     0                  Dummy-Driver
+S   32      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+@ 1796904777.824252339
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+C   30      0      0    ---     ---   ---   ---     0                  reflux-qa-sink
+C   31      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+C   32      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+C   48      0      0    ---     ---   ---   ---     0                  pw-record
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+R   30   1024  48000   6.4us   9.9us  0.00  0.00    0     F32P 2 48000 reflux-qa-sink
+R   48      0  48000 135.7us  26.7us  0.01  0.00    0    F32LE 2 48000  = pw-record
+I   31      0      0   0.0us   0.0us  ???   ???     0                  Dummy-Driver
+S   32      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+@ 1796904780.854093406
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+C   30      0      0    ---     ---   ---   ---     0                  reflux-qa-sink
+C   31      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+C   32      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+C   48      0      0    ---     ---   ---   ---     0                  pw-record
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME
+R   30   1024  48000   7.2us  11.6us  0.00  0.00    0     F32P 2 48000 reflux-qa-sink

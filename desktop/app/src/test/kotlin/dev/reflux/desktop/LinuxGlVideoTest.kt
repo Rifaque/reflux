@@ -42,6 +42,37 @@ class LinuxGlVideoTest {
         assertEquals("auto-safe", DesktopPlatform.renderedHwdec("Vendor: NVIDIA Corporation\nModel: NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2"))
     }
 
+    /**
+     * B-159: on Intel's OpenGL the integrated picture is never given two-plane frames (NV12, P010, ...), which it drew with
+     * dashes; every other GPU, and a comparison run with the setting off, keeps libmpv's frames as decoded.
+     */
+    @Test
+    fun onIntelTwoPlaneFramesAreMadeThreePlaneBeforeTheyAreDrawn() {
+        val intel = "GraphicsApi: OPENGL\nOS: linux x64\nVendor: Intel\nModel: Mesa Intel(R) Graphics (ARL)"
+        assertEquals(DesktopPlatform.PLANAR_FILTER, DesktopPlatform.planarFilter(intel))
+        assertEquals(DesktopPlatform.PLANAR_FILTER, DesktopPlatform.planarFilter("Vendor: Mesa\nModel: Mesa Intel(R) UHD Graphics 620 (KBL GT2)"))
+        assertNull(DesktopPlatform.planarFilter(intel, setting = "no"), "turned off for comparisons")
+        assertNull(DesktopPlatform.planarFilter("Vendor: NVIDIA Corporation\nModel: NVIDIA GeForce RTX 5060 Laptop GPU/PCIe/SSE2"))
+        assertNull(DesktopPlatform.planarFilter("Vendor: AMD\nModel: AMD Radeon Graphics (radeonsi)"))
+        assertNull(DesktopPlatform.planarFilter("Vendor: Mesa\nModel: llvmpipe (LLVM 20.1.2, 256 bits)"))
+        assertNull(DesktopPlatform.planarFilter(null), "unknown: as decoded")
+    }
+
+    /**
+     * The filter keeps libmpv from the two-plane layouts, and from the big-endian three-plane formats FFmpeg would convert them
+     * to (which libmpv turned back into P010: the first form of this fix changed nothing). Every little-endian three-plane
+     * format, the ones that are drawn, stays allowed, and every other format passes untouched.
+     */
+    @Test
+    fun thePlanarFilterLeavesOnlyFormatsTheRendererDraws() {
+        val named = DesktopPlatform.PLANAR_FILTER.substringAfter("pix_fmts=").removeSuffix("]").split('|')
+        assertEquals(DesktopPlatform.PLANAR_AVOIDED, named)
+        assertTrue(DesktopPlatform.PLANAR_FILTER.startsWith("lavfi=[noformat="), "noformat: every other format passes untouched")
+        assertTrue(listOf("nv12", "nv21", "p010le", "p016le", "nv16", "nv24").all { it in named }, "the two-plane layouts")
+        assertTrue(listOf("yuv420p10be", "p010be").all { it in named }, "what FFmpeg would choose otherwise")
+        assertTrue(named.none { it in listOf("yuv420p", "yuv420p10le", "yuv420p12le", "yuv420p16le", "yuv422p", "yuv444p", "yuv444p10le") })
+    }
+
     /** B-104: decoding on the GPU that draws, whichever render node it has. */
     @Test
     fun decodingIsOnTheNodeOfTheGpuThatDraws() {

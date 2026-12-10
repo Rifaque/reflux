@@ -4,6 +4,7 @@ import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionRequest
 import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.desktop.engine.KeychainSeal
+import dev.reflux.desktop.engine.SecretServiceStore
 import dev.reflux.desktop.engine.SecretStore
 import dev.reflux.library.ConnectResult
 import dev.reflux.playback.mpv.MpvPlayer
@@ -32,6 +33,18 @@ import kotlin.test.assertNotNull
  */
 class IntegratedFrameCaptureTest {
     private val serverTitle: String? = System.getenv("REFLUX_CAPTURE_SERVER_TITLE")?.takeIf { it.isNotBlank() }
+
+    /**
+     * B-159's incident (RC 1 Part 6): a copy of an existing Reflux data folder, `REFLUX_CAPTURE_PROFILE` (a test profile, never a
+     * person's own), and the item `REFLUX_CAPTURE_ITEM` (its media id) played from that profile's own source, so the very
+     * playback seen with dashes is played again. Its sign-in is read from the credential store under the original folder's
+     * name, never written: whatever the copy would keep is kept in memory. The copy is deleted with the run.
+     */
+    private val profile: Path? = System.getenv("REFLUX_CAPTURE_PROFILE")?.takeIf { it.isNotBlank() }?.let(Path::of)
+    private val profileItem: String? = System.getenv("REFLUX_CAPTURE_ITEM")?.takeIf { it.isNotBlank() }
+
+    /** With a profile: items (media ids, `;`-separated) played for a few seconds each before every capture, as a viewer's evening. */
+    private val warmItems = System.getenv("REFLUX_CAPTURE_WARM_ITEMS").orEmpty().split(';').filter { it.isNotBlank() }
     private val film: File? = System.getenv("REFLUX_CAPTURE_FILM")?.let(::File)
     private val out: File? = System.getenv("REFLUX_CAPTURE_OUT")?.let(::File)
     private val sessions = System.getenv("REFLUX_CAPTURE_SESSIONS")?.toIntOrNull() ?: 10
@@ -50,11 +63,11 @@ class IntegratedFrameCaptureTest {
 
     @Test
     fun capture() {
-        assumeTrue("capture not requested", windowTestsRequested && (serverTitle != null || film?.isFile == true) && out != null)
+        assumeTrue("capture not requested", windowTestsRequested && (serverTitle != null || film?.isFile == true || (profile != null && profileItem != null)) && out != null)
         out!!.mkdirs()
         val root = Files.createTempDirectory("reflux-capture")
         root.resolve("Media").createDirectories()
-        val captured = if (serverTitle != null) serverTitle else {
+        val captured = if (serverTitle != null) serverTitle else if (profile != null) "profile item" else {
             val dir = root.resolve("Media").resolve("Capture (2020)").createDirectories()
             Files.createSymbolicLink(dir.resolve("Capture (2020).${film!!.extension}"), film.toPath())
             "Capture, 2020"
@@ -64,31 +77,45 @@ class IntegratedFrameCaptureTest {
             Files.createSymbolicLink(root.resolve("Media").resolve("$title (2020)").createDirectories().resolve("$title (2020).${f.extension}"), f.toPath())
             title
         }
-        val environment = if (serverTitle != null) {
+        val environment = if (profile != null) {
+            val data = root.resolve("data").createDirectories()
+            for (name in listOf("library.db", "library.db-wal", "library.db-shm", "device-id")) {
+                profile.resolve(name).takeIf { Files.exists(it) }?.let { Files.copy(it, data.resolve(name)) }
+            }
+            val original = KeychainSeal(SecretServiceStore(), profile)
+            DesktopEnvironment(data, sealFor = { _, _ -> ReadOnlySeal(original) })
+        } else if (serverTitle != null) {
             DesktopEnvironment(root.resolve("data"), sealFor = { directory, _ -> KeychainSeal(Memory(), directory) })
         } else {
             DesktopEnvironment(root.resolve("data"))
         }
-        environment.addLocalFolder(root.resolve("Media"))
+        if (profile == null) environment.addLocalFolder(root.resolve("Media"))
         if (serverTitle != null) {
             val settings = assertNotNull(server(), "no Jellyfin server named (REFLUX_JELLYFIN_TEST or ~/.reflux-live/jellyfin.env)")
             val request = ConnectionRequest(settings.getValue("REFLUX_JELLYFIN_TEST"), settings["REFLUX_JELLYFIN_TEST_USER"], settings["REFLUX_JELLYFIN_TEST_PASSWORD"])
             assertIs<ConnectResult.Connected>(runBlocking { environment.connections.connect(ConnectionKind.SERVER, request) })
         }
-        runBlocking { environment.pipeline.refresh() }
+        if (profile == null) runBlocking { environment.pipeline.refresh() }
         val report = StringBuilder(
             "hwdec requested: ${System.getenv("REFLUX_RENDER_HWDEC") ?: "(Reflux's default)"}\n" +
-                "source: ${if (serverTitle != null) "streamed from the Jellyfin server, \"$serverTitle\"" else "local file ${film!!.name}"}\n",
+                "source: ${if (profile != null) "the profile copy's own source, item $profileItem" else if (serverTitle != null) "streamed from the Jellyfin server, \"$serverTitle\"" else "local file ${film!!.name}"}\n",
         )
         val serverFilm = serverTitle?.let { wanted ->
             val title = wanted.replace(Regex("""\s*\(\d{4}\)$"""), "")
             assertNotNull(environment.library.movies().firstOrNull { it.item.title == title }, "\"$title\" is not on the server").item.id
         }
         val shell = Shell(environment)
-        if (serverFilm != null) shell.awaitShown("Home", exact = false)
+        if (serverFilm != null || profile != null) shell.awaitShown("Home", exact = false)
         try {
             for (n in 1..sessions) {
                 var dropsBeforeSeek: String? = null
+                for (item in if (profile != null) warmItems else emptyList()) {
+                    shell.ui { shell.app.play(dev.reflux.core.model.MediaId(item), resume = false) }
+                    shell.await("$item playing", timeoutMs = 30_000) { shell.app.playback?.state?.value?.let { it.positionMs > 500 } == true }
+                    Thread.sleep(WARM_MS)
+                    runCatching { shell.app.playback?.close() }
+                    shell.await("$item closed") { shell.app.playback == null }
+                }
                 for (title in warm) {
                     shell.click("Movies")
                     shell.click("$title, 2020", exact = false)
@@ -99,7 +126,9 @@ class IntegratedFrameCaptureTest {
                     runCatching { shell.app.playback?.close() }
                     shell.await("$title closed") { shell.app.playback == null }
                 }
-                if (serverFilm != null) {
+                if (profile != null) {
+                    shell.ui { shell.app.play(dev.reflux.core.model.MediaId(profileItem!!), resume = false) }
+                } else if (serverFilm != null) {
                     // As the server-backed window tests start a film (PlannedPlaybackWindowTest): from the start, as Play does.
                     shell.ui { shell.app.play(serverFilm, resume = false) }
                 } else {
@@ -111,10 +140,25 @@ class IntegratedFrameCaptureTest {
                 shell.await("playback $n") { shell.app.playback?.state?.value?.let { it.positionMs > 500 } == true }
                 val session = shell.app.playback!!
                 val mpv = engine(session)
+                // RC 1 Part 6 (B-161, B-159 on screen): the screen chosen by REFLUX_CAPTURE_SCREEN (its index), and the one used, recorded.
+                SCREEN?.let {
+                    moveToScreen(shell, environment, it)
+                    if (holdS == 0L) {
+                        environment.diagnostics.record(
+                            "CAPTURE SCREEN window ${shell.ui { shell.window.bounds }} on screen ${shell.ui { shell.window.graphicsConfiguration.bounds }} " +
+                                "(${shell.ui { shell.window.graphicsConfiguration.device.getIDstring() }})",
+                        )
+                    }
+                }
                 if (holdS > 0) {
                     // A sustained run (RC 1 Part 3, C2 after B-159's change): played untouched for holdS seconds, full screen when
                     // asked, the window read every everyS seconds; run with REFLUX_PLAYBACK_TIMING=1 for the timing log.
                     if (full) shell.ui { shell.app.platform.requestFullscreen(true) }
+                    Thread.sleep(2_000)
+                    environment.diagnostics.record(
+                        "CAPTURE SCREEN window ${shell.ui { shell.window.bounds }} on screen ${shell.ui { shell.window.graphicsConfiguration.bounds }} " +
+                            "(${shell.ui { shell.window.graphicsConfiguration.device.getIDstring() }})",
+                    )
                     environment.diagnostics.record("CAPTURE HOLD START ${holdS} s ${if (full) "full screen" else "windowed"}")
                     val until = System.nanoTime() + holdS * 1_000_000_000L
                     var k = 0
@@ -128,7 +172,20 @@ class IntegratedFrameCaptureTest {
                     if (full) shell.ui { shell.app.platform.requestFullscreen(false) }
                 } else if (atMs == 0L) {
                     // As a viewer plays: no seek, the film goes on, and the picture is read while it plays.
-                    Thread.sleep(PLAY_MS)
+                    if (WIGGLE) {
+                        // RC 1 Part 6, B-159: as a person does, the pointer moved over the picture every 400 ms (through the
+                        // window's own event queue, never the system pointer), so the controls come and go over it and Skia
+                        // draws and recycles its own textures beside libmpv's, as in the developer's dashed plays.
+                        val until = System.nanoTime() + PLAY_MS * 1_000_000
+                        var k = 0
+                        while (System.nanoTime() < until) {
+                            shell.hoverSurface(0.2f + 0.6f * ((k * 37) % 100) / 100f, 0.3f + 0.6f * ((k * 53) % 100) / 100f)
+                            k++
+                            Thread.sleep(400)
+                        }
+                    } else {
+                        Thread.sleep(PLAY_MS)
+                    }
                 } else {
                     mpv?.pause()
                     dropsBeforeSeek = mpv?.property("frame-drop-count")
@@ -143,6 +200,14 @@ class IntegratedFrameCaptureTest {
                             mpv.property("seeking") == "no"
                     }
                     Thread.sleep(2_500)
+                }
+                if (DECODED && mpv != null) {
+                    // RC 1 Part 6, B-159 incident: the frame as decoded and copied back to memory, before OpenGL: mpv's "video"
+                    // screenshot converts the current image with its software scaler and never reads a texture. Compared with
+                    // the frame texture read below, it says whether the dashes are already in the decoded picture.
+                    val command = MpvPlayer::class.java.getDeclaredMethod("command", Array<String>::class.java).apply { isAccessible = true }
+                    command.invoke(mpv, arrayOf("screenshot-to-file", File(out, "decoded-%02d.png".format(n)).path, "video"))
+                    Thread.sleep(2_000)
                 }
                 val (pixels, w, h) = shell.integratedFrame() ?: error("no integrated picture to read in playback $n")
                 val name = "session-%02d.ppm".format(n)
@@ -162,7 +227,7 @@ class IntegratedFrameCaptureTest {
                 report.append(
                     "$name: ${w}x$h at ${p("time-pos")} s; vo=${p("current-vo")} hwdec-current=${p("hwdec-current")} " +
                         "dec-format=${p("video-dec-params/pixelformat")} hw-format=${p("video-dec-params/hw-pixelformat")} " +
-                        "output=${p("video-params/pixelformat")} opengl-pbo=${p("opengl-pbo")} " +
+                        "output=${p("video-params/pixelformat")} drawn=${p("video-out-params/pixelformat")} vf=${p("vf")} opengl-pbo=${p("opengl-pbo")} " +
                         // Frames libmpv let go of unrendered (its render API waits only so long for a render after announcing one).
                         "frame-drop-count=${dropsBeforeSeek ?: "-"}->${p("frame-drop-count")}\n",
                 )
@@ -188,6 +253,15 @@ class IntegratedFrameCaptureTest {
             "screen ${(here + 1) % screens.size} at ${target.x},${target.y} ${target.width}x${target.height}"
         }
         environment.diagnostics.record("CAPTURE MOVED to $to")
+        Thread.sleep(3_000)
+    }
+
+    /** Moves the window, keeping its size where it fits, onto screen [index] (as the toolkit numbers them); recorded in the log. */
+    private fun moveToScreen(shell: Shell, environment: DesktopEnvironment, index: Int) {
+        val screens = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }
+        val target = screens.getOrNull(index) ?: return environment.diagnostics.record("CAPTURE no screen $index of ${screens.size}")
+        shell.ui { shell.window.setLocation(target.x + 40, target.y + 40) }
+        environment.diagnostics.record("CAPTURE MOVED to screen $index at ${target.x},${target.y} ${target.width}x${target.height}")
         Thread.sleep(3_000)
     }
 
@@ -224,6 +298,15 @@ class IntegratedFrameCaptureTest {
         const val WARM_MS = 6_000L
         val PLAY_MS = System.getenv("REFLUX_CAPTURE_PLAY_MS")?.toLongOrNull() ?: 10_000L
 
+        /** The screen a sustained run plays on (`REFLUX_CAPTURE_SCREEN`, the toolkit's index); null: where the window opened. */
+        val SCREEN = System.getenv("REFLUX_CAPTURE_SCREEN")?.toIntOrNull()
+
+        /** The pointer moved over the picture while it plays (`REFLUX_CAPTURE_WIGGLE=1`), read while playing only. */
+        val WIGGLE = System.getenv("REFLUX_CAPTURE_WIGGLE") == "1"
+
+        /** The decoded frame saved too (`REFLUX_CAPTURE_DECODED=1`), as `decoded-NN.png`, by mpv without OpenGL (B-159). */
+        val DECODED = System.getenv("REFLUX_CAPTURE_DECODED") == "1"
+
         /** With a pause (`REFLUX_CAPTURE_AT_S`), each picture is read again this many seconds later, still paused (0: not). */
         val LATE_S = System.getenv("REFLUX_CAPTURE_LATE_S")?.toLongOrNull() ?: 0L
         /** Milliseconds the event thread is held right after the seek (B-166's drop, forced); 0 leaves it free. */
@@ -239,6 +322,17 @@ class IntegratedFrameCaptureTest {
         return Files.readAllLines(file).filter { "=" in it && !it.trimStart().startsWith("#") }.associate {
             it.substringBefore('=').trim() to it.substringAfter('=').trim().trim('"', '\'')
         }
+    }
+
+    /** Opens what [original] holds; never writes to it or deletes from it (B-159's profile copy). */
+    private class ReadOnlySeal(private val original: KeychainSeal) : dev.reflux.library.ConfigSeal {
+        private val kept = HashMap<String, String>()
+        override fun seal(id: dev.reflux.core.model.SourceId, config: String): String {
+            kept[id.value] = config
+            return "memory:" + id.value
+        }
+        override fun open(id: dev.reflux.core.model.SourceId, stored: String): String = kept[id.value] ?: original.open(id, stored)
+        override fun sealed(stored: String): Boolean = stored.startsWith("memory:") || original.sealed(stored)
     }
 
     private class Memory : SecretStore {

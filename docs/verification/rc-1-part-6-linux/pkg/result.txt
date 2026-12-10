@@ -1,0 +1,35 @@
+new: desktop/app/build/release/reflux-1.0.0-rc.1-linux-amd64.deb
+old: ~/reflux-part3/94b14f4/reflux-0.9.0-beta.3-linux-amd64.deb (RC 1 Part 3's 0.9.0~beta.3 build at 94b14f4)
+d9f7355ec210e3e9c4dc308c42da747affd15372b67fb89fe66225cfb95e6c62  desktop/app/build/release/reflux-1.0.0-rc.1-linux-amd64.deb
+bf7947a940e29d0643270d5a1b4e3cdbd2693dcd3df7277d8cf45b6a24f6921a  ~/reflux-part3/94b14f4/reflux-0.9.0-beta.3-linux-amd64.deb
+version order: 0.9.0~beta.3 < 1.0.0~rc.1
+ Package: reflux
+ Version: 1.0.0~rc.1
+ Architecture: amd64
+ Depends: libasound2t64, libbrotli1, libbz2-1.0, libc6, libexpat1, libfontconfig1, libfreetype6, libgcc-s1, libgl1, libglvnd0, libglx0, libpng16-16t64, libstdc++6, libx11-6, libxau6, libxcb1, libxdmcp6, libxext6, libxi6, libxrender1, libxtst6, xdg-utils, zlib1g , libmpv2
+ Installed-Size: 178445
+lintian exit 2, 329 errors, 81 warnings
+desktop-file-validate exit 0 (0 lines)
+beta3-first: window 0x00e00007 after 3 s
+  WM_CLASS(STRING) = "reflux", "reflux"
+  _NET_WM_NAME(UTF8_STRING) = "Reflux"
+beta3-first: process ended 2 s after its window was closed
+  log: 2026-12-10T17:25:37.023506868Z  Reflux 0.9.0-beta.3 (94b14f4) started
+  data: artwork device-id instance instance.lock library.db reflux.log
+rc1-over-beta3-data: window 0x00e00007 after 3 s
+  WM_CLASS(STRING) = "reflux", "reflux"
+  _NET_WM_NAME(UTF8_STRING) = "Reflux"
+rc1-over-beta3-data: process ended 2 s after its window was closed
+  log: 2026-12-10T17:25:37.023506868Z  Reflux 0.9.0-beta.3 (94b14f4) started
+  log: 2026-12-10T17:25:48.132479877Z  Reflux 1.0.0-rc.1 (692cb9f, modified) started
+  data: artwork device-id instance instance.lock library.db reflux.log
+rc1-again: window 0x00e00007 after 3 s
+  WM_CLASS(STRING) = "reflux", "reflux"
+  _NET_WM_NAME(UTF8_STRING) = "Reflux"
+rc1-again: process ended 2 s after its window was closed
+  log: 2026-12-10T17:25:37.023506868Z  Reflux 0.9.0-beta.3 (94b14f4) started
+  log: 2026-12-10T17:25:48.132479877Z  Reflux 1.0.0-rc.1 (692cb9f, modified) started
+  log: 2026-12-10T17:25:59.284355406Z  Reflux 1.0.0-rc.1 (692cb9f, modified) started
+  data: artwork device-id instance instance.lock library.db reflux.log
+menu entry written for the user:
+PKG DONE

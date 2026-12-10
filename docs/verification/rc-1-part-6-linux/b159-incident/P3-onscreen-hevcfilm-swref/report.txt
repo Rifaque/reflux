@@ -1,0 +1,4 @@
+hwdec requested: no
+source: the profile copy's own source, item m237ead6fd3e41ba2
+session-01.ppm: 2720x1684 at 600.016000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 drawn=yuv420p10 vf=lavfi=graph=%144%noformat=pix_fmts=nv12|nv21|p010le|p010be|p016le|p016be|nv16|nv20le|nv20be|nv24|nv42|yuv420p10be|yuv420p12be|yuv420p16be|yuv422p10be|yuv444p10be opengl-pbo=yes frame-drop-count=0->0
+session-02.ppm: 2720x1684 at 600.016000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 drawn=yuv420p10 vf=lavfi=graph=%144%noformat=pix_fmts=nv12|nv21|p010le|p010be|p016le|p016be|nv16|nv20le|nv20be|nv24|nv42|yuv420p10be|yuv420p12be|yuv420p16be|yuv422p10be|yuv444p10be opengl-pbo=yes frame-drop-count=0->0

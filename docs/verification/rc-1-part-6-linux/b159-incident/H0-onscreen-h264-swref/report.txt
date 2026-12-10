@@ -1,0 +1,5 @@
+hwdec requested: no
+source: local file h264-1080p23976-aac48k-30min.mp4
+session-01.ppm: 2720x1684 at 600.016083 s; vo=libmpv hwdec-current=no dec-format=yuv420p hw-format=- output=yuv420p drawn=yuv420p vf=lavfi=graph=%63%noformat=pix_fmts=nv12|nv21|p010le|p016le|nv16|nv20le|nv24|nv42 opengl-pbo=yes frame-drop-count=0->0
+session-02.ppm: 2720x1684 at 600.016083 s; vo=libmpv hwdec-current=no dec-format=yuv420p hw-format=- output=yuv420p drawn=yuv420p vf=lavfi=graph=%63%noformat=pix_fmts=nv12|nv21|p010le|p016le|nv16|nv20le|nv24|nv42 opengl-pbo=yes frame-drop-count=0->0
+session-03.ppm: 2720x1684 at 600.016083 s; vo=libmpv hwdec-current=no dec-format=yuv420p hw-format=- output=yuv420p drawn=yuv420p vf=lavfi=graph=%63%noformat=pix_fmts=nv12|nv21|p010le|p016le|nv16|nv20le|nv24|nv42 opengl-pbo=yes frame-drop-count=0->0

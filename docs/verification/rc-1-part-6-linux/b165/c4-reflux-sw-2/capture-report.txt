@@ -1,0 +1,5 @@
+hwdec requested: no
+source: local file tone-hevc10-1080p.mkv
+session-01.ppm: 1360x823 at 64.064000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes frame-drop-count=-->0
+session-02.ppm: 1360x823 at 127.502000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes frame-drop-count=-->0
+session-03.ppm: 1360x823 at 190.940000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes frame-drop-count=-->0

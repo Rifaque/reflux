@@ -1,0 +1,22 @@
+hwdec requested: (Reflux's default)
+source: streamed from the Jellyfin server, "Arrow Film (2020)"
+session-01.ppm: 1360x823 at 21.438000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-02.ppm: 1360x823 at 21.438000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-03.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-04.ppm: 1360x823 at 21.396000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-05.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-06.ppm: 1360x823 at 21.396000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-07.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-08.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-09.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-10.ppm: 1360x823 at 21.438000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-11.ppm: 1360x823 at 21.438000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-12.ppm: 1360x823 at 21.438000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-13.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-14.ppm: 1360x823 at 21.396000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-15.ppm: 1360x823 at 21.438000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-16.ppm: 1360x823 at 21.396000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-17.ppm: 1360x823 at 21.396000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-18.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-19.ppm: 1360x823 at 21.396000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0
+session-20.ppm: 1360x823 at 21.480000 s; vo=libmpv hwdec-current=vaapi-copy dec-format=p010 hw-format=- output=p010 opengl-pbo=no frame-drop-count=-->0

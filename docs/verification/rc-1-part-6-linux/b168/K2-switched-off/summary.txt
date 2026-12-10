@@ -1,0 +1,8 @@
+dev.reflux.desktop.KWinMaximiseWindowTest tests 1 failures 1 errors 0 skipped 0 time 12.193
+   aMaximiseAndARestoreByKWinReachTheContent FAILED: java.lang.IllegalStateException: Timed out waiting for the window and its content to fill the work area. window java.awt.Rectangle[x=280,y=170,width=1360,height=860], insets java.awt.Insets[top=25,left=5,bottom=5,right=5], content java.awt.Dimension[width=1350,height=830], work area java.awt.Rectang
+dev.reflux.desktop.KWinResizeTest tests 5 failures 0 errors 0 skipped 0 time 0.003
+   nothingHappensOffLinux passed
+   kwinOnX11IsLeftAlone passed
+   theUsersOwnSettingWins passed
+   otherWindowManagersAreLeftAlone passed
+   kwinOnWaylandNeedsIt passed

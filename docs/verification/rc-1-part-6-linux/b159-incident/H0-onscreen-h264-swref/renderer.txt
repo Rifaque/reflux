@@ -1,0 +1,1 @@
+ Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=no, vf=lavfi=[noformat=pix_fmts=nv12|nv21|p010le|p016le|nv16|nv20le|nv24|nv42])
