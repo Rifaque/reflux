@@ -79,7 +79,7 @@ const ALL = [
     version: 'RC 1',
     theme: 'Ready for 1.0',
     status: 'planned',
-    summary: 'The release candidate, in two parts: settle every known issue, then polish the experience on every screen.',
+    summary: 'The release candidate: every known issue settled and every screen polished. Most of that work is done; what remains is Linux checks, this website and the store listings, and then the build is published.',
     items: [
       'Every known issue checked again and settled',
       'Clearer settings and profiles, and Back that returns where you came from',

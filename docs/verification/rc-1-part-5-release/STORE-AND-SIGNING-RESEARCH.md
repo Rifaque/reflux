@@ -1,0 +1,57 @@
+# Store and Windows signing research for RC 1
+
+Read **2026-12-10** from the sources linked in each row (Microsoft Learn pages carried `updated_at` stamps of 2026-10-07, 2026-11-10 and 2026-11-20). External policy changes; Phase 3 reads each page again before relying on it. Nothing was submitted, changed or opened in any console. A fetch of a page was summarised by a tool, so exact wording should be confirmed on the page before it is quoted in a decision.
+
+Legend: **Verified** = stated on the cited page when read. **Assumption** = inferred, or not found. **Console** = account-specific state, which only the developer's console session shows.
+
+## 1. Google Play
+
+| Topic | Finding | Status | Source |
+| --- | --- | --- | --- |
+| App icon | 512 x 512 px, 32-bit PNG with alpha, at most 1024 KB | Verified | [Play Console Help 9866151](https://support.google.com/googleplay/android-developer/answer/9866151) |
+| Feature graphic | 1024 x 500 px, JPEG or 24-bit PNG, no alpha; required | Verified | same |
+| Phone screenshots | 2 to 8; PNG or JPEG, up to 8 MB each; each side 320 to 3,840 px; 9:16 or 16:9; long side at most 2.3 x the short | Verified | same |
+| Tablet screenshots | At least 4 recommended (7-inch and 10-inch); each side 1,080 to 7,680 px; 16:9 or 9:16 | Verified | same |
+| Android TV | At least 1 TV screenshot before publishing (the page gives no dimensions); **TV banner 1280 x 720 px**, JPEG or 24-bit PNG, no alpha, required for TV-enabled apps | Verified | same |
+| Android XR | 4 to 8 screenshots, 8:5, but Reflux excludes XR devices (existing runbook step) | Verified rule; Reflux's exclusion is the repository's | same |
+| Personal accounts created after 2023-11-13 | Production and pre-registration pages stay disabled until a closed test has at least 12 testers opted in **continuously for the preceding 14 days**; a tester who leaves and rejoins must again be consecutive; then "Apply for production" (three sections: the closed test, the app, production readiness); review usually up to 7 days | Verified | [Play Console Help 14151465](https://support.google.com/googleplay/android-developer/answer/14151465) |
+| Open testing | "Becomes available after you gain production access" | Verified | same |
+| Reflux's account | Recorded as personal; created after 2023-11-13 is **not recorded** (the 2026-11-16 dashboard read "production access unavailable", 0 testers) | Assumption from the repository's records | `release/google-play.md` |
+| Production access state, testers opted in and for how long, tracks available, next `versionCode`, the live Alpha release (90033), device catalogue, content declarations | Not readable here | **Console** | the developer's session |
+
+Consequence for RC 1: unless the console shows production access, Open testing is not available and RC 1 goes to **Closed testing - Alpha**, as the betas did. No tester announcement was made for Beta 3, so eligibility is not expected, but is not assumed.
+
+## 2. Amazon Appstore (Fire TV)
+
+| Topic | Finding | Status | Source |
+| --- | --- | --- | --- |
+| Submission structure | **App Setup** (general information, store listing, pricing and availability, policy and compliance) must show a green check before submitting; **Release Tracks** is where a release is created, devices targeted, binaries uploaded and "Submit for review" used | Verified | [Submit your app](https://developer.amazon.com/docs/app-submission/submitting-apps-to-amazon-appstore.html) |
+| Binary | Fire OS: APK or AAB (Reflux uses the APK); Vega OS: VPKG (not used; no Vega claim); a physical device is required for testing | Verified | same |
+| Fire TV images | **App icon 1280 x 720**, PNG, no transparency, subject within 882 x 448; **screenshots 3 to 10, 1920 x 1080**, landscape, JPG or 24-bit PNG, no transparency; **background image 1920 x 1080**, required, JPG or 24-bit PNG, no transparency, subject within 1214 x 830 on the right | Verified | [Add store listing information](https://developer.amazon.com/docs/app-submission/add-store-listing-information.html) |
+| Icons (Fire tablets block of the same page, also used for the listing) | 114 x 114 and 512 x 512, PNG with transparency; do not upscale | Verified | same |
+| Live App Testing | A test is created, or "Add upcoming version" is used on an existing test; a passing test can be promoted from its menu ("Promote to upcoming", overwrites any upcoming version, no re-upload); testers are supplied by the developer and only they can reach the app; Beta Hub is a free Fire TV app (Fire OS 7 or later) listing the tests a tester is invited to | Verified (search summary of the docs; the dedicated page `app-testing/live-app-testing.html` returned 404, so the primary page for the tester limit was not read) | [Appstore Beta Hub](https://developer.amazon.com/docs/app-testing/appstore-beta-hub), [Live App Testing: getting started](https://developer.amazon.com/docs/app-testing/live-app-testing-getting-started.html), [Manage a test](https://developer.amazon.com/docs/app-testing/manage-test.html) |
+| Tester limit, review time | Not found on the pages read | Assumption: unchanged from the existing runbook (Amazon states no fixed review time) | `release/amazon-appstore.md` |
+| Live App Test 1's state (`0.9.0-beta.3` was "Test submitted" then "Test in-progress" on 2026-12-02), App Setup completeness, targeting (Fire TV only), the upcoming-version slot | Not readable here | **Console** | the developer's session |
+
+## 3. G-WIN: Windows signing for an individual developer in India
+
+| Option | Finding | Status | Source |
+| --- | --- | --- | --- |
+| Azure Artifact Signing (formerly Trusted Signing), Public Trust | About $9.99 a month. Public Trust is available to **organizations** in the United States, Canada, the European Union, the United Kingdom, Australia, New Zealand, Japan, South Korea, Singapore, Switzerland, Norway and Israel (the quickstart's list is longer than the options page's); **individual developers must be located in the United States or Canada**. The restriction does not apply to Private Trust, which is for internal distribution. India is on neither list. Identity validation takes 1 to 30 business days. A Microsoft Q&A answer of March 2026 says individual onboarding outside the supported geographies is closed | **Verified: an individual in India is not eligible** | [Quickstart](https://learn.microsoft.com/azure/artifact-signing/quickstart), [Code signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options), [Q&A](https://learn.microsoft.com/en-us/answers/questions/5810735/cant-create-a-new-trusted-signing-individual-ident) |
+| OV certificate | From a CA such as DigiCert, Sectigo or GlobalSign; "typically $150 to $300 a year"; worldwide; the CA validates identity (an individual or a business, by the CA's rules, not read here); private key on an HSM or hardware token since June 2023; SmartScreen reputation builds over time, as with Artifact Signing | Verified (Microsoft's summary); a CA's own terms for an individual in India are an **Assumption** until a CA is asked | [Code signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) |
+| Validity of a public code-signing certificate | Search results: DigiCert issues at most 459 days (the CA/Browser Forum maximum of 460 days from 2026); CAs differ by a day or two. Consequence: an annual renewal and re-signing | Verified from a CA page and search summary; confirm with the chosen CA | [DigiCert](https://knowledge.digicert.com/alerts/code-signing-certificates-459-day-validity) |
+| EV certificate | $400 or more a year; since 2024 it no longer bypasses SmartScreen: "the same reputation-building process as OV" | Verified | [Code signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) |
+| Free signing for open source | SignPath Foundation offers OV-level signing to qualifying open-source projects through a managed pipeline | Verified that it exists; **whether Reflux (GPL-3.0-or-later, source public) qualifies and whether an individual in India can apply is not read** | same page, [SignPath Foundation](https://signpath.io) |
+| Microsoft Store, MSIX | Free signing: Microsoft re-signs the package after certification; no SmartScreen warning | Verified | [Code signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) |
+| Microsoft Store, MSI or EXE installer (an unpackaged app) | **Not re-signed**: the installer and its PE files must be signed with a certificate chaining to a CA in the Microsoft Trusted Root Program; self-signed is refused. So Reflux's Inno Setup installer in the Store would still need a purchased certificate | Verified | same, [App package requirements for MSI/EXE](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msi/app-package-requirements) (linked from it; not opened) |
+| Store developer account fee | Individual registration is free in the new flow (a personal Microsoft account; Windows Developer Blog, 2025-09-10) **in flighted markets**; the legacy flow charges a fee, and the fee tables list India as 1,201 INR for individuals (4,500 INR appears on another page); company accounts $99 once. Whether India is flighted for the free flow is not established | Partly verified; **Assumption** for India | [Windows Developer Blog](https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-registration-for-individual-developers-on-microsoft-store/), [Account types, locations, and fees](https://learn.microsoft.com/windows/uwp/publish/account-types-locations-and-fees), [Open a developer account](https://learn.microsoft.com/windows/apps/publish/partner-center/opening-a-developer-account) |
+| MSIX packaging for Reflux | Reflux ships a jpackage app image and an Inno Setup installer; an MSIX package is a different build output (not researched in depth: packaging a JVM desktop app, the Store's restricted capabilities, an external libmpv DLL, certification) | Not researched; **Assumption** that it is new work | n/a |
+| The developer's entity, country, whether a legal business exists (a sole proprietorship, a company), ID documents, billing | Not known to this research | **Console / the developer** | n/a |
+
+### Reading for the developer's decision (not a decision)
+
+- Route (a), trusted direct signing, is open to an individual in India through **an OV certificate from a traditional CA** (about $150 to $300 a year, a hardware token or the CA's cloud signing, an annual renewal) and **not** through Azure Artifact Signing as an individual. An organization in India is not on Artifact Signing's list either.
+- Signing does not remove SmartScreen warnings at once; reputation accumulates across releases signed by one identity (Microsoft's pages, 2026-11-10). So signing in RC 1 would not by itself make the warning disappear.
+- Route (b), the Store: MSIX is re-signed free but means repackaging; an EXE or MSI submission still needs a purchased certificate. The account fee for an individual in India is unconfirmed.
+- Route (c), staying unsigned for 1.0 with the reason recorded, matches what Beta 3 ships (SHA-256 files and GitHub build provenance, the download page's wording).
+- Not part of this research: choosing among them. G-WIN stays open until the route is chosen, recorded in DECISIONS.md and applied.

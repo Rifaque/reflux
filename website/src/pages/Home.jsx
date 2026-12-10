@@ -83,7 +83,7 @@ export default function Home() {
           </div>
         </div>
         <figure className="hero-stage">
-          <Shot className="hero-wide" name="home-tablet" eager alt="Reflux on a 10-inch Android tablet: Home, with Coffee Run to resume, two minutes left, and a Continue Watching row." />
+          <Shot className="hero-wide" name="home-tablet" eager small alt="Reflux on a 10-inch Android tablet: Home, with Coffee Run to resume, two minutes left, and a Continue Watching row." />
           <Shot className="hero-tall" name="home-phone" eager alt="Reflux on an Android phone: the same Home, with the same two minutes of Coffee Run left." />
         </figure>
         <p className="caption hero-caption">A tablet and a phone (Android emulators) on one Jellyfin server. The same film, the same two minutes left.</p>

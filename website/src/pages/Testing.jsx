@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Out, PageHead, Row, Timeline } from '../components.jsx'
 import { desktopFile, installerFile } from '../availability.js'
-import { beta3Out } from '../released.js'
+import { beta3Out, rc1Out } from '../released.js'
 import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SEASON, SUPPORT, V1_WINDOW } from '../beta.js'
 
 const latest = release.latest
@@ -47,8 +47,9 @@ export default function Testing() {
     <article className="page">
       <PageHead kicker="Beta" title="The Reflux beta." light="sprite">
         <p>
-          {latest ? `Reflux ${latest.version}` : `Reflux ${release.version}`} is being tested from {SEASON.start} to {SEASON.end} on Android
-          phones and tablets, Android TV, Fire TV, Windows, and Linux. This page is how to join, what to expect, and how to tell us what happened.
+          The beta season runs from {SEASON.start} to {SEASON.end}, on Android phones and tablets, Android TV, Fire TV, Windows, and Linux.
+          {latest ? ` The newest build testers can install is Reflux ${latest.version}.` : ''}{rc1Out ? '' : ' A release candidate comes next; it is not out yet, and this page will say when it is.'} This
+          page is how to join, what to expect, and how to tell us what happened.
         </p>
       </PageHead>
 

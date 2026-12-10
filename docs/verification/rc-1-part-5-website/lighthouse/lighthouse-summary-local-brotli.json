@@ -1,0 +1,206 @@
+{
+ "docs-playback-desktop": {
+  "finalUrl": "http://127.0.0.1:4182/docs/playback",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 490,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 410,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "docs-playback-mobile": {
+  "finalUrl": "http://127.0.0.1:4182/docs/playback",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 98,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 2238,
+  "CLS": 0,
+  "TBT_ms": 1,
+  "FCP_ms": 1537,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "download-desktop": {
+  "finalUrl": "http://127.0.0.1:4182/download",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 464,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 384,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "download-mobile": {
+  "finalUrl": "http://127.0.0.1:4182/download",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 98,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 2274,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 1524,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "features-desktop": {
+  "finalUrl": "http://127.0.0.1:4182/features",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 585,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 365,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "features-mobile": {
+  "finalUrl": "http://127.0.0.1:4182/features",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 94,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 3005,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 1505,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "home-desktop": {
+  "finalUrl": "http://127.0.0.1:4182/",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 629,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 369,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "home-mobile": {
+  "finalUrl": "http://127.0.0.1:4182/",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 94,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 3079,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 1504,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "roadmap-desktop": {
+  "finalUrl": "http://127.0.0.1:4182/roadmap",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 493,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 413,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "roadmap-mobile": {
+  "finalUrl": "http://127.0.0.1:4182/roadmap",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 99,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 2002,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 1552,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "testing-desktop": {
+  "finalUrl": "http://127.0.0.1:4182/testing",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 487,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 407,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "testing-mobile": {
+  "finalUrl": "http://127.0.0.1:4182/testing",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 99,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 1997,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 1547,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ }
+}
