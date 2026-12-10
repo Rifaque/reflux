@@ -1,0 +1,7 @@
+start 11:17:42 host cpu 18/18/20%, free 9.8 GB
+vbox log lines before: 2299
+end 11:20:44 host cpu 14/16/20%, free 10.2 GB
+stalls/catch-ups during run:
+00:02:51.039212 TM: Giving up catch-up attempt at a 60 003 671 918 ns lag; new total: 60 003 671 918
+00:04:07.772697 TM: Giving up catch-up attempt at a 60 001 127 216 ns lag; new total: 120 004 799 13
+00:05:24.891433 TM: Giving up catch-up attempt at a 60 006 744 241 ns lag; new total: 180 011 543 37

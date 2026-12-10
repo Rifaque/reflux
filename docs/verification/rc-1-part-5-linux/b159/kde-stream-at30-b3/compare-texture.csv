@@ -1,0 +1,11 @@
+play,size,differing,at_threshold,components,dash_like,mean_luma
+session-01.ppm,1142x663,0,0,0,0,128.9
+session-02.ppm,1142x663,555012,555012,0,0,0.0
+session-03.ppm,1142x663,0,0,0,0,128.9
+session-04.ppm,1142x663,0,0,0,0,128.9
+session-05.ppm,1142x663,555012,555012,0,0,0.0
+session-06.ppm,1142x663,0,0,0,0,128.9
+session-07.ppm,1142x663,0,0,0,0,128.9
+session-08.ppm,1142x663,555012,555012,0,0,0.0
+session-09.ppm,1142x663,0,0,0,0,128.9
+session-10.ppm,1142x663,0,0,0,0,128.9

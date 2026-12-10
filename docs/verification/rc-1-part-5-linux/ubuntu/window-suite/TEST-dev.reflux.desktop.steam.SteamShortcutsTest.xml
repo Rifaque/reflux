@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.steam.SteamShortcutsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:40:00.979Z" hostname="rs-vm" time="0.028">
+  <properties/>
+  <testcase name="anotherCopysShortcutIsKeptWhenThisOneIsAddedAndRemoved" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.012"/>
+  <testcase name="withoutSteamNothingIsTouched" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.001"/>
+  <testcase name="removingTakesOutOnlyRefluxAndItsImages" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.002"/>
+  <testcase name="addingKeepsEveryOtherShortcutAndPlacesTheArtwork" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.003"/>
+  <testcase name="everyAccountGetsItAndAnAccountWithoutAFileGetsOne" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.002"/>
+  <testcase name="theFormatIsReadAndWrittenBackByteForByte" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.001"/>
+  <testcase name="aFileThatIsNotSteamsFormatIsRefusedNotRewritten" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.001"/>
+  <testcase name="nothingIsChangedWhileSteamRuns" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.0"/>
+  <testcase name="addingTwiceUpdatesTheOneShortcutAndKeepsItsPlayTime" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.002"/>
+  <testcase name="theIdIsSteamsForANonSteamGame" classname="dev.reflux.desktop.steam.SteamShortcutsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

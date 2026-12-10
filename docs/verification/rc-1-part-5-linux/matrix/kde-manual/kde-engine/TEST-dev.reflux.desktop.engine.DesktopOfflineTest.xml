@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.engine.DesktopOfflineTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T21:09:22.381Z" hostname="reflux-cachyos" time="0.288">
+  <properties/>
+  <testcase name="aSeasonIsKeptInTheDataDirectoryAndPlaysFromThereAfterTheNextLaunch" classname="dev.reflux.desktop.engine.DesktopOfflineTest" time="0.288"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T21:09:22.424264782Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T21:09:22.606193703Z  Display for playback: 1920x1200, HDR not reported
+]]></system-err>
+</testsuite>

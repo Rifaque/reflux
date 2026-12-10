@@ -1,0 +1,22 @@
+hwdec requested: (Reflux's default)
+source: local file sintel-hevc10.mkv
+session-01.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-02.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-03.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-04.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-05.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-06.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-07.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-08.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-09.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-10.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-11.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-12.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-13.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-14.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-15.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-16.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-17.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-18.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-19.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-20.ppm: 1152x657 at 120.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.BrowsingWindowTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:35:48.995Z" hostname="rs-vm" time="16.525">
+  <properties/>
+  <testcase name="theMouseBrowsesTheRealWindow" classname="dev.reflux.desktop.BrowsingWindowTest" time="9.009"/>
+  <testcase name="aControllerBrowsesTheRealWindow" classname="dev.reflux.desktop.BrowsingWindowTest" time="7.516"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-10T05:35:49.071556192Z  Display for playback: 1920x1200, HDR not reported
+2026-12-10T05:35:49.127977627Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-10T05:35:49.128666531Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-10T05:35:54.191833471Z  Hardware decoding (2049 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-10T05:35:58.054521446Z  Display for playback: 1920x1200, HDR not reported
+2026-12-10T05:35:58.079359546Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-10T05:35:58.079966463Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-10T05:36:02.429232859Z  Hardware decoding (1328 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+hwdec requested: (Reflux's default)
+source: streamed from the Jellyfin server, "Sintel (2010)"
+session-01.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-02.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-03.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-04.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-05.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-06.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-07.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-08.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-09.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes
+session-10.ppm: 1142x663 at 30.000000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes

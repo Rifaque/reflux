@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.MiniPlayerWindowTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-12-09T20:25:16.847Z" hostname="reflux-cachyos" time="357.761">
+  <properties/>
+  <testcase name="onePlaybackMovesBetweenTheWholeWindowAndTheDock" classname="dev.reflux.desktop.MiniPlayerWindowTest" time="357.76">
+    <failure message="java.lang.IllegalStateException: Timed out waiting for the other film to play. Player: PlayerState(status=PLAYING, positionMs=133, durationMs=150023, speed=1.0, volume=100, muted=false, tracks=[PlayerTrack(id=1, type=VIDEO, language=null, title=null, codec=h264, channels=null, default=false, forced=false, hearingImpaired=false, external=false, position=0), PlayerTrack(id=1, type=AUDIO, language=eng, title=null, codec=aac, channels=1, default=true, forced=false, hearingImpaired=false, external=false, position=0), PlayerTrack(id=2, type=AUDIO, language=jpn, title=null, codec=aac, channels=1, default=false, forced=false, hearingImpaired=false, external=false, position=1), PlayerTrack(id=1, type=SUBTITLE, language=eng, title=null, codec=subrip, channels=null, default=false, forced=false, hearingImpaired=false, external=false, position=0)], selectedAudioId=1, selectedSubtitleId=null, chapters=[Chapter(title=Intro, startMs=0), Chapter(title=Chapter 1, startMs=8000), Chapter(title=Chapter 2, startMs=79000)], unsupportedAudioCodecs=[], videoDecoder=DecoderInUse(name=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10, hardware=false), failure=null, error=null, subtitlesNotLoaded=0, seekable=null), frame=Full presentation=FULL surface=java.awt.Rectangle[x=0,y=0,width=1360,height=823] whole=java.awt.Rectangle[x=0,y=0,width=1360,height=823] surfaceOnScreen=java.awt.Point[x=280,y=222] overlay=null window=java.awt.Rectangle[x=280,y=185,width=1360,height=860] fullscreen=false On screen: [Minimize player, Stop playing, Harbour Lights, 2019, Timeline, Back 10 seconds, Pause, Forward 10 seconds, Mute, Volume, Chapters, Audio, Subtitles, Playback speed, Fullscreen, Skip intro]" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Timed out waiting for the other film to play. Player: PlayerState(status=PLAYING, positionMs=133, durationMs=150023, speed=1.0, volume=100, muted=false, tracks=[PlayerTrack(id=1, type=VIDEO, language=null, title=null, codec=h264, channels=null, default=false, forced=false, hearingImpaired=false, external=false, position=0), PlayerTrack(id=1, type=AUDIO, language=eng, title=null, codec=aac, channels=1, default=true, forced=false, hearingImpaired=false, external=false, position=0), PlayerTrack(id=2, type=AUDIO, language=jpn, title=null, codec=aac, channels=1, default=false, forced=false, hearingImpaired=false, external=false, position=1), PlayerTrack(id=1, type=SUBTITLE, language=eng, title=null, codec=subrip, channels=null, default=false, forced=false, hearingImpaired=false, external=false, position=0)], selectedAudioId=1, selectedSubtitleId=null, chapters=[Chapter(title=Intro, startMs=0), Chapter(title=Chapter 1, startMs=8000), Chapter(title=Chapter 2, startMs=79000)], unsupportedAudioCodecs=[], videoDecoder=DecoderInUse(name=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10, hardware=false), failure=null, error=null, subtitlesNotLoaded=0, seekable=null), frame=Full presentation=FULL surface=java.awt.Rectangle[x=0,y=0,width=1360,height=823] whole=java.awt.Rectangle[x=0,y=0,width=1360,height=823] surfaceOnScreen=java.awt.Point[x=280,y=222] overlay=null window=java.awt.Rectangle[x=280,y=185,width=1360,height=860] fullscreen=false On screen: [Minimize player, Stop playing, Harbour Lights, 2019, Timeline, Back 10 seconds, Pause, Forward 10 seconds, Mute, Volume, Chapters, Audio, Subtitles, Playback speed, Fullscreen, Skip intro]
+	at dev.reflux.desktop.Shell.await(WindowHarness.kt:123)
+	at dev.reflux.desktop.Shell.await$default(WindowHarness.kt:114)
+	at dev.reflux.desktop.MiniPlayerWindowTest.awaitPlayer(MiniPlayerWindowTest.kt:55)
+	at dev.reflux.desktop.MiniPlayerWindowTest.anotherTitleReplacesTheSession-No7R1Ew(MiniPlayerWindowTest.kt:340)
+	at dev.reflux.desktop.MiniPlayerWindowTest.onePlaybackMovesBetweenTheWholeWindowAndTheDock(MiniPlayerWindowTest.kt:92)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:174)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <system-out><![CDATA[TRIAL environment: Linux 7.3.7-2-cachyos, session wayland, screens [1920x1200@0,0]
+TRIAL collapse: the surface was moved 0 time(s): it went to the dock at once
+TRIAL covered: out of sight the surface is outside the window and its overlay hidden; playback went on and the same surface came back
+TRIAL displays: one display here; a move to another was not exercised
+TRIAL fullscreen: collapsing from fullscreen restored the window and docked the same surface
+]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:25:21.396696312Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T20:25:21.522390530Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:25:23.416798597Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-09T20:25:23.422550940Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T20:25:25.059848096Z  Hardware decoding (526 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

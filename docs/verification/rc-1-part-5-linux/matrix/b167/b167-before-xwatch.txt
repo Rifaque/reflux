@@ -1,0 +1,845 @@
+20:48:11.657 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,39 (screen: 0)  Geometry: 1142x663 
+20:48:11.689 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:11.709 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,14 (screen: 0)  Geometry: 1152x693 
+20:48:11.729 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,39 (screen: 0)  Geometry: 1142x663 
+20:48:12.297 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:12.342 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:12.363 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:12.395 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:12.946 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:12.973 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:13.006 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:13.041 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:13.630 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:13.658 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:13.700 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:13.724 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:14.261 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:14.284 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:14.324 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:14.353 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:14.914 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:14.931 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:14.958 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:14.989 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:15.553 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:15.579 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:15.609 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:15.637 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:16.175 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:16.205 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:16.234 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:16.268 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:16.820 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:16.850 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:16.873 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:16.901 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:17.488 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:17.514 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:17.544 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:17.563 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:18.121 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:18.145 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:18.168 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:18.199 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:18.770 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:18.802 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:18.832 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:48:18.864 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:19.410 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:48:19.450 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:19.500 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:19.526 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:20.085 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:20.111 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:20.136 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:20.148 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:20.670 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:20.700 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:20.721 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:20.752 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:21.278 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:21.309 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:21.327 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:21.355 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:21.916 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:21.948 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:21.966 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:21.992 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:22.519 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:22.539 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:22.562 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:22.585 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:23.138 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:23.158 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:23.171 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:23.184 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:23.727 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:23.752 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:23.778 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:23.809 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:24.348 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:24.370 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:24.398 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:24.421 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:24.952 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:24.973 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:24.985 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:25.016 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:25.574 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:25.595 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:25.609 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:25.622 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:26.157 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:26.172 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:26.201 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:26.231 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:26.792 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:26.811 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:26.828 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:26.859 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:27.400 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:27.428 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:27.455 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:27.486 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:28.034 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:28.060 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:28.080 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:28.107 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:28.669 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:28.689 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:28.715 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:28.742 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:29.307 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:29.336 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:29.365 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:29.398 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:29.959 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:29.985 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:30.013 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:30.044 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:30.608 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:30.630 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:30.651 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:30.674 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:31.236 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:31.271 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:31.298 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:31.326 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:31.867 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:31.890 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:31.919 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:31.949 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:32.489 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:32.513 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:32.541 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:32.557 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:33.100 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:33.111 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:33.136 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:33.152 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:33.718 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:33.747 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:33.773 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:33.801 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:34.373 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:34.400 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:34.430 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:34.453 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:35.015 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:35.038 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:35.069 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:35.092 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:35.642 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:35.660 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:35.691 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:35.717 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:36.240 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:36.252 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:36.270 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:36.296 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:36.851 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:36.880 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:36.902 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:36.922 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:37.454 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:37.481 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:37.509 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:37.537 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:38.106 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:38.125 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:38.155 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:38.170 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:38.740 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:38.770 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:38.802 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:38.831 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:39.374 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:48:39.404 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:48:39.433 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:48:39.459 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:48:40.003 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:25.529 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1x1 
+20:49:25.566 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:25.612 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,14 (screen: 0)  Geometry: 1152x693 
+20:49:25.668 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,39 (screen: 0)  Geometry: 1142x663 
+20:49:26.203 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:26.250 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:26.288 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:26.310 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:26.853 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:26.889 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:26.943 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:26.984 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:27.559 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:27.596 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:27.631 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:27.701 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:28.262 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:28.318 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:28.360 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:28.427 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:28.968 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:29.004 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:29.035 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:29.056 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:29.601 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:29.637 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:29.671 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:29.704 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:30.264 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:30.299 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:30.333 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:30.370 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:30.921 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:30.953 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:30.996 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:31.028 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:31.574 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:31.598 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:31.684 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:31.723 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:32.313 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:32.340 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:32.378 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:32.420 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:32.979 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:33.014 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:33.046 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:33.082 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:33.631 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:49:33.663 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:33.694 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:49:33.723 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:49:34.261 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:49:34.294 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:34.326 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:49:34.361 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:49:34.940 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:49:35.008 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:35.064 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:35.097 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:35.678 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:35.749 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:35.795 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:35.832 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:36.403 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:36.436 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:36.477 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:36.545 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:37.102 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:37.141 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:37.182 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:37.200 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:37.732 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:37.764 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:37.794 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:37.827 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:38.379 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:38.420 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:38.469 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:38.554 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:39.099 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:39.135 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:39.170 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:39.194 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:39.723 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:39.747 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:39.782 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:39.807 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:40.338 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:40.362 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:40.385 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:40.429 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:41.024 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:41.053 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:41.101 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:41.145 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:41.686 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:41.719 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:41.736 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:41.759 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:42.356 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:42.386 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:42.438 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:42.491 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:43.030 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:43.048 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:43.081 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:43.116 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:43.668 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:43.690 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:43.710 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:43.734 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:44.297 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:44.324 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:44.350 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:44.396 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:44.941 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:44.968 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:44.993 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:49:45.012 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:49:45.578 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:49:46.097 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:05.469 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1x1 
+20:50:05.478 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:05.490 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 10x30 
+20:50:05.516 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: -5,-25 (screen: 0)  Geometry: 1x1 
+20:50:06.095 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,39 (screen: 0)  Geometry: 1142x663 
+20:50:06.156 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:06.249 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:06.308 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:06.857 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:06.881 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:06.937 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:06.987 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:07.564 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:07.624 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:07.667 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:07.700 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:08.243 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:08.263 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:08.302 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:08.341 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:08.885 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:08.909 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:08.934 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:08.957 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:09.529 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:09.559 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:09.578 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:09.600 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:10.143 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:10.157 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:10.182 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:10.208 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:10.746 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:10.768 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:10.783 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:10.820 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:11.393 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:11.428 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:11.468 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:11.490 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:12.051 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:12.078 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:12.102 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:12.125 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:12.687 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:12.707 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:12.725 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:12.755 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:13.318 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:13.347 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:13.413 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:50:13.453 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:50:14.026 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:50:14.053 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:14.074 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:50:14.108 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:50:14.673 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:50:14.700 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:14.729 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:50:14.770 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:50:15.343 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:15.372 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:15.390 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:15.435 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:15.975 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:15.995 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:16.040 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:16.080 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:16.671 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:16.707 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:16.746 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:16.786 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:17.359 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:17.390 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:17.429 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:17.455 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:18.006 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:18.028 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:18.068 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:18.115 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:18.737 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:18.773 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:18.809 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:18.839 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:19.389 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:19.429 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:19.458 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:19.499 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:20.071 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:20.104 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:20.146 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:20.191 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:20.809 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:20.863 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:20.902 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:20.977 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:21.566 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:21.599 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:21.635 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:21.658 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:22.330 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:22.372 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:22.403 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:22.429 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:23.014 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:23.042 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:23.071 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:23.107 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:23.662 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:23.687 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:23.708 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:23.725 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:24.273 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:24.302 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:24.344 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:24.365 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:24.932 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:24.947 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:24.974 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:24.992 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:25.613 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  
+20:50:25.640 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:25.689 14680092 _NET_WM_STATE 
+20:50:25.709 14680096 _NET_WM_STATE 
+20:50:26.263 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:26.855 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:27.431 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:28.010 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:28.599 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:29.175 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:29.728 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:30.301 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:30.862 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:30.888 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:30.909 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:30.937 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:31.518 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:31.552 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:31.599 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:31.634 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:32.195 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:32.212 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:32.253 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:32.284 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:32.832 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:32.858 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:32.878 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:32.919 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:33.502 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:33.563 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:33.616 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:33.658 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:34.215 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:34.246 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:34.268 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:34.298 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:34.843 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:34.860 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:34.883 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:34.907 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:35.456 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:35.473 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:35.507 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:35.542 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:36.106 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:36.139 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:36.163 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:36.215 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:36.758 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:36.789 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:36.804 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:36.836 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:37.397 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:37.417 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:37.450 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:37.485 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:38.042 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:38.070 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:38.096 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:38.128 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:38.664 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:38.693 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:38.725 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:38.746 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:39.316 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:39.336 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:39.356 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:39.381 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:39.948 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:39.976 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:39.997 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:40.018 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:40.576 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:40.604 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:40.632 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:40.657 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:41.210 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:41.250 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:41.277 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:41.294 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:41.853 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:41.880 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:41.901 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:41.922 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:42.478 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:42.506 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:42.528 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:42.554 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:43.108 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:43.137 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:43.159 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:43.187 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:43.750 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:43.779 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:43.808 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:43.825 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:44.419 14680195 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680195  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:44.449 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:44.473 14680198 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680198  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:44.505 14680202 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680202  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:45.044 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:55.649 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,39 (screen: 0)  Geometry: 1142x663 
+20:50:55.707 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:55.750 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,14 (screen: 0)  Geometry: 1152x693 
+20:50:55.778 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,39 (screen: 0)  Geometry: 1142x663 
+20:50:56.358 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:56.424 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:56.455 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:56.502 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:57.078 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:57.128 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:57.151 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:57.184 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:57.752 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:57.772 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:57.827 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:57.882 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:58.474 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:58.529 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:58.578 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:58.630 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:59.181 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:59.204 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:59.250 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:59.267 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:59.835 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:50:59.862 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:50:59.902 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:50:59.942 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:00.535 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:00.593 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:00.626 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:00.658 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:01.228 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:01.254 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:01.279 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:01.304 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:01.844 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:01.877 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:01.915 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:01.937 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:02.476 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:02.510 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:02.544 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:02.571 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:03.126 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:03.153 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:03.183 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:03.204 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:03.769 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:03.799 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:03.823 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1280x800 
+20:51:03.866 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1270x770 
+20:51:04.449 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:04.478 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:04.507 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:51:04.533 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:05.105 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:05.132 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:05.167 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:51:05.206 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:05.781 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:05.813 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:05.874 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:05.920 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:06.489 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:06.517 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:06.544 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:06.583 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:07.157 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:07.188 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:07.222 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:07.257 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:07.832 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:07.854 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:07.874 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:07.909 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:08.451 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:08.478 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:08.503 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:08.523 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:09.082 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:09.115 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:09.147 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:09.178 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:09.735 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:09.773 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:09.804 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:09.831 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:10.401 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:10.434 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:10.447 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:10.456 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:11.007 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:11.048 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:11.080 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:11.118 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:11.679 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:11.705 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:11.733 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:11.753 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:12.295 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:12.333 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:12.354 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:12.377 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:12.963 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:12.996 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:13.021 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:13.032 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:13.569 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:13.586 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:13.615 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:13.639 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:14.191 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:14.230 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:14.310 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:14.347 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:14.909 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:14.936 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:14.970 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:14.984 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:15.592 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:15.647 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:15.691 14680092 _NET_WM_STATE 
+20:51:15.735 14680096 _NET_WM_STATE 
+20:51:16.299 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:16.863 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:17.412 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:17.993 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:18.556 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:19.129 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:19.673 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:20.223 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:20.799 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:20.816 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:20.839 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:20.874 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:21.445 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:21.468 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:21.500 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:21.535 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:22.094 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:22.122 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:22.148 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:22.178 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:22.716 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:22.745 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:22.772 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:22.793 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:23.363 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:23.387 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:23.417 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:23.434 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:24.008 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:24.046 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:24.092 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:24.109 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:24.668 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:24.698 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:24.728 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:24.759 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:25.284 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:25.315 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:25.340 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:25.368 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:25.917 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:25.929 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:25.948 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:25.969 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:26.516 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:26.537 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:26.559 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:26.580 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:27.151 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:27.175 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:27.190 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:27.208 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:27.761 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:27.781 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:27.809 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:27.833 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:28.384 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:28.405 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:28.429 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:28.450 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:29.005 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:29.036 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:29.065 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:29.099 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:29.656 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:29.688 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:29.706 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:29.725 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:30.288 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:30.314 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:30.334 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:30.351 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:30.916 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:30.940 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:30.969 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:30.989 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:31.529 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:31.554 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:31.581 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:31.610 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:32.160 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:32.194 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:32.237 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:32.280 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:32.834 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:32.866 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:32.902 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:32.942 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:33.497 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:33.525 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:33.552 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:33.583 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:34.112 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:34.137 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:34.170 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:34.199 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:34.762 14680191 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680191  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:34.782 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:34.817 14680200 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680200  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:34.858 14680204 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680204  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:35.418 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:45.587 14680071 _NET_WM_STATE(ATOM) =  _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1x1 
+20:51:45.602 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:45.631 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 10x30 
+20:51:45.665 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: -5,-25 (screen: 0)  Geometry: 1x1 
+20:51:46.282 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:46.315 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:46.353 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:46.396 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:46.965 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:46.993 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:47.019 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:47.047 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:47.629 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:47.672 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:47.721 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:47.745 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:48.318 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:48.365 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:48.394 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:48.444 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:49.000 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:49.038 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:49.076 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:49.105 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:49.655 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:49.684 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:49.728 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:49.770 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:50.358 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:50.405 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:50.458 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:50.499 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:51.080 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:51.117 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:51.140 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:51.164 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:51.708 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:51.748 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:51.772 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:51.796 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:52.376 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:52.409 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:52.433 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:52.455 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:53.003 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:53.033 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:53.059 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:53.079 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:53.656 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:53.714 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:53.756 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:51:53.770 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:54.344 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 0, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:54.388 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:54.420 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: -5,-25 (screen: 0)  Geometry: 1290x830 
+20:51:54.451 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 0,0 (screen: 0)  Geometry: 1280x800 
+20:51:55.053 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:55.086 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:55.111 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:55.133 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:55.710 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:55.734 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:55.758 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:55.796 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:56.410 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:56.455 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:56.491 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:56.520 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:57.067 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:57.095 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:57.121 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:57.149 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:57.708 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:57.744 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:57.763 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:57.788 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:58.373 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:58.412 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:58.439 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:58.452 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:59.020 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:59.063 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:59.089 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:59.129 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:59.713 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:51:59.749 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:51:59.770 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:51:59.805 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:52:00.382 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:52:00.421 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:52:00.453 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:52:00.486 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 922x570 
+20:52:01.063 14680071 _NET_WM_STATE(ATOM) = _NET_WM_STATE_FOCUSED, _NET_WM_STATE_ABOVE, _NET_WM_STATE_STAYS_ON_TOP _NET_FRAME_EXTENTS(CARDINAL) = 0, 0, 28, 0 WM_NAME(STRING) = "Reflux"  Window 14680071  Position: 64,67 (screen: 0)  Geometry: 1142x663 
+20:52:01.113 14680072 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "reflux"  Window 14680072  Position: 1,1 (screen: 0)  Geometry: 1x1 
+20:52:01.152 14680092 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "Content window"  Window 14680092  Position: 59,42 (screen: 0)  Geometry: 1152x693 
+20:52:01.189 14680096 _NET_WM_STATE:  not found. _NET_FRAME_EXTENTS:  not found. WM_NAME(STRING) = "sun-awt-X11-XCanvasPeer"  Window 14680096  Position: 64,67 (screen: 0)  Geometry: 1142x663 

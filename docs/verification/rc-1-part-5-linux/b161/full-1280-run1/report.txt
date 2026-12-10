@@ -1,0 +1,3 @@
+hwdec requested: (Reflux's default)
+source: local file sintel-hevc10.mkv
+session-01.ppm: 1280x800 at 521.542000 s; vo=libmpv hwdec-current=no dec-format=yuv420p10 hw-format=- output=yuv420p10 opengl-pbo=yes frame-drop-count=-->14

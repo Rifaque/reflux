@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.SingleInstanceTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:59:11.853Z" hostname="reflux-cachyos" time="32.81">
+  <properties/>
+  <testcase name="oneThatBeginsToCloseAsItIsAskedIsWaitedFor" classname="dev.reflux.desktop.SingleInstanceTest" time="0.331"/>
+  <testcase name="oneThatIsBusyWithItsFirstFrameAfterASlowStartIsWaitedFor" classname="dev.reflux.desktop.SingleInstanceTest" time="5.009"/>
+  <testcase name="aProcessThatIsClosingIsWaitedFor" classname="dev.reflux.desktop.SingleInstanceTest" time="3.611"/>
+  <testcase name="whatAnEarlierOneLeftIsNothing" classname="dev.reflux.desktop.SingleInstanceTest" time="0.001"/>
+  <testcase name="onlyWhoHasTheSecretIsHeard" classname="dev.reflux.desktop.SingleInstanceTest" time="0.005"/>
+  <testcase name="aProcessThatIsStuckDoesNotKeepAnotherFromOpening" classname="dev.reflux.desktop.SingleInstanceTest" time="2.209"/>
+  <testcase name="aProcessLaunchedWhileAnotherStartsEndsOnceItHasAWindow" classname="dev.reflux.desktop.SingleInstanceTest" time="4.301"/>
+  <testcase name="oneThatCannotComeForwardHereIsNotWaitedFor" classname="dev.reflux.desktop.SingleInstanceTest" time="1.072"/>
+  <testcase name="manyWhoSayNothingDoNotKeepALaunchOut" classname="dev.reflux.desktop.SingleInstanceTest" time="1.041"/>
+  <testcase name="oneWhoseWindowIsStuckDoesNotKeepRefluxFromOpening" classname="dev.reflux.desktop.SingleInstanceTest" time="2.016"/>
+  <testcase name="closingWaitsForNoClient" classname="dev.reflux.desktop.SingleInstanceTest" time="0.004"/>
+  <testcase name="whoIsSlowHoldsNobodyUp" classname="dev.reflux.desktop.SingleInstanceTest" time="1.007"/>
+  <testcase name="oneThatIsStuckForAMomentIsAskedAgain" classname="dev.reflux.desktop.SingleInstanceTest" time="3.03"/>
+  <testcase name="focusIsRestoredOnlyWhereNothingHasIt" classname="dev.reflux.desktop.SingleInstanceTest" time="0.006"/>
+  <testcase name="aProcessThatIsKilledLeavesTheWayFree" classname="dev.reflux.desktop.SingleInstanceTest" time="0.227"/>
+  <testcase name="oneThatDoesNotAnswerDoesNotKeepRefluxFromOpening" classname="dev.reflux.desktop.SingleInstanceTest" time="0.813"/>
+  <testcase name="anotherLibraryIsAnotherReflux" classname="dev.reflux.desktop.SingleInstanceTest" time="0.003"/>
+  <testcase name="aProcessThatIsSuspendedDoesNotKeepAnotherFromOpening" classname="dev.reflux.desktop.SingleInstanceTest" time="3.238"/>
+  <testcase name="oneAskedBeforeItHasAWindowIsWaitedForAndComesForward" classname="dev.reflux.desktop.SingleInstanceTest" time="0.781"/>
+  <testcase name="oneThatNeverHasAWindowDoesNotKeepRefluxFromOpening" classname="dev.reflux.desktop.SingleInstanceTest" time="0.931"/>
+  <testcase name="ofManyProcessesAtOnceOneOpens" classname="dev.reflux.desktop.SingleInstanceTest" time="0.549"/>
+  <testcase name="aFolderThatTakesNoLockOpensAsBefore" classname="dev.reflux.desktop.SingleInstanceTest" time="0.001"/>
+  <testcase name="theSecondBringsTheFirstForwardAndDoesNotOpen" classname="dev.reflux.desktop.SingleInstanceTest" time="0.007"/>
+  <testcase name="aNoteThatMakesNoSenseIsNotBelieved" classname="dev.reflux.desktop.SingleInstanceTest" time="1.892"/>
+  <testcase name="oneThatIsClosingIsWaitedForAndThenOpens" classname="dev.reflux.desktop.SingleInstanceTest" time="0.721"/>
+  <testcase name="whereItIsIsKeptAsADigest" classname="dev.reflux.desktop.SingleInstanceTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

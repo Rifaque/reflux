@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.ChooserKeysWindowTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T15:50:29.427Z" hostname="reflux-cachyos" time="5.91">
+  <properties/>
+  <testcase name="comingForwardLeavesFocusWhereItWas" classname="dev.reflux.desktop.ChooserKeysWindowTest" time="5.906"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T15:50:30.041060577Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T15:50:30.125260792Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T15:50:33.831834195Z  Hardware decoding (485 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

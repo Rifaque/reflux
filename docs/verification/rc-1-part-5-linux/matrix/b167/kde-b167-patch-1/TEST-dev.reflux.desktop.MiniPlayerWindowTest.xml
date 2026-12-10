@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.MiniPlayerWindowTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:50:25.681Z" hostname="reflux-cachyos" time="19.304">
+  <properties/>
+  <testcase name="onePlaybackMovesBetweenTheWholeWindowAndTheDock" classname="dev.reflux.desktop.MiniPlayerWindowTest" time="19.304"/>
+  <system-out><![CDATA[TRIAL environment: Linux 7.3.7-2-cachyos, session wayland, screens [1280x800@0,0]
+TRIAL collapse: the surface was moved 0 time(s): it went to the dock at once
+TRIAL covered: out of sight the surface is outside the window and its overlay hidden; playback went on and the same surface came back
+TRIAL displays: one display here; a move to another was not exercised
+TRIAL fullscreen: collapsing from fullscreen restored the window and docked the same surface
+]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:50:30.362021141Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T20:50:30.486850649Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:50:31.538801871Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:50:31.539834476Z  linux-mpv-gl-integrated: drawing frames into a 1142x663 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T20:50:31.552550540Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:50:31.723140616Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-09T20:50:31.727027737Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T20:50:34.051763208Z  Hardware decoding (555 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T20:50:39.992458067Z  linux-mpv-gl-integrated: after 120 frames: OpenGL GraphicsApi: OPENGL; OS: linux x64; Vendor: VMware, Inc.; Model: SVGA3D; build: RELEASE;  LLVM;; Total VRAM: 0 MB; ; vo=libmpv hwdec=vaapi-copy,auto-copy-safe hwdec-current=no codec=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 640x360 pixelformat=yuv420p hw-pixelformat=- output=yuv420p colormatrix=bt.601 levels=limited dropped(vo)=0 dropped(decoder)=0 avsync=0.000006
+2026-12-09T20:50:43.299719654Z  linux-mpv-gl-integrated: released after 168 frames (176 draws, 165 updates from libmpv); last seen after 120 frames: OpenGL GraphicsApi: OPENGL; OS: linux x64; Vendor: VMware, Inc.; Model: SVGA3D; build: RELEASE;  LLVM;; Total VRAM: 0 MB; ; vo=libmpv hwdec=vaapi-copy,auto-copy-safe hwdec-current=no codec=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 640x360 pixelformat=yuv420p hw-pixelformat=- output=yuv420p colormatrix=bt.601 levels=limited dropped(vo)=0 dropped(decoder)=0 avsync=0.000006
+2026-12-09T20:50:43.425541985Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:50:43.432003850Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:50:44.704556337Z  linux-mpv-gl-integrated: released after 18 frames (21 draws, 17 updates from libmpv); last seen -
+]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+{
+  "product": "Reflux",
+  "version": "1.0.0-rc.1",
+  "versionCode": 1000061,
+  "windowsVersion": "1.0.61",
+  "linuxVersion": "1.0.0~rc.1",
+  "channel": "rc",
+  "androidPackage": "dev.rsxdevelops.reflux",
+  "commit": "1b421f5",
+  "modified": true
+}

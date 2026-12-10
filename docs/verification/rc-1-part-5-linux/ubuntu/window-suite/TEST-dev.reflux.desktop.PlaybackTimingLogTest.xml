@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.PlaybackTimingLogTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:38:00.867Z" hostname="rs-vm" time="0.757">
+  <properties/>
+  <testcase name="itRecordsTheEnginesTimingAndNothingThatNamesTheFilm" classname="dev.reflux.desktop.PlaybackTimingLogTest" time="0.757"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

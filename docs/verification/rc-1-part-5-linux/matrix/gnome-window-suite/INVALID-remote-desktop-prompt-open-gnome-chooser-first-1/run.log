@@ -1,0 +1,195 @@
+> Task :core:kmpPartiallyResolvedDependenciesChecker
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:generateBuildInfo UP-TO-DATE
+> Task :core:compileKotlinJvm UP-TO-DATE
+> Task :core:compileJvmMainJava NO-SOURCE
+> Task :core:jvmProcessResources NO-SOURCE
+> Task :core:processJvmMainResources SKIPPED
+> Task :core:jvmMainClasses UP-TO-DATE
+> Task :core:jvmJar UP-TO-DATE
+> Task :design:kmpPartiallyResolvedDependenciesChecker
+> Task :design:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :design:compileKotlinJvm UP-TO-DATE
+> Task :design:compileJvmMainJava NO-SOURCE
+> Task :design:jvmProcessResources NO-SOURCE
+> Task :design:processJvmMainResources SKIPPED
+> Task :design:jvmMainClasses UP-TO-DATE
+> Task :design:jvmJar UP-TO-DATE
+> Task :library:kmpPartiallyResolvedDependenciesChecker
+> Task :library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :library:generateCommonMainRefluxDatabaseInterface UP-TO-DATE
+> Task :library:compileKotlinJvm UP-TO-DATE
+> Task :library:compileJvmMainJava NO-SOURCE
+> Task :library:jvmProcessResources NO-SOURCE
+> Task :library:processJvmMainResources SKIPPED
+> Task :library:jvmMainClasses UP-TO-DATE
+> Task :library:jvmJar UP-TO-DATE
+> Task :ui:checkJvmMainComposeLibrariesCompatibility
+> Task :ui:kmpPartiallyResolvedDependenciesChecker
+> Task :ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui:convertXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForCommonMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForCommonMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForCommonMain SKIPPED
+> Task :ui:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ui:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :ui:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :ui:generateResourceAccessorsForJvmMain SKIPPED
+> Task :ui:generateActualResourceCollectorsForJvmMain SKIPPED
+> Task :ui:generateComposeResClass SKIPPED
+> Task :ui:generateExpectResourceCollectorsForCommonMain SKIPPED
+> Task :ui:generateNotices UP-TO-DATE
+> Task :ui:compileKotlinJvm UP-TO-DATE
+> Task :ui:compileJvmMainJava NO-SOURCE
+> Task :ui:assembleJvmMainResources UP-TO-DATE
+> Task :ui:jvmProcessResources UP-TO-DATE
+> Task :ui:processJvmMainResources SKIPPED
+> Task :ui:jvmMainClasses UP-TO-DATE
+> Task :ui:jvmJar UP-TO-DATE
+> Task :desktop:app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktop:app:convertXmlValueResourcesForMain NO-SOURCE
+> Task :desktop:app:copyNonXmlValueResourcesForMain NO-SOURCE
+> Task :desktop:app:prepareComposeResourcesTaskForMain NO-SOURCE
+> Task :desktop:app:generateResourceAccessorsForMain SKIPPED
+> Task :desktop:app:generateActualResourceCollectorsForMain SKIPPED
+> Task :desktop:app:generateComposeResClass SKIPPED
+> Task :desktop:engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :metadata:trakt:kmpPartiallyResolvedDependenciesChecker
+> Task :metadata:trakt:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :metadata:trakt:compileKotlinJvm UP-TO-DATE
+> Task :metadata:trakt:compileJvmMainJava NO-SOURCE
+> Task :metadata:trakt:jvmProcessResources NO-SOURCE
+> Task :metadata:trakt:processJvmMainResources SKIPPED
+> Task :metadata:trakt:jvmMainClasses UP-TO-DATE
+> Task :metadata:trakt:jvmJar UP-TO-DATE
+> Task :playback:mpv:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :playback:mpv:compileKotlin UP-TO-DATE
+> Task :playback:mpv:compileJava NO-SOURCE
+> Task :playback:mpv:processResources UP-TO-DATE
+> Task :playback:mpv:classes UP-TO-DATE
+> Task :playback:mpv:jar UP-TO-DATE
+> Task :sources:jellyfin:kmpPartiallyResolvedDependenciesChecker
+> Task :sources:jellyfin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:jellyfin:compileKotlinJvm UP-TO-DATE
+> Task :sources:jellyfin:compileJvmMainJava NO-SOURCE
+> Task :sources:jellyfin:jvmProcessResources NO-SOURCE
+> Task :sources:jellyfin:processJvmMainResources SKIPPED
+> Task :sources:jellyfin:jvmMainClasses UP-TO-DATE
+> Task :sources:jellyfin:jvmJar UP-TO-DATE
+> Task :sources:local:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:local:compileKotlin UP-TO-DATE
+> Task :sources:local:compileJava NO-SOURCE
+> Task :sources:local:processResources NO-SOURCE
+> Task :sources:local:classes UP-TO-DATE
+> Task :sources:local:jar UP-TO-DATE
+> Task :sources:plex:kmpPartiallyResolvedDependenciesChecker
+> Task :sources:plex:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:plex:compileKotlinJvm UP-TO-DATE
+> Task :sources:plex:compileJvmMainJava NO-SOURCE
+> Task :sources:plex:jvmProcessResources NO-SOURCE
+> Task :sources:plex:processJvmMainResources SKIPPED
+> Task :sources:plex:jvmMainClasses UP-TO-DATE
+> Task :sources:plex:jvmJar UP-TO-DATE
+> Task :sources:smb:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:smb:compileKotlin UP-TO-DATE
+> Task :sources:smb:compileJava NO-SOURCE
+> Task :sources:smb:processResources NO-SOURCE
+> Task :sources:smb:classes UP-TO-DATE
+> Task :sources:smb:jar UP-TO-DATE
+> Task :sources:webdav:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:webdav:compileKotlin UP-TO-DATE
+> Task :sources:webdav:compileJava NO-SOURCE
+> Task :sources:webdav:processResources NO-SOURCE
+> Task :sources:webdav:classes UP-TO-DATE
+> Task :sources:webdav:jar UP-TO-DATE
+> Task :desktop:engine:compileKotlin UP-TO-DATE
+> Task :desktop:engine:compileJava NO-SOURCE
+> Task :desktop:engine:processResources NO-SOURCE
+> Task :desktop:engine:classes UP-TO-DATE
+> Task :desktop:engine:jar UP-TO-DATE
+> Task :desktop:app:compileKotlin UP-TO-DATE
+> Task :desktop:app:compileJava NO-SOURCE
+> Task :desktop:app:assembleMainResources UP-TO-DATE
+> Task :desktop:app:bundleSteamArtwork UP-TO-DATE
+> Task :desktop:app:generateBuildIdentity UP-TO-DATE
+> Task :desktop:app:generateProviderCredential UP-TO-DATE
+> Task :desktop:app:processResources UP-TO-DATE
+> Task :desktop:app:classes UP-TO-DATE
+> Task :desktop:app:jar UP-TO-DATE
+> Task :desktop:app:convertXmlValueResourcesForTest NO-SOURCE
+> Task :desktop:app:copyNonXmlValueResourcesForTest NO-SOURCE
+> Task :desktop:app:prepareComposeResourcesTaskForTest NO-SOURCE
+> Task :desktop:app:generateResourceAccessorsForTest SKIPPED
+> Task :desktop:app:compileTestKotlin UP-TO-DATE
+> Task :desktop:app:compileTestJava NO-SOURCE
+> Task :desktop:app:assembleTestResources UP-TO-DATE
+> Task :desktop:app:processTestResources UP-TO-DATE
+> Task :desktop:app:testClasses UP-TO-DATE
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+
+> Task :desktop:app:test
+
+ChooserKeysWindowTest > comingForwardLeavesFocusWhereItWas FAILED
+    java.lang.IllegalStateException at ChooserKeysWindowTest.kt:116
+
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+Failed to open VDPAU backend libvdpau_nvidia.so: cannot open shared object file: No such file or directory
+
+> Task :desktop:app:test
+
+FirstRunTest > choosingAFolderBuildsTheLibraryAndTheNextLaunchRemembersIt FAILED
+    java.lang.IllegalStateException at FirstRunTest.kt:82
+
+3 tests completed, 2 failed
+
+> Task :desktop:app:test FAILED
+
+[Incubating] Problems report is available at: file:///home/reflux/p5/src/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':desktop:app:test'.
+> There were failing tests. See the report at: file:///home/reflux/p5/src/desktop/app/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 50s
+49 actionable tasks: 9 executed, 40 up-to-date
+EXIT=1

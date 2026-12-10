@@ -1,0 +1,91 @@
+# First and late reads (8 s apart, still paused at 30 s), CachyOS GNOME 51.2 (VM), 2026-12-09; batch 4 overlapped a VM stall and is not counted
+batch1 play01 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play02 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play03 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play04 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play05 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play06 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play07 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play08 first=0156f1514265728e late=0156f1514265728e
+batch1 play09 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch1 play10 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play01 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play02 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play03 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play04 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play05 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play06 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play07 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play08 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play09 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch2 play10 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play01 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play02 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play03 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play04 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play05 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play06 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play07 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play08 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play09 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+batch3 play10 first=98fd0e79cd9ed060 late=98fd0e79cd9ed060
+
+# Renderer release lines: frames drawn / libmpv updates per play (short = fewer frames than updates); black = texture all black
+gnome-local-hevc10-at120: 20/20 5/5 4/5 5/5 4/5 4/5 4/5 4/5 5/5 4/5 5/5 4/4 4/5 4/5 3/5 4/5 5/5 4/5 4/5 5/5 | black: 
+gnome-local-hevc10-at30: 20/20 19/19 19/19 20/20 19/19 19/19 20/20 20/20 20/20 18/19 21/21 19/19 20/20 19/19 19/19 19/19 18/19 22/22 19/19 20/20 | black: play10 play17 
+gnome-stream-hevc10-at30: 14/16 22/22 18/18 19/19 21/21 19/19 20/20 19/19 20/20 21/21 20/20 20/20 21/21 21/21 20/20 20/20 20/20 19/19 20/20 21/21 | black: play01 
+gnome-late-b1: 20/20 21/21 21/21 19/19 20/20 19/19 19/19 18/19 20/20 20/20 | black: play08 
+gnome-late-b2: 20/20 20/20 20/20 19/19 18/18 19/19 19/19 21/21 20/20 19/19 | black: 
+gnome-late-b3: 20/20 22/22 23/23 22/22 21/21 19/19 22/22 20/20 18/18 21/21 | black: 
+
+# KDE Plasma 6.8.4 (VM), 2026-12-09, paused at 30 s; frames drawn / libmpv updates per play; black = texture all black (hash e892ac2505 at KDE's 1142x663)
+kde-local-at30-b1: 21/21 22/22 20/20 22/22 21/21 21/21 22/22 19/19 21/21 21/21 | black: 
+kde-local-at30-b2: 20/20 23/23 22/22 21/21 19/19 21/21 20/20 21/21 21/21 19/19 | black: 
+kde-stream-at30-b1: 13/14 19/20 19/20 20/21 20/20 18/19 21/21 19/19 19/19 21/21 | black: play02 play03 play04 play06 
+kde-stream-at30-b3: 12/13 20/21 22/22 21/21 19/20 18/18 20/20 20/21 21/21 19/19 | black: play02 play05 play08 
+
+# B-166 cause and fix, KDE Plasma 6.8.4 (VM), streamed, paused at 30 s; per play: libmpv frame-drop-count before the seek -> at the read; frames drawn/updates; texture hash (1c769f = the frame, e892ac = black)
+kde-stream-drops-b1:
+  session-01.ppm	frame-drop-count=7->0	10/11	1c769f
+  session-02.ppm	frame-drop-count=0->1	17/18	e892ac
+  session-03.ppm	frame-drop-count=0->1	20/21	e892ac
+  session-04.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-05.ppm	frame-drop-count=0->0	22/22	1c769f
+  session-06.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-07.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-08.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-09.ppm	frame-drop-count=0->1	18/19	e892ac
+  session-10.ppm	frame-drop-count=0->1	18/19	e892ac
+kde-stream-drops-b2:
+  session-01.ppm	frame-drop-count=4->1	14/16	e892ac
+  session-02.ppm	frame-drop-count=0->1	17/18	e892ac
+  session-03.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-04.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-05.ppm	frame-drop-count=0->1	21/22	e892ac
+  session-06.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-07.ppm	frame-drop-count=0->1	17/18	e892ac
+  session-08.ppm	frame-drop-count=0->0	19/19	1c769f
+  session-09.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-10.ppm	frame-drop-count=0->0	20/20	1c769f
+kde-stream-fixed-b1:
+  session-01.ppm	frame-drop-count=4->0	18/18	1c769f
+  session-02.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-03.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-04.ppm	frame-drop-count=0->0	19/19	1c769f
+  session-05.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-06.ppm	frame-drop-count=0->0	22/22	1c769f
+  session-07.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-08.ppm	frame-drop-count=0->0	19/19	1c769f
+  session-09.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-10.ppm	frame-drop-count=0->0	21/21	1c769f
+kde-stream-fixed-b2:
+  session-01.ppm	frame-drop-count=1->0	17/17	1c769f
+  session-02.ppm	frame-drop-count=1->0	19/19	1c769f
+  session-03.ppm	frame-drop-count=0->0	19/19	1c769f
+  session-04.ppm	frame-drop-count=0->0	19/19	1c769f
+  session-05.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-06.ppm	frame-drop-count=0->0	21/21	1c769f
+  session-07.ppm	frame-drop-count=0->0	19/19	1c769f
+  session-08.ppm	frame-drop-count=0->0	20/20	1c769f
+  session-09.ppm	frame-drop-count=0->1	18/18	1c769f
+  session-10.ppm	frame-drop-count=0->0	19/19	1c769f

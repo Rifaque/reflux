@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.ChooserKeysWindowTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T13:40:58.900Z" hostname="reflux-cachyos" time="8.252">
+  <properties/>
+  <testcase name="comingForwardLeavesFocusWhereItWas" classname="dev.reflux.desktop.ChooserKeysWindowTest" time="8.247"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T13:40:59.588056121Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T13:40:59.679901687Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+B160TRACE start: owner= focused=ComposeWindow mostRecent= state=0
+B160TRACE +405ms focusOwner:  -> null
+B160TRACE +407ms focusedWindow: ComposeWindow -> null
+B160TRACE +407ms activeWindow: ComposeWindow -> null
+B160TRACE start: owner=null focused=null mostRecent= state=1
+B160TRACE +1770ms activeWindow: null -> ComposeWindow
+B160TRACE +7ms activeWindow: null -> ComposeWindow
+B160TRACE +1772ms focusedWindow: null -> ComposeWindow
+B160TRACE +7ms focusedWindow: null -> ComposeWindow
+B160TRACE +1809ms focusOwner: null -> 
+B160TRACE +44ms focusOwner: null -> 
+B160TRACE settle check: focused=true owner=
+2026-12-09T13:41:03.551677523Z  Hardware decoding (618 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+B160TRACE +2400ms focusOwner:  -> null
+B160TRACE +635ms focusOwner:  -> null
+B160TRACE +2400ms focusOwner: null -> InvisibleComponent
+B160TRACE +635ms focusOwner: null -> InvisibleComponent
+B160TRACE +2401ms focusOwner: InvisibleComponent -> null
+B160TRACE +636ms focusOwner: InvisibleComponent -> null
+B160TRACE +2401ms permanentFocusOwner:  -> null
+B160TRACE +636ms permanentFocusOwner:  -> null
+B160TRACE +2401ms focusOwner: null -> 
+B160TRACE +636ms focusOwner: null -> 
+B160TRACE +2401ms permanentFocusOwner: null -> 
+B160TRACE +636ms permanentFocusOwner: null -> 
+B160TRACE +2405ms focusOwner:  -> null
+B160TRACE +640ms focusOwner:  -> null
+B160TRACE +2405ms focusOwner: null -> InvisibleComponent
+B160TRACE +640ms focusOwner: null -> InvisibleComponent
+B160TRACE +2405ms focusOwner: InvisibleComponent -> null
+B160TRACE +640ms focusOwner: InvisibleComponent -> null
+B160TRACE +2406ms permanentFocusOwner:  -> null
+B160TRACE +641ms permanentFocusOwner:  -> null
+B160TRACE +2406ms focusOwner: null -> 
+B160TRACE +641ms focusOwner: null -> 
+B160TRACE +2406ms permanentFocusOwner: null -> 
+B160TRACE +641ms permanentFocusOwner: null -> 
+B160TRACE +2451ms focusOwner:  -> null
+B160TRACE +687ms focusOwner:  -> null
+B160TRACE +2452ms focusOwner: null -> InvisibleComponent
+B160TRACE +687ms focusOwner: null -> InvisibleComponent
+B160TRACE +2452ms focusOwner: InvisibleComponent -> null
+B160TRACE +687ms focusOwner: InvisibleComponent -> null
+B160TRACE +2453ms permanentFocusOwner:  -> null
+B160TRACE +688ms permanentFocusOwner:  -> null
+B160TRACE +2453ms focusOwner: null -> 
+B160TRACE +688ms focusOwner: null -> 
+B160TRACE +2453ms permanentFocusOwner: null -> 
+B160TRACE +688ms permanentFocusOwner: null -> 
+B160TRACE start: owner= focused=ComposeWindow mostRecent= state=0
+B160TRACE +2787ms focusOwner:  -> null
+B160TRACE +1022ms focusOwner:  -> null
+B160TRACE +313ms focusOwner:  -> null
+B160TRACE +2788ms focusedWindow: ComposeWindow -> null
+B160TRACE +1023ms focusedWindow: ComposeWindow -> null
+B160TRACE +313ms focusedWindow: ComposeWindow -> null
+B160TRACE +2788ms activeWindow: ComposeWindow -> null
+B160TRACE +1023ms activeWindow: ComposeWindow -> null
+B160TRACE +314ms activeWindow: ComposeWindow -> null
+B160TRACE start: owner=null focused=null mostRecent= state=1
+B160TRACE +3364ms activeWindow: null -> ComposeWindow
+B160TRACE +1600ms activeWindow: null -> ComposeWindow
+B160TRACE +890ms activeWindow: null -> ComposeWindow
+B160TRACE +3ms activeWindow: null -> ComposeWindow
+B160TRACE +3365ms focusedWindow: null -> ComposeWindow
+B160TRACE +1601ms focusedWindow: null -> ComposeWindow
+B160TRACE +891ms focusedWindow: null -> ComposeWindow
+B160TRACE +3ms focusedWindow: null -> ComposeWindow
+B160TRACE settle check: focused=true owner=null
+B160TRACE +3523ms focusOwner: null -> 
+B160TRACE +1759ms focusOwner: null -> 
+B160TRACE +1049ms focusOwner: null -> 
+B160TRACE +161ms focusOwner: null -> 
+B160TRACE +3685ms focusOwner:  -> null
+B160TRACE +1920ms focusOwner:  -> null
+B160TRACE +1211ms focusOwner:  -> null
+B160TRACE +323ms focusOwner:  -> null
+B160TRACE +3687ms focusOwner: null -> InvisibleComponent
+B160TRACE +1922ms focusOwner: null -> InvisibleComponent
+B160TRACE +1212ms focusOwner: null -> InvisibleComponent
+B160TRACE +325ms focusOwner: null -> InvisibleComponent
+B160TRACE +3687ms focusOwner: InvisibleComponent -> null
+B160TRACE +1923ms focusOwner: InvisibleComponent -> null
+B160TRACE +1213ms focusOwner: InvisibleComponent -> null
+B160TRACE +326ms focusOwner: InvisibleComponent -> null
+B160TRACE +3688ms permanentFocusOwner:  -> null
+B160TRACE +1923ms permanentFocusOwner:  -> null
+B160TRACE +1214ms permanentFocusOwner:  -> null
+B160TRACE +326ms permanentFocusOwner:  -> null
+B160TRACE +3688ms focusOwner: null -> 
+B160TRACE +1923ms focusOwner: null -> 
+B160TRACE +1214ms focusOwner: null -> 
+B160TRACE +326ms focusOwner: null -> 
+B160TRACE +3689ms permanentFocusOwner: null -> 
+B160TRACE +1924ms permanentFocusOwner: null -> 
+B160TRACE +1214ms permanentFocusOwner: null -> 
+B160TRACE +327ms permanentFocusOwner: null -> 
+B160TRACE start: owner= focused=ComposeWindow mostRecent= state=0
+B160TRACE +4079ms focusOwner:  -> null
+B160TRACE +2314ms focusOwner:  -> null
+B160TRACE +1605ms focusOwner:  -> null
+B160TRACE +717ms focusOwner:  -> null
+B160TRACE +350ms focusOwner:  -> null
+B160TRACE +4080ms focusedWindow: ComposeWindow -> null
+B160TRACE +2315ms focusedWindow: ComposeWindow -> null
+B160TRACE +1606ms focusedWindow: ComposeWindow -> null
+B160TRACE +718ms focusedWindow: ComposeWindow -> null
+B160TRACE +351ms focusedWindow: ComposeWindow -> null
+B160TRACE +4081ms activeWindow: ComposeWindow -> null
+B160TRACE +2316ms activeWindow: ComposeWindow -> null
+B160TRACE +1606ms activeWindow: ComposeWindow -> null
+B160TRACE +719ms activeWindow: ComposeWindow -> null
+B160TRACE +351ms activeWindow: ComposeWindow -> null
+B160TRACE start: owner=null focused=null mostRecent= state=1
+B160TRACE +3693ms activeWindow: null -> ComposeWindow
+B160TRACE +2984ms activeWindow: null -> ComposeWindow
+B160TRACE +2097ms activeWindow: null -> ComposeWindow
+B160TRACE +1730ms activeWindow: null -> ComposeWindow
+B160TRACE +6ms activeWindow: null -> ComposeWindow
+B160TRACE +3695ms focusedWindow: null -> ComposeWindow
+B160TRACE +2986ms focusedWindow: null -> ComposeWindow
+B160TRACE +2098ms focusedWindow: null -> ComposeWindow
+B160TRACE +1731ms focusedWindow: null -> ComposeWindow
+B160TRACE +7ms focusedWindow: null -> ComposeWindow
+B160TRACE +3709ms focusOwner: null -> 
+B160TRACE +3000ms focusOwner: null -> 
+B160TRACE +2113ms focusOwner: null -> 
+B160TRACE +1746ms focusOwner: null -> 
+B160TRACE +22ms focusOwner: null -> 
+B160TRACE +3899ms permanentFocusOwner:  -> null
+B160TRACE +3190ms permanentFocusOwner:  -> null
+B160TRACE +2303ms permanentFocusOwner:  -> null
+B160TRACE +1935ms permanentFocusOwner:  -> null
+B160TRACE +212ms permanentFocusOwner:  -> null
+B160TRACE +3925ms focusOwner:  -> null
+B160TRACE +3216ms focusOwner:  -> null
+B160TRACE +2329ms focusOwner:  -> null
+B160TRACE +1961ms focusOwner:  -> null
+B160TRACE +238ms focusOwner:  -> null
+B160TRACE +3927ms focusedWindow: ComposeWindow -> null
+B160TRACE +3218ms focusedWindow: ComposeWindow -> null
+B160TRACE +2330ms focusedWindow: ComposeWindow -> null
+B160TRACE +1963ms focusedWindow: ComposeWindow -> null
+B160TRACE +239ms focusedWindow: ComposeWindow -> null
+B160TRACE +3927ms activeWindow: ComposeWindow -> null
+B160TRACE +3218ms activeWindow: ComposeWindow -> null
+B160TRACE +2330ms activeWindow: ComposeWindow -> null
+B160TRACE +1963ms activeWindow: ComposeWindow -> null
+B160TRACE +239ms activeWindow: ComposeWindow -> null
+B160TRACE settle check: focused=false owner=null
+]]></system-err>
+</testsuite>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.PlayerChromeResizeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T13:22:56.141Z" hostname="reflux-cachyos" time="69.102">
+  <properties/>
+  <testcase name="theControlsFollowTheWindowWhileItIsResizedAndPlaybackNeverNoticesIt" classname="dev.reflux.desktop.PlayerChromeResizeTest" time="69.102"/>
+  <system-out><![CDATA[TRIAL resize: 1000x640 dp asked, 1014x640 had, the pause button is 44 dp (expected 44.0)
+TRIAL resize: 1300x780 dp asked, 1280x734 had, the pause button is 48 dp (expected 48.0)
+TRIAL resize: 1800x1000 dp asked, 1280x734 had, the pause button is 48 dp (expected 48.0)
+TRIAL resize: 1300x780 dp asked, 1280x734 had, the pause button is 48 dp (expected 48.0)
+TRIAL resize: 1000x640 dp asked, 1014x640 had, the pause button is 44 dp (expected 44.0)
+TRIAL mouse drag, button down (standard): window 1014x640 dp is COMPACT, the pause button is 44 dp (expected 44.0)
+TRIAL mouse drag, button down (large): window 1014x640 dp is COMPACT, the pause button is 44 dp (expected 44.0)
+TRIAL mouse drag, button down (standard-again): window 1014x640 dp is COMPACT, the pause button is 44 dp (expected 44.0)
+TRIAL mouse drag, button down (compact-again): window 1014x640 dp is COMPACT, the pause button is 44 dp (expected 44.0)
+TRIAL mouse drag, button down (large-before-release): window 1014x640 dp is COMPACT, the pause button is 44 dp (expected 44.0)
+TRIAL mouse drag, button down (large-after-release): window 1014x640 dp is COMPACT, the pause button is 44 dp (expected 44.0)
+TRIAL drag up: the pause button is 48 dp (expected 48.0)
+TRIAL drag down: the pause button is 44 dp (expected 44)
+]]></system-out>
+  <system-err><![CDATA[2026-12-09T13:23:12.478952561Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T13:23:12.618885838Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T13:23:14.137053904Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T13:23:14.140702314Z  linux-mpv-gl-integrated: drawing frames into a 1152x657 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T13:23:14.154140717Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T13:23:14.303819250Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-09T13:23:14.310969151Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T13:23:16.237756946Z  Hardware decoding (610 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T13:23:21.721806312Z  linux-mpv-gl-integrated: after 120 frames: OpenGL GraphicsApi: OPENGL; OS: linux x64; Vendor: VMware, Inc.; Model: SVGA3D; build: RELEASE;  LLVM;; Total VRAM: 0 MB; ; vo=libmpv hwdec=vaapi-copy,auto-copy-safe hwdec-current=no codec=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 640x360 pixelformat=yuv420p hw-pixelformat=- output=yuv420p colormatrix=bt.601 levels=limited dropped(vo)=0 dropped(decoder)=0 avsync=0.000007
+2026-12-09T13:24:05.160037288Z  linux-mpv-gl-integrated: released after 852 frames (872 draws, 816 updates from libmpv); last seen after 840 frames: OpenGL GraphicsApi: OPENGL; OS: linux x64; Vendor: VMware, Inc.; Model: SVGA3D; build: RELEASE;  LLVM;; Total VRAM: 0 MB; ; vo=libmpv hwdec=vaapi-copy,auto-copy-safe hwdec-current=no codec=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 640x360 pixelformat=yuv420p hw-pixelformat=- output=yuv420p colormatrix=bt.601 levels=limited dropped(vo)=0 dropped(decoder)=0 avsync=0.000004
+]]></system-err>
+</testsuite>

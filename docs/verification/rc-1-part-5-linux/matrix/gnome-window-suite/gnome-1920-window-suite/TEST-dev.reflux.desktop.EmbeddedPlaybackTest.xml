@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.EmbeddedPlaybackTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:18:14.879Z" hostname="reflux-cachyos" time="31.564">
+  <properties/>
+  <testcase name="playsInsideTheWindowAndAnswersToTheMouse" classname="dev.reflux.desktop.EmbeddedPlaybackTest" time="31.564"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:18:19.768274837Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T20:18:19.894925390Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:18:21.368251997Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:21.372340041Z  linux-mpv-gl-integrated: drawing frames into a 1360x823 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T20:18:21.420973326Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:21.619602617Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-09T20:18:21.624096131Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T20:18:23.384664153Z  Hardware decoding (481 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T20:18:26.631426089Z  Playback of "Night Drive" is not what was planned: planned DIRECT_PLAY, video ORIGINAL_DECODER_UNDECIDED, audio ORIGINAL_LOCAL_DECODE (track 0), subtitles NONE; actual not reported, video not reported, audio not reported, decoder H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (software); MISMATCH AUDIO_TRACK. Playback info: How it plays: The original file, as it is.; Picture: The original, decoded in software (H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10).; Sound: The original, decoded here (jpn, 1 channels).; What the server did: This source keeps no account; it delivers the file.; Planned against actual: Different from the plan: audio track.
+2026-12-09T20:18:32.738152036Z  linux-mpv-gl-integrated: released after 59 frames (60 draws, 59 updates from libmpv); last seen -
+2026-12-09T20:18:33.133735431Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:33.179598617Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:33.960112383Z  linux-mpv-gl-integrated: released after 8 frames (10 draws, 7 updates from libmpv); last seen -
+2026-12-09T20:18:35.625994793Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:35.674622769Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:38.876840830Z  linux-mpv-gl-integrated: released after 31 frames (36 draws, 31 updates from libmpv); last seen -
+2026-12-09T20:18:39.112645536Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:39.157974586Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:40.156562536Z  linux-mpv-gl-integrated: released after 10 frames (12 draws, 10 updates from libmpv); last seen -
+2026-12-09T20:18:40.482919033Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:40.587804888Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:41.953397716Z  linux-mpv-gl-integrated: released after 17 frames (19 draws, 16 updates from libmpv); last seen -
+2026-12-09T20:18:42.591635488Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:42.601455763Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:42.769872050Z  Playback of "Night Drive" failed: UNREACHABLE (loading failed)
+2026-12-09T20:18:43.174960219Z  linux-mpv-gl-integrated: released after 1 frames (4 draws, 1 updates from libmpv); last seen -
+2026-12-09T20:18:43.925362837Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:18:43.977679107Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:18:46.233317678Z  linux-mpv-gl-integrated: released after 28 frames (30 draws, 28 updates from libmpv); last seen -
+]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.LinuxVideoShapeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:37:33.358Z" hostname="rs-vm" time="0.036">
+  <properties/>
+  <testcase name="whatIsOutsideTheSurfaceOrHasNoAreaIsNotAHole" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.002"/>
+  <testcase name="aSurfaceThatIsNotTheWholeWindowCutsInItsOwnPixels" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.0"/>
+  <testcase name="aHoleIsGrownToWholePixelsSoNothingDrawnIsLeftUnderThePicture" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.0"/>
+  <testcase name="aPictureThatFillsTheWindowKeepsItsCorners" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.001"/>
+  <testcase name="aSurfaceScaledByTheToolkitIsCutInDevicePixels" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.0"/>
+  <testcase name="theCornersAreCutAlongTheCurve" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.031"/>
+  <testcase name="onLinuxThePlayerIsOneWindow" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.001"/>
+  <testcase name="aControlIsCutWhereItIsInTheSurfacesPixels" classname="dev.reflux.desktop.LinuxVideoShapeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.DesktopSoundsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:18:05.129Z" hostname="reflux-cachyos" time="9.743">
+  <properties/>
+  <testcase name="withoutADeviceItIsQuietAndTriedAgainLater" classname="dev.reflux.desktop.DesktopSoundsTest" time="0.441"/>
+  <testcase name="closedItPlaysNothing" classname="dev.reflux.desktop.DesktopSoundsTest" time="0.103"/>
+  <testcase name="aroundTheMomentItGoesQuietNoneIsLost" classname="dev.reflux.desktop.DesktopSoundsTest" time="5.892"/>
+  <testcase name="quietItHoldsNothing" classname="dev.reflux.desktop.DesktopSoundsTest" time="2.493"/>
+  <testcase name="aSoundAskedForAsTheDeviceIsLetGoIsHeard" classname="dev.reflux.desktop.DesktopSoundsTest" time="0.812"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

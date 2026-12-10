@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.CapabilitiesWindowTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T16:07:51.394Z" hostname="reflux-cachyos" time="11.153">
+  <properties/>
+  <testcase name="capabilitiesAreWhatThisMachineShowsAndTheFilmsPageFollowsThem" classname="dev.reflux.desktop.CapabilitiesWindowTest" time="11.153"/>
+  <system-out><![CDATA[Display for the window: ObservedDisplay(width=1280, height=800, hdr=null); screens: 1
+Only one screen: moving between screens was not tested here
+Probed: H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+This machine answered H.264 10-bit No and HEVC 10-bit No: the page's comparison was not checked here
+]]></system-out>
+  <system-err><![CDATA[2026-12-09T16:07:58.607213816Z  Display for playback: 1280x800, HDR not reported
+2026-12-09T16:07:58.808363471Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T16:08:02.235779921Z  Hardware decoding (416 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

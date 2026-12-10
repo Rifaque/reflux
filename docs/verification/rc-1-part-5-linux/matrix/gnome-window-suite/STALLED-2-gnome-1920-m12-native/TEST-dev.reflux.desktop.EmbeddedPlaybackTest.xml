@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.EmbeddedPlaybackTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:32:30.195Z" hostname="reflux-cachyos" time="39.372">
+  <properties/>
+  <testcase name="playsInsideTheWindowAndAnswersToTheMouse" classname="dev.reflux.desktop.EmbeddedPlaybackTest" time="39.367"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:32:35.577818068Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T20:32:36.121587856Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:32:39.276612367Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-09T20:32:39.298871461Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T20:32:39.964588173Z  Hardware decoding (699 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T20:32:44.500277461Z  Playback of "Night Drive" is not what was planned: planned DIRECT_PLAY, video ORIGINAL_DECODER_UNDECIDED, audio ORIGINAL_LOCAL_DECODE (track 0), subtitles NONE; actual not reported, video not reported, audio not reported, decoder H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (software); MISMATCH AUDIO_TRACK. Playback info: How it plays: The original file, as it is.; Picture: The original, decoded in software (H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10).; Sound: The original, decoded here (jpn, 1 channels).; What the server did: This source keeps no account; it delivers the file.; Planned against actual: Different from the plan: audio track.
+2026-12-09T20:33:05.396985091Z  Playback of "Night Drive" failed: UNREACHABLE (loading failed)
+]]></system-err>
+</testsuite>

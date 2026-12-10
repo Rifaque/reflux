@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.FirstRunTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-12-10T05:37:02.017Z" hostname="rs-vm" time="22.097">
+  <properties/>
+  <testcase name="choosingAFolderBuildsTheLibraryAndTheNextLaunchRemembersIt" classname="dev.reflux.desktop.FirstRunTest" time="22.095">
+    <failure message="java.lang.IllegalStateException: Timed out waiting for &quot;Recently Added&quot; to be shown. No node says &quot;Recently Added&quot;. On screen: [Reflux, Point Reflux at your media, Choose a folder with your movies and shows. Reflux works out what is in it, finds artwork and details, and builds your library. Your files are never renamed, moved, or changed., Choose a folder, Connect a server or share, Reflux, shrink sidebar, Home, Movies, Shows, Search, Downloads, Sources, Settings, Profiles]" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Timed out waiting for &quot;Recently Added&quot; to be shown. No node says &quot;Recently Added&quot;. On screen: [Reflux, Point Reflux at your media, Choose a folder with your movies and shows. Reflux works out what is in it, finds artwork and details, and builds your library. Your files are never renamed, moved, or changed., Choose a folder, Connect a server or share, Reflux, shrink sidebar, Home, Movies, Shows, Search, Downloads, Sources, Settings, Profiles]
+	at dev.reflux.desktop.Shell.await(WindowHarness.kt:123)
+	at dev.reflux.desktop.Shell.await$default(WindowHarness.kt:114)
+	at dev.reflux.desktop.Shell.awaitShown(WindowHarness.kt:215)
+	at dev.reflux.desktop.Shell.awaitShown$default(WindowHarness.kt:215)
+	at dev.reflux.desktop.FirstRunTest.firstLaunch(FirstRunTest.kt:82)
+	at dev.reflux.desktop.FirstRunTest.choosingAFolderBuildsTheLibraryAndTheNextLaunchRemembersIt(FirstRunTest.kt:51)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:174)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-10T05:37:02.077972678Z  Display for playback: 1920x1200, HDR not reported
+2026-12-10T05:37:02.081023927Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-10T05:37:02.081755061Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-10T05:37:06.230418898Z  Hardware decoding (1138 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+]]></system-err>
+</testsuite>

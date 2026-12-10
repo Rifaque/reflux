@@ -1,0 +1,8 @@
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME 
+C   29      0      0    ---     ---   ---   ---     0                  Dummy-Driver
+C   30      0      0    ---     ---   ---   ---     0                  Freewheel-Driver
+C   44      0      0    ---     ---   ---   ---     0                  Midi-Bridge
+C   47      0      0    ---     ---   ---   ---     0                  bluez_midi.server
+C   50      0      0    ---     ---   ---   ---     0                  alsa_output.pci-0000_00_05.0.analog-stereo
+C   51      0      0    ---     ---   ---   ---     0                  alsa_input.pci-0000_00_05.0.analog-stereo
+S   ID  QUANT   RATE    WAIT    BUSY   W/Q   B/Q  ERR FORMAT           NAME 

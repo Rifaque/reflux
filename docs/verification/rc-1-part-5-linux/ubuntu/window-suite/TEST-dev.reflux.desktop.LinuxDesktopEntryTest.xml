@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.LinuxDesktopEntryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:37:33.035Z" hostname="rs-vm" time="0.16">
+  <properties/>
+  <testcase name="aPackagedRefluxKeepsItsEntryAndAFolderLauncher" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.015"/>
+  <testcase name="aFolderAMenuCannotStartFromGetsNoEntry" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.001"/>
+  <testcase name="aFolderMenusCannotStartFromIsRefusedWithAReason" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.015"/>
+  <testcase name="theEntryNamesTheWindowClassAndThisFolder" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.075"/>
+  <testcase name="aRefluxInstalledByThePackageWritesNoEntryAndYieldsItsArchiveOne" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.003"/>
+  <testcase name="refluxWritesTheSameEntryAsTheScript" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.047"/>
+  <testcase name="theWindowClassIsNamedOnlyOnLinux" classname="dev.reflux.desktop.LinuxDesktopEntryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

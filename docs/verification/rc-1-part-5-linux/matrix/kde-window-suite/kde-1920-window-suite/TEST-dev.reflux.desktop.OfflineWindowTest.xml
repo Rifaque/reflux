@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.reflux.desktop.OfflineWindowTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:55:55.748Z" hostname="reflux-cachyos" time="9.43">
+  <properties/>
+  <testcase name="aSeasonIsKeptAndPlaysFromItsCopyInTheRealWindow" classname="dev.reflux.desktop.OfflineWindowTest" time="9.43"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[2026-12-09T20:55:56.533954727Z  Display for playback: 1920x1200, HDR not reported
+2026-12-09T20:55:56.662974447Z  Reflux 0.9.0-beta.3 (1b421f5, modified) started
+2026-12-09T20:56:00.301023863Z  Hardware decoding (628 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+2026-12-09T20:56:01.271010548Z  linux-mpv-gl-integrated: libmpv render context made in Skiko's OpenGL context (Skiko 0.150.1)
+2026-12-09T20:56:01.272031797Z  linux-mpv-gl-integrated: drawing frames into a 1350x830 texture through its framebuffer; Skia draws it in the window's scene
+2026-12-09T20:56:01.300069551Z  Video renderer: linux-mpv-gl-integrated (libmpv render API into Skiko 0.150.1's OpenGL context, vo=libmpv, hwdec=vaapi-copy,auto-copy-safe)
+2026-12-09T20:56:01.658154727Z  A playback changed what is known of the audio output: 1 channels at least
+2026-12-09T20:56:03.806001920Z  linux-mpv-gl-integrated: released after 28 frames (30 draws, 28 updates from libmpv); last seen -
+]]></system-err>
+</testsuite>

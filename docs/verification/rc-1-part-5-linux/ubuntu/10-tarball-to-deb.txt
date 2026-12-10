@@ -1,0 +1,50 @@
+prior data kept in qa5/prior-data.tar
+== A8: Beta 3 tarball first
+~/qa5/tar/reflux-0.9.0-beta.3-linux-x64
+Added ~/.local/share/applications/reflux.desktop
+1
+1
+2026-12-10T05:15:33.813449566Z  Reflux 0.9.0-beta.3 (7113a04) started
+0
+-- data (before-deb)
+total  
+drwxrwxr-x 49152 artwork
+-rw-rw-r-- 36 device-id
+drwxrwxr-x 4096 downloads
+-rw------- 77 instance
+-rw-rw-r-- 0 instance.lock
+-rw-rw-r-- 5365760 library.db
+-rw-rw-r-- 137025 reflux.log
+-rw-rw-r-- 0 reflux.log.mark
+e2caa87feb2194c2
+source profile profile_setting server_endpoint source_section excluded_section item version track external_subtitle artwork watch_state watch_sync favorite identity_override metadata source_metadata catalog_description provider_collection user_collection user_collection_item credit metadata_attempt metadata_pin identity_alias version_preference download download_subtitle setting 
+source=2 profile=1 profile_setting=1 server_endpoint=1 source_section=3 excluded_section=0 item=1172 version=1061 track=7375 external_subtitle=0 artwork=2491 watch_state=26 watch_sync=1060 favorite=0 identity_override=0 metadata=603 source_metadata=1163 catalog_description=1059 provider_collection=0 user_collection=0 user_collection_item=0 credit=2907 metadata_attempt=566 metadata_pin=0 identity_alias=0 version_preference=0 download=0 download_subtitle=0 setting=1 
+== install rc.1 .deb
+0 upgraded, 1 newly installed, 0 to remove and 239 not upgraded.
+Unpacking reflux (1.0.0~rc.1)…
+Setting up reflux (1.0.0~rc.1)…
+exit=0
+Status: install ok installed
+Architecture: amd64
+Version: 1.0.0~rc.1
+Depends: libasound2t64, libbrotli1, libbsd0, libbz2-1.0, libc6, libexpat1, libfontconfig1, libfreetype6, libgcc-s1, libgl1, libglvnd0, libglx0, libmd0, libpng16-16t64, libstdc++6, libx11-6, libxau6, libxcb1, libxdmcp6, libxext6, libxi6, libxrender1, libxtst6, xdg-utils, zlib1g, libmpv2
+reflux.desktop
+5
+/opt/reflux/lib/installed-by-package
+1
+2026-12-10T05:16:15.935465991Z  Reflux 1.0.0-rc.1 (1b421f5, modified) started
+per-user entry after rc.1 start:
+ls: cannot access '~/.local/share/applications/reflux.desktop': No such file or directory
+-- data (after-deb-start)
+total  
+drwxrwxr-x 53248 artwork
+-rw-rw-r-- 36 device-id
+drwxrwxr-x 4096 downloads
+-rw------- 77 instance
+-rw-rw-r-- 0 instance.lock
+-rw-rw-r-- 5365760 library.db
+-rw-rw-r-- 138101 reflux.log
+-rw-rw-r-- 0 reflux.log.mark
+f4bf52f1e398c204
+source profile profile_setting server_endpoint source_section excluded_section item version track external_subtitle artwork watch_state watch_sync favorite identity_override metadata source_metadata catalog_description provider_collection user_collection user_collection_item credit metadata_attempt metadata_pin identity_alias version_preference download download_subtitle setting 
+source=2 profile=1 profile_setting=1 server_endpoint=1 source_section=3 excluded_section=0 item=1172 version=1061 track=7375 external_subtitle=0 artwork=2491 watch_state=26 watch_sync=1060 favorite=0 identity_override=0 metadata=603 source_metadata=1163 catalog_description=1059 provider_collection=0 user_collection=0 user_collection_item=0 credit=2907 metadata_attempt=566 metadata_pin=0 identity_alias=0 version_preference=0 download=0 download_subtitle=0 setting=1 

@@ -1,0 +1,5 @@
+11:05:08
+exit=1
+11:10:02
+tests=175 failures=1 errors=0 skipped=18
+failing: ['dev.reflux.desktop.FirstRunTest']
