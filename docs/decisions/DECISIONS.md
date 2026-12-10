@@ -1395,6 +1395,15 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-11 — RC 1 Part 7 in six phases, each outward step on the developer's word
+
+**Decided by the developer (2026-12-11)**, in the RC 1 Part 7 brief. The plan is [part-7/PART-7.md](../roadmap/releases/rc-1/part-7/PART-7.md).
+
+- **Part 7 has six phases:** 7.0 the Windows environment and release baseline; 7.1 final qualification and release blockers; 7.2 the candidate build and artifact verification; 7.3 distribution and store readiness; 7.4 the final go/no-go review (GO, CONDITIONAL GO or NO-GO); 7.5 release execution. Each phase starts only when the developer starts it.
+- **Windows is Part 7's control environment.** The QA VMs on it may be used for Linux qualification. A VM result qualifies packaging and desktop behaviour in that guest, never a physical GPU, display path or sound card, and cannot establish B-161's condition.
+- **Publication is 7.5's alone, on the developer's explicit approval for each action:** the tag, the pre-release, each store upload and submission, the website's production deployment (a merge to `main`), and any announcement. A GO in 7.4 does not authorise it. In 7.0 to 7.4 pushes of documentation to `origin/rc-1` are authorised; a tag, a release or draft, a dispatch that could publish, a store action and a merge to `main` are not.
+- **The version and targets stand:** `1.0.0-rc.1`, tag `v1.0.0-rc.1`, stable target `1.0.0`; betas keep `0.9.0-beta.x`.
+
 ## 2026-12-10 — RC 1 Part 6: Linux qualified with documented limitations; B-159 fixed by drawing three-plane frames on Intel; B-168 fixed in Java's toolkit
 
 **Made in RC 1 Part 6 under the developer's delegation for that phase (2026-12-10).** Part 6's brief delegates its technical decisions and its verdict. It does not delegate the release, or a decision to ship with or without Linux. Evidence: the [qualification report](../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md) and [results](../roadmap/releases/rc-1/part-6/PART-6-RESULTS.md).

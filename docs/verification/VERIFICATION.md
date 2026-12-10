@@ -1566,3 +1566,16 @@ Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel 
 | Plex; VM suspend | — | Blocked (no account; no VM) |
 | `:desktop:app:check` | Physical, no display | 183 tests, 0 failed, 33 skipped; detekt and the third-party notices check passed |
 | Hosted CI | GitHub Actions | CI 48609387653: 19 jobs, all passed; release rehearsal 48609387870: passed (3 jobs, and the 3 that run only for a tag or a candidate skipped), on `a604cb2` |
+
+## RC 1 Part 7, Phase 7.0: Windows baseline (2026-12-11)
+
+The Windows 11 development machine (physical; the laptop Part 6 used under Ubuntu) as Part 7's control environment. No build, test suite or playback ran; nothing was published. Record: [PHASE-0-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-0-RESULTS.md).
+
+| What | Environment | Result |
+| --- | --- | --- |
+| Windows, hardware and tool inventory | Physical (Windows 11 Home 26H2, build 26300) | Recorded; nothing installed or changed |
+| `./gradlew --version --offline` | Physical | Gradle 9.7.1 on Temurin 22.0.2; the JDK 21 toolchain provisioned |
+| `tools/docs/check_links.py .` | Physical | 2721 links, 0 broken before the phase's changes |
+| Hosted CI on `710312a` | GitHub Actions | CI 48615483535: 19 jobs, all passed. Release rehearsal 48615483756: attempt 1 failed (Maven Central 429 in the Linux job, external); attempt 2 (failed jobs re-run) passed, Promote, Draft and Verify skipped as expected |
+| `Reflux-QA-Ubuntu-26.04`: headless start, SSH, read-only state, ACPI shutdown | **VM** (VirtualBox 7.2.22) | Reachable by key; Ubuntu 26.04 LTS, kernel 7.0.0-48; Part 5's `reflux 1.0.0~rc.1` installed; `sudo` needs a password; powered off, snapshot unchanged |
+| The other QA VMs | — | Configuration read only; not started |
