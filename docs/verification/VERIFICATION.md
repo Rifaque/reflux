@@ -1520,3 +1520,16 @@ Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, V
 | Rendering paths (M12) | VM: CachyOS GNOME; Ubuntu GNOME | `REFLUX_RENDER_HWDEC=no` 2 of 2; native-window fallback 2 of 2 on Ubuntu (both CachyOS attempts overlapped freezes) |
 | Engine tests | VM: CachyOS KDE | `CredentialStorageTest`, `DesktopEnvironmentTest`, `DesktopOfflineTest`, `JellyfinLiveTest`: passed |
 | `./gradlew check` | Physical Windows 11, the working tree | BUILD SUCCESSFUL: 2,009 tests, 0 failed, 48 skipped |
+
+## RC 1 Part 5, Phases 2 and 3: readiness and the local rehearsal (2026-12-10)
+
+Nothing deployed to production, tagged, uploaded, submitted or published. Results: [PHASE-2-RESULTS.md](../roadmap/releases/rc-1/part-5/PHASE-2-RESULTS.md), [PHASE-3-RESULTS.md](../roadmap/releases/rc-1/part-5/PHASE-3-RESULTS.md).
+
+| What | Environment | Result |
+| --- | --- | --- |
+| B-165 controlled comparison | VM: CachyOS KDE, no stall or catch-up, host CPU 13 to 18 % | Reflux 118, 7, 3 device errors; test tone 0, 0, 0; `mpv` 1, 0, 0. Reproduced in the VM |
+| Website checks | Physical Windows 11 (Node, Chromium) | `npm test` 74/74; build; `check-dist`, `check-links`, layout (26 pages at 7 sizes) and the a11y basics: 0 problems. Lighthouse lab: desktop 100s; mobile `/` LCP 3,079 ms |
+| Release tools | Physical Windows 11 | 82 tests OK (8 for the workflow's branch rules) |
+| LaunchFrame RC 1 set | Emulators `Reflux_Phone`, `Reflux_Tablet7`, `Reflux_Tablet`, `Reflux_TV` (headless); Fire TV reused from Beta 3's physical captures | `validate_assets.py --final` PASS, 0 errors, 0 warnings; `captures.py verify` OK |
+| Local rehearsal of `1.0.0-rc.1` (throwaway key; local branch, not pushed) | Physical Windows 11 | `release.py build` and `verify`: 5 artifacts verified; versionCode 1000061; notes from the `1.0.0-rc.1` section, store text 452 of 500 |
+| Hosted CI on `9b89dad` and `dd2a4ae` | CI 48484406959, 48486998192; Release 48484406999, 48486998240 | All success: 19 and 6 jobs each |
