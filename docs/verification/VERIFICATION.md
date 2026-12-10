@@ -1579,3 +1579,22 @@ The Windows 11 development machine (physical; the laptop Part 6 used under Ubunt
 | Hosted CI on `710312a` | GitHub Actions | CI 48615483535: 19 jobs, all passed. Release rehearsal 48615483756: attempt 1 failed (Maven Central 429 in the Linux job, external); attempt 2 (failed jobs re-run) passed, Promote, Draft and Verify skipped as expected |
 | `Reflux-QA-Ubuntu-26.04`: headless start, SSH, read-only state, ACPI shutdown | **VM** (VirtualBox 7.2.22) | Reachable by key; Ubuntu 26.04 LTS, kernel 7.0.0-48; Part 5's `reflux 1.0.0~rc.1` installed; `sudo` needs a password; powered off, snapshot unchanged |
 | The other QA VMs | — | Configuration read only; not started |
+
+## RC 1 Part 7, Phases 7.1 to 7.4: the candidate (2026-12-11)
+
+The `1.0.0-rc.1` candidate and its checks. Records: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md) to [PHASE-4-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-4-RESULTS.md); evidence: [rc-1-part-7-release/](rc-1-part-7-release/README.md). Nothing was published.
+
+| What | Environment | Result |
+| --- | --- | --- |
+| Hosted CI on `77f4aac` (the candidate commit) | GitHub Actions | CI 48630191839: 19 jobs, all passed. Release rehearsal 48630192178: attempt 1 failed (Maven Central HTTP 429 in the Linux job), attempt 2 (that job re-run) passed |
+| Candidate build, `release.yml` with `candidate: true` | GitHub Actions | Run 48641121371: attempt 1 failed on the same 429, attempt 2 passed; seven package files and three records; the `release` artifact expires 2026-12-24T20:47:54Z |
+| Checksums, `release.py verify`, `gh attestation verify` on the downloaded files | Physical (Windows 11) | 5 of 5 `SHA256SUMS` entries OK; own hashes equal the workflow's; verified 7 artifacts; all 7 files attested to `77f4aac` |
+| APK and AAB: package, versions, target SDK, signature | Physical (`aapt2`, `apksigner`, `keytool`) | `dev.rsxdevelops.reflux`, 1.0.0-rc.1, 1000061, targetSdk 36, not debuggable; certificate `288c3810…` equal to the variable and to Beta 3's |
+| Windows zip: version resources, signing state, libmpv pin; start and close against a scratch profile | Physical (Windows 11, the developer idle) | 1.0.61, x64, unsigned by decision, libmpv equals the pin; `Reflux 1.0.0-rc.1 (77f4aac) started`, one process, closed in 0.9 s |
+| Windows installer | — | Not run (it shares Beta 3's install identity) |
+| `.deb`: control data, scripts, contents, `apt-get -s`, lintian; Linux archive started and closed | **VM** (`Reflux-QA-Ubuntu-26.04`, no root) | As expected; the archive started with window class `reflux.reflux` and ended when closed |
+| `.deb` install, upgrade, removal, purge, reinstall | — | **BLOCKED** (no root); `tools/qa/deb-lifecycle.sh` is for the developer |
+| Android and Fire TV devices | — | Not run (none attached) |
+| B-161, B-165 | — | Not run: need the laptop's Ubuntu and a person's ears; procedures written |
+| Google Play, Amazon, Vercel preview | The developer's signed-in consoles, read only | Production access pending, Open testing unavailable; Live App Test 1 on Beta 3; preview shows Beta 3 as current |
+| Website with an RC 1 record (scratch copy, not committed) | Physical | `npm test` 74 pass, build, `check-dist` 0 problems; the pages present RC 1 correctly |

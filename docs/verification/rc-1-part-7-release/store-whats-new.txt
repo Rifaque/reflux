@@ -1,0 +1,3 @@
+• The player's Episodes list shows the whole season, with the episode playing marked, and lets you change season; on a phone, Previous moved there to make room.
+• The technical playback details are no longer one of the player's lists: they are under Advanced, the last tab, as "Playback details", with every input.
+• On a phone or tablet, the speeds are a compact grid of choices instead of a long list, and the player's lists are grouped more clearly.

@@ -1,0 +1,9 @@
+Windows zip smoke test, 2026-12-11 (Windows 11, physical; scratch profile via REFLUX_HOME; the developer's Beta 3 install and data not touched)
+  Reflux.exe: ProductVersion 1.0.61, FileVersion 1.0.61, x64 (PE machine 0x8664), Authenticode NotSigned (by decision)
+  setup.exe: ProductVersion 1.0.0-rc.1, FileVersion 1.0.61, Authenticode NotSigned (by decision); NOT RUN: it shares Beta 3's install identity
+  libmpv-2.dll: SHA-256 e52f3f45e6a92484... equals desktop/app/packaging/libmpv-windows.properties dllSha256
+  Started: one process, responding, window title "Reflux"; closed by CloseMainWindow, exited in 0.9 s, no process left
+  reflux.log:
+2026-12-10T21:35:24.370160800Z  Display for playback: 2560x1440, HDR off
+2026-12-10T21:35:24.416463900Z  Reflux 1.0.0-rc.1 (77f4aac) started
+2026-12-10T21:35:28.415469400Z  Hardware decoding (794 ms to find out): H264 8-bit hardware up to 3840x2160, H264 10-bit software, HEVC 8-bit hardware up to 3840x2160, HE

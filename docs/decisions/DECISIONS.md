@@ -1395,6 +1395,15 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-11 — RC 1 Part 7, Phases 7.1 to 7.4 run overnight: the candidate is built, the verdict is CONDITIONAL GO, nothing is published
+
+**Made under the developer's overnight brief of 2026-12-11** (execute 7.1 to 7.4 autonomously; prepare 7.5; publish nothing). It does not delegate the release. Evidence: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md) to [PHASE-5-HANDOFF.md](../roadmap/releases/rc-1/part-7/PHASE-5-HANDOFF.md).
+
+- **The candidate was dispatched once** (`release.yml`, `candidate: true`, no tag) on `rc-1` at `77f4aac`: run 48641121371, its `release` files kept until 2026-12-24T20:47:54Z. The promotion commit `release: 1.0.0-rc.1` (`1b7d871`) and three small commits (a changelog known issue, a website test, the release notes naming the `.deb`) were pushed to `rc-1` to make it. No application code changed.
+- **Verdict: CONDITIONAL GO.** No release blocker is known; the conditions are the `.deb`'s `dpkg` lifecycle (blocked: no root, and a throwaway root environment was refused by the session's permission check and not worked around), physical acceptance and the upgrade from Beta 3 on the developer's devices, Fire TV captures, Google Play production access (pending), and the developer's decisions.
+- **B-161, B-165 and B-169 are carried as known issues** in the release notes, not closed and not accepted as limitations: that acceptance is the developer's. B-161's and B-165's retests need the laptop's Ubuntu and a person's ears.
+- **Not done, by rule:** no tag, draft, release, store upload or submission, website deployment, merge to `main` or announcement.
+
 ## 2026-12-11 — RC 1 Part 7 in six phases, each outward step on the developer's word
 
 **Decided by the developer (2026-12-11)**, in the RC 1 Part 7 brief. The plan is [part-7/PART-7.md](../roadmap/releases/rc-1/part-7/PART-7.md).
