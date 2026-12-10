@@ -5,13 +5,13 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import release from './generated/release.json'
 import { Out } from './components.jsx'
-import { STATE_LABELS, desktopFile, installerFile, packageFile } from './availability.js'
+import { STATE_LABELS, channelOf, desktopFile, installerFile, packageFile } from './availability.js'
 
 const latest = release.latest
 const play = release.stores.googlePlay
 const amazon = release.stores.amazonAppstore
 const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`
-const desktopState = (platform) => (desktopFile(latest, platform) ? (latest.version.includes('-') ? 'beta' : 'available') : 'not listed')
+const desktopState = (platform) => (desktopFile(latest, platform) ? ({ beta: 'beta', 'release candidate': 'rc', release: 'available' }[channelOf(latest.version)]) : 'not listed')
 // The installer is offered only when the published record has one; the zip is always beside it.
 const setup = installerFile(latest)
 // The Ubuntu package likewise: offered when the record has one, with the tar.gz for every other distribution.
@@ -45,19 +45,19 @@ export const PLATFORMS = [
   {
     id: 'android', name: 'Android phones and tablets', state: play?.state ?? 'not listed', guide: '/docs/install/android',
     needs: 'Android 8.0 or later',
-    facts: ['From Google Play; it updates there', 'Closed beta: invited Google accounts'],
+    facts: ['From Google Play; it updates there', 'Closed test: invited Google accounts'],
     listing: play, beta: 'android', store: 'Google Play',
   },
   {
     id: 'android-tv', name: 'Android TV and Google TV', state: play?.state ?? 'not listed', guide: '/docs/install/android-tv',
     needs: 'Android 8.0 or later',
-    facts: ['From Google Play on the TV', 'Closed beta: invited Google accounts'],
+    facts: ['From Google Play on the TV', 'Closed test: invited Google accounts'],
     listing: play, beta: 'android', store: 'Google Play',
   },
   {
     id: 'fire-tv', name: 'Fire TV', state: amazon?.state ?? 'not listed', guide: '/docs/install/fire-tv',
     needs: 'Fire OS 7 or later (not Vega OS)',
-    facts: ['From the Amazon Appstore, through Beta Hub', 'Beta by invitation: Amazon accounts'],
+    facts: ['From the Amazon Appstore, through Beta Hub', 'Live App Testing, by invitation: Amazon accounts'],
     listing: amazon, beta: 'fire-tv', store: 'the Amazon Appstore',
   },
 ]

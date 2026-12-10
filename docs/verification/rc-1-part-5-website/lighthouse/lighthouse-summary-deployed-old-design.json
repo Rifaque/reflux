@@ -1,0 +1,38 @@
+{
+ "-home-desktop": {
+  "finalUrl": "https://reflux.rsxdevelops.dev/",
+  "lighthouse": "12.8.2",
+  "formFactor": "desktop",
+  "categories": {
+   "performance": 100,
+   "accessibility": 97,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 495,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 375,
+  "a11y_failed": [
+   "color-contrast"
+  ],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "-home-mobile": {
+  "finalUrl": "https://reflux.rsxdevelops.dev/",
+  "lighthouse": "12.8.2",
+  "formFactor": "mobile",
+  "categories": {
+   "performance": 97,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "LCP_ms": 2450,
+  "CLS": 0,
+  "TBT_ms": 0,
+  "FCP_ms": 1700,
+  "a11y_failed": [],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ }
+}

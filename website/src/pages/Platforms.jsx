@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Matrix, PageHead, Row, Shot } from '../components.jsx'
-import { installerFile } from '../availability.js'
+import { channelOf, installerFile } from '../availability.js'
 
 // Each platform's needs and how it is distributed (docs/ROADMAP.md, Platforms; docs/release/RELEASE.md).
 const platforms = [
   { name: 'Windows', needs: 'Windows 10 or 11, 64-bit (tested on Windows 11)', from: 'GitHub Release, linked from Download', notes: `Everything included, playback engine too${installerFile(release.latest) ? ', as an installer or a zip' : ''}. Not yet signed by a publisher, so Windows may warn before it first opens.` },
   { name: 'Linux', needs: '64-bit, with your distribution’s libmpv', from: 'GitHub Release, linked from Download', notes: 'Runs on X11 and through XWayland. One command installs libmpv: the Linux guide has it for Ubuntu, Debian, Mint, Fedora, and Arch.' },
-  { name: 'Android phones and tablets', needs: 'Android 8.0 or later', from: 'Google Play (closed beta until 1.0)', notes: 'Folders are chosen with the system picker, one at a time, read-only. Picture-in-picture where the device offers it.' },
-  { name: 'Android TV and Google TV', needs: 'Android 8.0 or later', from: 'Google Play (closed beta until 1.0)', notes: 'Built for the remote. What you are watching and your next episodes appear in the home screen’s Watch Next row.' },
-  { name: 'Fire TV', needs: 'Fire OS 7 or later', from: 'Amazon Appstore (beta by invitation until 1.0)', notes: 'Devices on Vega OS do not run Android apps and are not supported.' },
+  { name: 'Android phones and tablets', needs: 'Android 8.0 or later', from: 'Google Play (closed testing until 1.0)', notes: 'Folders are chosen with the system picker, one at a time, read-only. Picture-in-picture where the device offers it.' },
+  { name: 'Android TV and Google TV', needs: 'Android 8.0 or later', from: 'Google Play (closed testing until 1.0)', notes: 'Built for the remote. What you are watching and your next episodes appear in the home screen’s Watch Next row.' },
+  { name: 'Fire TV', needs: 'Fire OS 7 or later', from: 'Amazon Appstore (testing by invitation until 1.0)', notes: 'Devices on Vega OS do not run Android apps and are not supported.' },
 ]
 
 // What was seen playing on real devices and the Google TV emulator (docs/product/PLAYBACK.md, section 17), and nothing more.
@@ -53,7 +53,7 @@ export default function Platforms() {
             </li>
           ))}
         </ul>
-        <p className="quiet small after">Not supported: iOS, iPadOS, macOS, and Fire TV devices on Vega OS. {release.latest ? `The current ${release.latest.version.includes('-') ? 'beta' : 'release'} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
+        <p className="quiet small after">Not supported: iOS, iPadOS, macOS, and Fire TV devices on Vega OS. {release.latest ? `The current ${channelOf(release.latest.version)} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
       </section>
 
       <section className="wide" aria-labelledby="plays">

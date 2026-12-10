@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import release from './generated/release.json'
 import showcase from './showcase.json'
 import { TIMELINE } from './beta.js'
+import { channelOf } from './availability.js'
 
 /** The Reflux mark, in the colour of the text around it. Decorative unless given a label. */
 export function Mark({ className = 'mark', label }) {
@@ -25,12 +26,14 @@ export function Lockup({ className = 'lockup' }) {
 }
 
 /** A real Reflux screen, rendered from the app (docs/release/WEBSITE.md, "Product images"). */
-export function Shot({ name, alt, className = '', eager = false }) {
+export function Shot({ name, alt, className = '', eager = false, small = false }) {
   const [width, height] = showcase.images[name]
   return (
     <img
       className={`shot ${className}`}
       src={`/showcase/${name}.webp`}
+      srcSet={small ? `/showcase/${name}-1000.webp 1000w, /showcase/${name}.webp ${width}w` : undefined}
+      sizes={small ? '(max-width: 40rem) 132vw, (max-width: 90rem) 85vw, 1200px' : undefined}
       width={width}
       height={height}
       alt={alt}
@@ -101,7 +104,7 @@ export function Header() {
 }
 
 export function Footer() {
-  const status = release.latest ? `Reflux ${release.latest.version}${release.latest.version.includes('-') ? ', in beta' : ''}` : `Reflux ${release.version}, in development`
+  const status = release.latest ? `Reflux ${release.latest.version}${{ beta: ', in beta', 'release candidate': ', a release candidate', release: '' }[channelOf(release.latest.version)]}` : `Reflux ${release.version}, in development`
   return (
     <footer className="site-footer">
       <div className="footer-grid">
@@ -198,7 +201,7 @@ export function Status() {
   if (!latest) return <span className="status">In development, beta coming</span>
   // A pre-release (x.y.z-beta.n) is a beta in testing, never presented as the release.
   return latest.version.includes('-')
-    ? <Link to="/testing" className="status" viewTransition>{`Beta ${latest.version} · testing now`}</Link>
+    ? <Link to="/testing" className="status" viewTransition>{`${channelOf(latest.version) === 'beta' ? 'Beta' : 'Release candidate'} ${latest.version} · testing now`}</Link>
     : <span className="status">{`Reflux ${latest.version} is available`}</span>
 }
 

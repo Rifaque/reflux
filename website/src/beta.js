@@ -14,12 +14,12 @@ export const TIMELINE = [
   ['17 November', 'The beta opens', 'Reflux 0.9.0-beta.1 for testers on Android, Fire TV, Windows, and Linux.', true],
   ['21 November', 'Beta 2', 'Reflux 0.9.0-beta.2: scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true],
   ...(beta3Out ? [['Now', 'Beta 3', 'What testers found, fixed: a steadier player on Linux, servers noticed sooner, and easier installs.', true]] : []),
-  ['Then', 'The release candidate', 'Every known issue settled, every screen polished, an installer for Ubuntu, and checks on more real TVs, phones, and controllers.'],
+  ['Next', 'The release candidate', 'Reflux 1.0.0-rc.1: every known issue settled, every screen polished, an installer for Ubuntu, and checks on more real TVs, phones, and controllers. Not out yet.'],
   ['When it is ready', 'Reflux 1.0', 'Published on every platform once the 1.0 criteria hold and Google and Amazon have approved it.'],
 ]
 
 export const V1_WINDOW =
-  'Reflux 1.0 comes after the beta, when everything it does works well on every platform and both stores have approved it. ' +
+  'Reflux 1.0 comes after the beta and a release candidate, when everything it does works well on every platform and both stores have approved it. ' +
   'No date is promised: it depends on what testers find and on each platform’s checks. The roadmap says what comes after.'
 
 /** A bug report's skeleton, for the e-mail link and the page alike. */
