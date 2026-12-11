@@ -1,0 +1,33 @@
+== Manjaro Linux (arch), reflux-1.0.0-rc.1-linux-x86_64.pkg.tar.zst
+PASS prepare (Xvfb, desktop-file-utils)
+PASS install with dependencies from the distribution's repositories
+     installed version: 1.0.0rc.1-1
+PASS package integrity (the package manager's own verification)
+PASS files: launcher, installed-by-package mark, menu entry, icon
+PASS menu entry valid (desktop-file-validate)
+PASS every bundled library's system dependencies present (ldd)
+PASS libmpv.so.2 installed by the package's dependencies
+PASS launch: started, libmpv loaded and probed, no menu entry of its own
+INFO Hardware decoding (401 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+INFO secret-tool: /usr/sbin/secret-tool
+INFO Sign-ins cannot be kept securely: no Secret Service
+PASS upgrade to a higher version
+PASS upgrade changed the installed version (1.0.0rc.1-1 -> 1.0.0rc.2-1)
+PASS after upgrade: files and menu entry
+PASS after upgrade: integrity
+PASS after upgrade: launch
+PASS downgrade to the earlier version
+PASS downgrade restored 1.0.0rc.1-1
+PASS after downgrade: files and menu entry
+PASS reinstall the same version
+PASS after reinstall: files and menu entry
+PASS remove
+PASS after removal: no package, /opt/reflux, menu entry or icon
+PASS after removal: the user's data is left
+PASS purge
+PASS reinstall after removal
+PASS after reinstall: files and menu entry
+PASS final removal
+PASS final purge
+PASS clean system: nothing named reflux left outside home, caches and package databases
+== 0 failure(s)

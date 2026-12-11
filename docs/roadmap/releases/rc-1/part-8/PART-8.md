@@ -1,6 +1,6 @@
 # RC 1, Part 8: Linux Distribution Compatibility & Installer Expansion
 
-**Status: in progress. Phase 8.0 (baseline and the support matrix) complete on 2026-12-11, research and planning only ([results](phase-0/PHASE-0-RESULTS.md)); its matrix and architecture are proposals awaiting the developer's decisions. Phases 8.1 to 8.9 not started.** Added by the developer's decision of 2026-12-11 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added)), after [Part 7](../part-7/PART-7-CLOSEOUT.md) closed. Nothing below is built or tested yet. The phase breakdown is a proposal made after reading the repository; the developer started Phase 8.0 with its brief of 2026-12-11, and the exact set of supported distributions is decided from qualification evidence, not here.
+**Status: in progress, closeout awaiting the developer's acceptance. Phase 8.0 (baseline and the support matrix) complete on 2026-12-11, research and planning only ([results](phase-0/PHASE-0-RESULTS.md)). Phases 8.1 to 8.9 carried out on 2026-12-11 under the developer's brief for continuous execution: PASS WITH DOCUMENTED LIMITATIONS ([closeout](phase-9/PART-8-CLOSEOUT.md)). An RPM and an Arch package are built from the Linux archive and lifecycle-tested in containers. The Flatpak and every desktop-session check are blocked on the developer's decisions, and nothing is published or pushed.** Added by the developer's decision of 2026-12-11 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added)), after [Part 7](../part-7/PART-7-CLOSEOUT.md) closed. The plan below is kept as it was written; what was built and tested is in the phase records. The phase breakdown is a proposal made after reading the repository; the developer started Phase 8.0 with its brief of 2026-12-11, and the exact set of supported distributions is decided from qualification evidence, not here.
 
 ## Documents
 
@@ -15,6 +15,16 @@
 | [phase-0/PHASE-0-ARCHITECTURE-DECISION.md](phase-0/PHASE-0-ARCHITECTURE-DECISION.md) | Packaging architecture options and the recommendation (not approved) |
 | [phase-0/PHASE-0-QUALIFICATION-PLAN.md](phase-0/PHASE-0-QUALIFICATION-PLAN.md) | What "supported" requires: five layers, evidence kinds |
 | [phase-0/PHASE-0-RISK-REGISTER.md](phase-0/PHASE-0-RISK-REGISTER.md) | Part 8's risks, carried by later phases |
+| [phase-1/PHASE-1-RESULTS.md](phase-1/PHASE-1-RESULTS.md), [PHASE-1-ARCHITECTURE.md](phase-1/PHASE-1-ARCHITECTURE.md) | Phase 8.1: the packaging architecture; **the 19 decisions reconciled**; the decisions still the developer's |
+| [phase-2/PHASE-2-RESULTS.md](phase-2/PHASE-2-RESULTS.md) | Phase 8.2: the Debian family |
+| [phase-3/PHASE-3-RESULTS.md](phase-3/PHASE-3-RESULTS.md) | Phase 8.3: the RPM (Fedora; EL 10), and codecs |
+| [phase-4/PHASE-4-RESULTS.md](phase-4/PHASE-4-RESULTS.md) | Phase 8.4: the Arch package, B-170, the AUR procedure |
+| [phase-5/PHASE-5-RESULTS.md](phase-5/PHASE-5-RESULTS.md) | Phase 8.5: Flatpak and immutable systems (blocked; the specification) |
+| [phase-6/PHASE-6-RESULTS.md](phase-6/PHASE-6-RESULTS.md) | Phase 8.6: the archive revalidated; AppImage |
+| [phase-7/PHASE-7-RESULTS.md](phase-7/PHASE-7-RESULTS.md) | Phase 8.7: the evidence by layer; what is blocked and what unblocks it |
+| [phase-8/PHASE-8-RESULTS.md](phase-8/PHASE-8-RESULTS.md) | Phase 8.8: the release workflow and `release.py` |
+| [phase-9/PART-8-CLOSEOUT.md](phase-9/PART-8-CLOSEOUT.md) | **The closeout**: per-format status, the support matrix, decisions, risks, exit criteria |
+| [LINUX-PACKAGES.md](../../../../release/LINUX-PACKAGES.md) | Every Linux format: installing, needs, codecs, building, qualifying |
 
 ## Objective
 
@@ -67,15 +77,15 @@ Targets are what to **investigate and qualify**; none is promised. A family is s
 | Phase | Purpose | Main output |
 | --- | --- | --- |
 | **8.0 Baseline and the support matrix** (complete 2026-12-11, [results](phase-0/PHASE-0-RESULTS.md)) | Inventory what exists; decide the candidate distributions and versions to target and the environments to test them in (VMs on the Windows workstation, containers, a physical machine where one exists); settle whether `rc-1` keeps its `1.0.0-rc.1` version while packaging work proceeds; the approval of this plan; list the open decisions below | A baseline record and the approved matrix proposal |
-| **8.1 Packaging architecture and common strategy** | One source of truth for dependencies, file layout, versions per format (Debian `~`, RPM, Arch `pkgver` cannot hold `-` or `~` the same way), desktop entry and icons, how `libmpv` is obtained per family; how new formats join `release.py`'s manifest, `SHA256SUMS`, attestations and the release workflow without breaking the existing chain | A design document; the release-chain changes it needs, each proposed and approved before they are made |
-| **8.2 Debian family** | The `.deb`'s lifecycle on a clean 26.04 and its upgrade; the dependency boundary; the derivatives named in the matrix | Lifecycle PASS or BLOCKED with reasons; per-derivative results |
-| **8.3 RPM** | Package Fedora first; then the RHEL clones and openSUSE only if evidence supports them; libmpv policy; SELinux; install, update, remove | An RPM per qualified family, with tests |
-| **8.4 Arch** | PKGBUILD; reproducible package; Arch, CachyOS, EndeavourOS, Manjaro each tested or excluded; AUR decision | A package and tests |
-| **8.5 Flatpak and immutable systems** | Manifest and runtime choice, permissions, GPU and codec access, credentials, Bazzite and Silverblue/Kinoite tests; what a Flatpak cannot do | A Flatpak or a recorded decision that it is not feasible, with evidence |
-| **8.6 Portable and others** | AppImage evaluation; the archive's role; the matrix's "other" row | A decision per format |
-| **8.7 Cross-cutting qualification** | Hardware acceleration and playback on each supported environment, Secret Service and KWallet, SELinux, desktop integration and lifecycle (single process, menu and dock entry, close) across the matrix | Per-environment results |
-| **8.8 Automation** | Install, upgrade and removal tests that run in CI (containers) and, for what containers cannot show, scripted VM runs; documentation checks | Tests in the repository; CI evidence |
-| **8.9 Documentation, support matrix and closeout** | Installer documentation and website install guides drafted (not deployed); the support matrix with one status per distribution and the evidence kind; Part 8's report and acceptance | The closeout and the matrix, handed to Part 9 |
+| **8.1 Packaging architecture and common strategy** (2026-12-11, [record](phase-1/PHASE-1-RESULTS.md)) | One source of truth for dependencies, file layout, versions per format (Debian `~`, RPM, Arch `pkgver` cannot hold `-` or `~` the same way), desktop entry and icons, how `libmpv` is obtained per family; how new formats join `release.py`'s manifest, `SHA256SUMS`, attestations and the release workflow without breaking the existing chain | A design document; the release-chain changes it needs, each proposed and approved before they are made |
+| **8.2 Debian family** (2026-12-11, [record](phase-2/PHASE-2-RESULTS.md)) | The `.deb`'s lifecycle on a clean 26.04 and its upgrade; the dependency boundary; the derivatives named in the matrix | Lifecycle PASS or BLOCKED with reasons; per-derivative results |
+| **8.3 RPM** (2026-12-11, [record](phase-3/PHASE-3-RESULTS.md)) | Package Fedora first; then the RHEL clones and openSUSE only if evidence supports them; libmpv policy; SELinux; install, update, remove | An RPM per qualified family, with tests |
+| **8.4 Arch** (2026-12-11, [record](phase-4/PHASE-4-RESULTS.md)) | PKGBUILD; reproducible package; Arch, CachyOS, EndeavourOS, Manjaro each tested or excluded; AUR decision | A package and tests |
+| **8.5 Flatpak and immutable systems** (2026-12-11, [record](phase-5/PHASE-5-RESULTS.md)) | Manifest and runtime choice, permissions, GPU and codec access, credentials, Bazzite and Silverblue/Kinoite tests; what a Flatpak cannot do | A Flatpak or a recorded decision that it is not feasible, with evidence |
+| **8.6 Portable and others** (2026-12-11, [record](phase-6/PHASE-6-RESULTS.md)) | AppImage evaluation; the archive's role; the matrix's "other" row | A decision per format |
+| **8.7 Cross-cutting qualification** (2026-12-11, [record](phase-7/PHASE-7-RESULTS.md)) | Hardware acceleration and playback on each supported environment, Secret Service and KWallet, SELinux, desktop integration and lifecycle (single process, menu and dock entry, close) across the matrix | Per-environment results |
+| **8.8 Automation** (2026-12-11, [record](phase-8/PHASE-8-RESULTS.md)) | Install, upgrade and removal tests that run in CI (containers) and, for what containers cannot show, scripted VM runs; documentation checks | Tests in the repository; CI evidence |
+| **8.9 Documentation, support matrix and closeout** (2026-12-11, [record](phase-9/PART-8-CLOSEOUT.md)) | Installer documentation and website install guides drafted (not deployed); the support matrix with one status per distribution and the evidence kind; Part 8's report and acceptance | The closeout and the matrix, handed to Part 9 |
 
 Phases may overlap where their work is independent (8.3, 8.4 and 8.5 share only 8.1's design); each ends in a record of what ran, in which environment, with the result words below.
 

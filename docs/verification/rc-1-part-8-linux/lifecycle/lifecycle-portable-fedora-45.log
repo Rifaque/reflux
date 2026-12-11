@@ -1,0 +1,13 @@
+== Fedora Linux 45 (Container Image) (rpm), reflux-1.0.0-rc.1-linux-x64.tar.gz
+PASS prepare (Xvfb)
+PASS the distribution's libmpv, by the name Reflux gives
+PASS what a desktop session already has (X11 client libraries, a font)
+PASS extract as an ordinary user
+PASS the launcher is executable
+PASS launch: started, libmpv loaded and probed
+INFO Hardware decoding (3635 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+PASS the archive's Reflux wrote its per-user menu entry, naming the extracted launcher
+PASS bin/install-desktop-entry --remove takes it away
+PASS after deleting the folder: nothing of Reflux left but the user's data
+PASS the user's data is still there
+== 0 failure(s)

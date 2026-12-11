@@ -1,0 +1,4 @@
+== Debian GNU/Linux 12 (bookworm) (deb), reflux-1.0.0-rc.1-linux-amd64.deb
+PASS prepare (Xvfb, desktop-file-utils)
+FAIL install with dependencies from the distribution's repositories: E: Unable to correct problems, you have held broken packages.
+FAIL install: not installed, nothing more to check
