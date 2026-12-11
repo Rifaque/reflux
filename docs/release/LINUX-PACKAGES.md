@@ -58,9 +58,11 @@ Each package puts Reflux in the applications menu as `reflux.desktop`, with its 
 | Reflux starts, but Play says playback is not set up | libmpv is missing (archive only; the packages depend on it) | Install the libmpv Reflux names for the distribution (`libmpv2`, `mpv-libs`, `mpv`) |
 | A film plays sound but no picture, or does not play at all, on Fedora or EL | Its codec is not in the distribution's FFmpeg | See "Codecs" above |
 | Server sign-ins are asked for again after every restart | No `secret-tool`, or no keyring running | Install `libsecret-tools` / `libsecret`; make sure a Secret Service keyring (GNOME Keyring, KWallet) runs in the session |
+| After a restart a server's or share's films are listed but do not play; signing in again makes them play until the next restart | A known defect of `1.0.0-rc.1` with a keyring ([B-171](../BETA-BUG-TRACKER.md#b-171-linux-a-server-or-share-sign-in-kept-in-the-keyring-loses-its-token-when-reflux-restarts)): only the first line of the connection is kept | Sign in again after each start. Not fixed in this candidate |
+| The first server sign-in fails with "That couldn't be connected", and the log names `secret-tool store` | The session has no default keyring yet, as after an automatic login ([B-172](../BETA-BUG-TRACKER.md#b-172-linux-the-first-sign-in-fails-while-the-keyring-asks-for-a-new-keyrings-password)). On Fedora 45 (`oo7`) no prompt appears | With GNOME Keyring, answer its prompt to create a keyring, then sign in again (tested on Ubuntu 26.04 and Arch). Logging in with a password, so that the login keyring opens, is the usual way to have one; it was not tested on Fedora 45 |
 | `dnf` cannot find `libmpv.so.2()(64bit)` on Rocky or Alma | EPEL or CRB is not enabled | The EL 10 commands above |
 | `apt` refuses the `.deb` on Ubuntu 22.04 or Debian 12 | Their library names predate the `t64` generation | Use the archive with `libmpv2`/`libmpv1` |
-| Two Reflux entries in the menu | A per-user entry from an archive Reflux, which the package's Reflux removes when it starts if Reflux wrote it | Start the packaged Reflux once, or delete `~/.local/share/applications/reflux.desktop` |
+| After installing a package, the menu still opens the archive's Reflux | The archive's Reflux wrote `~/.local/share/applications/reflux.desktop`, which has the package entry's name and takes its place in the menu. The packaged Reflux removes that file when it starts, but the menu never starts it | Run `/opt/reflux/bin/Reflux` once, or delete `~/.local/share/applications/reflux.desktop` |
 
 ## Building
 
