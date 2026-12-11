@@ -1,0 +1,48 @@
+# Reflux's Arch Linux package (RC 1 Part 8, docs/roadmap/releases/rc-1/part-8/phase-1/PHASE-1-ARCHITECTURE.md): the
+# Linux archive's contents, unchanged, in /opt/reflux, with the menu entry and icon owned by the package. Built by
+# tools/packaging/linux/build-arch.sh, which fills in the version and the archive's checksum. It is not published to the
+# AUR; that is a separate, approved step (docs/release/LINUX-PACKAGES.md, "Publishing later").
+#
+# The archive carries its own Java runtime. libmpv is loaded at run time by name, which makepkg cannot see, so it is
+# declared by its soname with the version written out (PKGBUILD(5): that disables automatic detection).
+
+pkgname=reflux
+_upstream=@UPSTREAM_VERSION@
+pkgver=@PACKAGE_VERSION@
+pkgrel=1
+pkgdesc="Media player for your own films and shows"
+arch=('x86_64')
+url="https://reflux.rsxdevelops.dev"
+license=('GPL-3.0-or-later')
+depends=(
+    'libmpv.so=2-64'
+    'alsa-lib' 'fontconfig' 'freetype2' 'gcc-libs' 'glibc' 'hicolor-icon-theme' 'libglvnd'
+    'libx11' 'libxext' 'libxi' 'libxrender' 'libxtst' 'zlib'
+    # The bundled Java runtime needs a TrueType font, or Reflux stops at start ("Fontconfig head is null"; B-170). Arch's
+    # fontconfig brings none, and the virtual ttf-font is not enough: its first provider, gnu-free-fonts, is OpenType
+    # only, which the runtime cannot use (tested on CachyOS). DejaVu is what Debian's fontconfig brings.
+    'ttf-dejavu'
+)
+optdepends=(
+    'libsecret: keep server sign-ins across restarts (secret-tool)'
+    'zenity: the folder dialog on GNOME and similar desktops'
+    'kdialog: the folder dialog on KDE Plasma'
+    'xdg-utils: open links in the browser'
+)
+# The bundled runtime is installed byte for byte as it was built and tested.
+options=('!strip' '!debug')
+source=("reflux-${_upstream}-linux-x64.tar.gz" "reflux.desktop")
+sha256sums=('@ARCHIVE_SHA256@' '@DESKTOP_SHA256@')
+
+package() {
+    cd "reflux-${_upstream}-linux-x64"
+    install -d "$pkgdir/opt/reflux"
+    cp -a bin lib "$pkgdir/opt/reflux/"
+    rm -f "$pkgdir/opt/reflux/bin/install-desktop-entry"
+    cp -a LICENSE.txt NOTICE.txt third-party "$pkgdir/opt/reflux/lib/"
+    # Tells Reflux a package installed it, so it writes no menu entry of its own (LinuxDesktopEntry).
+    echo arch > "$pkgdir/opt/reflux/lib/installed-by-package"
+    install -Dm644 "$srcdir/reflux.desktop" "$pkgdir/usr/share/applications/reflux.desktop"
+    install -Dm644 lib/Reflux.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/reflux.png"
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

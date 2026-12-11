@@ -5,6 +5,7 @@ Maintainer: APPLICATION_MAINTAINER
 Priority: optional
 Architecture: APPLICATION_ARCH
 Depends: PACKAGE_DEFAULT_DEPENDENCIES PACKAGE_CUSTOM_DEPENDENCIES
+Recommends: libsecret-tools
 Installed-Size: APPLICATION_INSTALLED_SIZE
 Homepage: https://reflux.rsxdevelops.dev
 Description: Media player for your own films and shows
