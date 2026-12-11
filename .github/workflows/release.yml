@@ -94,7 +94,7 @@ jobs:
     name: Linux archive and Ubuntu package
     if: ${{ !inputs.candidate_run }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     permissions:
       contents: read
       id-token: write      # provenance signing (rehearsal)
@@ -122,10 +122,30 @@ jobs:
       - run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive :desktop:app:packageLinuxDeb -Preflux.android=false
         env:
           REFLUX_TRAKT_CLIENT_ID: ${{ (inputs.tag != '' || inputs.candidate) && vars.REFLUX_TRAKT_CLIENT_ID || '' }}
+      # The RPM and the Arch package (RC 1 Part 8, docs/release/LINUX-PACKAGES.md): made from that archive, unchanged, each
+      # by its distribution's own tool in a container pinned by digest. Nothing is rebuilt from source.
+      - name: The RPM and the Arch package, from the archive
+        run: |
+          release=desktop/app/build/release
+          archive=$(basename "$(ls "$release"/*.tar.gz)")
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/out" fedora@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c \
+            bash /src/tools/packaging/linux/build-rpm.sh "/out/$archive" /out
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/$release:/out" archlinux@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899 \
+            bash /src/tools/packaging/linux/build-arch.sh "/out/$archive" /out
+      # Each package's whole life, as root inside a disposable container (one per family; the full matrix is
+      # tools/packaging/linux/qualify.sh): install from the distribution's repositories, verify, start on Xvfb with libmpv
+      # loaded, upgrade, downgrade, reinstall, remove, purge, and nothing left behind.
+      - name: Install, upgrade and remove each package (Ubuntu 24.04, Fedora 45, Arch containers)
+        run: |
+          mkdir -p "$RUNNER_TEMP/qualify"
+          cp desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb "$RUNNER_TEMP/qualify/"
+          bash tools/packaging/linux/qualify.sh "$RUNNER_TEMP/qualify" "ubuntu-24.04 fedora-45 arch"
       - run: |
           mkdir out
-          for f in desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb; do cp "$f" out/; cp build/release/release-info.json "out/$(basename "$f").release-info.json"; done
-          (cd out && sha256sum ./*.tar.gz ./*.deb | tee SHA256SUMS)
+          for f in desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb desktop/app/build/release/*.rpm desktop/app/build/release/*.pkg.tar.zst; do
+            cp "$f" out/; cp build/release/release-info.json "out/$(basename "$f").release-info.json"
+          done
+          (cd out && sha256sum ./*.tar.gz ./*.deb ./*.rpm ./*.pkg.tar.zst | tee SHA256SUMS)
       # A rehearsal attests the archive where it was built and checks the attestation here; a release attests it with
       # the rest of the release.
       - name: Build provenance (rehearsal)
@@ -135,12 +155,14 @@ jobs:
           subject-path: |
             out/*.tar.gz
             out/*.deb
+            out/*.rpm
+            out/*.pkg.tar.zst
       - name: Verify the provenance (rehearsal)
         if: inputs.tag == '' && !inputs.candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for f in out/*.tar.gz out/*.deb; do
+          for f in out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst; do
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA"
           done
@@ -246,7 +268,7 @@ jobs:
           printf 'REFLUX_SIGNING_STORE_FILE=%s\nREFLUX_SIGNING_STORE_PASSWORD=%s\nREFLUX_SIGNING_KEY_ALIAS=%s\nREFLUX_SIGNING_KEY_PASSWORD=%s\n' \
             "$key" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$RUNNER_TEMP/signing.env"
           if [ -n "$TAG" ]; then as=(--tag "$TAG"); else as=(--candidate); fi
-          python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}" --add build/linux/*.tar.gz --add build/linux/*.deb
+          python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}" --add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst
           rm -f "$key" "$RUNNER_TEMP/signing.env"
       # A rehearsal: a throwaway key made here (tools/release/make-dry-run-key.py, its certificate "Reflux internal dry
       # run (not for distribution)"), never the upload key, and no secret of any kind.
@@ -289,7 +311,7 @@ jobs:
             out/*.zip
             out/*.exe
             out/*.tar.xz
-      # A release also carries the Linux archive and the Ubuntu package built in the job above.
+      # A release also carries the Linux archive and the Linux packages built in the job above.
       - name: Build provenance for the Linux archive and package (release)
         if: inputs.tag != '' || inputs.candidate
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -297,13 +319,15 @@ jobs:
           subject-path: |
             out/*.tar.gz
             out/*.deb
+            out/*.rpm
+            out/*.pkg.tar.zst
       - name: Verify the provenance against this repository, workflow, and commit
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse HEAD)
-          for f in out/*.apk out/*.aab out/*.zip out/*.exe out/*.tar.xz out/*.tar.gz out/*.deb; do
+          for f in out/*.apk out/*.aab out/*.zip out/*.exe out/*.tar.xz out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst; do
             [ -e "$f" ] || continue
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$sha"
@@ -461,7 +485,7 @@ jobs:
           names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           if echo "$names" | grep -qE '\.(apk|aab)$'; then echo "an Android package is a release asset"; exit 1; fi
           (cd dl && sha256sum -c SHA256SUMS)
-          for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.tar.xz; do
+          for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.rpm dl/*.pkg.tar.zst dl/*.tar.xz; do
             [ -e "$f" ] || continue   # what must be there, release.py checks below
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
           done
@@ -491,7 +515,7 @@ jobs:
           state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isImmutable --jq '"\(.isDraft) \(.isImmutable)"')
           if [ "$state" = "false true" ]; then
             gh release verify "$TAG" --repo "$GITHUB_REPOSITORY"
-            for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.tar.xz dl/SHA256SUMS dl/manifest.json dl/provenance.intoto.json; do
+            for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.rpm dl/*.pkg.tar.zst dl/*.tar.xz dl/SHA256SUMS dl/manifest.json dl/provenance.intoto.json; do
               [ -e "$f" ] || continue
               gh release verify-asset "$TAG" "$f" --repo "$GITHUB_REPOSITORY"
             done
