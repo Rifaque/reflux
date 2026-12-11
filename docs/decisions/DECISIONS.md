@@ -1395,6 +1395,21 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-11 — RC 1 Part 8, Phases 8.1 to 8.9 carried out as one programme
+
+**Decided by the developer (2026-12-11)**, in the brief for Part 8's continuous execution. Record: [the closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md).
+
+- **Authorised:** implementing the packaging architecture and the approved formats; packaging scripts, manifests, build configuration, CI workflows and documentation; package lifecycle tests in disposable environments; narrowly scoped packaging fixes; preparing the release-chain changes without publishing.
+- **Not authorised:** merging to `main`, force-pushing or rewriting history, tags, GitHub releases or drafts, publication to Flathub, the AUR or any repository, production deployment, store uploads, application features or refactors. Each push needs its own approval.
+- **Defaults applied, each reversible and recorded in [Phase 8.1's reconciliation](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-RESULTS.md#3-the-19-decisions-reconciled)** (none is a decision of the developer's beyond this brief):
+  - an upstream PKGBUILD in the repository, with no AUR (6);
+  - no AppImage (9) and no ARM64 (10);
+  - lifecycles in containers only (12);
+  - libmpv from each distribution's own repositories, RPM Fusion never required (14);
+  - `1.0.0-rc.1` kept (17);
+  - `secret-tool` as a weak dependency in every format (19).
+- **Left to the developer:** support levels, the Flatpak (author and channel), VMs and root in them, AUR publication, whether the RPM and Arch package go on the public release, and pushing Part 8's commits ([the list](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-RESULTS.md#4-decisions-that-remain-the-developers)).
+
 ## 2026-12-11 — RC 1 Part 8, Phase 8.0 started as research and planning only
 
 **Decided by the developer (2026-12-11)**, in the Phase 8.0 brief. Record: [part-8/phase-0/PHASE-0-RESULTS.md](../roadmap/releases/rc-1/part-8/phase-0/PHASE-0-RESULTS.md).

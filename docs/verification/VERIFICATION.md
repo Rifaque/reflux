@@ -1602,3 +1602,21 @@ The `1.0.0-rc.1` candidate and its checks. Records: [PHASE-1-RESULTS.md](../road
 ## RC 1 Part 7 closeout (2026-12-11)
 
 Documentation only: no build, test run or workflow was started. Part 7 closed with the release postponed; Parts 8 and 9 were added ([closeout](../roadmap/releases/rc-1/part-7/PART-7-CLOSEOUT.md)). The Part 7 results above stay as recorded and are historical for release purposes: they are evidence for Part 9, not approval of any release.
+
+## RC 1 Part 8: Linux packages (2026-12-11)
+
+Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run below is a container** on the Windows 11 development machine (Docker Desktop). None is a desktop session, a VM or physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published or pushed.
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| `.deb` lifecycle (27 checks) | Ubuntu 24.04, Ubuntu 26.04, Debian 13 containers | PASS ×3 |
+| `.deb` on Debian 12 | Container | Refused by `apt` (no `t64` names), as expected; the archive is the route |
+| RPM lifecycle | Fedora 44, Fedora 45, Rocky Linux 10 and AlmaLinux 10 (EPEL, CRB) containers | PASS ×4. Fedora: no HEVC, no 10-bit H.264. EL 10: no H.264 (`noopenh264`) |
+| Arch package lifecycle | Arch, CachyOS, Manjaro containers | PASS ×3 after B-170's fix (failed on all three before it) |
+| Archive (10 checks) | Ubuntu 22.04, Ubuntu 26.04, Debian 12, Fedora 45, Arch, openSUSE Tumbleweed containers | PASS ×6 |
+| From the archive to the `.deb` | Ubuntu 24.04 container | PASS (6 checks) |
+| `release.py` tests (88, 6 new) | Windows host; the project's Ubuntu 24.04 CI image | PASS |
+| `actionlint`, `shellcheck` | Docker | No findings |
+| `rpmlint`, `namcap` | Fedora 45, Arch containers | Expected findings only for a bundled `/opt` package (Phases 8.3, 8.4) |
+| The changed release workflow | GitHub Actions | NOT RUN: needs a push |
+| Desktop session, GPU and hardware decoding, sound, keyring, SELinux | VM or physical | NOT STARTED: the QA VMs need root, which is the developer's (Phase 8.7) |

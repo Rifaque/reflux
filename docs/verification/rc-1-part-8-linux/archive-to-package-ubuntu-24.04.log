@@ -1,0 +1,6 @@
+PASS archive Reflux wrote its per-user entry: Exec="/home/tester/reflux-1.0.0-rc.1-linux-x64/bin/Reflux"
+PASS .deb installed beside the archive
+PASS packaged Reflux started with the archive's data folder
+PASS the packaged Reflux removed the archive's per-user entry
+PASS the user's data is kept
+PASS the package's entry is the only one

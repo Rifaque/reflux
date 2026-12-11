@@ -23,6 +23,8 @@ docs/
           RELEASE-TRIGGER-MAP.md  RISK-REGISTER.md
         part-8/PART-8.md        Linux distribution compatibility and installer expansion (in progress)
         part-8/phase-0/         Phase 8.0: baseline, dependencies, research, proposed matrix, architecture, risks
+        part-8/phase-1/ … phase-8/  Phases 8.1 to 8.8: architecture, Debian, RPM, Arch, Flatpak, portable, cross-cutting, automation
+        part-8/phase-9/         Part 8's closeout and support matrix
         part-9/PART-9.md        final release readiness, documentation consolidation and publication (planned)
         B-061-UPSTREAM-REPORT-DRAFT.md
       V1.0.md                   stable foundation, with the V1.0 criteria
