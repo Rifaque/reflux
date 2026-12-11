@@ -1,6 +1,20 @@
 # RC 1, Part 8: Linux Distribution Compatibility & Installer Expansion
 
-**Status: Planned. Not started.** Added by the developer's decision of 2026-12-11 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added)), after [Part 7](../part-7/PART-7-CLOSEOUT.md) closed. Nothing below is done, built or tested. The phase breakdown is a proposal made after reading the repository; the developer approves it before Phase 8.0 starts, and the exact set of supported distributions is decided from qualification evidence, not here.
+**Status: in progress. Phase 8.0 (baseline and the support matrix) complete on 2026-12-11, research and planning only ([results](phase-0/PHASE-0-RESULTS.md)); its matrix and architecture are proposals awaiting the developer's decisions. Phases 8.1 to 8.9 not started.** Added by the developer's decision of 2026-12-11 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added)), after [Part 7](../part-7/PART-7-CLOSEOUT.md) closed. Nothing below is built or tested yet. The phase breakdown is a proposal made after reading the repository; the developer started Phase 8.0 with its brief of 2026-12-11, and the exact set of supported distributions is decided from qualification evidence, not here.
+
+## Documents
+
+| Document | What it holds |
+| --- | --- |
+| This file | **The authoritative plan**: scope, phases, rules, exit criteria, open decisions |
+| [phase-0/PHASE-0-RESULTS.md](phase-0/PHASE-0-RESULTS.md) | Phase 8.0's record: what was established, what is unknown, the **decision register**, the build and CI strategy, Phase 8.1's starting point |
+| [phase-0/PHASE-0-BASELINE.md](phase-0/PHASE-0-BASELINE.md) | The Linux build, packaging and release chain as they are, with source paths |
+| [phase-0/PHASE-0-DEPENDENCY-MATRIX.md](phase-0/PHASE-0-DEPENDENCY-MATRIX.md) | Runtime and native dependencies, libmpv loading and ABI, hardware acceleration |
+| [phase-0/PHASE-0-DISTRIBUTION-RESEARCH.md](phase-0/PHASE-0-DISTRIBUTION-RESEARCH.md) | Debian, RPM, Arch, Flatpak and Atomic, portable formats: upstream requirements with sources and dates |
+| [phase-0/PHASE-0-SUPPORT-MATRIX.md](phase-0/PHASE-0-SUPPORT-MATRIX.md) | The **proposed** support matrix (not approved) |
+| [phase-0/PHASE-0-ARCHITECTURE-DECISION.md](phase-0/PHASE-0-ARCHITECTURE-DECISION.md) | Packaging architecture options and the recommendation (not approved) |
+| [phase-0/PHASE-0-QUALIFICATION-PLAN.md](phase-0/PHASE-0-QUALIFICATION-PLAN.md) | What "supported" requires: five layers, evidence kinds |
+| [phase-0/PHASE-0-RISK-REGISTER.md](phase-0/PHASE-0-RISK-REGISTER.md) | Part 8's risks, carried by later phases |
 
 ## Objective
 
@@ -52,7 +66,7 @@ Targets are what to **investigate and qualify**; none is promised. A family is s
 
 | Phase | Purpose | Main output |
 | --- | --- | --- |
-| **8.0 Baseline and the support matrix** | Inventory what exists; decide the candidate distributions and versions to target and the environments to test them in (VMs on the Windows workstation, containers, a physical machine where one exists); settle whether `rc-1` keeps its `1.0.0-rc.1` version while packaging work proceeds; the approval of this plan; list the open decisions below | A baseline record and the approved matrix proposal |
+| **8.0 Baseline and the support matrix** (complete 2026-12-11, [results](phase-0/PHASE-0-RESULTS.md)) | Inventory what exists; decide the candidate distributions and versions to target and the environments to test them in (VMs on the Windows workstation, containers, a physical machine where one exists); settle whether `rc-1` keeps its `1.0.0-rc.1` version while packaging work proceeds; the approval of this plan; list the open decisions below | A baseline record and the approved matrix proposal |
 | **8.1 Packaging architecture and common strategy** | One source of truth for dependencies, file layout, versions per format (Debian `~`, RPM, Arch `pkgver` cannot hold `-` or `~` the same way), desktop entry and icons, how `libmpv` is obtained per family; how new formats join `release.py`'s manifest, `SHA256SUMS`, attestations and the release workflow without breaking the existing chain | A design document; the release-chain changes it needs, each proposed and approved before they are made |
 | **8.2 Debian family** | The `.deb`'s lifecycle on a clean 26.04 and its upgrade; the dependency boundary; the derivatives named in the matrix | Lifecycle PASS or BLOCKED with reasons; per-derivative results |
 | **8.3 RPM** | Package Fedora first; then the RHEL clones and openSUSE only if evidence supports them; libmpv policy; SELinux; install, update, remove | An RPM per qualified family, with tests |

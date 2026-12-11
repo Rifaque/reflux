@@ -1395,6 +1395,14 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-11 — RC 1 Part 8, Phase 8.0 started as research and planning only
+
+**Decided by the developer (2026-12-11)**, in the Phase 8.0 brief. Record: [part-8/phase-0/PHASE-0-RESULTS.md](../roadmap/releases/rc-1/part-8/phase-0/PHASE-0-RESULTS.md).
+
+- **Phase 8.0 is research, repository investigation and planning only:** no RPM, PKGBUILD, Flatpak or AppImage implementation; no application, dependency, Gradle, Kotlin, version, CI or release-chain change; no candidate, tag, release, upload, deployment, publication or change to `main`. Documentation on `rc-1` only.
+- **Its outputs are proposals.** The support matrix, the packaging architecture (a shared Linux payload with per-format backends) and the answers in its decision register are recommendations; none is adopted until the developer decides it, and this entry decides none of them.
+- **Result (2026-12-11):** Phase 8.0 complete, PASS WITH LIMITATIONS (some upstream documentation could not be read automatically). Decisions 2, 3, 10, 13 and 14 of the register block Phase 8.1's design.
+
 ## 2026-12-11 — RC 1 Part 7 closed; release postponed; Parts 8 and 9 added
 
 **Decided by the developer (2026-12-11)**, after Part 7's Phases 7.0 to 7.4. Closeout: [part-7/PART-7-CLOSEOUT.md](../roadmap/releases/rc-1/part-7/PART-7-CLOSEOUT.md). Plans: [Part 8](../roadmap/releases/rc-1/part-8/PART-8.md), [Part 9](../roadmap/releases/rc-1/part-9/PART-9.md).
