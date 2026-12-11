@@ -280,6 +280,81 @@ class Verify(unittest.TestCase):
         self.assertIn("distribution github-release, a aab is store", out)
 
 
+
+# The first bytes of a real RPM (its lead) and of a Zstandard-compressed Arch package.
+RPM = b"\xed\xab\xee\xdb\x03\x00\x00\x00" + b"rpm stand-in"
+PACMAN = b"\x28\xb5\x2f\xfd" + b"zstd stand-in"
+
+
+class LinuxPackages(unittest.TestCase):
+    """The RPM and the Arch package (RC 1 Part 8): checked like the Ubuntu package, each by its own format and version rule.
+    Verify's release folder and helpers, without its own tests."""
+    verify = Verify.verify
+    public_dir = Verify.public_dir
+
+    def setUp(self):
+        Verify.setUp(self)
+        self.files["reflux-0.9.0-beta.1-linux-x86_64.rpm"] = (RPM, "linux", "rpm")
+        self.files["reflux-0.9.0-beta.1-linux-x86_64.pkg.tar.zst"] = (PACMAN, "linux", "pacman")
+        self.package_extra = {
+            "rpm": {"package": "reflux", "packageVersion": "0.9.0~beta.1-1", "depends": "libmpv.so.2()(64bit)"},
+            "pacman": {"package": "reflux", "packageVersion": "0.9.0beta.1-1", "depends": "libmpv.so=2-64"},
+        }
+        self.write()
+
+    def write(self, **kwargs):
+        Verify.write(self, **kwargs)
+        manifest = json.loads((self.dir / "manifest.json").read_text())
+        for artifact in manifest["artifacts"]:
+            artifact.update(getattr(self, "package_extra", {}).get(artifact["kind"], {}))
+        (self.dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+    def test_a_good_release_with_both_packages_verifies(self):
+        code, out = self.verify()
+        self.assertEqual(0, code, out)
+        self.assertIn("verified 8 artifacts", out)
+
+    def test_each_package_version_follows_its_formats_rule(self):
+        self.assertEqual("1.0.0~rc.1-1", release.LINUX_PACKAGES["rpm"]["version"]("1.0.0-rc.1"))
+        self.assertEqual("1.0.0rc.1-1", release.LINUX_PACKAGES["pkg.tar.zst"]["version"]("1.0.0-rc.1"))
+        self.assertEqual("1.0.0-1", release.LINUX_PACKAGES["rpm"]["version"]("1.0.0"))
+        self.assertEqual("1.0.0-1", release.LINUX_PACKAGES["pkg.tar.zst"]["version"]("1.0.0"))
+        self.package_extra["pacman"]["packageVersion"] = "0.9.0-beta.1-1"
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("package version '0.9.0-beta.1-1'", out)
+
+    def test_a_file_that_is_not_its_format_is_refused(self):
+        self.files["reflux-0.9.0-beta.1-linux-x86_64.rpm"] = (b"<html>not found</html>", "linux", "rpm")
+        self.files["reflux-0.9.0-beta.1-linux-x86_64.pkg.tar.zst"] = (b"PK not zstd", "linux", "pacman")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("not an RPM package", out)
+        self.assertIn("not a Zstandard-compressed Arch package", out)
+
+    def test_a_package_without_the_linux_archive_is_refused(self):
+        del self.files["reflux-0.9.0-beta.1-linux-x64.tar.gz"]
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("a Linux package without the Linux archive", out)
+
+    def test_a_package_recorded_as_another_kind_is_refused(self):
+        self.files["reflux-0.9.0-beta.1-linux-x86_64.rpm"] = (RPM, "linux", "tar.gz")
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code)
+        self.assertIn("a Linux package recorded as kind 'tar.gz'", out)
+
+    def test_both_packages_are_on_the_public_release(self):
+        public = self.public_dir()
+        self.assertTrue((public / "reflux-0.9.0-beta.1-linux-x86_64.rpm").exists())
+        self.assertTrue((public / "reflux-0.9.0-beta.1-linux-x86_64.pkg.tar.zst").exists())
+        code, out = self.verify(public, public=True)
+        self.assertEqual(0, code, out)
+
 class PackageIdentity(unittest.TestCase):
     GOOD = {"package": "dev.rsxdevelops.reflux", "versionCode": 7, "versionName": "1.0.0", "debuggable": False, "signerSha256": "ab" * 32}
     WANT = {"versionCode": 7, "versionName": "1.0.0"}
