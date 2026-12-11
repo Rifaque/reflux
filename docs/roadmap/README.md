@@ -21,7 +21,8 @@ docs/
         part-7/                 RC1 qualification and release preparation baseline (closed, release postponed):
           PART-7-CLOSEOUT.md    the closeout (start here)  README.md  PART-7.md  PHASE-0..4 results  PHASE-5-HANDOFF.md (superseded)
           RELEASE-TRIGGER-MAP.md  RISK-REGISTER.md
-        part-8/PART-8.md        Linux distribution compatibility and installer expansion (planned)
+        part-8/PART-8.md        Linux distribution compatibility and installer expansion (in progress)
+        part-8/phase-0/         Phase 8.0: baseline, dependencies, research, proposed matrix, architecture, risks
         part-9/PART-9.md        final release readiness, documentation consolidation and publication (planned)
         B-061-UPSTREAM-REPORT-DRAFT.md
       V1.0.md                   stable foundation, with the V1.0 criteria
