@@ -1,6 +1,14 @@
 # RC 1 Part 8: Linux package evidence (2026-12-11)
 
-The logs behind [RC 1 Part 8](../../roadmap/releases/rc-1/part-8/PART-8.md)'s results. Every run here is a **container** on the Windows 11 development machine (Docker Desktop, WSL2 backend). None is a desktop session, a VM, or physical hardware.
+The logs behind [RC 1 Part 8](../../roadmap/releases/rc-1/part-8/PART-8.md)'s results. The `lifecycle/` logs and `archive-to-package-ubuntu-24.04.log` come from **containers** on the Windows 11 development machine (Docker Desktop, WSL2 backend). The three `desktop-*` folders come from **disposable VMs** (VirtualBox 7.2.22 on the same machine), each made from the distribution's official cloud image, given a GNOME session, and deleted after its run. Nothing here is physical hardware.
+
+| Folder | Environment (VM) | Package |
+| --- | --- | --- |
+| [`desktop-ubuntu-26.04/`](desktop-ubuntu-26.04/README.md) | Ubuntu 26.04.1, GNOME 50.1 on Wayland, GNOME Keyring | `.deb`, and the archive before it |
+| [`desktop-fedora-45/`](desktop-fedora-45/README.md) | Fedora 45, GNOME 51.1 on Wayland, SELinux enforcing, `oo7-daemon` | RPM |
+| [`desktop-arch/`](desktop-arch/README.md) | Arch Linux, GNOME 51.2 on Wayland, GNOME Keyring | Arch package |
+
+Each holds `desktop-check.log`, the output of `tools/qa/rc-1-part-8-desktop/desktop-check.sh` run inside the session, and the VM's own screenshots. The VMs were made and removed with `create-vm.sh` and `destroy-vm.sh` in the same folder.
 
 | File | What it is | Made by |
 | --- | --- | --- |

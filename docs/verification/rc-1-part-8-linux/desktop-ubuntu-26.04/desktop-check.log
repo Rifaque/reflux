@@ -1,0 +1,91 @@
+INFO distribution: Ubuntu 26.04.1 LTS
+INFO kernel: 7.0.0-44-generic
+INFO desktop: GNOME Shell 50.1, session wayland
+INFO renderer: OpenGL renderer string: SVGA3D; build: RELEASE;  LLVM;;OpenGL version string: 4.1 (Compatibility Profile) Mesa 26.2.4-1ubuntu1~26.04.1;
+INFO sound sinks: *   55. Built-in Audio Analog Stereo        [vol: 0.40];
+INFO Secret Service owner: Comm=gnome-keyring-d
+PASS installed reflux-1.0.0-rc.1-linux-amd64.deb: nothing -> 1.0.0~rc.1
+PASS dpkg --verify
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+PASS Reflux is running (first start)
+PASS started (its log) (first start)
+PASS a window of class reflux on the desktop (XWayland) (first start): 0xa00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (1654 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+PASS Reflux is running (second start, sound card removed)
+PASS started (its log) (second start, sound card removed)
+PASS a window of class reflux on the desktop (XWayland) (second start, sound card removed): 0x600007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (8003 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+INFO keyrings: Default_keyring.keyring default 
+INFO Reflux items in the Secret Service (service=reflux): 1
+INFO   label = Reflux (Reflux/5f0450a94c9d/jellyfin-c269269f9b15f8f5)
+PASS Reflux ended
+PASS Reflux is running (after sign-in, restart)
+PASS started (its log) (after sign-in, restart)
+PASS a window of class reflux on the desktop (XWayland) (after sign-in, restart): 0x600007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+PASS Reflux ended
+PASS installed reflux-1.0.0-rc.2-linux-amd64.deb: 1.0.0~rc.1 -> 1.0.0~rc.2
+PASS dpkg --verify
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+PASS Reflux is running (after upgrade to rc.2)
+PASS started (its log) (after upgrade to rc.2)
+PASS a window of class reflux on the desktop (XWayland) (after upgrade to rc.2): 0x600007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+PASS Reflux ended
+PASS installed reflux-1.0.0-rc.1-linux-amd64.deb: 1.0.0~rc.2 -> 1.0.0~rc.1
+PASS dpkg --verify
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+PASS Reflux is running (after downgrade to rc.1)
+PASS started (its log) (after downgrade to rc.1)
+PASS a window of class reflux on the desktop (XWayland) (after downgrade to rc.1): 0x600007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+PASS Reflux ended
+PASS remove
+PASS no /opt/reflux
+PASS no menu entry
+PASS the user's data is still there
+PASS purge
+PASS no /opt/reflux
+PASS no menu entry
+PASS the user's data is still there
+FAIL left: /var/lib/cloud/instances/Reflux-P8-ubuntu-26.04-disposable
+/etc/dconf/db/local.d/00-reflux-qa
+PASS nothing named reflux left outside home, caches and package databases
+== archive to package, in the GNOME session
+PASS archive Reflux wrote its per-user entry: Exec="/home/tester/reflux-1.0.0-rc.1-linux-x64/bin/Reflux"
+PASS GIO sees the per-user entry
+PASS Reflux ended
+PASS installed reflux-1.0.0-rc.1-linux-amd64.deb: nothing -> 1.0.0~rc.1
+FAIL Reflux is running (packaged, after the archive)
+PASS started (its log) (packaged, after the archive)
+PASS a window of class reflux on the desktop (XWayland) (packaged, after the archive): 0x600007 WM_CLASS(STRING) = "reflux", "reflux"
+FAIL a per-user menu entry was written
+INFO log: Display for playback: 1280x800, HDR not reported
+FAIL per-user entry still there
+PASS the library from earlier runs is kept
+PASS Reflux ended
+== remedy: start /opt/reflux/bin/Reflux once
+PASS the packaged Reflux removed the archive per-user entry
+PASS Reflux ended
+PASS Reflux is running (menu, after the remedy)
+PASS started (its log) (menu, after the remedy)
+PASS a window of class reflux on the desktop (XWayland) (menu, after the remedy): 0x600007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+PASS Reflux ended

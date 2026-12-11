@@ -1,8 +1,15 @@
 # RC 1 Part 8, Phase 8.5: Flatpak and immutable systems
 
-**Verdict: BLOCKED (2026-12-11), on the developer's decisions C and D ([Phase 8.1](../phase-1/PHASE-1-RESULTS.md#4-decisions-that-remain-the-developers)).** No manifest was written and no Flatpak was built. Bazzite, Silverblue and Kinoite were not tested. What a Flatpak needs from Reflux is established below, so the developer can write the manifest themselves when they decide.
+**Final result (2026-12-11): NOT DELIVERED, a documented limitation.** No Flatpak manifest was written and no Flatpak was built. Bazzite, Silverblue and Kinoite were not tested. This phase was first recorded as BLOCKED on decisions C and D ([Phase 8.1](../phase-1/PHASE-1-RESULTS.md#4-decisions-that-remain-the-developers)). Under the authority delegated for Part 8's completion, decision C was settled as follows. Flathub's policy was read again on 2026-12-11 (§1), and it still forbids what this work would need. Flatpak therefore stays a limitation of RC 1. The specification in §2 is the input for a manifest the developer writes personally, which is the legitimate route.
 
 ## 1. Why no manifest was written
+
+**Re-read on 2026-12-11 (completion pass).** These pages were read again: Flathub's [requirements](https://docs.flathub.org/docs/for-app-authors/requirements) (section "Generative AI policy"), [submission](https://docs.flathub.org/docs/for-app-authors/submission), [MetaInfo guidelines](https://docs.flathub.org/docs/for-app-authors/metainfo-guidelines), [linter](https://docs.flathub.org/docs/for-app-authors/linter) and [maintenance](https://docs.flathub.org/docs/for-app-authors/maintenance). The policy is unchanged and is verified word for word: "Flathub manifests must not contain AI-generated or AI-assisted content. Disclosure does not exempt manifests from this restriction." and "AI tools or agents must not open or automate Flathub submission pull requests, or generate their commit messages, descriptions, review comments, or replies." The submission page adds that pull requests that "contain excessive AI-generated content may be closed without a review", and the linter page asks that LLMs not be used "in any way to handle exceptions PRs". Two other rules bear on Reflux:
+
+- **Submitter.** A third party may submit an application, but where upstream ships its own Flatpak elsewhere, third-party submissions "will be rejected". The submission should therefore be the developer's own.
+- **Permissions.** "Moderators approve or reject permissions on the Flathub website", separately from the pull request. Where a portal covers the use case, "using the portal becomes mandatory instead of static permissions". That makes the FileChooser portal (decision 16) a precondition, not an option.
+
+The text from the first reading follows.
 
 Flathub's Generative AI policy was read on 2026-12-11, and the quotes are in [Phase 8.1, §2](../phase-1/PHASE-1-RESULTS.md#flathubs-rules-that-bind-reflux-verbatim-2026-12-11). It forbids AI-generated or AI-assisted content in a Flathub manifest, and disclosure does not lift that. It also forbids AI tools to open or automate the submission or to write its review replies. A manifest written here could therefore never be submitted to Flathub. A developer's own Flathub manifest derived from it would carry the same problem. A self-hosted Flatpak (decision 7) is not covered by Flathub's policy, but it still needs three decisions that are the developer's:
 
@@ -27,7 +34,7 @@ The Part 8 brief also asks for an "acceptable alternative" where Flathub's rules
 | Network | `--share=network` (media servers, metadata) | — |
 | Controllers | `--device=input` (Flatpak 1.15.6 or later) rather than `--device=all` | Least privilege; Phase 8.0 |
 | Local media | The FileChooser portal (decision 16). Until then, `--filesystem=xdg-videos:ro` and nothing broader. `--filesystem=home` is not acceptable | Flathub: "using the portal becomes mandatory instead of static permissions" |
-| Credentials | libsecret through the Secret portal (inside the sandbox `secret-tool` must be bundled; without it Reflux keeps sign-ins for the session only, A-09) | Phase 8.0 |
+| Credentials | libsecret through the Secret portal (inside the sandbox `secret-tool` must be bundled; without it Reflux keeps sign-ins for the session only, A-09). [B-171](../../../../../BETA-BUG-TRACKER.md#b-171-linux-a-server-or-share-sign-in-kept-in-the-keyring-loses-its-token-when-reflux-restarts) applies there too: `secret-tool store` keeps only the first line | Phase 8.0; desktop qualification 2026-12-11 |
 | Screen saver | `--talk-name=org.freedesktop.ScreenSaver` | Reflux's inhibition (D-Bus) |
 | Desktop entry | The ID-named `.desktop` file with `StartupWMClass=reflux` | Flathub: "All graphical applications must include a desktop file" |
 | MetaInfo | `id`, `name`, `summary`, `description`, `developer` (with `id`), `launchable`, `releases`, `content_rating` (OARS), `url type="homepage"`, `metadata_license`, `project_license` (`GPL-3.0-or-later`), screenshots | Flathub MetaInfo guidelines (each "must") |
@@ -38,9 +45,9 @@ The Part 8 brief also asks for an "acceptable alternative" where Flathub's rules
 
 | Test | Status |
 | --- | --- |
-| Manifest build (`flatpak-builder`, privileged container or VM) | NOT STARTED: no manifest (decision C) |
-| Launch, playback, GPU, codecs, credentials, folder access in the sandbox | NOT STARTED |
-| Bazzite, Silverblue, Kinoite | NOT STARTED: no VM exists (decision D), and there is no Flatpak to test |
+| Manifest build (`flatpak-builder`, privileged container or VM) | NOT DONE: no manifest, by policy (§1) |
+| Launch, playback, GPU, codecs, credentials, folder access in the sandbox | NOT DONE: no Flatpak |
+| Bazzite, Silverblue, Kinoite | NOT DONE: there is no Flatpak to test. The RPM's `rpm-ostree` layering was not tested either (§4) |
 
 ## 4. Immutable systems without a Flatpak
 
@@ -53,8 +60,8 @@ Neither route is claimed: both are NOT STARTED. Bazzite stays *not qualified* in
 
 ## 5. Changed files
 
-`docs/roadmap/releases/rc-1/part-8/phase-5/PHASE-5-RESULTS.md` (new). Nothing else.
+`docs/roadmap/releases/rc-1/part-8/phase-5/PHASE-5-RESULTS.md` (new; updated in the completion pass with the policy re-read and the final result). Nothing else: no manifest, no Flatpak file, no submission.
 
 ## 6. Handoff
 
-Decisions C and D are in Phase 8.1's register. When the developer has written a manifest, the tests in §3 become Part 9's or a later Part's work. Phase 8.6 continues with the portable formats.
+Flatpak is a limitation of RC 1 ([closeout](../phase-9/PART-8-CLOSEOUT.md)). The route that complies with Flathub's policy is for the developer to write the manifest personally from §2, make the application changes listed there (outside Part 8's packaging scope), and open and conduct the submission personally. A self-hosted Flatpak is not bound by Flathub's policy, but it needs the same application changes and decisions 7, 15 and 16. Nothing was submitted.
