@@ -97,7 +97,18 @@
 
 Phase 8.2 (the `.deb`'s lifecycle in containers and the Debian 13/Mint/Pop!_OS install checks) depends only on decision 12 and could run in parallel with 8.1.
 
-## 8. Documents
+## 8. CI on the Phase 8.0 commit
+
+`f5f5071` (documentation only) was pushed to `origin/rc-1` on 2026-12-11 with the developer's approval, a normal fast-forward from `0aa003e`.
+
+| Workflow | Run | Result | Jobs |
+| --- | --- | --- | --- |
+| CI (push) | 48725891202 | **success**, 06:07:58Z to 06:25:36Z | All 19 succeeded: release tools and documentation links, dependency audit (OSV), secret scan, desktop window tests (ubuntu-24.04), workflow lint, website, Android, Check (windows-2025, ubuntu-24.04), UI tests (four shards on each OS, and every test once), "All checks passed" |
+| Release, rehearsal (push) | 48725891389 | **success**, 06:07:58Z to 06:20:13Z | Succeeded: Windows libmpv from source; Linux archive and Ubuntu package; Android, Windows, and provenance. Skipped by design on a push (they run only for a tag or candidate): Promote a candidate; Draft the GitHub release; Verify the draft independently |
+
+No infrastructure failure and no source or documentation failure. The rehearsal signs Android with a throwaway key and publishes nothing; no tag, release, draft or candidate was made.
+
+## 9. Documents
 
 | Document | Holds |
 | --- | --- |
