@@ -1,0 +1,69 @@
+INFO distribution: Fedora Linux 45 (Cloud Edition)
+INFO kernel: 7.3.8-300.fc45.x86_64
+INFO desktop: GNOME Shell 51.1, session wayland
+INFO renderer: OpenGL renderer string: SVGA3D; build: RELEASE;  LLVM;;OpenGL version string: 4.1 (Compatibility Profile) Mesa 26.2.8;
+INFO sound sinks: *   51. Dummy Output                        [vol: 1.00];
+INFO Secret Service owner: Comm=oo7-daemon
+INFO SELinux: Enforcing
+FAIL install of reflux-1.0.0-rc.1-linux-x86_64.rpm (package reflux is not installed -> package reflux is not installed)
+FAIL rpm -V
+FAIL libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+FAIL menu entry valid
+FAIL GIO sees the menu entry
+FAIL Reflux is running (first start)
+FAIL started (its log) (first start)
+FAIL no window of class reflux (first start)
+PASS no per-user menu entry (installed by a package)
+== the first install attempt above failed, its error not captured (see README.md); installed by hand with dnf, then (the same version again, so "install" reports no change):
+FAIL install of reflux-1.0.0-rc.1-linux-x86_64.rpm (1.0.0~rc.1-1 -> 1.0.0~rc.1-1)
+PASS rpm -V
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+PASS Reflux is running (first start)
+PASS started (its log) (first start)
+PASS a window of class reflux on the desktop (XWayland) (first start): 0xa00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (3896 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+PASS no SELinux denial naming Reflux or its runtime today (Enforcing)
+PASS Reflux ended
+PASS installed reflux-1.0.0-rc.2-linux-x86_64.rpm: 1.0.0~rc.1-1 -> 1.0.0~rc.2-1
+PASS rpm -V
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+PASS Reflux is running (after upgrade to rc.2)
+PASS started (its log) (after upgrade to rc.2)
+PASS a window of class reflux on the desktop (XWayland) (after upgrade to rc.2): 0xa00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+PASS Reflux ended
+PASS installed reflux-1.0.0-rc.1-linux-x86_64.rpm: 1.0.0~rc.2-1 -> 1.0.0~rc.1-1
+PASS rpm -V
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+PASS Reflux is running (after downgrade to rc.1)
+PASS started (its log) (after downgrade to rc.1)
+PASS a window of class reflux on the desktop (XWayland) (after downgrade to rc.1): 0xa00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+PASS Reflux ended
+FAIL remove
+PASS no /opt/reflux
+PASS no menu entry
+PASS the user's data is still there
+PASS nothing named reflux left outside home, caches and package databases
+PASS no SELinux denial naming Reflux or its runtime today (Enforcing)
+== the remove FAIL above was the check script reading rpm -q's message as a version (fixed); rerun:
+PASS installed reflux-1.0.0-rc.1-linux-x86_64.rpm: nothing -> 1.0.0~rc.1-1
+PASS remove
+PASS no /opt/reflux
+PASS no menu entry
+PASS the user's data is still there
+PASS nothing named reflux left outside home, caches and package databases

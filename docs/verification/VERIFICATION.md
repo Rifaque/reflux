@@ -1605,7 +1605,7 @@ Documentation only: no build, test run or workflow was started. Part 7 closed wi
 
 ## RC 1 Part 8: Linux packages (2026-12-11)
 
-Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run below is a container** on the Windows 11 development machine (Docker Desktop). None is a desktop session, a VM or physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits were pushed on 2026-12-11 with the developer's approval (`e924366`).
+Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run in the first table is a container** on the Windows 11 development machine (Docker Desktop). The second table's runs are **VMs**: disposable VirtualBox guests made from official cloud images and deleted afterwards. None is physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits went to `origin/rc-1` by fast-forward (`e924366`, `bab2975`, and the completion commits).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -1619,4 +1619,21 @@ Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOS
 | `actionlint`, `shellcheck` | Docker | No findings |
 | `rpmlint`, `namcap` | Fedora 45, Arch containers | Expected findings only for a bundled `/opt` package (Phases 8.3, 8.4) |
 | The changed release workflow, `e924366` (pushed 2026-12-11) | GitHub Actions | PASS: release rehearsal run 48749754276 (RPM and Arch package built; Ubuntu 24.04, Fedora 45 and Arch lifecycles passed; provenance verified); CI run 48749754266, 19/19 |
-| Desktop session, GPU and hardware decoding, sound, keyring, SELinux | VM or physical | NOT STARTED: the QA VMs need root, which is the developer's (Phase 8.7) |
+| Desktop session, first recorded | VM or physical | NOT STARTED at first: the QA VMs need root, which is the developer's (Phase 8.7). Run later the same day in disposable VMs, below |
+| The workflow again, `bab2975` | GitHub Actions | PASS: CI run 48783638111, 19/19; release rehearsal run 48783638181, success on attempt 3 (attempt 1 Maven Central HTTP 429, attempt 2 a Sigstore transparency-log HTTP 500; infrastructure, not the change) |
+
+Desktop qualification, 2026-12-11, in three disposable VMs (VirtualBox 7.2.22, 4 vCPU, 6 GB, VMSVGA with 3D, no sound card, so PipeWire's Dummy Output). Each ran GNOME on Wayland with automatic login; Reflux ran through XWayland. Jellyfin 12.4.0 was a throwaway container on the host, with the repository's test account. Evidence: [desktop-ubuntu-26.04](rc-1-part-8-linux/desktop-ubuntu-26.04/README.md), [desktop-fedora-45](rc-1-part-8-linux/desktop-fedora-45/README.md), [desktop-arch](rc-1-part-8-linux/desktop-arch/README.md).
+
+| Check | Environment (VM) | Result |
+| --- | --- | --- |
+| Install, menu entry, launch from the menu, window class, no per-user entry | Ubuntu 26.04.1 (GNOME 50.1) `.deb`; Fedora 45 (GNOME 51.1) RPM; Arch (GNOME 51.2) Arch package | PASS ×3 |
+| Folder chooser (zenity) and library | The same three | PASS ×3 |
+| Local playback, `linux-mpv-gl-integrated` | The same three | PASS ×3: frame counters advanced (Ubuntu 178 → 306, Fedora 189 → 314, Arch 179 → 297) |
+| Jellyfin sign-in and direct play in the same session | Ubuntu; Arch | PASS: H.264 (Ubuntu), HEVC Main10 (Arch) |
+| Jellyfin sign-in | Fedora 45 (`oo7-daemon`) | FAIL: no default collection under automatic login, no prompt (B-172) |
+| Sign-in kept across a restart | Ubuntu; Arch | **FAIL** (B-171): the keyring item keeps only the `server` line; Play does nothing |
+| First sign-in, keyring not yet made | Ubuntu | FAIL (B-172): the keyring's password prompt outlasts Reflux's 10 s |
+| Upgrade rc.1 → rc.2, downgrade, removal (purge for the `.deb`), leftovers | The same three | PASS ×3 |
+| SELinux enforcing | Fedora 45 | PASS: no AVC; Reflux runs `unconfined_t` |
+| From the archive to the `.deb` | Ubuntu | The archive's per-user menu entry shadows the package's until the package's Reflux runs once (B-173, documentation fixed) |
+| GPU, hardware decoding, audible sound, physical hardware | — | NOT DONE |

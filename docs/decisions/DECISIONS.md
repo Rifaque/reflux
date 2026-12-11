@@ -1395,6 +1395,19 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-11 — RC 1 Part 8 completed under delegated decisions A to G
+
+**Delegated by the developer (2026-12-11)**, in the directive to complete Part 8: decisions A to G of [the closeout, §7](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md#7-decisions) were delegated within the limits below, and the closeout may be recorded as the delegated technical closeout. Record: [the closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md).
+
+- **A, the asset set:** the RPM and the Arch package stay in the Linux assets planned for Part 9, with the codec limits documented and no claim that every RPM distribution has the same multimedia support. Nothing published.
+- **B, support levels:** set conservatively from the evidence ([closeout, §4](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md#4-distribution-support-matrix)). A container lifecycle is packaging compatibility only; a virtual-display start is not a desktop result; a VM is never physical; a derivative gets no level from its base.
+- **C, Flatpak:** Flathub's policy was read again and verified the same day; it forbids AI-assisted manifests and AI-driven submissions. No manifest was written. Flatpak stays a documented limitation, with [Phase 8.5's specification](../roadmap/releases/rc-1/part-8/phase-5/PHASE-5-RESULTS.md) as the input for a manifest the developer writes and submits personally.
+- **D, desktop runs:** new disposable VMs, made from official cloud images and deleted afterwards (`tools/qa/rc-1-part-8-desktop/`). The existing QA VMs were not touched.
+- **E, AUR:** the upstream PKGBUILD stays in the repository; no AUR submission.
+- **F, pushes:** focused commits, fast-forward pushes to `origin/rc-1` only.
+- **G, closeout:** PASS WITH DOCUMENTED LIMITATIONS, recorded as the delegated technical closeout. It is not an approval to publish; Part 9 is not started.
+- **Still the developer's:** the fix and release disposition of [B-171](../BETA-BUG-TRACKER.md#b-171-linux-a-server-or-share-sign-in-kept-in-the-keyring-loses-its-token-when-reflux-restarts) and [B-172](../BETA-BUG-TRACKER.md#b-172-linux-the-first-sign-in-fails-while-the-keyring-asks-for-a-new-keyrings-password) (application changes, outside Part 8's packaging scope), every publication, and Part 9.
+
 ## 2026-12-11 — RC 1 Part 8, Phases 8.1 to 8.9 carried out as one programme
 
 **Decided by the developer (2026-12-11)**, in the brief for Part 8's continuous execution. Record: [the closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md).

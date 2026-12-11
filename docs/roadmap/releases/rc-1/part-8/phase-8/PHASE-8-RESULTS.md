@@ -26,6 +26,8 @@
 | `build-rpm.sh`, `build-arch.sh`, `qualify.sh` end to end | Docker on the Windows host, the same images as the workflow (by tag) | **PASS**: [Phases 8.2 to 8.4](../phase-9/PART-8-CLOSEOUT.md#5-test-evidence). The only later change to these scripts is shellcheck's `CDPATH=` → `CDPATH=''`, which changes nothing at run time |
 | The changed release workflow in a rehearsal | GitHub Actions, `e924366` | **PASS** (run 48749754276, 08:58 to 09:18 UTC). Linux job: archive and `.deb`, then `reflux-1.0.0-rc.1-linux-x86_64.rpm` and `.pkg.tar.zst` built; the Ubuntu 24.04, Fedora 45 and Arch lifecycles each "all steps passed"; `SHA256SUMS`, rehearsal provenance and its verification over all four Linux files. Windows libmpv and the Android/Windows/provenance jobs: success. Candidate promotion, draft and draft verification: skipped by design (no tag). No artifact uploaded |
 | CI on `e924366` | GitHub Actions | **PASS**: 19 of 19 jobs (run 48749754266) |
+| The release rehearsal on `bab2975` (documentation only on top of `e924366`) | GitHub Actions | **PASS on the third attempt** (run 48783638181). Attempt 1 stopped in the Linux job when Maven Central returned HTTP 429 for a Gradle plugin's POM, the same artifact as on `ff92770`. Attempt 2 built the RPM and the Arch package and passed the three lifecycles, then "Build provenance (rehearsal)" failed with "error creating tlog entry - (500) unexpected result from transparency log", an error of Sigstore's public log. Attempt 3 (failed jobs only) passed, at 13:18 UTC. Both failures are external; nothing was changed between attempts |
+| CI on `bab2975` | GitHub Actions | **PASS**: 19 of 19 jobs (run 48783638111) |
 | A candidate or tagged run | — | NOT APPLICABLE in Part 8 (Part 9) |
 
 ## 3. Reproducibility
