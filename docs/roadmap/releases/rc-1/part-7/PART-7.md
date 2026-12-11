@@ -1,6 +1,6 @@
 # RC 1, Part 7: the plan
 
-**Execution status (2026-12-11):** Phases 7.0 to 7.4 are done ([README](README.md)); the go/no-go is CONDITIONAL GO; 7.5 is prepared and not started. The plan below is as written before they ran; where a result differs (the candidate `.deb`'s lifecycle was blocked, so its static checks moved to 7.2 and its lifecycle became a condition), the results documents say so.
+**Execution status (2026-12-11): Part 7 is closed ([closeout](PART-7-CLOSEOUT.md)).** Phases 7.0 to 7.4 are done; the go/no-go, CONDITIONAL GO, is historical; 7.5 was prepared and not executed, and release publication moves to [Part 9](../part-9/PART-9.md) after [Part 8](../part-8/PART-8.md). The plan below is as written before they ran; where a result differs (the candidate `.deb`'s lifecycle was blocked, so its static checks moved to 7.2 and its lifecycle became a condition), the results documents say so.
 
 Part 7 takes `1.0.0-rc.1` from a prepared, rehearsed candidate to a published release candidate, and verifies what was published. It is split into six phases. The first five end in a report; only the sixth publishes anything, and only on the developer's explicit approval for each action. Index and status: [README.md](README.md).
 

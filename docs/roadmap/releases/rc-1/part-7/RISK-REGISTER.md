@@ -1,5 +1,8 @@
 # RC 1 Part 7: dependencies and risks
 
+> **Historical baseline (2026-12-11).** This register belongs to the closed [Part 7](PART-7-CLOSEOUT.md) and its candidate. It is the starting point for [Part 9](../part-9/PART-9.md)'s fresh register, not the current one. Its dates (the candidate's expiry, 2026-12-24T20:47:54Z) are historical facts.
+
+
 Opened in Phase 7.0 (2026-12-11); each phase updates it at its exit. **Updated at the end of Phase 7.4 (2026-12-11): the table below is the form the go/no-go review used.** It continues Part 5's [risk register](../part-5/PHASE-3-RESULTS.md#risk-register-for-the-rc-1-decision) and Part 6's [remaining limitations](../part-6/PART-6-QUALIFICATION-REPORT.md#13-remaining-limitations); issue detail stays in the [tracker](../../../../BETA-BUG-TRACKER.md). Recommendations are judgements for the developer to accept or reject.
 
 ## Dependencies

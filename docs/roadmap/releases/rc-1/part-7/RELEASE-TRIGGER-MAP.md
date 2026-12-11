@@ -1,5 +1,8 @@
 # RC 1 Part 7: release automation trigger map
 
+> **Status (2026-12-11):** this map describes the release automation as it was read on 2026-12-11 and stays accurate as a description of what each workflow can do. Its operational use is **subordinate to [Part 9](../part-9/PART-9.md)'s release specification**: no operation is to be run from it alone, and any workflow change in [Part 8](../part-8/PART-8.md) requires it to be re-read first.
+
+
 What can build, sign, draft, publish or deploy Reflux, what triggers each, and what it touches outside the repository. Read on 2026-12-11 (Phase 7.0) from `.github/workflows/` at `710312a`, the scripts they call, the repository's settings as `gh` shows them, and GitHub's commit statuses. Re-read before Phase 7.2 and 7.5 if any workflow changes.
 
 ## Summary

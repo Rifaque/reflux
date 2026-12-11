@@ -1,5 +1,8 @@
 # RC 1 Part 7, Phase 7.4: go/no-go review (2026-12-11)
 
+> **Historical (2026-12-11).** This CONDITIONAL GO assessed the Part 7 candidate and the platforms RC 1 then had. It is **not current approval for any release**: release publication was postponed until after Parts 8 and 9, and Part 9 produces its own go/no-go ([closeout](PART-7-CLOSEOUT.md#4-why-the-conditional-gono-go-no-longer-stands)).
+
+
 The formal readiness review of `1.0.0-rc.1`, from the evidence of Phases 7.0 to 7.3 and Parts 5 and 6. Plan: [PART-7.md](PART-7.md#phase-74-final-gono-go-review). **A GO or CONDITIONAL GO is a recommendation to the developer. It is not permission to publish:** that is [Phase 7.5's](PHASE-5-HANDOFF.md), on a separate word.
 
 ## 1. Verdict: CONDITIONAL GO

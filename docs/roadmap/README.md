@@ -9,7 +9,7 @@ docs/
     README.md                   this index
     releases/
       rc-1/
-        README.md               RC 1: purpose, its five parts, release-level work, acceptance, exit
+        README.md               RC 1: purpose, its nine parts, release-level work, acceptance, exit
         PART-1.md               bug and finding consolidation
         PART-2.md               UX, Linux installer and quality of life
         RC1-PART-3-LINUX-QUALIFICATION.md, RC1-PART-3-RESULTS.md     physical Linux (closed)
@@ -17,6 +17,12 @@ docs/
         part-5/                 the Linux risks, the website, release readiness and the release:
           README.md             Part 5's plan, gates, rules, risks, open decisions
           PHASE-0-DOCUMENTATION.md  PHASE-1-LINUX.md  PHASE-2-WEBSITE-AND-READINESS.md  PHASE-3-RC1-RELEASE.md
+        part-6/                 Linux qualification and stabilisation (closed): PART-6.md and its baseline, results and report
+        part-7/                 RC1 qualification and release preparation baseline (closed, release postponed):
+          PART-7-CLOSEOUT.md    the closeout (start here)  README.md  PART-7.md  PHASE-0..4 results  PHASE-5-HANDOFF.md (superseded)
+          RELEASE-TRIGGER-MAP.md  RISK-REGISTER.md
+        part-8/PART-8.md        Linux distribution compatibility and installer expansion (planned)
+        part-9/PART-9.md        final release readiness, documentation consolidation and publication (planned)
         B-061-UPSTREAM-REPORT-DRAFT.md
       V1.0.md                   stable foundation, with the V1.0 criteria
       V1.1.md  V1.2.md  V1.3.md  V1.4.md  V1.5.md  V2.0.md

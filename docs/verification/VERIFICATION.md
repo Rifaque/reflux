@@ -1598,3 +1598,7 @@ The `1.0.0-rc.1` candidate and its checks. Records: [PHASE-1-RESULTS.md](../road
 | B-161, B-165 | — | Not run: need the laptop's Ubuntu and a person's ears; procedures written |
 | Google Play, Amazon, Vercel preview | The developer's signed-in consoles, read only | Production access pending, Open testing unavailable; Live App Test 1 on Beta 3; preview shows Beta 3 as current |
 | Website with an RC 1 record (scratch copy, not committed) | Physical | `npm test` 74 pass, build, `check-dist` 0 problems; the pages present RC 1 correctly |
+
+## RC 1 Part 7 closeout (2026-12-11)
+
+Documentation only: no build, test run or workflow was started. Part 7 closed with the release postponed; Parts 8 and 9 were added ([closeout](../roadmap/releases/rc-1/part-7/PART-7-CLOSEOUT.md)). The Part 7 results above stay as recorded and are historical for release purposes: they are evidence for Part 9, not approval of any release.
