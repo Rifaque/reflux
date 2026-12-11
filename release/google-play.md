@@ -22,6 +22,9 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 
 ## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
 
+> **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/roadmap/releases/rc-1/part-9/PART-9.md)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
+
+
 Nothing here is claimed as done. Each state (uploaded, sent for review, approved, available) is recorded separately with its time when it happens, as for Beta 3. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10); the console state is the developer's to read.
 
 **Read in the console first (the developer's session; nothing is changed by reading):**

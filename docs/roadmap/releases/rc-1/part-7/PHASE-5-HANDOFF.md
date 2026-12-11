@@ -1,5 +1,8 @@
 # RC 1 Part 7, Phase 7.5: execution handoff
 
+> **SUPERSEDED FOR EXECUTION (2026-12-11). This is historical handoff preparation, not current release authorisation.** The developer postponed release publication until after [Part 8](../part-8/PART-8.md) (Linux distribution compatibility and installer expansion) and the fresh release-readiness process of [Part 9](../part-9/PART-9.md) ([decision](../../../../decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 7 closeout](PART-7-CLOSEOUT.md)). Phase 7.5 is recorded as **prepared, not executed**. No release action may be taken by following this document: its candidate details, preconditions, approvals and dates must be revalidated in Part 9, and the candidate it names (`77f4aac`, run 48641121371) is **not automatically the candidate for the eventual release**. The expiry date below is a historical fact about that artifact, not a current deadline. Kept for its structure and as a worked example.
+
+
 **Status: prepared, not started.** Nothing in this document has been done. Phase 7.5 starts only when the developer gives a separate, explicit release word. A GO or CONDITIONAL GO in [PHASE-4-RESULTS.md](PHASE-4-RESULTS.md) is a recommendation, not that word. Part 7's plan: [PART-7.md](PART-7.md).
 
 A session that executes this phase reads, in this order: this file, [PHASE-4-RESULTS.md](PHASE-4-RESULTS.md) (the verdict and its conditions), [PHASE-2-RESULTS.md](PHASE-2-RESULTS.md) (the candidate), [PHASE-3-RESULTS.md](PHASE-3-RESULTS.md) (the channels), [RELEASE-TRIGGER-MAP.md](RELEASE-TRIGGER-MAP.md), and [RELEASE.md](../../../../release/RELEASE.md). It confirms every fact below against GitHub and the consoles before acting: this file is a record of 2026-12-11.

@@ -1,5 +1,8 @@
 # Reflux — store assets for 1.0.0-rc.1
 
+> **Postponed (2026-12-11).** Release publication moved to [Part 9](../../docs/roadmap/releases/rc-1/part-9/PART-9.md), after [Part 8](../../docs/roadmap/releases/rc-1/part-8/PART-8.md). These assets were prepared for the Part 7 candidate and are reviewed again before any use.
+
+
 Made with LaunchFrame (the Claude Code plugin `launch-frame@launch-frame`) on 2026-12-10 from branch `rc-1` at `dd2a4ae`. **Generated and validated; nothing uploaded, nothing submitted.** The folder name is the version these assets are for; the branch's Android version name is still `0.9.0-beta.3` (versionCode 90033), so the captures are of the release-candidate code before a version bump (`capture-plan.md`).
 
 **The images are kept out of Git** (`.gitignore`: `store-assets/**/*.png`), as for Beta 2 and Beta 3; this folder's tracked content is the text, `release.json`, `source-screenshots/captures.json` and `working/`. No archive of the PNGs was made for this release.

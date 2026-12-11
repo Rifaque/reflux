@@ -1395,6 +1395,24 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-11 — RC 1 Part 7 closed; release postponed; Parts 8 and 9 added
+
+**Decided by the developer (2026-12-11)**, after Part 7's Phases 7.0 to 7.4. Closeout: [part-7/PART-7-CLOSEOUT.md](../roadmap/releases/rc-1/part-7/PART-7-CLOSEOUT.md). Plans: [Part 8](../roadmap/releases/rc-1/part-8/PART-8.md), [Part 9](../roadmap/releases/rc-1/part-9/PART-9.md).
+
+**Decision:** public release execution is postponed until after Part 8 and the fresh release-readiness process of Part 9.
+
+**Reason:** the developer identified an important distribution gap. Reflux has a Debian-based installer, but no equivalent packaging or qualification for Fedora and RPM-based, Arch-based or immutable Linux distributions, and wants that work completed before the next authoritative release-readiness assessment.
+
+**Consequences:**
+- **Part 7 is closed** as RC1 Qualification & Release Preparation Baseline: completed with limitations, release publication postponed. It did not fail; it produced a verified candidate and a readiness baseline. Its phases stay as recorded: 7.0 baseline, 7.1 qualification, 7.2 candidate build and verification, 7.3 distribution readiness assessment, 7.4 conditional go/no-go, 7.5 release execution handoff **prepared and not executed**.
+- **Part 7's CONDITIONAL GO is historical,** not current approval. [PHASE-5-HANDOFF.md](../roadmap/releases/rc-1/part-7/PHASE-5-HANDOFF.md) is superseded for execution; following it authorises nothing.
+- **Part 8 (Linux Distribution Compatibility & Installer Expansion)** will implement and qualify support beyond Debian: Fedora and RPM-based, Arch-based, immutable and atomic distributions (Flatpak), and portable formats, with a support matrix from evidence. It **supersedes, for the next release, two earlier exclusions:** "no `.rpm` in RC 1 and none planned" (2026-12-04) and "Flatpak, AppImage and Snap left to V1.3's evaluation" (RC 1 plan); what moves out of V1.3 is Part 8, Phase 8.0's question. Packaging, installer, build-chain and installer-documentation work is Part 8's approved scope; the application's fix-only freeze otherwise holds.
+- **Part 9 (Final Release Readiness, Documentation Consolidation & Publication)** is the authoritative release milestone: it consolidates the documentation, reassesses every issue and limitation, qualifies the final Linux matrix and requalifies Windows, Android and (if included) Fire TV, builds a fresh candidate, verifies it, and produces a new risk register and go/no-go before the developer's explicit approval and separately authorised publication.
+- **No existing candidate is automatically promoted or reused.** Run 48641121371 (`77f4aac`, `1.0.0-rc.1`) is evidence; its files were kept until 2026-12-24T20:47:54Z and nothing depends on them. A fresh candidate is required if application or packaging source changes (it will).
+- **Versioning is unchanged:** stable `1.0.0`; candidates `1.0.0-rc.N`, never `0.9.0-rc.N`; betas `0.9.0-beta.x` (2026-12-09). Whether the eventual candidate is `1.0.0-rc.1` or later is Part 9's decision from the actual history.
+- **RC 1 is no longer "seven parts":** the plan has nine, and is not capped there; further parts only by the developer's decision.
+- **No release date is promised.** No tag, GitHub release or draft, store submission, production deployment, merge to `main` or announcement is authorised by this decision, and the old Part 7 authorisations (the candidate dispatch under the overnight brief) are spent.
+
 ## 2026-12-11 — RC 1 Part 7, Phases 7.1 to 7.4 run overnight: the candidate is built, the verdict is CONDITIONAL GO, nothing is published
 
 **Made under the developer's overnight brief of 2026-12-11** (execute 7.1 to 7.4 autonomously; prepare 7.5; publish nothing). It does not delegate the release. Evidence: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md) to [PHASE-5-HANDOFF.md](../roadmap/releases/rc-1/part-7/PHASE-5-HANDOFF.md).

@@ -6,7 +6,7 @@ This file is Part 5's plan: why it exists, its phases, their gates, its rules an
 
 ## Why Part 5 exists
 
-Part 4 closed on 2026-12-09 and named [what remains before RC 1](../RC1-PART-4-RESULTS.md#14-what-remains-before-rc-1): the Linux risks carried from Part 3 (B-159 High, B-161 Medium, B-160 Low), the DualSense checks, and release preparation. RC 1's plan put release preparation after Part 4 "when the developer decides" ([RC 1](../README.md#seven-parts)). Part 5 is that decision, made concrete: one programme that settles the Linux risks with evidence, brings the website and every release channel to the standard of a release candidate, and then cuts, publishes and verifies `1.0.0-rc.1`.
+Part 4 closed on 2026-12-09 and named [what remains before RC 1](../RC1-PART-4-RESULTS.md#14-what-remains-before-rc-1): the Linux risks carried from Part 3 (B-159 High, B-161 Medium, B-160 Low), the DualSense checks, and release preparation. RC 1's plan put release preparation after Part 4 "when the developer decides" ([RC 1](../README.md#nine-parts)). Part 5 is that decision, made concrete: one programme that settles the Linux risks with evidence, brings the website and every release channel to the standard of a release candidate, and then cuts, publishes and verifies `1.0.0-rc.1`.
 
 ## Relationship to Parts 1 to 4
 

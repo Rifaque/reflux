@@ -1,5 +1,8 @@
 # RC 1 Part 7, Phase 7.2: results (2026-12-11)
 
+> **Part 7 is closed (2026-12-11);** this is its historical record. Release publication is postponed to after [Part 8](../part-8/PART-8.md) and [Part 9](../part-9/PART-9.md): see the [closeout](PART-7-CLOSEOUT.md). The candidate it describes is evidence, not the candidate for the eventual release.
+
+
 Plan: [PART-7.md](PART-7.md#phase-72-candidate-build-and-artifact-verification). Evidence: [docs/verification/rc-1-part-7-release/](../../../../verification/rc-1-part-7-release/README.md). Nothing was tagged, drafted, released, uploaded, submitted or deployed.
 
 ## 1. Verdict

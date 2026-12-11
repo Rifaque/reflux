@@ -1,5 +1,8 @@
 # RC 1 Part 7, Phase 7.1: results (2026-12-11)
 
+> **Part 7 is closed (2026-12-11);** this is its historical record. Release publication is postponed to after [Part 8](../part-8/PART-8.md) and [Part 9](../part-9/PART-9.md): see the [closeout](PART-7-CLOSEOUT.md). The candidate it describes is evidence, not the candidate for the eventual release.
+
+
 Plan: [PART-7.md](PART-7.md#phase-71-final-qualification-and-release-blockers). Run on the Windows workstation under the developer's overnight brief for Phases 7.1 to 7.4. Environment facts: [PHASE-0-RESULTS.md](PHASE-0-RESULTS.md).
 
 ## 1. Verdict
