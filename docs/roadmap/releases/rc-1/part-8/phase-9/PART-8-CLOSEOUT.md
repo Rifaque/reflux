@@ -9,8 +9,7 @@
 - **Not done:**
   - Flatpak (BLOCKED: Flathub forbids AI-assisted manifests, and the channel is the developer's decision);
   - every desktop-session and physical check (BLOCKED: no root in the QA VMs, no new VMs);
-  - the release rehearsal of the changed workflow (needs a push).
-- **Nothing was published, tagged, merged or pushed.**
+- **Nothing was published, tagged or merged.** The commits were pushed to `origin/rc-1` on 2026-12-11 with the developer's approval, and the release rehearsal passed (run 48749754276).
 
 ## 1. Phases
 
@@ -24,7 +23,7 @@
 | 8.5 Flatpak and immutable systems | **BLOCKED** (decisions C, D) | [PHASE-5-RESULTS.md](../phase-5/PHASE-5-RESULTS.md) |
 | 8.6 Portable formats | PASS (archive); AppImage not built | [PHASE-6-RESULTS.md](../phase-6/PHASE-6-RESULTS.md) |
 | 8.7 Cross-cutting qualification | Container layers PASS; desktop and physical **BLOCKED** | [PHASE-7-RESULTS.md](../phase-7/PHASE-7-RESULTS.md) |
-| 8.8 Automation | PASS WITH LIMITATIONS (rehearsal NOT RUN) | [PHASE-8-RESULTS.md](../phase-8/PHASE-8-RESULTS.md) |
+| 8.8 Automation | PASS WITH LIMITATIONS (rehearsed: run 48749754276) | [PHASE-8-RESULTS.md](../phase-8/PHASE-8-RESULTS.md) |
 | 8.9 Documentation and closeout | PASS (this document) | — |
 
 ## 2. What was made
@@ -92,7 +91,7 @@ Phase 8.0 defined the levels ([support matrix, §1](../phase-0/PHASE-0-SUPPORT-M
 | `release.py` tests | Windows host, and the Ubuntu 24.04 CI image | 88 OK (6 new) |
 | `actionlint`, `shellcheck` | Docker | No findings |
 | CI on `ff92770` (Part 8's base) | GitHub Actions | 19/19 jobs (run 48728432339); release rehearsal success after one infrastructure re-run (run 48728432428, Maven Central HTTP 429) |
-| The changed release workflow | GitHub Actions | **NOT RUN** (needs a push) |
+| The changed release workflow, on `e924366` | GitHub Actions | **PASS**: rehearsal run 48749754276; CI 19/19 (run 48749754266) |
 | Desktop session, GPU, sound, keyring, SELinux | VM or physical | **NOT STARTED** (Phase 8.7, §3) |
 
 Logs: [docs/verification/rc-1-part-8-linux/](../../../../../verification/rc-1-part-8-linux/README.md).
@@ -122,7 +121,7 @@ The 19 decisions of Phase 8.0 are reconciled in [Phase 8.1, §3](../phase-1/PHAS
 | C | The Flatpak: author and channel (decisions 7, 15, 16) | The developer writes it, from [Phase 8.5's specification](../phase-5/PHASE-5-RESULTS.md#2-what-a-reflux-flatpak-needs-specification-not-a-manifest) |
 | D | Desktop runs: root in the QA VMs, or new VMs (decisions 11, 12) | Install each package once in the two QA VMs, then a walk. Add a Fedora 45 VM |
 | E | AUR publication (decision 6) | Later, as `reflux-bin` ([procedure](../phase-4/PHASE-4-RESULTS.md#5-aur-procedure-not-done)) |
-| F | Pushing Part 8's commits to `origin/rc-1` | Yes, to run the rehearsal of the changed workflow |
+| F | Pushing Part 8's commits to `origin/rc-1` | **Approved and done** (2026-12-11, `e924366`) |
 | G | Accepting this closeout (exit criterion 8) | — |
 
 Also the developer's: the V1.3 row (decision 18: Flatpak and AppImage moved into Part 8, with the outcome above), and the minimum baselines (decision 13: Ubuntu 24.04 / Debian 13 for the `.deb`, Fedora's two supported releases, EL 10 with EPEL).
@@ -149,7 +148,7 @@ Against [Phase 8.0's register](../phase-0/PHASE-0-RISK-REGISTER.md), which is no
 | R17 Privileged scripts | Reduced: the RPM and Arch package have no scriptlets |
 | R18 Maintenance | Unchanged in kind. CI now catches breakage in Ubuntu 24.04, Fedora 45 and Arch |
 | R22 Upstream pages unreadable | Unchanged: Fedora's guidelines read from their git repository; the Arch wiki still unreadable |
-| R23 Release-chain changes | Open until the rehearsal runs (decision F) |
+| R23 Release-chain changes | Reduced: rehearsal passed (run 48749754276). The release job's new paths run first on a tagged candidate (Part 9) |
 | R24 Capacity | Unchanged; no VM created |
 | **R25 (new)** `/opt` on Fedora Atomic | Layering the RPM with `rpm-ostree` puts `/opt` on `/var/opt`, which has been a known problem. Untested; not a recommended route (Phase 8.5, §4) |
 | **R26 (new)** Moving container tags | The lifecycle images in CI are tags, not digests: a distribution's update can fail CI without a Reflux change. Intended, but a CI failure there must be read as the distribution's first |
@@ -162,21 +161,21 @@ Against [Phase 8.0's register](../phase-0/PHASE-0-RISK-REGISTER.md), which is no
 | 2 | Lifecycle with downgrades, purge, user data, on named environments | **PASS** in containers. VM installs BLOCKED (decision D) |
 | 3 | Playback, desktop integration, credentials on each supported environment, or the limit recorded | **ACCEPTED LIMITATION, awaiting the developer**: the limits are recorded (Phase 8.7); the checks are not done |
 | 4 | The matrix names every distribution's level and evidence kind | **PASS** (§4), with the level the developer's decision (B) |
-| 5 | A defined, reproducible build joining the chain without publishing | **PASS**: implemented and tested locally. The rehearsal is NOT RUN (decision F) |
+| 5 | A defined, reproducible build joining the chain without publishing | **PASS**: tested locally and rehearsed (run 48749754276) |
 | 6 | Installer documentation for each format | **PASS**: [LINUX-PACKAGES.md](../../../../../release/LINUX-PACKAGES.md). Website guides not drafted: the website is outside the authorised changes, and it offers what the published record lists |
 | 7 | Tracker, roadmap, VERIFICATION.md and DECISIONS.md agree | **PASS** |
 | 8 | The developer accepts the closeout in writing | **NOT STARTED** |
 
 ## 10. What stays as it was
 
-- `rc-1` is ahead of `origin/rc-1` by Part 8's local commits. Nothing is pushed.
+- Part 8's commits `910c1ec` to `e924366` were pushed to `origin/rc-1` on 2026-12-11 with the developer's approval; nothing else is pushed.
 - No tag, release, draft or candidate. Nothing published to Flathub, the AUR, Copr or any repository. The website is not deployed.
 - `1.0.0-rc.1` is unchanged (decision 17). The application is unchanged.
 - The QA VMs were not touched.
 
 ## 11. Recommended next action
 
-1. **Review and push** Part 8's commits (decision F). Then watch the release rehearsal's Linux job: the RPM and Arch builds, the three lifecycles, and `release.py verify` with eight Linux files. A failure there is fixed before anything else.
+1. Done: Part 8's commits pushed and rehearsed (run 48749754276).
 2. **Decision D**, then the desktop walks of Phase 8.7, §3, for the `.deb` and the Arch package in the existing QA VMs.
 3. **Decisions A and B**, which set what Part 9 publishes and what the documentation promises.
 4. **Decision C** when the developer wants a Flatpak. It is independent of Part 9.

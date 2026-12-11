@@ -1,6 +1,6 @@
 # RC 1 Part 8, Phase 8.8: automation
 
-**Verdict: PASS WITH LIMITATIONS (2026-12-11).** The RPM and the Arch package join the release chain: built, checksummed, attested, lifecycle-tested in containers and verified by `release.py`. The tool's tests, the workflow lint and the scripts' local runs pass. **The rehearsal has not run the changed workflow**: that needs these commits pushed, which needs the developer's approval (decision F). Until it runs, the workflow change is *implemented and linted*, not *rehearsed*.
+**Verdict: PASS WITH LIMITATIONS (2026-12-11).** The RPM and the Arch package join the release chain: built, checksummed, attested, lifecycle-tested in containers and verified by `release.py`. The tool's tests, the workflow lint and the scripts' local runs pass. **Rehearsed on GitHub Actions on 2026-12-11** after the developer approved the push of `910c1ec` to `e924366` (decision F): the release rehearsal on `e924366` succeeded (§2).
 
 ## 1. What changed
 
@@ -24,7 +24,8 @@
 | `actionlint` 1.7.7 (CI's version) | Docker | **PASS**, no findings |
 | `shellcheck` on the new scripts | Docker | **PASS** after a style fix (SC1007, `CDPATH=''`) |
 | `build-rpm.sh`, `build-arch.sh`, `qualify.sh` end to end | Docker on the Windows host, the same images as the workflow (by tag) | **PASS**: [Phases 8.2 to 8.4](../phase-9/PART-8-CLOSEOUT.md#5-test-evidence). The only later change to these scripts is shellcheck's `CDPATH=` → `CDPATH=''`, which changes nothing at run time |
-| The changed release workflow in a rehearsal | GitHub Actions | **NOT RUN**: needs a push (decision F) |
+| The changed release workflow in a rehearsal | GitHub Actions, `e924366` | **PASS** (run 48749754276, 08:58 to 09:18 UTC). Linux job: archive and `.deb`, then `reflux-1.0.0-rc.1-linux-x86_64.rpm` and `.pkg.tar.zst` built; the Ubuntu 24.04, Fedora 45 and Arch lifecycles each "all steps passed"; `SHA256SUMS`, rehearsal provenance and its verification over all four Linux files. Windows libmpv and the Android/Windows/provenance jobs: success. Candidate promotion, draft and draft verification: skipped by design (no tag). No artifact uploaded |
+| CI on `e924366` | GitHub Actions | **PASS**: 19 of 19 jobs (run 48749754266) |
 | A candidate or tagged run | — | NOT APPLICABLE in Part 8 (Part 9) |
 
 ## 3. Reproducibility
@@ -33,7 +34,8 @@
 
 ## 4. Limitations
 
-- The rehearsal of the changed workflow (decision F). Until it runs, a fault in the workflow change (a path, a permission, the runner's Docker) is possible and unseen.
+- The rehearsal exercises the build, lifecycle and provenance steps only. The release job's `release.py build --add` and `verify` with the two new kinds, and the draft's verification, run on a tagged candidate only (Part 9); until then they are covered by `release.py`'s unit tests.
+- The lifecycle logs of a workflow run stay on the runner; the step prints one summary line per container and fails on any failed check.
 - The lifecycle images in `qualify.sh` (`ubuntu:24.04`, `fedora:45`, `archlinux:latest`) are tags, not digests: they test against the distributions as they are on the day, on purpose. The *build* images are pinned.
 - Rebuilding the RPM and the Arch package for the upgrade test (`qualify.sh`) adds about 10 minutes to the Linux job, through the time each container needs to fetch its packages.
 

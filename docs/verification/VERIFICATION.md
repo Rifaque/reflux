@@ -1605,7 +1605,7 @@ Documentation only: no build, test run or workflow was started. Part 7 closed wi
 
 ## RC 1 Part 8: Linux packages (2026-12-11)
 
-Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run below is a container** on the Windows 11 development machine (Docker Desktop). None is a desktop session, a VM or physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published or pushed.
+Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run below is a container** on the Windows 11 development machine (Docker Desktop). None is a desktop session, a VM or physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits were pushed on 2026-12-11 with the developer's approval (`e924366`).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -1618,5 +1618,5 @@ Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOS
 | `release.py` tests (88, 6 new) | Windows host; the project's Ubuntu 24.04 CI image | PASS |
 | `actionlint`, `shellcheck` | Docker | No findings |
 | `rpmlint`, `namcap` | Fedora 45, Arch containers | Expected findings only for a bundled `/opt` package (Phases 8.3, 8.4) |
-| The changed release workflow | GitHub Actions | NOT RUN: needs a push |
+| The changed release workflow, `e924366` (pushed 2026-12-11) | GitHub Actions | PASS: release rehearsal run 48749754276 (RPM and Arch package built; Ubuntu 24.04, Fedora 45 and Arch lifecycles passed; provenance verified); CI run 48749754266, 19/19 |
 | Desktop session, GPU and hardware decoding, sound, keyring, SELinux | VM or physical | NOT STARTED: the QA VMs need root, which is the developer's (Phase 8.7) |
