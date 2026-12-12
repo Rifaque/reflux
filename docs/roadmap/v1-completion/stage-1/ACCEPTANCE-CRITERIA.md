@@ -1,0 +1,384 @@
+# Acceptance criteria
+
+The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+
+## Rules for every criterion
+
+1. A criterion is met by evidence in [VERIFICATION.md](../../../verification/VERIFICATION.md) that names the build, the environment and the result. Emulator, VM and container results are called that and never stand for a physical device.
+2. A feature is done only when, beside its own criteria:
+   - it works on every platform its record names, with every input that platform has: touch, pointer, keyboard, controller, remote;
+   - its empty, loading, error, away and locked states exist;
+   - a screen reader names it and its changes, text at 200 % does not break it, and reduced motion is respected;
+   - nothing of one profile is shown to another;
+   - no secret, title or address reaches a log;
+   - its tests run in CI, and the full `./gradlew check` passes;
+   - its review sheet ([UX-22](FEATURE-INVENTORY.md#ux-22-principles-as-a-check-not-a-poster)) is complete, if it has an interface;
+   - the product documents and the tracker say what was built.
+3. A target that has not been measured is marked as proposed. It becomes a criterion when the developer accepts it.
+4. A criterion that cannot be tested for want of hardware stays open as a recorded limit. It is neither met nor dropped.
+
+
+## LIB: library
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[LIB-01](FEATURE-INVENTORY.md#lib-01-multi-library-membership)-1 | An item in two Jellyfin libraries appears in both library pages and once in Movies | All |
+| AC-[LIB-01](FEATURE-INVENTORY.md#lib-01-multi-library-membership)-2 | A Beta 3 library migrates with every profile's watch state, favourites, collections and downloads unchanged | All |
+| AC-[LIB-01](FEATURE-INVENTORY.md#lib-01-multi-library-membership)-3 | An item removed from one of its two libraries leaves that page only after the next read | All |
+| AC-[LIB-02](FEATURE-INVENTORY.md#lib-02-server-libraries-in-the-main-navigation)-1 | From any page a pinned library opens in one action by touch, pointer, keyboard, controller and remote | All |
+| AC-[LIB-02](FEATURE-INVENTORY.md#lib-02-server-libraries-in-the-main-navigation)-2 | An unpinned library is still reachable from Sources in at most two actions | All |
+| AC-[LIB-03](FEATURE-INVENTORY.md#lib-03-sort-movies)-1 | Each offered sort orders a fixture with missing values exactly as specified, in both directions | All |
+| AC-[LIB-03](FEATURE-INVENTORY.md#lib-03-sort-movies)-2 | A sort with no data in the library is not offered | All |
+| AC-[LIB-03](FEATURE-INVENTORY.md#lib-03-sort-movies)-3 | Changing the order on the 11,000-file fixture runs no scan and no library reload, and its time is recorded | All |
+| AC-[LIB-04](FEATURE-INVENTORY.md#lib-04-sort-shows)-1 | A show with a newly added episode comes first under "latest episode added" | All |
+| AC-[LIB-04](FEATURE-INVENTORY.md#lib-04-sort-shows)-2 | Recently watched follows the last episode the active profile played, and another profile's order differs | All |
+| AC-[LIB-05](FEATURE-INVENTORY.md#lib-05-filter-movies)-1 | Every offered option matches at least one film in the scope | All |
+| AC-[LIB-05](FEATURE-INVENTORY.md#lib-05-filter-movies)-2 | A resolution filter states how many films have not been checked yet | All |
+| AC-[LIB-05](FEATURE-INVENTORY.md#lib-05-filter-movies)-3 | A genre that only a server supplied is offered and matches | All |
+| AC-[LIB-06](FEATURE-INVENTORY.md#lib-06-filter-shows)-1 | A show with all episodes watched moves from watched to in progress when an episode is added | All |
+| AC-[LIB-06](FEATURE-INVENTORY.md#lib-06-filter-shows)-2 | "Has 4K" matches a show with one 4K episode and is worded so | All |
+| AC-[LIB-07](FEATURE-INVENTORY.md#lib-07-combined-filters-clearing-and-persistence)-1 | Two genres and one decade return films in either genre from that decade only | All |
+| AC-[LIB-07](FEATURE-INVENTORY.md#lib-07-combined-filters-clearing-and-persistence)-2 | "Clear all" restores the full count and focus stays on the page | All |
+| AC-[LIB-07](FEATURE-INVENTORY.md#lib-07-combined-filters-clearing-and-persistence)-3 | The view survives a restart for its profile and is absent for another | All |
+| AC-[LIB-07](FEATURE-INVENTORY.md#lib-07-combined-filters-clearing-and-persistence)-4 | A stored view with an unknown field still opens | All |
+| AC-[LIB-08](FEATURE-INVENTORY.md#lib-08-browse-collections)-1 | All three kinds are listed, opened and walked with a remote | All |
+| AC-[LIB-08](FEATURE-INVENTORY.md#lib-08-browse-collections)-2 | A library with no collections shows what a collection is and how to make one | All |
+| AC-[LIB-09](FEATURE-INVENTORY.md#lib-09-manage-collections)-1 | Create, rename, add, remove, reorder and delete each work by touch, keyboard, controller and remote | All |
+| AC-[LIB-09](FEATURE-INVENTORY.md#lib-09-manage-collections)-2 | Deleting a collection changes no file, no watch state and no other profile | All |
+| AC-[LIB-10](FEATURE-INVENTORY.md#lib-10-smart-collections)-1 | A saved view gains a newly added matching film without being touched | All |
+| AC-[LIB-10](FEATURE-INVENTORY.md#lib-10-smart-collections)-2 | A collection stored as query text by an earlier version still opens | All |
+| AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-1 | A film whose genre only Jellyfin supplies is found by genre in search | All |
+| AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-2 | A fully watched show carries the watched mark on its card and a started one its progress | All |
+| AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-3 | Two scans a day apart give different dates added; a server's item keeps the server's date | All |
+
+## SRC: sources
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-1 | Pin, reorder and unpin by touch, pointer, keyboard, controller and remote | All; placement differs on phones |
+| AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-2 | Pins survive a restart, are absent for another profile, and go when their source is removed | All; placement differs on phones |
+| AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-3 | The shortest supported television and phone layouts show every pin or scroll to it | All; placement differs on phones |
+| AC-[SRC-02](FEATURE-INVENTORY.md#src-02-pinned-page-for-films-only)-1 | The page offers the same sort and filter as Movies over its own films only | All |
+| AC-[SRC-02](FEATURE-INVENTORY.md#src-02-pinned-page-for-films-only)-2 | A search in the page returns nothing from outside it | All |
+| AC-[SRC-02](FEATURE-INVENTORY.md#src-02-pinned-page-for-films-only)-3 | Each of the six states renders its own text and action | All |
+| AC-[SRC-03](FEATURE-INVENTORY.md#src-03-pinned-page-for-shows-only)-1 | The page offers the same sort and filter as Shows over its own shows only | All |
+| AC-[SRC-03](FEATURE-INVENTORY.md#src-03-pinned-page-for-shows-only)-2 | A show present in two sources lists this source's episodes and names the rest | All |
+| AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-1 | A film and a show with the same title can be told apart by sight and by screen reader | All |
+| AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-2 | Choosing Films leaves no show and offers the film sorts | All |
+| AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-3 | No work appears twice | All |
+| AC-[SRC-05](FEATURE-INVENTORY.md#src-05-emby)-1 | Emby's terms and the endpoints used are confirmed and recorded before code is written | All |
+| AC-[SRC-05](FEATURE-INVENTORY.md#src-05-emby)-2 | The adapter passes the source contract's tests and a live check against a real server, recorded with its environment | All |
+| AC-[SRC-05](FEATURE-INVENTORY.md#src-05-emby)-3 | Two profiles with two accounts on one server never see each other's state | All |
+| AC-[SRC-06](FEATURE-INVENTORY.md#src-06-dlna)-1 | A test server is found and browsed on Windows, Linux and Android, with paging | All |
+| AC-[SRC-06](FEATURE-INVENTORY.md#src-06-dlna)-2 | A hostile description (external entity, nested expansion) is refused without memory growth | All |
+| AC-[SRC-06](FEATURE-INVENTORY.md#src-06-dlna)-3 | With discovery denied, the address can be entered by hand | All |
+| AC-[SRC-07](FEATURE-INVENTORY.md#src-07-plex-home-managed-users)-1 | A user with and one without a PIN can each be chosen; a wrong PIN stores nothing and says so | All |
+| AC-[SRC-07](FEATURE-INVENTORY.md#src-07-plex-home-managed-users)-2 | Two managed users on one server keep separate watch state | All |
+| AC-[SRC-08](FEATURE-INVENTORY.md#src-08-open-with-reflux)-1 | A file opens from the file manager on each platform, with Reflux closed and already running | Windows, Linux, Android phone and tablet |
+| AC-[SRC-08](FEATURE-INVENTORY.md#src-08-open-with-reflux)-2 | The library's tables are identical before and after | Windows, Linux, Android phone and tablet |
+| AC-[SRC-08](FEATURE-INVENTORY.md#src-08-open-with-reflux)-3 | A table of hostile strings is refused | Windows, Linux, Android phone and tablet |
+| AC-[SRC-09](FEATURE-INVENTORY.md#src-09-casting-reassessment)-1 | The developer's decision is recorded with the evidence | Android, if built |
+| AC-[SRC-10](FEATURE-INVENTORY.md#src-10-access-to-the-local-network-on-android-17)-1 | At target 37 on an Android 17 emulator, adding a server asks, works when granted and explains itself when denied | Android; Fire OS when it adopts it (not established) |
+| AC-[SRC-10](FEATURE-INVENTORY.md#src-10-access-to-the-local-network-on-android-17)-2 | A Beta 3 installation with servers is asked once after the upgrade and loses no connection | Android; Fire OS when it adopts it (not established) |
+
+## HOME: Home and discovery
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-1 | The same library, viewer and day give the same rows; the next day may differ | All |
+| AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-2 | No two rows begin with the same four works | All |
+| AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-3 | A library without genres shows none of the genre rows and no gap | All |
+| AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-1 | A fresh library shows no Recently Added; a file added the next day brings it back with that file first | All |
+| AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-2 | A work without artwork or year is shown without breaking the row | All |
+| AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-1 | A collection can be added to Home, moved first and removed | All |
+| AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-2 | A layout saved by an earlier version keeps its order when new rows appear | All |
+| AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-3 | A viewer who changes nothing sees the default Home | All |
+| AC-[HOME-04](FEATURE-INVENTORY.md#home-04-a-home-layout-for-each-profile)-1 | Two profiles with different layouts switch back and forth without either changing | All |
+| AC-[HOME-05](FEATURE-INVENTORY.md#home-05-rows-that-explain-themselves)-1 | Every row of every kind has a reason in words that a test can check against its rule | All |
+
+## PLAY: playback
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[PLAY-01](FEATURE-INVENTORY.md#play-01-audio-passthrough-on-windows-and-linux)-1 | On a named receiver each supported format lights its indicator, recorded with the device | Windows, Linux |
+| AC-[PLAY-01](FEATURE-INVENTORY.md#play-01-audio-passthrough-on-windows-and-linux)-2 | A refusing output plays the file decoded within 3 s and says so | Windows, Linux |
+| AC-[PLAY-01](FEATURE-INVENTORY.md#play-01-audio-passthrough-on-windows-and-linux)-3 | No capability says passthrough before a playback has shown it | Windows, Linux |
+| AC-[PLAY-02](FEATURE-INVENTORY.md#play-02-audio-passthrough-on-android-and-televisions)-1 | On the Fire TV Stick and a named receiver, E-AC-3 and AC-3 arrive undecoded and the playback details say so | Android TV, Google TV, Fire TV; phones and tablets over HDMI or USB |
+| AC-[PLAY-02](FEATURE-INVENTORY.md#play-02-audio-passthrough-on-android-and-televisions)-2 | Choosing another speed during passthrough still changes the speed | Android TV, Google TV, Fire TV; phones and tablets over HDMI or USB |
+| AC-[PLAY-03](FEATURE-INVENTORY.md#play-03-hdr-output-on-the-desktop)-1 | On a named HDR display the engine's reported output is PQ and BT.2020 with Windows HDR on and SDR with it off | Windows; Linux not feasible with the present window and renderer |
+| AC-[PLAY-03](FEATURE-INVENTORY.md#play-03-hdr-output-on-the-desktop)-2 | An SDR test card looks the same with the feature on and off | Windows; Linux not feasible with the present window and renderer |
+| AC-[PLAY-03](FEATURE-INVENTORY.md#play-03-hdr-output-on-the-desktop)-3 | On Linux the playback details say the picture is converted to SDR | Windows; Linux not feasible with the present window and renderer |
+| AC-[PLAY-04](FEATURE-INVENTORY.md#play-04-background-audio-on-android)-1 | With it on, Home and then ten minutes of dark screen play without a gap over a second on both Android devices | Android phone and tablet; not televisions |
+| AC-[PLAY-04](FEATURE-INVENTORY.md#play-04-background-audio-on-android)-2 | With it off, leaving pauses as today | Android phone and tablet; not televisions |
+| AC-[PLAY-04](FEATURE-INVENTORY.md#play-04-background-audio-on-android)-3 | Fire TV and Google TV keep no decoder and play nothing in the background | Android phone and tablet; not televisions |
+| AC-[PLAY-05](FEATURE-INVENTORY.md#play-05-desktop-media-keys)-1 | With another application in front, each media key acts once | Windows, Linux |
+| AC-[PLAY-05](FEATURE-INVENTORY.md#play-05-desktop-media-keys)-2 | With nothing playing, the keys are left to the system | Windows, Linux |
+| AC-[PLAY-06](FEATURE-INVENTORY.md#play-06-system-media-controls)-1 | Title, artwork, play, pause, next and previous work in Windows' media panel and in GNOME's and Plasma's | Windows, Linux, Android |
+| AC-[PLAY-06](FEATURE-INVENTORY.md#play-06-system-media-controls)-2 | Closing Reflux removes its entry; a session without D-Bus plays as before | Windows, Linux, Android |
+| AC-[PLAY-07](FEATURE-INVENTORY.md#play-07-multi-part-films)-1 | A two-part fixture shows one version whose length is the sum, and a seek across the boundary lands within a second | All |
+| AC-[PLAY-07](FEATURE-INVENTORY.md#play-07-multi-part-films)-2 | Resume in the second part returns there | All |
+| AC-[PLAY-07](FEATURE-INVENTORY.md#play-07-multi-part-films)-3 | "Dune" and "Dune: Part Two" stay two films | All |
+| AC-[PLAY-08](FEATURE-INVENTORY.md#play-08-disc-structures)-1 | An unprotected BDMV and a VIDEO_TS folder each play their main title with chapters and tracks on Windows and Linux | Windows and Linux, local folders; not Android |
+| AC-[PLAY-08](FEATURE-INVENTORY.md#play-08-disc-structures)-2 | The same folder on a share, and on Android, gives its reason | Windows and Linux, local folders; not Android |
+| AC-[PLAY-09](FEATURE-INVENTORY.md#play-09-picture-controls)-1 | With every control at zero the picture is identical to one without them | All, with colour controls on the desktop first |
+| AC-[PLAY-09](FEATURE-INVENTORY.md#play-09-picture-controls)-2 | An interlaced fixture shows no combing with deinterlacing on | All, with colour controls on the desktop first |
+| AC-[PLAY-09](FEATURE-INVENTORY.md#play-09-picture-controls)-3 | Reset returns everything in one action | All, with colour controls on the desktop first |
+| AC-[PLAY-10](FEATURE-INVENTORY.md#play-10-chapter-navigation)-1 | On a three-chapter fixture each step lands within 100 ms on the desktop and 500 ms on Android | All |
+| AC-[PLAY-11](FEATURE-INVENTORY.md#play-11-audio-track-selection)-1 | A profile that prefers Japanese starts a dual-audio episode in Japanese; another starts it in English | All |
+| AC-[PLAY-11](FEATURE-INVENTORY.md#play-11-audio-track-selection)-2 | A choice made in one episode holds in the next | All |
+| AC-[PLAY-12](FEATURE-INVENTORY.md#play-12-video-track-selection)-1 | A two-track fixture offers the list and switches on both engines; an ordinary file shows no list | All |
+| AC-[PLAY-13](FEATURE-INVENTORY.md#play-13-playback-speed)-1 | At each speed a fixture's duration is right within 1 % and a 440 Hz tone keeps its pitch within 1 % | All |
+| AC-[PLAY-14](FEATURE-INVENTORY.md#play-14-truthful-capability-reporting)-1 | No capability is true or false without an observation or a named engine fact, held by a test | All |
+| AC-[PLAY-14](FEATURE-INVENTORY.md#play-14-truthful-capability-reporting)-2 | After a playback the details name the output that was used | All |
+| AC-[PLAY-15](FEATURE-INVENTORY.md#play-15-seek-bar-space-and-control-density)-1 | After every player feature of this programme the layout test still passes at all six sizes and the largest text | All |
+
+## SUB: subtitles
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[SUB-01](FEATURE-INVENTORY.md#sub-01-subtitle-background)-1 | On a phone, a tablet and the Fire TV the chosen background is seen in a capture of a text subtitle | All |
+| AC-[SUB-02](FEATURE-INVENTORY.md#sub-02-subtitle-size)-1 | A text, an ASS and a PGS fixture each grow by the chosen factor on both engines | All |
+| AC-[SUB-03](FEATURE-INVENTORY.md#sub-03-subtitle-position-delay-and-kinds)-1 | Each step moves the next cue by 0.1 s on both engines, earlier and later | All |
+| AC-[SUB-03](FEATURE-INVENTORY.md#sub-03-subtitle-position-delay-and-kinds)-2 | The next title starts without a delay | All |
+| AC-[SUB-04](FEATURE-INVENTORY.md#sub-04-subtitles-and-the-controls)-1 | On each form factor, showing and hiding the controls moves subtitles once each way with no overlap | All |
+| AC-[SUB-04](FEATURE-INVENTORY.md#sub-04-subtitles-and-the-controls)-2 | With the subtitle settings open, a sample line or the live line is visible | All |
+
+## BG: background monitoring
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[BG-01](FEATURE-INVENTORY.md#bg-01-background-engine)-1 | One added episode gives exactly one event, after a crash between recording and delivering too | All |
+| AC-[BG-01](FEATURE-INVENTORY.md#bg-01-background-engine)-2 | A first pass, a restored source and an upgrade give no "added" event | All |
+| AC-[BG-01](FEATURE-INVENTORY.md#bg-01-background-engine)-3 | A rename, a move and an Identify correction give none | All |
+| AC-[BG-01](FEATURE-INVENTORY.md#bg-01-background-engine)-4 | The application and a worker never write at the same time; opening Reflux during a pass starts within five seconds | All |
+| AC-[BG-02](FEATURE-INVENTORY.md#bg-02-background-checks-on-android)-1 | With Reflux closed, a new episode on a test server is notified on both Android devices, with the delay recorded | Android phone and tablet |
+| AC-[BG-02](FEATURE-INVENTORY.md#bg-02-background-checks-on-android)-2 | After a forced stop nothing is promised and the next start catches up | Android phone and tablet |
+| AC-[BG-03](FEATURE-INVENTORY.md#bg-03-background-checks-on-windows)-1 | With Reflux closed and the person signed in, a new file is notified within the stated interval | Windows |
+| AC-[BG-03](FEATURE-INVENTORY.md#bg-03-background-checks-on-windows)-2 | After turning it off and after uninstalling, no task or process remains | Windows |
+| AC-[BG-04](FEATURE-INVENTORY.md#bg-04-background-checks-on-linux)-1 | In the Ubuntu VM a new file is notified with Reflux closed, recorded as a VM result | Linux |
+| AC-[BG-04](FEATURE-INVENTORY.md#bg-04-background-checks-on-linux)-2 | With the keyring locked no source is marked signed out and nothing is notified as lost | Linux |
+| AC-[BG-04](FEATURE-INVENTORY.md#bg-04-background-checks-on-linux)-3 | Turning it off leaves no unit file | Linux |
+| AC-[BG-05](FEATURE-INVENTORY.md#bg-05-new-media-on-televisions)-1 | On the Google TV emulator a new episode of a watched show reaches Watch Next, recorded as emulator evidence | Android TV, Google TV, Fire TV |
+| AC-[BG-05](FEATURE-INVENTORY.md#bg-05-new-media-on-televisions)-2 | What each television does with a notification is recorded before any promise is written | Android TV, Google TV, Fire TV |
+| AC-[BG-06](FEATURE-INVENTORY.md#bg-06-cheap-change-signals-for-each-source)-1 | For each source kind a pass without changes makes the stated number of requests, shown by a fixture | All |
+| AC-[BG-06](FEATURE-INVENTORY.md#bg-06-cheap-change-signals-for-each-source)-2 | A server that never moves its counter is still noticed at the slower pace | All |
+
+## NOTIF: notifications
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[NOTIF-01](FEATURE-INVENTORY.md#notif-01-notification-delivery-and-form)-1 | The reference notification appears as specified on both Android devices, Windows and the Ubuntu VM | Android, Windows, Linux; televisions as BG-05 |
+| AC-[NOTIF-01](FEATURE-INVENTORY.md#notif-01-notification-delivery-and-form)-2 | With notifications blocked by the system, Settings says so and the history fills | Android, Windows, Linux; televisions as BG-05 |
+| AC-[NOTIF-02](FEATURE-INVENTORY.md#notif-02-episode-film-season-and-library-events)-1 | One episode, three episodes, a whole season and forty films each give the one notification specified for them | As NOTIF-01 |
+| AC-[NOTIF-02](FEATURE-INVENTORY.md#notif-02-episode-film-season-and-library-events)-2 | A second copy of an episode already in the library gives none | As NOTIF-01 |
+| AC-[NOTIF-03](FEATURE-INVENTORY.md#notif-03-download-events)-1 | A download that finishes with Reflux in the background on Android is notified once and opens the film | All with downloads |
+| AC-[NOTIF-03](FEATURE-INVENTORY.md#notif-03-download-events)-2 | A failure names its reason and offers Try again | All with downloads |
+| AC-[NOTIF-04](FEATURE-INVENTORY.md#notif-04-source-unavailable-and-restored)-1 | One missed pass tells nothing; a lasting outage tells once and its end once | As NOTIF-01 |
+| AC-[NOTIF-04](FEATURE-INVENTORY.md#notif-04-source-unavailable-and-restored)-2 | Leaving the home network does not produce one message per source | As NOTIF-01 |
+| AC-[NOTIF-05](FEATURE-INVENTORY.md#notif-05-grouping-and-no-duplicates)-1 | Two passes over the same files give one message | All |
+| AC-[NOTIF-05](FEATURE-INVENTORY.md#notif-05-grouping-and-no-duplicates)-2 | A fourth episode an hour later changes the existing message where the system allows | All |
+| AC-[NOTIF-06](FEATURE-INVENTORY.md#notif-06-notification-preferences)-1 | On a new installation nothing is scheduled until the switch is on | All |
+| AC-[NOTIF-06](FEATURE-INVENTORY.md#notif-06-notification-preferences)-2 | A muted source gives no message and still appears in the history | All |
+| AC-[NOTIF-06](FEATURE-INVENTORY.md#notif-06-notification-preferences)-3 | Two profiles have different choices | All |
+| AC-[NOTIF-07](FEATURE-INVENTORY.md#notif-07-whats-new-notification-history)-1 | Every delivered and every blocked event is in the list of its profile only | All, televisions included |
+| AC-[NOTIF-07](FEATURE-INVENTORY.md#notif-07-whats-new-notification-history)-2 | Clearing the history empties it | All, televisions included |
+| AC-[NOTIF-08](FEATURE-INVENTORY.md#notif-08-notifications-open-the-right-place)-1 | From closed and from running, a tap opens the named work on Android and Windows | Android, Windows, Linux where the desktop allows |
+| AC-[NOTIF-08](FEATURE-INVENTORY.md#notif-08-notifications-open-the-right-place)-2 | A link to a locked profile shows nothing before the PIN | Android, Windows, Linux where the desktop allows |
+
+## DOWN: downloads
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[DOWN-01](FEATURE-INVENTORY.md#down-01-downloads-continue-in-the-background-on-android)-1 | A 5 GB copy finishes on both Android devices with the screen off, recorded as physical | Android phone and tablet; Fire OS and Android TV by the older route, after a check of what each allows |
+| AC-[DOWN-01](FEATURE-INVENTORY.md#down-01-downloads-continue-in-the-background-on-android)-2 | Losing the network and getting it back resumes without starting again | Android phone and tablet; Fire OS and Android TV by the older route, after a check of what each allows |
+| AC-[DOWN-01](FEATURE-INVENTORY.md#down-01-downloads-continue-in-the-background-on-android)-3 | A forced stop leaves a copy that resumes at the next start, not a broken file | Android phone and tablet; Fire OS and Android TV by the older route, after a check of what each allows |
+| AC-[DOWN-02](FEATURE-INVENTORY.md#down-02-downloading-indicator-in-the-navigation)-1 | A running, failed and idle state each render and are named | All |
+| AC-[DOWN-02](FEATURE-INVENTORY.md#down-02-downloading-indicator-in-the-navigation)-2 | With motion reduced the arc steps instead of moving | All |
+| AC-[DOWN-03](FEATURE-INVENTORY.md#down-03-downloads-page-grid-first)-1 | A remote reaches every control of the page; focus never jumps to the top when a copy completes | All |
+| AC-[DOWN-03](FEATURE-INVENTORY.md#down-03-downloads-page-grid-first)-2 | With nothing downloaded the page says how to start and leads there | All |
+| AC-[DOWN-04](FEATURE-INVENTORY.md#down-04-queue-pause-resume-cancel-retry-order)-1 | Each action works on one copy and on all, by every input, and survives a restart | All |
+| AC-[DOWN-05](FEATURE-INVENTORY.md#down-05-failed-completed-storage-and-destination)-1 | A copy made on another drive plays; unplugging the drive marks it away and plugging it back restores it | All; the folder choice on Windows and Linux |
+| AC-[DOWN-05](FEATURE-INVENTORY.md#down-05-failed-completed-storage-and-destination)-2 | An interrupted move loses no copy | All; the folder choice on Windows and Linux |
+| AC-[DOWN-06](FEATURE-INVENTORY.md#down-06-several-versions-and-duplicates)-1 | Two kept versions show one card; removing one leaves the other playable | All |
+| AC-[DOWN-06](FEATURE-INVENTORY.md#down-06-several-versions-and-duplicates)-2 | Downloading a kept version again starts nothing and says why | All |
+| AC-[DOWN-07](FEATURE-INVENTORY.md#down-07-shows-by-season)-1 | Three seasons kept show one card, and removing a season frees the stated size | All |
+
+## PROF: profiles and household
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[PROF-01](FEATURE-INVENTORY.md#prof-01-guest-mode)-1 | After a guest leaves, no row in any table refers to them, checked by the isolation scan | All |
+| AC-[PROF-01](FEATURE-INVENTORY.md#prof-01-guest-mode)-2 | Ending the process during a guest session leaves nothing at the next start | All |
+| AC-[PROF-01](FEATURE-INVENTORY.md#prof-01-guest-mode)-3 | No request leaves for Trakt or for a server's watch state during a guest session | All |
+| AC-[PROF-02](FEATURE-INVENTORY.md#prof-02-sources-per-profile)-1 | With a source hidden, none of its works appears in any list, count, search, suggestion, notification or continue row of that profile | All |
+| AC-[PROF-02](FEATURE-INVENTORY.md#prof-02-sources-per-profile)-2 | A test fails when a new query reads works without the condition | All |
+| AC-[PROF-03](FEATURE-INVENTORY.md#prof-03-downloads-per-profile)-1 | A private copy is absent from another profile's Downloads, Home and player | All |
+| AC-[PROF-03](FEATURE-INVENTORY.md#prof-03-downloads-per-profile)-2 | One profile's removal keeps the file while another keeps it | All |
+| AC-[PROF-04](FEATURE-INVENTORY.md#prof-04-playback-preferences-per-profile)-1 | Two profiles with different languages start the same episode with different tracks on both engines | All |
+| AC-[PROF-04](FEATURE-INVENTORY.md#prof-04-playback-preferences-per-profile)-2 | A profile that set nothing behaves as Beta 3 did | All |
+| AC-[PROF-05](FEATURE-INVENTORY.md#prof-05-interface-preferences-per-profile)-1 | Switching profiles changes these at once and nothing else | All |
+| AC-[PROF-05](FEATURE-INVENTORY.md#prof-05-interface-preferences-per-profile)-2 | An upgrade from Beta 3 changes no visible setting | All |
+| AC-[PROF-06](FEATURE-INVENTORY.md#prof-06-better-profile-switching)-1 | From any page a switch takes two actions with each input | All |
+| AC-[PROF-06](FEATURE-INVENTORY.md#prof-06-better-profile-switching)-2 | No frame after the switch shows the former profile's works | All |
+| AC-[PROF-07](FEATURE-INVENTORY.md#prof-07-pin-and-privacy)-1 | After the idle time the PIN is asked, and never while something plays | All |
+| AC-[PROF-07](FEATURE-INVENTORY.md#prof-07-pin-and-privacy)-2 | The recent-applications picture shows no content of a locked profile | All |
+| AC-[PROF-07](FEATURE-INVENTORY.md#prof-07-pin-and-privacy)-3 | Back-off continues after a restart | All |
+| AC-[PROF-08](FEATURE-INVENTORY.md#prof-08-parental-controls-research)-1 | The share of works with a usable rating is measured on at least two real libraries | All, if built |
+| AC-[PROF-08](FEATURE-INVENTORY.md#prof-08-parental-controls-research)-2 | The developer's decision is recorded: build the ceiling, or not in 1.0 | All, if built |
+| AC-[PROF-09](FEATURE-INVENTORY.md#prof-09-isolation-between-profiles-proven)-1 | Adding a table without its class fails the build | All |
+| AC-[PROF-09](FEATURE-INVENTORY.md#prof-09-isolation-between-profiles-proven)-2 | The two-profile walk finds nothing of the other profile on any surface, recorded per platform | All |
+| AC-[PROF-10](FEATURE-INVENTORY.md#prof-10-shared-devices)-1 | A profile without the role cannot open device settings by any route, links included | All; most useful on televisions |
+| AC-[PROF-10](FEATURE-INVENTORY.md#prof-10-shared-devices)-2 | The way back from a forgotten PIN is written, tested and keeps the library | All; most useful on televisions |
+
+## PERS: personalisation and settings
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[PERS-01](FEATURE-INVENTORY.md#pers-01-library-presentation)-1 | Each choice holds at the six tested widths without overlap or a clipped ring | All |
+| AC-[PERS-01](FEATURE-INVENTORY.md#pers-01-library-presentation)-2 | The default looks exactly like today | All |
+| AC-[PERS-02](FEATURE-INVENTORY.md#pers-02-artwork-preferences)-1 | A chosen poster survives a metadata refresh and a restart, and can be reset | All |
+| AC-[PERS-03](FEATURE-INVENTORY.md#pers-03-keyboard-shortcuts-of-ones-own)-1 | A changed key works at once and after a restart, and its hint changes | Windows, Linux; Android with a keyboard if it costs little |
+| AC-[PERS-03](FEATURE-INVENTORY.md#pers-03-keyboard-shortcuts-of-ones-own)-2 | No change can leave the application without a way to move, choose and go back | Windows, Linux; Android with a keyboard if it costs little |
+| AC-[PERS-04](FEATURE-INVENTORY.md#pers-04-advanced-playback-preferences)-1 | Each preference changes the behaviour it names, on both engines where it applies | All, where each applies |
+| AC-[PERS-04](FEATURE-INVENTORY.md#pers-04-advanced-playback-preferences)-2 | A choice a platform cannot honour is not shown there | All, where each applies |
+| AC-[PERS-05](FEATURE-INVENTORY.md#pers-05-how-the-application-behaves)-1 | Every option is kept, reversible, and leaves nothing behind when turned off | All, where each applies |
+| AC-[PERS-06](FEATURE-INVENTORY.md#pers-06-settings-structure-and-search)-1 | Every existing setting is found in the new structure, checked against the inventory | All |
+| AC-[PERS-06](FEATURE-INVENTORY.md#pers-06-settings-structure-and-search)-2 | A search for a setting's name returns it first | All |
+| AC-[PERS-06](FEATURE-INVENTORY.md#pers-06-settings-structure-and-search)-3 | A remote reaches every row | All |
+
+## UPD: updates
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[UPD-01](FEATURE-INVENTORY.md#upd-01-release-information-the-application-can-trust)-1 | A changed, unsigned, wrongly signed or older file gives no notice and no download, one test each | Desktop reads it; stores do not need it |
+| AC-[UPD-01](FEATURE-INVENTORY.md#upd-01-release-information-the-application-can-trust)-2 | The website build fails if the file names a version without a published record | Desktop reads it; stores do not need it |
+| AC-[UPD-02](FEATURE-INVENTORY.md#upd-02-check-and-notice)-1 | With it off, no request leaves, shown by a recorded run | Windows, Linux |
+| AC-[UPD-02](FEATURE-INVENTORY.md#upd-02-check-and-notice)-2 | `0.9.0-beta.3 < 1.0.0-rc.1 < 1.0.0 < 1.0.1 < 1.1.0-beta.1` orders correctly and no lower version is ever offered | Windows, Linux |
+| AC-[UPD-03](FEATURE-INVENTORY.md#upd-03-updating-on-windows)-1 | In a Windows VM an installed N becomes N+1 with library, sources, profiles and watch state intact | Windows |
+| AC-[UPD-03](FEATURE-INVENTORY.md#upd-03-updating-on-windows)-2 | A failed or cancelled Setup leaves N running and says so | Windows |
+| AC-[UPD-03](FEATURE-INVENTORY.md#upd-03-updating-on-windows)-3 | A file with one byte changed is deleted and never run | Windows |
+| AC-[UPD-04](FEATURE-INVENTORY.md#upd-04-updating-on-linux)-1 | Each of the four formats shows its own file and command, checked in containers | Linux |
+| AC-[UPD-05](FEATURE-INVENTORY.md#upd-05-updating-through-google-play)-1 | The Beta 3 build from the store upgrades to the candidate with everything kept, on a physical phone or tablet | Android phone, tablet, Android TV, Google TV |
+| AC-[UPD-06](FEATURE-INVENTORY.md#upd-06-updating-through-the-amazon-appstore)-1 | The published Beta 3 upgrades to the candidate on the Fire TV Stick with everything kept | Fire TV |
+| AC-[UPD-07](FEATURE-INVENTORY.md#upd-07-release-channels)-1 | A table of current version and channel gives exactly the expected offer for each case | Windows, Linux |
+| AC-[UPD-08](FEATURE-INVENTORY.md#upd-08-kinds-of-update)-1 | The release tool refuses a patch whose library format differs from the release before it | All |
+| AC-[UPD-08](FEATURE-INVENTORY.md#upd-08-kinds-of-update)-2 | Each kind shows its own notice from a test release file | All |
+| AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-1 | Ending the process at any moment of a migration leaves a library that opens | All |
+| AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-2 | Restoring the backup with the former version opens with everything in it | All |
+| AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-3 | With too little space the migration does not start and says what is needed | All |
+| AC-[UPD-10](FEATURE-INVENTORY.md#upd-10-what-changed)-1 | After an upgrade the line appears once; a new installation never shows it | All |
+| AC-[UPD-10](FEATURE-INVENTORY.md#upd-10-what-changed)-2 | The text equals the changelog's section for that version | All |
+| AC-[UPD-11](FEATURE-INVENTORY.md#upd-11-security-critical-updates)-1 | A flagged test release shows the standing notice and never interrupts playback | Windows, Linux |
+| AC-[UPD-11](FEATURE-INVENTORY.md#upd-11-security-critical-updates)-2 | A skipped version comes back after seven days only if it is a security fix | Windows, Linux |
+
+## PERF: performance
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[PERF-01](FEATURE-INVENTORY.md#perf-01-measure-the-windows-start)-1 | The results and the machine are in VERIFICATION.md, and the largest phase is named | Windows; the same trace on Linux and Android for comparison |
+| AC-[PERF-01](FEATURE-INVENTORY.md#perf-01-measure-the-windows-start)-2 | The reported 7 to 10 s is reproduced, or recorded as not reproduced with the conditions tried | Windows; the same trace on Linux and Android for comparison |
+| AC-[PERF-02](FEATURE-INVENTORY.md#perf-02-improve-the-start)-1 | The accepted targets are met by the PERF-01 protocol, or the remaining cause is named with evidence | Windows first |
+| AC-[PERF-02](FEATURE-INVENTORY.md#perf-02-improve-the-start)-2 | Warm start is no slower than before | Windows first |
+| AC-[PERF-03](FEATURE-INVENTORY.md#perf-03-smooth-window-resizing)-1 | The scripted resize is recorded before and after, with frame times | Windows, Linux |
+| AC-[PERF-03](FEATURE-INVENTORY.md#perf-03-smooth-window-resizing)-2 | No change of layout class loses focus or scroll position | Windows, Linux |
+
+## WIN: Windows
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[WIN-01](FEATURE-INVENTORY.md#win-01-arrow-keys-that-stop-seeking-during-playback)-1 | After a lost release the next press of an arrow seeks ten seconds, by a test that fails on today's code | Windows; the same code serves Linux |
+| AC-[WIN-01](FEATURE-INVENTORY.md#win-01-arrow-keys-that-stop-seeking-during-playback)-2 | The result, reproduced or not, is in the tracker with the conditions tried | Windows; the same code serves Linux |
+| AC-[WIN-02](FEATURE-INVENTORY.md#win-02-a-windows-build-people-can-trust)-1 | The decision is recorded in DECISIONS.md with its cost and consequences | Windows |
+| AC-[WIN-02](FEATURE-INVENTORY.md#win-02-a-windows-build-people-can-trust)-2 | If signing is chosen, the installer, the executable and the uninstaller carry a valid signature, checked by the release tool | Windows |
+
+## LINUX: Linux
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[LINUX-01](FEATURE-INVENTORY.md#linux-01-lasting-sign-ins-without-a-secret-service)-1 | With the keyring unlocked after the start, the sign-ins return without a restart | Linux |
+| AC-[LINUX-01](FEATURE-INVENTORY.md#linux-01-lasting-sign-ins-without-a-secret-service)-2 | No token is found in any file by a search of the data directory after use | Linux |
+| AC-[LINUX-01](FEATURE-INVENTORY.md#linux-01-lasting-sign-ins-without-a-secret-service)-3 | The security review is written and its findings closed before the store is turned on | Linux |
+| AC-[LINUX-02](FEATURE-INVENTORY.md#linux-02-flatpak-evaluation)-1 | The evaluation, its date and the condition for reopening it are in LINUX-PACKAGES.md or DECISIONS.md | Linux |
+| AC-[LINUX-03](FEATURE-INVENTORY.md#linux-03-8bitdo-controllers-on-linux)-1 | A walk with a named 8BitDo model in each mode is in VERIFICATION.md for Windows and for physical Linux | Linux, Windows |
+
+## UX: interface and motion
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[UX-01](FEATURE-INVENTORY.md#ux-01-sidebar-that-collapses-as-one-movement)-1 | Sampled at each frame, no icon's centre moves by more than one pixel sideways during the movement | Windows, Linux, tablets and wide screens with a sidebar |
+| AC-[UX-01](FEATURE-INVENTORY.md#ux-01-sidebar-that-collapses-as-one-movement)-2 | With reduced motion the change is immediate | Windows, Linux, tablets and wide screens with a sidebar |
+| AC-[UX-02](FEATURE-INVENTORY.md#ux-02-marking-as-watched)-1 | One component is used on every surface, held by a test | All |
+| AC-[UX-02](FEATURE-INVENTORY.md#ux-02-marking-as-watched)-2 | A slow server does not delay the answer; a refused change goes back and says so | All |
+| AC-[UX-03](FEATURE-INVENTORY.md#ux-03-adding-to-and-removing-from-favourites)-1 | Added and removed differ in movement, label and announcement on every surface | All |
+| AC-[UX-03](FEATURE-INVENTORY.md#ux-03-adding-to-and-removing-from-favourites)-2 | Undo restores the favourite and its place | All |
+| AC-[UX-04](FEATURE-INVENTORY.md#ux-04-icons-that-change-instead-of-being-replaced)-1 | Every icon pair of the list uses the component; a search finds no plain swap | All |
+| AC-[UX-04](FEATURE-INVENTORY.md#ux-04-icons-that-change-instead-of-being-replaced)-2 | Ten fast presses end in the right state | All |
+| AC-[UX-05](FEATURE-INVENTORY.md#ux-05-pressed-buttons-scale-to-097)-1 | Pressing a half-hidden button in a scrolling page does not move the page | All |
+| AC-[UX-05](FEATURE-INVENTORY.md#ux-05-pressed-buttons-scale-to-097)-2 | The reported bounds of a pressed button equal those at rest | All |
+| AC-[UX-06](FEATURE-INVENTORY.md#ux-06-wrong-pin-and-password-and-undo)-1 | A wrong PIN gives colour, movement and words, and focus stays in the field | All |
+| AC-[UX-06](FEATURE-INVENTORY.md#ux-06-wrong-pin-and-password-and-undo)-2 | Undo is reachable by every input before it disappears | All |
+| AC-[UX-07](FEATURE-INVENTORY.md#ux-07-fields-that-explain-what-is-wrong)-1 | Every form of the inventory shows its error at the field and moves focus there | All |
+| AC-[UX-08](FEATURE-INVENTORY.md#ux-08-text-that-dissolves-when-cleared)-1 | A letter typed at once after clearing appears without delay | All |
+| AC-[UX-09](FEATURE-INVENTORY.md#ux-09-steppers-whose-value-slides)-1 | Each stepper of the inventory slides in the right direction; holding a key ends on the right number | All |
+| AC-[UX-10](FEATURE-INVENTORY.md#ux-10-accordions-that-open-smoothly)-1 | Content below an opening part moves without a jump, sampled at each frame | All |
+| AC-[UX-11](FEATURE-INVENTORY.md#ux-11-tooltips-that-learn)-1 | Moving along a row of icons shows the first after the delay and the others within 100 ms | Windows, Linux, pointers on Android |
+| AC-[UX-12](FEATURE-INVENTORY.md#ux-12-appearance-changes-without-a-wave-of-animation)-1 | The frame after the switch already has its final colours | All |
+| AC-[UX-13](FEATURE-INVENTORY.md#ux-13-rows-that-resist-at-their-ends)-1 | On a touch device a row dragged past its end returns without changing the selection or opening a card | Touch and dragging pointers |
+| AC-[UX-14](FEATURE-INVENTORY.md#ux-14-one-set-of-motion-rules)-1 | A test fails on a duration or scale written outside `Motion` | All |
+| AC-[UX-14](FEATURE-INVENTORY.md#ux-14-one-set-of-motion-rules)-2 | With reduced motion no surface moves more than a fade | All |
+| AC-[UX-15](FEATURE-INVENTORY.md#ux-15-no-jumps-and-no-accidental-overflow)-1 | The audit with the longest fixtures finds no overlap, no clipped word and no jump after content arrives | All |
+| AC-[UX-16](FEATURE-INVENTORY.md#ux-16-components-refined-not-replaced)-1 | A gallery renders every component in every state, and the differences to the specification are none or listed | All |
+| AC-[UX-17](FEATURE-INVENTORY.md#ux-17-typography-and-spacing)-1 | Every rule is met, or its exception is written with a reason | All |
+| AC-[UX-18](FEATURE-INVENTORY.md#ux-18-colour-and-depth)-1 | Contrast tests pass for every pair; the saturation test has its new accepted bound | All |
+| AC-[UX-19](FEATURE-INVENTORY.md#ux-19-empty-loading-and-error-states)-1 | A table of every page and state has a render of each, and each has an action where one exists | All |
+| AC-[UX-20](FEATURE-INVENTORY.md#ux-20-everything-by-keyboard)-1 | A list of 25 tasks is done by keyboard only, recorded, with every failure in the tracker | Windows, Linux; Android with a keyboard |
+| AC-[UX-20](FEATURE-INVENTORY.md#ux-20-everything-by-keyboard)-2 | No page has a place from which the keyboard cannot leave | Windows, Linux; Android with a keyboard |
+| AC-[UX-21](FEATURE-INVENTORY.md#ux-21-focus-and-assistive-technology-during-movement)-1 | For each movement of the specification a test reads focus and name in its first frame | All |
+| AC-[UX-21](FEATURE-INVENTORY.md#ux-21-focus-and-assistive-technology-during-movement)-2 | A TalkBack walk and a Narrator walk of the main tasks are recorded | All |
+| AC-[UX-22](FEATURE-INVENTORY.md#ux-22-principles-as-a-check-not-a-poster)-1 | Every new or changed page has its sheet and renders beside its results | All |
+
+## WEB: website
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[WEB-01](FEATURE-INVENTORY.md#web-01-website-direction)-1 | Two pages in the direction are accepted from renders at four widths before the others start | Web |
+| AC-[WEB-02](FEATURE-INVENTORY.md#web-02-navigation-bar)-1 | Every page is reached by keyboard from the bar at each width, with and without script | Web |
+| AC-[WEB-03](FEATURE-INVENTORY.md#web-03-home-page)-1 | The budgets hold in a production build, measured | Web |
+| AC-[WEB-04](FEATURE-INVENTORY.md#web-04-exploded-view-of-the-interface)-1 | The spikes' results are recorded before the build starts | Web |
+| AC-[WEB-04](FEATURE-INVENTORY.md#web-04-exploded-view-of-the-interface)-2 | Every layer comes from the application's own render, named by version | Web |
+| AC-[WEB-04](FEATURE-INVENTORY.md#web-04-exploded-view-of-the-interface)-3 | With motion reduced or script off the section is complete and readable | Web |
+| AC-[WEB-05](FEATURE-INVENTORY.md#web-05-pictures-from-the-real-product)-1 | Every picture is renewed from the release candidate with one documented command | Web, stores |
+| AC-[WEB-06](FEATURE-INVENTORY.md#web-06-film-imagery)-1 | No frame of the three films remains, and each used film has its licence, link and credit recorded | Web, stores, demonstration library |
+| AC-[WEB-07](FEATURE-INVENTORY.md#web-07-feature-pages)-1 | Each claim on a page leads to a feature whose acceptance is recorded | Web |
+| AC-[WEB-08](FEATURE-INVENTORY.md#web-08-platform-pages)-1 | Each page's requirements and limits equal the release documents, checked at build where the data exists | Web |
+| AC-[WEB-09](FEATURE-INVENTORY.md#web-09-source-pages)-1 | Emby and DLNA pages do not exist in the production build before their features are accepted | Web |
+| AC-[WEB-10](FEATURE-INVENTORY.md#web-10-downloads-releases-and-channels)-1 | The page and the file never disagree, held by a build check | Web |
+| AC-[WEB-11](FEATURE-INVENTORY.md#web-11-help-and-documentation-pages)-1 | Every guide is followed once against the candidate by its own words, and the result recorded | Web |
+| AC-[WEB-12](FEATURE-INVENTORY.md#web-12-accessible-fast-and-strict)-1 | CI fails on a page over budget, an inline style and an accessibility fault of the agreed level | Web |
+| AC-[WEB-13](FEATURE-INVENTORY.md#web-13-production-check-and-launch)-1 | A list of every present address is checked against the production site with no failure | Web |
+| AC-[WEB-13](FEATURE-INVENTORY.md#web-13-production-check-and-launch)-2 | The deployment is approved by the developer, and the way back was tried on a preview | Web |
+| AC-[WEB-14](FEATURE-INVENTORY.md#web-14-the-public-roadmap)-1 | `roadmap.js`, the route's description and ROADMAP.md agree, and the website's tests pass | Web |
+
+## SEC: security and privacy
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[SEC-01](FEATURE-INVENTORY.md#sec-01-credentials-of-every-new-source)-1 | For each kind of connection a test finds its secret in no file, log or report, and removed after sign-out | All |
+| AC-[SEC-02](FEATURE-INVENTORY.md#sec-02-secrets-used-in-the-background)-1 | With the store locked, a check ends without a request, a prompt or a "signed out" mark | All |
+| AC-[SEC-02](FEATURE-INVENTORY.md#sec-02-secrets-used-in-the-background)-2 | The worker's threat review is written before it ships | All |
+| AC-[SEC-03](FEATURE-INVENTORY.md#sec-03-integrity-of-updates)-1 | Changed file, changed information, old information, wrong key: each refused by a test | Windows, Linux |
+| AC-[SEC-03](FEATURE-INVENTORY.md#sec-03-integrity-of-updates)-2 | A change of key is rehearsed with a test release | Windows, Linux |
+| AC-[SEC-04](FEATURE-INVENTORY.md#sec-04-input-from-outside)-1 | A set of hostile inputs for each entry point is refused without a crash, a hang or a request | All |
+| AC-[SEC-05](FEATURE-INVENTORY.md#sec-05-security-and-privacy-review-of-10)-1 | No open finding of high severity; each other one has a recorded disposition | All |
+| AC-[SEC-05](FEATURE-INVENTORY.md#sec-05-security-and-privacy-review-of-10)-2 | Every new permission and request is in PRIVACY.md and in each store's form | All |
+
+## QA: qualification
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[QA-01](FEATURE-INVENTORY.md#qa-01-a-populated-beta-3-library-as-a-fixture)-1 | CI migrates the fixture from Beta 3 to the current schema and finds every row expected | Windows, Linux, Android |
+| AC-[QA-02](FEATURE-INVENTORY.md#qa-02-nothing-that-worked-stops-working)-1 | Each phase's results are in VERIFICATION.md with their environment | All |
+| AC-[QA-02](FEATURE-INVENTORY.md#qa-02-nothing-that-worked-stops-working)-2 | No test is weakened, skipped or repeated until it passes to make a phase end | All |
+| AC-[QA-03](FEATURE-INVENTORY.md#qa-03-qualification-on-every-platform-and-input)-1 | Every cell of the matrix is passed, or has a recorded limit accepted by the developer | Nothing Phone (2a), Xiaomi Pad 7, Windows, Linux, Android TV and Google TV, Fire TV |
+| AC-[QA-03](FEATURE-INVENTORY.md#qa-03-qualification-on-every-platform-and-input)-2 | No emulator, VM or container result is called physical | Nothing Phone (2a), Xiaomi Pad 7, Windows, Linux, Android TV and Google TV, Fire TV |
+| AC-[QA-04](FEATURE-INVENTORY.md#qa-04-the-seventeen-criteria-of-10)-1 | Each of the seventeen has its evidence from the final build, or the developer's recorded decision | All |
