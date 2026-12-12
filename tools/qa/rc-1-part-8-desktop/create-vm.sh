@@ -3,7 +3,7 @@
 # cloud image, with cloud-init: a user `tester` with passwordless sudo and an SSH key made for this run only. It never
 # touches another VM. No password is set anywhere: the desktop logs `tester` in automatically, and SSH is by key.
 #
-#   tools/qa/rc-1-part-8-desktop/create-vm.sh <ubuntu-26.04|fedora-45|arch> <work dir> <ssh port>
+#   tools/qa/rc-1-part-8-desktop/create-vm.sh <ubuntu-26.04|ubuntu-24.04|debian-13|fedora-45|arch> <work dir> <ssh port>
 #
 # Needs VirtualBox (VBoxManage) and Docker (for qemu-img and xorriso), and Git Bash or Linux. The work dir receives the
 # image, the disk, the seed ISO, the key and the serial console log; delete the VM with destroy-vm.sh.
@@ -14,10 +14,18 @@ name="Reflux-P8-${distro}-disposable"
 mkdir -p "$work"; cd "$work"
 win() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 
+sum=sha256sum
 case "$distro" in
     ubuntu-26.04)
         base=https://cloud-images.ubuntu.com/releases/26.04/release
         image=ubuntu-26.04-server-cloudimg-amd64.img; sums=SHA256SUMS; ostype=Ubuntu_64 ;;
+    ubuntu-24.04)
+        base=https://cloud-images.ubuntu.com/releases/24.04/release
+        image=ubuntu-24.04-server-cloudimg-amd64.img; sums=SHA256SUMS; ostype=Ubuntu_64 ;;
+    debian-13)
+        # Debian publishes SHA-512 sums only.
+        base=https://cloud.debian.org/images/cloud/trixie/latest
+        image=debian-13-generic-amd64.qcow2; sums=SHA512SUMS; sum=sha512sum; ostype=Debian_64 ;;
     fedora-45)
         base=https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images
         image=Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2; sums=Fedora-Cloud-45-1.4-x86_64-CHECKSUM; ostype=Fedora_64 ;;
@@ -30,10 +38,10 @@ esac
 # The image, checked against the distribution's published SHA-256.
 [ -f "$image" ] || curl -fsSL --retry 3 -o "$image" "$base/$image"
 curl -fsSL --retry 3 -o "$sums" "$base/$sums"
-want=$(grep -E "$image" "$sums" | grep -oE '[0-9a-f]{64}' | head -n 1)
-have=$(sha256sum "$image" | cut -d' ' -f1)
+want=$(grep -E "$image" "$sums" | grep -oE '[0-9a-f]{64,128}' | head -n 1)
+have=$($sum "$image" | cut -d' ' -f1)
 [ -n "$want" ] && [ "$want" = "$have" ] || { echo "checksum mismatch for $image: want $want, have $have" >&2; exit 1; }
-echo "image $image sha256 $have (matches $sums)"
+echo "image $image ${sum%sum} $have (matches $sums)"
 
 # The disk: qcow2 to VDI, grown to 25 GB (dynamically allocated; cloud-init grows the root file system).
 rm -f disk.vdi

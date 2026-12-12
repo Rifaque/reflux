@@ -11,9 +11,13 @@ case "$family" in
     deb)
         export DEBIAN_FRONTEND=noninteractive
         apt-get -qq update
-        # ubuntu-desktop-minimal: GNOME on Wayland with GDM, PipeWire, gnome-keyring, zenity.
-        apt-get -qq install -y ubuntu-desktop-minimal x11-utils $tools_common >/dev/null
-        gdm=/etc/gdm3/custom.conf ;;
+        # Ubuntu's ubuntu-desktop-minimal, Debian's gnome-core: GNOME on Wayland with GDM, PipeWire, gnome-keyring, zenity.
+        desktop=ubuntu-desktop-minimal
+        if [ "$(. /etc/os-release; echo "$ID")" = debian ]; then desktop="gnome-core zenity"; fi
+        apt-get -qq install -y $desktop x11-utils $tools_common >/dev/null
+        systemctl set-default graphical.target
+        gdm=/etc/gdm3/custom.conf
+        [ -d /etc/gdm3 ] && [ -f /etc/gdm3/daemon.conf ] && gdm=/etc/gdm3/daemon.conf ;;
     rpm)
         dnf -q -y install @workstation-product-environment kernel-modules-extra xwininfo xprop wmctrl xdotool \
             ImageMagick ffmpeg-free policycoreutils-python-utils setroubleshoot-server audit >/dev/null
