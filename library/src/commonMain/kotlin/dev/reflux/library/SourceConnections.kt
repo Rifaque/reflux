@@ -77,6 +77,12 @@ interface ConfigSeal {
     fun forget(id: SourceId) {}
 
     /**
+     * Whether the last [open] of [id] opened as nothing because the store could not be asked (a keyring that is locked or
+     * does not answer), as opposed to holding nothing, or something incomplete, for it. Such a connection is not lost.
+     */
+    fun couldNotRead(id: SourceId): Boolean = false
+
+    /**
      * Whether what is sealed is still there after Reflux restarts. False where the platform has no secure store and new
      * connections are kept for the session only (A-09: a Linux desktop without a Secret Service): a sign-in then lasts
      * until Reflux closes, and the connect screen says so.
@@ -153,6 +159,25 @@ class SourceConnections(
                 return@forEach
             }
             library.queries.updateSourceConnection(record.displayName, record.locality.name, stored, record.id.value)
+        }
+    }
+
+    /**
+     * Asks to be signed in to again for every source whose connection is kept sealed but cannot be opened whole (B-171): the
+     * store has nothing for it, or something its connector cannot use, such as a server address without its token. Run once
+     * at start, after [adoptProfiles]. The source, its library and its watch history stay, and so does what is stored: a
+     * sign-in replaces it. One the store could not be asked for ([ConfigSeal.couldNotRead]) is left as it is, and is there
+     * again once the keyring answers.
+     */
+    fun askForLostSignIns() {
+        for (record in library.sources()) {
+            val connector = connector(record.type) ?: continue
+            if (record.signInRequired || !seal.sealed(record.config)) continue
+            val config = runCatching { seal.open(record.id, record.config) }.getOrNull() ?: continue
+            if (seal.couldNotRead(record.id)) continue
+            if (config.isNotEmpty() && runCatching { connector.describe(config) }.getOrNull() != null) continue
+            library.queries.setSourceSignInRequired(record.id.value)
+            report("The connection of a ${record.type} source could not be opened whole from secure storage; it asks to be signed in to again", null)
         }
     }
 
@@ -337,7 +362,7 @@ class SourceConnections(
             (source as? AutoCloseable)?.let { runCatching { it.close() } }
             // Not kept, so the session just opened would only linger on the server.
             signOut(Departing(connector, established.config), keeping = null)
-            return ConnectResult.Failed(ConnectionProblem.UNKNOWN) to none
+            return ConnectResult.Failed(ConnectionProblem.SECURE_STORAGE) to none
         }
         registry.register(source)
         if (existing != null) {

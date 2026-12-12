@@ -34,6 +34,12 @@ enum class ConnectionProblem {
 
     /** It answered, and could not serve the request (a server that is starting up, or failing). */
     SERVER_ERROR,
+
+    /**
+     * Signing in worked, but the connection could not be kept in the system's secure storage (a keyring that is not set up,
+     * is locked, or was not answered when it asked for its password), so it was not kept at all.
+     */
+    SECURE_STORAGE,
     UNKNOWN,
 }
 

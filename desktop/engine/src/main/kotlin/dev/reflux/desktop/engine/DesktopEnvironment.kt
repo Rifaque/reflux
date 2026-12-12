@@ -147,6 +147,8 @@ class DesktopEnvironment(
         connections.migrateExcludedSections()
         // Sources from before profiles become the first profile's or shared (docs/product/WATCH_STATE.md, "Profiles").
         connections.adoptProfiles()
+        // A connection the keyring did not give back whole asks for a sign-in, instead of the source just not connecting (B-171).
+        connections.askForLostSignIns()
     }
 
     /** What profile PINs are checked with: a key kept in the system's credential store, like the connections. */

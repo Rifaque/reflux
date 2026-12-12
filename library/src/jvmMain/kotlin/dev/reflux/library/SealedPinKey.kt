@@ -33,7 +33,11 @@ class SealedPinKey(private val library: Library, private val seal: ConfigSeal) :
 
     private fun open(): ByteArray? {
         val stored = library.setting(SETTING) ?: return null
-        val opened = runCatching { seal.open(ID, stored) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+        val opened = runCatching { seal.open(ID, stored) }.getOrNull()?.takeIf { it.isNotEmpty() }
+        // A keyring that could not be asked (locked, not answering) has not lost the key: nothing is checked, and the key is
+        // not replaced, so every PIN matches again once it answers.
+        check(opened != null || !seal.couldNotRead(ID)) { "The key profile PINs are checked with could not be read from the keyring" }
+        opened ?: return null
         return runCatching { Base64.getDecoder().decode(opened) }.getOrNull()?.takeIf { it.size == KEY_BYTES }
     }
 

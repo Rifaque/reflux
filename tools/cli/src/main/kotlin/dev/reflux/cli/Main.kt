@@ -157,7 +157,7 @@ private fun sources(env: DesktopEnvironment): Boolean {
     val sources = env.library.sources()
     if (sources.isEmpty()) println("No sources yet. Add one with: reflux add <folder>")
     for (source in sources) {
-        val state = when (source.availability) {
+        val state = if (source.signInRequired) "sign in again" else when (source.availability) {
             Availability.AVAILABLE -> "online"
             Availability.UNAVAILABLE -> "offline"
             Availability.UNKNOWN -> "not checked"

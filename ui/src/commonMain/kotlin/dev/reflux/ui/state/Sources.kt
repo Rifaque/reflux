@@ -246,6 +246,9 @@ internal fun Problems.connection(problem: ConnectionProblem, kind: ConnectionKin
         ConnectionProblem.AUTHENTICATION -> if (product == "Plex") "Plex didn't accept that account, password, or token." else "That user name or password wasn't accepted."
         ConnectionProblem.PERMISSION_DENIED -> "This account isn't allowed to read that. Check its permissions on $thing."
         ConnectionProblem.SERVER_ERROR -> "The server answered but couldn't sign you in right now. It may still be starting up; try again in a moment."
+        ConnectionProblem.SECURE_STORAGE ->
+            "Signed in, but this device's secure storage didn't keep the sign-in, so it wasn't saved. If your keyring asked for a " +
+                "password, answer it and try again. If nothing asked, set up a keyring (on GNOME, in Passwords and Keys) and try again."
         ConnectionProblem.UNKNOWN -> "That couldn't be connected. Try again, and if it keeps happening, the details are in Reflux's log."
     }
 }
