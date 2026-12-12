@@ -77,6 +77,14 @@ jobs:
           FONTCONFIG_FILE: ${{ runner.os == 'Linux' && format('{0}/tools/ci/fonts.conf', github.workspace) || '' }}
         run: ./gradlew check :tools:cli:installDist -x :ui:jvmTest -Preflux.android=false --stacktrace
 
+      # B-171: source connections through the real secret-tool and a throwaway GNOME Keyring, encrypted and unencrypted,
+      # across a restart of the keyring daemon. The runner's own keyring, if any, is never touched.
+      - name: Secret Service round trip
+        if: runner.os == 'Linux'
+        timeout-minutes: 15
+        shell: bash
+        run: tools/ci/secret-service-check.sh
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

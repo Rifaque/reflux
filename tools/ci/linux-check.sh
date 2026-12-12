@@ -56,6 +56,7 @@ if [ "${1:-}" != "window" ]; then
     # The same sans-serif as the hosted job (tools/ci/fonts.conf): the text-measuring layout tests assume it.
     FONTCONFIG_FILE=/work/tools/ci/fonts.conf ./gradlew check :tools:cli:installDist --continue --stacktrace || status=$?
     results check
+    tools/ci/secret-service-check.sh || status=$?
 fi
 for round in $(seq 1 "${2:-1}"); do
     tools/ci/desktop-window-tests.sh --rerun-tasks --stacktrace || status=$?

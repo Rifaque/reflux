@@ -34,6 +34,9 @@ for kind in encrypted plain; do
             echo "== $kind keyring: phase $1"
             REFLUX_SECRET_SERVICE_TEST="$1" ./gradlew --no-daemon --console=plain :desktop:engine:test \
                 --tests dev.reflux.desktop.engine.SecretServiceLiveTest --rerun -Preflux.android=false
+            # It skips itself without the variable: a pass is only a pass if it ran.
+            result=desktop/engine/build/test-results/test/TEST-dev.reflux.desktop.engine.SecretServiceLiveTest.xml
+            grep -q 'tests="1" skipped="0" failures="0" errors="0"' "$result" || { echo "SecretServiceLiveTest did not run and pass"; exit 1; }
         }
         start
         run store
