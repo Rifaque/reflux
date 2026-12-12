@@ -12,13 +12,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
  * The real Secret Service through the real `secret-tool`, across a restart (B-171). Run by tools/ci/secret-service-check.sh,
  * which starts a throwaway GNOME Keyring on a private D-Bus session, encrypted and then unencrypted, and runs this twice:
  * phase `store` in one process, then, after the keyring daemon has restarted and read its file again (as at the next login),
- * phase `read` in another. Skipped unless REFLUX_SECRET_SERVICE_TEST is set: it writes to the session's keyring.
+ * phase `read` in another. Between them, for the encrypted keyring, phase `locked` runs while it has not been unlocked. Skipped unless REFLUX_SECRET_SERVICE_TEST is set: it writes to the session's keyring.
  *
  * Every value is synthetic.
  */
@@ -66,6 +67,13 @@ class SecretServiceLiveTest {
                 environment.library.addSource(legacySource, "keychain:v1:${legacySource.descriptor.id.value}")
                 Files.writeString(data.resolve("legacy-id"), legacySource.descriptor.id.value)
             }
+            "locked" -> {
+                // The keyring has a password nobody has given yet, as after an automatic login: not lost, only not connected.
+                val environment = DesktopEnvironment(data, sealFor = { _, report -> seal(report) })
+                val record = environment.library.sources().single { it.displayName == "Live" }
+                assertNull(environment.source(record.id), "nothing to connect with while it is locked")
+                assertFalse(record.signInRequired, "and the sign-in is not taken for lost")
+            }
             "read" -> {
                 val reports = mutableListOf<String>()
                 val environment = DesktopEnvironment(data, sealFor = { _, report -> seal { reports += it; report(it) } })
@@ -89,7 +97,7 @@ class SecretServiceLiveTest {
                 environment.connections.remove(record.id)
                 store.delete(seal.name(legacyId))
             }
-            else -> error("REFLUX_SECRET_SERVICE_TEST is store or read, not $phase")
+            else -> error("REFLUX_SECRET_SERVICE_TEST is store, locked or read, not $phase")
         }
     }
 }

@@ -14,3 +14,4 @@ binutils
 gnome-keyring
 libsecret-tools
 dbus-x11
+systemd

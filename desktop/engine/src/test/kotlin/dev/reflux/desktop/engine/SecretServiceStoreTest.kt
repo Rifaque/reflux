@@ -22,12 +22,17 @@ private class FakeKeyring(var firstLineOnly: Boolean = false) : CommandRunner {
     /** What a store does instead of keeping what it was given, when set. */
     var change: ((String) -> String)? = null
 
+    /** Locked the way Fedora's oo7 is: entries are hidden without a word, and only the keyring's own property says why. */
+    var locked = false
+
     /** What a command answers instead, when set: a keyring that is locked, not set up, or not answering. */
     var failing: ((List<String>) -> CommandRunner.Result?)? = null
 
     override fun run(command: List<String>, input: String?): CommandRunner.Result {
         calls += command to input
         failing?.invoke(command)?.let { return it }
+        if (command[0] == "busctl") return CommandRunner.Result(0, "b $locked\n", "")
+        if (locked) return CommandRunner.Result(1, "", "")
         val name = command.last()
         return when (command[1]) {
             "store" -> {
@@ -168,6 +173,36 @@ class SecretServiceStoreTest {
         SecretServiceStore(keyring).delete("nothing")
         keyring.failing = { CommandRunner.Result(1, "", "Cannot autolaunch D-Bus") }
         assertFailsWith<SecureStorageException> { SecretServiceStore(keyring).delete("entry") }
+    }
+
+    @Test
+    fun aLockedKeyringThatHidesItsEntriesIsNotTakenForALostSignIn() {
+        // Fedora 45 (oo7 0.7.3) after an automatic login: a lookup says only "nothing there" (exit 1, no message).
+        val keyring = FakeKeyring()
+        val reports = mutableListOf<String>()
+        val store = SecretServiceStore(keyring)
+        val seal = KeychainSeal(store, data) { reports += it }
+        val id = SourceId("s1")
+        val reference = seal.seal(id, connections.getValue("jellyfin"))
+
+        keyring.locked = true
+        assertEquals("", seal.open(id, reference))
+        assertTrue(seal.couldNotRead(id), "$reports")
+        assertTrue("the keyring is locked" in reports.single())
+        assertFailsWith<SecureStorageException> { store.delete(seal.name(id)) }
+        assertTrue(store.available(), "a locked keyring is still the store to use, never a reason for another")
+
+        keyring.locked = false
+        assertEquals(connections.getValue("jellyfin"), seal.open(id, reference))
+        assertFalse(seal.couldNotRead(id))
+    }
+
+    @Test
+    fun withoutAWayToAskWhetherItIsLockedAMissingEntryIsMissing() {
+        val noBusctl = CommandRunner { command, _ ->
+            if (command[0] == "busctl") throw java.io.IOException("busctl: not found") else CommandRunner.Result(1, "", "")
+        }
+        assertNull(SecretServiceStore(noBusctl).read("nothing"))
     }
 
     @Test

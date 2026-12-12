@@ -268,6 +268,7 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
         if (result.exitCode != 0 && result.error.isNotBlank()) {
             throw SecureStorageException("secret-tool clear failed (${result.exitCode}): ${result.error.trim()}")
         }
+        if (result.exitCode != 0 && locked()) throw SecureStorageException("the keyring is locked")
     }
 
     private fun store(name: String, value: String) {
@@ -280,10 +281,19 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
         val result = runner.run(listOf("secret-tool", "lookup") + attributes(name), null)
         return when {
             result.exitCode == 0 -> result.output
-            result.error.isBlank() -> null // nothing stored under it
+            // Nothing stored under it, or a locked keyring that does not say so: oo7 (Fedora) hides its entries while it is
+            // locked, and an unlock prompt that is dismissed looks the same.
+            result.error.isBlank() -> if (locked()) throw SecureStorageException("the keyring is locked") else null
             else -> throw SecureStorageException("secret-tool lookup failed (${result.exitCode}): ${result.error.trim()}")
         }
     }
+
+    /**
+     * Whether the default keyring, where Reflux's entries are, says it is locked. `secret-tool` cannot ask; systemd's `busctl`
+     * can, without unlocking anything or showing a prompt. False when that cannot be found out.
+     */
+    private fun locked(): Boolean = runCatching { runner.run(LOCKED, null) }
+        .getOrNull()?.let { it.exitCode == 0 && it.output.trim() == "b true" } ?: false
 
     /**
      * Whether `secret-tool` can be started at all. Ubuntu's desktop runs GNOME Keyring but does not install `secret-tool`
@@ -296,6 +306,13 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
         val probe = runner.run(listOf("secret-tool", "lookup") + attributes("reflux-probe"), null)
         probe.exitCode == 0 || (probe.exitCode == 1 && probe.error.isBlank())
     }.getOrDefault(false)
+
+    private companion object {
+        val LOCKED = listOf(
+            "busctl", "--user", "get-property", "org.freedesktop.secrets", "/org/freedesktop/secrets/aliases/default",
+            "org.freedesktop.Secret.Collection", "Locked",
+        )
+    }
 }
 
 /** What [SecretServiceStore] writes before a secret's Base64: one line, never the start of a connection. */

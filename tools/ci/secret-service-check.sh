@@ -43,6 +43,14 @@ for kind in encrypted plain; do
         # The next login: the daemon reads its keyring file again.
         pkill -u "$(id -u)" -x gnome-keyring-d || true
         sleep 1
+        if [ "$kind" = encrypted ]; then
+            # An automatic login: the keyring is there, and nothing has unlocked it.
+            eval "$(gnome-keyring-daemon --daemonize --components=secrets)"
+            sleep 1
+            run locked
+            pkill -u "$(id -u)" -x gnome-keyring-d || true
+            sleep 1
+        fi
         start
         run read
     )
