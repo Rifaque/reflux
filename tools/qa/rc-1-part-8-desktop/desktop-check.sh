@@ -64,7 +64,7 @@ install)
         rpm) check "rpm -V" rpm -V reflux ;;
         arch) check "pacman -Qkk" pacman -Qkk reflux ;;
     esac
-    check "libmpv.so.2 present (from the distribution, by the package's dependency)" sh -c 'ldconfig -p | grep -q "libmpv.so.2 "'
+    check "libmpv.so.2 present (from the distribution, by the package's dependency)" sh -c 'PATH=$PATH:/usr/sbin:/sbin ldconfig -p | grep -q "libmpv.so.2 "'
     if command -v secret-tool >/dev/null; then pass "secret-tool installed ($(command -v secret-tool))"; else info "secret-tool not installed"; fi
     check "menu entry valid" desktop-file-validate /usr/share/applications/reflux.desktop
     check "GIO sees the menu entry" ses gio info /usr/share/applications/reflux.desktop
@@ -82,7 +82,7 @@ launch|running)
     w=$(window)
     if [ -n "$w" ]; then pass "a window of class reflux on the desktop (XWayland) $label: $w"; else fail "no window of class reflux $label"; fi
     if [ -e "$HOME/.local/share/applications/reflux.desktop" ]; then fail "a per-user menu entry was written"; else pass "no per-user menu entry (installed by a package)"; fi
-    grep -E 'Hardware decoding \(|Display for playback|Sign-ins cannot|Secret Service|renderer|linux-mpv-gl' "$log" 2>/dev/null | sed -E 's/^[0-9TZ:.-]+ +/INFO log: /' | cut -c1-400
+    grep -E ' started$|Hardware decoding \(|Display for playback|Sign-ins cannot|Secret Service|renderer|linux-mpv-gl' "$log" 2>/dev/null | sed -E 's/^[0-9TZ:.-]+ +/INFO log: /' | cut -c1-400
     ;;
 stop)
     for p in $(reflux_pids); do kill -TERM "$p" 2>/dev/null; done

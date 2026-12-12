@@ -12,6 +12,8 @@
 #   bash keyring-check.sh play <cli dir> <title> <seconds>
 #   bash keyring-check.sh log <pattern> [absent]
 #   bash keyring-check.sh lock | unlock-empty
+#   bash keyring-check.sh fresh                (no keyring at all, as in a new account: GNOME asks for a password)
+#   bash keyring-check.sh encrypted | unlock   (a Login keyring with the throwaway password "reflux-test", and opening it)
 set -uo pipefail
 step=$1; shift
 here=$(cd "$(dirname "$0")" && pwd)
@@ -23,8 +25,8 @@ info() { echo "INFO $*"; }
 keyrings=$HOME/.local/share/keyrings
 
 # Each Reflux item: its length, whether it is the one-line encoded form, and how many lines it has. Never the value.
-describe() {
-    ses secret-tool search --all --unlock application reflux 2>/dev/null | awk '/^attribute.entry = /{print $3}' | while read -r entry; do
+describe() {  # secret-tool prints an item's attributes on stderr and its secret on stdout: only the former is kept
+    ses secret-tool search --all --unlock application reflux 2>&1 >/dev/null | awk '/^attribute.entry = /{print $3}' | while read -r entry; do
         value=$(ses secret-tool lookup application reflux entry "$entry" 2>/dev/null; printf x); value=${value%x}
         case "$value" in reflux-b64:v1:*) form=encoded ;; '') form=empty ;; *) form=plain ;; esac
         echo "$form ${#value} $(printf '%s' "$value" | awk 'END{print NR}')"
@@ -46,7 +48,7 @@ env)
 unencrypted)
     # GNOME Keyring writes this file when its new-keyring prompt is answered with an empty password; written here so that
     # every distribution starts from the same keyring. The daemon is restarted so that it reads it, as at the next login.
-    mkdir -p "$keyrings"
+    rm -rf "$keyrings"; mkdir -p "$keyrings"
     printf '[keyring]\ndisplay-name=Default keyring\nctime=0\nmtime=0\nlock-on-idle=false\nlock-after=false\n' > "$keyrings/Default_keyring.keyring"
     printf 'Default_keyring' > "$keyrings/default"
     pkill -u "$(id -u)" -x gnome-keyring-d; sleep 2
@@ -101,6 +103,24 @@ unlock-empty)
     pkill -u "$(id -u)" -x gnome-keyring-d; sleep 2
     ses gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1 || true; sleep 2
     pass "keyring daemon restarted"
+    ;;
+fresh)
+    rm -rf "$keyrings"; mkdir -p "$keyrings"
+    pkill -u "$(id -u)" -x gnome-keyring-d; sleep 2
+    ses gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1 || true; sleep 2
+    pass "no keyring files: $(ls "$keyrings" | wc -l)"
+    ;;
+encrypted)
+    rm -rf "$keyrings"; mkdir -p "$keyrings"
+    pkill -u "$(id -u)" -x gnome-keyring-d; sleep 2
+    printf reflux-test | ses gnome-keyring-daemon --daemonize --unlock --components=secrets >/dev/null 2>&1; sleep 2
+    printf login > "$keyrings/default"
+    if [ -s "$keyrings/login.keyring" ]; then pass "an encrypted Login keyring, unlocked"; else fail "no encrypted Login keyring"; fi
+    ;;
+unlock)
+    pkill -u "$(id -u)" -x gnome-keyring-d; sleep 2
+    printf reflux-test | ses gnome-keyring-daemon --daemonize --unlock --components=secrets >/dev/null 2>&1; sleep 2
+    if ses busctl --user get-property org.freedesktop.secrets /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection Locked 2>&1 | grep -q false; then pass "the Login keyring is open"; else fail "the Login keyring is still locked"; fi
     ;;
 *) echo "unknown step $step" >&2; exit 2 ;;
 esac

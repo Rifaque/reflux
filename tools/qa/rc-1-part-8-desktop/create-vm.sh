@@ -78,7 +78,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$(win "$work"):/w" alpine:3 sh -c \
 # No sound card: on VirtualBox's null audio driver a playback never advances (the HDA pointer stays at 0), and with no card
 # PipeWire offers its Dummy Output, which paces playback. The NAT reaches the host's loopback so the guest can use a
 # throwaway Jellyfin published on 127.0.0.1 (VirtualBox 7 turns that off by default).
-"$vbox" modifyvm "$name" --memory 6144 --cpus 4 --firmware bios --graphicscontroller vmsvga --vram 128 \
+"$vbox" modifyvm "$name" --memory "${VM_MEMORY:-6144}" --cpus 4 --firmware bios --graphicscontroller vmsvga --vram 128 \
     --accelerate-3d on --audio-enabled off \
     --nic1 nat --nat-localhostreachable1 on --natpf1 "ssh,tcp,127.0.0.1,$port,,22" --uart1 0x3F8 4 --uart-mode1 file "$(win "$work/serial.log")" \
     --mouse usbtablet >/dev/null
