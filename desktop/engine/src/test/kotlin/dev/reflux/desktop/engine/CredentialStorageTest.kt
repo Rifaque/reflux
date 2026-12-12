@@ -21,11 +21,17 @@ import kotlin.test.assertTrue
 private class MemoryStore : SecretStore {
     val entries = HashMap<String, String>()
     var refuse = false
+
+    /** A keyring that is locked, or does not answer, when read. */
+    var unreadable = false
     override fun write(name: String, secret: String) {
         check(!refuse) { "refused" }
         entries[name] = secret
     }
-    override fun read(name: String) = entries[name]
+    override fun read(name: String): String? {
+        check(!unreadable) { "secret-tool lookup failed (-1): timed out" }
+        return entries[name]
+    }
     override fun delete(name: String) {
         entries.remove(name)
     }
@@ -123,8 +129,10 @@ class CredentialStorageTest {
         assertNull(store.read("entry"))
         store.write("entry", "the-connection")
         assertTrue(calls.none { (command, _) -> command.any { "the-connection" in it } })
-        assertEquals("the-connection", calls.single { it.first[1] == "store" }.second)
-        assertEquals("the-connection", store.read("entry"))
+        // On its input, as one line (B-171): what the keyring keeps is decoded back to exactly what was given.
+        val input = calls.single { it.first[1] == "store" }.second!!
+        assertTrue(input.startsWith("reflux-b64:v1:") && '\n' !in input, input)
+        assertEquals("the-connection", store.read("entry"), "an entry written before encoding is read as it is")
         // No keyring running in the session: not available, and the desktop says so instead of pretending.
         assertFalse(SecretServiceStore { _, _ -> CommandRunner.Result(1, "", "Cannot autolaunch D-Bus without X11") }.available())
         assertFalse(SecretServiceStore { _, _ -> throw java.io.IOException("secret-tool: not found") }.available())
@@ -261,5 +269,54 @@ class CredentialStorageTest {
     fun windowsAndOtherSystemsAreUnchanged() {
         assertTrue(DesktopSecrets.seal(data, os = "Windows 11") is KeychainSeal)
         assertSame(ConfigSeal.None, DesktopSecrets.seal(data, os = "Mac OS X"))
+    }
+
+    // B-171: a connection the keyring did not keep whole ----------------------------------------------------------------------
+
+    @Test
+    fun aConnectionTheKeyringKeptOnlyTheFirstLineOfAsksToBeSignedInToAgain() {
+        plaintextLibrary()
+        val store = MemoryStore()
+        DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        // What an unencrypted GNOME Keyring gave back of a connection stored by 1.0.0-rc.1: its server address only.
+        val name = store.entries.keys.single()
+        store.entries[name] = credentials.encode().lines().first()
+        val environment = DesktopEnvironment(data, sealFor = { directory, report -> KeychainSeal(store, directory, report) })
+        val record = stored(environment)
+        assertTrue(record.signInRequired, "it says Sign in again, instead of only not connecting")
+        assertNull(environment.source(record.id))
+        assertTrue(record.config.startsWith("keychain:v1:"), "the source and its reference are kept")
+        val log = Files.readString(data.resolve("reflux.log"))
+        assertTrue(log.contains("asks to be signed in to again"), log)
+        assertFalse(log.contains("secret-token"))
+    }
+
+    @Test
+    fun aKeyringThatCannotBeReadAtStartIsNotTakenForLostSignIns() {
+        plaintextLibrary()
+        val store = MemoryStore()
+        DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        store.unreadable = true
+        val locked = DesktopEnvironment(data, sealFor = { directory, report -> KeychainSeal(store, directory, report) })
+        assertFalse(stored(locked).signInRequired, "not lost: it is there once the keyring answers")
+        assertTrue(Files.readString(data.resolve("reflux.log")).contains("The keyring could not be read"))
+        store.unreadable = false
+        val unlocked = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        assertNotNull(unlocked.source(stored(unlocked).id), "and connects when it answers again")
+    }
+
+    @Test
+    fun thePinKeyIsNeverReplacedWhileTheKeyringCannotBeRead() {
+        val store = MemoryStore()
+        val first = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        val mac = first.pinKey.mac(byteArrayOf(1, 2, 3))
+        val kept = store.entries.toMap()
+        store.unreadable = true
+        val locked = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        kotlin.test.assertFailsWith<IllegalStateException> { locked.pinKey.mac(byteArrayOf(1, 2, 3)) }
+        assertEquals(kept, store.entries, "the key is not replaced, so no PIN stops matching")
+        store.unreadable = false
+        val again = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
+        assertTrue(mac.contentEquals(again.pinKey.mac(byteArrayOf(1, 2, 3))))
     }
 }

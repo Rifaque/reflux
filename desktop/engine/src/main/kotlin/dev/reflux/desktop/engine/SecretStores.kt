@@ -9,10 +9,18 @@ import com.sun.jna.WString
 import com.sun.jna.ptr.PointerByReference
 import dev.reflux.core.model.SourceId
 import dev.reflux.library.ConfigSeal
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.security.MessageDigest
+import java.util.Base64
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 /** A place the operating system keeps secrets for the signed-in user. Every call may throw. */
 interface SecretStore {
@@ -31,7 +39,15 @@ interface SecretStore {
  * Entries are named after the data directory as well as the source, so two Reflux libraries on one account
  * (a test run beside the real one) never share an entry.
  */
-class KeychainSeal(private val store: SecretStore, dataDirectory: Path) : ConfigSeal {
+class KeychainSeal(
+    private val store: SecretStore,
+    dataDirectory: Path,
+    /** Told, once per source, when the store could not be read (a locked keyring, one that does not answer). */
+    private val report: (String) -> Unit = {},
+) : ConfigSeal {
+    /** Sources whose last [open] could not ask the store, as opposed to the store having nothing for them. */
+    private val unread = ConcurrentHashMap.newKeySet<String>()
+
     private val scope: String = MessageDigest.getInstance("SHA-256")
         .digest(dataDirectory.toAbsolutePath().normalize().toString().toByteArray(StandardCharsets.UTF_8))
         .take(6).joinToString("") { "%02x".format(it) }
@@ -47,10 +63,22 @@ class KeychainSeal(private val store: SecretStore, dataDirectory: Path) : Config
         // Kept for a session without a store (A-09): that session is over, and its connection with it.
         if (SessionSeal.isReference(stored)) return ""
         if (!sealed(stored)) return stored
-        // An entry the store no longer has opens as nothing: the source shows as not connected until the
-        // user signs in again. Nothing else about it is lost.
-        return runCatching { store.read(name(id)) }.getOrNull().orEmpty()
+        // An entry the store no longer has opens as nothing: the source asks to be signed in to again. Nothing else
+        // about it is lost. One the store could not be asked for also opens as nothing, but is not taken for lost
+        // ([couldNotRead]): it is there once the keyring answers.
+        return try {
+            store.read(name(id)).orEmpty().also { unread.remove(id.value) }
+        } catch (_: DamagedSecretException) {
+            unread.remove(id.value)
+            report("A source's connection came back damaged from the keyring; it asks to be signed in to again")
+            ""
+        } catch (e: Exception) {
+            if (unread.add(id.value)) report("The keyring could not be read for a source's connection, so it is not connected for now: ${e.message}")
+            ""
+        }
     }
+
+    override fun couldNotRead(id: SourceId): Boolean = id.value in unread
 
     // A session's reference is not a secret to move into the store: there is nothing behind it any more.
     override fun sealed(stored: String): Boolean = stored.startsWith(PREFIX) || SessionSeal.isReference(stored)
@@ -197,30 +225,64 @@ fun interface CommandRunner {
     fun run(command: List<String>, input: String?): Result
 }
 
+/** The credential store did not keep, give back or let go of a secret. Its message never carries the secret. */
+open class SecureStorageException(message: String) : IllegalStateException(message)
+
+/** The store gave back an entry Reflux wrote, but not whole: what it held is lost, and the source is signed in to again. */
+class DamagedSecretException : SecureStorageException("an entry Reflux wrote came back damaged")
+
 /**
  * The freedesktop Secret Service (GNOME Keyring, KWallet, KeePassXC) through `secret-tool`, which Linux
  * desktops ship with libsecret. Secrets go in on standard input and come out on standard output, never in
  * arguments that other users could read from the process list.
+ *
+ * Every secret is written as one line: `reflux-b64:v1:` and the Base64 of its UTF-8 bytes (B-171). A keyring GNOME
+ * Keyring keeps unencrypted, the one made when its new-keyring prompt is given an empty password, is a text file holding
+ * each secret as a `secret=` line, and keeps only the first line of a value that has several: a connection's token was
+ * lost that way. What is read back is compared with what was written, so a store that changes a secret fails the
+ * sign-in instead of keeping something else. Entries written before (the connection as it is) are read as they are.
  */
-class SecretServiceStore(private val runner: CommandRunner = ProcessRunner) : SecretStore {
+class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::deadline)) : SecretStore {
     private fun attributes(name: String) = listOf("application", "reflux", "entry", name)
 
     override fun write(name: String, secret: String) {
-        val result = runner.run(listOf("secret-tool", "store", "--label=Reflux ($name)") + attributes(name), secret)
-        check(result.exitCode == 0) { "secret-tool store failed (${result.exitCode}): ${result.error.trim()}" }
+        // What is there now, as stored, to put back should the new secret not be kept whole.
+        val previous = runCatching { lookup(name) }
+        store(name, encode(secret))
+        val back = runCatching { read(name) }
+        if (back.getOrNull() == secret) return
+        // Never leave a damaged secret in place of a good one, or in place of nothing. What could not be read before is
+        // left alone: it may be good.
+        previous.onSuccess { before -> runCatching { if (before != null) store(name, before) else delete(name) } }
+        throw SecureStorageException(
+            back.exceptionOrNull()?.let { "the keyring kept the connection but could not give it back: ${it.message}" }
+                ?: "the keyring did not keep the connection whole; it was not kept",
+        )
     }
 
-    override fun read(name: String): String? {
+    override fun read(name: String): String? = lookup(name)?.let(::decode)
+
+    override fun delete(name: String) {
+        // Nothing stored under it is not a failure; a keyring that could not be asked is.
+        val result = runner.run(listOf("secret-tool", "clear") + attributes(name), null)
+        if (result.exitCode != 0 && result.error.isNotBlank()) {
+            throw SecureStorageException("secret-tool clear failed (${result.exitCode}): ${result.error.trim()}")
+        }
+    }
+
+    private fun store(name: String, value: String) {
+        val result = runner.run(listOf("secret-tool", "store", "--label=Reflux ($name)") + attributes(name), value)
+        if (result.exitCode != 0) throw SecureStorageException("secret-tool store failed (${result.exitCode}): ${result.error.trim()}")
+    }
+
+    /** What the store holds under [name], as it holds it. */
+    private fun lookup(name: String): String? {
         val result = runner.run(listOf("secret-tool", "lookup") + attributes(name), null)
         return when {
             result.exitCode == 0 -> result.output
             result.error.isBlank() -> null // nothing stored under it
-            else -> throw IllegalStateException("secret-tool lookup failed (${result.exitCode}): ${result.error.trim()}")
+            else -> throw SecureStorageException("secret-tool lookup failed (${result.exitCode}): ${result.error.trim()}")
         }
-    }
-
-    override fun delete(name: String) {
-        runner.run(listOf("secret-tool", "clear") + attributes(name), null)
     }
 
     /**
@@ -236,18 +298,84 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner) : Se
     }.getOrDefault(false)
 }
 
-/** Runs commands as processes, with a deadline so that a store that hangs cannot hold Reflux up. */
-object ProcessRunner : CommandRunner {
+/** What [SecretServiceStore] writes before a secret's Base64: one line, never the start of a connection. */
+private const val ENCODED = "reflux-b64:v1:"
+
+private fun encode(secret: String): String = ENCODED + Base64.getEncoder().encodeToString(secret.toByteArray(StandardCharsets.UTF_8))
+
+/** A value Reflux encoded comes back exactly, or not at all; anything else was written before encoding, and is as it is. */
+private fun decode(stored: String): String {
+    if (!stored.startsWith(ENCODED)) return stored
+    return try {
+        val bytes = Base64.getDecoder().decode(stored.removePrefix(ENCODED))
+        StandardCharsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes)).toString()
+    } catch (_: IllegalArgumentException) {
+        throw DamagedSecretException()
+    } catch (_: CharacterCodingException) {
+        throw DamagedSecretException()
+    }
+}
+
+/**
+ * How long each `secret-tool` command is given. Storing may wait for the person: a keyring asks for a password when it
+ * is created or is locked (B-172), so it is given minutes, not the seconds a lookup is.
+ */
+internal fun deadline(command: List<String>): Long = if (command.getOrNull(1) == "store") STORE_DEADLINE_MS else ProcessRunner.DEADLINE_MS
+
+/** Long enough to answer a keyring's password prompt; a sign-in waits for it. */
+internal const val STORE_DEADLINE_MS: Long = 120_000
+
+/**
+ * Runs commands as processes, each with a deadline so that a store that hangs cannot hold Reflux up. Its input is written,
+ * and both its outputs read, while it runs: one that writes more than a pipe holds, or does not read its input, never
+ * waits for Reflux (Process: "failure to promptly write the input stream or read the output stream ... may cause the
+ * process to block, or even deadlock"). A command that cannot be started throws; one past its deadline is ended and
+ * reported as exit code [TIMED_OUT].
+ */
+class ProcessRunner(private val deadlineMs: (List<String>) -> Long = { DEADLINE_MS }) : CommandRunner {
     override fun run(command: List<String>, input: String?): CommandRunner.Result {
         val process = ProcessBuilder(command).start()
-        process.outputStream.use { stream -> input?.let { stream.write(it.toByteArray(StandardCharsets.UTF_8)) } }
-        if (!process.waitFor(10, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            return CommandRunner.Result(-1, "", "timed out")
+        val output = background { process.inputStream.readBytes() }
+        val error = background { process.errorStream.readBytes() }
+        background {
+            try {
+                process.outputStream.use { stream -> input?.let { stream.write(it.toByteArray(StandardCharsets.UTF_8)) } }
+            } catch (_: IOException) {
+                // It stopped reading, or ended, before taking all of it: its exit code and what it said tell why.
+            }
         }
-        val output = process.inputStream.readBytes().toString(StandardCharsets.UTF_8)
-        val error = process.errorStream.readBytes().toString(StandardCharsets.UTF_8)
-        return CommandRunner.Result(process.exitValue(), output, error)
+        if (!process.waitFor(deadlineMs(command), TimeUnit.MILLISECONDS)) {
+            process.destroyForcibly()
+            process.waitFor(AFTER_MS, TimeUnit.MILLISECONDS)
+            return CommandRunner.Result(TIMED_OUT, "", "timed out")
+        }
+        return CommandRunner.Result(process.exitValue(), text(output), text(error))
+    }
+
+    private fun text(read: CompletableFuture<ByteArray>): String =
+        runCatching { read.get(AFTER_MS, TimeUnit.MILLISECONDS) }.getOrDefault(ByteArray(0)).toString(StandardCharsets.UTF_8)
+
+    private fun <T> background(work: () -> T): CompletableFuture<T> = CompletableFuture<T>().also { result ->
+        thread(isDaemon = true, name = "reflux-process-io") {
+            try {
+                result.complete(work())
+            } catch (e: Exception) {
+                result.completeExceptionally(e)
+            }
+        }
+    }
+
+    companion object {
+        /** What a lookup, a removal or the probe is given. */
+        const val DEADLINE_MS: Long = 10_000
+
+        /** The exit code reported for a command that was ended at its deadline. */
+        const val TIMED_OUT = -1
+
+        /** How long an ended process, and the last of its output, is waited for. */
+        private const val AFTER_MS: Long = 2_000
     }
 }
 
@@ -261,7 +389,7 @@ object DesktopSecrets {
         secretTool: () -> Boolean = { SecretServiceStore().installed() },
     ): ConfigSeal = when {
         os.startsWith("Windows") -> KeychainSeal(WindowsCredentials(), dataDirectory)
-        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(), dataDirectory)
+        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(), dataDirectory, report)
         os.startsWith("Linux") -> {
             // A-09: no new token or password is written into the database as it is.
             val why = if (secretTool()) "no Secret Service (a keyring such as GNOME Keyring or KWallet) answers in this session"

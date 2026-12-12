@@ -291,4 +291,50 @@ class SourceConnectionsTest {
         assertNotNull(library.source(cabin))
         assertNotNull(registry.resolve(cabin))
     }
+
+    // B-171, B-172: a connection secure storage does not keep, or does not give back whole --------------------------------------
+
+    @Test
+    fun aConnectionSecureStorageRefusesIsNotKeptAndTheSignInSaysWhy() = runTest {
+        val refusing = object : ConfigSeal {
+            override fun seal(id: SourceId, config: String): String = throw IllegalStateException("the keyring is not set up")
+            override fun open(id: SourceId, stored: String) = ""
+            override fun sealed(stored: String) = true
+        }
+        val result = timed(refusing).connect(ConnectionKind.SERVER, ConnectionRequest("shelf://home", "alex", "secret"))
+        assertEquals(ConnectResult.Failed(ConnectionProblem.SECURE_STORAGE), result, "not an unexplained failure")
+        assertTrue(library.sources().isEmpty(), "and nothing is kept in the open instead")
+    }
+
+    @Test
+    fun aConnectionThatCannotBeOpenedWholeAsksToBeSignedInToAgainAndIsKept() = runTest {
+        val seal = MemorySeal()
+        val connections = timed(seal)
+        val lost = connections.signedIn("shelf://home")
+        val damaged = connections.signedIn("shelf://office")
+        val whole = connections.signedIn("shelf://garage")
+        seal.kept.remove(lost.value)
+        seal.kept[damaged.value] = "" // all a store that kept nothing of it gives back
+        connections.askForLostSignIns()
+        assertTrue(library.source(lost)!!.signInRequired, "an entry the store no longer has")
+        assertTrue(library.source(damaged)!!.signInRequired, "an entry it gave back as nothing")
+        assertFalse(library.source(whole)!!.signInRequired, "one that opens whole is left alone")
+        assertEquals(3, library.sources().size, "every source, its library and its history are kept")
+        assertTrue(reports.any { "asks to be signed in to again" in it }, "$reports")
+        assertTrue(reports.none { "token-" in it }, "the log never carries a token")
+    }
+
+    @Test
+    fun aStoreThatCouldNotBeAskedIsNotTakenForALostSignIn() = runTest {
+        val seal = object : ConfigSeal {
+            override fun seal(id: SourceId, config: String) = "sealed:${id.value}"
+            override fun open(id: SourceId, stored: String) = ""
+            override fun sealed(stored: String) = stored.startsWith("sealed:")
+            override fun couldNotRead(id: SourceId) = true
+        }
+        val connections = timed(seal)
+        val id = connections.signedIn()
+        connections.askForLostSignIns()
+        assertFalse(library.source(id)!!.signInRequired, "a locked keyring has not lost it: it is there once the keyring answers")
+    }
 }

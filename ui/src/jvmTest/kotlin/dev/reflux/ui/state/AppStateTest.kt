@@ -406,6 +406,22 @@ class AppStateTest {
     }
 
     @Test
+    fun aSourceWhoseSignInWasLostSaysToSignInAgain() = runTest {
+        // B-171: a connection the keyring did not keep whole marks its source; Play says what to do, not only that it is away.
+        val world = TestWorld().apply { populate() }
+        val app = appState(world)
+        world.library.scan(object : dev.reflux.core.source.FileEnumeratingSource by world.source {
+            override fun files(): kotlinx.coroutines.flow.Flow<dev.reflux.core.source.SourceFile> =
+                kotlinx.coroutines.flow.flow { throw dev.reflux.core.source.SourceSignInRequiredException(world.source.descriptor.id) }
+        })
+        world.registry.unregister(world.source.descriptor.id)
+
+        app.play(world.movie("Heat").item.id)
+        runCurrent()
+        assertEquals("This can't be played right now. Sign in to Media again, in Sources.", app.notice)
+    }
+
+    @Test
     fun longerNoticesStayLongEnoughToRead() = runTest {
         val app = appState(TestWorld())
         app.notify("Short.")

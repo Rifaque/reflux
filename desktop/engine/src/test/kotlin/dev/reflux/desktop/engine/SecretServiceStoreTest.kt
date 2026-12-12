@@ -1,0 +1,200 @@
+package dev.reflux.desktop.engine
+
+import dev.reflux.core.model.SourceId
+import dev.reflux.sources.jellyfin.JellyfinCredentials
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * `secret-tool` in front of a keyring, by its command protocol. [firstLineOnly] is GNOME Keyring's unencrypted keyring
+ * (B-171): its file holds each secret as one `secret=` line, so a value with several lines comes back as its first.
+ * Reproduced on Ubuntu 24.04 and 26.04, Debian 13, Fedora 45 and Arch with GNOME Keyring 46.1 to 51.1.
+ */
+private class FakeKeyring(var firstLineOnly: Boolean = false) : CommandRunner {
+    val items = HashMap<String, String>()
+    val calls = mutableListOf<Pair<List<String>, String?>>()
+
+    /** What a store does instead of keeping what it was given, when set. */
+    var change: ((String) -> String)? = null
+
+    /** What a command answers instead, when set: a keyring that is locked, not set up, or not answering. */
+    var failing: ((List<String>) -> CommandRunner.Result?)? = null
+
+    override fun run(command: List<String>, input: String?): CommandRunner.Result {
+        calls += command to input
+        failing?.invoke(command)?.let { return it }
+        val name = command.last()
+        return when (command[1]) {
+            "store" -> {
+                val kept = change?.invoke(input!!) ?: input!!
+                items[name] = if (firstLineOnly) kept.substringBefore('\n') else kept
+                CommandRunner.Result(0, "", "")
+            }
+            "lookup" -> items[name]?.let { CommandRunner.Result(0, it, "") } ?: CommandRunner.Result(1, "", "")
+            "clear" -> {
+                items.remove(name)
+                CommandRunner.Result(0, "", "")
+            }
+            else -> CommandRunner.Result(2, "", "usage")
+        }
+    }
+}
+
+/** How the Linux store keeps a connection whole, and what it does when the keyring does not (B-171, B-172). */
+class SecretServiceStoreTest {
+    private val data = Files.createTempDirectory("reflux-secret-service").also { it.toFile().deleteOnExit() }
+
+    /** Synthetic connections of every shape Reflux keeps: none is a real credential. */
+    private val connections = mapOf(
+        "jellyfin" to JellyfinCredentials("http://jf.example.invalid:8096", "srv1", "user-1", "SYNTHETIC-TOKEN-0001", "device-1", "alex").encode(),
+        "plex" to "server=https://plex.example.invalid:32400\nmachine=m1\ntoken=SYNTHETIC-PLEX\ndevice=d1\naccount=alex\nidentity=i1",
+        "smb" to "host=nas.example.invalid\nshare=Movies\npath=\nport=445\nuser=alex\npassword=SYNTHETIC pass=word \"quoted\" \\back",
+        "webdav" to "url=https://dav.example.invalid/films\nuser=alex\npassword=SYNTHETIC",
+        "json" to "{\n  \"server\": \"https://example.invalid\",\n  \"token\": \"SYNTHETIC_TOKEN_LINE_1\\nSYNTHETIC_TOKEN_LINE_2\",\n  \"username\": \"synthetic-user\"\n}",
+        "unicode" to "name=naïve 日本語 🎬\nx=ü",
+        "tabs" to "a\tb\tc\nd",
+        "crlf" to "a=1\r\nb=2\r\n",
+        "trailing newline" to "single\n",
+        "leading newline" to "\nsecond-line-only",
+        "empty" to "",
+        "long" to "token=" + "x".repeat(4000),
+    )
+
+    @Test
+    fun everyConnectionComesBackWholeFromAKeyringThatKeepsOneLine() {
+        val keyring = FakeKeyring(firstLineOnly = true)
+        connections.forEach { (shape, config) ->
+            val id = SourceId("source-$shape")
+            val reference = KeychainSeal(SecretServiceStore(keyring), data).seal(id, config)
+            // A new seal, as after a restart: only what the keyring holds is read.
+            assertEquals(config, KeychainSeal(SecretServiceStore(keyring), data).open(id, reference), shape)
+        }
+        assertTrue(keyring.items.values.all { '\n' !in it && it.startsWith("reflux-b64:v1:") }, "every value is kept as one line")
+    }
+
+    @Test
+    fun beforeTheFixTheSameKeyringLostTheToken() {
+        // What the defect was, by the same fake: the connection as it is, kept by its first line.
+        val keyring = FakeKeyring(firstLineOnly = true)
+        val config = connections.getValue("jellyfin")
+        keyring.run(listOf("secret-tool", "store", "--label=old", "application", "reflux", "entry", "old"), config)
+        val back = keyring.run(listOf("secret-tool", "lookup", "application", "reflux", "entry", "old"), null).output
+        assertEquals("server=http://jf.example.invalid:8096", back)
+        assertNull(JellyfinCredentials.decode(back), "a Jellyfin connection without its token cannot be used")
+    }
+
+    @Test
+    fun anEntryWrittenBeforeEncodingIsReadAsItIs() {
+        val keyring = FakeKeyring()
+        keyring.items["legacy"] = connections.getValue("plex")
+        assertEquals(connections.getValue("plex"), SecretServiceStore(keyring).read("legacy"))
+    }
+
+    @Test
+    fun aDamagedEncodedEntryIsNeverTakenForAConnection() {
+        val keyring = FakeKeyring()
+        keyring.items["broken"] = "reflux-b64:v1:not base64!"
+        keyring.items["not text"] = "reflux-b64:v1:" + java.util.Base64.getEncoder().encodeToString(byteArrayOf(0xC3.toByte(), 0x28))
+        assertFailsWith<DamagedSecretException> { SecretServiceStore(keyring).read("broken") }
+        assertFailsWith<DamagedSecretException> { SecretServiceStore(keyring).read("not text") }
+    }
+
+    @Test
+    fun aStoreThatChangesTheSecretFailsTheSignInAndPutsBackWhatWasThere() {
+        val keyring = FakeKeyring()
+        val store = SecretServiceStore(keyring)
+        store.write("entry", "token=FIRST")
+        val before = keyring.items.getValue("entry")
+        var changed = 0
+        keyring.change = { value -> if (changed++ == 0) value.dropLast(4) else value } // the new secret, not what is put back
+        val failure = assertFailsWith<SecureStorageException> { store.write("entry", "token=SECOND-SYNTHETIC") }
+        assertFalse("SECOND" in failure.message.orEmpty() || "FIRST" in failure.message.orEmpty(), "never the secret: ${failure.message}")
+        assertEquals(before, keyring.items["entry"], "the connection that was there is put back")
+        assertEquals("token=FIRST", store.read("entry"))
+    }
+
+    @Test
+    fun aNewEntryThatWasNotKeptWholeIsNotLeftBehind() {
+        val keyring = FakeKeyring().apply { change = { "damaged" } }
+        assertFailsWith<SecureStorageException> { SecretServiceStore(keyring).write("entry", "token=SYNTHETIC") }
+        assertTrue(keyring.items.isEmpty())
+    }
+
+    @Test
+    fun whatCouldNotBeReadBeforeAFailedWriteIsLeftAlone() {
+        // A locked keyring that would not answer the first lookup may still hold a good connection: it is not removed.
+        val keyring = FakeKeyring()
+        keyring.items["entry"] = "reflux-b64:v1:" + java.util.Base64.getEncoder().encodeToString("token=GOOD".toByteArray())
+        val good = keyring.items.getValue("entry")
+        var lookups = 0
+        keyring.failing = { command -> if (command[1] == "lookup" && lookups++ == 0) CommandRunner.Result(1, "", "Cannot unlock") else null }
+        keyring.change = { "damaged" }
+        assertFailsWith<SecureStorageException> { SecretServiceStore(keyring).write("entry", "token=NEW") }
+        assertTrue(keyring.calls.none { it.first[1] == "clear" }, "nothing removed")
+        assertTrue(keyring.items["entry"] == "damaged" || keyring.items["entry"] == good)
+    }
+
+    @Test
+    fun aKeyringThatIsNotSetUpOrNotAnsweredFailsTheWriteWithWhatItSaid() {
+        val keyring = FakeKeyring()
+        keyring.failing = { command ->
+            if (command[1] == "store") CommandRunner.Result(1, "", "secret-tool: CLI prompter failed: org.freedesktop.DBus.Error.NameHasNoOwner") else null
+        }
+        val noPrompter = assertFailsWith<SecureStorageException> { SecretServiceStore(keyring).write("entry", "token=SYNTHETIC") }
+        assertTrue("NameHasNoOwner" in noPrompter.message.orEmpty())
+        keyring.failing = { command -> if (command[1] == "store") CommandRunner.Result(ProcessRunner.TIMED_OUT, "", "timed out") else null }
+        val unanswered = assertFailsWith<SecureStorageException> { SecretServiceStore(keyring).write("entry", "token=SYNTHETIC") }
+        assertTrue("timed out" in unanswered.message.orEmpty())
+        assertFalse("SYNTHETIC" in noPrompter.message.orEmpty() + unanswered.message.orEmpty())
+    }
+
+    @Test
+    fun storingWaitsLongEnoughForTheKeyringToAskForItsPassword() {
+        // B-172: GNOME Keyring asks for a new keyring's password while `secret-tool store` waits; 10 s was not enough to answer.
+        assertEquals(STORE_DEADLINE_MS, deadline(listOf("secret-tool", "store", "--label=x", "application", "reflux")))
+        assertTrue(STORE_DEADLINE_MS >= 60_000)
+        assertEquals(ProcessRunner.DEADLINE_MS, deadline(listOf("secret-tool", "lookup", "application", "reflux")))
+        assertEquals(ProcessRunner.DEADLINE_MS, deadline(listOf("secret-tool", "clear", "application", "reflux")))
+    }
+
+    @Test
+    fun removingWhatIsNotThereIsFineAndAKeyringThatCannotBeAskedIsAFailure() {
+        val keyring = FakeKeyring()
+        SecretServiceStore(keyring).delete("nothing")
+        keyring.failing = { CommandRunner.Result(1, "", "Cannot autolaunch D-Bus") }
+        assertFailsWith<SecureStorageException> { SecretServiceStore(keyring).delete("entry") }
+    }
+
+    @Test
+    fun aKeychainSealTellsALockedKeyringApartFromALostOrDamagedEntry() {
+        val keyring = FakeKeyring()
+        val reports = mutableListOf<String>()
+        val seal = KeychainSeal(SecretServiceStore(keyring), data) { reports += it }
+        val id = SourceId("s1")
+        val reference = seal.seal(id, connections.getValue("jellyfin"))
+
+        keyring.failing = { CommandRunner.Result(ProcessRunner.TIMED_OUT, "", "timed out") }
+        assertEquals("", seal.open(id, reference))
+        assertTrue(seal.couldNotRead(id), "locked or not answering: not lost")
+        seal.open(id, reference)
+        assertEquals(1, reports.size, "said once: $reports")
+
+        keyring.failing = null
+        assertEquals(connections.getValue("jellyfin"), seal.open(id, reference))
+        assertFalse(seal.couldNotRead(id), "there again once it answers")
+
+        keyring.items.clear()
+        assertEquals("", seal.open(id, reference))
+        assertFalse(seal.couldNotRead(id), "an entry the keyring no longer has is lost")
+
+        keyring.items[seal.name(id)] = "reflux-b64:v1:%%%"
+        assertEquals("", seal.open(id, reference))
+        assertFalse(seal.couldNotRead(id), "a damaged entry is lost too")
+        assertTrue(reports.none { "SYNTHETIC" in it })
+    }
+}

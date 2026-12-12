@@ -92,7 +92,12 @@ internal fun Library.unplayableReason(
     if (ranked.isEmpty()) return Problems.NOTHING_TO_PLAY
     val reachable = ranked.filter { it.candidate.availability != Availability.UNAVAILABLE && sources(it.version.location.sourceId) != null }
     if (reachable.isEmpty()) {
-        val names = ranked.mapNotNull { source(it.version.location.sourceId)?.displayName }.distinct()
+        val records = ranked.mapNotNull { source(it.version.location.sourceId) }.distinctBy { it.id }
+        val names = records.map { it.displayName }.distinct()
+        // A source whose sign-in was lost (its token not kept, B-171) is not away: what to do about it is sign in again.
+        if (records.isNotEmpty() && records.all { it.signInRequired }) {
+            return "This can't be played right now. Sign in to ${names.joinToString(" and ")} again, in Sources."
+        }
         return when (names.size) {
             0 -> "This can't be played right now. Its source isn't connected."
             1 -> "This can't be played right now. ${names.single()} isn't connected."
