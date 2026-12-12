@@ -1,0 +1,249 @@
+== 07:53:15 ubuntu-24.04: create
+image ubuntu-24.04-server-cloudimg-amd64.img sha256 04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94 (matches SHA256SUMS)
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+xorriso 1.5.8 : RockRidge filesystem manipulator, libburnia project.
+
+started Reflux-P8-ubuntu-24.04-disposable; waiting for SSH on 127.0.0.1:2262
+SSH ready
+== 07:54:25 ubuntu-24.04: prepare-guest deb
+prepared (deb)
+openjdk version "21.0.13.1" 2026-11-17
+== 12:26:34 ubuntu-24.04: reboot
+== 12:29:24 ubuntu-24.04: session up: 1424 /usr/bin/gnome-shell
+== 12:29:29 ubuntu-24.04: pushed: 09581edd9eae0e28  qa/old/reflux-1.0.0-rc.1-linux-amd64.deb ca4292427cd6748a  qa/new/reflux-1.0.0-rc.1-linux-amd64.deb 
+== 12:29:29 ubuntu-24.04: desktop-check env
+INFO distribution: Ubuntu 24.04.5 LTS
+INFO kernel: 6.8.0-147-generic
+INFO desktop: GNOME Shell 46.0, session wayland
+INFO renderer: 
+INFO sound sinks: *   33. Dummy Output                        [vol: 1.00];
+INFO Secret Service owner: Comm=gnome-keyring-d
+== 12:29:30 ubuntu-24.04: keyring-check env
+INFO distribution: Ubuntu 24.04.5 LTS
+INFO Secret Service: Comm=gnome-keyring-d Exe=/usr/bin/gnome-keyring-daemon 
+INFO package gnome-keyring 46.1-2ubuntu0.2
+INFO package libsecret-1-0 0.21.4-1build3
+INFO keyring files: 
+INFO default collection: o "/"
+== 12:29:31 ubuntu-24.04: desktop-check install ./old/reflux-1.0.0-rc.1-linux-amd64.deb
+PASS installed reflux-1.0.0-rc.1-linux-amd64.deb: nothing -> 1.0.0~rc.1
+PASS dpkg --verify
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+=== scenario upgrade
+== 12:29:51 ubuntu-24.04: keyring-check unencrypted
+PASS an unencrypted default keyring, and a Secret Service answering
+== 12:29:56 ubuntu-24.04: keyring-check item none
+PASS no Reflux item in the keyring
+== 12:29:56 ubuntu-24.04: reinstall the old package over what is installed
+INFO installed 1.0.0~rc.1
+== 12:29:59 ubuntu-24.04: keyring-check signin old/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 1 added, 0 updated, 0 removed, 0 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 12:30:02 ubuntu-24.04: keyring-check item plain
+INFO Reflux item: plain, 27 bytes, 1 line(s)
+PASS every Reflux item is plain (1)
+== 12:30:03 ubuntu-24.04: reinstall the new package over what is installed
+INFO installed 1.0.0~rc.1
+== 12:30:05 ubuntu-24.04: desktop-check launch 'after the upgrade'
+PASS Reflux is running after the upgrade
+PASS started (its log) after the upgrade
+PASS a window of class reflux on the desktop (XWayland) after the upgrade: 0x800007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (2353 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+== 12:30:19 ubuntu-24.04: keyring-check log 'asks to be signed in to again'
+INFO log: The connection of a jellyfin source could not be opened whole from secure storage; it asks to be signed in to again
+PASS the log has: asks to be signed in to again
+== 12:30:20 ubuntu-24.04: screenshot upgrade-first-launch.png
+== 12:30:20 ubuntu-24.04: desktop-check stop
+PASS Reflux ended
+== 12:30:21 ubuntu-24.04: keyring-check sources new/reflux 'sign in again'
+INFO cli: Jellyfin  [jellyfin, sign in again]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as sign in again
+== 12:30:23 ubuntu-24.04: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 0 added, 0 updated, 0 removed, 1 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 12:30:26 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:30:27 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 12:30:28 ubuntu-24.04: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+=== scenario restart
+== 12:31:00 ubuntu-24.04: desktop-check launch 'restart of Reflux'
+PASS Reflux is running restart of Reflux
+PASS started (its log) restart of Reflux
+PASS a window of class reflux on the desktop (XWayland) restart of Reflux: 0x800007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (1302 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+== 12:31:11 ubuntu-24.04: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 12:31:12 ubuntu-24.04: desktop-check stop
+PASS Reflux ended
+== 12:31:14 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:31:15 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 12:31:17 ubuntu-24.04: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+== 12:31:48 ubuntu-24.04: reboot
+== 12:34:38 ubuntu-24.04: session up: 1413 /usr/bin/gnome-shell
+== 12:34:38 ubuntu-24.04: desktop-check launch 'restart of the machine'
+PASS Reflux is running restart of the machine
+PASS started (its log) restart of the machine
+PASS a window of class reflux on the desktop (XWayland) restart of the machine: 0x800007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (609 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+== 12:34:52 ubuntu-24.04: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 12:34:52 ubuntu-24.04: desktop-check stop
+PASS Reflux ended
+== 12:34:54 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:34:54 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 12:34:57 ubuntu-24.04: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+== 12:35:28 ubuntu-24.04: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 0 added, 0 updated, 0 removed, 1 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 12:35:31 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:35:31 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+=== scenario locked
+== 12:35:33 ubuntu-24.04: keyring-check encrypted
+PASS an encrypted Login keyring, unlocked
+== 12:35:38 ubuntu-24.04: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 0 added, 0 updated, 0 removed, 1 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 12:35:40 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:35:41 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 12:35:43 ubuntu-24.04: reboot
+== 12:38:33 ubuntu-24.04: session up: 1417 /usr/bin/gnome-shell
+== 12:38:33 ubuntu-24.04: desktop-check launch 'with the keyring locked'
+PASS Reflux is running with the keyring locked
+PASS started (its log) with the keyring locked
+PASS a window of class reflux on the desktop (XWayland) with the keyring locked: 0x800007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (625 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+== 12:39:18 ubuntu-24.04: screenshot locked-launch.png
+== 12:39:18 ubuntu-24.04: keyring-check log 'keyring could not be read'
+INFO log: The keyring could not be read for a source's connection, so it is not connected for now: secret-tool lookup failed (-1): timed out
+PASS the log has: keyring could not be read
+== 12:39:18 ubuntu-24.04: keyring-check log 'asks to be signed in to again' absent
+PASS the log does not have: asks to be signed in to again
+== 12:39:19 ubuntu-24.04: desktop-check stop
+PASS Reflux ended
+== 12:39:20 ubuntu-24.04: keyring-check unlock
+PASS the Login keyring is open
+== 12:39:26 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:39:26 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 12:39:29 ubuntu-24.04: desktop-check launch 'with the keyring opened'
+PASS Reflux is running with the keyring opened
+PASS started (its log) with the keyring opened
+PASS a window of class reflux on the desktop (XWayland) with the keyring opened: 0x800007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (518 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+== 12:39:39 ubuntu-24.04: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 12:39:39 ubuntu-24.04: desktop-check stop
+PASS Reflux ended
+== 12:39:41 ubuntu-24.04: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+=== scenario password
+== 12:40:14 ubuntu-24.04: password login from the next start
+== 12:40:14 ubuntu-24.04: reboot to the greeter
+== 12:43:23 ubuntu-24.04: pressed Enter
+== 12:43:28 ubuntu-24.04: screenshot greeter.png
+== 12:43:28 ubuntu-24.04: typed 11 characters on the VM's keyboard
+== 12:43:28 ubuntu-24.04: pressed Enter
+== 12:43:59 ubuntu-24.04: session up after a password login
+== 12:44:00 ubuntu-24.04: keyring-check env
+INFO distribution: Ubuntu 24.04.5 LTS
+INFO Secret Service: Comm=gnome-keyring-d Exe=/usr/bin/gnome-keyring-daemon 
+INFO package gnome-keyring 46.1-2ubuntu0.2
+INFO package libsecret-1-0 0.21.4-1build3
+INFO package libsecret-tools 0.21.4-1build3
+INFO keyring files: login.keyring user.keystore 
+INFO default collection: o "/org/freedesktop/secrets/collection/login"
+== 12:44:00 ubuntu-24.04: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 1 added, 0 updated, 0 removed, 0 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 12:44:04 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:44:05 ubuntu-24.04: reboot to the greeter
+== 12:47:15 ubuntu-24.04: pressed Enter
+== 12:47:19 ubuntu-24.04: screenshot greeter.png
+== 12:47:20 ubuntu-24.04: typed 11 characters on the VM's keyboard
+== 12:47:20 ubuntu-24.04: pressed Enter
+== 12:47:51 ubuntu-24.04: session up after a password login
+== 12:47:51 ubuntu-24.04: desktop-check launch 'after a password login'
+PASS Reflux is running after a password login
+PASS started (its log) after a password login
+PASS a window of class reflux on the desktop (XWayland) after a password login: 0x800007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (595 ms to find out): H264 8-bit software, H264 10-bit software, HEVC 8-bit software, HEVC 10-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1
+== 12:48:06 ubuntu-24.04: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 12:48:06 ubuntu-24.04: desktop-check stop
+PASS Reflux ended
+== 12:48:08 ubuntu-24.04: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 12:48:08 ubuntu-24.04: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 12:48:11 ubuntu-24.04: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+== 12:48:42 ubuntu-24.04: desktop-check remove
+PASS remove
+PASS no /opt/reflux
+PASS no menu entry
+PASS the user's data is still there

@@ -56,6 +56,10 @@ The authoritative record of the release, written in Part 9 and frozen with the c
 3. The fix-only freeze and the evidence rules of Parts 5 to 8 continue ([RC 1 plan](../README.md#scope-lifecycle-and-the-fix-only-freeze)); the trigger map ([RELEASE-TRIGGER-MAP.md](../part-7/RELEASE-TRIGGER-MAP.md)) stays an accurate description of the automation but is **subordinate** to this part's release specification for any operation.
 4. A published release is the end of this part only if the developer closes it; further parts are added only by the developer's decision, and the plan is not capped at Part 9.
 
+## Handed over by Part 8.10 (2026-12-12)
+
+Linux sign-ins in the keyring (B-171, B-172) are fixed from `ead7b52` on; [its closeout](../part-8/phase-10/CLOSEOUT.md#handoff-to-part-9) lists what Part 9 takes over: a candidate built from that commit or later, what the release notes and the support matrix have to say, B-174's priority, and the desktops not run.
+
 ## Open decisions
 
 | Decision | Where |

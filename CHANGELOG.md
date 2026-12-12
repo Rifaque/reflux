@@ -57,6 +57,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - A profile's own settings (its name, its PIN, clearing its watch history) are on its Profile page, with switching and logging out; Settings holds only this device's settings and About. Each setting is in one place.
 - On a phone, Downloads, Sources and Settings opened from your profile now go back to your profile, where you left it, instead of to Home.
 - Entering a profile's PIN with the on-screen number pad, the PIN field and Forgot PIN stay in sight above the pad; on a television the pad used to cover the field and show a second one.
+- On Linux, a server or share you signed in to stays signed in after a restart when your keyring has no password; its sign-in used to be lost, and Play did nothing. One already lost now says to sign in again, in Sources. Reflux also waits while your keyring asks for a password, and says so when the keyring didn't keep a sign-in.
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
 
 ### Look & Feel

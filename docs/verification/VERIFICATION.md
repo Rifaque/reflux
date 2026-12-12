@@ -1637,3 +1637,22 @@ Desktop qualification, 2026-12-11, in three disposable VMs (VirtualBox 7.2.22, 4
 | SELinux enforcing | Fedora 45 | PASS: no AVC; Reflux runs `unconfined_t` |
 | From the archive to the `.deb` | Ubuntu | The archive's per-user menu entry shadows the package's until the package's Reflux runs once (B-173, documentation fixed) |
 | GPU, hardware decoding, audible sound, physical hardware | — | NOT DONE |
+
+## RC 1 Part 8.10: Linux sign-ins in the keyring (2026-12-12)
+
+Record: [QUALIFICATION.md](../roadmap/releases/rc-1/part-8/phase-10/QUALIFICATION.md), with each distribution's scenarios and what the runs do not show. Evidence: [rc-1-part-8-10-keyring/](rc-1-part-8-10-keyring/). The desktops are **disposable VMs** (VirtualBox 7.2, GNOME on Wayland); no physical Linux.
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| Full `./gradlew check`; Android unit tests (`bbbba9e`'s code) | Windows 11 | PASS: 2040 tests, 55 skipped; 63 tests |
+| A connection through the real `secret-tool` and GNOME Keyring, across a restart: encrypted, still locked, unencrypted (`ead7b52`) | Ubuntu 24.04 (CI; container) | PASS |
+| CI; release rehearsal (`ead7b52`) | GitHub Actions | PASS: 48978952536, 19/19; 48978952484 |
+| A sign-in truncated by the old build asks for a new one, which survives restarts of Reflux and of the machine, and plays (B-171) | Ubuntu 26.04 and 24.04 (`bbbba9e`), Debian 13 and Arch (`ead7b52`), VMs | PASS ×4 |
+| A sign-in the old build kept whole goes on working | Fedora 45 (`oo7`), VM | PASS |
+| The keyring's new-password prompt is waited for (B-172) | Ubuntu 26.04, VM | PASS (about 40 s) |
+| First sign-in under automatic login | Fedora 45, VM | Refused by the desktop, reported as secure storage, nothing kept |
+| Password login on a new account | Ubuntu 26.04 and 24.04, Fedora 45, Arch, VMs | PASS ×4 |
+| The same | Debian 13, VM | The first session cannot store (GNOME Keyring's); PASS from the second login |
+| A locked keyring is not taken for a lost sign-in | All five VMs | PASS; Fedora failed on `bbbba9e` and passes on `ead7b52` |
+| One-line form in an unencrypted keyring | CachyOS, Manjaro containers | PASS ×2 |
+| CachyOS and Manjaro desktops, KWallet, physical hardware | — | NOT DONE |

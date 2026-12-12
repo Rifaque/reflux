@@ -1,0 +1,490 @@
+== 12:49:07 fedora-45: create
+image Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2 sha256 50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0 (matches Fedora-Cloud-45-1.4-x86_64-CHECKSUM)
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+xorriso 1.5.8 : RockRidge filesystem manipulator, libburnia project.
+
+started Reflux-P8-fedora-45-disposable; waiting for SSH on 127.0.0.1:2263
+SSH ready
+== 12:50:04 fedora-45: prepare-guest rpm
+Removed '/etc/systemd/system/default.target'.
+Created symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.
+prepared (rpm)
+INFO java: openjdk version "25.0.5.1" 2026-11-17
+== 13:02:14 fedora-45: reboot
+== 13:03:11 fedora-45: session up: 1855 /usr/bin/gnome-shell --mode=user
+== 13:03:16 fedora-45: pushed: e9deb4a5d71e48a6  qa/old/reflux-1.0.0-rc.1-linux-x86_64.rpm 9c65fe701b79ce8b  qa/new/reflux-1.0.0-rc.1-linux-x86_64.rpm 
+== 13:03:16 fedora-45: desktop-check env
+INFO distribution: Fedora Linux 45 (Cloud Edition)
+INFO kernel: 7.3.8-300.fc45.x86_64
+INFO desktop: GNOME Shell 51.2, session wayland
+INFO renderer: OpenGL renderer string: SVGA3D; build: RELEASE;  LLVM;;OpenGL version string: 4.1 (Compatibility Profile) Mesa 26.2.8;
+INFO sound sinks: *   52. Dummy Output                        [vol: 1.00];
+INFO Secret Service owner: Comm=oo7-daemon
+INFO SELinux: Enforcing
+== 13:03:17 fedora-45: keyring-check env
+INFO distribution: Fedora Linux 45 (Cloud Edition)
+INFO Secret Service: Comm=oo7-daemon Exe=/usr/libexec/oo7-daemon 
+INFO package oo7-daemon 0.7.3-4.fc45
+INFO package libsecret 0.21.8.2-2.fc45
+INFO keyring files: 
+INFO default collection: o "/org/freedesktop/secrets/collection/login"
+== 13:03:17 fedora-45: desktop-check install ./old/reflux-1.0.0-rc.1-linux-x86_64.rpm
+PASS installed reflux-1.0.0-rc.1-linux-x86_64.rpm: nothing -> 1.0.0~rc.1-1
+PASS rpm -V
+PASS libmpv.so.2 present (from the distribution, by the package's dependency)
+PASS secret-tool installed (/usr/bin/secret-tool)
+PASS menu entry valid
+PASS GIO sees the menu entry
+=== scenario refused
+== 13:03:41 fedora-45: keyring-check env
+INFO distribution: Fedora Linux 45 (Cloud Edition)
+INFO Secret Service: Comm=oo7-daemon Exe=/usr/libexec/oo7-daemon 
+INFO package oo7-daemon 0.7.3-4.fc45
+INFO package libsecret 0.21.8.2-2.fc45
+INFO keyring files: 
+INFO default collection: o "/org/freedesktop/secrets/collection/login"
+== 13:03:42 fedora-45: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Could not connect: secure storage.
+FAIL sign-in through reflux (exit 1)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at dev.reflux.cli.MainKt.run(Main.kt:82)
+	at dev.reflux.cli.MainKt.run$default(Main.kt:59)
+	at dev.reflux.cli.MainKt.main(Main.kt:52)
+Could not connect: secure storage.
+== 13:03:47 fedora-45: keyring-check item none
+PASS no Reflux item in the keyring
+No sources yet. Add one with: reflux add <folder>
+INFO the sign-in FAIL of the scenario refused is the refusal it tests
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/home/tester/qa/new/reflux/lib/jna-5.19.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-12T13:04:02.219173190Z  Secure storage refused the connection of a jellyfin source
+dev.reflux.desktop.engine.SecureStorageException: secret-tool store failed (1): secret-tool: org.freedesktop.DBus.Error.Failed: CLI prompter failed: org.freedesktop.DBus.Error.NameHasNoOwner: Destination does not exist
+Could not connect: secure storage.
+0
+	at dev.reflux.desktop.engine.SecretServiceStore.store(SecretStores.kt:275)
+	at dev.reflux.desktop.engine.SecretServiceStore.write(SecretStores.kt:251)
+	at dev.reflux.desktop.engine.KeychainSeal.seal-qCsD6CE(SecretStores.kt:58)
+=== scenario password
+== 13:04:05 fedora-45: password login from the next start
+== 13:04:05 fedora-45: reboot to the greeter
+== 13:05:22 fedora-45: pressed Enter
+== 13:05:26 fedora-45: screenshot greeter.png
+== 13:05:26 fedora-45: typed 11 characters on the VM's keyboard
+== 13:05:27 fedora-45: pressed Enter
+== 13:05:58 fedora-45: session up after a password login
+== 13:05:58 fedora-45: keyring-check env
+INFO distribution: Fedora Linux 45 (Cloud Edition)
+INFO Secret Service: Comm=oo7-daemon Exe=/usr/libexec/oo7-daemon 
+INFO package oo7-daemon 0.7.3-4.fc45
+INFO package libsecret 0.21.8.2-2.fc45
+INFO keyring files: 
+INFO default collection: o "/org/freedesktop/secrets/collection/login"
+== 13:05:58 fedora-45: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 1 added, 0 updated, 0 removed, 0 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 13:06:02 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:06:02 fedora-45: reboot to the greeter
+== 13:07:19 fedora-45: pressed Enter
+== 13:07:23 fedora-45: screenshot greeter.png
+== 13:07:24 fedora-45: typed 11 characters on the VM's keyboard
+== 13:07:24 fedora-45: pressed Enter
+== 13:07:54 fedora-45: session up after a password login
+== 13:07:55 fedora-45: desktop-check launch 'after a password login'
+PASS Reflux is running after a password login
+PASS started (its log) after a password login
+PASS a window of class reflux on the desktop (XWayland) after a password login: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (4151 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:08:11 fedora-45: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 13:08:12 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:08:13 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:08:14 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 13:08:16 fedora-45: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+=== scenario whole
+== 13:08:48 fedora-45: reinstall the old package over what is installed
+== 13:08:49 fedora-45: keyring-check signin old/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 1 added, 0 updated, 0 removed, 0 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 13:08:51 fedora-45: keyring-check item plain
+INFO Reflux item: plain, 219 bytes, 6 line(s)
+PASS every Reflux item is plain (1)
+== 13:08:52 fedora-45: reinstall the new package over what is installed
+== 13:08:53 fedora-45: desktop-check launch 'after the upgrade'
+PASS Reflux is running after the upgrade
+PASS started (its log) after the upgrade
+PASS a window of class reflux on the desktop (XWayland) after the upgrade: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (4050 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:09:06 fedora-45: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 13:09:07 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:09:08 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 13:09:10 fedora-45: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+== 13:09:41 fedora-45: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 0 added, 0 updated, 0 removed, 1 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 13:09:43 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:09:44 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 13:09:46 fedora-45: desktop-check selinux
+PASS no SELinux denial naming Reflux or its runtime today (Enforcing)
+== 13:09:46 fedora-45: screenshot end.png
+=== existing keyring, automatic login
+== 13:09:55 fedora-45: automatic login from the next start
+== 13:09:55 fedora-45: reboot
+== 13:12:22 fedora-45: session up: 1265 /usr/bin/gnome-shell --mode=user
+== 13:12:23 fedora-45: desktop-check launch 'with the keyring locked'
+PASS Reflux is running with the keyring locked
+PASS started (its log) with the keyring locked
+PASS a window of class reflux on the desktop (XWayland) with the keyring locked: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Hardware decoding (3915 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:12:38 fedora-45: screenshot locked-launch.png
+== 13:12:38 fedora-45: keyring-check log 'keyring could not be read'
+FAIL the log does not have: keyring could not be read
+== 13:12:39 fedora-45: keyring-check log 'asks to be signed in to again' absent
+PASS the log does not have: asks to be signed in to again
+== 13:12:39 fedora-45: desktop-check stop
+PASS Reflux ended
+b true
+lookup exit 1
+Jellyfin  [jellyfin, sign in again]  jellyfin-1eb8f5f18df6875c
+2026-12-12T13:12:25.803845418Z  Display for playback: 1280x800, HDR not reported
+2026-12-12T13:12:25.909380394Z  Reflux 1.0.0-rc.1 (0831460) started
+2026-12-12T13:12:25.953229542Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-12T13:12:33.395252069Z  Hardware decoding (3915 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+2026-12-12T13:12:43.140132778Z  The connection of a jellyfin source could not be opened whole from secure storage; it asks to be signed in to again
+--lookup stderr
+--lookup missing
+exit 1
+--search
+--search missing
+exit 0
+--SearchItems
+aoao 0 0
+aoao 0 0
+--collections
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+Unexpected signal <arg> direction value 'in'.
+└─ /org
+  └─ /org/freedesktop
+    └─ /org/freedesktop/secrets
+      ├─ /org/freedesktop/secrets/aliases
+      │ ├─ /org/freedesktop/secrets/aliases/default
+      │ └─ /org/freedesktop/secrets/aliases/session
+      ├─ /org/freedesktop/secrets/collection
+      │ ├─ /org/freedesktop/secrets/collection/login
+      │ │ └─ /org/freedesktop/secrets/collection/login/1
+      │ └─ /org/freedesktop/secrets/collection/session
+      └─ /org/freedesktop/secrets/session
+        ├─ /org/freedesktop/secrets/session/s0
+        ├─ /org/freedesktop/secrets/session/s1
+        ├─ /org/freedesktop/secrets/session/s2
+        ├─ /org/freedesktop/secrets/session/s3
+        ├─ /org/freedesktop/secrets/session/s4
+        ├─ /org/freedesktop/secrets/session/s5
+        ├─ /org/freedesktop/secrets/session/s6
+        ├─ /org/freedesktop/secrets/session/s7
+        ├─ /org/freedesktop/secrets/session/s8
+        └─ /org/freedesktop/secrets/session/s9
+ls: cannot access '/home/tester/.local/share/oo7': No such file or directory
+/home/tester/.local/share/keyrings:
+total 0
+drwx------. 1 tester tester   4 Dec 12 13:06 .
+drwx------. 1 tester tester 230 Dec 12 13:08 ..
+drwx------. 1 tester tester  26 Dec 12 13:09 v1
+Dec 12 13:12:25 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:25.213643Z  INFO oo7_daemon::service::lifecycle: Client :1.87 (secret-tool[2732]) disconnected. Session: /org/freedesktop/secrets/session/s2 marked for cleanup
+Dec 12 13:12:41 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:41.609541Z  INFO oo7_daemon::service: Client :1.102 (secret-tool[3818]) connected, session: /org/freedesktop/secrets/session/s3
+Dec 12 13:12:41 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:41.613755Z  INFO oo7_daemon::service::lifecycle: Client :1.102 (secret-tool[3818]) disconnected. Session: /org/freedesktop/secrets/session/s3 marked for cleanu
+Dec 12 13:12:42 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:42.933902Z  INFO oo7_daemon::service: Client :1.103 (secret-tool[4101]) connected, session: /org/freedesktop/secrets/session/s4
+Dec 12 13:12:42 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:42.937114Z  INFO oo7_daemon::service::lifecycle: Client :1.103 (secret-tool[4101]) disconnected. Session: /org/freedesktop/secrets/session/s4 marked for cleanu
+Dec 12 13:12:42 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:42.984492Z  INFO oo7_daemon::service: Client :1.104 (secret-tool[4114]) connected, session: /org/freedesktop/secrets/session/s5
+Dec 12 13:12:42 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:42.988205Z  INFO oo7_daemon::service::lifecycle: Client :1.104 (secret-tool[4114]) disconnected. Session: /org/freedesktop/secrets/session/s5 marked for cleanu
+Dec 12 13:12:43 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:43.067674Z  INFO oo7_daemon::service: Client :1.105 (secret-tool[4125]) connected, session: /org/freedesktop/secrets/session/s6
+Dec 12 13:12:43 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:43.071092Z  INFO oo7_daemon::service::lifecycle: Client :1.105 (secret-tool[4125]) disconnected. Session: /org/freedesktop/secrets/session/s6 marked for cleanu
+Dec 12 13:12:43 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:43.092348Z  INFO oo7_daemon::service: Client :1.106 (secret-tool[4135]) connected, session: /org/freedesktop/secrets/session/s7
+Dec 12 13:12:43 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:43.096813Z  INFO oo7_daemon::service::lifecycle: Client :1.106 (secret-tool[4135]) disconnected. Session: /org/freedesktop/secrets/session/s7 marked for cleanu
+Dec 12 13:12:54 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:54.498386Z  INFO oo7_daemon::service: Client :1.107 (secret-tool[4185]) connected, session: /org/freedesktop/secrets/session/s8
+Dec 12 13:12:54 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:54.501026Z  INFO oo7_daemon::service::lifecycle: Client :1.107 (secret-tool[4185]) disconnected. Session: /org/freedesktop/secrets/session/s8 marked for cleanu
+Dec 12 13:12:54 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:54.620315Z  INFO oo7_daemon::service: Client :1.108 (secret-tool[4313]) connected, session: /org/freedesktop/secrets/session/s9
+Dec 12 13:12:54 reflux-p8 oo7-daemon[1225]: 2026-12-12T13:12:54.623122Z  INFO oo7_daemon::service::lifecycle: Client :1.108 (secret-tool[4313]) disconnected. Session: /org/freedesktop/secrets/session/s9 marked for cleanu
+usage: secret-tool store [--collection='collection'] --label='label' attribute value ...
+       secret-tool lookup attribute value ...
+       secret-tool clear attribute value ...
+       secret-tool search [--all] [--unlock] attribute value ...
+       secret-tool lock [--collection='collection']
+Verifying...                          ########################################
+Preparing...                          ########################################
+	package reflux-1.0.0~rc.1-1.x86_64 does not verify: no signature
+
+315532800
+315532800
+315532800
+b true
+exit 0
+=== second run, on ead7b52. Above, 'reinstall the new package' had failed without a word (rpm refuses an unsigned file), so every launch of the application there was the old build; the CLI steps were the new one
+== 13:24:53 fedora-45: pushed: e9deb4a5d71e48a6  qa/old/reflux-1.0.0-rc.1-linux-x86_64.rpm 021f6ddc84940ffc  qa/new/reflux-1.0.0-rc.1-linux-x86_64.rpm 
+== 13:24:53 fedora-45: reinstall the new package over what is installed
+INFO installed reflux-1.0.0~rc.1-1.x86_64
+=== scenario password
+== 13:24:58 fedora-45: password login from the next start
+== 13:24:58 fedora-45: reboot to the greeter
+== 13:26:14 fedora-45: pressed Enter
+== 13:26:19 fedora-45: screenshot greeter.png
+== 13:26:19 fedora-45: typed 11 characters on the VM's keyboard
+== 13:26:19 fedora-45: pressed Enter
+== 13:26:50 fedora-45: session up after a password login
+== 13:26:50 fedora-45: keyring-check env
+INFO distribution: Fedora Linux 45 (Cloud Edition)
+INFO Secret Service: Comm=oo7-daemon Exe=/usr/libexec/oo7-daemon 
+INFO package oo7-daemon 0.7.3-4.fc45
+INFO package libsecret 0.21.8.2-2.fc45
+INFO keyring files: 
+INFO default collection: o "/org/freedesktop/secrets/collection/login"
+== 13:26:51 fedora-45: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 1 added, 0 updated, 0 removed, 0 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 13:26:55 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:26:55 fedora-45: reboot to the greeter
+== 13:28:12 fedora-45: pressed Enter
+== 13:28:16 fedora-45: screenshot greeter.png
+== 13:28:17 fedora-45: typed 11 characters on the VM's keyboard
+== 13:28:17 fedora-45: pressed Enter
+== 13:28:48 fedora-45: session up after a password login
+== 13:28:48 fedora-45: desktop-check launch 'after a password login'
+PASS Reflux is running after a password login
+PASS started (its log) after a password login
+PASS a window of class reflux on the desktop (XWayland) after a password login: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Reflux 1.0.0-rc.1 (ead7b52) started
+INFO log: Hardware decoding (4962 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:33:09 fedora-45: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 13:33:10 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:33:11 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:33:12 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 13:33:14 fedora-45: keyring-check play new/reflux 'Night Drive' 30
+=== scenario whole
+== 13:33:23 fedora-45: reinstall the old package over what is installed
+INFO installed reflux-1.0.0~rc.1-1.x86_64
+== 13:33:25 fedora-45: keyring-check signin old/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 1 added, 0 updated, 0 removed, 0 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 13:33:28 fedora-45: keyring-check item plain
+INFO Reflux item: plain, 219 bytes, 6 line(s)
+PASS every Reflux item is plain (1)
+== 13:33:29 fedora-45: reinstall the new package over what is installed
+INFO installed reflux-1.0.0~rc.1-1.x86_64
+== 13:33:31 fedora-45: desktop-check launch 'after the upgrade'
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+PASS Reflux is running after the upgrade
+PASS started (its log) after the upgrade
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+PASS a window of class reflux on the desktop (XWayland) after the upgrade: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Reflux 1.0.0-rc.1 (ead7b52) started
+INFO log: Hardware decoding (3885 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:33:45 fedora-45: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 13:33:46 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:33:47 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 13:33:49 fedora-45: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+== 13:34:20 fedora-45: keyring-check signin new/reflux http://10.0.2.2:8096 reflux
+INFO cli: Connected Jellyfin. Reading it...
+INFO cli: Jellyfin: completed - 0 added, 0 updated, 0 removed, 1 unchanged; skipped: none; weak identification: 0
+PASS signed in through reflux
+== 13:34:22 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:34:23 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+=== scenario relock
+== 13:34:25 fedora-45: automatic login from the next start
+== 13:34:25 fedora-45: reboot
+== 13:35:22 fedora-45: session up: 1259 /usr/bin/gnome-shell --mode=user
+== 13:35:22 fedora-45: desktop-check launch 'with the keyring locked'
+PASS Reflux is running with the keyring locked
+PASS started (its log) with the keyring locked
+PASS a window of class reflux on the desktop (XWayland) with the keyring locked: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Reflux 1.0.0-rc.1 (ead7b52) started
+INFO log: Hardware decoding (4254 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:37:55 fedora-45: screenshot relock-launch.png
+== 13:37:55 fedora-45: keyring-check log 'keyring could not be read'
+INFO log: The keyring could not be read for a source's connection, so it is not connected for now: the keyring is locked
+PASS the log has: keyring could not be read
+== 13:37:55 fedora-45: keyring-check log 'asks to be signed in to again' absent
+PASS the log does not have: asks to be signed in to again
+== 13:37:56 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:37:58 fedora-45: password login from the next start
+== 13:37:58 fedora-45: reboot to the greeter
+== 13:39:11 fedora-45: pressed Enter
+== 13:39:15 fedora-45: screenshot greeter.png
+== 13:39:15 fedora-45: typed 11 characters on the VM's keyboard
+== 13:39:15 fedora-45: pressed Enter
+== 13:39:46 fedora-45: session up after a password login
+== 13:39:46 fedora-45: desktop-check launch 'with the keyring opened'
+PASS Reflux is running with the keyring opened
+PASS started (its log) with the keyring opened
+PASS a window of class reflux on the desktop (XWayland) with the keyring opened: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Reflux 1.0.0-rc.1 (ead7b52) started
+INFO log: Hardware decoding (3840 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+== 13:40:01 fedora-45: keyring-check log 'asks to be signed in to again|keyring could not be read' absent
+PASS the log does not have: asks to be signed in to again|keyring could not be read
+== 13:40:02 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:40:03 fedora-45: keyring-check item encoded
+INFO Reflux item: encoded, 306 bytes, 1 line(s)
+PASS every Reflux item is encoded (1)
+== 13:40:04 fedora-45: keyring-check sources new/reflux online
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+PASS the Jellyfin source is listed as online
+== 13:40:06 fedora-45: keyring-check play new/reflux 'Night Drive' 30
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+INFO server: Reflux on Reflux (1.0.0-rc.1) playing Night Drive, DirectPlay
+PASS the server has an authenticated Reflux session playing
+INFO cli: Playing Night Drive (2021)
+PASS played "Night Drive" for 30 s without an error (the server's session list is checked from the host)
+2026-12-12T13:39:49.497672052Z  Display for playback: 1280x800, HDR not reported
+2026-12-12T13:39:49.607629679Z  Reflux 1.0.0-rc.1 (ead7b52) started
+2026-12-12T13:39:49.646862395Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-12T13:39:57.107155305Z  Hardware decoding (3840 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+2026-12-12T13:40:08.810462717Z  A playback changed what is known of decoding: H264 8-bit software; software decoders not read
+2026-12-12T13:40:08.841990330Z  A playback changed what is known of the audio output: 1 channels at least
+ 13:40:54 up 2 min,  2 users,  load average: 0.61, 0.51, 0.21
+Startup finished in 2.061s (kernel) + 3.255s (initrd) + 11.838s (userspace) = 17.155s 
+graphical.target reached after 11.679s in userspace.
+boot 0
+Dec 12 13:35:48.926119 reflux-p8 systemd[1263]: Queued start job for default target default.target.
+Dec 12 13:35:48.932188 reflux-p8 systemd[1263]: Created slice app.slice - User Application Slice.
+Dec 12 13:35:48.932348 reflux-p8 systemd[1263]: Started grub-boot-success.timer - Mark boot as successful after the user session has run 2 minutes.
+Dec 12 13:35:48.932358 reflux-p8 systemd[1263]: Started systemd-tmpfiles-clean.timer - Daily Cleanup of User's Temporary Directories.
+Dec 12 13:35:48.932368 reflux-p8 systemd[1263]: Reached target paths.target - Paths.
+Dec 12 13:35:48.932476 reflux-p8 systemd[1263]: Reached target timers.target - Timers.
+Dec 12 13:35:48.935124 reflux-p8 systemd[1263]: Starting dbus.socket - D-Bus User Message Bus Socket...
+Dec 12 13:35:48.935682 reflux-p8 systemd[1263]: Listening on pipewire-pulse.socket - PipeWire PulseAudio.
+boot -1
+Dec 12 13:29:50.027583 reflux-p8 systemd[1145]: Failed to adjust cpu pressure threshold, ignoring: Device or resource busy
+Dec 12 13:29:50.027647 reflux-p8 systemd[1145]: Failed to adjust io pressure threshold, ignoring: Device or resource busy
+Dec 12 13:29:50.160279 reflux-p8 systemd[1145]: Queued start job for default target default.target.
+Dec 12 13:29:50.167015 reflux-p8 systemd[1145]: Failed to adjust cpu pressure threshold, ignoring: Device or resource busy
+Dec 12 13:29:50.167029 reflux-p8 systemd[1145]: Failed to adjust io pressure threshold, ignoring: Device or resource busy
+Dec 12 13:29:50.167800 reflux-p8 systemd[1145]: Created slice app.slice - User Application Slice.
+Dec 12 13:29:50.167963 reflux-p8 systemd[1145]: Started grub-boot-success.timer - Mark boot as successful after the user session has run 2 minutes.
+Dec 12 13:29:50.167974 reflux-p8 systemd[1145]: Started systemd-tmpfiles-clean.timer - Daily Cleanup of User's Temporary Directories.
+boot -2
+Dec 12 13:27:31.534793 reflux-p8 systemd[1970]: Queued start job for default target default.target.
+Dec 12 13:27:31.577564 reflux-p8 systemd[1970]: Created slice app.slice - User Application Slice.
+Dec 12 13:27:31.577736 reflux-p8 systemd[1970]: Started grub-boot-success.timer - Mark boot as successful after the user session has run 2 minutes.
+Dec 12 13:27:31.577749 reflux-p8 systemd[1970]: Started systemd-tmpfiles-clean.timer - Daily Cleanup of User's Temporary Directories.
+Dec 12 13:27:31.577762 reflux-p8 systemd[1970]: Reached target paths.target - Paths.
+Dec 12 13:27:31.577810 reflux-p8 systemd[1970]: Reached target timers.target - Timers.
+Dec 12 13:27:31.582337 reflux-p8 systemd[1970]: Starting dbus.socket - D-Bus User Message Bus Socket...
+Dec 12 13:27:31.582536 reflux-p8 systemd[1970]: Listening on pipewire-pulse.socket - PipeWire PulseAudio.
+boot -3
+Dec 12 13:25:34.630567 reflux-p8 systemd[2037]: Queued start job for default target default.target.
+Dec 12 13:25:34.644780 reflux-p8 systemd[2037]: Created slice app.slice - User Application Slice.
+Dec 12 13:25:34.644967 reflux-p8 systemd[2037]: Started grub-boot-success.timer - Mark boot as successful after the user session has run 2 minutes.
+Dec 12 13:25:34.644981 reflux-p8 systemd[2037]: Started systemd-tmpfiles-clean.timer - Daily Cleanup of User's Temporary Directories.
+Dec 12 13:25:34.644992 reflux-p8 systemd[2037]: Reached target paths.target - Paths.
+Dec 12 13:25:34.645035 reflux-p8 systemd[2037]: Reached target timers.target - Timers.
+Dec 12 13:25:34.647393 reflux-p8 systemd[2037]: Starting dbus.socket - D-Bus User Message Bus Socket...
+Dec 12 13:25:34.647564 reflux-p8 systemd[2037]: Listening on pipewire-pulse.socket - PipeWire PulseAudio.
+=== locked launch again, timed
+== 13:41:02 fedora-45: automatic login from the next start
+== 13:41:02 fedora-45: reboot
+== 13:41:59 fedora-45: session up: 1253 /usr/bin/gnome-shell --mode=user
+== 13:42:00 fedora-45: desktop-check launch 'locked, timed'
+PASS Reflux is running locked, timed
+PASS started (its log) locked, timed
+PASS a window of class reflux on the desktop (XWayland) locked, timed: 0xc00007 WM_CLASS(STRING) = "reflux", "reflux"
+PASS no per-user menu entry (installed by a package)
+INFO log: Display for playback: 1280x800, HDR not reported
+INFO log: Reflux 1.0.0-rc.1 (ead7b52) started
+INFO log: Hardware decoding (4113 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decoders: H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2
+2026-12-12T13:42:02.501356031Z  The keyring could not be read for a source's connection, so it is not connected for now: the keyring is locked
+2026-12-12T13:42:03.222015549Z  Display for playback: 1280x800, HDR not reported
+2026-12-12T13:42:03.307447833Z  Reflux 1.0.0-rc.1 (ead7b52) started
+2026-12-12T13:42:03.353427630Z  The numeric locale was en_US.UTF-8; it is C for libmpv (language and formats are unchanged)
+2026-12-12T13:42:11.079793022Z  Hardware decoding (4113 ms to find out): H264 8-bit software, AV1 8-bit software, AV1 10-bit software, VP9 8-bit software, VP9 10-bit software; software decod
+== 13:42:17 fedora-45: pressed Enter
+== 13:42:18 fedora-45: screenshot locked-play-message.png
+== 13:42:18 fedora-45: desktop-check stop
+PASS Reflux ended
+== 13:42:20 fedora-45: keyring-check sources new/reflux 'sign in again'
+INFO cli: Jellyfin  [jellyfin, online]  jellyfin-1eb8f5f18df6875c
+FAIL the Jellyfin source is not listed as sign in again
+== 13:42:22 fedora-45: desktop-check selinux
+PASS no SELinux denial naming Reflux or its runtime today (Enforcing)
+== 13:42:23 fedora-45: desktop-check remove
+PASS remove
+PASS no /opt/reflux
+PASS no menu entry
+PASS the user's data is still there
+INFO the last 'sign in again' FAIL is the wanted result: the source was not marked as lost while the keyring was locked
+INFO VirtualBox logged the guest unresponsive for 248 s and 137 s during the two slow launches (the host's known stalls)
