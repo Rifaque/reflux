@@ -11,3 +11,6 @@ fonts-dejavu-core
 fonts-liberation
 git
 binutils
+gnome-keyring
+libsecret-tools
+dbus-x11
