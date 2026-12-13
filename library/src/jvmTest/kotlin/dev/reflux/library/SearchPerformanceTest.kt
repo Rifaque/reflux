@@ -69,6 +69,11 @@ class SearchPerformanceTest {
             "page, a source's films" to { library.movies(LibraryScope.OfSource(source.descriptor.id)) },
             "row, Recently Added" to { library.recentlyAdded() },
             "page, Movies with what it is sorted and filtered by" to { library.libraryWorks(kind = dev.reflux.core.model.MediaKind.MOVIE).map { it.entry } },
+            "page, a source" to { library.libraryWorks(LibraryScope.OfSource(source.descriptor.id)) },
+            "page, a folder of 1,000 films" to { library.libraryWorks(LibraryScope.OfSource(source.descriptor.id, folder = "Movies")) },
+            "page, a folder of 10,000 episodes" to { library.libraryWorks(LibraryScope.OfSource(source.descriptor.id, folder = "Shows")) },
+            "page, a folder of one show" to { library.libraryWorks(LibraryScope.OfSource(source.descriptor.id, folder = "Shows/Show ${name(3_000)}")) },
+            "a source's folders with their counts" to { library.sourceFolders(source.descriptor.id) },
             "page, a change of order alone" to { LibraryView(LibrarySort.ADDED).of(works).works },
             "page, a change of filter alone" to { LibraryView(decades = setOf(1990), resolutions = setOf(Resolution.HD1080)).of(works).works },
         )
