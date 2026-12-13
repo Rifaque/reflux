@@ -19,6 +19,10 @@ Four primary destinations, the library itself, and a **utility area**, the same 
 
 **One home for each setting** (RC 1 Part 2, A, 2026-12-04). What belongs to a profile is on the Profile page and nowhere else; what belongs to the device is in Settings and nowhere else. Settings has no profile rows (no name, PIN, history, switch or log out), and the open profile's row on the Profile page has no menu of its own: its settings are on the page beneath the profiles, under "<name>'s settings" ("Your settings" while there is one profile). Another profile's row keeps its menu, which only deletes it. A choice the player remembers for a profile (a work's subtitles) is not a setting and has no row.
 
+**Pinned places** (SRC-01, SRC-11, SRC-12; D-22) come between the two: up to six sources, libraries and folders the open profile has put in its navigation, in its own order. A pin is a section of its own (`Destination.Pinned`): Back from it leads Home, and Sources is not lit. It is made and undone with Pin on a source's page, on a source's card, and beside each library in Sources, where the pins are also moved and unpinned under "Pinned". It is the profile's: another profile has its own, or none.
+
+**Four words, one meaning each** (SRC-12). A *source* is a place Reflux is connected to: a server, a share, or a folder on this device. A *library* is what a server calls one. A *folder* is a folder of a source. A *collection* is works put together in Reflux. Each has an icon of its own, a pinned library's or folder's page names its source, two pins of one name show their sources beside it, and a screen reader hears the name, the kind and the source ("Films, library of Living Room").
+
 Each is a **section** of the navigator: choosing one replaces whatever was stacked above the previous section. Home is the root. Everything else (a work's page, a listing, a source's library, forms) stacks above the section it was opened from.
 
 ## 2. The back stack
@@ -46,12 +50,14 @@ The information architecture never changes; where the navigation sits follows th
 
 The profile entry is named after the viewer once there are several profiles, and "Profiles" (or "Profile and settings" on a phone) while there is one. The sidebar shrinks to its icons since the owner's CachyOS audit brief (2026-11-24, F-P1; DECISIONS.md, same date), which replaced "not in 1.0" for it: only the sidebar, not a tablet's or a television's rail nor a phone's bar; focus stays where it is, the page takes the room it gives, every destination keeps its name for a screen reader, and the choice is kept. Not in 1.0: minimizing the phone's bar on scroll, unless M9's accessibility review supports it (DECISIONS.md, 2026-11-11).
 
+**Where the pins are.** In a rail or a sidebar they follow Search, beneath a hairline. With more destinations than the window has height the list scrolls under Reflux's name; what has focus is brought into sight with its whole ring, and a press moves nothing. A phone's bar and compact rail have no room for them: there they are a row across the top of Movies, Shows and every pinned page, and a list in Profile under "Pinned" (D-22). A pin whose source is away, needs signing in to, or no longer has the place stays, with the mark of something that is not there, and its page says why.
+
 How each of these looks (M4, refined in M9): one family of functional material, one lit mark with a leading bar for where the viewer is, which travels to the destination they go to, Reflux's own lockup or mark at the head of a sidebar or rail, and, on capable devices, Home's hero and a work's header running under a rail or sidebar while every other page starts beside it. DESIGN.md, "Visual System 2.0 (M4)", "Navigation surfaces" and "Hero artwork and the navigation". None of it changes where the navigation is, what it holds, or how focus moves through it.
 
 - Icons without words always say their names to assistive technology, with the role of a tab and whether they are selected; a pointer resting on one shows its name.
 - Pages stacked above a section show a Back button at their top-left on touch and pointer layouts (a remote has its own Back).
 - The library-activity sign and, with a controller in hand, the button prompts sit at the top-right of the page on rail and sidebar layouts.
-- Directional input, wherever the navigation runs down the side (television, and a keyboard or controller on the others): Left from the page's first column enters the rail, on the current destination. A Left that the toolkit would send only partly left (to a button above, in a centred column) goes to the rail instead. Right from the rail returns to the control focus left from, whether it got there by Left or, on a television, by Back. Up and Down move one destination at a time, through the primary four and then the utility area, in that order; there are no other stops in the rail. A controller's bumpers step through the same list.
+- Directional input, wherever the navigation runs down the side (television, and a keyboard or controller on the others): Left from the page's first column enters the rail, on the current destination. A Left that the toolkit would send only partly left (to a button above, in a centred column) goes to the rail instead. Right from the rail returns to the control focus left from, whether it got there by Left or, on a television, by Back. Up and Down move one destination at a time, through the primary four, the pinned places and then the utility area, in that order; there are no other stops in the rail. A controller's bumpers step through the same list.
 - Television: the rail widens over the page while it has focus, to show the names; its items stay the same focusable controls, so focus never drops as it widens. A page that arrives, or gains its main action, takes focus unless the viewer is already in the page.
 - Desktop: Ctrl+1 to Ctrl+6 go to Home, Movies, Shows, Search, Downloads, and Sources, also from a text field; Escape is Back; the mouse's back button is Back on Windows; `I` puts the player in the mini-player and brings it back (section 8). Tab walks the page in the order it is built, then the sidebar drawn beside it.
 
@@ -60,12 +66,23 @@ How each of these looks (M4, refined in M9): one family of functional material, 
 - **The unified library** ("show me my media") is Home, Movies, Shows, Search, Continue Watching, Next Up, Watch Next, collections, and every work's page reached from them. It is made of the versions that are **included** (section 5).
 - **A source library** ("show me what is on this source") is a page under Sources: one source, or one library of a source, its films and shows, whatever its inclusion. It reads the same index; nothing is copied into another store.
 
+- **A folder** of a folder source or a share is a page too (SRC-11): the source's page lists the folders at its top with what each holds. "A/B" is what is in "A/B" and below it, and nothing of "A/Bc".
+
+**A library page** (`LibraryGrid`) is the same thing for Movies, Shows, a source, a library and a folder: the count, the order, the filters, and the works.
+
+- Orders and filters come from one model (`LibraryView`, library layer), kept for each profile and page. Only filters that would change something are offered. Films and shows together can be shown as All, Films or Shows; a show then says "Series" in its caption, and a screen reader hears "Film" or "Series".
+- The choices are the same everywhere and their form follows the window (UX-26): a sheet from the bottom on a phone and a tablet held upright, a panel at the right on their side, a menu beneath its button on a desktop, and on a television one step at a time, with one button for both. The page behind follows each choice at once.
+- What is in force is above the works, each gone with one press, with Clear all. Where nothing is left the page says which filters did it and offers the way back.
+- A source's, library's or folder's page has "Find on this page", which finds nothing outside it.
+- A show opened from such a page lists the episodes that place has, and says how many more there are and where.
+- Every state has its own words and its own way out: being read (Sources), away (Try again), signed out (Sign in again), a library or folder that is gone (Unpin, or the whole source by choice, never in its place), nothing there (Check again), and works Reflux is unsure of (Identify). What the last reading left out is counted with its reason (samples, trailers and extras, disc copies).
+
 A work's page and playback know the scope they were opened in (`LibraryScope`):
 
 | Scope | Versions considered | Seasons and episodes listed |
 | --- | --- | --- |
 | Unified | Included versions | Those with an included version |
-| A source (or one of its libraries) | That source's versions (in that library), and copies kept on this device of them | Those with such a version |
+| A source (or one of its libraries or folders) | That source's versions (in that library, or below that folder), and copies kept on this device of them | Those with such a version |
 
 Both scopes use the same Media Core identity, Best Version, planner, and engines. The same film on two included sources is one work in the unified library with two versions; on each source's page it is the same work with only that source's version. Watch state belongs to the work in every scope.
 
@@ -125,7 +142,7 @@ A copy kept on this device follows the version it was copied from: it is include
 | Source | Kind | Libraries | Watch state | Plays through |
 | --- | --- | --- | --- | --- |
 | Local folder | Folder | None | Reflux's | Its files |
-| Jellyfin | Server | The account's film and series libraries | Two-way | `PlaybackInfo` negotiation |
+| Jellyfin | Server | The account's film and series libraries, and its home videos and music videos, as mixed ones | Two-way | `PlaybackInfo` negotiation |
 | Plex | Server | The server's film and show libraries | Two-way | Its files, direct (no server conversion in M3) |
 | SMB | Share | None | Reflux's | The loopback stream server |
 | WebDAV | Share | None | Reflux's | Its files |

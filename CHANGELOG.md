@@ -34,10 +34,13 @@ What changes for people using Reflux, version by version. The rules for versions
 - A mouse's click on a button just above a phone's bottom bar no longer goes astray: the page used to move the button out from under the pointer while it was pressed.
 - On Android, a controller's D-pad and stick work again after you have touched the screen, and the left stick moves one step for each push instead of two; holding it repeats at the pace of a computer's.
 - On a phone, Left or Right at the end of a row no longer drops the focus into the top or the bottom bar.
+- Pin a source, one of its libraries, or a folder, and it has its own place beside Movies and Shows: up to six for each profile, in the order you choose. On a phone they are a row across the top of Movies and Shows.
+- On Windows, an arrow key works again after its release went to another window; it used to be ignored until it was pressed a second time.
 
 ### Search & Typing
 
 - On Linux (GNOME), after Reflux is brought back to the front, for example by starting it a second time, the field you were typing in takes your keys again without a click.
+- Search offers your recent searches and suggestions as soon as it opens, also on a very large library.
 
 ### Home & Discovery
 
@@ -46,6 +49,19 @@ What changes for people using Reflux, version by version. The rules for versions
 - On a computer, a heart appears on a film's or a show's poster under the mouse, to add it to your favorites or remove it.
 - Each suggestion's picture fades into the next.
 - Home opens faster on a large library: its rows no longer read every film and show again for each of them. A show with many episodes opens its page faster too.
+- Home and the library pages come back as you left them, at once, instead of being read again.
+
+### Library & Metadata
+
+- Movies, Shows and every source's page can be sorted (title, year, date added, rating, running time) and filtered (genre, years, watched, favorites, picture, where it is). Each page remembers its own choice for each profile, says what is in force, and clears it with one press.
+- A source's page, a library's page and a folder's page are full library pages, with "Find on this page". Films and series on one page are told apart, and you can show only one kind.
+- A folder or a share lists its folders, each with what is in it, and each opens as a page of its own.
+- A film that is in two libraries of a server is in both of them in Reflux.
+- Date added is the server's own date, or the file's, instead of the day Reflux first saw it.
+- A show's card shows when all of it is watched, and how many of its episodes you have seen.
+- A show opened from one source says how many more episodes there are and where.
+- Files Reflux is unsure of (a phone's or a camera's recordings, files called "movie") say so on their source's page and can be identified from there; the page also says how many files were left out, and why.
+- A Jellyfin server's home videos and music videos are read.
 
 ### Offline
 
@@ -59,6 +75,8 @@ What changes for people using Reflux, version by version. The rules for versions
 - Entering a profile's PIN with the on-screen number pad, the PIN field and Forgot PIN stay in sight above the pad; on a television the pad used to cover the field and show a second one.
 - On Linux, a server or share you signed in to stays signed in after a restart when your keyring has no password; its sign-in used to be lost, and Play did nothing. One already lost now says to sign in again, in Sources. Reflux also waits while your keyring asks for a password, and says so when the keyring didn't keep a sign-in.
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
+- The line that says what Reflux is doing no longer names a server or a download of another profile.
+- The diagnostics log leaves out the whole of a password with spaces in it, not only its first word.
 
 ### Look & Feel
 
@@ -69,6 +87,10 @@ What changes for people using Reflux, version by version. The rules for versions
 ### Stability & Sources
 
 - On Windows, Reflux runs as one process that ends however it is closed, so nothing is left running in Task Manager and the installer finds nothing in its way.
+- Sources are asked side by side, each with a time limit, so one that does not answer no longer holds up the others. One that misses a single answer is "Checking…"; it is called away only after a second miss.
+- A refresh shows one sign and ends with its result in words; what could not be reached is named, with Try again.
+- Before an update changes how your library is stored, Reflux keeps a copy of it and returns to that copy if the change fails.
+- On Android, Reflux opens its library without holding up the screen, and starts faster with a large library.
 
 ### Platforms & Installation
 

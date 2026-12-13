@@ -279,7 +279,8 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>Add a source</h2>
       <p>Open <strong>Sources</strong> and choose <strong>Add media</strong>. Pick a folder, or enter a server's or share's address. For Jellyfin, sign in with your user name and password; for Plex, your Plex account, a token, or nothing where your server allows your network. Passwords are used to sign in and are not kept.</p>
       <h2>Each source's own page</h2>
-      <p>Every source, and every library of a server, has its own page under Sources with everything on it, whether or not it is in your library.</p>
+      <p>Every source, and every library of a server, has its own page under Sources with everything on it, whether or not it is in your library. So has each folder at the top of a folder or a share. Pin any of them and it has a place of its own beside Movies and Shows.</p>
+      <p>Reflux uses four words for four things. A <strong>source</strong> is a place Reflux is connected to: a server, a share, or a folder on this device. A <strong>library</strong> is what a server calls one. A <strong>folder</strong> is a folder of a source. A <strong>collection</strong> is films and shows you put together in Reflux.</p>
       <h2>Leaving something out</h2>
       <p>Switch a source, or one of its libraries, out of your library without disconnecting it. It stays under Sources, playable from its page, and what you watched is kept. Switch it back and everything returns at once, with nothing to scan.</p>
       <h2>Removing a source</h2>
