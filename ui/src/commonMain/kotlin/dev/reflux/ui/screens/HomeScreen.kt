@@ -92,6 +92,7 @@ import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.ArtworkChoice
 import dev.reflux.ui.state.Destination
+import dev.reflux.core.diagnostics.StartTrace
 import dev.reflux.ui.state.Formatting
 import dev.reflux.ui.state.HomeRowModel
 import dev.reflux.ui.state.MediaCard
@@ -109,7 +110,10 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun HomeScreen(app: AppState) {
-    val model by app.libraryState { homeModel(app.homeSession) }
+    val model by app.libraryState {
+        StartTrace.mark("home asked")
+        homeModel(app.homeSession).also { StartTrace.mark("home read") }
+    }
     // Reading a large library on a cold start is a genuine wait: the loader, which shows only if it lasts (DESIGN.md,
     // "Motion language").
     val home = model ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

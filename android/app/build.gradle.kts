@@ -53,6 +53,14 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Reflux (debug)"
+            // -Preflux.measured=true: the debug app compiled as a release is, for measuring starts and frames (PERF-04). It
+            // keeps the debug app's identity, key and library, and is never given to anyone.
+            if (providers.gradleProperty("reflux.measured").orNull == "true") {
+                isDebuggable = false
+                isMinifyEnabled = true
+                isShrinkResources = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
         }
         release {
             isMinifyEnabled = true
