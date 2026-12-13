@@ -98,7 +98,9 @@ class SmartLibraryTest {
         library.refreshMetadata(provider, "en-US")
 
         val home = library.home()
-        assertEquals(listOf("recent", "franchise:tmdb:collection:263", "shows", "movies"), home.rows.map { it.id })
+        // A fresh library has no Recently Added: everything in it arrived together (HOME-02).
+        assertEquals(listOf("franchise:tmdb:collection:263", "shows", "movies"), home.rows.map { it.id })
+        assertTrue(home.rows.all { it.reason.isNotBlank() }, "every row says why it is there")
         assertNotNull(home.featured?.artwork?.get(ArtworkKind.BACKDROP))
 
         val batman = library.movies().first()
@@ -106,12 +108,57 @@ class SmartLibraryTest {
         assertEquals("continue", library.home().rows.first().id)
 
         // A profile's Home layout (RC 1 Part 2, L): its order, without what it hid; the hero stays; another profile's is its own.
-        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -8).toggled(HomeSection.COLLECTIONS).encode())
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -HomeSection.entries.size).toggled(HomeSection.COLLECTIONS).encode())
         val arranged = library.home()
-        assertEquals(listOf("movies", "continue", "recent", "shows"), arranged.rows.map { it.id })
+        assertEquals(listOf("movies", "continue", "shows"), arranged.rows.map { it.id })
         assertNotNull(arranged.featured)
         library.switchProfile(library.createProfile("Sam"))
-        assertEquals("recent", library.home().rows.first().id, "Sam has the default (and nothing to continue)")
+        assertEquals("franchise:tmdb:collection:263", library.home().rows.first().id, "Sam has the default (and nothing to continue)")
+    }
+
+    /** HOME-02, AC-HOME-02-1 and -4: a fresh library has no Recently Added; a file added the next day brings it back with that file first. */
+    @Test
+    fun recentlyAddedWaitsForAdditionsToBeSpreadOverTime() = runTest {
+        val day = 86_400_000L
+        fun dated(relative: String, at: Long) = file(relative).also { it.toFile().setLastModified(at) }
+        dated("Alien (1979).mkv", clock)
+        dated("Heat (1995).mkv", clock)
+        dated("Solaris (1972).mkv", clock)
+        library.scan(source)
+        assertTrue(library.home().rows.none { it.id == "recent" }, "all three arrived together")
+        assertNull(library.home().hero.picks.firstOrNull { it.reason == HeroReason.ADDED }, "and none was added this week in any meaningful sense")
+
+        clock += day
+        dated("Brazil (1985).mkv", clock)
+        library.scan(source)
+        val recent = library.home().rows.single { it.id == "recent" }
+        assertEquals("Brazil", recent.entries.first().item.title)
+        assertEquals(4, recent.entries.size, "works without artwork or a year keep their place")
+        assertEquals(recent.entries.map { it.item.id }, library.home().rows.single { it.id == "recent" }.entries.map { it.item.id }, "returning to Home reorders nothing")
+    }
+
+    /** AC-HOME-01-1 and -4: the same library, viewer and day give the same Home; the next day's rows may differ in order, not in what they hold. */
+    @Test
+    fun theSameDayGivesTheSameHomeAndTheNextDayMayOrderItAnew() = runTest {
+        repeat(24) { index ->
+            val ref = provider.movie("g$index", "Gem $index", 1990 + index % 20)
+            provider.works[ref] = provider.works.getValue(ref).copy(
+                artwork = listOf(RemoteArtwork(ArtworkKind.BACKDROP, "https://img/g$index.jpg")),
+                genres = listOf("Drama", "Mystery"), rating = 8.0,
+            )
+            file("Gem $index (${1990 + index % 20}).mkv").toFile().setLastModified(clock - (60 + index) * 86_400_000L)
+        }
+        library.scan(source)
+        library.refreshMetadata(provider, "en-US")
+        val one = library.home()
+        assertEquals(one.rows.map { it.id to it.entries.map { e -> e.item.id } }, library.home().rows.map { it.id to it.entries.map { e -> e.item.id } })
+        assertEquals(one.hero.entries, library.home().hero.entries)
+        val gems = one.rows.single { it.id == "gems" }
+        assertTrue(gems.entries.size >= 4 && gems.reason.contains("never played"))
+        val sets = (1..6).map { clock += 86_400_000L; library.home().rows.single { it.id == "gems" }.entries.map { it.item.id } }
+        assertTrue(sets.toSet().size > 1, "another day, another order")
+        assertTrue(one.rows.map { it.entries.take(HomeRules.FIRST).map { e -> e.item.id }.toSet() }.filter { it.size == HomeRules.FIRST }.let { it.size == it.toSet().size }, "no two rows begin with the same four")
+        assertTrue(one.rows.flatMap { it.entries }.groupingBy { it.item.id }.eachCount().values.all { it <= 2 }, "no work in more than two rows")
     }
 
     @Test

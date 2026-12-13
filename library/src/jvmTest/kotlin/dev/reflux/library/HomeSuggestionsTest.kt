@@ -26,38 +26,42 @@ class HomeSuggestionsTest {
 
     private val library = (1..30).map { movie("Film $it") }
 
+    private fun select(inputs: HeroInputs, day: Long = 3, viewer: String = "main") = Hero.select(inputs, day, viewer)
+
     @Test
     fun theFeaturedWorkComesFirstThenOthersEachOnce() {
-        val featured = Featured.choose(emptyList(), library, day = 3, viewer = "main")!!
-        val suggestions = Featured.suggestions(featured, library, session = 42, viewer = "main")
-        assertEquals(featured, suggestions.first(), "Home opens where the featured rule says")
-        assertEquals(Featured.SUGGESTIONS, suggestions.size)
+        val continuing = library[7]
+        val suggestions = select(HeroInputs(continuing = listOf(continuing), library = library)).entries
+        assertEquals(continuing, suggestions.first(), "Home opens where the first claim says")
+        assertEquals(Hero.MAX, suggestions.size)
         assertEquals(suggestions.size, suggestions.map { it.item.id }.toSet().size, "no work twice, so none follows itself, round the end too")
     }
 
     @Test
-    fun theOrderHoldsForASessionAndChangesWithTheNext() {
-        val featured = library.first()
-        val one = Featured.suggestions(featured, library, session = 1, viewer = "main")
-        assertEquals(one, Featured.suggestions(featured, library.shuffled(), session = 1, viewer = "main"), "the library's own order decides nothing")
-        val others = (2L..6L).map { Featured.suggestions(featured, library, session = it, viewer = "main") }
-        assertTrue(others.any { it != one }, "another session, another order")
-        assertNotEquals(one, Featured.suggestions(featured, library, session = 1, viewer = "sam"), "and another profile's")
+    fun theOrderHoldsForADayAndChangesWithTheNext() {
+        val one = select(HeroInputs(library = library), day = 1).entries
+        assertEquals(one, select(HeroInputs(library = library.shuffled()), day = 1).entries, "the library's own order decides nothing")
+        assertEquals(one, select(HeroInputs(library = library), day = 1).entries, "a restart on the same day is the same")
+        val others = (2L..6L).map { select(HeroInputs(library = library), day = it).entries }
+        assertTrue(others.any { it != one }, "another day, another order")
+        assertNotEquals(one, select(HeroInputs(library = library), day = 1, viewer = "sam").entries, "and another profile's")
     }
 
     @Test
     fun onlyWorksWithArtworkAndPlayableAndUnwatchedFirst() {
         val few = listOf(movie("Lead"), movie("Bare", backdrop = false), movie("Seen", watched = true), movie("Away", away = true), movie("Fresh"))
-        val suggestions = Featured.suggestions(few.first(), few, session = 9, viewer = "main").map { it.item.title }
+        val suggestions = select(HeroInputs(continuing = few.take(1), library = few)).entries.map { it.item.title }
         assertEquals("Lead", suggestions.first())
         assertTrue("Bare" !in suggestions, "no backdrop, no hero")
-        assertEquals(setOf("Lead", "Seen", "Away", "Fresh"), suggestions.toSet(), "a small library shows what it has")
-        assertTrue(Featured.suggestions(null, few, 1, "main").isEmpty(), "nothing featured, nothing to turn through")
+        assertTrue("Away" !in suggestions, "a work that is away waits while others can be played")
+        assertEquals(setOf("Lead", "Seen", "Fresh"), suggestions.toSet(), "a small library shows what it has")
+        assertTrue(suggestions.indexOf("Fresh") < suggestions.indexOf("Seen"), "unwatched before watched")
+        assertTrue(select(HeroInputs()).picks.isEmpty(), "nothing featured, nothing to turn through")
     }
 
     @Test
     fun aLayoutKeepsEverySectionOnceAndReadsBackAsItWas() {
-        val layout = HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -8).toggled(HomeSection.QUALITY)
+        val layout = HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -HomeSection.entries.size).toggled(HomeSection.QUALITY)
         assertEquals(HomeSection.MOVIES, layout.order.first())
         assertEquals(layout, HomeLayout.decode(layout.encode()))
         assertTrue(HomeSection.QUALITY !in layout.shown)
