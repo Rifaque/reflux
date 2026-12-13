@@ -2,6 +2,7 @@ package dev.reflux.library
 
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.source.MediaSource
+import kotlinx.coroutines.CancellationException
 import kotlin.concurrent.Volatile
 
 /**
@@ -14,11 +15,39 @@ class SourceRegistry(private val factories: Map<String, (SourceRecord) -> MediaS
     @Volatile
     private var sources: Map<SourceId, MediaSource> = emptyMap()
 
-    /** Recreates adapters for [records]; records of unknown types are skipped (the library keeps their data). */
-    fun load(records: List<SourceRecord>) {
+    /**
+     * Recreates adapters for [records]; records of unknown types are skipped (the library keeps their data).
+     *
+     * One record that cannot be made (its folder's address no longer parses, its settings are damaged) is left out and the
+     * others are made, so that it does not keep the library from opening (B-196). Those left out are returned, to be shown as
+     * away ([Library.leaveAway]); what they hold stays in the library. [report] is told what kind of source and what kind of
+     * error, never an address or a name.
+     */
+    fun load(records: List<SourceRecord>, report: (String) -> Unit = {}): List<SourceId> {
         val previous = sources
-        sources = records.mapNotNull { record -> factories[record.type]?.invoke(record)?.let { record.id to it } }.toMap()
+        val unmade = mutableListOf<SourceId>()
+        sources = records.mapNotNull { record ->
+            val factory = factories[record.type] ?: return@mapNotNull null
+            var failed = false
+            val source = try {
+                factory(record)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed = true
+                report("A stored ${record.type} source could not be made (${e::class.simpleName}); it is left out and shown as not available")
+                null
+            }
+            if (source == null) {
+                if (!failed) report("A stored ${record.type} source has no usable settings; it is left out and shown as not available")
+                unmade += record.id
+                null
+            } else {
+                record.id to source
+            }
+        }.toMap()
         previous.values.filter { old -> sources.values.none { it === old } }.forEach(::close)
+        return unmade
     }
 
     /** Recreates the adapter for [record], after its configuration changed. */

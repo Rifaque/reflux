@@ -125,7 +125,7 @@ class DesktopEnvironment(
             WebDavSource.TYPE to { record -> WebDavConfig.decode(seal.open(record.id, record.config))?.let { WebDavSource(it, http, record.displayName) } },
             SmbSource.TYPE to { record -> SmbShareConfig.decode(seal.open(record.id, record.config))?.let { SmbSource(it, streams, record.displayName) } },
         ),
-    ).apply { load(library.sources()) }.also { StartTrace.mark("sources made") }
+    ).apply { library.leaveAway(load(library.sources()) { diagnostics.record(it) }) }.also { StartTrace.mark("sources made") }
 
     /** Servers and shares, added by their address: a Jellyfin or Plex server, a web share, a Windows or NAS share. */
     val connections: SourceConnections by lazy {

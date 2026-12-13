@@ -210,6 +210,14 @@ class Library(
         return availability
     }
 
+    /**
+     * Sources whose adapter could not be made at start ([SourceRegistry.load]) are away: nothing can ask them, so no check would
+     * ever say it. Their works stay in the library (B-196).
+     */
+    fun leaveAway(ids: List<SourceId>) {
+        ids.forEach { recordAvailability(it, Availability.UNAVAILABLE) }
+    }
+
     /** When each server or share first did not answer, since it last did. */
     internal val missed = MutableStateFlow(emptyMap<SourceId, Long>())
 

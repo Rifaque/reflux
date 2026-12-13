@@ -181,7 +181,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
             WebDavSource.TYPE to { record -> WebDavConfig.decode(seal.open(record.id, record.config))?.let { WebDavSource(it, webDav, record.displayName) } },
             SmbSource.TYPE to { record -> SmbShareConfig.decode(seal.open(record.id, record.config))?.let { SmbSource(it, streams, record.displayName) } },
         ),
-    ).apply { load(library.sources()) }.also { StartTrace.mark("sources made") }
+    ).apply { library.leaveAway(load(library.sources()) { report(it) }) }.also { StartTrace.mark("sources made") }
 
     /** Servers and shares, added by their address: Jellyfin, Plex, Windows and NAS shares, and web shares. */
     val connections: SourceConnections by lazy {
