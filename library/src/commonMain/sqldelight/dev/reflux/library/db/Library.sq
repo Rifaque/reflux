@@ -1171,13 +1171,13 @@ insertUserCollection:
 INSERT INTO user_collection(id, name, smart_query, created_at, profile_id) VALUES (?, ?, ?, ?, ?);
 
 renameUserCollection:
-UPDATE user_collection SET name = ? WHERE id = ?;
+UPDATE user_collection SET name = :name WHERE id = :id AND profile_id = :profile;
 
 deleteUserCollection:
-DELETE FROM user_collection WHERE id = ?;
+DELETE FROM user_collection WHERE id = :id AND profile_id = :profile;
 
 deleteUserCollectionItems:
-DELETE FROM user_collection_item WHERE collection_id = ?;
+DELETE FROM user_collection_item WHERE collection_id = :id AND profile_id = :profile;
 
 userCollections:
 SELECT * FROM user_collection WHERE profile_id = ? ORDER BY created_at, id;
@@ -1189,17 +1189,27 @@ deleteCollectionsOfProfile:
 DELETE FROM user_collection WHERE profile_id = ?;
 
 userCollectionById:
-SELECT * FROM user_collection WHERE id = ?;
+SELECT * FROM user_collection WHERE id = :id AND profile_id = :profile;
+
+setUserCollectionSmartQuery:
+UPDATE user_collection SET smart_query = :query WHERE id = :id AND profile_id = :profile AND smart_query IS NOT NULL;
 
 addToUserCollection:
 INSERT OR IGNORE INTO user_collection_item(collection_id, item_id, added_at, profile_id)
-SELECT id, :itemId, :addedAt, profile_id FROM user_collection WHERE id = :collectionId;
+SELECT id, :itemId, :addedAt, profile_id FROM user_collection WHERE id = :collectionId AND profile_id = :profile AND smart_query IS NULL;
 
 removeFromUserCollection:
-DELETE FROM user_collection_item WHERE collection_id = ? AND item_id = ?;
+DELETE FROM user_collection_item WHERE collection_id = :id AND item_id = :itemId AND profile_id = :profile;
 
 userCollectionItemIds:
-SELECT item_id FROM user_collection_item WHERE collection_id = ? ORDER BY added_at, item_id;
+SELECT item_id FROM user_collection_item WHERE collection_id = :id AND profile_id = :profile ORDER BY added_at, item_id;
+
+-- A manual collection's order is the order its works were added in: arranging it writes these again.
+userCollectionItems:
+SELECT item_id, added_at FROM user_collection_item WHERE collection_id = :id AND profile_id = :profile ORDER BY added_at, item_id;
+
+setUserCollectionItemAddedAt:
+UPDATE user_collection_item SET added_at = :addedAt WHERE collection_id = :id AND item_id = :itemId AND profile_id = :profile;
 
 -- Diagnostics ---------------------------------------------------------------------------------------
 

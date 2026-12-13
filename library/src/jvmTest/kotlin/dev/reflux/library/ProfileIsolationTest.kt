@@ -390,13 +390,6 @@ class ProfileIsolationTest {
             "movePinsWithTheirVersions", // a pin follows its version to the work it now belongs to, in every profile
             "watchStatesOfItemEverywhere", // two works became one: each profile's state is merged on its own
             "preferencesOfItemEverywhere", // the same, for pins
-            "renameUserCollection", // by the collection's own ID, which only its profile's list hands out
-            "deleteUserCollection", // the same
-            "deleteUserCollectionItems", // the same
-            "userCollectionById", // the same
-            "removeFromUserCollection", // the same
-            "userCollectionItemIds", // the same
-            "addToUserCollection", // takes the profile from the collection itself
             "deleteKeepersOfDownload", // a copy that goes takes every profile's keeping of it
             "deleteHiddenOfSource", // a source that goes is hidden from nobody
         )
