@@ -1,4 +1,4 @@
-# Decisions of the 1.0 completion programme
+# Decisions of the Beta 4 Completion Programme
 
 What has been decided, what the research recommends, and what waits for the developer. The project's decision log is [DECISIONS.md](../../../decisions/DECISIONS.md); the scope decision is recorded there and this document holds its detail. **A recommendation is never a decision**: a row under [Pending decisions](#pending-decisions) becomes one only when the developer takes it and the log says so.
 
@@ -19,6 +19,21 @@ Taken by the developer, 2026-12-13.
 | D-09 | The seventeen criteria of 1.0 are kept and reconciled with the larger scope | QA-04, [RELEASE-GATES.md](../stage-3/RELEASE-GATES.md) | [V1.0.md](../../releases/V1.0.md#criteria) |
 | D-10 | The Galaxy Watch is not a target | Nothing to plan | — |
 
+Taken by the developer later on 2026-12-13, with the programme's new identity:
+
+| ID | Decision | What it changes | Evidence |
+| --- | --- | --- | --- |
+| D-43 | The programme is the **Beta 4 Completion Programme**. Its three stages belong to Beta 4 | Names and headings. Stage 1's work is continued, not started again | [README.md](../README.md) |
+| D-44 | The next version is `0.9.0-beta.4`. The first stable version stays `1.0.0` | Answers D-20. The source still declares `1.0.0-rc.1`; it changes on the developer's order (UPD-12) | [VERSIONING.md](../../../release/VERSIONING.md) |
+| D-45 | `rc-1` is kept unchanged as history. `beta-4` is the active branch with all of its commits; features are made on branches from it. The fix-only freeze of RC 1 does not govern Beta 4 | Answers D-21 | [RC1-BASELINE.md](RC1-BASELINE.md#the-branches) |
+| D-46 | `1.0.0-rc.1` is a later programme of its own with its own freeze, qualification and gates. January is possible, without a commitment | Nothing here is a release candidate's plan | [RELEASE-GATES.md](../stage-3/RELEASE-GATES.md#after-beta-4) |
+| D-47 | RC 1's Parts 1 to 8.10 are Beta 4's baseline. Their names, dates and results stay as written | They are history, not results of Beta 4 | [RC1-BASELINE.md](RC1-BASELINE.md) |
+| D-48 | The requirement groups A to L are approved: Android's start, pins of single libraries, the smart features, Home, search, the phone, details pages, movement, backgrounds, filters by device, the two Android devices | 32 new records; 12 earlier ones extended | [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md#requirement-groups-a-to-l) |
+| D-49 | There is no page for cast or for a person. Other applications are studied for what they do well; their design is not copied | DETAIL-03; the form of the research | [COMPETITIVE-UX-RESEARCH.md](COMPETITIVE-UX-RESEARCH.md) |
+| D-50 | The Nothing Phone (2a) and the Xiaomi Pad 7 are used during Stage 2 | QA-05, PERF-04 | [PLATFORM-QUALIFICATION.md](../stage-3/PLATFORM-QUALIFICATION.md#the-physical-android-matrix) |
+
+D-20 and D-21 were questions until then and are no longer pending.
+
 Unchanged: local first with no Reflux account or backend; the versioning policy; GPL-3.0-or-later; statistics off; haptics and rumble off by default; Vega OS, controller remapping (F-005), themes, a television mini-player, a transcoder of Reflux's own, Snap, AppImage and recommendations by AI stay outside 1.0.
 
 ## Pending decisions
@@ -28,8 +43,6 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | ID | Question | Recommendation and reason | Needed by |
 | --- | --- | --- | --- |
 | D-11 | How much blue may the neutral colours carry, and what is the new bound of the saturation test? | A trace: about 1 to 2 % chroma, chosen from renders beside today's. The requirement asks for tinted neutrals; today's test forbids any hue | 2 |
-| D-20 | Which version do the next builds carry? `1.0.0-rc.1` is declared on `rc-1` and was never published, and a candidate means that the features are complete | Continue the beta line (`0.9.0-beta.4` onward) and cut the first candidate after Stage 2. The versioning policy already says this. Nothing has been changed | 0 |
-| D-21 | The fix-only freeze of RC 1 forbids features. When and where does it end? | It holds on `rc-1` until Stage 2 is opened; Stage 2 starts on a branch of its own from there. Part 9 of RC 1 stays as written, not started | 0 |
 | D-22 | Pinned entries: where on a phone, how many, and how are films and shows ordered together? | On phones a row at the top of Movies and Shows and a list in Profile; six pins, the rest in Sources; mixed pages interleave by title with a Films and Shows choice | 1 |
 | D-23 | What does "date added" mean? | The earliest file time for files, the server's date for servers; for shows the newest episode. The time of Reflux's scan says nothing after the first scan | 1 |
 | D-24 | Do smart collections keep text or a stored view? | A stored view, still reading the old text form | 3 |
@@ -51,6 +64,10 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | D-40 | Motion: does the press scale apply to cards and on televisions; does a wrong PIN shake on televisions; do the pages' 0.96 and the first arrival's 1.04 change; how large is text in buttons? | Buttons yes, cards and televisions keep the dim; a smaller shake on televisions; pages move to 0.97 and the arrival stays; raise button text step by step towards half the height where the label fits | 2 |
 | D-41 | G-WIN: sign, use the Microsoft Store, or stay unsigned? | Open since RC 1. Decide before phase 8, because it decides how an update looks on Windows | 8 |
 | D-42 | The website's eleven questions (accent, navigation, About, topic pages, place of the exploded view, light theme, films, cropped stills, clips, licence page, `/testing`) | As the plan's [section 13](WEBSITE-REDESIGN-PLAN.md#13-pending-decisions-for-the-developer) recommends | 9 |
+| D-51 | Does the pale light behind Downloads, Settings, Profiles, Sources and About go? | Yes; it stays on the first-run and empty pages it was made for. Lists read better on an even ground, and one full-screen drawing is saved. Shown as renders beside each other first | 2 |
+| D-52 | Discovery beyond the library: is it built, and from which catalogue? | Build the four states and the section, off by default. Read Trakt's terms first; TMDB only if its non-commercial condition fits. If neither does, it leaves Beta 4 | 7 |
+| D-53 | Does Android's status bar stay visible while browsing? | Yes, drawn over the page; hidden only in the full player. A person in a media library still wants the clock and the battery, and hiding it costs a swipe each time | 2 |
+| D-54 | What do automatic downloads do without a choice by the viewer: how many episodes, what limit, what about finished copies? | Off; three episodes when turned on for a show; a limit of a tenth of the free space; finished copies are kept | 4 |
 
 ### Where the research's own questions went
 
@@ -62,6 +79,9 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | [UPDATE-ARCHITECTURE-RESEARCH.md](UPDATE-ARCHITECTURE-RESEARCH.md) | U1 to U4, U7, U8; U5; U6 | D-37; D-41; winget is not in 1.0's scope |
 | [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md), section 10 | Items 4, 7, 8, 9; the failure mark; the heart on cards | D-40; D-25; answered by the requirement for consistent feedback in grids (UX-03) |
 | [WEBSITE-REDESIGN-PLAN.md](WEBSITE-REDESIGN-PLAN.md), section 13 | D1 to D11 | D-42 |
+| [DETAILS-PHONE-AND-MOTION-RESEARCH.md](DETAILS-PHONE-AND-MOTION-RESEARCH.md), section 8 | The background's light | D-51 |
+| [HOME-AND-SEARCH-RESEARCH.md](HOME-AND-SEARCH-RESEARCH.md) | Outside catalogues; status bar | D-52; D-53 |
+| [SMART-FEATURES-AUDIT.md](SMART-FEATURES-AUDIT.md) | Defaults of automatic downloads | D-54 |
 
 ## Technical recommendations
 
@@ -80,6 +100,12 @@ The approach Stage 2 starts from. Each can be replaced by a better one that meet
 | T-09 | `IconSwap` instead of free shape morphing; all timings in `Motion` | The shapes library morphs polygons only | One animation for each icon |
 | T-10 | The exploded view from layers rendered by the application's own components, moved by scroll-driven CSS | Real components under the strict content policy | Compose for the web (weight, and it needs a looser policy); video |
 | T-11 | Measure before optimising start and resize | The recorded 5 s and the reported 7 to 10 s do not agree | A splash screen first |
+| T-12 | Keep the last model of each main page for the open profile and read behind it, inside the present `libraryState` | Removes the blank return to Home, Films, Shows and source pages with one change | A second cache beside the library; keeping every page alive |
+| T-13 | Ask sources side by side with a limit for each, write one at a time; probing and metadata apart | One slow server no longer holds up the others | Shorter time limits alone |
+| T-14 | The source's date of addition in a column of its own, in the migration of LIB-01 | Corrects Recently Added also for existing libraries, with one migration | Using the version's time of change, which a later edit moves |
+| T-15 | Suggestions in Search from one read that is kept until the library changes | Eight searches of the whole library become one | A faster search alone |
+| T-16 | Extend the present page movement and the poster's travel | It already knows beside, deeper and back | A general shared-element framework, left out before for its cost on televisions |
+| T-17 | Next episodes by a rule on top of the present planner | Version choice, space and resuming exist and are tested | A guess from taste |
 
 ## Rejected alternatives
 

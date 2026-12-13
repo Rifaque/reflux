@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+The 397 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
@@ -50,6 +50,11 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-1 | A film whose genre only Jellyfin supplies is found by genre in search | All |
 | AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-2 | A fully watched show carries the watched mark on its card and a started one its progress | All |
 | AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-3 | Two scans a day apart give different dates added; a server's item keeps the server's date | All |
+| AC-[LIB-11](FEATURE-INVENTORY.md#lib-11-truthful-library-facts)-4 | An existing Beta 3 library with a Jellyfin source has the right order after the update without reading the server again | All |
+| AC-[LIB-12](FEATURE-INVENTORY.md#lib-12-films-and-shows-in-untidy-folders)-1 | The labelled collection is in the tests, and every change of a rule shows its result before and after | All |
+| AC-[LIB-12](FEATURE-INVENTORY.md#lib-12-films-and-shows-in-untidy-folders)-2 | The number of skipped files on a source's page equals the last scan's count and is absent when it is zero | All |
+| AC-[LIB-12](FEATURE-INVENTORY.md#lib-12-films-and-shows-in-untidy-folders)-3 | A file that cannot be classified is still listed, playable, and offered to Identify | All |
+| AC-[LIB-12](FEATURE-INVENTORY.md#lib-12-films-and-shows-in-untidy-folders)-4 | A Jellyfin home-video library opens as a mixed page | All |
 
 ## SRC: sources
 
@@ -58,6 +63,9 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-1 | Pin, reorder and unpin by touch, pointer, keyboard, controller and remote | All; placement differs on phones |
 | AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-2 | Pins survive a restart, are absent for another profile, and go when their source is removed | All; placement differs on phones |
 | AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-3 | The shortest supported television and phone layouts show every pin or scroll to it | All; placement differs on phones |
+| AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-4 | From the list of a source's libraries one action pins a library, and the sidebar shows it at once | All; placement differs on phones |
+| AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-5 | A Jellyfin server's Movies, Shows and Anime libraries are three pins, each opening only its own works | All; placement differs on phones |
+| AC-[SRC-01](FEATURE-INVENTORY.md#src-01-pin-sources-and-libraries-to-the-sidebar)-6 | A pin of a kind this version does not know is ignored and kept | All; placement differs on phones |
 | AC-[SRC-02](FEATURE-INVENTORY.md#src-02-pinned-page-for-films-only)-1 | The page offers the same sort and filter as Movies over its own films only | All |
 | AC-[SRC-02](FEATURE-INVENTORY.md#src-02-pinned-page-for-films-only)-2 | A search in the page returns nothing from outside it | All |
 | AC-[SRC-02](FEATURE-INVENTORY.md#src-02-pinned-page-for-films-only)-3 | Each of the six states renders its own text and action | All |
@@ -66,6 +74,7 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-1 | A film and a show with the same title can be told apart by sight and by screen reader | All |
 | AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-2 | Choosing Films leaves no show and offers the film sorts | All |
 | AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-3 | No work appears twice | All |
+| AC-[SRC-04](FEATURE-INVENTORY.md#src-04-pinned-page-with-films-and-shows)-4 | A library declared as films that holds one show offers that show | All |
 | AC-[SRC-05](FEATURE-INVENTORY.md#src-05-emby)-1 | Emby's terms and the endpoints used are confirmed and recorded before code is written | All |
 | AC-[SRC-05](FEATURE-INVENTORY.md#src-05-emby)-2 | The adapter passes the source contract's tests and a live check against a real server, recorded with its environment | All |
 | AC-[SRC-05](FEATURE-INVENTORY.md#src-05-emby)-3 | Two profiles with two accounts on one server never see each other's state | All |
@@ -80,6 +89,12 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[SRC-09](FEATURE-INVENTORY.md#src-09-casting-reassessment)-1 | The developer's decision is recorded with the evidence | Android, if built |
 | AC-[SRC-10](FEATURE-INVENTORY.md#src-10-access-to-the-local-network-on-android-17)-1 | At target 37 on an Android 17 emulator, adding a server asks, works when granted and explains itself when denied | Android; Fire OS when it adopts it (not established) |
 | AC-[SRC-10](FEATURE-INVENTORY.md#src-10-access-to-the-local-network-on-android-17)-2 | A Beta 3 installation with servers is asked once after the upgrade and loses no connection | Android; Fire OS when it adopts it (not established) |
+| AC-[SRC-11](FEATURE-INVENTORY.md#src-11-folders-as-pages-and-pins)-1 | The folder "A/B" shows what is in "A/B" and below, and nothing from "A/Bc" | All |
+| AC-[SRC-11](FEATURE-INVENTORY.md#src-11-folders-as-pages-and-pins)-2 | A pinned folder survives a restart; when the folder is gone its page says so and offers Unpin | All |
+| AC-[SRC-11](FEATURE-INVENTORY.md#src-11-folders-as-pages-and-pins)-3 | A folder of season directories opens as shows, a folder of films as films, a mixed one as both | All |
+| AC-[SRC-12](FEATURE-INVENTORY.md#src-12-source-library-folder-and-collection-told-apart)-1 | Two pinned libraries called "Movies" from two servers can be told apart by sight and by screen reader | All |
+| AC-[SRC-12](FEATURE-INVENTORY.md#src-12-source-library-folder-and-collection-told-apart)-2 | A library that its server no longer has says so and never shows the whole source in its place | All |
+| AC-[SRC-12](FEATURE-INVENTORY.md#src-12-source-library-folder-and-collection-told-apart)-3 | The help page and the interface use the four words in the same sense | All |
 
 ## HOME: Home and discovery
 
@@ -88,13 +103,78 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-1 | The same library, viewer and day give the same rows; the next day may differ | All |
 | AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-2 | No two rows begin with the same four works | All |
 | AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-3 | A library without genres shows none of the genre rows and no gap | All |
+| AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-4 | Leaving Home and returning, and restarting on the same day, never reorder a row without a change in the library | All |
+| AC-[HOME-01](FEATURE-INVENTORY.md#home-01-discovery-rows)-5 | A work stands in at most two rows of one Home | All |
 | AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-1 | A fresh library shows no Recently Added; a file added the next day brings it back with that file first | All |
 | AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-2 | A work without artwork or year is shown without breaking the row | All |
+| AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-3 | Works added to a Jellyfin library in a known order appear in that order after the server is added to Reflux | All |
+| AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-4 | A work without a usable date never stands before one that has one | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-1 | A collection can be added to Home, moved first and removed | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-2 | A layout saved by an earlier version keeps its order when new rows appear | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-3 | A viewer who changes nothing sees the default Home | All |
 | AC-[HOME-04](FEATURE-INVENTORY.md#home-04-a-home-layout-for-each-profile)-1 | Two profiles with different layouts switch back and forth without either changing | All |
 | AC-[HOME-05](FEATURE-INVENTORY.md#home-05-rows-that-explain-themselves)-1 | Every row of every kind has a reason in words that a test can check against its rule | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-1 | Two starts on the same day show the same suggestions in the same order for a profile | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-2 | A swipe, a key and a remote press each change the suggestion and restart the wait | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-3 | On each form factor the first row below the hero is partly visible without scrolling | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-4 | With reduced motion nothing advances by itself and the change is a cut or a plain fade | All |
+| AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-1 | The first frame after returning to Home shows its content, with neither logo nor blank page | All |
+| AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-2 | Place and focused work are those that were left | All |
+| AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-3 | A new Continue Watching work appears in its place, and the other rows do not redraw their pictures | All |
+| AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-4 | A removed work leaves and no work is there twice after a hundred random changes | All |
+| AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-5 | A thousand commits of a scan cause at most one read at a time, and the last state is shown | All |
+| AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-6 | After a change of profile no frame shows anything of the former one | All |
+| AC-[HOME-08](FEATURE-INVENTORY.md#home-08-home-for-each-form-factor)-1 | A reviewed render exists for phone, tablet (both directions), desktop at three widths, and television | All |
+| AC-[HOME-08](FEATURE-INVENTORY.md#home-08-home-for-each-form-factor)-2 | On a television one press down moves one row and focus is never outside the safe area | All |
+
+## SEARCH: search
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[SEARCH-01](FEATURE-INVENTORY.md#search-01-search-ready-at-once)-1 | The cause is named with a measurement on the phone, or recorded as not reproduced with the conditions tried | All; first measured on the phone |
+| AC-[SEARCH-01](FEATURE-INVENTORY.md#search-01-search-ready-at-once)-2 | Opening Search shows recent searches and known suggestions without waiting for a source, also during a scan | All; first measured on the phone |
+| AC-[SEARCH-01](FEATURE-INVENTORY.md#search-01-search-ready-at-once)-3 | Every suggestion's count equals the result of choosing it | All; first measured on the phone |
+| AC-[SEARCH-01](FEATURE-INVENTORY.md#search-01-search-ready-at-once)-4 | One complete scan renews the idle page no more often than the fixed interval | All; first measured on the phone |
+| AC-[SEARCH-02](FEATURE-INVENTORY.md#search-02-suggestions-worth-choosing)-1 | No suggestion leads to an empty result | All |
+| AC-[SEARCH-02](FEATURE-INVENTORY.md#search-02-suggestions-worth-choosing)-2 | The phone shows recent searches, suggestions and the first genres on one screen without sideways overflow | All |
+| AC-[SEARCH-02](FEATURE-INVENTORY.md#search-02-suggestions-worth-choosing)-3 | A new profile with no viewing sees genres and no invented personal suggestion | All |
+| AC-[SEARCH-02](FEATURE-INVENTORY.md#search-02-suggestions-worth-choosing)-4 | The same day gives the same suggestions | All |
+| AC-[SEARCH-03](FEATURE-INVENTORY.md#search-03-the-search-field-stays-in-reach)-1 | After scrolling past forty results the field is visible and takes text | Phone, tablet, desktop |
+| AC-[SEARCH-03](FEATURE-INVENTORY.md#search-03-the-search-field-stays-in-reach)-2 | The first result is never hidden behind the field or the keyboard | Phone, tablet, desktop |
+| AC-[SEARCH-03](FEATURE-INVENTORY.md#search-03-the-search-field-stays-in-reach)-3 | Down from the field reaches the first result by keyboard and controller | Phone, tablet, desktop |
+| AC-[SEARCH-04](FEATURE-INVENTORY.md#search-04-search-that-forgives)-1 | A fixed list of at least fifty queries has its expected first results, and the list runs in CI | All |
+| AC-[SEARCH-04](FEATURE-INVENTORY.md#search-04-search-that-forgives)-2 | A title with one wrong letter is found, and never above an exact match | All |
+| AC-[SEARCH-04](FEATURE-INVENTORY.md#search-04-search-that-forgives)-3 | A show is found by its English and its original title once its metadata is there | All |
+| AC-[SEARCH-04](FEATURE-INVENTORY.md#search-04-search-that-forgives)-4 | A work on three sources is one result | All |
+| AC-[SEARCH-05](FEATURE-INVENTORY.md#search-05-beyond-ones-own-library)-1 | With the choice off, a test sees no request from typing or opening Search | All |
+| AC-[SEARCH-05](FEATURE-INVENTORY.md#search-05-beyond-ones-own-library)-2 | No work outside the library offers Play, Download or Continue | All |
+| AC-[SEARCH-05](FEATURE-INVENTORY.md#search-05-beyond-ones-own-library)-3 | Losing the network leaves the library's results untouched and says that outside results are missing | All |
+| AC-[SEARCH-05](FEATURE-INVENTORY.md#search-05-beyond-ones-own-library)-4 | The provider's terms are read and recorded before any code | All |
+| AC-[SEARCH-06](FEATURE-INVENTORY.md#search-06-search-on-a-phone)-1 | With the keyboard open on a 360 dp wide phone at least three results are visible, with the mini-player open as well | Phone |
+| AC-[SEARCH-06](FEATURE-INVENTORY.md#search-06-search-on-a-phone)-2 | Back takes the three steps in order | Phone |
+| AC-[SEARCH-06](FEATURE-INVENTORY.md#search-06-search-on-a-phone)-3 | B-169 does not happen on the physical phone | Phone |
+
+## DETAIL: details pages
+
+| ID | Criterion | Where |
+| --- | --- | --- |
+| AC-[DETAIL-01](FEATURE-INVENTORY.md#detail-01-details-page-order-and-actions)-1 | On every form factor the main action is visible without scrolling and has focus on arrival | All |
+| AC-[DETAIL-01](FEATURE-INVENTORY.md#detail-01-details-page-order-and-actions)-2 | A work that cannot be played says why where Play would be | All |
+| AC-[DETAIL-01](FEATURE-INVENTORY.md#detail-01-details-page-order-and-actions)-3 | Marking a show as watched names the number of episodes, and undo restores each one's former state | All |
+| AC-[DETAIL-01](FEATURE-INVENTORY.md#detail-01-details-page-order-and-actions)-4 | Back returns to the same card in the same place | All |
+| AC-[DETAIL-02](FEATURE-INVENTORY.md#detail-02-more-like-this)-1 | The same work and library give the same row in the same order | All |
+| AC-[DETAIL-02](FEATURE-INVENTORY.md#detail-02-more-like-this)-2 | Every card's reason is true for the fixture | All |
+| AC-[DETAIL-02](FEATURE-INVENTORY.md#detail-02-more-like-this)-3 | Nothing in the row lacks a playable version | All |
+| AC-[DETAIL-03](FEATURE-INVENTORY.md#detail-03-faces-that-fit)-1 | A picture of two to three is shown uncut; a square and a wide one keep the middle of the upper half | All |
+| AC-[DETAIL-03](FEATURE-INVENTORY.md#detail-03-faces-that-fit)-2 | A missing or broken picture shows initials, never an empty frame | All |
+| AC-[DETAIL-04](FEATURE-INVENTORY.md#detail-04-episodes-on-a-phone)-1 | At 360 dp the text has at least 160 dp, and no word is cut at normal size | Phone |
+| AC-[DETAIL-04](FEATURE-INVENTORY.md#detail-04-episodes-on-a-phone)-2 | At 200 % text the row grows and nothing overlaps | Phone |
+| AC-[DETAIL-04](FEATURE-INVENTORY.md#detail-04-episodes-on-a-phone)-3 | Download state can be read and changed without leaving the list | Phone |
+| AC-[DETAIL-04](FEATURE-INVENTORY.md#detail-04-episodes-on-a-phone)-4 | An open description stays open after a rotation | Phone |
+| AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-1 | From any season any other can be reached in at most two actions on a phone, also with twenty seasons | All |
+| AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-2 | Going to another season and back returns to the same episode | All |
+| AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-3 | On a television the chosen season is always fully visible, and down leads to its first unseen episode | All |
+| AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-4 | A link to a season that no longer exists opens the show at its usual place | All |
 
 ## PLAY: playback
 
@@ -197,11 +277,29 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[DOWN-03](FEATURE-INVENTORY.md#down-03-downloads-page-grid-first)-1 | A remote reaches every control of the page; focus never jumps to the top when a copy completes | All |
 | AC-[DOWN-03](FEATURE-INVENTORY.md#down-03-downloads-page-grid-first)-2 | With nothing downloaded the page says how to start and leads there | All |
 | AC-[DOWN-04](FEATURE-INVENTORY.md#down-04-queue-pause-resume-cancel-retry-order)-1 | Each action works on one copy and on all, by every input, and survives a restart | All |
+| AC-[DOWN-04](FEATURE-INVENTORY.md#down-04-queue-pause-resume-cancel-retry-order)-2 | A copy asked for by hand starts before waiting automatic ones, and a restart does not change the order | All |
 | AC-[DOWN-05](FEATURE-INVENTORY.md#down-05-failed-completed-storage-and-destination)-1 | A copy made on another drive plays; unplugging the drive marks it away and plugging it back restores it | All; the folder choice on Windows and Linux |
 | AC-[DOWN-05](FEATURE-INVENTORY.md#down-05-failed-completed-storage-and-destination)-2 | An interrupted move loses no copy | All; the folder choice on Windows and Linux |
 | AC-[DOWN-06](FEATURE-INVENTORY.md#down-06-several-versions-and-duplicates)-1 | Two kept versions show one card; removing one leaves the other playable | All |
 | AC-[DOWN-06](FEATURE-INVENTORY.md#down-06-several-versions-and-duplicates)-2 | Downloading a kept version again starts nothing and says why | All |
+| AC-[DOWN-06](FEATURE-INVENTORY.md#down-06-several-versions-and-duplicates)-3 | With one version kept and another pinned, asking for the download offers the pinned one | All |
 | AC-[DOWN-07](FEATURE-INVENTORY.md#down-07-shows-by-season)-1 | Three seasons kept show one card, and removing a season frees the stated size | All |
+| AC-[DOWN-08](FEATURE-INVENTORY.md#down-08-keep-the-next-episodes-ready)-1 | With three chosen and episode 2 finished, episodes 3 to 5 are there and 6 is not | All; in the background where DOWN-01 allows it, otherwise while Reflux runs |
+| AC-[DOWN-08](FEATURE-INVENTORY.md#down-08-keep-the-next-episodes-ready)-2 | A show that was never switched on downloads nothing | All; in the background where DOWN-01 allows it, otherwise while Reflux runs |
+| AC-[DOWN-08](FEATURE-INVENTORY.md#down-08-keep-the-next-episodes-ready)-3 | When the limit or the free space ends the rule, the page says which one | All; in the background where DOWN-01 allows it, otherwise while Reflux runs |
+| AC-[DOWN-08](FEATURE-INVENTORY.md#down-08-keep-the-next-episodes-ready)-4 | An episode already on the device, in any version that plays, is not downloaded again | All; in the background where DOWN-01 allows it, otherwise while Reflux runs |
+| AC-[DOWN-09](FEATURE-INVENTORY.md#down-09-what-happens-to-finished-copies)-1 | With the default nothing is ever removed | All |
+| AC-[DOWN-09](FEATURE-INVENTORY.md#down-09-what-happens-to-finished-copies)-2 | A thousand random watch states lead to no removal of an unfinished copy | All |
+| AC-[DOWN-09](FEATURE-INVENTORY.md#down-09-what-happens-to-finished-copies)-3 | A copy that another profile has not finished stays | All |
+| AC-[DOWN-10](FEATURE-INVENTORY.md#down-10-rules-for-network-battery-and-space)-1 | On a metered network an automatic download waits and says so, and starts when Wi-Fi returns | Android for network and battery; the limit everywhere |
+| AC-[DOWN-10](FEATURE-INVENTORY.md#down-10-rules-for-network-battery-and-space)-2 | Automatic downloads stop at the limit; one made by hand may pass it after a warning | Android for network and battery; the limit everywhere |
+| AC-[DOWN-10](FEATURE-INVENTORY.md#down-10-rules-for-network-battery-and-space)-3 | A permanent error is never tried again, a temporary one at most the stated number of times | Android for network and battery; the limit everywhere |
+| AC-[DOWN-11](FEATURE-INVENTORY.md#down-11-is-the-copy-still-the-right-one)-1 | A changed origin marks the copy, an unchanged one never does | All |
+| AC-[DOWN-11](FEATURE-INVENTORY.md#down-11-is-the-copy-still-the-right-one)-2 | A larger file that plays no better on this device does not mark it | All |
+| AC-[DOWN-11](FEATURE-INVENTORY.md#down-11-is-the-copy-still-the-right-one)-3 | Breaking off the new download leaves the old copy playable | All |
+| AC-[DOWN-12](FEATURE-INVENTORY.md#down-12-offline-that-explains-itself)-1 | A cold start without a network shows Home from the library and plays a kept film, recorded for each platform with its kind of environment | All |
+| AC-[DOWN-12](FEATURE-INVENTORY.md#down-12-offline-that-explains-itself)-2 | "On this device" lists exactly the works with a finished copy | All |
+| AC-[DOWN-12](FEATURE-INVENTORY.md#down-12-offline-that-explains-itself)-3 | Progress made offline arrives at the server once and does not overwrite a newer one | All |
 
 ## PROF: profiles and household
 
@@ -266,10 +364,14 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-1 | Ending the process at any moment of a migration leaves a library that opens | All |
 | AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-2 | Restoring the backup with the former version opens with everything in it | All |
 | AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-3 | With too little space the migration does not start and says what is needed | All |
+| AC-[UPD-09](FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes)-4 | A damaged copy stops the migration before it changes anything | All |
 | AC-[UPD-10](FEATURE-INVENTORY.md#upd-10-what-changed)-1 | After an upgrade the line appears once; a new installation never shows it | All |
 | AC-[UPD-10](FEATURE-INVENTORY.md#upd-10-what-changed)-2 | The text equals the changelog's section for that version | All |
 | AC-[UPD-11](FEATURE-INVENTORY.md#upd-11-security-critical-updates)-1 | A flagged test release shows the standing notice and never interrupts playback | Windows, Linux |
 | AC-[UPD-11](FEATURE-INVENTORY.md#upd-11-security-critical-updates)-2 | A skipped version comes back after seven days only if it is a security fix | Windows, Linux |
+| AC-[UPD-12](FEATURE-INVENTORY.md#upd-12-a-release-line-for-beta-4)-1 | A candidate run on `beta-4` is signed and verified, and publishes nothing | All |
+| AC-[UPD-12](FEATURE-INVENTORY.md#upd-12-a-release-line-for-beta-4)-2 | Beta 4's number is above Beta 3's on every platform, and an update from Beta 3 installs | All |
+| AC-[UPD-12](FEATURE-INVENTORY.md#upd-12-a-release-line-for-beta-4)-3 | A release candidate's version is refused on `beta-4` | All |
 
 ## PERF: performance
 
@@ -281,6 +383,14 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[PERF-02](FEATURE-INVENTORY.md#perf-02-improve-the-start)-2 | Warm start is no slower than before | Windows first |
 | AC-[PERF-03](FEATURE-INVENTORY.md#perf-03-smooth-window-resizing)-1 | The scripted resize is recorded before and after, with frame times | Windows, Linux |
 | AC-[PERF-03](FEATURE-INVENTORY.md#perf-03-smooth-window-resizing)-2 | No change of layout class loses focus or scroll position | Windows, Linux |
+| AC-[PERF-04](FEATURE-INVENTORY.md#perf-04-measure-androids-start-and-home)-1 | Median and 90th percentile of every step are in VERIFICATION.md for both devices, with conditions | Phone, tablet; the Fire TV Stick once |
+| AC-[PERF-04](FEATURE-INVENTORY.md#perf-04-measure-androids-start-and-home)-2 | Each of the developer's three reports is reproduced, or recorded as not reproduced with what was tried | Phone, tablet; the Fire TV Stick once |
+| AC-[PERF-04](FEATURE-INVENTORY.md#perf-04-measure-androids-start-and-home)-3 | The application reports when Home has its content, so the number can be read again in every later build | Phone, tablet; the Fire TV Stick once |
+| AC-[PERF-05](FEATURE-INVENTORY.md#perf-05-a-start-that-shows-the-library-first)-1 | With every server switched off, Home shows the stored library without a disconnected page in front of it | All; the main-thread part on Android |
+| AC-[PERF-05](FEATURE-INVENTORY.md#perf-05-a-start-that-shows-the-library-first)-2 | A source that never answers delays no other source and no page, and its attempt ends at the stated limit | All; the main-thread part on Android |
+| AC-[PERF-05](FEATURE-INVENTORY.md#perf-05-a-start-that-shows-the-library-first)-3 | No stored work is marked as away before its source has failed twice or refused | All; the main-thread part on Android |
+| AC-[PERF-05](FEATURE-INVENTORY.md#perf-05-a-start-that-shows-the-library-first)-4 | No database or key access runs on the main thread during the start, shown by a strict-mode run | All; the main-thread part on Android |
+| AC-[PERF-05](FEATURE-INVENTORY.md#perf-05-a-start-that-shows-the-library-first)-5 | A refresh that reaches no source says so once and changes nothing on the page | All; the main-thread part on Android |
 
 ## WIN: Windows
 
@@ -336,6 +446,26 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[UX-21](FEATURE-INVENTORY.md#ux-21-focus-and-assistive-technology-during-movement)-1 | For each movement of the specification a test reads focus and name in its first frame | All |
 | AC-[UX-21](FEATURE-INVENTORY.md#ux-21-focus-and-assistive-technology-during-movement)-2 | A TalkBack walk and a Narrator walk of the main tasks are recorded | All |
 | AC-[UX-22](FEATURE-INVENTORY.md#ux-22-principles-as-a-check-not-a-poster)-1 | Every new or changed page has its sheet and renders beside its results | All |
+| AC-[UX-23](FEATURE-INVENTORY.md#ux-23-one-language-for-loading)-1 | For every one of the seven states a test finds at most one moving sign on the screen | All |
+| AC-[UX-23](FEATURE-INVENTORY.md#ux-23-one-language-for-loading)-2 | A pull shows one sign and ends with its result | All |
+| AC-[UX-23](FEATURE-INVENTORY.md#ux-23-one-language-for-loading)-3 | "Scanning" is said only while files are read | All |
+| AC-[UX-23](FEATURE-INVENTORY.md#ux-23-one-language-for-loading)-4 | A failure names the source and the time of the last good refresh, and offers Try again, which shows its own result | All |
+| AC-[UX-23](FEATURE-INVENTORY.md#ux-23-one-language-for-loading)-5 | With reduced motion each state is understood from its words | All |
+| AC-[UX-24](FEATURE-INVENTORY.md#ux-24-movement-between-pages)-1 | Each relation between pages has one movement from the table, and a test fails on another | All; plainer on televisions |
+| AC-[UX-24](FEATURE-INVENTORY.md#ux-24-movement-between-pages)-2 | A key pressed during a transition acts on the new page | All; plainer on televisions |
+| AC-[UX-24](FEATURE-INVENTORY.md#ux-24-movement-between-pages)-3 | No page is ready later than before by the recorded measurement | All; plainer on televisions |
+| AC-[UX-24](FEATURE-INVENTORY.md#ux-24-movement-between-pages)-4 | With reduced motion nothing travels or scales | All; plainer on televisions |
+| AC-[UX-25](FEATURE-INVENTORY.md#ux-25-a-phone-interface-of-its-own)-1 | Each page has a reviewed render at 360 dp and at 430 dp wide, in both directions | Phone |
+| AC-[UX-25](FEATURE-INVENTORY.md#ux-25-a-phone-interface-of-its-own)-2 | No page scrolls sideways by accident, and no target is smaller than 48 dp | Phone |
+| AC-[UX-25](FEATURE-INVENTORY.md#ux-25-a-phone-interface-of-its-own)-3 | Everything a long press does can also be done without one | Phone |
+| AC-[UX-26](FEATURE-INVENTORY.md#ux-26-sorting-and-filtering-for-each-kind-of-screen)-1 | The same three choices made on each form factor give the same view | All |
+| AC-[UX-26](FEATURE-INVENTORY.md#ux-26-sorting-and-filtering-for-each-kind-of-screen)-2 | On a phone the artwork is covered only while the sheet is open | All |
+| AC-[UX-26](FEATURE-INVENTORY.md#ux-26-sorting-and-filtering-for-each-kind-of-screen)-3 | With a remote a filter is set in at most six presses from the grid's first row | All |
+| AC-[UX-26](FEATURE-INVENTORY.md#ux-26-sorting-and-filtering-for-each-kind-of-screen)-4 | On a desktop a filter is set without opening a window | All |
+| AC-[UX-27](FEATURE-INVENTORY.md#ux-27-the-systems-bars-on-android)-1 | The pictures exist for both devices and no control lies under a bar or a cut-out | Phone, tablet |
+| AC-[UX-27](FEATURE-INVENTORY.md#ux-27-the-systems-bars-on-android)-2 | Leaving the player always brings the bars back, also after picture-in-picture | Phone, tablet |
+| AC-[UX-28](FEATURE-INVENTORY.md#ux-28-plain-pages-for-lists)-1 | Downloads, Settings, Profiles, Sources and About have one background colour from top to bottom | All |
+| AC-[UX-28](FEATURE-INVENTORY.md#ux-28-plain-pages-for-lists)-2 | The first-run and empty pages are unchanged | All |
 
 ## WEB: website
 
@@ -382,3 +512,5 @@ The 275 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[QA-03](FEATURE-INVENTORY.md#qa-03-qualification-on-every-platform-and-input)-1 | Every cell of the matrix is passed, or has a recorded limit accepted by the developer | Nothing Phone (2a), Xiaomi Pad 7, Windows, Linux, Android TV and Google TV, Fire TV |
 | AC-[QA-03](FEATURE-INVENTORY.md#qa-03-qualification-on-every-platform-and-input)-2 | No emulator, VM or container result is called physical | Nothing Phone (2a), Xiaomi Pad 7, Windows, Linux, Android TV and Google TV, Fire TV |
 | AC-[QA-04](FEATURE-INVENTORY.md#qa-04-the-seventeen-criteria-of-10)-1 | Each of the seventeen has its evidence from the final build, or the developer's recorded decision | All |
+| AC-[QA-05](FEATURE-INVENTORY.md#qa-05-sessions-on-the-phone-and-the-tablet)-1 | Each phase that changes Android ends with a recorded session on both devices, or with the statement that it did not take place | Phone, tablet |
+| AC-[QA-05](FEATURE-INVENTORY.md#qa-05-sessions-on-the-phone-and-the-tablet)-2 | Results name device, system version, build and what was not checked | Phone, tablet |

@@ -1,6 +1,6 @@
 # Where every 1.1 to 1.5 item went
 
-By the decision of 2026-12-13 ([D-01](DECISIONS.md#decisions)) the plans of 1.1 to 1.5 belong to 1.0. This table follows each item of each plan to its records. **Absorbed means planned for 1.0, not built.** The plans themselves stay unchanged below a note, as the record of what was intended.
+By the decision of 2026-12-13 ([D-01](DECISIONS.md#decisions)) the plans of 1.1 to 1.5 belong to 1.0 and are built in Beta 4 ([D-43](DECISIONS.md#decisions)). This table follows each item of each plan to its records. **Absorbed means planned for 1.0, not built.** Each record's criteria are `AC-<ID>-1` and onward in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md); its phase is in the [dependency map](DEPENDENCY-MAP.md#all-records-by-phase). The plans themselves stay unchanged below a note, as the record of what was intended.
 
 Status is the record's, on the starting commit: V verified, R needs refinement, P partial, M missing, ? research required.
 

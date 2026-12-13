@@ -1,6 +1,6 @@
 # Issue and finding register
 
-Every open issue that touches 1.0 and everything this stage found. The [tracker](../../../BETA-BUG-TRACKER.md) owns the state of every `B-` and `F-` issue; its IDs are kept and its states are repeated here only to show where the work goes. The findings of this stage have IDs of their own (`S1-`), because most come from reading code and are **observations, not confirmed bugs**. One becomes a tracker issue, with the next free ID (B-175), when it has been reproduced or when the developer takes it in.
+Every open issue that touches 1.0 and everything this stage found. The [tracker](../../../BETA-BUG-TRACKER.md) owns the state of every `B-` and `F-` issue; its IDs are kept and its states are repeated here only to show where the work goes. The findings of this stage have IDs of their own (`S1-`), because most come from reading code and are **observations, not confirmed bugs**. One becomes a tracker issue when it has been reproduced or when the developer takes it in. On 2026-12-13 that happened to the ones in the tracker's section ["Beta 4 planning findings"](../../../BETA-BUG-TRACKER.md#beta-4-planning-findings-2026-12-13), B-175 to B-192.
 
 ## Open issues carried into the programme
 
@@ -32,11 +32,30 @@ Every open issue that touches 1.0 and everything this stage found. The [tracker]
 
 | ID | Observation | What is known | State | Record |
 | --- | --- | --- | --- | --- |
-| S1-01 | Arrow keys did not control playback, once, with a game running and Reflux on a second screen | If a key's release goes to another window, Reflux takes the next press for a repeat. A temporary test of the unchanged classes showed the two results: no seek at all, or a jump of minutes ([section C.3](PERFORMANCE-AND-INPUT-RESEARCH.md#c3-existing-tests-r)). It mends itself at that press's release | **The report is not reproduced.** The mechanism is demonstrated; that the window switch causes it is not | WIN-01 |
+| S1-01 (B-192) | Arrow keys did not control playback, once, with a game running and Reflux on a second screen | If a key's release goes to another window, Reflux takes the next press for a repeat. A temporary test of the unchanged classes showed the two results: no seek at all, or a jump of minutes ([section C.3](PERFORMANCE-AND-INPUT-RESEARCH.md#c3-existing-tests-r)). It mends itself at that press's release | **The report is not reproduced.** The mechanism is demonstrated; that the window switch causes it is not | WIN-01 |
 | S1-02 | Cold start 7 to 10 s, warm 2 to 3 s | Recorded cold starts on the development machine are 5.0 to 5.2 s with an empty library | Not reproduced; unmeasured with a real library after a reboot | PERF-01 |
 | S1-03 | Resizing the window is not smooth | Never measured | Unmeasured | PERF-03 |
 | S1-04 | The sidebar's icons move to the middle before it shrinks | Confirmed in code: the row is centred as soon as the state changes (`RefluxApp.kt:1417`) | Confirmed by reading | UX-01 |
 | S1-05 | An 8BitDo controller misbehaves on Linux | The known faults are fixed by tests; whether this is another one is unknown until a controller is used | Needs the controller | LINUX-03 |
+
+### On the Nothing Phone (2a) and the Xiaomi Pad 7, with Beta 3
+
+Reported the same day. "Cause in code" means that a mechanism that explains the report was read in the code; none was reproduced on a device in this stage.
+
+| ID | Observation | What is known | State | Record |
+| --- | --- | --- | --- | --- |
+| S1-25 | Home looks disconnected for a while after the start; worse on the tablet | Sign-ins and the database are opened on the main thread before the first frame, sources are read one after another. A first check that fails before the network is ready is a hypothesis. Nothing specific to the tablet was found | Observed by the developer; not reproduced; unmeasured | PERF-04, PERF-05 (B-175) |
+| S1-26 | Two loading signs at once | A pull draws one, the activity message another (`PullToRefresh.kt:105`, `RefluxApp.kt:1577`) | Confirmed by reading | UX-23 (B-176) |
+| S1-27 | Home shows the logo and loads again on every return | The page's model starts empty for each new composition (`AppState.kt:2145`) | Cause in code | HOME-07 (B-177) |
+| S1-28 | Recently Added is in alphabetical order for Jellyfin | All works of a scan share one time; equal times are ordered by title | Confirmed by reading (S1-07 has the cause) | HOME-02, LIB-11 (B-178) |
+| S1-29 | Suggestions in Search took about a minute | Up to eight searches of the whole library, begun again at each change | Cause in code; the time is unmeasured | SEARCH-01 (B-179) |
+| S1-30 | The search heading and field scroll away | The field is an item of the list | Confirmed by reading | SEARCH-03 (B-180) |
+| S1-31 | Episodes are crowded on the phone | About 60 dp is left for the text at 360 dp | Confirmed by arithmetic, not on the device | DETAIL-04 (B-181) |
+| S1-32 | Cast portraits are cut | A circle filled from the top | Confirmed by reading | DETAIL-03 (B-182) |
+| S1-33 | Changing the season is awkward | A scrolling row of tabs without counts or memory | Interface improvement | DETAIL-05 (B-183) |
+| S1-34 | Every change of page is a similar fade | Different movements exist but are close to each other | Interface improvement | UX-24 (B-184) |
+| S1-35 | A pale gradient on Downloads, Settings and Profiles | `AmbientBackdrop`, made for empty pages | Confirmed by reading; whether it goes is D-51 | UX-28 (B-185) |
+| S1-36 | The status bar is seen over Reflux | Intended edge-to-edge drawing | Design question, D-53 | UX-27 |
 
 ## Found in this stage
 
@@ -47,8 +66,8 @@ Every open issue that touches 1.0 and everything this stage found. The [tracker]
 | S1-08 | Search by genre does not know genres that only a server supplied | `metadataFacts` reads one table | High | LIB-11 |
 | S1-09 | A fully watched show has no mark on its card | `MediaCard.watched`; shows have no state of their own | High; a test settles it | LIB-11, UX-02 |
 | S1-10 | An item in two Jellyfin libraries is kept in the first only | `JellyfinSource.catalog` | Confirmed by reading (B-027) | LIB-01 |
-| S1-11 | No backup is made before the library's format changes | No such code in `library`, `desktop`, `android` | Confirmed by search | UPD-09 |
-| S1-12 | Reflux says that the desktop never outputs HDR; the bundled mpv may do so by itself | `ENGINE_OUTPUTS_HDR = false`; mpv's `target-colorspace-hint` default | Medium; needs an HDR display | PLAY-03, PLAY-14 |
+| S1-11 (B-190) | No backup is made before the library's format changes | No such code in `library`, `desktop`, `android` | Confirmed by search | UPD-09 |
+| S1-12 (B-191) | Reflux says that the desktop never outputs HDR; the bundled mpv may do so by itself | `ENGINE_OUTPUTS_HDR = false`; mpv's `target-colorspace-hint` default | Medium; needs an HDR display | PLAY-03, PLAY-14 |
 | S1-13 | libmpv is loaded on the main thread before the first window | `MpvProbe.createOrNull()` in the start path | Confirmed by reading; its cost is unmeasured | PERF-01 |
 | S1-14 | A subtitle delay cannot be set | No such control found | High | SUB-03 |
 | S1-15 | Chapters can be chosen but not stepped through; a second video track cannot be chosen | `PlayerMenu` | Confirmed by reading | PLAY-10, PLAY-12 |
@@ -60,6 +79,14 @@ Every open issue that touches 1.0 and everything this stage found. The [tracker]
 | S1-21 | No library written by the published Beta 3 is kept for tests | [TEST-STRATEGY.md](../stage-3/TEST-STRATEGY.md) | Confirmed by search | QA-01 |
 | S1-22 | CI's longest jobs are close to their time limit | TEST-STRATEGY.md, section 5 | High | QA-02 |
 | S1-23 | The website's public roadmap still shows 1.1 to 1.5 as later releases | `website/src/roadmap.js` | Confirmed; left as it is, being website source | WEB-14 |
+| S1-37 | Smart Downloads downloads nothing by itself; no rule for mobile data, battery or a limit | [SMART-FEATURES-AUDIT.md](SMART-FEATURES-AUDIT.md) | Confirmed by search | DOWN-08 to DOWN-10 (B-186) |
+| S1-38 | A start without any network has no test; a copy is not compared with its changed origin | The same | Confirmed by search | DOWN-11, DOWN-12 (B-187) |
+| S1-39 | Search has no tolerance for mistakes, no bare surnames and no alternative titles | The same | Confirmed by reading | SEARCH-04 (B-188) |
+| S1-40 | A refresh that reaches no source ends without a word | `AppState.refresh` drops the pipeline's reports | Confirmed by reading | PERF-05 (B-189) |
+| S1-41 | `Home.kt` says that rows do not repeat works; nothing ensures it | `Home.kt:89` | Confirmed by reading | HOME-01 |
+| S1-42 | A library that its server removed shows the whole source in its place | `SourceLibraryScreen.kt:68` | Confirmed by reading | SRC-12 |
+| S1-43 | Non-episodes are always films; files left out are counted but not shown | `MediaPathParser`, `ScanReport` | Confirmed by reading | LIB-12 |
+| S1-44 | The release workflow builds no candidate from `beta-4`, and the source declares the candidate's version | `release.yml:241`, `gradle.properties` | Confirmed by reading | UPD-12 |
 | S1-24 | A comment in `SingleInstance.kt` uses wording the project no longer uses | The file | Confirmed; source, left as it is | Whoever changes the file next |
 
 Documents that contradicted each other or the code are listed, with what was corrected, in [REPOSITORY-BASELINE.md](REPOSITORY-BASELINE.md#contradictions-found-at-the-start) and in the research documents.

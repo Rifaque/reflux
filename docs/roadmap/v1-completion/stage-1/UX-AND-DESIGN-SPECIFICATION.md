@@ -187,6 +187,42 @@ Patterns that must not appear, interpreted sensibly: they forbid the generic vis
 | AP-18 | Sections fading in on scroll as a repeated pattern | Web | Scroll-linked explanation (the exploded view) is different: it carries content |
 | AP-19 | Dithering | Both | |
 
+## 10a. Rules added for Beta 4
+
+| ID | Rule | Applies to | Record |
+| --- | --- | --- | --- |
+| NV-01 | Sections move a short way in the order of the navigation; deeper and back are opposites | App | UX-24 |
+| NV-02 | A work opens from its poster. Back undoes the depth; the picture travels back only where its row does not cut it. Nowhere else is an element shared between pages | App | UX-24 |
+| NV-03 | A change within a page (season, tab, filter) crossfades in place, and nothing around it moves | App | UX-24, DETAIL-05 |
+| NV-04 | Sheets and dialogs come from their edge. Settings and lists have a short fade or none | App | UX-24 |
+| NV-05 | Input acts on the new page from its first frame; a device that cannot keep its frames leaves the movement out | App | UX-24 |
+| LO-01 | One thing that happens has one moving sign. The logo stands only for a start with nothing stored | App | UX-23 |
+| LO-02 | Content that is known stays on screen while it is renewed | App | HOME-07 |
+| LO-03 | Start, connecting again, refresh by hand, refresh by itself, metadata, background check and failure each have their own words | App | UX-23 |
+| LO-04 | A source that has not been asked yet is "checking". It is "away" only when that is known | App | PERF-05 |
+| PH-01 | On a phone main actions are in the lower half, secondary ones in a sheet from the bottom, lists in one column | Phone | UX-25 |
+| PH-02 | Targets are at least 48 dp with 8 dp between them; nothing needs a long press or a hidden gesture | Phone, tablet | UX-25 |
+| PH-03 | While browsing the system's bars stay and the page is drawn beneath them; in the full player they are hidden | Phone, tablet | UX-27 |
+| FI-01 | Sort and filter: sheet on a phone, side panel or sheet on a tablet, menus with chips on a desktop, side panel with one choice per step on a television | App | UX-26 |
+| FI-02 | Active filters are always visible or counted, and can be cleared in one action | App | UX-26 |
+| BG-R1 | Pages with lists have one even background. A light behind the page belongs to first-run and empty pages | App | UX-28, D-51 |
+| AV-01 | Only what can be played offers Play. Everything else says why, or that it is not in the library | App | DETAIL-01, SEARCH-05 |
+| AV-02 | A recommendation gives its reason in a few plain words | App | HOME-01, HOME-06, DETAIL-02 |
+
+**When each kind of movement is used:**
+
+| Kind | Used for | Not for |
+| --- | --- | --- |
+| Fade | Tooltips; leaving a list page or Settings; what is left with reduced motion | Every change of page |
+| Slide | Sections beside each other in the navigation; sheets from their edge | Televisions' pages, where focus already moves; a change of season |
+| Shared element | The poster of the work that is opened | Rows, titles, several elements at once |
+| Transform | The mini-player becoming the full player, where the toolkit draws the picture (phone, tablet) | Windows and Linux, where the picture is a native window |
+| Scale | Going deeper and back, beside a fade, from 0.97 (D-40); a pressed button | Anything from zero |
+| Crossfade | New content in the same place: season, sort, filter, the hero, watched and favourite marks | Pages |
+| None | Anything over a native video window; typing; focus moves; what happens many times a minute; a device that misses its frames | |
+
+Which movement belongs to which step, with durations and the plain form: [DETAILS-PHONE-AND-MOTION-RESEARCH.md](DETAILS-PHONE-AND-MOTION-RESEARCH.md). What was taken from other applications and what was not: [COMPETITIVE-UX-RESEARCH.md](COMPETITIVE-UX-RESEARCH.md).
+
 ## 11. Component inventory to refine
 
 Buttons, inputs, text fields, search, dropdowns, menus, dialogues, drawers, tooltips, accordions, tabs, steppers, cards, artwork, progress indicators, notifications, empty states, loading states, error states, focus states and hover states. Each one's present state, gaps and proposed change is in [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md). A component is finished when it has every state it can be in, on every form factor and input, with its motion from shared tokens, its semantics, and a test.

@@ -21,7 +21,7 @@ The planning branch starts from `rc-1`, not `main`, because `rc-1` holds the cur
 
 RC 1 has nine parts. Parts 1 to 8 (and 8.10) are closed, several with recorded limitations; Part 9, final readiness and publication, is planned and not started, and is outside this programme's first stage ([RC 1](../../releases/rc-1/README.md), [Part 9](../../releases/rc-1/part-9/PART-9.md)). Their results, evidence and verdicts stand as written.
 
-How the expanded scope and RC 1 fit together (which version the next build carries, and whether the fix-only freeze ends) is not answered by any existing decision: [D-20 and D-21](DECISIONS.md#pending-decisions).
+How the expanded scope and RC 1 fit together was open when this was written. It was decided later the same day: the scope is Beta 4's, on the branch `beta-4`, and RC 1 becomes a later programme ([D-43 to D-47](DECISIONS.md#decisions)).
 
 ## Modules and tests
 

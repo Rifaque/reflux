@@ -1,11 +1,11 @@
 # Feature inventory
 
-Every feature of the 1.0 completion programme, one record each: 146 records and 275 acceptance criteria, as of 2026-12-13. The scope they come from is [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md); where each V1.x item went is [V1X-ROADMAP-ABSORPTION.md](V1X-ROADMAP-ABSORPTION.md); the criteria alone are in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
+Every feature of the Beta 4 Completion Programme, one record each: 178 records and 397 acceptance criteria, as of 2026-12-13. The scope they come from is [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md); where each V1.x item went is [V1X-ROADMAP-ABSORPTION.md](V1X-ROADMAP-ABSORPTION.md); the criteria alone are in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
 
 ## How to read a record
 
 - **Status today** is what the code does on the starting commit (`97617b7`), one of: Implemented and verified; Implemented, needs refinement; Partially implemented; Missing; Research required; Blocked by an external dependency; Not applicable. *Implemented and verified* rests on the automated tests or recorded runs the record names; it is not a claim about a physical device unless it says so.
-- **Plan** is one of: Approved; Proposed; Pending developer decision; Deferred with explicit justification; Rejected with explicit justification. *Approved* means that the developer placed the item in 1.0 on 2026-12-13 ([D-01](DECISIONS.md#decisions)); the behaviour described is the plan for it and can be corrected while it is built. *Proposed* marks work that the research found necessary and the developer has not named.
+- **Plan** is one of: Approved; Proposed; Pending developer decision; Deferred with explicit justification; Rejected with explicit justification. *Approved* means that the developer placed the item in 1.0 on 2026-12-13 ([D-01, D-04, D-48](DECISIONS.md#decisions)), to be built in Beta 4; the behaviour described is the plan for it and can be corrected while it is built. *Proposed* marks work that the research found necessary and the developer has not named.
 - **Priority** is order, not permission to drop: **P0** others depend on it, or it guards people's data; **P1** central to 1.0; **P2** valuable, after P1; **P3** smallest effect.
 - **Complexity** (S, M, L, XL) is a comparison between records, **not a promise of time**.
 - **Phase** is the proposed phase of [Stage 2](../stage-2/IMPLEMENTATION-PHASES.md); the number after it is the [workstream](../stage-2/WORKSTREAMS.md).
@@ -15,11 +15,11 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 3 | | Approved | 139 | | P0 | 37 |
-| Implemented, needs refinement | 37 | | Proposed | 4 | | P1 | 66 |
-| Partially implemented | 51 | | Pending developer decision | 3 | | P2 | 35 |
-| Missing | 46 | | Deferred with explicit justification | 0 | | P3 | 8 |
-| Research required | 8 | | Rejected with explicit justification | 0 | |  |  |
+| Implemented and verified | 3 | | Approved | 172 | | P0 | 44 |
+| Implemented, needs refinement | 54 | | Proposed | 2 | | P1 | 84 |
+| Partially implemented | 55 | | Pending developer decision | 4 | | P2 | 42 |
+| Missing | 56 | | Deferred with explicit justification | 0 | | P3 | 8 |
+| Research required | 9 | | Rejected with explicit justification | 0 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
 | Not applicable | 0 | |  |  | |  |  |
 
@@ -35,7 +35,8 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | [LIB-08](#lib-08-browse-collections) | Browse collections | Partially implemented | Approved | P1 | M | 3 / 1 |
 | [LIB-09](#lib-09-manage-collections) | Manage collections | Partially implemented | Approved | P1 | M | 3 / 1 |
 | [LIB-10](#lib-10-smart-collections) | Smart collections | Partially implemented | Approved | P2 | S | 3 / 1 |
-| [LIB-11](#lib-11-truthful-library-facts) | Truthful library facts | Implemented, needs refinement | Proposed | P0 | M | 1 / 1 |
+| [LIB-11](#lib-11-truthful-library-facts) | Truthful library facts | Implemented, needs refinement | Approved | P0 | M | 1 / 1 |
+| [LIB-12](#lib-12-films-and-shows-in-untidy-folders) | Films and shows in untidy folders | Partially implemented | Approved | P1 | M | 1 / 2 |
 | [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) | Pin sources and libraries to the sidebar | Missing | Approved | P0 | L | 1 / 2 |
 | [SRC-02](#src-02-pinned-page-for-films-only) | Pinned page for films only | Implemented, needs refinement | Approved | P0 | M | 1 / 2 |
 | [SRC-03](#src-03-pinned-page-for-shows-only) | Pinned page for shows only | Implemented, needs refinement | Approved | P0 | S | 1 / 2 |
@@ -46,11 +47,27 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | [SRC-08](#src-08-open-with-reflux) | Open with Reflux | Missing | Approved | P2 | M | 7 / 2 |
 | [SRC-09](#src-09-casting-reassessment) | Casting reassessment | Missing | Pending developer decision | P3 | XL | 0 / 2 |
 | [SRC-10](#src-10-access-to-the-local-network-on-android-17) | Access to the local network on Android 17 | Missing | Proposed | P1 | M | 7 / 13 |
+| [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Missing | Approved | P1 | M | 1 / 2 |
+| [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented, needs refinement | Approved | P1 | S | 1 / 2 |
 | [HOME-01](#home-01-discovery-rows) | Discovery rows | Missing | Approved | P1 | M | 3 / 3 |
 | [HOME-02](#home-02-recently-added-that-means-something) | Recently Added that means something | Implemented, needs refinement | Approved | P1 | S | 3 / 3 |
 | [HOME-03](#home-03-customisable-home-sections) | Customisable Home sections | Partially implemented | Approved | P1 | M | 3 / 3 |
 | [HOME-04](#home-04-a-home-layout-for-each-profile) | A Home layout for each profile | Implemented, needs refinement | Approved | P1 | S | 3 / 3 |
 | [HOME-05](#home-05-rows-that-explain-themselves) | Rows that explain themselves | Missing | Approved | P1 | S | 3 / 3 |
+| [HOME-06](#home-06-hero-selection-movement-and-size) | Hero: selection, movement and size | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
+| [HOME-07](#home-07-home-stays-where-it-was) | Home stays where it was | Implemented, needs refinement | Approved | P0 | M | 1 / 3 |
+| [HOME-08](#home-08-home-for-each-form-factor) | Home for each form factor | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
+| [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented, needs refinement | Approved | P0 | M | 1 / 17 |
+| [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
+| [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented, needs refinement | Approved | P1 | S | 2 / 17 |
+| [SEARCH-04](#search-04-search-that-forgives) | Search that forgives | Partially implemented | Approved | P1 | L | 3 / 17 |
+| [SEARCH-05](#search-05-beyond-ones-own-library) | Beyond one's own library | Research required | Pending developer decision | P2 | L | 7 / 17 |
+| [SEARCH-06](#search-06-search-on-a-phone) | Search on a phone | Implemented, needs refinement | Approved | P1 | M | 2 / 17 |
+| [DETAIL-01](#detail-01-details-page-order-and-actions) | Details page: order and actions | Implemented, needs refinement | Approved | P1 | L | 3 / 18 |
+| [DETAIL-02](#detail-02-more-like-this) | More like this | Missing | Approved | P1 | M | 3 / 18 |
+| [DETAIL-03](#detail-03-faces-that-fit) | Faces that fit | Implemented, needs refinement | Approved | P2 | S | 2 / 18 |
+| [DETAIL-04](#detail-04-episodes-on-a-phone) | Episodes on a phone | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
+| [DETAIL-05](#detail-05-changing-the-season) | Changing the season | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
 | [PLAY-01](#play-01-audio-passthrough-on-windows-and-linux) | Audio passthrough on Windows and Linux | Missing | Approved | P1 | L | 6 / 4 |
 | [PLAY-02](#play-02-audio-passthrough-on-android-and-televisions) | Audio passthrough on Android and televisions | Partially implemented | Approved | P1 | M | 6 / 4 |
 | [PLAY-03](#play-03-hdr-output-on-the-desktop) | HDR output on the desktop | Research required | Approved | P1 | M | 6 / 4 |
@@ -91,6 +108,11 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | [DOWN-05](#down-05-failed-completed-storage-and-destination) | Failed, completed, storage and destination | Partially implemented | Approved | P2 | M | 4 / 7 |
 | [DOWN-06](#down-06-several-versions-and-duplicates) | Several versions and duplicates | Partially implemented | Approved | P2 | S | 4 / 7 |
 | [DOWN-07](#down-07-shows-by-season) | Shows by season | Missing | Approved | P1 | S | 4 / 7 |
+| [DOWN-08](#down-08-keep-the-next-episodes-ready) | Keep the next episodes ready | Missing | Approved | P1 | L | 4 / 7 |
+| [DOWN-09](#down-09-what-happens-to-finished-copies) | What happens to finished copies | Missing | Approved | P1 | M | 4 / 7 |
+| [DOWN-10](#down-10-rules-for-network-battery-and-space) | Rules for network, battery and space | Missing | Approved | P1 | M | 4 / 7 |
+| [DOWN-11](#down-11-is-the-copy-still-the-right-one) | Is the copy still the right one? | Missing | Approved | P2 | M | 4 / 7 |
+| [DOWN-12](#down-12-offline-that-explains-itself) | Offline that explains itself | Partially implemented | Approved | P1 | M | 4 / 7 |
 | [PROF-01](#prof-01-guest-mode) | Guest mode | Missing | Approved | P2 | M | 4 / 8 |
 | [PROF-02](#prof-02-sources-per-profile) | Sources per profile | Partially implemented | Approved | P1 | L | 4 / 8 |
 | [PROF-03](#prof-03-downloads-per-profile) | Downloads per profile | Partially implemented | Approved | P1 | M | 4 / 8 |
@@ -115,12 +137,15 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | [UPD-06](#upd-06-updating-through-the-amazon-appstore) | Updating through the Amazon Appstore | Implemented, needs refinement | Approved | P2 | S | 8 / 10 |
 | [UPD-07](#upd-07-release-channels) | Release channels | Partially implemented | Approved | P1 | S | 8 / 10 |
 | [UPD-08](#upd-08-kinds-of-update) | Kinds of update | Partially implemented | Approved | P1 | S | 8 / 10 |
-| [UPD-09](#upd-09-recovery-backup-before-the-library-changes) | Recovery: backup before the library changes | Missing | Proposed | P0 | M | 0 / 10 |
+| [UPD-09](#upd-09-recovery-backup-before-the-library-changes) | Recovery: backup before the library changes | Missing | Approved | P0 | M | 0 / 10 |
 | [UPD-10](#upd-10-what-changed) | What changed | Partially implemented | Approved | P2 | S | 8 / 10 |
 | [UPD-11](#upd-11-security-critical-updates) | Security-critical updates | Missing | Approved | P1 | S | 8 / 10 |
+| [UPD-12](#upd-12-a-release-line-for-beta-4) | A release line for Beta 4 | Missing | Approved | P0 | S | 0 / 10 |
 | [PERF-01](#perf-01-measure-the-windows-start) | Measure the Windows start | Partially implemented | Approved | P0 | M | 0 / 11 |
 | [PERF-02](#perf-02-improve-the-start) | Improve the start | Research required | Approved | P1 | L | 7 / 11 |
 | [PERF-03](#perf-03-smooth-window-resizing) | Smooth window resizing | Research required | Approved | P1 | M | 7 / 11 |
+| [PERF-04](#perf-04-measure-androids-start-and-home) | Measure Android's start and Home | Missing | Approved | P0 | M | 0 / 11 |
+| [PERF-05](#perf-05-a-start-that-shows-the-library-first) | A start that shows the library first | Implemented, needs refinement | Approved | P0 | L | 1 / 11 |
 | [WIN-01](#win-01-arrow-keys-that-stop-seeking-during-playback) | Arrow keys that stop seeking during playback | Research required | Approved | P0 | S | 0 / 12 |
 | [WIN-02](#win-02-a-windows-build-people-can-trust) | A Windows build people can trust | Blocked by an external dependency | Pending developer decision | P1 | M | 8 / 12 |
 | [LINUX-01](#linux-01-lasting-sign-ins-without-a-secret-service) | Lasting sign-ins without a Secret Service | Partially implemented | Approved | P2 | L | 7 / 12 |
@@ -148,6 +173,12 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | [UX-20](#ux-20-everything-by-keyboard) | Everything by keyboard | Implemented, needs refinement | Approved | P1 | M | 10 / 16 |
 | [UX-21](#ux-21-focus-and-assistive-technology-during-movement) | Focus and assistive technology during movement | Implemented, needs refinement | Approved | P1 | M | 10 / 16 |
 | [UX-22](#ux-22-principles-as-a-check-not-a-poster) | Principles as a check, not a poster | Missing | Approved | P0 | S | 0 / 14 |
+| [UX-23](#ux-23-one-language-for-loading) | One language for loading | Implemented, needs refinement | Approved | P1 | M | 1 / 14 |
+| [UX-24](#ux-24-movement-between-pages) | Movement between pages | Implemented, needs refinement | Approved | P1 | L | 2 / 14 |
+| [UX-25](#ux-25-a-phone-interface-of-its-own) | A phone interface of its own | Implemented, needs refinement | Approved | P1 | L | 2 / 13 |
+| [UX-26](#ux-26-sorting-and-filtering-for-each-kind-of-screen) | Sorting and filtering for each kind of screen | Missing | Approved | P0 | M | 1 / 14 |
+| [UX-27](#ux-27-the-systems-bars-on-android) | The system's bars on Android | Partially implemented | Approved | P2 | S | 2 / 13 |
+| [UX-28](#ux-28-plain-pages-for-lists) | Plain pages for lists | Implemented, needs refinement | Approved | P2 | S | 2 / 14 |
 | [WEB-01](#web-01-website-direction) | Website direction | Implemented, needs refinement | Approved | P0 | M | 9 / 15 |
 | [WEB-02](#web-02-navigation-bar) | Navigation bar | Implemented, needs refinement | Approved | P1 | S | 9 / 15 |
 | [WEB-03](#web-03-home-page) | Home page | Implemented, needs refinement | Approved | P1 | M | 9 / 15 |
@@ -171,6 +202,7 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | [QA-02](#qa-02-nothing-that-worked-stops-working) | Nothing that worked stops working | Implemented, needs refinement | Approved | P0 | L | 0 / 16 |
 | [QA-03](#qa-03-qualification-on-every-platform-and-input) | Qualification on every platform and input | Partially implemented | Approved | P0 | XL | 10 / 16 |
 | [QA-04](#qa-04-the-seventeen-criteria-of-10) | The seventeen criteria of 1.0 | Partially implemented | Approved | P0 | M | 10 / 16 |
+| [QA-05](#qa-05-sessions-on-the-phone-and-the-tablet) | Sessions on the phone and the tablet | Missing | Approved | P0 | M | 0 / 13 |
 
 ## LIB: library
 
@@ -195,7 +227,7 @@ Every feature of the 1.0 completion programme, one record each: 146 records and 
 | Risk | Medium: a migration of the table every read uses, and an older build refuses the library afterwards |
 | Priority | P0: sorting by library, pinning and discovery build on it, and a migration is safest early |
 | Decisions open | None. Whether Jellyfin and Plex give one ID or two for such an item is settled first on a fixture server |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -214,7 +246,7 @@ Accepted when:
 | Status today | Partially implemented |
 | Evidence | `Destination.SourceLibrary` is reached only from `SourcesScreen`; `PrimaryDestinations` is a fixed list of four |
 | Tests today | `SourcesUiTest`, `NavigationTest`, `RailEntryTest` (fixed set) |
-| Tests missing | A navigation section that carries a source and library; every input reaching it |
+| Tests missing | A navigation section that carries a source and library; every input reaching it The same for the list of libraries under an opened source. |
 | Required behaviour | A library the viewer pins is a navigation entry; every other library stays one step away in Sources. There is one mechanism for both libraries and whole sources (SRC-01). |
 | Platforms | All |
 | Depends on | [LIB-01](#lib-01-multi-library-membership), [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) |
@@ -225,7 +257,7 @@ Accepted when:
 | Risk | Low once SRC-01 exists |
 | Priority | P1: the most direct answer to B-027 |
 | Decisions open | Placement on phones, [D-22](DECISIONS.md#pending-decisions) |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -254,7 +286,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: the most-asked library gap |
 | Decisions open | What "date added" means, [D-23](DECISIONS.md#pending-decisions) |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -284,7 +316,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: with LIB-03 |
 | Decisions open | As LIB-03 |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -313,7 +345,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: with LIB-03 |
 | Decisions open | None |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -343,7 +375,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: with LIB-05 |
 | Decisions open | None |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -372,7 +404,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: LIB-03 to LIB-06, pinned pages and smart collections all use it |
 | Decisions open | None |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -403,7 +435,7 @@ Accepted when:
 | Risk | Low; automatic franchises need a provider that supplies them, and Trakt does not |
 | Priority | P1: the engine exists and is unused |
 | Decisions open | None |
-| Plan | Approved. Phase 3 (Home and collections), workstream 1 (library organisation) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -432,7 +464,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P1: with LIB-08 |
 | Decisions open | None |
-| Plan | Approved. Phase 3 (Home and collections), workstream 1 (library organisation) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -461,7 +493,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P2: useful once LIB-07 exists, not needed by others |
 | Decisions open | Text or encoded view, [D-24](DECISIONS.md#pending-decisions) (encoded view recommended) |
-| Plan | Approved. Phase 3 (Home and collections), workstream 1 (library organisation) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -473,14 +505,14 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | Library research 2026-12-13 (prerequisite of B-038) |
+| Origin | Library research 2026-12-13 (prerequisite of B-038) ; requirement group D, 2026-12-13 |
 | Problem | "Date added" is the time of Reflux's scan, so after a first scan every work shares it; genres known only to a server are invisible to search and would be to filters; a watched show's card shows no mark. |
 | Objective | Sorting, filtering, search, Home and cards read one resolved set of facts. |
 | Status today | Implemented, needs refinement |
-| Evidence | `PlanApplier` sets `added_at` to now; `metadataFacts` reads only the `metadata` table; `MediaCard.watched` reads a state shows do not have |
+| Evidence | All works of one scan get the same `added_at` (`PlanApplier.kt:27`, `:51`), and the order then falls to the title (`Library.sq:928`). Jellyfin's `DateCreated` arrives but is kept only as the version's time of change; Plex's `updatedAt` is taken before `addedAt` (`PlexSource.kt:290`). `metadataFacts` reads only the `metadata` table; `MediaCard.watched` reads a state shows do not have. |
 | Tests today | None for these cases |
 | Tests missing | All three |
-| Required behaviour | One facts read gives resolved genre, rating, runtime, a meaningful date added and a show's derived watched state, and every consumer uses it. |
+| Required behaviour | One facts read gives resolved genre, rating, runtime, a meaningful date added and a show's derived watched state, and every consumer uses it. The date added is the source's own, kept apart from the time of the scan. Missing, zero and future dates fall back to the first time Reflux saw the file and never come first. Existing Jellyfin and folder libraries are corrected from what is stored; Plex is read again. |
 | Platforms | All |
 | Depends on | Nothing |
 | Security and privacy | None new |
@@ -490,7 +522,7 @@ Accepted when:
 | Risk | Medium: changes what Recently Added shows |
 | Priority | P0: the sorts and filters are wrong without it |
 | Decisions open | [D-23](DECISIONS.md#pending-decisions) |
-| Plan | Proposed. Phase 1 (Library and source pages), workstream 1 (library organisation) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 as a prerequisite of approved scope |
 
 Accepted when:
@@ -498,6 +530,38 @@ Accepted when:
 - **AC-LIB-11-1** A film whose genre only Jellyfin supplies is found by genre in search.
 - **AC-LIB-11-2** A fully watched show carries the watched mark on its card and a started one its progress.
 - **AC-LIB-11-3** Two scans a day apart give different dates added; a server's item keeps the server's date.
+- **AC-LIB-11-4** An existing Beta 3 library with a Jellyfin source has the right order after the update without reading the server again.
+
+### LIB-12 Films and shows in untidy folders
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group B) |
+| Problem | A folder with everything in it, season directories beside films, or badly named files give wrong or missing entries, and nothing tells the viewer. |
+| Objective | Whatever the folder looks like, its media can be found, and what Reflux is unsure of is said. |
+| Status today | Partially implemented |
+| Evidence | `MediaPathParser` gives each guess a level (high, medium, low) but has no "unknown": without an episode mark a file becomes a film. Discs, samples and extras are skipped and only counted in `ScanReport.skipped`, which no page shows. Jellyfin's home-video and music-video libraries are not read. |
+| Tests today | `MediaPathParserTest` |
+| Tests missing | A labelled collection of untidy folders with expected results; the count of skipped files on a page |
+| Required behaviour | A low guess stays visible under its file name and is offered to Identify. A source's page says how many files were left out and why. Home-video and music-video libraries are read as mixed ones. The parser's limits change only against the labelled collection. No file is ever moved or renamed. |
+| Platforms | All |
+| Depends on | [QA-01](#qa-01-a-populated-beta-3-library-as-a-fixture) |
+| Security and privacy | File names stay on the device; they reach no log in full |
+| Accessibility | The count and its reason are text, not a colour |
+| Performance | A scan of the 11,000-file fixture is not slower than before |
+| Complexity | Medium |
+| Risk | Medium: a changed rule can turn right guesses into wrong ones |
+| Priority | P1: pinned folders show exactly this content |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-LIB-12-1** The labelled collection is in the tests, and every change of a rule shows its result before and after.
+- **AC-LIB-12-2** The number of skipped files on a source's page equals the last scan's count and is absent when it is zero.
+- **AC-LIB-12-3** A file that cannot be classified is still listed, playable, and offered to Identify.
+- **AC-LIB-12-4** A Jellyfin home-video library opens as a mixed page.
 
 ## SRC: sources
 
@@ -505,14 +569,14 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | Developer requirement 2026-12-13; B-027 |
+| Origin | Developer requirement 2026-12-13; B-027 ; individual libraries, developer requirement 2026-12-13 (requirement group B) |
 | Problem | A person with one favourite library or share still goes through Sources each time. |
 | Objective | Any source or library can be pinned to the navigation, per profile. |
 | Status today | Missing |
-| Evidence | `PrimaryDestinations` is a fixed list in `ui/state/Navigator.kt` |
+| Evidence | `PrimaryDestinations` is a fixed list in `ui/state/Navigator.kt` `SourceLibrary` counts as part of Sources; inclusion of libraries is a setting of the device, not of a profile. |
 | Tests today | `NavigationTest`, `RailEntryTest`, `SidebarCollapseTest` (fixed set) |
 | Tests missing | Pinned entries in every layout and input |
-| Required behaviour | "Pin to sidebar" on a source's page and its row in Sources. Pins keep the viewer's order and can be reordered and removed. A pin whose source is away stays and says so; one whose source was removed goes with it. |
+| Required behaviour | "Pin to sidebar" on a source's page and its row in Sources. Pins keep the viewer's order and can be reordered and removed. A pin whose source is away stays and says so; one whose source was removed goes with it. A single library can be pinned from the list that opening a source shows, and the source itself from its own row; they are different entries. A pin is a place of its own in the navigation: Back from it leads Home, and it does not count as Sources. It keeps the last known name. Removing the library at the server leaves the pin with a note and Unpin. |
 | Platforms | All; placement differs on phones |
 | Depends on | [LIB-07](#lib-07-combined-filters-clearing-and-persistence) |
 | Security and privacy | A pin list is per profile and is never drawn behind a lock |
@@ -522,7 +586,7 @@ Accepted when:
 | Risk | Medium: the navigation's focus rules assume four fixed entries |
 | Priority | P0: an explicit developer requirement, and LIB-02 uses it |
 | Decisions open | Phone placement and the number of pins, [D-22](DECISIONS.md#pending-decisions) |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 2 (sources and pinning) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -530,6 +594,9 @@ Accepted when:
 - **AC-SRC-01-1** Pin, reorder and unpin by touch, pointer, keyboard, controller and remote.
 - **AC-SRC-01-2** Pins survive a restart, are absent for another profile, and go when their source is removed.
 - **AC-SRC-01-3** The shortest supported television and phone layouts show every pin or scroll to it.
+- **AC-SRC-01-4** From the list of a source's libraries one action pins a library, and the sidebar shows it at once.
+- **AC-SRC-01-5** A Jellyfin server's Movies, Shows and Anime libraries are three pins, each opening only its own works.
+- **AC-SRC-01-6** A pin of a kind this version does not know is ignored and kept.
 
 ### SRC-02 Pinned page for films only
 
@@ -552,7 +619,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: with SRC-01 |
 | Decisions open | None |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 2 (sources and pinning) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -582,7 +649,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: with SRC-01 |
 | Decisions open | None |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 2 (sources and pinning) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -601,7 +668,7 @@ Accepted when:
 | Evidence | `sourceLibraryModel` joins both lists; the caption is the year for either kind |
 | Tests today | None for the distinction |
 | Tests missing | The mark, the kind filter, a film and a show of one title |
-| Required behaviour | All, Films or Shows at the top, remembered. Show cards carry a "Series" word in their caption line; cards keep one size. Sorts and filters that fit only one kind appear when that kind is chosen. |
+| Required behaviour | All, Films or Shows at the top, remembered. Show cards carry a "Series" word in their caption line; cards keep one size. Sorts and filters that fit only one kind appear when that kind is chosen. Which page opens follows what is in the library, not what the server calls it: any film beside shows, or the other way round, gives the page with both. Nothing is hidden because it is the smaller part. |
 | Platforms | All |
 | Depends on | [SRC-02](#src-02-pinned-page-for-films-only), [SRC-03](#src-03-pinned-page-for-shows-only) |
 | Security and privacy | As SRC-02 |
@@ -611,7 +678,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P0: with SRC-01 |
 | Decisions open | Interleaved or in two groups under "All": interleaved recommended, [D-22](DECISIONS.md#pending-decisions) |
-| Plan | Approved. Phase 1 (Library and source pages), workstream 2 (sources and pinning) |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -619,6 +686,7 @@ Accepted when:
 - **AC-SRC-04-1** A film and a show with the same title can be told apart by sight and by screen reader.
 - **AC-SRC-04-2** Choosing Films leaves no show and offers the film sorts.
 - **AC-SRC-04-3** No work appears twice.
+- **AC-SRC-04-4** A library declared as films that holds one show offers that show.
 
 ### SRC-05 Emby
 
@@ -788,7 +856,7 @@ Accepted when:
 | Risk | High on the day the store requires the new target; none before |
 | Priority | P1: cheap now, an outage if forgotten |
 | Decisions open | When the target is raised, [D-36](DECISIONS.md#pending-decisions) |
-| Plan | Proposed. Phase 7 (New sources and system integration), workstream 13 (Android and television) |
+| Plan | Proposed. Phase 7 (New sources and system integration), workstream 13 (Android: phone, tablet and television) |
 | Scope disposition | In 1.0 if the target is raised, otherwise prepared |
 
 Accepted when:
@@ -796,20 +864,80 @@ Accepted when:
 - **AC-SRC-10-1** At target 37 on an Android 17 emulator, adding a server asks, works when granted and explains itself when denied.
 - **AC-SRC-10-2** A Beta 3 installation with servers is asked once after the upgrade and loses no connection.
 
+### SRC-11 Folders as pages and pins
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group B) |
+| Problem | A folder or share source has no libraries to pin, and Reflux has no way to look at one folder. |
+| Objective | A folder is a page of its own and can be pinned like a library. |
+| Status today | Missing |
+| Evidence | `LibraryScope` knows a whole source or a server's section, not a folder. `FolderPickerPanel` only chooses folders to add. |
+| Tests today | None |
+| Tests missing | Path matching at folder borders, special characters, time on the large fixture |
+| Required behaviour | The page of a folder or share source lists its first-level folders with their counts. Opening one shows its works by the same rules as a library page: films, shows or both. Where nothing in it is identified it shows the files by name. A folder can be pinned. |
+| Platforms | All |
+| Depends on | [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar), [LIB-12](#lib-12-films-and-shows-in-untidy-folders) |
+| Security and privacy | The path is shown only to profiles that may see the source |
+| Accessibility | A folder is announced as a folder, with its source |
+| Performance | The scoped read is measured on the 11,000-file fixture; an index is added only if needed |
+| Complexity | Medium |
+| Risk | Medium: the cost of reading by path is not known |
+| Priority | P1: the only way to pin part of a plain folder source |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SRC-11-1** The folder "A/B" shows what is in "A/B" and below, and nothing from "A/Bc".
+- **AC-SRC-11-2** A pinned folder survives a restart; when the folder is gone its page says so and offers Unpin.
+- **AC-SRC-11-3** A folder of season directories opens as shows, a folder of films as films, a mixed one as both.
+
+### SRC-12 Source, library, folder and collection told apart
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group B) |
+| Problem | "Movies" can be Reflux's page, a Jellyfin library or a folder, and the interface does not say which. |
+| Objective | A viewer knows at every step what they are looking at and where it comes from. |
+| Status today | Implemented, needs refinement |
+| Evidence | `SourceLibraryScreen` names the library and source in its heading; a removed library silently shows the whole source (`SourceLibraryScreen.kt:68`) |
+| Tests today | `SourcesUiTest` |
+| Tests missing | A test of names and icons over every kind; the state of a library that is gone |
+| Required behaviour | Four words with one meaning each. Source: a place Reflux is connected to. Library: what a server calls one. Folder: a folder. Collection: works put together in Reflux. Each kind has its own icon, a pinned page's heading names the kind's source, and two pins with the same name show their sources. A pinned page does not change to another library in place. |
+| Platforms | All |
+| Depends on | [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) |
+| Security and privacy | None of its own |
+| Accessibility | The kind is spoken with the name |
+| Performance | None |
+| Complexity | Small |
+| Risk | Low |
+| Priority | P1: pins of several kinds need it |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SRC-12-1** Two pinned libraries called "Movies" from two servers can be told apart by sight and by screen reader.
+- **AC-SRC-12-2** A library that its server no longer has says so and never shows the whole source in its place.
+- **AC-SRC-12-3** The help page and the interface use the four words in the same sense.
+
 ## HOME: Home and discovery
 
 ### HOME-01 Discovery rows
 
 | Field | |
 | --- | --- |
-| Origin | V1.1; B-040 |
+| Origin | V1.1; B-040 ; requirement group D, 2026-12-13 |
 | Problem | Home's rows are the library's, not the viewer's. |
 | Objective | Rows that vary with what this viewer watches, without a network call. |
 | Status today | Missing |
-| Evidence | `Library.home()` ranks genres by library count; no "because you watched", hidden gems or unwatched favourites |
+| Evidence | `Library.home()` ranks genres by library count; no "because you watched", hidden gems or unwatched favourites `Home.kt:89` says that rows do not repeat works; no code does it. The shuffle has a new seed at every start. |
 | Tests today | `HomeSuggestionsTest`, `SmartLibraryTest.homeFeedForAFreshLibrary` |
 | Tests missing | Each new row |
-| Required behaviour | Because you watched, your genres, unwatched favourites, hidden gems. At least four works each; no row starts with the same four as another; variety changes by day, not by chance. |
+| Required behaviour | Because you watched, your genres, unwatched favourites, hidden gems. At least four works each; no row starts with the same four as another; variety changes by day, not by chance. Further rows from the required list, each only if its rule finds enough: new episodes, recently watched, recently downloaded, favourite genres (anime among them) and discoveries in one source. "Popular" is not offered, because nothing on the device knows it. At most one row of a kind, and no more rows than the layout states. The table of rows and rules is in [HOME-AND-SEARCH-RESEARCH.md](HOME-AND-SEARCH-RESEARCH.md). |
 | Platforms | All |
 | Depends on | [LIB-11](#lib-11-truthful-library-facts) |
 | Security and privacy | Only the active profile's viewing is used, on the device |
@@ -819,7 +947,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P1: the visible half of B-040 |
 | Decisions open | None |
-| Plan | Approved. Phase 3 (Home and collections), workstream 3 (Home and discovery) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -827,19 +955,21 @@ Accepted when:
 - **AC-HOME-01-1** The same library, viewer and day give the same rows; the next day may differ.
 - **AC-HOME-01-2** No two rows begin with the same four works.
 - **AC-HOME-01-3** A library without genres shows none of the genre rows and no gap.
+- **AC-HOME-01-4** Leaving Home and returning, and restarting on the same day, never reorder a row without a change in the library.
+- **AC-HOME-01-5** A work stands in at most two rows of one Home.
 
 ### HOME-02 Recently Added that means something
 
 | Field | |
 | --- | --- |
-| Origin | V1.1; B-040; developer requirement 2026-12-13 |
+| Origin | V1.1; B-040; developer requirement 2026-12-13 ; requirement group D, 2026-12-13 |
 | Problem | After a first scan Recently Added is the whole library in title order. |
 | Objective | The row appears when something was really added, and copes with incomplete metadata. |
 | Status today | Implemented, needs refinement |
-| Evidence | `recentlyAdded` sorts by scan time |
+| Evidence | Confirmed in code: a newly added server's works share one time, so the row is in alphabetical order (`Library.sq:928`). This is the fault the developer saw |
 | Tests today | `SmartLibraryTest` |
 | Tests missing | First scan, a large import, works without artwork or year |
-| Required behaviour | Hidden until additions are spread over time. Uses the corrected date. Works without artwork keep their place with the standard title card. |
+| Required behaviour | Hidden until additions are spread over time. Uses the corrected date. Works without artwork keep their place with the standard title card. Equal dates are ordered by the source's own sequence, never silently by title. |
 | Platforms | All |
 | Depends on | [LIB-11](#lib-11-truthful-library-facts) |
 | Security and privacy | None |
@@ -849,26 +979,28 @@ Accepted when:
 | Risk | Low |
 | Priority | P1: a wrong row on the first screen a person sees |
 | Decisions open | [D-23](DECISIONS.md#pending-decisions) |
-| Plan | Approved. Phase 3 (Home and collections), workstream 3 (Home and discovery) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
 
 - **AC-HOME-02-1** A fresh library shows no Recently Added; a file added the next day brings it back with that file first.
 - **AC-HOME-02-2** A work without artwork or year is shown without breaking the row.
+- **AC-HOME-02-3** Works added to a Jellyfin library in a known order appear in that order after the server is added to Reflux.
+- **AC-HOME-02-4** A work without a usable date never stands before one that has one.
 
 ### HOME-03 Customisable Home sections
 
 | Field | |
 | --- | --- |
-| Origin | V1.4 |
+| Origin | V1.4 ; requirement group D, 2026-12-13 |
 | Problem | Home's rows could not be arranged to taste. |
 | Objective | Show, hide, reorder and configure rows, including the viewer's own. |
 | Status today | Partially implemented |
 | Evidence | `HomeLayoutScreen` and `HomeLayout` already hide, reorder and reset nine kinds of row per profile (RC 1 Part 2) |
 | Tests today | `HomeChoicesTest` |
 | Tests missing | Options per row, collections and pinned libraries as rows |
-| Required behaviour | What exists stays. Added: a collection, smart collection or pinned library as a row; single genres switched separately; poster or wide cards per row where both suit. |
+| Required behaviour | What exists stays. Added: a collection, smart collection or pinned library as a row; single genres switched separately; poster or wide cards per row where both suit. A saved view of Films or Shows can be a row. Reset names what it changes. |
 | Platforms | All |
 | Depends on | [HOME-01](#home-01-discovery-rows), [LIB-08](#lib-08-browse-collections), [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) |
 | Security and privacy | Per profile |
@@ -878,7 +1010,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P1: most of it exists; the rest completes it |
 | Decisions open | None |
-| Plan | Approved. Phase 3 (Home and collections), workstream 3 (Home and discovery) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -908,7 +1040,7 @@ Accepted when:
 | Risk | Low |
 | Priority | P1: only the extension and its test remain |
 | Decisions open | None |
-| Plan | Approved. Phase 3 (Home and collections), workstream 3 (Home and discovery) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
@@ -936,12 +1068,445 @@ Accepted when:
 | Risk | Low |
 | Priority | P1: part of HOME-01's acceptance |
 | Decisions open | None |
-| Plan | Approved. Phase 3 (Home and collections), workstream 3 (Home and discovery) |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
 | Scope disposition | In 1.0 |
 
 Accepted when:
 
 - **AC-HOME-05-1** Every row of every kind has a reason in words that a test can check against its rule.
+
+### HOME-06 Hero: selection, movement and size
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group D) |
+| Problem | The hero is a good base but its choice is shuffled at every start, gives no reason and cannot be swiped. |
+| Objective | A hero that shows something worth watching, says why, and moves when the viewer wants. |
+| Status today | Implemented, needs refinement |
+| Evidence | Up to ten suggestions, 8 s each, a 600 ms crossfade, position marks, pause, no movement with reduced motion or a screen reader (`HomeScreen.kt:320`). `homeSession` is a new number at each start (`AppState.kt:362`). No swipe handler was found. |
+| Tests today | `HomeSuggestionsTest`, `HomeFocusTest` |
+| Tests missing | The same order after a restart; a swipe; size on each form factor |
+| Required behaviour | What exists stays. The order is fixed for a viewer and a day. A short line gives the reason. A finger swipes, the arrow keys and a remote step while the hero has focus, and any of these starts the wait again. Text changes with the picture, the buttons stay. The hero's height leaves the next row visible on every form factor. |
+| Platforms | All |
+| Depends on | [HOME-01](#home-01-discovery-rows), [UX-14](#ux-14-one-set-of-motion-rules) |
+| Security and privacy | The reason names only the active profile's viewing |
+| Accessibility | No movement by itself for screen readers or with reduced motion; the place is spoken as "2 of 8" |
+| Performance | At most one picture is decoded ahead |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P2: good today |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-06-1** Two starts on the same day show the same suggestions in the same order for a profile.
+- **AC-HOME-06-2** A swipe, a key and a remote press each change the suggestion and restart the wait.
+- **AC-HOME-06-3** On each form factor the first row below the hero is partly visible without scrolling.
+- **AC-HOME-06-4** With reduced motion nothing advances by itself and the change is a cut or a plain fade.
+
+### HOME-07 Home stays where it was
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group E) |
+| Problem | Every return to Home starts with nothing: the logo, then the whole page again. |
+| Objective | Returning to Home shows the Home that was left, and only what changed moves. |
+| Status today | Implemented, needs refinement |
+| Evidence | `libraryState` begins at null for every new composition (`AppState.kt:2145`) and Home is removed when it is left (`RefluxApp.kt:678`). While it is null only the loader is drawn (`HomeScreen.kt:114`), which appears after 400 ms. Every commit of a scan starts another read (`AppState.kt:417`). |
+| Tests today | `HomeLoadingUiTest`, `HomeFocusTest` |
+| Tests missing | The first frame after a return; focus and place; a burst of changes; a read that fails |
+| Required behaviour | The last Home is kept in memory for the open profile and drawn in the first frame. A read runs behind it; several changes lead to one read at a time. Rows and works have lasting keys, so a new work goes to its place and a removed one leaves. Nothing under the viewer's finger or focus jumps: a change above the place keeps the place. If the read fails the kept Home stays. A change of profile drops it. Films, Shows and source pages use the same mechanism. The present reactive read is extended; there is no second one. |
+| Platforms | All |
+| Depends on | Nothing |
+| Security and privacy | The kept Home is dropped before another profile's first frame |
+| Accessibility | Focus stays on the same work; changes are not announced one by one |
+| Performance | One kept model for each main page; its memory is recorded |
+| Complexity | Medium |
+| Risk | Medium: an old Home shown after a profile change would be a leak |
+| Priority | P0: it is felt many times in every session |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 3 (Home and discovery) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-07-1** The first frame after returning to Home shows its content, with neither logo nor blank page.
+- **AC-HOME-07-2** Place and focused work are those that were left.
+- **AC-HOME-07-3** A new Continue Watching work appears in its place, and the other rows do not redraw their pictures.
+- **AC-HOME-07-4** A removed work leaves and no work is there twice after a hundred random changes.
+- **AC-HOME-07-5** A thousand commits of a scan cause at most one read at a time, and the last state is shown.
+- **AC-HOME-07-6** After a change of profile no frame shows anything of the former one.
+
+### HOME-08 Home for each form factor
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group D) |
+| Problem | One arrangement serves a phone in the hand and a television across the room. |
+| Objective | The same Home, arranged for the screen it is on. |
+| Status today | Implemented, needs refinement |
+| Evidence | `design/Layout.kt` changes card sizes and margins by form factor; rows and hero follow one arrangement |
+| Tests today | `HomeEntryMatrixTest` |
+| Tests missing | A render of Home for each form factor reviewed against its own rules |
+| Required behaviour | Phone: two to three cards in view, a hero that leaves the first row visible. Tablet and desktop: more cards, hero with text beside the picture. Television: fewer, larger cards inside the safe area, one row per press. Order and content are the same everywhere. |
+| Platforms | All |
+| Depends on | [HOME-03](#home-03-customisable-home-sections), [UX-25](#ux-25-a-phone-interface-of-its-own) |
+| Security and privacy | None of its own |
+| Accessibility | Text at 200 % keeps the rows usable |
+| Performance | The number of cards composed at once is stated for the Fire TV Stick |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P2 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-08-1** A reviewed render exists for phone, tablet (both directions), desktop at three widths, and television.
+- **AC-HOME-08-2** On a television one press down moves one row and focus is never outside the safe area.
+
+## SEARCH: search
+
+### SEARCH-01 Search ready at once
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group F) |
+| Problem | On an Android phone the suggestions took about a minute to appear. |
+| Objective | The search page is useful when it opens, also while a source is being read. |
+| Status today | Implemented, needs refinement |
+| Evidence | `searchDiscovery` runs up to eight searches, and each reads all films, shows, genres and credits again. It starts over at every change of the library (`SearchScreen.kt:129`), and a running read cannot be stopped. The minute itself was not reproduced or measured. |
+| Tests today | `SearchPerformanceTest` (no credits, no idle page), `SearchFreshnessTest` |
+| Tests missing | The idle page with credits and during a scan; a count of reads |
+| Required behaviour | Recent searches and the last known suggestions appear at once. One read of the library gives every count. The result is kept until the library changes; during a scan it is renewed at most once in a fixed interval, behind what is shown. Nothing waits for a source or the network. |
+| Platforms | All; first measured on the phone |
+| Depends on | Nothing |
+| Security and privacy | Suggestions belong to the active profile and are dropped at a change of profile |
+| Accessibility | A renewed list does not move focus and is not announced again |
+| Performance | Measured first: cold, warm and during a scan, on the Nothing Phone (2a) and on the 11,000-file fixture with credits. The target is set from the result |
+| Complexity | Medium |
+| Risk | Medium: counts must stay equal to the searches they stand for |
+| Priority | P0: it makes a main page look broken |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 17 (search) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SEARCH-01-1** The cause is named with a measurement on the phone, or recorded as not reproduced with the conditions tried.
+- **AC-SEARCH-01-2** Opening Search shows recent searches and known suggestions without waiting for a source, also during a scan.
+- **AC-SEARCH-01-3** Every suggestion's count equals the result of choosing it.
+- **AC-SEARCH-01-4** One complete scan renews the idle page no more often than the fixed interval.
+
+### SEARCH-02 Suggestions worth choosing
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group F) |
+| Problem | "Start with" repeats Home and the filters, and the genres are a long list of words. |
+| Objective | An idle page that gives a person without a title in mind a good place to begin. |
+| Status today | Implemented, needs refinement |
+| Evidence | `QuickFind` offers unfinished, unwatched, favourites, 4K, HDR, under two hours and two decades; genres are rows sorted by size (`SearchScreen.kt:348`) |
+| Tests today | `SearchDesignTest` |
+| Tests missing | The rules of the new sections; the order of focus |
+| Required behaviour | The heading "Start with" and its list go. In their place: recent searches, then a few suggestions from the viewer's own library that Home does not show (people, decades and genres that the viewer has finished works in), each with a reason. Quality and length move into the filters. Genres are a small set with artwork from the library; "All genres" opens the rest. Genres with fewer than three works are left to search. The order changes by day, not at random. |
+| Platforms | All |
+| Depends on | [SEARCH-01](#search-01-search-ready-at-once), [LIB-05](#lib-05-filter-movies), [HOME-01](#home-01-discovery-rows) |
+| Security and privacy | Recent searches stay per profile on the device and can be cleared |
+| Accessibility | Genre names are text beside the picture, never only in it |
+| Performance | Uses SEARCH-01's single read |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 17 (search) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SEARCH-02-1** No suggestion leads to an empty result.
+- **AC-SEARCH-02-2** The phone shows recent searches, suggestions and the first genres on one screen without sideways overflow.
+- **AC-SEARCH-02-3** A new profile with no viewing sees genres and no invented personal suggestion.
+- **AC-SEARCH-02-4** The same day gives the same suggestions.
+
+### SEARCH-03 The search field stays in reach
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group F) |
+| Problem | On a phone the field and its heading scroll away with the page. |
+| Objective | The field is always one touch away. |
+| Status today | Implemented, needs refinement |
+| Evidence | The field is an item of the grid (`SearchScreen.kt:157`) |
+| Tests today | `SearchDesignTest` |
+| Tests missing | Scrolling with results on a phone; focus order with the field fixed |
+| Required behaviour | The large heading scrolls away; the field, the choice of everything, films or shows, and the active filters stay at the top. A scroll by hand closes the keyboard and keeps the text. Televisions keep their present arrangement. |
+| Platforms | Phone, tablet, desktop |
+| Depends on | Nothing |
+| Security and privacy | None of its own |
+| Accessibility | The order is field, scope, results; the field stays reachable for a screen reader from any result |
+| Performance | The fixed part does not recompose while scrolling |
+| Complexity | Small |
+| Risk | Low |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 17 (search) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SEARCH-03-1** After scrolling past forty results the field is visible and takes text.
+- **AC-SEARCH-03-2** The first result is never hidden behind the field or the keyboard.
+- **AC-SEARCH-03-3** Down from the field reaches the first result by keyboard and controller.
+
+### SEARCH-04 Search that forgives
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group C) |
+| Problem | One wrong letter finds nothing, a surname alone does not find the person, and an anime is found only under the title its source uses. |
+| Objective | Smart Search understands what was meant, and shows why a result is there. |
+| Status today | Partially implemented |
+| Evidence | `SmartQuery` understands genre, years, quality, length and state. `SearchMatcherTest` covers words, order and marks. There is no tolerance for mistakes, no alternative title and no search for a bare surname. |
+| Tests today | `SmartSearchTest`, `SearchMatcherTest` |
+| Tests missing | A fixed list of queries with expected first results |
+| Required behaviour | Exact matches first, then beginnings, then one mistake in a long word. A surname that belongs to one person in the library finds their works. Titles in other languages and known aliases are stored with the metadata and searched. One work gives one result, whichever sources have it. A result found by something other than its title says by what. The same query gives the same order. |
+| Platforms | All |
+| Depends on | [LIB-11](#lib-11-truthful-library-facts), [SEARCH-01](#search-01-search-ready-at-once) |
+| Security and privacy | Queries are not sent anywhere; alternative titles come with the metadata lookups that are already allowed |
+| Accessibility | The reason is part of the result's spoken name |
+| Performance | No slower per key press than today on the 11,000-file fixture |
+| Complexity | Large |
+| Risk | Medium: tolerance can push good results down |
+| Priority | P1: the feature's name promises it |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 17 (search) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SEARCH-04-1** A fixed list of at least fifty queries has its expected first results, and the list runs in CI.
+- **AC-SEARCH-04-2** A title with one wrong letter is found, and never above an exact match.
+- **AC-SEARCH-04-3** A show is found by its English and its original title once its metadata is there.
+- **AC-SEARCH-04-4** A work on three sources is one result.
+
+### SEARCH-05 Beyond one's own library
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group F) |
+| Problem | Search and Home know only what is already there. |
+| Objective | A viewer can find out about works they do not have, and always sees that they do not have them. |
+| Status today | Research required |
+| Evidence | Trakt is the only metadata provider and is used for lookups by title. Its terms for showing lists were not readable during the research. TMDB allows free use only for non-commercial purposes. |
+| Tests today | None |
+| Tests missing | A request test that nothing leaves the device before the choice; the four states |
+| Required behaviour | Off until the viewer turns it on, with a plain sentence about what is sent and to whom. Results from outside stand in a section of their own below those of the library. Every work carries one of four states: in your library; on a connected source that is away; on your list; not in your library. Only the first offers Play. Nothing is downloaded or requested. |
+| Platforms | All |
+| Depends on | [SEARCH-02](#search-02-suggestions-worth-choosing), [SEC-04](#sec-04-input-from-outside) |
+| Security and privacy | The query goes to a third party: opt-in per profile, named, and never for a profile that did not choose it |
+| Accessibility | The state is text |
+| Performance | The library's results never wait for the outside ones |
+| Complexity | Large |
+| Risk | High: terms, limits of the service and privacy |
+| Priority | P2 |
+| Decisions open | Whether and from whom, [D-52](DECISIONS.md#pending-decisions) |
+| Plan | Pending developer decision. Phase 7 (New sources and system integration), workstream 17 (search) |
+| Scope disposition | In 1.0, its form to be decided |
+
+Accepted when:
+
+- **AC-SEARCH-05-1** With the choice off, a test sees no request from typing or opening Search.
+- **AC-SEARCH-05-2** No work outside the library offers Play, Download or Continue.
+- **AC-SEARCH-05-3** Losing the network leaves the library's results untouched and says that outside results are missing.
+- **AC-SEARCH-05-4** The provider's terms are read and recorded before any code.
+
+### SEARCH-06 Search on a phone
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group F) |
+| Problem | The phone's search page is the desktop's in a narrow column, and with the mini-player open typing can hide the results (B-169). |
+| Objective | A search page made for one hand and a keyboard that covers half the screen. |
+| Status today | Implemented, needs refinement |
+| Evidence | `SearchScreen` uses one grid for every width; B-169 was found on an emulator |
+| Tests today | `SearchDesignTest` |
+| Tests missing | The page with the keyboard open, with and without the mini-player, on a small phone |
+| Required behaviour | Results begin directly under the field as compact rows with a small poster while the keyboard is open. The mini-player gives way while typing. Back closes the keyboard, then clears the search, then leaves. Filters open in a sheet and their number is shown. Empty, failed and away states each have their own words. |
+| Platforms | Phone |
+| Depends on | [SEARCH-03](#search-03-the-search-field-stays-in-reach), [UX-26](#ux-26-sorting-and-filtering-for-each-kind-of-screen) |
+| Security and privacy | None of its own |
+| Accessibility | Targets of at least 48 dp; works with text at 200 % |
+| Performance | The first frame of the page is measured with PERF-04 |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P1: the page the developer liked least |
+| Decisions open | None |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 17 (search) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SEARCH-06-1** With the keyboard open on a 360 dp wide phone at least three results are visible, with the mini-player open as well.
+- **AC-SEARCH-06-2** Back takes the three steps in order.
+- **AC-SEARCH-06-3** B-169 does not happen on the physical phone.
+
+## DETAIL: details pages
+
+### DETAIL-01 Details page: order and actions
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group H) |
+| Problem | The page lists what Reflux knows; it does not help to decide or to go on. |
+| Objective | A page that answers in order: what is it, can I watch it now, where was I, what else. |
+| Status today | Implemented, needs refinement |
+| Evidence | `DetailsScreen.kt` has artwork, title, genre, rating, Play, watched, favourite, versions or episodes, and cast |
+| Tests today | `DetailActionsLayoutTest`, `DetailsFocusTest` |
+| Tests missing | A render for each form factor and state |
+| Required behaviour | One primary action that says what it will do ("Resume at 34 min", "Play S2 E3"). Watched, favourite and download beside it as icons with names. Facts in one line of plain text. Quality as one short sentence; the version list behind it. Then episodes or versions, cast, more like this. Wide screens put text beside the artwork, phones below it. Marking a whole show as watched says how many episodes it changes and can be undone. |
+| Platforms | All |
+| Depends on | [UX-02](#ux-02-marking-as-watched), [UX-03](#ux-03-adding-to-and-removing-from-favourites), [UX-16](#ux-16-components-refined-not-replaced) |
+| Security and privacy | None of its own |
+| Accessibility | The heading, then the main action, come first in the reading order |
+| Performance | The page shows what the library knows before any lookup |
+| Complexity | Large |
+| Risk | Medium: the most visited page |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 18 (details pages) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DETAIL-01-1** On every form factor the main action is visible without scrolling and has focus on arrival.
+- **AC-DETAIL-01-2** A work that cannot be played says why where Play would be.
+- **AC-DETAIL-01-3** Marking a show as watched names the number of episodes, and undo restores each one's former state.
+- **AC-DETAIL-01-4** Back returns to the same card in the same place.
+
+### DETAIL-02 More like this
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group H) |
+| Problem | The page of a film ends with its cast. |
+| Objective | A few works worth watching next, from what the viewer has, each with its reason. |
+| Status today | Missing |
+| Evidence | The library stores genres, the film's series, names of cast and crew, and what was watched. Jellyfin's people are not read (`JellyfinSource.kt:564`). |
+| Tests today | None |
+| Tests missing | The rule over a fixture; the row's absence when there is too little |
+| Required behaviour | Works of the same series first, then those that share a director or leading actors, then at least two genres and a near period. Each card says why. Never the work itself, one that is away, or the same work twice; watched ones last. With fewer than three the row is not there. Works from outside appear only through SEARCH-05 and by its rules. |
+| Platforms | All |
+| Depends on | [LIB-08](#lib-08-browse-collections), [LIB-11](#lib-11-truthful-library-facts) |
+| Security and privacy | Worked out on the device from the active profile's library |
+| Accessibility | The reason is spoken with the title |
+| Performance | One indexed read when the row comes into view |
+| Complexity | Medium |
+| Risk | Medium: people are known by name only, so two people can share one |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 18 (details pages) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DETAIL-02-1** The same work and library give the same row in the same order.
+- **AC-DETAIL-02-2** Every card's reason is true for the fixture.
+- **AC-DETAIL-02-3** Nothing in the row lacks a playable version.
+
+### DETAIL-03 Faces that fit
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group H) |
+| Problem | Cast portraits are cut by the circle, sometimes through the face. |
+| Objective | A face is recognisable in every portrait. |
+| Status today | Implemented, needs refinement |
+| Evidence | An 84 dp circle filled from the top of the picture (`DetailsScreen.kt:761`) |
+| Tests today | None for the crop |
+| Tests missing | A render with tall, square and wide source pictures |
+| Required behaviour | The portrait is a rounded rectangle of two to three, the usual shape of the source pictures, so nothing is cut from most of them; others are filled from the upper middle. Without a picture the initials stand on a plain tone. No page for a person is made. |
+| Platforms | All |
+| Depends on | Nothing |
+| Security and privacy | None of its own |
+| Accessibility | Name and role are one spoken item |
+| Performance | Pictures are loaded at the size shown |
+| Complexity | Small |
+| Risk | Low |
+| Priority | P2 |
+| Decisions open | None |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 18 (details pages) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DETAIL-03-1** A picture of two to three is shown uncut; a square and a wide one keep the middle of the upper half.
+- **AC-DETAIL-03-2** A missing or broken picture shows initials, never an empty frame.
+
+### DETAIL-04 Episodes on a phone
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group H) |
+| Problem | Thumbnail, number, title, description and the download mark share one narrow row. |
+| Objective | A list that can be read and scrolled with one thumb. |
+| Status today | Implemented, needs refinement |
+| Evidence | A 176 dp thumbnail and a 56 dp mark (`DetailsScreen.kt:574`, `:694`) leave the text about 60 dp on a 360 dp wide phone, by arithmetic |
+| Tests today | `DetailsFocusTest` |
+| Tests missing | A render at 360 dp with long titles; the sheet |
+| Required behaviour | Each row has a thumbnail of about 112 dp with the progress on it, and beside it "3. Title" in at most two lines and the length. The description is one line below that opens in place. Touching the row plays; a button at its end opens a sheet with download, watched and versions. A downloaded or watched episode has a small mark with a name. Tablets, desktops and televisions keep the wider row. |
+| Platforms | Phone |
+| Depends on | [UX-16](#ux-16-components-refined-not-replaced), [UX-25](#ux-25-a-phone-interface-of-its-own) |
+| Security and privacy | None of its own |
+| Accessibility | Targets of at least 48 dp; number, title, length and state are spoken in that order |
+| Performance | A season of 200 episodes scrolls without a dropped frame beyond the present rate on the phone, measured |
+| Complexity | Medium |
+| Risk | Medium: download and focus tests use the present row |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 18 (details pages) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DETAIL-04-1** At 360 dp the text has at least 160 dp, and no word is cut at normal size.
+- **AC-DETAIL-04-2** At 200 % text the row grows and nothing overlaps.
+- **AC-DETAIL-04-3** Download state can be read and changed without leaving the list.
+- **AC-DETAIL-04-4** An open description stays open after a rotation.
+
+### DETAIL-05 Changing the season
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group H) |
+| Problem | Seasons are a row of tabs on every device: without counts, without bringing the chosen one into view, and forgetting the place. |
+| Objective | Moving between seasons is one obvious step on every device. |
+| Status today | Implemented, needs refinement |
+| Evidence | `Tab` chips in a sideways scroll (`DetailsScreen.kt:186`); `Destination.Details` has no season |
+| Tests today | `DetailsFocusTest` |
+| Tests missing | A show with twenty seasons; the place in each season; arriving at a season from a link |
+| Required behaviour | The page opens at the season being watched. Phone: one button with the season's name, number of episodes and how many are seen; it opens a sheet with all seasons and their pictures. At the end of a season the next one is offered. Tablet, desktop and television: a row of seasons with counts that keeps the chosen one in view; left and right change it on a television, and the list below follows only after a short pause. Specials come last. Each season keeps its place while the page is open. A notification or Home can open a season or an episode directly. |
+| Platforms | All |
+| Depends on | [UX-16](#ux-16-components-refined-not-replaced) |
+| Security and privacy | None of its own |
+| Accessibility | The chosen season is spoken as selected, with its count |
+| Performance | A change of season reads only that season |
+| Complexity | Medium |
+| Risk | Medium: focus on televisions |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 18 (details pages) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DETAIL-05-1** From any season any other can be reached in at most two actions on a phone, also with twenty seasons.
+- **AC-DETAIL-05-2** Going to another season and back returns to the same episode.
+- **AC-DETAIL-05-3** On a television the chosen season is always fully visible, and down leads to its first unseen episode.
+- **AC-DETAIL-05-4** A link to a season that no longer exists opens the show at its usual place.
 
 ## PLAY: playback
 
@@ -1008,7 +1573,7 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | V1.2 |
+| Origin | V1.2  (confirmed 2026-12-13) |
 | Problem | HDR films are shown as SDR, or so Reflux says. |
 | Objective | HDR10 reaches an HDR display on Windows, and Reflux states what really happened. |
 | Status today | Research required |
@@ -1976,14 +2541,14 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | Developer requirement 2026-12-13 |
+| Origin | Developer requirement 2026-12-13 ; requirement group C, 2026-12-13 |
 | Problem | Kept films and episodes are one long list of thumbnails. |
 | Objective | What is kept is browsed like a library; what is moving is managed like a queue. |
 | Status today | Implemented, needs refinement |
 | Evidence | `DownloadsScreen` has Downloading, Didn't finish and On this device, all as lines |
 | Tests today | `DownloadsUiTest`, `OfflineUiTest` |
 | Tests missing | The grid, its focus rules, a large collection |
-| Required behaviour | A summary with space used and free. Downloading and Didn't finish stay lists, because each line has a state and two actions. On this device is a poster grid of films and shows with size, sort and a source filter. |
+| Required behaviour | A summary with space used and free. Downloading and Didn't finish stay lists, because each line has a state and two actions. On this device is a poster grid of films and shows with size, sort and a source filter. Each card shows watched or the place reached, and says when its source is away. |
 | Platforms | All |
 | Depends on | [LIB-07](#lib-07-combined-filters-clearing-and-persistence), [UX-19](#ux-19-empty-loading-and-error-states) |
 | Security and privacy | Only copies the profile may see (PROF-03) |
@@ -2005,14 +2570,14 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | Developer requirement 2026-12-13 |
+| Origin | Developer requirement 2026-12-13 ; requirement group C, 2026-12-13 |
 | Problem | Copies can be managed only one by one, in the order they were added. |
 | Objective | The whole queue is under control from one place. |
 | Status today | Partially implemented |
 | Evidence | Pause, resume, cancel and retry per line exist; no "all" and no reordering |
 | Tests today | `DownloadsUiTest.aRemoteReachesEveryDownloadControl...` |
 | Tests missing | Actions on all, order, undo of a cancel |
-| Required behaviour | Pause all, Resume all, Retry all failed. A waiting copy can be moved up, down or to the top. Cancelling a copy that has data asks or can be undone. |
+| Required behaviour | Pause all, Resume all, Retry all failed. A waiting copy can be moved up, down or to the top. Cancelling a copy that has data asks or can be undone. Without a choice of the viewer, copies asked for by hand come before automatic ones, then earlier episodes before later ones, always in the same order. |
 | Platforms | All |
 | Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [UX-06](#ux-06-wrong-pin-and-password-and-undo) |
 | Security and privacy | None |
@@ -2028,6 +2593,7 @@ Accepted when:
 Accepted when:
 
 - **AC-DOWN-04-1** Each action works on one copy and on all, by every input, and survives a restart.
+- **AC-DOWN-04-2** A copy asked for by hand starts before waiting automatic ones, and a restart does not change the order.
 
 ### DOWN-05 Failed, completed, storage and destination
 
@@ -2062,14 +2628,14 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | Developer requirement 2026-12-13 |
+| Origin | Developer requirement 2026-12-13 ; requirement group C, 2026-12-13 |
 | Problem | Two versions of one film are two unrelated lines, and why something was skipped is said once and lost. |
 | Objective | One work, its kept versions under it, and no needless second copy. |
 | Status today | Partially implemented |
-| Evidence | Planning skips what is kept (`core/offline`); the page has no grouping |
+| Evidence | Planning skips what is kept (`core/offline`); the page has no grouping A pinned version is not downloaded while another playable version is on the device (`core/offline/Offline.kt:255`); the code means it so. |
 | Tests today | `OfflineTest` |
 | Tests missing | Grouping, choosing which version to play offline, removing one |
-| Required behaviour | One card says "2 versions". Its page lists each with quality and size, and each can be removed alone. Asking for a copy that exists says so and offers the other version. |
+| Required behaviour | One card says "2 versions". Its page lists each with quality and size, and each can be removed alone. Asking for a copy that exists says so and offers the other version. A pinned version can be downloaded although another is there, after saying so. |
 | Platforms | All |
 | Depends on | [DOWN-03](#down-03-downloads-page-grid-first) |
 | Security and privacy | None |
@@ -2086,6 +2652,7 @@ Accepted when:
 
 - **AC-DOWN-06-1** Two kept versions show one card; removing one leaves the other playable.
 - **AC-DOWN-06-2** Downloading a kept version again starts nothing and says why.
+- **AC-DOWN-06-3** With one version kept and another pinned, asking for the download offers the pinned one.
 
 ### DOWN-07 Shows by season
 
@@ -2114,6 +2681,157 @@ Accepted when:
 Accepted when:
 
 - **AC-DOWN-07-1** Three seasons kept show one card, and removing a season frees the stated size.
+
+### DOWN-08 Keep the next episodes ready
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group C) |
+| Problem | Smart Downloads downloads nothing by itself; it only answers when it is asked. |
+| Objective | A viewer who turns it on for a show always has the next episodes on the device. |
+| Status today | Missing |
+| Evidence | `Offline.suggest()` runs only from a press (`DownloadsScreen.kt:75`). The planner that picks a version and fits it into the storage exists and is tested. |
+| Tests today | `OfflinePlannerTest` (the planner) |
+| Tests missing | The rule with a set clock and a false network |
+| Required behaviour | Off by default, turned on per show, with a number of episodes. When an episode is finished, the next missing one is planned by the existing planner. The page says what was added and why. Nothing is guessed from taste: the rule is the next unseen episode of a show the viewer chose. |
+| Platforms | All; in the background where DOWN-01 allows it, otherwise while Reflux runs |
+| Depends on | [DOWN-01](#down-01-downloads-continue-in-the-background-on-android), [DOWN-10](#down-10-rules-for-network-battery-and-space) |
+| Security and privacy | The rule belongs to a profile and uses only that profile's accounts |
+| Accessibility | The switch says the show's name and the number |
+| Performance | Planning after an episode takes no page with it |
+| Complexity | Large |
+| Risk | Medium: data use on a metered network |
+| Priority | P1: the name promises it |
+| Decisions open | The defaults, [D-54](DECISIONS.md#pending-decisions) |
+| Plan | Approved. Phase 4 (Downloads and profiles), workstream 7 (downloads and offline) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DOWN-08-1** With three chosen and episode 2 finished, episodes 3 to 5 are there and 6 is not.
+- **AC-DOWN-08-2** A show that was never switched on downloads nothing.
+- **AC-DOWN-08-3** When the limit or the free space ends the rule, the page says which one.
+- **AC-DOWN-08-4** An episode already on the device, in any version that plays, is not downloaded again.
+
+### DOWN-09 What happens to finished copies
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group C) |
+| Problem | Watched copies stay until somebody deletes them, and the page does not say which are watched. |
+| Objective | The viewer decides once. |
+| Status today | Missing |
+| Evidence | No rule exists; the Downloads page shows no watched state |
+| Tests today | None |
+| Tests missing | A test over random watch states that a part-watched copy is never removed |
+| Required behaviour | Keep (default), ask, or remove after watching. "Ask" offers the finished ones with their size. "Remove" acts on finished episodes only, waits until the next start or a day, and can be undone until then. An unwatched or part-watched copy is never removed by Reflux, whatever the space. |
+| Platforms | All |
+| Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [UX-02](#ux-02-marking-as-watched) |
+| Security and privacy | A copy other profiles still have unwatched is not removed |
+| Accessibility | The offer is a page element, not a message that goes away |
+| Performance | None |
+| Complexity | Medium |
+| Risk | High: a wrong rule deletes what somebody wanted |
+| Priority | P1 |
+| Decisions open | The defaults, [D-54](DECISIONS.md#pending-decisions) |
+| Plan | Approved. Phase 4 (Downloads and profiles), workstream 7 (downloads and offline) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DOWN-09-1** With the default nothing is ever removed.
+- **AC-DOWN-09-2** A thousand random watch states lead to no removal of an unfinished copy.
+- **AC-DOWN-09-3** A copy that another profile has not finished stays.
+
+### DOWN-10 Rules for network, battery and space
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group C) |
+| Problem | There is no rule for mobile data, battery or how much space downloads may take. |
+| Objective | Automatic downloads never cost a viewer money, battery or space they did not agree to. |
+| Status today | Missing |
+| Evidence | A reserve of free space exists; no metered, charging or battery rule was found in any module |
+| Tests today | `OfflinePlannerTest` (the reserve) |
+| Tests missing | Each condition with a false device state |
+| Required behaviour | Automatic downloads wait for an unmetered network and a battery that is not low, and stay within a limit the viewer can set. A download asked for by hand on mobile data asks once. What waits says for what. Interrupted downloads are tried again when the network returns and then at growing intervals, with an end and a stated reason. |
+| Platforms | Android for network and battery; the limit everywhere |
+| Depends on | [DOWN-01](#down-01-downloads-continue-in-the-background-on-android) |
+| Security and privacy | None of its own |
+| Accessibility | The reason for waiting is text |
+| Performance | No polling: the system's own conditions are used |
+| Complexity | Medium |
+| Risk | Medium: the rules differ between versions of Android and on Fire OS |
+| Priority | P1: DOWN-08 must not exist without it |
+| Decisions open | The defaults, [D-54](DECISIONS.md#pending-decisions) |
+| Plan | Approved. Phase 4 (Downloads and profiles), workstream 7 (downloads and offline) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DOWN-10-1** On a metered network an automatic download waits and says so, and starts when Wi-Fi returns.
+- **AC-DOWN-10-2** Automatic downloads stop at the limit; one made by hand may pass it after a warning.
+- **AC-DOWN-10-3** A permanent error is never tried again, a temporary one at most the stated number of times.
+
+### DOWN-11 Is the copy still the right one?
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group C) |
+| Problem | If the file at the source is replaced by a better or corrected one, nobody is told. |
+| Objective | The viewer learns that a better copy exists and decides. |
+| Status today | Missing |
+| Evidence | A download's origin is kept without its size or time, so a change cannot be seen |
+| Tests today | None |
+| Tests missing | A changed origin; a better version that does not play better here |
+| Required behaviour | The origin's size and time are kept with the copy. When they change, or another version would clearly play better on this device, the copy says "A newer version is available". Downloading it keeps the old copy until the new one is complete. Nothing is replaced by itself. |
+| Platforms | All |
+| Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [UPD-09](#upd-09-recovery-backup-before-the-library-changes) |
+| Security and privacy | None of its own |
+| Accessibility | The note is text with an action |
+| Performance | Compared during the normal scan; no extra request |
+| Complexity | Medium |
+| Risk | Medium: another change of the library's format; false alarms |
+| Priority | P2 |
+| Decisions open | None |
+| Plan | Approved. Phase 4 (Downloads and profiles), workstream 7 (downloads and offline) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DOWN-11-1** A changed origin marks the copy, an unchanged one never does.
+- **AC-DOWN-11-2** A larger file that plays no better on this device does not mark it.
+- **AC-DOWN-11-3** Breaking off the new download leaves the old copy playable.
+
+### DOWN-12 Offline that explains itself
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group C) |
+| Problem | Away from the server it is not clear what can be watched, and nobody has checked a start without any network. |
+| Objective | Without a network Reflux shows first what plays. |
+| Status today | Partially implemented |
+| Evidence | A copy is one more version of its work, plays when the source is away, shares the progress and tells the server later (`OfflineTest`). A start with no network at all has no test. |
+| Tests today | `OfflineTest`, `OfflineWindowTest`, `OfflineOnDeviceTest` |
+| Tests missing | A cold start without a network on each platform; what Home shows then |
+| Required behaviour | A filter "On this device" for Films and Shows; a show says how many episodes are kept. When every source is away Home begins with what is on the device and one line says why. Play says when it uses the copy because the source is away. Watched state made offline reaches the server once, after the return. |
+| Platforms | All |
+| Depends on | [LIB-07](#lib-07-combined-filters-clearing-and-persistence), [DOWN-03](#down-03-downloads-page-grid-first), [PERF-05](#perf-05-a-start-that-shows-the-library-first) |
+| Security and privacy | None of its own |
+| Accessibility | The state is text |
+| Performance | The start without a network is not slower than with one |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 4 (Downloads and profiles), workstream 7 (downloads and offline) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DOWN-12-1** A cold start without a network shows Home from the library and plays a kept film, recorded for each platform with its kind of environment.
+- **AC-DOWN-12-2** "On this device" lists exactly the works with a finished copy.
+- **AC-DOWN-12-3** Progress made offline arrives at the server once and does not overwrite a newer one.
 
 ## PROF: profiles and household
 
@@ -2819,14 +3537,14 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | Developer requirement 2026-12-13 |
+| Origin | Developer requirement 2026-12-13  (confirmed as a priority, 2026-12-13) |
 | Problem | A migration changes the only copy of the library, and an older build refuses the result. |
 | Objective | An upgrade that goes wrong can be undone. |
 | Status today | Missing |
 | Evidence | No backup code exists in `library`, `desktop` or `android`; `LibraryDowngradeTest` shows the refusal |
 | Tests today | `LibraryDowngradeTest`, `ProfileMigrationTest` |
 | Tests missing | The backup, restoring it, a full disk, a crash during it |
-| Required behaviour | Before a migration the library is copied beside itself, the last two kept. If a migration fails, the old file is untouched or restored. An older build that meets a newer library names the backup. A documented way to restore. |
+| Required behaviour | Before a migration the library is copied beside itself, the last two kept. If a migration fails, the old file is untouched or restored. An older build that meets a newer library names the backup. A documented way to restore. The copy is checked by opening it and by the database's own integrity check before the migration begins. |
 | Platforms | All |
 | Depends on | [QA-01](#qa-01-a-populated-beta-3-library-as-a-fixture) |
 | Security and privacy | The copy holds what the library holds and no token; it is removed with the application's data |
@@ -2836,7 +3554,7 @@ Accepted when:
 | Risk | Medium: space on a small television device |
 | Priority | P0: this programme migrates the library, so it comes before the first migration |
 | Decisions open | None |
-| Plan | Proposed. Phase 0 (Foundations), workstream 10 (updates and distribution) |
+| Plan | Approved. Phase 0 (Foundations), workstream 10 (updates and distribution) |
 | Scope disposition | In 1.0 as a prerequisite of approved scope |
 
 Accepted when:
@@ -2844,6 +3562,7 @@ Accepted when:
 - **AC-UPD-09-1** Ending the process at any moment of a migration leaves a library that opens.
 - **AC-UPD-09-2** Restoring the backup with the former version opens with everything in it.
 - **AC-UPD-09-3** With too little space the migration does not start and says what is needed.
+- **AC-UPD-09-4** A damaged copy stops the migration before it changes anything.
 
 ### UPD-10 What changed
 
@@ -2902,6 +3621,36 @@ Accepted when:
 
 - **AC-UPD-11-1** A flagged test release shows the standing notice and never interrupts playback.
 - **AC-UPD-11-2** A skipped version comes back after seven days only if it is a security fix.
+
+### UPD-12 A release line for Beta 4
+
+| Field | |
+| --- | --- |
+| Origin | Developer decision 2026-12-13 (version and branch) |
+| Problem | The source declares `1.0.0-rc.1`, the changelog has a section for it, and the release workflow builds no candidate from `beta-4`. |
+| Objective | `0.9.0-beta.4` can be built, signed and checked from `beta-4` when the developer orders it. |
+| Status today | Missing |
+| Evidence | `gradle.properties` has `reflux.version=1.0.0-rc.1`; `release.yml` accepts `beta-3`, `main` and `rc-1` (lines 241 to 245) |
+| Tests today | The release tools' own tests |
+| Tests missing | A rehearsal and a candidate run on `beta-4` with the new version |
+| Required behaviour | On the developer's order the version becomes `0.9.0-beta.4` and the changelog's unpublished section becomes Beta 4's. The workflow builds beta versions from `beta-4` and keeps its other rules. A private install of the old candidate is removed by hand first, because its number is higher. |
+| Platforms | All |
+| Depends on | Nothing |
+| Security and privacy | The signing rules and the approval before publishing stay as they are |
+| Accessibility | None |
+| Performance | None |
+| Complexity | Small |
+| Risk | Low: the published Beta 3 has a lower number than Beta 4 |
+| Priority | P0: no build can be given to anyone before it |
+| Decisions open | The moment of the version change is the developer's |
+| Plan | Approved. Phase 0 (Foundations), workstream 10 (updates and distribution) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UPD-12-1** A candidate run on `beta-4` is signed and verified, and publishes nothing.
+- **AC-UPD-12-2** Beta 4's number is above Beta 3's on every platform, and an update from Beta 3 installs.
+- **AC-UPD-12-3** A release candidate's version is refused on `beta-4`.
 
 ## PERF: performance
 
@@ -2992,13 +3741,75 @@ Accepted when:
 - **AC-PERF-03-1** The scripted resize is recorded before and after, with frame times.
 - **AC-PERF-03-2** No change of layout class loses focus or scroll position.
 
+### PERF-04 Measure Android's start and Home
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group A) |
+| Problem | On the phone, and more on the tablet, the start looks disconnected and slow. The recorded numbers stop at the first frame, before the library is there. |
+| Objective | Numbers for every step between touching the icon and a usable Home, before anything is changed. |
+| Status today | Missing |
+| Evidence | Recorded starts of 238 to 480 ms are `am start -W`, the first frame only. `reportFullyDrawn` is not called anywhere. The code of the start is the same as in Beta 3. |
+| Tests today | None |
+| Tests missing | The whole protocol |
+| Required behaviour | On the Nothing Phone (2a) and the Xiaomi Pad 7: first frame, first Home with content, each source connected, return to Home, and the time of the sign-in store and the database at start. At least ten runs each, cold and warm, with a large library, on Wi-Fi, without a network, and just after waking. Reports are reproduced with Beta 3 or recorded as not reproduced. |
+| Platforms | Phone, tablet; the Fire TV Stick once |
+| Depends on | Nothing |
+| Security and privacy | The traces hold no titles, addresses or tokens |
+| Accessibility | None of its own |
+| Performance | It is the measurement |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P0: no target and no optimisation before it |
+| Decisions open | Targets are set from the results, [D-39](DECISIONS.md#pending-decisions) |
+| Plan | Approved. Phase 0 (Foundations), workstream 11 (start-up and runtime performance) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-PERF-04-1** Median and 90th percentile of every step are in VERIFICATION.md for both devices, with conditions.
+- **AC-PERF-04-2** Each of the developer's three reports is reproduced, or recorded as not reproduced with what was tried.
+- **AC-PERF-04-3** The application reports when Home has its content, so the number can be read again in every later build.
+
+### PERF-05 A start that shows the library first
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group A) |
+| Problem | Sources are opened on the main thread before the first frame, read one after another, and a source not yet asked can look disconnected. |
+| Objective | Home from what is stored, at once; the connections follow without being noticed. |
+| Status today | Implemented, needs refinement |
+| Evidence | `AndroidEnvironment` opens the database and unseals each server's sign-in on the main thread (`MainActivity.kt:171`). Each new activity runs a full pass (`AppState.kt:416`): sources in turn under one lock, then probing, metadata and artwork (`LibraryPipeline.kt:129`), with 10 s to connect, 30 s to read and no limit for the whole. The first request failing before Wi-Fi is ready is a hypothesis. |
+| Tests today | `HomeLoadingUiTest` |
+| Tests missing | A source that hangs; a first check that fails; the main thread at start |
+| Required behaviour | Nothing that reads a key or the database holds back the first frame. A source not yet asked is "checking", not "not connected"; it is called away after a second failed check or a clear refusal. Sources are asked side by side, each with a limit, and writes stay one at a time. A return to the application asks only for changes; probing and metadata run apart and later. A refresh that reached nobody says so. |
+| Platforms | All; the main-thread part on Android |
+| Depends on | [PERF-04](#perf-04-measure-androids-start-and-home) |
+| Security and privacy | Unsealing moves to another thread and stays in memory as now; nothing new is stored |
+| Accessibility | "Checking" and "away" are words, not only marks |
+| Performance | By PERF-04's protocol, no step slower than before |
+| Complexity | Large |
+| Risk | High: order of connection, sign-in and writes |
+| Priority | P0: the first thing a person sees |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 11 (start-up and runtime performance) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-PERF-05-1** With every server switched off, Home shows the stored library without a disconnected page in front of it.
+- **AC-PERF-05-2** A source that never answers delays no other source and no page, and its attempt ends at the stated limit.
+- **AC-PERF-05-3** No stored work is marked as away before its source has failed twice or refused.
+- **AC-PERF-05-4** No database or key access runs on the main thread during the start, shown by a strict-mode run.
+- **AC-PERF-05-5** A refresh that reaches no source says so once and changes nothing on the page.
+
 ## WIN: Windows
 
 ### WIN-01 Arrow keys that stop seeking during playback
 
 | Field | |
 | --- | --- |
-| Origin | Developer observation 2026-12-13 |
+| Origin | Developer observation 2026-12-13  (confirmed 2026-12-13) |
 | Problem | Once, with a game running and Reflux playing on a second screen, the arrow keys did nothing. |
 | Objective | Find out, then fix what is found. |
 | Status today | Research required |
@@ -3520,7 +4331,7 @@ Accepted when:
 | Problem | Timings and scales are named, yet several exceptions exist. |
 | Objective | Springs for what a person moves, short easings for the rest, 0.97 as the smallest start. |
 | Status today | Implemented, needs refinement |
-| Evidence | `design/Motion.kt` names every timing; pages use 0.96 and 1.02, the first arrival 1.04; two gates for reduced motion exist |
+| Evidence | `design/Motion.kt` names every timing; pages use 0.96 and 1.02, the first arrival 1.04; two gates for reduced motion exist Android's system setting is read only as a duration scale of zero (`AndroidAccessibility.kt:49`). |
 | Tests today | Motion tests for reduced motion |
 | Tests missing | A check that no screen brings its own timing |
 | Required behaviour | Every movement comes from `Motion`. Nothing appears from below 0.97. One gate decides reduced motion. Every movement can be interrupted. |
@@ -3766,6 +4577,188 @@ Accepted when:
 Accepted when:
 
 - **AC-UX-22-1** Every new or changed page has its sheet and renders beside its results.
+
+### UX-23 One language for loading
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group A) |
+| Problem | Two spinners at once: one on the page, one in the message at the top right. |
+| Objective | One sign for one thing that happens, and words for which thing it is. |
+| Status today | Implemented, needs refinement |
+| Evidence | A pull shows its own sign (`PullToRefresh.kt:105`) and the activity message with another (`RefluxApp.kt:1577`). A slow start shows the logo and the message, an empty Home during a scan three signals. "Scanning" is also said while Reflux only asks whether a source is there. |
+| Tests today | `HomeLoadingUiTest` |
+| Tests missing | A test that no state draws two signs |
+| Required behaviour | Start: the logo, only if there is nothing stored to show. Connecting again: a word at the source, no spinner on the page. Refresh by the viewer: the sign at the top of the page, with its result in words. Refresh by itself: a small mark in the navigation. Metadata: the place of the picture fills, no message. Background checks: nothing on screen, a line in the history. Failure: what, since when, and Try again. Progress in numbers is given where it is known. The message at the top right informs and never has a spinner of its own. |
+| Platforms | All |
+| Depends on | Nothing |
+| Security and privacy | A source's name is shown only to profiles that may see it |
+| Accessibility | Each state has a spoken text; repeated progress is not spoken again |
+| Performance | No sign before 400 ms |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 14 (interface and motion) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-23-1** For every one of the seven states a test finds at most one moving sign on the screen.
+- **AC-UX-23-2** A pull shows one sign and ends with its result.
+- **AC-UX-23-3** "Scanning" is said only while files are read.
+- **AC-UX-23-4** A failure names the source and the time of the last good refresh, and offers Try again, which shows its own result.
+- **AC-UX-23-5** With reduced motion each state is understood from its words.
+
+### UX-24 Movement between pages
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group I) |
+| Problem | Going from Home to Movies to Shows feels like one fade after another. |
+| Objective | Movement shows where a page lies: beside, deeper or back. |
+| Status today | Implemented, needs refinement |
+| Evidence | `pageTransition` already separates sections, deeper and back; a poster travels to its page by hand-made code. The differences are small, and MOTION.md records why shared elements were left out. |
+| Tests today | `PageMotionTest` |
+| Tests missing | Frame times on the Fire TV Stick; whether the poster can travel back without being cut |
+| Required behaviour | Sections move a short way in the order of the navigation. A work opens from its poster; Back undoes the depth, and the picture returns to its card only where its row does not cut it. A season or tab crossfades in place. Dialogs and sheets come from their edge. Settings and lists have no transition beyond a short fade. Input is taken from the first frame. With reduced motion nothing travels or scales; at most a short fade is left. Where a device cannot keep its frames the movement is left out. The table in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](DETAILS-PHONE-AND-MOTION-RESEARCH.md) says which is used where. |
+| Platforms | All; plainer on televisions |
+| Depends on | [UX-14](#ux-14-one-set-of-motion-rules) |
+| Security and privacy | None of its own |
+| Accessibility | One reduced-motion rule; focus lands before the movement ends |
+| Performance | Frame times before and after on Fire TV Stick, phone and Windows |
+| Complexity | Large |
+| Risk | Medium: it touches every page |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-24-1** Each relation between pages has one movement from the table, and a test fails on another.
+- **AC-UX-24-2** A key pressed during a transition acts on the new page.
+- **AC-UX-24-3** No page is ready later than before by the recorded measurement.
+- **AC-UX-24-4** With reduced motion nothing travels or scales.
+
+### UX-25 A phone interface of its own
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group G) |
+| Problem | Much of the phone is the tablet made narrow. |
+| Objective | A phone interface planned for one hand. |
+| Status today | Implemented, needs refinement |
+| Evidence | `design/Layout.kt` gives phones a bottom bar and smaller cards; pages share their structure with wide screens |
+| Tests today | The audit tests of the interface harness, not for every page |
+| Tests missing | Renders at 360 dp and on a large phone for every page; reach of the main actions |
+| Required behaviour | Main actions in the lower half. Secondary ones in sheets that open from the bottom. Lists in one column, posters in three. A sheet, never a window in the middle. No action reachable only by a hidden gesture or a long press. Both directions of the phone work. |
+| Platforms | Phone |
+| Depends on | [UX-16](#ux-16-components-refined-not-replaced), [UX-17](#ux-17-typography-and-spacing) |
+| Security and privacy | None of its own |
+| Accessibility | Targets of at least 48 dp and 8 dp apart; text at 200 % |
+| Performance | None of its own |
+| Complexity | Large |
+| Risk | Medium: every page changes |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 13 (Android: phone, tablet and television) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-25-1** Each page has a reviewed render at 360 dp and at 430 dp wide, in both directions.
+- **AC-UX-25-2** No page scrolls sideways by accident, and no target is smaller than 48 dp.
+- **AC-UX-25-3** Everything a long press does can also be done without one.
+
+### UX-26 Sorting and filtering for each kind of screen
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group K) |
+| Problem | One arrangement of filters cannot suit a thumb, a mouse and a remote. |
+| Objective | The same view model with four controls. |
+| Status today | Missing |
+| Evidence | `BrowseScreen` has no controls |
+| Tests today | None |
+| Tests missing | One test of the same choice through each control |
+| Required behaviour | Phone: a row with sort and filter; each opens a sheet, the number of active filters is shown, results count before closing. Tablet: a side panel in landscape, the sheet in portrait. Desktop: sort and filter menus in the bar, several choices at once, active ones as removable chips, keys for each. Television: one button that opens a side panel with large rows, one choice per step, focus back on the button. Clear all is everywhere. |
+| Platforms | All |
+| Depends on | [LIB-07](#lib-07-combined-filters-clearing-and-persistence) |
+| Security and privacy | None of its own |
+| Accessibility | The new number of results is announced once |
+| Performance | A change shows its result without a blank page |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P0: LIB-03 to LIB-06 and the pinned pages need a control |
+| Decisions open | None |
+| Plan | Approved. Phase 1 (Library, sources and speed), workstream 14 (interface and motion) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-26-1** The same three choices made on each form factor give the same view.
+- **AC-UX-26-2** On a phone the artwork is covered only while the sheet is open.
+- **AC-UX-26-3** With a remote a filter is set in at most six presses from the grid's first row.
+- **AC-UX-26-4** On a desktop a filter is set without opening a window.
+
+### UX-27 The system's bars on Android
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group F) |
+| Problem | The phone's status bar is seen over Reflux, and it is not certain that this is right. |
+| Objective | Full use of the screen without hiding the clock and the battery from people. |
+| Status today | Partially implemented |
+| Evidence | `enableEdgeToEdge` with clear bars, a soft shade under the status bar, and hidden bars in the full player (`MainActivity.kt:168`, `:363`) |
+| Tests today | None that reads the bars |
+| Tests missing | Pictures of Home, Search, Details and the player in three kinds of system navigation on both devices |
+| Required behaviour | While browsing the bars stay, with the page drawn beneath them, as Android recommends. In the full player they are hidden and come back with a swipe. Cut-outs and the gesture area never cover a control. No page has a band in another colour. |
+| Platforms | Phone, tablet |
+| Depends on | Nothing |
+| Security and privacy | None of its own |
+| Accessibility | Icons in the status bar keep enough contrast over artwork |
+| Performance | None |
+| Complexity | Small |
+| Risk | Low |
+| Priority | P2 |
+| Decisions open | Keep the status bar while browsing, recommended in [D-53](DECISIONS.md#pending-decisions) |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 13 (Android: phone, tablet and television) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-27-1** The pictures exist for both devices and no control lies under a bar or a cut-out.
+- **AC-UX-27-2** Leaving the player always brings the bars back, also after picture-in-picture.
+
+### UX-28 Plain pages for lists
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group J) |
+| Problem | Downloads, Settings and Profiles have a pale light behind them whose purpose is not clear. |
+| Objective | Pages with lists have one even background. |
+| Status today | Implemented, needs refinement |
+| Evidence | The shared `Page` draws `AmbientBackdrop` (`SourcesScreen.kt:103`, `HomeScreen.kt:521`); it was made for empty pages |
+| Tests today | None |
+| Tests missing | Renders beside each other; contrast at the lightest place |
+| Required behaviour | The light stays on the first-run and empty pages. Pages with lists stand on the plain background and are ordered by space and surface. Tiles without a poster have one flat tone and a letter. |
+| Platforms | All |
+| Depends on | [UX-18](#ux-18-colour-and-depth) |
+| Security and privacy | None of its own |
+| Accessibility | The same text has the same contrast anywhere on a page |
+| Performance | One full-screen drawing less |
+| Complexity | Small |
+| Risk | Low |
+| Priority | P2 |
+| Decisions open | [D-51](DECISIONS.md#pending-decisions) |
+| Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-28-1** Downloads, Settings, Profiles, Sources and About have one background colour from top to bottom.
+- **AC-UX-28-2** The first-run and empty pages are unchanged.
 
 ## WEB: website
 
@@ -4372,7 +5365,7 @@ Accepted when:
 
 | Field | |
 | --- | --- |
-| Origin | V1.0 criteria; developer requirement 2026-12-13 |
+| Origin | V1.0 criteria; developer requirement 2026-12-13  (confirmed 2026-12-13) |
 | Problem | "Works" must mean on the devices people own. |
 | Objective | Evidence for each platform and input, each called what it is. |
 | Status today | Partially implemented |
@@ -4424,3 +5417,32 @@ Accepted when:
 Accepted when:
 
 - **AC-QA-04-1** Each of the seventeen has its evidence from the final build, or the developer's recorded decision.
+
+### QA-05 Sessions on the phone and the tablet
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-13 (requirement group L) |
+| Problem | Faults of the start, the search and the layouts were found on real devices and not by tests. |
+| Objective | Both devices are used during Stage 2, not only at its end. |
+| Status today | Missing |
+| Evidence | The last physical runs were made in RC 1 Part 2 (2026-12-07). No device was attached during this stage. |
+| Tests today | The instrumented tests of `android/app` |
+| Tests missing | The session scripts |
+| Required behaviour | A session on the Nothing Phone (2a) and the Xiaomi Pad 7 at the start of Stage 2 (Beta 3 as it is, for PERF-04) and at the end of each phase that changes Android. The lists of what is checked are in [PLATFORM-QUALIFICATION.md](../stage-3/PLATFORM-QUALIFICATION.md). The debug build stands beside the store build and never replaces it. |
+| Platforms | Phone, tablet |
+| Depends on | Nothing |
+| Security and privacy | The developer's library is not shown in pictures that are kept; the tablet's PIN is never guessed, stored or removed |
+| Accessibility | One pass with TalkBack and one with 200 % text in each session |
+| Performance | PERF-04's numbers are taken again in each session |
+| Complexity | Medium |
+| Risk | Medium: depends on the devices being connected |
+| Priority | P0 |
+| Decisions open | The developer connects the devices |
+| Plan | Approved. Phase 0 (Foundations), workstream 13 (Android: phone, tablet and television) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-QA-05-1** Each phase that changes Android ends with a recorded session on both devices, or with the statement that it did not take place.
+- **AC-QA-05-2** Results name device, system version, build and what was not checked.

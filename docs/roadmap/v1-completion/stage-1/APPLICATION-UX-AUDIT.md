@@ -55,7 +55,7 @@ Verdicts: met / partly / not met / not applicable. "Technique" names the Compose
 | Pages come up from 96 %; the one before leaves to 102 % (MOTION.md "The language") | Scale from 0.97 (row 1) | Yes, only if one number is wanted. 0.96 versus 0.97 is not visible; leaving it is defensible. |
 | Arrival settles from 104 % (MOTION.md) | Scale from below 1 | Yes. 104 % shrinks into place (nearness), it does not grow from small; it is a deliberate reverse of "deeper". Decide whether the "from 0.97" rule applies to arrivals. |
 | "No status colour": chrome has no hue, only `error` is red (DECISIONS.md 2026-10-14; DESIGN.md "Palette") | Red error state (row 3) | The red field edge is within the rule. Red message text and red ring also use `error`; `success` and `warning` roles exist (`design/.../Roles.kt:38-39,72-73`) but `success` is unused and `warning` only tints two info icons (`player/MiniPlayer.kt:151`, `player/SystemWindow.kt:49`). Do not add green for watched or favourite. |
-| "One accent" (2026-10-13, superseded 2026-10-14) | Not a live rule | No. It was replaced by "no chrome token has a hue". Cited in the brief, kept here so nobody revives it. |
+| "One accent" (2026-10-13, superseded 2026-10-14) | Not a live rule | No. It was replaced by "no chrome token has a hue". Kept here so nobody revives it. |
 | "Nothing moves on its own: no per-card animation, no staggering" (DESIGN.md "Motion") | Icon transitions, shake, dissolves | No, if each runs once from an action. |
 | "Layout and focus are where they will be from the first frame" (MOTION.md "Rules") | Sidebar redesign (section 5) | The sidebar is the one named exception; the redesign narrows it. |
 | Press dims 16 % (DESIGN.md) versus Material 3 state layers | None | No. |
