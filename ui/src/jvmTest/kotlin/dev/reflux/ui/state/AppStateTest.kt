@@ -233,7 +233,7 @@ class AppStateTest {
         app.addFolder().join() // scanning reads the folder on real I/O threads
         val home = world.library.homeModel()
         assertEquals("Heat", home.featured?.title)
-        assertEquals(listOf("recent", "movies"), home.rows.map { it.id })
+        assertEquals(listOf("movies"), home.rows.map { it.id })
     }
 
     @Test

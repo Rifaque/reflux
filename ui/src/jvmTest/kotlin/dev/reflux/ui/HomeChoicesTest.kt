@@ -150,7 +150,8 @@ class HomeChoicesTest {
     @Test
     fun aProfileChoosesItsRowsAndTheirOrder() {
         val world = populated()
-        screen(world) { app ->
+        // Tall enough for every row the page lists, with Reset to default at its end.
+        screen(world, height = 1500) { app ->
             awaitText("Recently Added")
             app.navigator.open(Destination.HomeLayout)
             awaitText("Choose which rows Home shows for this profile, and their order. What is in each row is still chosen for you.")
@@ -204,16 +205,18 @@ class HomeChoicesTest {
         screen(world) { app ->
             awaitText("Recently Added")
             assertTrue(onAllNodesWithContentDescription("Add to favorites").fetchSemanticsNodes().isEmpty(), "no heart until a pointer rests on a card")
-            val card = onAllNodes(androidx.compose.ui.test.SemanticsMatcher("Arrival's card") { node ->
-                node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()?.startsWith("Arrival") == true
-            }).onFirst()
+            // A film with a card on Home: which rows hold it is for the rules to say, so any of these will do.
+            val films = listOf("Arrival", "Alien", "Parasite", "Whiplash", "Heat", "Dune", "Interstellar", "The Matrix")
+            fun titleOf(node: androidx.compose.ui.semantics.SemanticsNode) = films.firstOrNull { node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()?.startsWith(it) == true }
+            val card = onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a film's card") { titleOf(it) != null }).onFirst()
+            val title = titleOf(card.fetchSemanticsNode())!!
             card.performMouseInput { moveTo(center) }
             await("the heart", state = { onAllNodesWithContentDescription("Add to favorites").fetchSemanticsNodes().size }) {
                 onAllNodesWithContentDescription("Add to favorites").fetchSemanticsNodes().isNotEmpty()
             }
             assertFalse(onNodeWithContentDescription("Add to favorites").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true)
             onNodeWithContentDescription("Add to favorites").performMouseInput { moveTo(center); click(center) }
-            await("Arrival a favorite", state = { null }) { runBlocking { app.read { favorites().any { it.item.title == "Arrival" } } } }
+            await("$title a favorite", state = { null }) { runBlocking { app.read { favorites().any { it.item.title == title } } } }
             save("p1-heart")
         }
     }

@@ -107,6 +107,9 @@ object Motion {
     val heroPicture = MotionSpec(600, standard)
     val heroMark = MotionSpec(200, standard)
 
+    /** A swiped suggestion settling into its place, or going back when the swipe was not enough. */
+    val heroSwipe = MotionSpec(260, standard)
+
     /** A hint joining the bar, leaving it, and the bar making room. */
     val hintEnter = MotionSpec(160, standard, delayMs = 80)
     val hintLeave = MotionSpec(110, standard)

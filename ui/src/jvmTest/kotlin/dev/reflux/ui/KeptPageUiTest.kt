@@ -209,7 +209,7 @@ class KeptPageUiTest {
                 3 -> world.library.stopped(film, random.nextLong(60_000, 6_000_000), 6_000_000)
                 else -> world.library.setFavorite(world.show("Severance").item.id, random.nextBoolean())
             }
-            val home = world.library.homeModel(session = 1)
+            val home = world.library.homeModel()
             for (row in home.rows) assertEquals(row.cards.map { it.id }.distinct(), row.cards.map { it.id }, "${row.title} after change $it")
             assertEquals(home.rows.map { it.id }.distinct(), home.rows.map { it.id })
             val watched = films.filter { id -> world.library.watchState(id)?.completed == true }.toSet()

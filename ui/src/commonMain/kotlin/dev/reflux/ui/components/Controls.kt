@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -717,9 +718,13 @@ fun Tab(label: String, selected: Boolean, modifier: Modifier = Modifier, compact
 
 /** A section title with an optional trailing action ("See all"). */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, actionModifier: Modifier = Modifier, onAction: () -> Unit = {}) {
+fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, actionModifier: Modifier = Modifier, onAction: () -> Unit = {}, reason: String? = null) {
     Row(modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f).heading(), style = LocalTypography.current.title, maxLines = 1)
+        // Why the row is there, under its title, and read with it (HOME-05).
+        Column(Modifier.weight(1f)) {
+            Text(title, Modifier.heading().then(if (reason.isNullOrBlank()) Modifier else Modifier.semantics { stateDescription = reason }), style = LocalTypography.current.title, maxLines = 1)
+            if (!reason.isNullOrBlank()) Text(reason, Modifier.clearAndSetSemantics { }, style = LocalTypography.current.metadata, color = RefluxColors.contentTertiary, maxLines = 1)
+        }
         if (action != null) Button(action, onAction, actionModifier, style = ButtonStyle.QUIET)
     }
 }
