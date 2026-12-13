@@ -52,6 +52,14 @@ What changes for people using Reflux, version by version. The rules for versions
 - Each profile can hide Home's rows and change their order, from its settings ("Home"), and reset them.
 - On a computer, a heart appears on a film's or a show's poster under the mouse, to add it to your favorites or remove it.
 - Each suggestion's picture fades into the next.
+- On a phone or tablet, swipe Home's top to the left for the next suggestion and to the right for the one before; the picture and its words follow your finger, and a swipe that starts on a button does not press it. Pulling the page down still refreshes it.
+- Home's top shows works you can play now first. Works whose source is not connected stay out of it while anything else can be played; when nothing can, it says so and offers Sources instead of Play.
+- Each suggestion says why it is there above its title: "Continue watching", "New episode", "Added this week", "High rated, not seen yet", or "One of your favorites".
+- Home's suggestions are the same all day and for each profile, instead of a new order at every start.
+- Each row on Home says in a line under its title why it is there, and no work is in more than two rows or at the head of two.
+- New rows on Home: new episodes of shows you have started, recently watched, because you watched a film, favorites you have not watched, and hidden gems. Genres you watch come before the library's own.
+- Recently Added is hidden until the library holds works that were added at different times; a library just built showed one in the order of the alphabet.
+- On a phone, Home's top takes about half of the screen so the first row is in view; on a phone held sideways it keeps one line of description. A remote reaches "Next suggestion" from the hero's buttons in one press.
 - Home opens faster on a large library: its rows no longer read every film and show again for each of them. A show with many episodes opens its page faster too.
 - Home and the library pages come back as you left them, at once, instead of being read again.
 

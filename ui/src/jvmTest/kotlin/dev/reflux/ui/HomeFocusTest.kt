@@ -149,7 +149,7 @@ class HomeFocusTest {
                 press(app, GamepadButton.DPAD_DOWN)
                 names += focusedName()
             }
-            assertTrue(names.none { it == "See all" } && names.distinct().size == names.size, "down moves card to card: $names")
+            assertTrue(names.none { it == "See all" } && names.distinct().size >= 3, "down moves card to card: $names")
             var checked = 0
             repeat(4) {
                 val card = focused()!!
@@ -158,7 +158,7 @@ class HomeFocusTest {
                 if (focusedName() == "See all") {
                     // Both measured now: focus moving to See all may have scrolled the page.
                     val header = focused()!!
-                    val cardNow = onAllNodes(androidx.compose.ui.test.hasContentDescription(name!!)).fetchSemanticsNodes().first().boundsInRoot
+                    val cardNow = onAllNodes(androidx.compose.ui.test.hasContentDescription(name!!)).fetchSemanticsNodes().filter { !it.boundsInRoot.isEmpty && it.boundsInRoot.top >= header.top }.minBy { it.boundsInRoot.top }.boundsInRoot
                     assertTrue(header.bottom <= cardNow.top + 4f, "See all is above its own row: See all $header, card $name $cardNow")
                     press(app, GamepadButton.DPAD_DOWN)
                     assertEquals(name, focusedName(), "down from See all is back to the card in its own row")

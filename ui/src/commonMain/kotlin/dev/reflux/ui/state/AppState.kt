@@ -389,9 +389,6 @@ class AppState(
         revision++
     }
 
-    /** This run of the app, for what is shuffled once per run: the order of Home's hero suggestions (RC 1 Part 2, K). */
-    val homeSession: Long = kotlin.random.Random.nextLong()
-
     /**
      * The open profile's subtitle style (RC 1 Part 2, J): read when playback starts (who is watching is known by then) and
      * changed from the player's Subtitle appearance list, which gives it to the engine at once.

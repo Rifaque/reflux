@@ -139,7 +139,13 @@ data class HomeRowModel(
     val seeAll: String?,
     /** Rows about progress use landscape cards with room for what is left. */
     val wide: Boolean,
+    /** Which rule chose the row's works, in words (HOME-05); read with the heading. */
+    val reason: String = "",
 )
+
+/** One of the hero's suggestions (HOME-06): the work, its words, and why it is there. [reason] is null for a work the hero has no rule for. */
+@Immutable
+data class HeroSuggestion(val card: MediaCard, val overview: String?, val reason: String?)
 
 @Immutable
 data class HomeModel(
@@ -147,21 +153,23 @@ data class HomeModel(
     val featuredOverview: String?,
     val rows: List<HomeRowModel>,
     val sources: List<SourceRecord>,
-    /** The hero's suggestions with their overviews (RC 1 Part 2, K): [featured] first. */
-    val suggestions: List<Pair<MediaCard, String?>> = listOfNotNull(featured?.let { it to featuredOverview }),
+    /** The hero's suggestions (HOME-06): [featured] first. */
+    val suggestions: List<HeroSuggestion> = listOfNotNull(featured?.let { HeroSuggestion(it, featuredOverview, null) }),
+    /** Nothing with a backdrop can be played now: the suggestions are works that are away, and the hero says so. */
+    val heroAway: Boolean = false,
 ) {
     val empty: Boolean get() = rows.isEmpty()
 }
 
-internal fun Library.homeModel(session: Long = 0): HomeModel {
-    val feed = home(session = session)
-    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.id == "continue") }
+internal fun Library.homeModel(): HomeModel {
+    val feed = home()
+    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.id == "continue", reason = it.reason) }
+    val picks = feed.hero.picks
+    val suggestions = cards(picks.map { it.entry }).zip(picks) { card, pick -> HeroSuggestion(card, overview(card), pick.reason.text) }
     // Home always opens on something: without backdrops (no metadata yet), the first work of the first row.
-    val featured = feed.featured?.let { cards(listOf(it)).single() } ?: rows.firstOrNull()?.cards?.firstOrNull()
-    val overview = featured?.let { entry(it.detailsId)?.metadata?.overview ?: it.entry.metadata?.overview }
-    val suggestions = if (featured == null) emptyList() else listOf(featured to overview) +
-        cards(feed.suggestions.drop(1)).map { card -> card to overview(card) }
-    return HomeModel(featured, overview, rows, userSources(), suggestions)
+    val fallback = if (suggestions.isEmpty()) rows.firstOrNull()?.cards?.firstOrNull()?.let { HeroSuggestion(it, overview(it), null) } else null
+    val all = if (fallback != null) listOf(fallback) else suggestions
+    return HomeModel(all.firstOrNull()?.card, all.firstOrNull()?.overview, rows, userSources(), all, feed.hero.awayOnly)
 }
 
 /**

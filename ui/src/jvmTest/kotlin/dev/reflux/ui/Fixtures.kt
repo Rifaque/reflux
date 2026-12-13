@@ -89,8 +89,12 @@ class TestWorld(metadata: Boolean = true, catalog: MetadataProvider = FakeCatalo
         library.addSource(source, media.toString())
     }
 
+    /** How many files were made: each is dated two hours after the one before, so a library made over time has a Recently Added (HOME-02). */
+    private var made = 0
+
     fun file(relative: String, bytes: Long = 8) {
         media.resolve(relative).also { it.parent.createDirectories() }.writeBytes(ByteArray(8))
+        media.resolve(relative).toFile().setLastModified(clock - 10 * 86_400_000L + 7_200_000L * made++)
         // A larger file is only its length (the showcase's versions say their sizes); nothing reads its contents.
         if (bytes > 8) java.io.RandomAccessFile(media.resolve(relative).toFile(), "rw").use { it.setLength(bytes) }
     }

@@ -94,6 +94,24 @@ import dev.reflux.ui.state.ArtworkChoice
 import dev.reflux.ui.state.Destination
 import dev.reflux.core.diagnostics.StartTrace
 import dev.reflux.ui.state.Formatting
+import dev.reflux.ui.state.HeroSuggestion
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import kotlin.math.abs
+import kotlin.math.sign
 import dev.reflux.ui.state.HomeRowModel
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.homeModel
@@ -114,7 +132,7 @@ import dev.reflux.ui.components.EmptyState
 internal fun HomeScreen(app: AppState) {
     val model by app.pageState("home") {
         StartTrace.mark("home asked")
-        homeModel(app.homeSession).also { StartTrace.mark("home read") }
+        homeModel().also { StartTrace.mark("home read") }
     }
     // Reading a large library on a cold start is a genuine wait: the loader, which shows only if it lasts (DESIGN.md,
     // "Motion language").
@@ -127,17 +145,32 @@ internal fun HomeScreen(app: AppState) {
     }
     if (home.empty) return EmptyLibrary(app, home.sources)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // The hero leaves the first row in view, so Home never opens on artwork alone.
-        val heroHeight = (maxHeight * 0.62f).coerceIn(340.dp, 720.dp)
+        // The hero leaves the first row in view, so Home never opens on artwork alone (HOME-06, HOME-08): a share of the
+        // window's height that depends on what the window is.
+        val form = LocalLayout.current.formFactor
+        val low = HeroSize.low(form, maxHeight)
+        val heroHeight = HeroSize.of(form, maxHeight)
         val width = maxWidth
-        // The hero's suggestion on show (RC 1 Part 2, K): the featured work first, then the others in turn.
-        val carousel = rememberHeroCarousel(home.suggestions.size)
-        val featured = home.suggestions.getOrNull(carousel.current)?.first ?: home.featured
-        val featuredOverview = home.suggestions.getOrNull(carousel.current)?.second ?: home.featuredOverview
+        // The hero's suggestion on show (HOME-06): the featured work first, then the others in turn. Which one is on show is kept
+        // by its identity, so a list that changes under it (a source going away or coming back) leaves it where it is.
+        val carousel = remember { HeroCarousel() }
+        carousel.sync(home.suggestions.map { it.card.id.value })
+        LaunchedEffect(carousel.ids) { carousel.keepOnShow() }
+        val shown = home.suggestions.getOrNull(carousel.current)
+        val featured = shown?.card ?: home.featured
+        val featuredOverview = shown?.overview ?: home.featuredOverview
         // Without wide artwork the poster fills the hero where the hero is not too wide for it (a phone held
         // upright); otherwise the hero is generated, in the color of the poster where there is one.
-        val heroImage = rememberArtwork(featured?.let { ArtworkChoice.landscape(it.wide, it.poster, width / heroHeight) }.orEmpty(), width)
-        val heroPoster = rememberArtwork(featured?.poster, 220.dp)
+        val aspect = width / heroHeight
+        val heroPicture = rememberHeroPicture(featured, aspect, width)
+        val heroImage = heroPicture?.image
+        val heroPoster = heroPicture?.poster
+        // A finger swipes, so the pictures beside the one on show are ready; nothing else needs them.
+        val swipes = LocalLayout.current.modality == dev.reflux.core.input.InputModality.TOUCH && home.suggestions.size > 1
+        val before = home.suggestions.getOrNull(carousel.neighbour(-1)).takeIf { swipes }
+        val after = home.suggestions.getOrNull(carousel.neighbour(1)).takeIf { swipes }
+        val beforePicture = rememberHeroPicture(before?.card, aspect, width)
+        val afterPicture = rememberHeroPicture(after?.card, aspect, width)
         val atmosphere = if (featured != null) rememberPageTone(heroImage ?: heroPoster, featured.title, app.mediaAtmosphere) else RefluxColors.background
         val list = rememberLazyListState()
         val heroPx = with(LocalDensity.current) { heroHeight.toPx() }
@@ -158,7 +191,12 @@ internal fun HomeScreen(app: AppState) {
                 featured?.let { featured ->
                     item(key = "featured") {
                         Box(place(0).bleedStart(contentStart)) {
-                            Hero(app, featured, heroImage, heroPoster, tone, featuredOverview, heroHeight, carousel, home.suggestions.map { it.first.title }, onScreen = { list.firstVisibleItemIndex == 0 })
+                            Hero(
+                                app, HeroSlide(shown ?: HeroSuggestion(featured, featuredOverview, null), heroPicture ?: HeroPicture(featured.title, null, null)),
+                                before?.let { HeroSlide(it, beforePicture ?: HeroPicture(it.card.title, null, null)) },
+                                after?.let { HeroSlide(it, afterPicture ?: HeroPicture(it.card.title, null, null)) },
+                                tone, heroHeight, home.heroAway, low, carousel, home.suggestions.map { it.card.title }, onScreen = { list.firstVisibleItemIndex == 0 },
+                            )
                         }
                     }
                 }
@@ -275,26 +313,74 @@ private val NAVIGATION_SCRIM = 160.dp
 private val ATMOSPHERE_FADE = 520.dp
 
 /**
- * Which of the hero's suggestions is on show, and whether it may move on by itself (RC 1 Part 2, K). It moves on after
- * [HERO_DWELL_MS] without an interaction with the hero; never with reduced motion or a screen reader (moving content they did not
- * ask for: WCAG 2.2.2), while the viewer has paused it, or while the hero is scrolled away.
+ * How tall the hero is, by what the window is (HOME-08, AC-HOME-06-3): tall enough to be the page's picture and short enough
+ * that the title of the first row is in view without scrolling. A phone held upright gives up more of its height than a tablet or
+ * a desk does; a window that is low (a phone on its side) gives up a little more again, and says less in it ([low]). A
+ * television's hero is as it was.
+ */
+internal object HeroSize {
+    /** A window this short is low: its hero keeps one line of description and leaves the rest of the screen to the rows. */
+    val LOW = 520.dp
+
+    fun low(form: FormFactor, height: Dp): Boolean = form != FormFactor.TV && height < LOW
+
+    fun of(form: FormFactor, height: Dp): Dp = when {
+        low(form, height) -> (height * 0.58f).coerceAtLeast(200.dp)
+        form == FormFactor.PHONE -> (height * 0.55f).coerceIn(300.dp, 640.dp)
+        else -> (height * 0.62f).coerceIn(340.dp, 720.dp)
+    }
+}
+
+/**
+ * Which of the hero's suggestions is on show, and whether it may move on by itself (HOME-06). It is kept by identity, so a list
+ * that changes under it leaves it where it is while it is still there ([keepOnShow]). It moves on after [HERO_DWELL_MS] without
+ * an interaction with the hero; never with reduced motion or a screen reader (moving content they did not ask for: WCAG 2.2.2),
+ * while the viewer has paused it, or while the hero is scrolled away.
  */
 @androidx.compose.runtime.Stable
-internal class HeroCarousel(val count: Int) {
-    var current by mutableIntStateOf(0)
+internal class HeroCarousel {
+    /** The suggestions in order, by identity; set as the page is composed, before anything reads [current]. */
+    var ids: List<String> = emptyList()
         private set
+    private var onShow by mutableStateOf<String?>(null)
+    val count: Int get() = ids.size
+
+    /** Where the one on show is: its place in the list, or the first when it is not there. */
+    val current: Int get() = ids.indexOf(onShow).coerceAtLeast(0)
     var paused by mutableStateOf(false)
     /** Bumped by every interaction with the hero, which restarts the wait. */
     var interactions by mutableIntStateOf(0)
         private set
+    /** The last change was a swipe, which has slid the picture already: it is not faded as well. */
+    var slid by mutableStateOf(false)
+        private set
+
+    fun sync(ids: List<String>) {
+        this.ids = ids
+    }
+
+    /** What is on show stays while it is in the list; otherwise the first is. Never while the list is empty. */
+    fun keepOnShow() {
+        if (ids.isNotEmpty() && onShow !in ids) onShow = ids.first()
+    }
+
+    /** The place [by] steps from the one on show, round the ends. */
+    fun neighbour(by: Int): Int = if (count == 0) -1 else (((current + by) % count) + count) % count
 
     fun show(index: Int) {
         if (count == 0) return
-        current = ((index % count) + count) % count
+        onShow = ids[neighbour(index - current)]
+        slid = false
         interactions++
     }
 
     fun step(by: Int) = show(current + by)
+
+    /** A swipe's step: the picture slides to its place, so it is not also faded. */
+    fun slide(by: Int) {
+        show(current + by)
+        slid = true
+    }
 
     fun touched() {
         interactions++
@@ -302,12 +388,88 @@ internal class HeroCarousel(val count: Int) {
 
     /** Moves on by itself: not an interaction. */
     fun advance() {
-        if (count > 1) current = (current + 1) % count
+        if (count > 1) {
+            onShow = ids[neighbour(1)]
+            slid = false
+        }
     }
 }
 
-@Composable
-internal fun rememberHeroCarousel(count: Int): HeroCarousel = remember(count) { HeroCarousel(count) }
+/**
+ * The hero's picture while a finger drags it, in pixels: positive when it has been dragged to the right, so the suggestion before
+ * it shows from the left. Read only where things are drawn, so a drag redraws and recomposes nothing.
+ */
+@androidx.compose.runtime.Stable
+internal class HeroSwipe {
+    var offset by mutableFloatStateOf(0f)
+    var width by mutableFloatStateOf(0f)
+    var settling: kotlinx.coroutines.Job? = null
+}
+
+/** How far a drag must go, of the hero's width, to take the next; and how fast a flick, in dp a second, that takes it at once. */
+internal const val HERO_SWIPE_SHARE = 1f / 3f
+internal const val HERO_FLICK_DP = 600f
+
+/**
+ * Where a swipe ends (HOME-06): a flick takes the way it goes; a drag past a third of the width takes the way it was dragged; any
+ * other goes back. -1 is the one before (dragged to the right), +1 the one after.
+ */
+internal fun heroSwipeStep(travel: Float, velocity: Float, width: Float, flick: Float): Int = when {
+    abs(velocity) > flick -> if (velocity > 0f) -1 else 1
+    width > 0f && abs(travel) > width * HERO_SWIPE_SHARE -> if (travel > 0f) -1 else 1
+    else -> 0
+}
+
+/**
+ * A finger's swipe on the hero. Only a touch: a mouse or a pen is not moved by this. A drag that begins mostly sideways is the
+ * hero's, follows the finger, and takes everything it claims, so a button under the finger is not pressed by it; a drag that
+ * begins mostly up or down is not touched, and goes to the page and its pull to refresh.
+ */
+private fun Modifier.heroSwipe(swipe: HeroSwipe, carousel: HeroCarousel, scope: kotlinx.coroutines.CoroutineScope): Modifier = pointerInput(swipe, carousel) {
+    val flick = HERO_FLICK_DP.dp.toPx()
+    val slop = viewConfiguration.touchSlop
+    awaitEachGesture {
+        // The Initial pass, before the buttons under the finger see it: a swipe that begins on one is the hero's, and the button
+        // never receives the rest of it. A drag that is not sideways is let go untouched.
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (down.type != PointerType.Touch || carousel.count < 2) return@awaitEachGesture
+        var moved = Offset.Zero
+        while (true) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+            if (!change.pressed || change.isConsumed) return@awaitEachGesture
+            moved += change.positionChange()
+            if (moved.getDistance() > slop) {
+                if (abs(moved.x) <= abs(moved.y) * 1.2f) return@awaitEachGesture
+                change.consume()
+                break
+            }
+        }
+        val follow = !MotionPolicy.reduced
+        swipe.settling?.cancel()
+        carousel.touched()
+        // Where a drag that interrupts a settling one takes up from, so rapid swipes chain without a jump.
+        var travel = swipe.offset + moved.x
+        if (follow) swipe.offset = travel
+        val tracker = VelocityTracker()
+        tracker.addPosition(down.uptimeMillis, down.position)
+        while (true) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+            tracker.addPosition(change.uptimeMillis, change.position)
+            if (!change.pressed) break
+            travel += change.positionChange().x
+            if (follow) swipe.offset = travel
+            change.consume()
+        }
+        val step = heroSwipeStep(travel, tracker.calculateVelocity().x, swipe.width, flick)
+        if (step != 0) {
+            carousel.slide(step)
+            // The new picture comes in from where the old one went: the same place on the screen, continued.
+            travel += step * swipe.width
+        }
+        swipe.offset = if (follow) travel else 0f
+        if (swipe.offset != 0f) swipe.settling = scope.launch { animate(swipe.offset, 0f, animationSpec = Motion.heroSwipe.tween()) { value, _ -> swipe.offset = value } }
+    }
+}
 
 /**
  * The dots are reached across from the hero's buttons (right from the last), never on the way up from the rows: arriving from below,
@@ -324,7 +486,17 @@ private fun Modifier.arrivingFromBelowGoesTo(main: androidx.compose.ui.focus.Foc
     }.focusGroup()
 
 /** What one layer of the hero's crossfade draws. */
-private data class HeroPicture(val title: String, val image: ImageBitmap?, val poster: ImageBitmap?)
+internal data class HeroPicture(val title: String, val image: ImageBitmap?, val poster: ImageBitmap?)
+
+/** A suggestion with its picture. */
+internal data class HeroSlide(val suggestion: HeroSuggestion, val picture: HeroPicture)
+
+@Composable
+private fun rememberHeroPicture(card: MediaCard?, aspect: Float, width: Dp): HeroPicture? {
+    val image = rememberArtwork(card?.let { ArtworkChoice.landscape(it.wide, it.poster, aspect) }.orEmpty(), width)
+    val poster = rememberArtwork(card?.poster, 220.dp)
+    return card?.let { HeroPicture(it.title, image, poster) }
+}
 
 /** How long a suggestion stays before the next, without an interaction. */
 internal const val HERO_DWELL_MS = 8_000L
@@ -333,16 +505,18 @@ internal const val HERO_DWELL_MS = 8_000L
 @Composable
 private fun Hero(
     app: AppState,
-    card: MediaCard,
-    image: ImageBitmap?,
-    poster: ImageBitmap?,
+    slide: HeroSlide,
+    before: HeroSlide?,
+    after: HeroSlide?,
     tone: () -> Color,
-    overview: String?,
     height: Dp,
-    carousel: HeroCarousel = HeroCarousel(1),
-    titles: List<String> = listOf(card.title),
+    away: Boolean,
+    low: Boolean,
+    carousel: HeroCarousel,
+    titles: List<String>,
     onScreen: () -> Boolean = { true },
 ) {
+    val card = slide.suggestion.card
     val layout = LocalLayout.current
     val compact = layout.formFactor == FormFactor.PHONE
     val accessibility = LocalAccessibility.current
@@ -351,6 +525,9 @@ private fun Hero(
     val hovered by hover.collectIsHoveredAsState()
     // The hero's main action: where focus coming up from the rows goes, even past the dots level with it.
     val main = remember { androidx.compose.ui.focus.FocusRequester() }
+    val next = remember { androidx.compose.ui.focus.FocusRequester() }
+    val swipe = remember { HeroSwipe() }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(hovered) { if (hovered) carousel.touched() }
     // Moving on by itself: only where it may (above), and only after a quiet spell.
     val rotates = carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered
@@ -359,16 +536,37 @@ private fun Hero(
         kotlinx.coroutines.delay(HERO_DWELL_MS)
         if (onScreen()) carousel.advance()
     }
+    // Which side a drag is showing from: only a change of side recomposes, never a move of the finger.
+    val side by remember { derivedStateOf { if (swipe.offset > 0f) -1 else if (swipe.offset < 0f) 1 else 0 } }
+    val beside = if (side < 0) before else if (side > 0) after else null
+    // A remote reaches the arrow beside the buttons with one press (H13): the dots are not stops on the way.
+    val directional = layout.formFactor == FormFactor.TV || layout.modality == dev.reflux.core.input.InputModality.DIRECTIONAL
+    val toNext = if (directional && !compact && carousel.count > 1) Modifier.focusProperties { right = next } else Modifier
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
-    Box(Modifier.fillMaxWidth().heightIn(min = height).hoverable(hover).onFocusChanged { if (it.hasFocus) carousel.touched() }) {
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = height).hoverable(hover).onFocusChanged { if (it.hasFocus) carousel.touched() }
+            .onSizeChanged { swipe.width = it.width.toFloat() }.heroSwipe(swipe, carousel, scope),
+    ) {
         // Each layer draws its own suggestion's picture, so the old one fades out under the new; a picture arriving for the
-        // suggestion on show replaces it in place. One picture per suggestion is kept, at most ten.
-        val live = HeroPicture(card.title, image, poster)
-        val pictures = remember { HashMap<Any, HeroPicture>() }
-        androidx.compose.runtime.SideEffect { pictures[card.id] = live }
-        androidx.compose.animation.Crossfade(card.id, Modifier.matchParentSize(), animationSpec = Motion.heroPicture.tween(), label = "hero") { id ->
-            val shown = if (id == card.id) live else pictures[id] ?: live
-            ArtworkImage(shown.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(shown.title, poster = shown.poster) }
+        // suggestion on show replaces it in place. One picture per suggestion is kept, at most ten. A swipe slides instead.
+        Box(Modifier.matchParentSize().clipToBounds()) {
+            val live = slide.picture
+            val pictures = remember { HashMap<Any, HeroPicture>() }
+            androidx.compose.runtime.SideEffect { pictures[card.id] = live }
+            Box(Modifier.matchParentSize().graphicsLayer { translationX = swipe.offset }) {
+                androidx.compose.animation.Crossfade(
+                    card.id, Modifier.matchParentSize(),
+                    animationSpec = if (carousel.slid) snap() else Motion.heroPicture.tween(), label = "hero",
+                ) { id ->
+                    val shown = if (id == card.id) live else pictures[id] ?: live
+                    ArtworkImage(shown.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(shown.title, poster = shown.poster) }
+                }
+            }
+            if (beside != null) {
+                Box(Modifier.matchParentSize().graphicsLayer { translationX = swipe.offset - sign(swipe.offset) * swipe.width }) {
+                    ArtworkImage(beside.picture.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(beside.picture.title, poster = beside.picture.poster) }
+                }
+            }
         }
         Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.9f, right = 0f, start = LocalChromeInsets.current.contentStart, travel = dev.reflux.ui.LocalNavigationTravel.current))
         Column(
@@ -377,20 +575,19 @@ private fun Hero(
             verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
             val inProgress = card.entry.watchState?.inProgress == true
-            // The words change with the suggestion; the buttons below stay, so focus on them stays where it is.
-            // Not a live region: Reflux has one, for its notices. A screen reader hears which suggestion is on show from the dots.
-            Column(
-                verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
-            ) {
-                // The title speaks for itself; only something worth knowing is said above it, quietly.
-                if (inProgress) Text("Continue watching", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary)
-                Text(card.title, Modifier.heading(), style = LocalTypography.current.display, maxLines = 2)
-                val facts = (listOfNotNull("Not connected".takeIf { card.offline }, card.caption.takeIf { card.detailsId != card.id }) + Formatting.facts(card.entry) +
-                    listOfNotNull(Formatting.remaining(card.entry.watchState))).distinct()
-                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
-                if (!overview.isNullOrBlank()) Text(overview, Modifier.widthIn(max = 540.dp), color = RefluxColors.contentSecondary, maxLines = if (compact) 2 else 3)
+            // The words change with the suggestion; the buttons below stay, so focus on them stays where it is. In a swipe they
+            // follow the finger as the picture does, and give way to the next one's. Not a live region: Reflux has one, for its
+            // notices. A screen reader hears which suggestion is on show from the dots.
+            Box {
+                HeroWords(slide.suggestion, away, compact, low, inProgress, Modifier.graphicsLayer { translationX = swipe.offset; alpha = swipe.fade() })
+                if (beside != null) {
+                    Box(
+                        Modifier.matchParentSize().wrapContentHeight(Alignment.Top, unbounded = true).clearAndSetSemantics { }
+                            .graphicsLayer { translationX = swipe.offset - sign(swipe.offset) * swipe.width; alpha = 1f - swipe.fade() },
+                    ) { HeroWords(beside.suggestion, away, compact, low, beside.suggestion.card.entry.watchState?.inProgress == true) }
+                }
             }
-            if (compact && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp).arrivingFromBelowGoesTo(main))
+            if (compact && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp).arrivingFromBelowGoesTo(main), next)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
@@ -398,30 +595,66 @@ private fun Hero(
                 // Where focus was here is where it comes back to, as with every card below (B2-018).
                 val play = rememberFocusReturn("hero/play")
                 val details = rememberFocusReturn("hero/details")
-                Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus().focusRequester(main) else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
-                Button("Details", { app.navigator.open(Destination.Details(card.detailsId)) }, (if (playable) Modifier else Modifier.initialFocus().focusRequester(main)).then(details.modifier))
+                // With every work away there is nothing to press Play on: Details, and the way to what is wrong.
+                if (!away) {
+                    Button(if (inProgress) "Resume" else "Play", { app.play(card.id) }, (if (playable) Modifier.initialFocus().focusRequester(main) else Modifier).then(play.modifier), icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
+                }
+                Button(
+                    "Details", { app.navigator.open(Destination.Details(card.detailsId)) },
+                    (if (playable && !away) Modifier else Modifier.initialFocus().focusRequester(main)).then(details.modifier).then(if (away) Modifier else toNext),
+                )
+                if (away) {
+                    val sources = rememberFocusReturn("hero/sources")
+                    Button("Sources", { sources.leaving(); app.navigator.open(Destination.Sources) }, sources.modifier.then(toNext), style = ButtonStyle.QUIET)
+                }
             }
         }
         // Bottom right, level with the buttons; on a phone, under the words (above), where the width is.
         if (!compact && carousel.count > 1) {
-            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main))
+            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main), next)
         }
+    }
+}
+
+/** How much of the words is left while they travel with a finger: all at rest, none by the time the picture is half away. */
+private fun HeroSwipe.fade(): Float = if (width <= 0f) 1f else (1f - abs(offset) / (width * 0.5f)).coerceIn(0f, 1f)
+
+/**
+ * What the hero says of a suggestion: why it is there, its name, a line of facts, its description. In a window that is [low] the
+ * name and the description are one line each; with every work away it says so in words.
+ */
+@Composable
+private fun HeroWords(suggestion: HeroSuggestion, away: Boolean, compact: Boolean, low: Boolean, inProgress: Boolean, modifier: Modifier = Modifier) {
+    val card = suggestion.card
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)) {
+        // The title speaks for itself; why it is here is said above it, quietly (HOME-05).
+        val reason = suggestion.reason ?: "Continue watching".takeIf { inProgress }
+        if (reason != null) Text(reason, style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
+        Text(card.title, Modifier.heading(), style = LocalTypography.current.display, maxLines = if (low) 1 else 2)
+        val facts = (listOfNotNull("Not connected".takeIf { card.offline }, card.caption.takeIf { card.detailsId != card.id }) + Formatting.facts(card.entry) +
+            listOfNotNull(Formatting.remaining(card.entry.watchState))).distinct()
+        if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
+        if (!suggestion.overview.isNullOrBlank()) Text(suggestion.overview, Modifier.widthIn(max = 540.dp), color = RefluxColors.contentSecondary, maxLines = if (low) 1 else if (compact) 2 else 3)
+        if (away) Text("None of your sources is connected, so none of these can be played now.", Modifier.widthIn(max = 540.dp), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 2)
     }
 }
 
 /**
  * The hero's place among its suggestions (K): a dot each, the one on show longer and lit, each one a way to it; a step back and
  * a step on beside them; and a pause for the moving on. Every one is a control of its own, for every input: a pointer and a
- * finger take them, focus moves along them with the arrows and the D-pad. The dots are drawn small, with a full target.
+ * finger take them, focus moves along them with the arrows and the D-pad. The dots are drawn small, with a full target. A finger
+ * has the dots in one small strip with the arrows and the pause at a finger's size (H8); the arrows and the pause are a way
+ * that needs no gesture (WCAG 2.5.1, 2.5.7). [next] is the arrow a remote reaches from the buttons in one press (H13).
  */
 @Composable
-private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier) {
+private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
     // Ten suggestions are wider than a small phone: the dots stand closer then, and the controls after them keep their room.
     val controls = if (reduce) 2 else 3
     // As wide as a compact IconButton is: a finger's target, or what it is drawn as.
     val layout = LocalLayout.current
-    val control = if (layout.modality == dev.reflux.core.input.InputModality.TOUCH) maxOf(32f, layout.minTargetDp).dp else 32.dp
+    val touch = layout.modality == dev.reflux.core.input.InputModality.TOUCH
+    val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
     val room = (maxWidth - control * controls) / carousel.count.coerceAtLeast(1)
     val gap = if (room >= 28.dp) 2.dp else 0.dp
     val slot = (room - gap * 2).coerceIn(14.dp, 26.dp)
@@ -445,7 +678,7 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
                 }
             }
         }
-        IconButton(Icon.CHEVRON_RIGHT, "Next suggestion", { carousel.step(1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
+        IconButton(Icon.CHEVRON_RIGHT, "Next suggestion", { carousel.step(1) }, if (next != null) Modifier.focusRequester(next) else Modifier, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
         if (!reduce) {
             IconButton(
                 if (carousel.paused) Icon.PLAY else Icon.PAUSE,
@@ -487,6 +720,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
             action = "See all".takeIf { hasSeeAll },
             actionModifier = Modifier.focusRequester(seeAll).focusProperties { down = intoRow() }.then(seeAllReturn.modifier),
             onAction = { row.seeAll?.let { app.navigator.open(Destination.Listing(row.title, it)) } },
+            reason = row.reason,
         )
         Box(Modifier.hoverable(interaction)) {
             // Focus moving along the row keeps the next card in view instead of stopping at the window edge.
