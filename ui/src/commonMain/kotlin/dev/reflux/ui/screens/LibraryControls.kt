@@ -179,6 +179,15 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
                     )
                 }
             }
+            // Any filtered grid can be kept as a collection that keeps its filters and its order (LIB-10).
+            if (page.saves && view.filterCount > 0) {
+                val saveAs = rememberCollectionOpener(app)
+                Button(
+                    "Save as collection",
+                    { entry?.afterPanel = filterButton; page.savable()?.let { saveAs(it) } },
+                    Modifier.testTag("save-as-collection"), icon = Icon.PLUS, style = ButtonStyle.QUIET,
+                )
+            }
             if (search) {
                 TextInput(
                     page.query, { page.query = it }, "Find on this page", if (layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) Modifier.fillMaxWidth() else Modifier.width(280.dp),

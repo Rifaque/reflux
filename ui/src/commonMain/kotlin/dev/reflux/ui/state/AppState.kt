@@ -629,7 +629,7 @@ class AppState(
 
     /** The global destinations this platform has, in the navigation's order: the primary ones, the pinned ones, then the utility area. */
     val destinations: List<Destination.Section> get() =
-        PrimaryDestinations + pins.map { it.destination } + UtilityDestinations.filter { it != Destination.Downloads || keepsCopies }
+        LibraryDestinations + pins.map { it.destination } + UtilityDestinations.filter { it != Destination.Downloads || keepsCopies }
 
     /** The open profile's pinned places, in its order (SRC-01). Only its own, and none while it is not known who is watching. */
     var pins: List<dev.reflux.library.PinnedPlace> by mutableStateOf(emptyList())
@@ -691,7 +691,7 @@ class AppState(
     internal fun setPageView(page: String, view: dev.reflux.library.LibraryView) {
         val viewer = activeProfile?.id
         pageViews[page] = view
-        attempt("That couldn't be saved. Try again.") { read { if (viewer == null || activeProfile() == viewer) setLibraryView(page, view) } }
+        attempt("That couldn't be saved. Try again.") { read { if ((viewer == null || activeProfile() == viewer) && !keepsViewAsRule(page, view)) setLibraryView(page, view) } }
     }
 
     /** Opens the sort or filter of the library page on screen, for their keys; null where the page has none. */
@@ -1680,12 +1680,13 @@ class AppState(
         private set
 
     /** Whether something over the page is what the viewer is in: who is watching, Quick View, choosing a folder, the sheet. */
-    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null || viewPanel != null
+    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null || viewPanel != null || collectionDialog != null
 
     /** Closes what is open over the page, for something that goes over it all: nothing is left in front of it, or holding focus. */
     private fun closePanels() {
         quickView = null
         viewPanel = null
+        collectionDialog = null
         offlineOpen = false
         folderPicker = null
     }
@@ -1709,6 +1710,20 @@ class AppState(
     fun openQuickView(itemId: MediaId) {
         if (watching != null || keyboard != null || covered) return
         quickView = itemId
+    }
+
+    /** What is open over the page to choose or name a collection (LIB-09, LIB-10); null while nothing is. */
+    internal var collectionDialog: CollectionDialog? by mutableStateOf(null)
+        private set
+
+    /** Opens [dialog] over the page, from Details, Quick View, a library page or the Collections page. Not over the player or another panel. */
+    internal fun openCollectionDialog(dialog: CollectionDialog) {
+        if (watching != null || keyboard != null || covered) return
+        collectionDialog = dialog
+    }
+
+    internal fun closeCollectionDialog() {
+        collectionDialog = null
     }
 
     /** Closes Quick View; focus goes back to the card that opened it. */
@@ -1756,7 +1771,7 @@ class AppState(
     private data class Surface(val depth: Int, val page: Destination, val collapsed: Boolean)
 
     private fun surface() = Surface(
-        navigator.path.size + (viewPanel?.let { if (it.step == null) 1 else 2 } ?: 0) + listOf(quickView != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panelCloses.size,
+        navigator.path.size + (viewPanel?.let { if (it.step == null) 1 else 2 } ?: 0) + listOf(quickView != null, collectionDialog != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panelCloses.size,
         navigator.current,
         navigationCollapsed,
     )
@@ -1804,6 +1819,15 @@ class AppState(
                 SemanticAction.BACK, SemanticAction.CONTEXT, SemanticAction.MENU, SemanticAction.COLLAPSE_NAVIGATION -> true.also { closeQuickView() }
                 SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT ->
                     movedInPanel(action)
+                SemanticAction.SELECT -> (activateFocused?.invoke() ?: false).also(::feelChoice)
+                else -> true
+            }
+        }
+        // Choosing collections, naming one: in front of the page like Quick View; the arrows and Select are its own.
+        collectionDialog?.let {
+            return when (action) {
+                SemanticAction.BACK, SemanticAction.CONTEXT, SemanticAction.MENU, SemanticAction.COLLAPSE_NAVIGATION -> true.also { closeCollectionDialog() }
+                SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT -> movedInPanel(action)
                 SemanticAction.SELECT -> (activateFocused?.invoke() ?: false).also(::feelChoice)
                 else -> true
             }
@@ -1924,7 +1948,7 @@ class AppState(
             if (keyboard != null) return BackRoute.APP
             profileGate?.let { return if (it.backLeaves()) BackRoute.SYSTEM else BackRoute.APP }
             // Quick View is in front: the system's Back (a gesture, a phone's button) closes it, as B does (F-P3).
-            if (quickView != null || viewPanel != null) return BackRoute.APP
+            if (quickView != null || viewPanel != null || collectionDialog != null) return BackRoute.APP
             val session = playback
             if (session?.presentation == PlayerPresentation.SYSTEM) return BackRoute.SYSTEM
             watching?.let { full ->

@@ -217,13 +217,13 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
 }
 
 /**
- * The pinned places on a phone, whose bar has no room for them (D-22): a row across the top of Movies, Shows and each pinned page.
- * Everywhere else they are in the navigation itself.
+ * The pinned places and Collections on a phone, whose bar has no room for them (D-22): a row across the top of Movies, Shows, Collections
+ * and each pinned page. Everywhere else they are in the navigation itself.
  */
 @Composable
 internal fun PinsRow(app: AppState) {
     val layout = LocalLayout.current
-    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE || app.pins.isEmpty()) return
+    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE) return
     val here = app.navigator.current
     androidx.compose.foundation.layout.Row(
         // Upright, the profile button floats at the end of this line: the row ends before it.
@@ -231,6 +231,9 @@ internal fun PinsRow(app: AppState) {
             .horizontalScroll(rememberScrollState()).selectableGroup().testTag("pins"),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        // Collections is a library page like Movies and Shows, with no room in the bar: it is switched to here (LIB-08).
+        val inCollections = here == Destination.Collections || here is Destination.Collection
+        PinTab("Collections", "Collections", Icon.LIBRARY, inCollections) { app.go(Destination.Collections) }
         app.pins.forEach { place ->
             PinTab(app.pins.shownName(place), place.spokenName(), iconOf(place.pin.scope, app.kindOf(place.pin.source)), place.destination == here) { app.go(place.destination) }
         }
