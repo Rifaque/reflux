@@ -30,6 +30,7 @@ Things that change where they are, from `components/Changes.kt` and the values i
 | A value stepping (`StepValue`) | Up comes from below, down from above, half its height, faded and from 0.97; steps that follow take over from one another | 160 ms |
 | A part of a page opening (`Disclosure`) | Its height is measured once and uncovered, so what is below moves with it; its chevron turns over. Closing around focus gives focus to the heading first | 220 ms |
 | A field's refused entry (`TextInput`) | The field shakes, at most three swings (8 dp; 4 dp on a television), and takes focus again. With motion reduced it does not move | 320 ms |
+| A row or a page pulled past its end | On Android the system's own effect. On a desktop's touch screen (`DragOverscroll`) it gives at most half as far as the finger moves, less the further it goes and never more than 18 % of its length, and springs back (`Motion.follow`). A wheel, keys and a remote simply stop. Off with motion reduced | |
 | Search text that was cleared | The field is empty at once; a picture of the words rises 6 dp and fades while the placeholder comes in | 180 ms |
 
 ## What was learned, and from whom

@@ -22,6 +22,7 @@ What changes for people using Reflux, version by version. The rules for versions
 ### Navigation & Controllers
 
 - With a controller on a computer, up on the D-pad takes "Skip intro" and down opens the player's lists, as on a television; the keyboard's arrows still change the volume.
+- "Undo" appears for a few seconds after you remove a favorite or unpin something; with a controller X takes it back, with a remote Menu does.
 - With a controller, X takes "Skip intro" (or recap, or credits) while it is shown; elsewhere X still opens Quick View.
 - The focus ring of the Search field's buttons and of the mini-player's buttons keeps to the button instead of reaching past the field.
 - 8BitDo and other controllers that call themselves a "Wireless Controller" are shown with Xbox letters, and their X and Y do what the letters say; PlayStation symbols are kept for PlayStation controllers.
@@ -87,6 +88,10 @@ What changes for people using Reflux, version by version. The rules for versions
 - Downloads, Settings, Profiles, Sources and About stand on one even background; the pale light behind their first rows is gone. In a list, a title without a poster shows its first letter.
 - Settings has an interface size, from 90 % to 150 %, for everything Reflux shows; the picture and subtitles keep their size.
 - Cast pictures are whole: they have the shape the pictures come in, instead of a circle that cut faces.
+- A long server address or folder name is shortened in its middle, so its end can still be read.
+- Buttons' words are a little larger where the button has room for them, and numbers that change stay in place.
+- On a computer with a touch screen, pulling a row or a page past its end gives a little and springs back.
+- A page with nothing to show, or that could not be read, says so the same way everywhere, with what to do next.
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.
 - With the largest text, Settings' and Sources' options show their names and descriptions whole instead of cutting them short.
 
