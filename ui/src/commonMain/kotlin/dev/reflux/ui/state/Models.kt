@@ -263,7 +263,34 @@ data class DetailsModel(
     val originalTitle: String? = null,
     /** On a source's own page: how many episodes of the show are not there, and where they are (SRC-03). */
     val elsewhere: String? = null,
+    /** Where the main button picks up ("at 34 min"), when it resumes something begun; said after its label. */
+    val resumeAt: String? = null,
+    /** What the best copy is in one short sentence ("Best copy in 4K and HDR10."), or null where there is nothing to say. */
+    val quality: String? = null,
 )
+
+/**
+ * The season a show's page opens at: the one holding [episode] when a link names it, else the one numbered [number], else the
+ * season being watched ([DetailsModel.initialSeason]). A link to what the show no longer has opens it where it usually opens.
+ */
+internal fun DetailsModel.seasonFor(number: Int?, episode: MediaId?): Int {
+    episode?.let { id -> seasons.indexOfFirst { s -> s.episodes.any { it.id == id } }.takeIf { it >= 0 }?.let { return it } }
+    number?.let { n -> seasons.indexOfFirst { it.season.number == n }.takeIf { it >= 0 }?.let { return it } }
+    return initialSeason
+}
+
+/** "at 34 min" or "at 1 h 2 min": where resuming picks up. */
+internal fun resumeAt(positionMs: Long?): String? = positionMs?.let {
+    val minutes = ((it + 30_000) / 60_000).toInt().coerceAtLeast(1)
+    "at " + if (minutes >= 60) "${minutes / 60} h ${minutes % 60} min".replace(" 0 min", "") else "$minutes min"
+}
+
+/** The quality badges as one sentence: "Best copy in 4K, HDR10 and Atmos." */
+internal fun qualitySentence(badges: List<String>): String? = when (badges.size) {
+    0 -> null
+    1 -> "Best copy in ${badges[0]}."
+    else -> "Best copy in ${badges.dropLast(1).joinToString(", ")} and ${badges.last()}."
+}
 
 /** "3 more episodes are on NAS and Plex.", for a show on the page of a source that has only some of it. */
 private fun dev.reflux.library.EpisodesElsewhere.sentence(): String {
@@ -318,6 +345,7 @@ internal fun Library.detailsModel(
                 credits = cast(itemId),
                 playId = next?.id,
                 playLabel = summary.playLabel,
+                resumeAt = resumeAt(next?.let { WatchRules.resumePosition(watchState(it.id)) }),
                 resumes = false,
                 versions = emptyList(),
                 bestReason = null,
@@ -344,6 +372,8 @@ internal fun Library.detailsModel(
                 credits = cast(itemId),
                 playId = item.id,
                 playLabel = if (resumes) "Resume" else "Play",
+                resumeAt = resumeAt(WatchRules.resumePosition(entry.watchState)),
+                quality = qualitySentence(Formatting.qualityBadges(selection.ranked.map { it.version })),
                 resumes = resumes,
                 versions = versionRows(item.id, selection, names),
                 bestReason = selection.decidedBy.takeIf { selection.ranked.size > 1 },
@@ -375,6 +405,8 @@ internal fun Library.detailsModel(
                 credits = cast(itemId),
                 playId = item.id,
                 playLabel = if (resumes) "Resume" else "Play",
+                resumeAt = resumeAt(WatchRules.resumePosition(entry.watchState)),
+                quality = qualitySentence(Formatting.qualityBadges(selection.ranked.map { it.version })),
                 resumes = resumes,
                 versions = versionRows(item.id, selection, names),
                 bestReason = selection.decidedBy.takeIf { selection.ranked.size > 1 },

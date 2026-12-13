@@ -104,6 +104,8 @@ import dev.reflux.ui.state.ArtworkChoice
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.DetailsModel
 import dev.reflux.ui.state.Formatting
+import dev.reflux.ui.state.Problems
+import dev.reflux.ui.state.unplayableReason
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.EpisodeOffline
 import dev.reflux.ui.state.OfflineStatus
@@ -137,9 +139,16 @@ internal val LocalLibraryScope = staticCompositionLocalOf<LibraryScope> { Librar
 
 @Composable
 private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
-    val loaded by app.libraryState(itemId, scope) { Loaded(detailsModel(itemId, app.platform.device, app.viewer, app.sourceCapabilities, scope)) }
+    val loaded by app.libraryState(itemId, scope) {
+        val model = detailsModel(itemId, app.platform.device, app.viewer, app.sourceCapabilities, scope)
+        // Where Play would be, a work that cannot be played says why (DETAIL-01).
+        val why = model?.takeIf { it.playId == null || it.card.offline }
+            ?.let { unplayableReason(it.playId ?: itemId, app.platform.device, app.sources, app.viewer, scope) }
+        Loaded(model, why)
+    }
     // Null while loading; a loaded page without details is a work that has left the library.
     val details = (loaded ?: return).details ?: return Gone(app, itemId)
+    val cannotPlay = loaded?.cannotPlay
     val layout = LocalLayout.current
     var season by rememberSaveable(itemId) { mutableIntStateOf(details.initialSeason) }
     val shown = details.seasons.getOrNull(season)
@@ -178,7 +187,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
         val section = if (layout.formFactor == FormFactor.PHONE) 28.dp else 40.dp
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = contentStart, bottom = LocalChromeInsets.current.bottom)) {
             item(key = "header") {
-                Header(app, details, offline, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } })
+                Header(app, details, offline, cannotPlay, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } })
             }
             if (details.versions.isNotEmpty()) {
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
@@ -251,7 +260,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
 private fun LazyItemScope.crossfades(): Modifier =
     Modifier.animateItem(fadeInSpec = Motion.stillFade.asItIs(), placementSpec = null, fadeOutSpec = Motion.stillFade.asItIs())
 
-private class Loaded(val details: DetailsModel?)
+private class Loaded(val details: DetailsModel?, val cannotPlay: String? = null)
 
 /** Tags the page's poster, for the test that sees where it comes from (F-008). */
 internal const val DETAILS_POSTER = "details-poster"
@@ -285,6 +294,7 @@ private fun Header(
     app: AppState,
     details: DetailsModel,
     offline: OfflineStatus?,
+    cannotPlay: String?,
     posterBeside: Boolean,
     fill: ImageBitmap?,
     poster: ImageBitmap?,
@@ -333,17 +343,11 @@ private fun Header(
                     // The name it has in its own language, quietly, where it differs ("Le Fabuleux Destin d'Amélie Poulain").
                     details.originalTitle?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
                     details.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, style = LocalTypography.current.title.copy(fontWeight = FontWeight.Normal), color = RefluxColors.contentSecondary, maxLines = 1) }
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (details.facts.isNotEmpty()) {
-                            Text(details.facts.joinToString("  ·  "), Modifier.padding(end = 4.dp), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
-                        }
-                        details.badges.forEach { Chip(it) }
-                        if (card.offline) Chip("Not connected")
+                    // Facts in one line of plain text, then what the best copy is in one short sentence (DETAIL-01).
+                    if (details.facts.isNotEmpty()) {
+                        Text(details.facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
                     }
+                    details.quality?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
                     // A short screen keeps what it takes to choose and play; the quietest lines wait for a taller one.
                     val short = viewport < 600.dp
                     if (details.genres.isNotEmpty() && !short) Text(details.genres.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
@@ -368,8 +372,16 @@ private fun Header(
                             // With a controller or a remote, the page arrives on its main action, Play (or Resume, Play episode),
                             // so Select again plays (B-053). If there is nothing to play here, on the first action beside it.
                             val playable = playId != null && !card.offline
-                            Button(details.playLabel, { playId?.let { app.play(it, scope = libraryScope) } }, if (playable) Modifier.initialFocus(onArrival = true) else Modifier, icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
-                            if (details.resumes && playId != null) Button("From the start", { app.play(playId, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
+                            // The main action says what it will do: where it picks up, or why it cannot be played at all.
+                            if (playable) {
+                                Button(listOfNotNull(details.playLabel, details.resumeAt).joinToString(" "), { playId?.let { app.play(it, scope = libraryScope) } }, Modifier.initialFocus(onArrival = true), icon = Icon.PLAY, style = ButtonStyle.PRIMARY)
+                            } else {
+                                CannotPlay(cannotPlay ?: Problems.NOTHING_TO_PLAY, Modifier.fillMaxWidth())
+                            }
+                            // Said where it picks up, the main action is long: on a phone "From the start" is an icon with its name, in the group beside it.
+                            val fromStart = details.resumes && playId != null && playable
+                            val phone = layout.formFactor == FormFactor.PHONE
+                            if (fromStart && !phone) Button("From the start", { app.play(playId!!, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
                             // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
                             // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere,
                             // where focus is shown, it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to
@@ -384,6 +396,7 @@ private fun Header(
                                 ),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                if (fromStart && phone) IconButton(Icon.PREVIOUS, "From the start", { app.play(playId!!, resume = false, scope = libraryScope) }, glass = true)
                                 WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true))
                                 FavoriteButton(app, card)
                                 // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
@@ -437,6 +450,15 @@ private fun Header(
                 }
             }
         }
+    }
+}
+
+/** Where the main action would be, for a work that cannot be played: what stands in its way, as a line that is read like the rest. */
+@Composable
+private fun CannotPlay(why: String, modifier: Modifier = Modifier) {
+    Row(modifier.semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+        Icon(Icon.OFFLINE, Modifier.padding(top = 2.dp), size = 18.dp, tint = RefluxColors.unavailable)
+        Text(why, style = LocalTypography.current.body, color = RefluxColors.contentSecondary, maxLines = 4)
     }
 }
 
