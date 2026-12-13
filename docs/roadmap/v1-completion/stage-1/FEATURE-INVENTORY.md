@@ -4442,12 +4442,12 @@ Accepted when:
 | --- | --- |
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Neutral greys look flat, and shadows and borders are not from one light. |
-| Objective | Slightly tinted neutrals and quiet depth, without a new identity. |
+| Objective | Quiet depth in the neutral greys, without a new identity. |
 | Status today | Implemented, needs refinement |
 | Evidence | The palette is neutral by decision, and a test limits its saturation |
 | Tests today | The palette's contrast and saturation tests |
-| Tests missing | The new bound |
-| Required behaviour | Neutrals with a trace of blue, one source of light, tinted shadows, separation by space before lines. Artwork stays the only strong colour. No violet or blue gradients, no glow. |
+| Tests missing | None: the bound stays, and a second test holds the grounds to their grey |
+| Required behaviour | The neutral greys as they are, without a blue tint (D-11), one source of light, neutral shadows, separation by space before lines. Artwork stays the only strong colour. No violet or blue gradients, no glow. |
 | Platforms | All |
 | Depends on | [UX-16](#ux-16-components-refined-not-replaced) |
 | Security and privacy | None |
@@ -4456,13 +4456,13 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Medium: changes every screenshot and store picture |
 | Priority | P2 |
-| Decisions open | [D-11](DECISIONS.md#pending-decisions) |
+| Decisions open | None: [D-11](DECISIONS.md#taken-when-stage-2-opened-2026-12-13), no tint |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
-| Scope disposition | In 1.0, its amount subject to D-11 |
+| Scope disposition | In 1.0, without the tint (D-11) |
 
 Accepted when:
 
-- **AC-UX-18-1** Contrast tests pass for every pair; the saturation test has its new accepted bound.
+- **AC-UX-18-1** Contrast tests pass for every pair; the saturation test keeps its bound, and the background, surface and raised surface stay neutral grey (D-11).
 
 ### UX-19 Empty, loading and error states
 
@@ -4561,7 +4561,7 @@ Accepted when:
 | Evidence | The principles are written in section 4 of [UX-AND-DESIGN-SPECIFICATION.md](UX-AND-DESIGN-SPECIFICATION.md) |
 | Tests today | None |
 | Tests missing | The list and its use |
-| Required behaviour | A review sheet of one page: the main action, fewest steps, familiar pattern, feedback, limits, exclusions. Each page of this programme has one, with renders at the six sizes. |
+| Required behaviour | A review sheet of one page: the main action, fewest steps, familiar pattern, feedback, limits, exclusions. Each page of this programme has one, with renders at the six sizes (D-56, in [REVIEW-SHEET.md](../stage-2/REVIEW-SHEET.md)). |
 | Platforms | All |
 | Depends on | Nothing |
 | Security and privacy | None |
@@ -4751,7 +4751,7 @@ Accepted when:
 | Complexity | Small |
 | Risk | Low |
 | Priority | P2 |
-| Decisions open | [D-51](DECISIONS.md#pending-decisions) |
+| Decisions open | None: [D-51](DECISIONS.md#taken-when-stage-2-opened-2026-12-13), the light goes |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
 | Scope disposition | In 1.0 |
 

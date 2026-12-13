@@ -4676,7 +4676,7 @@ Found or reported while Beta 4 was planned ([Stage 1](roadmap/v1-completion/stag
 | [B-182](#b-182-cast-portraits-are-cut) | Cast portraits are cut | Confirmed defect (by reading the code) | DETAIL-03 |
 | [B-183](#b-183-changing-the-season-is-awkward) | Changing the season is awkward | Interface improvement | DETAIL-05 |
 | [B-184](#b-184-changes-between-pages-all-feel-like-the-same-fade) | Changes between pages all feel like the same fade | Interface improvement | UX-24 |
-| [B-185](#b-185-downloads-settings-and-profiles-have-a-pale-gradient-behind-them) | Downloads, Settings and Profiles have a pale gradient behind them | Interface improvement; a decision of the developer is open (D-51) | UX-28 |
+| [B-185](#b-185-downloads-settings-and-profiles-have-a-pale-gradient-behind-them) | Downloads, Settings and Profiles have a pale gradient behind them | Interface improvement; Fixed (D-51: it goes) | UX-28 |
 | [B-186](#b-186-smart-downloads-downloads-nothing-by-itself) | Smart Downloads downloads nothing by itself | Feature requirement | DOWN-01, DOWN-04, DOWN-08, DOWN-09, DOWN-10 |
 | [B-187](#b-187-smart-offline-gaps) | Smart Offline: gaps | Feature requirement; one technical investigation | DOWN-06, DOWN-11, DOWN-12 |
 | [B-188](#b-188-smart-search-gaps) | Smart Search: gaps | Feature requirement | SEARCH-02, SEARCH-04, SEARCH-05, LIB-05, LIB-11 |
@@ -4800,12 +4800,14 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 ### B-185: Downloads, Settings and Profiles have a pale gradient behind them
 
-- **Kind:** Interface improvement; a decision of the developer is open (D-51) · **Platforms:** All
+- **Kind:** Interface improvement; decided by the developer on 2026-12-13: the light goes (D-51) · **Platforms:** All
 - **Reported or found:** 2026-12-13. The light has no clear purpose on these pages.
 - **Known:** The shared page draws `AmbientBackdrop`, which was made for empty pages (`SourcesScreen.kt:103`, `HomeScreen.kt:521`).
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** UX-28 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** the shared page no longer draws the light; the first run, an empty library and a title that is gone keep it. In Downloads' lines and a phone's search rows, a work without a poster is one flat tone and its first letter.
+- **Tests:** `PlainPagesTest` (JVM harness, Windows 11): the five pages at the six review sizes, and with high contrast, are one colour down the edge and along the top, within one step of 255; it fails with the light put back. The first run still has it.
+- **Status:** Fixed, not yet seen on a device · **Last updated:** 2026-12-13
 
 ### B-186: Smart Downloads downloads nothing by itself
 

@@ -1402,7 +1402,8 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 - **The version is `0.9.0-beta.4` from now on** (D-55), in a commit of its own. Nothing is tagged, published or given to anyone by it. The changelog's `1.0.0-rc.1` section, never released, becomes Beta 4's. `beta-4` builds candidates of betas only.
 - **Pinned entries** (D-22), **the meaning of "date added"** (D-23), **motion** (D-40) and **Android's status bar** (D-53): as recommended.
 - **Casting is not built** (D-32, SRC-09). The Cast SDK is part of Google Play services, which does not fit a GPL application; a receiver has to fetch private media itself, with the server's token in its address; the televisions concerned can run Reflux. Opened again only if one of these changes.
-- **Not decided:** the tint of the neutral colours (D-11) and the pale light behind some pages (D-51). The developer wants to see renders of both first.
+- **No blue tint** (D-11) and **no pale light behind lists** (D-51), decided the same day from four renders side by side. The neutral greys stay as they are, against the recommendation of a trace of blue: neither the slight nor the stronger tint is used, and cards, surfaces and the sidebar must not look blue. The light goes from Downloads, Settings, Profiles, Sources and About and stays on the first-run and empty pages. Reflux has one appearance, dark, and its high-contrast form; both follow this.
+- **The six sizes a page is reviewed at** (D-56): 360 × 780, 780 × 360, 960 × 600, 1280 × 800, 1440 × 900 and a television's 960 × 540, in dp.
 
 ## 2026-12-13 — Beta 4 is the next release; RC 1 becomes a later programme of its own
 

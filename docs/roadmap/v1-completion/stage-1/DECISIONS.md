@@ -49,7 +49,13 @@ The developer opened Stage 2 and answered the questions of Phases 0 to 2. The lo
 | D-53 | Android's status bar stays visible while browsing, drawn over the page, and is hidden only in the full player | As recommended | UX-25 |
 | D-55 | The version becomes `0.9.0-beta.4` now; nothing is tagged or published by it | UPD-12 | [VERSIONING.md](../../../release/VERSIONING.md) |
 
-D-11 (the tint) and D-51 (the pale light) stay pending: the developer asked to see renders first, and nothing changes before that.
+D-11 and D-51 waited for renders. The developer compared four of them side by side (as it was; without the light; without it and a slight or a stronger blue tint) and chose the second the same day: no light, no tint.
+
+| ID | Decision | What it changes | Record |
+| --- | --- | --- | --- |
+| D-11 | The neutral colours stay as they are. No blue tint, neither slight nor stronger; cards, surfaces and the sidebar must not look blue | **Against the recommendation** (a trace of blue). It replaces "neutrals are tinted slightly blue" (CO-01) in the requirement. The bound of the saturation test stays at 0.06, and a second test holds the three grounds to today's grey | UX-18 |
+| D-51 | The pale light goes from Downloads, Settings, Profiles, Sources and About. It stays on the first-run and empty pages it was made for | As recommended | UX-28 |
+| D-56 | The six sizes a page is reviewed at: phone 360 × 780 and 780 × 360, small tablet 960 × 600, large tablet 1280 × 800, desktop 1440 × 900, television 960 × 540 (dp) | "The six sizes" of UX-22 had not been named anywhere | UX-22, [REVIEW-SHEET.md](../stage-2/REVIEW-SHEET.md) |
 
 ## Pending decisions
 
@@ -57,7 +63,6 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 
 | ID | Question | Recommendation and reason | Needed by |
 | --- | --- | --- | --- |
-| D-11 | How much blue may the neutral colours carry, and what is the new bound of the saturation test? | A trace: about 1 to 2 % chroma, chosen from renders beside today's. The requirement asks for tinted neutrals; today's test forbids any hue | 2 |
 | D-24 | Do smart collections keep text or a stored view? | A stored view, still reading the old text form | 3 |
 | D-25 | Downloads: does the poster grid stand beside the queue lists, and what marks a failure? | Yes: lists for what moves, a grid for what is kept. A neutral mark with a name; DESIGN.md asks for red and the code shows grey ([S1-06](ISSUE-AND-FINDING-REGISTER.md#found-in-this-stage)), so one of the two has to change | 4 |
 | D-26 | Three limits of the engines: another Windows libmpv with the disc libraries (GPL parts; the decision of 2026-11-19 keeps the LGPL build); Linux HDR; FFmpeg decoders on Android (rejected 2026-11-01) | Allow the build for discs only if its size, licence record and start-up time are acceptable. State Linux as SDR. Leave Android as decided | 6 |
@@ -75,7 +80,6 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | D-39 | Targets for start and resize, and changes of the runtime | Cold start: median 5 s, 90th percentile 7 s. Resize: 95 % of frames within 16.7 ms. Set them after PERF-01 has measured. No new runtime before that | 7 |
 | D-41 | G-WIN: sign, use the Microsoft Store, or stay unsigned? | Open since RC 1. Decide before phase 8, because it decides how an update looks on Windows | 8 |
 | D-42 | The website's eleven questions (accent, navigation, About, topic pages, place of the exploded view, light theme, films, cropped stills, clips, licence page, `/testing`) | As the plan's [section 13](WEBSITE-REDESIGN-PLAN.md#13-pending-decisions-for-the-developer) recommends | 9 |
-| D-51 | Does the pale light behind Downloads, Settings, Profiles, Sources and About go? | Yes; it stays on the first-run and empty pages it was made for. Lists read better on an even ground, and one full-screen drawing is saved. Shown as renders beside each other first | 2 |
 | D-52 | Discovery beyond the library: is it built, and from which catalogue? | Build the four states and the section, off by default. Read Trakt's terms first; TMDB only if its non-commercial condition fits. If neither does, it leaves Beta 4 | 7 |
 | D-54 | What do automatic downloads do without a choice by the viewer: how many episodes, what limit, what about finished copies? | Off; three episodes when turned on for a show; a limit of a tenth of the free space; finished copies are kept | 4 |
 

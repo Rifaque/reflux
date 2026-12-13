@@ -19,16 +19,25 @@ Fill in only what was looked at. Write "not reviewed" for the rest; a blank is n
 | Input: reachable with a remote alone, a controller, a keyboard, a pointer and touch? What does Back do, step by step? | |
 | Accessibility: names, states, focus order, contrast, text size. | |
 
-**Renders** (saved beside the results, looked at, not only counted). The six sizes are not listed in the programme's documents: section 13 of the specification names phone, tablet, desktop and television, "normal and largest text", and the test strategy says "renders by form factor". The only set of six in the repository is the player's layout test (600 × 400 to 1920 × 1080, `PlayerChromeLayoutTest`). The set for pages is to be fixed by the developer and written here before the first sheet is accepted.
+**Renders** (saved beside the results, looked at, not only counted), at the six sizes the developer accepted on 2026-12-13 (D-56). `ReviewSize` in the JVM harness holds them, and a test checks that each gets the layout it is named for.
 
-| Size | Normal text | Largest text |
-| --- | --- | --- |
-| 1 (to be set) | | |
-| 2 (to be set) | | |
-| 3 (to be set) | | |
-| 4 (to be set) | | |
-| 5 (to be set) | | |
-| 6 (to be set) | | |
+| Size | dp | Layout it gets | Normal text | Largest text |
+| --- | --- | --- | --- | --- |
+| Phone, portrait | 360 × 780 | Phone, bottom bar | | |
+| Phone, landscape | 780 × 360 | Phone, rail at the side | | |
+| Small tablet | 960 × 600 | Tablet, rail | | |
+| Large tablet | 1280 × 800 | Desktop, sidebar | | |
+| Desktop | 1440 × 900 | Desktop, sidebar | | |
+| Television | 960 × 540 at twice the density | Television, rail | | |
+
+What these renders cannot show:
+
+- They are drawn by the toolkit on a computer. They show layout and order, not a device's colours, fonts, refresh rate, speed or touch.
+- From 1200 dp wide, a tablet has the desktop's layout: at 1280 × 800 the render differs from a small desktop window only in size. Touch, density and the system's bars are the device's to show.
+- The system's bars, a camera cut-out and the on-screen keyboard are absent unless a test passes them in.
+- A television is the desktop build told that it is one. Overscan and distance are not shown.
+
+A render is never a device result; phones, tablets and televisions are checked as [PLATFORM-QUALIFICATION.md](../stage-3/PLATFORM-QUALIFICATION.md) says.
 
 **Evidence:** tests that show it; environment of each (JVM harness, emulator, VM, physical device).
 **Open points:** what was found and left, with its tracker ID.
@@ -50,7 +59,7 @@ Filled from `screens/SettingsScreen.kt` and [SettingsTest.kt](../../../../ui/src
 
 | Size | Normal text | Largest text |
 | --- | --- | --- |
-| All six | not reviewed (the test saves one render, `settings-groups`, at the harness's default size; `settings-found` for a search) | not reviewed |
+| All six | Rendered by `PlainPagesTest` (`plain-settings-…`) and looked at on 2026-12-13: nothing cut, one even background; in a landscape phone the first group is in sight and the rest is below it | not rendered at the six sizes |
 
 **Evidence:** `SettingsTest` (JVM harness): every setting has its place and its name finds it first; the page says whose a setting is and keeps Advanced closed; the search's count and Back; a remote reaches every row. No device result.
 

@@ -127,7 +127,7 @@ Design considerations, not formulas. Each is used where it improves a screen and
 
 | ID | Rule | Applies to |
 | --- | --- | --- |
-| CO-01 | Neutrals are tinted slightly blue; pure grey looks dull | Both |
+| CO-01 | Neutrals are tinted slightly blue; pure grey looks dull. **Not applied in the application** (D-11, 2026-12-13): its greys stay as they are | Website |
 | CO-02 | One hue is kept across a colour's shades | Both |
 | CO-03 | Text on a coloured background is tinted with it, not pure black | Both |
 | CO-04 | Brand colours are toned down in dark mode | Both |
@@ -136,7 +136,7 @@ Design considerations, not formulas. Each is used where it improves a screen and
 
 **Error colour.** The application already has a red `error` role (`design/.../Roles.kt`, `ColorRoles.error`); it is the only hue its chrome uses, and MO-03 and BI-07 use it, always with words. The website has no status colour ([WEBSITE.md](../../../release/WEBSITE.md), "Design system") and needs none for its present content.
 
-**The blue tint.** CO-01 meets an existing rule: "No chrome token has a hue", held by a test on near-zero saturation ([DESIGN.md](../../../product/DESIGN.md), "Implemented foundations"). The requirement wins; how much tint, and the test's new bound, are [D-11](DECISIONS.md#decisions).
+**The blue tint.** CO-01 meets an existing rule: "No chrome token has a hue", held by a test on near-zero saturation ([DESIGN.md](../../../product/DESIGN.md), "Implemented foundations"). The developer compared renders on 2026-12-13 and kept the neutral greys ([D-11](DECISIONS.md#taken-when-stage-2-opened-2026-12-13)), so the existing rule and its test stay. The website's colours are decided with its own redesign.
 
 ## 8. Buttons and inputs
 

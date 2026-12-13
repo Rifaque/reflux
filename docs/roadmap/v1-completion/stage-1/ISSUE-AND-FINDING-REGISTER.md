@@ -54,7 +54,7 @@ Reported the same day. "Cause in code" means that a mechanism that explains the 
 | S1-32 | Cast portraits are cut | A circle filled from the top | Confirmed by reading | DETAIL-03 (B-182) |
 | S1-33 | Changing the season is awkward | A scrolling row of tabs without counts or memory | Interface improvement | DETAIL-05 (B-183) |
 | S1-34 | Every change of page is a similar fade | Different movements exist but are close to each other | Interface improvement | UX-24 (B-184) |
-| S1-35 | A pale gradient on Downloads, Settings and Profiles | `AmbientBackdrop`, made for empty pages | Confirmed by reading; whether it goes is D-51 | UX-28 (B-185) |
+| S1-35 | A pale gradient on Downloads, Settings and Profiles | `AmbientBackdrop`, made for empty pages | Confirmed by reading; it goes (D-51, 2026-12-13) | UX-28 (B-185) |
 | S1-36 | The status bar is seen over Reflux | Intended edge-to-edge drawing | Design question, D-53 | UX-27 |
 
 ## Found in this stage

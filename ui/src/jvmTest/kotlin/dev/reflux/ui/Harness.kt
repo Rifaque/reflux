@@ -94,6 +94,22 @@ internal fun screen(
     block(app!!)
 }
 
+/**
+ * The six sizes a page is reviewed at (UX-22, accepted 2026-12-13), in dp, with the form factor Reflux lays each out for. A large
+ * tablet is as wide as a small desktop and has its layout, the sidebar; what tells them apart here is only the size. A render is
+ * the toolkit's own drawing on a computer: it shows layout, not a device's screen, its fonts, its bars or its speed.
+ */
+internal enum class ReviewSize(val width: Int, val height: Int, val form: dev.reflux.design.FormFactor, val density: Float = 1f) {
+    PHONE(360, 780, dev.reflux.design.FormFactor.PHONE),
+    PHONE_ON_ITS_SIDE(780, 360, dev.reflux.design.FormFactor.PHONE),
+    SMALL_TABLET(960, 600, dev.reflux.design.FormFactor.TABLET),
+    LARGE_TABLET(1280, 800, dev.reflux.design.FormFactor.DESKTOP),
+    DESKTOP(1440, 900, dev.reflux.design.FormFactor.DESKTOP),
+    TELEVISION(960, 540, dev.reflux.design.FormFactor.TV, density = 2f);
+
+    val television: Boolean get() = this == TELEVISION
+}
+
 /** Renders [content] by itself in Reflux's theme, as [platform] and the size would have it: one component, not a page. */
 @OptIn(ExperimentalTestApi::class)
 internal fun component(

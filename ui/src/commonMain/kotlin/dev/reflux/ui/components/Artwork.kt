@@ -264,6 +264,15 @@ fun TitleBackdrop(title: String, modifier: Modifier = Modifier, poster: ImageBit
     )
 }
 
+/** In a list, a work without a poster: one flat tone and its first letter; its name is beside it (UX-28). */
+@Composable
+internal fun LetterTile(title: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().background(RefluxColors.surfaceElevated).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        val letter = title.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: return@Box
+        Text(letter, style = LocalTypography.current.title, color = RefluxColors.contentSecondary, maxLines = 1)
+    }
+}
+
 @Composable
 fun TitlePlaceholder(title: String, caption: String?, modifier: Modifier = Modifier) {
     val (light, dark) = titleTones(title)

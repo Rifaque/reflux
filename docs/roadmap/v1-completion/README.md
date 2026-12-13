@@ -39,7 +39,7 @@ The folder keeps its name, `v1-completion`, because it holds 1.0's scope and oth
 
 **Approved:** the scope and the programme, D-01 to D-10 and D-43 to D-50 in [DECISIONS.md](stage-1/DECISIONS.md#decisions).
 
-**Pending:** twenty-one questions (D-11, D-24 to D-31, D-33 to D-39, D-41, D-42, D-51, D-52, D-54), each with a recommendation. D-22, D-23, D-32, D-40 and D-53 were taken on 2026-12-13, when Stage 2 opened; D-11 and D-51 wait for renders.
+**Pending:** nineteen questions (D-24 to D-31, D-33 to D-39, D-41, D-42, D-52, D-54), each with a recommendation. D-11, D-22, D-23, D-32, D-40, D-51 and D-53 were taken on 2026-12-13, when Stage 2 opened, with D-55 and D-56.
 
 ## Relation to RC 1
 

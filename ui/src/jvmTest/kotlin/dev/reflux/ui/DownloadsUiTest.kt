@@ -65,7 +65,7 @@ import kotlin.test.assertTrue
 private const val MINUTE = 60_000L
 
 /** A server with a film and a show in two seasons, handing out its files; transfers can be held or made to fail. */
-private class ShowServer : CatalogSource, DownloadableSource {
+internal class ShowServer : CatalogSource, DownloadableSource {
     var reachable = true
     val files = HashMap<String, ByteArray>()
 
@@ -117,7 +117,7 @@ private class ShowServer : CatalogSource, DownloadableSource {
 }
 
 /** The populated library, the server beside it, and Smart Offline over both. */
-private class DownloadsWorld {
+internal class DownloadsWorld {
     val world = populated()
     val server = ShowServer()
     private val directory = Files.createTempDirectory("reflux-ui-downloads").toFile().also { it.deleteOnExit() }

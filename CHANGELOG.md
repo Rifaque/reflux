@@ -84,6 +84,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Look & Feel
 
+- Downloads, Settings, Profiles, Sources and About stand on one even background; the pale light behind their first rows is gone. In a list, a title without a poster shows its first letter.
 - Settings has an interface size, from 90 % to 150 %, for everything Reflux shows; the picture and subtitles keep their size.
 - Cast pictures are whole: they have the shape the pictures come in, instead of a circle that cut faces.
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.

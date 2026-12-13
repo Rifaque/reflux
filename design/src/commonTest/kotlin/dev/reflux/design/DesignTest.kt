@@ -35,6 +35,15 @@ class TokenTest {
     }
 
     @Test
+    fun theGreysStayGrey() {
+        // D-11: no blue tint, not even a slight one. A page or a card is never further from grey than it is today.
+        for (tone in listOf(Palette.background, Palette.surface, Palette.surfaceRaised)) {
+            val channels = listOf(16, 8, 0).map { (tone.value shr it and 0xFF).toInt() }
+            assertTrue(channels.max() - channels.min() <= 3, "$tone is tinted: $channels")
+        }
+    }
+
+    @Test
     fun theInterfaceBringsNoColorOfItsOwn() {
         // Artwork is the color on screen; a hue creeping into a chrome token is a regression of the design.
         for (token in Palette.chrome) assertTrue(Hsl.of(token).saturation <= 0.06, "$token has a hue")

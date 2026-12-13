@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.offline.DownloadState
@@ -45,7 +44,6 @@ import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.ProgressBar
 import dev.reflux.ui.components.SectionHeader
-import dev.reflux.ui.components.titleTones
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.components.pane
@@ -60,6 +58,7 @@ import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.components.EmptyState
+import dev.reflux.ui.components.LetterTile
 
 /**
  * Every copy kept on this device, or on its way: what it is a copy of, which version, where it stands, and the
@@ -171,8 +170,7 @@ private fun ShowHeading(group: DownloadGroup) {
         val poster = Shapes.small
         Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
             ArtworkImage(group.poster, width, Modifier.fillMaxSize()) {
-                val (light, dark) = titleTones(group.title.orEmpty())
-                Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(light, dark))))
+                LetterTile(group.title.orEmpty())
             }
             Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
         }
@@ -223,10 +221,9 @@ private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onR
                 val width = if (phone) 44.dp else 52.dp
                 // An episode sits under its show's poster, which it does not repeat: its line starts where the show's name does.
                 if (episode) Spacer(Modifier.width(width)) else Box(Modifier.width(width).aspectRatio(2f / 3f).clip(poster)) {
-                    // Too small for a title of its own, and the title is beside it: the work's colors stand in.
+                    // Too small for a title of its own, and the title is beside it: its letter stands in.
                     ArtworkImage(item.poster, width, Modifier.fillMaxSize()) {
-                        val (light, dark) = titleTones(item.title)
-                        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(light, dark))))
+                        LetterTile(item.title)
                     }
                     Box(Modifier.fillMaxSize().border(1.dp, States.layer(0.07f), poster))
                 }

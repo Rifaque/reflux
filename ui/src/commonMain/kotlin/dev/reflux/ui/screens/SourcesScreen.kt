@@ -130,7 +130,7 @@ internal fun Page(goTo: String? = null, onThere: () -> Unit = {}, content: andro
     }
     // Where pages move a row at a time (a television), what goes up under the navigation fades out.
     ReportPageScroll(remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 } }.value)
-    AmbientBackdrop()
+    // On the plain background from top to bottom (D-51): the quiet light is for a page with nothing on it, not behind rows.
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             state = list,

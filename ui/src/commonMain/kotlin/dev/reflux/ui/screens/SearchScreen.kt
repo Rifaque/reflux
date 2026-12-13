@@ -112,6 +112,7 @@ import dev.reflux.ui.theme.MotionPolicy
 import dev.reflux.design.Motion
 import dev.reflux.ui.theme.tween
 import dev.reflux.ui.components.EmptyState
+import dev.reflux.ui.components.LetterTile
 
 /**
  * Search (B-057): one page from the first glance to what was found.
@@ -296,7 +297,7 @@ private fun ResultRow(card: dev.reflux.ui.state.MediaCard, onClick: () -> Unit, 
             Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
             horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(width = 42.dp, height = 63.dp).clip(Shapes.small)) { ArtworkImage(image, Modifier.fillMaxSize()) { TitlePlaceholder("", null) } }
+            Box(Modifier.size(width = 42.dp, height = 63.dp).clip(Shapes.small)) { ArtworkImage(image, Modifier.fillMaxSize()) { LetterTile(card.title) } }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(card.title, style = LocalTypography.current.bodyStrong, maxLines = 2)
                 card.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1) }

@@ -439,7 +439,7 @@ The 397 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[UX-15](FEATURE-INVENTORY.md#ux-15-no-jumps-and-no-accidental-overflow)-1 | The audit with the longest fixtures finds no overlap, no clipped word and no jump after content arrives | All |
 | AC-[UX-16](FEATURE-INVENTORY.md#ux-16-components-refined-not-replaced)-1 | A gallery renders every component in every state, and the differences to the specification are none or listed | All |
 | AC-[UX-17](FEATURE-INVENTORY.md#ux-17-typography-and-spacing)-1 | Every rule is met, or its exception is written with a reason | All |
-| AC-[UX-18](FEATURE-INVENTORY.md#ux-18-colour-and-depth)-1 | Contrast tests pass for every pair; the saturation test has its new accepted bound | All |
+| AC-[UX-18](FEATURE-INVENTORY.md#ux-18-colour-and-depth)-1 | Contrast tests pass for every pair; the saturation test keeps its bound, and the background, surface and raised surface stay neutral grey (D-11) | All |
 | AC-[UX-19](FEATURE-INVENTORY.md#ux-19-empty-loading-and-error-states)-1 | A table of every page and state has a render of each, and each has an action where one exists | All |
 | AC-[UX-20](FEATURE-INVENTORY.md#ux-20-everything-by-keyboard)-1 | A list of 25 tasks is done by keyboard only, recorded, with every failure in the tracker | Windows, Linux; Android with a keyboard |
 | AC-[UX-20](FEATURE-INVENTORY.md#ux-20-everything-by-keyboard)-2 | No page has a place from which the keyboard cannot leave | Windows, Linux; Android with a keyboard |
