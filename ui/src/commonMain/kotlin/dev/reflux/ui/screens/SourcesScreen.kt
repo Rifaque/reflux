@@ -307,7 +307,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                                 listOfNotNull(row.kindLabel, status, row.inclusionLabel).joinToString("  ·  "),
                                 style = LocalTypography.current.caption,
                                 color = if (away && !scanning) RefluxColors.contentSecondary else RefluxColors.contentTertiary,
-                                maxLines = 1,
+                                maxLines = 2,
                             )
                         }
                     }

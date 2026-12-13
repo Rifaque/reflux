@@ -41,6 +41,16 @@ import androidx.compose.ui.unit.dp
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Chip
+import dev.reflux.ui.components.ChoiceChip
+import dev.reflux.ui.components.PosterCard
+import dev.reflux.ui.components.Tab
+import dev.reflux.ui.components.WideCard
+import dev.reflux.ui.screens.Confirm
+import dev.reflux.ui.screens.FILTER_BUTTON
+import dev.reflux.ui.screens.SORT_BUTTON
+import dev.reflux.ui.screens.VIEW_PANEL
+import dev.reflux.ui.state.MediaCard
+import dev.reflux.ui.state.AppState as UiAppState
 import dev.reflux.ui.components.Disclosure
 import dev.reflux.ui.components.DisclosureChevron
 import dev.reflux.ui.components.Icon
@@ -71,7 +81,18 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class, ExperimentalLayoutApi::class)
 class GalleryTest {
     /** One component and the states it has beyond rest: [states] are the ones that must look different from rest. */
-    private class Cell(val id: String, val states: Set<String> = emptySet(), val wide: Boolean = false, val content: @Composable (Modifier, () -> Unit) -> Unit)
+    private class Cell(
+        val id: String, val states: Set<String> = emptySet(), val wide: Boolean = false,
+        /** Drawn with the application's state, for what asks for it (a question). */
+        val withApp: (@Composable (UiAppState, Modifier, () -> Unit) -> Unit)? = null,
+        val content: @Composable (Modifier, () -> Unit) -> Unit = { _, _ -> },
+    )
+
+    /** A film's card, with no artwork, as Movies draws one while its pictures are on the way. */
+    private val card: MediaCard by lazy {
+        val entry = populated(metadata = false).library.movies().first()
+        MediaCard(entry, "Heat", "1995", null, null, entry.item.id)
+    }
 
     private val interactive = setOf("hover", "focus", "pressed")
 
@@ -100,6 +121,17 @@ class GalleryTest {
         add(Cell("disclosure-closed", interactive) { m, click -> Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Button("Advanced", click, m, style = ButtonStyle.QUIET); DisclosureChevron(false) } })
         add(Cell("disclosure-open", interactive) { m, click -> Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Button("Advanced", click, m, style = ButtonStyle.QUIET); DisclosureChevron(true) } })
         add(Cell("option", interactive, wide = true) { m, click -> Option(Icon.FOLDER, "A folder on this device", "Movies and shows stored here.", m) { click() } })
+        add(Cell("tab", interactive) { m, click -> Tab("Season 1", false, m, onClick = click) })
+        add(Cell("tab-selected", setOf("focus")) { m, click -> Tab("Season 1", true, m, onClick = click) })
+        add(Cell("tab-compact", interactive) { m, click -> Tab("Versions", false, m, compact = true, onClick = click) })
+        add(Cell("choice", interactive) { m, click -> ChoiceChip("Unwatched", false, m, onClick = click) })
+        add(Cell("choice-on", interactive) { m, click -> ChoiceChip("Unwatched", true, m, onClick = click) })
+        add(Cell("choice-removes", interactive) { m, click -> ChoiceChip("Unwatched", true, m, removes = true, onClick = click) })
+        add(Cell("card-poster", interactive) { m, click -> PosterCard(card, click, m.width(150.dp)) })
+        add(Cell("card-wide", interactive) { m, click -> WideCard(card, click, m.width(260.dp)) })
+        add(Cell("dialog", wide = true, withApp = { app, _, click ->
+            Confirm(app, "Delete Sam?", "Sam's history and favorites go with the profile.", "Delete Sam", {}, click)
+        }))
         add(Cell("chip") { _, _ -> Row { Chip("4K"); Chip("Watched", emphasized = true, icon = Icon.CHECK) } })
         add(Cell("progress") { _, _ -> Row { ProgressBar(0.4f, Modifier.width(120.dp)); ProgressRing(0.6f, Modifier.padding(start = 12.dp).width(24.dp)) } })
         add(Cell("empty", wide = true) { m, click ->
@@ -112,12 +144,13 @@ class GalleryTest {
     }
 
     @Composable
-    private fun Gallery(cells: List<Cell>, focus: Map<String, FocusRequester>, clicks: MutableMap<String, Int>) {
+    private fun Gallery(app: UiAppState, cells: List<Cell>, focus: Map<String, FocusRequester>, clicks: MutableMap<String, Int>) {
         Row(Modifier.fillMaxSize().background(RefluxColors.background)) {
             FlowRow(Modifier.padding(8.dp)) {
                 for (cell in cells) {
                     androidx.compose.foundation.layout.Box(Modifier.testTag("cell:${cell.id}").padding(10.dp).then(if (cell.wide) Modifier.width(360.dp) else Modifier)) {
-                        cell.content(Modifier.focusRequester(focus.getValue(cell.id))) { clicks.merge(cell.id, 1, Int::plus) }
+                        val click = { clicks.merge(cell.id, 1, Int::plus); Unit }
+                        cell.withApp?.invoke(app, Modifier.focusRequester(focus.getValue(cell.id)), click) ?: cell.content(Modifier.focusRequester(focus.getValue(cell.id)), click)
                     }
                 }
             }
@@ -231,7 +264,7 @@ class GalleryTest {
         val all = cells()
         val focus = all.associate { it.id to FocusRequester() }
         val clicks = mutableMapOf<String, Int>()
-        component(width = 1500, height = 1700, content = { Gallery(all, focus, clicks) }) { app ->
+        component(width = 1500, height = 1700, content = { app -> Gallery(app, all, focus, clicks) }) { app ->
             hasEvery(all)
             assertEquals(emptyList(), cutShort(), "nothing is cut short")
             // On a desk, a pointer: every target at least 40 dp drawn, and no smaller than it was meant to be.
@@ -241,6 +274,10 @@ class GalleryTest {
             assertTrue(differ(pixels("field-filled"), pixels("field-disabled")) > 0, "a disabled field differs")
             assertTrue(differ(pixels("icon"), pixels("icon-disabled")) > 0, "a disabled icon button differs")
             assertTrue(differ(pixels("switch-on"), pixels("switch-dimmed")) > 0, "a dimmed switch differs")
+            // What is chosen is told from what is not without a color: a tab by its pill, a choice by its mark and its fill.
+            assertTrue(differ(pixels("tab"), pixels("tab-selected")) > 0, "a selected tab differs")
+            assertTrue(differ(pixels("choice"), pixels("choice-on")) > 0, "a chosen filter differs")
+            assertTrue(differ(pixels("choice-on"), pixels("choice-removes")) > 0, "a filter in force differs from one being chosen")
             states(app, all, focus, clicks, "gallery")
             save("gallery-all")
         }
@@ -251,7 +288,7 @@ class GalleryTest {
     fun everyTargetIsBigEnoughForAFinger() {
         val all = cells().filter { it.states.isNotEmpty() && !it.id.startsWith("field") }
         val focus = all.associate { it.id to FocusRequester() }
-        component(width = 1500, height = 900, content = { Gallery(all, focus, mutableMapOf()) }) { app ->
+        component(width = 1500, height = 900, content = { app -> Gallery(app, all, focus, mutableMapOf()) }) { app ->
             // The first touch makes the layout a touch layout; it settles over a moment.
             runOnIdle { app.onSignal(InputSignal.Touch) }
             mainClock.advanceTimeBy(1_000)
@@ -266,7 +303,7 @@ class GalleryTest {
     fun atTheLargestTextSizeNothingIsCutShort() {
         val all = cells()
         val focus = all.associate { it.id to FocusRequester() }
-        component(width = 1500, height = 3000, fontScale = 2f, content = { Gallery(all, focus, mutableMapOf()) }) {
+        component(width = 1500, height = 3000, fontScale = 2f, content = { app -> Gallery(app, all, focus, mutableMapOf()) }) {
             hasEvery(all)
             assertEquals(emptyList(), cutShort(), "nothing is cut short at 200 %")
             save("gallery-text-2x")
@@ -278,12 +315,50 @@ class GalleryTest {
     fun onATelevisionEveryControlIsAsLargeAsItsLayoutAsks() {
         val all = cells().filter { !it.id.startsWith("field") }
         val focus = all.associate { it.id to FocusRequester() }
-        component(FakePlatform(television = true), width = TV_WIDTH, height = 1500, density = TV_DENSITY, content = { Gallery(all, focus, mutableMapOf()) }) {
+        component(FakePlatform(television = true), width = TV_WIDTH, height = 1500, density = TV_DENSITY, content = { app -> Gallery(app, all, focus, mutableMapOf()) }) {
             hasEvery(all)
             assertEquals(emptyList(), cutShort(), "nothing is cut short on a television")
-            // The stepper's arrows are a pointer's and a finger's: a remote steps the row itself, and they take no focus.
-            for ((name, w, h) in targets(TV_DENSITY).filter { it.first !in listOf("Smaller", "Larger") }) assertTrue(h >= 45.5f, "$name is $w × $h dp")
+            // The stepper's arrows too: a remote steps the row itself and they take no focus, but they are as large as any control there.
+            for ((name, w, h) in targets(TV_DENSITY)) assertTrue(h >= 45.5f, "$name is $w × $h dp")
             save("gallery-television")
+        }
+    }
+
+    private fun DesktopComposeUiTest.panelOpen() = onAllNodes(hasTestTag(VIEW_PANEL)).fetchSemanticsNodes().isNotEmpty()
+
+    /** Whether something inside the open panel has focus, so a controller or a keyboard is in it and not behind it. */
+    private fun DesktopComposeUiTest.focusIsIn(tag: String): Boolean =
+        onAllNodes(androidx.compose.ui.test.isFocused() and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * A menu (the orders), a drawer (the filters, a sheet on a phone) and a dialog are in the gallery as what a person meets: each
+     * opens over its page, is named for a screen reader, holds focus while it is open, and gives it back when Back closes it.
+     */
+    @Test
+    fun aMenuAndADrawerOpenHoldFocusAndGiveItBack() {
+        for ((name, width, height) in listOf(Triple("desktop", 1440, 900), Triple("phone", 412, 915))) {
+            screen(populated(), width = width, height = height) { app ->
+                runOnIdle { app.go(dev.reflux.ui.state.Destination.Movies) }
+                awaitText("10 titles")
+                if (name == "phone") { runOnIdle { app.onSignal(InputSignal.Touch) }; waitForIdle() }
+                for ((kind, button) in listOf("menu" to SORT_BUTTON, "drawer" to FILTER_BUTTON)) {
+                    val rest = captureToImage().toPixelMap()
+                    onNodeWithTag(button).performMouseInput { click(center) }
+                    await("the $kind on the $name") { panelOpen() }
+                    waitForIdle()
+                    assertTrue(differ(rest, captureToImage().toPixelMap()) > 0, "the $kind on the $name changes the page")
+                    val named = onAllNodes(SemanticsMatcher("named") { it.config.getOrNull(SemanticsProperties.PaneTitle)?.isNotBlank() == true }, useUnmergedTree = true).fetchSemanticsNodes()
+                    assertTrue(named.isNotEmpty(), "the $kind on the $name is named for a screen reader")
+                    save("gallery-$kind-$name")
+                    runOnIdle { app.onGamepadButton(dev.reflux.core.input.GamepadButton.DPAD_DOWN, dev.reflux.core.input.ControllerFamily.XBOX) }
+                    waitForIdle()
+                    assertTrue(focusIsIn(VIEW_PANEL), "focus is in the $kind on the $name")
+                    runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+                    await("the page again") { !panelOpen() }
+                    waitForIdle()
+                    assertTrue(onAllNodes(androidx.compose.ui.test.isFocused() and hasTestTag(button), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(), "Back from the $kind on the $name leaves focus on its button")
+                }
+            }
         }
     }
 

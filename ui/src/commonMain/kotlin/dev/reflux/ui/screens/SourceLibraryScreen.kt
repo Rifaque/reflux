@@ -108,7 +108,7 @@ internal fun SourceLibraryScreen(app: AppState, opened: LibraryScope.OfSource, p
     ) {
         if (pinned) PinsRow(app)
         Column(Modifier.pane(title), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
+            Text(title, Modifier.heading(), style = LocalTypography.current.headline, maxLines = 2)
             val state = when {
                 model.record.signInRequired -> "Needs signing in again"
                 away -> "Can't be reached"

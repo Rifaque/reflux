@@ -623,7 +623,7 @@ fun Chip(text: String, modifier: Modifier = Modifier, emphasized: Boolean = fals
         modifier.clip(shape)
             .background(States.layer(if (emphasized) StateLayers.ACTIVE_ON_GLASS else StateLayers.REST))
             .border(1.dp, if (emphasized) Color.Transparent else RefluxColors.divider, shape)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -650,7 +650,7 @@ fun ChoiceChip(label: String, on: Boolean, modifier: Modifier = Modifier, remove
         Row(
             Modifier.background(States.layer((if (on) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
                 .border(1.dp, if (on) States.layer(0.5f) else RefluxColors.divider, shape)
-                .heightIn(min = if (layout.modality == InputModality.TOUCH) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
+                .heightIn(min = if (layout.modality == InputModality.TOUCH || layout.formFactor == FormFactor.TV) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -692,7 +692,13 @@ fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, stroke: Dp = 2.
 fun Tab(label: String, selected: Boolean, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val layout = LocalLayout.current
     // A finger needs the height a pointer does not; words that have grown take what they need.
-    val target = if (layout.modality == InputModality.TOUCH) layout.minTargetDp.dp else if (compact) 0.dp else 36.dp
+    val target = when {
+        layout.modality == InputModality.TOUCH -> layout.minTargetDp.dp
+        // A television asks as much of a tab as of any control; a pointer's smallest is 32 dp, and a compact tab is no less.
+        layout.formFactor == FormFactor.TV -> layout.minTargetDp.dp
+        compact -> 32.dp
+        else -> 36.dp
+    }
     Pressable(onClick, modifier.semantics { this.selected = selected }, CircleShape, lift = 0f, role = Role.Tab) { active ->
         Box(
             Modifier.background(States.layer(if (selected) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f)).heightIn(min = target)

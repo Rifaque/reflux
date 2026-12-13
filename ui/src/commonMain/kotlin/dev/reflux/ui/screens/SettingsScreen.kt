@@ -318,6 +318,8 @@ private fun AdvancedHeading(open: Boolean, modifier: Modifier, onToggle: () -> U
 internal fun StepRow(title: String, body: String, value: String, order: Int, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
     // Beside the arrows a phone leaves the description a column of a few words; there it goes beneath them (SP-04).
     val beneath = dev.reflux.ui.theme.LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR
+    // On a television the arrows are as large as the layout asks of any control; elsewhere they stay tight beside the value.
+    val television = dev.reflux.ui.theme.LocalLayout.current.formFactor == dev.reflux.design.FormFactor.TV
     androidx.compose.foundation.layout.Column(
         // The same plate as a switch's row beside it.
         modifier.fillMaxWidth().readable(Shapes.medium).background(States.layer(0.03f), Shapes.medium)
@@ -346,9 +348,9 @@ internal fun StepRow(title: String, body: String, value: String, order: Int, pre
                 Text(title, style = LocalTypography.current.bodyStrong)
                 if (!beneath) Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
             }
-            dev.reflux.ui.components.IconButton(Icon.CHEVRON_LEFT, "Smaller", { previous?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = previous != null)
+            dev.reflux.ui.components.IconButton(Icon.CHEVRON_LEFT, "Smaller", { previous?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = !television, enabled = previous != null)
             dev.reflux.ui.components.StepValue(value, order, Modifier.widthIn(min = 52.dp))
-            dev.reflux.ui.components.IconButton(Icon.CHEVRON_RIGHT, "Larger", { next?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = next != null)
+            dev.reflux.ui.components.IconButton(Icon.CHEVRON_RIGHT, "Larger", { next?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = !television, enabled = next != null)
         }
         if (beneath) Text(body, Modifier.padding(bottom = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
     }
