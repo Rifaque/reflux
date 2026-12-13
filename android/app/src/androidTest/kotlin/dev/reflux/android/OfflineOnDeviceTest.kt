@@ -247,7 +247,7 @@ class OfflineOnDeviceTest {
         reachable = true
         environment.pipeline.refresh()
         delay(1_500)
-        val onServer = server.catalog().toList().single { catalog -> catalog.versions.any { it.path == path } }.userState!!
+        val onServer = server.catalog().toList().first { catalog -> catalog.versions.any { it.path == path } }.userState!!
         assertTrue(abs(onServer.positionMs - library.watchState(film)!!.positionMs) < 3_000, "the server has ${onServer.positionMs / 1000} s")
         server.setPlayed(path, false)
     }

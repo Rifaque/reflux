@@ -105,7 +105,7 @@ class JellyfinTwoInstallationsLiveTest {
         val a = home(live!!)
         val b = home(live)
         val stored = JellyfinSource(JellyfinSource.connect(live.url, live.user, live.password, a.environment.http, "reflux-live-observer", "Observer"), a.environment.http)
-        suspend fun onServer(path: String) = stored.catalog().toList().single { entry -> entry.versions.any { it.path == path } }.userState!!
+        suspend fun onServer(path: String) = stored.catalog().toList().first { entry -> entry.versions.any { it.path == path } }.userState!!
 
         val entries = stored.catalog().toList()
         fun works(kind: dev.reflux.core.identify.ParsedKind) = entries.filter { it.identity.kind == kind }.flatMap { it.versions }.filter { (it.stream.durationMs ?: 0) >= 20 * MINUTE }

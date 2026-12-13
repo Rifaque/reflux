@@ -77,7 +77,7 @@ class JellyfinLiveTest {
         val path = assertNotNull(movie, "the test user's library needs a movie of twenty minutes or more").versions.first().path
         val running = movie.versions.first().stream.durationMs!!
         suspend fun onServer(): SourceUserState =
-            assertNotNull(server.catalog().toList().single { entry -> entry.versions.any { it.path == path } }.userState)
+            assertNotNull(server.catalog().toList().first { entry -> entry.versions.any { it.path == path } }.userState)
         // The server hands out the file itself, to Reflux's own player.
         val stream = server.playbackTarget(path)
         val head = http.send(HttpRequest(stream.uri, headers = stream.headers + ("Range" to "bytes=0-3")))

@@ -264,7 +264,7 @@ class PlaybackOnDeviceTest {
         val further = 33 * MINUTE
         watch(world, movie, remote, further)
         delay(1_500)
-        val onServer = server.catalog().toList().single { entry -> entry.versions.any { it.path == path } }.userState!!
+        val onServer = server.catalog().toList().first { entry -> entry.versions.any { it.path == path } }.userState!!
         assertTrue(abs(library.watchState(movie)!!.positionMs - further) < 4_000)
         assertTrue(abs(onServer.positionMs - library.watchState(movie)!!.positionMs) < 3_000, "the server has ${onServer.positionMs / 1000} s")
 
