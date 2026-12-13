@@ -83,3 +83,165 @@ Filled from `screens/SearchScreen.kt` and [PhoneSearchTest.kt](../../../../ui/sr
 | All six | not reviewed (the tests save `phone-search-typing` and `phone-search-typing-playing` at 360 × 740 dp only) | not reviewed |
 
 **Evidence:** `PhoneSearchTest` (JVM harness, with the system keyboard simulated). Not run on a physical phone.
+
+## The other changed pages
+
+Each sheet below was filled from the page's code and from the renders of `ReviewRendersTest` (JVM harness): every page at the six sizes, saved as `review-<page>-<size>.png`, and at the largest text (twice the system's size) as `review-<page>-<size>-text.png`. The renders were looked at as contact sheets of the six sizes side by side, on 2026-12-14; where a size was not looked at, the sheet says so. Nothing here is a device result. "Rebuilt next" marks Home, Details, Search, Downloads and Profiles: for those the sheet records what is wrong and nothing was redesigned.
+
+Answers shared by the library pages (Movies, Shows, a source, a folder): **Input** is reachable with a remote, a controller, a keyboard, a pointer and touch (`LibraryPagesUiTest.theSameThreeChoicesGiveTheSameViewInEveryForm` drives all six forms); Back closes an open panel, then leaves the page. **Accessibility**: the heading is a heading, a card is one stop with its title and year, a panel is named and takes focus (`GalleryTest.aMenuAndADrawerOpenHoldFocusAndGiveItBack`); contrast and TalkBack's order are not reviewed.
+
+### Movies and Shows
+
+| Question | Answer |
+| --- | --- |
+| Main action | Open a title. The posters are the page; there is no `PRIMARY` button. Focus starts on the first poster. |
+| Fewest steps | One press from the page to a title's page; two to change the order or a filter (the button, the choice). From Home, one press on the navigation. |
+| Familiar pattern | A poster grid under a heading with its count, and a Title and Filter button beside it that open a menu and a sheet; a television has one "Sort and filter" button. |
+| Feedback | A read that takes long shows the heading at once and the posters' places after 400 ms (`PageStatesTest`, "Movies - loading"); a quick read shows none (`aQuickReadDrawsNoPlaceholders`). "11 titles" or "3 of 10 titles" follows the filters. No movies: "No movies yet" with Add media (`PageStatesTest`). |
+| Limits | Eleven titles in the render; thousands are a lazy grid. At the largest text on a phone the three posters stay and a long title ends in an ellipsis on one line ("Blade ..."), whole to a screen reader. A landscape phone has the heading and controls in sight and the first row of posters just below. |
+| Exclusions | Source and folder views are on their own pages; pinning is on those pages, not here. |
+| Input / Accessibility | As above. |
+
+Renders: all six sizes looked at (Movies); Shows is the same page and was rendered at all sizes but looked at only through the shared code. Largest text looked at on the phone. **Evidence:** `LibraryPagesUiTest`, `PageStatesTest`, `KeptPageUiTest`, `ReviewRendersTest` (JVM harness). **Open points:** none found.
+
+### A source's page and a folder's page
+
+| Question | Answer |
+| --- | --- |
+| Main action | Open a title held by this source. No `PRIMARY` button. |
+| Fewest steps | From Sources, one press on the card, one on "Open library" (or a folder chip); then one press on a title. |
+| Familiar pattern | The library page's grid with, above it, All, Films and Shows, then folders as chips; a folder is a page of its own with a Back button. |
+| Feedback | Reading, away, gone, signed out and empty each say what happened and offer a way on (`everyStateOfASourcesPageHasItsWordsAndItsAction`). Pin and the sort and filter buttons answer at once. |
+| Limits | On a landscape phone the folders push the first poster row below the fold. At the largest text on a phone the folder's name was cut to "Breaking ..." on one line; it now takes two lines (`TypographyRulesTest.aFolderPageNamesItselfWholeAtTheLargestTextOnAPhone`, fixed here). |
+| Exclusions | The source's own settings (switch, refresh, remove) are on Sources. |
+| Input / Accessibility | As the library pages. The pin button says "Pin" on a phone and "Pin to sidebar" elsewhere: the phone pins to a row at the top of Movies, not to a sidebar. |
+
+Renders: source and folder looked at at all six sizes, folder at the largest text on a phone. **Evidence:** `LibraryPagesUiTest`, `TypographyRulesTest`. **Open points:** none left; the heading fix above.
+
+### Sources
+
+| Question | Answer |
+| --- | --- |
+| Main action | Add media: the one `PRIMARY` button, top of the page, focused at the first run. |
+| Fewest steps | One press to Add media; one on a card to open it, one more on what to do with it. |
+| Familiar pattern | A list of cards, each folding open, with a switch for "In your library" and Refresh, as an accounts list does. |
+| Feedback | Each source says its kind, whether it is there and whether it is in the library; updating and connecting are said. Empty: "Nothing has been added yet" with Add media. |
+| Limits | At the largest text on a phone a card's line ("Folder · 10 movies · 2 shows") was cut to one line; it now takes two (`TypographyRulesTest.aSourcesCardSaysWhatItHoldsWholeAtTheLargestText`, fixed here). Many sources scroll. |
+| Exclusions | What a source holds is on its own page; the global switches are in Settings. |
+| Input / Accessibility | A remote reaches every card; on a phone the cards are closed and show only a chevron, on wider screens the switch and Refresh are beside each card. Not reviewed: TalkBack order. |
+
+Renders: all six sizes and, at the largest text, all six sizes looked at. **Evidence:** `SourcesUiTest`, `PageStatesTest`, `TypographyRulesTest`. **Open points:** at the largest text on a phone on its side, a small tablet and the large tablet, the card's own controls (the switch and Refresh, beside the card) leave its name and description a narrow column: "Living Room" ends in an ellipsis and "10 movies" reads "10 mo...". Not fixed here: the controls would have to go beneath the name as on an upright phone.
+
+### Profile (the open profile's settings and a profile's menu)
+
+The profile's own settings are on the Profiles page, under "Main's settings" (name, PIN, Home layout, clear history), and each other profile has a menu ("Manage Sam"). There is no separate page, so this sheet is for that part of the page.
+
+| Question | Answer |
+| --- | --- |
+| Main action | Change the open profile (its name or its PIN). No `PRIMARY` button. |
+| Fewest steps | One press on a row opens its form; Save is in the form. A PIN is typed twice. |
+| Familiar pattern | A settings list of rows with a value and a chevron; a menu of one entry ("Delete Sam...") for another profile, which asks "Keep" first. |
+| Feedback | A wrong PIN is said at its field and shakes it; deleting asks first (`ProfilesUiTest`, `FieldsTest`). |
+| Limits | A profile name's length and the largest text: the page scrolls; the profile menu render at the largest text was not reached (the "Manage" button was not found in that run), so it is not reviewed. |
+| Exclusions | Switching and logging out are in the profile list above, not in Settings. |
+| Input / Accessibility | Reached by every input in `ProfilesUiTest`. Not reviewed: contrast. |
+
+Renders: the menu looked at at all six sizes; settings rows were in sight on the tablets and the desktop only below the list on a phone. **Open points:** the menu at the largest text.
+
+### About
+
+| Question | Answer |
+| --- | --- |
+| Main action | Read what Reflux is and what it sends where (none of it needs doing). The rows that open licences and notices are the only actions. |
+| Fewest steps | From Settings, one press. Licences are one more. |
+| Familiar pattern | An about page: name, version, maker, then a privacy statement and a list of rows. |
+| Feedback | Rows open pages with Back. |
+| Limits | Long privacy text wraps to the page width; at the largest text on a phone it scrolls. Not cut at any size looked at. |
+| Exclusions | Credits and notices are their own pages. |
+| Input / Accessibility | A remote reaches the text as focusable stops (`AboutUiTest`). Not reviewed: contrast. |
+
+Renders: all six sizes looked at. **Evidence:** `AboutUiTest`, `PlainPagesTest`. **Open points:** none.
+
+### Quick View
+
+| Question | Answer |
+| --- | --- |
+| Main action | Play: the one `PRIMARY` button. |
+| Fewest steps | X on a card (or a right press) opens it; one more press plays. From a card, Details is one press away. |
+| Familiar pattern | A preview card over the grid on a desk and a television; a sheet from the bottom on a phone. |
+| Feedback | It opens over the page and Back returns to the card it came from (`QuickViewUiTest`). |
+| Limits | It covers the row it was opened from on tablets and the desktop; the title and its facts fit at every size looked at. Largest text on a phone: not reviewed beyond the render. |
+| Exclusions | The cast, versions and episodes are on the work's page. |
+| Input / Accessibility | Every input; the sheet is named and takes focus. |
+
+Renders: all six sizes looked at. **Evidence:** `QuickViewUiTest`, `QuickViewFocusTest`, `PhonePagesTest`. **Open points:** none.
+
+### The view panel (Sort and filter)
+
+| Question | Answer |
+| --- | --- |
+| Main action | Choose how the page is ordered or narrowed; "Show N titles" closes it. |
+| Fewest steps | One press for the button, one for a choice. The sheet's own "Show 11 titles" is the `PRIMARY` button. |
+| Familiar pattern | A menu under the Title button; a filter sheet from the bottom of a phone or a panel at a desk; on a television a list of kinds, then one kind's choices. |
+| Feedback | The page narrows as choices are made and says "3 of 10 titles"; the count is on the button. |
+| Limits | All the filters fit a phone's sheet and scroll in it; the sheet never leaves the window (`PhonePagesTest`). |
+| Exclusions | Searching by name is the "Find on this page" field, not a filter. |
+| Input / Accessibility | Focus goes in, Back closes it and puts focus back on its button (`GalleryTest.aMenuAndADrawerOpenHoldFocusAndGiveItBack`, on a desk and a phone). |
+
+Renders: all six sizes looked at. **Open points:** none.
+
+### Home (rebuilt next)
+
+| Question | Answer |
+| --- | --- |
+| Main action | Play what is featured or continue what is part-way: Play is the `PRIMARY` button. |
+| Fewest steps | One press from arrival. |
+| Familiar pattern | A hero with rows of posters under it. |
+| Feedback | A first run, a library being built, a library read slowly, sources away and an empty library each have their words and action (`PageStatesTest`). |
+| Limits | **Wrong:** on a phone upright the floating bar covers the first row's captions at rest; on a phone on its side the hero fills the window and no row is in sight; at the largest text the hero's title is cut to "Mad Max: F...". |
+| Exclusions | The whole library is on Movies and Shows. |
+| Input / Accessibility | Every input (`HomeFocusTest`). |
+
+Renders: all six sizes and the phone at the largest text looked at. **Open points:** the three faults above, for the rebuild.
+
+### Details (rebuilt next)
+
+| Question | Answer |
+| --- | --- |
+| Main action | Play (a film) or Play the next episode (a show): `PRIMARY`. |
+| Fewest steps | One press from the page; two from a card. |
+| Familiar pattern | A header with the poster, title, facts and a row of buttons; versions or seasons and episodes under it. |
+| Feedback | The heart, watched and download buttons change state in place with a name for a screen reader (`MarksAndUndoTest`). |
+| Limits | **Wrong:** on a phone, upright or on its side, the top third of the window is the backdrop alone and the title and buttons start below the middle; the versions and seasons are below the fold. The render has no artwork, so how it looks with a backdrop was not seen. |
+| Exclusions | Identify is a link on the page, not on the header's buttons. |
+| Input / Accessibility | Every input (`DetailsFocusTest`). |
+
+Renders: film and show at all six sizes looked at. **Open points:** the phone header, for the rebuild.
+
+### Downloads (rebuilt next)
+
+| Question | Answer |
+| --- | --- |
+| Main action | See and manage what is kept on the device; no `PRIMARY` button. |
+| Fewest steps | One press on a line's remove (an "x"); whether it asks first was not reviewed. |
+| Familiar pattern | A list under "On this device" with an "x" at the end of each line. |
+| Feedback | Empty, loading and unreadable have their words and actions (`DownloadsUiTest`). |
+| Limits | **Wrong:** at the largest text on a phone the facts line is cut ("1080p · 64 KB..." and the episode's name); the page title nearly touches the profile button. |
+| Exclusions | Starting a download is on the work's page. |
+| Input / Accessibility | The "x" is a bare glyph on every size; its name for a screen reader is its only label. |
+
+Renders: all six sizes and the phone at the largest text looked at. **Open points:** the cut line, the bare "x".
+
+### Profiles (rebuilt next)
+
+| Question | Answer |
+| --- | --- |
+| Main action | Choose who is watching; no `PRIMARY` button. |
+| Fewest steps | One press on a profile. |
+| Familiar pattern | A list of profiles with an add and a log-out row, as a streaming service's profile list. |
+| Feedback | A PIN gate, a wrong PIN and a delete question each say what happened. |
+| Limits | **Wrong:** on a phone the page carries the open profile's settings and then a "More" list (Downloads, Sources), a long page for a choice of who. At the largest text the heading wraps to two lines beside the profile button. |
+| Exclusions | Switching is only here. |
+| Input / Accessibility | Every input (`ProfilesUiTest`). |
+
+Renders: all six sizes and the phone at the largest text looked at. **Open points:** the length of the page on a phone.
