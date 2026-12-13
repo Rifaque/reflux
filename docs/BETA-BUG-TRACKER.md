@@ -4891,8 +4891,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Intermittent test failure; seen once, not reproduced · **Platforms:** Windows 11 (JVM)
 - **Reported or found:** 2026-12-13, in a run of the library tests.
 - **Known:** `LibraryConcurrencyTest.aLibraryWhoseProcessWasKilledIsWhole` starts a second process, ends it while it writes, and opens its library. Once the opening ended with `SQLITE_IOERR_TRUNCATE`. Other runs passed.
-- **Not known:** The cause. That Windows had not yet let go of the ended process's files is a guess. Whether a person could meet it after a crash is not known either.
-- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
+- **Investigated (2026-12-14):** 180 rounds with a killed writer did not show it. A second loop, with kills during a change of the schema and the disk and processor kept busy, showed it once in 120; without load, never in 120. In the full module run it then ended another test, in the reading of the library's format that the application itself does when it opens, so a person on Windows could meet it. The next attempt, 73 ms later, worked.
+- **Not known:** the exact cause. That Windows releases the files of an ended process late fits what was seen and is not shown.
+- **Fix:** `4485bb7`. On the computer, opening the library tries again after this one error only, up to five more times within 1.5 seconds, writes that to the log, and then gives the error as it was. No test was loosened.
+- **Tests:** `ReleasedFilesTest` (tries again, gives up, leaves every other error alone).
+- **Status:** Fixed (automated tests) · **Last updated:** 2026-12-14
 
 ### B-194: Focus is lost when a notice with Undo goes by itself
 
@@ -4916,9 +4919,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Technical investigation; seen only with an address that a test had left behind · **Platforms:** Android, seen on `Reflux_Phone` (**emulator**)
 - **Reported or found:** 2026-12-13. A device test was ended early and its folder stayed in the debug build's library. From then on the application's environment could not be made: "Invalid URI".
 - **Known:** `SourceRegistry.load` makes every stored source in turn, and a failure of one is not caught, so it ends the opening of all. The system's folder picker gives only valid addresses, so nobody is known to have met it.
-- **Not known:** Whether a damaged record, or another kind of source, can lead there.
-- **Fix:** not made. One direction: leave out the source that fails, say so on the Sources page, and open the others.
-- **Status:** Open · **Last updated:** 2026-12-13
+- **Also leads there:** any stored source whose settings are damaged, by the tests written for the fix.
+- **Fix:** `fa52fb3`, `fac823c`. A source that cannot be made is left out, the others open, and its works stay in the library as away. The Sources page says that its saved settings could not be opened, with Try again and Remove. The log names the kind of source and the kind of error only.
+- **Tests:** `SourceRegistryLoadTest`, `SourceRegistryRetryTest`, `SourceLeftOutUiTest`. The first could not be seen to fail before the fix, because it uses what the fix adds.
+- **Status:** Fixed (automated tests; not repeated on a device) · **Last updated:** 2026-12-14
 
 ### B-197: Identify named a film of another profile's server when it was opened with that film's ID
 
