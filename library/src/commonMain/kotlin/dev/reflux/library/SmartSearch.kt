@@ -29,11 +29,12 @@ class SmartReading internal constructor(private val library: Library, private va
     val movies: List<LibraryEntry> by lazy { library.movies() }
     val shows: List<LibraryEntry> by lazy { library.shows() }
     private val episodes: List<LibraryEntry> by lazy { library.episodeEntries() }
-    private val facts by lazy { search.facts(library.catalogFacts()) }
+    private val catalog by lazy { library.catalogFacts() }
+    private val facts by lazy { search.facts(catalog) }
 
     /** As [Library.smartSearch]. */
     fun search(query: String, limit: Int = 100): SmartSearchResult {
-        val parsed = SmartQueryParser.parse(query, library.catalogFacts().vocabulary, library.thisYear())
+        val parsed = SmartQueryParser.parse(query, catalog.vocabulary, library.thisYear())
         if (!parsed.structured) return SmartSearchResult(parsed, library.search(query, limit))
         val kinds = parsed.kinds.ifEmpty { setOf(MediaKind.MOVIE, MediaKind.SHOW) }
         val candidates = buildList {

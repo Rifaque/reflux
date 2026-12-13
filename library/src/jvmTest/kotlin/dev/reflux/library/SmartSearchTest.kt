@@ -137,6 +137,19 @@ class SmartSearchTest {
         assertEquals(2, reads.during(LISTS) { library.home() }, "Home reads them once each")
     }
 
+    /** A library being written to, as it is while Reflux starts: nothing can be kept, and a page is still one reading of it. */
+    @Test
+    fun onePageIsOneReadingWhileTheLibraryChanges() {
+        val reading = library.smartReading()
+        val credits = reads.during("FROM credit") {
+            for (query in listOf("4k hdr", "drama movies", "comedy movies", "unwatched", "shows")) {
+                reading.search(query)
+                library.queries.markSourceScanned(clock++, source.descriptor.id.value)
+            }
+        }
+        assertEquals(1, credits, "who is in what is read once")
+    }
+
     private companion object {
         /** In the two statements that read every film and every show, and in no other. */
         const val LISTS = "COALESCE(metadata.sort_key, item.sort_key)"
