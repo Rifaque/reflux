@@ -94,7 +94,12 @@ fun main() {
         DesktopEnvironment().also { StartupTrace.mark("environment") }
     } catch (e: dev.reflux.library.NewerLibraryException) {
         // A library from a newer Reflux is left exactly as it is; the person is told why this one will not open it.
-        refuseNewerLibrary(e) { dialog -> launched.instance?.onAsked { bringForward(dialog) } }
+        sayLibraryNotOpened(newerLibraryMessage(e)) { dialog -> launched.instance?.onAsked { bringForward(dialog) } }
+        launched.instance?.close()
+        return
+    } catch (e: dev.reflux.library.LibraryBackupException) {
+        // The library has to change its format and could not be copied first: it is left as it is, and nothing was begun.
+        sayLibraryNotOpened(e.message!!) { dialog -> launched.instance?.onAsked { bringForward(dialog) } }
         launched.instance?.close()
         return
     }
@@ -125,11 +130,10 @@ internal fun prepareToolkit(os: String = System.getProperty("os.name").orEmpty()
 internal const val JAVA2D_D3D = "sun.java2d.d3d"
 
 /**
- * Says, in a window of the system's own, that this library needs a newer Reflux, and where it is; then Reflux ends.
+ * Says, in a window of the system's own, why this library is not opened ([message]); then Reflux ends.
  * [shown] is given that window, so that launching Reflux again brings it forward instead of saying nothing (B-103).
  */
-internal fun refuseNewerLibrary(e: dev.reflux.library.NewerLibraryException, shown: (java.awt.Window) -> Unit = {}) {
-    val message = newerLibraryMessage(e)
+internal fun sayLibraryNotOpened(message: String, shown: (java.awt.Window) -> Unit = {}) {
     System.err.println(message)
     if (!java.awt.GraphicsEnvironment.isHeadless()) {
         runCatching {
@@ -146,7 +150,8 @@ internal fun refuseNewerLibrary(e: dev.reflux.library.NewerLibraryException, sho
 internal fun newerLibraryMessage(e: dev.reflux.library.NewerLibraryException): String =
     "This library was created by a newer version of Reflux, and this version can't safely open it.\n\n" +
         "Nothing in it was changed. Install the latest Reflux to use it again.\n\n" +
-        "Library: ${e.file}\n(library format ${e.found}; this version of Reflux understands up to ${e.supported})"
+        "Library: ${e.file}\n(library format ${e.found}; this version of Reflux understands up to ${e.supported})" +
+        e.backup?.let { "\n\nA copy from before the change, which this version can open: $it" }.orEmpty()
 
 /** A running desktop shell, for end-to-end tests that drive the real window. */
 internal class RunningReflux(

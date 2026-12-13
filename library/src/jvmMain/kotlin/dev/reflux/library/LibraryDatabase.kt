@@ -1,9 +1,16 @@
 package dev.reflux.library
 
+import app.cash.sqldelight.TransacterImpl
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlSchema
+import app.cash.sqldelight.db.use
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import dev.reflux.library.db.RefluxDatabase
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import java.sql.Connection
 import java.sql.DriverManager
 import java.util.Properties
 
@@ -11,20 +18,32 @@ import java.util.Properties
  * The library at [file] was written by a newer Reflux than this one ([found] is its schema, [supported] the newest
  * this build understands). It is not opened: nothing in it is read as something else, migrated, or changed.
  */
-class NewerLibraryException(val file: Path, val found: Long, val supported: Long) : IllegalStateException(
+class NewerLibraryException(
+    val file: Path,
+    val found: Long,
+    val supported: Long,
+    /** A copy this version can open, made before the library went to its newer format ([LibraryBackup]); null where there is none. */
+    val backup: Path? = null,
+) : IllegalStateException(
     "This library was created by a newer version of Reflux (library format $found; this version understands up to $supported). " +
-        "This version cannot open it safely, and has left it untouched. Install the newer Reflux to use it.",
+        "This version cannot open it safely, and has left it untouched. Install the newer Reflux to use it." +
+        backup?.let { " A copy from before the change, which this version can open, is $it." }.orEmpty(),
 )
 
 /** Opens the library database on desktop JVMs. Creates or migrates the schema as needed. */
 object LibraryDatabase {
     /**
      * A file-backed database; parent directories are created. An older library is migrated; one from a newer
-     * Reflux is refused ([NewerLibraryException]) before anything is written to it, as Android refuses a downgrade.
+     * Reflux is refused ([NewerLibraryException]) before anything is written to it, as Android refuses a downgrade. Before
+     * a migration the library is copied beside itself, and without a whole copy it is not migrated ([LibraryBackupException]);
+     * [copied] is told of the copy.
      */
-    fun open(file: Path, busyTimeoutMs: Int = BUSY_TIMEOUT_MS): RefluxDatabase {
+    fun open(file: Path, busyTimeoutMs: Int = BUSY_TIMEOUT_MS, copied: (LibraryBackup.Made) -> Unit = {}): RefluxDatabase {
         file.toAbsolutePath().parent?.let(Files::createDirectories)
-        refuseNewer(file)
+        LibraryBackup(file.toFile(), DesktopLibraryFiles).run {
+            refuseNewerThan(schemaVersion)
+            beforeChangeTo(schemaVersion)?.let(copied)
+        }
         val properties = Properties().apply {
             // WAL keeps the UI responsive while scans write.
             setProperty("journal_mode", "WAL")
@@ -32,8 +51,8 @@ object LibraryDatabase {
             setProperty("busy_timeout", busyTimeoutMs.toString())
         }
         val url = "jdbc:sqlite:${file.toAbsolutePath()}"
-        // SQLDelight's driver makes or migrates the schema, then gives up its connection: the library's own is used after.
-        JdbcSqliteDriver(url, properties, RefluxDatabase.Schema).close()
+        // The library's own driver makes or migrates the schema in one transaction: whatever ends it, it is done or not begun.
+        LibraryDriver(url, properties).use { bringUpToDate(it) }
         return RefluxDatabase(LibraryDriver(url, properties))
     }
 
@@ -43,13 +62,20 @@ object LibraryDatabase {
     /** The schema version this build writes and understands. */
     val schemaVersion: Long get() = RefluxDatabase.Schema.version
 
-    /** Reads the file's schema version without changing the file, and throws when it is newer than this build's. */
-    private fun refuseNewer(file: Path) {
-        if (!Files.isRegularFile(file) || Files.size(file) == 0L) return
-        val found = DriverManager.getConnection("jdbc:sqlite:${file.toAbsolutePath()}", Properties().apply { setProperty("open_mode", "1") }).use { connection ->
-            connection.createStatement().use { statement -> statement.executeQuery("PRAGMA user_version").use { rows -> if (rows.next()) rows.getLong(1) else 0L } }
+    /**
+     * Makes the schema, or migrates it to this build's, in one transaction with the number that says which it is. A process
+     * that ends in the middle, a full disk or a failing step leaves the library as it was.
+     */
+    internal fun bringUpToDate(driver: SqlDriver, schema: SqlSchema<QueryResult.Value<Unit>> = RefluxDatabase.Schema) {
+        object : TransacterImpl(driver) {}.transaction {
+            val found = driver.executeQuery(null, "PRAGMA user_version", { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getLong(0) ?: 0L else 0L) }, 0).value
+            when {
+                found == 0L -> schema.create(driver)
+                found < schema.version -> schema.migrate(driver, found, schema.version)
+                else -> return@transaction
+            }
+            driver.execute(null, "PRAGMA user_version = ${schema.version}", 0)
         }
-        if (found > schemaVersion) throw NewerLibraryException(file, found, schemaVersion)
     }
 
     /**
@@ -58,4 +84,37 @@ object LibraryDatabase {
      */
     fun inMemory(): RefluxDatabase =
         RefluxDatabase(JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), RefluxDatabase.Schema))
+}
+
+/** The library's file, seen by the desktop's SQLite. */
+internal object DesktopLibraryFiles : LibraryFiles {
+    override fun format(file: File): Long =
+        connect(file.absolutePath, Properties().apply { setProperty("open_mode", "1") }).use { it.one("PRAGMA user_version")?.toLong() ?: 0L }
+
+    override fun settled(file: File, copying: () -> Unit) = connect(file.absolutePath, Properties().apply { setProperty("busy_timeout", "15000") }).use { connection ->
+        connection.createStatement().use { it.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
+        // The write lock: what is copied is one moment of the library, also while another Reflux (the CLI) is at work.
+        connection.createStatement().use { it.execute("BEGIN IMMEDIATE") }
+        try {
+            copying()
+        } finally {
+            connection.createStatement().use { it.execute("ROLLBACK") }
+        }
+    }
+
+    override fun rewrite(copy: File, change: String) = connect(copy.absolutePath).use { connection ->
+        connection.createStatement().use { if (it.executeUpdate(change) > 0) it.execute("VACUUM") }
+        // Folds the journal in, and ends it: the copy is one file.
+        connection.createStatement().use { it.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
+        Unit
+    }
+
+    // `immutable`: nothing writes to a copy, so SQLite makes no journal beside it to look at one.
+    override fun formatIfWhole(copy: File): Long? = connect("${copy.absoluteFile.toURI()}?immutable=1").use { connection ->
+        if (connection.one("PRAGMA integrity_check") == "ok") connection.one("PRAGMA user_version")?.toLong() else null
+    }
+
+    private fun connect(file: String, properties: Properties = Properties()): Connection = DriverManager.getConnection("jdbc:sqlite:$file", properties)
+
+    private fun Connection.one(sql: String): String? = createStatement().use { statement -> statement.executeQuery(sql).use { if (it.next()) it.getString(1) else null } }
 }

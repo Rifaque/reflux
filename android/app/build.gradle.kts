@@ -349,6 +349,8 @@ abstract class CheckPlatformApi : DefaultTask() {
 androidComponents {
     onVariants { variant ->
         variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(generateTestMedia, GenerateTestMedia::output)
+        // The library the published Beta 3 wrote (QA-01), for Android's own SQLite to bring through.
+        variant.androidTest?.sources?.assets?.addStaticSourceDirectory(rootProject.file("library/src/jvmTest/resources/beta-3").path)
         variant.sources.assets?.addGeneratedSourceDirectory(generateBuildIdentity, GenerateBuildIdentity::output)
     }
     onVariants(selector().withBuildType("debug")) { variant ->

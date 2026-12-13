@@ -28,6 +28,7 @@ import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.HttpDownloadTransport
 import dev.reflux.library.Offline
 import dev.reflux.library.Library
+import dev.reflux.library.LibraryBackup
 import dev.reflux.library.LibraryPipeline
 import dev.reflux.library.onlineMetadata
 import dev.reflux.library.SourceConnections
@@ -130,15 +131,27 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     /** Web shares' listings, which [http] cannot send (see [WebDavTransport]). Made when the first share is. */
     private val webDav: HttpFetcher by lazy { WebDavTransport(userAgent = USER_AGENT) }
 
-    /** [databaseName] null keeps the library in memory, for tests. */
-    val library = Library(RefluxDatabase(AndroidSqliteDriver(RefluxDatabase.Schema, application, databaseName))) { System.currentTimeMillis() }
+    private val log = dataDirectory.resolve("reflux.log")
+
+    /**
+     * [databaseName] null keeps the library in memory, for tests. A library of a newer Reflux is refused, and one whose
+     * format has to change is copied first (UPD-09); without a copy it is not opened ([dev.reflux.library.LibraryBackupException]).
+     */
+    val library = run {
+        databaseName?.let { name ->
+            LibraryBackup(application.getDatabasePath(name), AndroidLibraryFiles).run {
+                refuseNewerThan(RefluxDatabase.Schema.version)
+                beforeChangeTo(RefluxDatabase.Schema.version)?.let { report(it.toString()) }
+            }
+        }
+        Library(RefluxDatabase(AndroidSqliteDriver(RefluxDatabase.Schema, application, databaseName))) { System.currentTimeMillis() }
+    }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
     val artwork = ArtworkCache(dataDirectory.resolve(ARTWORK_DIRECTORY).also { it.mkdirs() }.toPath(), http, remoteAllowed = { library.onlineMetadata })
     val language: String = Locale.getDefault().toLanguageTag().takeIf { it != "und" } ?: "en-US"
     val deviceId: String = dataDirectory.resolve("device-id").let { file ->
         if (file.exists()) file.readText().trim() else UUID.randomUUID().toString().also(file::writeText)
     }
-    private val log = dataDirectory.resolve("reflux.log")
 
     /** How this device names itself to servers: their lists of signed-in devices show it. */
     private val deviceName: String = "Reflux on " +

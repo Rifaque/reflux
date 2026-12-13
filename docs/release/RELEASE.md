@@ -160,7 +160,24 @@ Reflux for Windows, the installer and its uninstaller included, is **unsigned by
 
 ### A library from a newer Reflux
 
-The desktop refuses to open a library whose schema is newer than the build's (`LibraryDatabase.open`, `NewerLibraryException`), before anything is written: a zip of an older Reflux run against a newer library says "This library was created by a newer version of Reflux, and this version can't safely open it. Nothing in it was changed. Install the latest Reflux to use it again.", in a system dialog and on standard error, and ends. Android refuses a downgrade itself (the store will not install a lower `versionCode`, and the platform's database helper throws on one).
+The desktop refuses to open a library whose schema is newer than the build's (`LibraryDatabase.open`, `NewerLibraryException`), before anything is written: a zip of an older Reflux run against a newer library says "This library was created by a newer version of Reflux, and this version can't safely open it. Nothing in it was changed. Install the latest Reflux to use it again.", in a system dialog and on standard error, and ends. Where there is a copy from before the change that this version can open, the message names it. Android stores do not install a lower `versionCode`; a newer library met all the same is refused in the same way, in a system dialog (`LibraryNotOpenedActivity`).
+
+### The copy made before a library changes
+
+Before the library's format changes, Reflux copies it beside itself (`LibraryBackup`, UPD-09): `library.db.format-<format>-<time>.backup`, where the format is the one the copy has and the time is in milliseconds. The copy is read back and checked with SQLite's own `integrity_check` before the change begins, and the last two stay. With too little room, or a copy that is not whole, the library is not opened and nothing in it is changed; the message says what is needed. The change itself is one transaction on the desktop and in the platform's database helper on Android: a process that ends in the middle leaves the library in its former format.
+
+| Format | Written by |
+| --- | --- |
+| 8 | `0.9.0-beta.1` to `0.9.0-beta.3` |
+
+To go back to the former version on a desktop:
+
+1. Close Reflux.
+2. In the data folder (`%LOCALAPPDATA%\Reflux` on Windows, `~/.local/share/reflux` on Linux, or where `REFLUX_HOME` points), move `library.db`, `library.db-wal` and `library.db-shm` somewhere else.
+3. Copy the `.backup` file whose format the former version writes, and name the copy `library.db`.
+4. Install or unpack the former version and start it.
+
+What was watched or added after the change is not in the copy. Connections stay in the system's credential store and are found again. One an earlier version kept in the library itself, on a Linux desktop without a Secret Service, is left out of the copy on purpose, and asks to be signed in to again. On Android the library is in the application's private storage: the copies are removed with the application, and a store does not offer the former version, so a copy there serves a later repair, not the person.
 
 ## Store readiness (M7)
 

@@ -60,6 +60,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Says why the library could not be opened, when it could not; nothing of Reflux runs then. -->
+        <activity
+            android:name=".LibraryNotOpenedActivity"
+            android:theme="@style/Theme.Reflux"
+            android:exported="false" />
+
         <!--
             Artwork for the launcher's Watch Next cards, which the launcher draws in its own process.
             Read-only and limited to the artwork cache (ArtworkProvider).

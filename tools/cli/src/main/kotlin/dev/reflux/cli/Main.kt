@@ -78,6 +78,9 @@ internal fun run(args: Array<String>, environment: () -> DesktopEnvironment = { 
         // A library this version cannot read is a failure, not success: scripts must be able to tell.
         System.err.println(e.message)
         return 1
+    } catch (e: dev.reflux.library.LibraryBackupException) {
+        System.err.println(e.message)
+        return 1
     }
     val ok = runBlocking {
         when (command) {

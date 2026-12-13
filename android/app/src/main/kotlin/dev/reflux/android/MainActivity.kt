@@ -98,6 +98,8 @@ import dev.reflux.android.launcher.WatchNextLink
 import dev.reflux.android.launcher.WatchNextPublisher
 import dev.reflux.android.playback.Media3Player
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.library.LibraryBackupException
+import dev.reflux.library.NewerLibraryException
 import dev.reflux.core.input.InputMapping
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.core.playback.PlayerStatus
@@ -168,7 +170,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
         super.onCreate(savedInstanceState)
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(stickWatcher, null)
-        val environment = (application as RefluxApplication).environment
+        val environment = try {
+            (application as RefluxApplication).environment
+        } catch (e: NewerLibraryException) {
+            return libraryNotOpened(e.message!!)
+        } catch (e: LibraryBackupException) {
+            return libraryNotOpened(e.message!!)
+        }
         environment.startOffline((application as RefluxApplication).scope)
         platform = AndroidPlatform(environment, television()).also {
             it.pickFolder = ::pickFolder
@@ -196,6 +204,12 @@ class MainActivity : ComponentActivity() {
         keepWatchNextCurrent()
         // Launched from a Watch Next card: the first time only, not again when the activity is recreated.
         if (savedInstanceState == null) continueFromLauncher(intent)
+    }
+
+    /** The library is left as it is, and this activity ends before it began: [LibraryNotOpenedActivity] says why (UPD-09). */
+    private fun libraryNotOpened(why: String) {
+        startActivity(LibraryNotOpenedActivity.saying(this, why))
+        finish()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -603,6 +617,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         getSystemService(android.hardware.input.InputManager::class.java)?.unregisterInputDeviceListener(stickWatcher)
+        if (!::app.isInitialized) return super.onDestroy() // the library was not opened
         platform.rumble?.let { it.stop(); it.close() }
         platform.sounds.close()
         // However the activity ends (finished, recreated for a change it does not handle, taken by the system), what plays is

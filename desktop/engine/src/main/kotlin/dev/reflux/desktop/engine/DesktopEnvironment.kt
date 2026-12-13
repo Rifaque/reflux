@@ -94,7 +94,7 @@ class DesktopEnvironment(
 
     /** Problems worth a developer's attention, kept next to the library. */
     val diagnostics = DiagnosticLog(dataDirectory.resolve("reflux.log"))
-    val library = Library(LibraryDatabase.open(dataDirectory.resolve("library.db"))) { System.currentTimeMillis() }
+    val library = Library(LibraryDatabase.open(dataDirectory.resolve("library.db"), copied = { diagnostics.record(it.toString()) })) { System.currentTimeMillis() }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
     val artwork = ArtworkCache(dataDirectory.resolve("artwork"), http, remoteAllowed = { library.onlineMetadata })
     val language: String = Locale.getDefault().toLanguageTag().takeIf { it != "und" } ?: "en-US"
