@@ -753,6 +753,10 @@ fun RefluxApp(
                             if (behindBy != 0f && !leaving) {
                                 arriving.scale = transition.animateFloat({ motion.pageEnter.tween() }, "nearness") { if (it == EnterExitState.PreEnter) 1f - behindBy else 1f }
                             }
+                            // Focus that is in a page on its way out is let go of as it begins: a key pressed on the first frame of the change
+                            // is for the page that arrives, not for one that takes it with it when it goes (AC-UX-24-2).
+                            val holdsFocus = remember { BooleanArray(1) }
+                            if (leaving) LaunchedEffect(Unit) { if (holdsFocus[0]) focus.clearFocus() }
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
@@ -764,6 +768,7 @@ fun RefluxApp(
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
                                     // its way out is not asked.
+                                    .onFocusChanged { holdsFocus[0] = it.hasFocus }
                                     .then(if (leaving) Modifier.focusGroup() else Modifier.focusRequester(pageAsItIs).focusedBounds(rail.bounds)),
                             ) {
                                 screens.SaveableStateProvider(destination.toString()) {
@@ -997,7 +1002,9 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         AnimatedVisibility(app.quickView != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.quickView) }
             app.quickView?.let { shown = it }
-            shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, Modifier.panelMotion(this)) }
+            // A phone's Quick View is a sheet: it rises from the bottom as the filter's does.
+            val sheet = layout.navigation == NavigationStyle.BOTTOM_BAR || layout.navigation == NavigationStyle.COMPACT_RAIL
+            shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, if (sheet) Modifier.fromItsEdge(this, ViewPanelForm.SHEET) else Modifier.panelMotion(this)) }
         }
         // Sorting and filtering (UX-26): the page stays in sight and follows; the panel comes from its edge, or beneath its button.
         AnimatedVisibility(app.viewPanel != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {

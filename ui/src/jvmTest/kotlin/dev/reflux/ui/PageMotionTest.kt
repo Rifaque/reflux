@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.design.FormFactor
@@ -372,6 +373,157 @@ class PageMotionTest {
             mainClock.advanceTimeBy(600)
             waitForIdle()
             assertTrue(panes().none { it.startsWith("Keyboard") }, "${panes()}")
+        }
+    }
+
+    /** How far an arriving page was from where it stays: its centre, and how much wider and narrower it was, at the most. */
+    private class Reach(val across: Float, val down: Float, val wider: Float, val narrower: Float) {
+        override fun toString() = "across %.1f, down %.1f, wider %.1f, narrower %.1f".format(across, down, wider, narrower)
+    }
+
+    private fun Passage.reach(): Reach {
+        val rest = places.last()
+        fun extreme(of: (Rect) -> Float) = places.map(of).maxBy { abs(it) }
+        return Reach(
+            extreme { it.center.x - rest.center.x }, extreme { it.center.y - rest.center.y },
+            places.maxOf { it.width - rest.width }.coerceAtLeast(0f), places.maxOf { rest.width - it.width }.coerceAtLeast(0f),
+        )
+    }
+
+    /** AC-UX-24-1, the table of 7.3: along the navigation it shifts, further in and back out it scales, elsewhere it fades through, and an arrival settles. */
+    @Test
+    fun eachRelationHasItsOneMovement() {
+        // A desktop moves along the page's height, a phone along its width; neither moves along the other.
+        for ((width, height, along) in listOf(Triple(1440, 900, "down"), Triple(412, 915, "across"))) {
+            screen(populated(), width = width, height = height, background = kotlinx.coroutines.Dispatchers.Unconfined) { app ->
+                val reach = everyPassage(app).mapValues { it.value.reach() }
+                println("reach at $width: $reach")
+                fun Reach.travel() = if (along == "down") down else across
+                fun Reach.other() = if (along == "down") across else down
+                val e = 3f
+                for ((relation, r) in reach) {
+                    val where = "$relation at $width: $r"
+                    when (relation) {
+                        PageRelation.ONWARD -> assertTrue(r.travel() > e && abs(r.other()) < e && r.wider < e && r.narrower < e, "comes from after, in place and size: $where")
+                        PageRelation.BACKWARD -> assertTrue(r.travel() < -e && abs(r.other()) < e && r.wider < e && r.narrower < e, "comes from before, in place and size: $where")
+                        PageRelation.DEEPER, PageRelation.ACROSS -> assertTrue(r.narrower > e && r.wider < e && abs(r.travel()) < e && abs(r.other()) < e, "comes up from behind, without travelling: $where")
+                        PageRelation.BACK, PageRelation.ARRIVAL -> assertTrue(r.wider > e && r.narrower < e && abs(r.travel()) < e && abs(r.other()) < e, "comes from nearer, without travelling: $where")
+                    }
+                }
+                // Further in is the deeper of the two that come from behind; somewhere else only a touch.
+                assertTrue(reach.getValue(PageRelation.ACROSS).narrower < reach.getValue(PageRelation.DEEPER).narrower, "$reach")
+            }
+        }
+    }
+
+    /** What each relation is made of, whatever the frames: no two are the same, and with motion reduced none is more than nothing (AC-UX-24-1, AC-UX-24-4). */
+    @Test
+    fun eachRelationIsItsOwnTransitionAndReducedMotionLeavesNone() {
+        val profile = Motion.profile(FormFactor.DESKTOP)
+        for (sideways in listOf(true, false)) {
+            val made = PageRelation.entries.associateWith { pageTransition(it, profile, sideways, travel = 40) }
+            for ((a, b) in PageRelation.entries.flatMap { a -> PageRelation.entries.filter { it > a }.map { a to it } }) {
+                assertTrue(made.getValue(a).targetContentEnter != made.getValue(b).targetContentEnter, "$a and $b enter alike (sideways $sideways)")
+            }
+            for (relation in PageRelation.entries) assertTrue(made.getValue(relation).targetContentEnter != androidx.compose.animation.EnterTransition.None, "$relation moves")
+        }
+        try {
+            dev.reflux.ui.theme.MotionPolicy.reduced = true
+            for (form in FormFactor.entries) for (sideways in listOf(true, false)) for (relation in PageRelation.entries) {
+                val still = pageTransition(relation, Motion.profile(form), sideways, travel = 40)
+                assertEquals(androidx.compose.animation.EnterTransition.None, still.targetContentEnter, "$relation enters with nothing ($form)")
+                assertEquals(androidx.compose.animation.ExitTransition.None, still.initialContentExit, "$relation leaves with nothing ($form)")
+            }
+        } finally {
+            dev.reflux.ui.theme.MotionPolicy.reduced = false
+        }
+    }
+
+    /** A season giving way to another is the same page with other rows: they cross-fade where they are, and none of them travels. */
+    @Test
+    fun aSeasonCrossfadesInPlace() {
+        val world = populated()
+        screen(world) { app ->
+            awaitText("Recently Added")
+            val show = world.show("Breaking Bad").item.id
+            runOnIdle { app.go(Destination.Shows); app.navigator.open(Destination.Details(show)) }
+            awaitText("Season 2")
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            fun rows() = onAllNodes(SemanticsMatcher("a row") { it.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()?.let { text -> Regex("""S\d+ · E\d+""").containsMatchIn(text) } == true || it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text?.let { text -> Regex("""^S\d+ · E\d+""").containsMatchIn(text) } == true })
+                .fetchSemanticsNodes().map { (it.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull() ?: it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text ?: "") to it.boundsInRoot }
+            val before = rows()
+            assertTrue(before.isNotEmpty(), "the first season's episodes are there")
+            mainClock.autoAdvance = false
+            runOnUiThread { onNode(hasText("Season 2") and SemanticsMatcher.expectValue(SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Tab)).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() } }
+            val seen = mutableListOf<List<Pair<String, Rect>>>()
+            // How bright the first row of the new season is, as it is drawn: a fade is a row not yet what it will be.
+            fun shine(at: Rect): Float = captureToImage().toPixelMap().let { map ->
+                var sum = 0f
+                for (x in at.left.toInt() until at.right.toInt() step 3) for (y in at.top.toInt() until at.bottom.toInt() step 3) map[x, y].let { sum += it.red + it.green + it.blue }
+                sum
+            }
+            var first: Rect? = null
+            val drawn = mutableListOf<Float>()
+            repeat(6) {
+                mainClock.advanceTimeByFrame()
+                seen += rows()
+                rows().firstOrNull { it.first.startsWith("S2") }?.let { (_, at) -> first = at; drawn += shine(at) }
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            val after = rows()
+            assertTrue(after.map { it.first } != before.map { it.first }, "the second season's episodes are what is there: $after")
+            val rest = shine(first!!)
+            assertTrue(drawn.first() != rest && drawn.zipWithNext().any { (a, b) -> a != b }, "it fades in rather than being there at once: $drawn, then $rest")
+            val places = (before + after).map { it.second.top }.toSet()
+            assertTrue(seen.flatten().all { (_, at) -> places.any { abs(it - at.top) < 1f } }, "no row travels: $seen")
+        }
+    }
+
+    /** Whether focus is on something that is in the page titled [page]. */
+    private fun DesktopComposeUiTest.focusIsIn(page: String): Boolean {
+        var node = runCatching { onNode(isFocused()).fetchSemanticsNode() }.getOrNull() ?: return false
+        while (true) {
+            if (node.config.getOrNull(SemanticsProperties.PaneTitle) == page) return true
+            node = node.parent ?: return false
+        }
+    }
+
+    /**
+     * AC-UX-24-2: a key pressed as the first frame of a change of page is drawn already belongs to the page that arrives, by
+     * the keyboard and by a controller, going deeper, coming back and going from one section to the next.
+     */
+    @Test
+    fun aKeyOnTheFirstFrameActsOnTheNewPage() {
+        for (device in listOf("keyboard", "controller")) screen(populated(), background = kotlinx.coroutines.Dispatchers.Unconfined) { app ->
+            val film = app.libraryForTest().movies().first { it.item.title == "Heat" }.item.id
+            awaitText("Recently Added")
+            fun DesktopComposeUiTest.rest(title: String) { await(title) { panes().contains(title) }; waitForIdle(); mainClock.advanceTimeBy(800); waitForIdle() }
+            fun DesktopComposeUiTest.firstFrame(change: () -> Unit, arrives: String, leaves: String) {
+                assertTrue(panes().contains(leaves), "$leaves is there before: ${panes()}")
+                mainClock.autoAdvance = false
+                runOnUiThread(change)
+                mainClock.advanceTimeByFrame()
+                if (device == "keyboard") runOnUiThread { app.onKey(dev.reflux.core.input.Key.ARROW_DOWN) } else runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+                repeat(3) { mainClock.advanceTimeByFrame() }
+                assertTrue(!focusIsIn(leaves), "$device: the page that leaves ($leaves) does not take it")
+                mainClock.autoAdvance = true
+                waitForIdle()
+                mainClock.advanceTimeBy(800)
+                waitForIdle()
+                assertTrue(focusIsIn(arrives), "$device: it is acted on in $arrives once there is room: ${runCatching { onNode(isFocused()).fetchSemanticsNode().boundsInRoot }}")
+                assertEquals(0, panes().count { it == leaves }, "$leaves is gone: ${panes()}")
+            }
+            rest("Home")
+            runOnIdle { app.go(Destination.Movies) }
+            rest("Movies")
+            // Deeper, back, and from one section to the next.
+            firstFrame({ app.navigator.open(Destination.Details(film)) }, arrives = "Heat", leaves = "Movies")
+            firstFrame({ app.navigator.back() }, arrives = "Movies", leaves = "Heat")
+            firstFrame({ app.go(Destination.Shows) }, arrives = "TV Shows", leaves = "Movies")
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +31,8 @@ import dev.reflux.core.model.MediaId
 import dev.reflux.design.FormFactor
 import dev.reflux.design.MaterialRole
 import dev.reflux.design.NavigationStyle
+import dev.reflux.design.Radius
+import dev.reflux.ui.LocalSystemBars
 import dev.reflux.ui.components.ArtworkImage
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
@@ -66,24 +70,27 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
     val offline by app.offlineState(itemId) { app.platform.offline?.let { offlineStatus(itemId, it, dev.reflux.library.LibraryScope.Unified) } }
     val layout = LocalLayout.current
     val phone = layout.navigation == NavigationStyle.BOTTOM_BAR || layout.navigation == NavigationStyle.COMPACT_RAIL
+    val bars = LocalSystemBars.current
     Box(
         // A calm dim behind, not a wash (the owner's walk, 2026-11-20: the page beneath was too blurred and the view too light).
         Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.6f)).pointerInput(app) { detectTapGestures { app.closeQuickView() } },
-        contentAlignment = Alignment.Center,
+        // On a phone it is a sheet from the bottom, under the thumb; elsewhere a panel in the middle.
+        contentAlignment = if (phone) Alignment.BottomCenter else Alignment.Center,
     ) {
         // Loading takes a moment at most: nothing is drawn until there is something to say, then it is said whole.
         val state = loaded ?: return@Box
         val details = state.details
         Column(
             panel.widthIn(max = if (layout.formFactor == FormFactor.TV) 760.dp else 640.dp).fillMaxWidth()
-                .padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 24.dp)
+                .then(if (phone) Modifier else Modifier.padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 24.dp))
                 .absorbsPointer()
                 // More solid and a little darker than the elevated material, with a lighter blur: it stands out by its own
                 // surface, and what is behind stays calm rather than smeared.
-                .glass(MaterialRole.ELEVATED, Shapes.large, tint = androidx.compose.ui.graphics.lerp(RefluxColors.surface, RefluxColors.background, 0.35f).copy(alpha = 0.9f), blurScale = 0.4f)
+                .glass(MaterialRole.ELEVATED, if (phone) RoundedCornerShape(topStart = Radius.XLARGE.dp, topEnd = Radius.XLARGE.dp) else Shapes.large, tint = androidx.compose.ui.graphics.lerp(RefluxColors.surface, RefluxColors.background, 0.35f).copy(alpha = 0.9f), blurScale = 0.4f)
                 .pane("Quick view")
                 // What is behind is not gone to, by any direction; Back, X or a click outside is the way out (B-109).
                 .focusPanel { app.quickView != null && app.profileGate == null }.focusProperties { onExit = { if (app.quickView != null && app.profileGate == null) cancelFocusChange() } }.focusGroup()
+                .then(if (phone) Modifier.padding(start = bars.start, end = bars.end, bottom = bars.bottom) else Modifier)
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -109,7 +116,8 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Wraps where there is no room for every action on one line, rather than cutting a name short.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 val playId = details.playId
                 val playable = playId != null && !card.offline
                 if (playable) {

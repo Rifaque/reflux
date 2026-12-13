@@ -92,6 +92,9 @@ What changes for people using Reflux, version by version. The rules for versions
 - Buttons' words are a little larger where the button has room for them, and numbers that change stay in place.
 - On a computer with a touch screen, pulling a row or a page past its end gives a little and springs back.
 - A page with nothing to show, or that could not be read, says so the same way everywhere, with what to do next.
+- Choosing another season fades its episodes in, instead of switching at once.
+- On a phone, Quick View comes up from the bottom of the screen, and its buttons keep their whole names.
+- A key pressed right after going back is no longer lost.
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.
 - With the largest text, Settings' and Sources' options show their names and descriptions whole instead of cutting them short.
 

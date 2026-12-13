@@ -67,7 +67,8 @@ No source gave durations to rely on; these are Reflux's own.
 | Profile question | Home | — | Fade | The question passes the viewer (200 ms) | Home's start | `ProfilesUiTest` |
 | Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion: the page is laid out once and moved, not laid out at each frame; frame by frame | Where it was | `PageMotionTest` |
 | Page | Sidebar, and back (focus) | — | Focus change | Unchanged | Exactly the item left | `HomeFocusTest`, `HomeEntryMatrixTest` |
-| Page | Quick View, folder picker | Panel | Fade | Comes up from 97 %, goes to 97 %; the page only dims | Back to the card | `PageMotionTest` |
+| Page | Quick View (a phone: a sheet), folder picker | Panel | Fade | Comes up from 97 %, goes to 97 %; the page only dims; on a phone Quick View rises from the bottom as the filter does | Back to the card | `PageMotionTest`, `PhonePagesTest` |
+| Details | A show's season | Same page, other rows | Instant swap | The rows cross-fade where they are (150 ms), nothing slides; with motion reduced the fade is all there is | The season's tab | `PageMotionTest` |
 | Page | Offline sheet | Sheet | Slid in, faded out | Leaves the way it came | Back to its opener | `OfflineUiTest` |
 | Field | Reflux keyboard and PIN pad | Sheet | Slid in, faded out | Slides in and out; a chosen key comes up as it is lit | The field | `TypingWalkTest`, `PageMotionTest` |
 | Keyboard | Its other presentation or page | — | Keys travel (F-P4) | Unchanged | The key | `AdaptiveKeyboardTest` |
