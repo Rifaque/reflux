@@ -1006,7 +1006,7 @@ class AppState(
             // Sources are told in their own time, and in order: what is seen never waits for a server.
             scope.launch {
                 try {
-                    read { setWatchedEverywhere(itemId, watched, sources) { kept.complete(Unit) } }
+                    read { setWatchedEverywhere(itemId, watched, kept = { kept.complete(Unit) }, sources = sources) }
                 } catch (e: CancellationException) {
                     kept.cancel(e)
                     throw e

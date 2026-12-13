@@ -437,7 +437,7 @@ class WatchHandoffTest {
         library.scan(server)
         server.reachable = false
         clock += 60_000
-        assertEquals(1, library.setWatchedEverywhere(heat, false, sources), "the server could not be told")
+        assertEquals(1, library.setWatchedEverywhere(heat, false, sources = sources), "the server could not be told")
         server.reachable = true
         clock += 60_000
         library.scan(server)

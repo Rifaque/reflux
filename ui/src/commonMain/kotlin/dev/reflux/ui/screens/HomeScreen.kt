@@ -105,6 +105,7 @@ import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.tween
 import kotlinx.coroutines.launch
+import dev.reflux.ui.besideNavigation
 
 /** Room a screen leaves above its first content so it starts below the floating navigation bar. */
 
@@ -161,7 +162,7 @@ internal fun HomeScreen(app: AppState) {
                     }
                 }
                 val first = if (home.featured == null) 0 else 1
-                itemsIndexed(home.rows, key = { _, row -> row.id }) { index, row -> Box(place(first + index)) { RowSection(app, row) } }
+                itemsIndexed(home.rows, key = { _, row -> row.id }) { index, row -> Box(place(first + index).besideNavigation()) { RowSection(app, row) } }
             }
         }
         // Pulling down at the top checks the library for changes, with a finger (B-048).
@@ -240,11 +241,11 @@ internal fun PageAtmosphere(tone: () -> Color, heroHeight: Dp) {
 }
 
 /** Scrims that keep text readable over artwork and dissolve it into the page's [tone]. */
-internal fun Modifier.artworkScrims(tone: () -> Color, left: Float, right: Float, start: Dp = 0.dp): Modifier = drawBehind {
+internal fun Modifier.artworkScrims(tone: () -> Color, left: Float, right: Float, start: Dp = 0.dp, travel: () -> Float = { 0f }): Modifier = drawBehind {
     val color = tone()
     // Darkest where the text starts. Where the artwork runs on under the navigation ([start]), it is shaded only
     // lightly: the navigation's own material keeps its labels readable, and the artwork stays visible beneath it.
-    val from = (start.toPx() / size.width).coerceIn(0f, 0.5f)
+    val from = ((start + travel().dp).toPx() / size.width).coerceIn(0f, 0.5f)
     drawRect(
         Brush.horizontalGradient(
             0f to color.copy(alpha = if (from > 0f) left * UNDER_NAVIGATION else left),
@@ -368,9 +369,9 @@ private fun Hero(
             val shown = if (id == card.id) live else pictures[id] ?: live
             ArtworkImage(shown.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(shown.title, poster = shown.poster) }
         }
-        Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.9f, right = 0f, start = LocalChromeInsets.current.contentStart))
+        Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.9f, right = 0f, start = LocalChromeInsets.current.contentStart, travel = dev.reflux.ui.LocalNavigationTravel.current))
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
+            Modifier.align(Alignment.BottomStart).besideNavigation().padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
                 .padding(top = LocalChromeInsets.current.top, bottom = 4.dp).widthIn(max = 600.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
@@ -544,7 +545,7 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
     val activity by app.activity.collectAsState()
     AmbientBackdrop()
     val insets = LocalChromeInsets.current
-    Box(Modifier.fillMaxSize().padding(start = insets.contentStart, top = insets.top, bottom = insets.bottom), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().besideNavigation().padding(start = insets.contentStart, top = insets.top, bottom = insets.bottom), contentAlignment = Alignment.Center) {
         Column(
             Modifier.widthIn(max = 520.dp).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

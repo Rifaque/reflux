@@ -93,7 +93,7 @@ class SyncingWatchReporter(
  *
  * [kept] is called once it is kept here, before any source is told: a slow server never delays what the viewer sees (UX-02).
  */
-suspend fun Library.setWatchedEverywhere(itemId: MediaId, watched: Boolean, sources: (SourceId) -> MediaSource?, kept: () -> Unit = {}): Int {
+suspend fun Library.setWatchedEverywhere(itemId: MediaId, watched: Boolean, kept: () -> Unit = {}, sources: (SourceId) -> MediaSource?): Int {
     val profile = activeProfile()
     setWatched(itemId, watched)
     kept()

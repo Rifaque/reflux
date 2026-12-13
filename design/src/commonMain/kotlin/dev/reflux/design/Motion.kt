@@ -148,7 +148,7 @@ object Motion {
      * Restrained at ten feet: a page comes in without travelling, faster, a hair nearer or further; a rail widens quickly; a sheet fades.
      * Every press of a remote is answered at once, and nothing slides across a large screen.
      */
-    private val TELEVISION = MotionProfile(pageEnter = MotionSpec(240, standard), pageDepth = 0.015f, sectionTravelDp = 0f, railExpand = MotionSpec(180, standard), sheetTravel = 0f)
+    private val TELEVISION = MotionProfile(pageEnter = MotionSpec(240, standard), pageDepth = 0.012f, sectionTravelDp = 0f, railExpand = MotionSpec(180, standard), sheetTravel = 0f)
 }
 
 /**

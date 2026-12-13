@@ -7,6 +7,8 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -86,6 +88,67 @@ class SidebarCollapseTest {
             assertTrue(press(app, GamepadButton.START))
             await("full again") { !app.navigationCollapsed && showsWord("Movies") }
             assertEquals(card, focusedName(), "focus did not move")
+        }
+    }
+
+    /**
+     * UX-01: sampled at every frame, both ways and turned round half-way. Icons stay on one line, the page keeps beside the
+     * sidebar's edge without a jump, and it is laid out for its new width once.
+     */
+    @Test
+    fun iconsStayOnOneLineWhileTheEdgePassesOverTheNames() {
+        for (page in listOf("Home", "Movies")) {
+            val world = populated()
+            screen(world) { app ->
+                awaitText("Recently Added")
+                if (page == "Movies") { runOnIdle { app.go(Destination.Movies) }; await("the page") { app.navigator.current == Destination.Movies }; waitForIdle() }
+                fun column(): List<Int> = captureToImage().toPixelMap().let { map ->
+                    // The middle of what is drawn bright in the row of Movies, Shows and Search, left of where names begin.
+                    listOf("Movies", "Shows", "Search").map { name ->
+                        val row = onAllNodes(hasContentDescription(name) or hasText(name)).fetchSemanticsNodes().first { it.boundsInRoot.left < 60f }.boundsInRoot
+                        val lit = (20 until 60).filter { x -> (row.top.toInt() + 8 until row.bottom.toInt() - 8).any { y -> map[x, y].red > 0.45f } }.filter { it < 52 }
+                        if (lit.isEmpty()) -1 else (lit.first() + lit.last()) / 2
+                    }
+                }
+                fun first(): Float = onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left > 70f && it.top > 70f }.minOf { it.left }
+                val rest = column()
+                assertTrue(rest.all { it in 38..42 }, "on the line at 40: $rest")
+                val wide = first()
+                mainClock.autoAdvance = false
+                runOnUiThread { app.toggleNavigationCollapsed() }
+                val shrinking = List(20) { mainClock.advanceTimeByFrame(); assertEquals(rest, column(), "frame $it"); first() }
+                assertEquals(wide - 140f, shrinking.last(), 1.5f)
+                val steps = (listOf(wide) + shrinking).zipWithNext { a, b -> a - b }
+                assertTrue(steps.all { it >= -0.5f } && steps.max() < 60f, "$page moves with the edge: $steps")
+                runOnUiThread { app.toggleNavigationCollapsed() }
+                repeat(6) { mainClock.advanceTimeByFrame(); assertEquals(rest, column()) }
+                if (page == "Home") save("sidebar-half")
+                val half = first()
+                assertTrue(half > shrinking.last() + 5f && half < wide - 5f, "on its way: $half")
+                // Turned round half-way, it goes back from where it is.
+                runOnUiThread { app.toggleNavigationCollapsed() }
+                mainClock.advanceTimeByFrame()
+                assertTrue(kotlin.math.abs(first() - half) < 60f, "no jump as it turns round: $half then ${first()}")
+                mainClock.autoAdvance = true
+                waitForIdle()
+                assertEquals(rest, column())
+                assertFalse(showsWord("Movies") && page == "Home")
+            }
+        }
+    }
+
+    @Test
+    fun withReducedMotionTheSidebarIsSimplyThere() {
+        val platform = FakePlatform().apply { accessibility = dev.reflux.ui.state.AccessibilityPreferences(reduceMotion = true) }
+        screen(populated(), platform) { app ->
+            awaitText("Recently Added")
+            fun first(): Float = onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left > 70f && it.top > 70f }.minOf { it.left }
+            val wide = first()
+            mainClock.autoAdvance = false
+            runOnUiThread { app.toggleNavigationCollapsed() }
+            repeat(3) { mainClock.advanceTimeByFrame() }
+            assertEquals(wide - 140f, first(), 1.5f)
+            mainClock.autoAdvance = true
         }
     }
 

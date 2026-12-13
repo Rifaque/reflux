@@ -112,6 +112,7 @@ import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
+import dev.reflux.ui.besideNavigation
 
 /**
  * A movie, a show, or an episode: what it is, what the main button will play, and which versions or episodes
@@ -174,7 +175,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                 Header(app, details, offline, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } })
             }
             if (details.versions.isNotEmpty()) {
-                item(key = "versions") { Versions(app, details, Modifier.padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
+                item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
             }
             if (details.seasons.isNotEmpty()) {
                 // Room for a choice of versions beside every row of a season where any episode has one, and for a
@@ -195,13 +196,13 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                     // remote goes straight up and down between them; beneath the tabs on a phone.
                     val keep = seasonOffline?.takeIf { it.offered }
                     when {
-                        keep == null || seasonId == null -> Box(Modifier.padding(top = section, bottom = 10.dp)) { tabs() }
-                        layout.formFactor == FormFactor.PHONE -> Column(Modifier.padding(top = section, bottom = 10.dp)) {
+                        keep == null || seasonId == null -> Box(Modifier.besideNavigation().padding(top = section, bottom = 10.dp)) { tabs() }
+                        layout.formFactor == FormFactor.PHONE -> Column(Modifier.besideNavigation().padding(top = section, bottom = 10.dp)) {
                             tabs()
                             SeasonDownload(app, seasonId, keep, Modifier.padding(horizontal = layout.safeMarginDp.dp))
                         }
                         else -> Row(
-                            Modifier.widthIn(max = rowWidth + layout.safeMarginDp.dp * 2).fillMaxWidth().padding(top = section, bottom = 10.dp),
+                            Modifier.besideNavigation().widthIn(max = rowWidth + layout.safeMarginDp.dp * 2).fillMaxWidth().padding(top = section, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.weight(1f)) { tabs() }
@@ -212,7 +213,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                 details.elsewhere?.let { note ->
                     item(key = "elsewhere") {
                         Text(
-                            note, Modifier.padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp),
+                            note, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp),
                             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
                         )
                     }
@@ -220,19 +221,19 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                 // What the season is, where it says more than its number: its name, when it aired, what it is about.
                 if (shown != null && (shown.name != null || shown.overview != null)) {
                     item(key = "season-about/${shown.season.id.value}") {
-                        SeasonAbout(shown, Modifier.padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
+                        SeasonAbout(shown, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
                     }
                 }
                 items(episodes, key = { it.id.value }) { episode ->
                     EpisodeItem(
                         app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
-                        Modifier.padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp),
+                        Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp),
                     )
                 }
             }
             val cast = details.credits.filter { it.role == CreditRole.ACTOR }.take(16)
             // An episode's own cast is its guests; the show's cast is on the show's page.
-            if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.padding(top = section)) }
+            if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) }
         }
     }
 }
@@ -290,9 +291,9 @@ private fun Header(
         Box(Modifier.fillMaxWidth().heightIn(min = minHeight)) {
             ArtworkImage(fill, Modifier.matchParentSize(), alignment = Alignment.TopCenter) { TitleBackdrop(card.title, poster = poster) }
             // Scrims keep the text readable and dissolve the backdrop into the page's own tone.
-            Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.92f, right = 0.08f, start = LocalChromeInsets.current.contentStart))
+            Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.92f, right = 0.08f, start = LocalChromeInsets.current.contentStart, travel = dev.reflux.ui.LocalNavigationTravel.current))
             Row(
-                Modifier.align(Alignment.BottomStart).padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
+                Modifier.align(Alignment.BottomStart).besideNavigation().padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
                     .padding(top = LocalChromeInsets.current.top + 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(36.dp),
                 verticalAlignment = Alignment.Bottom,

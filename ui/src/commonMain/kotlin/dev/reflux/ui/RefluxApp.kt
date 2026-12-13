@@ -200,6 +200,7 @@ import dev.reflux.ui.player.MiniPlayerDock
 import dev.reflux.ui.state.PlaybackSession
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.screens.SourceLibraryScreen
+import androidx.compose.runtime.derivedStateOf
 
 /**
  * How long a new screen, or one a panel has just left, is waited for to have something to focus: half a second, and at least
@@ -291,6 +292,19 @@ internal fun ReportPageScroll(scrolled: Boolean) {
         page.scrolled = scrolled
         onDispose { if (page.page === self) page.scrolled = false }
     }
+}
+
+/**
+ * How far the sidebar's edge still is from where it is going, in dp, while it shrinks or widens (UX-01). The page is laid out once, at
+ * its new width, and carried along by this; a page that opens on artwork leaves the artwork where it is and moves what stands on it.
+ */
+internal val LocalNavigationTravel = staticCompositionLocalOf<() -> Float> { { 0f } }
+
+/** Keeps beside the navigation's edge while that moves. Drawn, not laid out. */
+@Composable
+internal fun Modifier.besideNavigation(): Modifier {
+    val travel = LocalNavigationTravel.current
+    return graphicsLayer { translationX = travel() * density }
 }
 
 internal val LocalChromeInsets = staticCompositionLocalOf { ChromeInsets(top = PageBarHeight, bottom = 32.dp) }
@@ -614,15 +628,17 @@ fun RefluxApp(
         // A page that opens on artwork lets it run under the navigation where the material can carry it (M4); on
         // BASIC the page stays beside the navigation, which is the cleaner layout there.
         val travelDensity = LocalDensity.current
-        // The page and the sidebar are moved by one thing (F-008): as it shrinks or widens the page keeps beside it, frame by
-        // frame. A change of the navigation itself (a window resized past it) is at once, as the rest of the layout is.
+        // The page and the sidebar are moved by one thing (F-008, UX-01): the page takes its new width once and keeps beside the
+        // sidebar's edge, frame by frame. A change of the navigation itself (a window resized past it) is at once, as the rest of the layout is.
         val lastNavigation = remember { arrayOf(layout.navigation) }
-        val navigationWidth by animateFloatAsState(layout.navigationWidthDp, if (lastNavigation[0] == layout.navigation) motion.railExpand.tween() else androidx.compose.animation.core.snap())
+        val navigationWidth = animateFloatAsState(layout.navigationWidthDp, if (lastNavigation[0] == layout.navigation) motion.railExpand.tween() else androidx.compose.animation.core.snap())
         SideEffect { lastNavigation[0] = layout.navigation }
+        val settledWidth = androidx.compose.runtime.rememberUpdatedState(layout.navigationWidthDp)
+        val navigationTravel: () -> Float = remember(navigationWidth) { { navigationWidth.value - settledWidth.value } }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
         val dock = layout.dock?.takeIf { app.docked != null }
         val topPrompts = app.namesButtons && !app.hintsHidden && app.keyboard == null
-        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, navigationWidth, topPrompts)
+        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp, topPrompts)
         // A television is only ever operated through focus, so something always has it: when a screen
         // appears, or what had focus goes away, it lands where the user left off or on the main action.
         if (layout.formFactor == FormFactor.TV) {
@@ -693,7 +709,7 @@ fun RefluxApp(
         val favorite: (dev.reflux.library.LibraryEntry) -> Unit = remember(app) { { work -> app.toggleFavorite(work) } }
         CompositionLocalProvider(
             dev.reflux.ui.components.LocalFavoriteToggle provides favorite,
-            LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalChromeInsets provides insets, LocalPageScroll provides page,
+            LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalNavigationTravel provides navigationTravel, LocalChromeInsets provides insets, LocalPageScroll provides page,
             dev.reflux.ui.components.LocalPressed provides pressed, dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
             LocalSystemBars provides bars, LocalMaterialBackdrop provides materialBackdrop, dev.reflux.ui.components.LocalTextEntry provides textEntry,
             androidx.compose.ui.platform.LocalHapticFeedback provides toolkitHaptics,
@@ -737,9 +753,10 @@ fun RefluxApp(
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
-                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, navigationWidth, topPrompts)
+                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts)
+                            val overArtwork = own.contentStart > 0.dp
                             Box(
-                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
+                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier else Modifier.besideNavigation()).padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
@@ -747,7 +764,7 @@ fun RefluxApp(
                                     .then(if (leaving) Modifier.focusGroup() else Modifier.focusRequester(pageAsItIs).focusedBounds(rail.bounds)),
                             ) {
                                 screens.SaveableStateProvider(destination.toString()) {
-                                    CompositionLocalProvider(LocalFocusScreen provides destination, LocalChromeInsets provides own, dev.reflux.ui.components.LocalArrivingPage provides arriving) {
+                                    CompositionLocalProvider(LocalFocusScreen provides destination, LocalChromeInsets provides own, LocalNavigationTravel provides (if (overArtwork) navigationTravel else { { 0f } }), dev.reflux.ui.components.LocalArrivingPage provides arriving) {
                                         // While Reflux asks who is watching, the page is not there at all: not to a
                                         // finger, a pointer, a keyboard's Tab, or assistive technology.
                                         if (app.profileGate == null) Screen(app, destination)
@@ -938,7 +955,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         if (app.profileGate == null && !bottomBar) LimitedTextSize(NAVIGATION_TEXT_LIMIT) {
             Box(Modifier.fillMaxSize().padding(start = bars.start, end = bars.end).inert(navigationInert)) {
                 NavigationRail(app, layout.navigation, rail, Modifier.align(Alignment.TopStart).padding(top = bars.top, bottom = bars.bottom).traversal(Traversal.BEFORE_PAGE))
-                PageBar(app, Modifier.align(Alignment.TopStart).padding(start = layout.navigationWidthDp.dp, top = bars.top).traversal(Traversal.BEFORE_PAGE))
+                PageBar(app, Modifier.align(Alignment.TopStart).besideNavigation().padding(start = layout.navigationWidthDp.dp, top = bars.top).traversal(Traversal.BEFORE_PAGE))
             }
         }
     Box(Modifier.fillMaxSize().then(keyboard)) {
@@ -1291,7 +1308,14 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
     val layout = LocalLayout.current
     val collapsed = style == NavigationStyle.SIDEBAR && layout.navigationCollapsed
     val motion = LocalMotion.current
-    val width by animateDpAsState(if (open) TV_RAIL_OPEN else layout.navigationWidthDp.dp, motion.railExpand.tween())
+    val openWidth by animateDpAsState(if (open) TV_RAIL_OPEN else layout.navigationWidthDp.dp, motion.railExpand.tween())
+    // A sidebar's edge is where the page's is, at every frame. How much of it is open decides how much of the names there is.
+    val sidebar = style == NavigationStyle.SIDEBAR
+    val travel = LocalNavigationTravel.current
+    val width = if (sidebar) (layout.navigationWidthDp + travel()).dp else openWidth
+    val unfolded: () -> Float = remember(travel, layout.navigationWidthDp) {
+        { ((layout.navigationWidthDp + travel() - NavigationStyle.COLLAPSED_SIDEBAR_DP) / (NavigationStyle.SIDEBAR.widthDp - NavigationStyle.COLLAPSED_SIDEBAR_DP)).coerceIn(0f, 1f) }
+    }
     val openness by animateFloatAsState(if (open) 1f else 0f, motion.railExpand.tween())
     Box(
         modifier.fillMaxHeight().width(width)
@@ -1323,7 +1347,7 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
                 .selectableGroup()
                 .padding(top = if (television) 28.dp else 12.dp, bottom = (if (television) 28.dp else 12.dp) - RailRingRoom)
                 .padding(horizontal = if (television) 10.dp else 6.dp),
-            horizontalAlignment = if ((style == NavigationStyle.SIDEBAR && !collapsed) || open) Alignment.Start else Alignment.CenterHorizontally,
+            horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             // Reflux says its own name where there is room to: the lockup on a desktop, the mark alone on a tablet, and
             // on a television the mark, joined by the wordmark while the rail is open. A phone's rail has no room.
@@ -1332,11 +1356,15 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
             when (style) {
                 // A sidebar's name shrinks it to its icons and widens it again (F-P1, the owner's correction of 2026-11-24): the
                 // lockup while it is full, the mark alone while it is shrunk, which is how a pointer or a finger brings it back.
-                NavigationStyle.SIDEBAR -> if (collapsed) {
-                    BrandToggle(app, collapsed = true, Modifier.padding(top = 2.dp, bottom = 12.dp)) { RefluxMark(Modifier.padding(6.dp), size = 26.dp) }
-                } else {
-                    BrandToggle(app, collapsed = false, Modifier.padding(start = 4.dp, top = 2.dp, bottom = 12.dp)) {
-                        RefluxLockup(Modifier.padding(horizontal = 6.dp, vertical = 6.dp), height = 22.dp)
+                // It is one drawing: the sidebar's edge passes over the word, and the mark stays on the icons' line (UX-01).
+                NavigationStyle.SIDEBAR -> {
+                    val height = 22.dp
+                    val mark = lockupMarkWidth(height)
+                    val whole = height * (dev.reflux.design.BrandMark.LOCKUP_WIDTH / dev.reflux.design.BrandMark.LOCKUP_HEIGHT)
+                    BrandToggle(app, collapsed, Modifier.padding(start = SIDEBAR_ICON_INSET + SIDEBAR_ICON / 2 - mark / 2 - 6.dp, top = 2.dp, bottom = 12.dp)) {
+                        Box(Modifier.padding(6.dp).width(mark + (whole - mark) * unfolded()).height(height).clipToBounds()) {
+                            RefluxLockup(Modifier.wrapContentWidth(Alignment.Start, unbounded = true), height = height)
+                        }
                     }
                 }
                 // The same height as the mark alone had (44), so the destinations beneath stay where they were.
@@ -1375,7 +1403,7 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
                     // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
                     .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact),
                 verticalArrangement = Arrangement.spacedBy(gap),
-                horizontalAlignment = if ((style == NavigationStyle.SIDEBAR && !collapsed) || open) Alignment.Start else Alignment.CenterHorizontally,
+                horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
             ) {
             for (destination in shownDestinations) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
@@ -1405,6 +1433,7 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
                     if (here) Modifier.focusRequester(focus.current) else Modifier,
                     Modifier.selectionPlace(track, destination),
                     viewer,
+                    unfolded = if (sidebar) unfolded else null,
                     spoken = (destination as? Destination.Pinned)?.let { pin -> app.pins.firstOrNull { it.destination == pin }?.spokenName() },
                 ) { app.go(destination) }
             }
@@ -1497,6 +1526,8 @@ private fun NavigationItem(
     icon: Icon, label: String, selected: Boolean, shown: NavigationLabel, busy: Boolean, modifier: Modifier = Modifier, place: Modifier = Modifier, viewer: Profile? = null,
     /** Its name for a screen reader, where that is more than [label]: what kind of place it is, and whose. */
     spoken: String? = null,
+    /** In a sidebar, how far it is open (0 to 1): its icon keeps its place while the edge passes over the name. */
+    unfolded: (() -> Float)? = null,
     onClick: () -> Unit,
 ) {
     val name = spoken ?: if (busy) "$label, downloading" else label
@@ -1532,13 +1563,24 @@ private fun NavigationItem(
         val background = Modifier.background(fill)
         if (shown == NavigationLabel.BESIDE || shown == NavigationLabel.HIDDEN) {
             Row(
-                background.fillMaxWidth().heightIn(min = maxOf(layout.minTargetDp.dp, 44.dp)).padding(horizontal = 10.dp),
-                // A shrunk sidebar's icons sit in the middle of their row; a television's stay where its names begin.
-                horizontalArrangement = if (shown == NavigationLabel.HIDDEN && !television) Arrangement.Center else Arrangement.spacedBy(14.dp),
+                background.fillMaxWidth().heightIn(min = maxOf(layout.minTargetDp.dp, 44.dp)).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box { if (viewer != null) ProfileMark(viewer, 20.dp, lit = selected) else Icon(icon, size = 20.dp, tint = tint); if (busy) BusyDot(Modifier.align(Alignment.TopEnd)) }
-                if (shown == NavigationLabel.BESIDE) {
+                if (unfolded != null) {
+                    // On its way in or out the name is there for the eye; what a screen reader hears is the state it is going to.
+                    val there by remember(unfolded) { derivedStateOf { unfolded() > 0f } }
+                    if (shown == NavigationLabel.BESIDE || there) {
+                        Text(
+                            label,
+                            Modifier.atItsFullWidth(SIDEBAR_LABEL).padding(start = 12.dp)
+                                .graphicsLayer { alpha = ((unfolded() - LABEL_FADES_BELOW) / (1f - LABEL_FADES_BELOW)).coerceIn(0f, 1f) }
+                                .then(if (shown == NavigationLabel.BESIDE) Modifier else Modifier.clearAndSetSemantics { }),
+                            style = LocalTypography.current.navigation, color = tint, maxLines = 1,
+                        )
+                    }
+                } else if (shown == NavigationLabel.BESIDE) {
                     Text(label, style = if (television) LocalTypography.current.tvLabel else LocalTypography.current.navigation, color = tint, maxLines = 1)
                 }
             }
@@ -1553,6 +1595,22 @@ private fun NavigationItem(
             }
         }
     }
+}
+
+/** A sidebar's icon, and how far into its row it starts: in the middle of a shrunk sidebar, and nowhere else in a full one. */
+private val SIDEBAR_ICON = 20.dp
+private val SIDEBAR_ICON_INSET = 16.dp
+
+/** The room a full sidebar has for a name: what is left of its 216 dp after its edges, its rows' padding and the icon. */
+private val SIDEBAR_LABEL = NavigationStyle.SIDEBAR.widthDp.dp - 24.dp - SIDEBAR_ICON_INSET - SIDEBAR_ICON - 8.dp
+
+/** Names are gone before the sidebar is half shut, and come when it is half open. */
+private const val LABEL_FADES_BELOW = 0.45f
+
+/** Laid out in [room] whatever there is, so that a name is cut off by the edge that passes over it and never shortened or wrapped. */
+private fun Modifier.atItsFullWidth(room: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = room.roundToPx()))
+    layout(placeable.width.coerceIn(constraints.minWidth, constraints.maxWidth), placeable.height) { placeable.place(0, 0) }
 }
 
 @Composable
