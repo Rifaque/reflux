@@ -1696,6 +1696,7 @@ On the branch `feat/beta-4-foundations`, cut from `beta-4`. Work is in progress.
 | A key's lost release | Windows 11, JVM | `c1f4725` | The tests failed on the code before it and pass on it (B-192) |
 | One Jellyfin server, and two installations of Reflux on it | Windows 11, JVM; a test server | before `d5a6db2` | PASS: 1 and 1 |
 | Start off the drawing thread; activity made again; a fresh installation by controller; controller navigation; copies; storage and sync | `Reflux_Phone` (**emulator**) | before `d5a6db2` | PASS: 1 (failed first, then fixed), 1, 1, 7, 4, 4 |
+| Search typed over the mini-player (B-169); a favourite of a removed source; the library's sign over the pages | `Reflux_Phone`, Android 16 (**emulator**), debug build | `42f0534` | PASS: 1, 2. The first run of the second group was ended early: with a network it looks up details for more than a thousand invented films. It passed with the network off. On Search no sign was shown, so nothing was measured there |
 | `TwoDevices`, `WatchNext` instrumented tests | `Reflux_Phone` (**emulator**) | the same | NOT COUNTED: reported OK, but most likely skipped for want of a server |
 
 **Start on a physical phone** (Nothing Phone (2a), Android 17, a build compiled as a release), from the process to Home's content, median and 90th percentile:
@@ -1722,4 +1723,4 @@ Not measured again since, and later commits changed the start.
 | A source's page | — | 149 / 156 ms |
 | A folder of 10,000 episodes | — | 125 / 132 ms |
 
-**Not done yet:** Search and repeated starts on the phone; every measurement on the tablet; starts on Windows; an update over the published Beta 3 on a device; the change of windows with a game in front; walks with two profiles; the system bars on a device; B-169 on a phone or the emulator; CI on this branch.
+**Not done yet:** Search and repeated starts on the phone; every measurement on the tablet; starts on Windows; an update over the published Beta 3 on a device; the change of windows with a game in front; walks with two profiles; the system bars on a device; B-169 on a phone; CI on this branch.
