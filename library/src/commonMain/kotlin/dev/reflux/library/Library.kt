@@ -195,6 +195,8 @@ class Library(
         // Its inclusion goes with it: added again, it starts included (docs/product/NAVIGATION.md, section 5).
         queries.deleteSourceSectionsOf(id.value)
         queries.deleteExcludedSectionsOf(id.value)
+        // So do its places in anyone's navigation (SRC-01).
+        forgetPinsOf(id)
         queries.deleteSource(id.value)
         queries.deleteUnusedEndpoints()
         sourceOrderCache = null
@@ -605,13 +607,13 @@ class Library(
     // Reading ------------------------------------------------------------------------------------
 
     fun movies(scope: LibraryScope = LibraryScope.Unified): List<LibraryEntry> =
-        entries(queries.presentMovies(scope.sourceValue, scope.sectionValue).executeAsList().map { it.toModel() }, scope)
+        entries(queries.presentMovies(scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList().map { it.toModel() }, scope)
 
     fun shows(scope: LibraryScope = LibraryScope.Unified): List<LibraryEntry> =
-        entries(queries.presentShows(scope.sourceValue, scope.sectionValue).executeAsList().map { it.toModel() }, scope)
+        entries(queries.presentShows(scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList().map { it.toModel() }, scope)
 
     fun recentlyAdded(limit: Int = 20): List<LibraryEntry> =
-        queries.datesAdded(null, null, limit.toLong()).executeAsList().map { it.owner }.let { order ->
+        queries.datesAdded(null, null, null, limit.toLong()).executeAsList().map { it.owner }.let { order ->
             val items = itemsByIds(order).associateBy { it.id.value }
             entries(order.mapNotNull(items::get))
         }
@@ -647,16 +649,16 @@ class Library(
 
     /** A show's seasons in [scope], specials last, each with its episodes in viewing order. */
     private fun orderedSeasons(showId: MediaId, scope: LibraryScope): List<Pair<Season, List<Episode>>> =
-        queries.presentSeasonsOfShow(showId.value, scope.sourceValue, scope.sectionValue).executeAsList().map { it.toModel() as Season }
+        queries.presentSeasonsOfShow(showId.value, scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList().map { it.toModel() as Season }
             .sortedBy { if (it.number == 0) Int.MAX_VALUE else it.number }
             .map { season ->
-                season to queries.presentEpisodesOfSeason(season.id.value, scope.sourceValue, scope.sectionValue).executeAsList()
+                season to queries.presentEpisodesOfSeason(season.id.value, scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList()
                     .map { it.toModel() as Episode }.sortedWith(NextUp.episodeOrder)
             }
 
     /** The versions of a playable work in [scope], with source state, in stable order. */
     fun versions(itemId: MediaId, scope: LibraryScope = LibraryScope.Unified): List<VersionInfo> =
-        queries.versionsOfItem(itemId.value, scope.sourceValue, scope.sectionValue, ::versionRow).executeAsList().map { it.withDetails() }
+        queries.versionsOfItem(itemId.value, scope.sourceValue, scope.sectionValue, scope.folderValue, ::versionRow).executeAsList().map { it.withDetails() }
 
     fun version(id: VersionId): VersionInfo? =
         queries.versionById(id.value, ::versionRow).executeAsOneOrNull()?.withDetails()
@@ -752,9 +754,9 @@ class Library(
     }
 
     private fun makeSearchDocuments(): List<SearchDocument> {
-        val movies = queries.presentMovies(null, null).executeAsList()
-        val shows = queries.presentShows(null, null).executeAsList()
-        val episodes = queries.presentPlayables(null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }
+        val movies = queries.presentMovies(null, null, null).executeAsList()
+        val shows = queries.presentShows(null, null, null).executeAsList()
+        val episodes = queries.presentPlayables(null, null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }
         val metadata = metadataOf((movies + shows + episodes).map { it.id })
         val showTitles = shows.associate { it.id to (metadata[it.id]?.title ?: it.title) }
         fun document(row: Item, kind: MediaKind, aliases: List<String?> = emptyList()): SearchDocument? {
@@ -781,7 +783,7 @@ class Library(
     internal fun thisYear(): Int = yearOf(now())
 
     internal fun episodeEntries(): List<LibraryEntry> =
-        entries(queries.presentPlayables(null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }.map { it.toModel() })
+        entries(queries.presentPlayables(null, null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }.map { it.toModel() })
 
     /** What smart search knows of the library, as kept in [catalogFacts] while nothing it is made of has changed. */
     internal fun catalogFacts(): CatalogFacts {
@@ -792,7 +794,7 @@ class Library(
 
     /** The genres of the films and shows there are, as their pages show them. */
     private fun presentGenres(): Set<String> =
-        metadataOf((queries.presentMovies(null, null).executeAsList() + queries.presentShows(null, null).executeAsList()).map { it.id }).values.flatMapTo(HashSet()) { it.genres }
+        metadataOf((queries.presentMovies(null, null, null).executeAsList() + queries.presentShows(null, null, null).executeAsList()).map { it.id }).values.flatMapTo(HashSet()) { it.genres }
 
     /** Versions whose identification is weak, for diagnostics and the Identify flow. */
     fun lowConfidence(): List<VersionInfo> =
@@ -923,7 +925,7 @@ class Library(
     /** The episodes in [scope] of every show and season of [items], by show and by season. */
     private fun presentEpisodes(items: List<MediaItem>, scope: LibraryScope): Map<String, List<String>> {
         val shows = items.mapNotNull { item -> (item as? Show)?.id?.value ?: (item as? Season)?.showId?.value }.distinct()
-        val episodes = shows.chunked(QUERY_CHUNK).flatMap { queries.presentEpisodesOfShows(it, scope.sourceValue, scope.sectionValue).executeAsList() }
+        val episodes = shows.chunked(QUERY_CHUNK).flatMap { queries.presentEpisodesOfShows(it, scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList() }
         return episodes.flatMap { listOf(it.show_id!! to it.id, it.season_id!! to it.id) }.groupBy({ it.first }, { it.second })
     }
 
@@ -934,7 +936,7 @@ class Library(
      */
     private fun itemAvailability(items: List<MediaItem>, episodesByParent: Map<String, List<String>>, scope: LibraryScope): (MediaItem) -> Availability {
         val wanted = (items.filter { it !is Show && it !is Season }.map { it.id.value } + episodesByParent.values.flatten()).distinct()
-        val byItem = wanted.chunked(QUERY_CHUNK).flatMap { queries.itemAvailabilityOf(it, scope.sourceValue, scope.sectionValue).executeAsList() }
+        val byItem = wanted.chunked(QUERY_CHUNK).flatMap { queries.itemAvailabilityOf(it, scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList() }
             .groupBy({ it.item_id }, { enumOrNull<Availability>(it.availability) ?: Availability.UNKNOWN })
         fun combine(values: List<Availability>): Availability = when {
             Availability.AVAILABLE in values -> Availability.AVAILABLE

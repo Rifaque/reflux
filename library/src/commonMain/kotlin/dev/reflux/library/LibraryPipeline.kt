@@ -404,7 +404,7 @@ internal class Turns<K, T>(private val run: suspend (K) -> T) {
             if (mine) return make(key, turn)
             try {
                 return turn.await()
-            } catch (e: CancellationException) {
+            } catch (ignored: CancellationException) {
                 // Whoever was to make it was cancelled (the watch, started again as a source is connected: B-074), which is
                 // theirs and not this caller's: it is asked for again.
                 currentCoroutineContext().ensureActive()

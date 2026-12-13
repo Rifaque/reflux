@@ -174,6 +174,7 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
         queries.deleteOrphanSourceMetadata()
         queries.deleteOrphanCatalogDescriptions()
         recomputeLibraries()
+        queries.setSourceLeftOut(plan.skipped.entries.filter { it.value > 0 }.joinToString(",") { "${it.key.name}:${it.value}" }.ifEmpty { null }, plan.sourceId.value)
 
         return ScanReport(
             sourceId = plan.sourceId,

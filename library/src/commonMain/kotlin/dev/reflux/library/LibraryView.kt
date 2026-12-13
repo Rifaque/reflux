@@ -103,11 +103,15 @@ data class LibraryView(
             )
         }
 
-        private const val SPECIAL = "%;|="
-        private fun escaped(value: String) = value.map { if (it in SPECIAL) "%" + it.code.toString(16).padStart(2, '0') else it.toString() }.joinToString("")
-        private fun unescaped(value: String) = Regex("%([0-9a-f]{2})").replace(value) { it.groupValues[1].toInt(16).toChar().toString() }
     }
 }
+
+/** [value] with what separates one stored part from the next written as its code, for the short lists kept in a profile's settings. */
+internal fun escaped(value: String): String = value.map { if (it in SEPARATORS) "%" + it.code.toString(16).padStart(2, '0') else it.toString() }.joinToString("")
+
+internal fun unescaped(value: String): String = Regex("%([0-9a-f]{2})").replace(value) { it.groupValues[1].toInt(16).toChar().toString() }
+
+private const val SEPARATORS = "%;|="
 
 /** A film or a show on a library page, with what the page is sorted and filtered by (LIB-11). */
 class LibraryWork(
@@ -228,8 +232,8 @@ private fun order(sort: LibrarySort, descending: Boolean): Comparator<LibraryWor
 fun Library.libraryWorks(scope: LibraryScope = LibraryScope.Unified, kind: MediaKind? = null): List<LibraryWork> {
     val entries = (if (kind == MediaKind.SHOW) emptyList() else movies(scope)) + (if (kind == MediaKind.MOVIE) emptyList() else shows(scope))
     if (entries.isEmpty()) return emptyList()
-    val copies = queries.copiesInScope(scope.sourceValue, scope.sectionValue).executeAsList().groupBy { it.show_id ?: it.item_id }
-    val dates = queries.datesAdded(scope.sourceValue, scope.sectionValue, -1).executeAsList().associateBy { it.owner }
+    val copies = queries.copiesInScope(scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList().groupBy { it.show_id ?: it.item_id }
+    val dates = queries.datesAdded(scope.sourceValue, scope.sectionValue, scope.folderValue, -1).executeAsList().associateBy { it.owner }
     val libraries = queries.librariesOfCopies().executeAsList().groupBy({ it.version_id }, { it.section_id })
     return entries.map { entry ->
         val own = copies[entry.item.id.value].orEmpty()
@@ -251,7 +255,13 @@ fun Library.libraryWorks(scope: LibraryScope = LibraryScope.Unified, kind: Media
 }
 
 /** How the active profile left the page called [page]; as it is at first when it never changed it. */
-fun Library.libraryView(page: String): LibraryView = LibraryView.decode(profileSetting(VIEW_KEY + page))
+fun Library.libraryView(page: String): LibraryView {
+    val view = LibraryView.decode(profileSetting(VIEW_KEY + page))
+    if (view.places.isEmpty()) return view
+    // A source that was removed is no filter any more: it would leave the page empty, and has no name to say why.
+    val sources = userSources().mapTo(HashSet()) { it.id }
+    return view.copy(places = view.places.filterTo(LinkedHashSet()) { it.source in sources })
+}
 
 /** Remembers it for the active profile, with whom it goes; a page back to how it is at first is forgotten. */
 fun Library.setLibraryView(page: String, view: LibraryView) = setProfileSetting(VIEW_KEY + page, view.encode().takeUnless { view == LibraryView() })

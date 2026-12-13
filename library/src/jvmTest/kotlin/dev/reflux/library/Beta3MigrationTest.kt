@@ -85,7 +85,7 @@ class Beta3MigrationTest {
     /** AC-LIB-11-4: the newest by the server's own date comes first, with no server to ask. */
     @Test
     fun recentlyAddedIsInTheServersOrderWithoutAskingIt() {
-        val dates = library.queries.datesAdded(null, null, -1).executeAsList()
+        val dates = library.queries.datesAdded(null, null, null, -1).executeAsList()
         val dated = dates.mapNotNull { it.dated_at }
         assertTrue(dated.size > 2 && dated.distinct().size > 1, "the fixture has dates: $dates")
         assertEquals(dated.sortedDescending(), dated)

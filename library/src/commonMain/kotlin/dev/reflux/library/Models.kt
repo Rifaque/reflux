@@ -32,6 +32,8 @@ data class SourceRecord(
     val profileId: ProfileId? = null,
     /** The server address it was reached at, shared by every profile ([ServerEndpoint]); null for a folder or share. */
     val endpointId: String? = null,
+    /** How many files its last reading left out of the library, and what they were (LIB-12). */
+    val leftOut: Map<ParsedKind, Int> = emptyMap(),
 )
 
 /**
@@ -41,12 +43,15 @@ data class SourceRecord(
 sealed interface LibraryScope {
     data object Unified : LibraryScope
 
-    data class OfSource(val sourceId: SourceId, val section: String? = null) : LibraryScope
+    /** [folder] is a folder's path within a folder or share source, with everything below it (SRC-11). */
+    data class OfSource(val sourceId: SourceId, val section: String? = null, val folder: String? = null) : LibraryScope
 }
 
 internal val LibraryScope.sourceValue: String? get() = (this as? LibraryScope.OfSource)?.sourceId?.value
 
 internal val LibraryScope.sectionValue: String? get() = (this as? LibraryScope.OfSource)?.section
+
+internal val LibraryScope.folderValue: String? get() = (this as? LibraryScope.OfSource)?.folder
 
 /** A work as the experience layer shows it: identity plus artwork, progress, and availability. */
 data class LibraryEntry(

@@ -1,5 +1,6 @@
 package dev.reflux.library
 
+import dev.reflux.core.identify.ParsedKind
 import dev.reflux.core.model.Availability
 import dev.reflux.core.model.CalendarDate
 import dev.reflux.core.model.Episode
@@ -76,6 +77,9 @@ internal fun Source.toModel() = SourceRecord(
     signInRequired = sign_in_required != 0L,
     profileId = profile_id?.let(::ProfileId),
     endpointId = endpoint_id,
+    leftOut = left_out?.split(',').orEmpty().mapNotNull { part ->
+        enumOrNull<ParsedKind>(part.substringBefore(':'))?.let { kind -> part.substringAfter(':', "").toIntOrNull()?.let { kind to it } }
+    }.toMap(),
 )
 
 internal fun Watch_state.toModel() = WatchState(

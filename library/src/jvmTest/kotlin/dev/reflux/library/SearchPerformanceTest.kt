@@ -44,13 +44,13 @@ class SearchPerformanceTest {
 
         val report = StringBuilder()
         fun line(text: String) { println(text); report.append(text).append('\n') }
-        line("library: $movies films, $shows shows, ${library.queries.presentPlayables(null, null).executeAsList().size} playables; scan ${scanMs} ms (cold, no probe, no metadata)")
+        line("library: $movies films, $shows shows, ${library.queries.presentPlayables(null, null, null).executeAsList().size} playables; scan ${scanMs} ms (cold, no probe, no metadata)")
         // Where a title search's time goes: reading every row it searches, then everything else (documents, matching, entries).
         for ((label, read) in listOf(
-            "  rows: films" to { library.queries.presentMovies(null, null).executeAsList() },
-            "  rows: shows" to { library.queries.presentShows(null, null).executeAsList() },
-            "  rows: every playable (for episodes)" to { library.queries.presentPlayables(null, null).executeAsList() },
-            "  rows: resolved metadata of all" to { library.resolvedMetadata(library.queries.presentPlayables(null, null).executeAsList().map { it.id }, 500) },
+            "  rows: films" to { library.queries.presentMovies(null, null, null).executeAsList() },
+            "  rows: shows" to { library.queries.presentShows(null, null, null).executeAsList() },
+            "  rows: every playable (for episodes)" to { library.queries.presentPlayables(null, null, null).executeAsList() },
+            "  rows: resolved metadata of all" to { library.resolvedMetadata(library.queries.presentPlayables(null, null, null).executeAsList().map { it.id }, 500) },
         )) {
             repeat(3) { read() }
             val samples = (1..15).map { timed { read() } }.sorted()

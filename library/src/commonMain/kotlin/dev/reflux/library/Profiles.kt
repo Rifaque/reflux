@@ -182,8 +182,8 @@ fun Library.keepEndpoints(endpoints: List<ServerEndpoint>) = endpoints.forEach {
  */
 fun Library.seenByActiveProfile(itemId: dev.reflux.core.model.MediaId): Boolean = when (val item = rawItem(itemId)) {
     null -> false
-    is dev.reflux.core.model.Show -> queries.presentShows(null, null).executeAsList().any { it.id == item.id.value }
-    is dev.reflux.core.model.Season -> queries.presentSeasonsOfShow(item.showId.value, null, null).executeAsList().any { it.id == item.id.value }
+    is dev.reflux.core.model.Show -> queries.presentShows(null, null, null).executeAsList().any { it.id == item.id.value }
+    is dev.reflux.core.model.Season -> queries.presentSeasonsOfShow(item.showId.value, null, null, null).executeAsList().any { it.id == item.id.value }
     else -> queries.itemHasVersions(itemId.value).executeAsOne()
 }
 

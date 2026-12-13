@@ -4,6 +4,7 @@ package dev.reflux.library
 fun shapeBeforeEveryLibrary(execute: (String) -> Unit) {
     execute("DROP TABLE version_section")
     execute("ALTER TABLE version DROP COLUMN source_added_at")
+    execute("ALTER TABLE source DROP COLUMN left_out")
 }
 
 /**

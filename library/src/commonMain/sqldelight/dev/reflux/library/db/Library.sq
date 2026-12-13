@@ -30,7 +30,9 @@ CREATE TABLE source (
     -- The profile whose account this is (docs/product/WATCH_STATE.md, "Profiles"); null for a source every profile shares.
     profile_id TEXT,
     -- The profile whose watch state this source's own records are reconciled with; null when it keeps none.
-    sync_profile_id TEXT
+    sync_profile_id TEXT,
+    -- How many files its last reading left out, by why ("SAMPLE:2,EXTRA:1"); null when none was (LIB-12).
+    left_out TEXT
 );
 
 -- Local viewers of this installation (docs/product/WATCH_STATE.md, "Profiles"). Exactly one is active.
@@ -450,6 +452,9 @@ SELECT * FROM source WHERE profile_id = ? ORDER BY added_at, id;
 markSourceScanned:
 UPDATE source SET availability = 'AVAILABLE', sign_in_required = 0, last_scan_at = :now, last_available_at = :now WHERE id = :id;
 
+setSourceLeftOut:
+UPDATE source SET left_out = :leftOut WHERE id = :id;
+
 forgetUnavailableSources:
 UPDATE source SET availability = 'UNKNOWN' WHERE id IN ? AND availability = 'UNAVAILABLE' AND sign_in_required = 0;
 
@@ -592,23 +597,24 @@ WHERE year IS NOT NULL AND kind = 'SHOW' AND EXISTS (
 );
 
 -- The queries below take a scope: with :source null, the unified library (included versions); otherwise one
--- source, or one :section of it (docs/product/NAVIGATION.md, section 4).
+-- source, or one :section or one :folder of it (docs/product/NAVIGATION.md, section 4). What is in the folder "A" has a path from
+-- "A/" up to, and not with, "A0": '0' is the character after '/', so "Ab/…" is outside it.
 presentMovies:
 SELECT item.* FROM item LEFT JOIN metadata ON metadata.item_id = item.id
-WHERE item.kind = 'MOVIE' AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))))
+WHERE item.kind = 'MOVIE' AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0')))))
 ORDER BY COALESCE(metadata.sort_key, item.sort_key), item.year;
 
 presentShows:
 SELECT item.* FROM item LEFT JOIN metadata ON metadata.item_id = item.id
 WHERE item.kind = 'SHOW' AND EXISTS (
-    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.show_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
+    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.show_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))))
 )
 ORDER BY COALESCE(metadata.sort_key, item.sort_key), item.year;
 
 presentSeasonsOfShow:
 SELECT * FROM item
 WHERE kind = 'SEASON' AND show_id = :showId AND EXISTS (
-    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.season_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
+    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.season_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))))
 )
 ORDER BY season_number;
 
@@ -617,12 +623,12 @@ SELECT * FROM item WHERE kind = 'EPISODE' AND show_id = ?;
 
 presentEpisodesOfSeason:
 SELECT * FROM item
-WHERE kind = 'EPISODE' AND season_id = :seasonId AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))))
+WHERE kind = 'EPISODE' AND season_id = :seasonId AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0')))))
 ORDER BY episode_number, absolute_number, air_date;
 
 presentPlayables:
 SELECT * FROM item
-WHERE kind IN ('MOVIE', 'EPISODE') AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))));
+WHERE kind IN ('MOVIE', 'EPISODE') AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0')))));
 
 -- Whatever there is to play, in any scope: what library changes are watched by.
 anyPlayables:
@@ -701,7 +707,7 @@ SELECT locator FROM artwork WHERE source_id = ?;
 versionsOfItem:
 SELECT version.*, source.availability, source.locality
 FROM version JOIN source ON source.id = version.source_id
-WHERE version.item_id = :itemId AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
+WHERE version.item_id = :itemId AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))))
 ORDER BY version.id;
 
 -- The files of a movie, or of every episode of a show, in the unified library, with how confidently each was identified:
@@ -734,20 +740,20 @@ WHERE version.id = ?;
 itemAvailability:
 SELECT version.item_id, source.availability
 FROM version JOIN source ON source.id = version.source_id
-WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))));
+WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))));
 
 -- As itemAvailability, for the works being shown only (B-006): every listing asked it for the whole library.
 itemAvailabilityOf:
 SELECT version.item_id, source.availability
 FROM version JOIN source ON source.id = version.source_id
-WHERE version.item_id IN :ids AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))));
+WHERE version.item_id IN :ids AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))));
 
 -- The episodes of the shows being shown (a season's, through its show) that are in the scope, as presentPlayables
 -- finds them, for those shows only.
 presentEpisodesOfShows:
 SELECT item.id, item.show_id, item.season_id FROM item
 WHERE kind = 'EPISODE' AND show_id IN :shows
-  AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))));
+  AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0')))));
 
 lowConfidenceVersions:
 SELECT * FROM version WHERE confidence < ? AND visible = 1 ORDER BY source_id, path;
@@ -1003,7 +1009,7 @@ datesAdded:
 SELECT owner, MAX(dated) AS dated_at, MAX(seen) AS seen_at FROM (
     SELECT COALESCE(item.show_id, item.id) AS owner, MIN(version.source_added_at) AS dated, MIN(version.first_seen_at) AS seen
     FROM version JOIN item ON item.id = version.item_id
-    WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
+    WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))))
     GROUP BY item.id
 )
 GROUP BY owner
@@ -1064,7 +1070,17 @@ WHERE EXISTS (SELECT 1 FROM version WHERE version.id = version_preference.versio
 copiesInScope:
 SELECT version.id, version.item_id, item.show_id, version.library_source_id, version.width, version.height, version.dynamic_range, version.stream_origin
 FROM version JOIN item ON item.id = version.item_id
-WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))));
+WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))));
+
+-- Where each copy of a source is, for its folders and what they hold (SRC-11).
+pathsOfSource:
+SELECT version.path, item.kind, version.item_id, item.show_id
+FROM version JOIN item ON item.id = version.item_id
+WHERE version.library_source_id = ? AND version.visible = 1;
+
+-- Whether anything of a source is in its folder.
+folderHolds:
+SELECT EXISTS (SELECT 1 FROM version WHERE version.library_source_id = :source AND version.visible = 1 AND version.path >= :folder || '/' AND version.path < :folder || '0');
 
 -- Which libraries each copy the active profile sees is in.
 librariesOfCopies:
@@ -1342,6 +1358,9 @@ INSERT OR REPLACE INTO profile_setting(profile_id, key, value) VALUES (?, ?, ?);
 
 deleteProfileSetting:
 DELETE FROM profile_setting WHERE profile_id = ? AND key = ?;
+
+profileSettingsCalled:
+SELECT profile_id, value FROM profile_setting WHERE key = ?;
 
 deleteProfileSettingsOf:
 DELETE FROM profile_setting WHERE profile_id = ?;
