@@ -751,6 +751,10 @@ fun RefluxApp(
                             if (behindBy != 0f && !leaving) {
                                 arriving.scale = transition.animateFloat({ motion.pageEnter.tween() }, "nearness") { if (it == EnterExitState.PreEnter) 1f - behindBy else 1f }
                             }
+                            // Focus that is in a page on its way out is let go of as it begins: a key pressed on the first frame of the change
+                            // is for the page that arrives, not for one that takes it with it when it goes (AC-UX-24-2).
+                            val holdsFocus = remember { BooleanArray(1) }
+                            if (leaving) LaunchedEffect(Unit) { if (holdsFocus[0]) focus.clearFocus() }
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
@@ -762,6 +766,7 @@ fun RefluxApp(
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
                                     // its way out is not asked.
+                                    .onFocusChanged { holdsFocus[0] = it.hasFocus }
                                     .then(if (leaving) Modifier.focusGroup() else Modifier.focusRequester(pageAsItIs).focusedBounds(rail.bounds)),
                             ) {
                                 screens.SaveableStateProvider(destination.toString()) {

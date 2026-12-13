@@ -54,6 +54,17 @@ class MotionRulesTest {
         )) assertTrue(forbidden.values.none { it.containsMatchIn(line) }, line)
     }
 
+    /** The scan reads the sources and reports a line that breaks a rule, wherever in them it stands (AC-UX-14-1). */
+    @Test
+    fun theScanOfTheSourcesFindsATimingAddedToAnyFile() {
+        for (extra in listOf("val a by animateFloatAsState(1f, tween(200))", "val b = spring<Float>(dampingRatio = 0.5f)", "Modifier.scale(0.9f); initialScale = 0.9f")) {
+            val found = broken { it.readLines() + extra }
+            assertTrue(found.size >= roots.map { File(repository(), it) }.filter { it.isDirectory }.sumOf { root -> root.walkTopDown().count { it.extension == "kt" && it.name != translator } }, "every file is read: $extra")
+        }
+        // A line that a comment or an import carries is not a movement.
+        assertEquals(emptyList(), broken { listOf("// tween(200)", " * spring(dampingRatio = 1f)", "import androidx.compose.animation.core.tween") })
+    }
+
     @Test
     fun nothingAppearsFromBelowNinetySevenHundredths() {
         assertEquals(0.97f, Motion.APPEAR)

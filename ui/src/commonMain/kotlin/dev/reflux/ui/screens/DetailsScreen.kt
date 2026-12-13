@@ -1,6 +1,9 @@
 package dev.reflux.ui.screens
 
 import dev.reflux.ui.theme.States
+import dev.reflux.ui.theme.asItIs
+import dev.reflux.design.Motion
+import androidx.compose.foundation.lazy.LazyItemScope
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -222,13 +225,13 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                 // What the season is, where it says more than its number: its name, when it aired, what it is about.
                 if (shown != null && (shown.name != null || shown.overview != null)) {
                     item(key = "season-about/${shown.season.id.value}") {
-                        SeasonAbout(shown, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
+                        SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
                     }
                 }
                 items(episodes, key = { it.id.value }) { episode ->
                     EpisodeItem(
                         app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
-                        Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp),
+                        crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp),
                     )
                 }
             }
@@ -238,6 +241,13 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
         }
     }
 }
+
+/**
+ * A season giving way to another is the same page with other rows: they cross-fade where they are, and nothing slides, which
+ * would say a page had changed. Motion reduced leaves the fade only (the still fade), and nothing is moved.
+ */
+private fun LazyItemScope.crossfades(): Modifier =
+    Modifier.animateItem(fadeInSpec = Motion.stillFade.asItIs(), placementSpec = null, fadeOutSpec = Motion.stillFade.asItIs())
 
 private class Loaded(val details: DetailsModel?)
 
