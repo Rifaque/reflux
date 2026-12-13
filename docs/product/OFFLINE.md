@@ -110,7 +110,7 @@ Where a platform offers no `Platform.offline`, nothing about downloads is shown.
 
 ## Not there yet
 
-Later (V1.x):
+Planned for Beta 4 ([the records DOWN-01 to DOWN-12](../roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md#down-downloads)), not built, unless a line says otherwise:
 
 - Downloads do not continue with the application closed.
 - A server that only offers a transcoded stream for a file is not a download source.

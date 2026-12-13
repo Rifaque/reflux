@@ -9,6 +9,7 @@ Archived in Phase 4 (2026-11-21), in the documentation reorganisation of 2026-11
 | File | What it was | Replaced by |
 | --- | --- | --- |
 | [roadmaps/ROADMAP-M0-M13.md](roadmaps/ROADMAP-M0-M13.md) | The milestone roadmap (2026-10-17, rebaselined 2026-11-02 and 2026-11-11): M0 to M13, every item and limit, the V1 acceptance criteria, V1.x, "Earlier numbering" | [ROADMAP.md](../ROADMAP.md) (product roadmap) and [BETA.md](../release/BETA.md) (the beta) |
+| [roadmaps/ROADMAP-2026-12-12.md](roadmaps/ROADMAP-2026-12-12.md) | The product roadmap with RC 1 as the next release and V1.1 to V1.5 after 1.0 | [ROADMAP.md](../ROADMAP.md), 2026-12-13 |
 
 The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; the M0–M13 roadmap's "Earlier numbering" maps it.
 

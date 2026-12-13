@@ -7,9 +7,14 @@ docs/
   ROADMAP.md                    the master roadmap: status, the release sequence, summaries, links
   roadmap/
     README.md                   this index
+    v1-completion/              THE CURRENT PLAN: the Beta 4 Completion Programme
+      README.md                 the programme: stages, status, where to look
+      stage-1/                  research, scope, features, criteria, decisions, closure
+      stage-2/                  implementation: strategy, workstreams, dependencies, phases, exit
+      stage-3/                  qualification: tests, platforms, regression, gates, completion
     releases/
       rc-1/
-        README.md               RC 1: purpose, its nine parts, release-level work, acceptance, exit
+        README.md               RC 1 as it ran (Parts 1 to 8.10, unpublished; now Beta 4's baseline), and what comes after Beta 4
         PART-1.md               bug and finding consolidation
         PART-2.md               UX, Linux installer and quality of life
         RC1-PART-3-LINUX-QUALIFICATION.md, RC1-PART-3-RESULTS.md     physical Linux (closed)
@@ -21,14 +26,15 @@ docs/
         part-7/                 RC1 qualification and release preparation baseline (closed, release postponed):
           PART-7-CLOSEOUT.md    the closeout (start here)  README.md  PART-7.md  PHASE-0..4 results  PHASE-5-HANDOFF.md (superseded)
           RELEASE-TRIGGER-MAP.md  RISK-REGISTER.md
-        part-8/PART-8.md        Linux distribution compatibility and installer expansion (in progress)
+        part-8/PART-8.md        Linux distribution compatibility and installer expansion (complete)
         part-8/phase-0/         Phase 8.0: baseline, dependencies, research, proposed matrix, architecture, risks
         part-8/phase-1/ … phase-8/  Phases 8.1 to 8.8: architecture, Debian, RPM, Arch, Flatpak, portable, cross-cutting, automation
         part-8/phase-9/         Part 8's closeout and support matrix
-        part-9/PART-9.md        final release readiness, documentation consolidation and publication (planned)
+        part-9/PART-9.md        final release readiness, documentation consolidation and publication (never started; outline for the later candidates)
         B-061-UPSTREAM-REPORT-DRAFT.md
-      V1.0.md                   stable foundation, with the V1.0 criteria
-      V1.1.md  V1.2.md  V1.3.md  V1.4.md  V1.5.md  V2.0.md
+      V1.0.md                   the first stable release: scope and the V1.0 criteria
+      V1.1.md  V1.2.md  V1.3.md  V1.4.md  V1.5.md   absorbed into 1.0 (2026-12-13), kept as the record
+      V2.0.md                   long-term vision
     research/
       CANDIDATES.md             unassigned research candidates
       V1.1-LIBRARY-RESEARCH.md  the researched V1.1 library work
@@ -39,12 +45,13 @@ docs/
 | Kind | Where | Rule |
 | --- | --- | --- |
 | Product status and release sequence | [ROADMAP.md](../ROADMAP.md) | The only statement of status; everything else links to it |
+| Beta 4: scope, features, criteria, phases, gates | `v1-completion/` | The folder keeps its first name so that links hold |
 | A release's scope, boundaries, dependencies, acceptance, open decisions | `releases/` | One file (or folder) per release; detailed specifications stay in the product documents and are linked, not copied |
 | Research for a release or a candidate | `research/` | Research is not a decision; nothing in it is scheduled until the developer places it |
 | Decisions | [decisions/DECISIONS.md](../decisions/DECISIONS.md) | The decision log; roadmap decisions are recorded there, not in a separate folder |
 | Issues | [BETA-BUG-TRACKER.md](../BETA-BUG-TRACKER.md) | Every issue's state and evidence; release plans cite IDs and never restate states |
 | Past roadmaps and completed milestones | [history/](../history/README.md) (`roadmaps/`, `milestones/`, `phases/`, `beta-3/`) | Historical, unchanged; never current |
-| The public roadmap | `website/src/roadmap.js` | ROADMAP.md simplified, changed in the same commit (below) |
+| The public roadmap | `website/src/roadmap.js` | ROADMAP.md simplified, changed in the same commit (below). Out of step since 2026-12-13, until WEB-14 |
 
 ## Status vocabulary
 

@@ -26,9 +26,9 @@ The repository documentation is the product and architecture specification. Keep
 
 Where things are recorded:
 
-- `docs/ROADMAP.md`: where Reflux is (the one statement of product status), the release sequence from RC 1 to V2.0, and links to each release's plan.
+- `docs/ROADMAP.md`: where Reflux is (the one statement of product status), the release sequence (Beta 4, then release candidates, then 1.0), and links to each release's plan.
 - `docs/release/BETA.md`: the beta programme: builds, scope, gates, known issues, beta operations. `docs/release/BETA-NOTES.md`: what testers read.
-- `docs/roadmap/`: each release's plan (`releases/`: RC 1 in two parts, the V1.0 criteria, V1.1 to V2.0) and research (`research/`, including the unassigned candidates). Plans, not implementations; its README is the index.
+- `docs/roadmap/`: each release's plan (`v1-completion/`: **the active plan, the Beta 4 Completion Programme**; `releases/`: the V1.0 criteria, V2.0, and as records RC 1 and the absorbed V1.1 to V1.5) and research (`research/`, including the unassigned candidates). Plans, not implementations; its README is the index.
 - `docs/BETA-BUG-TRACKER.md`: every issue's status and evidence, including the index of the personal issues B2-001 to B2-019.
 - `docs/verification/VERIFICATION.md`: what was run to verify work, on what, with what result. Verification logs do not go in the roadmap.
 - `docs/release/RELEASE.md`: the release process, the platform matrix, and the release checklists.
@@ -298,7 +298,7 @@ V1 platform targets:
 
 Not V1: Vega OS (a future compatibility track) and iOS/iPadOS.
 
-The product moved from milestones to versions in Phase 4 (2026-11-21). The milestones M0 to M11 that built Reflux are complete and archived (`docs/history/roadmaps/ROADMAP-M0-M13.md`, whose "Earlier numbering" maps every older name); M12's qualification and beta continue as the beta programme in `docs/release/BETA.md`, and M13 (release candidate and 1.0) is V1.0 in `docs/ROADMAP.md`. After 1.0 the plan is by version: V1.1, V1.2, V1.3, V1.5, V2.0. Work on what BETA.md and ROADMAP.md say is next. The Reflux website is release infrastructure; it is live.
+The product moved from milestones to versions in Phase 4 (2026-11-21). The milestones M0 to M11 that built Reflux are complete and archived (`docs/history/roadmaps/ROADMAP-M0-M13.md`, whose "Earlier numbering" maps every older name); M12's qualification and beta continue as the beta programme in `docs/release/BETA.md`, and M13 (release candidate and 1.0) is V1.0 in `docs/ROADMAP.md`. Since 2026-12-13 the active programme is **Beta 4** (`0.9.0-beta.4`): everything once planned for V1.1 to V1.5 belongs to 1.0 and is built there. Release candidates (`1.0.0-rc.N`) are a separate programme after it. Work on what ROADMAP.md says is next, and on nothing from a stage that the developer has not opened: Stage 1 (planning) changes no production code, Stage 2 implements, Stage 3 qualifies. A feature's record and criteria are in `docs/roadmap/v1-completion/stage-1/`; a recommendation there is not a decision. Records of RC 1 keep their names, dates and results. The Reflux website is release infrastructure; it is live.
 
 ### Milestone execution rules (from the 2026-11-11 rebaseline)
 

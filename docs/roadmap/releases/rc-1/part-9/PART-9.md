@@ -1,5 +1,7 @@
 # RC 1, Part 9: Final Release Readiness, Documentation Consolidation & Publication
 
+> **Moved, 2026-12-13.** Part 9 does not follow Part 8 directly any more: [Beta 4](../../../v1-completion/README.md) comes first. This outline is kept for the later release-candidate programme ([After Beta 4](../README.md#after-beta-4)). Not started.
+
 **Status: Planned. Not started.** Added by the developer's decision of 2026-12-11 ([DECISIONS.md](../../../../decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added)). Part 9 starts only after [Part 8](../part-8/PART-8.md) is closed and the developer says so. It is the **authoritative release milestone**: this document is the release specification's outline, and Part 9 fills it in. Nothing here is done; nothing in it authorises a release.
 
 ## Why Part 9 does not reuse Part 7's assessment

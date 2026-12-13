@@ -66,7 +66,7 @@ Which document holds what, and which one wins when two seem to disagree. Each fa
 
 1. [README.md](README.md) (this file): what Reflux is, how to build it.
 2. [product/PRODUCT.md](docs/product/PRODUCT.md): the product promise, pillars and non-goals.
-3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, RC 1, and the plan from V1.0 to V2.0.
+3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, Beta 4, and the way to 1.0.
 4. [release/BETA.md](docs/release/BETA.md): the beta in progress, its gate, and its known issues.
 5. [engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md): the layers and their boundaries.
 
@@ -75,7 +75,7 @@ Which document holds what, and which one wins when two seem to disagree. Each fa
 | Area | Document | Authoritative for |
 | --- | --- | --- |
 | Status and issues | [docs/ROADMAP.md](docs/ROADMAP.md) | **The one statement of product status**, the release sequence, the public roadmap's source |
-| | [roadmap/](docs/roadmap/README.md) | Each release's plan: [RC 1](docs/roadmap/releases/rc-1/README.md) (Parts 1 to 4 closed: consolidation, UX and the Ubuntu `.deb`, physical Linux, Windows; [Part 5](docs/roadmap/releases/rc-1/part-5/README.md), the Linux risks, the website, release readiness and the release, planned), the [V1.0 criteria](docs/roadmap/releases/V1.0.md#criteria), V1.1 to V2.0; research and the unassigned candidates |
+| | [roadmap/](docs/roadmap/README.md) | The current plan, the [Beta 4 Completion Programme](docs/roadmap/v1-completion/README.md); the [V1.0 criteria](docs/roadmap/releases/V1.0.md#criteria); V2.0; as records, [RC 1](docs/roadmap/releases/rc-1/README.md) and the absorbed V1.1 to V1.5; research and the unassigned candidates |
 | | [docs/BETA-BUG-TRACKER.md](docs/BETA-BUG-TRACKER.md) | **Every issue's status** and evidence (B-001 onward, F-001 onward); the index of the personal issues B2-001 to B2-019 and the open decisions carried from Beta 3 |
 | Product | [product/PRODUCT.md](docs/product/PRODUCT.md) | Positioning, pillars, the default-experience requirement |
 | | [product/PLAYBACK.md](docs/product/PLAYBACK.md) | Capabilities, the planner, execution, diagnostics, Trickplay |

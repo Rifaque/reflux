@@ -1656,3 +1656,27 @@ Record: [QUALIFICATION.md](../roadmap/releases/rc-1/part-8/phase-10/QUALIFICATIO
 | A locked keyring is not taken for a lost sign-in | All five VMs | PASS; Fedora failed on `bbbba9e` and passes on `ead7b52` |
 | One-line form in an unencrypted keyring | CachyOS, Manjaro containers | PASS ×2 |
 | CachyOS and Manjaro desktops, KWallet, physical hardware | — | NOT DONE |
+
+## Beta 4, Stage 1: what the planning ran, and what earlier evidence is worth (2026-12-13)
+
+Beta 4 (`0.9.0-beta.4`) is planned, not built. **There is no result of a Beta 4 build in this log.** Only documentation changed in this stage, so the code is that of `97617b7`.
+
+| Check | Environment | Result |
+| --- | --- | --- |
+| `./gradlew :core:jvmTest :library:jvmTest --rerun` on `97617b7` | Windows 11, physical | PASS: `core` 401, 0 failed; `library` 301, 0 failed, 1 skipped |
+| CI and release rehearsal on `97617b7` (2026-12-12) | GitHub Actions | PASS: 48991396220; 48991396178 |
+| A key whose release is lost, in a temporary test of the unchanged seek classes; not kept | Windows 11, JVM, no window | The fault in the classes was shown: no jump, or a target of 310 s instead of 20 s (B-192) |
+| The change of windows with a game in front | — | NOT REPRODUCED |
+| Start, search, Home and layouts on the Nothing Phone (2a) and the Xiaomi Pad 7 | — | NOT DONE: no device was attached. B-175, B-177 and B-179 are the developer's reports with causes read in the code |
+| HDR on Windows | — | NOT DONE: no HDR display (B-191) |
+
+How the sections above count from here on:
+
+| Kind | What it is | Worth |
+| --- | --- | --- |
+| RC 1's verification, Parts 1 to 8.10 | Results of the commits they name, under the name they were made | History. Never quoted as a result of Beta 4 |
+| Beta 4's baseline | The same results and this section, as the state before the first change | The comparison for Stage 2 |
+| Still valid | The formats, dependencies and lifecycle of packages, the licence audit, results on hardware that cannot be repeated | While what they tested is unchanged: [the list](../roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-stays-valid-and-until-when) |
+| To be repeated on new code | Sources, sign-ins, library, migrations, watch state, profiles, playback, downloads, pages, input, packages, updates | [The list](../roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-is-repeated) |
+| Physical qualification still owed | Phone, tablet, Fire TV, Windows for Beta 4; a Google TV device and a PlayStation controller for 1.0 | [The matrix](../roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md) |
+| Qualification of `1.0.0-rc.1` | A later programme, on its own commits | Nothing here counts for it |

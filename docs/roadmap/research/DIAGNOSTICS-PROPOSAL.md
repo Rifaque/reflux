@@ -80,6 +80,6 @@ If the developer wants population-level signals (crash-free sessions, how often 
 
 ## 6. Open questions for the developer
 
-- Which release: V1.1 (alongside library work) or V1.2?
+- Which release: V1.1 (alongside library work) or V1.2? (Written before 2026-12-13. It is not in Beta 4's scope; releases after 1.0 are not planned yet.)
 - Whether a "send to the developer" outlet (an e-mail draft or a GitHub issue template that the person completes) is wanted beside saving and sharing.
 - Whether analytics are wanted at all.

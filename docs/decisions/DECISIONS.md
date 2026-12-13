@@ -1395,6 +1395,30 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-13 — Beta 4 is the next release; RC 1 becomes a later programme of its own
+
+**Decided by the developer.** It answers the two questions that the entry below had left open, and replaces "RC 1 is the next release" (2026-12-02 to 2026-12-11) for the future. The older entries stay as the record.
+
+- **Beta 4.** The completion programme is the **Reflux Beta 4 Completion Programme**. Its three stages (planning, implementation, qualification) belong to Beta 4. Reason: large features are being built, and a release candidate means that they are finished.
+- **Version.** The next builds are `0.9.0-beta.4`. `1.0.0-rc.N` stays the form of the candidates and `1.0.0` the first stable release; the versioning policy itself is unchanged. `1.0.0-rc.1` was declared in the source on 2026-12-11 and never tagged or published, so the number is still free. The source's version changes only when the developer orders it.
+- **Baseline.** RC 1's Parts 1 to 8.10 are Beta 4's baseline. They keep their original names, dates, commits and results: they ran as RC 1, and they are carried forward as Beta 4.
+- **Branches.** `rc-1` is kept unchanged as history. `beta-4`, made from the planning branch that descends from `rc-1`'s head, is the active branch. Stage 2 works on feature branches from it. Nothing is merged into `main` without the developer's word.
+- **Freeze.** RC 1's fix-only freeze (2026-12-04) does not govern `beta-4`.
+- **RC 1 later.** The future candidate has a programme, a freeze and gates of its own, after Beta 4 is complete. Part 9 is kept as its outline. January is a possible time, not a commitment.
+- **Requirements added:** Android's start and connection, one loading language, pinning a single library of a source, classification of irregular folders, real intelligence in Smart Downloads, Smart Offline and Smart Search, Home and discovery, Home kept in place, search on phones, phone layouts, details, episodes and seasons, navigation motion, the gradients, and sorting and filtering by form factor ([PRODUCT-SCOPE.md](../roadmap/v1-completion/stage-1/PRODUCT-SCOPE.md)). A separate Cast page is not wanted for now. Other applications are studied, not copied.
+
+## 2026-12-13 — 1.0 absorbs 1.1 to 1.5: the completion programme
+
+**Decided by the developer.** Everything planned for 1.1, 1.2, 1.3, 1.4 and 1.5 belongs to 1.0, together with new requirements. It is scope, not a statement that anything is built. It replaces "1.0 adds no features" and the placements of 2026-11-21 and 2026-12-04.
+
+- **Releases after 1.0** are planned separately, later. The 1.1 to 1.5 documents stay as the record of what was absorbed and why.
+- **Reversed for 1.0 by this:** guest mode and Plex Home managed users, removed on 2026-11-11 with "not to be reintroduced without a new decision"; no playback in the background on Android (2026-10-13); downloads only while the application runs (2026-10-14). This is the new decision. The old entries stay.
+- **"Pressed is a dim, not a shrink"** is replaced: pressed buttons scale to 0.97. The fault that led to the old rule, the list scrolling out from under the press, must not come back.
+- **Lasting Linux sign-ins** are never made by storing credentials in plaintext.
+- **The seventeen criteria** of 1.0 stay exactly as written.
+- **Not a target:** the Galaxy Watch.
+- **Detail:** approved, recommended and open decisions are kept apart in [the programme's DECISIONS.md](../roadmap/v1-completion/stage-1/DECISIONS.md).
+
 ## 2026-12-12 — Linux secure storage keeps connections as one line; a lost sign-in asks for a new one (RC 1 Part 8.10)
 
 **Context.** The bridge phase between Parts 8 and 9 ([Part 8.10](../roadmap/releases/rc-1/part-8/phase-10/README.md)), run under the developer's brief of 2026-12-12 for B-171 and B-172. Part 8 stays closed, and its verdict is unchanged. This entry **adds to** "2026-10-14 — Desktop source connections live in the system's credential store" and to A-09 (2026-12-04); both stand.

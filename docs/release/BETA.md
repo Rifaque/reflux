@@ -1,6 +1,6 @@
 # Reflux Beta Roadmap
 
-The beta programme from `0.9.0-beta.1` to the release candidate: what each beta contains, its gate, its known issues, and what 1.0 still needs from it. The product plan after 1.0 is [ROADMAP.md](../ROADMAP.md); each issue's full record (report, investigation, fix, tests, evidence) is the [tracker](../BETA-BUG-TRACKER.md); what testers read is [BETA-NOTES.md](BETA-NOTES.md). Statuses live only in the tracker; this file links to them.
+The beta programme from `0.9.0-beta.1` to the release candidate: what each beta contains, its gate, its known issues, and what 1.0 still needs from it. The product plan is [ROADMAP.md](../ROADMAP.md); each issue's full record (report, investigation, fix, tests, evidence) is the [tracker](../BETA-BUG-TRACKER.md); what testers read is [BETA-NOTES.md](BETA-NOTES.md). Statuses live only in the tracker; this file links to them.
 
 Written in Phase 4 (2026-11-21). It replaces [planning/BETA-2.md](../history/phases/BETA-2-PHASES.md) (archived unchanged, with the three phases' work orders, exit criteria and the Phase 3 closure record) as the current account of the beta.
 
@@ -11,7 +11,8 @@ Written in Phase 4 (2026-11-21). It replaces [planning/BETA-2.md](../history/pha
 | `0.9.0-beta.1` (`versionCode` 90031, tag `v0.9.0-beta.1`, 2026-11-16) | M8 to M11: profiles, the navigation's final structure, Player 2.0, the mini-player, distribution | **Superseded** by Beta 2 (2026-11-22) and Beta 3 (2026-12-02) on Play and Amazon; its GitHub **pre-release** (Windows zip, Linux tarball) remains |
 | `0.9.0-beta.2` (`versionCode` 90032, tag `v0.9.0-beta.2` on `ff98a0d`, 2026-11-22) | Beta 2's three phases (below) and the release fixes B-076, B-078, B-079 | **Released 2026-11-22**: GitHub **pre-release** (desktop); Amazon Live App Test 1 (**Test in-progress**); Google Play closed testing: **upload pending (the owner)**, corrected 2026-12-02: the console showed 90032 live on Closed testing - Alpha, last published 2026-11-22 (release/google-play.md). Superseded on both stores' tracks by Beta 3 (2026-12-02). See [Beta 2 testing](../history/release/BETA-2-RELEASE.md#beta-2-testing-from-2026-11-22) |
 | `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)); physical follow-up optional; open issues tracked |
-| `1.0.0-rc.N` | Part 1, consolidation of known issues; Part 2, the approved UX, installer and testing work (a native Linux package for Ubuntu among it); Parts 3 and 4, physical Linux and Windows qualification; a fix-only freeze until the candidate; store submissions | **In progress** on `rc-1` ([RC 1](../roadmap/releases/rc-1/README.md)): Parts 1 to 4 closed; Part 5 planned ([plan](../roadmap/releases/rc-1/part-5/README.md); Phase 0, documentation, current), its Phase 3 the release itself; no RC build made |
+| `0.9.0-beta.4` | Everything made since Beta 3 in RC 1's Parts 1 to 8.10, and the [Beta 4 Completion Programme](../roadmap/v1-completion/README.md) | **Planned**: Stage 1 (planning) complete, implementation not started; no build made |
+| `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after Beta 4, as [a programme of its own](../roadmap/releases/rc-1/README.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
 
 ## Known issues
 
@@ -28,8 +29,9 @@ What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.
 1. **Testers on real hardware** (a beta-testing target, not a V1.0 release gate: 15–20 testers, at least 3 on Google TV, 3 on Fire TV, 2 with controllers). The project holds no physical Google TV device and one Fire TV stick.
 2. **Play's production access:** 12 testers opted in for 14 continuous days on an approved closed-track build ([Beta operations](#beta-operations)).
 3. **An upgrade test** from one beta to the next keeping library, profiles, and downloads (criterion 11): first possible with Beta 2 over Beta 1.
-4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's, for 26.04 first; the tarball stays; no `.rpm`), Watch Next certification.
-5. **The release candidate:** after RC 1 Part 2, a fix-only freeze ([RC 1](../roadmap/releases/rc-1/README.md#scope-lifecycle-and-the-fix-only-freeze)), store reviews, a targeted re-qualification, the website's 1.0 state.
+4. **Platform decisions:** G-WIN (Windows signing; the installer exists since Beta 3), the Linux formats (the Ubuntu `.deb` is RC 1 Part 2's, for 26.04 first; the tarball stays; an RPM and an Arch package since Part 8), Watch Next certification.
+5. **Beta 4:** the larger scope, built and qualified ([its gates](../roadmap/v1-completion/stage-3/RELEASE-GATES.md)).
+6. **The release candidates:** a freeze, store reviews, a full regression, the website's 1.0 state ([after Beta 4](../roadmap/releases/rc-1/README.md#after-beta-4)).
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.
 
@@ -44,5 +46,5 @@ Carried from M12's preparation ([history/milestones/LAUNCH.md](../history/milest
 - **Triage:** *blocker* (data loss, a crash on launch, playback impossible on a supported target, a privacy breach) → fixed before the next build; *critical* (a main flow broken for a form factor, source, or input) → fixed in the cycle; *normal* → a known issue, fixed when it fits; *later* → ROADMAP.md. Each report gets a level, a device and build, and a link to its fix or known-issue entry.
 - **The Play clock:** starts when an owner-approved build is on the closed track and 12 testers are opted in (counted from the console, never from replies); recruit 15 or more so a drop-out does not reset it.
 - **Release notes per build:** the version's CHANGELOG.md section through `release.py notes` (both stores' "What's new" and the GitHub draft); BETA-NOTES.md adds highlights, known issues, and what to test.
-- **A new beta** is cut only when permitted fixes justify one (a blocker, a crash or data loss, security or privacy, a critical playback failure, a serious compatibility defect), never for a cosmetic issue.
+- **A new beta** is cut only when permitted fixes justify one (a blocker, a crash or data loss, security or privacy, a critical playback failure, a serious compatibility defect), never for a cosmetic issue. Beta 4 is the exception, by the developer's decision of 2026-12-13: it carries the larger scope of 1.0.
 

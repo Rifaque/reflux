@@ -4,7 +4,7 @@
 
 **Scope.** B-001 to B-042 and F-001 to F-005 (the owner's original findings), two registered sidebar proposals (F-P1, F-P2), every issue found since (B-043 onward), and an index of the personal issues B2-001 to B2-019, whose detail is [archived](history/beta-3/PERSONAL-BUG-REGISTER.md). Release gates, phase scope, phase order, and exit criteria are **not** here: they are in [BETA-2.md](history/phases/BETA-2-PHASES.md), which links back to this file. What each test run was, in full, is in [VERIFICATION.md](verification/VERIFICATION.md); decisions and their reasons are in [DECISIONS.md](decisions/DECISIONS.md).
 
-**Last updated:** 2026-12-12: RC 1 Part 8.10 ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
+**Last updated:** 2026-12-13: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID is B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
 
 ## Contents
 
@@ -22,6 +22,7 @@
 12. [Regression tracking](#regression-tracking)
 13. [Verification and evidence summary](#verification-and-evidence-summary)
 14. [Change history](#change-history)
+15. [Beta 4 planning findings](#beta-4-planning-findings-2026-12-13) (B-175 to B-192)
 
 ## Status definitions and how this tracker is kept
 
@@ -50,7 +51,7 @@
 
 ## Current status (2026-12-04, after RC 1 Part 1)
 
-RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-174** (B-171 to B-173 were found in RC 1 Part 8's desktop qualification, 2026-12-11; B-170 was found in RC 1 Part 8, 2026-12-11; B-169 was found in RC 1 Part 5, Phase 2, 2026-12-10; B-165 to B-168 in Phase 1, 2026-12-09 and 2026-12-10; B-162 to B-164 were found in RC 1 Part 4, 2026-12-09; B-157 to B-161 in RC 1 Part 3, 2026-12-08; B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, B-149 in Part 2's close-out B-150 to B-152 in its Windows completion pass, 2026-12-06, and B-153 to B-156 in its qualification, 2026-12-07, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
+RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to F-P4, the personal issues B2-001 to B2-019 and the open decisions below ([the reconciliation](#rc-1-part-1-reconciliation-2026-12-04)). The disposition when Beta 3 was qualified on 2026-12-02 is [the decision, section 5](history/beta-3/BETA-3-QUALIFICATION-DECISION.md#5-issue-disposition). The next free ID is **B-193** (B-175 to B-192 were entered on 2026-12-13 while Beta 4 was planned; B-174 was found in RC 1 Part 8.10, 2026-12-12; B-171 to B-173 were found in RC 1 Part 8's desktop qualification, 2026-12-11; B-170 was found in RC 1 Part 8, 2026-12-11; B-169 was found in RC 1 Part 5, Phase 2, 2026-12-10; B-165 to B-168 in Phase 1, 2026-12-09 and 2026-12-10; B-162 to B-164 were found in RC 1 Part 4, 2026-12-09; B-157 to B-161 in RC 1 Part 3, 2026-12-08; B-132 to B-135 were found in RC 1 Part 2, Phase One; B-136 to B-140 in Phase Two; B-141 to B-148 in the RC 1 completion work, B-149 in Part 2's close-out B-150 to B-152 in its Windows completion pass, 2026-12-06, and B-153 to B-156 in its qualification, 2026-12-07, whose classification of every issue is [BUG-AUDIT.md](roadmap/releases/rc-1/BUG-AUDIT.md)).
 
 | Disposition | IDs |
 | --- | --- |
@@ -76,7 +77,8 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Not Reproduced after a bounded investigation | [B-015](#b-015), [B-081](#b-081), [B-088](#b-088) (also B2-012), [B-096](#b-096), [B-101](#b-101), [B-107](#b-107), [B-130](#b-130) |
 | Accepted limitation (test environment, external service) | [B-121](#b-121), [B-122](#b-122) |
 | Deferred | [B-056](#b-056), [F-003](#f-003) |
-| Planned for later versions, or features | [B-027](#b-027), [B-038](#b-038), [B-040](#b-040) (V1.1); [F-004](#f-004) (in progress by design); [F-005](#f-005) (a research candidate) |
+| Planned for Beta 4 (since 2026-12-13; before that V1.1) | [B-027](#b-027), [B-038](#b-038), [B-040](#b-040); [B-175 to B-192](#beta-4-planning-findings-2026-12-13) |
+| Features outside the plan | [F-004](#f-004) (in progress by design); [F-005](#f-005) (a research candidate) |
 | Resolved operationally or closed | [B-098](#b-098), [B-123](#b-123), [B-124](#b-124) |
 | Carried into [RC 1 Part 5, Phase 1](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md) and dispositioned there (2026-12-10) | [B-160](#b-160) Verified (Linux VM); [B-159](#b-159) (High, mitigated) and [B-161](#b-161) (Medium) Open: not reproduced in the VMs, hardware-specific, the developer deciding the remaining risk |
 | Found in RC 1 Part 5, Phase 1 (2026-12-09 to 2026-12-10) | [B-165](#b-165) (sound in the CachyOS VM), [B-166](#b-166) Verified (Linux VM), [B-167](#b-167) Verified (Linux VM), [B-168](#b-168) Not Started (KDE maximise; predates RC 1) |
@@ -1217,7 +1219,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Feature / product requirement · **Priority:** V1.1 product requirement in the findings document; moved into Beta 2 by the owner's phase plan (confirmation requested, below) · **Platforms:** all, with platform-specific navigation
 - **Components (likely):** `sources:jellyfin` (user views, library IDs); `library` (library identity, aggregate queries); `ui` (`BrowseScreen`, `SourceLibraryScreen`, sidebar, mobile navigation)
-- **Phase:** **V1.1 candidate** (the owner's Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Not Started (researched: [V1.1-LIBRARY-RESEARCH.md](roadmap/research/V1.1-LIBRARY-RESEARCH.md)) · **Last updated:** 2026-11-20
+- **Phase:** **Beta 4** (the developer's decision, 2026-12-13; see [the planning findings](#beta-4-planning-findings-2026-12-13)). Before that a V1.1 candidate (the Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Not Started (researched: [V1.1-LIBRARY-RESEARCH.md](roadmap/research/V1.1-LIBRARY-RESEARCH.md)) · **Last updated:** 2026-11-20
 - **Related:** B-003 (a different problem), B-038 (filter by library), F-P1 (sidebar)
 
 **Original description.** Support viewing separate Jellyfin libraries individually as well as aggregated Movies and Shows. For example, users may have Marvel, DC, Anime, and other libraries but still want aggregate Movies and TV views. *Expected:* aggregate Movies view; aggregate Shows view; access to each original Jellyfin library separately; appropriate library navigation and separation; desktop/TV sidebar navigation; appropriate mobile navigation; preserve original source/library identity. This was originally identified as a V1.1 candidate. Later Beta 2 scope notes include it in Phase 3. Treat this discrepancy as an owner scope decision to reconcile, not an invitation to silently change scope.
@@ -1539,7 +1541,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Feature / product requirement · **Priority:** Medium · **Platforms:** all
 - **Components (likely):** `library` (queries, indexes); `ui` (`BrowseScreen`, settings persistence)
-- **Phase:** **V1.1 candidate** (the owner's Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Not Started (researched: [V1.1-LIBRARY-RESEARCH.md](roadmap/research/V1.1-LIBRARY-RESEARCH.md)) · **Last updated:** 2026-11-20
+- **Phase:** **Beta 4** (the developer's decision, 2026-12-13; see [the planning findings](#beta-4-planning-findings-2026-12-13)). Before that a V1.1 candidate (the Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Not Started (researched: [V1.1-LIBRARY-RESEARCH.md](roadmap/research/V1.1-LIBRARY-RESEARCH.md)) · **Last updated:** 2026-11-20
 - **Related:** B-027 (filter by library), B-037, B-041 (large libraries)
 
 **Original description.** Add meaningful sorting and filtering for Movies and Shows. *Expected sorting* includes appropriate supported fields such as title, year, date added, rating, runtime. *Expected filtering* includes supported fields such as genre, year, watched/unwatched, favourites, resolution, source, library. *Requirements:* only show options supported by available metadata; Movies and Shows should have consistent, sensible behaviour; filters must be clearable/resettable; persist state appropriately; avoid unnecessary full reloads and expensive work for every filter change; test with realistic library sizes.
@@ -1597,7 +1599,7 @@ Each entry: the header facts, the original report (the master tracker prompt's t
 
 - **Category:** Product improvement · **Priority:** Low to Medium · **Platforms:** all (Home)
 - **Components:** `library` (`Home.kt`, `Library.home()` rows, smart search); `ui` (`HomeScreen`)
-- **Phase:** **V1.1 candidate** (the owner's Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Not Started (researched: [V1.1-LIBRARY-RESEARCH.md](roadmap/research/V1.1-LIBRARY-RESEARCH.md)) · **Last updated:** 2026-11-20
+- **Phase:** **Beta 4** (the developer's decision, 2026-12-13; see [the planning findings](#beta-4-planning-findings-2026-12-13)). Before that a V1.1 candidate (the Phase 3 work order, 2026-11-20: researched in Phase 3, not implemented) · **Status:** Not Started (researched: [V1.1-LIBRARY-RESEARCH.md](roadmap/research/V1.1-LIBRARY-RESEARCH.md)) · **Last updated:** 2026-11-20
 - **Related:** B-014, B-027
 
 **Original description.** Improve the variety and usefulness of Home recommendations and discovery. *Potential sections* based on available metadata and watch state: because you liked…; similar content; genre-based recommendations; unwatched favourites; recently added; hidden gems; continue watching; next episode; director-based recommendations; franchise collections. *Expected:* meaningful, deterministic, and explainable selection logic where appropriate; avoid duplicate or redundant sections; avoid empty rows; avoid excessive Home scrolling; respect profile privacy and watch-state separation; do not present recommendations that lack sufficient data as if they were personalized.
@@ -4230,6 +4232,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-11 | **RC 1 Part 8** (Linux packages; [closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)). New: [B-170](#b-170), the Arch package declared no font; found by the container lifecycle test and fixed in the PKGBUILD. Next free ID B-171 | RC 1 Part 8 |
 | 2026-12-11 | **RC 1 Part 8, desktop qualification** (three disposable VMs: Ubuntu 26.04 `.deb`, Fedora 45 RPM, Arch package; [Phase 8.7, §3](roadmap/releases/rc-1/part-8/phase-7/PHASE-7-RESULTS.md#3-the-desktop-layer-in-disposable-vms)). New: [B-171](#b-171-linux-a-server-or-share-sign-in-kept-in-the-keyring-loses-its-token-when-reflux-restarts) (Open, proposed High: `secret-tool store` keeps one line, so a keyring sign-in loses its token at restart; Ubuntu and Arch VMs), [B-172](#b-172-linux-the-first-sign-in-fails-while-the-keyring-asks-for-a-new-keyrings-password) (Open, proposed Medium), [B-173](#b-173-linux-packagesmd-after-an-archive-reflux-the-menu-keeps-opening-the-archives-copy) (Fixed, documentation, verified in the Ubuntu VM). The next free ID is B-174. | RC 1 Part 8 |
 | 2026-12-12 | **RC 1 Part 8.10** ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)). B-171 (cause corrected) and B-172 fixed in `46b4367` and `ead7b52`, Verified (Linux VM). New: B-174 (Open, proposed Low). The next free ID is B-175. | RC 1 Part 8.10 |
+| 2026-12-13 | **Beta 4, Stage 1.** B-175 to B-192 entered with their kind (defect, observation, improvement, investigation, requirement). B-027, B-038 and B-040 moved from V1.1 to Beta 4. No code changed and no status of an older issue | The developer |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -4651,3 +4654,192 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Workaround:** start Reflux again after unlocking, or log in with a password.
 - **Fix:** not made. One direction: open such sources again in the background, with the time a store is given.
 - **Status:** Open · **Last updated:** 2026-12-12
+
+## Beta 4 planning findings (2026-12-13)
+
+Found or reported while Beta 4 was planned ([Stage 1](roadmap/v1-completion/stage-1/README.md)). Nothing here is fixed, and nothing was reproduced on a device in that stage. The kinds are kept apart on purpose: a wish for the interface is not a defect, and a cause read in the code is not a reproduction. Priorities are the ones of the named records. Findings that stayed observations are in the [register](roadmap/v1-completion/stage-1/ISSUE-AND-FINDING-REGISTER.md).
+
+| ID | Finding | Kind | Records |
+| --- | --- | --- | --- |
+| [B-175](#b-175-android-home-looks-disconnected-for-a-while-after-the-start) | Android: Home looks disconnected for a while after the start | Developer observation; a cause in the code, not reproduced | PERF-04 (measure first), PERF-05 |
+| [B-176](#b-176-two-loading-signs-at-the-same-time) | Two loading signs at the same time | Confirmed defect (by reading the code) | UX-23 |
+| [B-177](#b-177-home-shows-the-logo-and-loads-again-on-every-return) | Home shows the logo and loads again on every return | Developer observation; cause confirmed in the code | HOME-07 |
+| [B-178](#b-178-recently-added-is-in-alphabetical-order-for-a-jellyfin-library) | Recently Added is in alphabetical order for a Jellyfin library | Confirmed defect (by reading the code) | HOME-02, LIB-11 |
+| [B-179](#b-179-android-suggestions-in-search-take-about-a-minute) | Android: suggestions in Search take about a minute | Developer observation; a cause in the code, not reproduced | SEARCH-01 |
+| [B-180](#b-180-phone-the-search-heading-and-field-scroll-away) | Phone: the search heading and field scroll away | Interface improvement; confirmed by reading | SEARCH-03, SEARCH-06 |
+| [B-181](#b-181-phone-the-episode-list-is-crowded) | Phone: the episode list is crowded | Interface improvement; confirmed by arithmetic | DETAIL-04 |
+| [B-182](#b-182-cast-portraits-are-cut) | Cast portraits are cut | Confirmed defect (by reading the code) | DETAIL-03 |
+| [B-183](#b-183-changing-the-season-is-awkward) | Changing the season is awkward | Interface improvement | DETAIL-05 |
+| [B-184](#b-184-changes-between-pages-all-feel-like-the-same-fade) | Changes between pages all feel like the same fade | Interface improvement | UX-24 |
+| [B-185](#b-185-downloads-settings-and-profiles-have-a-pale-gradient-behind-them) | Downloads, Settings and Profiles have a pale gradient behind them | Interface improvement; a decision of the developer is open (D-51) | UX-28 |
+| [B-186](#b-186-smart-downloads-downloads-nothing-by-itself) | Smart Downloads downloads nothing by itself | Feature requirement | DOWN-01, DOWN-04, DOWN-08, DOWN-09, DOWN-10 |
+| [B-187](#b-187-smart-offline-gaps) | Smart Offline: gaps | Feature requirement; one technical investigation | DOWN-06, DOWN-11, DOWN-12 |
+| [B-188](#b-188-smart-search-gaps) | Smart Search: gaps | Feature requirement | SEARCH-02, SEARCH-04, SEARCH-05, LIB-05, LIB-11 |
+| [B-189](#b-189-a-refresh-that-reaches-no-source-says-nothing) | A refresh that reaches no source says nothing | Confirmed defect (by reading the code) | PERF-05, UX-23 |
+| [B-190](#b-190-no-copy-of-the-library-is-made-before-its-format-changes) | No copy of the library is made before its format changes | Technical investigation with a confirmed gap; high priority | UPD-09, QA-01 |
+| [B-191](#b-191-windows-whether-hdr-is-put-out-is-not-known) | Windows: whether HDR is put out is not known | Technical investigation; not verified | PLAY-03, PLAY-14 |
+| [B-192](#b-192-a-key-released-in-another-window-is-taken-for-held) | A key released in another window is taken for held | Technical investigation; the fault in the classes is shown, the report is not reproduced | WIN-01 |
+
+The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views), [B-038](#b-038-movies-and-shows-sortingfiltering) and [B-040](#b-040-home-recommendationsdiscovery-lack-variety) are Beta 4's as well (LIB-01 to LIB-07, SRC-01 to SRC-04, HOME-01 to HOME-05).
+
+### B-175: Android: Home looks disconnected for a while after the start
+
+- **Kind:** Developer observation; a cause in the code, not reproduced · **Platforms:** Android phone and tablet, worse on the tablet
+- **Reported or found:** 2026-12-13. After the start Home can stay disconnected or without its sources for a while, with a logo missing.
+- **Known:** The database and each server's sign-in are opened on the main thread before the first frame (`MainActivity.kt:171`, `AndroidEnvironment.kt`). Every new activity starts a whole pass, source after source, with 10 s to connect, 30 s to read and no limit for the whole (`AppState.kt:416`, `LibraryPipeline.kt:129`).
+- **Not known:** How long each step takes on either device; whether a first check fails because Wi-Fi is not ready (a hypothesis); why the tablet is worse. Nothing specific to it was found in the code.
+- **Where it goes:** PERF-04 (measure first), PERF-05 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-176: Two loading signs at the same time
+
+- **Kind:** Confirmed defect (by reading the code) · **Platforms:** All
+- **Reported or found:** 2026-12-13. One spinner on the page and another in the message at the top right.
+- **Known:** A pull draws its own sign (`PullToRefresh.kt:105`) and the activity message a second one (`RefluxApp.kt:1577`). "Scanning" is also said while Reflux only asks whether a source is there.
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** UX-23 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-177: Home shows the logo and loads again on every return
+
+- **Kind:** Developer observation; cause confirmed in the code · **Platforms:** All; seen on Android
+- **Reported or found:** 2026-12-13. Going back to Home loads it as if for the first time.
+- **Known:** Home is removed when it is left, and its model starts empty for each new composition (`AppState.kt:2145`, `HomeScreen.kt:114`). The sign appears when the read takes longer than 400 ms.
+- **Not known:** The time of the read on the two devices.
+- **Where it goes:** HOME-07 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-178: Recently Added is in alphabetical order for a Jellyfin library
+
+- **Kind:** Confirmed defect (by reading the code) · **Platforms:** All
+- **Reported or found:** 2026-12-13. New works of a Jellyfin server are listed by name, not by when they were added.
+- **Known:** All works of one scan get the same `added_at` (`PlanApplier.kt`), and equal times are ordered by title (`Library.sq`). The server's `DateCreated` is read but not used for this.
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** HOME-02, LIB-11 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [HOME-AND-SEARCH-RESEARCH.md](roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-179: Android: suggestions in Search take about a minute
+
+- **Kind:** Developer observation; a cause in the code, not reproduced · **Platforms:** Android phone; the code is shared
+- **Reported or found:** 2026-12-13. The suggestions on the idle search page appeared after about a minute.
+- **Known:** The idle page runs up to eight searches of the whole library and starts over at every change (`SearchModels.kt:63`, `SearchScreen.kt:129`). A read that has begun cannot be stopped.
+- **Not known:** The time, its share of a running scan, and whether it happens without one.
+- **Where it goes:** SEARCH-01 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [HOME-AND-SEARCH-RESEARCH.md](roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-180: Phone: the search heading and field scroll away
+
+- **Kind:** Interface improvement; confirmed by reading · **Platforms:** Phone, tablet, desktop
+- **Reported or found:** 2026-12-13. After scrolling the results the field is out of reach.
+- **Known:** The field is an item of the list (`SearchScreen.kt:157`).
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** SEARCH-03, SEARCH-06 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [HOME-AND-SEARCH-RESEARCH.md](roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-181: Phone: the episode list is crowded
+
+- **Kind:** Interface improvement; confirmed by arithmetic · **Platforms:** Phone
+- **Reported or found:** 2026-12-13. Thumbnail, title, description and download mark are too close together.
+- **Known:** A 176 dp thumbnail and a 56 dp mark leave about 60 dp for the text at 360 dp (`DetailsScreen.kt:574`, `:694`).
+- **Not known:** How it looks on the device with large text.
+- **Where it goes:** DETAIL-04 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-182: Cast portraits are cut
+
+- **Kind:** Confirmed defect (by reading the code) · **Platforms:** All
+- **Reported or found:** 2026-12-13. Portraits are cut badly by their round shape.
+- **Known:** An 84 dp circle is filled from the top of the picture (`DetailsScreen.kt:761`).
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** DETAIL-03 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-183: Changing the season is awkward
+
+- **Kind:** Interface improvement · **Platforms:** All
+- **Reported or found:** 2026-12-13. Moving between seasons takes too much effort, above all on the phone.
+- **Known:** A sideways row of tabs without counts, which does not bring the chosen one into view; the place in a season is not kept (`DetailsScreen.kt:186`).
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** DETAIL-05 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-184: Changes between pages all feel like the same fade
+
+- **Kind:** Interface improvement · **Platforms:** All
+- **Reported or found:** 2026-12-13. Home, Movies and Shows follow each other with one fade after another.
+- **Known:** Different movements exist (beside, deeper, back, the travelling poster) but are close to each other.
+- **Not known:** Frame times on the slowest devices.
+- **Where it goes:** UX-24 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-185: Downloads, Settings and Profiles have a pale gradient behind them
+
+- **Kind:** Interface improvement; a decision of the developer is open (D-51) · **Platforms:** All
+- **Reported or found:** 2026-12-13. The light has no clear purpose on these pages.
+- **Known:** The shared page draws `AmbientBackdrop`, which was made for empty pages (`SourcesScreen.kt:103`, `HomeScreen.kt:521`).
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** UX-28 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-186: Smart Downloads downloads nothing by itself
+
+- **Kind:** Feature requirement · **Platforms:** All
+- **Reported or found:** 2026-12-13. The feature should take care of the next episodes.
+- **Known:** It suggests when asked. There is no rule per show and none for mobile data, battery, a limit or finished copies. Choosing a version, fitting it into the storage and resuming exist and are tested.
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** DOWN-01, DOWN-04, DOWN-08, DOWN-09, DOWN-10 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-187: Smart Offline: gaps
+
+- **Kind:** Feature requirement; one technical investigation · **Platforms:** All
+- **Reported or found:** 2026-12-13. Offline use should explain itself.
+- **Known:** Copies play with the source away, share the progress and tell the server later. A start with no network at all has no test. A copy is not compared with its changed origin. Films and Shows cannot be limited to what is on the device.
+- **Not known:** What a start without a network does on each platform.
+- **Where it goes:** DOWN-06, DOWN-11, DOWN-12 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
+- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
+
+### B-188: Smart Search: gaps
+
+- **Kind:** Feature requirement · **Platforms:** All
+- **Reported or found:** 2026-12-13. Search should understand more and look further.
+- **Known:** Genres, years, quality, length and state are understood. A wrong letter, a surname alone and a title in another language are not. Works beyond the library are an open decision (D-52).
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** SEARCH-02, SEARCH-04, SEARCH-05, LIB-05, LIB-11 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-189: A refresh that reaches no source says nothing
+
+- **Kind:** Confirmed defect (by reading the code) · **Platforms:** All
+- **Reported or found:** 2026-12-13. Found while reading for B-175.
+- **Known:** `AppState.refresh` drops the pipeline's reports and speaks only after an exception (`AppState.kt:517`).
+- **Not known:** Nothing that would hold up the work.
+- **Where it goes:** PERF-05, UX-23 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
+- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+
+### B-190: No copy of the library is made before its format changes
+
+- **Kind:** Technical investigation with a confirmed gap; high priority · **Platforms:** All
+- **Reported or found:** 2026-12-13. Found in Stage 1.
+- **Known:** An older build refuses a newer library (`LibraryDowngradeTest`), and no code makes a copy before a migration. Beta 4 will bring at least one. No loss of data has been reported.
+- **Not known:** How an interrupted migration behaves on each platform.
+- **Where it goes:** UPD-09, QA-01 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [UPDATE-ARCHITECTURE-RESEARCH.md](roadmap/v1-completion/stage-1/UPDATE-ARCHITECTURE-RESEARCH.md).
+- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
+
+### B-191: Windows: whether HDR is put out is not known
+
+- **Kind:** Technical investigation; not verified · **Platforms:** Windows
+- **Reported or found:** 2026-12-13. Found in Stage 1.
+- **Known:** Reflux says that the desktop never puts out HDR (`ENGINE_OUTPUTS_HDR = false`). The bundled mpv may do so by itself.
+- **Not known:** What a display receives. It needs an HDR display; until then nobody may claim that it works.
+- **Where it goes:** PLAY-03, PLAY-14 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [PLATFORM-CAPABILITY-RESEARCH.md](roadmap/v1-completion/stage-1/PLATFORM-CAPABILITY-RESEARCH.md).
+- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
+
+### B-192: A key released in another window is taken for held
+
+- **Kind:** Technical investigation; the fault in the classes is shown, the report is not reproduced · **Platforms:** Windows, Linux
+- **Reported or found:** 2026-12-13. Once, with a game running and Reflux on a second screen, the arrow keys did not control playback.
+- **Known:** A temporary test of the unchanged classes on 2026-12-13 lost the key's release. Then the next press gave no jump, or one of minutes. It mends itself at the next release.
+- **Not known:** Whether the reported case was this one. The change of windows itself was not reproduced.
+- **Where it goes:** WIN-01 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [PERFORMANCE-AND-INPUT-RESEARCH.md](roadmap/v1-completion/stage-1/PERFORMANCE-AND-INPUT-RESEARCH.md).
+- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
