@@ -28,6 +28,7 @@ enum class Icon {
     HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, SERVER, NETWORK,
     VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
+    SORT, FILTER, PIN, PIN_FILLED, LIBRARY,
 }
 
 @Composable
@@ -67,6 +68,11 @@ private fun Path.heart() {
     cubicTo(18.3f, 4f, 20.5f, 6f, 20.5f, 8.8f)
     cubicTo(20.5f, 14.6f, 12f, 20f, 12f, 20f)
     close()
+}
+
+private fun Path.pin() {
+    moveTo(8.5f, 4f); lineTo(15.5f, 4f); lineTo(14.8f, 9.5f); lineTo(17.5f, 14.5f); lineTo(6.5f, 14.5f); lineTo(9.2f, 9.5f); close()
+    moveTo(12f, 14.5f); lineTo(12f, 20.5f)
 }
 
 private val digits = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -123,6 +129,23 @@ private fun DrawScope.draw(icon: Icon, color: Color) {
         Icon.CLOSE -> stroke(color) { moveTo(6.5f, 6.5f); lineTo(17.5f, 17.5f); moveTo(17.5f, 6.5f); lineTo(6.5f, 17.5f) }
         Icon.CHECK -> stroke(color) { moveTo(5f, 12.5f); lineTo(10f, 17.5f); lineTo(19f, 7f) }
         Icon.PLUS -> stroke(color) { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) }
+        Icon.SORT -> stroke(color) {
+            moveTo(7.5f, 5f); lineTo(7.5f, 18.5f); moveTo(4f, 15f); lineTo(7.5f, 18.5f); lineTo(11f, 15f)
+            moveTo(13.5f, 6.5f); lineTo(20.5f, 6.5f); moveTo(13.5f, 12f); lineTo(18.5f, 12f); moveTo(13.5f, 17.5f); lineTo(16.5f, 17.5f)
+        }
+        Icon.FILTER -> stroke(color) {
+            moveTo(4f, 7f); lineTo(20f, 7f); moveTo(7f, 12f); lineTo(17f, 12f); moveTo(10f, 17f); lineTo(14f, 17f)
+        }
+        Icon.PIN -> stroke(color) { pin() }
+        Icon.PIN_FILLED -> {
+            solid(color) { pin() }
+            stroke(color) { moveTo(12f, 14.5f); lineTo(12f, 20.5f) }
+        }
+        // Books on a shelf: what a server calls a library, apart from a folder and from the server itself (SRC-12).
+        Icon.LIBRARY -> stroke(color) {
+            moveTo(5f, 4.5f); lineTo(5f, 19.5f); moveTo(9.5f, 4.5f); lineTo(9.5f, 19.5f)
+            moveTo(13.5f, 5.2f); lineTo(18.8f, 19f)
+        }
         Icon.SEARCH -> {
             drawCircle(color, radius = 6f, center = Offset(11f, 11f), style = line)
             stroke(color) { moveTo(15.6f, 15.6f); lineTo(20f, 20f) }

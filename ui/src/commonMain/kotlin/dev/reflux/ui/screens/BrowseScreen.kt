@@ -56,7 +56,17 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.design.MaterialRole
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import dev.reflux.core.model.MediaKind
 import dev.reflux.library.LibraryScope
+import dev.reflux.ui.state.LibraryPage
+import dev.reflux.ui.state.destination
+import dev.reflux.ui.state.libraryPage
+import dev.reflux.ui.state.shownName
+import dev.reflux.ui.state.spokenName
 import dev.reflux.ui.LocalChromeInsets
 import dev.reflux.ui.ReportPageScroll
 import dev.reflux.ui.components.Button
@@ -96,10 +106,10 @@ internal fun PosterGrid(
     scope: LibraryScope = LibraryScope.Unified,
     /** Pulling down at the top checks the library for changes (B-048): Movies and Shows. */
     pullToRefresh: Boolean = false,
+    grid: androidx.compose.foundation.lazy.grid.LazyGridState = rememberLazyGridState(),
     header: @Composable () -> Unit,
 ) {
     val layout = LocalLayout.current
-    val grid = rememberLazyGridState()
     if (pullToRefresh) {
         dev.reflux.ui.components.PullToRefresh(
             app.pullRefreshing, { app.pullToRefresh() },
@@ -156,20 +166,90 @@ internal data class EqualColumns(private val minimum: Dp) : GridCells {
 internal fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) =
     item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 
-/** All movies, all shows, or the complete contents of a Home row ([query] is its smart search). */
+/** Every film or every show of the library, in the order and as narrow as the viewer left it (LIB-03 to LIB-07). */
 @Composable
-internal fun BrowseScreen(app: AppState, title: String, query: String?, shows: Boolean) {
-    val loaded by app.pageState("browse", title, query, shows) {
-        cards(
-            when {
-                query != null -> smartSearch(query).results
-                shows -> shows()
-                else -> movies()
-            },
-        )
+internal fun LibraryScreen(app: AppState, shows: Boolean) {
+    val page = app.libraryPage(if (shows) "shows" else "movies", LibraryScope.Unified, if (shows) MediaKind.SHOW else MediaKind.MOVIE)
+    LibraryGrid(app, page, LibraryScope.Unified, pullToRefresh = true) {
+        PinsRow(app)
+        Text(if (shows) "TV Shows" else "Movies", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
+        Text(page.count(), color = RefluxColors.contentTertiary)
     }
+}
+
+/**
+ * A page of works with its controls beneath its [heading]: Movies, Shows, and a source's, a library's or a folder's page alike.
+ * [below] is what a page has to say between its controls and its works.
+ */
+@Composable
+internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, pullToRefresh: Boolean = false, search: Boolean = false, below: @Composable () -> Unit = {}, heading: @Composable () -> Unit) {
+    val listing = page.listing ?: return
+    val model = page.model ?: return
+    val cards = remember(model, listing) { listing.works.mapNotNull { model.cards[it.item.id] } }
+    val nothing = cards.isEmpty() && model.works.isNotEmpty()
+    val grid = rememberLazyGridState()
+    // Another order or other filters is another list: it is seen from its top.
+    val view = page.view
+    var seen by remember(page) { mutableStateOf(view) }
+    LaunchedEffect(view) {
+        if (seen != view) {
+            seen = view
+            grid.scrollToItem(0)
+        }
+    }
+    PosterGrid(app, cards, startsOnFirst = cards.isNotEmpty(), scope = scope, pullToRefresh = pullToRefresh, grid = grid) {
+        Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
+            LibraryControls(app, page, search, if (nothing) Modifier.initialFocus() else Modifier)
+            below()
+            if (nothing) NothingMatches(page)
+        }
+    }
+}
+
+/**
+ * The pinned places on a phone, whose bar has no room for them (D-22): a row across the top of Movies, Shows and each pinned page.
+ * Everywhere else they are in the navigation itself.
+ */
+@Composable
+internal fun PinsRow(app: AppState) {
+    val layout = LocalLayout.current
+    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE || app.pins.isEmpty()) return
+    val here = app.navigator.current
+    androidx.compose.foundation.layout.Row(
+        // Upright, the profile button floats at the end of this line: the row ends before it.
+        Modifier.padding(bottom = 6.dp, end = if (layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) 56.dp else 0.dp)
+            .horizontalScroll(rememberScrollState()).selectableGroup().testTag("pins"),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        app.pins.forEach { place ->
+            PinTab(app.pins.shownName(place), place.spokenName(), iconOf(place.pin.scope, app.kindOf(place.pin.source)), place.destination == here) { app.go(place.destination) }
+        }
+    }
+}
+
+@Composable
+private fun PinTab(label: String, spoken: String, icon: Icon, selected: Boolean, onClick: () -> Unit) {
+    Pressable(onClick, Modifier.semantics { contentDescription = spoken; this.selected = selected }, CircleShape, lift = 0f, role = androidx.compose.ui.semantics.Role.Tab) { active ->
+        androidx.compose.foundation.layout.Row(
+            Modifier.background(States.layer((if (selected) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
+                .heightIn(min = maxOf(40f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val tint = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary
+            Icon(icon, size = 16.dp, tint = tint)
+            Text(label, Modifier.widthIn(max = 180.dp).clearAndSetSemantics { }, style = LocalTypography.current.captionStrong, color = tint, maxLines = 1)
+        }
+    }
+}
+
+/** The complete contents of a Home row, under its title ([query] is its smart search). */
+@Composable
+internal fun ListingScreen(app: AppState, title: String, query: String) {
+    val loaded by app.pageState("browse", title, query) { cards(smartSearch(query).results) }
     val cards = loaded ?: return
-    PosterGrid(app, cards, pullToRefresh = query == null) {
+    PosterGrid(app, cards) {
         Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
             Text(

@@ -40,6 +40,12 @@ sealed interface Destination {
     data object Profiles : Section
 
     /**
+     * A place the viewer pinned (SRC-01): a source, one of its libraries or one of its folders, as a destination of its own.
+     * Back from it leads Home, and it is not part of Sources.
+     */
+    data class Pinned(val scope: LibraryScope.OfSource) : Section
+
+    /**
      * A work's page. [scope] is where it was opened from: the unified library, or a source's own library, whose
      * page lists and plays only that source's copies (docs/product/NAVIGATION.md, section 4).
      */
@@ -52,10 +58,10 @@ sealed interface Destination {
     data class Listing(val title: String, val query: String) : Destination
 
     /**
-     * What one source holds, or one of its libraries ([section]), whether or not it takes part in the unified
-     * library: "show me what is on this source".
+     * What one source holds, or one of its libraries ([section]) or folders ([folder]), whether or not it takes part in the
+     * unified library: "show me what is on this source".
      */
-    data class SourceLibrary(val sourceId: SourceId, val section: String? = null) : Destination
+    data class SourceLibrary(val sourceId: SourceId, val section: String? = null, val folder: String? = null) : Destination
 
     /** Choosing what kind of media to add: a folder, a server, a network share. */
     data object AddSource : Destination

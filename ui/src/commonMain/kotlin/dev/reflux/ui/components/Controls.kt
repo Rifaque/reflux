@@ -76,6 +76,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -526,6 +527,35 @@ fun Chip(text: String, modifier: Modifier = Modifier, emphasized: Boolean = fals
     ) {
         if (icon != null) Icon(icon, size = 12.dp, tint = color)
         Text(text, style = LocalTypography.current.label, color = color, maxLines = 1)
+    }
+}
+
+/**
+ * A choice that is on or off, among others: a filter. On, it is filled and has a mark, so it never rests on light alone; the mark's
+ * room is kept only while it is on, as chips wrap. With [removes] it is one that is in force, and pressing it takes it away.
+ */
+@Composable
+fun ChoiceChip(label: String, on: Boolean, modifier: Modifier = Modifier, removes: Boolean = false, onClick: () -> Unit) {
+    val layout = LocalLayout.current
+    val shape = CircleShape
+    Pressable(
+        onClick,
+        modifier.semantics {
+            if (removes) contentDescription = "Remove the filter $label" else toggleableState = androidx.compose.ui.state.ToggleableState(on)
+        },
+        shape, lift = 0f, role = if (removes) Role.Button else Role.Checkbox,
+    ) { active ->
+        Row(
+            Modifier.background(States.layer((if (on) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
+                .border(1.dp, if (on) States.layer(0.5f) else RefluxColors.divider, shape)
+                .heightIn(min = if (layout.modality == InputModality.TOUCH) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (on && !removes) Icon(Icon.CHECK, size = 14.dp)
+            Text(label, if (removes) Modifier.clearAndSetSemantics { } else Modifier, style = LocalTypography.current.captionStrong, color = if (on || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
+            if (removes) Icon(Icon.CLOSE, size = 14.dp, tint = RefluxColors.contentSecondary)
+        }
     }
 }
 

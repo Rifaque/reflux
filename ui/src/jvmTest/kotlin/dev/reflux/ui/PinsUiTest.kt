@@ -1,0 +1,202 @@
+package dev.reflux.ui
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import dev.reflux.core.input.Key
+import dev.reflux.core.input.SemanticAction
+import dev.reflux.core.model.Availability
+import dev.reflux.core.model.SourceId
+import dev.reflux.library.LibraryScope
+import dev.reflux.library.Pin
+import dev.reflux.library.PinnedPlace
+import dev.reflux.library.SourceConnections
+import dev.reflux.library.createProfile
+import dev.reflux.library.pinList
+import dev.reflux.library.pinnedPlaces
+import dev.reflux.library.setPinList
+import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.shownName
+import dev.reflux.ui.state.spokenName
+import kotlinx.coroutines.runBlocking
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** SRC-01, SRC-12 and LIB-02: pinned places in the navigation, in every form it has. */
+@OptIn(ExperimentalTestApi::class)
+class PinsUiTest {
+    private val server = HomeServer("http://home.local")
+    private val films = LibraryScope.OfSource(server.descriptor.id, "lib-m")
+    private val kids = LibraryScope.OfSource(server.descriptor.id, "lib-k")
+
+    @BeforeTest
+    fun up() {
+        HomeNetwork.serverUp = true
+    }
+
+    private fun world() = populated().also { world ->
+        world.factories["home"] = { HomeNetwork.recreate(it.config) }
+        world.library.addSource(server, "address=http://home.local\nuser=alex\ntoken=t0k1")
+        world.registry.register(server)
+        runBlocking { world.library.scan(server) }
+    }
+
+    private fun platform(world: TestWorld, television: Boolean = false) =
+        FakePlatform(television = television, connections = SourceConnections(world.library, world.registry, listOf(HomeNetwork.server, HomeNetwork.share)))
+
+    private fun TestWorld.pin(vararg scopes: LibraryScope.OfSource) =
+        library.setPinList(scopes.fold(library.pinList()) { pins, at -> pins.with(Pin(at.sourceId, at.section, at.folder, "")) })
+
+    private fun TestWorld.six() {
+        val media = source.descriptor.id
+        pin(LibraryScope.OfSource(server.descriptor.id), films, kids, LibraryScope.OfSource(media, folder = "Breaking Bad"), LibraryScope.OfSource(media, folder = "Severance"), LibraryScope.OfSource(media, folder = "Dune (2021)"))
+    }
+
+    private fun DesktopComposeUiTest.has(description: String) = onAllNodes(hasContentDescription(description, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun DesktopComposeUiTest.focusSays(): String = runCatching {
+        onNode(isFocused()).fetchSemanticsNode().config.let { it.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + it.getOrNull(SemanticsProperties.Text).orEmpty().map { text -> text.text } }.joinToString(" ")
+    }.getOrDefault("nothing")
+
+    @Test
+    fun aLibraryIsPinnedFromItsSourcesListAndOpensInOneActionFromAnywhere() {
+        val world = world()
+        screen(world, platform(world)) { app ->
+            runOnIdle { app.go(Destination.Sources) }
+            await("the server") { has("Living Room") || saysAnywhere("Living Room") }
+            onAllNodes(hasText("Living Room", substring = true) or hasContentDescription("Living Room", substring = true))[0].performClick()
+            await("its libraries") { has("Pin Films to the sidebar") }
+            onNodeWithContentDescription("Pin Films to the sidebar").performClick()
+            await("the pin in the sidebar") { has("Films, library of Living Room") }
+            save("pins-sources")
+            runOnIdle { app.go(Destination.Search) }
+            onAllNodes(hasContentDescription("Films, library of Living Room"))[0].performClick()
+            await("its page") { app.navigator.current == Destination.Pinned(films) }
+            await("its films and no other library's") { saysAnywhere("Ronin") }
+            assertFalse(saysAnywhere("Paddington"))
+            save("pins-page")
+            assertTrue(onAllNodes(hasContentDescription("Films, library of Living Room") and isSelected()).fetchSemanticsNodes().isNotEmpty(), "the sidebar shows where the viewer is")
+            runOnIdle { app.dispatch(SemanticAction.BACK) }
+            await("Home") { app.navigator.current == Destination.Home }
+        }
+        // Reflux started again.
+        screen(world, platform(world)) { _ -> await("the pin again") { has("Films, library of Living Room") } }
+    }
+
+    @Test
+    fun pinsAreMovedAndUnpinnedInSources() {
+        val world = world().also { it.pin(films, kids) }
+        screen(world, platform(world)) { app ->
+            runOnIdle { app.go(Destination.Sources) }
+            await("the pins") { has("Move Kids up") }
+            onNodeWithContentDescription("Move Kids up").performClick()
+            await("Kids first") { app.pins.map { it.name } == listOf("Kids", "Films") }
+            onNodeWithContentDescription("Unpin Kids").performClick()
+            await("Films alone") { world.library.pinnedPlaces().map { it.name } == listOf("Films") && !has("Kids, library of Living Room") }
+        }
+    }
+
+    @Test
+    fun anotherProfileHasNoneOfThem() {
+        val world = world().also { it.pin(films) }
+        world.library.createProfile("Sam")
+        screen(world, platform(world)) { app ->
+            await("the pin") { has("Films, library of Living Room") }
+            runOnIdle { app.go(Destination.Profiles) }
+            await("the profiles") { app.profiles.size == 2 }
+            runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Sam" }) }
+            await("none of them") { app.activeProfile?.name == "Sam" && !has("Films, library of Living Room") }
+            assertEquals(emptyList(), app.pins)
+        }
+    }
+
+    @Test
+    fun aRemoteReachesEveryPinAndEverythingBelowThem() {
+        val world = world().also { it.six() }
+        television(world, platform(world, television = true)) { app ->
+            await("the pins") { app.pins.size == 6 }
+            await("focus on the page") { focusSays() != "nothing" }
+            repeat(4) { if (runCatching { onNode(isFocused() and isSelected()).fetchSemanticsNode() }.isFailure) remote(app, Key.ARROW_LEFT) }
+            save("pins-TV")
+            for (name in listOf("Living Room, pinned source", "Films, library", "Kids, library", "Breaking Bad, folder of Media", "Severance, folder of Media", "Dune (2021), folder of Media", "Sources", "Settings", "Profiles")) {
+                var presses = 0
+                while (name !in focusSays()) {
+                    check(presses++ < 12) { "never reached $name, at ${focusSays()}" }
+                    remote(app, Key.ARROW_DOWN)
+                }
+                val at = onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+                assertTrue(at.top >= 0f && at.bottom <= (TV_HEIGHT - 28) * TV_DENSITY && at.height >= 44 * TV_DENSITY, "$name is in sight: $at")
+            }
+            save("pins-TV-end")
+        }
+    }
+
+    @Test
+    fun aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop() {
+        val world = world().also { it.six() }
+        for ((width, height) in listOf(1440 to 600, 1164 to 600)) screen(world, platform(world), width = width, height = height) { app ->
+            await("the pins") { has("Dune (2021), folder of Media") }
+            save("pins-$width")
+            onNodeWithContentDescription("Dune (2021), folder of Media").performScrollTo().performClick()
+            await("its page") { app.navigator.current is Destination.Pinned }
+        }
+        for ((width, height) in listOf(412 to 915, 360 to 640, 915 to 412)) screen(world, platform(world), width = width, height = height) { app ->
+            await("the pins") { app.pins.size == 6 }
+            runOnIdle { app.go(Destination.Movies) }
+            await("the row") { has("Dune (2021), folder of Media") }
+            save("pins-$width")
+            onNodeWithContentDescription("Dune (2021), folder of Media").performScrollTo().performClick()
+            await("its page") { app.navigator.current is Destination.Pinned }
+            await("and the row on it") { has("Films, library of Living Room") }
+        }
+    }
+
+    @Test
+    fun aPinWhoseLibraryIsGoneSaysSoAndNeverShowsTheWholeSource() {
+        val world = world().also { it.pin(LibraryScope.OfSource(server.descriptor.id, "lib-gone")) }
+        screen(world, platform(world)) { app ->
+            await("the pin") { app.pins.singleOrNull()?.gone == true }
+            runOnIdle { app.go(Destination.Pinned(app.pins.single().pin.scope)) }
+            await("why") { onAllNodes(hasText("Nothing else is shown in its place", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            assertFalse(saysAnywhere("Ronin"))
+            save("pins-gone")
+            onNode(hasText("Unpin") or hasContentDescription("Unpin", substring = true)).performClick()
+            await("unpinned") { world.library.pinnedPlaces().isEmpty() }
+        }
+    }
+
+    @Test
+    fun aSourcesPageOfAShowNamesTheEpisodesThatAreElsewhere() {
+        val world = world()
+        screen(world, platform(world)) { app: AppState ->
+            val show = world.show("Breaking Bad").item.id
+            runOnIdle { app.navigator.open(Destination.Details(show, LibraryScope.OfSource(world.source.descriptor.id, folder = "Breaking Bad/Season 1"))) }
+            await("the note") { saysAnywhere("3 more episodes are elsewhere on this source.") }
+            save("show-elsewhere")
+            runOnIdle { app.navigator.open(Destination.Details(show)) }
+            await("no note") { !saysAnywhere("3 more episodes are elsewhere on this source.") }
+        }
+    }
+
+    @Test
+    fun twoPinsOfOneNameShowTheirSourcesAndSayTheirKind() {
+        fun place(source: String, section: String?, folder: String? = null) =
+            PinnedPlace(Pin(SourceId(source), section, folder, "Movies"), "Movies", source, gone = false, availability = Availability.AVAILABLE, signInRequired = false)
+        val places = listOf(place("Attic", "1"), place("Cellar", "1"), place("Share", null, "Movies"))
+        assertEquals(listOf("Movies · Attic", "Movies · Cellar", "Movies · Share"), places.map(places::shownName))
+        assertEquals(listOf("Movies, library of Attic", "Movies, library of Cellar", "Movies, folder of Share"), places.map { it.spokenName() })
+        assertEquals("Movies", places.take(1).let { it.shownName(it.single()) })
+    }
+}

@@ -161,6 +161,7 @@ internal fun ProfilesScreen(app: AppState) {
             }
             item(key = "sources") { UtilityLink(app, Destination.Sources, Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") }
             item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", "This device: online lookups, sounds, haptics, appearance, and About Reflux.") }
+            pinnedPlaces(app)
         }
         // The open profile's own settings: here, their one home, and nowhere else (RC 1 Part 2, A).
         profileSettings(app, settings)

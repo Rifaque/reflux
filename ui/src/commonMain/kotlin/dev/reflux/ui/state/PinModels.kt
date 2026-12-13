@@ -1,0 +1,30 @@
+package dev.reflux.ui.state
+
+import dev.reflux.library.LibraryScope
+import dev.reflux.library.PinnedPlace
+import dev.reflux.core.model.Availability
+
+/** Where a pin leads. */
+internal val PinnedPlace.destination: Destination.Pinned get() = Destination.Pinned(pin.scope)
+
+/** What kind of place it is, in the one word Reflux has for each (SRC-12). */
+internal val LibraryScope.OfSource.kindWord: String get() = if (section != null) "library" else if (folder != null) "folder" else "source"
+
+/**
+ * What a pin is called in the navigation: its name, with its source's beside it where another pin has the same name
+ * (AC-SRC-12-1).
+ */
+internal fun List<PinnedPlace>.shownName(place: PinnedPlace): String =
+    if (count { it.name.equals(place.name, ignoreCase = true) } > 1 && place.name != place.sourceName) "${place.name} · ${place.sourceName}" else place.name
+
+/** All of it, for a screen reader: the name, the kind, whose it is, and whether it is there. */
+internal fun PinnedPlace.spokenName(): String = listOfNotNull(
+    name,
+    if (name == sourceName && pin.scope.kindWord == "source") "pinned source" else "${pin.scope.kindWord} of $sourceName",
+    when {
+        gone -> "no longer there"
+        signInRequired -> "needs signing in again"
+        availability == Availability.UNAVAILABLE -> "not connected"
+        else -> null
+    },
+).joinToString(", ")

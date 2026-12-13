@@ -22,7 +22,8 @@ import dev.reflux.core.input.SemanticAction
 import dev.reflux.core.model.Episode
 import dev.reflux.library.LibraryScope
 import dev.reflux.library.setSourceIncluded
-import dev.reflux.ui.screens.sourceLibraryModel
+import dev.reflux.library.libraryWorks
+import dev.reflux.library.of
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.runBlocking
@@ -239,10 +240,10 @@ class NavigationTest {
             awaitText("Heat")
             assertTrue(has(hasText("not in Home, Movies, Shows, or Search", substring = true)), "the page says it is out of the library")
             // In the order the library's grids use, leading articles aside: The Matrix is under M.
-            val order = runBlocking { app.read { sourceLibraryModel(id, null) } }!!.cards.map { it.title }
+            val order = runBlocking { app.read { dev.reflux.library.LibraryView().of(libraryWorks(LibraryScope.OfSource(id))).works } }.map { it.item.title }
             assertTrue(order.indexOf("The Matrix") in 0 until order.indexOf("Parasite"), "$order")
             save("source-library-excluded")
-            onNode(hasContentDescription("Heat", substring = true)).performClick()
+            onNode(hasContentDescription("Heat, Film", substring = true)).performClick()
             await("Heat's page, from its source") { (app.navigator.current as? Destination.Details)?.scope == LibraryScope.OfSource(id) }
             awaitText("Play")
             onNode(hasText("Play") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performClick()

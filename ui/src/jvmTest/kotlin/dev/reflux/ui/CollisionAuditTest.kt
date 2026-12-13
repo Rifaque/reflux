@@ -72,9 +72,9 @@ abstract class FocusRingAudit {
         return Picture(captureToImage())
     }
 
-    /** Whether a node is in the page, which scrolls, rather than in the chrome that floats over it. */
+    /** Whether a node is in the page, which scrolls, rather than in the chrome that floats over it; the navigation scrolls too, and is chrome. */
     private fun SemanticsNode.inPage(): Boolean =
-        generateSequence(parent) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config || SemanticsProperties.HorizontalScrollAxisRange in it.config }
+        generateSequence(parent) { it.parent }.none { it.config.getOrNull(SemanticsProperties.TestTag) == NAVIGATION_RAIL } && generateSequence(parent) { it.parent }.any { SemanticsProperties.VerticalScrollAxisRange in it.config || SemanticsProperties.HorizontalScrollAxisRange in it.config }
 
     /**
      * Where a node is drawn, not clipped by what holds it ([SemanticsNode.boundsInRoot] is). Its position is where the lift

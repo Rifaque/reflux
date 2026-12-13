@@ -325,6 +325,8 @@ internal val STATE_MARK_INSET = 8.dp
 
 private fun describe(card: MediaCard): String = listOfNotNull(
     card.title,
+    // A series' line already says so.
+    card.kindLabel?.takeUnless { card.caption?.startsWith(it) == true },
     card.caption,
     Formatting.remaining(card.entry.watchState),
     card.entry.episodes?.takeIf { card.entry.started }?.let { "${it.watched} of ${it.total} episodes watched" },

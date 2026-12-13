@@ -324,16 +324,23 @@ class FocusReturn internal constructor(val modifier: Modifier, val leaving: () -
 /**
  * Keeps a newly focused item [start] and [end] away from the edges of the scrolling containers in
  * [content], so it never ends up under floating chrome or flush against the window.
+ *
+ * @param stillForPress a press, whose focus is not shown, moves nothing at all: for a list that gives focus to another of its items
+ *   as it is entered.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun FocusScrollInsets(start: Dp, end: Dp, content: @Composable () -> Unit) {
+fun FocusScrollInsets(start: Dp, end: Dp, stillForPress: Boolean = false, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     // Only focus that is shown is kept clear of the chrome. A pointer's press also focuses what it presses, and
     // moving that control out from under the pointer before the release would lose the click (B-146).
     val shown = LocalLayout.current.showsFocus
-    val spec = remember(density, start, end, shown) {
-        if (shown) with(density) { InsetBringIntoViewSpec(start.toPx(), end.toPx()) } else InsetBringIntoViewSpec(0f, 0f)
+    val spec = remember(density, start, end, shown, stillForPress) {
+        when {
+            shown -> with(density) { InsetBringIntoViewSpec(start.toPx(), end.toPx()) }
+            stillForPress -> StillBringIntoViewSpec
+            else -> InsetBringIntoViewSpec(0f, 0f)
+        }
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
 }

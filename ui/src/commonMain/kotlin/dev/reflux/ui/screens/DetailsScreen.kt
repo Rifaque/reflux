@@ -209,6 +209,14 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                         }
                     }
                 }
+                details.elsewhere?.let { note ->
+                    item(key = "elsewhere") {
+                        Text(
+                            note, Modifier.padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp),
+                            style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
+                        )
+                    }
+                }
                 // What the season is, where it says more than its number: its name, when it aired, what it is about.
                 if (shown != null && (shown.name != null || shown.overview != null)) {
                     item(key = "season-about/${shown.season.id.value}") {

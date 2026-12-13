@@ -163,7 +163,8 @@ class AccessibilityTest {
         on("In your library")
         remote(app, Key.ARROW_DOWN)
         on("Open")
-        remote(app, Key.ARROW_RIGHT, times = 2)
+        // Past Pin and Refresh.
+        remote(app, Key.ARROW_RIGHT, times = 3)
         on("Remove")
         remote(app, Key.DPAD_CENTER)
         on("Keep")

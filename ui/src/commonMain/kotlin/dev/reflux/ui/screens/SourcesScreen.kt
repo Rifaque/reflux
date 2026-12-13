@@ -82,7 +82,11 @@ import dev.reflux.ui.state.libraryState
 import dev.reflux.ui.state.pageState
 import dev.reflux.ui.state.sourcesModel
 import dev.reflux.ui.state.otherAccountOfThisProfile
+import dev.reflux.library.LibraryScope
+import dev.reflux.library.PinList
 import dev.reflux.library.endpoints
+import dev.reflux.ui.state.destination
+import dev.reflux.ui.state.spokenName
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
@@ -159,6 +163,7 @@ internal fun SourcesScreen(app: AppState) {
                 onToggle = { open = if (open == row.id.value) null else row.id.value },
             )
         }
+        pinnedPlaces(app)
         if (metadataUnreachable) {
             item(key = "metadata") {
                 Text(
@@ -176,7 +181,51 @@ internal fun SourcesScreen(app: AppState) {
 private fun iconOf(kind: ConnectionKind?): Icon = when (kind) {
     ConnectionKind.SERVER -> Icon.SERVER
     ConnectionKind.SHARE -> Icon.NETWORK
-    null -> Icon.FOLDER
+    null -> Icon.SOURCES
+}
+
+/** One icon for each kind of place (SRC-12): a server, a share or a folder on this device as a source; a library; a folder of a source. */
+internal fun iconOf(scope: LibraryScope.OfSource, kind: ConnectionKind?): Icon = when {
+    scope.section != null -> Icon.LIBRARY
+    scope.folder != null -> Icon.FOLDER
+    else -> iconOf(kind)
+}
+
+/**
+ * The open profile's pinned places (SRC-01), in their order: gone to, moved, and unpinned. In Sources everywhere, and on a phone in
+ * Profile as well, whose bar has no room for them (D-22).
+ */
+internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: AppState) {
+    val pins = app.pins
+    if (pins.isEmpty()) return
+    item(key = "pins") {
+        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Pinned", Modifier.heading(), style = LocalTypography.current.title)
+            Text("${pins.size} of ${PinList.LIMIT}. They are beside Movies and Shows for this profile.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+        }
+    }
+    pins.forEachIndexed { index, place ->
+        val scope = place.pin.scope
+        item(key = "pin/$scope") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Pressable({ app.go(place.destination) }, Modifier.weight(1f).semantics { contentDescription = place.spokenName() }, Shapes.medium, lift = 0f, actionLabel = "open") { active ->
+                    Row(
+                        Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp).clearAndSetSemantics { },
+                        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(iconOf(scope, app.kindOf(place.pin.source)), size = 18.dp, tint = RefluxColors.contentSecondary)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(place.name, style = LocalTypography.current.bodyStrong, maxLines = 1)
+                            Text(place.spokenName().removePrefix(place.name + ", ").replaceFirstChar { it.uppercase() }, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+                        }
+                    }
+                }
+                IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = 40.dp, iconSize = 16.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
+                IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = 40.dp, iconSize = 16.dp, enabled = index < pins.lastIndex, tint = RefluxColors.contentSecondary)
+                IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
+            }
+        }
+    }
 }
 
 /**
@@ -347,6 +396,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                         // With the switch on the card and no libraries, Open is the first control inside.
                         val firstInside = if (inline && row.libraries.isEmpty()) Modifier.focusRequester(firstAction) else Modifier
                         Button("Open", { back.leaving(); app.navigator.open(Destination.SourceLibrary(row.id)) }, back.modifier.focusRequester(open).then(firstInside), icon = Icon.CHEVRON_RIGHT)
+                        PinButton(app, LibraryScope.OfSource(row.id), row.name)
                         if (!inline) Button(refreshLabel, { app.checkSource(row.id) }, icon = Icon.REFRESH, enabled = !scanning)
                         row.kind?.let { kind ->
                             Button(if (kind == ConnectionKind.SERVER) "Sign in again" else "Change", { app.navigator.open(Destination.Connect(kind, row.id)) })
@@ -379,6 +429,12 @@ private fun LibraryRow(app: AppState, row: SourceRow, library: SourceLibrary, do
             dimmed = !row.included,
         ) { app.setLibraryIncluded(row.id, library.id, !library.included, library.name) }
         val back = rememberFocusReturn("sources/library/${row.id.value}/${library.id}")
+        val place = LibraryScope.OfSource(row.id, library.id)
+        val on = app.pinned(place)
+        IconButton(
+            if (on) Icon.PIN_FILLED else Icon.PIN, if (on) "Unpin ${library.name}" else if (LocalLayout.current.formFactor == FormFactor.PHONE) "Pin ${library.name}" else "Pin ${library.name} to the sidebar",
+            { app.setPinned(place, !on) }, tint = RefluxColors.contentSecondary, selected = on,
+        )
         IconButton(Icon.CHEVRON_RIGHT, "Open ${library.name}", { back.leaving(); app.navigator.open(Destination.SourceLibrary(row.id, library.id)) }, back.modifier, tint = RefluxColors.contentSecondary)
     }
 }

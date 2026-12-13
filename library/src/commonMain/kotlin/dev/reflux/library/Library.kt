@@ -647,6 +647,22 @@ class Library(
         return ShowOutline(entries(listOf(show), scope).single(), ordered, NextUp.of(ordered.flatMap { it.second }, watchStates()))
     }
 
+    /**
+     * How many episodes of a show the place [scope] does not have, and the names of the sources that have them (SRC-03); null where
+     * it has every one, and in the unified library, which leaves none out.
+     */
+    fun episodesElsewhere(showId: MediaId, scope: LibraryScope): EpisodesElsewhere? {
+        if (scope !is LibraryScope.OfSource) return null
+        val outside = queries.episodesOutside(showId.value, scope.sourceValue!!, scope.sectionValue, scope.folderValue).executeAsList()
+        if (outside.isEmpty()) return null
+        val holders = outside.mapNotNull { it.library_source_id }.toSet()
+        return EpisodesElsewhere(
+            outside.map { it.item_id }.distinct().size,
+            sources().filter { it.id != scope.sourceId && it.id.value in holders }.map { it.displayName },
+            here = scope.sourceId.value in holders,
+        )
+    }
+
     /** A show's seasons in [scope], specials last, each with its episodes in viewing order. */
     private fun orderedSeasons(showId: MediaId, scope: LibraryScope): List<Pair<Season, List<Episode>>> =
         queries.presentSeasonsOfShow(showId.value, scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList().map { it.toModel() as Season }

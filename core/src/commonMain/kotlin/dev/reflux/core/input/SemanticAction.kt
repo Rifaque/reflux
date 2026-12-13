@@ -55,6 +55,10 @@ enum class SemanticAction {
      */
     CONTEXT,
 
+    /** Opens the order, or the filters, of the library page on screen (UX-26). On any other page they do nothing. */
+    SORT_PAGE,
+    FILTER_PAGE,
+
     /** Hides the controller's button hints while browsing, or shows them again (B-055; the owner's choice: LT). */
     TOGGLE_HINTS,
 

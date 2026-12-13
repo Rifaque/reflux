@@ -81,7 +81,7 @@ internal class HomeServer(val address: String) : CatalogSource, SectionedSource 
     private fun film(title: String, year: Int, library: String) = CatalogEntry(
         ParsedMedia(ParsedKind.MOVIE, title, year),
         listOf(CatalogVersion("items/${title.lowercase()}", 3_000_000_000, 1, StreamInfo(Container.MATROSKA, VideoStream(VideoCodec.H264, 1920, 1080, 8), listOf(AudioStream(AudioCodec.AAC, 2, "eng")), durationMs = 120 * MINUTE))),
-        section = library,
+        sections = listOf(library),
     )
 
     override fun catalog(): Flow<CatalogEntry> = if (!HomeNetwork.serverUp) {

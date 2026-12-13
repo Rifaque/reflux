@@ -626,6 +626,16 @@ SELECT * FROM item
 WHERE kind = 'EPISODE' AND season_id = :seasonId AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0')))))
 ORDER BY episode_number, absolute_number, air_date;
 
+-- The episodes of a show that a page of one source, library or folder does not have, with the sources that do (SRC-03).
+episodesOutside:
+SELECT DISTINCT version.item_id, version.library_source_id
+FROM version JOIN item ON item.id = version.item_id
+WHERE item.show_id = :showId AND item.kind = 'EPISODE' AND version.visible = 1 AND NOT EXISTS (
+  SELECT 1 FROM version AS here WHERE here.item_id = item.id AND here.visible = 1 AND here.library_source_id = :source
+  AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = here.id AND version_section.section_id = :section))
+  AND (:folder IS NULL OR (here.path >= :folder || '/' AND here.path < :folder || '0'))
+);
+
 presentPlayables:
 SELECT * FROM item
 WHERE kind IN ('MOVIE', 'EPISODE') AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0')))));
@@ -1068,7 +1078,7 @@ WHERE EXISTS (SELECT 1 FROM version WHERE version.id = version_preference.versio
 
 -- What a page sorts and filters its works by, as each copy in the scope has it.
 copiesInScope:
-SELECT version.id, version.item_id, item.show_id, version.library_source_id, version.width, version.height, version.dynamic_range, version.stream_origin
+SELECT version.id, version.item_id, item.show_id, version.library_source_id, version.width, version.height, version.dynamic_range, version.stream_origin, version.confidence
 FROM version JOIN item ON item.id = version.item_id
 WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)) AND (:folder IS NULL OR (version.path >= :folder || '/' AND version.path < :folder || '0'))));
 

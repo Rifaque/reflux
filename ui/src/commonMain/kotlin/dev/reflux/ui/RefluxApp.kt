@@ -36,6 +36,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -127,7 +129,6 @@ import dev.reflux.ui.screens.SettingsScreen
 import dev.reflux.ui.screens.ProfilesScreen
 import dev.reflux.ui.screens.ProfileGateOverlay
 import dev.reflux.ui.screens.ProfileMark
-import dev.reflux.ui.screens.BrowseScreen
 import dev.reflux.ui.screens.DetailsScreen
 import dev.reflux.ui.screens.FolderPickerPanel
 import dev.reflux.ui.screens.HomeScreen
@@ -146,7 +147,15 @@ import dev.reflux.ui.screens.ConnectScreen
 import dev.reflux.ui.screens.SourcesScreen
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.library.LibraryScope
+import dev.reflux.ui.screens.LibraryScreen
+import dev.reflux.ui.screens.ListingScreen
+import dev.reflux.ui.screens.ViewPanelForm
+import dev.reflux.ui.screens.ViewPanelOverlay
 import dev.reflux.ui.state.PrimaryDestinations
+import dev.reflux.ui.state.destination
+import dev.reflux.ui.state.shownName
+import dev.reflux.ui.state.spokenName
 import dev.reflux.ui.theme.GlassScene
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -178,6 +187,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -462,7 +472,7 @@ fun RefluxApp(
                 waitedFor[0] = sought
                 val asked = app.input.modality
                 // Elsewhere by now: another page, something open over it, or another way of going about it.
-                fun over() = listOf(app.watching, app.keyboard, app.quickView, app.folderPicker, app.profileGate, app.offlineOpen)
+                fun over() = listOf(app.watching, app.keyboard, app.quickView, app.viewPanel, app.viewPanel?.step, app.folderPicker, app.profileGate, app.offlineOpen)
                 val overIt = over()
                 fun elsewhere(page: Destination) = app.navigator.current != page || app.input.modality != asked || over() != overIt
                 val into = { runCatching { pageAsItIs.requestFocus(FocusDirection.Enter) }.getOrDefault(false) }
@@ -568,11 +578,15 @@ fun RefluxApp(
         // Quick View opened by a pointer or a finger takes no focus, since neither shows it; what had it behind lets it go, and
         // gets it back, so a key is never for something the viewer cannot see (B-109).
         val showsFocus = LocalLayout.current.showsFocus
-        LaunchedEffect(app.quickView != null) {
-            if (app.quickView == null || showsFocus || !entry.hasFocus || entry.inPanel) return@LaunchedEffect
+        LaunchedEffect(app.quickView != null || app.viewPanel != null) {
+            if ((app.quickView == null && app.viewPanel == null) || showsFocus || !entry.hasFocus || entry.inPanel) return@LaunchedEffect
             if (entry.afterPanel == null && !entry.inChrome) entry.afterPanel = focused.requester
             focus.clearFocus()
         }
+        // The pinned places follow the library (a source renamed, away, or gone) and whoever is watching.
+        LaunchedEffect(app) { androidx.compose.runtime.snapshotFlow { app.revision to app.activeProfile?.id }.collect { runCatching { app.loadPins() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it else app.platform.report("Reading the pinned places failed", it) } } }
+        val sidebarLayout = LocalLayout.current
+        SideEffect { app.layoutHasSidebar = sidebarLayout.formFactor != FormFactor.PHONE }
         val screens = rememberSaveableStateHolder()
         val connection = remember { dev.reflux.ui.components.ArtworkConnection() }
         val pressed: (() -> Unit) -> Unit = remember(app) { { control -> app.pressed(control) } }
@@ -629,7 +643,7 @@ fun RefluxApp(
             }
         }
         // What is in front is all a screen reader finds: the player, or a panel that holds focus until it closes.
-        val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null
+        val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null || app.viewPanel != null
         // What plays in the mini-player is beside the page, not in front of it: the page stays the viewer's.
         val behind = app.watching != null || panelOpen || app.profileGate != null
         val page = remember { PageScroll() }
@@ -688,7 +702,7 @@ fun RefluxApp(
                             transitionSpec = {
                                 // What the arriving page is to the one it replaces is what its motion says (F-008). The page that
                                 // leaves is not clipped: one that opens on artwork reaches under the navigation.
-                                val between = relation(initialState, targetState)
+                                val between = relation(initialState, targetState, app.pins.map { it.destination })
                                 deeper[0] = between == dev.reflux.design.PageRelation.DEEPER
                                 pageTransition(between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() }) using SizeTransform(clip = false)
                             },
@@ -770,14 +784,14 @@ fun RefluxApp(
 internal data class PageAt(val destination: Destination, val depth: Int, val section: Destination = destination, val finished: Boolean = false)
 
 /** Where a page is in the navigation's order, and in which part of it; null for one that is in none. */
-private fun place(page: Destination): Pair<Int, Boolean>? =
-    PrimaryDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to true }
+private fun place(page: Destination, pins: List<Destination>): Pair<Int, Boolean>? =
+    (PrimaryDestinations + pins).indexOf(page).takeIf { it >= 0 }?.let { it to true }
         ?: dev.reflux.ui.state.UtilityDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to false }
 
-internal fun relation(from: PageAt, to: PageAt): dev.reflux.design.PageRelation {
+internal fun relation(from: PageAt, to: PageAt, pins: List<Destination> = emptyList()): dev.reflux.design.PageRelation {
     // Another section chosen from inside this one is along the navigation, from the section; its own page is the way back.
-    val a = place(from.destination) ?: place(from.section).takeIf { place(to.destination) != null && from.section != to.section }
-    val b = place(to.destination)
+    val a = place(from.destination, pins) ?: place(from.section, pins).takeIf { place(to.destination, pins) != null && from.section != to.section }
+    val b = place(to.destination, pins)
     return dev.reflux.design.PageRelation.of(
         from.depth, to.depth, a?.first, b?.first, sameArea = a?.second == b?.second, flow = to.finished && !from.finished,
     )
@@ -830,15 +844,16 @@ internal fun opensOnArtwork(destination: Destination): Boolean = destination == 
 private fun Screen(app: AppState, destination: Destination) {
     when (destination) {
         Destination.Home -> HomeScreen(app)
-        Destination.Movies -> BrowseScreen(app, "Movies", query = null, shows = false)
-        Destination.Shows -> BrowseScreen(app, "TV Shows", query = null, shows = true)
+        Destination.Movies -> LibraryScreen(app, shows = false)
+        Destination.Shows -> LibraryScreen(app, shows = true)
         Destination.Search -> SearchScreen(app)
-        is Destination.Listing -> BrowseScreen(app, destination.title, destination.query, shows = false)
+        is Destination.Listing -> ListingScreen(app, destination.title, destination.query)
         is Destination.Details -> DetailsScreen(app, destination.itemId, destination.scope)
         is Destination.Identify -> IdentifyScreen(app, destination.itemId)
         Destination.Downloads -> DownloadsScreen(app)
         Destination.Sources -> SourcesScreen(app)
-        is Destination.SourceLibrary -> SourceLibraryScreen(app, destination.sourceId, destination.section)
+        is Destination.SourceLibrary -> SourceLibraryScreen(app, LibraryScope.OfSource(destination.sourceId, destination.section, destination.folder), pinned = false)
+        is Destination.Pinned -> SourceLibraryScreen(app, destination.scope, pinned = true)
         Destination.AddSource -> AddSourceScreen(app)
         is Destination.Connect -> ConnectScreen(app, destination)
         Destination.Settings -> SettingsScreen(app)
@@ -857,6 +872,38 @@ private fun Modifier.panelMotion(scope: androidx.compose.animation.AnimatedVisib
         enter = androidx.compose.animation.scaleIn(Motion.sheetEnter.tween(), 0.96f),
         exit = androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 0.97f),
     )
+}
+
+/** Starts [up] higher than its place and is as much taller; what is above it stays where it is. */
+private fun Modifier.reachingUp(up: Dp): Modifier = layout { measurable, constraints ->
+    val by = up.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minHeight = constraints.minHeight + by, maxHeight = constraints.maxHeight + by))
+    layout(placeable.width, placeable.height - by) { placeable.place(0, -by) }
+}
+
+/** Tags the list of destinations down the side, for the tests that tell the navigation from the page under it. */
+internal const val NAVIGATION_RAIL = "navigation-rail"
+
+/** Room inside the scrolling list of destinations for a whole focus ring and its glow, at its first and its last. */
+private val RailRingRoom = FocusRingReach + 4.dp
+
+/**
+ * What has focus in the rail is brought into sight with its ring. A pointer's or a finger's press focuses too, and entering the rail
+ * puts that on the current destination first: scrolled to, the list would leave from under the press, and the press be lost.
+ */
+@Composable
+private fun RailScroll(content: @Composable () -> Unit) =
+    dev.reflux.ui.components.FocusScrollInsets(RailRingRoom, RailRingRoom, stillForPress = true, content = content)
+
+/** A sheet rises, a side panel comes in from the side, and a menu, which is used many times a day, only fades (NV-04). */
+private fun Modifier.fromItsEdge(scope: androidx.compose.animation.AnimatedVisibilityScope, form: ViewPanelForm): Modifier = with(scope) {
+    when {
+        MotionPolicy.reduced || form == ViewPanelForm.MENU -> this@fromItsEdge
+        form == ViewPanelForm.SHEET -> animateEnterExit(slideInVertically(Motion.sheetEnter.tween()) { it }, slideOutVertically(Motion.sheetExit.tween()) { it })
+        else -> animateEnterExit(
+            androidx.compose.animation.slideInHorizontally(Motion.sheetEnter.tween()) { it / 4 }, androidx.compose.animation.slideOutHorizontally(Motion.sheetExit.tween()) { it / 4 },
+        )
+    }
 }
 
 /** Everything that floats above the screens: navigation, the offline sheet, button prompts, and notices. */
@@ -914,6 +961,12 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             var shown by remember { mutableStateOf(app.quickView) }
             app.quickView?.let { shown = it }
             shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, Modifier.panelMotion(this)) }
+        }
+        // Sorting and filtering (UX-26): the page stays in sight and follows; the panel comes from its edge, or beneath its button.
+        AnimatedVisibility(app.viewPanel != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
+            var shown by remember { mutableStateOf(app.viewPanel) }
+            app.viewPanel?.let { shown = it }
+            shown?.let { panel -> ViewPanelOverlay(app, panel) { form -> Modifier.fromItsEdge(this, form) } }
         }
         // Choosing a folder takes the whole screen's attention: the page behind it steps back.
         AnimatedVisibility(app.folderPicker != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
@@ -1053,7 +1106,8 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
 }
 
 /** What a destination is called, and how it is drawn in the navigation. */
-private fun label(destination: Destination.Section): String = when (destination) {
+private fun label(app: AppState, destination: Destination.Section): String = when (destination) {
+    is Destination.Pinned -> app.pins.firstOrNull { it.destination == destination }?.let { app.pins.shownName(it) }.orEmpty()
     Destination.Home -> "Home"
     Destination.Movies -> "Movies"
     Destination.Shows -> "Shows"
@@ -1064,7 +1118,11 @@ private fun label(destination: Destination.Section): String = when (destination)
     Destination.Profiles -> "Profiles"
 }
 
-private fun icon(destination: Destination.Section): Icon = when (destination) {
+private fun icon(app: AppState, destination: Destination.Section): Icon = when (destination) {
+    // One that is not there now says so by its mark too; its page says why.
+    is Destination.Pinned ->
+        if (app.pins.firstOrNull { it.destination == destination }?.let { it.gone || it.signInRequired || it.availability == dev.reflux.core.model.Availability.UNAVAILABLE } == true) Icon.OFFLINE
+        else dev.reflux.ui.screens.iconOf(destination.scope, app.kindOf(destination.scope.sourceId))
     Destination.Home -> Icon.HOME
     Destination.Movies -> Icon.MOVIES
     Destination.Shows -> Icon.SHOWS
@@ -1142,7 +1200,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
                     val here = navigator.highlighted == destination
                     // A white icon in the lit pill. Shape and light, not color alone.
                     Box(Modifier.selectionPlace(track, destination)) {
-                        IconButton(icon(destination), label(destination), { app.go(destination) }, size = 44.dp, width = if (rings) 52.dp else 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false, compact = rings)
+                        IconButton(icon(app, destination), label(app, destination), { app.go(destination) }, size = 44.dp, width = if (rings) 52.dp else 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false, compact = rings)
                     }
                 }
             }
@@ -1231,10 +1289,8 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
                 .focusProperties { onEnter = { focus.focusCurrent() } }
                 .focusGroup()
                 .selectableGroup()
-                .padding(vertical = if (television) 28.dp else 12.dp, horizontal = if (television) 10.dp else 6.dp)
-                // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
-                .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact),
-            verticalArrangement = Arrangement.spacedBy(if (style == NavigationStyle.SIDEBAR) 4.dp else 6.dp),
+                .padding(top = if (television) 28.dp else 12.dp, bottom = (if (television) 28.dp else 12.dp) - RailRingRoom)
+                .padding(horizontal = if (television) 10.dp else 6.dp),
             horizontalAlignment = if ((style == NavigationStyle.SIDEBAR && !collapsed) || open) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             // Reflux says its own name where there is room to: the lockup on a desktop, the mark alone on a tablet, and
@@ -1278,8 +1334,22 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
             // A phone's rail, on its side, has the height for the library and one more: its utility area is the one
             // profile entry, as when it is held upright (docs/product/NAVIGATION.md, section 3).
             val shownDestinations = if (compact) PrimaryDestinations + Destination.Profiles else app.destinations
+            // With six pinned places a short window, or a television, has more destinations than height: the list scrolls under
+            // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
+            // The ring's room at its head is taken from the space under the name, so the destinations keep their places.
+            val gap = if (style == NavigationStyle.SIDEBAR) 4.dp else 6.dp
+            Box(Modifier.weight(1f).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap)) { RailScroll { Column(
+                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(rememberScrollState()).padding(vertical = RailRingRoom)
+                    // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
+                    .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact),
+                verticalArrangement = Arrangement.spacedBy(gap),
+                horizontalAlignment = if ((style == NavigationStyle.SIDEBAR && !collapsed) || open) Alignment.Start else Alignment.CenterHorizontally,
+            ) {
             for (destination in shownDestinations) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
+                if (destination == shownDestinations.firstOrNull { it is Destination.Pinned }) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).height(1.dp).background(RefluxColors.divider))
+                }
                 if (destination == shownDestinations.firstOrNull { it in app.utilityDestinations }) {
                     Spacer(Modifier.weight(1f))
                     if (!compact) Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 4.dp).height(1.dp).background(RefluxColors.divider))
@@ -1295,16 +1365,18 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
                 // Once there are several viewers, the profile entry is the viewer: their name, and their initial.
                 val viewer = app.activeProfile?.takeIf { destination == Destination.Profiles && app.profilesShown }
                 NavigationItem(
-                    icon(destination),
-                    viewer?.name ?: label(destination),
+                    icon(app, destination),
+                    viewer?.name ?: label(app, destination),
                     here,
                     shown,
                     busy,
                     if (here) Modifier.focusRequester(focus.current) else Modifier,
                     Modifier.selectionPlace(track, destination),
                     viewer,
+                    spoken = (destination as? Destination.Pinned)?.let { pin -> app.pins.firstOrNull { it.destination == pin }?.spokenName() },
                 ) { app.go(destination) }
             }
+            } } }
         }
     }
 }
@@ -1391,9 +1463,11 @@ private enum class NavigationLabel { NONE, HIDDEN, BENEATH, BESIDE }
 @Composable
 private fun NavigationItem(
     icon: Icon, label: String, selected: Boolean, shown: NavigationLabel, busy: Boolean, modifier: Modifier = Modifier, place: Modifier = Modifier, viewer: Profile? = null,
+    /** Its name for a screen reader, where that is more than [label]: what kind of place it is, and whose. */
+    spoken: String? = null,
     onClick: () -> Unit,
 ) {
-    val name = if (busy) "$label, downloading" else label
+    val name = spoken ?: if (busy) "$label, downloading" else label
     if (shown == NavigationLabel.NONE) {
         // An icon alone still names itself to assistive technology and, to a resting pointer, to the eye.
         Box(place) {
@@ -1413,7 +1487,7 @@ private fun NavigationItem(
             .semantics {
                 this.selected = selected
                 if (busy) stateDescription = "Downloading"
-                if (shown == NavigationLabel.HIDDEN) contentDescription = label
+                if (spoken != null) contentDescription = spoken else if (shown == NavigationLabel.HIDDEN) contentDescription = label
             }
             .then(if (shown == NavigationLabel.HIDDEN && !television) Modifier.followPointer(pointer) else Modifier),
         Shapes.medium,
@@ -1662,6 +1736,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     Destination.AddSource -> "Add media"
     is Destination.Connect -> "Connect"
     is Destination.SourceLibrary -> null
+    is Destination.Pinned -> null
     Destination.About -> "About Reflux"
     Destination.Notices -> "Third-party software"
     Destination.Credits -> "Credits and technology"

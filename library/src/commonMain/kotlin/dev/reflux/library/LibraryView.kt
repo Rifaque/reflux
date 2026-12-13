@@ -124,6 +124,8 @@ class LibraryWork(
     val hdr: Boolean,
     /** Whether a copy of it has yet to be looked into: what is said of its picture may not be all. */
     val unchecked: Boolean,
+    /** Whether Reflux is unsure of what a file of it is: it is listed as its file is called, and can be identified (LIB-12). */
+    val unsure: Boolean,
     val places: Set<LibraryPlace>,
 ) {
     internal val sortKey: String by lazy { TitleText.sortKey(entry.item.title) }
@@ -246,6 +248,7 @@ fun Library.libraryWorks(scope: LibraryScope = LibraryScope.Unified, kind: Media
             resolutions = heights.mapNotNullTo(LinkedHashSet()) { it?.let(Resolution::of) },
             hdr = own.any { copy -> copy.dynamic_range?.let { enumOrNull<DynamicRange>(it) }.let { it != null && it != DynamicRange.SDR } },
             unchecked = own.any { it.stream_origin == StreamInfoOrigin.FILENAME_HINTS.name },
+            unsure = own.any { it.confidence < WEAK_CONFIDENCE },
             places = own.flatMapTo(LinkedHashSet()) { copy ->
                 val source = SourceId(copy.library_source_id)
                 listOf(LibraryPlace(source)) + libraries[copy.id].orEmpty().map { LibraryPlace(source, it) }

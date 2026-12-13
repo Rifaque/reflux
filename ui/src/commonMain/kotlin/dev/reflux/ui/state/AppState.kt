@@ -18,6 +18,13 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import dev.reflux.library.activeProfile
+import dev.reflux.library.PinList
+import dev.reflux.library.pinList
+import dev.reflux.library.setPinList
+import dev.reflux.library.pinnedPlaces
+import dev.reflux.library.userSources
+import dev.reflux.library.placeName
+import dev.reflux.library.setLibraryView
 import kotlin.time.TimeSource
 import androidx.compose.runtime.setValue
 import dev.reflux.core.input.ControllerFamily
@@ -609,8 +616,78 @@ class AppState(
     /** Whether this platform keeps copies, and so has a Downloads destination. */
     val keepsCopies: Boolean get() = platform.offline != null
 
-    /** The global destinations this platform has, in the navigation's order: the primary ones, then the utility area. */
-    val destinations: List<Destination.Section> get() = Destinations.filter { it != Destination.Downloads || keepsCopies }
+    /** The global destinations this platform has, in the navigation's order: the primary ones, the pinned ones, then the utility area. */
+    val destinations: List<Destination.Section> get() =
+        PrimaryDestinations + pins.map { it.destination } + UtilityDestinations.filter { it != Destination.Downloads || keepsCopies }
+
+    /** The open profile's pinned places, in its order (SRC-01). Only its own, and none while it is not known who is watching. */
+    var pins: List<dev.reflux.library.PinnedPlace> by mutableStateOf(emptyList())
+        private set
+
+    internal suspend fun loadPins() {
+        val connections = platform.connections
+        val (viewer, places, kinds) = read { Triple(activeProfile(), pinnedPlaces(), userSources().associate { it.id to connections?.describe(it)?.kind }) }
+        if (activeProfile.let { it == null || it.id == viewer }) {
+            pins = places
+            sourceKinds = kinds
+        }
+    }
+
+    private var sourceKinds: Map<SourceId, dev.reflux.core.source.ConnectionKind?> by mutableStateOf(emptyMap())
+
+    /** Whether [id] is a server or a share; null for a folder, which is not connected by address. */
+    internal fun kindOf(id: SourceId): dev.reflux.core.source.ConnectionKind? = sourceKinds[id]
+
+    internal fun pinned(scope: dev.reflux.library.LibraryScope.OfSource): Boolean = pins.any { it.pin.scope == scope }
+
+    /** Puts [scope] in the navigation, after the others, or takes it out again. */
+    internal fun setPinned(scope: dev.reflux.library.LibraryScope.OfSource, pinned: Boolean): Job = attempt("That couldn't be changed. Try again.") {
+        val name = read { placeName(scope) }
+        when {
+            !pinned -> changePins { it.without(scope) }
+            pins.size >= PinList.LIMIT -> notify("${PinList.LIMIT} places can be pinned. Unpin one in Sources first.")
+            else -> {
+                changePins { it.with(dev.reflux.library.Pin(scope.sourceId, scope.section, scope.folder, name.orEmpty())) }
+                notify(if (layoutHasSidebar) "Pinned to the sidebar" else "Pinned")
+            }
+        }
+    }
+
+    internal fun movePin(scope: dev.reflux.library.LibraryScope.OfSource, by: Int): Job = attempt("That couldn't be changed. Try again.") { changePins { it.moved(scope, by) } }
+
+    private suspend fun changePins(change: (PinList) -> PinList) {
+        read { setPinList(change(pinList())) }
+        loadPins()
+    }
+
+    /** Whether pins are in a navigation down the side here, for what pinning is called; the composition says. */
+    internal var layoutHasSidebar: Boolean = true
+
+    /** How library pages are looked at now, before what is stored has been read again; of the open profile alone. */
+    internal val pageViews = androidx.compose.runtime.mutableStateMapOf<String, dev.reflux.library.LibraryView>()
+
+    /** Changes how [page] is looked at: on screen at once, and kept for the open profile. */
+    internal fun setPageView(page: String, view: dev.reflux.library.LibraryView) {
+        val viewer = activeProfile?.id
+        pageViews[page] = view
+        attempt("That couldn't be saved. Try again.") { read { if (viewer == null || activeProfile() == viewer) setLibraryView(page, view) } }
+    }
+
+    /** Opens the sort or filter of the library page on screen, for their keys; null where the page has none. */
+    internal var pageControls: ((ViewPanel.Kind) -> Boolean)? = null
+
+    /** What is open over a library page to sort or filter it (UX-26). */
+    internal var viewPanel: ViewPanel? by mutableStateOf(null)
+        private set
+
+    internal fun openViewPanel(page: LibraryPage, kind: ViewPanel.Kind, anchor: androidx.compose.ui.geometry.Rect?) {
+        if (watching != null || keyboard != null || covered) return
+        viewPanel = ViewPanel(page, kind, anchor)
+    }
+
+    internal fun closeViewPanel() {
+        viewPanel = null
+    }
 
     /** The utility area this platform has (docs/product/NAVIGATION.md, section 1), in its order. */
     val utilityDestinations: List<Destination.Section> get() = UtilityDestinations.filter { it in destinations }
@@ -1488,11 +1565,12 @@ class AppState(
         private set
 
     /** Whether something over the page is what the viewer is in: who is watching, Quick View, choosing a folder, the sheet. */
-    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null
+    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null || viewPanel != null
 
     /** Closes what is open over the page, for something that goes over it all: nothing is left in front of it, or holding focus. */
     private fun closePanels() {
         quickView = null
+        viewPanel = null
         offlineOpen = false
         folderPicker = null
     }
@@ -1514,7 +1592,7 @@ class AppState(
      * remote's Menu. Not while something else covers the page, and not from inside the player.
      */
     fun openQuickView(itemId: MediaId) {
-        if (watching != null || keyboard != null || profileGate != null || folderPicker != null || offlineOpen) return
+        if (watching != null || keyboard != null || covered) return
         quickView = itemId
     }
 
@@ -1563,7 +1641,7 @@ class AppState(
     private data class Surface(val depth: Int, val page: Destination, val collapsed: Boolean)
 
     private fun surface() = Surface(
-        navigator.path.size + listOf(quickView != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panelCloses.size,
+        navigator.path.size + (viewPanel?.let { if (it.step == null) 1 else 2 } ?: 0) + listOf(quickView != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panelCloses.size,
         navigator.current,
         navigationCollapsed,
     )
@@ -1611,6 +1689,16 @@ class AppState(
                 SemanticAction.BACK, SemanticAction.CONTEXT, SemanticAction.MENU, SemanticAction.COLLAPSE_NAVIGATION -> true.also { closeQuickView() }
                 SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT ->
                     movedInPanel(action)
+                SemanticAction.SELECT -> (activateFocused?.invoke() ?: false).also(::feelChoice)
+                else -> true
+            }
+        }
+        // Sorting and filtering, the same: Back goes out of a step, then closes it.
+        viewPanel?.let { panel ->
+            return when (action) {
+                SemanticAction.BACK -> true.also { if (!panel.back()) closeViewPanel() }
+                SemanticAction.CONTEXT, SemanticAction.MENU, SemanticAction.COLLAPSE_NAVIGATION, SemanticAction.SORT_PAGE, SemanticAction.FILTER_PAGE -> true.also { closeViewPanel() }
+                SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT -> movedInPanel(action)
                 SemanticAction.SELECT -> (activateFocused?.invoke() ?: false).also(::feelChoice)
                 else -> true
             }
@@ -1693,6 +1781,10 @@ class AppState(
                 go(section)
                 true
             }
+            SemanticAction.SORT_PAGE, SemanticAction.FILTER_PAGE -> {
+                if (covered) return false
+                pageControls?.invoke(if (action == SemanticAction.SORT_PAGE) ViewPanel.Kind.SORT else ViewPanel.Kind.FILTER) ?: false
+            }
             SemanticAction.NEXT_SECTION, SemanticAction.PREVIOUS_SECTION ->
                 folderPicker == null && !offlineOpen && step(if (action == SemanticAction.NEXT_SECTION) 1 else -1)
             SemanticAction.FULLSCREEN -> {
@@ -1716,7 +1808,7 @@ class AppState(
             if (keyboard != null) return BackRoute.APP
             profileGate?.let { return if (it.backLeaves()) BackRoute.SYSTEM else BackRoute.APP }
             // Quick View is in front: the system's Back (a gesture, a phone's button) closes it, as B does (F-P3).
-            if (quickView != null) return BackRoute.APP
+            if (quickView != null || viewPanel != null) return BackRoute.APP
             val session = playback
             if (session?.presentation == PlayerPresentation.SYSTEM) return BackRoute.SYSTEM
             watching?.let { full ->
@@ -1786,7 +1878,11 @@ class AppState(
     internal suspend fun loadProfiles() {
         val before = activeProfile?.id
         profiles = read { profiles() }
-        if (before != null && before != activeProfile?.id) keptPages.clear()
+        if (before != null && before != activeProfile?.id) {
+            keptPages.clear()
+            pageViews.clear()
+            pins = emptyList()
+        }
     }
 
     /** What the main pages showed last ([pageState]). */

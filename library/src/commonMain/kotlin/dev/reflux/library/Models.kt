@@ -104,6 +104,15 @@ data class ShowDetail(
     val nextUp: Episode?,
 )
 
+/** Episodes a source's own page does not list ([Library.episodesElsewhere]). */
+data class EpisodesElsewhere(
+    val count: Int,
+    /** The other sources that have some of them, by name. */
+    val sources: List<String>,
+    /** Whether the same source has some, in another library or folder of its own. */
+    val here: Boolean,
+)
+
 /** A show without its seasons' and episodes' entries ([Library.showOutline]): what a summary of it needs. */
 data class ShowOutline(
     val show: LibraryEntry,

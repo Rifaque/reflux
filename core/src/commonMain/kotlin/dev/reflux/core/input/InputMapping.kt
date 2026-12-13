@@ -87,13 +87,14 @@ object InputMapping {
         Key.ESCAPE, Key.BACKSPACE, Key.BACK -> SemanticAction.BACK
         Key.MENU -> SemanticAction.MENU
         Key.F -> SemanticAction.FULLSCREEN
-        // A keyboard without a Menu key still reaches the player's lists. Outside the player a letter means nothing.
-        Key.O -> if (context == InputContext.PLAYBACK) SemanticAction.MENU else null
+        // A keyboard without a Menu key still reaches the player's lists. While browsing it is the page's order (UX-26).
+        Key.O -> if (context == InputContext.PLAYBACK) SemanticAction.MENU else SemanticAction.SORT_PAGE
         // The player steps aside into its dock, and comes back from it; with nothing playing it means nothing.
         Key.I -> SemanticAction.MINI_PLAYER
         Key.M, Key.VOLUME_MUTE -> SemanticAction.MUTE
         Key.J -> if (context == InputContext.PLAYBACK) SemanticAction.SEEK_BACKWARD else null
-        Key.L -> if (context == InputContext.PLAYBACK) SemanticAction.SEEK_FORWARD else null
+        // While browsing, what the page is limited to: its filters.
+        Key.L -> if (context == InputContext.PLAYBACK) SemanticAction.SEEK_FORWARD else SemanticAction.FILTER_PAGE
         Key.PERIOD -> if (context == InputContext.PLAYBACK) SemanticAction.SPEED_UP else null
         Key.COMMA -> if (context == InputContext.PLAYBACK) SemanticAction.SPEED_DOWN else null
         Key.PAGE_UP -> if (context == InputContext.PLAYBACK) SemanticAction.PREVIOUS else SemanticAction.NAVIGATE_UP

@@ -56,7 +56,16 @@ data class MediaCard(
     val downloaded: Boolean = false,
     /** Some episodes of a show are kept on this device, not all of them. */
     val downloadedPartly: Boolean = false,
+    /** "Film" or "Series", on a page that has both (AC-SRC-04-1); null where the page says it for all of them. */
+    val kindLabel: String? = null,
 ) {
+    /** The card said on a page of films and shows together: a show's line says it is a series, and a screen reader is told either. */
+    internal fun sayingItsKind(): MediaCard = when (entry.item) {
+        is Show -> copy(kindLabel = "Series", caption = listOfNotNull("Series", caption).joinToString(" · "))
+        is dev.reflux.core.model.Movie -> copy(kindLabel = "Film")
+        else -> this
+    }
+
     val id: MediaId get() = entry.item.id
     val watched: Boolean get() = entry.watched
 
@@ -242,7 +251,17 @@ data class DetailsModel(
     val pinNote: String? = null,
     /** Its title in its own language, where that is not the title shown. */
     val originalTitle: String? = null,
+    /** On a source's own page: how many episodes of the show are not there, and where they are (SRC-03). */
+    val elsewhere: String? = null,
 )
+
+/** "3 more episodes are on NAS and Plex.", for a show on the page of a source that has only some of it. */
+private fun dev.reflux.library.EpisodesElsewhere.sentence(): String {
+    val places = sources + listOfNotNull("elsewhere on this source".takeIf { here })
+    val where = if (places.size > 1) places.dropLast(1).joinToString(", ") + " and " + places.last() else places.singleOrNull()
+    val on = if (sources.isEmpty()) "" else "on "
+    return (if (count == 1) "1 more episode is " else "$count more episodes are ") + (where?.let { on + it } ?: "elsewhere") + "."
+}
 
 /**
  * Everything a details page shows, or null when the work is not in the library: unknown, or remembered only
@@ -296,6 +315,7 @@ internal fun Library.detailsModel(
                 initialSeason = seasons.indexOfFirst { it.season.id == next?.seasonId }.coerceAtLeast(0),
                 weak = identificationStatus(itemId)?.weak == true,
                 originalTitle = Formatting.originalTitle(metadata?.originalTitle, card.title),
+                elsewhere = episodesElsewhere(itemId, scope)?.sentence(),
             )
         }
         is Movie -> {
