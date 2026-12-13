@@ -89,13 +89,17 @@ On Android the application is drawn under the status and navigation bars: the sh
 
 | Motion | Duration | For |
 | --- | --- | --- |
-| `focusChange` | 140 ms | Focus and hover, a page leaving, a control pressed |
+| `focusChange` | 140 ms | Focus and hover, a switch lighting |
+| `press` | 90 ms | A control held down |
+| `iconSwap`, `valueStep` | 160 ms | An icon becoming another; a value stepping up or down |
+| `disclose` | 220 ms | A part of a page opening under its heading |
+| `dissolve` | 180 ms | Search text that was cleared, leaving a field that is already empty |
 | `controlsShow`, `controlsHide` | 180, 240 ms | The player's controls, notices |
 | `navigation` | 320 ms | A page arriving (desktop, handhelds); how it moves is what it is to the one before it ([MOTION.md](MOTION.md), F-008) |
 | `pageLeave` | 120 ms | The page it replaces |
 | `fadeThrough` | 210 ms, after 60 | Between places that have nothing to do with each other |
 | `arrival`, `posterToDetails` | 420 ms | Home at the end of a way in; a poster going to its page |
-| `railExpand` | 220 ms (180 on a television) | A rail or sidebar widening and narrowing, and the page beside it |
+| `railExpand` | 220 ms (180 on a television) | A rail or sidebar widening and narrowing. The page beside the sidebar is laid out once and moved with it, not laid out at each frame ([MOTION.md](MOTION.md), "The language") |
 | `materialChange` | 200 ms | Material changing strength |
 | `artworkReveal` | 240 ms | Artwork arriving over its placeholder |
 | `sheetEnter`, `sheetExit` | 260, 200 ms | Sheets and panels |
@@ -105,9 +109,11 @@ On Android the application is drawn under the status and navigation bars: the sh
 
 The question of who is watching arrives as a page does, and leaves past the viewer as their Home is there behind it.
 
-`MotionProfile` applies it per form factor: a television's pages come in place in 240 ms, a hair nearer or further and without travelling, its sheets fade, and its rail widens fastest. Nothing moves on its own: no background motion, no per-card animation, no staggering. With the system's reduce-motion setting every one of these takes no time and the end state is drawn as it would have been, so a state is never left ambiguous.
+`MotionProfile` applies it per form factor: a page comes from 97 % of its size (`Motion.APPEAR`) and a television's, in place in 240 ms, from 98.8 % and without travelling, its sheets fade, and its rail widens fastest. Nothing moves on its own: no background motion, no per-card animation, no staggering. With the system's reduce-motion setting every one of these takes no time and the end state is drawn as it would have been, so a state is never left ambiguous.
 
-A pressed control dims briefly under the finger or the click. It never changes size: a control that shrank while pressed made the list that keeps focus in view scroll out from under the press (found by the UI tests).
+A pressed control dims briefly under the finger or the click. A button is also drawn at 0.97 of its size while it is held (D-40, `Motion.PRESS`; not on a television, not with motion reduced); cards and televisions only dim. Only the drawing shrinks: its bounds never change, because a control that shrank in layout while pressed made the list that keeps focus in view scroll out from under the press (found by the UI tests).
+
+Things that change in place (an icon, a value, a part of a page, a refused field, cleared search text) are listed with their values in [MOTION.md](MOTION.md), "Changes in place".
 
 ### Accessibility in the visual system
 
@@ -215,6 +221,10 @@ Not from forcing identical layouts onto every screen.
 - **Grids use columns of exactly equal width,** so posters in a row are the same height and their captions share a baseline.
 - **Artwork may tint the page, never the controls** (Media Atmosphere, off by default). With it on, Home's hero and a details page wash the page behind them with their artwork's atmosphere (a fifth of its strength over the base), down to the bottom of the artwork and fading out over the next 520 dp; the artwork's scrims end in the same tone, so the image dissolves into the page without a seam. The wash belongs to the artwork: it recedes as the artwork scrolls away, and rows, versions, and episodes further down sit on the plain base. Off, the scrims end in the plain page. Buttons, navigation, badges, and focus look the same on every page either way.
 - **Buttons:** `PRIMARY` (bright neutral) for the one main action of a screen, whether that is playing, connecting, or choosing a folder; `GLASS` (frosted) for secondary actions that sit on artwork; `QUIET` for the rest. A screen has at most one `PRIMARY`.
+- **One empty state.** A page or part of one with nothing to show is one component (`components/EmptyState.kt`): what there is none of, why and what would change it, and the next step where there is one. An error is told the same way: what happened, then what to do, never a code first. It is the same wherever it is; centred, with an optional mark, where it has the page to itself.
+- **A field says what is wrong, under itself.** `TextInput` (`components/TextInput.kt`) shows its message in words under the field and gives it to a screen reader with the field's name. A check runs as the field is left, once something was typed, never at the first letter; typing takes the message away. A refused entry shakes the field, at most three swings, and puts focus back in it.
+- **A person is a portrait of two to three.** `Portrait` (`screens/DetailsScreen.kt`) is 100 dp wide at 2:3, the shape most portraits have, so a face is whole; one of another shape fills it from the middle of its upper half. Without a picture, their initials on a plain tone.
+- **Settings is in groups and can be searched.** Library, Appearance, Sound and touch and Advanced (closed until opened), with a search over every setting (`screens/SettingsScreen.kt`). What it holds and where each setting lives is in [NAVIGATION.md](NAVIGATION.md); Back clears the search before it leaves.
 - **Glass is for what floats.** The navigation, the player's bar and lists, panels, sheets, and notices are functional material (above); content is not put in glass cards, and rows of text sit directly on the page.
 - **Edges are hairlines.** Posters, episode thumbnails, version rows, and badges are defined against the black by a hairline of white at 7–14%, never by a frame or a colored border.
 - **Active state:** pointer hover and keyboard or controller focus are one "active" state shown by a small lift; a focus ring is added only for input that needs one.
@@ -243,7 +253,7 @@ The Reflux mark is abstract on purpose: its meaning comes from motion. One small
 | **Reveal** | Content rises 16-18 px and fades in, once, as it comes into view; groups stagger their children by 70 ms | Website sections | 720 ms, ease-out |
 | **Depth** | A product surface comes into focus from a slight tilt, scale, and blur, then answers a fine pointer with at most 3 degrees | The website's hero render only | 1.1 s, then a 700 ms follow |
 | **Media** | Several things becoming one, continuously: three copies of a film converge into one, which becomes Reflux's page for it | The website's "Every copy of a film is one film" | 1.5 s gather, 0.8 s settle |
-| **Feedback** | Press scales to 0.98; hover lifts 2 px and brightens the edge | Buttons and cards | 100-160 ms |
+| **Feedback** | On the website, press scales to 0.98; hover lifts 2 px and brightens the edge | Buttons and cards | 100-160 ms |
 | **Navigation** | Pages cross over quickly; the header holds still | Website (View Transitions; browsers without them navigate at once). The app keeps its existing page motion (`Motion.navigation`, the television's restrained profile) | 140 ms out, 260 ms in |
 
 Rules:

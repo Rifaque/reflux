@@ -8,15 +8,29 @@ What one thing is to the one it replaces is what its motion says. Six relations 
 
 | Relation | When | Motion | Television |
 | --- | --- | --- | --- |
-| Deeper | A page opened from this one | It comes up from 96 % and fades in; the one before passes the viewer (to 102 %) and is gone in 120 ms | From 98.5 % |
+| Deeper | A page opened from this one | It comes up from 97 % and fades in; the one before passes the viewer (to 101.5 %) and is gone in 120 ms | From 98.8 % |
 | Back | Out of it | The same, undone | The same |
 | Onward, backward | Along the navigation's own list (Home, Movies, Shows, Search; Downloads, Sources, Settings, Profiles) | 28 dp the way that list runs (down beside a sidebar or rail, sideways over a phone's bar), with a fade | In place |
 | Across | Between the two lists, or between two pages of one depth | One is gone, then the other is there (fade through, 60 ms between) | The same |
-| Arrival | Home, or Sources, at the end of a way in (a server connected, a source added; turning back from it is Back) | It settles from 104 %, 420 ms | From 101.5 % |
+| Arrival | Home, or Sources, at the end of a way in (a server connected, a source added; turning back from it is Back) | It settles from 104 %, 420 ms | From 101.6 % |
 
 Families: **focus** 140 ms; **leaving** 120 ms; **rail** 180 to 220 ms; **panel** 260 in, 200 out; **page** 320 (television 240); **arrival and poster** 420, the longest there is. Curves: standard for what moves in place, emphasized for what arrives, exit for what goes.
 
-Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame (motion is drawn; the sidebar's is the exception: the page beside it is laid out at each frame); nothing slides across a television; with motion reduced there is none (2026-12-01: one of no length was still drawn once where it began, a page 28 dp from its place; the keyboard's panel and a key's press moved too).
+Rules: an input is answered at once and never waits for motion; a new one takes over from the one under way; layout and focus are where they will be from the first frame, and motion is drawn, not laid out. That holds for the sidebar too (UX-01): the page beside it is laid out once, at its new width, and carried along by the distance its edge still has to go (`LocalNavigationTravel`, `besideNavigation` in `RefluxApp.kt`); a page that opens on artwork leaves the artwork where it is and moves what stands on it; nothing slides across a television; with motion reduced there is none (2026-12-01: one of no length was still drawn once where it began, a page 28 dp from its place; the keyboard's panel and a key's press moved too).
+
+## Changes in place (UX-02 to UX-10)
+
+Things that change where they are, from `components/Changes.kt` and the values in `Motion.kt`. What a screen reader hears is the new state at once; only the drawing takes its time, and a change on the way to another is taken over from where it is.
+
+| What | Motion | Value |
+| --- | --- | --- |
+| A button held down | Dimmed and drawn at 0.97 of its size; layout and focus never see the size (D-40, `Motion.PRESS`). Not on a television and not with motion reduced; cards only dim | 90 ms |
+| An icon swapped for another (`IconSwap`) | The old one leaves as the new one arrives from 0.97, in one place. A heart that fills goes to 1.16 and settles on a spring | 160 ms |
+| A switch's thumb, a key arriving | A spring (`Motion.settle`) | |
+| A value stepping (`StepValue`) | Up comes from below, down from above, half its height, faded and from 0.97; steps that follow take over from one another | 160 ms |
+| A part of a page opening (`Disclosure`) | Its height is measured once and uncovered, so what is below moves with it; its chevron turns over. Closing around focus gives focus to the heading first | 220 ms |
+| A field's refused entry (`TextInput`) | The field shakes, at most three swings (8 dp; 4 dp on a television), and takes focus again. With motion reduced it does not move | 320 ms |
+| Search text that was cleared | The field is empty at once; a picture of the words rises 6 dp and fades while the placeholder comes in | 180 ms |
 
 ## What was learned, and from whom
 
@@ -50,9 +64,9 @@ No source gave durations to rely on; these are Reflux's own.
 | Sources | Add, Connect, a source's library | Deeper, back | Generic | Depth | Row left | `PageMotionTest` |
 | Connect, Add media | Home or Sources, when it was finished | Arrival | Generic | Arrival, 420 ms | Home's main action | `PageMotionTest` (relation) |
 | Profile question | Home | — | Fade | The question passes the viewer (200 ms) | Home's start | `ProfilesUiTest` |
-| Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion, frame by frame | Where it was | `PageMotionTest` |
+| Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion: the page is laid out once and moved, not laid out at each frame; frame by frame | Where it was | `PageMotionTest` |
 | Page | Sidebar, and back (focus) | — | Focus change | Unchanged | Exactly the item left | `HomeFocusTest`, `HomeEntryMatrixTest` |
-| Page | Quick View, folder picker | Panel | Fade | Comes up from 96 %, goes to 97 %; the page only dims | Back to the card | `PageMotionTest` |
+| Page | Quick View, folder picker | Panel | Fade | Comes up from 97 %, goes to 97 %; the page only dims | Back to the card | `PageMotionTest` |
 | Page | Offline sheet | Sheet | Slid in, faded out | Leaves the way it came | Back to its opener | `OfflineUiTest` |
 | Field | Reflux keyboard and PIN pad | Sheet | Slid in, faded out | Slides in and out; a chosen key comes up as it is lit | The field | `TypingWalkTest`, `PageMotionTest` |
 | Keyboard | Its other presentation or page | — | Keys travel (F-P4) | Unchanged | The key | `AdaptiveKeyboardTest` |
