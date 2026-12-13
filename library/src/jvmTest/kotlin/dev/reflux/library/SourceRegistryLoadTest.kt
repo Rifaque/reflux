@@ -95,3 +95,25 @@ class SourceRegistryLoadTest {
         assertFailsWith<CancellationException> { registry.load(library.sources()) }
     }
 }
+
+class SourceRegistryRetryTest {
+    private val library = Library(testDatabase()) { 1_790_000_000_000L }
+
+    @Test
+    fun tryAgainMakesASourceThatCouldNotBeMadeAtStartOnceItCanBe() = runTest {
+        val folder = StoredFolder("late")
+        library.addSource(folder, "late")
+        var broken = true
+        val registry = SourceRegistry(mapOf("shelf" to { record -> if (broken) throw IllegalStateException("not yet") else StoredFolder(record.config) }))
+        library.leaveAway(registry.load(library.sources()))
+        val pipeline = LibraryPipeline(library, registry)
+        pipeline.refresh(folder.descriptor.id)
+        assertNull(registry.resolve(folder.descriptor.id), "still cannot be made")
+        assertEquals(Availability.UNAVAILABLE, library.source(folder.descriptor.id)!!.availability)
+        broken = false
+        pipeline.refresh(folder.descriptor.id)
+        assertNotNull(registry.resolve(folder.descriptor.id))
+        assertEquals(Availability.AVAILABLE, library.source(folder.descriptor.id)!!.availability)
+        assertEquals(1, library.sourceContents(folder.descriptor.id).movies)
+    }
+}

@@ -170,7 +170,7 @@ class LibraryPipeline(
     }
 
     private suspend fun read(id: SourceId): ScanReport? {
-        val source = registry.resolve(id)?.takeIf { it is FileEnumeratingSource || it is CatalogSource } ?: return null
+        val source = (registry.resolve(id) ?: library.source(id)?.let(registry::retry))?.takeIf { it is FileEnumeratingSource || it is CatalogSource } ?: return null
         val sign = PipelineActivity.Scanning(source.descriptor.displayName, id, library.source(id)?.profileId)
         return try {
             library.scan(source) { working { it.copy(reading = it.reading + (id to sign)) } }.also { report ->

@@ -55,6 +55,18 @@ class SourceRegistry(private val factories: Map<String, (SourceRecord) -> MediaS
         factories[record.type]?.invoke(record)?.let(::register)
     }
 
+    /** Makes the adapter of [record] again, as Try again asks for one that could not be made at start (B-196); null if it still cannot be. */
+    fun retry(record: SourceRecord): MediaSource? {
+        val source = try {
+            factories[record.type]?.invoke(record)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        return source?.also(::register)
+    }
+
     fun register(source: MediaSource) {
         val previous = sources[source.descriptor.id]
         sources = sources + (source.descriptor.id to source)

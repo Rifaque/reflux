@@ -106,6 +106,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - A refresh shows one sign and ends with its result in words; what could not be reached is named, with Try again.
 - Before an update changes how your library is stored, Reflux keeps a copy of it and returns to that copy if the change fails.
 - On Android, Reflux opens its library without holding up the screen, and starts faster with a large library.
+- A saved folder or server that Reflux cannot open at start no longer keeps the whole library from opening: it is listed on the Sources page as not connected, with its movies and shows kept, and Try again or Remove.
 
 ### Platforms & Installation
 

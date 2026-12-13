@@ -363,6 +363,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                 }
                 val note = when {
                     row.signInRequired -> "${row.name} no longer accepts Reflux's sign-in. Everything from it stays in your library; sign in again to play from it and keep it up to date."
+                    row.notMade -> "Reflux couldn't open ${row.name}'s saved settings. Everything from it stays in your library. Try again, or remove it and add it again."
                     !row.connected && row.kind == null -> "Its drive or folder isn't there right now. Everything from it stays in your library, and it comes back by itself when the folder does."
                     !row.connected -> "Reflux can't reach it right now. Everything from it stays in your library, and Reflux reconnects by itself when it's back."
                     else -> null

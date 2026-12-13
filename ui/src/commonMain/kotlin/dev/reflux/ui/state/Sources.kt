@@ -54,6 +54,8 @@ data class SourceRow(
     val libraries: List<SourceLibrary> = emptyList(),
     /** On, with every library off: it contributes nothing, which is said. */
     val noLibraryIncluded: Boolean = false,
+    /** Its stored settings could not be opened at start, so Reflux has nothing to reach it with (B-196). */
+    val notMade: Boolean = false,
 ) {
     /** What it is to the unified library, in words, when that is anything but "in it". */
     val inclusionLabel: String?
@@ -117,6 +119,7 @@ internal fun Library.sourcesModel(
                 included = record.included,
                 libraries = inclusion?.libraries.orEmpty(),
                 noLibraryIncluded = inclusion?.noLibraryIncluded == true,
+                notMade = record.availability == Availability.UNAVAILABLE && !record.signInRequired && adapters(record.id) == null,
             )
         },
         canConnect = connections?.kinds?.isNotEmpty() == true,
