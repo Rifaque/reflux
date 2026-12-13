@@ -90,6 +90,8 @@ class HomeEntryMatrixTest {
         repeat(3) { if (inPage() || focused() == null) press(app, GamepadButton.DPAD_LEFT) }
         repeat(9) { if (name() != "Home") press(app, GamepadButton.DPAD_UP) }
         assertEquals("Home", name(), "the sidebar's Home, to begin with")
+        // With slow reads Home is read anew, as the first time; kept, it would not wait for them (HOME-07).
+        if (reads != null) runOnIdle { app.keptPages.clear() }
         reads?.delayMs?.set(delayMs)
         mainClock.autoAdvance = false
         runOnUiThread { app.onGamepadButton(GamepadButton.FACE_SOUTH, ControllerFamily.XBOX) }
@@ -233,6 +235,8 @@ class HomeEntryMatrixTest {
                 runOnIdle { app.go(Destination.Movies) }
                 await("movies") { app.navigator.current == Destination.Movies }
                 waitForIdle()
+                // Read anew, as the first time: a Home that was kept is there at once, with nothing to wait for (HOME-07).
+                runOnIdle { app.keptPages.clear() }
                 reads.delayMs.set(900)
                 mainClock.autoAdvance = false
                 runOnUiThread { app.go(Destination.Home) }
@@ -261,6 +265,7 @@ class HomeEntryMatrixTest {
             repeat(3) { if (inPage() || focused() == null) press(app, GamepadButton.DPAD_LEFT) }
             repeat(9) { if (name() != "Home") press(app, GamepadButton.DPAD_UP) }
             assertEquals("Home", name())
+            runOnIdle { app.keptPages.clear() } // read anew, as the first time (HOME-07)
             reads.delayMs.set(900)
             mainClock.autoAdvance = false
             runOnUiThread { app.onGamepadButton(GamepadButton.FACE_SOUTH, ControllerFamily.XBOX) }

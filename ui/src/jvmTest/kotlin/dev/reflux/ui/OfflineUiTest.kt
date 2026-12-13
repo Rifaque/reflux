@@ -175,6 +175,9 @@ class OfflineUiTest {
             // With the server away the film is still there, and still plays.
             offline.server.reachable = false
             runOnIdle { app.refresh() }
+            // Away is said after a second miss, a moment after the first (PERF-05).
+            await("the first miss") { app.checking.isEmpty() && app.library.sources().any { it.availability == Availability.UNKNOWN } }
+            runOnIdle { offline.world.clock += 3_000; app.refresh() }
             await("the server to be seen as away") { shows("Not connected") }
             onNodeWithText("Play").performClick()
             await("playback from the device") { app.playback != null && offline.platform.players.isNotEmpty() }

@@ -336,7 +336,11 @@ class SourceSilenceTest {
         runCurrent()
         wait(30_000)
         assertNotNull(playing.session.error)
-        assertEquals(Availability.UNAVAILABLE, playing.world.library.source(server.descriptor.id)?.availability, "the check says the server is away")
+        // The first miss is a check to be made again; the watcher's next one, with time gone by, says it is away (PERF-05).
+        assertEquals(Availability.UNKNOWN, playing.world.library.source(server.descriptor.id)?.availability, "one miss is not away")
+        playing.world.clock += 30_000
+        wait(30_000)
+        awaitReal("the second check to find the server away") { playing.world.library.source(server.descriptor.id)?.availability == Availability.UNAVAILABLE }
 
         playing.world.clock += 30_000
         server.answering = true

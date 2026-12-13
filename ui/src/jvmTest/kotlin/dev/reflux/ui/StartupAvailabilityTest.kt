@@ -87,6 +87,13 @@ class StartupAvailabilityTest {
     private fun DesktopComposeUiTest.saysNotConnected() =
         onAllNodesWithContentDescription("not connected", substring = true).fetchSemanticsNodes().isNotEmpty() || saysAnywhere("Not connected")
 
+    /** The first miss says nothing yet; time goes by, and Reflux asks again by itself (PERF-05). */
+    private fun DesktopComposeUiTest.missesTwice(world: TestWorld, server: StartServer) {
+        await("the first miss") { server.probes.get() > 0 && world.library.source(server.descriptor.id)?.availability == Availability.UNKNOWN }
+        assertTrue(!saysNotConnected(), "one miss is not away")
+        world.clock += 3_000
+    }
+
     private fun DesktopComposeUiTest.showsFilms() = onAllNodesWithContentDescription("Film", substring = true).fetchSemanticsNodes().isNotEmpty()
 
     @Test
@@ -118,6 +125,7 @@ class StartupAvailabilityTest {
             await("no word of it being away before it has answered or not") { server.probes.get() > 0 && !saysNotConnected() }
             // It is away after all, and then that is said.
             asked.complete(Unit)
+            missesTwice(world, server)
             await("Home to say it is away") { saysNotConnected() }
         }
     }
@@ -148,6 +156,7 @@ class StartupAvailabilityTest {
         server.probe = { if (network.isCompleted) Availability.AVAILABLE else Availability.UNAVAILABLE }
         screen(world) { app ->
             runOnIdle { app.start() }
+            missesTwice(world, server)
             await("Home to say it is away") { saysNotConnected() }
             network.complete(Unit)
             await("Home to say it is back, nothing pressed", { server.probes.get() }) { !saysNotConnected() }
