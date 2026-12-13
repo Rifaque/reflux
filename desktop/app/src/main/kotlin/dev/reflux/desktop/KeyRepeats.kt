@@ -37,6 +37,18 @@ internal class KeyRepeats(
         }
     }
 
+    /**
+     * Every held key counts as let go, at once: another window has the keyboard, and the releases go to it (B-192). Kept, a key
+     * would stay down here for good, and its next press would be taken for a repeat.
+     */
+    fun forget() {
+        pending.values.toList().forEach { it() }
+        pending.clear()
+        val held = down.toList()
+        down.clear()
+        held.forEach(onReleased)
+    }
+
     companion object {
         /** Long enough to span an X11 auto-repeat's release and press; short enough that a let-go key is acted on at once to the eye. */
         const val RELEASE_GRACE_MS = 40L

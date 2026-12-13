@@ -516,6 +516,49 @@ class PlayerM10Test {
         assertEquals(held - 10_000, playing.player.seeks.last(), "left goes ten seconds from where the viewer now is")
     }
 
+    /**
+     * B-192: the key's release went to another window, so the platform takes the next press for the key still held. The viewer
+     * pressed an arrow: it is ten seconds, whether the lost key had been tapped or held, and however long ago.
+     */
+    @Test
+    fun afterALostReleaseTheNextPressIsTenSeconds() = runTest {
+        for (heldLong in listOf(false, true)) {
+            val playing = playing()
+            playing.player.playTo(10 * MINUTE)
+            runCurrent()
+            val session = playing.session
+            session.seekKey(SemanticAction.SEEK_FORWARD, repeat = false, nowMs = 0)
+            if (heldLong) {
+                session.seekKey(SemanticAction.SEEK_FORWARD, repeat = true, nowMs = 1_000)
+                advanceTimeBy(500) // gone quiet: the hold's one seek is made
+                runCurrent()
+            }
+            playing.player.playTo(20 * MINUTE)
+            runCurrent()
+            val before = playing.player.seeks.size
+            session.seekKey(SemanticAction.SEEK_FORWARD, repeat = true, nowMs = 30_000)
+            assertEquals(listOf(20 * MINUTE + 10_000), playing.player.seeks.drop(before), "held long: $heldLong")
+            assertNull(session.seekPreview)
+            // And it is a hold like any other from there.
+            session.seekKey(SemanticAction.SEEK_FORWARD, repeat = true, nowMs = 31_000)
+            assertEquals(20 * MINUTE + 20_000, session.seekPreview)
+            session.seekKeyReleased()
+            session.close()
+        }
+    }
+
+    /** B-192: the other arrow's release was lost; its next press goes its own way, not the held one's. */
+    @Test
+    fun aRepeatOfTheOtherArrowIsAPressOfItsOwn() = runTest {
+        val playing = playing()
+        playing.player.playTo(10 * MINUTE)
+        runCurrent()
+        playing.session.seekKey(SemanticAction.SEEK_FORWARD, repeat = false, nowMs = 0)
+        val at = playing.player.seeks.last()
+        playing.session.seekKey(SemanticAction.SEEK_BACKWARD, repeat = true, nowMs = 300)
+        assertEquals(at - 10_000, playing.player.seeks.last())
+    }
+
     @Test
     fun withAListOpenTheArrowsAreTheListsAndRepeatsAreLeftAlone() = runTest {
         val playing = playing()

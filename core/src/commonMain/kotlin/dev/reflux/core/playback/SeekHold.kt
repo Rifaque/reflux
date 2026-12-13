@@ -25,6 +25,13 @@ class SeekHold {
     /** Whether a key is being held. */
     val active: Boolean get() = held
 
+    /**
+     * Whether a key the platform calls a repeat, in [direction] at [nowMs], is the one being held here. It is not when its
+     * release was lost (it went to another window, B-192): then nothing is held, or the other way is, or what is held has
+     * been quiet for longer than a keyboard waits before it repeats. Such a key is a press.
+     */
+    fun repeats(direction: Int, nowMs: Long): Boolean = held && direction == this.direction && nowMs - lastEvent <= LOST_MS
+
     /** Where the seek would land if the key were let go now; null while no key is held beyond its first press. */
     val target: Long? get() = goal.takeIf { held && moved }
 
@@ -80,6 +87,9 @@ class SeekHold {
         const val FIRST_TIER_MS = 1_000L
         const val SECOND_TIER_MS = 3_000L
         const val IDLE_MS = 400L
+
+        /** Longer than any first repeat delay (Windows' longest is a second), so a held key is never taken for a lost one. */
+        const val LOST_MS = 1_500L
         const val SLOW_RATE = 10.0
         const val MEDIUM_RATE = 30.0
         const val FAST_RATE = 60.0

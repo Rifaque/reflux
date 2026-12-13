@@ -648,12 +648,12 @@ class PlaybackSession internal constructor(
      * [seekPreview]), faster the longer it is held, and one seek is made when it is let go ([seekKeyReleased]) or has gone
      * quiet, so a held key is not a burst of seeks (docs/product/INPUT_MODEL.md).
      *
-     * @param repeat the platform says this is the held key repeating.
+     * @param repeat the platform says this is the held key repeating. Where nothing is held here, it is a press (B-192).
      */
     internal fun seekKey(action: SemanticAction, repeat: Boolean, nowMs: Long = UiClock.nowMs()) {
         val direction = if (action == SemanticAction.SEEK_FORWARD) 1 else -1
         touch()
-        if (repeat) {
+        if (repeat && seekHold.repeats(direction, nowMs)) {
             val target = seekHold.repeat(nowMs) ?: return
             seekPreview = target
             seekIdle?.cancel()

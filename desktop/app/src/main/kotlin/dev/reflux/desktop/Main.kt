@@ -271,7 +271,9 @@ internal fun runReflux(
                     },
                     onReleased = app::onKeyReleased,
                 )
+                val trace = KeyTrace.asked(environment.diagnostics::record)
                 val keys = KeyEventDispatcher { event ->
+                    trace?.key(event, watching = app.playback?.presentation == PlayerPresentation.FULL, ours = isReflux(event.component))
                     when (event.id) {
                         // The toolkit hands over the keys of every window of the process: what is typed in the folder chooser is the chooser's (B-112).
                         KeyEvent.KEY_PRESSED -> isReflux(event.component) && event.toRefluxKey()?.let { key -> app.onKey(key, repeat = repeats.pressed(key)) } == true
@@ -284,6 +286,12 @@ internal fun runReflux(
                 }
                 val focus = KeyboardFocusManager.getCurrentKeyboardFocusManager()
                 focus.addKeyEventDispatcher(keys)
+                // Another window has the keyboard: the releases of what is held go there, not here (B-192).
+                val away = java.beans.PropertyChangeListener { change ->
+                    trace?.window(isReflux(change.newValue as? java.awt.Window))
+                    if (!isReflux(change.newValue as? java.awt.Window)) repeats.forget()
+                }
+                focus.addPropertyChangeListener("activeWindow", away)
                 // The back button of a mouse is Back, like Escape.
                 val mouse = AWTEventListener { event ->
                     if (event is MouseEvent && event.isBackButtonPress() && isReflux(event.component)) app.dispatch(SemanticAction.BACK)
@@ -333,6 +341,7 @@ internal fun runReflux(
                     controllers?.close()
                     Toolkit.getDefaultToolkit().removeAWTEventListener(mouse)
                     focus.removeKeyEventDispatcher(keys)
+                    focus.removePropertyChangeListener("activeWindow", away)
                     platform.window = null
                 }
             }

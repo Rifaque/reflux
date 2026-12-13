@@ -121,6 +121,38 @@ class DesktopKeysTest {
         assertEquals(listOf(Key.ARROW_LEFT), let)
     }
 
+    /** B-192: the release went to the window that took the keyboard. */
+    @Test
+    fun withTheKeyboardInAnotherWindowWhatWasHeldIsLetGo() {
+        val clock = Clock()
+        val let = ArrayList<Key>()
+        val repeats = KeyRepeats(clock::schedule, let::add)
+        repeats.pressed(Key.ARROW_RIGHT)
+        repeats.pressed(Key.SPACE)
+        repeats.released(Key.SPACE) // within its grace
+        repeats.forget()
+        assertEquals(setOf(Key.ARROW_RIGHT, Key.SPACE), let.toSet())
+        assertEquals(2, let.size, "each once")
+        clock.advance(1_000)
+        assertEquals(2, let.size, "and not again when the grace would have ended")
+        assertFalse(repeats.pressed(Key.ARROW_RIGHT), "back in Reflux, a press is a press")
+    }
+
+    @Test
+    fun theKeyTraceIsOffUnlessAskedForAndNamesNoTypedKey() {
+        assertEquals(null, KeyTrace.asked({}, env = null))
+        val said = ArrayList<String>()
+        val trace = KeyTrace.asked(said::add, env = "1")!!
+        val from = java.awt.Canvas()
+        fun press(code: Int, char: Char) = KeyEvent(from, KeyEvent.KEY_PRESSED, 0, 0, code, char)
+        trace.key(press(KeyEvent.VK_A, 'a'), watching = true, ours = true)
+        trace.key(press(KeyEvent.VK_4, '4'), watching = true, ours = true)
+        trace.key(press(KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED), watching = false, ours = true)
+        assertEquals(emptyList(), said)
+        trace.key(press(KeyEvent.VK_RIGHT, KeyEvent.CHAR_UNDEFINED), watching = true, ours = false)
+        assertEquals(listOf("key ARROW_RIGHT down, not in Reflux's window"), said)
+    }
+
     @Test
     fun eachKeyIsHeldOnItsOwn() {
         val clock = Clock()
