@@ -302,6 +302,7 @@ private fun ResultRow(card: dev.reflux.ui.state.MediaCard, onClick: () -> Unit, 
                 Text(card.title, style = LocalTypography.current.bodyStrong, maxLines = 2)
                 card.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1) }
             }
+            if (card.entry.favorite) Icon(Icon.HEART_FILLED, size = 14.dp, tint = RefluxColors.contentSecondary)
             if (card.watched) Icon(Icon.WATCHED, size = 16.dp, tint = RefluxColors.contentSecondary)
         }
     }

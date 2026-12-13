@@ -1067,9 +1067,11 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                         if (action?.takesFocus == true && app.input.modality.let { it == InputModality.DIRECTIONAL || it == InputModality.KEYBOARD }) {
                             LaunchedEffect(action) { withFrameNanos { }; runCatching { undo.requestFocus() } }
                         }
-                        // It leaves by itself: focus that is still on it goes back to the page.
-                        val held = remember(action) { booleanArrayOf(false) }
-                        DisposableEffect(action) { onDispose { if (held[0]) app.focusPage?.invoke() } }
+                        // It leaves by itself: focus that was still on its button goes back to the page. The button goes as the
+                        // notice begins to, so focus lost by that is still counted as held.
+                        val held = remember { booleanArrayOf(false) }
+                        val leaving = app.notice != message
+                        LaunchedEffect(leaving) { if (leaving && held[0]) app.focusPage?.invoke() }
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(message, Modifier.weight(1f, fill = false), style = LocalTypography.current.bodyStrong, align = TextAlign.Center)
                             if (action != null) {
@@ -1077,7 +1079,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                                 if (directional && action.undoes && family != null && family != dev.reflux.core.input.ControllerFamily.TV_REMOTE) {
                                     dev.reflux.ui.components.KeyCap(GamepadButton.FACE_WEST, family, null)
                                 }
-                                Button(action.label, action.run, Modifier.focusRequester(undo).onFocusChanged { held[0] = it.isFocused }, style = ButtonStyle.QUIET)
+                                Button(action.label, action.run, Modifier.focusRequester(undo).onFocusChanged { if (it.isFocused) held[0] = true else if (app.notice == message) held[0] = false }, style = ButtonStyle.QUIET)
                             }
                         }
                     }

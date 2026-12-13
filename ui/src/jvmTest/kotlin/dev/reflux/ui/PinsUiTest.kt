@@ -33,6 +33,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
 
 /** SRC-01, SRC-12 and LIB-02: pinned places in the navigation, in every form it has. */
 @OptIn(ExperimentalTestApi::class)
@@ -105,6 +107,39 @@ class PinsUiTest {
             await("Kids first") { app.pins.map { it.name } == listOf("Kids", "Films") }
             onNodeWithContentDescription("Unpin Kids").performClick()
             await("Films alone") { world.library.pinnedPlaces().map { it.name } == listOf("Films") && !has("Kids, library of Living Room") }
+        }
+    }
+
+    /** UX-06: the row that was focused goes with its pin, so focus is on Undo; and Undo puts the pin back in its place. */
+    @Test
+    fun anUnpinCanBeUndoneWithARemoteAndAKeyboard() {
+        for (television in listOf(true, false)) {
+            val world = world().also { it.pin(films, kids) }
+            val walk: DesktopComposeUiTest.(AppState) -> Unit = { app ->
+                runOnIdle { app.go(Destination.Sources) }
+                await("the pins") { has("Unpin Films") }
+                if (!television) remote(app, Key.ARROW_DOWN)
+                onNodeWithContentDescription("Unpin Films").performSemanticsAction(SemanticsActions.RequestFocus)
+                await("focus on it", { focusSays() }) { "Unpin Films" in focusSays() }
+                remote(app, Key.DPAD_CENTER)
+                await("Kids alone") { world.library.pinnedPlaces().map { it.name } == listOf("Kids") }
+                // The notice is one thing to a screen reader, so its button is not a node of its own: pressing it is what shows focus is there.
+                await("the notice") { app.notice == "Unpinned" }
+                repeat(30) { mainClock.advanceTimeByFrame() }
+                assertEquals("nothing", focusSays(), "on no control of the page")
+                save(if (television) "unpin-undo-TV" else "unpin-undo")
+                remote(app, Key.DPAD_CENTER)
+                await("Films back, first") { world.library.pinnedPlaces().map { it.name } == listOf("Films", "Kids") }
+                // Left alone, the notice goes by itself, and focus is on the page again.
+                await("the row again") { has("Unpin Films") }
+                onNodeWithContentDescription("Unpin Kids").performSemanticsAction(SemanticsActions.RequestFocus)
+                remote(app, Key.DPAD_CENTER)
+                await("the notice again") { app.notice == "Unpinned" }
+                await("it gone") { app.notice == null }
+                await("focus on the page", { focusSays() }) { focusSays() != "nothing" }
+                assertEquals(listOf("Films"), world.library.pinnedPlaces().map { it.name })
+            }
+            if (television) television(world, platform(world, television = true), block = walk) else screen(world, platform(world), block = walk)
         }
     }
 
