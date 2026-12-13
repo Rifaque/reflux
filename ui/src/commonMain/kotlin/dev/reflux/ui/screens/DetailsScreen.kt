@@ -538,10 +538,10 @@ private fun VersionCard(row: VersionRow, bestReason: SelectionCriterion?, onPlay
                     Text("Your choice", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
                 }
                 // Where it comes from matters more than how it is encoded.
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(row.sourceName, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary, maxLines = 1)
                     val rest = row.technical + row.notes
-                    if (rest.isNotEmpty()) Text("·  " + rest.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+                    if (rest.isNotEmpty()) Text(rest.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                 }
             }
             if (chosen && !narrow) mark()

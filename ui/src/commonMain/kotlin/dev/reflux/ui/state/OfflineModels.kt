@@ -204,7 +204,7 @@ internal fun Library.offlineModel(offline: Offline, reviewing: MediaId? = null, 
                 (if (collection && caption != null) caption else listOfNotNull(title, caption).joinToString(" · ")) + ": " + Problems.offlineSkipShort(skip.reason)
             }
         },
-        room = plan.takeUnless { it.empty }?.let { "${Formatting.size(it.requiredBytes)} needed  ·  ${Formatting.size(it.usableBytes)} available" },
+        room = plan.takeUnless { it.empty }?.let { "${Formatting.size(it.requiredBytes)} needed, ${Formatting.size(it.usableBytes)} available" },
         downloads = copies.sortedBy { it.createdAtEpochMs }.map { line(it) }
             .let { lines -> if (collection) lines.map { it.copy(title = it.caption ?: it.title, caption = null) } else lines },
     )
@@ -362,7 +362,7 @@ internal fun Formatting.offlineChoice(choice: OfflineChoice): String? = when (ch
 internal fun Formatting.downloadState(download: Download): String = when (download.state) {
     DownloadState.QUEUED -> "Waiting to download"
     DownloadState.PREPARING -> "Preparing"
-    DownloadState.DOWNLOADING -> download.progress?.let { "Downloading  ·  ${(it * 100).toInt()}%" } ?: "Downloading"
+    DownloadState.DOWNLOADING -> download.progress?.let { "Downloading ${(it * 100).toInt()}%" } ?: "Downloading"
     DownloadState.PAUSED -> "Download paused"
     DownloadState.COMPLETED -> "On this device"
     DownloadState.FAILED -> Problems.download(download.failure)

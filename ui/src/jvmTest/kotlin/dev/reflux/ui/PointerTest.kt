@@ -204,7 +204,7 @@ class PointerTest {
             .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].removePrefix("hover:") }
         assertTrue(labels().isEmpty())
         onNodeWithContentDescription("Forward 10 seconds").performMouseInput { moveTo(center) }
-        await("the label", { labels() }) { labels() == listOf("Forward 10 seconds  ·  →") }
+        await("the label", { labels() }) { labels() == listOf("Forward 10 seconds (→)") }
         // Leaving the icon takes it away. (The label is a window of its own, so the pointer is moved by a node, not the root.)
         onNodeWithContentDescription("Timeline").performMouseInput { moveTo(center) }
         await("the label to go", { labels() }) { labels().isEmpty() }

@@ -161,7 +161,7 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
             val inForce = if (active.isEmpty()) "none in force" else "${active.size} in force: " + active.joinToString(", ") { it.label }
             if (television) {
                 Button(
-                    if (active.isEmpty()) "Sort and filter" else "Sort and filter · ${active.size}", { open(ViewPanel.Kind.BOTH) },
+                    if (active.isEmpty()) "Sort and filter" else "Sort and filter (${active.size})", { open(ViewPanel.Kind.BOTH) },
                     startsHere.focusRequester(sortButton).testTag(SORT_BUTTON), icon = Icon.FILTER,
                     name = "Sort and filter. Sorted by $order. Filters, $inForce",
                 )
@@ -173,7 +173,7 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
                 )
                 if (listing.offersFilters || active.isNotEmpty()) {
                     Button(
-                        if (active.isEmpty()) "Filter" else "Filter · ${active.size}", { open(ViewPanel.Kind.FILTER) },
+                        if (active.isEmpty()) "Filter" else "Filter (${active.size})", { open(ViewPanel.Kind.FILTER) },
                         Modifier.focusRequester(filterButton).onGloballyPositioned { filterAt = it.boundsInRoot() }.testTag(FILTER_BUTTON), icon = Icon.FILTER,
                         name = "Filter, $inForce",
                     )
@@ -318,9 +318,10 @@ private fun Orders(page: LibraryPage, modifier: Modifier, onChosen: () -> Unit =
 private fun ColumnScope.Filters(app: AppState, page: LibraryPage, title: String) {
     val options = page.options()
     val groups = options.groupBy { it.group }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f).heading(), style = LocalTypography.current.title)
-        Text(page.count(), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+    // Two sizes on one line stand on the same baseline (TY-16), not on the same middle.
+    Row(Modifier.fillMaxWidth()) {
+        Text(title, Modifier.weight(1f).alignByBaseline().heading(), style = LocalTypography.current.title)
+        Text(page.count(), Modifier.alignByBaseline(), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
     }
     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = FocusRingReach), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         var first = true

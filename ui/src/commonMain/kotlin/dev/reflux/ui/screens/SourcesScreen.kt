@@ -346,13 +346,16 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                         Text("Addresses", Modifier.heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
                         row.addresses.forEach { address ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                // An address keeps its end (the port, the last folder), which is what tells two of them apart.
                                 Text(
-                                    address.address + if (address.inUse) " · in use" else "",
+                                    address.address,
                                     Modifier.weight(1f, fill = false),
                                     style = LocalTypography.current.caption,
                                     color = RefluxColors.contentTertiary,
                                     maxLines = 1,
+                                    shortenInMiddle = true,
                                 )
+                                if (address.inUse) Text("in use", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                                 Button("Remove", { app.removeSourceAddress(row.id, address.address) }, style = ButtonStyle.QUIET, name = "Remove the address ${address.address}")
                             }
                         }
@@ -378,7 +381,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                     }
                     if (row.libraries.isNotEmpty()) {
                         Text(
-                            if (row.included) "Libraries" else "Libraries · they count again when ${row.name} is in your library",
+                            if (row.included) "Libraries" else "Libraries: they count again when ${row.name} is in your library",
                             Modifier.padding(start = 4.dp, top = 4.dp).heading(),
                             style = LocalTypography.current.captionStrong,
                             color = RefluxColors.contentSecondary,

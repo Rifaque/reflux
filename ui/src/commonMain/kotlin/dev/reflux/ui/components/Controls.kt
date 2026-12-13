@@ -42,6 +42,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -377,16 +382,42 @@ fun Button(
             style == ButtonStyle.PRIMARY -> RefluxColors.onPrimaryAction
             else -> RefluxColors.contentPrimary
         }
-        Row(
-            // At least this tall, so a large text size grows the button rather than cutting its words.
-            Modifier.then(surface).heightIn(min = height).padding(horizontal = if (style == ButtonStyle.QUIET) 14.dp else 22.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (busy) WorkingArc(Modifier.size(18.dp), color) else if (icon != null) IconSwap(icon, size = 18.dp, tint = color)
-            Text(text, if (name != null) Modifier.clearAndSetSemantics { } else Modifier, style = LocalTypography.current.bodyStrong, color = color, maxLines = 1)
+        // D-40: the label grows step by step with the button, where it still fits beside what is in the button with it.
+        BoxWithConstraints {
+            val measurer = rememberTextMeasurer()
+            val density = LocalDensity.current
+            val base = LocalTypography.current.bodyStrong
+            val padding = if (style == ButtonStyle.QUIET) 14.dp else 22.dp
+            val beside = if (busy || icon != null) 26.dp else 0.dp
+            val room = constraints.maxWidth - with(density) { (padding * 2 + beside).roundToPx() }
+            val label = remember(text, base, height, room, density) {
+                val sizes = buttonTextSizes(height.value, base.fontSize.value)
+                val fits = sizes.lastOrNull { size ->
+                    room == Constraints.Infinity || measurer.measure(text, base.copy(fontSize = size.sp), maxLines = 1, softWrap = false, density = density).size.width <= room
+                }
+                if (fits == null) base else base.copy(fontSize = fits.sp, lineHeight = base.lineHeight * (fits / base.fontSize.value))
+            }
+            Row(
+                // At least this tall, so a large text size grows the button rather than cutting its words.
+                Modifier.then(surface).heightIn(min = height).padding(horizontal = padding),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (busy) WorkingArc(Modifier.size(18.dp), color) else if (icon != null) IconSwap(icon, size = 18.dp, tint = color)
+                Text(text, if (name != null) Modifier.clearAndSetSemantics { } else Modifier, style = label, color = color, maxLines = 1)
+            }
         }
     }
+}
+
+/**
+ * The sizes, in sp, a button's label may take, smallest first and each larger than [base] by a whole step (D-40): it grows
+ * towards half the button's height ([heightDp]), by a third of the way there, so a taller button (a touch target, a remote's)
+ * reads larger without its words crowding it. A button no taller than its text needs has none.
+ */
+internal fun buttonTextSizes(heightDp: Float, base: Float): List<Float> {
+    val steps = ((heightDp / 2f - base) / 3f).toInt()
+    return (1..steps).map { base + it }
 }
 
 /** A small arc turning once a second (still, with motion reduced): something is being done. */
@@ -464,7 +495,7 @@ fun IconButton(
         inset = if (width == null) (target - face) / 2 else 0.dp,
         sinks = true,
     ) { active ->
-        if (layout.modality == InputModality.POINTER || layout.modality == InputModality.KEYBOARD) HoverLabel(pointer, if (shortcut != null) "$description  ·  $shortcut" else description)
+        if (layout.modality == InputModality.POINTER || layout.modality == InputModality.KEYBOARD) HoverLabel(pointer, if (shortcut != null) "$description ($shortcut)" else description)
         Box(Modifier.size(width?.coerceAtLeast(target) ?: target, target), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(width?.coerceAtLeast(target) ?: face, if (width == null) face else target)
