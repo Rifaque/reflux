@@ -379,4 +379,21 @@ class LibraryPipelineTest {
         pipeline.refreshChanges()
         assertEquals(2, catalog.reads)
     }
+
+    /** PERF-05: a miss that anyone finds is followed up soon, not at the watch's next round. */
+    @Test
+    fun aMissIsFollowedUpSoon() = runTest {
+        val server = another("Server")
+        pipeline.refresh()
+        val watching = pipeline.watch(backgroundScope)
+        runCurrent()
+        server.online = false
+        pipeline.refresh(server.descriptor.id)
+        assertEquals(Availability.UNKNOWN, library.source(server.descriptor.id)?.availability)
+        clock += 3_000
+        advanceTimeBy(3_001)
+        runCurrent()
+        assertEquals(Availability.UNAVAILABLE, library.source(server.descriptor.id)?.availability)
+        watching.cancel()
+    }
 }

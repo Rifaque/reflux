@@ -60,7 +60,6 @@ import kotlinx.coroutines.withContext
 import dev.reflux.design.FormFactor
 import dev.reflux.design.MaterialRole
 import dev.reflux.design.Motion
-import dev.reflux.library.PipelineActivity
 import dev.reflux.ui.LocalChromeInsets
 import dev.reflux.ui.ReportPageScroll
 import dev.reflux.ui.components.Button
@@ -137,7 +136,7 @@ internal fun SourcesScreen(app: AppState) {
     val connections = app.platform.connections
     val loaded by app.pageState("sources") { sourcesModel(connections, app.sources) }
     val model = loaded ?: return
-    val activity by app.activity.collectAsState()
+    val reading by app.reading.collectAsState()
     val metadataUnreachable by app.metadataUnreachable.collectAsState()
     // Kept across a visit to a page it leads to (its libraries, signing in again), so coming back finds it open.
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -156,7 +155,7 @@ internal fun SourcesScreen(app: AppState) {
                 app,
                 row,
                 expanded = open == row.id.value,
-                scanning = row.id in app.checking || (activity as? PipelineActivity.Scanning)?.sourceId == row.id,
+                scanning = row.id in app.checking || row.id in reading,
                 onToggle = { open = if (open == row.id.value) null else row.id.value },
             )
         }

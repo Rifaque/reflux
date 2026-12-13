@@ -73,6 +73,24 @@ private fun DrawScope.inMark(draw: DrawScope.() -> Unit) {
 
 private val Flow = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
 
+/** The signs of work going on that pages show themselves, so that the navigation's own steps aside for them (UX-23). */
+class MovingSigns {
+    var onPage by androidx.compose.runtime.mutableIntStateOf(0)
+        internal set
+}
+
+val LocalMovingSigns = androidx.compose.runtime.staticCompositionLocalOf { MovingSigns() }
+
+/** Says that a sign of work going on is shown here, for as long as it is. */
+@Composable
+internal fun OnPageSign() {
+    val signs = LocalMovingSigns.current
+    androidx.compose.runtime.DisposableEffect(signs) {
+        signs.onPage++
+        onDispose { signs.onPage-- }
+    }
+}
+
 /**
  * The loader for a genuine wait (a player loading, a library being built): a bright length of the line flowing along
  * the faint mark, again and again, like media passing through. It appears only after [delayMs], so a short wait never
@@ -87,6 +105,7 @@ fun RefluxLoader(modifier: Modifier = Modifier, size: Dp = 56.dp, label: String 
         progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
     }
     if (!shown) return
+    OnPageSign()
     val paths = remember { MarkPaths() }
     val color = RefluxColors.contentPrimary
     if (LocalAccessibility.current.reduceMotion) {

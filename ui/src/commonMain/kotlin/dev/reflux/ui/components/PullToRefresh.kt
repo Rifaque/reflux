@@ -103,6 +103,7 @@ fun PullToRefresh(
         content()
         val progress = (pulled.value / limit).coerceIn(0f, 1.5f)
         if (progress > 0f || refreshing) {
+            OnPageSign()
             val spin = if (refreshing && !MotionPolicy.reduced) {
                 rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing))).value
             } else {

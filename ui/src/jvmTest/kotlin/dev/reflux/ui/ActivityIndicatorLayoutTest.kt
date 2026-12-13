@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class ActivityIndicatorLayoutTest {
-    private val finding = "Finding titles and details"
+    private val finding = "Scanning Films"
     private val longScan = "Scanning " + "A Very Long Network Share Name On The Basement Server".repeat(2)
 
     private fun DesktopComposeUiTest.hold(app: AppState, activity: PipelineActivity) {
@@ -49,7 +49,7 @@ class ActivityIndicatorLayoutTest {
     @Test
     fun onAPhoneItIsTheDotAloneAndCoversNeitherTheHeadingNorSearch() = screen(populated(), width = 412, height = 915) { app ->
         awaitText("Recently Added")
-        hold(app, PipelineActivity.FetchingMetadata)
+        hold(app, PipelineActivity.Scanning("Films"))
         await("the sign") { onAllNodesWithContentDescription(finding).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodesWithText(finding).fetchSemanticsNodes().isEmpty(), "no words over a phone's page")
         clear(sign(finding), "Home")
@@ -70,7 +70,7 @@ class ActivityIndicatorLayoutTest {
     @Test
     fun onATelevisionItIsTheDotAlone() = television() { app ->
         awaitText("Recently Added")
-        hold(app, PipelineActivity.FetchingMetadata)
+        hold(app, PipelineActivity.Scanning("Films"))
         await("the sign") { onAllNodesWithContentDescription(finding).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodesWithText(finding).fetchSemanticsNodes().isEmpty())
         clear(sign(finding), "a television's Home")
@@ -82,7 +82,7 @@ class ActivityIndicatorLayoutTest {
         for ((width, height, where) in listOf(Triple(1200, 800, "a tablet"), Triple(1440, 900, "a desktop"), Triple(960, 640, "a small window"))) {
             screen(populated(), width = width, height = height) { app ->
                 awaitText("Recently Added")
-                hold(app, PipelineActivity.FetchingMetadata)
+                hold(app, PipelineActivity.Scanning("Films"))
                 awaitText(finding)
                 clear(sign(finding), "$where, Home")
                 runOnIdle { app.go(Destination.Search) }

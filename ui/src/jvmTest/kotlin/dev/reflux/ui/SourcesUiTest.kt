@@ -276,6 +276,10 @@ class SourcesUiTest {
             // The server goes away: nothing is removed, and the page says so plainly.
             HomeNetwork.serverUp = false
             runOnIdle { app.refresh() }
+            // Once may be a network that is not up yet; asked again and still silent, it is away (PERF-05).
+            await("one miss") { world.library.sources().single { it.type == "home" }.availability == Availability.UNKNOWN }
+            world.clock += 3_000
+            runOnIdle { app.refresh() }
             await("the server to be seen as away") { shows("Can't be reached") }
             assertTrue(world.library.movies().any { it.item.title == "Ronin" }, "its films stay in the library")
             onNodeWithText("Living Room").performClick()
@@ -461,6 +465,10 @@ class SourcesUiTest {
             await("connected") { world.library.movies().any { it.item.title == "Paddington" } }
             HomeNetwork.serverUp = false
             runOnIdle { app.checkSource(world.library.sources().single { it.type == "home" }.id) }
+            // Once may be a network that is not up yet; asked again and still silent, it is away (PERF-05).
+            await("one miss") { world.library.sources().single { it.type == "home" }.availability == Availability.UNKNOWN }
+            world.clock += 3_000
+            runOnIdle { app.refresh() }
             await("away") { world.library.sources().single { it.type == "home" }.availability == Availability.UNAVAILABLE }
             runOnIdle { app.go(Destination.Sources) }
             awaitText("Living Room")
@@ -567,6 +575,10 @@ class SourcesUiTest {
             // Away: the removal does not depend on it.
             HomeNetwork.serverUp = false
             val refreshing = runOnIdle { app.refresh() }
+            // Once may be a network that is not up yet; asked again and still silent, it is away (PERF-05).
+            await("one miss") { world.library.sources().single { it.type == "home" }.availability == Availability.UNKNOWN }
+            world.clock += 3_000
+            runOnIdle { app.refresh() }
             onNode(destination("Sources")).performClick()
             await("the server to be seen as away") { shows("Can't be reached") && refreshing.isCompleted }
             removeTheServer()

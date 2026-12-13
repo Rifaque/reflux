@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -67,11 +68,13 @@ fun Modifier.heading(): Modifier = semantics { heading() }
 /**
  * Says [message] to a screen reader as it changes, and stands for what is drawn inside this one node, so it is
  * met once. A live region speaks when a node it already knows changes, never when a new one appears, so this goes
- * on something that is always there; with nothing to say it is one empty pixel.
+ * on something that is always there; with nothing to say it is one empty pixel. What can be done about it ([action], by
+ * its name) is done by pressing the message, since the button drawn in it is not met apart from it.
  */
-fun Modifier.announces(message: String?): Modifier = defaultMinSize(1.dp, 1.dp).clearAndSetSemantics {
+fun Modifier.announces(message: String?, action: Pair<String, () -> Unit>? = null): Modifier = defaultMinSize(1.dp, 1.dp).clearAndSetSemantics {
     liveRegion = LiveRegionMode.Polite
     if (message != null) text = AnnotatedString(message)
+    if (message != null && action != null) onClick(action.first) { action.second(); true }
 }
 
 /**

@@ -98,6 +98,8 @@ import dev.reflux.design.MaterialRole
 import dev.reflux.design.Motion
 import dev.reflux.core.model.ProfileId
 import dev.reflux.library.PipelineActivity
+import dev.reflux.core.input.InputModality
+import kotlinx.coroutines.delay
 import dev.reflux.ui.components.ButtonPrompts
 import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.FocusEntry
@@ -115,6 +117,9 @@ import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.traversal
 import dev.reflux.ui.components.LocalArtworkLoader
 import dev.reflux.ui.components.LocalFocusEntry
+import dev.reflux.ui.components.LocalMovingSigns
+import dev.reflux.ui.components.Button
+import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.LocalFocusScreen
 import dev.reflux.ui.components.LocalFocusedControl
 import dev.reflux.ui.components.absorbsPointer
@@ -359,6 +364,7 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         CompositionLocalProvider(
             LocalLayout provides layout,
             LocalAccessibility provides accessibility,
+            LocalMovingSigns provides remember { dev.reflux.ui.components.MovingSigns() },
             LocalDensity provides remember(density, accessibility.textScale) { Density(density.density, density.fontScale * accessibility.textScale) },
             LocalTypography provides remember(target.textScale, target.formFactor) { Typography(target.textScale, target.formFactor) },
             LocalArtworkLoader provides app.platform.artwork,
@@ -953,7 +959,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                         Modifier.align(Alignment.BottomCenter).padding(bottom = (if (bottomBar) 10.dp + NavigationBarHeight + 14.dp else 32.dp) + aboveDock)
                             .padding(start = layout.navigationWidthDp.dp, end = besideDock)
                     }
-                ).announces(app.notice.takeUnless { noticeInert }),
+                ).announces(app.notice.takeUnless { noticeInert }, app.noticeAction?.let { it.label to it.run }),
                 transitionSpec = {
                     (fadeIn(Motion.controlsShow.tween()) + slideInVertically(Motion.controlsShow.tween()) { it / 3 }) togetherWith
                         (fadeOut(Motion.controlsHide.tween()) + slideOutVertically(Motion.controlsHide.tween()) { it / 3 })
@@ -964,7 +970,13 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                         Modifier.widthIn(max = 640.dp).glass(MaterialRole.MODAL, Shapes.xlarge).absorbsPointer()
                             .padding(horizontal = 22.dp, vertical = 13.dp),
                     ) {
-                        Text(message, style = LocalTypography.current.bodyStrong, align = TextAlign.Center)
+                        // With a controller or a remote what can be done is on the page (Sources' "Try again"): focus never goes to
+                        // something that is about to leave.
+                        val action = app.noticeAction.takeIf { app.notice == message && app.input.modality != InputModality.DIRECTIONAL }
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(message, Modifier.weight(1f, fill = false), style = LocalTypography.current.bodyStrong, align = TextAlign.Center)
+                            if (action != null) Button(action.label, action.run, style = ButtonStyle.QUIET)
+                        }
                     }
                 }
             }
@@ -1577,8 +1589,19 @@ private fun tabColor(selected: Boolean): Color = if (selected) RefluxColors.cont
  */
 @Composable
 private fun ActivityIndicator(activity: PipelineActivity, viewer: ProfileId?, compact: Boolean = false) {
+    // One thing that happens has one sign (UX-23): while the page shows its own (a pull, a library being built, a first load),
+    // this one is not there; and nothing that is over at once has one.
+    val label = activityLabel(activity, viewer).takeIf { LocalMovingSigns.current.onPage == 0 }
+    var lasting by remember { mutableStateOf(false) }
+    LaunchedEffect(label != null) {
+        lasting = false
+        if (label != null) {
+            delay(SIGN_DELAY_MS)
+            lasting = true
+        }
+    }
     AnimatedContent(
-        targetState = activityLabel(activity, viewer),
+        targetState = label.takeIf { lasting },
         transitionSpec = { fadeIn(Motion.controlsShow.tween()) togetherWith fadeOut(Motion.controlsHide.tween()) },
     ) { label ->
         if (label != null) {
@@ -1597,6 +1620,9 @@ private fun ActivityIndicator(activity: PipelineActivity, viewer: ProfileId?, co
         }
     }
 }
+
+/** Nothing that is over sooner than this has a sign. */
+private const val SIGN_DELAY_MS = 400L
 
 /** A small arc turning once a second (still, with motion reduced): the library being updated. */
 @Composable
@@ -1649,7 +1675,6 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
 internal fun activityLabel(activity: PipelineActivity, viewer: ProfileId?): String? = when (activity) {
     PipelineActivity.Idle -> null
     is PipelineActivity.Scanning -> if (activity.owner == null || activity.owner == viewer) "Scanning ${activity.sourceName}" else "Updating the library"
-    PipelineActivity.Probing -> "Reading media details"
-    PipelineActivity.FetchingMetadata -> "Finding titles and details"
-    PipelineActivity.FetchingArtwork -> "Fetching artwork"
+    // What follows a reading has no sign of its own: titles and pictures arrive where they belong (UX-23).
+    PipelineActivity.Probing, PipelineActivity.FetchingMetadata, PipelineActivity.FetchingArtwork -> null
 }

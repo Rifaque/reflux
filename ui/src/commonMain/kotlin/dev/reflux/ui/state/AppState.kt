@@ -50,6 +50,7 @@ import dev.reflux.library.setLibraryIncluded
 import dev.reflux.library.setSourceIncluded
 import dev.reflux.library.Offline
 import dev.reflux.library.PipelineActivity
+import dev.reflux.library.ScanReport
 import dev.reflux.library.pinVersion
 import dev.reflux.core.playback.TrackPreferences
 import dev.reflux.library.planPlayback
@@ -212,8 +213,15 @@ class AppState(
     var notice: String? by mutableStateOf(null)
         private set
 
+    /** What can be done about [notice], where there is something: "Try again". */
+    internal var noticeAction: NoticeAction? by mutableStateOf(null)
+        private set
+
     /** What the background pipeline is doing, for a quiet progress indicator. */
     val activity: StateFlow<PipelineActivity> get() = activityShown ?: pipeline.activity
+
+    /** The sources whose files are being read now. */
+    internal val reading: StateFlow<Set<SourceId>> get() = pipeline.reading
 
     /** For layout tests: an activity held on screen for as long as it is looked at, instead of the pipeline's. */
     internal var activityShown: StateFlow<PipelineActivity>? by mutableStateOf(null)
@@ -433,7 +441,8 @@ class AppState(
         scope.launch {
             // What was away when Reflux last ran has not been asked yet (B2-016); then it is.
             runCatching { read { forgetUnavailable { sources(it) != null } } }.onFailure { if (it is CancellationException) throw it else platform.report("Starting to check the sources failed", it) }
-            refresh()
+            // Coming back to Reflux asks only for what may have changed (PERF-05); the first time, that is everything.
+            refresh { onRead -> pipeline.refreshChanges(onRead) }
             watchSources()
         }
     }
@@ -518,18 +527,34 @@ class AppState(
      * through the same pipeline as Sources' refresh and the automatic checks, so what is already known (titles, artwork)
      * is not fetched again, and a source that cannot be reached keeps its works as they were. A pull while one is
      * running starts nothing new, and the pipeline joins a refresh already waiting its turn: no storm of scans. The sign
-     * goes when the work is done, whatever came of it; a failure is said, and nothing shown is taken away.
+     * goes when every source has answered or been given up, and what came of it is said in its place (UX-23); titles and
+     * pictures follow without a sign, and nothing shown is taken away.
      */
     fun pullToRefresh(): Job? {
         if (pullRefreshing) return null
         pullRefreshing = true
         haptics.touch(HapticEvent.CONFIRM)
-        return refresh().also { job -> job.invokeOnCompletion { pullRefreshing = false } }
+        return refresh(
+            onRead = { reports ->
+                invalidate()
+                pullRefreshing = false
+                say(reports) { pullToRefresh() }
+            },
+        ) { pipeline.refresh(onRead = it) }.also { job -> job.invokeOnCompletion { pullRefreshing = false } }
     }
 
-    fun refresh(sourceId: SourceId? = null): Job = scope.launch {
+    /** What a refresh someone asked for came to. */
+    private suspend fun say(reports: List<ScanReport>, again: () -> Unit) {
+        val result = read { refreshResult(reports) }
+        notify(result.message, NoticeAction("Try again", again).takeIf { result.canRetry })
+    }
+
+    fun refresh(sourceId: SourceId? = null): Job = refresh { pipeline.refresh(sourceId, it) }
+
+    private fun refresh(onRead: suspend (List<ScanReport>) -> Unit = {}, ask: suspend (suspend (List<ScanReport>) -> Unit) -> Unit): Job = scope.launch {
+        val here = currentCoroutineContext()
         try {
-            withContext(background) { pipeline.refresh(sourceId) }
+            withContext(background) { ask { reports -> withContext(here.minusKey(Job)) { onRead(reports) } } }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -568,7 +593,12 @@ class AppState(
         if (id in checking) return@launch
         checking = checking + id
         try {
-            refresh(id).join()
+            refresh(
+                onRead = { reports ->
+                    checking = checking - id
+                    say(reports) { checkSource(id) }
+                },
+            ) { pipeline.refresh(id, it) }.join()
         } finally {
             checking = checking - id
         }
@@ -1002,12 +1032,15 @@ class AppState(
     /** The viewer's languages, which decide which audio a version would play. */
     internal val viewer: TrackPreferences get() = TrackPreferences(platform.preferredLanguages)
 
-    /** Shows [message] briefly; longer messages stay long enough to be read. */
-    fun notify(message: String) {
+    /** Shows [message] briefly; longer messages, and those with something to do about them, stay long enough. */
+    fun notify(message: String) = notify(message, null)
+
+    internal fun notify(message: String, action: NoticeAction?) {
         notice = message
+        noticeAction = action
         noticeJob?.cancel()
         noticeJob = scope.launch {
-            delay(NOTICE_MS + NOTICE_MS_PER_CHARACTER * (message.length - NOTICE_SHORT_LENGTH).coerceAtLeast(0))
+            delay((if (action != null) NOTICE_WITH_ACTION_MS else NOTICE_MS) + NOTICE_MS_PER_CHARACTER * (message.length - NOTICE_SHORT_LENGTH).coerceAtLeast(0))
             notice = null
         }
     }
@@ -2124,6 +2157,9 @@ class AppState(
         val SHORTCUTS = setOf(Key.SHORTCUT_1, Key.SHORTCUT_2, Key.SHORTCUT_3, Key.SHORTCUT_4, Key.SHORTCUT_5, Key.SHORTCUT_6)
         private const val SUPPORT_LOG_LINES = 200
         const val NOTICE_MS = 4_500L
+
+        /** A message that offers something stays until it can be reached for. */
+        const val NOTICE_WITH_ACTION_MS = 10_000L
         const val DOWNLOAD_PROGRESS_MS = 500L
         val MOVES = setOf(SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN, SemanticAction.NAVIGATE_LEFT, SemanticAction.NAVIGATE_RIGHT)
         const val RELEASE_PATIENCE_MS = 5_000L
@@ -2298,3 +2334,6 @@ data class DeletionRefusal(val profile: ProfileId, val problem: String, val atte
 
 /** How long Back is held to close the mini-player (B-052): longer than any tap, short enough not to feel stuck. */
 const val BACK_HOLD_MS = 700L
+
+/** Something that can be done about a message while it is shown. */
+internal class NoticeAction(val label: String, val run: () -> Unit)

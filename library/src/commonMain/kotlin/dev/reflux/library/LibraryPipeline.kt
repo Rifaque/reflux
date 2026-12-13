@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
@@ -38,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the pipeline is doing, for a quiet progress indicator in the UI. */
 sealed interface PipelineActivity {
@@ -135,12 +137,13 @@ class LibraryPipeline(
      * shares, whose changes only a listing shows. A server read within [CATALOG_FRESH_MS] is left to [watch], which asks it
      * for what changed.
      */
-    suspend fun refreshChanges(): List<ScanReport> = refresh(
+    suspend fun refreshChanges(onRead: suspend (List<ScanReport>) -> Unit = {}): List<ScanReport> = refresh(
         library.sources().map { it.id }.filter { id ->
             val last = readAt.value[id]
             last == null || registry.resolve(id) !is CatalogSource || library.now() - last !in 0..CATALOG_FRESH_MS
         },
-    ) {}
+        onRead,
+    )
 
     private suspend fun refresh(ids: List<SourceId>, onRead: suspend (List<ScanReport>) -> Unit): List<ScanReport> = coroutineScope {
         // One source that fails does not take the others' reading with it; what it threw is the caller's once they are done.
@@ -307,7 +310,16 @@ class LibraryPipeline(
                 report("Checking a source failed", e)
             }
             misses = if (here) 0 else misses + 1
-            delay(if (here) intervalMs else (FIRST_RECHECK_MS shl (misses - 1).coerceAtMost(MAX_RECHECK_SHIFT)).coerceAtMost(intervalMs))
+            if (here) {
+                // Until the next check, or until someone else finds that it does not answer: then it is asked again soon, so that
+                // it is known whether it is away.
+                withTimeoutOrNull(intervalMs) {
+                    library.missed.first { id in it }
+                    delay(FIRST_RECHECK_MS)
+                }
+            } else {
+                delay((FIRST_RECHECK_MS shl (misses - 1).coerceAtMost(MAX_RECHECK_SHIFT)).coerceAtMost(intervalMs))
+            }
         }
     }
 

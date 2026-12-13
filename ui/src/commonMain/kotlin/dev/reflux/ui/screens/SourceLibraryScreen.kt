@@ -76,6 +76,7 @@ internal fun SourceLibraryScreen(app: AppState, sourceId: SourceId, section: Str
                 val state = when {
                     model.signInRequired -> "Needs signing in again"
                     record.availability == Availability.UNAVAILABLE -> "Can't be reached"
+                    record.availability == Availability.UNKNOWN -> "Checking…"
                     else -> null
                 }
                 val inclusion = when {

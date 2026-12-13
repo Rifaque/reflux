@@ -208,8 +208,8 @@ class Library(
         return availability
     }
 
-    /** When each source first did not answer, since it last did. */
-    private val missed = MutableStateFlow(emptyMap<SourceId, Long>())
+    /** When each server or share first did not answer, since it last did. */
+    internal val missed = MutableStateFlow(emptyMap<SourceId, Long>())
 
     /**
      * Whether a source that did not answer just now is away. A folder that is not there is not there; a server or a share
@@ -227,13 +227,20 @@ class Library(
     /** Told of what pages show and no work or copy is written for ([changes]): whether a source is there, what was watched elsewhere. */
     private val quietChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    private val asked = MutableStateFlow(emptySet<SourceId>())
+
+    /** Whether [id] has answered, or failed to, since Reflux started: until then what is stored of it is what it last was (PERF-05). */
+    fun askedOf(id: SourceId): Boolean = id in asked.value
+
     internal fun recordAvailability(id: SourceId, availability: Availability) {
+        val first = !askedOf(id)
+        asked.update { it + id }
         val before = queries.sourceById(id.value).executeAsOneOrNull()?.availability
         queries.setSourceAvailability(availability.name, now(), id.value)
         if (availability == Availability.AVAILABLE) missed.update { it - id }
         // Being checked: not said to be away, but Play takes a copy that is known to be there first.
         awayBefore.update { if (availability == Availability.UNKNOWN) it + id else it - id }
-        if (before != availability.name) quietChanges.tryEmit(Unit)
+        if (first || before != availability.name) quietChanges.tryEmit(Unit)
     }
 
     /**

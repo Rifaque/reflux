@@ -550,7 +550,9 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // Being read, or not asked yet and never read: neither is an empty library.
             val working = activityLabel(activity, app.activeProfile?.id)
+                ?: "Connecting".takeIf { sources.any { it.availability == Availability.UNKNOWN && it.lastScanAtEpochMs == null } }
             val offline = sources.isNotEmpty() && sources.all { it.availability == Availability.UNAVAILABLE }
             val (headline, body) = when {
                 sources.isEmpty() -> "Point Reflux at your media" to

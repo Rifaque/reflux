@@ -44,6 +44,8 @@ data class SourceRow(
     val addresses: List<SourceAddress> = emptyList(),
     /** Made of libraries (a server's), whether or not they have been read yet. */
     val sectioned: Boolean = false,
+    /** Not asked yet, or it missed one check: neither there nor away (PERF-05). */
+    val checking: Boolean = false,
     /** It answered, and no longer accepts Reflux's sign-in. */
     val signInRequired: Boolean = false,
     /** Its own switch: whether it takes part in the unified library. */
@@ -65,6 +67,7 @@ data class SourceRow(
     val statusLabel: String
         get() = when {
             signInRequired -> "Sign in again"
+            checking -> "Checking…"
             !connected -> if (kind == null) "Not connected" else "Can't be reached"
             else -> contents ?: if (kind == null) "On this device" else "Connected"
         }
@@ -99,12 +102,10 @@ internal fun Library.sourcesModel(
                 },
                 kind = info?.kind,
                 connected = record.availability != Availability.UNAVAILABLE,
+                checking = record.availability == Availability.UNKNOWN || (!askedOf(record.id) && adapters(record.id) != null),
                 contents = Formatting.contents(contents.movies, contents.shows),
-                updated = if (record.availability == Availability.UNAVAILABLE) {
-                    record.lastAvailableAtEpochMs?.let { "Last connected ${Formatting.ago(now - it)}" }
-                } else {
-                    record.lastScanAtEpochMs?.let { "Updated ${Formatting.ago(now - it)}" }
-                },
+                updated = record.lastScanAtEpochMs?.let { "${if (record.availability == Availability.UNAVAILABLE) "Last updated" else "Updated"} ${Formatting.ago(now - it)}" }
+                    ?: record.lastAvailableAtEpochMs?.let { "Last connected ${Formatting.ago(now - it)}" },
                 address = info?.request?.address,
                 account = info?.request?.username,
                 addresses = connections?.addresses(record.id)?.takeIf { it.size > 1 }?.let { all ->
