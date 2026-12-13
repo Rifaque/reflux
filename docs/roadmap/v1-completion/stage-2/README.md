@@ -1,6 +1,6 @@
 # Stage 2: implementation of Beta 4
 
-**Status: planned, not started (2026-12-13).** It opens when the developer says so. Nothing in this folder is a statement that something has been built.
+**Status: in progress since 2026-12-13.** Phases 0 to 2 are built and partially complete: [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md) says what is shown and what is owed. Phases 3 to 10 are not started. The other documents here are the plan.
 
 Stage 2 builds the approved scope of [Beta 4](../README.md), `0.9.0-beta.4`: 178 records with 397 criteria in the [feature inventory](../stage-1/FEATURE-INVENTORY.md). Stage 1 decided what and why; Stage 2 builds it and tests it as it goes; [Stage 3](../stage-3/README.md) proves the whole on one build.
 

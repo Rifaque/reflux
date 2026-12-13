@@ -1706,7 +1706,7 @@ On the branch `feat/beta-4-foundations`, cut from `beta-4`. Work is in progress.
 | Home's content | 5,726 / 6,765 ms (10 starts) | 1,332 / 1,876 ms (9 starts) |
 | Fully drawn, median | 6,482 ms | 1,365 ms |
 
-Not measured again since, and later commits changed the start.
+Measured again on 2026-12-13, in the next section.
 
 **Reading a large library** (1,000 films, 200 shows, 11,000 files; Windows 11, JVM; 25 runs; median / 95th percentile):
 
@@ -1723,4 +1723,65 @@ Not measured again since, and later commits changed the start.
 | A source's page | — | 149 / 156 ms |
 | A folder of 10,000 episodes | — | 125 / 132 ms |
 
-**Not done yet:** Search and repeated starts on the phone; every measurement on the tablet; starts on Windows; an update over the published Beta 3 on a device; the change of windows with a game in front; walks with two profiles; the system bars on a device; B-169 on a phone; CI on this branch.
+What was still missing here and has been done since is in the next section.
+
+### Device sessions of Beta 4, Run 1 (2026-12-13 and 14)
+
+**All of it physical:** Nothing Phone (2a), Android 17; Xiaomi Pad 7, HyperOS, Android 16; Fire TV Stick 4K Plus, Fire OS on Android 11, over the network. The application is the debug build of `bf90286`; times are from the same code compiled as a release (`-Preflux.measured=true`). The store's Reflux beside it was not touched. "Invented library" is the repository's Beta 3 library: 21 works, two profiles, five sources that do not answer. A device's own library was put aside for it and put back, compared byte for byte.
+
+| Check | Device | Result |
+| --- | --- | --- |
+| Update over Beta 3 (the debug build, version code 90033, to 90034), each with the library it had | Tablet, Fire TV | PASS. Format 8 to 9; the copy is whole. Profiles, works, watch history and settings are the same in the library before, the copy and the library after (18 works and 5) |
+| Search typed over the mini-player (B-169), `PhoneSearchOnDeviceTest` | Phone | PASS: the film covers 0.250 of the screen in the player, 0.000 while typing; five results in sight |
+| `SystemBarsOnDeviceTest` (`be6caf7`): the bars after the mini-player, closing, picture-in-picture and a stopped application; no control under them on five pages | Phone, tablet | PASS: 4 and 4. Pictures: [phone](../roadmap/v1-completion/stage-2/pictures/system-bars-phone.png), [tablet](../roadmap/v1-completion/stage-2/pictures/system-bars-tablet.png) |
+| `StartThreadOnDeviceTest`, `LibraryBackupOnDeviceTest` | Phone | PASS: 1 and 4 |
+| A row pulled past its start, three times | Phone | PASS: it gives, returns exactly as it was, and opens nothing |
+
+**Ten cold starts**, milliseconds from the process, median / 90th percentile. The phone has its own library of 1,097 items on a server; the tablet had a copy of that library without its pictures and sign-in; the Fire TV had the invented library. The three columns are therefore not a comparison of devices.
+
+| Step | Phone | Tablet | Fire TV |
+| --- | --- | --- | --- |
+| The activity is made | 115 / 136 | 86 / 157 | 114 / 123 |
+| The library is open | 175 / 206 | 108 / 199 | 159 / 169 |
+| The sources are made | 201 / 239 | 132 / 220 | 216 / 224 |
+| The sign-ins are checked | 229 / 276 | 156 / 246 | 251 / 261 |
+| Everything the application needs | 246 / 283 | 163 / 249 | 294 / 305 |
+| The content is set | 285 / 349 | 172 / 259 | 385 / 402 |
+| First frame | 544 / 759 | 434 / 475 | 838 / 846 |
+| Home is asked for | 474 / 665 | 264 / 325 | 783 / 793 |
+| Home is read | 816 / 1,055 | 422 / 469 | 1,134 / 1,166 |
+| Home with its content | 986 / 1,228 | 458 / 498 | 1,521 / 1,588 |
+| Reported as fully drawn | 1,057 / 1,329 | 600 / 646 | 1,612 / 1,674 |
+
+Warm, the phone: first frame 47 / 72 ms. On the tablet with the invented library the start is as it was before the programme: Home at 400 ms with `b92d49e`, 413 ms now.
+
+**Search and the return to Home**, ten visits, median / highest:
+
+| | Phone, `b92d49e`, invented library | Phone, now, invented library (9 visits) | Phone, now, 1,097 items, its server away | Tablet, now, invented library |
+| --- | --- | --- | --- | --- |
+| From opening Search to its suggestions | 84 / 187 ms | 0 / 1 ms | 0 / 115 ms (the first visit) | 0 / 45 ms |
+| Home is read again | 32 / 42 ms | 26 / 48 ms | 94 / 125 ms | 21 / 24 ms |
+
+**Frames while going from page to page** (`dumpsys gfxinfo`, five rounds, invented library, each version twice where two values are given):
+
+| | `b92d49e`: late frames; median; 95th | Now: late frames; median; 95th |
+| --- | --- | --- |
+| Phone, 120 Hz | 3.7 %; 9 ms; 42 ms (one run; in the other Reflux was not in front, so it was stopped) | 2.9 and 5.0 %; 9 and 10 ms; 38 and 46 ms |
+| Tablet, 120 Hz | 0.4 %; 12 ms; 24 and 25 ms | 0.5 and 0.6 %; 12 ms; 30 and 29 ms |
+| **Fire TV** | **77.4 and 76.8 %; 26 and 25 ms; 117 ms** | **78.0 and 77.6 %; 34 and 32 ms; 117 ms** (B-200) |
+
+An earlier run on the phone, right after installing, had 9.4 % late frames and is not in the table.
+
+**Not done:** an update over the *published* Beta 3, or its opening of the copy; starts without a network, just after waking, and warm on the tablet; two profiles walked on a device; a whole walk of the Fire TV by remote; starts on Windows; CI on this branch.
+
+**The whole suite afterwards** (Windows 11, JVM, `fc1e3f2`):
+
+| Check | Result |
+| --- | --- |
+| The interface tests, all four parts on one commit (`be6caf7`; the next commit changes two lines of a desktop test) | PASS: 845 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
+| `./gradlew check -x :ui:jvmTest --rerun-tasks`, with detekt, the Android build and lint | PASS: 1,378 tests, 1,326 passed, 0 failed, 52 skipped. Those that need libmpv ran in a second run of their three modules |
+| What is skipped | Tests that open windows (not asked for), need Linux, or need a Plex, SMB or second Jellyfin account. They are not counted as passed |
+| `npm test`, `build`, `check-dist`, `check-links` in `website/` | PASS: 74 tests; 27 pages, 29 external links, 0 broken, 3 not asked |
+| `tools/release/test_*.py` | PASS: all three files |
+
+A first run of `check` stopped at a live Jellyfin test that no longer compiled; `fc1e3f2` corrects it. The run of the interface tests on `9b2c7d6` before it had two failures: a phone's title actions took two lines (a fault, fixed in `bf90286`), and a test looked for taller posters than a phone now has (the test, `0ff3c41`).

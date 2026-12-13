@@ -4,7 +4,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 ## How to read a record
 
-- **Status today** is what the code does on the starting commit (`97617b7`), one of: Implemented and verified; Implemented, needs refinement; Partially implemented; Missing; Research required; Blocked by an external dependency; Not applicable. *Implemented and verified* rests on the automated tests or recorded runs the record names; it is not a claim about a physical device unless it says so.
+- **Status today** is what the code does on the starting commit (`97617b7`); for the records of Phases 0 to 2 it is what the code does after Run 1, with the evidence for each criterion in [RUN-1-CLOSURE.md](../stage-2/RUN-1-CLOSURE.md#criteria). Their fields "Evidence", "Tests today" and "Tests missing" still describe the start. One of: Implemented and verified; Implemented, needs refinement; Partially implemented; Missing; Research required; Blocked by an external dependency; Not applicable. *Implemented and verified* rests on the automated tests or recorded runs the record names; it is not a claim about a physical device unless it says so.
 - **Plan** is one of: Approved; Proposed; Pending developer decision; Deferred with explicit justification; Rejected with explicit justification. *Approved* means that the developer placed the item in 1.0 on 2026-12-13 ([D-01, D-04, D-48](DECISIONS.md#decisions)), to be built in Beta 4; the behaviour described is the plan for it and can be corrected while it is built. *Proposed* marks work that the research found necessary and the developer has not named.
 - **Priority** is order, not permission to drop: **P0** others depend on it, or it guards people's data; **P1** central to 1.0; **P2** valuable, after P1; **P3** smallest effect.
 - **Complexity** (S, M, L, XL) is a comparison between records, **not a promise of time**.
@@ -15,40 +15,40 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 3 | | Approved | 172 | | P0 | 44 |
-| Implemented, needs refinement | 54 | | Proposed | 2 | | P1 | 84 |
-| Partially implemented | 55 | | Pending developer decision | 3 | | P2 | 42 |
-| Missing | 56 | | Deferred with explicit justification | 0 | | P3 | 8 |
-| Research required | 9 | | Rejected with explicit justification | 1 | |  |  |
+| Implemented and verified | 47 | | Approved | 172 | | P0 | 44 |
+| Implemented, needs refinement | 43 | | Proposed | 2 | | P1 | 84 |
+| Partially implemented | 41 | | Pending developer decision | 3 | | P2 | 42 |
+| Missing | 40 | | Deferred with explicit justification | 0 | | P3 | 8 |
+| Research required | 6 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
 | Not applicable | 0 | |  |  | |  |  |
 
 | ID | Feature | Status today | Plan | Priority | Size | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
-| [LIB-01](#lib-01-multi-library-membership) | Multi-library membership | Partially implemented | Approved | P0 | L | 1 / 1 |
-| [LIB-02](#lib-02-server-libraries-in-the-main-navigation) | Server libraries in the main navigation | Partially implemented | Approved | P1 | S | 1 / 1 |
-| [LIB-03](#lib-03-sort-movies) | Sort Movies | Missing | Approved | P0 | M | 1 / 1 |
-| [LIB-04](#lib-04-sort-shows) | Sort Shows | Missing | Approved | P0 | M | 1 / 1 |
-| [LIB-05](#lib-05-filter-movies) | Filter Movies | Partially implemented | Approved | P0 | M | 1 / 1 |
-| [LIB-06](#lib-06-filter-shows) | Filter Shows | Partially implemented | Approved | P0 | M | 1 / 1 |
-| [LIB-07](#lib-07-combined-filters-clearing-and-persistence) | Combined filters, clearing and persistence | Missing | Approved | P0 | M | 1 / 1 |
+| [LIB-01](#lib-01-multi-library-membership) | Multi-library membership | Implemented and verified | Approved | P0 | L | 1 / 1 |
+| [LIB-02](#lib-02-server-libraries-in-the-main-navigation) | Server libraries in the main navigation | Implemented and verified | Approved | P1 | S | 1 / 1 |
+| [LIB-03](#lib-03-sort-movies) | Sort Movies | Implemented and verified | Approved | P0 | M | 1 / 1 |
+| [LIB-04](#lib-04-sort-shows) | Sort Shows | Implemented and verified | Approved | P0 | M | 1 / 1 |
+| [LIB-05](#lib-05-filter-movies) | Filter Movies | Implemented and verified | Approved | P0 | M | 1 / 1 |
+| [LIB-06](#lib-06-filter-shows) | Filter Shows | Implemented and verified | Approved | P0 | M | 1 / 1 |
+| [LIB-07](#lib-07-combined-filters-clearing-and-persistence) | Combined filters, clearing and persistence | Implemented and verified | Approved | P0 | M | 1 / 1 |
 | [LIB-08](#lib-08-browse-collections) | Browse collections | Partially implemented | Approved | P1 | M | 3 / 1 |
 | [LIB-09](#lib-09-manage-collections) | Manage collections | Partially implemented | Approved | P1 | M | 3 / 1 |
 | [LIB-10](#lib-10-smart-collections) | Smart collections | Partially implemented | Approved | P2 | S | 3 / 1 |
-| [LIB-11](#lib-11-truthful-library-facts) | Truthful library facts | Implemented, needs refinement | Approved | P0 | M | 1 / 1 |
-| [LIB-12](#lib-12-films-and-shows-in-untidy-folders) | Films and shows in untidy folders | Partially implemented | Approved | P1 | M | 1 / 2 |
-| [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) | Pin sources and libraries to the sidebar | Missing | Approved | P0 | L | 1 / 2 |
-| [SRC-02](#src-02-pinned-page-for-films-only) | Pinned page for films only | Implemented, needs refinement | Approved | P0 | M | 1 / 2 |
-| [SRC-03](#src-03-pinned-page-for-shows-only) | Pinned page for shows only | Implemented, needs refinement | Approved | P0 | S | 1 / 2 |
-| [SRC-04](#src-04-pinned-page-with-films-and-shows) | Pinned page with films and shows | Partially implemented | Approved | P0 | M | 1 / 2 |
+| [LIB-11](#lib-11-truthful-library-facts) | Truthful library facts | Implemented and verified | Approved | P0 | M | 1 / 1 |
+| [LIB-12](#lib-12-films-and-shows-in-untidy-folders) | Films and shows in untidy folders | Implemented and verified | Approved | P1 | M | 1 / 2 |
+| [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) | Pin sources and libraries to the sidebar | Implemented and verified | Approved | P0 | L | 1 / 2 |
+| [SRC-02](#src-02-pinned-page-for-films-only) | Pinned page for films only | Implemented and verified | Approved | P0 | M | 1 / 2 |
+| [SRC-03](#src-03-pinned-page-for-shows-only) | Pinned page for shows only | Implemented and verified | Approved | P0 | S | 1 / 2 |
+| [SRC-04](#src-04-pinned-page-with-films-and-shows) | Pinned page with films and shows | Implemented and verified | Approved | P0 | M | 1 / 2 |
 | [SRC-05](#src-05-emby) | Emby | Missing | Approved | P1 | L | 7 / 2 |
 | [SRC-06](#src-06-dlna) | DLNA | Missing | Approved | P2 | L | 7 / 2 |
 | [SRC-07](#src-07-plex-home-managed-users) | Plex Home managed users | Missing | Approved | P2 | M | 7 / 2 |
 | [SRC-08](#src-08-open-with-reflux) | Open with Reflux | Missing | Approved | P2 | M | 7 / 2 |
-| [SRC-09](#src-09-casting-reassessment) | Casting reassessment | Missing | Rejected with explicit justification | P3 | XL | 0 / 2 |
+| [SRC-09](#src-09-casting-reassessment) | Casting reassessment | Implemented and verified | Rejected with explicit justification | P3 | XL | 0 / 2 |
 | [SRC-10](#src-10-access-to-the-local-network-on-android-17) | Access to the local network on Android 17 | Missing | Proposed | P1 | M | 7 / 13 |
-| [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Missing | Approved | P1 | M | 1 / 2 |
-| [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented, needs refinement | Approved | P1 | S | 1 / 2 |
+| [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Implemented and verified | Approved | P1 | M | 1 / 2 |
+| [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented and verified | Approved | P1 | S | 1 / 2 |
 | [HOME-01](#home-01-discovery-rows) | Discovery rows | Missing | Approved | P1 | M | 3 / 3 |
 | [HOME-02](#home-02-recently-added-that-means-something) | Recently Added that means something | Implemented, needs refinement | Approved | P1 | S | 3 / 3 |
 | [HOME-03](#home-03-customisable-home-sections) | Customisable Home sections | Partially implemented | Approved | P1 | M | 3 / 3 |
@@ -57,15 +57,15 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [HOME-06](#home-06-hero-selection-movement-and-size) | Hero: selection, movement and size | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
 | [HOME-07](#home-07-home-stays-where-it-was) | Home stays where it was | Implemented, needs refinement | Approved | P0 | M | 1 / 3 |
 | [HOME-08](#home-08-home-for-each-form-factor) | Home for each form factor | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
-| [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented, needs refinement | Approved | P0 | M | 1 / 17 |
+| [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented and verified | Approved | P0 | M | 1 / 17 |
 | [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
-| [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented, needs refinement | Approved | P1 | S | 2 / 17 |
+| [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented and verified | Approved | P1 | S | 2 / 17 |
 | [SEARCH-04](#search-04-search-that-forgives) | Search that forgives | Partially implemented | Approved | P1 | L | 3 / 17 |
 | [SEARCH-05](#search-05-beyond-ones-own-library) | Beyond one's own library | Research required | Pending developer decision | P2 | L | 7 / 17 |
-| [SEARCH-06](#search-06-search-on-a-phone) | Search on a phone | Implemented, needs refinement | Approved | P1 | M | 2 / 17 |
+| [SEARCH-06](#search-06-search-on-a-phone) | Search on a phone | Implemented and verified | Approved | P1 | M | 2 / 17 |
 | [DETAIL-01](#detail-01-details-page-order-and-actions) | Details page: order and actions | Implemented, needs refinement | Approved | P1 | L | 3 / 18 |
 | [DETAIL-02](#detail-02-more-like-this) | More like this | Missing | Approved | P1 | M | 3 / 18 |
-| [DETAIL-03](#detail-03-faces-that-fit) | Faces that fit | Implemented, needs refinement | Approved | P2 | S | 2 / 18 |
+| [DETAIL-03](#detail-03-faces-that-fit) | Faces that fit | Implemented and verified | Approved | P2 | S | 2 / 18 |
 | [DETAIL-04](#detail-04-episodes-on-a-phone) | Episodes on a phone | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
 | [DETAIL-05](#detail-05-changing-the-season) | Changing the season | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
 | [PLAY-01](#play-01-audio-passthrough-on-windows-and-linux) | Audio passthrough on Windows and Linux | Missing | Approved | P1 | L | 6 / 4 |
@@ -128,7 +128,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PERS-03](#pers-03-keyboard-shortcuts-of-ones-own) | Keyboard shortcuts of one's own | Missing | Approved | P2 | M | 7 / 9 |
 | [PERS-04](#pers-04-advanced-playback-preferences) | Advanced playback preferences | Partially implemented | Approved | P2 | M | 6 / 9 |
 | [PERS-05](#pers-05-how-the-application-behaves) | How the application behaves | Partially implemented | Approved | P3 | S | 7 / 9 |
-| [PERS-06](#pers-06-settings-structure-and-search) | Settings: structure and search | Implemented, needs refinement | Approved | P0 | M | 2 / 9 |
+| [PERS-06](#pers-06-settings-structure-and-search) | Settings: structure and search | Implemented and verified | Approved | P0 | M | 2 / 9 |
 | [UPD-01](#upd-01-release-information-the-application-can-trust) | Release information the application can trust | Missing | Approved | P1 | M | 8 / 10 |
 | [UPD-02](#upd-02-check-and-notice) | Check and notice | Missing | Approved | P1 | M | 8 / 10 |
 | [UPD-03](#upd-03-updating-on-windows) | Updating on Windows | Partially implemented | Approved | P2 | L | 8 / 10 |
@@ -137,48 +137,48 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [UPD-06](#upd-06-updating-through-the-amazon-appstore) | Updating through the Amazon Appstore | Implemented, needs refinement | Approved | P2 | S | 8 / 10 |
 | [UPD-07](#upd-07-release-channels) | Release channels | Partially implemented | Approved | P1 | S | 8 / 10 |
 | [UPD-08](#upd-08-kinds-of-update) | Kinds of update | Partially implemented | Approved | P1 | S | 8 / 10 |
-| [UPD-09](#upd-09-recovery-backup-before-the-library-changes) | Recovery: backup before the library changes | Missing | Approved | P0 | M | 0 / 10 |
+| [UPD-09](#upd-09-recovery-backup-before-the-library-changes) | Recovery: backup before the library changes | Implemented, needs refinement | Approved | P0 | M | 0 / 10 |
 | [UPD-10](#upd-10-what-changed) | What changed | Partially implemented | Approved | P2 | S | 8 / 10 |
 | [UPD-11](#upd-11-security-critical-updates) | Security-critical updates | Missing | Approved | P1 | S | 8 / 10 |
-| [UPD-12](#upd-12-a-release-line-for-beta-4) | A release line for Beta 4 | Missing | Approved | P0 | S | 0 / 10 |
+| [UPD-12](#upd-12-a-release-line-for-beta-4) | A release line for Beta 4 | Implemented, needs refinement | Approved | P0 | S | 0 / 10 |
 | [PERF-01](#perf-01-measure-the-windows-start) | Measure the Windows start | Partially implemented | Approved | P0 | M | 0 / 11 |
 | [PERF-02](#perf-02-improve-the-start) | Improve the start | Research required | Approved | P1 | L | 7 / 11 |
 | [PERF-03](#perf-03-smooth-window-resizing) | Smooth window resizing | Research required | Approved | P1 | M | 7 / 11 |
-| [PERF-04](#perf-04-measure-androids-start-and-home) | Measure Android's start and Home | Missing | Approved | P0 | M | 0 / 11 |
-| [PERF-05](#perf-05-a-start-that-shows-the-library-first) | A start that shows the library first | Implemented, needs refinement | Approved | P0 | L | 1 / 11 |
-| [WIN-01](#win-01-arrow-keys-that-stop-seeking-during-playback) | Arrow keys that stop seeking during playback | Research required | Approved | P0 | S | 0 / 12 |
+| [PERF-04](#perf-04-measure-androids-start-and-home) | Measure Android's start and Home | Implemented, needs refinement | Approved | P0 | M | 0 / 11 |
+| [PERF-05](#perf-05-a-start-that-shows-the-library-first) | A start that shows the library first | Implemented and verified | Approved | P0 | L | 1 / 11 |
+| [WIN-01](#win-01-arrow-keys-that-stop-seeking-during-playback) | Arrow keys that stop seeking during playback | Implemented, needs refinement | Approved | P0 | S | 0 / 12 |
 | [WIN-02](#win-02-a-windows-build-people-can-trust) | A Windows build people can trust | Blocked by an external dependency | Pending developer decision | P1 | M | 8 / 12 |
 | [LINUX-01](#linux-01-lasting-sign-ins-without-a-secret-service) | Lasting sign-ins without a Secret Service | Partially implemented | Approved | P2 | L | 7 / 12 |
 | [LINUX-02](#linux-02-flatpak-evaluation) | Flatpak evaluation | Implemented and verified | Approved | P3 | L | 0 / 12 |
 | [LINUX-03](#linux-03-8bitdo-controllers-on-linux) | 8BitDo controllers on Linux | Implemented, needs refinement | Approved | P1 | S | 10 / 12 |
-| [UX-01](#ux-01-sidebar-that-collapses-as-one-movement) | Sidebar that collapses as one movement | Implemented, needs refinement | Approved | P1 | M | 2 / 14 |
-| [UX-02](#ux-02-marking-as-watched) | Marking as watched | Implemented, needs refinement | Approved | P1 | M | 2 / 14 |
-| [UX-03](#ux-03-adding-to-and-removing-from-favourites) | Adding to and removing from favourites | Implemented, needs refinement | Approved | P1 | S | 2 / 14 |
-| [UX-04](#ux-04-icons-that-change-instead-of-being-replaced) | Icons that change instead of being replaced | Missing | Approved | P1 | M | 2 / 14 |
-| [UX-05](#ux-05-pressed-buttons-scale-to-097) | Pressed buttons scale to 0.97 | Missing | Approved | P1 | S | 2 / 14 |
-| [UX-06](#ux-06-wrong-pin-and-password-and-undo) | Wrong PIN and password, and undo | Partially implemented | Approved | P1 | M | 2 / 14 |
-| [UX-07](#ux-07-fields-that-explain-what-is-wrong) | Fields that explain what is wrong | Partially implemented | Approved | P2 | S | 2 / 14 |
-| [UX-08](#ux-08-text-that-dissolves-when-cleared) | Text that dissolves when cleared | Missing | Approved | P3 | S | 2 / 14 |
-| [UX-09](#ux-09-steppers-whose-value-slides) | Steppers whose value slides | Missing | Approved | P2 | S | 2 / 14 |
-| [UX-10](#ux-10-accordions-that-open-smoothly) | Accordions that open smoothly | Partially implemented | Approved | P2 | S | 2 / 14 |
-| [UX-11](#ux-11-tooltips-that-learn) | Tooltips that learn | Implemented, needs refinement | Approved | P2 | S | 2 / 14 |
-| [UX-12](#ux-12-appearance-changes-without-a-wave-of-animation) | Appearance changes without a wave of animation | Research required | Approved | P3 | S | 2 / 14 |
-| [UX-13](#ux-13-rows-that-resist-at-their-ends) | Rows that resist at their ends | Research required | Approved | P3 | S | 2 / 14 |
-| [UX-14](#ux-14-one-set-of-motion-rules) | One set of motion rules | Implemented, needs refinement | Approved | P0 | M | 2 / 14 |
-| [UX-15](#ux-15-no-jumps-and-no-accidental-overflow) | No jumps and no accidental overflow | Partially implemented | Approved | P1 | M | 2 / 14 |
+| [UX-01](#ux-01-sidebar-that-collapses-as-one-movement) | Sidebar that collapses as one movement | Implemented and verified | Approved | P1 | M | 2 / 14 |
+| [UX-02](#ux-02-marking-as-watched) | Marking as watched | Implemented and verified | Approved | P1 | M | 2 / 14 |
+| [UX-03](#ux-03-adding-to-and-removing-from-favourites) | Adding to and removing from favourites | Implemented and verified | Approved | P1 | S | 2 / 14 |
+| [UX-04](#ux-04-icons-that-change-instead-of-being-replaced) | Icons that change instead of being replaced | Implemented and verified | Approved | P1 | M | 2 / 14 |
+| [UX-05](#ux-05-pressed-buttons-scale-to-097) | Pressed buttons scale to 0.97 | Implemented and verified | Approved | P1 | S | 2 / 14 |
+| [UX-06](#ux-06-wrong-pin-and-password-and-undo) | Wrong PIN and password, and undo | Implemented and verified | Approved | P1 | M | 2 / 14 |
+| [UX-07](#ux-07-fields-that-explain-what-is-wrong) | Fields that explain what is wrong | Implemented and verified | Approved | P2 | S | 2 / 14 |
+| [UX-08](#ux-08-text-that-dissolves-when-cleared) | Text that dissolves when cleared | Implemented and verified | Approved | P3 | S | 2 / 14 |
+| [UX-09](#ux-09-steppers-whose-value-slides) | Steppers whose value slides | Implemented and verified | Approved | P2 | S | 2 / 14 |
+| [UX-10](#ux-10-accordions-that-open-smoothly) | Accordions that open smoothly | Implemented and verified | Approved | P2 | S | 2 / 14 |
+| [UX-11](#ux-11-tooltips-that-learn) | Tooltips that learn | Implemented and verified | Approved | P2 | S | 2 / 14 |
+| [UX-12](#ux-12-appearance-changes-without-a-wave-of-animation) | Appearance changes without a wave of animation | Implemented and verified | Approved | P3 | S | 2 / 14 |
+| [UX-13](#ux-13-rows-that-resist-at-their-ends) | Rows that resist at their ends | Implemented and verified | Approved | P3 | S | 2 / 14 |
+| [UX-14](#ux-14-one-set-of-motion-rules) | One set of motion rules | Implemented and verified | Approved | P0 | M | 2 / 14 |
+| [UX-15](#ux-15-no-jumps-and-no-accidental-overflow) | No jumps and no accidental overflow | Implemented, needs refinement | Approved | P1 | M | 2 / 14 |
 | [UX-16](#ux-16-components-refined-not-replaced) | Components refined, not replaced | Implemented, needs refinement | Approved | P1 | L | 2 / 14 |
-| [UX-17](#ux-17-typography-and-spacing) | Typography and spacing | Partially implemented | Approved | P1 | M | 2 / 14 |
-| [UX-18](#ux-18-colour-and-depth) | Colour and depth | Implemented, needs refinement | Approved | P2 | M | 2 / 14 |
-| [UX-19](#ux-19-empty-loading-and-error-states) | Empty, loading and error states | Partially implemented | Approved | P1 | M | 2 / 14 |
+| [UX-17](#ux-17-typography-and-spacing) | Typography and spacing | Implemented, needs refinement | Approved | P1 | M | 2 / 14 |
+| [UX-18](#ux-18-colour-and-depth) | Colour and depth | Implemented and verified | Approved | P2 | M | 2 / 14 |
+| [UX-19](#ux-19-empty-loading-and-error-states) | Empty, loading and error states | Implemented, needs refinement | Approved | P1 | M | 2 / 14 |
 | [UX-20](#ux-20-everything-by-keyboard) | Everything by keyboard | Implemented, needs refinement | Approved | P1 | M | 10 / 16 |
 | [UX-21](#ux-21-focus-and-assistive-technology-during-movement) | Focus and assistive technology during movement | Implemented, needs refinement | Approved | P1 | M | 10 / 16 |
-| [UX-22](#ux-22-principles-as-a-check-not-a-poster) | Principles as a check, not a poster | Missing | Approved | P0 | S | 0 / 14 |
-| [UX-23](#ux-23-one-language-for-loading) | One language for loading | Implemented, needs refinement | Approved | P1 | M | 1 / 14 |
+| [UX-22](#ux-22-principles-as-a-check-not-a-poster) | Principles as a check, not a poster | Implemented, needs refinement | Approved | P0 | S | 0 / 14 |
+| [UX-23](#ux-23-one-language-for-loading) | One language for loading | Implemented and verified | Approved | P1 | M | 1 / 14 |
 | [UX-24](#ux-24-movement-between-pages) | Movement between pages | Implemented, needs refinement | Approved | P1 | L | 2 / 14 |
 | [UX-25](#ux-25-a-phone-interface-of-its-own) | A phone interface of its own | Implemented, needs refinement | Approved | P1 | L | 2 / 13 |
-| [UX-26](#ux-26-sorting-and-filtering-for-each-kind-of-screen) | Sorting and filtering for each kind of screen | Missing | Approved | P0 | M | 1 / 14 |
-| [UX-27](#ux-27-the-systems-bars-on-android) | The system's bars on Android | Partially implemented | Approved | P2 | S | 2 / 13 |
-| [UX-28](#ux-28-plain-pages-for-lists) | Plain pages for lists | Implemented, needs refinement | Approved | P2 | S | 2 / 14 |
+| [UX-26](#ux-26-sorting-and-filtering-for-each-kind-of-screen) | Sorting and filtering for each kind of screen | Implemented and verified | Approved | P0 | M | 1 / 14 |
+| [UX-27](#ux-27-the-systems-bars-on-android) | The system's bars on Android | Implemented and verified | Approved | P2 | S | 2 / 13 |
+| [UX-28](#ux-28-plain-pages-for-lists) | Plain pages for lists | Implemented and verified | Approved | P2 | S | 2 / 14 |
 | [WEB-01](#web-01-website-direction) | Website direction | Implemented, needs refinement | Approved | P0 | M | 9 / 15 |
 | [WEB-02](#web-02-navigation-bar) | Navigation bar | Implemented, needs refinement | Approved | P1 | S | 9 / 15 |
 | [WEB-03](#web-03-home-page) | Home page | Implemented, needs refinement | Approved | P1 | M | 9 / 15 |
@@ -192,17 +192,17 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [WEB-11](#web-11-help-and-documentation-pages) | Help and documentation pages | Partially implemented | Approved | P2 | M | 9 / 15 |
 | [WEB-12](#web-12-accessible-fast-and-strict) | Accessible, fast and strict | Implemented, needs refinement | Approved | P0 | M | 9 / 15 |
 | [WEB-13](#web-13-production-check-and-launch) | Production check and launch | Missing | Approved | P1 | S | 10 / 15 |
-| [WEB-14](#web-14-the-public-roadmap) | The public roadmap | Implemented, needs refinement | Approved | P0 | S | 0 / 15 |
-| [SEC-01](#sec-01-credentials-of-every-new-source) | Credentials of every new source | Implemented, needs refinement | Approved | P0 | M | 0 / 16 |
+| [WEB-14](#web-14-the-public-roadmap) | The public roadmap | Implemented and verified | Approved | P0 | S | 0 / 15 |
+| [SEC-01](#sec-01-credentials-of-every-new-source) | Credentials of every new source | Implemented and verified | Approved | P0 | M | 0 / 16 |
 | [SEC-02](#sec-02-secrets-used-in-the-background) | Secrets used in the background | Missing | Approved | P0 | M | 5 / 16 |
 | [SEC-03](#sec-03-integrity-of-updates) | Integrity of updates | Missing | Approved | P1 | M | 8 / 16 |
 | [SEC-04](#sec-04-input-from-outside) | Input from outside | Partially implemented | Approved | P0 | M | 7 / 16 |
 | [SEC-05](#sec-05-security-and-privacy-review-of-10) | Security and privacy review of 1.0 | Implemented, needs refinement | Approved | P0 | M | 10 / 16 |
-| [QA-01](#qa-01-a-populated-beta-3-library-as-a-fixture) | A populated Beta 3 library as a fixture | Partially implemented | Proposed | P0 | M | 0 / 16 |
+| [QA-01](#qa-01-a-populated-beta-3-library-as-a-fixture) | A populated Beta 3 library as a fixture | Implemented, needs refinement | Proposed | P0 | M | 0 / 16 |
 | [QA-02](#qa-02-nothing-that-worked-stops-working) | Nothing that worked stops working | Implemented, needs refinement | Approved | P0 | L | 0 / 16 |
 | [QA-03](#qa-03-qualification-on-every-platform-and-input) | Qualification on every platform and input | Partially implemented | Approved | P0 | XL | 10 / 16 |
 | [QA-04](#qa-04-the-seventeen-criteria-of-10) | The seventeen criteria of 1.0 | Partially implemented | Approved | P0 | M | 10 / 16 |
-| [QA-05](#qa-05-sessions-on-the-phone-and-the-tablet) | Sessions on the phone and the tablet | Missing | Approved | P0 | M | 0 / 13 |
+| [QA-05](#qa-05-sessions-on-the-phone-and-the-tablet) | Sessions on the phone and the tablet | Implemented and verified | Approved | P0 | M | 0 / 13 |
 
 ## LIB: library
 
@@ -213,7 +213,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | Origin | V1.1; B-027 |
 | Problem | A server's own library ("Marvel", "Kids") disappears into one Movies grid, and an item in two libraries is listed in only the first. |
 | Objective | A work belongs to every library it is in, on every page that shows that library. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-01)) |
 | Evidence | `version.section` and `library_section` hold one value; `JellyfinSource.catalog` skips an item already seen in an earlier library. A single library is already a page (`LibraryScope.OfSource`, `SourceLibraryScreen`). |
 | Tests today | `SourceSectionsTest` (one library per item), `ProfileMigrationTest`, `LibraryDowngradeTest` |
 | Tests missing | An item in two libraries; membership after a rescan that removes one; the migration from a populated Beta 3 library |
@@ -243,7 +243,7 @@ Accepted when:
 | Origin | V1.1; B-027 |
 | Problem | A server library is three steps away, under Sources. |
 | Objective | Every Jellyfin and Plex library can be opened from the main navigation beside Movies and Shows. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-02)) |
 | Evidence | `Destination.SourceLibrary` is reached only from `SourcesScreen`; `PrimaryDestinations` is a fixed list of four |
 | Tests today | `SourcesUiTest`, `NavigationTest`, `RailEntryTest` (fixed set) |
 | Tests missing | A navigation section that carries a source and library; every input reaching it The same for the list of libraries under an opened source. |
@@ -272,7 +272,7 @@ Accepted when:
 | Origin | V1.1; B-038; developer requirement 2026-12-13 |
 | Problem | Movies can only be read in title order. |
 | Objective | The viewer orders Movies by what they are looking for. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-03)) |
 | Evidence | `presentMovies` orders by sort key and year; `BrowseScreen` has no control |
 | Tests today | None for sorting |
 | Tests missing | Order with empty values, both directions, options hidden when no film has the value |
@@ -302,7 +302,7 @@ Accepted when:
 | Origin | V1.1; B-038; developer requirement 2026-12-13 |
 | Problem | Shows can only be read in title order, and a show's values are its episodes'. |
 | Objective | Shows can be ordered by values that mean something for a show. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-04)) |
 | Evidence | `presentShows` orders by sort key; a show has no watch state of its own (`Library.setWatched` writes episodes) |
 | Tests today | None for sorting |
 | Tests missing | Values derived over episodes; a show with no year |
@@ -331,7 +331,7 @@ Accepted when:
 | Origin | V1.1; B-038; developer requirement 2026-12-13 |
 | Problem | There is no way to find "unwatched 4K science fiction" in Movies. |
 | Objective | Movies narrows to what the viewer asks for, from values the library really has. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-05)) |
 | Evidence | `SmartQuery` parses genre, years, watched, favourite, resolution and HDR for search only; the grid has no filter |
 | Tests today | `SmartSearchTest` (search only) |
 | Tests missing | Grid filters, options built from the scope, works not yet probed |
@@ -361,7 +361,7 @@ Accepted when:
 | Origin | V1.1; B-038; developer requirement 2026-12-13 |
 | Problem | Shows cannot be narrowed at all. |
 | Objective | Shows narrows by values that are honest for a whole show. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-06)) |
 | Evidence | As LIB-05; `SmartSearch.Facts` derives a show's watched and in-progress state from episodes |
 | Tests today | `SmartSearchTest` (search only) |
 | Tests missing | Aggregated states in the grid |
@@ -390,7 +390,7 @@ Accepted when:
 | Origin | V1.1; developer requirement 2026-12-13 |
 | Problem | Filters that do not combine, cannot be cleared at once, or are forgotten are not worth setting. |
 | Objective | One view model for every grid: sort, any number of filters, clear all, remembered per profile. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-07)) |
 | Evidence | No view state exists; the pattern to follow is `HomeLayout` in `profile_setting` |
 | Tests today | None |
 | Tests missing | Encoding, tolerance of unknown fields, isolation, the empty result |
@@ -508,7 +508,7 @@ Accepted when:
 | Origin | Library research 2026-12-13 (prerequisite of B-038) ; requirement group D, 2026-12-13 |
 | Problem | "Date added" is the time of Reflux's scan, so after a first scan every work shares it; genres known only to a server are invisible to search and would be to filters; a watched show's card shows no mark. |
 | Objective | Sorting, filtering, search, Home and cards read one resolved set of facts. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-11)) |
 | Evidence | All works of one scan get the same `added_at` (`PlanApplier.kt:27`, `:51`), and the order then falls to the title (`Library.sq:928`). Jellyfin's `DateCreated` arrives but is kept only as the version's time of change; Plex's `updatedAt` is taken before `addedAt` (`PlexSource.kt:290`). `metadataFacts` reads only the `metadata` table; `MediaCard.watched` reads a state shows do not have. |
 | Tests today | None for these cases |
 | Tests missing | All three |
@@ -539,7 +539,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group B) |
 | Problem | A folder with everything in it, season directories beside films, or badly named files give wrong or missing entries, and nothing tells the viewer. |
 | Objective | Whatever the folder looks like, its media can be found, and what Reflux is unsure of is said. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#lib-12)) |
 | Evidence | `MediaPathParser` gives each guess a level (high, medium, low) but has no "unknown": without an episode mark a file becomes a film. Discs, samples and extras are skipped and only counted in `ScanReport.skipped`, which no page shows. Jellyfin's home-video and music-video libraries are not read. |
 | Tests today | `MediaPathParserTest` |
 | Tests missing | A labelled collection of untidy folders with expected results; the count of skipped files on a page |
@@ -572,7 +572,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13; B-027 ; individual libraries, developer requirement 2026-12-13 (requirement group B) |
 | Problem | A person with one favourite library or share still goes through Sources each time. |
 | Objective | Any source or library can be pinned to the navigation, per profile. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-01)) |
 | Evidence | `PrimaryDestinations` is a fixed list in `ui/state/Navigator.kt` `SourceLibrary` counts as part of Sources; inclusion of libraries is a setting of the device, not of a profile. |
 | Tests today | `NavigationTest`, `RailEntryTest`, `SidebarCollapseTest` (fixed set) |
 | Tests missing | Pinned entries in every layout and input |
@@ -605,7 +605,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | A films library opens as a plain title list with no tools. |
 | Objective | It looks and works like Movies, limited to that source or library. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-02)) |
 | Evidence | `SourceLibraryScreen` shows a title-ordered grid |
 | Tests today | `SourcesUiTest`, `SourceSectionsTest` |
 | Tests missing | Sort, filter and search within the page; its empty and unavailable states as tests |
@@ -635,7 +635,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | As SRC-02, for shows. |
 | Objective | It looks and works like Shows, limited to that source or library. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-03)) |
 | Evidence | As SRC-02 |
 | Tests today | `SourcesUiTest`, `SourceSectionsTest` |
 | Tests missing | As SRC-02 |
@@ -664,7 +664,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | A mixed source shows films and shows with nothing to tell them apart. |
 | Objective | One page where both are clear, without a second model. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-04)) |
 | Evidence | `sourceLibraryModel` joins both lists; the caption is the year for either kind |
 | Tests today | None for the distinction |
 | Tests missing | The mark, the kind filter, a film and a show of one title |
@@ -814,7 +814,7 @@ Accepted when:
 | Origin | V1.3 |
 | Problem | Playing from a phone onto a television that has no Reflux. |
 | Objective | A decision made on current evidence. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-09)) |
 | Evidence | Closed out of V1 on 2026-11-11; reassessed in [SOURCES-AND-DISTRIBUTION-RESEARCH.md](SOURCES-AND-DISTRIBUTION-RESEARCH.md) |
 | Tests today | None |
 | Tests missing | A physical receiver |
@@ -871,7 +871,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group B) |
 | Problem | A folder or share source has no libraries to pin, and Reflux has no way to look at one folder. |
 | Objective | A folder is a page of its own and can be pinned like a library. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-11)) |
 | Evidence | `LibraryScope` knows a whole source or a server's section, not a folder. `FolderPickerPanel` only chooses folders to add. |
 | Tests today | None |
 | Tests missing | Path matching at folder borders, special characters, time on the large fixture |
@@ -901,7 +901,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group B) |
 | Problem | "Movies" can be Reflux's page, a Jellyfin library or a folder, and the interface does not say which. |
 | Objective | A viewer knows at every step what they are looking at and where it comes from. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#src-12)) |
 | Evidence | `SourceLibraryScreen` names the library and source in its heading; a removed library silently shows the whole source (`SourceLibraryScreen.kt:68`) |
 | Tests today | `SourcesUiTest` |
 | Tests missing | A test of names and icons over every kind; the state of a library that is gone |
@@ -1113,7 +1113,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group E) |
 | Problem | Every return to Home starts with nothing: the logo, then the whole page again. |
 | Objective | Returning to Home shows the Home that was left, and only what changed moves. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#home-07)) |
 | Evidence | `libraryState` begins at null for every new composition (`AppState.kt:2145`) and Home is removed when it is left (`RefluxApp.kt:678`). While it is null only the loader is drawn (`HomeScreen.kt:114`), which appears after 400 ms. Every commit of a scan starts another read (`AppState.kt:417`). |
 | Tests today | `HomeLoadingUiTest`, `HomeFocusTest` |
 | Tests missing | The first frame after a return; focus and place; a burst of changes; a read that fails |
@@ -1177,7 +1177,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group F) |
 | Problem | On an Android phone the suggestions took about a minute to appear. |
 | Objective | The search page is useful when it opens, also while a source is being read. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#search-01)) |
 | Evidence | `searchDiscovery` runs up to eight searches, and each reads all films, shows, genres and credits again. It starts over at every change of the library (`SearchScreen.kt:129`), and a running read cannot be stopped. The minute itself was not reproduced or measured. |
 | Tests today | `SearchPerformanceTest` (no credits, no idle page), `SearchFreshnessTest` |
 | Tests missing | The idle page with credits and during a scan; a count of reads |
@@ -1239,7 +1239,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group F) |
 | Problem | On a phone the field and its heading scroll away with the page. |
 | Objective | The field is always one touch away. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#search-03)) |
 | Evidence | The field is an item of the grid (`SearchScreen.kt:157`) |
 | Tests today | `SearchDesignTest` |
 | Tests missing | Scrolling with results on a phone; focus order with the field fixed |
@@ -1331,7 +1331,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group F) |
 | Problem | The phone's search page is the desktop's in a narrow column, and with the mini-player open typing can hide the results (B-169). |
 | Objective | A search page made for one hand and a keyboard that covers half the screen. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#search-06)) |
 | Evidence | `SearchScreen` uses one grid for every width; B-169 was found on an emulator |
 | Tests today | `SearchDesignTest` |
 | Tests missing | The page with the keyboard open, with and without the mini-player, on a small phone |
@@ -1424,7 +1424,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group H) |
 | Problem | Cast portraits are cut by the circle, sometimes through the face. |
 | Objective | A face is recognisable in every portrait. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#detail-03)) |
 | Evidence | An 84 dp circle filled from the top of the picture (`DetailsScreen.kt:761`) |
 | Tests today | None for the crop |
 | Tests missing | A render with tall, square and wide source pictures |
@@ -3076,7 +3076,7 @@ Accepted when:
 | Origin | V1.5; developer requirement 2026-12-13 |
 | Problem | Each new feature is a new way to show one person's viewing to another. |
 | Objective | Isolation is a test that fails, not a habit. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#prof-09)) |
 | Evidence | `ProfileIsolationTest` scans the SQL for the profile binding; not every new table will fall under it by itself |
 | Tests today | `ProfileIsolationTest` |
 | Tests missing | Notifications, exports, links, the support report, the new tables |
@@ -3279,7 +3279,7 @@ Accepted when:
 | Origin | V1.4; developer requirement 2026-12-13 |
 | Problem | This programme adds some forty settings to a list that is already long. |
 | Objective | A person finds a setting without knowing where it lives, and sees whose it is. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#pers-06)) |
 | Evidence | The inventory and the proposed structure in section 12 of [HOUSEHOLD-AND-PERSONALISATION-RESEARCH.md](HOUSEHOLD-AND-PERSONALISATION-RESEARCH.md) |
 | Tests today | Settings interface tests |
 | Tests missing | Search, the profile or device label, the Advanced parts |
@@ -3540,7 +3540,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13  (confirmed as a priority, 2026-12-13) |
 | Problem | A migration changes the only copy of the library, and an older build refuses the result. |
 | Objective | An upgrade that goes wrong can be undone. |
-| Status today | Missing |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#upd-09)) |
 | Evidence | No backup code exists in `library`, `desktop` or `android`; `LibraryDowngradeTest` shows the refusal |
 | Tests today | `LibraryDowngradeTest`, `ProfileMigrationTest` |
 | Tests missing | The backup, restoring it, a full disk, a crash during it |
@@ -3629,7 +3629,7 @@ Accepted when:
 | Origin | Developer decision 2026-12-13 (version and branch) |
 | Problem | The source declares `1.0.0-rc.1`, the changelog has a section for it, and the release workflow builds no candidate from `beta-4`. |
 | Objective | `0.9.0-beta.4` can be built, signed and checked from `beta-4` when the developer orders it. |
-| Status today | Missing |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#upd-12)) |
 | Evidence | `gradle.properties` has `reflux.version=1.0.0-rc.1`; `release.yml` accepts `beta-3`, `main` and `rc-1` (lines 241 to 245) |
 | Tests today | The release tools' own tests |
 | Tests missing | A rehearsal and a candidate run on `beta-4` with the new version |
@@ -3661,7 +3661,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (warm 2 to 3 s, cold 7 to 10 s) |
 | Problem | A cold start feels slow, and the recorded 5.0 to 5.2 s does not explain the report. |
 | Objective | Numbers that name the cause before anything is changed. |
-| Status today | Partially implemented |
+| Status today | Partially implemented ([evidence](../stage-2/RUN-1-CLOSURE.md#perf-01)) |
 | Evidence | `StartupTrace` writes checkpoints; earlier runs are in VERIFICATION.md (B-022); the protocol is in section A of [PERFORMANCE-AND-INPUT-RESEARCH.md](PERFORMANCE-AND-INPUT-RESEARCH.md) |
 | Tests today | None that measures |
 | Tests missing | Cold starts after a reboot with a real library, per phase |
@@ -3748,7 +3748,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group A) |
 | Problem | On the phone, and more on the tablet, the start looks disconnected and slow. The recorded numbers stop at the first frame, before the library is there. |
 | Objective | Numbers for every step between touching the icon and a usable Home, before anything is changed. |
-| Status today | Missing |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#perf-04)) |
 | Evidence | Recorded starts of 238 to 480 ms are `am start -W`, the first frame only. `reportFullyDrawn` is not called anywhere. The code of the start is the same as in Beta 3. |
 | Tests today | None |
 | Tests missing | The whole protocol |
@@ -3778,7 +3778,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group A) |
 | Problem | Sources are opened on the main thread before the first frame, read one after another, and a source not yet asked can look disconnected. |
 | Objective | Home from what is stored, at once; the connections follow without being noticed. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#perf-05)) |
 | Evidence | `AndroidEnvironment` opens the database and unseals each server's sign-in on the main thread (`MainActivity.kt:171`). Each new activity runs a full pass (`AppState.kt:416`): sources in turn under one lock, then probing, metadata and artwork (`LibraryPipeline.kt:129`), with 10 s to connect, 30 s to read and no limit for the whole. The first request failing before Wi-Fi is ready is a hypothesis. |
 | Tests today | `HomeLoadingUiTest` |
 | Tests missing | A source that hangs; a first check that fails; the main thread at start |
@@ -3812,7 +3812,7 @@ Accepted when:
 | Origin | Developer observation 2026-12-13  (confirmed 2026-12-13) |
 | Problem | Once, with a game running and Reflux playing on a second screen, the arrow keys did nothing. |
 | Objective | Find out, then fix what is found. |
-| Status today | Research required |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#win-01)) |
 | Evidence | The report is not reproduced. A temporary headless test showed that after a lost key release the unchanged `KeyRepeats` and `SeekHold` either drop the next press or jump by minutes ([section C.3](PERFORMANCE-AND-INPUT-RESEARCH.md#c3-existing-tests-r)). Whether the window switch loses the release is open |
 | Tests today | `SeekHoldTest`, `PlaybackSessionTest`, `DesktopKeysTest`; none for a release lost with the focus |
 | Tests missing | A release that goes to another window; the recovery after it |
@@ -3902,7 +3902,7 @@ Accepted when:
 | Origin | V1.3 |
 | Problem | Some distributions expect a Flatpak. |
 | Objective | A current answer with its reason. |
-| Status today | Implemented and verified |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#linux-02)) |
 | Evidence | Evaluated in RC 1 Part 8 and not delivered: Flathub's submission policy (LINUX-PACKAGES.md); verified as an evaluation, not as a package |
 | Tests today | Container builds of the other formats |
 | Tests missing | None for the evaluation |
@@ -3960,7 +3960,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | When the sidebar closes, its icons jump to the middle first and the sidebar shrinks after them. |
 | Objective | Icons stay on one line while the edge passes over the labels. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-01)) |
 | Evidence | `RefluxApp.kt:1417` centres a row as soon as it is collapsed; the page beside it is measured again at every frame; analysis in section 5 of [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md) |
 | Tests today | `SidebarCollapseTest` (end states) |
 | Tests missing | Positions during the movement |
@@ -3989,7 +3989,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Pressing it barely answers, and it is missing from Quick View. |
 | Objective | A clear, satisfying answer, the same wherever the control is. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-02)) |
 | Evidence | Details lights a background and keeps the glyph; specification in section 4 of [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md) |
 | Tests today | Details interface tests |
 | Tests missing | The same component in Details, Quick View, grids and menus; a failed save |
@@ -4018,7 +4018,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | The heart fills without a sign, lights differently from its neighbours, and cannot be seen on a card. |
 | Objective | The same language as watched, with its own character. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-03)) |
 | Evidence | Glyph changes on Details and Quick View; no mark on cards at rest |
 | Tests today | Details and Quick View interface tests |
 | Tests missing | As UX-02 |
@@ -4047,7 +4047,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Icons with two states swap without a transition. |
 | Objective | One way to change an icon, used everywhere. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-04)) |
 | Evidence | Free shape morphing is not possible with the toolkit's shapes library, which handles polygons only; the list per icon is in [UX-AND-DESIGN-SPECIFICATION.md](UX-AND-DESIGN-SPECIFICATION.md#2-icon-transitions) |
 | Tests today | None |
 | Tests missing | Each pair, reduced motion, fast presses |
@@ -4076,7 +4076,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | A press only dims. |
 | Objective | Buttons feel pressed. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-05)) |
 | Evidence | DESIGN.md says "Pressed is a dim, not a shrink", because shrinking once made pages scroll (DECISIONS.md); this requirement replaces that rule |
 | Tests today | Control tests |
 | Tests missing | A press that scales without moving the page |
@@ -4105,7 +4105,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | A wrong PIN says so in grey, and deletions cannot be taken back. |
 | Objective | A mistake is clear at once and cheap to repair. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-06)) |
 | Evidence | A red edge exists (`TextInput.kt`), the sentence is grey, there is no shake; notices have no place for an action |
 | Tests today | `ProfilesUiTest`, `SourcesUiTest` |
 | Tests missing | The shake, the colour of the sentence, Undo in a notice |
@@ -4134,7 +4134,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Some forms tell of a mistake only after they are sent, at the top. |
 | Objective | The message stands beside the field, in words that help. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-07)) |
 | Evidence | Field errors exist in `TextInput.kt`; their use differs between forms |
 | Tests today | Sources and sign-in interface tests |
 | Tests missing | Every form |
@@ -4162,7 +4162,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Cleared text is simply gone. |
 | Objective | The eye follows what happened. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-08)) |
 | Evidence | The clear button empties the field at once |
 | Tests today | Text entry tests |
 | Tests missing | The effect; typing during it |
@@ -4190,7 +4190,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | A changed number only fades. |
 | Objective | The movement says whether it went up or down. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-09)) |
 | Evidence | Steppers in Settings and the player fade their value |
 | Tests today | Settings interface tests |
 | Tests missing | Direction, holding a key |
@@ -4218,7 +4218,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Expanding parts must not jump or stutter. |
 | Objective | Height and content move together. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-10)) |
 | Evidence | Expanding parts are few; Settings will gain more (PERS-06) |
 | Tests today | None for the movement |
 | Tests missing | Long contents, reversal, focus inside a closing part |
@@ -4246,7 +4246,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Every tooltip waits as long as the first. |
 | Objective | The first waits, its neighbours come at once. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-11)) |
 | Evidence | `HoverLabel` waits 600 ms each time |
 | Tests today | Pointer tests |
 | Tests missing | The second one; keyboard focus |
@@ -4274,7 +4274,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Changing contrast or size sets off every colour animation at once. |
 | Objective | The new appearance is simply there. |
-| Status today | Research required |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-12)) |
 | Evidence | Reflux has one dark appearance; high contrast and interface size are the changes that exist |
 | Tests today | None |
 | Tests missing | What happens today at the switch |
@@ -4302,7 +4302,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | A dragged row stops dead at its end. |
 | Objective | It gives a little and springs back. |
-| Status today | Research required |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-13)) |
 | Evidence | Rows use the toolkit's own overscroll on Android; the desktop's behaviour was not established |
 | Tests today | None |
 | Tests missing | Each platform today |
@@ -4330,7 +4330,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Timings and scales are named, yet several exceptions exist. |
 | Objective | Springs for what a person moves, short easings for the rest, 0.97 as the smallest start. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-14)) |
 | Evidence | `design/Motion.kt` names every timing; pages use 0.96 and 1.02, the first arrival 1.04; two gates for reduced motion exist Android's system setting is read only as a duration scale of zero (`AndroidAccessibility.kt:49`). |
 | Tests today | Motion tests for reduced motion |
 | Tests missing | A check that no screen brings its own timing |
@@ -4359,7 +4359,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Late artwork, long titles and changing numbers push things about. |
 | Objective | Space is reserved, and every container says what it does with too much. |
-| Status today | Partially implemented |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-15)) |
 | Evidence | Artwork has fixed shapes; gaps are listed in section 7 of [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md): middle truncation, figures of equal width |
 | Tests today | Layout audits over six sizes |
 | Tests missing | The worst case: long words, 200 % text, German |
@@ -4387,7 +4387,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Buttons, cards, dialogs, menus, fields and switches differ in small ways. |
 | Objective | One careful version of each. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-16)) |
 | Evidence | The component inventory in section 9 of [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md) |
 | Tests today | Component and layout tests |
 | Tests missing | A page that shows every state of every component |
@@ -4415,7 +4415,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Headings, paragraphs and gaps follow the rules only mostly. |
 | Objective | The rules of the specification, checked. |
-| Status today | Partially implemented |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-17)) |
 | Evidence | The rule by rule audit in section 7 of [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md) |
 | Tests today | Layout audits |
 | Tests missing | Line length, balanced headings, closer headings |
@@ -4443,7 +4443,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Neutral greys look flat, and shadows and borders are not from one light. |
 | Objective | Quiet depth in the neutral greys, without a new identity. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-18)) |
 | Evidence | The palette is neutral by decision, and a test limits its saturation |
 | Tests today | The palette's contrast and saturation tests |
 | Tests missing | None: the bound stays, and a second test holds the grounds to their grey |
@@ -4471,7 +4471,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Some pages are empty without saying what to do. |
 | Objective | Every state leads somewhere. |
-| Status today | Partially implemented |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-19)) |
 | Evidence | The table in section 7.1 of [APPLICATION-UX-AUDIT.md](APPLICATION-UX-AUDIT.md); Movies, Shows and a source's library have no action |
 | Tests today | Interface tests for some states |
 | Tests missing | Each page in each state |
@@ -4557,7 +4557,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Principles that nobody checks change nothing. |
 | Objective | Each new page is judged by the same short list before it is accepted. |
-| Status today | Missing |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-22)) |
 | Evidence | The principles are written in section 4 of [UX-AND-DESIGN-SPECIFICATION.md](UX-AND-DESIGN-SPECIFICATION.md) |
 | Tests today | None |
 | Tests missing | The list and its use |
@@ -4585,7 +4585,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group A) |
 | Problem | Two spinners at once: one on the page, one in the message at the top right. |
 | Objective | One sign for one thing that happens, and words for which thing it is. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-23)) |
 | Evidence | A pull shows its own sign (`PullToRefresh.kt:105`) and the activity message with another (`RefluxApp.kt:1577`). A slow start shows the logo and the message, an empty Home during a scan three signals. "Scanning" is also said while Reflux only asks whether a source is there. |
 | Tests today | `HomeLoadingUiTest` |
 | Tests missing | A test that no state draws two signs |
@@ -4617,7 +4617,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group I) |
 | Problem | Going from Home to Movies to Shows feels like one fade after another. |
 | Objective | Movement shows where a page lies: beside, deeper or back. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-24)) |
 | Evidence | `pageTransition` already separates sections, deeper and back; a poster travels to its page by hand-made code. The differences are small, and MOTION.md records why shared elements were left out. |
 | Tests today | `PageMotionTest` |
 | Tests missing | Frame times on the Fire TV Stick; whether the poster can travel back without being cut |
@@ -4648,7 +4648,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group G) |
 | Problem | Much of the phone is the tablet made narrow. |
 | Objective | A phone interface planned for one hand. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-25)) |
 | Evidence | `design/Layout.kt` gives phones a bottom bar and smaller cards; pages share their structure with wide screens |
 | Tests today | The audit tests of the interface harness, not for every page |
 | Tests missing | Renders at 360 dp and on a large phone for every page; reach of the main actions |
@@ -4678,7 +4678,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group K) |
 | Problem | One arrangement of filters cannot suit a thumb, a mouse and a remote. |
 | Objective | The same view model with four controls. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-26)) |
 | Evidence | `BrowseScreen` has no controls |
 | Tests today | None |
 | Tests missing | One test of the same choice through each control |
@@ -4709,7 +4709,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group F) |
 | Problem | The phone's status bar is seen over Reflux, and it is not certain that this is right. |
 | Objective | Full use of the screen without hiding the clock and the battery from people. |
-| Status today | Partially implemented |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-27)) |
 | Evidence | `enableEdgeToEdge` with clear bars, a soft shade under the status bar, and hidden bars in the full player (`MainActivity.kt:168`, `:363`) |
 | Tests today | None that reads the bars |
 | Tests missing | Pictures of Home, Search, Details and the player in three kinds of system navigation on both devices |
@@ -4738,7 +4738,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group J) |
 | Problem | Downloads, Settings and Profiles have a pale light behind them whose purpose is not clear. |
 | Objective | Pages with lists have one even background. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#ux-28)) |
 | Evidence | The shared `Page` draws `AmbientBackdrop` (`SourcesScreen.kt:103`, `HomeScreen.kt:521`); it was made for empty pages |
 | Tests today | None |
 | Tests missing | Renders beside each other; contrast at the lightest place |
@@ -5136,7 +5136,7 @@ Accepted when:
 | Origin | Programme 2026-12-13 |
 | Problem | The website's roadmap shows 1.1 to 1.5 as later releases. |
 | Objective | The public page says what the approved scope says. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#web-14)) |
 | Evidence | `website/src/roadmap.js` and `routes.js` are website source and were not changed in Stage 1 |
 | Tests today | The roadmap test of the website |
 | Tests missing | The new wording |
@@ -5166,7 +5166,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 |
 | Problem | Each new source and account is a new secret. |
 | Objective | One way to keep, send and remove secrets. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#sec-01)) |
 | Evidence | `ConfigSeal` and the platform stores; a Linux keyring verified in VMs |
 | Tests today | Seal and keyring tests |
 | Tests missing | Emby tokens, Plex Home users, guest accounts |
@@ -5311,7 +5311,7 @@ Accepted when:
 | Origin | Stage 1 research ([TEST-STRATEGY.md](../stage-3/TEST-STRATEGY.md)) |
 | Problem | Migrations are tested on small libraries; nobody can prove that a tester's library survives. |
 | Objective | One realistic older library that every migration must bring through. |
-| Status today | Partially implemented |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#qa-01)) |
 | Evidence | `ProfileMigrationTest`, `MetadataMigrationTest`; no library written by the published Beta 3 is kept |
 | Tests today | The same |
 | Tests missing | The fixture and its comparison |
@@ -5339,7 +5339,7 @@ Accepted when:
 | Origin | V1.0 criteria; developer requirement 2026-12-13 |
 | Problem | A hundred changes over a qualified application. |
 | Objective | Regressions are found the day they are made. |
-| Status today | Implemented, needs refinement |
+| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#qa-02)) |
 | Evidence | CI on every push; the suites and their limits in [TEST-STRATEGY.md](../stage-3/TEST-STRATEGY.md) |
 | Tests today | The whole of `./gradlew check` |
 | Tests missing | Room for more suites in CI; B-044's intermittent tests; live servers |
@@ -5425,7 +5425,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (requirement group L) |
 | Problem | Faults of the start, the search and the layouts were found on real devices and not by tests. |
 | Objective | Both devices are used during Stage 2, not only at its end. |
-| Status today | Missing |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#qa-05)) |
 | Evidence | The last physical runs were made in RC 1 Part 2 (2026-12-07). No device was attached during this stage. |
 | Tests today | The instrumented tests of `android/app` |
 | Tests missing | The session scripts |

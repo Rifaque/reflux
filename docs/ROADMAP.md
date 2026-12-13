@@ -18,7 +18,7 @@ Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Go
 
 - **Baseline, done.** Everything made since Beta 3 under the RC 1 programme, Parts 1 to 8.10: fixes, the player's lists, subtitle appearance, the Linux packages, sign-ins in the Linux keyring, test infrastructure ([what Beta 4 inherits](roadmap/v1-completion/stage-1/RC1-BASELINE.md)). None of it has been published.
 - **Stage 1, planning: complete** on 2026-12-13 ([closure](roadmap/v1-completion/stage-1/STAGE-1-CLOSURE.md)).
-- **Stage 2, implementation: in progress** since 2026-12-13. Run 1 covers Phases 0 to 2 ([the phases](roadmap/v1-completion/stage-2/IMPLEMENTATION-PHASES.md)).
+- **Stage 2, implementation: in progress** since 2026-12-13. Phases 0 to 2 are built on a feature branch and partially complete: CI, the starts on Windows, an update over the published Beta 3 and slow page changes on the Fire TV Stick (B-200) are owed ([Run 1](roadmap/v1-completion/stage-2/RUN-1-CLOSURE.md)). Phase 3 is not started.
 - **Stage 3, qualification: not started.**
 
 Work is on the branch `beta-4`. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play production access was applied for on 2026-12-10 and was still pending on 2026-12-11. Open issues: the [tracker](BETA-BUG-TRACKER.md#beta-4-planning-findings-2026-12-13). Reflux is free and open source under GPL-3.0-or-later.

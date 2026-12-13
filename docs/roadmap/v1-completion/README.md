@@ -20,7 +20,7 @@ The folder keeps its name, `v1-completion`, because it holds 1.0's scope and oth
 | Stage | What | Status |
 | --- | --- | --- |
 | [1: research and planning](stage-1/README.md) | What exists, what is missing, what each part needs, how it is judged | **Complete, 2026-12-13** ([closure](stage-1/STAGE-1-CLOSURE.md)) |
-| [2: implementation](stage-2/README.md) | Eighteen workstreams in eleven phases | **Planned, not started.** It opens when the developer says so |
+| [2: implementation](stage-2/README.md) | Eighteen workstreams in eleven phases | **In progress.** Phases 0 to 2 are built and partially complete ([Run 1](stage-2/RUN-1-CLOSURE.md)); Phases 3 to 10 are not started |
 | [3: qualification](stage-3/README.md) | Evidence on every platform, then Beta 4's own gates | **Planned, not started** |
 
 ## Where to look
