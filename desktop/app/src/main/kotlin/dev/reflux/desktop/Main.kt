@@ -37,6 +37,7 @@ import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.IntByReference
+import dev.reflux.core.diagnostics.StartTrace
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.design.Palette
 import dev.reflux.desktop.engine.DesktopEnvironment
@@ -83,15 +84,17 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 
 fun main() {
-    StartupTrace.mark("main")
+    StartupTrace.begin()
+    StartTrace.mark("main")
     // Before any window, thread, or engine: libmpv needs the numeric locale to be C (B-031; NumericLocale).
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
     prepareToolkit()
     // Before the library is opened: a Reflux that is already open comes forward, and this one opens nothing (B-103).
     val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data())
     if (launched !is SingleInstance.Launch.Opens) return
+    StartTrace.mark("alone")
     val environment = try {
-        DesktopEnvironment().also { StartupTrace.mark("environment") }
+        DesktopEnvironment().also { StartTrace.mark("environment") }
     } catch (e: dev.reflux.library.NewerLibraryException) {
         // A library from a newer Reflux is left exactly as it is; the person is told why this one will not open it.
         sayLibraryNotOpened(newerLibraryMessage(e)) { dialog -> launched.instance?.onAsked { bringForward(dialog) } }
@@ -200,7 +203,7 @@ internal fun runReflux(
     application(exitProcessOnExit = exitProcess) {
         // The last line of defence: a failure nobody handled is written down instead of ending the app.
         val scope = rememberCoroutineScope { CoroutineExceptionHandler { _, error -> platform.report("An unexpected error was not handled", error) } }
-        StartupTrace.mark("composition")
+        StartTrace.mark("composition")
         val app = remember {
             AppState(environment.library, environment.pipeline, environment.registry::resolve, platform, scope).also { state ->
                 state.start()
@@ -247,9 +250,9 @@ internal fun runReflux(
             val fullscreen = remember(window) { Fullscreen(window, windowState) }
             LaunchedEffect(platform.fullscreen) { fullscreen.set(platform.fullscreen) }
             LaunchedEffect(Unit) {
-                StartupTrace.mark("window")
+                StartTrace.mark("window")
                 androidx.compose.runtime.withFrameNanos { }
-                StartupTrace.firstFrame()
+                StartTrace.mark("first frame")
             }
             DisposableEffect(window) {
                 platform.window = window

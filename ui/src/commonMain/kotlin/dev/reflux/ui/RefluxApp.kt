@@ -974,6 +974,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         // way one leaves, so that choosing who is watching is one movement into their Home.
         var asked by remember { mutableStateOf(app.profileGate) }
         app.profileGate?.let { asked = it }
+        LaunchedEffect(app.profileGate != null) { if (app.profileGate != null) dev.reflux.core.diagnostics.StartTrace.usable("who is watching") }
         AnimatedVisibility(app.profileGate != null, enter = fadeIn(LocalMotion.current.pageEnter.tween()),
             // Whoever was chosen is come to: the question passes the viewer, and their Home is behind it.
             exit = fadeOut(Motion.sheetExit.tween()) + androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 1f + LocalMotion.current.pageDepth),

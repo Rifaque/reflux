@@ -18,7 +18,10 @@ import android.graphics.Color.TRANSPARENT
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.os.SystemClock
+import dev.reflux.core.diagnostics.StartLog
+import dev.reflux.core.diagnostics.StartTrace
 import android.util.Rational
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -167,6 +170,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // The platform's launch screen hands over to the first frame as soon as the app is ready: nothing holds it.
         installSplashScreen()
+        followStart()
         enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
         super.onCreate(savedInstanceState)
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(stickWatcher, null)
@@ -177,6 +181,7 @@ class MainActivity : ComponentActivity() {
         } catch (e: LibraryBackupException) {
             return libraryNotOpened(e.message!!)
         }
+        StartTrace.mark("environment")
         environment.startOffline((application as RefluxApplication).scope)
         platform = AndroidPlatform(environment, television()).also {
             it.pickFolder = ::pickFolder
@@ -186,6 +191,7 @@ class MainActivity : ComponentActivity() {
             it.systemLock = SystemLock(this)
             it.haptics = AndroidDeviceHaptics(this)
             it.rumble = AndroidControllerRumble(this)
+            it.fullyDrawn = { runCatching { reportFullyDrawn() } }
         }
         // The last line of defence: a failure nobody handled is written down instead of ending the app.
         work = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, error -> platform.report("An unexpected error was not handled", error) })
@@ -195,6 +201,7 @@ class MainActivity : ComponentActivity() {
         // Back is handled where the state says so, by handlers that are enabled only while Reflux has something to do with it
         // (see Shell): nothing is enabled at the root, so the system's own Back runs there, with its animation.
         setContent { Shell() }
+        StartTrace.mark("content set")
         // Outside touch mode Android gives the window's focus back to the first control it finds whenever the focused one
         // goes (a page left, a button gone), and when a controller takes the window out of touch mode. Reflux is told, so
         // that such focus counts as none and the page's own start, or the item to come back to, takes it (B-155).
@@ -204,6 +211,17 @@ class MainActivity : ComponentActivity() {
         keepWatchNextCurrent()
         // Launched from a Watch Next card: the first time only, not again when the activity is recreated.
         if (savedInstanceState == null) continueFromLauncher(intent)
+    }
+
+    /**
+     * Where a start's time goes (PERF-04), in the log under `RefluxStart`, only when asked for:
+     * `adb shell setprop log.tag.RefluxStart DEBUG`. Counted from the process's own start.
+     */
+    private fun followStart() {
+        if (!Log.isLoggable(START_TAG, Log.DEBUG)) return
+        StartTrace.follow(StartLog(Process.getStartElapsedRealtime(), SystemClock::elapsedRealtime, guard = { synchronized(StartTrace, it) }) { Log.d(START_TAG, it) })
+        StartTrace.mark("activity")
+        window.decorView.post { StartTrace.mark("first pass") }
     }
 
     /** The library is left as it is, and this activity ends before it began: [LibraryNotOpenedActivity] says why (UPD-09). */
@@ -640,6 +658,9 @@ internal fun leavesIntoWindow(television: Boolean, systemOffersIt: Boolean): Boo
 
 /** How long the user's state is quiet before the launcher's row is brought up to date (the platform asks for under 5 s). */
 private const val WATCH_NEXT_QUIET_MS = 2_000L
+
+/** The log tag of a start's steps (PERF-04). */
+private const val START_TAG = "RefluxStart"
 
 /** The video, letterboxed to its own shape, with subtitles drawn over it. */
 @Composable

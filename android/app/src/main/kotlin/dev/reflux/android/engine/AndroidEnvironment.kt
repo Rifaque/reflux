@@ -2,6 +2,7 @@ package dev.reflux.android.engine
 
 import dev.reflux.library.PinKey
 import dev.reflux.library.SealedPinKey
+import dev.reflux.core.diagnostics.StartTrace
 import dev.reflux.core.BuildIdentity
 import dev.reflux.core.RefluxBuild
 import android.content.Context
@@ -145,7 +146,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
             }
         }
         Library(RefluxDatabase(AndroidSqliteDriver(RefluxDatabase.Schema, application, databaseName))) { System.currentTimeMillis() }
-    }
+    }.also { StartTrace.mark("library made") }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
     val artwork = ArtworkCache(dataDirectory.resolve(ARTWORK_DIRECTORY).also { it.mkdirs() }.toPath(), http, remoteAllowed = { library.onlineMetadata })
     val language: String = Locale.getDefault().toLanguageTag().takeIf { it != "und" } ?: "en-US"
@@ -180,7 +181,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
             WebDavSource.TYPE to { record -> WebDavConfig.decode(seal.open(record.id, record.config))?.let { WebDavSource(it, webDav, record.displayName) } },
             SmbSource.TYPE to { record -> SmbShareConfig.decode(seal.open(record.id, record.config))?.let { SmbSource(it, streams, record.displayName) } },
         ),
-    ).apply { load(library.sources()) }
+    ).apply { load(library.sources()) }.also { StartTrace.mark("sources made") }
 
     /** Servers and shares, added by their address: Jellyfin, Plex, Windows and NAS shares, and web shares. */
     val connections: SourceConnections by lazy {
@@ -201,6 +202,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
         connections.migrateExcludedSections()
         // Sources from before profiles become the first profile's or shared (docs/product/WATCH_STATE.md, "Profiles").
         connections.adoptProfiles()
+        StartTrace.mark("connections checked")
     }
 
     /** What profile PINs are checked with: a key sealed by the Android keystore, like the connections. */

@@ -116,6 +116,9 @@ interface Platform {
     /** Preferred audio and subtitle languages as ISO 639 codes, most preferred first (from the system locale). */
     val preferredLanguages: List<String>
 
+    /** Home has its content on screen for the first time since Reflux started: what a system counts as fully drawn (PERF-04). */
+    fun homeShown() {}
+
     /** Whether this is a television: a 10-foot layout inside overscan-safe margins, driven by a remote. */
     val television: Boolean get() = false
 

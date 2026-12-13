@@ -433,6 +433,16 @@ class AppState(
         }
     }
 
+    private var homeWasShown = false
+
+    /** Home's content is on screen: the first time, the start has reached what the person waits for. */
+    internal fun homeShown() {
+        if (homeWasShown) return
+        homeWasShown = true
+        dev.reflux.core.diagnostics.StartTrace.usable("home")
+        platform.homeShown()
+    }
+
     private fun watchSources() {
         watchJob?.cancel()
         watchJob = pipeline.watch(scope + background)

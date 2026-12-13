@@ -120,6 +120,11 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     var haptics: dev.reflux.ui.state.DeviceHaptics? = null
     var rumble: AndroidControllerRumble? = null
 
+    /** Tells the system that Home is there ([Platform.homeShown]): the activity's own call. */
+    var fullyDrawn: () -> Unit = {}
+
+    override fun homeShown() = fullyDrawn()
+
     override val deviceHaptics: dev.reflux.ui.state.DeviceHaptics? get() = haptics.takeIf { !television }
     override val controllerRumble: dev.reflux.ui.state.ControllerRumble? get() = rumble
 

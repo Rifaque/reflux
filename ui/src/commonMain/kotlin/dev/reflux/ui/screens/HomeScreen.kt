@@ -115,6 +115,10 @@ internal fun HomeScreen(app: AppState) {
     val home = model ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         dev.reflux.ui.components.RefluxLoader(size = 64.dp, label = "Loading your library")
     }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.withFrameNanos { }
+        app.homeShown()
+    }
     if (home.empty) return EmptyLibrary(app, home.sources)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // The hero leaves the first row in view, so Home never opens on artwork alone.

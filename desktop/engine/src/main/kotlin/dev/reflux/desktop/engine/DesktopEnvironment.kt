@@ -2,6 +2,7 @@ package dev.reflux.desktop.engine
 
 import dev.reflux.library.PinKey
 import dev.reflux.library.SealedPinKey
+import dev.reflux.core.diagnostics.StartTrace
 import dev.reflux.core.RefluxBuild
 import dev.reflux.core.metadata.MetadataProvider
 import dev.reflux.core.model.SourceId
@@ -95,6 +96,7 @@ class DesktopEnvironment(
     /** Problems worth a developer's attention, kept next to the library. */
     val diagnostics = DiagnosticLog(dataDirectory.resolve("reflux.log"))
     val library = Library(LibraryDatabase.open(dataDirectory.resolve("library.db"), copied = { diagnostics.record(it.toString()) })) { System.currentTimeMillis() }
+        .also { StartTrace.mark("library open") }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
     val artwork = ArtworkCache(dataDirectory.resolve("artwork"), http, remoteAllowed = { library.onlineMetadata })
     val language: String = Locale.getDefault().toLanguageTag().takeIf { it != "und" } ?: "en-US"
@@ -123,7 +125,7 @@ class DesktopEnvironment(
             WebDavSource.TYPE to { record -> WebDavConfig.decode(seal.open(record.id, record.config))?.let { WebDavSource(it, http, record.displayName) } },
             SmbSource.TYPE to { record -> SmbShareConfig.decode(seal.open(record.id, record.config))?.let { SmbSource(it, streams, record.displayName) } },
         ),
-    ).apply { load(library.sources()) }
+    ).apply { load(library.sources()) }.also { StartTrace.mark("sources made") }
 
     /** Servers and shares, added by their address: a Jellyfin or Plex server, a web share, a Windows or NAS share. */
     val connections: SourceConnections by lazy {
@@ -149,6 +151,7 @@ class DesktopEnvironment(
         connections.adoptProfiles()
         // A connection the keyring did not give back whole asks for a sign-in, instead of the source just not connecting (B-171).
         connections.askForLostSignIns()
+        StartTrace.mark("connections checked")
     }
 
     /** What profile PINs are checked with: a key kept in the system's credential store, like the connections. */
@@ -166,7 +169,7 @@ class DesktopEnvironment(
         http,
     )
 
-    val prober = MpvProbe.createOrNull()
+    val prober = MpvProbe.createOrNull().also { StartTrace.mark("libmpv loaded") }
 
     val pipeline = LibraryPipeline(
         library = library,

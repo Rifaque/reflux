@@ -230,6 +230,7 @@ class LibraryPipeline(
             try {
                 val before = library.source(id)?.availability ?: break
                 here = library.refreshAvailability(source) == Availability.AVAILABLE
+                if (!asked) dev.reflux.core.diagnostics.StartTrace.mark(if (here) "source answered" else "source away")
                 val back = before != Availability.AVAILABLE
                 // The first reading at start is the whole library's own; one it has not got to yet is not unread.
                 val again = id in unread.value && waits-- <= 0
