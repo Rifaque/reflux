@@ -764,10 +764,14 @@ class Library(
     }
 
     /** Deterministic title search across movies, shows, and episodes. */
-    fun search(query: String, limit: Int = 50): List<LibraryEntry> {
+    fun search(query: String, limit: Int = 50): List<LibraryEntry> = searchFinding(query, limit).first
+
+    /** As [search], with what each work was found by where it was not its title ("Original title: Dark"), by work. */
+    internal fun searchFinding(query: String, limit: Int = 50): Pair<List<LibraryEntry>, Map<MediaId, String>> {
         val hits = SearchMatcher.search(query, searchDocuments(), limit)
         val byId = entries(itemsByIds(hits.map { it.document.id.value })).associateBy { it.item.id }
-        return hits.mapNotNull { byId[it.document.id] }
+        val found = hits.mapNotNull { hit -> byId[hit.document.id]?.let { it to hit } }
+        return found.map { it.first } to found.mapNotNull { (entry, hit) -> hit.foundBy?.let { entry.item.id to it } }.toMap()
     }
 
     /** What [search] searches, as kept in [searchDocuments] while nothing it is made of has changed. */
@@ -787,7 +791,10 @@ class Library(
             val meta = metadata[row.id]
             val title = meta?.title ?: row.title.ifEmpty { return null }
             val year = meta?.releaseDate?.year ?: row.year?.toInt()
-            return SearchDocument(MediaId(row.id), kind, title, year, (aliases + row.title + meta?.originalTitle).filterNotNull().filter { it.isNotEmpty() && it != title }.distinct())
+            // What the work is also called, each with what it is: the show's title for an episode says nothing more than its card does.
+            val names = (aliases.map { it to null } + (row.title to "Also known as") + (meta?.originalTitle to "Original title"))
+                .filter { (name, _) -> !name.isNullOrEmpty() && name != title }.distinctBy { it.first }
+            return SearchDocument(MediaId(row.id), kind, title, year, names.map { it.first!! }, names.map { it.second })
         }
         return movies.mapNotNull { document(it, MediaKind.MOVIE) } +
             shows.mapNotNull { document(it, MediaKind.SHOW) } +
