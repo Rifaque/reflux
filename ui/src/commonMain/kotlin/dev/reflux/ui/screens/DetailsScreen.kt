@@ -370,20 +370,8 @@ private fun Header(
                             ),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            IconButton(
-                                Icon.CHECK,
-                                if (card.watched) "Mark as unwatched" else "Mark as watched",
-                                { app.setWatched(card.id, !card.watched) },
-                                if (playable) Modifier else Modifier.initialFocus(onArrival = true),
-                                glass = true,
-                                selected = card.watched,
-                            )
-                            IconButton(
-                                if (card.entry.favorite) Icon.HEART_FILLED else Icon.HEART,
-                                if (card.entry.favorite) "Remove from favorites" else "Add to favorites",
-                                { app.toggleFavorite(card.entry) },
-                                glass = true,
-                            )
+                            WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true))
+                            FavoriteButton(app, card)
                             // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
                             if (offline?.offered == true) {
                                 // The sheet this opens takes focus; when it closes, focus comes back here, not to Play.

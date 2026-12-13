@@ -912,9 +912,14 @@ class PlaybackSession internal constructor(
         )
     }
 
+    /** How far its lines have been stepped, on (+) and back (−): which way a value that changes goes (UX-09). */
+    internal var stepped by mutableStateOf(0)
+        private set
+
     /** Steps line [index] of Subtitle appearance by [by] (wrapping round its values), or resets, and keeps it for the profile. */
     fun adjust(index: Int, by: Int) {
         touch()
+        stepped += by
         val (line, _) = styleLines(player.state.value).getOrNull(index) ?: return
         val style = app.subtitleStyle
         fun <T> List<T>.step(current: T): T = this[((indexOf(current).coerceAtLeast(0) + by) % size + size) % size]

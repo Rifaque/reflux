@@ -94,6 +94,25 @@ internal fun screen(
     block(app!!)
 }
 
+/** Renders [content] by itself in Reflux's theme, as [platform] and the size would have it: one component, not a page. */
+@OptIn(ExperimentalTestApi::class)
+internal fun component(
+    platform: FakePlatform = FakePlatform(), width: Int = 800, height: Int = 600, density: Float = 1f, fontScale: Float = 1f,
+    content: @Composable (AppState) -> Unit, block: DesktopComposeUiTest.(AppState) -> Unit,
+) = runDesktopComposeUiTest((width * density).toInt(), (height * density).toInt()) {
+    val world = TestWorld(metadata = false)
+    var app: AppState? = null
+    setContent {
+        val scope = rememberCoroutineScope()
+        val state = remember { AppState(world.library, world.pipeline, world.registry::resolve, platform, scope).also { app = it } }
+        CompositionLocalProvider(LocalDensity provides Density(density, fontScale), LocalNowMs provides { mainClock.currentTime }) {
+            RefluxTheme(state) { content(state) }
+        }
+    }
+    waitForIdle()
+    block(app!!)
+}
+
 internal fun populated(metadata: Boolean = true) = TestWorld(metadata).also { runBlocking { it.populate() } }
 
 /**

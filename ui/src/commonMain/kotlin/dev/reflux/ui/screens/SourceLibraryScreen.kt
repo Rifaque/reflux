@@ -178,7 +178,7 @@ private fun PlaceNotes(app: AppState, model: PlaceModel, scope: LibraryScope.OfS
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             record.signInRequired && kind != null -> Button("Sign in again", { app.navigator.open(Destination.Connect(kind, record.id)) }, start, icon = Icon.PROFILE)
-            gone -> if (app.pinned(scope)) Button("Unpin", { app.setPinned(scope, false) }, start, icon = Icon.PIN_FILLED, name = "Unpin $title")
+            gone -> if (app.pinned(scope)) Button("Unpin", { app.setPinned(scope, false, vanishes = true) }, start, icon = Icon.PIN_FILLED, name = "Unpin $title")
             else Button("Show all of $source", { app.navigator.open(Destination.SourceLibrary(record.id)) }, start)
             away -> Button("Try again", { app.checkSource(record.id) }, start, icon = Icon.REFRESH, enabled = record.id !in app.checking)
             record.lastScanAtEpochMs == null -> Button("Sources", { app.go(Destination.Sources) }, start, icon = Icon.SOURCES)

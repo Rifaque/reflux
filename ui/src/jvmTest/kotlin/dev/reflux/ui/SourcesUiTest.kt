@@ -251,7 +251,10 @@ class SourcesUiTest {
             onNodeWithText("Connect").performClick()
             await("the problem") { shows("couldn't find that shared folder") }
             save("connect-share-error")
-            // Back leaves the form without adding anything.
+            // Focus went to the field that is wrong (UX-07), so the first Back lets go of it and the next leaves the form,
+            // without adding anything.
+            runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+            assertTrue(app.navigator.current is Destination.Connect)
             runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
             await("the form to be left") { app.navigator.current == Destination.Home }
             assertEquals(1, world.library.sources().size)

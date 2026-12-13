@@ -5,9 +5,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.drawBehind
@@ -19,7 +16,6 @@ import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.unit.IntSize
 import dev.reflux.ui.theme.States
-import dev.reflux.ui.theme.Shapes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,6 +62,8 @@ import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
+import dev.reflux.design.Motion
+import dev.reflux.ui.theme.tween
 
 /**
  * Where directional focus starts. A pointer user never has focus, so the first arrow or D-pad press has
@@ -359,6 +357,34 @@ fun FocusScrollsNothing(content: @Composable () -> Unit) = CompositionLocalProvi
  */
 internal fun Modifier.bringsAllIntoView(beyond: () -> Float = { 0f }): Modifier = this then BringsAllIntoViewElement(beyond)
 
+/**
+ * A control that a press gave focus to, which is not shown, asks nothing of the page around it: half hidden, it stays half hidden
+ * under the finger or the pointer that holds it (UX-05). Focus that is [shown] is brought into view as ever. Not for a field,
+ * which has to come clear of the system's keyboard.
+ */
+internal fun Modifier.staysForAPress(shown: Boolean): Modifier = this then StaysForAPressElement(shown)
+
+private data class StaysForAPressElement(private val shown: Boolean) : ModifierNodeElement<StaysForAPressNode>() {
+    override fun create() = StaysForAPressNode(shown)
+    override fun update(node: StaysForAPressNode) {
+        node.shown = shown
+    }
+}
+
+private class StaysForAPressNode(var shown: Boolean) : Modifier.Node(), BringIntoViewModifierNode, LayoutAwareModifierNode {
+    private var own: LayoutCoordinates? = null
+    override fun onPlaced(coordinates: LayoutCoordinates) {
+        own = coordinates
+    }
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
+        if (!shown) return
+        bringIntoView {
+            val here = own?.takeIf { it.isAttached }
+            boundsProvider()?.let { if (here == null || !childCoordinates.isAttached) it else it.translate(here.localPositionOf(childCoordinates)) }
+        }
+    }
+}
+
 private class BringsAllIntoViewElement(private val beyond: () -> Float) : ModifierNodeElement<BringsAllIntoViewNode>() {
     override fun create() = BringsAllIntoViewNode(beyond)
     override fun update(node: BringsAllIntoViewNode) {
@@ -427,7 +453,6 @@ fun ButtonPrompts(prompts: List<Pair<GamepadButton, String>>, family: Controller
         previous = button
     }
     val current = prompts.toMap()
-    val ease = tween<androidx.compose.ui.unit.IntSize>(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)
     Row(
         // On its own over video it needs a surface; inside other chrome it borrows that one.
         // A hint for the eye about the buttons in the hand, not something on the screen to reach or read.
@@ -443,10 +468,10 @@ fun ButtonPrompts(prompts: List<Pair<GamepadButton, String>>, family: Controller
             key(button) {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = button in current,
-                    enter = androidx.compose.animation.fadeIn(tween(160, delayMillis = 80)) +
-                        androidx.compose.animation.expandHorizontally(ease, expandFrom = Alignment.End),
-                    exit = androidx.compose.animation.fadeOut(tween(110)) +
-                        androidx.compose.animation.shrinkHorizontally(ease, shrinkTowards = Alignment.End),
+                    enter = androidx.compose.animation.fadeIn(Motion.hintEnter.tween()) +
+                        androidx.compose.animation.expandHorizontally(Motion.hintRoom.tween(), expandFrom = Alignment.End),
+                    exit = androidx.compose.animation.fadeOut(Motion.hintLeave.tween()) +
+                        androidx.compose.animation.shrinkHorizontally(Motion.hintRoom.tween(), shrinkTowards = Alignment.End),
                 ) {
                     Prompt(button, family, labels[button].orEmpty(), hold?.takeIf { it.button == button })
                 }
@@ -460,7 +485,7 @@ fun ButtonPrompts(prompts: List<Pair<GamepadButton, String>>, family: Controller
 private fun Prompt(button: GamepadButton, family: ControllerFamily, action: String, held: HoldPrompt?) {
     Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         KeyCap(button, family, held)
-        androidx.compose.animation.Crossfade(targetState = action, animationSpec = tween(160), label = "hint") { label ->
+        androidx.compose.animation.Crossfade(targetState = action, animationSpec = Motion.iconSwap.tween(), label = "hint") { label ->
             Text(label, style = LocalTypography.current.captionStrong, color = RefluxColors.contentPrimary.copy(alpha = 0.86f), maxLines = 1)
         }
     }

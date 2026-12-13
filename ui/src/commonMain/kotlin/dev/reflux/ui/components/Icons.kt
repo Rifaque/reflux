@@ -28,7 +28,7 @@ enum class Icon {
     HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, SERVER, NETWORK,
     VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
-    SORT, FILTER, PIN, PIN_FILLED, LIBRARY,
+    SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
 }
 
 @Composable
@@ -77,6 +77,23 @@ private fun Path.pin() {
 
 private val digits = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
+/** A filled disc with a check cut out of it, so whatever is behind shows through the check. */
+private val watched: Path by lazy {
+    val disc = path { addOval(Rect(Offset(12f, 12f), 9.5f)) }
+    val check = path {
+        moveTo(7f, 12.3f); lineTo(8.4f, 10.9f); lineTo(10.8f, 13.3f); lineTo(15.5f, 8.2f); lineTo(16.9f, 9.5f); lineTo(10.9f, 16.1f); close()
+    }
+    Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, disc, check)
+}
+
+private fun DrawScope.eye(color: Color) {
+    stroke(color) {
+        moveTo(3f, 12f); cubicTo(6f, 6.8f, 9f, 5.6f, 12f, 5.6f); cubicTo(15f, 5.6f, 18f, 6.8f, 21f, 12f)
+        cubicTo(18f, 17.2f, 15f, 18.4f, 12f, 18.4f); cubicTo(9f, 18.4f, 6f, 17.2f, 3f, 12f); close()
+    }
+    drawCircle(color, radius = 2.7f, center = Offset(12f, 12f), style = line)
+}
+
 /**
  * A ten-second seek: a circle turning back (or, mirrored, ahead) with "10" inside it, so it reads as a jump
  * of that length rather than as reload. The digits are drawn after the mirroring, so they never read "01".
@@ -91,7 +108,7 @@ private fun DrawScope.seek(color: Color, ahead: Boolean) {
     drawOval(color, Offset(11.9f, 9.6f), Size(3.9f, 6.8f), style = digits)
 }
 
-private fun DrawScope.draw(icon: Icon, color: Color) {
+internal fun DrawScope.draw(icon: Icon, color: Color) {
     when (icon) {
         Icon.PLAY -> solid(color) { moveTo(8f, 5.2f); lineTo(18.6f, 12f); lineTo(8f, 18.8f); close() }
         Icon.PAUSE -> solid(color) { bar(6.6f, 5.2f, 3.6f, 13.6f); bar(13.8f, 5.2f, 3.6f, 13.6f) }
@@ -149,6 +166,17 @@ private fun DrawScope.draw(icon: Icon, color: Color) {
         Icon.SEARCH -> {
             drawCircle(color, radius = 6f, center = Offset(11f, 11f), style = line)
             stroke(color) { moveTo(15.6f, 15.6f); lineTo(20f, 20f) }
+        }
+        // A check in a ring, and the same filled with the check left open: watched, apart from "done" and "on this device".
+        Icon.UNWATCHED -> {
+            drawCircle(color, radius = 8.6f, center = Offset(12f, 12f), style = line)
+            drawPath(path { moveTo(8.2f, 12.4f); lineTo(10.9f, 15f); lineTo(15.8f, 9.4f) }, color, style = digits)
+        }
+        Icon.WATCHED -> drawPath(watched, color)
+        Icon.EYE -> eye(color)
+        Icon.EYE_OFF -> {
+            eye(color)
+            stroke(color) { moveTo(5f, 4.5f); lineTo(19f, 19.5f) }
         }
         Icon.HEART -> stroke(color) { heart() }
         Icon.HEART_FILLED -> solid(color) { heart() }

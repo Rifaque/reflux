@@ -90,10 +90,13 @@ class SyncingWatchReporter(
 /**
  * Marks a work (or every episode of a show or season) watched or unwatched in Reflux, then on every syncing
  * source that holds one of its versions. Returns the number of source updates that failed (e.g. offline).
+ *
+ * [kept] is called once it is kept here, before any source is told: a slow server never delays what the viewer sees (UX-02).
  */
-suspend fun Library.setWatchedEverywhere(itemId: MediaId, watched: Boolean, sources: (SourceId) -> MediaSource?): Int {
+suspend fun Library.setWatchedEverywhere(itemId: MediaId, watched: Boolean, sources: (SourceId) -> MediaSource?, kept: () -> Unit = {}): Int {
     val profile = activeProfile()
     setWatched(itemId, watched)
+    kept()
     var failures = 0
     for (playable in playableIdsOf(itemId)) {
         for (info in versions(playable)) {

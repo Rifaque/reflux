@@ -115,14 +115,8 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                 if (playable) {
                     Button(details.playLabel, { app.closeQuickView(); app.play(playId!!) }, Modifier.initialFocus(onArrival = true).takesFocus(), icon = Icon.PLAY, style = ButtonStyle.PRIMARY)
                 }
-                IconButton(
-                    if (card.entry.favorite) Icon.HEART_FILLED else Icon.HEART,
-                    if (card.entry.favorite) "Remove from favorites" else "Add to favorites",
-                    { app.toggleFavorite(card.entry) },
-                    if (playable) Modifier else Modifier.initialFocus(onArrival = true).takesFocus(),
-                    glass = true,
-                    selected = card.entry.favorite,
-                )
+                WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true).takesFocus())
+                FavoriteButton(app, card)
                 if (offline?.offered == true) {
                     IconButton(
                         if (offline?.downloaded == true) Icon.DOWNLOADED else Icon.DOWNLOAD,

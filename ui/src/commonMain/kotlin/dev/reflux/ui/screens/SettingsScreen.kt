@@ -104,6 +104,7 @@ internal fun SettingsScreen(app: AppState) {
                 "Interface size",
                 "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
                 "${app.uiScale}%",
+                order = app.uiScale,
                 previous = dev.reflux.ui.state.UI_SCALES.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
                 next = dev.reflux.ui.state.UI_SCALES.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
             )
@@ -126,7 +127,7 @@ internal fun SettingsScreen(app: AppState) {
  * right (and a screen reader's actions) step it while the row has focus; the arrows are a pointer's and a finger's.
  */
 @Composable
-internal fun StepRow(title: String, body: String, value: String, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun StepRow(title: String, body: String, value: String, order: Int, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Row(
         modifier.fillMaxWidth().readable(Shapes.medium)
             .onPreviewKeyEvent { event ->
@@ -153,7 +154,7 @@ internal fun StepRow(title: String, body: String, value: String, previous: (() -
             Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
         }
         dev.reflux.ui.components.IconButton(Icon.CHEVRON_LEFT, "Smaller", { previous?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = previous != null)
-        Text(value, Modifier.widthIn(min = 52.dp), style = LocalTypography.current.bodyStrong.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center))
+        dev.reflux.ui.components.StepValue(value, order, Modifier.widthIn(min = 52.dp))
         dev.reflux.ui.components.IconButton(Icon.CHEVRON_RIGHT, "Larger", { next?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = next != null)
     }
 }

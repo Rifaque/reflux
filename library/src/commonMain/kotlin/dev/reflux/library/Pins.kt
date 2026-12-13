@@ -23,8 +23,12 @@ class PinList private constructor(private val entries: List<Entry>) {
 
     fun has(scope: LibraryScope.OfSource): Boolean = pins.any { it.scope == scope }
 
-    /** [pin] after the others; as it is where it is already there. */
-    fun with(pin: Pin): PinList = if (has(pin.scope)) this else PinList(entries + Entry(stored(pin), pin))
+    /** [pin] after the others, or at [place] among them for one that is put back (UX-06); as it is where it is already there. */
+    fun with(pin: Pin, place: Int? = null): PinList {
+        if (has(pin.scope)) return this
+        val next = place?.let { entries.indexOfFirst { entry -> entry.pin != null && entry.pin == pins.getOrNull(it) } }?.takeIf { it >= 0 } ?: entries.size
+        return PinList(entries.toMutableList().apply { add(next, Entry(stored(pin), pin)) })
+    }
 
     fun without(scope: LibraryScope.OfSource): PinList = PinList(entries.filter { it.pin?.scope != scope })
 

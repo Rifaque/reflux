@@ -232,7 +232,7 @@ internal fun rememberBackHoldProgress(app: AppState): Float {
     val holding = app.backHolding && app.backWaitsForRelease
     val progress by androidx.compose.animation.core.animateFloatAsState(
         if (holding) 1f else 0f,
-        if (holding) androidx.compose.animation.core.tween(BACK_HOLD_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing)
+        if (holding) dev.reflux.ui.theme.timing(BACK_HOLD_MS)
         else androidx.compose.animation.core.snap(),
         label = "back hold",
     )

@@ -3,7 +3,19 @@ package dev.reflux.design
 /** A cubic Bézier easing curve (CSS / Compose convention). */
 data class Easing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)
 
-data class MotionSpec(val durationMs: Int, val easing: Easing)
+data class MotionSpec(val durationMs: Int, val easing: Easing, val delayMs: Int = 0)
+
+/** A spring: how soon it rests ([damping], 1 without going past) and how hard it pulls. It takes over from where a movement is, at its speed. */
+data class MotionSpring(val damping: Float, val stiffness: Float)
+
+/** A movement from side to side that ends where it began: what was entered is wrong. */
+data class Shake(val durationMs: Int, val swings: Int, val reachDp: Float) {
+    /** Even in time: the swings die away by themselves ([at]). */
+    val spec: MotionSpec get() = MotionSpec(durationMs, Easing(0f, 0f, 1f, 1f))
+
+    /** How far aside it is, in dp, [progress] (0 to 1) of the way through. */
+    fun at(progress: Float): Float = reachDp * (1f - progress) * kotlin.math.sin(progress * swings * 2 * kotlin.math.PI).toFloat()
+}
 
 /**
  * The motion vocabulary (docs/product/DESIGN.md, "Motion"). Motion says what changed and where it went; durations are
@@ -14,6 +26,41 @@ object Motion {
     val standard = Easing(0.2f, 0f, 0f, 1f)
     val emphasized = Easing(0.05f, 0.7f, 0.1f, 1f)
     val exit = Easing(0.3f, 0f, 1f, 1f)
+    val even = Easing(0f, 0f, 1f, 1f)
+
+    /** The smallest a thing is as it appears (D-40): nothing comes from nothing. */
+    const val APPEAR = 0.97f
+
+    /** How large a button is drawn while it is held down (D-40). What layout and focus see of it never changes. */
+    const val PRESS = 0.97f
+    val press = MotionSpec(90, standard)
+
+    /** Home at the end of a way in settles from this much nearer (D-40). */
+    const val ARRIVAL_FROM = 1.04f
+
+    /** Something that arrives where a person sent it: a switch's thumb, a key on its way to its place. */
+    val settle = MotionSpring(damping = 0.9f, stiffness = 500f)
+
+    /** Something under a finger or a pointer, let go: back where it belongs. */
+    val follow = MotionSpring(damping = 1f, stiffness = 380f)
+
+    /** The one thing allowed to go a little past its place: a heart as it fills. */
+    val lively = MotionSpring(damping = 0.55f, stiffness = 420f)
+
+    /** How large a heart is as it fills, before it settles. */
+    const val FILLED_FROM = 1.16f
+
+    /** One icon giving way to another in its place. */
+    val iconSwap = MotionSpec(160, standard)
+
+    /** A value stepping up or down. */
+    val valueStep = MotionSpec(160, standard)
+
+    /** Text that was cleared, on its way out of a field that is already empty. */
+    val dissolve = MotionSpec(180, exit)
+
+    /** A part of a page opening under its heading, and closing. */
+    val disclose = MotionSpec(220, standard)
 
     /** Focus moving, a hover lighting a control. */
     val focusChange = MotionSpec(140, standard)
@@ -56,13 +103,46 @@ object Motion {
     /** Where the viewer is, travelling from one destination to another in the navigation. */
     val selectionTravel = MotionSpec(260, emphasized)
 
+    /** One suggestion's picture giving way to the next, and the mark of which one is on show. */
+    val heroPicture = MotionSpec(600, standard)
+    val heroMark = MotionSpec(200, standard)
+
+    /** A hint joining the bar, leaving it, and the bar making room. */
+    val hintEnter = MotionSpec(160, standard, delayMs = 80)
+    val hintLeave = MotionSpec(110, standard)
+    val hintRoom = MotionSpec(220, standard)
+
+    /** The Reflux keyboard: a key held, let go, chosen; keys that join a layout (once their neighbours are under way) and leave it. */
+    const val KEY_PRESS = 0.93f
+    const val KEY_CHOSEN = 1.04f
+    val keyDown = MotionSpec(60, standard)
+    val keyUp = MotionSpec(140, standard)
+    val keyChosen = MotionSpec(90, standard)
+    val keyJoins = MotionSpec(180, standard, delayMs = 120)
+    val keyLeaves = MotionSpec(120, standard)
+
+    /** With motion reduced, what still shows that something was exchanged for something else: a short fade, and no travel. */
+    val stillFade = MotionSpec(150, standard)
+
+    /** The brand's own: the loader's line once along the mark, and the mark drawing itself and settling. */
+    val flow = Easing(0.2f, 0.7f, 0.2f, 1f)
+    val markDraw = MotionSpec(900, flow)
+    val markSettle = MotionSpec(240, even)
+    const val LOADER_LAP_MS = 1_500
+
+    /** Once round, for a small sign of work. */
+    const val WORKING_TURN_MS = 1_000
+
+    /** A wrong PIN or password: at most three swings. */
+    fun shake(formFactor: FormFactor): Shake = Shake(durationMs = 320, swings = 3, reachDp = if (formFactor == FormFactor.TV) 4f else 8f)
+
     /** Player controls hide after this much inactivity while playing. */
     const val CONTROLS_AUTO_HIDE_MS: Long = 3_500
 
     /** How motion is applied on [formFactor]. */
     fun profile(formFactor: FormFactor): MotionProfile = if (formFactor == FormFactor.TV) TELEVISION else DEFAULT
 
-    private val DEFAULT = MotionProfile(pageEnter = navigation, pageDepth = 0.04f, sectionTravelDp = 28f, railExpand = railExpand, sheetTravel = 1f / 8f)
+    private val DEFAULT = MotionProfile(pageEnter = navigation, pageDepth = 1f - APPEAR, sectionTravelDp = 28f, railExpand = railExpand, sheetTravel = 1f / 8f)
 
     /**
      * Restrained at ten feet: a page comes in without travelling, faster, a hair nearer or further; a rail widens quickly; a sheet fades.

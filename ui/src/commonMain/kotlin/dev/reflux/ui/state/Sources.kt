@@ -182,6 +182,10 @@ class SourceSetup internal constructor(
     var problemField: Field? by mutableStateOf(null)
         private set
 
+    /** Counts each time the form was sent and something in it was wrong: the same mistake twice is said twice. */
+    var refusals by mutableStateOf(0)
+        private set
+
     enum class Field { ADDRESS, USERNAME, PASSWORD }
 
     fun connect(): Job = app.attempt(Problems.connection(ConnectionProblem.UNKNOWN, kind, product, examples)) {
@@ -194,6 +198,7 @@ class SourceSetup internal constructor(
         if (missing != null) {
             problemField = missing
             problem = if (missing == Field.ADDRESS) Problems.ENTER_ADDRESS else Problems.ENTER_USERNAME
+            refusals++
             return@attempt
         }
         connecting = true
@@ -213,6 +218,7 @@ class SourceSetup internal constructor(
             is ConnectResult.InAnotherProfile -> {
                 problem = "This account is already signed in on this device, in ${result.profileName}'s profile. Each account belongs to one profile."
                 problemField = Field.USERNAME
+                refusals++
             }
             is ConnectResult.Failed -> {
                 problem = Problems.connection(result.problem, kind, product, examples)
@@ -222,6 +228,7 @@ class SourceSetup internal constructor(
                     ConnectionProblem.INVALID_ADDRESS, ConnectionProblem.UNREACHABLE, ConnectionProblem.NOT_FOUND -> Field.ADDRESS
                     else -> null
                 }
+                refusals++
             }
         }
     }

@@ -1,10 +1,7 @@
 package dev.reflux.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -39,6 +36,9 @@ import dev.reflux.ui.theme.MotionPolicy
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.glass
 import kotlinx.coroutines.launch
+import dev.reflux.design.Motion
+import dev.reflux.ui.theme.lapping
+import dev.reflux.ui.theme.spring
 
 /**
  * Pull down at the top of a page to check the library for changes (B-048). Built on nested scrolling, because the
@@ -67,7 +67,7 @@ fun PullToRefresh(
     val busy by rememberUpdatedState(refreshing)
     val active by rememberUpdatedState(enabled)
     // Once the work is done the sign goes back up.
-    LaunchedEffect(refreshing) { if (!refreshing && pulled.value > 0f) pulled.animateTo(0f) }
+    LaunchedEffect(refreshing) { if (!refreshing && pulled.value > 0f) pulled.animateTo(0f, Motion.follow.spring()) }
     val connection = remember(limit) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -90,10 +90,10 @@ fun PullToRefresh(
             override suspend fun onPreFling(available: Velocity): Velocity {
                 if (pulled.value <= 0f || busy) return Velocity.Zero
                 if (pulled.value >= limit) {
-                    pulled.animateTo(limit)
+                    pulled.animateTo(limit, Motion.follow.spring())
                     refresh()
                 } else {
-                    pulled.animateTo(0f)
+                    pulled.animateTo(0f, Motion.follow.spring())
                 }
                 return available
             }
@@ -105,7 +105,7 @@ fun PullToRefresh(
         if (progress > 0f || refreshing) {
             OnPageSign()
             val spin = if (refreshing && !MotionPolicy.reduced) {
-                rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing))).value
+                rememberInfiniteTransition().animateFloat(0f, 360f, lapping(Motion.WORKING_TURN_MS)).value
             } else {
                 progress * 270f
             }

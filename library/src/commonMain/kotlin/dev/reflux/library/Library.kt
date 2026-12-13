@@ -858,10 +858,14 @@ class Library(
         if (value == null) queries.deleteSetting(key) else queries.setSetting(key, value)
     }
 
-    fun setFavorite(itemId: MediaId, favorite: Boolean) {
+    /** [addedAt] is for one put back after it was removed (UX-03): when it was first added, which is its place among the others. */
+    fun setFavorite(itemId: MediaId, favorite: Boolean, addedAt: Long? = null) {
         val profile = activeProfile().value
-        if (favorite) queries.insertFavorite(profile, itemId.value, now()) else queries.deleteFavorite(profile, itemId.value)
+        if (favorite) queries.insertFavorite(profile, itemId.value, addedAt ?: now()) else queries.deleteFavorite(profile, itemId.value)
     }
+
+    /** When [itemId] became one of the active profile's favorites; null when it is none. */
+    fun favoriteSince(itemId: MediaId): Long? = queries.allFavorites(activeProfile().value).executeAsList().firstOrNull { it.item_id == itemId.value }?.added_at
 
     /**
      * Whether [itemId] is one of the active profile's favorites, whether or not anything can play it: a favorite stays

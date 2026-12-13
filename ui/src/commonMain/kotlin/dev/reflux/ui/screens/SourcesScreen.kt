@@ -3,10 +3,8 @@ package dev.reflux.ui.screens
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -99,6 +97,10 @@ import dev.reflux.ui.components.IconButton
 import dev.reflux.library.SourceLibrary
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.toggleableState
+import dev.reflux.ui.components.Disclosure
+import dev.reflux.ui.components.DisclosureChevron
+import dev.reflux.ui.components.SwitchMark
+import dev.reflux.ui.state.Problems
 
 /** The width a page of rows and forms keeps to, however wide the window: a column to read, not a dashboard. */
 private val PageWidth = 640.dp
@@ -222,7 +224,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: Ap
                 }
                 IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = 40.dp, iconSize = 16.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
                 IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = 40.dp, iconSize = 16.dp, enabled = index < pins.lastIndex, tint = RefluxColors.contentSecondary)
-                IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
+                IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
             }
         }
     }
@@ -239,6 +241,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
     var removing by remember(row.id) { mutableStateOf(false) }
     // Down from an open card goes to its first control, never straight to Remove because it happens to be nearer.
     val firstAction = remember { FocusRequester() }
+    val card = remember { FocusRequester() }
     // The button pressed goes when the question comes, and comes back when it goes, so focus has to be taken
     // across each way. With a remote it lands on Keep, so that a press too many keeps the source.
     val keep = remember { FocusRequester() }
@@ -262,7 +265,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Pressable(
                 onToggle,
-                Modifier.weight(1f).focusProperties { if (expanded) down = firstAction }.semantics { stateDescription = if (expanded) "Open" else "Closed" },
+                Modifier.weight(1f).focusRequester(card).focusProperties { if (expanded) down = firstAction }.semantics { stateDescription = if (expanded) "Open" else "Closed" },
                 shape,
                 lift = 0f,
                 // The card clips to its shape, and the row is its edge: a ring outside it would be cut away (H2 to H4, B-144).
@@ -294,10 +297,10 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                         // Where the card's own controls sit beside it, its opening is said by a chevron with a surface of
                         // its own, so that it reads as something to press and not as decoration.
                         Box(Modifier.size(28.dp).background(States.layer(if (active) 0.14f else 0.07f), CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(if (expanded) Icon.CHEVRON_UP else Icon.CHEVRON_DOWN, size = 16.dp, tint = RefluxColors.contentSecondary)
+                            DisclosureChevron(expanded, tint = RefluxColors.contentSecondary)
                         }
                     } else {
-                        Icon(if (expanded) Icon.CHEVRON_UP else Icon.CHEVRON_DOWN, size = 16.dp, tint = RefluxColors.contentTertiary)
+                        DisclosureChevron(expanded, tint = RefluxColors.contentTertiary)
                     }
                 }
             }
@@ -311,7 +314,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                 }
             }
         }
-        AnimatedVisibility(expanded, enter = fadeIn(Motion.controlsShow.tween()) + expandVertically(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween()) + shrinkVertically(Motion.controlsHide.tween())) {
+        Disclosure(expanded, card) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val facts = listOfNotNull(row.address.takeIf { row.addresses.isEmpty() }, row.account?.let { "Signed in as $it" }, row.updated)
                 if (facts.isNotEmpty()) {
@@ -460,13 +463,7 @@ private fun InlineSwitch(label: String, name: String, on: Boolean, modifier: Mod
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, Modifier.clearAndSetSemantics { }, style = LocalTypography.current.caption, color = if (on) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
-            Box(
-                Modifier.size(36.dp, 22.dp).background(States.layer(if (on) 0.9f else 0f), CircleShape)
-                    .border(1.5.dp, States.layer(if (on) 0f else 0.35f), CircleShape).padding(3.dp),
-                contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
-            ) {
-                Box(Modifier.size(16.dp).background(if (on) RefluxColors.background else States.layer(0.55f), CircleShape))
-            }
+            SwitchMark(on, thumb = 16.dp)
         }
     }
 }
@@ -489,14 +486,7 @@ internal fun SwitchRow(title: String, body: String?, on: Boolean, modifier: Modi
                 // Whole at every text size: a setting cut short cannot be read (RC 1 Part 2, G, B-145: the largest text on a phone).
                 body?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
             }
-            val mark = if (dimmed) 0.45f else 1f
-            Box(
-                Modifier.size(44.dp, 26.dp).background(States.layer(if (on) 0.9f * mark else 0f), CircleShape)
-                    .border(1.5.dp, States.layer(if (on) 0f else 0.35f * mark), CircleShape).padding(3.dp),
-                contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
-            ) {
-                Box(Modifier.size(20.dp).background(if (on) RefluxColors.background else States.layer(0.55f * mark), CircleShape))
-            }
+            SwitchMark(on, dimmed = dimmed)
         }
     }
 }
@@ -620,7 +610,7 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                     setup.address, { setup.address = it }, if (server) "Server address" else "Share address",
                     Modifier.focusRequester(address).initialFocus(),
                     kind = InputKind.ADDRESS, placeholder = setup.examples.firstOrNull(),
-                    error = setup.problemField == SourceSetup.Field.ADDRESS, enabled = !setup.connecting,
+                    required = true, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.ADDRESS }, refusals = setup.refusals, check = { Problems.ENTER_ADDRESS.takeIf { _ -> it.isBlank() } }, enabled = !setup.connecting,
                     onDone = { focus.moveFocus(FocusDirection.Down) },
                 )
                 if (!server && setup.examples.size > 1) {
@@ -628,7 +618,8 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                 }
                 TextInput(
                     setup.username, { setup.username = it }, if (plex) "Plex account email or user name" else if (setup.anonymous) "User name (if it asks)" else "User name",
-                    kind = InputKind.NAME, error = setup.problemField == SourceSetup.Field.USERNAME, enabled = !setup.connecting,
+                    kind = InputKind.NAME, required = !setup.anonymous, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.USERNAME }, refusals = setup.refusals,
+                    check = { Problems.ENTER_USERNAME.takeIf { _ -> it.isBlank() && !setup.anonymous } }, enabled = !setup.connecting,
                     onDone = { focus.moveFocus(FocusDirection.Down) },
                 )
                 otherAccount?.let { who ->
@@ -643,7 +634,7 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
                     Modifier.focusRequester(password),
                     // Down from the last field is the way to connect, not whatever button is nearest.
                     fieldModifier = Modifier.focusProperties { down = submit },
-                    kind = InputKind.SECRET, last = true, error = setup.problemField == SourceSetup.Field.PASSWORD, enabled = !setup.connecting,
+                    kind = InputKind.SECRET, last = true, problem = setup.problem.takeIf { setup.problemField == SourceSetup.Field.PASSWORD }, refusals = setup.refusals, enabled = !setup.connecting,
                     onDone = { setup.connect() },
                 )
             }
@@ -661,18 +652,20 @@ internal fun ConnectScreen(app: AppState, destination: Destination.Connect) {
         }
         item(key = "problem") {
             // What went wrong is said when it happens, not only where someone is looking.
-            Box(Modifier.fillMaxWidth().announces(setup.problem)) {
-                AnimatedVisibility(setup.problem != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
+            // What a field can put right is said at the field (UX-07); here is what none of them can.
+            val problem = setup.problem.takeIf { setup.problemField == null }
+            Box(Modifier.fillMaxWidth().announces(problem)) {
+                AnimatedVisibility(problem != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
                     Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
                         Box(Modifier.padding(top = 6.dp).size(6.dp).background(RefluxColors.error, CircleShape))
-                        Text(setup.problem.orEmpty(), color = RefluxColors.contentPrimary)
+                        Text(problem.orEmpty(), color = RefluxColors.contentPrimary)
                     }
                 }
             }
         }
         item(key = "actions") {
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(if (setup.connecting) "Connecting…" else if (setup.editing != null && server) "Sign in" else "Connect", { setup.connect() }, Modifier.focusRequester(submit), style = ButtonStyle.PRIMARY, enabled = !setup.connecting)
+                Button(if (setup.connecting) "Connecting…" else if (setup.editing != null && server) "Sign in" else "Connect", { setup.connect() }, Modifier.focusRequester(submit), style = ButtonStyle.PRIMARY, busy = setup.connecting)
                 Button("Cancel", { app.navigator.back() }, style = ButtonStyle.QUIET)
             }
         }

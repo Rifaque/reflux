@@ -7,11 +7,8 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.reflux.design.Radius
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -88,6 +85,11 @@ import dev.reflux.ui.theme.glass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import dev.reflux.ui.theme.spring
+import dev.reflux.ui.theme.asItIs
+import dev.reflux.design.Motion
+import dev.reflux.ui.theme.MotionPolicy
+import dev.reflux.ui.theme.tween
 
 /**
  * The Reflux keyboard (B-023, F-P4): one keyboard with two presentations of the same keys. Under a controller or a
@@ -153,7 +155,7 @@ fun RefluxKeyboard(
     val unit = keys.unit
     // The panel is as wide as its keys: no margins of empty glass beside them.
     val content = unit * shown.width
-    val panelWidth by animateDpAsState(minOf(content + pad * 2, maxWidth), if (LocalAccessibility.current.reduceMotion) tween(0) else spring(dampingRatio = 0.9f, stiffness = 500f))
+    val panelWidth by animateDpAsState(minOf(content + pad * 2, maxWidth), Motion.settle.spring())
     Column(
         Modifier.width(panelWidth)
             .onGloballyPositioned { panelTop(it.boundsInRoot().top) }
@@ -331,7 +333,7 @@ private val KEY_GAP = 4.dp
  */
 @Composable
 private fun KeyField(session: KeyboardSession, shown: KeyboardLayout, unit: Dp, keyHeight: Dp, buttons: ControllerFamily?, onKey: (KeyboardKey) -> Unit) {
-    val reduce = LocalAccessibility.current.reduceMotion
+    val reduce = MotionPolicy.reduced
     // Keys that just left the layout are drawn where they were while they fade out (§8).
     val leaving = remember { mutableStateMapOf<KeyboardKey, PlacedKey>() }
     var last by remember { mutableStateOf(shown) }
@@ -340,14 +342,14 @@ private fun KeyField(session: KeyboardSession, shown: KeyboardLayout, unit: Dp, 
         shown.keys.forEach { leaving.remove(it.key) }
         last = shown
     }
-    val width by animateDpAsState(unit * shown.width, if (reduce) tween(0) else spring(dampingRatio = 0.9f, stiffness = 500f))
-    val height by animateDpAsState(keyHeight * shown.height + KEY_GAP * (shown.height - 1), if (reduce) tween(0) else spring(dampingRatio = 0.9f, stiffness = 500f))
+    val width by animateDpAsState(unit * shown.width, Motion.settle.spring())
+    val height by animateDpAsState(keyHeight * shown.height + KEY_GAP * (shown.height - 1), Motion.settle.spring())
     // Reduced motion: no key travels; the presentation crossfades in 150 ms instead.
     val fade = remember { Animatable(1f) }
     LaunchedEffect(session.mode) {
         if (!reduce) return@LaunchedEffect
         fade.snapTo(0f)
-        fade.animateTo(1f, tween(150))
+        fade.animateTo(1f, Motion.stillFade.asItIs())
     }
     Box(Modifier.fillMaxWidth()) { Box(Modifier.width(width).height(height).align(Alignment.TopCenter).graphicsLayer { alpha = fade.value }) {
         for (placed in shown.keys) {
@@ -359,15 +361,13 @@ private fun KeyField(session: KeyboardSession, shown: KeyboardLayout, unit: Dp, 
             key("leaving", gone) {
                 MovingKey(session, placed, unit, keyHeight, reduce, entering = false, buttons, onKey)
                 LaunchedEffect(Unit) {
-                    delay(LEAVE_MS)
+                    delay(Motion.keyLeaves.durationMs.toLong())
                     leaving.remove(gone)
                 }
             }
         }
     } }
 }
-
-private const val LEAVE_MS = 120L
 
 /** A key moving to [placed]: position and size on one spring, read where the key is placed, so nothing recomposes per frame. */
 @Composable
@@ -382,15 +382,15 @@ private fun MovingKey(session: KeyboardSession, placed: PlacedKey, unit: Dp, key
     val rect = remember { target.map { Animatable(it) } }
     LaunchedEffect(target[0], target[1], target[2], target[3]) {
         rect.forEachIndexed { i, value ->
-            launch { if (reduce) value.snapTo(target[i]) else value.animateTo(target[i], spring(dampingRatio = 0.9f, stiffness = 500f)) }
+            launch { value.animateTo(target[i], Motion.settle.spring()) }
         }
     }
     // Entering keys fade and grow in once their neighbours are under way; leaving ones fade and shrink out at once.
     val presence = remember { Animatable(if (entering) 0f else 1f) }
     LaunchedEffect(entering) {
         if (reduce) presence.snapTo(if (entering) 1f else 0f)
-        else if (entering) presence.animateTo(1f, tween(180, delayMillis = if (presence.value == 0f) 120 else 0))
-        else presence.animateTo(0f, tween(LEAVE_MS.toInt()))
+        else if (entering) presence.animateTo(1f, (if (presence.value == 0f) Motion.keyJoins else Motion.keyJoins.copy(delayMs = 0)).tween())
+        else presence.animateTo(0f, Motion.keyLeaves.tween())
     }
     // The chosen key is lit for a controller or a remote, which move it; a pointer or a finger presses keys where they are,
     // and leaves none lit behind it (B-051), also where the controller's grid is the only presentation.
@@ -407,7 +407,7 @@ private fun MovingKey(session: KeyboardSession, placed: PlacedKey, unit: Dp, key
             }
             .graphicsLayer {
                 alpha = presence.value
-                val scale = 0.92f + 0.08f * presence.value
+                val scale = Motion.APPEAR + (1f - Motion.APPEAR) * presence.value
                 scaleX = scale
                 scaleY = scale
             },
@@ -511,7 +511,7 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
     }
     val pressed = !chosen && (down || flashing)
     // With motion reduced it only brightens: it is seen to be pressed, and nothing moves (N5).
-    val sink by animateFloatAsState(if (pressed && !LocalAccessibility.current.reduceMotion) 0.93f else 1f, tween(if (pressed) 60 else 140))
+    val sink by animateFloatAsState(if (pressed && !MotionPolicy.reduced) Motion.KEY_PRESS else 1f, (if (pressed) Motion.keyDown else Motion.keyUp).tween())
     val tone by animateFloatAsState(
         when {
             pressed -> 0.26f
@@ -519,12 +519,13 @@ private fun KeyCap(session: KeyboardSession, key: KeyboardKey, chosen: Boolean, 
             hovered && !chosen -> 0.13f
             else -> 0.08f
         },
-        tween(if (pressed) 60 else 160),
+        // Light, not movement: it answers the same with motion reduced.
+        (if (pressed) Motion.keyDown else Motion.keyUp).asItIs(),
     )
     // The chosen key comes up a little as it is lit, quickly enough for a held direction.
-    val raised by animateFloatAsState(if (chosen) 1f else 0f, if (LocalAccessibility.current.reduceMotion) tween(0) else tween(90))
+    val raised by animateFloatAsState(if (chosen) 1f else 0f, Motion.keyChosen.tween())
     Box(
-        modifier.graphicsLayer { val by = sink * (1f + 0.04f * raised); scaleX *= by; scaleY *= by }.clip(shape)
+        modifier.graphicsLayer { val by = sink * (1f + (Motion.KEY_CHOSEN - 1f) * raised); scaleX *= by; scaleY *= by }.clip(shape)
             .background(if (chosen) RefluxColors.contentPrimary else States.layer(tone))
             .then(if (key == KeyboardKey.Shift && session.mode == KeyboardMode.CONTROLLER && session.shift == ShiftState.LOCKED) Modifier.border(2.dp, RefluxColors.contentPrimary, shape) else Modifier)
             .hoverable(interaction, enabled)

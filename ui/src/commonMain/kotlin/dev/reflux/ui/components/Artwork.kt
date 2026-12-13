@@ -297,7 +297,7 @@ private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.55f)))
             StateMark(Icon.OFFLINE, Modifier.align(Alignment.TopStart))
         }
-        if (card.watched) StateMark(Icon.CHECK, Modifier.align(Alignment.TopEnd))
+        if (card.watched) StateMark(Icon.WATCHED, Modifier.align(Alignment.TopEnd))
         card.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp)) }
     }
 }
@@ -315,7 +315,7 @@ private fun StateMark(icon: Icon, modifier: Modifier) {
         modifier.padding(STATE_MARK_INSET).size(STATE_MARK_SIZE).clip(CircleShape).background(RefluxColors.background.copy(alpha = 0.78f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, size = 13.dp)
+        Icon(icon, size = if (icon == Icon.WATCHED) 15.dp else 13.dp)
     }
 }
 
@@ -331,6 +331,7 @@ private fun describe(card: MediaCard): String = listOfNotNull(
     Formatting.remaining(card.entry.watchState),
     card.entry.episodes?.takeIf { card.entry.started }?.let { "${it.watched} of ${it.total} episodes watched" },
     "watched".takeIf { card.watched },
+    "in your favorites".takeIf { card.entry.favorite },
     "not connected".takeIf { card.offline },
     "on this device".takeIf { card.downloaded },
     "some episodes on this device".takeIf { card.downloadedPartly },
@@ -372,7 +373,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
                 contentDescription = describe(card)
                 if (favorite != null) {
                     customActions = listOf(
-                        androidx.compose.ui.semantics.CustomAccessibilityAction(if (card.entry.favorite) "Remove from favorites" else "Add to favorites") { favorite(card.entry); true },
+                        androidx.compose.ui.semantics.CustomAccessibilityAction(if (card.entry.favorite) Mark.FAVORITE.remove else Mark.FAVORITE.add) { favorite(card.entry); true },
                     )
                 }
             }
@@ -398,10 +399,8 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         // Over the poster, not inside it (a control within a control is two targets in one): a pointer's alone, so it is
         // no stop for focus, and kept while the pointer is on it.
         if (favorite != null && LocalLayout.current.hoverShows && hovered) {
-            IconButton(
-                if (card.entry.favorite) Icon.HEART_FILLED else Icon.HEART,
-                if (card.entry.favorite) "Remove from favorites" else "Add to favorites",
-                { favorite(card.entry) },
+            MarkButton(
+                Mark.FAVORITE, card.entry.favorite, { favorite(card.entry) },
                 Modifier.align(Alignment.TopEnd).padding(4.dp).focusProperties { canFocus = false }.hoverable(interaction),
                 size = 36.dp, iconSize = 16.dp, compact = true, drawn = 30.dp,
             )
@@ -412,7 +411,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         // of its ring (B-009); nothing else in the row moves.
         Column(Modifier.offset { androidx.compose.ui.unit.IntOffset(0, lifted().roundToPx()) }.padding(horizontal = 2.dp).clearAndSetSemantics { testTag = CARD_CAPTION }) {
             if (image != null) Text(card.title, style = LocalTypography.current.captionStrong, maxLines = 1)
-            Caption(card.caption, card.downloaded, card.downloadedPartly)
+            Caption(card.caption, card.downloaded, card.downloadedPartly, card.entry.favorite)
             if (image == null) Text(" ", style = LocalTypography.current.captionStrong, maxLines = 1)
         }
     }
@@ -450,8 +449,10 @@ private fun liftedBy(interaction: MutableInteractionSource, posterHeight: Dp): (
  * all of it is, the outline when some episodes of a show are.
  */
 @Composable
-private fun Caption(text: String?, downloaded: Boolean, partly: Boolean) {
+private fun Caption(text: String?, downloaded: Boolean, partly: Boolean, favorite: Boolean = false) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        // A favorite carries its mark at rest as well (UX-03): small, in the words, so that the poster stays the poster.
+        if (favorite) Icon(Icon.HEART_FILLED, size = 11.dp, tint = RefluxColors.contentSecondary)
         if (downloaded) Icon(Icon.DOWNLOADED, size = 12.dp, tint = RefluxColors.contentSecondary)
         else if (partly) Icon(Icon.DOWNLOAD, size = 12.dp, tint = RefluxColors.contentTertiary)
         Text(text ?: " ", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)

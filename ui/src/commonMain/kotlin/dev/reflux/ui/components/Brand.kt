@@ -1,13 +1,8 @@
 package dev.reflux.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +37,10 @@ import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import kotlinx.coroutines.delay
+import dev.reflux.design.Motion
+import dev.reflux.ui.theme.MotionPolicy
+import dev.reflux.ui.theme.lapping
+import dev.reflux.ui.theme.tween
 
 /**
  * The Reflux mark as motion (DESIGN.md, "Motion language"), drawn from its own centreline (design's BrandMark), so the
@@ -71,7 +70,6 @@ private fun DrawScope.inMark(draw: DrawScope.() -> Unit) {
     }
 }
 
-private val Flow = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
 
 /** The signs of work going on that pages show themselves, so that the navigation's own steps aside for them (UX-23). */
 class MovingSigns {
@@ -108,7 +106,7 @@ fun RefluxLoader(modifier: Modifier = Modifier, size: Dp = 56.dp, label: String 
     OnPageSign()
     val paths = remember { MarkPaths() }
     val color = RefluxColors.contentPrimary
-    if (LocalAccessibility.current.reduceMotion) {
+    if (MotionPolicy.reduced) {
         Column(modifier.then(busy), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Canvas(Modifier.size(size)) { inMark { drawPath(paths.fill, color.copy(alpha = 0.55f)) } }
             Text("$label…", style = LocalTypography.current.bodyStrong)
@@ -116,9 +114,9 @@ fun RefluxLoader(modifier: Modifier = Modifier, size: Dp = 56.dp, label: String 
         return
     }
     val transition = rememberInfiniteTransition()
-    val phase = transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = Flow), RepeatMode.Restart))
+    val phase = transition.animateFloat(0f, 1f, lapping(Motion.LOADER_LAP_MS, Motion.flow))
     val appear = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { appear.animateTo(1f, tween(240, easing = LinearEasing)) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, Motion.markSettle.tween()) }
     Canvas(modifier.size(size).then(busy)) {
         val width = BrandMark.STROKE_WIDTH
         inMark {
@@ -138,13 +136,13 @@ fun RefluxLoader(modifier: Modifier = Modifier, size: Dp = 56.dp, label: String 
 fun RefluxMarkDrawIn(modifier: Modifier = Modifier, size: Dp = 64.dp) {
     val paths = remember { MarkPaths() }
     val color = RefluxColors.contentPrimary
-    val reduce = LocalAccessibility.current.reduceMotion
+    val reduce = MotionPolicy.reduced
     val drawn = remember { Animatable(if (reduce) 1f else 0f) }
     val settled = remember { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (reduce) return@LaunchedEffect
-        drawn.animateTo(1f, tween(900, easing = Flow))
-        settled.animateTo(1f, tween(240, easing = LinearEasing))
+        drawn.animateTo(1f, Motion.markDraw.tween())
+        settled.animateTo(1f, Motion.markSettle.tween())
     }
     Canvas(modifier.size(size).semantics { contentDescription = "Reflux" }) {
         inMark {

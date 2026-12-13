@@ -946,7 +946,7 @@ private fun AdjustLine(session: PlaybackSession, index: Int, option: MenuOption,
         ) {
             Text(option.label, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, color = RefluxColors.contentPrimary, maxLines = 1)
             IconButton(Icon.CHEVRON_LEFT, "Previous ${option.label.lowercase()}", { session.adjust(index, -1) }, Modifier.focusProperties { canFocus = false }, size = 28.dp, tint = RefluxColors.contentSecondary, compact = true)
-            Text(value, Modifier.widthIn(min = 72.dp).clearAndSetSemantics { }, style = LocalTypography.current.caption.copy(textAlign = TextAlign.Center), color = RefluxColors.contentSecondary, maxLines = 1)
+            dev.reflux.ui.components.StepValue(value, session.stepped, Modifier.widthIn(min = 72.dp).clearAndSetSemantics { }, LocalTypography.current.caption, RefluxColors.contentSecondary)
             IconButton(Icon.CHEVRON_RIGHT, "Next ${option.label.lowercase()}", { session.adjust(index, +1) }, Modifier.focusProperties { canFocus = false }, size = 28.dp, tint = RefluxColors.contentSecondary, compact = true)
         }
     }

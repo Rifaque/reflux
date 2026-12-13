@@ -641,10 +641,20 @@ class AppState(
     internal fun pinned(scope: dev.reflux.library.LibraryScope.OfSource): Boolean = pins.any { it.pin.scope == scope }
 
     /** Puts [scope] in the navigation, after the others, or takes it out again. */
-    internal fun setPinned(scope: dev.reflux.library.LibraryScope.OfSource, pinned: Boolean): Job = attempt("That couldn't be changed. Try again.") {
+    internal fun setPinned(scope: dev.reflux.library.LibraryScope.OfSource, pinned: Boolean, /** What asks goes with the pin, and takes focus along. */ vanishes: Boolean = false): Job = attempt("That couldn't be changed. Try again.") {
         val name = read { placeName(scope) }
         when {
-            !pinned -> changePins { it.without(scope) }
+            !pinned -> {
+                val place = pins.indexOfFirst { it.pin.scope == scope }
+                val gone = pins.getOrNull(place)?.pin
+                changePins { it.without(scope) }
+                if (gone != null) notify("Unpinned", NoticeAction("Undo", undoes = true, takesFocus = vanishes) {
+                    attempt("That couldn't be changed. Try again.") {
+                        if (pins.size >= PinList.LIMIT) notify("${PinList.LIMIT} places can be pinned. Unpin one in Sources first.")
+                        else changePins { it.with(gone, place) }
+                    }
+                })
+            }
             pins.size >= PinList.LIMIT -> notify("${PinList.LIMIT} places can be pinned. Unpin one in Sources first.")
             else -> {
                 changePins { it.with(dev.reflux.library.Pin(scope.sourceId, scope.section, scope.folder, name.orEmpty())) }
@@ -721,6 +731,9 @@ class AppState(
      * section 2). Installed by the root composable; returns false when focus is already there or cannot move.
      */
     internal var focusNavigation: (() -> Boolean)? = null
+
+    /** Puts focus where the page starts, when what had it is gone. */
+    internal var focusPage: (() -> Unit)? = null
 
     /**
      * Y's way to the navigation and back (F-P2), where the navigation is beside the page; null where it is not (a phone's
@@ -897,15 +910,82 @@ class AppState(
     }
 
     /** Takes [itemId] out of the active profile's favorites, whether or not anything can play it now (B-033). */
-    fun removeFavorite(itemId: MediaId): Job = attempt("Your favorites couldn't be updated.") {
-        read { setFavorite(itemId, false) }
-        invalidate()
-        notify("Removed from your favorites.")
+    fun removeFavorite(itemId: MediaId): Job = setFavorite(itemId, false)
+
+    fun toggleFavorite(entry: LibraryEntry): Job = setFavorite(entry.item.id, !isFavorite(entry))
+
+    /**
+     * Adds a favorite, or takes it away (UX-03): shown at once, kept, and put back with a word if that failed. One taken away can be
+     * undone for a while, which puts it back where it was among the others.
+     */
+    fun setFavorite(itemId: MediaId, favorite: Boolean): Job {
+        feel(HapticEvent.TOGGLE)
+        return mark(itemId, { it.copy(favorite = Pending(favorite)) }, { it.copy(favorite = null) }, "Your favorites couldn't be updated.") {
+            // Added again while taking it away can still be undone: that is Undo as well, and puts it back where it was.
+            val before = lastRemoved?.takeIf { favorite && it.first == itemId && noticeAction?.undoes == true && notice != null }
+            val since = read { favoriteSince(itemId).also { setFavorite(itemId, favorite, before?.second) } }
+            lastRemoved = if (favorite || since == null) null else itemId to since
+            if (before != null) { notice = null; noticeAction = null }
+            invalidate()
+            if (!favorite && since != null) {
+                notify("Removed from your favorites.", NoticeAction("Undo", undoes = true) {
+                    attempt("Your favorites couldn't be updated.") {
+                        marks.remove(itemId)
+                        read { setFavorite(itemId, true, since) }
+                        invalidate()
+                        notify("Back in your favorites.")
+                    }
+                })
+            }
+        }
     }
 
-    fun toggleFavorite(entry: LibraryEntry): Job = attempt("Your favorites couldn't be updated.") {
-        read { setFavorite(entry.item.id, !entry.favorite) }
-        invalidate()
+    /** The favorite taken away last, and when it had been added. */
+    private var lastRemoved: Pair<MediaId, Long>? = null
+
+    /** A mark the viewer has just made, until the library's pages say the same: [saved] once it is kept. */
+    internal data class Pending(val on: Boolean, val saved: Boolean = false)
+
+    internal data class Marks(val watched: Pending? = null, val favorite: Pending? = null)
+
+    /** What the viewer marked and the pages have not been read again with yet (UX-02): every surface shows it at once. */
+    private val marks = androidx.compose.runtime.mutableStateMapOf<MediaId, Marks>()
+    private val marking = kotlinx.coroutines.sync.Mutex()
+
+    internal fun isFavorite(entry: LibraryEntry): Boolean = marks[entry.item.id]?.favorite?.on ?: entry.favorite
+    internal fun isWatched(itemId: MediaId, known: Boolean): Boolean = marks[itemId]?.watched?.on ?: known
+
+    /** The pages now say what was marked ([watched], [favorite], as they were read): nothing has to be held any more. */
+    internal fun marksRead(itemId: MediaId, watched: Boolean?, favorite: Boolean?) {
+        val held = marks[itemId] ?: return
+        val left = held.copy(
+            watched = held.watched?.takeUnless { it.saved && it.on == watched },
+            favorite = held.favorite?.takeUnless { it.saved && it.on == favorite },
+        )
+        if (left == Marks()) marks.remove(itemId) else if (left != held) marks[itemId] = left
+    }
+
+    /** One after the other, so that several quick presses end as the last one left it; a failure takes the mark back. */
+    private fun mark(itemId: MediaId, hold: (Marks) -> Marks, drop: (Marks) -> Marks, failure: String, save: suspend () -> Unit): Job {
+        val held = hold(marks[itemId] ?: Marks())
+        marks[itemId] = held
+        return attempt(failure) {
+            marking.lock()
+            try {
+                save()
+                marks[itemId]?.let { now ->
+                    marks[itemId] = now.copy(
+                        watched = now.watched?.let { if (it === held.watched) it.copy(saved = true) else it },
+                        favorite = now.favorite?.let { if (it === held.favorite) it.copy(saved = true) else it },
+                    )
+                }
+            } catch (e: Exception) {
+                marks[itemId]?.let { marks[itemId] = drop(it) }
+                throw e
+            } finally {
+                marking.unlock()
+            }
+        }
     }
 
     /**
@@ -919,9 +999,24 @@ class AppState(
     }
 
     /** Marks a work watched or unwatched here and on every source that keeps its own watch state. */
-    fun setWatched(itemId: MediaId, watched: Boolean): Job = attempt("That couldn't be marked as ${if (watched) "watched" else "unwatched"}.") {
-        read { setWatchedEverywhere(itemId, watched, sources) }
-        invalidate()
+    fun setWatched(itemId: MediaId, watched: Boolean): Job {
+        feel(HapticEvent.TOGGLE)
+        val kept = kotlinx.coroutines.CompletableDeferred<Unit>()
+        return mark(itemId, { it.copy(watched = Pending(watched)) }, { it.copy(watched = null) }, "That couldn't be marked as ${if (watched) "watched" else "unwatched"}.") {
+            // Sources are told in their own time, and in order: what is seen never waits for a server.
+            scope.launch {
+                try {
+                    read { setWatchedEverywhere(itemId, watched, sources) { kept.complete(Unit) } }
+                } catch (e: CancellationException) {
+                    kept.cancel(e)
+                    throw e
+                } catch (e: Exception) {
+                    if (!kept.completeExceptionally(e)) platform.report("Telling a source what was watched failed", e)
+                }
+            }
+            kept.await()
+            invalidate()
+        }
     }
 
     // Playback -----------------------------------------------------------------------------------
@@ -1108,6 +1203,15 @@ class AppState(
 
     /** The viewer's languages, which decide which audio a version would play. */
     internal val viewer: TrackPreferences get() = TrackPreferences(platform.preferredLanguages)
+
+    /** Takes back what the notice on screen tells of. Returns false when there is nothing to take back. */
+    private fun undo(): Boolean {
+        val action = noticeAction?.takeIf { notice != null && it.undoes } ?: return false
+        notice = null
+        noticeAction = null
+        action.run()
+        return true
+    }
 
     /** Shows [message] briefly; longer messages, and those with something to do about them, stay long enough. */
     fun notify(message: String) = notify(message, null)
@@ -1744,10 +1848,11 @@ class AppState(
             // A remote's Menu on a focused film or show is its Quick View (F-P3); anywhere else it opens Sources, as
             // a controller's Start always does (Start is not a context key: CLAUDE.md, "Controller mapping").
             SemanticAction.MENU -> {
+                if (!fromController && undo()) return true
                 if (folderPicker == null && !offlineOpen && (fromController || focusedContext?.invoke() != true)) toggleSources()
                 true
             }
-            SemanticAction.CONTEXT -> folderPicker == null && !offlineOpen && focusedContext?.invoke() == true
+            SemanticAction.CONTEXT -> undo() || folderPicker == null && !offlineOpen && focusedContext?.invoke() == true
             // Start (≡): the sidebar's size, where there is a sidebar; Sources where there is none, as before (F-P1).
             SemanticAction.COLLAPSE_NAVIGATION -> {
                 if (folderPicker == null && !offlineOpen) {
@@ -1880,6 +1985,9 @@ class AppState(
         profiles = read { profiles() }
         if (before != null && before != activeProfile?.id) {
             keptPages.clear()
+            marks.clear()
+            // What was said to the one before, and could be undone, was theirs.
+            if (noticeAction != null) { notice = null; noticeAction = null }
             pageViews.clear()
             pins = emptyList()
         }
@@ -2432,4 +2540,15 @@ data class DeletionRefusal(val profile: ProfileId, val problem: String, val atte
 const val BACK_HOLD_MS = 700L
 
 /** Something that can be done about a message while it is shown. */
-internal class NoticeAction(val label: String, val run: () -> Unit)
+internal class NoticeAction(
+    val label: String,
+    /** It takes back what the notice tells of: then X and a remote's Menu do it as well, for as long as it is offered (UX-06). */
+    val undoes: Boolean = false,
+    /** What had focus went with what was removed, so focus may come here: a remote without Menu reaches it as well. */
+    val takesFocus: Boolean = false,
+    private val action: () -> Unit,
+) {
+    val run: () -> Unit = { action() }
+
+    constructor(label: String, action: () -> Unit) : this(label, undoes = false, takesFocus = false, action = action)
+}

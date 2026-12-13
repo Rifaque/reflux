@@ -33,6 +33,15 @@ import dev.reflux.design.TypeScale
 import dev.reflux.design.TypeSpec
 import dev.reflux.design.LayoutProfile
 import dev.reflux.design.MotionSpec
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.InfiniteRepeatableSpec
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import dev.reflux.design.MotionSpring
 
 fun Argb.toColor(): Color = Color(value.toInt())
 
@@ -165,11 +174,36 @@ val LocalLayout = compositionLocalOf<LayoutProfile> { error("No layout profile p
  */
 internal object MotionPolicy {
     var reduced by mutableStateOf(false)
+
+    /**
+     * Held while the appearance itself changes (contrast, interface size, text size; UX-12): every colour and size would
+     * otherwise set off at once. Read as a movement begins, so it is not observed.
+     */
+    var settling = false
 }
 
 /** The spec as Compose wants it; with motion reduced a state change takes no time at all. */
-fun <T> MotionSpec.tween(): TweenSpec<T> =
-    tween(durationMillis = if (MotionPolicy.reduced) 0 else durationMs, easing = CubicBezierEasing(easing.x1, easing.y1, easing.x2, easing.y2))
+fun <T> MotionSpec.tween(): TweenSpec<T> = if (MotionPolicy.reduced || MotionPolicy.settling) tween(0) else asItIs()
+
+/** The spec whether motion is reduced or not: for a short fade in place ([Motion.stillFade]) and for the brand's mark, which asks itself. */
+internal fun <T> MotionSpec.asItIs(): TweenSpec<T> = tween(durationMs, delayMs, easing.curve())
+
+internal fun dev.reflux.design.Easing.curve() = CubicBezierEasing(x1, y1, x2, y2)
+
+/** The spring as Compose wants it; with motion reduced the thing is simply there. */
+fun <T> MotionSpring.spring(visibilityThreshold: T? = null): FiniteAnimationSpec<T> =
+    if (MotionPolicy.reduced) snap() else spring(damping, stiffness, visibilityThreshold)
+
+/** Again and again, once every [lapMs], evenly or along [easing]; the caller draws the still form where motion is reduced. */
+internal fun lapping(lapMs: Int, easing: dev.reflux.design.Easing = Motion.even): InfiniteRepeatableSpec<Float> =
+    infiniteRepeatable(tween(lapMs, easing = easing.curve()), RepeatMode.Restart)
+
+/** Time itself, drawn: how long something has been held. Not a movement, so it runs with motion reduced as well. */
+internal fun timing(ms: Long): TweenSpec<Float> = tween(ms.toInt(), easing = Motion.even.curve())
+
+/** What travels or grows as it arrives or leaves; with motion reduced it does neither, and only the fade beside it is left. */
+internal fun EnterTransition.unlessStill(): EnterTransition = if (MotionPolicy.reduced) EnterTransition.None else this
+internal fun ExitTransition.unlessStill(): ExitTransition = if (MotionPolicy.reduced) ExitTransition.None else this
 
 /** Text in the Reflux type scale. The single text primitive of the experience layer. */
 @Composable

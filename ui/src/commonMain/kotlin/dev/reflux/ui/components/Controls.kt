@@ -54,7 +54,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -97,6 +96,13 @@ import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
 import dev.reflux.ui.theme.tween
+import dev.reflux.ui.theme.MotionPolicy
+import dev.reflux.ui.theme.lapping
+import androidx.compose.animation.core.animateFloat
+import kotlinx.coroutines.launch
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.drawscope.scale
+
 
 /**
  * What a semantic Select activates: the control that has focus. Keys reach a focused control through the
@@ -166,6 +172,8 @@ fun Pressable(
      * keep a generous target while what is drawn of it stays the size of what it shows. 0 for a control drawn to its edges.
      */
     inset: Dp = 0.dp,
+    /** Whether it is drawn a little smaller while held down (UX-05): a button is; a card, a row and anything on a television only dim (D-40). */
+    sinks: Boolean = false,
     content: @Composable BoxScope.(active: Boolean) -> Unit,
 ) {
     val layout = LocalLayout.current
@@ -198,9 +206,10 @@ fun Pressable(
         }
     }
     val scale by animateFloatAsState(if (active) 1f + (layout.focusScale - 1f) * lift else 1f, Motion.focusChange.tween())
-    // Held down, a control dims a little under the finger or the click, whatever it is drawn as. It never changes
-    // size: a control that moved while pressed would scroll the page that keeps it in view, out from under the press.
-    val press by animateFloatAsState(if (enabled && pressed) 1f else 0f, Motion.focusChange.tween())
+    // Held down, a control dims a little under the finger or the click, and a button is drawn smaller as well. Its bounds never
+    // change: a control that moved while pressed would scroll the page that keeps it in view, out from under the press.
+    val press by animateFloatAsState(if (enabled && pressed) 1f else 0f, Motion.press.tween())
+    val sunk = sinks && layout.formFactor != FormFactor.TV && !MotionPolicy.reduced
     // From a sofa a hairline is not enough: what a controller or a remote has focus on is also lit from behind.
     val glow by animateFloatAsState(if (glows && ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     Box(
@@ -211,6 +220,7 @@ fun Pressable(
             }
             .focusGlow(shape, glow, inset)
             .then(if (ring) Modifier.focusRing(shape, inset) else Modifier)
+            .then(if (sunk) Modifier.drawWithContent { scale(1f - (1f - Motion.PRESS) * press) { this@drawWithContent.drawContent() } } else Modifier)
             .clip(shape)
             .drawWithContent {
                 drawContent()
@@ -223,6 +233,7 @@ fun Pressable(
                 }
             }
             .focusRequester(self)
+            .staysForAPress(layout.showsFocus)
             .then(
                 if (onContext == null || !enabled) Modifier else Modifier.pointerInput(Unit) {
                     // A right-click opens it at once, and goes no further.
@@ -342,11 +353,17 @@ fun Button(
     enabled: Boolean = true,
     /** Its name for a screen reader, where [text] is only a value ("1×"); those words are then not said as well. */
     name: String? = null,
+    /** What it does is under way: its icon gives way to a small sign of work, its words stay, and it cannot be pressed again. */
+    busy: Boolean = false,
 ) {
     val layout = LocalLayout.current
     val shape = CircleShape
     val height = maxOf(40f, layout.minTargetDp).dp
-    Pressable(onClick, if (name != null) modifier.semantics { contentDescription = name } else modifier, shape, enabled, lift = 0.6f) { active ->
+    Pressable(
+        { if (!busy) onClick() },
+        (if (name != null) modifier.semantics { contentDescription = name } else modifier).then(if (busy) Modifier.semantics { stateDescription = "Working" } else Modifier),
+        shape, enabled, lift = 0.6f, sinks = !busy,
+    ) { active ->
         val surface = when (style) {
             // Active is the same surface lit fully; what cannot be done right now is not lit at all.
             ButtonStyle.PRIMARY -> Modifier.background(
@@ -366,10 +383,26 @@ fun Button(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) Icon(icon, size = 18.dp, tint = color)
+            if (busy) WorkingArc(Modifier.size(18.dp), color) else if (icon != null) IconSwap(icon, size = 18.dp, tint = color)
             Text(text, if (name != null) Modifier.clearAndSetSemantics { } else Modifier, style = LocalTypography.current.bodyStrong, color = color, maxLines = 1)
         }
     }
+}
+
+/** A small arc turning once a second (still, with motion reduced): something is being done. */
+@Composable
+internal fun WorkingArc(modifier: Modifier = Modifier, color: Color = RefluxColors.contentSecondary) {
+    val turn = if (MotionPolicy.reduced) 0f else {
+        val spin = androidx.compose.animation.core.rememberInfiniteTransition()
+        val at by spin.animateFloat(0f, 360f, lapping(Motion.WORKING_TURN_MS))
+        at
+    }
+    Box(
+        modifier.drawBehind {
+            val stroke = 2.dp.toPx()
+            drawArc(color, turn, 270f, false, Offset(stroke / 2, stroke / 2), Size(size.width - stroke, size.height - stroke), style = Stroke(stroke, cap = StrokeCap.Round))
+        },
+    )
 }
 
 /** A round icon-only button. [description] names it for accessibility. */
@@ -429,8 +462,9 @@ fun IconButton(
         role = role,
         glows = !compact && drawn == null,
         inset = if (width == null) (target - face) / 2 else 0.dp,
+        sinks = true,
     ) { active ->
-        if (layout.modality == InputModality.POINTER) HoverLabel(pointer, if (shortcut != null) "$description  ·  $shortcut" else description)
+        if (layout.modality == InputModality.POINTER || layout.modality == InputModality.KEYBOARD) HoverLabel(pointer, if (shortcut != null) "$description  ·  $shortcut" else description)
         Box(Modifier.size(width?.coerceAtLeast(target) ?: target, target), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(width?.coerceAtLeast(target) ?: face, if (width == null) face else target)
@@ -438,7 +472,7 @@ fun IconButton(
                     .background(States.layer((if (selected && lit) StateLayers.ON else 0f) + (if (active) StateLayers.ACTIVE_ON_GLASS else 0f)), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, size = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp, tint = if (enabled) tint else RefluxColors.contentTertiary)
+                IconSwap(icon, size = iconSize ?: ((if (drawn != null) minOf(target, size) else target).value * 0.5f).dp, tint = if (enabled) tint else RefluxColors.contentTertiary)
             }
         }
     }
@@ -450,12 +484,16 @@ fun IconButton(
  */
 @Composable
 internal fun HoverLabel(pointer: HoverState, text: String, beside: Boolean = false) {
-    val wanted = pointer.over && !pointer.pressed
+    val wanted = (pointer.over || (pointer.focused && LocalLayout.current.modality == InputModality.KEYBOARD)) && !pointer.pressed
     var shown by remember { mutableStateOf(false) }
+    val warmth = LocalLabelWarmth.current
     LaunchedEffect(wanted) {
-        if (wanted) delay(HOVER_LABEL_DELAY_MS)
+        if (wanted && !warmth.warm) delay(HOVER_LABEL_DELAY_MS)
+        if (wanted) warmth.showing() else if (shown) warmth.hidden()
         shown = wanted
     }
+    // One that goes away under the pointer (its control left) lets the warmth run out as well.
+    DisposableEffect(Unit) { onDispose { if (shown) warmth.hidden() } }
     if (!shown) return
     Popup(popupPositionProvider = if (beside) Beside else AboveOrBelow) {
         // Nothing for a screen reader to read twice; tagged so tests can see it is there. Over the player's picture it must be
@@ -468,13 +506,39 @@ internal fun HoverLabel(pointer: HoverState, text: String, beside: Boolean = fal
 
 private const val HOVER_LABEL_DELAY_MS = 600L
 
+/** How long after one label has gone the next comes without waiting (UX-11): as long as it takes to go on to a neighbour. */
+private const val LABELS_STAY_WARM_MS = 500L
+
+/** Whether someone is reading labels now: the first one waits, its neighbours come at once (UX-11). One for the window. */
+internal class LabelWarmth(private val scope: kotlinx.coroutines.CoroutineScope) {
+    var warm = false
+        private set
+    private var cooling: kotlinx.coroutines.Job? = null
+
+    fun showing() {
+        cooling?.cancel()
+        warm = true
+    }
+
+    fun hidden() {
+        cooling?.cancel()
+        cooling = scope.launch {
+            delay(LABELS_STAY_WARM_MS)
+            warm = false
+        }
+    }
+}
+
+internal val LocalLabelWarmth = staticCompositionLocalOf { LabelWarmth(kotlinx.coroutines.MainScope()) }
+
 /** Whether the pointer is over a control, and whether it has pressed it since it came (which puts the label away until it leaves). */
 internal class HoverState {
     var over by mutableStateOf(false)
     var pressed by mutableStateOf(false)
+    var focused by mutableStateOf(false)
 }
 
-internal fun Modifier.followPointer(state: HoverState): Modifier = pointerInput(state) {
+internal fun Modifier.followPointer(state: HoverState): Modifier = onFocusChanged { state.focused = it.isFocused; if (!it.isFocused) state.pressed = false }.pointerInput(state) {
     awaitPointerEventScope {
         while (true) {
             when (awaitPointerEvent(PointerEventPass.Initial).type) {
@@ -543,7 +607,7 @@ fun ChoiceChip(label: String, on: Boolean, modifier: Modifier = Modifier, remove
         modifier.semantics {
             if (removes) contentDescription = "Remove the filter $label" else toggleableState = androidx.compose.ui.state.ToggleableState(on)
         },
-        shape, lift = 0f, role = if (removes) Role.Button else Role.Checkbox,
+        shape, lift = 0f, role = if (removes) Role.Button else Role.Checkbox, sinks = true,
     ) { active ->
         Row(
             Modifier.background(States.layer((if (on) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))

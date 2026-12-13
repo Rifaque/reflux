@@ -344,7 +344,7 @@ private fun Hero(
     val layout = LocalLayout.current
     val compact = layout.formFactor == FormFactor.PHONE
     val accessibility = LocalAccessibility.current
-    val reduce = accessibility.reduceMotion
+    val reduce = MotionPolicy.reduced
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
     // The hero's main action: where focus coming up from the rows goes, even past the dots level with it.
@@ -364,7 +364,7 @@ private fun Hero(
         val live = HeroPicture(card.title, image, poster)
         val pictures = remember { HashMap<Any, HeroPicture>() }
         androidx.compose.runtime.SideEffect { pictures[card.id] = live }
-        androidx.compose.animation.Crossfade(card.id, Modifier.matchParentSize(), animationSpec = androidx.compose.animation.core.tween(if (reduce) 0 else 600), label = "hero") { id ->
+        androidx.compose.animation.Crossfade(card.id, Modifier.matchParentSize(), animationSpec = Motion.heroPicture.tween(), label = "hero") { id ->
             val shown = if (id == card.id) live else pictures[id] ?: live
             ArtworkImage(shown.image, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) { TitleBackdrop(shown.title, poster = shown.poster) }
         }
@@ -418,7 +418,7 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
         IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
         for (index in 0 until carousel.count) {
             val on = index == carousel.current
-            val width by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, androidx.compose.animation.core.tween(if (reduce) 0 else 200), label = "dot")
+            val width by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, Motion.heroMark.tween(), label = "dot")
             Pressable(
                 { carousel.show(index) },
                 Modifier.size(width = 26.dp, height = 32.dp).semantics {

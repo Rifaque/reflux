@@ -50,13 +50,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import dev.reflux.design.FormFactor
 import dev.reflux.design.Motion
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.stateDescription
+import dev.reflux.ui.theme.MotionPolicy
+import kotlinx.coroutines.delay
 
 /** What a field holds (`dev.reflux.ui.state.InputKind`), named here where fields are built. */
 typealias InputKind = dev.reflux.ui.state.InputKind
@@ -68,6 +73,10 @@ typealias InputKind = dev.reflux.ui.state.InputKind
  *
  * Every field reports its own focus ([textEntry]), so keys are never taken for shortcuts while it has it, and a
  * controller or a remote types into it on the Reflux keyboard.
+ *
+ * What is wrong is said under the field, in words, and heard with its name (UX-06, UX-07). [problem] is what the form found;
+ * [check] is asked as the field is left, once something was typed into it, and never at the first letter. Typing takes either
+ * away. Each time [refusals] grows with a [problem] the field shakes, at most three swings, and takes focus again.
  *
  * @param onFocus reports when the field gains and loses focus, for a screen that needs to know.
  * @param onDone what the keyboard's action key does: go on to the next field, or submit.
@@ -83,7 +92,11 @@ fun TextInput(
     kind: InputKind = InputKind.NAME,
     placeholder: String? = null,
     last: Boolean = false,
-    error: Boolean = false,
+    problem: String? = null,
+    refusals: Int = 0,
+    check: ((String) -> String?)? = null,
+    /** Said beside the label: the form cannot be sent without it. */
+    required: Boolean = false,
     enabled: Boolean = true,
     onFocus: (Boolean) -> Unit = {},
     onDone: () -> Unit = {},
@@ -95,31 +108,73 @@ fun TextInput(
     val shape = Shapes.medium
     // The label is part of the field: touching or clicking it is touching the field.
     val field = remember { FocusRequester() }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            label,
+    // Answered by typing: what was wrong was about what was there before.
+    var answered by remember(problem, refusals) { mutableStateOf(false) }
+    var found by remember { mutableStateOf<String?>(null) }
+    var typed by remember { mutableStateOf(false) }
+    val wrong = problem.takeUnless { answered } ?: found
+    val error = wrong != null
+    val written = { next: String ->
+        if (next != value) {
+            answered = true
+            found = null
+            typed = true
+        }
+        onValueChange(next)
+    }
+    val shake = remember { Animatable(1f) }
+    val seen = remember { intArrayOf(refusals) }
+    LaunchedEffect(refusals) {
+        val again = refusals > seen[0] && problem != null
+        seen[0] = refusals
+        if (!again) return@LaunchedEffect
+        runCatching { field.requestFocus() }
+        if (!MotionPolicy.reduced) {
+            shake.snapTo(0f)
+            shake.animateTo(1f, Motion.shake(layout.formFactor).spec.tween())
+        }
+    }
+    val secret = kind == InputKind.SECRET
+    var revealed by remember { mutableStateOf(false) }
+    // A password that was shown hides again by itself (UX-16), and with it a sign-in that has been sent.
+    LaunchedEffect(revealed, value, enabled) {
+        if (!revealed) return@LaunchedEffect
+        if (enabled) delay(REVEALED_MS)
+        revealed = false
+    }
+    Column(modifier.fillMaxWidth().graphicsLayer { translationX = Motion.shake(layout.formFactor).at(shake.value) * density }) {
+        Row(
             // The field below is named after it: said once, there.
-            Modifier.clearAndSetSemantics { }.pointerInput(enabled) { detectTapGestures { if (enabled) runCatching { field.requestFocus() } } },
-            style = LocalTypography.current.captionStrong,
-            color = RefluxColors.contentSecondary,
-            maxLines = 1,
-        )
+            Modifier.padding(bottom = 6.dp).clearAndSetSemantics { }.pointerInput(enabled) { detectTapGestures { if (enabled) runCatching { field.requestFocus() } } },
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(label, Modifier.weight(1f, fill = false), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary, maxLines = 1)
+            if (required) Text("Required", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+        }
         val self = remember { Any() }
-        val (shown, change) = rememberFieldValue(self, value, onValueChange)
+        val (shown, change) = rememberFieldValue(self, value, written)
+        Box {
         BasicTextField(
             value = shown,
             onValueChange = change,
-            modifier = fieldModifier.focusRequester(field).textEntry(value, onValueChange, label, kind, onDone, self)
+            modifier = fieldModifier.focusRequester(field).textEntry(value, written, label, kind, onDone, self)
                 .fillMaxWidth().semantics {
                     contentDescription = label
-                    if (error) error("Check this field")
-                }.onFocusChanged { onFocus(it.isFocused) },
+                    if (wrong != null) error(wrong)
+                    if (required && wrong == null) stateDescription = "Required"
+                }.onFocusChanged {
+                    if (!it.isFocused && typed) {
+                        typed = false
+                        if (problem == null || answered) found = check?.invoke(value)
+                    }
+                    onFocus(it.isFocused)
+                },
             enabled = enabled,
             singleLine = true,
             interactionSource = interaction,
             textStyle = LocalTypography.current.body.copy(color = RefluxColors.contentPrimary),
             cursorBrush = SolidColor(RefluxColors.contentPrimary),
-            visualTransformation = if (kind == InputKind.SECRET || kind == InputKind.PIN) PasswordVisualTransformation() else VisualTransformation.None,
+            visualTransformation = if ((secret && !revealed) || kind == InputKind.PIN) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
@@ -142,7 +197,7 @@ fun TextInput(
                     Modifier.fillMaxWidth().heightIn(min = maxOf(48f, layout.minTargetDp).dp).clip(shape)
                         .background(States.layer(0.06f + 0.05f * lit))
                         .border(if (focused || error) 1.5.dp else 1.dp, edge, shape)
-                        .padding(horizontal = 16.dp),
+                        .padding(start = 16.dp, end = if (secret) maxOf(48f, layout.minTargetDp).dp else 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (value.isEmpty() && placeholder != null) {
@@ -152,5 +207,22 @@ fun TextInput(
                 }
             },
         )
+            // Never for a PIN: four digits shown are four digits read over a shoulder.
+            if (secret) {
+                IconButton(
+                    if (revealed) Icon.EYE_OFF else Icon.EYE, if (revealed) "Hide password" else "Show password", { revealed = !revealed },
+                    Modifier.align(Alignment.CenterEnd), tint = RefluxColors.contentSecondary, drawn = 36.dp, enabled = enabled && (value.isNotEmpty() || revealed),
+                )
+            }
+        }
+        // Always there, so that it is heard as it changes. A field checked as it is left keeps a line for what it may say: the press
+        // that left it is often on the button below, which must not move from under it.
+        Box(Modifier.fillMaxWidth().announces(wrong)) {
+            if (wrong == null && check != null) Text(" ", Modifier.padding(top = 6.dp), style = LocalTypography.current.caption)
+            if (wrong != null) Text(wrong, Modifier.padding(top = 6.dp), style = LocalTypography.current.caption, color = RefluxColors.error)
+        }
     }
 }
+
+/** How long a password stays readable after it was shown or last changed. */
+internal const val REVEALED_MS = 8_000L

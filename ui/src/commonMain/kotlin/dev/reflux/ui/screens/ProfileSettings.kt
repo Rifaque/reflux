@@ -78,9 +78,22 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
             ClosesOnBack(app) { state.renaming = false; state.nameReturn.back() }
             var name by remember { mutableStateOf(profile?.name.orEmpty()) }
             Column(Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, Shapes.large).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextInput(name, { name = it.take(40) }, "Name", Modifier.initialFocus().takesFocus(), last = true, onDone = { state.renaming = false; state.nameReturn.back(); app.renameProfile(name.trim()) })
+                var refusals by remember { mutableStateOf(0) }
+                val save: () -> Unit = {
+                    if (name.isBlank()) {
+                        refusals++
+                    } else {
+                        state.renaming = false
+                        state.nameReturn.back()
+                        app.renameProfile(name.trim())
+                    }
+                }
+                TextInput(
+                    name, { name = it.take(40) }, "Name", Modifier.initialFocus().takesFocus(), last = true, required = true,
+                    problem = NAME_NEEDED.takeIf { refusals > 0 && name.isBlank() }, refusals = refusals, check = ::nameProblem, onDone = save,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button("Save", { state.renaming = false; state.nameReturn.back(); app.renameProfile(name.trim()) }, style = ButtonStyle.PRIMARY, enabled = name.isNotBlank())
+                    Button("Save", save, style = ButtonStyle.PRIMARY)
                     Button("Cancel", { state.renaming = false; state.nameReturn.back() }, style = ButtonStyle.QUIET)
                 }
             }
@@ -141,6 +154,15 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
     }
 }
 
+internal const val NAME_NEEDED = "A profile needs a name."
+private const val PINS_DIFFER = "The two PINs don't match."
+private val PIN_LENGTH = "A PIN has ${PinPolicy.LENGTH} digits."
+
+internal fun nameProblem(name: String): String? = NAME_NEEDED.takeIf { name.isBlank() }
+
+/** What is wrong with a PIN as it is left half-typed; an empty one is said only when the form is sent. */
+private fun pinProblem(pin: String): String? = PIN_LENGTH.takeIf { pin.isNotEmpty() && !PinPolicy.valid(pin) }
+
 /** A PIN panel, which Back closes. */
 @Composable
 private fun PinPanel(app: AppState, close: () -> Unit, content: @Composable () -> Unit) {
@@ -157,25 +179,35 @@ private fun PinSetup(changing: Boolean, refused: dev.reflux.ui.state.PinRefusal?
     var current by remember(refused?.attempt) { mutableStateOf("") }
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
-    val ready = PinPolicy.valid(first) && first == second && (!changing || PinPolicy.valid(current))
     val mismatch = second.length == PinPolicy.LENGTH && first != second
+    var sent by remember { mutableStateOf(0) }
+    // The first that is wrong, from the top: the one that says so and takes focus when the form is sent.
+    val wrong = when {
+        changing && !PinPolicy.valid(current) -> 0
+        !PinPolicy.valid(first) -> 1
+        first != second -> 2
+        else -> null
+    }
+    val save: () -> Unit = { if (wrong != null) sent++ else onSave(current.takeIf { changing }, first) }
+    fun problem(at: Int): String? = (if (at == 2) PINS_DIFFER else PIN_LENGTH).takeIf { sent > 0 && wrong == at }
     Column(Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, Shapes.large).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (changing) {
-                TextInput(current, { current = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "Current PIN", Modifier.widthIn(max = 220.dp).initialFocus().takesFocus(), kind = InputKind.PIN, error = refused != null)
+                TextInput(current, { current = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "Current PIN", Modifier.widthIn(max = 220.dp).initialFocus().takesFocus(), kind = InputKind.PIN, required = true,
+                    problem = refused?.problem?.takeIf { current.isEmpty() } ?: problem(0), refusals = (refused?.attempt ?: 0) + sent, check = ::pinProblem)
             }
-            TextInput(first, { first = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "New PIN", Modifier.widthIn(max = 220.dp).then(if (changing) Modifier else Modifier.initialFocus().takesFocus()), kind = InputKind.PIN)
-            TextInput(second, { second = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "Again", Modifier.widthIn(max = 220.dp), kind = InputKind.PIN, last = true, error = mismatch, onDone = { if (ready) onSave(current.takeIf { changing }, first) })
+            TextInput(first, { first = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "New PIN", Modifier.widthIn(max = 220.dp).then(if (changing) Modifier else Modifier.initialFocus().takesFocus()), kind = InputKind.PIN, required = true,
+                problem = problem(1), refusals = sent, check = ::pinProblem)
+            TextInput(second, { second = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "Again", Modifier.widthIn(max = 220.dp), kind = InputKind.PIN, last = true, required = true,
+                problem = if (mismatch) PINS_DIFFER else problem(2), refusals = sent, onDone = save)
         }
-        refused?.problem?.let { Text(it, Modifier.announces(it), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
-        if (mismatch) Text("The two don't match.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
         Text(
             "Forgetting it can't be undone by Reflux: another profile can delete this one, and with it what it kept on this device.",
             style = LocalTypography.current.caption,
             color = RefluxColors.contentTertiary,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button("Save PIN", { onSave(current.takeIf { changing }, first) }, style = ButtonStyle.PRIMARY, enabled = ready)
+            Button("Save PIN", save, style = ButtonStyle.PRIMARY)
             Button("Cancel", onCancel, style = ButtonStyle.QUIET)
         }
     }
@@ -188,6 +220,8 @@ private fun PinSetup(changing: Boolean, refused: dev.reflux.ui.state.PinRefusal?
 @Composable
 private fun RemovePin(name: String, refused: dev.reflux.ui.state.PinRefusal?, onRemove: (String) -> Unit, onKeep: () -> Unit) {
     var current by remember(refused?.attempt) { mutableStateOf("") }
+    var sent by remember { mutableStateOf(0) }
+    val remove: () -> Unit = { if (PinPolicy.valid(current)) onRemove(current) else sent++ }
     Column(Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, Shapes.large).padding(16.dp).pane("Remove PIN", onKeep), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Remove $name's PIN?", Modifier.heading(), style = LocalTypography.current.bodyStrong)
         Text(
@@ -197,12 +231,12 @@ private fun RemovePin(name: String, refused: dev.reflux.ui.state.PinRefusal?, on
         )
         TextInput(
             current, { current = it.filter(Char::isDigit).take(PinPolicy.LENGTH) }, "Current PIN", Modifier.widthIn(max = 220.dp),
-            kind = InputKind.PIN, last = true, error = refused != null, onDone = { if (PinPolicy.valid(current)) onRemove(current) },
+            kind = InputKind.PIN, last = true, required = true, problem = refused?.problem ?: PIN_LENGTH.takeIf { sent > 0 }, refusals = (refused?.attempt ?: 0) + sent,
+            check = ::pinProblem, onDone = remove,
         )
-        refused?.problem?.let { Text(it, Modifier.announces(it), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button("Keep PIN", onKeep, Modifier.initialFocus().takesFocus(), style = ButtonStyle.QUIET)
-            Button("Remove PIN", { onRemove(current) }, style = ButtonStyle.GLASS, enabled = PinPolicy.valid(current))
+            Button("Remove PIN", remove, style = ButtonStyle.GLASS)
         }
     }
 }

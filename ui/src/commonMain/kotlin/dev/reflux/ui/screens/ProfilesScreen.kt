@@ -278,9 +278,14 @@ private fun ProfileCard(profile: Profile, modifier: Modifier = Modifier, onClick
 private fun AddProfile(onAdd: (String) -> Unit, onCancel: () -> Unit) {
     var name by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, Shapes.large).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextInput(name, { name = it.take(40) }, "Name", Modifier.initialFocus().takesFocus(), last = true, onDone = { if (name.isNotBlank()) onAdd(name) })
+        var refusals by remember { mutableStateOf(0) }
+        val add: () -> Unit = { if (name.isBlank()) refusals++ else onAdd(name) }
+        TextInput(
+            name, { name = it.take(40) }, "Name", Modifier.initialFocus().takesFocus(), last = true, required = true,
+            problem = NAME_NEEDED.takeIf { refusals > 0 && name.isBlank() }, refusals = refusals, check = ::nameProblem, onDone = add,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button("Add", { onAdd(name) }, style = ButtonStyle.PRIMARY, enabled = name.isNotBlank())
+            Button("Add", add, style = ButtonStyle.PRIMARY)
             Button("Cancel", onCancel, style = ButtonStyle.QUIET)
         }
     }
@@ -368,10 +373,10 @@ private fun DeletionPin(app: AppState, profile: Profile, onCancel: () -> Unit) {
             Modifier.widthIn(max = 260.dp).initialFocus().takesFocus(),
             kind = InputKind.PIN,
             last = true,
-            error = refused != null,
+            problem = refused?.problem,
+            refusals = refused?.attempt ?: 0,
             onDone = { if (pin.length == PinPolicy.LENGTH) app.deleteProfile(profile, pin) },
         )
-        refused?.problem?.let { Text(it, Modifier.announces(it), color = RefluxColors.contentSecondary) }
         Button("Cancel", onCancel, style = ButtonStyle.QUIET)
     }
 }
@@ -389,10 +394,10 @@ private fun PinEntry(app: AppState, gate: ProfileGate.Unlock) {
         Modifier.widthIn(max = 260.dp).initialFocus(),
         kind = InputKind.PIN,
         last = true,
-        error = gate.problem != null,
+        problem = gate.problem,
+        refusals = gate.attempt,
         onDone = { if (pin.length == PinPolicy.LENGTH) app.enterPin(pin) },
     )
-    gate.problem?.let { Text(it, Modifier.announces(it), color = RefluxColors.contentSecondary, align = TextAlign.Center) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (app.profilesShown) Button("Someone else", { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }, style = ButtonStyle.QUIET)
         else if (!gate.required) Button("Cancel", { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }, style = ButtonStyle.QUIET)

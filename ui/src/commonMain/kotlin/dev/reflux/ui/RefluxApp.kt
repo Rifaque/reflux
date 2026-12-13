@@ -124,6 +124,7 @@ import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.LocalFocusScreen
 import dev.reflux.ui.components.LocalFocusedControl
+import dev.reflux.ui.components.WorkingArc
 import dev.reflux.ui.components.absorbsPointer
 import dev.reflux.ui.screens.SettingsScreen
 import dev.reflux.ui.screens.ProfilesScreen
@@ -160,6 +161,7 @@ import dev.reflux.ui.theme.GlassScene
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.MotionPolicy
+import dev.reflux.ui.theme.unlessStill
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.Typography
@@ -362,6 +364,16 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
                 constrained = app.platform.constrainedGraphics,
             ),
         )
+        // A change of how everything looks is simply there (UX-12), for as many frames as it takes to reach what is drawn.
+        val look = Triple(accessibility.highContrast, app.uiScale, accessibility.textScale)
+        val looked = remember { arrayOf(look) }
+        if (looked[0] != look) {
+            looked[0] = look
+            MotionPolicy.settling = true
+        }
+        LaunchedEffect(look) {
+            try { repeat(SETTLING_FRAMES) { androidx.compose.runtime.withFrameNanos { } } } finally { MotionPolicy.settling = false }
+        }
         SideEffect {
             MotionPolicy.reduced = accessibility.reduceMotion
             AppearancePolicy.roles = roles
@@ -380,10 +392,13 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
             LocalArtworkLoader provides app.platform.artwork,
             LocalMaterialTier provides tier,
             LocalMotion provides Motion.profile(target.formFactor),
+            dev.reflux.ui.components.LocalLabelWarmth provides androidx.compose.runtime.rememberCoroutineScope().let { scope -> remember { dev.reflux.ui.components.LabelWarmth(scope) } },
             content = content,
         )
     }
 }
+
+private const val SETTLING_FRAMES = 3
 
 /** Reports pointer activity to the modality tracker without consuming it. */
 internal fun Modifier.trackPointer(app: AppState): Modifier = pointerInput(app) {
@@ -555,6 +570,7 @@ fun RefluxApp(
             }
             // Back on a television's destination goes to the navigation first, landing on where the viewer is.
             app.focusNavigation = { !entry.inChrome && rail.leavingPage(focused, app.navigator.current).let { rail.focusCurrent() } }
+            app.focusPage = { entry.start() }
             // Y (F-P2): into the navigation, landing on where the viewer is; and from it back to exactly the item that was
             // left, which keeps its row's scroll and the page's state because the page never changed. If that item is gone
             // (another destination was opened from the navigation), the page's own start.
@@ -572,6 +588,7 @@ fun RefluxApp(
                 app.panelWaits = { false }
                 app.focusedContext = null
                 app.focusNavigation = null
+                app.focusPage = null
                 app.toggleNavigation = null
             }
         }
@@ -828,12 +845,12 @@ internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: de
         // Somewhere else: one is gone before the other is there.
         dev.reflux.design.PageRelation.ACROSS -> {
             val through = Motion.fadeThrough
-            val spec = androidx.compose.animation.core.tween<Float>(through.durationMs, Motion.FADE_THROUGH_GAP_MS)
+            val spec = through.copy(delayMs = Motion.FADE_THROUGH_GAP_MS).tween<Float>()
             (fadeIn(spec) + androidx.compose.animation.scaleIn(spec, 1f - depth / 2f)) togetherWith leave
         }
         // Home, at the end of a way in: it settles into place.
         dev.reflux.design.PageRelation.ARRIVAL ->
-            (fadeIn(Motion.arrival.tween()) + androidx.compose.animation.scaleIn(Motion.arrival.tween(), 1f + depth)) togetherWith leave
+            (fadeIn(Motion.arrival.tween()) + androidx.compose.animation.scaleIn(Motion.arrival.tween(), 1f + (Motion.ARRIVAL_FROM - 1f) * depth / (1f - Motion.APPEAR))) togetherWith leave
     }
 }
 
@@ -869,8 +886,8 @@ private fun Screen(app: AppState, destination: Destination) {
 /** A panel in the middle of the window: it comes up to the viewer and goes back, while the dimmed page behind only fades. */
 private fun Modifier.panelMotion(scope: androidx.compose.animation.AnimatedVisibilityScope): Modifier = with(scope) {
     animateEnterExit(
-        enter = androidx.compose.animation.scaleIn(Motion.sheetEnter.tween(), 0.96f),
-        exit = androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 0.97f),
+        enter = androidx.compose.animation.scaleIn(Motion.sheetEnter.tween(), Motion.APPEAR).unlessStill(),
+        exit = androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), Motion.APPEAR).unlessStill(),
     )
 }
 
@@ -991,9 +1008,9 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 } else {
                     Modifier.align(Alignment.TopEnd).padding(top = PageBarHeight + 4.dp)
                 },
-                enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) },
+                enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) }.unlessStill(),
                 // Back the way it came.
-                exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) },
+                exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { (it * sheetTravel).toInt() * (if (bottomBar) 1 else -1) }.unlessStill(),
             ) {
                 OfflinePanel(app)
             }
@@ -1014,8 +1031,8 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                     }
                 ).announces(app.notice.takeUnless { noticeInert }, app.noticeAction?.let { it.label to it.run }),
                 transitionSpec = {
-                    (fadeIn(Motion.controlsShow.tween()) + slideInVertically(Motion.controlsShow.tween()) { it / 3 }) togetherWith
-                        (fadeOut(Motion.controlsHide.tween()) + slideOutVertically(Motion.controlsHide.tween()) { it / 3 })
+                    (fadeIn(Motion.controlsShow.tween()) + slideInVertically(Motion.controlsShow.tween()) { it / 3 }.unlessStill()) togetherWith
+                        (fadeOut(Motion.controlsHide.tween()) + slideOutVertically(Motion.controlsHide.tween()) { it / 3 }.unlessStill())
                 },
             ) { message ->
                 if (message != null) {
@@ -1024,11 +1041,26 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                             .padding(horizontal = 22.dp, vertical = 13.dp),
                     ) {
                         // With a controller or a remote what can be done is on the page (Sources' "Try again"): focus never goes to
-                        // something that is about to leave.
-                        val action = app.noticeAction.takeIf { app.notice == message && app.input.modality != InputModality.DIRECTIONAL }
+                        // something that is about to leave. What takes something back is also X's and Menu's, and takes focus only where
+                        // what had it has gone (UX-06).
+                        val directional = app.input.modality == InputModality.DIRECTIONAL
+                        val action = app.noticeAction.takeIf { app.notice == message && (!directional || it?.undoes == true) }
+                        val undo = remember(action) { FocusRequester() }
+                        if (action?.takesFocus == true && app.input.modality.let { it == InputModality.DIRECTIONAL || it == InputModality.KEYBOARD }) {
+                            LaunchedEffect(action) { withFrameNanos { }; runCatching { undo.requestFocus() } }
+                        }
+                        // It leaves by itself: focus that is still on it goes back to the page.
+                        val held = remember(action) { booleanArrayOf(false) }
+                        DisposableEffect(action) { onDispose { if (held[0]) app.focusPage?.invoke() } }
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(message, Modifier.weight(1f, fill = false), style = LocalTypography.current.bodyStrong, align = TextAlign.Center)
-                            if (action != null) Button(action.label, action.run, style = ButtonStyle.QUIET)
+                            if (action != null) {
+                                val family = app.input.controllerFamily
+                                if (directional && action.undoes && family != null && family != dev.reflux.core.input.ControllerFamily.TV_REMOTE) {
+                                    dev.reflux.ui.components.KeyCap(GamepadButton.FACE_WEST, family, null)
+                                }
+                                Button(action.label, action.run, Modifier.focusRequester(undo).onFocusChanged { held[0] = it.isFocused }, style = ButtonStyle.QUIET)
+                            }
                         }
                     }
                 }
@@ -1042,7 +1074,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         LaunchedEffect(app.profileGate != null) { if (app.profileGate != null) dev.reflux.core.diagnostics.StartTrace.usable("who is watching") }
         AnimatedVisibility(app.profileGate != null, enter = fadeIn(LocalMotion.current.pageEnter.tween()),
             // Whoever was chosen is come to: the question passes the viewer, and their Home is behind it.
-            exit = fadeOut(Motion.sheetExit.tween()) + androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 1f + LocalMotion.current.pageDepth),
+            exit = fadeOut(Motion.sheetExit.tween()) + androidx.compose.animation.scaleOut(Motion.sheetExit.tween(), 1f + LocalMotion.current.pageDepth).unlessStill(),
         ) {
             asked?.let { gate -> Box(Modifier.fillMaxSize().inert(app.profileGate == null)) { ProfileGateOverlay(app, gate) } }
         }
@@ -1054,8 +1086,8 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         AnimatedVisibility(
             app.keyboard != null,
             Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { it / 4 },
-            exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { it / 5 },
+            enter = fadeIn(Motion.sheetEnter.tween()) + slideInVertically(Motion.sheetEnter.tween()) { it / 4 }.unlessStill(),
+            exit = fadeOut(Motion.sheetExit.tween()) + slideOutVertically(Motion.sheetExit.tween()) { it / 5 }.unlessStill(),
         ) {
             typing?.let { session ->
                 // CACHY-005: where the panel's top is, so it repeats the field only when it would cover it. Until it is
@@ -1697,27 +1729,6 @@ private fun ActivityIndicator(activity: PipelineActivity, viewer: ProfileId?, co
 
 /** Nothing that is over sooner than this has a sign. */
 private const val SIGN_DELAY_MS = 400L
-
-/** A small arc turning once a second (still, with motion reduced): the library being updated. */
-@Composable
-private fun WorkingArc(modifier: Modifier = Modifier) {
-    val turn = if (dev.reflux.ui.theme.MotionPolicy.reduced) {
-        0f
-    } else {
-        val spin = androidx.compose.animation.core.rememberInfiniteTransition()
-        spin.animateFloat(
-            0f, 360f,
-            androidx.compose.animation.core.infiniteRepeatable<Float>(androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing)),
-        ).value
-    }
-    val color = RefluxColors.contentSecondary
-    Box(
-        modifier.drawBehind {
-            val stroke = 2.dp.toPx()
-            drawArc(color, startAngle = turn, sweepAngle = 270f, useCenter = false, topLeft = Offset(stroke / 2, stroke / 2), size = Size(size.width - stroke, size.height - stroke), style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        },
-    )
-}
 
 /** The most room the library's sign takes in a page's top bar: a long source name is cut short, never spread over the bar. */
 internal val ActivityLabelWidth = 260.dp
