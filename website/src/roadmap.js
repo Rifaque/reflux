@@ -1,8 +1,8 @@
 // The public roadmap: docs/ROADMAP.md simplified for people using Reflux ("Public roadmap source"). It is changed in the
 // same commit as that file. Rules: nothing is shown as done before it is in a downloadable build; no date is promised;
 // later stages are marked as plans or exploration, never as commitments; no issue ID, audit finding or research
-// candidate is shown; F-003 (video haptics) is not shown until the developer has reviewed its research. RC 1 and 1.4 are
-// plans; 1.5 and 2.0 are directions being explored, with no item promised.
+// candidate is shown; F-003 (video haptics) is not shown until the developer has reviewed its research. 1.1 to 1.5 were
+// taken into 1.0 on 2026-12-13 and have no stage; 2.0 is a direction being explored, with no item promised.
 
 import { releasedIn } from '../scripts/release-lib.mjs'
 
@@ -16,7 +16,8 @@ export const STATUS = {
 
 /**
  * Each stage: id (the anchor), version, theme, status, a sentence, and three to five things it brings. A stage with
- * `since` is on the site only once that version's publication record exists; one with `until` is done from then on.
+ * `since` is on the site only once that version's publication record exists; one with `until` is done from then on;
+ * one with `current` is a plan until its own record exists, and the current stage after.
  */
 const ALL = [
   {
@@ -66,6 +67,8 @@ const ALL = [
     theme: 'What testers found',
     status: 'current',
     since: '0.9.0-beta.3',
+    until: '0.9.0-beta.4',
+    summaryDone: 'A steadier Reflux everywhere, easier installs, and a better feel in the hand.',
     summary: 'Out now for testers: Reflux is steadier everywhere, installs more easily, and feels better in the hand.',
     items: [
       'The Linux player is one window, with its controls over the picture',
@@ -75,17 +78,31 @@ const ALL = [
     ],
   },
   {
+    id: 'beta-4',
+    version: 'Beta 4',
+    theme: 'The complete product',
+    status: 'planned',
+    current: '0.9.0-beta.4',
+    summary: 'Everything once planned for later versions, brought into the first one. It is being built now; nothing here is in a build you can download yet.',
+    summaryDone: 'Out now for testers: everything once planned for later versions, brought into the first one.',
+    items: [
+      'Your server’s own libraries, sorting, filters and collections',
+      'A Home that settles in place, and search that answers as you type',
+      'New pages for films, episodes and seasons, and a layout made for phones',
+      'More sources, and downloads that carry on in the background',
+      'Profiles for a household, and updates that copy your library first',
+    ],
+  },
+  {
     id: 'rc-1',
-    version: 'RC 1',
+    version: 'Release candidate',
     theme: 'Ready for 1.0',
     status: 'planned',
-    summary: 'The release candidate: known issues fixed or listed, and every screen polished. Most of that work is done; what remains is Linux checks, this website and the store listings, and then the build is published.',
+    summary: 'No new features. The beta is frozen, everything is tested again, and only faults are fixed.',
     items: [
-      'Every known issue checked again and settled',
-      'Clearer settings and profiles, and Back that returns where you came from',
-      'A player menu that is easier to use, with a list of every episode',
-      'A proper installer for Ubuntu, beside the Linux download',
-      'Every screen walked on phones, tablets, desktops and TVs',
+      'Every feature tested again, on every platform',
+      'Updating from each beta without losing anything',
+      'Store listings on Google Play and the Amazon Appstore prepared',
     ],
   },
   {
@@ -93,78 +110,12 @@ const ALL = [
     version: '1.0',
     theme: 'Stable',
     status: 'committed',
-    summary: 'No new features: proof. Reflux 1.0 ships when everything it does works well on every platform, checked on real devices.',
+    summary: 'The complete product, working well on every platform and checked on real devices. No date is promised.',
     items: [
       'Tested by beta testers on real TVs, phones, controllers and desktops',
       'Public listings on Google Play and the Amazon Appstore',
       'Signed builds that upgrade without losing anything',
       'Every known issue fixed or written down',
-    ],
-  },
-  {
-    id: 'v1-1',
-    version: '1.1',
-    theme: 'Your library, your way',
-    status: 'planned',
-    summary: 'Browse a large library the way you think about it.',
-    items: [
-      'Your server’s own libraries, beside Movies and Shows',
-      'Sorting and filters: year, genre, watched, 4K and more',
-      'Collections to browse and arrange',
-      'More varied, more personal rows on Home',
-    ],
-  },
-  {
-    id: 'v1-2',
-    version: '1.2',
-    theme: 'Playback depth',
-    status: 'planned',
-    summary: 'The player goes further, where it takes real equipment to get right.',
-    items: [
-      'Surround sound passed straight to your receiver',
-      'Audio and downloads that carry on in the background on Android',
-      'Media keys and system media controls on Windows and Linux',
-      'Subtitle styles of your own',
-    ],
-  },
-  {
-    id: 'v1-3',
-    version: '1.3',
-    theme: 'More sources, easier installs',
-    status: 'planned',
-    summary: 'More of the media you have, and less work to install Reflux.',
-    items: [
-      'Emby and DLNA sources',
-      'Plex Home users',
-      'A look at Flatpak for Linux beyond Ubuntu',
-      'A check for new versions on desktop',
-      'Open a video file straight in Reflux',
-    ],
-  },
-  {
-    id: 'v1-4',
-    version: '1.4',
-    theme: 'Make it yours',
-    status: 'planned',
-    summary: 'Arrange Reflux the way you like it, while it stays great with nothing changed.',
-    items: [
-      'Home rows you can reorder, hide and choose',
-      'A Home of its own for each profile',
-      'How your library and artwork look, your choice',
-      'Keyboard shortcuts and playback preferences for people who want more control',
-    ],
-  },
-  {
-    id: 'v1-5',
-    version: '1.5',
-    theme: 'The household',
-    status: 'exploring',
-    summary: 'Reflux shared by everyone at home, each person with their own. What it will include is still being worked out.',
-    items: [
-      'A guest mode that leaves no trace',
-      'Choosing which sources and downloads each profile sees',
-      'Quicker switching between profiles, with PINs respected',
-      'Whether parental controls can be offered honestly',
     ],
   },
   {
@@ -185,4 +136,8 @@ const ALL = [
 /** The stages the site shows, given what is published. */
 export const stagesFor = (published) => ALL
   .filter((s) => !s.since || releasedIn(published, s.since))
-  .map((s) => (s.until && releasedIn(published, s.until) ? { ...s, status: 'done', summary: s.summaryDone ?? s.summary } : s))
+  .map((s) => {
+    if (s.until && releasedIn(published, s.until)) return { ...s, status: 'done', summary: s.summaryDone ?? s.summary }
+    if (s.current && releasedIn(published, s.current)) return { ...s, status: 'current', summary: s.summaryDone ?? s.summary }
+    return s
+  })

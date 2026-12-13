@@ -8,6 +8,6 @@ import { releasedIn } from '../scripts/release-lib.mjs'
 export const BETA3 = '0.9.0-beta.3'
 export const beta3Out = releasedIn(release.published, BETA3)
 
-/** The release candidate: nothing says it is out until its record is in release/published/. */
-export const RC1 = '1.0.0-rc.1'
-export const rc1Out = releasedIn(release.published, RC1)
+/** Beta 4: a plan on every page until its record exists. */
+export const BETA4 = '0.9.0-beta.4'
+export const beta4Out = releasedIn(release.published, BETA4)

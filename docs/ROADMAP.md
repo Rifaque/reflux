@@ -14,14 +14,14 @@ Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-abs
 
 Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. It was qualified for beta distribution on 2026-12-02 ([the decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)), which is not 1.0's gate.
 
-**The next release is Beta 4, `0.9.0-beta.4`.** It is planned, not built:
+**The next release is Beta 4, `0.9.0-beta.4`.** It is being built; nothing of it is published:
 
 - **Baseline, done.** Everything made since Beta 3 under the RC 1 programme, Parts 1 to 8.10: fixes, the player's lists, subtitle appearance, the Linux packages, sign-ins in the Linux keyring, test infrastructure ([what Beta 4 inherits](roadmap/v1-completion/stage-1/RC1-BASELINE.md)). None of it has been published.
 - **Stage 1, planning: complete** on 2026-12-13 ([closure](roadmap/v1-completion/stage-1/STAGE-1-CLOSURE.md)).
-- **Stage 2, implementation: not started.** It opens when the developer says so.
+- **Stage 2, implementation: in progress** since 2026-12-13. Run 1 covers Phases 0 to 2 ([the phases](roadmap/v1-completion/stage-2/IMPLEMENTATION-PHASES.md)).
 - **Stage 3, qualification: not started.**
 
-Work is on the branch `beta-4`. `rc-1` is kept as it was. The source still declares `1.0.0-rc.1`, a version that was never tagged or published; it becomes `0.9.0-beta.4` when the developer orders the version change ([UPD-12](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md#upd-updates)). Google Play production access was applied for on 2026-12-10 and was still pending on 2026-12-11. Open issues: the [tracker](BETA-BUG-TRACKER.md#beta-4-planning-findings-2026-12-13). Reflux is free and open source under GPL-3.0-or-later.
+Work is on the branch `beta-4`. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play production access was applied for on 2026-12-10 and was still pending on 2026-12-11. Open issues: the [tracker](BETA-BUG-TRACKER.md#beta-4-planning-findings-2026-12-13). Reflux is free and open source under GPL-3.0-or-later.
 
 What Reflux does today, everywhere it runs unless a platform is named (details: ARCHITECTURE.md and the topic documents):
 
@@ -71,7 +71,7 @@ What the code does today is described with a separate vocabulary (implemented an
 | Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (superseded by Beta 3) |
 | Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)) |
-| **[Beta 4](roadmap/v1-completion/README.md)** (`0.9.0-beta.4`) | The complete product: everything once planned for 1.1 to 1.5, and the requirements added on 2026-12-13 | **Current**: Stage 1 (planning) complete; Stages 2 and 3 not started |
+| **[Beta 4](roadmap/v1-completion/README.md)** (`0.9.0-beta.4`) | The complete product: everything once planned for 1.1 to 1.5, and the requirements added on 2026-12-13 | **Current**: Stage 1 (planning) complete; Stage 2 in progress; Stage 3 not started |
 | [Release candidates](roadmap/releases/rc-1/README.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 4 |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |
 | Releases after 1.0 | To be planned when the time comes | Not planned. [1.1](roadmap/releases/V1.1.md) to [1.5](roadmap/releases/V1.5.md) were absorbed into 1.0 on 2026-12-13 |
@@ -123,4 +123,4 @@ Social features and Watch Together, a Reflux streaming service, a mandatory acco
 
 The website's roadmap (`website/src/roadmap.js`) is this plan, simplified. It shows each stage's theme, status, and three to five plain-language items; it never shows an item as released before it is in a downloadable build, never shows issue IDs, audit findings or research candidates as promises, and never shows F-003.
 
-**It does not match this file today.** The site still shows RC 1 as the current stage and 1.1 to 1.5 after it. Stage 1 changes no website source, so the correction is the first website task of Stage 2 ([WEB-14](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md#web-website)). After that, the two files change in the same commit again.
+The two files change in the same commit. The site's source was brought back in step on 2026-12-13 ([WEB-14](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md#web-website)); the live site shows it only after a deployment, which is the developer's decision.
