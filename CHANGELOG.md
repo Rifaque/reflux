@@ -107,6 +107,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Before an update changes how your library is stored, Reflux keeps a copy of it and returns to that copy if the change fails.
 - On Android, Reflux opens its library without holding up the screen, and starts faster with a large library.
 - A saved folder or server that Reflux cannot open at start no longer keeps the whole library from opening: it is listed on the Sources page as not connected, with its movies and shows kept, and Try again or Remove.
+- On Windows, opening the library again right after Reflux was ended by force no longer fails now and then with a disk error; Reflux waits a moment and tries again.
 
 ### Platforms & Installation
 

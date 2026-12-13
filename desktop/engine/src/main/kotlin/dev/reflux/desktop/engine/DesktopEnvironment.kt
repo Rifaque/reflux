@@ -95,7 +95,7 @@ class DesktopEnvironment(
 
     /** Problems worth a developer's attention, kept next to the library. */
     val diagnostics = DiagnosticLog(dataDirectory.resolve("reflux.log"))
-    val library = Library(LibraryDatabase.open(dataDirectory.resolve("library.db"), copied = { diagnostics.record(it.toString()) })) { System.currentTimeMillis() }
+    val library = Library(LibraryDatabase.open(dataDirectory.resolve("library.db"), copied = { diagnostics.record(it.toString()) }, report = { diagnostics.record(it) })) { System.currentTimeMillis() }
         .also { StartTrace.mark("library open") }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
     val artwork = ArtworkCache(dataDirectory.resolve("artwork"), http, remoteAllowed = { library.onlineMetadata })

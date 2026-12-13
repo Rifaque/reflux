@@ -12,6 +12,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.SQLException
 import java.util.Properties
 
 /**
@@ -38,9 +39,9 @@ object LibraryDatabase {
      * a migration the library is copied beside itself, and without a whole copy it is not migrated ([LibraryBackupException]);
      * [copied] is told of the copy.
      */
-    fun open(file: Path, busyTimeoutMs: Int = BUSY_TIMEOUT_MS, copied: (LibraryBackup.Made) -> Unit = {}): RefluxDatabase {
+    fun open(file: Path, busyTimeoutMs: Int = BUSY_TIMEOUT_MS, copied: (LibraryBackup.Made) -> Unit = {}, report: (String) -> Unit = {}): RefluxDatabase {
         file.toAbsolutePath().parent?.let(Files::createDirectories)
-        LibraryBackup(file.toFile(), DesktopLibraryFiles).run {
+        LibraryBackup(file.toFile(), DesktopFiles(report)).run {
             refuseNewerThan(schemaVersion)
             beforeChangeTo(schemaVersion)?.let(copied)
         }
@@ -52,7 +53,7 @@ object LibraryDatabase {
         }
         val url = "jdbc:sqlite:${file.toAbsolutePath()}"
         // The library's own driver makes or migrates the schema in one transaction: whatever ends it, it is done or not begun.
-        LibraryDriver(url, properties).use { bringUpToDate(it) }
+        whileFilesAreReleased(report) { LibraryDriver(url, properties).use { bringUpToDate(it) } }
         return RefluxDatabase(LibraryDriver(url, properties))
     }
 
@@ -86,10 +87,46 @@ object LibraryDatabase {
         RefluxDatabase(JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties(), RefluxDatabase.Schema))
 }
 
+/**
+ * Runs [block] again, a few times and shortly apart, when it ends with `SQLITE_IOERR_TRUNCATE`: right after a process that was
+ * ended by force (a crash, the task manager), Windows can still hold the files it had open, and SQLite's recovery of the
+ * library's journal cannot cut them to size (B-193). Seen once in about a hundred such openings under heavy disk load, and
+ * gone at the next attempt, 73 ms later. Nothing else is retried, and what still fails after [attempts] is thrown as it was.
+ * [report] is told of each wait, without any path.
+ */
+internal fun <T> whileFilesAreReleased(
+    report: (String) -> Unit = {},
+    attempts: Int = RELEASE_ATTEMPTS,
+    pauseMs: Long = RELEASE_PAUSE_MS,
+    pause: (Long) -> Unit = Thread::sleep,
+    block: () -> T,
+): T {
+    var attempt = 1
+    while (true) {
+        try {
+            return block()
+        } catch (e: SQLException) {
+            if (e.errorCode != SQLITE_IOERR_TRUNCATE || attempt >= attempts) throw e
+            report("The library's files were not yet released after the process that had them ended; trying again ($attempt of ${attempts - 1})")
+            pause(pauseMs * attempt)
+            attempt++
+        }
+    }
+}
+
+/** SQLite's extended result code for a file that could not be cut to a smaller size. */
+private const val SQLITE_IOERR_TRUNCATE = 1546
+private const val RELEASE_ATTEMPTS = 6
+private const val RELEASE_PAUSE_MS = 100L
+
 /** The library's file, seen by the desktop's SQLite. */
-internal object DesktopLibraryFiles : LibraryFiles {
-    override fun format(file: File): Long =
+internal object DesktopLibraryFiles : DesktopFiles()
+
+/** The library's file, seen by the desktop's SQLite; [report] is told of a wait for files that were not released yet. */
+internal open class DesktopFiles(private val report: (String) -> Unit = {}) : LibraryFiles {
+    override fun format(file: File): Long = whileFilesAreReleased(report) {
         connect(file.absolutePath, Properties().apply { setProperty("open_mode", "1") }).use { it.one("PRAGMA user_version")?.toLong() ?: 0L }
+    }
 
     override fun settled(file: File, copying: () -> Unit) = connect(file.absolutePath, Properties().apply { setProperty("busy_timeout", "15000") }).use { connection ->
         connection.createStatement().use { it.execute("PRAGMA wal_checkpoint(TRUNCATE)") }
@@ -110,8 +147,10 @@ internal object DesktopLibraryFiles : LibraryFiles {
     }
 
     // `immutable`: nothing writes to a copy, so SQLite makes no journal beside it to look at one.
-    override fun formatIfWhole(copy: File): Long? = connect("${copy.absoluteFile.toURI()}?immutable=1").use { connection ->
-        if (connection.one("PRAGMA integrity_check") == "ok") connection.one("PRAGMA user_version")?.toLong() else null
+    override fun formatIfWhole(copy: File): Long? = whileFilesAreReleased(report) {
+        connect("${copy.absoluteFile.toURI()}?immutable=1").use { connection ->
+            if (connection.one("PRAGMA integrity_check") == "ok") connection.one("PRAGMA user_version")?.toLong() else null
+        }
     }
 
     private fun connect(file: String, properties: Properties = Properties()): Connection = DriverManager.getConnection("jdbc:sqlite:$file", properties)
