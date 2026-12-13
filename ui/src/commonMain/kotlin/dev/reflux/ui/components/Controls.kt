@@ -347,6 +347,12 @@ private const val GLOW_RINGS = 6
  */
 enum class ButtonStyle { PRIMARY, GLASS, QUIET }
 
+/**
+ * Whether a [Button]'s words grow with it (D-40). Off for a group whose buttons would go to another line for it, or stand beneath
+ * each other with words of different sizes.
+ */
+internal val LocalButtonTextGrows = androidx.compose.runtime.compositionLocalOf { true }
+
 /** A text button. Its height follows the layout's minimum target size, so it grows for controllers and TVs. */
 @Composable
 fun Button(
@@ -387,11 +393,12 @@ fun Button(
             val measurer = rememberTextMeasurer()
             val density = LocalDensity.current
             val base = LocalTypography.current.bodyStrong
+            val grows = LocalButtonTextGrows.current
             val padding = if (style == ButtonStyle.QUIET) 14.dp else 22.dp
             val beside = if (busy || icon != null) 26.dp else 0.dp
             val room = constraints.maxWidth - with(density) { (padding * 2 + beside).roundToPx() }
-            val label = remember(text, base, height, room, density) {
-                val sizes = buttonTextSizes(height.value, base.fontSize.value)
+            val label = remember(text, base, height, room, density, grows) {
+                val sizes = if (grows) buttonTextSizes(height.value, base.fontSize.value) else emptyList()
                 val fits = sizes.lastOrNull { size ->
                     room == Constraints.Infinity || measurer.measure(text, base.copy(fontSize = size.sp), maxLines = 1, softWrap = false, density = density).size.width <= room
                 }

@@ -237,17 +237,19 @@ private fun Folders(app: AppState, folders: List<SourceFolder>, scope: LibrarySc
         // The first few, and the rest at a press: a share can have hundreds.
         var all by rememberSaveable(scope.sourceId.value) { mutableStateOf(false) }
         val few = if (LocalLayout.current.formFactor == FormFactor.PHONE) 4 else 12
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            (if (all) folders else folders.take(few)).forEach { folder ->
-                val back = rememberFocusReturn("folder/${folder.path}")
-                val counts = Formatting.contents(folder.contents.movies, folder.contents.shows)
-                Button(
-                    listOfNotNull(folder.name, counts).joinToString("  ·  "),
-                    { back.leaving(); app.navigator.open(Destination.SourceLibrary(scope.sourceId, folder = folder.path)) },
-                    back.modifier, icon = Icon.FOLDER, name = listOfNotNull("Folder ${folder.name}", counts).joinToString(", "),
-                )
+        androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalButtonTextGrows provides false) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                (if (all) folders else folders.take(few)).forEach { folder ->
+                    val back = rememberFocusReturn("folder/${folder.path}")
+                    val counts = Formatting.contents(folder.contents.movies, folder.contents.shows)
+                    Button(
+                        listOfNotNull(folder.name, counts).joinToString("  ·  "),
+                        { back.leaving(); app.navigator.open(Destination.SourceLibrary(scope.sourceId, folder = folder.path)) },
+                        back.modifier, icon = Icon.FOLDER, name = listOfNotNull("Folder ${folder.name}", counts).joinToString(", "),
+                    )
+                }
+                if (!all && folders.size > few) Button("Show all ${folders.size}", { all = true }, style = ButtonStyle.QUIET, name = "Show all ${folders.size} folders")
             }
-            if (!all && folders.size > few) Button("Show all ${folders.size}", { all = true }, style = ButtonStyle.QUIET, name = "Show all ${folders.size} folders")
         }
     }
 }

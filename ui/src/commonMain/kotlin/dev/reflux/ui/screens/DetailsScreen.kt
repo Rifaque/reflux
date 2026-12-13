@@ -361,60 +361,63 @@ private fun Header(
                     // On a narrow screen the lesser actions go to a second line rather than off the edge. On a
                     // television the focused action grows and wears a ring, so its neighbours stand further off.
                     val gap = if (LocalLayout.current.formFactor == FormFactor.TV) 22.dp else 10.dp
-                    FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                        val playId = details.playId
-                        // With a controller or a remote, the page arrives on its main action, Play (or Resume, Play episode),
-                        // so Select again plays (B-053). If there is nothing to play here, on the first action beside it.
-                        val playable = playId != null && !card.offline
-                        Button(details.playLabel, { playId?.let { app.play(it, scope = libraryScope) } }, if (playable) Modifier.initialFocus(onArrival = true) else Modifier, icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
-                        if (details.resumes && playId != null) Button("From the start", { app.play(playId, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
-                        // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
-                        // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere,
-                        // where focus is shown, it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to
-                        // H4: 150 %); a finger sees no ring and keeps the tighter gap, so four actions still fit a phone's line (B-147).
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(
-                                when {
-                                    LocalLayout.current.formFactor == FormFactor.TV -> gap
-                                    LocalLayout.current.showsFocus -> 8.dp
-                                    else -> 6.dp
-                                },
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true))
-                            FavoriteButton(app, card)
-                            // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
-                            if (offline?.offered == true) {
-                                // The sheet this opens takes focus; when it closes, focus comes back here, not to Play.
-                                val download = remember { FocusRequester() }
-                                val entry = LocalFocusEntry.current
-                                IconButton(
-                                    if (offline.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
+                    // A phone keeps Resume, From the start, watched and favorite on one line: their words stay as they are.
+                    androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalButtonTextGrows provides (LocalLayout.current.formFactor != FormFactor.PHONE)) {
+                        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                            val playId = details.playId
+                            // With a controller or a remote, the page arrives on its main action, Play (or Resume, Play episode),
+                            // so Select again plays (B-053). If there is nothing to play here, on the first action beside it.
+                            val playable = playId != null && !card.offline
+                            Button(details.playLabel, { playId?.let { app.play(it, scope = libraryScope) } }, if (playable) Modifier.initialFocus(onArrival = true) else Modifier, icon = Icon.PLAY, style = ButtonStyle.PRIMARY, enabled = playable)
+                            if (details.resumes && playId != null) Button("From the start", { app.play(playId, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
+                            // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
+                            // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere,
+                            // where focus is shown, it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to
+                            // H4: 150 %); a finger sees no ring and keeps the tighter gap, so four actions still fit a phone's line (B-147).
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(
                                     when {
-                                        offline.downloaded -> "Downloaded"
-                                        offline.busy -> "Downloading"
-                                        offline.failed -> "Download didn't finish"
-                                        else -> "Download"
+                                        LocalLayout.current.formFactor == FormFactor.TV -> gap
+                                        LocalLayout.current.showsFocus -> 8.dp
+                                        else -> 6.dp
                                     },
-                                    // What Reflux would keep, to confirm, and what of it is kept already, with what can be done about it.
-                                    {
-                                        entry?.afterPanel = download
-                                        app.reviewDownload(card.id, libraryScope)
-                                    },
-                                    Modifier.focusRequester(download),
-                                    glass = true,
-                                    selected = offline.downloaded,
-                                )
+                                ),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true))
+                                FavoriteButton(app, card)
+                                // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
+                                if (offline?.offered == true) {
+                                    // The sheet this opens takes focus; when it closes, focus comes back here, not to Play.
+                                    val download = remember { FocusRequester() }
+                                    val entry = LocalFocusEntry.current
+                                    IconButton(
+                                        if (offline.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
+                                        when {
+                                            offline.downloaded -> "Downloaded"
+                                            offline.busy -> "Downloading"
+                                            offline.failed -> "Download didn't finish"
+                                            else -> "Download"
+                                        },
+                                        // What Reflux would keep, to confirm, and what of it is kept already, with what can be done about it.
+                                        {
+                                            entry?.afterPanel = download
+                                            app.reviewDownload(card.id, libraryScope)
+                                        },
+                                        Modifier.focusRequester(download),
+                                        glass = true,
+                                        selected = offline.downloaded,
+                                    )
+                                }
                             }
-                        }
-                        // Telling Reflux what this is, when it guessed wrong; offered more plainly below when it is unsure.
-                        // An episode is identified through its show, which its page leads back to.
-                        val showId = details.showId
-                        if (showId != null) {
-                            Button("All episodes", { app.navigator.open(Destination.Details(showId, libraryScope)) }, style = ButtonStyle.QUIET)
-                        } else if (app.canIdentify && !details.weak) {
-                            Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, style = ButtonStyle.QUIET)
+                            // Telling Reflux what this is, when it guessed wrong; offered more plainly below when it is unsure.
+                            // An episode is identified through its show, which its page leads back to.
+                            val showId = details.showId
+                            if (showId != null) {
+                                Button("All episodes", { app.navigator.open(Destination.Details(showId, libraryScope)) }, style = ButtonStyle.QUIET)
+                            } else if (app.canIdentify && !details.weak) {
+                                Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, style = ButtonStyle.QUIET)
+                            }
                         }
                     }
                     if (app.canIdentify && details.weak) {
