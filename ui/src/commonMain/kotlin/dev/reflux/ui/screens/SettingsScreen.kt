@@ -62,6 +62,7 @@ internal fun SettingsScreen(app: AppState) {
     var advanced by rememberSaveable { mutableStateOf(false) }
     val all = settings(app)
     val heading = remember { FocusRequester() }
+    val field = remember { FocusRequester() }
     if (query.isNotEmpty()) ClosesOnBack(app) { query = "" }
     Page {
         // One with its heading: come back up to, the page is at its start, not with the field under the edge.
@@ -69,7 +70,7 @@ internal fun SettingsScreen(app: AppState) {
             val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
             Column(Modifier.bringsAllIntoView { margin }) {
                 Heading("Settings", null)
-                TextInput(query, { query = it }, "Search settings", kind = InputKind.SEARCH, placeholder = "Sound, size, PIN", last = true)
+                TextInput(query, { query = it }, "Search settings", fieldModifier = Modifier.focusRequester(field), kind = InputKind.SEARCH, placeholder = "Sound, size, PIN", last = true)
             }
         }
         if (query.isNotBlank()) {
@@ -79,7 +80,8 @@ internal fun SettingsScreen(app: AppState) {
                 Box {
                     if (found.isEmpty()) {
                         EmptyState("No setting matches “${query.trim()}”.", "Try another word, or clear the search to look through the groups.", actions = {
-                            Button("Clear search", { query = "" }, Modifier.initialFocus(), icon = Icon.CLOSE)
+                            // The button goes with the words, so focus is in the field to type the next ones.
+                            Button("Clear search", { query = ""; runCatching { field.requestFocus() } }, Modifier.initialFocus(), icon = Icon.CLOSE)
                         })
                     } else {
                         Text(words, Modifier.padding(vertical = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)

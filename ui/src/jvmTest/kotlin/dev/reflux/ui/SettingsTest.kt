@@ -93,6 +93,17 @@ class SettingsTest {
         assertEquals(Destination.Settings, app.navigator.current)
     }
 
+    /** The button that clears the search goes with it; focus is in the field, not lost. */
+    @Test
+    fun clearingASearchThatFoundNothingGoesBackToTheField() = screen(populated(), everything()) { app ->
+        open(app)
+        onNode(hasSetTextAction()).performTextInput("zzqx")
+        awaitText("No setting matches “zzqx”.")
+        onNodeWithText("Clear search").performClick()
+        awaitText("This device")
+        await("focus in the field") { onNode(hasSetTextAction()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true }
+    }
+
     /** AC-PERS-06-3: down the page with a remote, the closed part opened on the way, and up again to the search. */
     @Test
     fun aRemoteReachesEveryRow() = television(populated(), FakePlatform(television = true, steam = steam).apply { rumble = RecordingRumble(); heard = mutableListOf() }) { app ->
