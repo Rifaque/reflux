@@ -18,6 +18,9 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalTestApi::class)
 class DetailActionsLayoutTest {
+    /** The main action says where it picks up: the film was left at 62 minutes. */
+    private val RESUME = "Resume at 1 h 2 min"
+
     private class Actions(val primary: Rect, val fromStart: Rect?, val watched: Rect, val favorite: Rect)
 
     private fun DesktopComposeUiTest.bounds(text: String) = onNodeWithText(text).fetchSemanticsNode().boundsInRoot
@@ -30,14 +33,15 @@ class DetailActionsLayoutTest {
         screen(world, FakePlatform(), width, height, fontScale = fontScale) { app ->
             awaitText("Recently Added")
             app.navigator.open(Destination.Details(app.library.movies().first { it.item.title == title }.item.id))
-            awaitText(if (resume) "Resume" else "Play")
+            awaitText(if (resume) RESUME else "Play")
             // A finger makes the compact actions 48 dp targets, as they are on a phone in hand.
             if (touch) onNodeWithText(title).performTouchInput { click() }
             waitForIdle()
             block(
                 Actions(
-                    primary = bounds(if (resume) "Resume" else "Play"),
-                    fromStart = if (resume) bounds("From the start") else null,
+                    primary = bounds(if (resume) RESUME else "Play"),
+                    // On a phone it is an icon with its name; beside a larger screen's main action, a button.
+                    fromStart = if (resume) runCatching { bounds("From the start") }.getOrNull() ?: bounds("From the start", true) else null,
                     watched = bounds(if (resume) "Mark as watched" else "Mark as watched", true),
                     favorite = bounds("Add to favorites", true),
                 ),

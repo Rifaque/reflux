@@ -62,6 +62,9 @@ import dev.reflux.library.pinVersion
 import dev.reflux.core.playback.TrackPreferences
 import dev.reflux.library.planPlayback
 import dev.reflux.library.setWatchedEverywhere
+import dev.reflux.library.WatchSnapshot
+import dev.reflux.library.restoreWatch
+import dev.reflux.library.watchSnapshot
 import dev.reflux.core.model.ProfileId
 import dev.reflux.core.profile.PinCheck
 import dev.reflux.core.profile.PinPolicy
@@ -1009,15 +1012,22 @@ class AppState(
         notify(if (versionId != null) "Play will always use this version." else "Play will choose the best version for this device.")
     }
 
-    /** Marks a work watched or unwatched here and on every source that keeps its own watch state. */
+    /**
+     * Marks a work watched or unwatched here and on every source that keeps its own watch state. A show or a season says how many
+     * episodes that changed, and can be put back as it was, each episode as it had been (DETAIL-01).
+     */
     fun setWatched(itemId: MediaId, watched: Boolean): Job {
         feel(HapticEvent.TOGGLE)
         val kept = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var before: WatchSnapshot? = null
         return mark(itemId, { it.copy(watched = Pending(watched)) }, { it.copy(watched = null) }, "That couldn't be marked as ${if (watched) "watched" else "unwatched"}.") {
             // Sources are told in their own time, and in order: what is seen never waits for a server.
             scope.launch {
                 try {
-                    read { setWatchedEverywhere(itemId, watched, kept = { kept.complete(Unit) }, sources = sources) }
+                    read {
+                        before = watchSnapshot(itemId).takeIf { item(itemId).let { it is Show || it is Season } }
+                        setWatchedEverywhere(itemId, watched, kept = { kept.complete(Unit) }, sources = sources)
+                    }
                 } catch (e: CancellationException) {
                     kept.cancel(e)
                     throw e
@@ -1027,6 +1037,35 @@ class AppState(
             }
             kept.await()
             invalidate()
+            before?.let { snapshot ->
+                val changed = snapshot.changedBy(watched)
+                if (changed > 0) {
+                    notify(
+                        (if (changed == 1) "1 episode" else "$changed episodes") + " marked as ${if (watched) "watched" else "unwatched"}.",
+                        NoticeAction("Undo", undoes = true) { undoWatched(itemId, snapshot, wasWatched = !watched) },
+                    )
+                }
+            }
+        }
+    }
+
+    /** Puts every episode of [itemId] back as [snapshot] has it. */
+    private fun undoWatched(itemId: MediaId, snapshot: WatchSnapshot, wasWatched: Boolean): Job {
+        val kept = kotlinx.coroutines.CompletableDeferred<Unit>()
+        return mark(itemId, { it.copy(watched = Pending(wasWatched)) }, { it.copy(watched = null) }, "That couldn't be undone.") {
+            scope.launch {
+                try {
+                    read { restoreWatch(snapshot, sources, kept = { kept.complete(Unit) }) }
+                } catch (e: CancellationException) {
+                    kept.cancel(e)
+                    throw e
+                } catch (e: Exception) {
+                    if (!kept.completeExceptionally(e)) platform.report("Telling a source what was watched failed", e)
+                }
+            }
+            kept.await()
+            invalidate()
+            notify("Back as it was.")
         }
     }
 

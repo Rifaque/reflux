@@ -149,7 +149,7 @@ class ScreensTest {
         },
     ) { app ->
         app.navigator.open(Destination.Details(app.library.shows().first { it.item.title == "Breaking Bad" }.item.id))
-        awaitText("Continue S1 · E2")
+        awaitText("Continue S1 · E2 at 12 min")
         onNodeWithText("S1 · E2 · Cat's in the Bag...").assertExists()
         onNodeWithText("Season 2").performClick()
         awaitText("S2 · E1 · Seven Thirty-Seven")
