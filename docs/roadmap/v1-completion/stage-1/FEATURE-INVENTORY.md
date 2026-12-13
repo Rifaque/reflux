@@ -1,6 +1,6 @@
 # Feature inventory
 
-Every feature of the Beta 4 Completion Programme, one record each: 178 records and 397 acceptance criteria, as of 2026-12-13. The scope they come from is [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md); where each V1.x item went is [V1X-ROADMAP-ABSORPTION.md](V1X-ROADMAP-ABSORPTION.md); the criteria alone are in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
+Every feature of the Beta 4 Completion Programme, one record each: 178 records and 401 acceptance criteria, as of 2026-12-14 (four added to HOME-06 that day). The scope they come from is [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md); where each V1.x item went is [V1X-ROADMAP-ABSORPTION.md](V1X-ROADMAP-ABSORPTION.md); the criteria alone are in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
 
 ## How to read a record
 
@@ -1105,6 +1105,10 @@ Accepted when:
 - **AC-HOME-06-2** A swipe, a key and a remote press each change the suggestion and restart the wait.
 - **AC-HOME-06-3** On each form factor the first row below the hero is partly visible without scrolling.
 - **AC-HOME-06-4** With reduced motion nothing advances by itself and the change is a cut or a plain fade.
+- **AC-HOME-06-5** On a phone and a tablet a swipe left shows the next suggestion and a swipe right the one before; marks, picture and words always name the same work; a swipe that begins on a button does not press it; a mostly vertical drag scrolls the page.
+- **AC-HOME-06-6** While at least one work with a backdrop can be played now, no work that is away is in the hero. When none can, the hero shows works that are away, says so in words, and offers a way to Sources.
+- **AC-HOME-06-7** When a source goes away or comes back, the hero follows without a restart, and the work on show stays if it still qualifies.
+- **AC-HOME-06-8** Every suggestion carries a reason that its rule makes true.
 
 ### HOME-07 Home stays where it was
 

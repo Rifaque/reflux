@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 397 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
@@ -118,6 +118,10 @@ The 397 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-2 | A swipe, a key and a remote press each change the suggestion and restart the wait | All |
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-3 | On each form factor the first row below the hero is partly visible without scrolling | All |
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-4 | With reduced motion nothing advances by itself and the change is a cut or a plain fade | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-5 | On a phone and a tablet a swipe left shows the next suggestion and a swipe right the one before; marks, picture and words always name the same work; a swipe that begins on a button does not press it; a mostly vertical drag scrolls the page | Phone, tablet |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-6 | While at least one work with a backdrop can be played now, no work that is away is in the hero. When none can, the hero shows works that are away, says so in words, and offers a way to Sources | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-7 | When a source goes away or comes back, the hero follows without a restart, and the work on show stays if it still qualifies | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-8 | Every suggestion carries a reason that its rule makes true | All |
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-1 | The first frame after returning to Home shows its content, with neither logo nor blank page | All |
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-2 | Place and focused work are those that were left | All |
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-3 | A new Continue Watching work appears in its place, and the other rows do not redraw their pictures | All |
