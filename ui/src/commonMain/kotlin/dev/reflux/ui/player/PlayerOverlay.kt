@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import dev.reflux.ui.theme.States
+import dev.reflux.ui.theme.TABULAR_FIGURES
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -689,7 +690,7 @@ private fun Timeline(session: PlaybackSession, state: PlayerState, remote: Boole
     val previews = session.previews
     LaunchedEffect(previews, previewMs) { previews?.want(previewMs) }
     val clock = LocalTypography.current.captionStrong.let {
-        if (chrome.tier == PlayerChromeTier.BASELINE) it else it.copy(fontSize = chrome.clockSp.sp)
+        (if (chrome.tier == PlayerChromeTier.BASELINE) it else it.copy(fontSize = chrome.clockSp.sp)).copy(fontFeatureSettings = TABULAR_FIGURES)
     }
     val style = SliderStyle(
         chrome.trackDp, chrome.trackActiveDp, chrome.thumbDp, chrome.thumbActiveDp, chrome.timelineHitDp, chrome.inactiveTrackAlpha, chrome.trackHalo,
@@ -791,7 +792,7 @@ private fun TimelinePreview(previews: dev.reflux.ui.state.TrickplayPreviews?, po
                 }
             }
         }
-        Text(Formatting.clock(positionMs), label, style = LocalTypography.current.captionStrong, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
+        Text(Formatting.clock(positionMs), label, style = LocalTypography.current.captionStrong, color = androidx.compose.ui.graphics.Color.White, maxLines = 1, figures = true)
     }
 }
 

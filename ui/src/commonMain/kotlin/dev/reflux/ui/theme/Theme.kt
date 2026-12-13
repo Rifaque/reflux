@@ -4,6 +4,13 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
@@ -205,6 +212,9 @@ internal fun timing(ms: Long): TweenSpec<Float> = tween(ms.toInt(), easing = Mot
 internal fun EnterTransition.unlessStill(): EnterTransition = if (MotionPolicy.reduced) EnterTransition.None else this
 internal fun ExitTransition.unlessStill(): ExitTransition = if (MotionPolicy.reduced) ExitTransition.None else this
 
+/** OpenType's tabular figures. Only a font that has them changes anything; the rest ignore it. */
+internal const val TABULAR_FIGURES = "tnum"
+
 /** Text in the Reflux type scale. The single text primitive of the experience layer. */
 @Composable
 fun Text(
@@ -215,13 +225,46 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE,
     align: TextAlign? = null,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    /** A file name, a path or an address: too long, it loses its middle, so its end (the extension, the last folder) stays readable (TY-13). Others lose their end. */
+    shortenInMiddle: Boolean = false,
+    /** A number that changes in place: every digit takes the same width, so it does not move what is beside it (TA-01). */
+    figures: Boolean = false,
 ) {
-    BasicText(
-        text = text,
-        modifier = modifier,
-        style = style.copy(color = color, textAlign = align ?: TextAlign.Unspecified),
-        onTextLayout = onTextLayout,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
+    val styled = style.copy(
+        color = color,
+        textAlign = align ?: TextAlign.Unspecified,
+        fontFeatureSettings = if (figures) TABULAR_FIGURES else style.fontFeatureSettings,
     )
+    if (shortenInMiddle && maxLines == 1) {
+        // The toolkit's own TextOverflow.MiddleEllipsis draws an end ellipsis on the desktop (checked on the JVM), so the text is shortened here.
+        val measurer = rememberTextMeasurer()
+        BoxWithConstraints(modifier) {
+            val room = constraints.maxWidth
+            val shown = remember(text, styled, room) { shortenedInMiddle(text, room) { measurer.measure(it, styled, maxLines = 1, softWrap = false).size.width } }
+            // Said in full: a screen reader and a test read the name, not what fitted.
+            BasicText(shown, Modifier.semantics { this.text = AnnotatedString(text) }, style = styled, onTextLayout = onTextLayout, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    } else {
+        BasicText(text = text, modifier = modifier, style = styled, onTextLayout = onTextLayout, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+
+/**
+ * [text] with its middle replaced by an ellipsis so that it is no wider than [room] pixels by [widthOf], the end kept longer than the
+ * start: what tells two files or addresses apart is mostly at the end. Whole when it fits.
+ */
+internal fun shortenedInMiddle(text: String, room: Int, widthOf: (String) -> Int): String {
+    if (room == Constraints.Infinity || widthOf(text) <= room) return text
+    fun kept(count: Int): String {
+        val start = count / 3
+        return text.take(start) + "\u2026" + text.takeLast(count - start)
+    }
+    var low = 0
+    var high = text.length - 1
+    while (low < high) {
+        val middle = (low + high + 1) / 2
+        if (widthOf(kept(middle)) <= room) low = middle else high = middle - 1
+    }
+    return kept(low)
 }

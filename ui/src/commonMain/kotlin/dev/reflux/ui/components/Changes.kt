@@ -153,7 +153,7 @@ internal fun StepValue(text: String, order: Int, modifier: Modifier = Modifier, 
         contentKey = { it.second },
     ) { (_, words) ->
         // The one on its way out says nothing more; the row says the value as its state.
-        Text(words, if (words == text) Modifier else Modifier.clearAndSetSemantics { }, style = style, color = color, maxLines = 1)
+        Text(words, if (words == text) Modifier else Modifier.clearAndSetSemantics { }, style = style, color = color, maxLines = 1, figures = true)
     }
 }
 

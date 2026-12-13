@@ -66,7 +66,7 @@ internal fun FolderPickerPanel(picker: FolderPicker) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(if (current == null) "Where is your media?" else current.folder.name, style = LocalTypography.current.title, maxLines = 1)
+            Text(if (current == null) "Where is your media?" else current.folder.name, style = LocalTypography.current.title, maxLines = 1, shortenInMiddle = current != null)
             Text(
                 if (current == null) "Choose where it is stored, then the folder it is in. Reflux only reads it."
                 else (picker.path.dropLast(1).map { it.name } + contents(current.listing)).joinToString("  ›  "),
@@ -108,7 +108,7 @@ private fun FolderRow(folder: BrowsedFolder, modifier: Modifier, enabled: Boolea
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icon.FOLDER, size = 18.dp, tint = RefluxColors.contentSecondary)
-            Text(folder.name, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, maxLines = 1)
+            Text(folder.name, Modifier.weight(1f), style = LocalTypography.current.bodyStrong, maxLines = 1, shortenInMiddle = true)
             Icon(Icon.CHEVRON_RIGHT, size = 14.dp, tint = RefluxColors.contentTertiary)
         }
     }

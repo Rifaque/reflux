@@ -242,6 +242,7 @@ private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onR
                             style = LocalTypography.current.caption,
                             color = if (item.state == DownloadState.FAILED || item.state == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
                             maxLines = 1,
+                            figures = true,
                         )
                     }
                     item.progress?.let { ProgressBar(it, Modifier.padding(top = 3.dp)) }
