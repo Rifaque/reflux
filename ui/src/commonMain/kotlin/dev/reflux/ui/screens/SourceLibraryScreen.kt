@@ -33,6 +33,7 @@ import dev.reflux.library.placeName
 import dev.reflux.library.sourceFolders
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
+import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.Tab
 import dev.reflux.ui.components.heading
@@ -173,9 +174,8 @@ private fun PlaceNotes(app: AppState, model: PlaceModel, scope: LibraryScope.OfS
         library != null && !library.included -> "This library is not in Home, Movies, Shows, or Search. It can be opened and played here."
         else -> null
     } ?: return
-    Text(note, color = RefluxColors.contentSecondary)
     val start = if (empty) Modifier.initialFocus() else Modifier
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val actions: @Composable () -> Unit = {
         when {
             record.signInRequired && kind != null -> Button("Sign in again", { app.navigator.open(Destination.Connect(kind, record.id)) }, start, icon = Icon.PROFILE)
             gone -> if (app.pinned(scope)) Button("Unpin", { app.setPinned(scope, false, vanishes = true) }, start, icon = Icon.PIN_FILLED, name = "Unpin $title")
@@ -184,6 +184,21 @@ private fun PlaceNotes(app: AppState, model: PlaceModel, scope: LibraryScope.OfS
             record.lastScanAtEpochMs == null -> Button("Sources", { app.go(Destination.Sources) }, start, icon = Icon.SOURCES)
             empty -> Button("Check again", { app.checkSource(record.id) }, start, icon = Icon.REFRESH, enabled = record.id !in app.checking)
         }
+    }
+    val hasAction = record.signInRequired && kind != null || gone || away || record.lastScanAtEpochMs == null || empty
+    if (empty || gone) {
+        // A page with nothing to list says so the way every page does (UX-19): what this is, why, and the next step.
+        EmptyState(
+            when {
+                gone -> "Not here any more"
+                record.lastScanAtEpochMs == null -> "Reading $source"
+                else -> "Nothing here yet"
+            },
+            note, actions = if (hasAction) actions else null,
+        )
+    } else {
+        Text(note, color = RefluxColors.contentSecondary)
+        if (hasAction) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
     }
 }
 

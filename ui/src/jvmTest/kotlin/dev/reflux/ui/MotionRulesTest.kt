@@ -67,23 +67,21 @@ class MotionRulesTest {
 
     /**
      * An icon that has two states changes through `IconSwap`, which `Button` and `IconButton` use inside (UX-04). A drawn `Icon(` whose
-     * icon depends on a state, or two of them chosen by an `if`, is a plain swap. What is listed here is not a swap: one icon per
-     * place, which never becomes another while it is there.
+     * icon depends on a state, or two of them chosen by an `if`, is a plain swap. Nothing is excepted: an icon that is one thing in its place never matches.
      */
     private val plainSwap = Regex("""(?<![\w.])Icon\(\s*(if|when)\b|(?<![\w.])Icon\([^()]*(\([^()]*\))?[^()]*\)\s*else\s*Icon\(""")
 
     @Test
     fun noIconIsSwappedPlainly() {
         val swapped = plainSwap
-        val exceptions = mapOf<String, String>()
         val found = roots.map { File(repository(), it) }.filter { it.isDirectory }
             .flatMap { root -> root.walkTopDown().filter { it.extension == "kt" }.toList() }
             .flatMap { file ->
-                val text = file.readText()
+                val text = file.readText().replace("\r\n", "\n")
                 swapped.findAll(text).map { match ->
                     val at = text.substring(0, match.range.first).count { it == '\n' } + 1
                     "${file.name}:$at ${match.value.trim()}"
-                }.filterNot { hit -> exceptions.keys.any { hit.startsWith(it) } }.toList()
+                }.toList()
             }
         assertEquals(emptyList(), found, "an icon that becomes another goes through IconSwap, or IconButton and Button")
         // The two that do the swapping, and the places that used to draw it themselves.
@@ -91,7 +89,7 @@ class MotionRulesTest {
         assertTrue(Regex("""IconSwap\(icon""").findAll(controls).count() >= 2, "Button and IconButton draw their icon with IconSwap")
         for (swapper in listOf("DetailsScreen.kt" to "IconSwap(\n                if (state == DownloadState.COMPLETED)", "SourcesScreen.kt" to "IconSwap(icon, size = 22.dp)")) {
             val file = roots.map { File(repository(), it) }.filter { it.isDirectory }.flatMap { r -> r.walkTopDown().filter { it.name == swapper.first }.toList() }.single()
-            assertTrue(swapper.second in file.readText(), "${swapper.first} swaps through IconSwap")
+            assertTrue(swapper.second in file.readText().replace("\r\n", "\n"), "${swapper.first} swaps through IconSwap")
         }
     }
 

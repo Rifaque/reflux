@@ -80,6 +80,7 @@ import dev.reflux.ui.components.ReportMaterialBackdrop
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Chip
+import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.IconSwap
@@ -253,17 +254,15 @@ private fun Gone(app: AppState, itemId: MediaId) {
     AmbientBackdrop()
     Box(Modifier.fillMaxSize().padding(start = LocalChromeInsets.current.contentStart, top = LocalChromeInsets.current.top), contentAlignment = Alignment.Center) {
         Column(Modifier.widthIn(max = 460.dp).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("This is no longer in your library", style = LocalTypography.current.headline, align = TextAlign.Center)
-            Text(
+            EmptyState(
+                "This is no longer in your library",
                 if (favorite == true) {
                     "Its files were moved or deleted, or its source was removed. It stays in your favorites until you remove it; if it comes back, so does everything you watched."
                 } else {
                     "Its files were moved or deleted, or its source was removed. If they come back, so does everything you watched."
                 },
-                color = RefluxColors.contentSecondary,
-                align = TextAlign.Center,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                centered = true,
+            ) {
                 Button("Back", { if (!app.navigator.back()) app.navigator.show(Destination.Home) }, Modifier.initialFocus(), icon = Icon.BACK, style = ButtonStyle.PRIMARY)
                 if (favorite == true) Button("Remove from favorites", { app.removeFavorite(itemId) }, style = ButtonStyle.QUIET)
             }

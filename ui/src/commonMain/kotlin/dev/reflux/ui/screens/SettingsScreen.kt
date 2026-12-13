@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.reflux.ui.components.Button
+import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
@@ -75,7 +77,13 @@ internal fun SettingsScreen(app: AppState) {
             item(key = "count") {
                 val words = when (found.size) { 0 -> "No setting matches “${query.trim()}”."; 1 -> "1 setting"; else -> "${found.size} settings" }
                 Box {
-                    Text(words, Modifier.padding(vertical = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                    if (found.isEmpty()) {
+                        EmptyState("No setting matches “${query.trim()}”.", "Try another word, or clear the search to look through the groups.", actions = {
+                            Button("Clear search", { query = "" }, Modifier.initialFocus(), icon = Icon.CLOSE)
+                        })
+                    } else {
+                        Text(words, Modifier.padding(vertical = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                    }
                     Box(Modifier.announces(words))
                 }
             }
