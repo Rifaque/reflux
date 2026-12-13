@@ -12,7 +12,7 @@ name: Release
 #   verified, and attested, and reach the stores as this run's artifacts, never the public release), which a separate
 #   job downloads and verifies on another operating system. Publishing the draft, and uploading to the stores, are
 #   people's decisions, made after the release checklist.
-# - Candidate, run by hand on beta-3 or main (and on rc-1, for a release candidate's version only) with `candidate`: the
+# - Candidate, run by hand on beta-3 or main (on beta-4 for a beta's version only, and on rc-1 for a release candidate's) with `candidate`: the
 #   release build of that branch's head, signed with the upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
 #   is tagged, drafted or published.
 # - Promotion, run by hand with a tag and `candidate_run`: that candidate's own files, not a new build, once the tag is on
@@ -238,11 +238,12 @@ jobs:
         run: |
           test -z "$TAG$RUN" || { echo "a candidate is built without a tag"; exit 1; }
           version=$(sed -n 's/^reflux.version=//p' gradle.properties)
-          # rc-1 builds release candidates only (1.0.0-rc.N); a beta or a stable version is built on beta-3 or main.
+          # beta-4 builds betas only (0.9.0-beta.N) and rc-1 release candidates only (1.0.0-rc.N); beta-3 and main, any version.
           case "$GITHUB_REF" in
             refs/heads/beta-3|refs/heads/main) ;;
+            refs/heads/beta-4) case "$version" in *-beta.[0-9]*) ;; *) echo "beta-4 builds betas, not $version"; exit 1;; esac;;
             refs/heads/rc-1) case "$version" in *-rc.[0-9]*) ;; *) echo "rc-1 builds release candidates, not $version"; exit 1;; esac;;
-            *) echo "a candidate is built from beta-3, main or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
+            *) echo "a candidate is built from beta-3, main, (a beta) beta-4 or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
           esac
           if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then echo "v$version exists already"; exit 1; fi
           test ! -e "release/published/$version.json" || { echo "$version is published already"; exit 1; }

@@ -4,7 +4,8 @@
 
 Takes the shell of three steps out of the workflow text and runs it with bash in a throwaway repository, as GitHub does
 (bash -e), to check which branch may build a candidate and where a release or a candidate's tag may sit:
-a candidate on beta-3 or main for any version, on rc-1 only for a release candidate (1.0.0-rc.N); a tag on main or its
+a candidate on beta-3 or main for any version, on beta-4 only for a beta (0.9.0-beta.N), on rc-1 only for a release
+candidate (1.0.0-rc.N); a tag on main or its
 hotfix branch, and on rc-1 only for a release candidate; never a stable version's tag on rc-1.
 Skipped where bash or git is missing.
 """
@@ -85,6 +86,15 @@ class Workflow(unittest.TestCase):
             self.assertNotEqual(done.returncode, 0, version)
             self.assertIn("rc-1 builds release candidates", done.stdout)
 
+    def test_a_candidate_is_built_on_beta_4_for_a_beta_only(self):
+        """UPD-12: Beta 4's own branch builds Beta 4; a release candidate or a stable version is refused there."""
+        for version in ("0.9.0-beta.4", "0.9.0-beta.12"):
+            self.assertEqual(self.candidate(version, "refs/heads/beta-4").returncode, 0, version)
+        for version in ("1.0.0-rc.1", "1.0.0", "0.9.0-alpha.3"):
+            done = self.candidate(version, "refs/heads/beta-4")
+            self.assertNotEqual(done.returncode, 0, version)
+            self.assertIn("beta-4 builds betas", done.stdout)
+
     def test_no_other_branch_builds_a_candidate(self):
         for ref in ("refs/heads/feature", "refs/heads/rc-2", "refs/heads/hotfix/1.0.1", "refs/tags/v1.0.0-rc.1", "refs/pull/1/merge"):
             done = self.candidate("1.0.0-rc.1", ref)
@@ -120,6 +130,7 @@ class Workflow(unittest.TestCase):
             self.assertNotEqual(done.returncode, 0, version)
             self.assertIn("is on none of main", done.stdout)
         self.assertNotEqual(self.release_tag("1.0.0-rc.1", ("beta-3", "feature")).returncode, 0)
+        self.assertNotEqual(self.release_tag("0.9.0-beta.4", ("beta-4",)).returncode, 0, "a beta is tagged on main")
 
     def test_a_release_tag_must_still_be_annotated_matching_and_on_the_built_commit(self):
         d = self.repo("1.0.0-rc.1", on=("rc-1",), tag=False)
