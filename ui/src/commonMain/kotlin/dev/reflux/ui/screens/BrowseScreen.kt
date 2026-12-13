@@ -75,7 +75,7 @@ import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.SearchModel
 import dev.reflux.ui.state.cards
-import dev.reflux.ui.state.libraryState
+import dev.reflux.ui.state.pageState
 import dev.reflux.ui.state.searchModel
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -159,7 +159,7 @@ internal fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Uni
 /** All movies, all shows, or the complete contents of a Home row ([query] is its smart search). */
 @Composable
 internal fun BrowseScreen(app: AppState, title: String, query: String?, shows: Boolean) {
-    val loaded by app.libraryState(title, query, shows) {
+    val loaded by app.pageState("browse", title, query, shows) {
         cards(
             when {
                 query != null -> smartSearch(query).results

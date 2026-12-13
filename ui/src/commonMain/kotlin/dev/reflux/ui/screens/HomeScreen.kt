@@ -97,7 +97,7 @@ import dev.reflux.ui.state.Formatting
 import dev.reflux.ui.state.HomeRowModel
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.homeModel
-import dev.reflux.ui.state.libraryState
+import dev.reflux.ui.state.pageState
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.MotionPolicy
@@ -110,7 +110,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun HomeScreen(app: AppState) {
-    val model by app.libraryState {
+    val model by app.pageState("home") {
         StartTrace.mark("home asked")
         homeModel(app.homeSession).also { StartTrace.mark("home read") }
     }

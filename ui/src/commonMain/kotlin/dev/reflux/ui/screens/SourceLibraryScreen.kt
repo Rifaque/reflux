@@ -33,7 +33,7 @@ import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.cards
-import dev.reflux.ui.state.libraryState
+import dev.reflux.ui.state.pageState
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
@@ -63,7 +63,7 @@ internal fun Library.sourceLibraryModel(sourceId: SourceId, section: String?): S
 internal fun SourceLibraryScreen(app: AppState, sourceId: SourceId, section: String?) {
     // The library shown is the page's own state: Back from a work comes back to it.
     var shown by rememberSaveable(sourceId) { mutableStateOf(section) }
-    val loaded by app.libraryState(sourceId, shown) { LoadedSource(sourceLibraryModel(sourceId, shown)) }
+    val loaded by app.pageState("source", sourceId, shown) { LoadedSource(sourceLibraryModel(sourceId, shown)) }
     val model = (loaded ?: return).value ?: return Removed(app)
     val record = model.record
     val library = model.libraries.firstOrNull { it.id == shown }

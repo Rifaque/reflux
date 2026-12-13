@@ -14,6 +14,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import dev.reflux.library.activeProfile
+import kotlin.time.TimeSource
 import androidx.compose.runtime.setValue
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
@@ -1746,8 +1751,13 @@ class AppState(
     val pinsAvailable: Boolean get() = platform.pinKey != null
 
     internal suspend fun loadProfiles() {
+        val before = activeProfile?.id
         profiles = read { profiles() }
+        if (before != null && before != activeProfile?.id) keptPages.clear()
     }
+
+    /** What the main pages showed last ([pageState]). */
+    internal val keptPages = KeptPages()
 
     /** Whether Reflux was opened by a launcher card, which names the profile it is for. */
     private var continuedFromOutside = false
@@ -2153,17 +2163,92 @@ class AppState(
  */
 @Composable
 fun <T> AppState.libraryState(vararg keys: Any?, block: Library.() -> T): State<T?> {
-    val state = remember(*keys) { mutableStateOf<T?>(null) }
-    LaunchedEffect(revision, *keys) { state.value = read { block() } }
-    return state
+    return readState(null, keys, { revision }, block)
 }
+
+/**
+ * [libraryState] for a main page (HOME-07): what the page showed last is kept while Reflux runs, so coming back to it shows
+ * it in the first frame, and the read that follows only changes what is different. [page] names the page; with [keys] it
+ * says whose model this is. Kept for one profile only, the open one.
+ */
+@Composable
+fun <T> AppState.pageState(page: String, vararg keys: Any?, block: Library.() -> T): State<T?> =
+    readState(listOf(page, *keys), keys, { revision }, block)
+
+/**
+ * One read at a time (HOME-07, PERF-05). A change during a read does not stop it, since a library read cannot be stopped and its
+ * answer is still better than none; the read after it has every change since, however many there were. Between two reads
+ * there is a pause as long as the last one took, up to [READ_REST_MS], so a scan's many changes do not keep a slow device
+ * reading without end. A read that fails keeps what was shown. What another profile read is never shown.
+ */
+@Composable
+private fun <T> AppState.readState(page: List<Any?>?, keys: Array<out Any?>, changes: () -> Any, block: Library.() -> T): State<T?> {
+    val held = remember(*keys) { mutableStateOf(page?.let { keptPages[it] }) }
+    val latest = rememberUpdatedState(block)
+    LaunchedEffect(*keys) {
+        snapshotFlow(changes).collect {
+            val began = TimeSource.Monotonic.markNow()
+            try {
+                val (viewer, value) = read {
+                    val before = activeProfile()
+                    val value = latest.value(this)
+                    before.takeIf { it == activeProfile() } to value
+                }
+                // The profile changed under the read: the change itself asks for the next one.
+                if (viewer != null) {
+                    val now = HeldPage(viewer, value)
+                    held.value = now
+                    if (page != null) keptPages[page] = now
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                platform.report("Reading the library for a page failed", e)
+            }
+            delay(began.elapsedNow().inWholeMilliseconds.coerceAtMost(READ_REST_MS))
+        }
+    }
+    return remember(*keys) {
+        derivedStateOf {
+            @Suppress("UNCHECKED_CAST")
+            held.value?.takeIf { page -> activeProfile.let { it == null || it.id == page.viewer } }?.value as T?
+        }
+    }
+}
+
+/** What a page read, and for whom. */
+internal data class HeldPage(val viewer: ProfileId, val value: Any?)
+
+/** The last model of each main page ([pageState]), the [MOST] used last. Touched by the interface's thread alone. */
+internal class KeptPages {
+    private val pages = LinkedHashMap<List<Any?>, HeldPage>()
+
+    operator fun get(page: List<Any?>): HeldPage? = pages.remove(page)?.also { pages[page] = it }
+
+    operator fun set(page: List<Any?>, held: HeldPage) {
+        // Another profile's pages go with the profile.
+        if (pages.values.any { it.viewer != held.viewer }) pages.clear()
+        pages.remove(page)
+        pages[page] = held
+        while (pages.size > MOST) pages.remove(pages.keys.first())
+    }
+
+    fun clear() = pages.clear()
+
+    val size: Int get() = pages.size
+
+    companion object {
+        /** Home, Movies, Shows, Sources, and the last few source pages. */
+        const val MOST = 8
+    }
+}
+
+private const val READ_REST_MS = 1_000L
 
 /** As [libraryState], for what shows downloads: it also follows their progress ([AppState.downloadRevision]). */
 @Composable
 fun <T> AppState.offlineState(vararg keys: Any?, block: Library.() -> T): State<T?> {
-    val state = remember(*keys) { mutableStateOf<T?>(null) }
-    LaunchedEffect(revision, downloadRevision, *keys) { state.value = read { block() } }
-    return state
+    return readState(null, keys, { revision to downloadRevision }, block)
 }
 
 /** Where the Media Atmosphere choice is kept ([Library.setting]). */

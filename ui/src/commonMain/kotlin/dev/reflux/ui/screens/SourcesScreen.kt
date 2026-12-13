@@ -80,6 +80,7 @@ import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.SourceRow
 import dev.reflux.ui.state.SourceSetup
 import dev.reflux.ui.state.libraryState
+import dev.reflux.ui.state.pageState
 import dev.reflux.ui.state.sourcesModel
 import dev.reflux.ui.state.otherAccountOfThisProfile
 import dev.reflux.library.endpoints
@@ -134,7 +135,7 @@ internal fun Heading(title: String, body: String?) {
 @Composable
 internal fun SourcesScreen(app: AppState) {
     val connections = app.platform.connections
-    val loaded by app.libraryState { sourcesModel(connections, app.sources) }
+    val loaded by app.pageState("sources") { sourcesModel(connections, app.sources) }
     val model = loaded ?: return
     val activity by app.activity.collectAsState()
     val metadataUnreachable by app.metadataUnreachable.collectAsState()
