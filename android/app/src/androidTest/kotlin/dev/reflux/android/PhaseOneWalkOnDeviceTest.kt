@@ -130,7 +130,7 @@ class PhaseOneWalkOnDeviceTest {
         }
         addFolder("Walk library")
         start()
-        val labels = Regex("^(Scanning .*|Reading media details|Finding titles and details|Fetching artwork)$")
+        val labels = Regex("^(Scanning .*|Updating the library)$")
         val seen = mutableListOf<String>()
         for (destination in listOf(Destination.Home, Destination.Movies, Destination.Search)) {
             instrumentation.runOnMainSync { app.navigator.open(destination) }
