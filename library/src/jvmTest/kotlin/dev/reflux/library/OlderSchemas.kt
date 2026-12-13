@@ -1,11 +1,18 @@
 package dev.reflux.library
 
+/** The shape before migration 8: no list of every library a version is in, and no date from its source. */
+fun shapeBeforeEveryLibrary(execute: (String) -> Unit) {
+    execute("DROP TABLE version_section")
+    execute("ALTER TABLE version DROP COLUMN source_added_at")
+}
+
 /**
  * The current schema taken back to the shape it had before migration 7 (profiles, M8), for the migration tests of
  * migration 7 and of the ones before it: the tables that profiles key by viewer are as they were, keyed by work, and
  * what migration 7 adds is gone. [execute] runs one statement.
  */
 fun shapeBeforeProfiles(execute: (String) -> Unit) {
+    shapeBeforeEveryLibrary(execute)
     execute("DROP TABLE profile")
     execute("DROP TABLE profile_setting")
     execute("DROP TABLE server_endpoint")

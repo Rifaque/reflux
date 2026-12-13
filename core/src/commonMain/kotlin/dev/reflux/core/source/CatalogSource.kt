@@ -52,8 +52,13 @@ data class CatalogEntry(
     /** For episodes: artwork paths for the show. */
     val showArtwork: Map<ArtworkKind, String> = emptyMap(),
     val userState: SourceUserState? = null,
-    /** The library of the source the work is listed in ([SourceSection.id]), for sources made of libraries. */
-    val section: String? = null,
+    /**
+     * The libraries of the source the work is listed in ([SourceSection.id]), for sources made of libraries. A source that reads
+     * them one by one may list a work once for each, with that one: they are put together when the catalog is read.
+     */
+    val sections: List<String> = emptyList(),
+    /** When the source says the work was added to it; null when it does not say. */
+    val addedAtEpochMs: Long? = null,
     /** What the source says the movie or episode is about. Credits' pictures are paths in the source. */
     val description: Description? = null,
     /** For episodes: what the source says about the show. */

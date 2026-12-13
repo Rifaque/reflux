@@ -56,6 +56,7 @@ class SearchPerformanceTest {
             val samples = (1..15).map { timed { read() } }.sorted()
             line("$label: median ${samples[samples.size / 2]} ms")
         }
+        val works = library.libraryWorks()
         val cases = listOf(
             "title, a prefix" to { library.search("silent") },
             "title, two words" to { library.search("night river") },
@@ -63,6 +64,13 @@ class SearchPerformanceTest {
             "title, an episode's show" to { library.search("show echo") },
             "smart, structured" to { library.smartSearch("movies from the 90s").results },
             "smart, falls back to title" to { library.smartSearch("glass").results },
+            "page, Movies" to { library.movies() },
+            "page, Shows" to { library.shows() },
+            "page, a source's films" to { library.movies(LibraryScope.OfSource(source.descriptor.id)) },
+            "row, Recently Added" to { library.recentlyAdded() },
+            "page, Movies with what it is sorted and filtered by" to { library.libraryWorks(kind = dev.reflux.core.model.MediaKind.MOVIE).map { it.entry } },
+            "page, a change of order alone" to { LibraryView(LibrarySort.ADDED).of(works).works },
+            "page, a change of filter alone" to { LibraryView(decades = setOf(1990), resolutions = setOf(Resolution.HD1080)).of(works).works },
         )
         for ((label, query) in cases) {
             repeat(3) { query() } // warm

@@ -73,14 +73,16 @@ class JellyfinLibrariesTest {
     @Test
     fun everyLibraryIsReadAndEachEntrySaysWhichLibraryItIsIn() = runTest {
         val entries = source().catalog().toList()
-        assertEquals(listOf("Alien", "Heat", "Paddington"), entries.map { it.identity.title }.sorted())
-        assertEquals("lib-m", entries.single { it.identity.title == "Heat" }.section, "a film in two libraries is in the first")
-        assertEquals("lib-k", entries.single { it.identity.title == "Paddington" }.section)
-        assertEquals("lib-x", entries.single { it.identity.title == "Alien" }.section)
+        assertEquals(listOf("Alien", "Heat", "Heat", "Paddington"), entries.map { it.identity.title }.sorted())
+        val heat = entries.filter { it.identity.title == "Heat" }
+        assertEquals(listOf("lib-m", "lib-x"), heat.flatMap { it.sections }, "a film in two libraries is listed with each")
+        assertEquals(1, heat.map { entry -> entry.versions.map { it.path } }.distinct().size, "and is the same files in both")
+        assertEquals("lib-k", entries.single { it.identity.title == "Paddington" }.sections.single())
+        assertEquals("lib-x", entries.single { it.identity.title == "Alien" }.sections.single())
         assertTrue(asked.any { "ParentId=lib-k" in it }, "every library is read, whatever takes part in the unified library")
         asked.clear()
         // What a connection left out before M3 is not the adapter's to apply any more: the library decides.
-        assertEquals(listOf("Alien", "Heat", "Paddington"), titles(source(setOf("lib-k"))))
+        assertEquals(listOf("Alien", "Heat", "Heat", "Paddington"), titles(source(setOf("lib-k"))))
     }
 
     @Test

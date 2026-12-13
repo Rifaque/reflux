@@ -147,7 +147,8 @@ CREATE TABLE version (
     -- Added by a migration: last, so that a migrated table and a new one have the same column order.
     video_profile TEXT,
     video_level INTEGER,
-    -- The library of its source the version is in, for sources made of libraries.
+    -- The first library of its source the version is in, for sources made of libraries. Every one is in version_section,
+    -- which is what is read.
     section TEXT,
     -- The source and library the version belongs to for browsing and inclusion: its own, or for a copy kept on
     -- the device, those of the version it was copied from. Recomputed by recomputeVersionLibraries.
@@ -158,12 +159,26 @@ CREATE TABLE version (
     -- Whether the active profile may see it at all: its library's source is shared or the profile's own account
     -- (recomputeVisibility). Every read, scoped or not, requires it.
     visible INTEGER NOT NULL DEFAULT 1,
+    -- When its source says it was added: a server's own date, or the earliest time seen of a folder's file. Null when it says
+    -- none that can be so; then first_seen_at is all that is known. Added by a migration (8.sqm).
+    source_added_at INTEGER,
     UNIQUE (source_id, path)
 );
 
 CREATE INDEX version_item ON version(item_id);
 
 CREATE INDEX version_library ON version(library_source_id, library_section);
+
+-- Every library of its source a version belongs to (LIB-01): a server can list one film in several. A copy kept on the device
+-- belongs to those of the version it was copied from, also once that one is gone. The unified library's reads do not need it.
+-- Owner: source.
+CREATE TABLE version_section (
+    version_id TEXT NOT NULL,
+    section_id TEXT NOT NULL,
+    PRIMARY KEY (version_id, section_id)
+);
+
+CREATE INDEX version_section_section ON version_section(section_id);
 
 -- Audio and embedded subtitle tracks of a version.
 -- Owner: source.
@@ -470,10 +485,10 @@ DELETE FROM excluded_section WHERE source_id = ?;
 -- How many movies and shows one library of a source holds.
 sectionContents:
 SELECT
-  (SELECT COUNT(DISTINCT version.item_id) FROM version JOIN item ON item.id = version.item_id
-     WHERE version.library_source_id = :id AND version.library_section = :section AND item.kind = 'MOVIE') AS movies,
-  (SELECT COUNT(DISTINCT item.show_id) FROM version JOIN item ON item.id = version.item_id
-     WHERE version.library_source_id = :id AND version.library_section = :section AND item.kind = 'EPISODE') AS shows;
+  (SELECT COUNT(DISTINCT version.item_id) FROM version_section JOIN version ON version.id = version_section.version_id JOIN item ON item.id = version.item_id
+     WHERE version.library_source_id = :id AND version_section.section_id = :section AND item.kind = 'MOVIE') AS movies,
+  (SELECT COUNT(DISTINCT item.show_id) FROM version_section JOIN version ON version.id = version_section.version_id JOIN item ON item.id = version.item_id
+     WHERE version.library_source_id = :id AND version_section.section_id = :section AND item.kind = 'EPISODE') AS shows;
 
 -- Which source and library each version belongs to: a copy kept on the device belongs where the version it was
 -- copied from does (or did, once that version is gone).
@@ -492,6 +507,28 @@ UPDATE version SET
       version.library_section)
     ELSE version.section END;
 
+deleteSectionsOfSourcesVersions:
+DELETE FROM version_section WHERE version_id IN (SELECT id FROM version WHERE source_id = ?);
+
+insertVersionSection:
+INSERT OR IGNORE INTO version_section(version_id, section_id) VALUES (?, ?);
+
+deleteOrphanVersionSections:
+DELETE FROM version_section WHERE version_id NOT IN (SELECT id FROM version);
+
+-- A copy belongs to every library its origin does now. One whose origin is gone keeps those it had.
+forgetSectionsOfCopies:
+DELETE FROM version_section WHERE version_id IN (
+  SELECT copy.id FROM download JOIN version copy ON copy.path = download.path JOIN source ON source.id = copy.source_id
+  WHERE source.type = 'downloads' AND EXISTS (SELECT 1 FROM version origin WHERE origin.id = download.origin_version_id));
+
+copySectionsOfOrigins:
+INSERT OR IGNORE INTO version_section(version_id, section_id)
+SELECT copy.id, version_section.section_id
+FROM download JOIN version copy ON copy.path = download.path JOIN source ON source.id = copy.source_id
+JOIN version_section ON version_section.version_id = download.origin_version_id
+WHERE source.type = 'downloads';
+
 -- Whether the active profile sees each version (docs/product/WATCH_STATE.md, "Profiles"): its library's source is shared
 -- or the profile's own account, and a copy kept on the device came from a shared source or from the profile's.
 recomputeVisibility:
@@ -504,13 +541,15 @@ UPDATE version SET visible = CASE
   ELSE 1 END;
 
 -- Whether each version takes part in the unified library: the active profile sees it, its library's source is
--- included, and its library is not excluded. A copy whose origin source is gone stays included.
+-- included, and not every library it is in is excluded. A copy whose origin source is gone stays included.
 recomputeInclusion:
 UPDATE version SET included = CASE
   WHEN version.visible = 0 THEN 0
   WHEN EXISTS (SELECT 1 FROM source WHERE source.id = version.library_source_id AND source.included = 0) THEN 0
-  WHEN EXISTS (SELECT 1 FROM excluded_section
-               WHERE excluded_section.source_id = version.library_source_id AND excluded_section.section_id = version.library_section) THEN 0
+  WHEN EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id)
+    AND NOT EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND NOT EXISTS (
+      SELECT 1 FROM excluded_section
+      WHERE excluded_section.source_id = version.library_source_id AND excluded_section.section_id = version_section.section_id)) THEN 0
   ELSE 1 END;
 
 setSourceAvailability:
@@ -556,20 +595,20 @@ WHERE year IS NOT NULL AND kind = 'SHOW' AND EXISTS (
 -- source, or one :section of it (docs/product/NAVIGATION.md, section 4).
 presentMovies:
 SELECT item.* FROM item LEFT JOIN metadata ON metadata.item_id = item.id
-WHERE item.kind = 'MOVIE' AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section))))
+WHERE item.kind = 'MOVIE' AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))))
 ORDER BY COALESCE(metadata.sort_key, item.sort_key), item.year;
 
 presentShows:
 SELECT item.* FROM item LEFT JOIN metadata ON metadata.item_id = item.id
 WHERE item.kind = 'SHOW' AND EXISTS (
-    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.show_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section)))
+    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.show_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
 )
 ORDER BY COALESCE(metadata.sort_key, item.sort_key), item.year;
 
 presentSeasonsOfShow:
 SELECT * FROM item
 WHERE kind = 'SEASON' AND show_id = :showId AND EXISTS (
-    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.season_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section)))
+    SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.season_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
 )
 ORDER BY season_number;
 
@@ -578,12 +617,12 @@ SELECT * FROM item WHERE kind = 'EPISODE' AND show_id = ?;
 
 presentEpisodesOfSeason:
 SELECT * FROM item
-WHERE kind = 'EPISODE' AND season_id = :seasonId AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section))))
+WHERE kind = 'EPISODE' AND season_id = :seasonId AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))))
 ORDER BY episode_number, absolute_number, air_date;
 
 presentPlayables:
 SELECT * FROM item
-WHERE kind IN ('MOVIE', 'EPISODE') AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section))));
+WHERE kind IN ('MOVIE', 'EPISODE') AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))));
 
 -- Whatever there is to play, in any scope: what library changes are watched by.
 anyPlayables:
@@ -615,8 +654,8 @@ insertVersionIfAbsent:
 INSERT OR IGNORE INTO version(
     id, item_id, source_id, path, size_bytes, modified_at, stream_origin, container, video_codec, width, height,
     bit_depth, dynamic_range, dolby_vision_profile, frame_rate, duration_ms, bitrate_bps, edition, part,
-    confidence, signals, source_identity, first_seen_at, last_seen_at, video_profile, video_level, section, library_source_id, library_section
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    confidence, signals, source_identity, first_seen_at, last_seen_at, video_profile, video_level, section, library_source_id, library_section, source_added_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateVersion:
 UPDATE version SET item_id = :itemId, size_bytes = :sizeBytes, modified_at = :modifiedAt,
@@ -625,7 +664,7 @@ UPDATE version SET item_id = :itemId, size_bytes = :sizeBytes, modified_at = :mo
     dolby_vision_profile = :dolbyVisionProfile, frame_rate = :frameRate, duration_ms = :durationMs,
     bitrate_bps = :bitrateBps, edition = :edition, part = :part, confidence = :confidence, signals = :signals,
     probe_attempted_at = NULL, source_identity = :sourceIdentity, last_seen_at = :lastSeenAt,
-    video_profile = :videoProfile, video_level = :videoLevel, section = :section
+    video_profile = :videoProfile, video_level = :videoLevel, section = :section, source_added_at = :sourceAddedAt
 WHERE id = :id;
 
 updateVersionStream:
@@ -646,11 +685,11 @@ ORDER BY version.first_seen_at DESC, version.id
 LIMIT ?;
 
 versionsOfSource:
-SELECT id, item_id, path, size_bytes, modified_at, stream_origin, source_identity FROM version WHERE source_id = ?;
+SELECT id, item_id, path, size_bytes, modified_at, stream_origin, source_identity, source_added_at FROM version WHERE source_id = ?;
 
 updateVersionIdentity:
 UPDATE version SET item_id = :itemId, edition = :edition, part = :part, confidence = :confidence,
-    signals = :signals, last_seen_at = :lastSeenAt, section = :section
+    signals = :signals, last_seen_at = :lastSeenAt, section = :section, source_added_at = :sourceAddedAt
 WHERE id = :id;
 
 externalSubtitlePathsOfSource:
@@ -662,7 +701,7 @@ SELECT locator FROM artwork WHERE source_id = ?;
 versionsOfItem:
 SELECT version.*, source.availability, source.locality
 FROM version JOIN source ON source.id = version.source_id
-WHERE version.item_id = :itemId AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section)))
+WHERE version.item_id = :itemId AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
 ORDER BY version.id;
 
 -- The files of a movie, or of every episode of a show, in the unified library, with how confidently each was identified:
@@ -695,20 +734,20 @@ WHERE version.id = ?;
 itemAvailability:
 SELECT version.item_id, source.availability
 FROM version JOIN source ON source.id = version.source_id
-WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section)));
+WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))));
 
 -- As itemAvailability, for the works being shown only (B-006): every listing asked it for the whole library.
 itemAvailabilityOf:
 SELECT version.item_id, source.availability
 FROM version JOIN source ON source.id = version.source_id
-WHERE version.item_id IN :ids AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section)));
+WHERE version.item_id IN :ids AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))));
 
 -- The episodes of the shows being shown (a season's, through its show) that are in the scope, as presentPlayables
 -- finds them, for those shows only.
 presentEpisodesOfShows:
 SELECT item.id, item.show_id, item.season_id FROM item
 WHERE kind = 'EPISODE' AND show_id IN :shows
-  AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR version.library_section = :section))));
+  AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section)))));
 
 lowConfidenceVersions:
 SELECT * FROM version WHERE confidence < ? AND visible = 1 ORDER BY source_id, path;
@@ -957,18 +996,19 @@ SELECT * FROM watch_state WHERE profile_id = ? AND item_id IN ?;
 recentlyPlayed:
 SELECT * FROM watch_state WHERE profile_id = ? AND last_played_at IS NOT NULL ORDER BY last_played_at DESC LIMIT ?;
 
--- Movies and shows by when they (or a show's newest episode) appeared.
-recentlyAdded:
-SELECT item.*, CASE WHEN item.kind = 'SHOW' THEN (
-    SELECT MAX(episode.added_at) FROM item episode JOIN version ON version.item_id = episode.id
-    WHERE episode.show_id = item.id AND version.included = 1
-) ELSE item.added_at END AS latest_added_at
-FROM item
-WHERE (item.kind = 'MOVIE' AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND version.included = 1))
-   OR (item.kind = 'SHOW' AND EXISTS (
-        SELECT 1 FROM item episode JOIN version ON version.item_id = episode.id WHERE episode.show_id = item.id AND version.included = 1))
-ORDER BY latest_added_at DESC, item.sort_key
-LIMIT ?;
+-- When each film, and each show by its newest episode, was added (LIB-11, D-23): the earliest date any of its copies in the scope
+-- was given by its source, and the first time Reflux saw one for those that have none. Newest first, and what has no date of its
+-- own after everything that has.
+datesAdded:
+SELECT owner, MAX(dated) AS dated_at, MAX(seen) AS seen_at FROM (
+    SELECT COALESCE(item.show_id, item.id) AS owner, MIN(version.source_added_at) AS dated, MIN(version.first_seen_at) AS seen
+    FROM version JOIN item ON item.id = version.item_id
+    WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))))
+    GROUP BY item.id
+)
+GROUP BY owner
+ORDER BY dated_at IS NULL, dated_at DESC, seen_at DESC, (SELECT sort_key FROM item WHERE item.id = owner)
+LIMIT :limit;
 
 insertFavorite:
 INSERT OR IGNORE INTO favorite(profile_id, item_id, added_at) VALUES (?, ?, ?);
@@ -1018,14 +1058,24 @@ UPDATE OR REPLACE version_preference
 SET item_id = (SELECT version.item_id FROM version WHERE version.id = version_preference.version_id)
 WHERE EXISTS (SELECT 1 FROM version WHERE version.id = version_preference.version_id AND version.item_id != version_preference.item_id);
 
+-- Library pages (LIB-11) ----------------------------------------------------------------------------
+
+-- What a page sorts and filters its works by, as each copy in the scope has it.
+copiesInScope:
+SELECT version.id, version.item_id, item.show_id, version.library_source_id, version.width, version.height, version.dynamic_range, version.stream_origin
+FROM version JOIN item ON item.id = version.item_id
+WHERE ((:source IS NULL AND version.included = 1) OR (version.visible = 1 AND version.library_source_id = :source AND (:section IS NULL OR EXISTS (SELECT 1 FROM version_section WHERE version_section.version_id = version.id AND version_section.section_id = :section))));
+
+-- Which libraries each copy the active profile sees is in.
+librariesOfCopies:
+SELECT version_section.version_id, version_section.section_id
+FROM version_section JOIN version ON version.id = version_section.version_id WHERE version.visible = 1;
+
 -- Smart search facts ------------------------------------------------------------------------------
 
 versionFacts:
 SELECT version.item_id, item.show_id, version.width, version.height, version.dynamic_range, version.duration_ms
 FROM version JOIN item ON item.id = version.item_id WHERE version.visible = 1;
-
-metadataFacts:
-SELECT item_id, genres, runtime_minutes, release_date FROM metadata;
 
 creditNames:
 SELECT item_id, name FROM credit;

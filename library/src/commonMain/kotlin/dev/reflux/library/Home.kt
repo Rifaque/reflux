@@ -103,7 +103,7 @@ fun Library.home(rowLimit: Int = 20, session: Long = 0, layout: HomeLayout = Hom
     val reading = smartReading()
     val movies = reading.movies
     val shows = reading.shows
-    val unwatchedMovies = movies.filter { it.watchState?.completed != true }
+    val unwatchedMovies = movies.filter { !it.watched }
     add("unwatched", "Ready to Watch", unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "movies I haven't watched", minimum = 4)
     add("quality", "Stunning in 4K HDR", reading.search("4k hdr").results, "4k hdr", minimum = 4)
     franchises().forEach { franchise ->
@@ -144,7 +144,7 @@ internal object Featured {
         val ready = { entry: LibraryEntry -> entry.availability == dev.reflux.core.model.Availability.AVAILABLE }
         (continuing.firstOrNull { it.featurable() && ready(it) } ?: continuing.firstOrNull { it.featurable() })?.let { return it }
         val withArt = candidates.filter { it.featurable() && (it.item is Movie || it.item is Show) }.let { all -> all.filter(ready).ifEmpty { all } }
-        val pool = withArt.filter { it.watchState?.completed != true }.ifEmpty { withArt }
+        val pool = withArt.filter { !it.watched }.ifEmpty { withArt }
         if (pool.isEmpty()) return null
         val best = pool.sortedWith(compareByDescending<LibraryEntry> { it.metadata?.rating ?: 0.0 }.thenBy { it.item.id.value }).take(POOL)
         return best[((stableHash("$viewer:$day") % best.size) + best.size) % best.size]
@@ -165,7 +165,7 @@ internal object Featured {
         val others = candidates.filter { it.featurable() && (it.item is Movie || it.item is Show) && it.item.id != featured.item.id }
             .distinctBy { it.item.id }
             .sortedWith(
-                compareByDescending<LibraryEntry> { ready(it) }.thenBy { it.watchState?.completed == true }
+                compareByDescending<LibraryEntry> { ready(it) }.thenBy { it.watched }
                     .thenByDescending { it.metadata?.rating ?: 0.0 }.thenBy { it.item.id.value },
             )
             .take(POOL * 2)

@@ -43,13 +43,13 @@ private object ShelvesServer {
     fun film(title: String, section: String, height: Int = 1080) = CatalogEntry(
         ParsedMedia(ParsedKind.MOVIE, title, 2000),
         listOf(CatalogVersion("$section/${title.lowercase()}", 1, 1, StreamInfo(Container.MATROSKA, VideoStream(VideoCodec.H264, height = height)))),
-        section = section,
+        sections = listOfNotNull(section),
     )
 
     fun episode(show: String, number: Int) = CatalogEntry(
         ParsedMedia(ParsedKind.EPISODE, show, 2008, season = 1, episode = number),
         listOf(CatalogVersion("tv/${show.lowercase()}/$number", 1, 1, StreamInfo(Container.MATROSKA))),
-        section = "tv",
+        sections = listOf("tv"),
     )
 
     var entries = listOf(film("Heat", "films"), film("Paddington", "kids"), episode("Bluey", 1), episode("Bluey", 2))
@@ -66,7 +66,7 @@ private class Shelves(config: String) : CatalogSource, SectionedSource, AutoClos
 
     override fun catalog(): Flow<CatalogEntry> = flow {
         check()
-        ShelvesServer.entries.filter { entry -> ShelvesServer.sections.any { it.id == entry.section } }.forEach { emit(it) }
+        ShelvesServer.entries.filter { entry -> ShelvesServer.sections.any { it.id in entry.sections } }.forEach { emit(it) }
     }
 
     private fun check() {
@@ -98,7 +98,7 @@ private class Attic(name: String, private val entries: List<CatalogEntry>) : Cat
     override val descriptor = SourceDescriptor(StableIds.sourceId("share", name), "share", name, SourceLocality.LOCAL_NETWORK, setOf(SourceCapability.PROVIDES_CATALOG))
     override suspend fun availability() = Availability.AVAILABLE
     override suspend fun playbackTarget(path: String) = PlaybackTarget("share://$path")
-    override fun catalog(): Flow<CatalogEntry> = flow { entries.forEach { emit(it.copy(section = null)) } }
+    override fun catalog(): Flow<CatalogEntry> = flow { entries.forEach { emit(it.copy(sections = emptyList())) } }
 }
 
 /** Reverses the text: enough to show that what is stored is not what the adapter reads. */

@@ -120,6 +120,7 @@ internal fun versionRow(
     @Suppress("UNUSED_PARAMETER") lastSeen: Long, videoProfile: String?, videoLevel: Long?,
     @Suppress("UNUSED_PARAMETER") section: String?, @Suppress("UNUSED_PARAMETER") librarySourceId: String,
     @Suppress("UNUSED_PARAMETER") librarySection: String?, @Suppress("UNUSED_PARAMETER") included: Long, @Suppress("UNUSED_PARAMETER") visible: Long,
+    @Suppress("UNUSED_PARAMETER") sourceAddedAt: Long?,
     availability: String, locality: String,
 ): VersionInfo {
     val video = if (videoCodec == null && height == null && dynamicRange == null) {

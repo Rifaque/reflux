@@ -46,10 +46,12 @@ internal data class PlannedVersion(
     val parsed: ParsedMedia,
     /** For catalog sources: the encoded source description, kept for offline re-identification. */
     val sourceIdentity: String? = null,
-    /** The library of its source the version is in, for sources made of libraries. */
-    val section: String? = null,
+    /** The libraries of its source the version is in, for sources made of libraries. */
+    val sections: List<String> = emptyList(),
     /** For catalog sources: the encoded description of its work (and, once per scan, its show and season). */
     val sourceDescription: String? = null,
+    /** When the source says it was added: a server's date, or a file's own time. */
+    val addedAtEpochMs: Long? = null,
 )
 
 /** Everything one scan of one source contributes to the library. Pure data; applying it is separate. */
@@ -78,8 +80,9 @@ private data class Candidate(
     val origin: StreamInfoOrigin,
     val subtitles: List<ExternalSubtitle>,
     val sourceIdentity: String? = null,
-    val section: String? = null,
+    val sections: List<String> = emptyList(),
     val sourceDescription: String? = null,
+    val addedAtEpochMs: Long? = null,
 )
 
 /**
@@ -123,7 +126,7 @@ internal class ScanPlanner(
             val subtitles = subtitlesByVideo[file.path].orEmpty().map {
                 ExternalSubtitle(MediaLocation(sourceId, it.subtitlePath), it.format, it.language, it.forced, it.hearingImpaired)
             }
-            Candidate(file, effective, StreamInfoOrigin.FILENAME_HINTS, subtitles)
+            Candidate(file, effective, StreamInfoOrigin.FILENAME_HINTS, subtitles, addedAtEpochMs = file.modifiedAtEpochMs)
         }
         val assembled = assemble(sourceId, candidates, externalYearHints)
         val artwork = resolveArtwork(sourceId, sidecars.artwork, assembled.identificationByPath, assembled.items.map { it.id }.toSet())
@@ -168,8 +171,9 @@ internal class ScanPlanner(
                         ExternalSubtitle(MediaLocation(sourceId, it.path), it.format, it.language, it.forced, it.hearingImpaired)
                     },
                     sourceIdentity = encodeCatalogEntry(entry, version),
-                    section = entry.section,
+                    sections = entry.sections,
                     sourceDescription = encodeCatalogDescription(entry, describedShows),
+                    addedAtEpochMs = entry.addedAtEpochMs,
                 )
             }
         }
@@ -233,8 +237,9 @@ internal class ScanPlanner(
                 ),
                 parsed = parsed,
                 sourceIdentity = candidate.sourceIdentity,
-                section = candidate.section,
+                sections = candidate.sections,
                 sourceDescription = candidate.sourceDescription,
+                addedAtEpochMs = candidate.addedAtEpochMs,
             )
         }
         val externalHints = identified.groupBy({ (_, identification) ->
@@ -392,6 +397,20 @@ internal class ScanPlanner(
         const val SOURCE_ARTWORK_PREFIX = "source:"
         private const val MAX_ALIAS_DEPTH = 8
 
+        /**
+         * [entries] with each work once: a source read library by library lists a work again in every library it is in, and
+         * the first listing then names them all.
+         */
+        fun listedOnce(entries: List<CatalogEntry>): List<CatalogEntry> {
+            val listings = LinkedHashMap<List<String>, CatalogEntry>()
+            for (entry in entries) {
+                val files = entry.versions.map { it.path }
+                val before = listings[files]
+                listings[files] = before?.copy(sections = (before.sections + entry.sections).distinct()) ?: entry
+            }
+            return listings.values.toList()
+        }
+
         /** Encodes what a catalog source said about one version (identity, edition, subtitles, artwork). */
         fun encodeCatalogEntry(entry: CatalogEntry, version: CatalogVersion): String {
             val identity = entry.identity
@@ -406,7 +425,8 @@ internal class ScanPlanner(
                 identity.airDate?.let { put("airDate", it.toString()) }
                 identity.episodeTitle?.let { put("episodeTitle", it) }
                 (version.edition ?: identity.edition)?.let { put("edition", it) }
-                entry.section?.let { put("section", it) }
+                if (entry.sections.isNotEmpty()) put("section", entry.sections.joinToString(LIST))
+                entry.addedAtEpochMs?.let { put("added", it.toString()) }
                 identity.externalIds.forEach { (key, value) -> put("id.$key", value) }
                 entry.artwork.forEach { (kind, path) -> put("art.${kind.name}", path) }
                 entry.showArtwork.forEach { (kind, path) -> put("showArt.${kind.name}", path) }
@@ -469,7 +489,8 @@ internal class ScanPlanner(
                 versions = listOf(CatalogVersion(path, size, modified, version.stream, pairs["edition"], subtitles)),
                 artwork = artwork("art."),
                 showArtwork = artwork("showArt."),
-                section = pairs["section"],
+                sections = pairs["section"]?.split(LIST).orEmpty(),
+                addedAtEpochMs = pairs["added"]?.toLongOrNull(),
                 description = decodeDescription("desc.", pairs),
                 showDescription = decodeDescription("showDesc.", pairs),
                 season = CatalogSeason(

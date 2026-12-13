@@ -327,6 +327,7 @@ private fun describe(card: MediaCard): String = listOfNotNull(
     card.title,
     card.caption,
     Formatting.remaining(card.entry.watchState),
+    card.entry.episodes?.takeIf { card.entry.started }?.let { "${it.watched} of ${it.total} episodes watched" },
     "watched".takeIf { card.watched },
     "not connected".takeIf { card.offline },
     "on this device".takeIf { card.downloaded },

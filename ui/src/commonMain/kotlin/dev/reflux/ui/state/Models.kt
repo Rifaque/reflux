@@ -58,8 +58,11 @@ data class MediaCard(
     val downloadedPartly: Boolean = false,
 ) {
     val id: MediaId get() = entry.item.id
-    val watched: Boolean get() = entry.watchState?.completed == true
-    val progress: Float? get() = Formatting.progress(entry.watchState)
+    val watched: Boolean get() = entry.watched
+
+    /** How far through it the viewer is: a film by its place, a show by the episodes it has that were watched. */
+    val progress: Float? get() = entry.episodes?.let { if (entry.started) (it.watched.toFloat() / it.total).coerceAtLeast(0.03f) else null }
+        ?: Formatting.progress(entry.watchState)
     val offline: Boolean get() = entry.availability == Availability.UNAVAILABLE
 }
 

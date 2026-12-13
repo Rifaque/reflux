@@ -126,7 +126,7 @@ class Library(
      */
     @Volatile
     internal var sourceOrderCache: Map<String, Int>? = null
-    private val smartSearch = SmartSearch(database) { activeProfile() }
+    private val smartSearch = SmartSearch(database)
     private val parser get() = MediaPathParser(maxYear = latestReleaseYear())
 
     /** The active profile, kept in memory: every read of viewer state asks for it. Null until first asked for. */
@@ -151,7 +151,7 @@ class Library(
 
     /** Held so that the database keeps telling: every write to these tables comes through the same queries. */
     private val searchWatch: List<app.cash.sqldelight.Query<*>> =
-        listOf(queries.anyPlayables(), queries.metadataOf(""), queries.sourceMetadataOfSource(""), queries.sourceOrder(), queries.versionFacts(), queries.metadataFacts(), queries.creditNames())
+        listOf(queries.anyPlayables(), queries.metadataOf(""), queries.sourceMetadataOfSource(""), queries.sourceOrder(), queries.versionFacts(), queries.creditNames())
     private val searchChanged = app.cash.sqldelight.Query.Listener {
         searchGeneration++
         searchDocuments = null
@@ -354,9 +354,10 @@ class Library(
      * records are compared with the watch state of the one profile it is reconciled with (its account's owner, or for
      * a shared server the profile that added it), whichever profile is active now; with none, they are not read.
      */
-    private fun scanCatalog(id: SourceId, entries: List<CatalogEntry>, syncing: WatchStateSyncSource?, asked: Long): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
+    private fun scanCatalog(id: SourceId, listed: List<CatalogEntry>, syncing: WatchStateSyncSource?, asked: Long): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
         val none = null to emptyList<PendingSourceUpdate>()
-        if (entries.isEmpty() && hasKnownVersions(id)) return keepEmpty(id) to none
+        if (listed.isEmpty() && hasKnownVersions(id)) return keepEmpty(id) to none
+        val entries = ScanPlanner.listedOnce(listed)
         return database.transactionWithResult {
             val record = queries.sourceById(id.value).executeAsOneOrNull() ?: return@transactionWithResult ScanReport(id, ScanReport.Status.REMOVED) to none
             val plan = planner().planCatalog(id, entries, overrides(id), yearHints(id))
@@ -610,13 +611,10 @@ class Library(
         entries(queries.presentShows(scope.sourceValue, scope.sectionValue).executeAsList().map { it.toModel() }, scope)
 
     fun recentlyAdded(limit: Int = 20): List<LibraryEntry> =
-        entries(queries.recentlyAdded(limit.toLong()).executeAsList().map { row ->
-            Item(
-                row.id, row.kind, row.title, row.title_key, row.sort_key, row.year, row.show_id, row.season_id,
-                row.season_number, row.episode_number, row.episode_number_end, row.absolute_number, row.air_date,
-                row.external_hints, row.identity_key, row.added_at,
-            ).toModel()
-        })
+        queries.datesAdded(null, null, limit.toLong()).executeAsList().map { it.owner }.let { order ->
+            val items = itemsByIds(order).associateBy { it.id.value }
+            entries(order.mapNotNull(items::get))
+        }
 
     /** A work with its display title (provider metadata wins over the parsed title). */
     fun item(id: MediaId): MediaItem? = rawItem(id)?.let { it.withMetadata(metadata(id)) }
@@ -789,8 +787,12 @@ class Library(
     internal fun catalogFacts(): CatalogFacts {
         val generation = searchGeneration
         catalogFacts?.takeIf { it.first == generation }?.let { return it.second }
-        return smartSearch.catalogFacts().also { if (searchGeneration == generation) catalogFacts = generation to it }
+        return smartSearch.catalogFacts(presentGenres()).also { if (searchGeneration == generation) catalogFacts = generation to it }
     }
+
+    /** The genres of the films and shows there are, as their pages show them. */
+    private fun presentGenres(): Set<String> =
+        metadataOf((queries.presentMovies(null, null).executeAsList() + queries.presentShows(null, null).executeAsList()).map { it.id }).values.flatMapTo(HashSet()) { it.genres }
 
     /** Versions whose identification is weak, for diagnostics and the Identify flow. */
     fun lowConfidence(): List<VersionInfo> =
@@ -885,11 +887,13 @@ class Library(
     internal fun entries(items: List<MediaItem>, scope: LibraryScope = LibraryScope.Unified): List<LibraryEntry> {
         if (items.isEmpty()) return emptyList()
         val ids = items.map { it.id.value }
-        val availability = itemAvailability(items, scope)
+        val episodes = presentEpisodes(items, scope)
+        val availability = itemAvailability(items, episodes, scope)
         val profile = activeProfile().value
         val favorites = queries.allFavorites(profile).executeAsList().map { it.item_id }.toSet()
         val states = ids.chunked(QUERY_CHUNK).flatMap { queries.watchStatesOfItems(profile, it).executeAsList() }
             .associate { it.item_id to it.toModel() }
+        val played = if (episodes.isEmpty()) emptyMap() else queries.allWatchStates(profile).executeAsList().associateBy { it.item_id }
         val metadata = metadataOf(ids)
         // Each kind of picture by the artwork precedence (core ArtworkPrecedence): the sources' own, the oldest
         // source first, then the provider's. Never the order they were scanned in.
@@ -908,8 +912,19 @@ class Library(
                 availability = availability(item),
                 favorite = item.id.value in favorites,
                 metadata = itemMetadata,
+                episodes = if (item is Show || item is Season) episodes[item.id.value].orEmpty().let { all ->
+                    val states = all.mapNotNull(played::get)
+                    EpisodeProgress(all.size, states.count { it.completed != 0L }, states.count { it.completed == 0L && it.position_ms > 0 }, states.mapNotNull { it.last_played_at }.maxOrNull())
+                } else null,
             )
         }
+    }
+
+    /** The episodes in [scope] of every show and season of [items], by show and by season. */
+    private fun presentEpisodes(items: List<MediaItem>, scope: LibraryScope): Map<String, List<String>> {
+        val shows = items.mapNotNull { item -> (item as? Show)?.id?.value ?: (item as? Season)?.showId?.value }.distinct()
+        val episodes = shows.chunked(QUERY_CHUNK).flatMap { queries.presentEpisodesOfShows(it, scope.sourceValue, scope.sectionValue).executeAsList() }
+        return episodes.flatMap { listOf(it.show_id!! to it.id, it.season_id!! to it.id) }.groupBy({ it.first }, { it.second })
     }
 
     /**
@@ -917,11 +932,8 @@ class Library(
      * [items] alone, and for a show or a season through its episodes in [scope]: what a listing shows, not the whole
      * library, which every listing used to read (B-006).
      */
-    private fun itemAvailability(items: List<MediaItem>, scope: LibraryScope): (MediaItem) -> Availability {
-        val shows = items.mapNotNull { item -> (item as? Show)?.id?.value ?: (item as? Season)?.showId?.value }.distinct()
-        val episodes = shows.chunked(QUERY_CHUNK).flatMap { queries.presentEpisodesOfShows(it, scope.sourceValue, scope.sectionValue).executeAsList() }
-        val episodesByParent = episodes.flatMap { listOf(it.show_id!! to it.id, it.season_id!! to it.id) }.groupBy({ it.first }, { it.second })
-        val wanted = (items.filter { it !is Show && it !is Season }.map { it.id.value } + episodes.map { it.id }).distinct()
+    private fun itemAvailability(items: List<MediaItem>, episodesByParent: Map<String, List<String>>, scope: LibraryScope): (MediaItem) -> Availability {
+        val wanted = (items.filter { it !is Show && it !is Season }.map { it.id.value } + episodesByParent.values.flatten()).distinct()
         val byItem = wanted.chunked(QUERY_CHUNK).flatMap { queries.itemAvailabilityOf(it, scope.sourceValue, scope.sectionValue).executeAsList() }
             .groupBy({ it.item_id }, { enumOrNull<Availability>(it.availability) ?: Availability.UNKNOWN })
         fun combine(values: List<Availability>): Availability = when {

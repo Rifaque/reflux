@@ -33,7 +33,7 @@ class LibraryDowngradeTest {
                 shapeBeforeProfiles { sql.execute(it) }
                 sql.execute("INSERT INTO item(id, kind, title, title_key, sort_key, added_at) VALUES ('m', 'MOVIE', 'Heat', 'heat', 'heat', 1)")
                 sql.execute("INSERT INTO watch_state(item_id, position_ms, duration_ms, completed, play_count) VALUES ('m', 5, 10, 0, 1)")
-                sql.execute("PRAGMA user_version = ${LibraryDatabase.schemaVersion - 1}")
+                sql.execute("PRAGMA user_version = 7")
             }
         }
         assertEquals(5, Library(LibraryDatabase.open(file)) { 1 }.watchState(MediaId("m"))?.positionMs)

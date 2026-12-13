@@ -58,7 +58,21 @@ data class LibraryEntry(
     val favorite: Boolean,
     /** Provider metadata, when the work has been matched. Titles in [item] already reflect it. */
     val metadata: ItemMetadata? = null,
-)
+    /** For a show or a season: how far the active profile is through its episodes. A show has no [watchState] of its own. */
+    val episodes: EpisodeProgress? = null,
+) {
+    /** Seen to the end: a film or an episode by its own state, a show or a season when every episode it has is. */
+    val watched: Boolean get() = episodes?.let { it.total > 0 && it.watched == it.total } ?: (watchState?.completed == true)
+
+    /** Begun and not finished. A watched show that has got a new episode is so again. */
+    val started: Boolean get() = episodes?.let { !watched && (it.watched > 0 || it.begun > 0) } ?: (watchState?.inProgress == true)
+
+    /** When the active profile last played it, or of a show any of its episodes. */
+    val lastPlayedAtEpochMs: Long? get() = episodes?.lastPlayedAtEpochMs ?: watchState?.lastPlayedAtEpochMs
+}
+
+/** The episodes there are of a show or a season, how many of them were [watched], and how many are [begun] and not finished. */
+data class EpisodeProgress(val total: Int, val watched: Int, val begun: Int, val lastPlayedAtEpochMs: Long? = null)
 
 /**
  * Something the user can continue: a work in progress, or the next episode of a show they are watching.

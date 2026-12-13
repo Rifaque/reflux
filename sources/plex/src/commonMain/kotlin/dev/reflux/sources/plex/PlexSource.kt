@@ -117,7 +117,7 @@ class PlexSource(
                     throw unavailable(e)
                 } ?: break
                 val keys = page.array("Metadata").mapNotNull { it.string("ratingKey") }
-                for (item in details(keys)) entry(item, shows, seasons)?.let { emit(it.copy(section = section.id)) }
+                for (item in details(keys)) entry(item, shows, seasons)?.let { emit(it.copy(sections = listOf(section.id))) }
                 start += page.array("Metadata").size
                 val total = page.int("totalSize") ?: page.int("size") ?: start
                 if (keys.isEmpty() || start >= total) break
@@ -244,6 +244,8 @@ class PlexSource(
             description = description(item, if (episode) identity.episodeTitle else identity.title, episode),
             showDescription = show?.description,
             season = if (episode) seasonOf(item, seasons) else null,
+            // Not "updatedAt", which the server moves whenever it refreshes what it knows of an item.
+            addedAtEpochMs = item.long("addedAt")?.times(1000),
         )
     }
 

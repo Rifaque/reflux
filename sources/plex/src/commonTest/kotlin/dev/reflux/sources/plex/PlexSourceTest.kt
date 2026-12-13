@@ -51,7 +51,7 @@ class PlexSourceTest {
     fun theCatalogIsEveryFilmAndEpisodeWithTheLibraryItIsIn() = runTest {
         val entries = source.catalog().toList()
         assertEquals(listOf("Heat", "Arrival", "Severance", "Severance"), entries.map { it.identity.title })
-        assertEquals(listOf("1", "1", "2", "2"), entries.map { it.section })
+        assertEquals(listOf("1", "1", "2", "2"), entries.map { it.sections.single() })
         assertFalse(entries.any { it.identity.title == "Two Parts" }, "a film in two files is not one version yet")
         // Pages are followed to the end, and each page's items are read whole.
         assertTrue(plex.calls.any { "X-Plex-Container-Start=2" in it }, "the second page of films was asked for: ${plex.calls}")

@@ -66,6 +66,32 @@ class Beta3MigrationTest {
         for (work in works) assertTrue(library.offlineRequest(work, OfflineReason.CHOSEN, { null }).pending.not(), "that $alex is fetching it is not told")
     }
 
+    /** LIB-01 and LIB-11: each version keeps the one library that was known, and gets the server's date from what was stored. */
+    @Test
+    fun whatWasStoredSaysTheLibraryAndTheDate() {
+        val after = rowsOf(file)
+        val versions = after.getValue("version")
+        val sections = after.getValue("version_section").map { it["version_id"] to it["section_id"] }.toSet()
+        assertEquals(before.getValue("version").filter { it["library_section"] != null }.map { it["id"] to it["library_section"] }.toSet(), sections)
+        assertTrue(sections.isNotEmpty())
+        val jellyfin = before.getValue("source").filter { it["type"] == "jellyfin" }.map { it["id"] }
+        val copies = before.getValue("source").filter { it["type"] == "downloads" }.map { it["id"] }
+        val served = versions.filter { it["source_id"] in jellyfin && (it["modified_at"] as Number).toLong() > 0 }
+        assertTrue(served.isNotEmpty())
+        assertTrue(served.all { it["source_added_at"] == it["modified_at"] })
+        assertTrue(versions.filter { it["source_id"] in copies }.all { it["source_added_at"] == null })
+    }
+
+    /** AC-LIB-11-4: the newest by the server's own date comes first, with no server to ask. */
+    @Test
+    fun recentlyAddedIsInTheServersOrderWithoutAskingIt() {
+        val dates = library.queries.datesAdded(null, null, -1).executeAsList()
+        val dated = dates.mapNotNull { it.dated_at }
+        assertTrue(dated.size > 2 && dated.distinct().size > 1, "the fixture has dates: $dates")
+        assertEquals(dated.sortedDescending(), dated)
+        assertEquals(dates.map { it.owner }, library.recentlyAdded(100).map { it.item.id.value })
+    }
+
     private class Seen(val collections: Set<String>, val favorites: List<String>, val searches: String?, val servers: List<String>)
 
     private fun seen() = Seen(

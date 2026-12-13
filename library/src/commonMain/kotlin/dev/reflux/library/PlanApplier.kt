@@ -19,6 +19,12 @@ import dev.reflux.library.db.LibraryQueries
 /** A copy is a version of its work by construction, not by inference. */
 private const val COPY_CONFIDENCE = 1.0
 
+/** 1990: no file or server entry is older (8.sqm uses the same). */
+private const val EARLIEST_DATE = 631_152_000_000L
+
+/** How far ahead of this device another clock may be and still be believed. */
+private const val CLOCK_SKEW_MS = 86_400_000L
+
 /** Writes scan plans and probe results into the library database. Callers own the transaction. */
 internal class PlanApplier(private val queries: LibraryQueries, private val now: () -> Long) {
 
@@ -66,29 +72,34 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
         var updated = 0
         var unchanged = 0
         val movedItems = mutableListOf<Pair<String, String>>()
-        for ((version, parsed, sourceIdentity, section) in plan.versions) {
+        queries.deleteSectionsOfSourcesVersions(sourceId)
+        for (planned in plan.versions) {
+            val (version, parsed, sourceIdentity, sections) = planned
+            val section = sections.firstOrNull()
             val previous = existing[version.location.path]
+            val dated = addedDate(planned, previous?.source_added_at, time)
             val signals = parsed.confidence.signals.joinToString(",") { it.name }
             val fileChanged = previous == null ||
                 previous.size_bytes != version.sizeBytes || previous.modified_at != version.modifiedAtEpochMs
             when {
                 previous == null -> {
-                    insertVersion(version, parsed.confidence.score, signals, sourceIdentity, section, time)
+                    insertVersion(version, parsed.confidence.score, signals, sourceIdentity, section, time, dated)
                     added++
                 }
                 !fileChanged && previous.stream_origin != version.streamOrigin.name -> {
                     // Keep probed stream data for unchanged files; only identity may change.
                     queries.updateVersionIdentity(
                         version.itemId.value, version.edition, version.part?.toLong(), parsed.confidence.score, signals,
-                        time, section, version.id.value,
+                        time, section, dated, version.id.value,
                     )
                     if (previous.item_id != version.itemId.value) updated++ else unchanged++
                 }
                 else -> {
-                    updateVersion(version, parsed.confidence.score, signals, sourceIdentity, section, time)
+                    updateVersion(version, parsed.confidence.score, signals, sourceIdentity, section, time, dated)
                     if (fileChanged || previous.item_id != version.itemId.value) updated++ else unchanged++
                 }
             }
+            for (each in sections) queries.insertVersionSection(version.id.value, each)
             if (previous != null && previous.item_id != version.itemId.value) {
                 movedItems += previous.item_id to version.itemId.value
             }
@@ -116,7 +127,7 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
         for (sub in keptSubtitles) {
             queries.insertExternalSubtitle(sub.version_id, sub.source_id, sub.path, sub.format, sub.language, sub.forced, sub.hearing_impaired)
         }
-        for ((version, _, _) in plan.versions) {
+        for ((version) in plan.versions) {
             for (sub in version.externalSubtitles) {
                 queries.insertExternalSubtitle(
                     version.id.value, sourceId, sub.location.path, sub.format.name, sub.language,
@@ -185,8 +196,8 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
         val time = now()
         val existing = queries.versionsOfSource(sourceId.value).executeAsList().associateBy { it.path }
         for (version in versions) {
-            if (existing[version.location.path] == null) insertVersion(version, COPY_CONFIDENCE, "", null, null, time)
-            else updateVersion(version, COPY_CONFIDENCE, "", null, null, time)
+            if (existing[version.location.path] == null) insertVersion(version, COPY_CONFIDENCE, "", null, null, time, null)
+            else updateVersion(version, COPY_CONFIDENCE, "", null, null, time, null)
         }
         val kept = versions.map { it.location.path }.toSet()
         for (row in existing.values.filter { it.path !in kept }) {
@@ -220,8 +231,21 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
      */
     fun recomputeLibraries() {
         queries.recomputeVersionLibraries()
+        queries.forgetSectionsOfCopies()
+        queries.copySectionsOfOrigins()
+        queries.deleteOrphanVersionSections()
         queries.recomputeVisibility()
         queries.recomputeInclusion()
+    }
+
+    /**
+     * When a version was added, as far as its source can say (LIB-11, D-23): a server's own date as it gives it now; of a folder's
+     * file the earliest time seen, so that editing it does not make it new. A date that cannot be so (none, zero, from before
+     * there was anything to add, or from a clock that runs ahead) is none, and Reflux's own first sight of it stands in.
+     */
+    private fun addedDate(planned: PlannedVersion, before: Long?, now: Long): Long? {
+        val given = planned.addedAtEpochMs?.takeIf { it >= EARLIEST_DATE && it <= now + CLOCK_SKEW_MS }?.coerceAtMost(now)
+        return if (planned.sourceIdentity != null) given ?: before else listOfNotNull(given, before).minOrNull()
     }
 
     /** Carries a work's state to the work it became, in every profile that has one, each kept apart. */
@@ -235,7 +259,7 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
         }
     }
 
-    private fun insertVersion(version: MediaVersion, confidence: Double, signals: String, sourceIdentity: String?, section: String?, time: Long) {
+    private fun insertVersion(version: MediaVersion, confidence: Double, signals: String, sourceIdentity: String?, section: String?, time: Long, addedAt: Long?) {
         val video = version.stream.video
         queries.insertVersionIfAbsent(
             id = version.id.value,
@@ -267,11 +291,12 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
             section = section,
             library_source_id = version.location.sourceId.value,
             library_section = section,
+            source_added_at = addedAt,
         )
         replaceTracks(version)
     }
 
-    private fun updateVersion(version: MediaVersion, confidence: Double, signals: String, sourceIdentity: String?, section: String?, time: Long) {
+    private fun updateVersion(version: MediaVersion, confidence: Double, signals: String, sourceIdentity: String?, section: String?, time: Long, addedAt: Long?) {
         val video = version.stream.video
         queries.updateVersion(
             itemId = version.itemId.value,
@@ -297,6 +322,7 @@ internal class PlanApplier(private val queries: LibraryQueries, private val now:
             videoProfile = video?.profile?.name,
             videoLevel = video?.level?.toLong(),
             section = section,
+            sourceAddedAt = addedAt,
             id = version.id.value,
         )
         replaceTracks(version)

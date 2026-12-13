@@ -125,10 +125,9 @@ class JellyfinSource(
             emptyMap()
         }
         // Every library of the account in turn, so each entry says which library it is in (whether it takes part
-        // in the unified library is the library's to decide). An item in two libraries is listed once, in the
-        // first. A server with no film or series library is read whole.
+        // in the unified library is the library's to decide). The server gives an item that is in two libraries the
+        // same ID in both, and it is listed with each. A server with no film or series library is read whole.
         val parents: List<String?> = sections().map { it.id }.ifEmpty { listOf(null) }
-        val seen = HashSet<String>()
         for (parent in parents) {
             var start = 0
             while (true) {
@@ -152,8 +151,7 @@ class JellyfinSource(
                 } ?: break
                 val items = page.array("Items")
                 for (item in items) {
-                    if (item.string("Id")?.let(seen::add) == false) continue
-                    entry(item, series, seasons)?.let { emit(it.copy(section = parent)) }
+                    entry(item, series, seasons)?.let { emit(it.copy(sections = listOfNotNull(parent))) }
                 }
                 start += items.size
                 val total = page.int("TotalRecordCount") ?: start
@@ -617,6 +615,7 @@ class JellyfinSource(
             description = description(item, if (episode) identity.episodeTitle else identity.title, if (episode) DescribedKind.EPISODE else DescribedKind.MOVIE),
             showDescription = show?.description,
             season = item.string("SeasonId")?.let(seasons::get),
+            addedAtEpochMs = instantOf(item.string("DateCreated")),
         )
     }
 

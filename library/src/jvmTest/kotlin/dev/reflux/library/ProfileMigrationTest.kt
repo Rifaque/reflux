@@ -109,7 +109,7 @@ class ProfileMigrationTest {
 
         /** Media truth, sources, copies, and device settings: the installation's, shared by every profile. */
         val INSTALLATION = setOf(
-            "source", "source_section", "excluded_section", "item", "version", "track", "external_subtitle", "artwork",
+            "source", "source_section", "excluded_section", "item", "version", "version_section", "track", "external_subtitle", "artwork",
             "identity_override", "metadata", "source_metadata", "catalog_description", "provider_collection", "credit",
             "metadata_attempt", "metadata_pin", "identity_alias", "download", "download_subtitle", "setting",
             "profile", "server_endpoint",
