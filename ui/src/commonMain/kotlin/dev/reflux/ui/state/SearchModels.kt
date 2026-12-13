@@ -58,10 +58,11 @@ data class SearchSection(val heading: String?, val cards: List<MediaCard>)
 /**
  * The idle page's shortcuts, worked out from the library itself (B-057): each candidate is a smart search the parser
  * understands, offered only when it finds something here, with its count; the library's own genres by size. Counted
- * within [scope]. One pass over the library per candidate, run off the interface thread, once per change of library.
+ * within [scope]. One reading of the library answers every candidate (SEARCH-01), off the interface thread.
  */
 internal fun Library.searchDiscovery(scope: SearchScope): SearchDiscovery {
-    fun count(query: String): Int = smartSearch(query, limit = 10_000).results.count(scope::admits)
+    val reading = smartReading()
+    fun count(query: String): Int = reading.search(query, limit = 10_000).results.count(scope::admits)
     val candidates = buildList {
         add(QuickFind("Continue watching", "unfinished", null, QuickFindKind.CONTINUE, 0))
         add(QuickFind("Not seen yet", "unwatched", "New", QuickFindKind.UNWATCHED, 0))
@@ -71,8 +72,8 @@ internal fun Library.searchDiscovery(scope: SearchScope): SearchDiscovery {
         add(QuickFind("Under 2 hours", "under 2 hours", "2h", QuickFindKind.LENGTH, 0))
     }
     val entries = buildList {
-        if (scope != SearchScope.SHOWS) addAll(movies())
-        if (scope != SearchScope.MOVIES) addAll(shows())
+        if (scope != SearchScope.SHOWS) addAll(reading.movies)
+        if (scope != SearchScope.MOVIES) addAll(reading.shows)
     }
     // The library's two biggest decades, by release year.
     val decades = entries.mapNotNull { year(it) }.groupingBy { it / 10 * 10 }.eachCount()

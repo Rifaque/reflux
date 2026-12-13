@@ -20,7 +20,8 @@ import kotlin.test.assertFalse
 class SmartSearchTest {
     private val root: Path = Files.createTempDirectory("reflux-smart")
     private var clock = 1_790_000_000_000L
-    private val library = Library(testDatabase()) { clock }
+    private val reads = ReadCounter.onNewDatabase()
+    private val library = Library(dev.reflux.library.db.RefluxDatabase(reads)) { clock }
     private val source = LocalFolderSource(root)
     private val provider = FakeMetadataProvider()
 
@@ -101,5 +102,43 @@ class SmartSearchTest {
         val plain = library.smartSearch("groundhog")
         assertFalse(plain.query.structured)
         assertEquals(listOf("Groundhog Day"), plain.results.map { it.item.title })
+    }
+
+    /** What smart search keeps of the library (SEARCH-01) is kept only until the library, or what was watched, changes. */
+    @Test
+    fun whatIsKeptFollowsEveryChange() = runTest {
+        assertEquals(listOf("Arrival", "Interstellar"), titles("4k movies"))
+        assertEquals(emptyList(), titles("western movies"))
+        // A new film in 4K, of a genre the library did not have, with someone it did not know.
+        movie("6", "The Harder They Fall", 2021, 139, listOf("Western"), "Jeymes Samuel", "Idris Elba")
+        file("The.Harder.They.Fall.2021.2160p.mkv")
+        library.scan(source)
+        assertEquals(listOf("Arrival", "The Harder They Fall", "Interstellar").sorted(), titles("4k movies").sorted())
+        library.refreshMetadata(provider, "en-US")
+        assertEquals(listOf("The Harder They Fall"), titles("western movies"))
+        assertEquals(listOf("The Harder They Fall"), titles("idris elba movies"))
+        // Watched, and then gone.
+        val fall = library.movies().first { it.item.title == "The Harder They Fall" }.item.id
+        library.setWatched(fall, true)
+        assertFalse("The Harder They Fall" in titles("unwatched movies"))
+        root.resolve("The.Harder.They.Fall.2021.2160p.mkv").toFile().delete()
+        library.scan(source)
+        assertEquals(listOf("Arrival", "Interstellar"), titles("4k movies"))
+    }
+
+    /** A page that asks many searches reads the library once (PERF-05, SEARCH-01), and each answer is what asking it alone gives. */
+    @Test
+    fun onePageIsOneReading() {
+        val asked = listOf("4k hdr", "drama movies", "comedy movies", "unwatched", "unfinished", "favorites", "under 2 hours", "shows")
+        val alone = asked.associateWith { titles(it) }
+        val reading = library.smartReading()
+        val lists = reads.during(LISTS) { asked.forEach { query -> assertEquals(alone[query], reading.search(query).results.map { it.item.title }, query) } }
+        assertEquals(2, lists, "the films and the shows are read once each for ${asked.size} searches")
+        assertEquals(2, reads.during(LISTS) { library.home() }, "Home reads them once each")
+    }
+
+    private companion object {
+        /** In the two statements that read every film and every show, and in no other. */
+        const val LISTS = "COALESCE(metadata.sort_key, item.sort_key)"
     }
 }

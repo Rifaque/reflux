@@ -119,15 +119,20 @@ class Library(
     @Volatile
     private var searchDocuments: Pair<Long, List<SearchDocument>>? = null
 
+    /** What smart search knows of the library (PERF-05, SEARCH-01), kept as [searchDocuments] are, for the same reason. */
+    @Volatile
+    private var catalogFacts: Pair<Long, CatalogFacts>? = null
+
     @Volatile
     private var searchGeneration = 0L
 
     /** Held so that the database keeps telling: every write to these tables comes through the same queries. */
     private val searchWatch: List<app.cash.sqldelight.Query<*>> =
-        listOf(queries.anyPlayables(), queries.metadataOf(""), queries.sourceMetadataOfSource(""), queries.sourceOrder())
+        listOf(queries.anyPlayables(), queries.metadataOf(""), queries.sourceMetadataOfSource(""), queries.sourceOrder(), queries.versionFacts(), queries.metadataFacts(), queries.creditNames())
     private val searchChanged = app.cash.sqldelight.Query.Listener {
         searchGeneration++
         searchDocuments = null
+        catalogFacts = null
     }
 
     init {
@@ -685,24 +690,21 @@ class Library(
      * runtimes ("4k movies I haven't watched", "Nolan movies", "90s comedies under 2 hours"). Queries with
      * nothing structured fall back to title search. The interpretation is returned for display.
      */
-    fun smartSearch(query: String, limit: Int = 100): SmartSearchResult = smartSearch(query, limit, null, null)
+    fun smartSearch(query: String, limit: Int = 100): SmartSearchResult = smartReading().search(query, limit)
 
-    /**
-     * [smartSearch] over films and shows already read: Home reads every film and show once and asks several smart searches of
-     * them (its quality and genre rows), which otherwise each read them again (the RC 1 performance audit). Null reads them.
-     */
-    internal fun smartSearch(query: String, limit: Int, movies: List<LibraryEntry>?, shows: List<LibraryEntry>?): SmartSearchResult {
-        val parsed = SmartQueryParser.parse(query, smartSearch.vocabulary(), yearOf(now()))
-        if (!parsed.structured) return SmartSearchResult(parsed, search(query, limit))
-        val kinds = parsed.kinds.ifEmpty { setOf(MediaKind.MOVIE, MediaKind.SHOW) }
-        val candidates = buildList {
-            if (MediaKind.MOVIE in kinds) addAll(movies ?: movies())
-            if (MediaKind.SHOW in kinds) addAll(shows ?: shows())
-            if (MediaKind.EPISODE in kinds) {
-                addAll(entries(queries.presentPlayables(null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }.map { it.toModel() }))
-            }
-        }
-        return SmartSearchResult(parsed, smartSearch.evaluate(parsed, candidates, limit))
+    /** For a page that asks several smart searches at once: they share one reading of the library ([SmartReading]). */
+    fun smartReading(): SmartReading = SmartReading(this, smartSearch)
+
+    internal fun thisYear(): Int = yearOf(now())
+
+    internal fun episodeEntries(): List<LibraryEntry> =
+        entries(queries.presentPlayables(null, null).executeAsList().filter { it.kind == MediaKind.EPISODE.name }.map { it.toModel() })
+
+    /** What smart search knows of the library, as kept in [catalogFacts] while nothing it is made of has changed. */
+    internal fun catalogFacts(): CatalogFacts {
+        val generation = searchGeneration
+        catalogFacts?.takeIf { it.first == generation }?.let { return it.second }
+        return smartSearch.catalogFacts().also { if (searchGeneration == generation) catalogFacts = generation to it }
     }
 
     /** Versions whose identification is weak, for diagnostics and the Identify flow. */
