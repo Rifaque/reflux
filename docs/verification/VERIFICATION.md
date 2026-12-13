@@ -1696,7 +1696,7 @@ On the branch `feat/beta-4-foundations`, cut from `beta-4`. Work is in progress.
 | A key's lost release | Windows 11, JVM | `c1f4725` | The tests failed on the code before it and pass on it (B-192) |
 | One Jellyfin server, and two installations of Reflux on it | Windows 11, JVM; a test server | before `d5a6db2` | PASS: 1 and 1 |
 | Start off the drawing thread; activity made again; a fresh installation by controller; controller navigation; copies; storage and sync | `Reflux_Phone` (**emulator**) | before `d5a6db2` | PASS: 1 (failed first, then fixed), 1, 1, 7, 4, 4 |
-| Search typed over the mini-player (B-169); a favourite of a removed source; the library's sign over the pages | `Reflux_Phone`, Android 16 (**emulator**), debug build | `42f0534` | PASS: 1, 2. The first run of the second group was ended early: with a network it looks up details for more than a thousand invented films. It passed with the network off. On Search no sign was shown, so nothing was measured there |
+| Search typed over the mini-player (B-169); a favourite of a removed source; the library's sign over the pages | `Reflux_Phone`, Android 16 (**emulator**), debug build | `75974bd` | PASS: 1, 2. The first run of the second group was ended early: with a network it looks up details for more than a thousand invented films. It passed with the network off. On Search no sign was shown, so nothing was measured there |
 | `TwoDevices`, `WatchNext` instrumented tests | `Reflux_Phone` (**emulator**) | the same | NOT COUNTED: reported OK, but most likely skipped for want of a server |
 
 **Start on a physical phone** (Nothing Phone (2a), Android 17, a build compiled as a release), from the process to Home's content, median and 90th percentile:
@@ -1727,13 +1727,13 @@ What was still missing here and has been done since is in the next section.
 
 ### Device sessions of Beta 4, Run 1 (2026-12-13 and 14)
 
-**All of it physical:** Nothing Phone (2a), Android 17; Xiaomi Pad 7, HyperOS, Android 16; Fire TV Stick 4K Plus, Fire OS on Android 11, over the network. The application is the debug build of `bf90286`; times are from the same code compiled as a release (`-Preflux.measured=true`). The store's Reflux beside it was not touched. "Invented library" is the repository's Beta 3 library: 21 works, two profiles, five sources that do not answer. A device's own library was put aside for it and put back, compared byte for byte.
+**All of it physical:** Nothing Phone (2a), Android 17; Xiaomi Pad 7, HyperOS, Android 16; Fire TV Stick 4K Plus, Fire OS on Android 11, over the network. The application is the debug build of `7a7dea9`; times are from the same code compiled as a release (`-Preflux.measured=true`). The store's Reflux beside it was not touched. "Invented library" is the repository's Beta 3 library: 21 works, two profiles, five sources that do not answer. A device's own library was put aside for it and put back, compared byte for byte.
 
 | Check | Device | Result |
 | --- | --- | --- |
 | Update over Beta 3 (the debug build, version code 90033, to 90034), each with the library it had | Tablet, Fire TV | PASS. Format 8 to 9; the copy is whole. Profiles, works, watch history and settings are the same in the library before, the copy and the library after (18 works and 5) |
 | Search typed over the mini-player (B-169), `PhoneSearchOnDeviceTest` | Phone | PASS: the film covers 0.250 of the screen in the player, 0.000 while typing; five results in sight |
-| `SystemBarsOnDeviceTest` (`be6caf7`): the bars after the mini-player, closing, picture-in-picture and a stopped application; no control under them on five pages | Phone, tablet | PASS: 4 and 4. Pictures: [phone](../roadmap/v1-completion/stage-2/pictures/system-bars-phone.png), [tablet](../roadmap/v1-completion/stage-2/pictures/system-bars-tablet.png) |
+| `SystemBarsOnDeviceTest` (`e93ef09`): the bars after the mini-player, closing, picture-in-picture and a stopped application; no control under them on five pages | Phone, tablet | PASS: 4 and 4. Pictures: [phone](../roadmap/v1-completion/stage-2/pictures/system-bars-phone.png), [tablet](../roadmap/v1-completion/stage-2/pictures/system-bars-tablet.png) |
 | `StartThreadOnDeviceTest`, `LibraryBackupOnDeviceTest` | Phone | PASS: 1 and 4 |
 | A row pulled past its start, three times | Phone | PASS: it gives, returns exactly as it was, and opens nothing |
 
@@ -1774,14 +1774,14 @@ An earlier run on the phone, right after installing, had 9.4 % late frames and i
 
 **Not done:** an update over the *published* Beta 3, or its opening of the copy; starts without a network, just after waking, and warm on the tablet; two profiles walked on a device; a whole walk of the Fire TV by remote; starts on Windows; CI on this branch.
 
-**The whole suite afterwards** (Windows 11, JVM, `fc1e3f2`):
+**The whole suite afterwards** (Windows 11, JVM, `ade3703`):
 
 | Check | Result |
 | --- | --- |
-| The interface tests, all four parts on one commit (`be6caf7`; the next commit changes two lines of a desktop test) | PASS: 845 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
+| The interface tests, all four parts on one commit (`e93ef09`; the next commit changes two lines of a desktop test) | PASS: 845 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
 | `./gradlew check -x :ui:jvmTest --rerun-tasks`, with detekt, the Android build and lint | PASS: 1,378 tests, 1,326 passed, 0 failed, 52 skipped. Those that need libmpv ran in a second run of their three modules |
 | What is skipped | Tests that open windows (not asked for), need Linux, or need a Plex, SMB or second Jellyfin account. They are not counted as passed |
 | `npm test`, `build`, `check-dist`, `check-links` in `website/` | PASS: 74 tests; 27 pages, 29 external links, 0 broken, 3 not asked |
 | `tools/release/test_*.py` | PASS: all three files |
 
-A first run of `check` stopped at a live Jellyfin test that no longer compiled; `fc1e3f2` corrects it. The run of the interface tests on `9b2c7d6` before it had two failures: a phone's title actions took two lines (a fault, fixed in `bf90286`), and a test looked for taller posters than a phone now has (the test, `0ff3c41`).
+A first run of `check` stopped at a live Jellyfin test that no longer compiled; `ade3703` corrects it. The run of the interface tests on `dece67a` before it had two failures: a phone's title actions took two lines (a fault, fixed in `7a7dea9`), and a test looked for taller posters than a phone now has (the test, `3412fe5`).

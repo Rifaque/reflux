@@ -38,19 +38,19 @@ Faults found on the way are in the [tracker](../../../BETA-BUG-TRACKER.md#beta-4
 
 ## D. Test evidence
 
-On Windows 11 with the JVM unless another place is named. The code of every result in this table is commit `fc1e3f2`.
+On Windows 11 with the JVM unless another place is named. The code of every result in this table is commit `ade3703`.
 
 | Check | Result |
 | --- | --- |
-| The interface tests, all four parts on one commit (`be6caf7`; the next commit changes two lines of a desktop test) | PASS: 845 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
+| The interface tests, all four parts on one commit (`e93ef09`; the next commit changes two lines of a desktop test) | PASS: 845 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
 | `./gradlew check -x :ui:jvmTest --rerun-tasks`, with detekt, the Android build and lint | PASS: 1,378 tests, 1,326 passed, 0 failed, 52 skipped. Those that need libmpv ran in a second run of their three modules |
 | What is skipped | Tests that open windows (not asked for), need Linux, or need a Plex, SMB or second Jellyfin account. They are not counted as passed |
 | `npm test`, `build`, `check-dist`, `check-links` in `website/` | PASS: 74 tests; 27 pages, 29 external links, 0 broken, 3 not asked |
 | `tools/release/test_*.py` | PASS: all three files |
 
-Earlier results, each with its commit, are in [VERIFICATION.md](../../../verification/VERIFICATION.md). The emulator's tests ran on earlier commits (`42f0534` and before) and were not repeated.
+Earlier results, each with its commit, are in [VERIFICATION.md](../../../verification/VERIFICATION.md). The emulator's tests ran on earlier commits (`75974bd` and before) and were not repeated.
 
-**Devices.** Sessions on the Nothing Phone (2a), the Xiaomi Pad 7 and the Fire TV Stick 4K Plus took place on 2026-12-13 and 14 with the application's code of `bf90286`, which is the code tested above: [their results](../../../verification/VERIFICATION.md#device-sessions-of-beta-4-run-1-2026-12-13-and-14). No page was walked on a Google TV emulator. Renders at the six review sizes (D-56) show layouts. They do not prove that a device works.
+**Devices.** Sessions on the Nothing Phone (2a), the Xiaomi Pad 7 and the Fire TV Stick 4K Plus took place on 2026-12-13 and 14 with the application's code of `7a7dea9`, which is the code tested above: [their results](../../../verification/VERIFICATION.md#device-sessions-of-beta-4-run-1-2026-12-13-and-14). No page was walked on a Google TV emulator. Renders at the six review sizes (D-56) show layouts. They do not prove that a device works.
 
 ## E. Performance
 
@@ -99,7 +99,7 @@ Taken on 2026-12-13: D-11, D-22, D-23, D-32, D-40, D-51, D-53, D-55, D-56 ([DECI
 | | |
 | --- | --- |
 | Branch | `feat/beta-4-foundations`, from `beta-4`. Local only |
-| Code as tested | `fc1e3f2` |
+| Code as tested | `ade3703` |
 | Merged into `beta-4` or `main` | No |
 | Tags, releases, deployments, store changes | None |
 

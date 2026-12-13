@@ -4599,8 +4599,8 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **Cause (2026-12-13):** while the system's keyboard is up on a phone the mini-player leaves the page, and with it the place kept for its picture. `AppState.videoFrame` took a missing place to mean "not laid out yet" and gave the picture the whole window, over the page.
 - **Fix (2026-12-13):** `AppState.typingOnPhone` says that the keyboard has the bottom of a phone's screen. The picture is then out of sight and plays on, the destinations and the mini-player step aside, and the page gets the room they had. All come back with the keyboard put away.
 - **Tests:** `PhoneSearchTest.threeResultsAreInSightWhileTypingWithTheMiniPlayerOpen` (automated). With the fix taken out it fails: the picture is at 0, 0, 360 × 740, the whole window.
-- **On the emulator (2026-12-13):** `PhoneSearchOnDeviceTest` on `Reflux_Phone` (Android 16, **emulator**, debug build of `42f0534`): while typing, the film covers none of the screen (0.000; 0.251 in the full player before) and five results are in sight above the system's keyboard.
-- **On a physical phone (2026-12-13):** the same test on the Nothing Phone (2a), Android 17, debug build of `bf90286`: 0.250 in the player, 0.000 while typing, five results in sight.
+- **On the emulator (2026-12-13):** `PhoneSearchOnDeviceTest` on `Reflux_Phone` (Android 16, **emulator**, debug build of `75974bd`): while typing, the film covers none of the screen (0.000; 0.251 in the full player before) and five results are in sight above the system's keyboard.
+- **On a physical phone (2026-12-13):** the same test on the Nothing Phone (2a), Android 17, debug build of `7a7dea9`: 0.250 in the player, 0.000 while typing, five results in sight.
 - **Status:** Verified (physical) · **Last updated:** 2026-12-13
 
 <a id="b-170"></a>
@@ -4899,7 +4899,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Confirmed defect, in work that was never published (the Undo notice is new in Beta 4) · **Platforms:** All that use a remote, a controller or a keyboard
 - **Reported or found:** 2026-12-13, by a new test of taking back an unpin with a remote.
 - **Cause:** the button left the page before the notice noted that it had held focus, so nothing gave focus back to the page.
-- **Fix:** `cfdafc8`: the notice remembers that it held focus until it has gone, then hands it to the page.
+- **Fix:** `f74948f`: the notice remembers that it held focus until it has gone, then hands it to the page.
 - **Tests (automated):** `PinsUiTest.anUnpinCanBeUndoneWithARemoteAndAKeyboard`; it failed before the fix.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
@@ -4953,7 +4953,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 - **Kind:** Confirmed defect, part of it older than Beta 4 · **Priority:** not set (the developer's) · **Platforms:** Fire TV Stick 4K Plus (**physical**). Not measured on Google TV
 - **Reported or found:** 2026-12-13, while measuring UX-24 on devices.
-- **What was measured:** five rounds through Movies, Shows and Home by remote keys, invented library, a build compiled as a release, each version twice. Before Phase 1 (`b92d49e`): 77 % late frames, median 25 to 26 ms, 95th percentile 117 ms. At `bf90286`: 78 %, 32 to 34 ms, 117 ms.
+- **What was measured:** five rounds through Movies, Shows and Home by remote keys, invented library, a build compiled as a release, each version twice. Before Phase 1 (`b92d49e`): 77 % late frames, median 25 to 26 ms, 95th percentile 117 ms. At `7a7dea9`: 78 %, 32 to 34 ms, 117 ms.
 - **What it means:** the late frames were there before this programme; the usual frame became about 7 ms slower in Phases 1 and 2. The phone and the tablet have neither.
 - **Cause:** not known. It was not investigated.
 - **Status:** Open · **Last updated:** 2026-12-14
