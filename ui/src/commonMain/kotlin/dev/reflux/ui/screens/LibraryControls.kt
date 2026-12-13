@@ -181,7 +181,7 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
             }
             if (search) {
                 TextInput(
-                    page.query, { page.query = it }, "Find on this page", Modifier.width(if (layout.formFactor == FormFactor.PHONE) 260.dp else 280.dp),
+                    page.query, { page.query = it }, "Find on this page", if (layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) Modifier.fillMaxWidth() else Modifier.width(280.dp),
                     kind = InputKind.SEARCH, last = true,
                 )
             }

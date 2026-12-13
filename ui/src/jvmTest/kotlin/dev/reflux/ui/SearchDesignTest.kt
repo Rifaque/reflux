@@ -157,6 +157,27 @@ class SearchDesignTest {
         assertFalse(app.keyboard != null, "choosing a tile is not typing")
     }
 
+    /** AC-SEARCH-03-3. The field is found by what focus says, and so is the first result. */
+    @Test
+    fun downFromTheFieldIsTheFirstResultByKeyboardAndController() {
+        for (controller in listOf(false, true)) screen(populated()) { app ->
+            if (controller) runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+            toSearch(app)
+            onNode(hasSetTextAction()).performTextInput("heat")
+            awaitText("1 result")
+            await("the field") { app.textInputActive }
+            if (controller) {
+                // Typing with a controller opens Reflux's keyboard: it is put away first.
+                runOnIdle { while (app.keyboard != null) app.onGamepadButton(GamepadButton.FACE_EAST, ControllerFamily.XBOX) }
+                waitForIdle()
+                runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
+            } else runOnIdle { assertTrue(app.onKey(dev.reflux.core.input.Key.ARROW_DOWN), "the window's Down is Reflux's, also in a field") }
+            await("the first result, controller: $controller") {
+                !app.textInputActive && onAllNodes(isFocused() and androidx.compose.ui.test.hasContentDescription("Heat", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+    }
+
     @Test
     fun eachKindOfScreenIsLaidOutForItself() {
         // A phone, a tablet, a desktop window, and a television: rendered for review (VERIFICATION.md).

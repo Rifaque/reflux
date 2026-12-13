@@ -93,6 +93,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - On a computer with a touch screen, pulling a row or a page past its end gives a little and springs back.
 - A page with nothing to show, or that could not be read, says so the same way everywhere, with what to do next.
 - Choosing another season fades its episodes in, instead of switching at once.
+- A phone held upright shows three posters side by side, and the buttons beside Home's suggestions are all there on a small one.
 - On a phone, Quick View comes up from the bottom of the screen, and its buttons keep their whole names.
 - A key pressed right after going back is no longer lost.
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.

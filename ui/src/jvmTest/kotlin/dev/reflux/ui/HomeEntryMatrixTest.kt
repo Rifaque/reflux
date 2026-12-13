@@ -180,14 +180,36 @@ class HomeEntryMatrixTest {
     fun anEmptyPageDoesNotHoldFocusBack() {
         screen(TestWorld(metadata = false)) { app ->
             waitForIdle()
-            runOnIdle { app.go(Destination.Movies) }
-            await("movies") { app.navigator.current == Destination.Movies }
+            // A listing nothing answers to. An empty Movies is not one: it offers to add media.
+            val empty = Destination.Listing("Nothing", "zzqx")
+            runOnIdle { app.navigator.open(empty) }
+            await("the empty page") { app.navigator.current == empty && saysAnywhere("Nothing here yet") }
             waitForIdle()
             runOnIdle { app.clearFocus?.invoke() }
             mainClock.autoAdvance = false
             runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_LEFT, ControllerFamily.XBOX) }
             repeat(6) { mainClock.advanceTimeByFrame() }
             assertTrue(focused()?.let { it.left < 220f } == true, "in the sidebar at once: ${focused()}")
+            mainClock.autoAdvance = true
+        }
+    }
+
+    /** A library page without works starts at its way on, and the navigation is one press from there. */
+    @Test
+    fun anEmptyLibraryPageStartsAtAddMediaAndLeavesToTheSidebar() {
+        screen(TestWorld(metadata = false)) { app ->
+            waitForIdle()
+            runOnIdle { app.go(Destination.Movies) }
+            await("movies") { app.navigator.current == Destination.Movies && saysAnywhere("Add media") }
+            waitForIdle()
+            runOnIdle { app.clearFocus?.invoke() }
+            mainClock.autoAdvance = false
+            runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_LEFT, ControllerFamily.XBOX) }
+            repeat(6) { mainClock.advanceTimeByFrame() }
+            assertTrue(focused()?.let { it.left >= 220f } == true, "on the page's way on: ${focused()}")
+            runOnUiThread { app.onGamepadButton(GamepadButton.DPAD_LEFT, ControllerFamily.XBOX) }
+            repeat(6) { mainClock.advanceTimeByFrame() }
+            assertTrue(focused()?.let { it.left < 220f } == true, "then in the sidebar: ${focused()}")
             mainClock.autoAdvance = true
         }
     }

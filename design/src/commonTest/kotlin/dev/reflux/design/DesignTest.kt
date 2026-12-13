@@ -107,6 +107,14 @@ class LayoutTest {
     }
 
     @Test
+    fun anUprightPhoneHasThreePostersAcrossAndTwoWithAController() {
+        for (width in listOf(360f, 393f, 412f, 430f)) {
+            assertEquals(3, AdaptiveLayout.profile(width, 780f, false, InputModality.TOUCH).columns, "$width dp by touch")
+            assertEquals(2, AdaptiveLayout.profile(width, 780f, false, InputModality.DIRECTIONAL).columns, "$width dp by controller")
+        }
+    }
+
+    @Test
     fun columnsGrowWithWidthAndNeverDropBelowTwo() {
         val widths = listOf(320f, 600f, 900f, 1280f, 1920f, 2560f)
         val columns = widths.map { AdaptiveLayout.profile(it, 900f, false, InputModality.POINTER).columns }

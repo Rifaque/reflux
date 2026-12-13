@@ -84,8 +84,13 @@ class PhonePagesTest {
         var smallest = Float.MAX_VALUE
         for (node in nodes) {
             val at = node.boundsInRoot
-            if (at.width <= 0f || at.height <= 0f) continue
             val inRow = node.scrollsSideways() || node.ancestors().any { it.scrollsSideways() }
+            if (at.width <= 0f || at.height <= 0f) {
+                // A control its row left no room for is not there for anybody: Home's Next and Pause beside ten dots, once.
+                val squeezed = node.config.contains(SemanticsActions.OnClick) && (node.size.width == 0 || node.size.height == 0)
+                if (squeezed && !inRow) found += "a control without room: ${node.named()}"
+                continue
+            }
             // Nothing is drawn beyond the sides of the window, but in a row that is made to be scrolled.
             if (!inRow && (at.left < -1f || at.right > window.right + 1f)) found += "outside the window: ${node.named()}"
             // A control is hit with a finger: its touch area is at least 48 dp each way, as it is where it is in the window.

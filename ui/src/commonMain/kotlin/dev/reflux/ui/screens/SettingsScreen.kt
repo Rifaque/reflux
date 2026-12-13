@@ -316,7 +316,9 @@ private fun AdvancedHeading(open: Boolean, modifier: Modifier, onToggle: () -> U
  */
 @Composable
 internal fun StepRow(title: String, body: String, value: String, order: Int, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Row(
+    // Beside the arrows a phone leaves the description a column of a few words; there it goes beneath them (SP-04).
+    val beneath = dev.reflux.ui.theme.LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR
+    androidx.compose.foundation.layout.Column(
         // The same plate as a switch's row beside it.
         modifier.fillMaxWidth().readable(Shapes.medium).background(States.layer(0.03f), Shapes.medium)
             .onPreviewKeyEvent { event ->
@@ -335,16 +337,20 @@ internal fun StepRow(title: String, body: String, value: String, order: Int, pre
                 )
             }
             .padding(horizontal = 14.dp, vertical = 8.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
-        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-            Text(title, style = LocalTypography.current.bodyStrong)
-            Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+        androidx.compose.foundation.layout.Row(
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                Text(title, style = LocalTypography.current.bodyStrong)
+                if (!beneath) Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+            }
+            dev.reflux.ui.components.IconButton(Icon.CHEVRON_LEFT, "Smaller", { previous?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = previous != null)
+            dev.reflux.ui.components.StepValue(value, order, Modifier.widthIn(min = 52.dp))
+            dev.reflux.ui.components.IconButton(Icon.CHEVRON_RIGHT, "Larger", { next?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = next != null)
         }
-        dev.reflux.ui.components.IconButton(Icon.CHEVRON_LEFT, "Smaller", { previous?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = previous != null)
-        dev.reflux.ui.components.StepValue(value, order, Modifier.widthIn(min = 52.dp))
-        dev.reflux.ui.components.IconButton(Icon.CHEVRON_RIGHT, "Larger", { next?.invoke() }, Modifier.focusProperties { canFocus = false }, size = 36.dp, iconSize = 16.dp, compact = true, enabled = next != null)
+        if (beneath) Text(body, Modifier.padding(bottom = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
     }
 }
 

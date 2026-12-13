@@ -147,7 +147,8 @@ object AdaptiveLayout {
         val formFactor = formFactor(widthDp, heightDp, television)
         val directional = modality == InputModality.DIRECTIONAL
         val basePoster = when (formFactor) {
-            FormFactor.PHONE -> 112f
+            // Three across an upright phone from 354 dp (UX-25); with a controller two, large enough to be lifted.
+            FormFactor.PHONE -> if (directional) 112f else 100f
             FormFactor.TABLET -> 148f
             FormFactor.DESKTOP -> 168f
             // A television's canvas is 960 by 540 whatever its resolution: six titles across.

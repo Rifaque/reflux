@@ -416,14 +416,23 @@ private fun Hero(
  */
 @Composable
 private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    // Ten suggestions are wider than a small phone: the dots stand closer then, and the controls after them keep their room.
+    val controls = if (reduce) 2 else 3
+    // As wide as a compact IconButton is: a finger's target, or what it is drawn as.
+    val layout = LocalLayout.current
+    val control = if (layout.modality == dev.reflux.core.input.InputModality.TOUCH) maxOf(32f, layout.minTargetDp).dp else 32.dp
+    val room = (maxWidth - control * controls) / carousel.count.coerceAtLeast(1)
+    val gap = if (room >= 28.dp) 2.dp else 0.dp
+    val slot = (room - gap * 2).coerceIn(14.dp, 26.dp)
+    Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
         IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
         for (index in 0 until carousel.count) {
             val on = index == carousel.current
             val width by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, Motion.heroMark.tween(), label = "dot")
             Pressable(
                 { carousel.show(index) },
-                Modifier.size(width = 26.dp, height = 32.dp).semantics {
+                Modifier.size(width = slot, height = 32.dp).semantics {
                     contentDescription = "Suggestion ${index + 1} of ${carousel.count}: ${titles.getOrElse(index) { "" }}"
                     selected = on
                 },
@@ -445,6 +454,7 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
                 size = 32.dp, iconSize = 12.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary,
             )
         }
+    }
     }
 }
 
