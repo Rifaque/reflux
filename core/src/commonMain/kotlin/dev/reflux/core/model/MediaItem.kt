@@ -87,8 +87,10 @@ data class CalendarDate(val year: Int, val month: Int, val day: Int) : Comparabl
         "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
 
     companion object {
+        private val WRITTEN = Regex("""^(\d{4})-(\d{2})-(\d{2})$""")
+
         fun parse(value: String): CalendarDate? {
-            val match = Regex("""^(\d{4})-(\d{2})-(\d{2})$""").matchEntire(value) ?: return null
+            val match = WRITTEN.matchEntire(value) ?: return null
             val (y, m, d) = match.destructured
             return runCatching { CalendarDate(y.toInt(), m.toInt(), d.toInt()) }.getOrNull()
         }

@@ -30,8 +30,14 @@ data class SmartQuery(
             minRuntimeMinutes != null || maxRuntimeMinutes != null
 }
 
-/** Names the parser may recognize, taken from the user's own library. */
-data class SearchVocabulary(val genres: Set<String>, val people: Set<String>)
+/** Names the parser may recognize, taken from the user's own library. Kept with the library's facts, so each name is prepared once. */
+data class SearchVocabulary(val genres: Set<String>, val people: Set<String>) {
+    /** Each genre by its comparison key. */
+    internal val genreKeys: Map<String, String> by lazy { genres.associateBy { TitleText.key(it) } }
+
+    /** Each person with the words of their name; only made when a word of a query could be a name. */
+    internal val peopleWords: List<Pair<String, List<String>>> by lazy { people.map { it to TitleText.key(it).split(' ') } }
+}
 
 /**
  * Deterministic natural-ish query parsing: phrases are matched by rules in a fixed order, recognized words
@@ -42,7 +48,7 @@ data class SearchVocabulary(val genres: Set<String>, val people: Set<String>)
  */
 object SmartQueryParser {
     fun parse(query: String, vocabulary: SearchVocabulary, currentYear: Int): SmartQuery {
-        val prepared = query.replace("+", " plus ").replace(Regex("""(\d+)[.,](\d+)""")) { "${it.groupValues[1]} point ${it.groupValues[2]}" }
+        val prepared = query.replace("+", " plus ").replace(DECIMAL) { "${it.groupValues[1]} point ${it.groupValues[2]}" }
         val tokens = TitleText.key(prepared).split(' ').filter { it.isNotEmpty() }.toMutableList()
         val consumed = BooleanArray(tokens.size)
         var result = SmartQuery()
@@ -134,7 +140,7 @@ object SmartQueryParser {
         }
 
         // Genres from the library's vocabulary, with common synonyms and plurals.
-        val genreKeys = vocabulary.genres.associateBy { TitleText.key(it) }
+        val genreKeys = vocabulary.genreKeys
         val genrePhrases = genreKeys.keys.map { it to genreKeys.getValue(it) } +
             GENRE_SYNONYMS.mapNotNull { (synonym, canonical) -> genreKeys[canonical]?.let { synonym to it } }
         for ((phrase, genre) in genrePhrases.sortedByDescending { it.first.length }) {
@@ -146,12 +152,11 @@ object SmartQueryParser {
         }
 
         // People: a known full name anywhere; a surname only after "with/starring/by" or next to a kind ("Nolan movies").
-        val people = vocabulary.people.map { it to TitleText.key(it).split(' ') }
         for (i in tokens.indices) {
             if (consumed[i]) continue
             val explicit = i > 0 && tokens[i - 1] in PERSON_PREPOSITIONS && !consumed[i - 1]
             val nextToKind = kindWord && ((i + 1 < tokens.size && consumed[i + 1]) || (i > 0 && consumed[i - 1]))
-            val match = matchPerson(tokens, i, consumed, people, allowSurname = explicit || nextToKind) ?: continue
+            val match = matchPerson(tokens, i, consumed, vocabulary.peopleWords, allowSurname = explicit || nextToKind) ?: continue
             consume(match.second)
             if (explicit) consume(i - 1 until i)
             result = result.copy(people = result.people + match.first)
@@ -208,7 +213,7 @@ object SmartQueryParser {
     }
 
     private fun decade(token: String, currentYear: Int): IntRange? {
-        val match = Regex("""^(\d{2}|\d{4})s$""").matchEntire(token) ?: return null
+        val match = DECADE.matchEntire(token) ?: return null
         val digits = match.groupValues[1]
         val start = if (digits.length == 2) {
             val century = if (digits.toInt() + 2000 <= currentYear) 2000 else 1900
@@ -226,6 +231,8 @@ object SmartQueryParser {
         else -> word + "s"
     }
 
+    private val DECIMAL = Regex("""(\d+)[.,](\d+)""")
+    private val DECADE = Regex("""^(\d{2}|\d{4})s$""")
     private val LEAD_INS = listOf("show me", "find me", "give me", "i want to watch", "something to watch", "i want")
     private val UNWATCHED = listOf(
         "unwatched", "not watched", "havent watched", "have not watched", "havent seen", "have not seen", "not seen",

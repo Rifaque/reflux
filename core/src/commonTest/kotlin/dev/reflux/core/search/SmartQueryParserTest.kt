@@ -99,4 +99,19 @@ class SmartQueryParserTest {
         assertTrue(parse("4k movies").matches(doc.copy(maxHeight = 2076)), "slightly cropped frames still count")
         assertFalse(parse("4k movies").matches(doc.copy(maxHeight = 1080)))
     }
+
+    /** PERF-05: a library has thousands of names, and a query with no word left for one must not go through them. */
+    @Test
+    fun namesAreLeftAloneWhenNoWordCouldBeOne() {
+        var asked = 0
+        val names = object : AbstractSet<String>() {
+            override val size = 1
+            override fun iterator(): Iterator<String> = listOf("Ryan Gosling").iterator().also { asked++ }
+        }
+        val library = SearchVocabulary(setOf("Drama"), names)
+        for (query in listOf("4k hdr", "drama movies", "unwatched", "under 2 hours", "shows")) SmartQueryParser.parse(query, library, 2026)
+        assertEquals(0, asked)
+        repeat(3) { assertEquals(setOf("Ryan Gosling"), SmartQueryParser.parse("movies with ryan gosling", library, 2026).people) }
+        assertEquals(1, asked, "and are prepared once")
+    }
 }

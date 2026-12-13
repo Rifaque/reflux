@@ -12,7 +12,13 @@ data class SearchDocument(
     val year: Int? = null,
     /** Alternative titles (original-language titles, show title for an episode). */
     val aliases: List<String> = emptyList(),
-)
+) {
+    /** The comparison key of the title and of each alias, with its words: made once, for every search of a kept document. */
+    internal val keys: List<Pair<String, List<String>>> by lazy {
+        (listOf(title) + aliases).map { name -> TitleText.key(name).let { key -> key to key.split(' ').filter { it.isNotEmpty() } } }
+    }
+    internal val sortKey: String by lazy { TitleText.sortKey(title) }
+}
 
 data class SearchHit(val document: SearchDocument, val score: Int)
 
@@ -31,7 +37,7 @@ object SearchMatcher {
             .mapNotNull { doc -> score(doc, queryKey, queryTokens)?.let { SearchHit(doc, it) } }
             .sortedWith(
                 compareByDescending<SearchHit> { it.score }
-                    .thenBy { TitleText.sortKey(it.document.title) }
+                    .thenBy { it.document.sortKey }
                     .thenBy { it.document.year ?: Int.MAX_VALUE }
                     .thenBy { it.document.id.value },
             )
@@ -44,13 +50,12 @@ object SearchMatcher {
             MediaKind.SEASON -> 5
             MediaKind.EPISODE -> 0
         }
-        return (listOf(doc.title) + doc.aliases).mapIndexedNotNull { index, title ->
-            scoreTitle(TitleText.key(title), doc.year, queryKey, queryTokens)?.let { it - if (index > 0) 5 else 0 }
+        return doc.keys.mapIndexedNotNull { index, (key, words) ->
+            scoreTitle(key, words, doc.year, queryKey, queryTokens)?.let { it - if (index > 0) 5 else 0 }
         }.maxOrNull()?.plus(kindBonus)
     }
 
-    private fun scoreTitle(titleKey: String, year: Int?, queryKey: String, queryTokens: List<String>): Int? {
-        val titleTokens = titleKey.split(' ').filter { it.isNotEmpty() }
+    private fun scoreTitle(titleKey: String, titleTokens: List<String>, year: Int?, queryKey: String, queryTokens: List<String>): Int? {
         val yearText = year?.toString()
         var yearMatched = false
         val positions = mutableListOf<Int>()

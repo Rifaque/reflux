@@ -6,6 +6,13 @@ object TitleText {
         "a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "vs", "with",
     )
 
+    // Made once: [key] runs for every title of a scan and every name of a search, and making a pattern costs far more than using it
+    // (on a phone, making these for each name of a small library's casts was a second of every smart search).
+    private val quotes = Regex("""['’`]""")
+    private val acronym = Regex("""(?<![a-z0-9])[a-z0-9](?:\.[a-z0-9])+(?![a-z0-9])""")
+    private val separators = Regex("""[^\p{L}\p{M}\p{N}]+""")
+    private val blanks = Regex("""\s+""")
+
     /**
      * A comparison key: case-, accent-, and punctuation-insensitive.
      *
@@ -19,10 +26,10 @@ object TitleText {
         for (ch in title.lowercase()) if (ch !in COMBINING_ACCENTS) folded.append(foldAccent(ch))
         return folded.toString()
             .replace("&", " and ")
-            .replace(Regex("""['’`]"""), "")
+            .replace(quotes, "")
             // Join dotted acronyms (s.h.i.e.l.d) before treating dots as separators.
-            .replace(Regex("""(?<![a-z0-9])[a-z0-9](?:\.[a-z0-9])+(?![a-z0-9])""")) { it.value.replace(".", "") }
-            .replace(Regex("""[^\p{L}\p{M}\p{N}]+"""), " ")
+            .replace(acronym) { it.value.replace(".", "") }
+            .replace(separators, " ")
             .trim()
     }
 
@@ -42,7 +49,7 @@ object TitleText {
      * title-cased. Mixed-case titles are kept as written because they are usually curated by a human.
      */
     fun display(raw: String): String {
-        val collapsed = raw.replace(Regex("""\s+"""), " ").trim()
+        val collapsed = raw.replace(blanks, " ").trim()
         val letters = collapsed.filter { it.isLetter() }
         if (letters.length < 2) return collapsed
         val words = collapsed.split(' ')
