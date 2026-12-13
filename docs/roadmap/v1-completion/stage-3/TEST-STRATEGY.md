@@ -1,6 +1,8 @@
-# Test strategy for V1.0
+# Test strategy for Beta 4
 
-Planning document, 2026-12-13, on `planning/v1-completion-stage-1` (from `rc-1` at `97617b7`). It states how the expanded V1.0 (everything formerly planned for V1.1 to V1.5, plus the additional requirements) is to be tested. It claims no test result. Counts were made on `97617b7` by listing files named `*Test.kt` (a class count, not a test count, and it includes some helper-bearing files); the numbers of individual tests quoted from the repository's documents are labelled with their source.
+How the scope of [Beta 4](../README.md) is tested, from the first day of Stage 2 to the gates of Stage 3. It is a plan and claims no result. Where the text says "V1.0" it means this scope, which is 1.0's; the release candidates' tests are planned separately.
+
+Counts were made on 2026-12-13 at `97617b7` by listing files named `*Test.kt` (classes, not tests); numbers of single tests are quoted with their source. Which tests belong to which feature is in the [inventory](../stage-1/FEATURE-INVENTORY.md): each record lists what exists and what is missing.
 
 Rules that bind this strategy come from [AGENTS.md](../../../../AGENTS.md) ("Testing", "Evidence and status"), [CLAUDE.md](../../../../CLAUDE.md) ("Testing environment") and [CONTRIBUTING.md](../../../../CONTRIBUTING.md) ("Building and testing"). Evidence kinds stay separate: automated, VM or container, emulator, physical, hosted CI, packaged build. A VM, emulator or container result is never reported as a physical one.
 
@@ -103,7 +105,8 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `am instrument` against the debug build (`dev.rsxdevelops.reflux.debug`) installed beside the store build, never over it; `tools/live/run-on-device.py`.
 - **Environment:** Nothing Phone (2a), Xiaomi Pad 7 (USB; HyperOS refuses installs until accepted on the device; the debug build's PIN is never guessed).
 - **Evidence:** physical device verified, naming device and build.
-- **When:** at each release candidate and when a feature touches device behaviour; not in CI (no hosted device).
+- **When:** at the start of Stage 2 (Beta 3 as it is, for the first numbers), at the end of each phase that changes Android, and whole in Stage 3; not in CI (no hosted device).
+- **Sessions:** on the phone: start and connection, search, Home, details, episode lists, seasons, filtering, notifications, work in the background, downloads, layouts, playback. On the tablet: start and connection, adaptive layouts, Home, search, grids, filtering, details, seasons, playback, downloads, keyboard and mouse, split screen. What is checked in each: [PLATFORM-QUALIFICATION.md](PLATFORM-QUALIFICATION.md#the-physical-android-matrix). Neither device was attached on 2026-12-13.
 - **Exit:** the feature's acceptance list passes on both devices, or the gap is recorded.
 
 ### 3.6 Android TV and Fire TV
@@ -113,7 +116,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** the JVM harness (television layout), instrumented tests, network adb.
 - **Environment:** **Google TV AVD `Reflux_TV` (emulator; there is no physical Google TV; results are "Verified on emulator")**; Fire TV Stick 4K Plus (physical; address changes: ask).
 - **Evidence:** emulator for Google TV, physical for Fire TV.
-- **When:** each release candidate; the layout tests every push.
+- **When:** Stage 3; the layout tests every push.
 - **Exit:** every new surface reachable and leaveable with D-pad, OK and Back alone on both; the Google TV limit stated in the release notes.
 
 ### 3.7 Windows
@@ -123,7 +126,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** window tests (`-Preflux.windowTests=true`), packaged-build scripts (`createDistributable`, `windowsLauncher`, Inno Setup), the Windows QA VM for installer lifecycle, `tools/qa/*`.
 - **Environment:** development machine (physical); `Reflux-QA-Windows-11` VM (never called physical); hosted `windows` CI for the unit and UI shards.
 - **Evidence:** physical for the development machine; VM for the guest; packaged build verified with artefact and hash.
-- **When:** window tests locally before a release; the packaged checks at each release candidate.
+- **When:** window tests locally before a release; the packaged checks at the end of the phase concerned and in Stage 3.
 - **Exit:** install, run, upgrade over beta 3, uninstall and re-install leave no stray process or file (B-026's checks), and each recorded number meets the targets accepted for startup.
 
 ### 3.8 Linux
@@ -133,7 +136,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `tools/qa/deb-lifecycle.sh`, `tools/ci/linux-check.sh`, `tools/ci/secret-service-check.sh`, the Docker `reflux-linux-check` image, VirtualBox VMs driven with `VBoxManage`.
 - **Environment:** hosted `ubuntu-24.04` (headless; window tests use the **fallback** renderer and say nothing about the integrated one: look for `linux-mpv-gl-integrated` in the log in the VM); WSL2; containers for clean-distribution checks; Ubuntu QA VM for the desktop (**Verified (Linux VM)**); CachyOS VM; VM guests have no VA-API, so every play is software-decoded.
 - **Evidence:** VM or container, never physical; B-159 and B-161 stay "not reproduced in the VM" unless hardware is used.
-- **When:** CI every push; VM walks per release candidate.
+- **When:** CI every push; VM walks per phase concerned and in Stage 3.
 - **Exit:** acceptance criteria pass in `Reflux-QA-Ubuntu-26.04`; each package format installs, updates, removes cleanly in its container and a desktop VM.
 
 ### 3.9 Playback compatibility (the media matrix)
@@ -143,7 +146,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `MediaMatrixOnDeviceTest` (Android, Media3), `MediaMatrixLiveTest`, `tools/qa/make-sync-media.sh` (generated sync media), `PLAYBACK-SYNC-INVESTIGATION.md`'s method; a generated corpus with `ffmpeg` committed as scripts, never as large binaries.
 - **Environment:** development machine (libmpv), phone, tablet, Fire TV (Media3), emulator, Linux VM.
 - **Evidence:** automated plus physical for decoders; a result names the codec path (hardware or software).
-- **When:** at each release candidate; a reduced matrix in CI where engine tests can run.
+- **When:** at the end of the phase concerned and in Stage 3; a reduced matrix in CI where engine tests can run.
 - **Exit:** every cell of the agreed matrix is Pass, Pass with explanation, or recorded as not supported with the message the person sees.
 
 ### 3.10 Background monitoring and notifications
@@ -153,7 +156,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** pure tests in `core`/`library`; Android instrumented tests with `adb shell cmd jobscheduler` / `dumpsys` observations (**to be built**); Windows packaged-build process checks.
 - **Environment:** physical phone and tablet for delivery and doze; emulator for the rest.
 - **Evidence:** physical for delivery; automated for rules.
-- **When:** rules every push; delivery per release candidate.
+- **When:** rules every push; delivery per phase concerned and in Stage 3.
 - **Exit:** schedule and conditions covered; no wake-ups in an idle hour above a budget accepted by the developer (to be set from a measurement, not assumed).
 
 ### 3.11 Downloads (offline)
@@ -163,7 +166,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `OfflinePlannerTest`, `OfflineTest`, `DesktopOfflineTest`, `OfflineUiTest`, `DownloadsUiTest`, `OfflineWindowTest`, `OfflineOnDeviceTest`, an HTTP server fixture that cuts connections and honours ranges.
 - **Environment:** development machine, hosted CI, phone and tablet.
 - **Evidence:** automated; physical for storage.
-- **When:** every push; on-device per release candidate.
+- **When:** every push; on-device per phase concerned and in Stage 3.
 - **Exit:** a killed download resumes from its byte offset in a test; no partial file is ever shown as complete.
 
 ### 3.12 Updates and upgrade paths from 0.9.0-beta.3
@@ -173,7 +176,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `library` migration tests; installer lifecycle scripts; `deb-lifecycle.sh`; package containers; Windows VM snapshots (offline).
 - **Environment:** development machine, VMs, containers, physical Android.
 - **Evidence:** packaged build verified (artefact, hash, what was exercised).
-- **When:** at each release candidate and whenever the schema changes.
+- **When:** at the end of the phase concerned and in Stage 3 and whenever the schema changes.
 - **Exit:** the fixture opens on every platform; a newer-library database is refused untouched; the upgrade needs no manual step.
 - **Note:** the beta 3 tag is `v0.9.0-beta.3` on `7113a04` (versionCode 90033); the fixtures are made from that artefact, not from the current tree.
 
@@ -203,7 +206,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `SearchPerformanceTest`, `ScreenEntryPerformanceTest`, `IntegratedPlayerPerfTest` (only with `-Preflux.perf=true`), `StartupTrace`, `am start -W`, `dumpsys gfxinfo`, JFR, WPR.
 - **Environment:** the physical development machine and devices; **not hosted CI** for timing (its variance is large: B-162 shows one shard's UI step moving between 49.9 and 64.2 minutes on the same classes).
 - **Evidence:** physical measurement with the machine record; JVM harness numbers are comparisons, not frame times.
-- **When:** at each release candidate, and when a change touches a measured path.
+- **When:** at the end of the phase concerned and in Stage 3, and when a change touches a measured path.
 - **Exit:** accepted thresholds met on the reference machine, and no regression above the agreed percentage against the recorded baseline.
 
 ### 3.16 Accessibility
@@ -213,7 +216,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** the JVM harness, `PlayerAccessibilityOnDeviceTest`, `DesktopAccessibilityTest`, website `check-a11y-basics`.
 - **Environment:** development machine, physical Pad 7 and phone.
 - **Evidence:** automated; physical TalkBack for the walk.
-- **When:** automated every push; TalkBack per release candidate.
+- **When:** automated every push; TalkBack per phase concerned and in Stage 3.
 - **Exit:** every new control has a name, role and state; the walk is recorded, or its limit is.
 
 ### 3.17 Installation and uninstallation
@@ -223,7 +226,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Harness:** `tools/qa/deb-lifecycle.sh`, `tools/qa/rc-1-part-8-desktop`, package containers, VM snapshots.
 - **Environment:** containers (clean-distribution), VMs (desktop), physical Android.
 - **Evidence:** packaged build verified; VM and container labelled.
-- **When:** each release candidate.
+- **When:** Stage 3.
 - **Exit:** B-026's process checks and the package-specific checks pass on each format.
 
 ### 3.18 Website production validation
@@ -235,6 +238,56 @@ Format of each row: purpose; what to add for the new features; harness; environm
 - **Evidence:** automated; production check after deployment (a deployment is the developer's decision; nothing is deployed from here).
 - **When:** every push for the build checks; after a deployment, a production check of the live URL.
 - **Exit:** the `website` job green; the deployed site matches `dist`; no broken link.
+
+### 3.19 Search
+
+- **Purpose:** the right result first, at once, for every profile.
+- **Add:** a fixed list of at least fifty queries with their expected first results (titles, beginnings, one wrong letter, surnames, original titles, years, genres, lengths, accents, other scripts); the idle page with credits and during a scan; each suggestion's count against its result; no request outside while the choice is off.
+- **Harness:** library tests on a generated library with credits; the interface harness for focus, the fixed field and Back; `SearchPerformanceTest` extended.
+- **Environment:** JVM in CI; the Nothing Phone (2a) for the first measurement and the result.
+- **Evidence:** automated; physical for the time on a phone.
+- **When:** every commit; the phone in phases 1, 2 and 3.
+- **Exit:** the list passes; opening Search waits for nothing.
+
+### 3.20 Home and details pages
+
+- **Purpose:** Home is sensible, steady and still there on return; a page answers what can be watched.
+- **Add:** each row against its rule; the same day gives the same Home; the first frame after a return; a hundred random changes without a double or lost work; a thousand commits with one read at a time; a change of profile; works of the same date; a show with twenty seasons; the row of similar works against true reasons; portraits of three shapes.
+- **Harness:** library tests for rules; the interface harness with a set clock for frames, place and focus; renders by form factor.
+- **Environment:** JVM in CI; both Android devices; Fire TV Stick for focus.
+- **Evidence:** automated; physical for feel and frame times.
+- **When:** every commit; devices at the end of phases 1 and 3.
+- **Exit:** HOME and DETAIL criteria.
+
+### 3.21 Start on Android
+
+- **Purpose:** a number for each step of the start, and proof that nothing got slower.
+- **Add:** a point at which the application reports its content as shown; a strict-mode run that fails on database or key access on the main thread; sources that hang, refuse, or answer at the second try.
+- **Harness:** `adb` start and trace runs, at least ten each; library and interface tests with false sources and a set clock.
+- **Environment:** Nothing Phone (2a) and Xiaomi Pad 7, cold, warm, offline, after waking. An emulator's times are not recorded as a device's.
+- **Evidence:** physical, with median and 90th percentile.
+- **When:** before any change (phase 0), after phase 1, in every later session.
+- **Exit:** PERF-04 and PERF-05.
+
+### 3.22 Automatic downloads
+
+- **Purpose:** the next episodes are there, and nothing is fetched or deleted that nobody asked for.
+- **Add:** the rule with a set clock; metered, low battery, limit, full storage; a thousand random watch states against deletion; two profiles with one copy; a changed origin.
+- **Harness:** `OfflinePlannerTest` extended; a false device state; instrumented tests for the system's conditions.
+- **Environment:** JVM in CI; the phone with Wi-Fi and mobile data.
+- **Evidence:** automated; physical for the system's conditions.
+- **When:** phase 4 and Stage 3.
+- **Exit:** DOWN-08 to DOWN-12.
+
+### 3.23 Movement and loading signs
+
+- **Purpose:** movement explains and never delays; one thing that happens has one sign.
+- **Add:** each relation between pages against the table; a key during a transition; reduced motion; the seven loading states with at most one moving sign; frame times.
+- **Harness:** `PageMotionTest` extended, the frame harness, `gfxinfo` on devices.
+- **Environment:** JVM in CI; Fire TV Stick, phone, Windows.
+- **Evidence:** automated; physical for frame times and feel.
+- **When:** phase 2, then with every page.
+- **Exit:** UX-14, UX-23, UX-24.
 
 ## 4. Fixtures
 
@@ -289,7 +342,7 @@ Format of each row: purpose; what to add for the new features; harness; environm
 1. Fixtures and harnesses with no feature dependency: the beta 3 upgrade set, the large and multi-library fixtures, the Plex, Emby and DLNA fixtures, the media corpus script.
 2. Tests written with each feature: the rules first (3.1), then integration (3.2) and UI (3.3), shard assignment (section 5).
 3. Performance baselines (3.15) before the features that could regress them, so a regression has a reference.
-4. Physical, VM and package layers at each release candidate: 3.5 to 3.9, 3.12, 3.16, 3.17.
+4. Physical, VM and package layers at the end of the phase concerned and in Stage 3: 3.5 to 3.9, 3.12, 3.16, 3.17.
 5. Website validation (3.18) after the website redesign, and again after any deployment.
 
 ## 9. Open items and unknowns
