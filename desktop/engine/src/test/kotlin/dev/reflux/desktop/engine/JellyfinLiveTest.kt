@@ -148,11 +148,11 @@ class JellyfinLiveTest {
         assertEquals(fourth, library.watchState(item)?.positionMs)
 
         // 7. Watched and unwatched travel both ways; un-marking makes the server forget its position.
-        assertEquals(0, library.setWatchedEverywhere(item, true, sources))
+        assertEquals(0, library.setWatchedEverywhere(item, true, sources = sources))
         assertTrue(onServer().played)
         library.scan(server)
         assertTrue(library.watchState(item)!!.completed)
-        assertEquals(0, library.setWatchedEverywhere(item, false, sources))
+        assertEquals(0, library.setWatchedEverywhere(item, false, sources = sources))
         assertFalse(onServer().played)
         assertEquals(0, onServer().positionMs)
         library.scan(server)
