@@ -242,9 +242,10 @@ internal fun SearchScreen(app: AppState) {
             else -> for ((index, section) in sections.withIndex()) {
                 section.heading?.let { heading ->
                     fullWidth("heading-$heading") {
-                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
-                            Text(heading, Modifier.heading(), style = LocalTypography.current.title, maxLines = 1)
-                            Text("${section.cards.size}", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // The count stands on the heading's baseline (TY-16).
+                            Text(heading, Modifier.alignByBaseline().heading(), style = LocalTypography.current.title, maxLines = 1)
+                            Text("${section.cards.size}", Modifier.alignByBaseline(), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                         }
                     }
                 }

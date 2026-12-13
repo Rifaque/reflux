@@ -380,7 +380,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                     }
                     if (row.libraries.isNotEmpty()) {
                         Text(
-                            if (row.included) "Libraries" else "Libraries · they count again when ${row.name} is in your library",
+                            if (row.included) "Libraries" else "Libraries: they count again when ${row.name} is in your library",
                             Modifier.padding(start = 4.dp, top = 4.dp).heading(),
                             style = LocalTypography.current.captionStrong,
                             color = RefluxColors.contentSecondary,
