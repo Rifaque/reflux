@@ -97,8 +97,10 @@ An input goes to the first of these that wants it (the interaction contract; his
 5. **Global.** Destination shortcuts, sections, Menu, fullscreen and the mini-player.
 
 These keys have stated exceptions:
-- **Escape** (or a controller's cancel) in a field lets go of the field. The next press is Back.
+- **Escape** (or a controller's cancel) in a focused field lets go of the field. The next press is Back. This is not so on a television, whose Back has already put the on-screen keyboard away, nor for touch.
 - On a **touchscreen**, the system keyboard takes the first Back. The next Back navigates, rather than letting go of a field the viewer cannot see has focus (B-036).
+- **Phone, in Search:** Back puts the keyboard away (the system's), then clears the search, then leaves. Moving the results by hand puts the keyboard away too and keeps what was typed. Settings' search is cleared by Back before the page is left.
+- **Undo:** while a notice offers Undo (a favourite removed, an entry unpinned), a controller's X and a remote's or keyboard's Menu take it back, for as long as it is offered. They do what they did before when nothing is on offer. A controller's Start never undoes.
 - **Up and Down** leave a one-line field.
 - **Ctrl+1 to 6** stay global while typing.
 - **Media keys** always reach what plays.
@@ -131,9 +133,9 @@ What each button means in each context. A button gets a meaning only where one i
 | --- | --- | --- | --- | --- |
 | A (south; east on Nintendo) | Select | Play/pause | Type the chosen key | Select |
 | B (east; south on Nintendo) | Back; **held** (700 ms) with the mini-player up: close the player (B-052) | Back (to the mini-player where there is one) | Close the keyboard | Back / close |
-| **X (west)** | **Media Quick View** of the focused film or show (F-P3); nothing where no film or show has focus | Nothing; during the right stick's scenes, nothing | Erase | Closes Quick View |
+| **X (west)** | **Undo**, while a notice offers it; otherwise **Media Quick View** of the focused film or show (F-P3); nothing where no film or show has focus | Nothing; during the right stick's scenes, nothing | Erase | Closes Quick View |
 | Y (north) | **Sidebar and back** to the exact item left (F-P2) | The player's lists (Menu) | Space | Nothing |
-| Start / Options / Menu (≡) | A controller's Start: **the sidebar between its full width and its icons alone**, focus staying where it is (F-P1, the owner's CachyOS audit brief, 2026-11-24); where there is no sidebar (a tablet's rail, a television's, a phone) it opens Sources, as before. A **remote's or keyboard's** Menu: Quick View on a focused film or show (F-P3), Sources elsewhere | The player's lists | Done | Closes Quick View |
+| Start / Options / Menu (≡) | A controller's Start: **the sidebar between its full width and its icons alone**, focus staying where it is (F-P1, the owner's CachyOS audit brief, 2026-11-24); where there is no sidebar (a tablet's rail, a television's, a phone) it opens Sources, as before. A **remote's or keyboard's** Menu: Undo while a notice offers it, otherwise Quick View on a focused film or show (F-P3), Sources elsewhere | The player's lists | Done | Closes Quick View |
 | View / Create / Select | Fullscreen | Fullscreen | Nothing | Nothing |
 | LB / RB | Previous / next destination | Previous / next item | Cursor back / forward | Nothing |
 | LT / RT | **LT hides or shows the hints** (B-055); **RT closes the mini-player** while it is up (B-052), else nothing | **LT hides or shows the hints** (B-067); RT nothing (speed is in Options) | LT: numbers and symbols; RT nothing | Nothing |
