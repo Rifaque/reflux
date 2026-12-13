@@ -8,6 +8,9 @@ package dev.reflux.core.net
 object Redaction {
     private val userInfo = Regex("""://[^/\s:@]+:[^/\s@]+@""")
     private val secretParameters = Regex("""(?i)\b(api_?key|access_?token|token|password|passwd|pwd|secret)=[^&\s"'<>]+""")
+
+    /** A connection as a source keeps it, a `key=value` per line: a password there can have any sign in it, so its whole line goes. */
+    private val secretLines = Regex("""(?im)^(token|password|secret)=[^\r\n]+""")
     private val secretHeaders = Regex("""(?i)\b(authorization|x-emby-token|x-mediabrowser-token|x-emby-authorization|x-plex-token|trakt-api-key)(["']?\s*[:=]\s*)[^\r\n]+""")
 
     /** A token as an authorization value quotes it (`Token="..."`), with or without the header's name. */
@@ -19,6 +22,7 @@ object Redaction {
     fun redact(text: String): String = text
         .replace(quotedSecrets) { "${it.groupValues[1]}${it.groupValues[2]}\"<redacted>\"" }
         .replace(streamTokens) { "${it.groupValues[1]}<stream>/" }
+        .replace(secretLines) { "${it.groupValues[1]}=<redacted>" }
         .replace(userInfo, "://<credentials>@")
         .replace(secretParameters) { "${it.groupValues[1]}=<redacted>" }
         .replace(secretHeaders) { "${it.groupValues[1]}${it.groupValues[2]}<redacted>" }

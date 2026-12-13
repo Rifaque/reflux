@@ -40,4 +40,13 @@ class RedactionTest {
         val line = clean("GET http://192.168.1.20:32400/library/sections X-Plex-Token: abcdef123456")
         assertFalse("abcdef123456" in line)
     }
+
+    /** A password can have a space and any other sign; the lines around it are what a report is for. */
+    @Test
+    fun theWholePasswordOfAStoredConnectionIsRemoved() {
+        assertEquals(
+            "url=http://nas/dav\nuser=alex\npassword=<redacted>\nport=1",
+            clean("url=http://nas/dav\nuser=alex\npassword=two words & \"more\"\nport=1"),
+        )
+    }
 }
