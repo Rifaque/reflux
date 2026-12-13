@@ -172,7 +172,7 @@ fun TextInput(
             enabled = enabled,
             singleLine = true,
             interactionSource = interaction,
-            textStyle = LocalTypography.current.body.copy(color = RefluxColors.contentPrimary),
+            textStyle = LocalTypography.current.body.copy(color = if (enabled) RefluxColors.contentPrimary else RefluxColors.contentTertiary),
             cursorBrush = SolidColor(RefluxColors.contentPrimary),
             visualTransformation = if ((secret && !revealed) || kind == InputKind.PIN) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(
@@ -191,11 +191,13 @@ fun TextInput(
             decorationBox = { inner ->
                 val edge = when {
                     error -> RefluxColors.error
+                    // What cannot be typed into is flatter than what can, by its plate and its words, not by color alone (UX-16).
+                    !enabled -> States.layer(0.05f)
                     else -> States.layer(0.12f + 0.58f * lit)
                 }
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = maxOf(48f, layout.minTargetDp).dp).clip(shape)
-                        .background(States.layer(0.06f + 0.05f * lit))
+                        .background(States.layer(if (enabled) 0.06f + 0.05f * lit else 0.025f))
                         .border(if (focused || error) 1.5.dp else 1.dp, edge, shape)
                         .padding(start = 16.dp, end = if (secret) maxOf(48f, layout.minTargetDp).dp else 16.dp),
                     contentAlignment = Alignment.CenterStart,

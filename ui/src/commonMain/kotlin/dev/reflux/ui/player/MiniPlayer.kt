@@ -57,6 +57,7 @@ import dev.reflux.design.Motion
 import dev.reflux.ui.RefluxTheme
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
+import dev.reflux.ui.components.IconSwap
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.RefluxLoader
 import dev.reflux.ui.components.absorbsPointer
@@ -148,8 +149,8 @@ internal fun MiniPlayerDock(app: AppState, session: PlaybackSession, dock: MiniP
             ) {
                 // Seen only while the picture is away: something covers the page, the surface is still arriving, or playback
                 // stopped (the dead picture is not left showing, and the words beside it say what happened).
-                if (session.error != null) Icon(Icon.INFO, size = 22.dp, tint = RefluxColors.warning)
-                else Icon(Icon.PLAY, size = 20.dp, tint = RefluxColors.contentTertiary)
+                if (session.error != null) IconSwap(Icon.INFO, size = 22.dp, tint = RefluxColors.warning)
+                else IconSwap(Icon.PLAY, size = 20.dp, tint = RefluxColors.contentTertiary)
             }
         }
         DisposableEffect(app) { onDispose { app.dockSlot = null } }

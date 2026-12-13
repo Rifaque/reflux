@@ -94,6 +94,7 @@ import dev.reflux.ui.theme.tween
 import dev.reflux.ui.state.contents
 import dev.reflux.ui.state.Formatting
 import dev.reflux.ui.components.IconButton
+import dev.reflux.ui.components.IconSwap
 import dev.reflux.library.SourceLibrary
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.toggleableState
@@ -559,7 +560,7 @@ internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(44.dp).background(States.layer(0.07f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(icon, size = 22.dp)
+                IconSwap(icon, size = 22.dp)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, style = LocalTypography.current.bodyStrong)

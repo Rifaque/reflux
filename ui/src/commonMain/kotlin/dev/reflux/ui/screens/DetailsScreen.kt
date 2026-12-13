@@ -82,6 +82,7 @@ import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Chip
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
+import dev.reflux.ui.components.IconSwap
 import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.ProgressBar
@@ -631,7 +632,7 @@ private fun EpisodeDownload(app: AppState, episode: MediaCard, mark: EpisodeOffl
             contentAlignment = Alignment.Center,
         ) {
             if (busy) ProgressRing(mark.progress ?: 0f, Modifier.size(target * 0.74f), color = if (state == DownloadState.PAUSED) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
-            Icon(
+            IconSwap(
                 if (state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD,
                 size = target * if (busy) 0.36f else 0.46f,
                 tint = when {
