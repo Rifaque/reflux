@@ -8,7 +8,7 @@ What one thing is to the one it replaces is what its motion says. Six relations 
 
 | Relation | When | Motion | Television |
 | --- | --- | --- | --- |
-| Deeper | A page opened from this one | It comes up from 96 % and fades in; the one before passes the viewer (to 102 %) and is gone in 120 ms | From 98.5 % |
+| Deeper | A page opened from this one | It comes up from 97 % and fades in; the one before passes the viewer (to 101.5 %) and is gone in 120 ms | From 98.8 % |
 | Back | Out of it | The same, undone | The same |
 | Onward, backward | Along the navigation's own list (Home, Movies, Shows, Search; Downloads, Sources, Settings, Profiles) | 28 dp the way that list runs (down beside a sidebar or rail, sideways over a phone's bar), with a fade | In place |
 | Across | Between the two lists, or between two pages of one depth | One is gone, then the other is there (fade through, 60 ms between) | The same |
@@ -52,7 +52,8 @@ No source gave durations to rely on; these are Reflux's own.
 | Profile question | Home | — | Fade | The question passes the viewer (200 ms) | Home's start | `ProfilesUiTest` |
 | Sidebar full | Icons, and back | — | The page jumped, the sidebar slid over | One motion, frame by frame | Where it was | `PageMotionTest` |
 | Page | Sidebar, and back (focus) | — | Focus change | Unchanged | Exactly the item left | `HomeFocusTest`, `HomeEntryMatrixTest` |
-| Page | Quick View, folder picker | Panel | Fade | Comes up from 96 %, goes to 97 %; the page only dims | Back to the card | `PageMotionTest` |
+| Page | Quick View (a phone: a sheet), folder picker | Panel | Fade | Comes up from 97 %, goes to 97 %; the page only dims; on a phone Quick View rises from the bottom as the filter does | Back to the card | `PageMotionTest`, `PhonePagesTest` |
+| Details | A show's season | Same page, other rows | Instant swap | The rows cross-fade where they are (150 ms), nothing slides; with motion reduced the fade is all there is | The season's tab | `PageMotionTest` |
 | Page | Offline sheet | Sheet | Slid in, faded out | Leaves the way it came | Back to its opener | `OfflineUiTest` |
 | Field | Reflux keyboard and PIN pad | Sheet | Slid in, faded out | Slides in and out; a chosen key comes up as it is lit | The field | `TypingWalkTest`, `PageMotionTest` |
 | Keyboard | Its other presentation or page | — | Keys travel (F-P4) | Unchanged | The key | `AdaptiveKeyboardTest` |

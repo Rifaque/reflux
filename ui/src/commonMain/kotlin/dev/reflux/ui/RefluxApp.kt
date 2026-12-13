@@ -1000,7 +1000,9 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
         AnimatedVisibility(app.quickView != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.quickView) }
             app.quickView?.let { shown = it }
-            shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, Modifier.panelMotion(this)) }
+            // A phone's Quick View is a sheet: it rises from the bottom as the filter's does.
+            val sheet = layout.navigation == NavigationStyle.BOTTOM_BAR || layout.navigation == NavigationStyle.COMPACT_RAIL
+            shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, if (sheet) Modifier.fromItsEdge(this, ViewPanelForm.SHEET) else Modifier.panelMotion(this)) }
         }
         // Sorting and filtering (UX-26): the page stays in sight and follows; the panel comes from its edge, or beneath its button.
         AnimatedVisibility(app.viewPanel != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
