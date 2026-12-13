@@ -1,0 +1,239 @@
+package dev.reflux.library
+
+import dev.reflux.core.model.ArtworkKind
+import dev.reflux.core.model.Availability
+import dev.reflux.core.model.MediaId
+import dev.reflux.core.model.MediaKind
+import dev.reflux.core.model.Movie
+import dev.reflux.core.model.Show
+
+internal const val DAY_MS = 86_400_000L
+
+/** A hash that is the same on every platform and run (unlike [String.hashCode], which promises nothing about it). */
+internal fun stableHash(text: String): Int = text.fold(0x811C9DC5.toInt()) { hash, char -> (hash xor char.code) * 0x01000193 }
+
+/** What Home's order of the day is seeded by: the profile and the day, so it holds through the day and differs from day to day and profile to profile. */
+internal fun homeSeed(viewer: String, day: Long): String = "$viewer:$day"
+
+/** [entries] in the day's order: the same for the same [seed] whatever order they are given in, another for another seed. */
+internal fun dailyOrder(entries: List<LibraryEntry>, seed: String): List<LibraryEntry> =
+    entries.sortedWith(compareBy<LibraryEntry> { stableHash("$seed/${it.item.id.value}") }.thenBy { it.item.id.value })
+
+/** A row before it is judged against the others: what its own rule found, and why. */
+internal class RowCandidate(
+    val id: String,
+    val title: String,
+    val entries: List<LibraryEntry>,
+    /** The rule that found [entries], in words: what a row says of itself, so it is never a claim the rule does not make. */
+    val reason: String,
+    val seeAll: String? = null,
+    val minimum: Int = 1,
+)
+
+/**
+ * The rules of Home's rows (HOME-01, HOME-05), as functions of what Home has read, so each has a test of its own.
+ */
+internal object HomeRules {
+    /** A work stands in at most this many rows of one Home (AC-HOME-01-5). */
+    const val MAX_ROWS_PER_WORK = 2
+
+    /** No two rows begin with the same this many works (AC-HOME-01-2). */
+    const val FIRST = 4
+
+    /** The least a row of discoveries shows. */
+    const val DISCOVERY_MINIMUM = 4
+    const val NEW_EPISODES_DAYS = 14
+    const val WATCHED_DAYS = 60
+    const val GEM_RATING = 7.5
+    const val GEM_DAYS = 30
+    const val BECAUSE_GENRES = 2
+
+    /** Dates that lie within this much of each other are one scan's, not a history (HOME-02). */
+    const val SPREAD_MS = 60 * 60_000L
+
+    /**
+     * Rows in priority order, each judged against those before it: a work already in [MAX_ROWS_PER_WORK] rows is left out of the
+     * next; a row that would begin with the same [FIRST] works as an earlier one gives up its first until it does not; a row
+     * with fewer than its minimum left is not shown. Nothing here depends on chance.
+     */
+    fun compose(candidates: List<RowCandidate>, rowLimit: Int): List<HomeRow> {
+        val uses = HashMap<MediaId, Int>()
+        val beginnings = mutableListOf<Set<MediaId>>()
+        val rows = mutableListOf<HomeRow>()
+        for (candidate in candidates) {
+            var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
+            while (entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+            if (entries.isEmpty() || entries.size < candidate.minimum) continue
+            entries.forEach { uses[it.item.id] = (uses[it.item.id] ?: 0) + 1 }
+            if (entries.size >= FIRST) beginnings += entries.take(FIRST).mapTo(HashSet()) { it.item.id }
+            rows += HomeRow(candidate.id, candidate.title, entries, candidate.seeAll, candidate.reason)
+        }
+        return rows
+    }
+
+    /**
+     * Whether the newest works' dates say anything: a library's first reading gives all its works one date (or a few minutes'),
+     * and a row of "recent" works that all arrived at once is the library in some other order. Shown only when the dates of the
+     * newest span more than [SPREAD_MS]. The dates a source gave, when there are any; else when Reflux first saw them.
+     */
+    fun spread(dated: List<Long>, seen: List<Long>): Boolean {
+        val dates = dated.ifEmpty { seen }
+        return dates.size >= 2 && dates.max() - dates.min() > SPREAD_MS
+    }
+
+    /** Shows the viewer has started that have something added within [NEW_EPISODES_DAYS]; newest first. */
+    fun newEpisodes(shows: List<LibraryEntry>, addedAt: Map<MediaId, Long>, now: Long): List<LibraryEntry> =
+        shows.filter { it.started && (addedAt[it.item.id]?.let { at -> now - at <= NEW_EPISODES_DAYS * DAY_MS && at <= now + DAY_MS } == true) }
+            .sortedWith(compareByDescending<LibraryEntry> { addedAt.getValue(it.item.id) }.thenBy { it.item.id.value })
+
+    /** What was finished within [WATCHED_DAYS], latest first, each work once (a show is one work). */
+    fun recentlyWatched(works: List<LibraryEntry>, now: Long): List<LibraryEntry> =
+        works.filter { it.watched && (it.lastPlayedAtEpochMs?.let { at -> now - at <= WATCHED_DAYS * DAY_MS } == true) }
+            .sortedWith(compareByDescending<LibraryEntry> { it.lastPlayedAtEpochMs }.thenBy { it.item.id.value })
+
+    /** The last work the viewer finished: the one "Because you watched" starts from. */
+    fun lastFinished(works: List<LibraryEntry>): LibraryEntry? =
+        works.filter { it.watched && it.lastPlayedAtEpochMs != null }.maxWithOrNull(compareBy<LibraryEntry> { it.lastPlayedAtEpochMs }.thenByDescending { it.item.id.value })
+
+    /**
+     * Works not begun that have at least [BECAUSE_GENRES] genres with [seed], or belong to its film series ([seriesOf] names the
+     * series of a work). Most in common first, then rating, then identity.
+     */
+    fun because(seed: LibraryEntry, works: List<LibraryEntry>, seriesOf: (MediaId) -> String?): List<LibraryEntry> {
+        val genres = seed.metadata?.genres.orEmpty().toSet()
+        val series = seriesOf(seed.item.id)
+        fun shared(entry: LibraryEntry): Int = entry.metadata?.genres.orEmpty().count { it in genres }
+        fun sameSeries(entry: LibraryEntry): Boolean = series != null && seriesOf(entry.item.id) == series
+        return works.filter { it.item.id != seed.item.id && !it.watched && !it.started && (shared(it) >= BECAUSE_GENRES || sameSeries(it)) }
+            .sortedWith(
+                compareByDescending<LibraryEntry> { shared(it) + if (sameSeries(it)) BECAUSE_GENRES else 0 }
+                    .thenByDescending { it.metadata?.rating ?: 0.0 }.thenBy { it.item.id.value },
+            )
+    }
+
+    /** Favorites not finished, in the order they were marked. */
+    fun unwatchedFavorites(favorites: List<LibraryEntry>): List<LibraryEntry> = favorites.filter { !it.watched }
+
+    /**
+     * Well rated works never played that have been in the library over [GEM_DAYS]: a work with no date does not qualify,
+     * since "in your library for over a month" would be a claim nothing supports. In the day's order.
+     */
+    fun hiddenGems(works: List<LibraryEntry>, addedAt: Map<MediaId, Long>, now: Long, seed: String): List<LibraryEntry> =
+        dailyOrder(
+            works.filter { entry ->
+                (entry.metadata?.rating ?: 0.0) >= GEM_RATING && !entry.watched && !entry.started && entry.lastPlayedAtEpochMs == null &&
+                    addedAt[entry.item.id]?.let { now - it > GEM_DAYS * DAY_MS } == true
+            },
+            seed,
+        )
+
+    /**
+     * Genres for the genre rows: those of what the viewer has finished first, most finished first, then the library's own most
+     * common, each once, [count] at most. The second of the pair names those that came from viewing, for the row's reason.
+     */
+    fun genres(finished: List<LibraryEntry>, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> {
+        val own = finished.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
+            .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }.take(fromViewing)
+        val library = films.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
+            .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }
+        val all = (own + library).distinct().take(count)
+        return all to own.toSet()
+    }
+}
+
+/** Why a work is in the hero, in the words the hero says it. Each is true of a work only when its rule found it. */
+enum class HeroReason(val text: String) {
+    CONTINUE("Continue watching"),
+    NEW_EPISODE("New episode"),
+    ADDED("Added this week"),
+    RATED("High rated, not seen yet"),
+    FAVORITE("One of your favorites"),
+    LIBRARY("From your library"),
+}
+
+/** A work in the hero and the rule that put it there. */
+data class HeroPick(val entry: LibraryEntry, val reason: HeroReason)
+
+/**
+ * What the hero shows. [awayOnly] is true when no work with a backdrop can be played now: the picks are then works that are
+ * away, at most [Hero.AWAY_MAX], and the hero says so.
+ */
+data class HeroSelection(val picks: List<HeroPick>, val awayOnly: Boolean = false) {
+    val entries: List<LibraryEntry> get() = picks.map { it.entry }
+
+    companion object {
+        val NONE = HeroSelection(emptyList())
+    }
+}
+
+/** What the hero chooses from, each list in the order its own rule gives it. */
+internal class HeroInputs(
+    val continuing: List<LibraryEntry> = emptyList(),
+    /** Shows the viewer has started, with something added in [HomeRules.NEW_EPISODES_DAYS]; newest first. */
+    val newEpisodes: List<LibraryEntry> = emptyList(),
+    /** Works added in the last [Hero.ADDED_DAYS]; newest first. Empty where dates say nothing ([HomeRules.spread]). */
+    val added: List<LibraryEntry> = emptyList(),
+    val favorites: List<LibraryEntry> = emptyList(),
+    val library: List<LibraryEntry> = emptyList(),
+)
+
+/**
+ * What Home features at its top (HOME-06; DECISIONS.md, "The featured hero" and HERO-DESIGN.md): works with a backdrop, in the
+ * order of the claims on the viewer's attention, none twice:
+ * 1. what the viewer is in the middle of, one;
+ * 2. a new episode of a show the viewer started, at most two;
+ * 3. what was added this week, at most two;
+ * 4. what is well rated and not seen, in an order of the day, to the number left;
+ * 5. what the viewer marked as a favorite, at most two, and then anything else of the library, in the order of the day.
+ * At most [MAX] together. Works that can be played now only, while there is one; when there is none, up to [AWAY_MAX] works that
+ * are away, and [HeroSelection.awayOnly] says so. Deterministic: the same library, profile and day give the same picks whatever
+ * order they are read in, ties go by identity and never by title.
+ */
+internal object Hero {
+    const val MAX = 10
+    const val AWAY_MAX = 3
+    const val NEW_EPISODES_MAX = 2
+    const val ADDED_MAX = 2
+    const val FAVORITES_MAX = 2
+    const val ADDED_DAYS = 7
+    const val RATING_FLOOR = 7.0
+
+    /** The best rated this many are shuffled for the day; the rest wait. */
+    const val POOL = 20
+
+    fun select(inputs: HeroInputs, day: Long, viewer: String): HeroSelection {
+        val usable = (inputs.continuing + inputs.newEpisodes + inputs.added + inputs.favorites + inputs.library).filter { it.featurable() }
+        if (usable.isEmpty()) return HeroSelection.NONE
+        val awayOnly = usable.none { it.availability == Availability.AVAILABLE }
+        val limit = if (awayOnly) AWAY_MAX else MAX
+        fun List<LibraryEntry>.hero() = filter { it.featurable() && (awayOnly || it.availability == Availability.AVAILABLE) }
+        val seed = homeSeed(viewer, day)
+        val picks = LinkedHashMap<MediaId, HeroPick>()
+        fun claim(entries: List<LibraryEntry>, reason: HeroReason, most: Int) {
+            var taken = 0
+            for (entry in entries) {
+                if (taken >= most || picks.size >= limit) break
+                if (entry.item.id in picks) continue
+                picks[entry.item.id] = HeroPick(entry, reason)
+                taken++
+            }
+        }
+        claim(inputs.continuing.hero(), HeroReason.CONTINUE, 1)
+        claim(inputs.newEpisodes.hero(), HeroReason.NEW_EPISODE, NEW_EPISODES_MAX)
+        claim(inputs.added.hero(), HeroReason.ADDED, ADDED_MAX)
+        val favorites = inputs.favorites.hero().filter { it.item.id !in picks }.take(FAVORITES_MAX)
+        val rated = inputs.library.hero()
+            .filter { !it.watched && !it.started && (it.metadata?.rating ?: 0.0) >= RATING_FLOOR && it.item.id !in picks }
+            .distinctBy { it.item.id }
+            .sortedWith(compareByDescending<LibraryEntry> { it.metadata?.rating ?: 0.0 }.thenBy { it.item.id.value }).take(POOL)
+        claim(dailyOrder(rated, seed), HeroReason.RATED, (limit - picks.size - favorites.size).coerceAtLeast(0))
+        claim(favorites, HeroReason.FAVORITE, FAVORITES_MAX)
+        // Anything else of the library with a backdrop keeps a small library's hero from being empty; what is unseen first.
+        val rest = (inputs.library.hero() + inputs.favorites.hero()).filter { it.item.id !in picks }.distinctBy { it.item.id }
+        claim(dailyOrder(rest.filter { !it.watched }, seed) + dailyOrder(rest.filter { it.watched }, seed), HeroReason.LIBRARY, limit)
+        return HeroSelection(picks.values.toList(), awayOnly)
+    }
+
+    private fun LibraryEntry.featurable(): Boolean =
+        artwork.containsKey(ArtworkKind.BACKDROP) && (item is Movie || item is Show || item.kind == MediaKind.EPISODE)
+}

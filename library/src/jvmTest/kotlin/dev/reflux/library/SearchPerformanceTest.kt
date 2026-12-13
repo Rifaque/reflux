@@ -68,6 +68,15 @@ class SearchPerformanceTest {
             "page, Shows" to { library.shows() },
             "page, a source's films" to { library.movies(LibraryScope.OfSource(source.descriptor.id)) },
             "row, Recently Added" to { library.recentlyAdded() },
+            // The reads Home made before it composed its rows by rule (HOME-01), for what the rules add to compare with.
+            "Home, the reads of before the rules" to {
+                library.continueWatching(20); library.recentlyAdded(20); library.favorites()
+                val reading = library.smartReading()
+                reading.movies; reading.shows
+                reading.search("4k hdr"); library.franchises().forEach { library.collectionEntries(it) }
+                listOf("Drama", "Comedy", "Action", "Thriller").forEach { reading.search("$it movies") }
+            },
+            "Home, every row and the hero" to { library.home() },
             "page, Movies with what it is sorted and filtered by" to { library.libraryWorks(kind = dev.reflux.core.model.MediaKind.MOVIE).map { it.entry } },
             "page, a source" to { library.libraryWorks(LibraryScope.OfSource(source.descriptor.id)) },
             "page, a folder of 1,000 films" to { library.libraryWorks(LibraryScope.OfSource(source.descriptor.id, folder = "Movies")) },
