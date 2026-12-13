@@ -42,6 +42,7 @@ class KeystoreSeal(private val alias: String = "reflux-sources") : ConfigSeal {
 
     @Synchronized
     private fun key(): SecretKey {
+        used?.invoke()
         val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
@@ -57,10 +58,14 @@ class KeystoreSeal(private val alias: String = "reflux-sources") : ConfigSeal {
 
     private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
-    private companion object {
-        const val KEYSTORE = "AndroidKeyStore"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val PREFIX = "sealed:v1:"
-        const val TAG_BITS = 128
+    internal companion object {
+        private const val KEYSTORE = "AndroidKeyStore"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val PREFIX = "sealed:v1:"
+        private const val TAG_BITS = 128
+
+        /** Told of each use of the key, on the thread that uses it, and nothing of what is sealed: for the test of a start's threads. */
+        @Volatile
+        internal var used: (() -> Unit)? = null
     }
 }

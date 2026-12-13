@@ -115,7 +115,10 @@ import dev.reflux.ui.player.rememberVideoPlacement
 import dev.reflux.ui.state.BackRoute
 import dev.reflux.ui.state.PlayerPresentation
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.theme.RefluxColors
@@ -132,7 +135,21 @@ import kotlinx.coroutines.plus
 
 /** Holds the engine for the life of the process, so that it outlives any one screen. */
 class RefluxApplication : Application() {
-    val environment: AndroidEnvironment by lazy { AndroidEnvironment(this) }
+    private val made = lazy { AndroidEnvironment(this) }
+    val environment: AndroidEnvironment by made
+
+    /** Whether the library is open, for a test of the start itself. */
+    internal val opened: Boolean get() = made.isInitialized()
+
+    private var opening: Deferred<AndroidEnvironment>? = null
+
+    /**
+     * Opens the library and what is connected to it, off the thread that draws: it reads the database, copies it before a format
+     * change, and unseals what was stored of each server (PERF-05). Once for the process; one that failed is tried again.
+     */
+    @Synchronized
+    fun open(): Deferred<AndroidEnvironment> = if (opened && opening == null) CompletableDeferred(environment.also { it.startOffline(scope) }) else opening?.takeUnless { it.isCancelled }
+        ?: CoroutineScope(SupervisorJob() + Dispatchers.IO).async { environment.also { it.startOffline(scope) } }.also { opening = it }
 
     /** For what must not stop when a screen goes away: a copy being made for offline is one. */
     val scope = CoroutineScope(SupervisorJob() + CoroutineExceptionHandler { _, error -> environment.report("An unexpected error was not handled", error) })
@@ -168,21 +185,35 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // The platform's launch screen hands over to the first frame as soon as the app is ready: nothing holds it.
-        installSplashScreen()
+        // The platform's launch screen hands over to the first frame as soon as the library is open: nothing else holds it.
+        val launch = installSplashScreen()
         followStart()
         enableEdgeToEdge(SystemBarStyle.dark(TRANSPARENT), SystemBarStyle.dark(TRANSPARENT))
         super.onCreate(savedInstanceState)
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(stickWatcher, null)
-        val environment = try {
-            (application as RefluxApplication).environment
-        } catch (e: NewerLibraryException) {
-            return libraryNotOpened(e.message!!)
-        } catch (e: LibraryBackupException) {
-            return libraryNotOpened(e.message!!)
+        val opening = (application as RefluxApplication).open()
+        if (opening.isCompleted) return begin(opening, savedInstanceState == null)
+        launch.setKeepOnScreenCondition { !begun && !isFinishing }
+        lifecycleScope.launch {
+            opening.join()
+            begin(opening, savedInstanceState == null)
         }
+    }
+
+    /** Whether there is an app behind this activity yet: until the library is open the system's calls find none. */
+    private val begun: Boolean get() = ::app.isInitialized
+
+    /** Everything that needs the library, once it is open: in [onCreate] itself when Reflux was running already. */
+    private fun begin(opening: Deferred<AndroidEnvironment>, fresh: Boolean) {
+        @OptIn(ExperimentalCoroutinesApi::class)
+        when (val failure = opening.getCompletionExceptionOrNull()) {
+            null -> Unit
+            is NewerLibraryException, is LibraryBackupException -> return libraryNotOpened(failure.message!!)
+            else -> throw failure
+        }
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val environment = opening.getCompleted()
         StartTrace.mark("environment")
-        environment.startOffline((application as RefluxApplication).scope)
         platform = AndroidPlatform(environment, television()).also {
             it.pickFolder = ::pickFolder
             it.allowStorage = ::allowStorage
@@ -210,7 +241,7 @@ class MainActivity : ComponentActivity() {
         }
         keepWatchNextCurrent()
         // Launched from a Watch Next card: the first time only, not again when the activity is recreated.
-        if (savedInstanceState == null) continueFromLauncher(intent)
+        if (fresh) continueFromLauncher(intent)
     }
 
     /**
@@ -232,7 +263,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        continueFromLauncher(intent)
+        if (begun) continueFromLauncher(intent) else setIntent(intent)
     }
 
     /**
@@ -409,6 +440,7 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi") // the toolkit marks this override as its own; it is how an activity sees every key
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!begun) return super.dispatchKeyEvent(event)
         val button = Input.gamepadButton(event)
         if (button != null) platform.rumble?.used(event.deviceId)
         if (heldBack(event, button)) return true
@@ -494,7 +526,7 @@ class MainActivity : ComponentActivity() {
                 directionsDevice = null
                 stopDirections()
             }
-            if (deviceId != stickDevice) return
+            if (deviceId != stickDevice || !begun) return
             stickDevice = null
             app.onRightStick(null, dev.reflux.core.input.ControllerFamily.GENERIC)
         }
@@ -508,6 +540,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (!begun) return super.dispatchGenericMotionEvent(event)
         if (event.isFromSource(InputDevice.SOURCE_JOYSTICK) && event.action == MotionEvent.ACTION_MOVE) {
             rightStickX(event)?.let { value ->
                 if (value != 0f || stickDevice == event.deviceId) app.onRightStick(value, Input.family(event.device))
@@ -593,12 +626,13 @@ class MainActivity : ComponentActivity() {
     @RequiresApi(31)
     override fun onPictureInPictureUiStateChanged(pipState: PictureInPictureUiState) {
         super.onPictureInPictureUiStateChanged(pipState)
-        if (Build.VERSION.SDK_INT >= 35) app.systemTransition = pipState.isTransitioningToPip
+        if (Build.VERSION.SDK_INT >= 35 && begun) app.systemTransition = pipState.isTransitioningToPip
         Log.i(TAG, "pip ui state: transitioning=${if (Build.VERSION.SDK_INT >= 35) pipState.isTransitioningToPip else null} stashed=${pipState.isStashed}")
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (!begun) return
         app.systemTransition = false
         Log.i(TAG, "pip mode changed: in=$isInPictureInPictureMode lifecycle=${lifecycle.currentState}")
         if (isInPictureInPictureMode) {
@@ -612,11 +646,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        platform.player?.wake()
+        if (begun) platform.player?.wake()
     }
 
     override fun onStop() {
         super.onStop()
+        if (!begun) return
         // Nothing keeps playing unseen: an activity in a floating window is not stopped, one that was
         // closed, covered, or left with the screen off is. Unseen, it holds no decoder either.
         platform.player?.let {
@@ -635,7 +670,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         getSystemService(android.hardware.input.InputManager::class.java)?.unregisterInputDeviceListener(stickWatcher)
-        if (!::app.isInitialized) return super.onDestroy() // the library was not opened
+        if (!begun) return super.onDestroy() // the library was not opened
         platform.rumble?.let { it.stop(); it.close() }
         platform.sounds.close()
         // However the activity ends (finished, recreated for a change it does not handle, taken by the system), what plays is

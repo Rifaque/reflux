@@ -138,6 +138,8 @@ internal fun SearchScreen(app: AppState) {
     val recent by app.pageState("recent searches", changes = { recentVersion }) { recentSearches() }
     val discovery = offered?.let { found -> recent?.let { found.copy(recent = it) } ?: found }
         ?: recent?.takeIf { it.isNotEmpty() }?.let { SearchDiscovery(emptyList(), emptyList(), it) }
+    LaunchedEffect(Unit) { dev.reflux.core.diagnostics.StartTrace.mark("search opened") }
+    LaunchedEffect(offered != null) { if (offered != null) dev.reflux.core.diagnostics.StartTrace.mark("search offered") }
     LaunchedEffect(Unit) { field.requestFocus() }
 
     fun ask(words: String) {
