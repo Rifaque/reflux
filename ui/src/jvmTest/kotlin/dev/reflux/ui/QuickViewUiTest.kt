@@ -103,7 +103,7 @@ class QuickViewUiTest {
     fun aLongTouchOpensIt() {
         screen(populated(), width = 412, height = 915) { app ->
             awaitText("Recently Added")
-            val card = onAllNodes(SemanticsMatcher("a card") { it.boundsInRoot.height > 150f && it.config.getOrNull(SemanticsProperties.ContentDescription) != null })
+            val card = onAllNodes(SemanticsMatcher("a card") { it.boundsInRoot.height > 120f && it.config.getOrNull(SemanticsProperties.ContentDescription) != null })
                 .fetchSemanticsNodes().first().boundsInRoot
             onRoot().performTouchInput { longClick(card.center) }
             await("Quick View") { open() }
