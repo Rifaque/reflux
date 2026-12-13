@@ -10,6 +10,10 @@ import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.homeModel
 import dev.reflux.ui.state.pageState
+import dev.reflux.ui.state.rememberSearch
+import dev.reflux.ui.state.searchDiscovery
+import dev.reflux.ui.state.searchModel
+import dev.reflux.ui.state.SearchScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import java.util.concurrent.CountDownLatch
@@ -60,12 +64,12 @@ class KeptPageUiTest {
     }
 
     /** A page of the test's own, with a read the test can watch. */
-    private fun probe(world: TestWorld, read: Library.() -> Int, test: androidx.compose.ui.test.DesktopComposeUiTest.(AppState, () -> Int?) -> Unit) {
+    private fun probe(world: TestWorld, read: Library.() -> Int, atMostEveryMs: Long = 0, test: androidx.compose.ui.test.DesktopComposeUiTest.(AppState, () -> Int?) -> Unit) {
         val shell = mutableStateOf<AppState?>(null)
         var shown: State<Int?>? = null
         screen(world, around = { content ->
             content()
-            shell.value?.let { shown = it.pageState("probe") { read() } }
+            shell.value?.let { shown = it.pageState("probe", atMostEveryMs = atMostEveryMs) { read() } }
         }) { app ->
             runOnIdle { shell.value = app }
             await("the first read") { shown?.value != null }
@@ -94,6 +98,59 @@ class KeptPageUiTest {
             await("the last state", { "${shown()} after ${reads.get()} reads" }) { shown() == 1_000 }
             assertEquals(1, most.get(), "reads at once")
             assertTrue(reads.get() < 1_000, "${reads.get()} reads for a thousand changes")
+        }
+    }
+
+    /** AC-SEARCH-01-4: how often a page is renewed while the library keeps changing. */
+    @Test
+    fun aPageIsRenewedNoMoreOftenThanItSays() {
+        val reads = AtomicInteger(0)
+        probe(populated(), { reads.incrementAndGet() }, atMostEveryMs = 15_000) { app, _ ->
+            val before = reads.get()
+            repeat(60) {
+                runOnUiThread { app.invalidate() }
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+            }
+            assertTrue(reads.get() - before in 1..5, "${reads.get() - before} renewals in a minute of changes")
+        }
+    }
+
+    /** AC-SEARCH-01-2: what was searched before and what the library offers wait for no read once they were shown. */
+    @Test
+    fun searchOffersWhatItKnowsAtOnce() {
+        val gate = Gate()
+        val world = populated()
+        world.library.rememberSearch("villeneuve")
+        screen(world, background = gate) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Search) }
+            awaitText("Not seen yet")
+            awaitText("villeneuve")
+            runOnIdle { app.go(Destination.Movies) }
+            awaitText("10 titles")
+            gate.shut()
+            mainClock.autoAdvance = false
+            runOnUiThread { app.go(Destination.Search) }
+            mainClock.advanceTimeByFrame()
+            assertTrue(saysAnywhere("Not seen yet") && saysAnywhere("villeneuve"), "in the first frame, with no read answered")
+            mainClock.autoAdvance = true
+            gate.open()
+        }
+    }
+
+    /** AC-SEARCH-01-3: a suggestion's count is what choosing it finds. */
+    @Test
+    fun everyCountIsWhatChoosingItFinds() {
+        val world = populated()
+        world.library.setWatched(world.movie("Alien").item.id, true)
+        world.library.setFavorite(world.movie("Heat").item.id, true)
+        world.library.progress(world.movie("Dune").item.id, 1_200_000, 9_300_000)
+        for (scope in SearchScope.entries) {
+            val offered = world.library.searchDiscovery(scope)
+            assertTrue(offered.quickFinds.size >= 4 && offered.genres.isNotEmpty(), "$scope offers ${offered.quickFinds.map { it.title }}")
+            for (find in offered.quickFinds) assertEquals(find.count, world.library.searchModel(find.query).cards.count { scope.admits(it.entry) }, "$scope, ${find.title}")
+            for (genre in offered.genres) assertEquals(genre.count, world.library.searchModel(genre.name).cards.count { scope.admits(it.entry) }, "$scope, ${genre.name}")
         }
     }
 

@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -81,6 +82,8 @@ import dev.reflux.ui.state.SearchDiscovery
 import dev.reflux.ui.state.SearchModel
 import dev.reflux.ui.state.SearchScope
 import dev.reflux.ui.state.forgetSearches
+import dev.reflux.ui.state.pageState
+import dev.reflux.ui.state.recentSearches
 import dev.reflux.ui.state.rememberSearch
 import dev.reflux.ui.state.searchDiscovery
 import dev.reflux.ui.state.searchModel
@@ -115,18 +118,26 @@ internal fun SearchScreen(app: AppState) {
     val query = app.searchQuery
     val scope = app.searchScope
     var model by remember { mutableStateOf<SearchModel?>(null) }
-    var discovery by remember { mutableStateOf<SearchDiscovery?>(null) }
     var recentVersion by remember { mutableStateOf(0) }
     val field = remember { FocusRequester() }
-    LaunchedEffect(query, app.revision) {
+    LaunchedEffect(query) {
         if (query.isBlank()) {
             model = null
-        } else {
-            delay(TYPING_PAUSE_MS)
+            return@LaunchedEffect
+        }
+        delay(TYPING_PAUSE_MS)
+        // Asked again when the library changes, one search at a time: a scan's changes must not keep putting the answer off.
+        snapshotFlow { app.revision }.collect {
             model = app.read { searchModel(query) }
+            delay(RESULTS_REST_MS)
         }
     }
-    LaunchedEffect(scope, app.revision, recentVersion) { discovery = app.read { searchDiscovery(scope) } }
+    // What the library offers is as it was last, at once, and read again behind it: while a scan changes the library no more often
+    // than [INDEX_RENEWAL_MS] (SEARCH-01). What was searched before is its own small read, so it waits for neither.
+    val offered by app.pageState("search", scope, atMostEveryMs = INDEX_RENEWAL_MS) { searchDiscovery(scope) }
+    val recent by app.pageState("recent searches", changes = { recentVersion }) { recentSearches() }
+    val discovery = offered?.let { found -> recent?.let { found.copy(recent = it) } ?: found }
+        ?: recent?.takeIf { it.isNotEmpty() }?.let { SearchDiscovery(emptyList(), emptyList(), it) }
     LaunchedEffect(Unit) { field.requestFocus() }
 
     fun ask(words: String) {
@@ -206,6 +217,12 @@ internal fun SearchScreen(app: AppState) {
         }
     }
 }
+
+/** How far apart two renewals of what Search offers are at least, while it is open: a scan changes the library many times a second. */
+internal const val INDEX_RENEWAL_MS = 15_000L
+
+/** How far apart two readings of the same search are at least, while the library changes. */
+private const val RESULTS_REST_MS = 1_000L
 
 /**
  * What is drawn of a button inside the search field (H1): its lit disc and ring stay inside the field's rim at every input, while

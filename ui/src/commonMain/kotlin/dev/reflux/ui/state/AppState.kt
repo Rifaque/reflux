@@ -2169,11 +2169,12 @@ fun <T> AppState.libraryState(vararg keys: Any?, block: Library.() -> T): State<
 /**
  * [libraryState] for a main page (HOME-07): what the page showed last is kept while Reflux runs, so coming back to it shows
  * it in the first frame, and the read that follows only changes what is different. [page] names the page; with [keys] it
- * says whose model this is. Kept for one profile only, the open one.
+ * says whose model this is. Kept for one profile only, the open one. [changes] is what it is read again for, the library's
+ * own changes by default, and [atMostEveryMs] how far apart two reads are at least while the page is open.
  */
 @Composable
-fun <T> AppState.pageState(page: String, vararg keys: Any?, block: Library.() -> T): State<T?> =
-    readState(listOf(page, *keys), keys, { revision }, block)
+fun <T> AppState.pageState(page: String, vararg keys: Any?, changes: () -> Any = { revision }, atMostEveryMs: Long = 0, block: Library.() -> T): State<T?> =
+    readState(listOf(page, *keys), keys, changes, block, atMostEveryMs)
 
 /**
  * One read at a time (HOME-07, PERF-05). A change during a read does not stop it, since a library read cannot be stopped and its
@@ -2182,7 +2183,7 @@ fun <T> AppState.pageState(page: String, vararg keys: Any?, block: Library.() ->
  * reading without end. A read that fails keeps what was shown. What another profile read is never shown.
  */
 @Composable
-private fun <T> AppState.readState(page: List<Any?>?, keys: Array<out Any?>, changes: () -> Any, block: Library.() -> T): State<T?> {
+private fun <T> AppState.readState(page: List<Any?>?, keys: Array<out Any?>, changes: () -> Any, block: Library.() -> T, atMostEveryMs: Long = 0): State<T?> {
     val held = remember(*keys) { mutableStateOf(page?.let { keptPages[it] }) }
     val latest = rememberUpdatedState(block)
     LaunchedEffect(*keys) {
@@ -2205,7 +2206,7 @@ private fun <T> AppState.readState(page: List<Any?>?, keys: Array<out Any?>, cha
             } catch (e: Exception) {
                 platform.report("Reading the library for a page failed", e)
             }
-            delay(began.elapsedNow().inWholeMilliseconds.coerceAtMost(READ_REST_MS))
+            delay(maxOf(began.elapsedNow().inWholeMilliseconds.coerceAtMost(READ_REST_MS), atMostEveryMs))
         }
     }
     return remember(*keys) {
