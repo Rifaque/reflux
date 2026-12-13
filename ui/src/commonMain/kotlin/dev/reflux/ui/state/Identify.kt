@@ -57,9 +57,10 @@ internal data class IdentifyTarget(
 internal fun Library.identifyTarget(itemId: MediaId): IdentifyTarget? {
     val entry = entry(itemId) ?: return null
     val status = identificationStatus(itemId) ?: return null
+    // As on its page: a work of which this profile has nothing is not there, whatever names it (PROF-09).
     val year = when (val item = entry.item) {
-        is Movie -> item.year
-        is Show -> item.year
+        is Movie -> item.year.also { if (versions(itemId).isEmpty()) return null }
+        is Show -> item.year.also { if (showDetail(itemId)?.seasons.orEmpty().none { it.episodes.isNotEmpty() }) return null }
         else -> return null
     }
     return IdentifyTarget(cards(listOf(entry)).single().title, year, entry.item is Show, status.corrected, status.match, latestReleaseYear())

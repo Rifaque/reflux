@@ -248,7 +248,7 @@ internal const val DETAILS_POSTER = "details-poster"
 
 /** Shown when the open work disappears, e.g. its last file was deleted or its source removed. */
 @Composable
-private fun Gone(app: AppState, itemId: MediaId) {
+internal fun Gone(app: AppState, itemId: MediaId) {
     // A favorite outlives the copies it had (B-033): it is said here, and can be let go of without the source back.
     val favorite by app.libraryState(itemId) { isFavorite(itemId) }
     AmbientBackdrop()

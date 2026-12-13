@@ -54,8 +54,8 @@ import dev.reflux.ui.theme.Text
  */
 @Composable
 internal fun IdentifyScreen(app: AppState, itemId: MediaId) {
-    val loaded by app.libraryState(itemId) { identifyTarget(itemId) }
-    val target = loaded ?: return
+    val loaded by app.libraryState(itemId) { listOf(identifyTarget(itemId)) }
+    val target = (loaded ?: return).single() ?: return Gone(app, itemId)
     // One session for the page's life: library changes while it is open do not throw away what was found.
     val session = remember(itemId) { IdentifySession(app, itemId, target.title, target.show, target.corrected, target.match, target.year, target.latestYear) }
     // The work's own name is searched once, as the page opens; after that, when the user asks.
