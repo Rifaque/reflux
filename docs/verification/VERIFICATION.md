@@ -1680,3 +1680,46 @@ How the sections above count from here on:
 | To be repeated on new code | Sources, sign-ins, library, migrations, watch state, profiles, playback, downloads, pages, input, packages, updates | [The list](../roadmap/v1-completion/stage-3/REGRESSION-STRATEGY.md#what-is-repeated) |
 | Physical qualification still owed | Phone, tablet, Fire TV, Windows for Beta 4; a Google TV device and a PlayStation controller for 1.0 | [The matrix](../roadmap/v1-completion/stage-3/PLATFORM-QUALIFICATION.md) |
 | Qualification of `1.0.0-rc.1` | A later programme, on its own commits | Nothing here counts for it |
+
+## Beta 4, Stage 2, Phases 0 to 2: results so far (2026-12-13)
+
+On the branch `feat/beta-4-foundations`, cut from `beta-4`. Work is in progress. **A result counts for the commit it names, not for what came after it.** No result here is a qualification of Beta 4 (Stage 3).
+
+| Check | Environment | Commit | Result |
+| --- | --- | --- | --- |
+| The interface tests in their four parts | Windows 11, JVM | before `d5a6db2` | Each part ran. Failures were fixed and their classes run again. **No single clean run of all four on one commit yet** |
+| `./gradlew check` without the interface tests | Windows 11, JVM | before `d5a6db2` | PASS |
+| Search, mini-player, phone and tablet by controller, typing | Windows 11, JVM | the tree of `17d6874`, before its Settings and portraits | PASS: 64, 0 failed, 0 skipped |
+| Settings, profiles, downloads, sources, About, pages, portraits, Steam, accessibility, television, collisions | Windows 11, JVM | the tree of `17d6874` | 98 run, 6 failed, then 81 run, 1 failed. Two were faults and are fixed (a television's Settings heading off the screen, a hint cut at the largest text); the rest were tests of the earlier wording and places, updated. Those that failed pass on their own since |
+| Copies before a change of format, the change itself, a downgrade refused | Windows 11, JVM | `15f052c` and after | PASS: `LibraryBackupTest` 12, `LibraryDowngradeTest` 3, `MetadataMigrationTest` 1, `ProfileMigrationTest` 2, `Beta3MigrationTest` |
+| A library whose process was killed | Windows 11, JVM | before `d5a6db2` | FAILED once with `SQLITE_IOERR_TRUNCATE`, passes otherwise; not explained (B-193) |
+| A key's lost release | Windows 11, JVM | `c1f4725` | The tests failed on the code before it and pass on it (B-192) |
+| One Jellyfin server, and two installations of Reflux on it | Windows 11, JVM; a test server | before `d5a6db2` | PASS: 1 and 1 |
+| Start off the drawing thread; activity made again; a fresh installation by controller; controller navigation; copies; storage and sync | `Reflux_Phone` (**emulator**) | before `d5a6db2` | PASS: 1 (failed first, then fixed), 1, 1, 7, 4, 4 |
+| `TwoDevices`, `WatchNext` instrumented tests | `Reflux_Phone` (**emulator**) | the same | NOT COUNTED: reported OK, but most likely skipped for want of a server |
+
+**Start on a physical phone** (Nothing Phone (2a), Android 17, a build compiled as a release), from the process to Home's content, median and 90th percentile:
+
+| | Before (`b92d49e`) | After (`a49956a`) |
+| --- | --- | --- |
+| Home's content | 5,726 / 6,765 ms (10 starts) | 1,332 / 1,876 ms (9 starts) |
+| Fully drawn, median | 6,482 ms | 1,365 ms |
+
+Not measured again since, and later commits changed the start.
+
+**Reading a large library** (1,000 films, 200 shows, 11,000 files; Windows 11, JVM; 25 runs; median / 95th percentile):
+
+| | Before (`b92d49e`), median | After Phase 1 |
+| --- | --- | --- |
+| Movies | 24 ms | 23 / 24 ms |
+| Shows | 89 ms | 77 / 85 ms |
+| A source's films | 28 ms | 21 / 23 ms |
+| Recently Added | 22 ms | 35 / 37 ms: **slower**, since it orders by each work's own date |
+| A structured search | 93 ms | 24 / 25 ms |
+| A title's beginning | 12 ms | 9 / 10 ms |
+| The first reading, cold | 3,089 ms | 2,887 ms |
+| Movies with what it is sorted and filtered by | — | 68 / 72 ms |
+| A source's page | — | 149 / 156 ms |
+| A folder of 10,000 episodes | — | 125 / 132 ms |
+
+**Not done yet:** Search and repeated starts on the phone; every measurement on the tablet; starts on Windows; an update over the published Beta 3 on a device; the change of windows with a game in front; walks with two profiles; the system bars on a device; B-169 on a phone or the emulator; CI on this branch.

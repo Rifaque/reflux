@@ -4,7 +4,7 @@
 
 **Scope.** B-001 to B-042 and F-001 to F-005 (the owner's original findings), two registered sidebar proposals (F-P1, F-P2), every issue found since (B-043 onward), and an index of the personal issues B2-001 to B2-019, whose detail is [archived](history/beta-3/PERSONAL-BUG-REGISTER.md). Release gates, phase scope, phase order, and exit criteria are **not** here: they are in [BETA-2.md](history/phases/BETA-2-PHASES.md), which links back to this file. What each test run was, in full, is in [VERIFICATION.md](verification/VERIFICATION.md); decisions and their reasons are in [DECISIONS.md](decisions/DECISIONS.md).
 
-**Last updated:** 2026-12-13: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID is B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
+**Last updated:** 2026-12-13: Beta 4's Stage 2, Phases 0 to 2 in progress ([change history](#change-history)): eleven entries Fixed, none Verified; B-193 entered; **the next free ID is B-194**. Before that, the same day: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID was then B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
 
 ## Contents
 
@@ -4233,6 +4233,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-11 | **RC 1 Part 8, desktop qualification** (three disposable VMs: Ubuntu 26.04 `.deb`, Fedora 45 RPM, Arch package; [Phase 8.7, §3](roadmap/releases/rc-1/part-8/phase-7/PHASE-7-RESULTS.md#3-the-desktop-layer-in-disposable-vms)). New: [B-171](#b-171-linux-a-server-or-share-sign-in-kept-in-the-keyring-loses-its-token-when-reflux-restarts) (Open, proposed High: `secret-tool store` keeps one line, so a keyring sign-in loses its token at restart; Ubuntu and Arch VMs), [B-172](#b-172-linux-the-first-sign-in-fails-while-the-keyring-asks-for-a-new-keyrings-password) (Open, proposed Medium), [B-173](#b-173-linux-packagesmd-after-an-archive-reflux-the-menu-keeps-opening-the-archives-copy) (Fixed, documentation, verified in the Ubuntu VM). The next free ID is B-174. | RC 1 Part 8 |
 | 2026-12-12 | **RC 1 Part 8.10** ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)). B-171 (cause corrected) and B-172 fixed in `46b4367` and `ead7b52`, Verified (Linux VM). New: B-174 (Open, proposed Low). The next free ID is B-175. | RC 1 Part 8.10 |
 | 2026-12-13 | **Beta 4, Stage 1.** B-175 to B-192 entered with their kind (defect, observation, improvement, investigation, requirement). B-027, B-038 and B-040 moved from V1.1 to Beta 4. No code changed and no status of an older issue | The developer |
+| 2026-12-13 | **Beta 4, Stage 2, Phases 0 to 2 (in progress).** Fixed, with automated tests: B-169, B-176 to B-180, B-182, B-189, B-192; also on the emulator: B-175, B-190. New: B-193 (Investigating). None is Verified: no change was checked on a physical device after it was made, except the start's speed on one phone. The next free ID is B-194 | Beta 4 Run 1 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -4693,7 +4694,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** The database and each server's sign-in are opened on the main thread before the first frame (`MainActivity.kt:171`, `AndroidEnvironment.kt`). Every new activity starts a whole pass, source after source, with 10 s to connect, 30 s to read and no limit for the whole (`AppState.kt:416`, `LibraryPipeline.kt:129`).
 - **Not known:** How long each step takes on either device; whether a first check fails because Wi-Fi is not ready (a hypothesis); why the tablet is worse. Nothing specific to it was found in the code.
 - **Where it goes:** PERF-04 (measure first), PERF-05 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `968d073` opens the library and the sign-ins off the thread that draws; `9b4b0cd` asks every source side by side, each with its own limit, calls a server away only after two misses, and shows "checking" until then.
+- **Tests (automated):** `LibraryPipelineTest` (`aSourceThatNeverAnswersDelaysNoOther`, `aServerIsAwayAfterASecondMissAndAFolderAtOnce`, `aMissIsFollowedUpSoon`), `RefreshSignsUiTest.aServerNotHeardOfYetIsBeingCheckedAndTheLibraryIsThere`; on the emulator `StartThreadOnDeviceTest` 1 of 1.
+- **Not verified:** the start was measured on the Nothing Phone (2a) only, and before these two commits. The tablet was not measured, and a start while Wi-Fi is not ready was not tried.
+- **Status:** Fixed (automated, emulator) · **Last updated:** 2026-12-13
 
 ### B-176: Two loading signs at the same time
 
@@ -4702,7 +4706,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** A pull draws its own sign (`PullToRefresh.kt:105`) and the activity message a second one (`RefluxApp.kt:1577`). "Scanning" is also said while Reflux only asks whether a source is there.
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** UX-23 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `4415b66`: a pull, a start and a refresh by hand each have one sign, and each kind of work has its own words.
+- **Tests (automated):** `RefreshSignsUiTest` (`aStartHasTheLoaderAlone`, `aPullHasOneSignAndEndsWithItsResult`, `onlyReadingFilesHasTheMark`, `everyStateHasItsWords`).
+- **Not verified:** on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-177: Home shows the logo and loads again on every return
 
@@ -4711,7 +4718,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Home is removed when it is left, and its model starts empty for each new composition (`AppState.kt:2145`, `HomeScreen.kt:114`). The sign appears when the read takes longer than 400 ms.
 - **Not known:** The time of the read on the two devices.
 - **Where it goes:** HOME-07 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `f812810`: Home and the library pages are kept and shown in the first frame on return, then renewed behind it.
+- **Tests (automated):** `KeptPageUiTest` (`comingBackShowsThePageInItsFirstFrame`, `anotherProfileNeverSeesTheKeptPages`, `aReadThatFailsKeepsWhatWasShownAndTheNextOneCounts`).
+- **Not verified:** on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-178: Recently Added is in alphabetical order for a Jellyfin library
 
@@ -4720,7 +4730,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** All works of one scan get the same `added_at` (`PlanApplier.kt`), and equal times are ordered by title (`Library.sq`). The server's `DateCreated` is read but not used for this.
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** HOME-02, LIB-11 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [HOME-AND-SEARCH-RESEARCH.md](roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `15f052c`: a work has its server's own date, and a file its earliest time (D-23).
+- **Tests (automated):** `LibraryFactsTest` (`aServersItemKeepsTheServersDateWheneverItIsRead`, `aFolderHasEachFilesEarliestTimeAndWhatHasNoneIsOrderedByWhenItWasSeen`, `aShowIsAsNewAsItsNewestEpisodeAndAsRecentAsTheLastOnePlayedByThisProfile`).
+- **Not verified:** on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-179: Android: suggestions in Search take about a minute
 
@@ -4729,7 +4742,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** The idle page runs up to eight searches of the whole library and starts over at every change (`SearchModels.kt:63`, `SearchScreen.kt:129`). A read that has begun cannot be stopped.
 - **Not known:** The time, its share of a running scan, and whether it happens without one.
 - **Where it goes:** SEARCH-01 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [HOME-AND-SEARCH-RESEARCH.md](roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `2e74986`, `ce9b417` and `a49956a` answer every search of a page from one reading of the library; `2618365` offers what is known as soon as Search opens.
+- **Tests (automated):** `KeptPageUiTest` (`searchOffersWhatItKnowsAtOnce`, `everyCountIsWhatChoosingItFinds`).
+- **Not verified:** the minute that was reported was never reproduced, and Search was not timed on the phone after the change.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-180: Phone: the search heading and field scroll away
 
@@ -4738,7 +4754,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** The field is an item of the list (`SearchScreen.kt:157`).
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** SEARCH-03, SEARCH-06 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [HOME-AND-SEARCH-RESEARCH.md](roadmap/v1-completion/stage-1/HOME-AND-SEARCH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `17d6874`: the field, its scopes and the count stand above the results, except on a television, whose page moves a row at a time.
+- **Tests (automated):** `PhoneSearchTest.theFieldStaysInReachAndAScrollPutsTheKeyboardAway`.
+- **Not verified:** on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-181: Phone: the episode list is crowded
 
@@ -4756,7 +4775,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** An 84 dp circle is filled from the top of the picture (`DetailsScreen.kt:761`).
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** DETAIL-03 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `17d6874`: a portrait is a rounded rectangle of two to three; another shape fills it from its upper middle, and initials stand in for a missing or broken picture.
+- **Tests (automated):** `PortraitTest`.
+- **Not verified:** on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-183: Changing the season is awkward
 
@@ -4819,7 +4841,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** `AppState.refresh` drops the pipeline's reports and speaks only after an exception (`AppState.kt:517`).
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** PERF-05, UX-23 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [STARTUP-AND-HOME-REFRESH-RESEARCH.md](roadmap/v1-completion/stage-1/STARTUP-AND-HOME-REFRESH-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix:** `4415b66`: a refresh says what came of it and names a source that did not answer, with Try again.
+- **Tests (automated):** `RefreshSignsUiTest` (`aRefreshThatReachesNobodySaysSoOnce`, `aFailureNamesTheSourceAndTryAgainSaysWhatCameOfIt`).
+- **Not verified:** on a device.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 ### B-190: No copy of the library is made before its format changes
 
@@ -4828,7 +4853,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** An older build refuses a newer library (`LibraryDowngradeTest`), and no code makes a copy before a migration. Beta 4 will bring at least one. No loss of data has been reported.
 - **Not known:** How an interrupted migration behaves on each platform.
 - **Where it goes:** UPD-09, QA-01 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [UPDATE-ARCHITECTURE-RESEARCH.md](roadmap/v1-completion/stage-1/UPDATE-ARCHITECTURE-RESEARCH.md).
-- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
+- **Fix:** `222f131`: before a change of format the library is copied, and the copy is checked; without room or a whole copy nothing starts. The last two copies stay.
+- **Tests (automated):** `LibraryBackupTest` (an interrupted, damaged, unwritable and roomless copy, a change that fails at any step, a process that ends in the middle), `Beta3MigrationTest` with a library written by the published Beta 3; on the emulator `LibraryBackupOnDeviceTest` 4 of 4.
+- **Not verified:** an update over the published Beta 3 on a physical device.
+- **Status:** Fixed (automated, emulator) · **Last updated:** 2026-12-13
 
 ### B-191: Windows: whether HDR is put out is not known
 
@@ -4846,4 +4874,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** A temporary test of the unchanged classes on 2026-12-13 lost the key's release. Then the next press gave no jump, or one of minutes. It mends itself at the next release.
 - **Not known:** Whether the reported case was this one. The change of windows itself was not reproduced.
 - **Where it goes:** WIN-01 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [PERFORMANCE-AND-INPUT-RESEARCH.md](roadmap/v1-completion/stage-1/PERFORMANCE-AND-INPUT-RESEARCH.md).
+- **Fix:** `c1f4725`: what is held is let go when the window loses the keyboard, and a press after a lost release starts anew. No global keyboard hook is used.
+- **Tests (automated):** `PlayerM10Test` (`afterALostReleaseTheNextPressIsTenSeconds`, `aRepeatOfTheOtherArrowIsAPressOfItsOwn`) and `DesktopKeysTest.withTheKeyboardInAnotherWindowWhatWasHeldIsLetGo`; they failed on the unchanged code and pass on the fix.
+- **Not verified:** the change of windows with a game in front, on a Windows desktop. Whether the reported case was this one stays unknown.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
+
+### B-193: A library left by a killed process once could not be opened in a test
+
+- **Kind:** Intermittent test failure; seen once, not reproduced · **Platforms:** Windows 11 (JVM)
+- **Reported or found:** 2026-12-13, in a run of the library tests.
+- **Known:** `LibraryConcurrencyTest.aLibraryWhoseProcessWasKilledIsWhole` starts a second process, ends it while it writes, and opens its library. Once the opening ended with `SQLITE_IOERR_TRUNCATE`. Other runs passed.
+- **Not known:** The cause. That Windows had not yet let go of the ended process's files is a guess. Whether a person could meet it after a crash is not known either.
 - **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
