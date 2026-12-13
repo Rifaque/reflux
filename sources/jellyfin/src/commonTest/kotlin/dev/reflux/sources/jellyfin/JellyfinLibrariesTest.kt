@@ -16,6 +16,7 @@ import kotlin.test.assertTrue
 class JellyfinLibrariesTest {
     private var oldServer = false
     private var online = true
+    private var videos = false
     private val asked = mutableListOf<String>()
 
     private fun movie(id: String, name: String) =
@@ -31,6 +32,7 @@ class JellyfinLibrariesTest {
             {"Id":"lib-k","Name":"Kids","CollectionType":"movies"},
             {"Id":"lib-x","Name":"Everything"},
             {"Id":"lib-music","Name":"Music","CollectionType":"music"},
+            ${if (videos) """{"Id":"lib-v","Name":"Family","CollectionType":"homevideos"},{"Id":"lib-c","Name":"Clips","CollectionType":"musicvideos"},""" else ""}
             {"Id":"lib-s","Name":"TV Shows","CollectionType":"tvshows"}]}"""
         val body = when {
             path == "UserViews" -> if (oldServer) return@HttpFetcher HttpResult(404, ByteArray(0)) else views
@@ -39,6 +41,8 @@ class JellyfinLibrariesTest {
             path == "Items" && "StartIndex=0" in query -> when {
                 "ParentId=lib-m" in query -> """{"Items":[${movie("a", "Heat")}],"TotalRecordCount":1}"""
                 "ParentId=lib-k" in query -> """{"Items":[${movie("b", "Paddington")}],"TotalRecordCount":1}"""
+                "ParentId=lib-v" in query -> """{"Items":[${if ("Video" in query) movie("v", "Beach 2019").replace(""""Type":"Movie"""", """"Type":"Video"""") else ""}],"TotalRecordCount":1}"""
+                "ParentId=lib-c" in query -> """{"Items":[${if ("MusicVideo" in query) movie("w", "Thriller").replace(""""Type":"Movie"""", """"Type":"MusicVideo"""") else ""}],"TotalRecordCount":1}"""
                 // A film in two libraries is one film.
                 "ParentId=lib-x" in query -> """{"Items":[${movie("a", "Heat")},${movie("c", "Alien")}],"TotalRecordCount":2}"""
                 "ParentId" in query -> """{"Items":[],"TotalRecordCount":0}"""
@@ -83,6 +87,17 @@ class JellyfinLibrariesTest {
         asked.clear()
         // What a connection left out before M3 is not the adapter's to apply any more: the library decides.
         assertEquals(listOf("Alien", "Heat", "Heat", "Paddington"), titles(source(setOf("lib-k"))))
+    }
+
+    @Test
+    fun homeVideosAndMusicVideosAreReadAsMixedLibraries() = runTest {
+        videos = true
+        val source = source()
+        assertEquals(listOf(SectionKind.MIXED, SectionKind.MIXED), source.sections().filter { it.id in setOf("lib-v", "lib-c") }.map { it.kind })
+        val entries = source.catalog().toList()
+        assertEquals(listOf("lib-v"), entries.single { it.identity.title.startsWith("Beach") }.sections)
+        assertEquals(listOf("lib-c"), entries.single { it.identity.title == "Thriller" }.sections)
+        assertTrue(asked.filter { "ParentId=lib-m" in it }.none { "Video" in it.substringAfter("IncludeItemTypes=").substringBefore('&') }, "a library of films is not asked for its extras")
     }
 
     @Test

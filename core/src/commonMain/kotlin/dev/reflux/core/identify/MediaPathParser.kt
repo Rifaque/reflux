@@ -47,6 +47,9 @@ class MediaPathParser(maxYear: Int) {
 
     /** Disc-rip style numeric names (`00001.m2ts`); only generic when no year says it is a title like "300". */
     private val numericFileName = Regex("""^\d{3,5}$""")
+
+    /** What cameras, phones and screen recorders call their files: a short mark and a running number or a date. */
+    private val cameraFileName = Regex("""^(?:VID|IMG|MVI|DSCN?|GOPR|G[HX]|PXL|Screen[ _-]?Recording)[ _-]?\d{4,}""", RegexOption.IGNORE_CASE)
     private val miniseriesPart = Regex("""(?<![\p{L}\p{N}])(?:part|pt|chapter)[ ._-]?(0\d)(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
 
     private val extrasFolders = setOf(
@@ -324,8 +327,10 @@ class MediaPathParser(maxYear: Int) {
             signals += EXTERNAL_ID_HINT
             score += 0.2
         }
-        // One-character titles exist ("9", "M", "Q"), but only a year makes them trustworthy.
-        if (generic && TITLE_FROM_FOLDER !in signals || (TitleText.key(title).length < 2 && year == null)) {
+        // One-character titles exist ("9", "M", "Q"), but only a year makes them trustworthy. What a camera or a phone called a
+        // recording is no title at all (LIB-12): it keeps its name, and is said to be a guess.
+        val recording = year == null && cameraFileName.containsMatchIn(stem)
+        if (generic && TITLE_FROM_FOLDER !in signals || (TitleText.key(title).length < 2 && year == null) || recording) {
             signals += WEAK_TITLE
             score -= 0.4
         }

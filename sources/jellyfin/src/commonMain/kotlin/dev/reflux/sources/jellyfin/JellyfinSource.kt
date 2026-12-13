@@ -127,8 +127,12 @@ class JellyfinSource(
         // Every library of the account in turn, so each entry says which library it is in (whether it takes part
         // in the unified library is the library's to decide). The server gives an item that is in two libraries the
         // same ID in both, and it is listed with each. A server with no film or series library is read whole.
-        val parents: List<String?> = sections().map { it.id }.ifEmpty { listOf(null) }
-        for (parent in parents) {
+        // A library of home videos or music videos holds items of its own kinds, which a library of films lists only as the extras
+        // of its films: they are asked for where they belong, and nowhere else (LIB-12).
+        val parents: List<Library?> = libraries().ifEmpty { listOf(null) }
+        for (library in parents) {
+            val parent = library?.section?.id
+            val types = if (library?.videos == true) VIDEO_TYPES else "Movie,Episode"
             var start = 0
             while (true) {
                 val page = try {
@@ -138,7 +142,7 @@ class JellyfinSource(
                             "userId" to credentials.userId,
                             parent?.let { "ParentId" to it },
                             "Recursive" to "true",
-                            "IncludeItemTypes" to "Movie,Episode",
+                            "IncludeItemTypes" to types,
                             "Fields" to "ProviderIds,MediaSources,DateCreated,PremiereDate,$DESCRIPTION_FIELDS",
                             "EnableUserData" to "true",
                             "SortBy" to "SortName",
@@ -165,10 +169,15 @@ class JellyfinSource(
         if (e.status == 401) SourceSignInRequiredException(descriptor.id, e) else SourceUnavailableException(descriptor.id, e)
 
     /**
-     * The account's libraries that can hold films and series. Music, books, photos, playlists, and live
-     * television are not listed: Reflux would find nothing to play in them.
+     * The account's libraries that can hold something to watch. Home videos and music videos are mixed ones. Music, books,
+     * photos, playlists, and live television are not listed: Reflux would find nothing to play in them.
      */
-    override suspend fun sections(): List<SourceSection> {
+    override suspend fun sections(): List<SourceSection> = libraries().map { it.section }
+
+    /** A library, and whether it is one of plain videos rather than of films and series. */
+    private class Library(val section: SourceSection, val videos: Boolean)
+
+    private suspend fun libraries(): List<Library> {
         val views = try {
             api.get("UserViews", mapOf("userId" to credentials.userId))
         } catch (e: JellyfinException) {
@@ -182,13 +191,15 @@ class JellyfinSource(
         }.obj() ?: return emptyList()
         return views.array("Items").mapNotNull { view ->
             val id = view.string("Id") ?: return@mapNotNull null
-            val kind = when (view.string("CollectionType")?.lowercase()) {
+            val type = view.string("CollectionType")?.lowercase()
+            val videos = type == "homevideos" || type == "musicvideos"
+            val kind = when (type) {
                 "movies" -> SectionKind.MOVIES
                 "tvshows" -> SectionKind.SHOWS
-                null, "", "mixed", "folders" -> SectionKind.MIXED
+                null, "", "mixed", "folders", "homevideos", "musicvideos" -> SectionKind.MIXED
                 else -> return@mapNotNull null
             }
-            SourceSection(id, view.string("Name") ?: id, kind)
+            Library(SourceSection(id, view.string("Name") ?: id, kind), videos)
         }
     }
 
@@ -282,7 +293,7 @@ class JellyfinSource(
     override suspend fun recentUserStates(): List<CopyUserState> = api.get(
         "Items",
         mapOf(
-            "userId" to credentials.userId, "Recursive" to "true", "IncludeItemTypes" to "Movie,Episode", "Fields" to "MediaSources",
+            "userId" to credentials.userId, "Recursive" to "true", "IncludeItemTypes" to "$VIDEO_TYPES", "Fields" to "MediaSources",
             "EnableUserData" to "true", "EnableImages" to "false", "SortBy" to "DatePlayed", "SortOrder" to "Descending",
             "Limit" to RECENT_STATES.toString(), "EnableTotalRecordCount" to "false",
         ),
@@ -584,7 +595,7 @@ class JellyfinSource(
         val versions = item.array("MediaSources").mapNotNull { version(id, item, it) }
         if (versions.isEmpty()) return null
         val identity = when (item.string("Type")) {
-            "Movie" -> {
+            "Movie", "Video", "MusicVideo" -> {
                 val (title, year) = titleAndYear(item.string("Name") ?: return null, item.int("ProductionYear") ?: dateOf(item.string("PremiereDate"))?.year)
                 ParsedMedia(kind = ParsedKind.MOVIE, title = title, year = year, externalIds = providerIds(item))
             }
@@ -779,7 +790,10 @@ class JellyfinSource(
             SourceCapability.SERVER_REMUX, SourceCapability.SERVER_AUDIO_CONVERSION, SourceCapability.SERVER_TRANSCODE,
             SourceCapability.SERVER_SUBTITLE_EXTRACTION, SourceCapability.SERVER_SUBTITLE_CONVERSION, SourceCapability.SERVER_BURN_IN,
         )
-        private const val PAGE_SIZE = 500
+        /** Every kind of item Reflux plays, home videos and music videos among them. */
+private const val VIDEO_TYPES = "Movie,Episode,Video,MusicVideo"
+
+private const val PAGE_SIZE = 500
 
         /** The widest each kind of picture is asked for: a backdrop fills a large screen; the rest are smaller. */
         private val IMAGE_WIDTHS = mapOf("Backdrop" to 1920, "Logo" to 800, "Primary" to 780)
