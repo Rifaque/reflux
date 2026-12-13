@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -58,6 +59,7 @@ import dev.reflux.core.model.ArtworkLocator
 import androidx.compose.runtime.DisposableEffect
 import dev.reflux.design.Argb
 import dev.reflux.design.ArtworkAtmosphere
+import dev.reflux.design.FormFactor
 import dev.reflux.design.Materials
 import dev.reflux.design.Palette
 import dev.reflux.ui.theme.LocalMaterialBackdrop
@@ -249,8 +251,11 @@ fun TitleBackdrop(title: String, modifier: Modifier = Modifier, poster: ImageBit
         if (poster == null) titleHue(title) else ArtworkSamples.hue(poster)?.toFloat()
     }
     val (light, dark) = backdropTones(hue)
+    // Drawn once and kept on a television, whose graphics cannot fill the screen with gradients in every frame (B-200).
+    val kept = LocalLayout.current.formFactor == FormFactor.TV
     Box(
         modifier.fillMaxSize()
+            .then(if (kept) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen } else Modifier)
             .background(Brush.linearGradient(listOf(dark, light, dark), start = Offset.Zero, end = Offset.Infinite))
             .drawBehind {
                 drawRect(

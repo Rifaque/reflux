@@ -1,5 +1,16 @@
 package dev.reflux.ui.screens
 
+import kotlin.math.roundToInt
+import kotlin.math.ceil
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.draw.drawWithCache
 import dev.reflux.ui.theme.States
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -236,17 +247,62 @@ internal fun PageAtmosphere(tone: () -> Color, heroHeight: Dp) {
     Box(
         Modifier.fillMaxSize().drawBehind {
             val start = heroHeight.toPx()
-            drawRect(Brush.verticalGradient(0f to tone(), 1f to background, startY = start, endY = start + ATMOSPHERE_FADE.toPx()))
+            val color = tone()
+            // The gradient only where there is one: above it the tone is even, and a gradient over the whole page costs a
+            // television's graphics as much as the rest of the page (B-200).
+            drawRect(color, size = Size(size.width, start.coerceAtMost(size.height)))
+            if (start < size.height) {
+                drawRect(
+                    Brush.verticalGradient(0f to color, 1f to background, startY = start, endY = start + ATMOSPHERE_FADE.toPx()),
+                    Offset(0f, start), Size(size.width, size.height - start),
+                )
+            }
         },
     )
 }
 
-/** Scrims that keep text readable over artwork and dissolve it into the page's [tone]. */
-internal fun Modifier.artworkScrims(tone: () -> Color, left: Float, right: Float, start: Dp = 0.dp, travel: () -> Float = { 0f }): Modifier = drawBehind {
-    val color = tone()
+/**
+ * Scrims that keep text readable over artwork and dissolve it into the page's [tone]. On a television they are drawn once,
+ * small, and laid over the artwork in one pass ([Modifier.scrimsInOnePass]); everywhere else as they are.
+ */
+@Composable
+internal fun Modifier.artworkScrims(tone: () -> Color, left: Float, right: Float, start: Dp = 0.dp, travel: () -> Float = { 0f }): Modifier =
+    if (LocalLayout.current.formFactor == FormFactor.TV) scrimsInOnePass(tone, left, right, start, travel)
+    else drawBehind { drawScrims(tone(), left, right, start + travel().dp) }
+
+/**
+ * The same shade as [drawScrims], for graphics that cannot fill a television's screen with three gradients in every frame
+ * (B-200: they took 20 of 56 ms on a Fire TV Stick 4K Plus). The shade is one color of varying strength, so its strength is kept
+ * as a small picture, drawn large in the page's tone. While the navigation opens it moves with the words it is there for.
+ */
+private fun Modifier.scrimsInOnePass(tone: () -> Color, left: Float, right: Float, start: Dp, travel: () -> Float): Modifier = drawWithCache {
+    val width = ceil(size.width / SCRIM_MASK_SCALE).toInt().coerceAtLeast(1)
+    val height = ceil(size.height / SCRIM_MASK_SCALE).toInt().coerceAtLeast(1)
+    val mask = ImageBitmap(width, height)
+    // Over all of the small picture, whatever part of a pixel the artwork's size leaves over: a thinner last row would be a line.
+    CanvasDrawScope().draw(Density(density * width / size.width, fontScale), layoutDirection, Canvas(mask), Size(width.toFloat(), height.toFloat())) {
+        drawScrims(Color.Black, left, right, start, edge = false)
+    }
+    val drawn = IntSize(size.width.roundToInt(), size.height.roundToInt())
+    onDrawBehind {
+        val color = tone()
+        val filter = ColorFilter.tint(color)
+        val by = travel().dp.roundToPx().coerceIn(0, drawn.width)
+        clipRect {
+            if (by > 0) drawImage(mask, IntOffset.Zero, IntSize(1, height), IntOffset.Zero, IntSize(by, drawn.height), colorFilter = filter)
+            drawImage(mask, IntOffset.Zero, IntSize(width, height), IntOffset(by, 0), drawn, colorFilter = filter)
+        }
+        drawRect(color, Offset(0f, size.height - 1f), Size(size.width, 2f))
+    }
+}
+
+/** How much smaller than the artwork a television's shade is kept. It has no detail to lose. */
+private const val SCRIM_MASK_SCALE = 6f
+
+private fun DrawScope.drawScrims(color: Color, left: Float, right: Float, start: Dp, edge: Boolean = true) {
     // Darkest where the text starts. Where the artwork runs on under the navigation ([start]), it is shaded only
     // lightly: the navigation's own material keeps its labels readable, and the artwork stays visible beneath it.
-    val from = ((start + travel().dp).toPx() / size.width).coerceIn(0f, 0.5f)
+    val from = (start.toPx() / size.width).coerceIn(0f, 0.5f)
     drawRect(
         Brush.horizontalGradient(
             0f to color.copy(alpha = if (from > 0f) left * UNDER_NAVIGATION else left),
@@ -262,7 +318,7 @@ internal fun Modifier.artworkScrims(tone: () -> Color, left: Float, right: Float
     drawRect(Brush.verticalGradient(0f to color.copy(alpha = 0.72f), 1f to Color.Transparent, endY = band), size = Size(size.width, band))
     // The page goes on in this tone. Overlapping it by a pixel keeps an edge that falls between pixels (as at
     // 2.625x) from leaving a sliver of the artwork showing through the antialiased bottom row.
-    drawRect(color, Offset(0f, size.height - 1f), Size(size.width, 2f))
+    if (edge) drawRect(color, Offset(0f, size.height - 1f), Size(size.width, 2f))
 }
 
 /** How much of the text's shade the artwork under the navigation keeps. */
