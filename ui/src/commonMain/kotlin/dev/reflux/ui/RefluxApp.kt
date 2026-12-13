@@ -406,6 +406,8 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
             LocalArtworkLoader provides app.platform.artwork,
             LocalMaterialTier provides tier,
             LocalMotion provides Motion.profile(target.formFactor),
+            // Android's own overscroll stays; where the toolkit has none (the desktop), a finger's pull past an end gives and springs back (UX-13).
+            androidx.compose.foundation.LocalOverscrollFactory provides (androidx.compose.foundation.LocalOverscrollFactory.current ?: dev.reflux.ui.components.DragOverscroll),
             dev.reflux.ui.components.LocalLabelWarmth provides androidx.compose.runtime.rememberCoroutineScope().let { scope -> remember { dev.reflux.ui.components.LabelWarmth(scope) } },
             content = content,
         )
