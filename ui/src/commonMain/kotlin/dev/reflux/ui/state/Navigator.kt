@@ -18,6 +18,9 @@ sealed interface Destination {
     data object Home : Section
     data object Movies : Section
     data object Shows : Section
+
+    /** The collections of the open profile and the franchises Reflux found (LIB-08): a library page, in the navigation where there is room. */
+    data object Collections : Section
     data object Search : Section
 
     /** Every copy kept on this device, or on its way, with what can be done about each. */
@@ -50,6 +53,9 @@ sealed interface Destination {
      * page lists and plays only that source's copies (docs/product/NAVIGATION.md, section 4).
      */
     data class Details(val itemId: MediaId, val scope: LibraryScope = LibraryScope.Unified) : Destination
+
+    /** One collection's page: its works in the standard grid, with the ways to manage it (LIB-08, LIB-09). */
+    data class Collection(val id: String) : Destination
 
     /** Telling Reflux what a movie or show is ("Identify"), reached from its details page. */
     data class Identify(val itemId: MediaId) : Destination
@@ -90,6 +96,12 @@ sealed interface Destination {
 
 /** The primary destinations (docs/product/NAVIGATION.md, section 1): the library itself, in the navigation's order. */
 val PrimaryDestinations: List<Destination.Section> = listOf(Destination.Home, Destination.Movies, Destination.Shows, Destination.Search)
+
+/**
+ * The primary destinations where the navigation has room for Collections: down the side of a tablet, a desktop or a television. A
+ * phone's bar keeps the four above, and its library pages switch to Collections in the row above their works.
+ */
+val LibraryDestinations: List<Destination.Section> = listOf(Destination.Home, Destination.Movies, Destination.Shows, Destination.Collections, Destination.Search)
 
 /**
  * The utility area (docs/product/NAVIGATION.md, section 1): managing where the library comes from, what is kept on the device,

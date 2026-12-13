@@ -157,7 +157,7 @@ class NavigationTest {
             assertFalse(bumper(GamepadButton.SHOULDER_LEFT), "Home is the first: nothing before it")
             assertTrue(bumper(GamepadButton.SHOULDER_RIGHT))
             assertEquals(Destination.Movies, app.navigator.current)
-            repeat(4) { bumper(GamepadButton.SHOULDER_RIGHT) }
+            repeat(5) { bumper(GamepadButton.SHOULDER_RIGHT) }
             assertEquals(Destination.Sources, app.navigator.current)
             // The utility area follows, in the navigation's own order.
             repeat(2) { bumper(GamepadButton.SHOULDER_RIGHT) }
@@ -288,7 +288,7 @@ class NavigationTest {
     fun theRemoteHasARailBesideThePageAndBackGoesToItFirst() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
         awaitText("Recently Added")
         await("focus on the page") { has(isFocused()) }
-        val rail = listOf("Home", "Movies", "Shows", "Search", "Downloads", "Sources", "Settings", "Profiles").map { onNode(destination(it)).fetchSemanticsNode().boundsInRoot.let { r -> Rect(r.left / 2, r.top / 2, r.right / 2, r.bottom / 2) } }
+        val rail = listOf("Home", "Movies", "Shows", "Collections", "Search", "Downloads", "Sources", "Settings", "Profiles").map { onNode(destination(it)).fetchSemanticsNode().boundsInRoot.let { r -> Rect(r.left / 2, r.top / 2, r.right / 2, r.bottom / 2) } }
         assertTrue(rail.all { it.right < 90f }, "the rail is on the left: $rail")
         save("nav-tv")
         runOnIdle { app.go(Destination.Movies) }
@@ -314,7 +314,7 @@ class NavigationTest {
         // From the rail, OK goes to a destination.
         remote(app, Key.ARROW_LEFT)
         await("the rail on Home") { has(isFocused() and destination("Home")) }
-        remote(app, Key.ARROW_DOWN, times = 5)
+        remote(app, Key.ARROW_DOWN, times = 6)
         await("Sources") { has(isFocused() and destination("Sources")) }
         // The utility area at the rail's foot continues the same list: Settings, then the profile entry.
         remote(app, Key.ARROW_DOWN, times = 2)

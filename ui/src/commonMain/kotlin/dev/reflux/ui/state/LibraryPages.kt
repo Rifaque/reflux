@@ -19,6 +19,7 @@ import dev.reflux.library.LibrarySort
 import dev.reflux.library.LibraryView
 import dev.reflux.library.LibraryWork
 import dev.reflux.library.Resolution
+import dev.reflux.library.SmartRule
 import dev.reflux.library.WatchedFilter
 import dev.reflux.library.libraryView
 import dev.reflux.library.libraryWorks
@@ -66,6 +67,13 @@ internal fun Library.libraryPageModel(page: String, scope: LibraryScope, kind: M
 internal class LibraryPage(private val app: AppState, val key: String) {
     var model: LibraryPageModel? by mutableStateOf(null)
 
+    /** What the page is of, for keeping it as a collection (LIB-10): its place, and the kind it is of alone. */
+    var scope: LibraryScope = LibraryScope.Unified
+    var base: MediaKind? = null
+
+    /** Whether the page can be kept as a collection: not a collection's own. */
+    var saves: Boolean = true
+
     /** Words looked for in this page alone (AC-SRC-02-2); not part of how the page is kept. */
     var query: String by mutableStateOf("")
 
@@ -88,6 +96,13 @@ internal class LibraryPage(private val app: AppState, val key: String) {
     fun change(view: LibraryView, onPage: Boolean = false) {
         app.setPageView(key, view)
         said = if (onPage) count() else null
+    }
+
+    /** The dialog that keeps this page as it is looked at as a collection (LIB-10); null while it is not read. */
+    fun savable(): CollectionDialog.SaveView? {
+        val model = model ?: return null
+        val rule = SmartRule.Saved(view, scope, base)
+        return CollectionDialog.SaveView(rule, nameForView(rule, model.placeNames))
     }
 
     /** Only shows are looked at: some words are then about a show. */
@@ -203,7 +218,7 @@ internal sealed interface ViewStep {
 /** The page called [key] over [scope], read as any main page is ([pageState]). */
 @Composable
 internal fun AppState.libraryPage(key: String, scope: LibraryScope, kind: MediaKind?): LibraryPage {
-    val page = remember(key) { LibraryPage(this, key) }
+    val page = remember(key) { LibraryPage(this, key) }.also { it.scope = scope; it.base = kind }
     val loaded by pageState("library", key, scope, kind) { libraryPageModel(key, scope, kind) }
     // In the frame it is there, not the one after: a page that was kept is whole in its first frame (HOME-07).
     if (page.model !== loaded) page.model = loaded

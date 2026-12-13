@@ -11,6 +11,7 @@ import dev.reflux.core.source.SourceConnector
 import dev.reflux.library.ConnectResult
 import dev.reflux.library.LibraryScope
 import dev.reflux.library.Pin
+import dev.reflux.library.userCollections
 import dev.reflux.library.SourceConnections
 import dev.reflux.library.addToCollection
 import dev.reflux.library.createCollection
@@ -77,10 +78,11 @@ class ProfileWalkTest {
         val world = world()
         val ronin = world.movie("Ronin").item.id
         val dune = world.movie("Dune").item.id
+        val rainy = world.library.userCollections().first { it.name == "Rainy evenings" }.id
         val platform = FakePlatform(television = size.television, connections = SourceConnections(world.library, world.registry, listOf(accounts, HomeNetwork.share)))
         screen(world, platform, width = (size.width * size.density).toInt(), height = (size.height * size.density).toInt(), density = size.density) { app ->
             val pages = listOf(
-                Destination.Home, Destination.Movies, Destination.Shows, Destination.Search, Destination.Downloads, Destination.Sources, Destination.Settings, Destination.Profiles,
+                Destination.Home, Destination.Movies, Destination.Shows, Destination.Collections, Destination.Collection(rainy), Destination.Search, Destination.Downloads, Destination.Sources, Destination.Settings, Destination.Profiles,
                 Destination.Details(dune), Destination.Details(ronin), Destination.Identify(ronin), Destination.Pinned(films), Destination.Pinned(LibraryScope.OfSource(server.descriptor.id)),
                 Destination.Listing("Crime", "crime films"),
             )
@@ -97,8 +99,8 @@ class ProfileWalkTest {
             await("the first profile's library") { saysAnywhere("Recently Added") || app.navigator.current == Destination.Home }
             visit().forEach { (page, words) -> met[page] = private.filter { secret -> words.any { secret.lowercase() in it.lowercase() } } }
             // The walk can only show an absence if it sees these words where they belong.
-            // The others are on no page yet (a collection), in a form, or below what a small screen composes.
-            assertEquals(emptyList(), listOf("Ronin", "Sicario", "Living Room", "slow burning thrillers") - met.values.flatten().toSet(), "$size: the first profile meets its own")
+            // The others are in a form, or below what a small screen composes.
+            assertEquals(emptyList(), listOf("Ronin", "Sicario", "Living Room", "Rainy evenings", "slow burning thrillers") - met.values.flatten().toSet(), "$size: the first profile meets its own")
 
             runOnIdle { app.chooseProfile(world.library.profiles().first { it.name == "Sam" }) }
             await("Sam") { app.activeProfile?.name == "Sam" }

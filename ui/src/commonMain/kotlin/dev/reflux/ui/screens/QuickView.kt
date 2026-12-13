@@ -125,6 +125,7 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                 }
                 WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true).takesFocus())
                 FavoriteButton(app, card)
+                CollectionButton(app, card)
                 if (offline?.offered == true) {
                     IconButton(
                         if (offline?.downloaded == true) Icon.DOWNLOADED else Icon.DOWNLOAD,
