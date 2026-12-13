@@ -96,6 +96,7 @@ import dev.reflux.design.AdaptiveLayout
 import dev.reflux.design.FormFactor
 import dev.reflux.design.MaterialRole
 import dev.reflux.design.Motion
+import dev.reflux.core.model.ProfileId
 import dev.reflux.library.PipelineActivity
 import dev.reflux.ui.components.ButtonPrompts
 import dev.reflux.ui.components.FocusRingReach
@@ -1082,7 +1083,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
         Spacer(Modifier.weight(1f))
         // The page's heading starts beside this row: the sign is the dot alone here, and on Search, whose field runs
         // across this row, it steps aside as the profile entry does (B-005); Sources says it in full.
-        if (navigator.current != Destination.Search) ActivityIndicator(activity, compact = true)
+        if (navigator.current != Destination.Search) ActivityIndicator(activity, app.activeProfile?.id, compact = true)
         // Search has its field across the top; the utility area is a tap away from every other destination, but not
         // from Profiles itself, where it would only lead to the page already shown (B-046). From Downloads, Sources, and
         // Settings, reached from Profiles, it is the way back there, lit as where the viewer is.
@@ -1481,7 +1482,7 @@ private fun PageBar(app: AppState, modifier: Modifier = Modifier) {
             ButtonPrompts(browsePrompts(app, family), family, Modifier.padding(end = 14.dp), hold = rememberBackHold(app, family))
         }
         // A television's pages start inside this bar, under it: there the sign is the dot alone (B-005).
-        ActivityIndicator(activity, compact = layout.formFactor == FormFactor.TV)
+        ActivityIndicator(activity, app.activeProfile?.id, compact = layout.formFactor == FormFactor.TV)
     }
 }
 
@@ -1574,9 +1575,9 @@ private fun tabColor(selected: Boolean): Color = if (selected) RefluxColors.cont
  * said in full on Sources.
  */
 @Composable
-private fun ActivityIndicator(activity: PipelineActivity, compact: Boolean = false) {
+private fun ActivityIndicator(activity: PipelineActivity, viewer: ProfileId?, compact: Boolean = false) {
     AnimatedContent(
-        targetState = activityLabel(activity),
+        targetState = activityLabel(activity, viewer),
         transitionSpec = { fadeIn(Motion.controlsShow.tween()) togetherWith fadeOut(Motion.controlsHide.tween()) },
     ) { label ->
         if (label != null) {
@@ -1643,9 +1644,10 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     is Destination.Identify -> "Identify"
 }
 
-internal fun activityLabel(activity: PipelineActivity): String? = when (activity) {
+/** What the library's sign says to [viewer]: never the name of another profile's account (PROF-09). */
+internal fun activityLabel(activity: PipelineActivity, viewer: ProfileId?): String? = when (activity) {
     PipelineActivity.Idle -> null
-    is PipelineActivity.Scanning -> "Scanning ${activity.sourceName}"
+    is PipelineActivity.Scanning -> if (activity.owner == null || activity.owner == viewer) "Scanning ${activity.sourceName}" else "Updating the library"
     PipelineActivity.Probing -> "Reading media details"
     PipelineActivity.FetchingMetadata -> "Finding titles and details"
     PipelineActivity.FetchingArtwork -> "Fetching artwork"

@@ -155,7 +155,7 @@ internal fun SourcesScreen(app: AppState) {
                 app,
                 row,
                 expanded = open == row.id.value,
-                scanning = row.id in app.checking || (activity as? PipelineActivity.Scanning)?.sourceName == row.name,
+                scanning = row.id in app.checking || (activity as? PipelineActivity.Scanning)?.sourceId == row.id,
                 onToggle = { open = if (open == row.id.value) null else row.id.value },
             )
         }

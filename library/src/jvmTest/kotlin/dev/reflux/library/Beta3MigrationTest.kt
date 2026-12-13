@@ -2,6 +2,7 @@ package dev.reflux.library
 
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.ProfileId
+import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.profile.PinCheck
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,6 +49,21 @@ class Beta3MigrationTest {
         assertEquals(2_460_000L, library.watchState(copperSky, ProfileId(Beta3Library.ALEX))?.positionMs)
         assertEquals(420_000L, library.watchState(copperSky, ProfileId(Beta3Library.SAM))?.positionMs)
         assertNull(library.watchState(MediaId("m78579593b3b7cae6"), ProfileId(Beta3Library.SAM)), "Alex watched it, Sam did not")
+    }
+
+    /** PROF-09: both copies in the fixture are Alex's account's, one of them of a film Sam has from the shared folder. */
+    @Test
+    fun anothersDownloadsAreNotSeen() {
+        val (alex, sam) = ProfileId(Beta3Library.ALEX) to ProfileId(Beta3Library.SAM)
+        library.queries.setDownloadState("DOWNLOADING", null, 1, library.downloads().first().id)
+        val works = library.downloads().map { it.itemId }.distinct()
+        assertEquals(2, library.visibleDownloads().size)
+        assertTrue(works.all { library.downloadsOf(it).isNotEmpty() })
+        assertTrue(library.offlineRequest(works.first(), OfflineReason.CHOSEN, { null }).pending)
+        library.switchProfile(sam)
+        assertEquals(emptyList(), library.visibleDownloads())
+        assertTrue(works.all { library.downloadsOf(it).isEmpty() })
+        for (work in works) assertTrue(library.offlineRequest(work, OfflineReason.CHOSEN, { null }).pending.not(), "that $alex is fetching it is not told")
     }
 
     private class Seen(val collections: Set<String>, val favorites: List<String>, val searches: String?, val servers: List<String>)

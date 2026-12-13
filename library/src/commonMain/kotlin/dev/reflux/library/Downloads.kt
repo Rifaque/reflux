@@ -256,9 +256,8 @@ fun Library.offlineRequest(
         }.map { it.version.id }.toSet(),
         pinned = pinned,
         watchState = watchState(itemId),
-        pending = queries.downloadsOfItem(itemId.value).executeAsList().any { row ->
-            enumOrNull<DownloadState>(row.state).let { it != DownloadState.COMPLETED && it != DownloadState.UNAVAILABLE }
-        },
+        // Only what this profile sees: that another's account is fetching the same work is the other's to know (PROF-09).
+        pending = downloadsOf(itemId).any { it.state != DownloadState.COMPLETED && it.state != DownloadState.UNAVAILABLE },
     )
 }
 

@@ -1,7 +1,15 @@
 -- Reflux-owned library state. User media files are never modified; everything here can be rebuilt by
 -- rescanning except user state (watch state, favorites, overrides, preferences).
 -- SQL stays within SQLite 3.18 so platform SQLite on older Android devices works.
+--
+-- Every table says whose its rows are, in the line above it (docs/product/WATCH_STATE.md, "Profiles"; PROF-09):
+--   profile  one viewer's: every row names the profile, and no query reads it without one;
+--   source   its source's: one profile's where the source is that profile's account, everyone's where it is shared;
+--   library  what the media is, the same for everyone: shown only through a version the profile may see;
+--   device   this installation's.
+-- ProfileIsolationTest refuses a table that does not say, and holds each kind's queries to it.
 
+-- Owner: source.
 CREATE TABLE source (
     id TEXT NOT NULL PRIMARY KEY,
     type TEXT NOT NULL,
@@ -26,6 +34,7 @@ CREATE TABLE source (
 );
 
 -- Local viewers of this installation (docs/product/WATCH_STATE.md, "Profiles"). Exactly one is active.
+-- Owner: profile.
 CREATE TABLE profile (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -42,6 +51,7 @@ CREATE TABLE profile (
 );
 
 -- A viewer's own preferences, by name. What is about the device stays in `setting`.
+-- Owner: profile.
 CREATE TABLE profile_setting (
     profile_id TEXT NOT NULL,
     key TEXT NOT NULL,
@@ -50,6 +60,7 @@ CREATE TABLE profile_setting (
 );
 
 -- A server's address, entered once on this device; each profile signs in to it with its own account.
+-- Owner: device.
 CREATE TABLE server_endpoint (
     id TEXT NOT NULL PRIMARY KEY,
     type TEXT NOT NULL,
@@ -59,6 +70,7 @@ CREATE TABLE server_endpoint (
 );
 
 -- The libraries a source is made of (a server's), as last read, so they can be shown while it is away.
+-- Owner: source.
 CREATE TABLE source_section (
     source_id TEXT NOT NULL,
     section_id TEXT NOT NULL,
@@ -70,12 +82,14 @@ CREATE TABLE source_section (
 
 -- Libraries the viewer left out of the unified library. Kept while the source is, so a library that comes
 -- back, or a source switched on again, has the choice that was made.
+-- Owner: source.
 CREATE TABLE excluded_section (
     source_id TEXT NOT NULL,
     section_id TEXT NOT NULL,
     PRIMARY KEY (source_id, section_id)
 );
 
+-- Owner: library.
 CREATE TABLE item (
     id TEXT NOT NULL PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -101,6 +115,7 @@ CREATE INDEX item_kind ON item(kind);
 CREATE INDEX item_show ON item(show_id);
 CREATE INDEX item_title_key ON item(title_key);
 
+-- Owner: source.
 CREATE TABLE version (
     id TEXT NOT NULL PRIMARY KEY,
     item_id TEXT NOT NULL,
@@ -151,6 +166,7 @@ CREATE INDEX version_item ON version(item_id);
 CREATE INDEX version_library ON version(library_source_id, library_section);
 
 -- Audio and embedded subtitle tracks of a version.
+-- Owner: source.
 CREATE TABLE track (
     version_id TEXT NOT NULL,
     position INTEGER NOT NULL,
@@ -167,6 +183,7 @@ CREATE TABLE track (
     PRIMARY KEY (version_id, type, position)
 );
 
+-- Owner: source.
 CREATE TABLE external_subtitle (
     version_id TEXT NOT NULL,
     source_id TEXT NOT NULL,
@@ -178,6 +195,7 @@ CREATE TABLE external_subtitle (
     PRIMARY KEY (version_id, path)
 );
 
+-- Owner: library.
 CREATE TABLE artwork (
     item_id TEXT NOT NULL,
     kind TEXT NOT NULL,
@@ -191,6 +209,7 @@ CREATE TABLE artwork (
 CREATE INDEX artwork_source ON artwork(source_id);
 
 -- The canonical watch state: one row per work and profile, whichever copy played.
+-- Owner: profile.
 CREATE TABLE watch_state (
     profile_id TEXT NOT NULL,
     item_id TEXT NOT NULL,
@@ -208,6 +227,7 @@ CREATE TABLE watch_state (
 );
 
 -- What a source said about one of its items when it was last compared with a profile's canonical state.
+-- Owner: profile.
 CREATE TABLE watch_sync (
     profile_id TEXT NOT NULL,
     source_id TEXT NOT NULL,
@@ -220,6 +240,7 @@ CREATE TABLE watch_sync (
     PRIMARY KEY (profile_id, source_id, path)
 );
 
+-- Owner: profile.
 CREATE TABLE favorite (
     profile_id TEXT NOT NULL,
     item_id TEXT NOT NULL,
@@ -228,6 +249,7 @@ CREATE TABLE favorite (
 );
 
 -- "Identify this movie/show": a correction keyed by file location.
+-- Owner: source.
 CREATE TABLE identity_override (
     source_id TEXT NOT NULL,
     path TEXT NOT NULL,
@@ -241,6 +263,7 @@ CREATE TABLE identity_override (
 );
 
 -- Descriptive metadata from a provider. Display titles here override parsed titles.
+-- Owner: library.
 CREATE TABLE metadata (
     item_id TEXT NOT NULL PRIMARY KEY,
     provider_ref TEXT NOT NULL,
@@ -272,6 +295,7 @@ CREATE TABLE metadata (
 -- rebuilt by each scan of its source, kept while the source is away, and resolved field by field with the
 -- provider's (core MetadataResolver); it never decides identity. Credits are lines of name, role, character,
 -- and a picture's path in the source, tab separated.
+-- Owner: source.
 CREATE TABLE source_metadata (
     item_id TEXT NOT NULL,
     source_id TEXT NOT NULL,
@@ -296,11 +320,13 @@ CREATE INDEX source_metadata_source ON source_metadata(source_id);
 -- ScanPlanner, so a correction re-plans the source offline without losing it. Apart from `version`, whose rows
 -- every library read scans: descriptions there made each row several times larger. A show's or season's
 -- description is written with one of its episodes per scan, not with every one.
+-- Owner: source.
 CREATE TABLE catalog_description (
     version_id TEXT NOT NULL PRIMARY KEY,
     encoded TEXT NOT NULL
 );
 
+-- Owner: library.
 CREATE TABLE provider_collection (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -309,6 +335,7 @@ CREATE TABLE provider_collection (
 );
 
 -- Collections the user made: a fixed list of works, or a saved smart search.
+-- Owner: profile.
 CREATE TABLE user_collection (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -317,6 +344,7 @@ CREATE TABLE user_collection (
     profile_id TEXT NOT NULL DEFAULT 'default'
 );
 
+-- Owner: profile.
 CREATE TABLE user_collection_item (
     collection_id TEXT NOT NULL,
     item_id TEXT NOT NULL,
@@ -325,6 +353,7 @@ CREATE TABLE user_collection_item (
     PRIMARY KEY (collection_id, item_id)
 );
 
+-- Owner: library.
 CREATE TABLE credit (
     item_id TEXT NOT NULL,
     position INTEGER NOT NULL,
@@ -336,6 +365,7 @@ CREATE TABLE credit (
 );
 
 -- Outcome of the last automatic lookup, so unmatched works are not looked up on every refresh.
+-- Owner: library.
 CREATE TABLE metadata_attempt (
     item_id TEXT NOT NULL PRIMARY KEY,
     attempted_at INTEGER NOT NULL,
@@ -343,12 +373,14 @@ CREATE TABLE metadata_attempt (
 );
 
 -- A provider entry the user chose in the Identify flow.
+-- Owner: library.
 CREATE TABLE metadata_pin (
     item_id TEXT NOT NULL PRIMARY KEY,
     provider_ref TEXT NOT NULL
 );
 
 -- Two identity keys for the same work (e.g. different names on two sources sharing a provider ID).
+-- Owner: library.
 CREATE TABLE identity_alias (
     alias_key TEXT NOT NULL PRIMARY KEY,
     canonical_key TEXT NOT NULL,
@@ -356,6 +388,7 @@ CREATE TABLE identity_alias (
 );
 
 -- A viewer's pinned version for a work.
+-- Owner: profile.
 CREATE TABLE version_preference (
     profile_id TEXT NOT NULL,
     item_id TEXT NOT NULL,
@@ -1108,6 +1141,7 @@ DELETE FROM user_collection_item WHERE item_id = ?;
 
 -- A copy of one version, kept on the device. When complete it is registered as a version of the same
 -- work in the downloads source; it is never a work of its own.
+-- Owner: source.
 CREATE TABLE download (
     id TEXT NOT NULL PRIMARY KEY,
     -- The work the copy belongs to: its origin's while the origin is known, the last one known after.
@@ -1129,6 +1163,7 @@ CREATE TABLE download (
 );
 
 -- A separate subtitle file kept with a download.
+-- Owner: source.
 CREATE TABLE download_subtitle (
     download_id TEXT NOT NULL,
     origin_source_id TEXT NOT NULL,
@@ -1198,6 +1233,7 @@ SELECT * FROM source WHERE type = ? ORDER BY added_at, id LIMIT 1;
 -- Settings ----------------------------------------------------------------------------------------
 
 -- Reflux's own preferences, by name. Few, and never about media (a choice about a work lives with the work).
+-- Owner: device.
 CREATE TABLE setting (
     key TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL

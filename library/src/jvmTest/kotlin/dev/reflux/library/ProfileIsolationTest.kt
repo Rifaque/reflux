@@ -181,18 +181,57 @@ class ProfileIsolationTest {
     @Test
     fun everyQueryIsBoundToTheActiveProfile() {
         val sq = Path.of("src/commonMain/sqldelight/dev/reflux/library/db/Library.sq")
-        val queries = labeled(Files.readString(sq))
+        val schema = Files.readString(sq)
+        val queries = labeled(schema)
         val unboundVersionReads = queries.filter { (name, sql) ->
             readsVersions(sql) && "visible" !in sql && "included" !in sql && name !in INSTALLATION_VERSION_READS
         }.keys
         assertTrue(unboundVersionReads.isEmpty(), "queries reading versions without the profile's view: $unboundVersionReads")
         val unboundViewerReads = queries.filter { (name, sql) ->
-            VIEWER_STATE.any { Regex("""\b$it\b""").containsMatchIn(sql) } && "profile_id" !in sql && name !in INSTALLATION_VIEWER_STATE
+            viewerState(schema).any { Regex("""\b$it\b""").containsMatchIn(sql) } && "profile_id" !in sql && name !in INSTALLATION_VIEWER_STATE
         }.keys
         assertTrue(unboundViewerReads.isEmpty(), "queries reading or writing viewer state without a profile: $unboundViewerReads")
+        // A source or a download can be one profile's account's: a read that hands out more than one asks whose, or says why not.
+        val unboundAccountReads = queries.filter { (name, sql) ->
+            Regex("""^\s*SELECT\b.*\bFROM\s+(source|download)\b""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(sql) && "profile_id" !in sql && name !in INSTALLATION_ACCOUNT_READS
+        }.keys
+        assertTrue(unboundAccountReads.isEmpty(), "queries reading sources or downloads of every profile: $unboundAccountReads")
+        assertTrue(INSTALLATION_ACCOUNT_READS.all { it in queries }, "${INSTALLATION_ACCOUNT_READS - queries.keys}")
         // The lists stay true: every name in them is a query that still exists.
         assertTrue((INSTALLATION_VERSION_READS + INSTALLATION_VIEWER_STATE).all { it in queries }, "${(INSTALLATION_VERSION_READS + INSTALLATION_VIEWER_STATE) - queries.keys}")
     }
+
+    /** AC-PROF-09-1: a table that does not say whose it is fails here, and so does one that says it wrongly. */
+    @Test
+    fun everyTableSaysWhoseItIs() {
+        val schema = Files.readString(Path.of("src/commonMain/sqldelight/dev/reflux/library/db/Library.sq"))
+        assertEquals(Regex("""(?m)^CREATE TABLE (\w+)""").findAll(schema).map { it.groupValues[1] }.toSet(), owners(schema).keys, "each table has a line `-- Owner: profile|source|library|device.` above it")
+        val columns = Files.createTempDirectory("reflux-owners").resolve("library.db").let { file ->
+            LibraryDatabase.open(file)
+            java.sql.DriverManager.getConnection("jdbc:sqlite:$file").use { db ->
+                owners(schema).keys.associateWith { table ->
+                    db.createStatement().use { sql -> sql.executeQuery("PRAGMA table_info($table)").use { rows -> buildSet { while (rows.next()) add(rows.getString("name")) } } }
+                }
+            }
+        }
+        for ((table, owner) in owners(schema)) {
+            assertTrue(columns.getValue(table).isNotEmpty(), table)
+            if (owner == "profile" && table != "profile") assertTrue("profile_id" in columns.getValue(table), "$table is a profile's and does not say which")
+            if (owner == "library" || owner == "device") assertTrue("profile_id" !in columns.getValue(table), "$table names a profile and is not called one's")
+        }
+    }
+
+    /** The check itself: it sees a table that says nothing, and one that says something else. */
+    @Test
+    fun aTableThatSaysNothingIsSeen() {
+        assertEquals(mapOf("b" to "profile"), owners("CREATE TABLE a (\n  x TEXT\n);\n-- Owner: profile.\nCREATE TABLE b (\n);\n-- Owner: someone.\nCREATE TABLE c (\n);"))
+    }
+
+    private fun owners(schema: String): Map<String, String> =
+        Regex("""(?m)^-- Owner: (profile|source|library|device)\.\R""" + """CREATE TABLE (\w+)""").findAll(schema).associate { it.groupValues[2] to it.groupValues[1] }
+
+    /** The tables that are a viewer's own; `profile` itself is the list of them. */
+    private fun viewerState(schema: String): Set<String> = owners(schema).filterValues { it == "profile" }.keys - "profile"
 
     /** The labeled statements of a `.sq` file, by label. */
     private fun labeled(text: String): Map<String, String> {
@@ -221,8 +260,17 @@ class ProfileIsolationTest {
             Regex("""EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+version""").containsMatchIn(sql) && sql.trimStart().startsWith("SELECT")
 
     private companion object {
-        /** Viewer-state tables (docs/product/WATCH_STATE.md, "Profiles"). */
-        val VIEWER_STATE = listOf("watch_state", "watch_sync", "favorite", "version_preference", "user_collection", "user_collection_item", "profile_setting")
+        /** Reads of sources and downloads whoever's they are, and why. */
+        val INSTALLATION_ACCOUNT_READS = setOf(
+            "allSources", // what the engine connects and scans, whoever's account it is; a screen reads visibleSources
+            "sourceOrder", // the order sources are trusted in for a shared fact, such as a title
+            "sourceById", // one source by its ID, which only a read the profile sees hands out
+            "sourceOfType", // Reflux's own downloads source, shared by everyone
+            "allDownloads", // what the download queue works through; a screen reads visibleDownloads
+            "downloadById", // one download by its ID, which only a read the profile sees hands out
+            "downloadOfOrigin", // the copy of a version the profile pinned itself
+            "downloadsOfItem", // Library.downloadsOf leaves out another profile's (Beta3MigrationTest, anothersDownloadsAreNotSeen)
+        )
 
         /**
          * Reads of versions that are about the installation, not what a viewer sees: scanning, identifying, probing,

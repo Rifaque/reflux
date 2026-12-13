@@ -542,7 +542,7 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val working = activityLabel(activity)
+            val working = activityLabel(activity, app.activeProfile?.id)
             val offline = sources.isNotEmpty() && sources.all { it.availability == Availability.UNAVAILABLE }
             val (headline, body) = when {
                 sources.isEmpty() -> "Point Reflux at your media" to

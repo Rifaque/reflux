@@ -9,6 +9,7 @@ import dev.reflux.core.model.ArtworkKind
 import dev.reflux.core.model.ArtworkLocator
 import dev.reflux.core.model.Availability
 import dev.reflux.core.model.MediaId
+import dev.reflux.core.model.ProfileId
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.playback.MediaProber
 import dev.reflux.core.source.CatalogSource
@@ -38,7 +39,8 @@ import kotlinx.coroutines.withContext
 /** What the pipeline is doing, for a quiet progress indicator in the UI. */
 sealed interface PipelineActivity {
     data object Idle : PipelineActivity
-    data class Scanning(val sourceName: String) : PipelineActivity
+    /** [owner] is the profile whose account the source is, null for one everyone shares: only that profile is told its name. */
+    data class Scanning(val sourceName: String, val sourceId: SourceId? = null, val owner: ProfileId? = null) : PipelineActivity
     data object Probing : PipelineActivity
     data object FetchingMetadata : PipelineActivity
     data object FetchingArtwork : PipelineActivity
@@ -131,7 +133,7 @@ class LibraryPipeline(
             val ids = sourceId?.let(::listOf) ?: library.sources().map { it.id }
             val reports = ids.mapNotNull { id ->
                 val source = registry.resolve(id)?.takeIf { it is FileEnumeratingSource || it is CatalogSource } ?: return@mapNotNull null
-                mutableActivity.value = PipelineActivity.Scanning(source.descriptor.displayName)
+                mutableActivity.value = PipelineActivity.Scanning(source.descriptor.displayName, id, library.source(id)?.profileId)
                 library.scan(source).also { report ->
                     unread.update { if (report.status == ScanReport.Status.UNAVAILABLE) it + id else it - id }
                 }
