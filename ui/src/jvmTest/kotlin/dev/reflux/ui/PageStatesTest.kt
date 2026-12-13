@@ -34,6 +34,9 @@ import kotlin.test.assertTrue
  * it is, and has its action where one exists, which takes focus where the page has nothing else to start from. Where a page has
  * no such state the table says why, so a missing one is a decision and not an oversight.
  *
+ * Movies and Shows draw the shape of their posters only when the first read takes long (`LoadingPosters`); a quick read draws none
+ * (`aQuickReadDrawsNoPlaceholders`).
+ *
  * A source's page (reading, away, gone, signed out, empty) is in `LibraryPagesUiTest.everyStateOfASourcesPageHasItsWordsAndItsAction`,
  * and Downloads (loading, empty, unreadable) in `DownloadsUiTest`; both render and name their action.
  */
@@ -62,10 +65,29 @@ class PageStatesTest {
 
     private fun DesktopComposeUiTest.opens(app: AppState, where: Destination) = runOnIdle { app.navigator.open(where) }
 
+    /** Every source is there and none can be reached, with nothing read from any before: Home has nothing to show, and says why. */
+    private fun awayWorld(): TestWorld {
+        HomeNetwork.serverUp = true
+        val server = HomeServer("http://home.local")
+        return TestWorld(metadata = false).also { world ->
+            world.library.removeSource(world.source.descriptor.id)
+            world.factories["home"] = { HomeNetwork.recreate(it.config) }
+            world.library.addSource(server, "address=http://home.local\nuser=alex\ntoken=t0k1")
+            world.registry.register(server)
+            HomeNetwork.serverUp = false
+            // Two misses, apart from each other (PERF-05).
+            repeat(2) { runBlocking { world.library.scan(server) }; world.clock += 600_000 }
+            HomeNetwork.serverUp = true
+        }
+    }
+
     private val table = listOf(
         PageState("Home", "empty: a first run", listOf("Point Reflux at your media"), "Choose a folder", world = { TestWorld(metadata = false).also { it.library.removeSource(it.source.descriptor.id) } }) { _, _ -> },
         PageState("Home", "empty: sources with nothing in them", listOf("Nothing to watch here yet"), "Add another folder", world = { TestWorld(metadata = false).also { runBlocking { it.pipeline.refresh() } } }) { _, _ -> },
         PageState("Home", "loading", listOf("Loading your library"), null, takesFocus = false, world = { populated() }, background = SlowFirstRead(2_500)) { _, _ -> },
+        PageState("Home", "empty: every source is away", listOf("Your media isn't connected"), "Add another folder", world = { awayWorld() }) { _, _ -> },
+        PageState("Movies", "loading", listOf("Loading"), null, takesFocus = false, world = { populated() }, background = SlowFirstRead(2_500)) { app, _ -> opens(app, Destination.Movies) },
+        PageState("Shows", "loading", listOf("Loading"), null, takesFocus = false, world = { populated() }, background = SlowFirstRead(2_500)) { app, _ -> opens(app, Destination.Shows) },
         PageState("Movies", "empty", listOf("No movies yet", "None were found"), "Add media") { app, _ -> opens(app, Destination.Movies) },
         PageState("Shows", "empty", listOf("No shows yet", "None were found"), "Add media") { app, _ -> opens(app, Destination.Shows) },
         PageState("A listing", "nothing matches", listOf("Nothing here is called “zzqx”."), "Show everything", takesFocus = false, world = { populated() }) { app, world ->
@@ -110,7 +132,9 @@ class PageStatesTest {
         "Profiles" to "there is always at least one profile, so the page is never empty; a wrong PIN is said at its field (FieldsTest)",
         "Downloads" to "empty, loading and unreadable are in DownloadsUiTest, each with its action",
         "A source's page" to "reading, away, gone, signed out and empty are in LibraryPagesUiTest, each with its action",
-        "Movies and Shows, loading" to "a library page keeps what it had and fills in place; its loader is the grid's own placeholders (KeptPageUiTest)",
+        "About, Notices, Credits" to "fixed text read from the build: nothing to load, nothing to fail, nothing to be empty",
+        "Settings" to "every setting always has a value; only its search can come up empty, and that is in the table",
+        "Quick View, the view panel" to "they open over a page that is already there and never wait for anything of their own",
     )
 
     private fun DesktopComposeUiTest.says(words: String) = onAllNodesWithText(words, substring = true).fetchSemanticsNodes().isNotEmpty() ||
@@ -140,6 +164,17 @@ class PageStatesTest {
         }
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
         assertTrue(none.keys.isNotEmpty())
+    }
+
+    @Test
+    fun aQuickReadDrawsNoPlaceholders() = screen(populated()) { app ->
+        awaitText("Recently Added")
+        for (destination in listOf(Destination.Movies, Destination.Shows)) {
+            runOnIdle { app.go(destination) }
+            awaitText(if (destination == Destination.Movies) "Heat" else "Breaking Bad")
+            mainClock.advanceTimeBy(1_000)
+            assertTrue(!says("Loading"), "$destination has its posters and no placeholders")
+        }
     }
 
     private fun DesktopComposeUiTest.reachAndCheck(case: PageState, app: AppState, world: TestWorld, name: String) {

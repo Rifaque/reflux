@@ -89,13 +89,16 @@ internal fun OnPageSign() {
     }
 }
 
+/** How long a wait is before something says so: shorter ones are not worth a flash (the loader, a page's placeholders). */
+const val LOADER_DELAY_MS = 400L
+
 /**
  * The loader for a genuine wait (a player loading, a library being built): a bright length of the line flowing along
  * the faint mark, again and again, like media passing through. It appears only after [delayMs], so a short wait never
  * flashes it; with reduce motion on, the still mark and the word instead.
  */
 @Composable
-fun RefluxLoader(modifier: Modifier = Modifier, size: Dp = 56.dp, label: String = "Loading", delayMs: Long = 400) {
+fun RefluxLoader(modifier: Modifier = Modifier, size: Dp = 56.dp, label: String = "Loading", delayMs: Long = LOADER_DELAY_MS) {
     var shown by remember { mutableStateOf(delayMs <= 0) }
     LaunchedEffect(Unit) { delay(delayMs); shown = true }
     val busy = Modifier.semantics {

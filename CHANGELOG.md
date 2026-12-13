@@ -98,6 +98,8 @@ What changes for people using Reflux, version by version. The rules for versions
 - A key pressed right after going back is no longer lost.
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.
 - With the largest text, Settings' and Sources' options show their names and descriptions whole instead of cutting them short.
+- Movies and Shows no longer open as a blank page while they are read for the first time: the heading is there at once and, if the wait is long, the places of the posters.
+- On a television, the arrows beside a setting's value are as large as every other control there.
 
 ### Stability & Sources
 

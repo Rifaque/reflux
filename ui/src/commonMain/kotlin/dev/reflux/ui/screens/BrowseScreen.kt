@@ -16,6 +16,7 @@ import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.FocusScrollInsets
 import dev.reflux.ui.components.Pressable
+import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.States
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,12 +25,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
@@ -192,8 +196,10 @@ private fun NoneOfAKind(app: AppState, shows: Boolean) {
  */
 @Composable
 internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, pullToRefresh: Boolean = false, search: Boolean = false, below: @Composable () -> Unit = {}, heading: @Composable () -> Unit) {
-    val listing = page.listing ?: return
-    val model = page.model ?: return
+    val listing = page.listing
+    val model = page.model
+    // Read for the first time: the page's own name at once, and posters' places only if the read takes long.
+    if (listing == null || model == null) return LoadingPosters { Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() } }
     val cards = remember(model, listing) { listing.works.mapNotNull { model.cards[it.item.id] } }
     val nothing = cards.isEmpty() && model.works.isNotEmpty()
     val grid = rememberLazyGridState()
@@ -215,6 +221,39 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
         }
     }
 }
+
+/**
+ * What a library page shows while its first read is under way (UX-19): the heading it was given, and places the shape of the posters
+ * that will fill them, drawn only once the wait is no longer a blink. They are one thing to a screen reader, "Loading", and take no focus.
+ */
+@Composable
+internal fun LoadingPosters(header: @Composable () -> Unit) {
+    val layout = LocalLayout.current
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(dev.reflux.ui.components.LOADER_DELAY_MS); late = true }
+    LazyVerticalGrid(
+        columns = EqualColumns(layout.posterWidthDp.dp),
+        modifier = Modifier.fillMaxSize(),
+        userScrollEnabled = false,
+        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
+        horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
+    ) {
+        fullWidth("header") { header() }
+        if (late) items(PLACEHOLDER_POSTERS, key = { "place-$it" }) { index ->
+            Column(
+                Modifier.fillMaxWidth().then(if (index == 0) Modifier.semantics { contentDescription = "Loading" } else Modifier.clearAndSetSemantics { }),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(States.layer(0.04f), Shapes.medium))
+                Box(Modifier.fillMaxWidth(0.6f).height(10.dp).background(States.layer(0.04f), CircleShape))
+            }
+        }
+    }
+}
+
+/** Enough places to fill a screen of posters; a grid that is read in is longer, and replaces them. */
+private const val PLACEHOLDER_POSTERS = 24
 
 /**
  * The pinned places on a phone, whose bar has no room for them (D-22): a row across the top of Movies, Shows and each pinned page.
