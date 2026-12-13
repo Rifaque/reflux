@@ -247,20 +247,20 @@ private fun DownloadRow(app: AppState, item: DownloadItem, focus: LineFocus, onR
         }
         Row(horizontalArrangement = Arrangement.spacedBy(if (television) 12.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
             val name = listOfNotNull(item.title, item.caption).joinToString(", ")
+            // One button per place, whatever the state: its icon changes in it (UX-04) instead of one button being replaced by another.
+            val first: Triple<Icon, String, () -> Unit>? = when (item.state) {
+                DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING -> Triple(Icon.PAUSE, "Pause the download of $name") { app.pauseDownload(item.id) }
+                DownloadState.PAUSED -> Triple(Icon.DOWNLOAD, "Continue the download of $name") { app.resumeDownload(item.id) }
+                DownloadState.FAILED, DownloadState.UNAVAILABLE -> Triple(Icon.REFRESH, "Try the download of $name again") { app.resumeDownload(item.id) }
+                else -> null
+            }
+            if (first != null) IconButton(first.first, first.second, first.third, tint = RefluxColors.contentSecondary)
             when (item.state) {
-                DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING -> {
-                    IconButton(Icon.PAUSE, "Pause the download of $name", { app.pauseDownload(item.id) }, tint = RefluxColors.contentSecondary)
+                DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING, DownloadState.PAUSED ->
                     IconButton(Icon.CLOSE, "Cancel the download of $name", gone, tint = RefluxColors.contentSecondary)
-                }
-                DownloadState.PAUSED -> {
-                    IconButton(Icon.DOWNLOAD, "Continue the download of $name", { app.resumeDownload(item.id) }, tint = RefluxColors.contentSecondary)
-                    IconButton(Icon.CLOSE, "Cancel the download of $name", gone, tint = RefluxColors.contentSecondary)
-                }
-                DownloadState.FAILED, DownloadState.UNAVAILABLE -> {
-                    IconButton(Icon.REFRESH, "Try the download of $name again", { app.resumeDownload(item.id) }, tint = RefluxColors.contentSecondary)
-                    // What a stopped download has is kept for trying again; giving it up is removing it.
+                // What a stopped download has is kept for trying again; giving it up is removing it.
+                DownloadState.FAILED, DownloadState.UNAVAILABLE ->
                     IconButton(Icon.CLOSE, "Remove the download of $name", gone, tint = RefluxColors.contentSecondary)
-                }
                 // A finished copy is only removed when the user says so twice.
                 DownloadState.COMPLETED -> IconButton(Icon.CLOSE, "Remove $name from this device", onRemove, tint = RefluxColors.contentSecondary)
                 DownloadState.CANCELLED -> Unit

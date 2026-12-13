@@ -31,6 +31,7 @@ import dev.reflux.ui.components.ArtworkImage
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Chip
+import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.TextInput
@@ -82,13 +83,13 @@ internal fun IdentifyScreen(app: AppState, itemId: MediaId) {
         when (val results = session.results) {
             null, IdentifyResults.Searching -> item(key = "searching") { Note("Searching…") }
             IdentifyResults.NothingFound -> item(key = "nothing") {
-                Note("Nothing was found for “${session.asked}”. Try another spelling or title, or add the year.")
+                EmptyState("Nothing was found for “${session.asked}”.", "Try another spelling or title, or add the year.")
             }
             IdentifyResults.Unreachable -> item(key = "unreachable") {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Note("The catalog couldn't be reached, so nothing was searched. Check this device's internet connection. Your library is unchanged.")
-                    Button("Try again", { session.search() }, icon = Icon.REFRESH)
-                }
+                EmptyState(
+                    "The catalog couldn't be reached", "Nothing was searched. Check this device's internet connection. Your library is unchanged.",
+                    actions = { Button("Try again", { session.search() }, Modifier.initialFocus(), icon = Icon.REFRESH) },
+                )
             }
             is IdentifyResults.Found -> items(results.candidates, key = { it.candidate.ref.toString() }) { candidate ->
                 CandidateRow(candidate, enabled = !session.applying) { session.choose(candidate) }

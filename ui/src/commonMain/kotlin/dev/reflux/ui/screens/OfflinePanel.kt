@@ -123,10 +123,16 @@ internal fun OfflinePanel(app: AppState) {
                         } else {
                             Line(line) {
                                 when (line.state) {
-                                    DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING ->
-                                        IconButton(Icon.PAUSE, "Pause the download of ${line.title}", { app.pauseDownload(line.id) }, size = 32.dp, tint = RefluxColors.contentSecondary)
-                                    DownloadState.PAUSED, DownloadState.FAILED, DownloadState.UNAVAILABLE ->
-                                        IconButton(Icon.REFRESH, "Try the download of ${line.title} again", { app.resumeDownload(line.id) }, size = 32.dp, tint = RefluxColors.contentSecondary)
+                                    DownloadState.QUEUED, DownloadState.PREPARING, DownloadState.DOWNLOADING, DownloadState.PAUSED, DownloadState.FAILED, DownloadState.UNAVAILABLE -> {
+                                        // One button whose icon changes in it (UX-04).
+                                        val running = line.state == DownloadState.QUEUED || line.state == DownloadState.PREPARING || line.state == DownloadState.DOWNLOADING
+                                        IconButton(
+                                            if (running) Icon.PAUSE else Icon.REFRESH,
+                                            if (running) "Pause the download of ${line.title}" else "Try the download of ${line.title} again",
+                                            { if (running) app.pauseDownload(line.id) else app.resumeDownload(line.id) },
+                                            size = 32.dp, tint = RefluxColors.contentSecondary,
+                                        )
+                                    }
                                     else -> Unit
                                 }
                                 // A copy that is not finished goes at once; one that is asks first.

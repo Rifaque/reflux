@@ -64,4 +64,42 @@ class MotionRulesTest {
         }
         assertTrue(Motion.shake(FormFactor.TV).reachDp < Motion.shake(FormFactor.DESKTOP).reachDp, "a wrong PIN shakes less on a television")
     }
+
+    /**
+     * An icon that has two states changes through `IconSwap`, which `Button` and `IconButton` use inside (UX-04). A drawn `Icon(` whose
+     * icon depends on a state, or two of them chosen by an `if`, is a plain swap. Nothing is excepted: an icon that is one thing in its place never matches.
+     */
+    private val plainSwap = Regex("""(?<![\w.])Icon\(\s*(if|when)\b|(?<![\w.])Icon\([^()]*(\([^()]*\))?[^()]*\)\s*else\s*Icon\(""")
+
+    @Test
+    fun noIconIsSwappedPlainly() {
+        val swapped = plainSwap
+        val found = roots.map { File(repository(), it) }.filter { it.isDirectory }
+            .flatMap { root -> root.walkTopDown().filter { it.extension == "kt" }.toList() }
+            .flatMap { file ->
+                val text = file.readText().replace("\r\n", "\n")
+                swapped.findAll(text).map { match ->
+                    val at = text.substring(0, match.range.first).count { it == '\n' } + 1
+                    "${file.name}:$at ${match.value.trim()}"
+                }.toList()
+            }
+        assertEquals(emptyList(), found, "an icon that becomes another goes through IconSwap, or IconButton and Button")
+        // The two that do the swapping, and the places that used to draw it themselves.
+        val controls = File(repository(), "ui/src/commonMain/kotlin/dev/reflux/ui/components/Controls.kt").readText()
+        assertTrue(Regex("""IconSwap\(icon""").findAll(controls).count() >= 2, "Button and IconButton draw their icon with IconSwap")
+        for (swapper in listOf("DetailsScreen.kt" to "IconSwap(\n                if (state == DownloadState.COMPLETED)", "SourcesScreen.kt" to "IconSwap(icon, size = 22.dp)")) {
+            val file = roots.map { File(repository(), it) }.filter { it.isDirectory }.flatMap { r -> r.walkTopDown().filter { it.name == swapper.first }.toList() }.single()
+            assertTrue(swapper.second in file.readText().replace("\r\n", "\n"), "${swapper.first} swaps through IconSwap")
+        }
+    }
+
+    /** The search itself sees what it is for. */
+    @Test
+    fun aPlainSwapIsFound() {
+        val swapped = plainSwap
+        for (line in listOf("Icon(if (on) Icon.HEART_FILLED else Icon.HEART, size = 20.dp)", "if (on) Icon(Icon.PAUSE) else Icon(Icon.PLAY)", "Icon(\n if (x) Icon.A else Icon.B,", "Icon(\n if (a) Icon.A else Icon.B)"))
+            assertTrue(swapped.containsMatchIn(line), line)
+        for (line in listOf("IconSwap(if (on) Icon.A else Icon.B)", "IconButton(if (on) Icon.A else Icon.B, \"x\", {})", "if (busy) Icon(Icon.CHECK)", "Icon(icon, size = 12.dp)"))
+            assertTrue(!swapped.containsMatchIn(line), line)
+    }
 }
