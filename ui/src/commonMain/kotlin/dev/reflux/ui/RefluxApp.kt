@@ -315,11 +315,11 @@ internal val PageBarHeight = 64.dp
 /** How far below the top bar its scrim fades out, once a page has scrolled. */
 internal val TopBarScrimFade = 24.dp
 
-private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompts: Boolean, bars: SystemBars, artworkPage: Boolean, dock: MiniPlayerDock? = null, navigationWidth: Float = navigation.widthDp, topPrompts: Boolean = false): ChromeInsets {
+private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompts: Boolean, bars: SystemBars, artworkPage: Boolean, dock: MiniPlayerDock? = null, navigationWidth: Float = navigation.widthDp, topPrompts: Boolean = false, typing: Boolean = false): ChromeInsets {
     val insets = when (navigation) {
         // A page reached from somewhere has a way back in its top corner; with a controller in hand, its
         // button prompts sit above the sections, and the page ends clear of them too.
-        NavigationStyle.BOTTOM_BAR -> ChromeInsets(top = if (onSection) 20.dp else 72.dp, bottom = 10.dp + NavigationBarHeight + 28.dp + if (prompts) 52.dp else 0.dp)
+        NavigationStyle.BOTTOM_BAR -> ChromeInsets(top = if (onSection) 20.dp else 72.dp, bottom = if (typing) 12.dp else 10.dp + NavigationBarHeight + 28.dp + if (prompts) 52.dp else 0.dp)
         // A remote has its own Back: a television's pages start close to the top of its safe area.
         // With a controller's prompts across its top, a page that starts with a control (Search's field) starts beneath them,
         // where focus already stops (B2-017): the field cannot scroll any lower than where the page starts (H2 to H4, B-144).
@@ -636,9 +636,10 @@ fun RefluxApp(
         val settledWidth = androidx.compose.runtime.rememberUpdatedState(layout.navigationWidthDp)
         val navigationTravel: () -> Float = remember(navigationWidth) { { navigationWidth.value - settledWidth.value } }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
-        val dock = layout.dock?.takeIf { app.docked != null }
+        val typing = app.typingOnPhone
+        val dock = layout.dock?.takeIf { app.docked != null && !typing }
         val topPrompts = app.namesButtons && !app.hintsHidden && app.keyboard == null
-        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp, topPrompts)
+        val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp, topPrompts, typing)
         // A television is only ever operated through focus, so something always has it: when a screen
         // appears, or what had focus goes away, it lands where the user left off or on the main action.
         if (layout.formFactor == FormFactor.TV) {
@@ -753,7 +754,7 @@ fun RefluxApp(
                             val named = accessibleTitle(destination)
                             // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
                             // navigation, the others start beside it.
-                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts)
+                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts, typing)
                             val overArtwork = own.contentStart > 0.dp
                             Box(
                                 Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier else Modifier.besideNavigation()).padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
@@ -977,7 +978,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 // It arrives and leaves in place: the picture travels to and from it, and words that slid would
                 // move the box the picture is heading for.
                 AnimatedVisibility(
-                    app.docked != null && app.folderPicker == null && !(bottomBar && app.textInputActive && app.systemKeyboardShown),
+                    app.docked != null && app.folderPicker == null && !app.typingOnPhone,
                     Modifier.traversal(Traversal.AFTER_PAGE),
                     enter = fadeIn(Motion.playerDock.tween()),
                     exit = fadeOut(Motion.controlsHide.tween()),

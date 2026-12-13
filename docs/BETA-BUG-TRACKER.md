@@ -83,7 +83,7 @@ RC 1 Part 1 reconciled every entry from B-001 to B-131, F-001 to F-006, F-P1 to 
 | Carried into [RC 1 Part 5, Phase 1](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md) and dispositioned there (2026-12-10) | [B-160](#b-160) Verified (Linux VM); [B-159](#b-159) (High, mitigated) and [B-161](#b-161) (Medium) Open: not reproduced in the VMs, hardware-specific, the developer deciding the remaining risk |
 | Found in RC 1 Part 5, Phase 1 (2026-12-09 to 2026-12-10) | [B-165](#b-165) (sound in the CachyOS VM), [B-166](#b-166) Verified (Linux VM), [B-167](#b-167) Verified (Linux VM), [B-168](#b-168) Not Started (KDE maximise; predates RC 1) |
 | Dispositioned in [RC 1 Part 6](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md) (2026-12-10) | [B-159](#b-159) Verified (physical, on screen; fixed); [B-168](#b-168) Verified (KWin nested on the physical laptop; fixed); [B-165](#b-165) Not reproduced on physical hardware; [B-161](#b-161) Not reproduced in its exact condition (physical, on screen) |
-| Found in RC 1 Part 5, Phase 2 (2026-12-10) | [B-169](#b-169) Not Started (phone Search with the mini-player open; emulator) |
+| Found in RC 1 Part 5, Phase 2 (2026-12-10) | [B-169](#b-169) Fixed (automated; phone Search with the mini-player open) |
 | Found in RC 1 Part 8 (2026-12-11) | [B-170](#b-170) (the Arch package declared no font; packaging only) |
 | Fixed in RC 1 Part 8.10 (2026-12-12) | [B-171](#b-171-linux-a-server-or-share-sign-in-kept-in-the-keyring-loses-its-token-when-reflux-restarts), [B-172](#b-172-linux-the-first-sign-in-fails-while-the-keyring-asks-for-a-new-keyrings-password) (Verified, Linux VM) |
 | Open from RC 1 Part 8.10 | [B-174](#b-174-linux-a-keyring-unlocked-after-reflux-has-started-is-read-only-at-the-next-start) (proposed Low): a keyring unlocked after the start is read at the next start |
@@ -4593,8 +4593,12 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 - **How found:** RC 1 Part 5, Phase 2, 2026-12-10, while capturing the RC 1 store screenshots with LaunchFrame (the debug build of `rc-1` at `dd2a4ae`, a throwaway Jellyfin library).
 - **What a person sees:** with a film in the mini-player, opening Search and typing a letter shows the video as a wide strip above the on-screen keyboard and a black area where the results should be (2 of 2 tries). Back, which hides the keyboard, brings the normal Search page back with the mini-player. With the player closed, Search behaves normally.
 - **Not known:** whether it happens on the physical phone, on a tablet, or in Beta 3. It was not investigated: Phase 2 records it.
-- **Status:** Not Started · **Last updated:** 2026-12-10
 - **RC 1 Part 7 (2026-12-11):** listed under Known issues in `1.0.0-rc.1`'s changelog (emulator only, not tried on a physical phone, not investigated). No physical phone was attached. Status unchanged: Not Started.
+- **Cause (2026-12-13):** while the system's keyboard is up on a phone the mini-player leaves the page, and with it the place kept for its picture. `AppState.videoFrame` took a missing place to mean "not laid out yet" and gave the picture the whole window, over the page.
+- **Fix (2026-12-13):** `AppState.typingOnPhone` says that the keyboard has the bottom of a phone's screen. The picture is then out of sight and plays on, the destinations and the mini-player step aside, and the page gets the room they had. All come back with the keyboard put away.
+- **Tests:** `PhoneSearchTest.threeResultsAreInSightWhileTypingWithTheMiniPlayerOpen` (automated). With the fix taken out it fails: the picture is at 0, 0, 360 × 740, the whole window.
+- **Not verified:** on the emulator where it was seen, and on a physical phone.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-13
 
 <a id="b-170"></a>
 ### B-170: Arch package: on a system with no font installed, Reflux stops at start

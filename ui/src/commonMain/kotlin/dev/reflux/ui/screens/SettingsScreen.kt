@@ -27,97 +27,275 @@ import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.Text
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.Alignment
+import dev.reflux.ui.components.TextInput
+import dev.reflux.ui.components.announces
+import dev.reflux.ui.components.Disclosure
+import dev.reflux.ui.components.DisclosureChevron
+import dev.reflux.ui.components.Pressable
+import dev.reflux.ui.state.InputKind
+import dev.reflux.core.identify.TitleText
+import dev.reflux.ui.theme.States
+import dev.reflux.ui.components.bringsAllIntoView
 
 /**
- * Settings (docs/product/NAVIGATION.md, section 1): what is about this device and Reflux itself (online lookups, what is
- * felt and heard, Media Atmosphere), then About. The open profile's own settings (its name, its PIN, its watch history)
- * are on its Profile page, their one home (RC 1 Part 2, A). Few on purpose: Reflux is meant to be right without any of
- * them (AGENTS.md, "Excellent out of the box").
+ * Settings (docs/product/NAVIGATION.md, section 1), by what a person wants to do (PERS-06): first whose they are, "This profile"
+ * and "This device"; then, for the device, the library, how Reflux looks, what is heard and felt; what few need is closed under
+ * Advanced; then About. The open profile's own settings are on its Profile page, their one home (RC 1 Part 2, A), and are led to
+ * from here. A search finds any of them by its name or an everyday word ([settings]).
  */
 @Composable
 internal fun SettingsScreen(app: AppState) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var advanced by rememberSaveable { mutableStateOf(false) }
+    val all = settings(app)
+    val heading = remember { FocusRequester() }
+    if (query.isNotEmpty()) ClosesOnBack(app) { query = "" }
     Page {
-        item(key = "heading") { Heading("Settings", "This device and Reflux. What belongs to a profile, its name, PIN, and watch history, is on its profile page.") }
-        // Whether titles, descriptions, and artwork may be looked up online: a privacy choice for the device, so it is
-        // the viewer's to make. Only where the build has a provider to ask (docs/product/METADATA.md, "Online lookups").
-        if (app.hasMetadataProvider) {
-            item(key = "online") {
-                SwitchRow(
-                    "Online metadata & artwork",
-                    "Look up titles, descriptions, and artwork by name. Off, Reflux uses what your sources provide and what it already has.",
-                    app.onlineMetadata,
-                    Modifier.initialFocus(),
-                ) { app.setOnlineMetadata(!app.onlineMetadata) }
-            }
-        } else {
-            // A build without a provider (a development build, say) says so, where the switch would be, instead of
-            // leaving placeholders unexplained. Not a switch, and nothing to do: a sentence to read, which a remote,
-            // a keyboard, or a screen reader can reach like any other row.
-            item(key = "online-unavailable") {
-                Text(
-                    ONLINE_METADATA_UNAVAILABLE,
-                    Modifier.initialFocus().fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
-                    style = LocalTypography.current.caption,
-                    color = RefluxColors.contentSecondary,
-                )
+        // One with its heading: come back up to, the page is at its start, not with the field under the edge.
+        item(key = "heading") {
+            val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+            Column(Modifier.bringsAllIntoView { margin }) {
+                Heading("Settings", null)
+                TextInput(query, { query = it }, "Search settings", kind = InputKind.SEARCH, placeholder = "Sound, size, PIN", last = true)
             }
         }
-        // What is felt (F-001, F-002, F-006): offered only where it means something. Both are off until turned on.
-        if (app.haptics.interfaceAvailable) {
-            item(key = "interface-haptics") {
-                SwitchRow(
-                    "Interface haptics",
-                    "A light tap from this device for a few things you do by touch: a switch changing, a pull to refresh, a wrong PIN. Off until you turn it on.",
-                    app.haptics.interfaceOn,
-                ) { app.setInterfaceHaptics(!app.haptics.interfaceOn) }
+        if (query.isNotBlank()) {
+            val found = all.found(query)
+            item(key = "count") {
+                val words = when (found.size) { 0 -> "No setting matches “${query.trim()}”."; 1 -> "1 setting"; else -> "${found.size} settings" }
+                Box {
+                    Text(words, Modifier.padding(vertical = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                    Box(Modifier.announces(words))
+                }
+            }
+            found.forEach { setting ->
+                item(key = "found/${setting.key}") {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(setting.group.where(app), Modifier.padding(top = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                        setting.row(Modifier)
+                    }
+                }
+            }
+            return@Page
+        }
+        item(key = "this-profile") { Section(if (app.profilesShown) "This profile: ${app.activeProfile?.name.orEmpty()}" else "This profile") }
+        item(key = "profile") {
+            val back = rememberFocusReturn("settings/profile")
+            Option(Icon.PROFILE, "Your settings", "Name, PIN, Home's rows, and watch history, on your profile page", back.modifier) {
+                back.leaving()
+                app.profileSettingAsked = "profile-title"
+                app.go(Destination.Profiles)
             }
         }
-        // What is heard (F-007): the menus' own sounds, where there is a way to play them.
-        if (app.sounds.available) {
-            item(key = "menu-sounds") {
-                SwitchRow(
-                    "Menu sounds",
-                    "Soft sounds as you move through Reflux with a controller, a remote, or the arrow keys. Never while something plays.",
-                    app.sounds.on,
-                ) { app.setMenuSounds(!app.sounds.on) }
+        item(key = "this-device") { Section("This device") }
+        SettingGroup.entries.filter { it.ofDevice }.forEach { group ->
+            val rows = all.filter { it.group == group }
+            if (rows.isEmpty()) return@forEach
+            item(key = "group/$group") { Text(group.title, Modifier.padding(top = 6.dp).heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary) }
+            rows.forEach { setting -> item(key = setting.key) { setting.row(if (setting.key == "online") Modifier.initialFocus() else Modifier) } }
+        }
+        val few = all.filter { it.group == SettingGroup.ADVANCED }
+        if (few.isNotEmpty()) {
+            item(key = "advanced") {
+                Column {
+                    AdvancedHeading(advanced, Modifier.focusRequester(heading)) { advanced = !advanced }
+                    Disclosure(advanced, heading) {
+                        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { few.forEach { it.row(Modifier) } }
+                    }
+                }
             }
         }
-        if (app.platform.controllerRumble != null) {
-            item(key = "controller-rumble") {
-                SwitchRow(
-                    "Controller rumble",
-                    "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. Off until you turn it on.",
-                    app.haptics.rumbleOn,
-                ) { app.setControllerRumble(!app.haptics.rumbleOn) }
-            }
+        all.filter { it.group == SettingGroup.REFLUX && it.onPage }.forEach { setting -> item(key = setting.key) { setting.row(Modifier.padding(top = 12.dp)) } }
+    }
+}
+
+/** Where a setting is, in the words the page has over it. */
+internal enum class SettingGroup(val title: String, val ofDevice: Boolean = false) {
+    PROFILE("This profile"),
+    LIBRARY("Library", ofDevice = true),
+    LOOK("Appearance", ofDevice = true),
+    FELT("Sound and touch", ofDevice = true),
+    ADVANCED("Advanced"),
+    REFLUX("About Reflux");
+
+    fun where(app: AppState): String = when {
+        this == PROFILE -> if (app.profilesShown) "This profile: ${app.activeProfile?.name.orEmpty()}" else title
+        ofDevice || this == ADVANCED -> "This device: $title"
+        else -> title
+    }
+}
+
+/** One setting: its [title], the everyday [words] that find it too, and its [row], the same on the page and among what was found. */
+internal class Setting(val key: String, val title: String, val words: String, val group: SettingGroup, val onPage: Boolean = true, val row: @Composable (Modifier) -> Unit)
+
+/** Those [query] finds, the one it names first: every word of it begins a word of the setting's name, or of the words kept for it. */
+internal fun List<Setting>.found(query: String): List<Setting> {
+    val asked = TitleText.keyTokens(query)
+    if (asked.isEmpty()) return emptyList()
+    val whole = asked.joinToString(" ")
+    fun Setting.place(): Int? {
+        val title = TitleText.keyTokens(title)
+        val name = title.joinToString(" ")
+        val words = title + TitleText.keyTokens(words)
+        return when {
+            name == whole -> 0
+            name.startsWith(whole) -> 1
+            asked.all { word -> title.any { it.startsWith(word) } } -> 2
+            asked.all { word -> words.any { it.startsWith(word) } } -> 3
+            else -> null
         }
-        // The one appearance choice Reflux has: whether artwork may color the space around it. Off by default; it is
-        // not a theme, and nothing else about the interface changes with it (DECISIONS.md, 2026-11-07).
-        item(key = "atmosphere") {
-            SwitchRow("Media Atmosphere", "Let artwork tint the space around it, on Home and on a title's page.", app.mediaAtmosphere) {
-                app.setMediaAtmosphere(!app.mediaAtmosphere)
-            }
+    }
+    return mapNotNull { setting -> setting.place()?.let { it to setting } }.sortedBy { it.first }.map { it.second }
+}
+
+/**
+ * Every setting this device and this profile have, in the page's order: each is offered only where it means something, and on the
+ * page only in its one home. Those of the open profile are its own; no other profile's are here.
+ */
+internal fun settings(app: AppState): List<Setting> = buildList {
+    fun onProfile(key: String, icon: Icon, title: String, body: String, words: String, open: () -> Unit = { app.profileSettingAsked = key; app.go(Destination.Profiles) }) =
+        add(Setting("profile/$key", title, words, SettingGroup.PROFILE, onPage = false) { modifier ->
+            val back = rememberFocusReturn("settings/profile/$key")
+            Option(icon, title, body, modifier.then(back.modifier)) { back.leaving(); open() }
+        })
+    onProfile("name", Icon.PROFILE, "Name", "Rename this profile, on your profile page", "rename profile who")
+    if (app.pinsAvailable) onProfile("pin", Icon.LOCK, "PIN", "Add, change, or remove this profile's PIN, on your profile page", "lock password code private security protect")
+    onProfile("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide") { app.navigator.open(Destination.HomeLayout) }
+    onProfile("clear", Icon.REFRESH, "Clear watch history", "Forget what this profile watched, on your profile page", "delete forget watched progress privacy reset")
+    add(Setting("subtitles", "Subtitle appearance", "captions text size color background font", SettingGroup.PROFILE, onPage = false) { modifier ->
+        // Set where it can be seen on a picture: told, not led to.
+        Column(modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp)) {
+            Text("Subtitle appearance", style = LocalTypography.current.bodyStrong)
+            Text("In the player, under Subtitles, while something plays.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
         }
-        // How large Reflux draws itself (O): a device setting, as the display's own scaling is.
-        item(key = "ui-scale") {
-            StepRow(
-                "Interface size",
-                "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
-                "${app.uiScale}%",
-                order = app.uiScale,
-                previous = dev.reflux.ui.state.UI_SCALES.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
-                next = dev.reflux.ui.state.UI_SCALES.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
+    })
+
+    // Whether titles, descriptions, and artwork may be looked up online: a privacy choice for the device, so it is
+    // the viewer's to make. Only where the build has a provider to ask (docs/product/METADATA.md, "Online lookups").
+    val lookup = "internet posters pictures descriptions privacy tmdb network"
+    if (app.hasMetadataProvider) {
+        add(Setting("online", "Online metadata & artwork", lookup, SettingGroup.LIBRARY) { modifier ->
+            SwitchRow(
+                "Online metadata & artwork",
+                "Look up titles, descriptions, and artwork by name. Off, Reflux uses what your sources provide and what it already has.",
+                app.onlineMetadata, modifier,
+            ) { app.setOnlineMetadata(!app.onlineMetadata) }
+        })
+    } else {
+        // A build without a provider (a development build, say) says so, where the switch would be, instead of
+        // leaving placeholders unexplained. Not a switch, and nothing to do: a sentence to read, which a remote,
+        // a keyboard, or a screen reader can reach like any other row.
+        add(Setting("online", "Online metadata & artwork", lookup, SettingGroup.LIBRARY) { modifier ->
+            Text(
+                ONLINE_METADATA_UNAVAILABLE,
+                modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
+                style = LocalTypography.current.caption,
+                color = RefluxColors.contentSecondary,
             )
+        })
+    }
+    // How large Reflux draws itself (O): a device setting, as the display's own scaling is.
+    add(Setting("ui-scale", "Interface size", "text larger smaller bigger zoom scale font big", SettingGroup.LOOK) { modifier ->
+        StepRow(
+            "Interface size",
+            "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
+            "${app.uiScale}%",
+            order = app.uiScale,
+            previous = dev.reflux.ui.state.UI_SCALES.lastOrNull { it < app.uiScale }?.let { { app.setUiScale(it) } },
+            next = dev.reflux.ui.state.UI_SCALES.firstOrNull { it > app.uiScale }?.let { { app.setUiScale(it) } },
+            modifier = modifier,
+        )
+    })
+    // The one appearance choice Reflux has: whether artwork may color the space around it. Off by default; it is
+    // not a theme, and nothing else about the interface changes with it (DECISIONS.md, 2026-11-07).
+    add(Setting("atmosphere", "Media Atmosphere", "color colour tint background theme artwork glow", SettingGroup.LOOK) { modifier ->
+        SwitchRow("Media Atmosphere", "Let artwork tint the space around it, on Home and on a title's page.", app.mediaAtmosphere, modifier) {
+            app.setMediaAtmosphere(!app.mediaAtmosphere)
         }
-        // A computer with Steam (P3): Reflux in its library, with its artwork, for Big Picture and a Steam Deck.
-        app.platform.steam?.let { steam -> item(key = "steam") { SteamRow(steam) } }
-        // Reflux itself: its version, privacy, credits, and help.
-        item(key = "about") {
-            val back = rememberFocusReturn("settings/about")
-            Option(Icon.INFO, "About Reflux", "Version ${app.platform.build.version}, privacy, help, licenses, and credits", back.modifier.padding(top = 12.dp)) {
+    })
+    // The same choice as LT's (B-067): offered with a controller in hand, and wherever the hints are hidden, so they can be had back.
+    if (app.input.controllerFamily != null || app.hintsHidden) {
+        add(Setting("hints", "Controller hints", "buttons prompts gamepad help", SettingGroup.LOOK) { modifier ->
+            SwitchRow("Controller hints", "What a controller's buttons do, at the edge of the screen and in the player. LT hides and shows them too.", !app.hintsHidden, modifier) { app.toggleHints() }
+        })
+    }
+    // What is heard (F-007): the menus' own sounds, where there is a way to play them.
+    if (app.sounds.available) {
+        add(Setting("menu-sounds", "Menu sounds", "audio click noise volume quiet mute sound", SettingGroup.FELT) { modifier ->
+            SwitchRow(
+                "Menu sounds",
+                "Soft sounds as you move through Reflux with a controller, a remote, or the arrow keys. Never while something plays.",
+                app.sounds.on, modifier,
+            ) { app.setMenuSounds(!app.sounds.on) }
+        })
+    }
+    // What is felt (F-001, F-002, F-006): offered only where it means something. Both are off until turned on.
+    if (app.haptics.interfaceAvailable) {
+        add(Setting("interface-haptics", "Interface haptics", "vibration vibrate tap feel buzz touch", SettingGroup.FELT) { modifier ->
+            SwitchRow(
+                "Interface haptics",
+                "A light tap from this device for a few things you do by touch: a switch changing, a pull to refresh, a wrong PIN. Off until you turn it on.",
+                app.haptics.interfaceOn, modifier,
+            ) { app.setInterfaceHaptics(!app.haptics.interfaceOn) }
+        })
+    }
+    if (app.platform.controllerRumble != null) {
+        add(Setting("controller-rumble", "Controller rumble", "vibration vibrate haptics gamepad feel motors", SettingGroup.FELT) { modifier ->
+            SwitchRow(
+                "Controller rumble",
+                "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. Off until you turn it on.",
+                app.haptics.rumbleOn, modifier,
+            ) { app.setControllerRumble(!app.haptics.rumbleOn) }
+        })
+    }
+    // A computer with Steam (P3): Reflux in its library, with its artwork, for Big Picture and a Steam Deck.
+    app.platform.steam?.let { steam ->
+        add(Setting("steam", "Add Reflux to Steam", "big picture deck library remove games", SettingGroup.ADVANCED) { modifier -> Box(modifier) { SteamRow(steam) } })
+    }
+    // Reflux itself: its version, privacy, credits, and help.
+    add(Setting("about", "About Reflux", "version privacy help licenses licences credits feedback", SettingGroup.REFLUX) { modifier ->
+        val back = rememberFocusReturn("settings/about")
+        Option(Icon.INFO, "About Reflux", "Version ${app.platform.build.version}, privacy, help, licenses, and credits", modifier.then(back.modifier)) {
+            back.leaving()
+            app.navigator.open(Destination.About)
+        }
+    })
+    if (app.canSaveSupportReport) {
+        add(Setting("support-report", "Save a support report", "diagnostics logs problem bug help", SettingGroup.REFLUX, onPage = false) { modifier ->
+            val back = rememberFocusReturn("settings/support-report")
+            Option(Icon.INFO, "Save a support report", "Under About Reflux", modifier.then(back.modifier)) {
                 back.leaving()
                 app.navigator.open(Destination.About)
             }
+        })
+    }
+}
+
+/** What few need, closed until asked for; its state is said. */
+@Composable
+private fun AdvancedHeading(open: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+    Pressable(
+        onToggle,
+        modifier.padding(top = 12.dp).fillMaxWidth().heading().semantics { stateDescription = if (open) "Expanded" else "Collapsed" },
+        Shapes.medium, lift = 0f,
+    ) { active ->
+        Row(
+            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Advanced", Modifier.weight(1f), style = LocalTypography.current.bodyStrong)
+            DisclosureChevron(open)
         }
     }
 }
@@ -129,7 +307,8 @@ internal fun SettingsScreen(app: AppState) {
 @Composable
 internal fun StepRow(title: String, body: String, value: String, order: Int, previous: (() -> Unit)?, next: (() -> Unit)?, modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Row(
-        modifier.fillMaxWidth().readable(Shapes.medium)
+        // The same plate as a switch's row beside it.
+        modifier.fillMaxWidth().readable(Shapes.medium).background(States.layer(0.03f), Shapes.medium)
             .onPreviewKeyEvent { event ->
                 if (event.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (event.key) {

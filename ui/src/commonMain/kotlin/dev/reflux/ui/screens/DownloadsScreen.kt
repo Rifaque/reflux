@@ -59,6 +59,7 @@ import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
+import dev.reflux.ui.components.EmptyState
 
 /**
  * Every copy kept on this device, or on its way: what it is a copy of, which version, where it stands, and the
@@ -107,10 +108,9 @@ internal fun DownloadsScreen(app: AppState) {
         }
         if (model.empty) {
             item(key = "empty") {
-                Text(
-                    "Nothing is downloaded. Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.",
-                    color = RefluxColors.contentTertiary,
-                )
+                EmptyState("Nothing is downloaded", "Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.") {
+                    Button("Browse movies", { app.go(Destination.Movies) }, if (suggestion == true) Modifier else Modifier.initialFocus(), icon = Icon.MOVIES)
+                }
             }
         }
         val focus = LineFocus(first, focusing, removed, lineFocused)
@@ -125,8 +125,9 @@ internal fun DownloadsScreen(app: AppState) {
 private fun DownloadsUnavailable(message: String, retry: (() -> Unit)? = null) {
     Page {
         item(key = "heading") { Heading("Downloads", null) }
-        item(key = "why") { Text(message, color = RefluxColors.contentSecondary) }
-        if (retry != null) item(key = "retry") { Button("Try again", retry, Modifier.initialFocus(), icon = Icon.REFRESH) }
+        item(key = "why") {
+            EmptyState(message, if (retry != null) "Reading them again may help." else null, actions = retry?.let { { Button("Try again", it, Modifier.initialFocus(), icon = Icon.REFRESH) } })
+        }
     }
 }
 

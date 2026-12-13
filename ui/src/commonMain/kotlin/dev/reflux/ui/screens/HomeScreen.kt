@@ -106,6 +106,7 @@ import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.tween
 import kotlinx.coroutines.launch
 import dev.reflux.ui.besideNavigation
+import dev.reflux.ui.components.EmptyState
 
 /** Room a screen leaves above its first content so it starts below the floating navigation bar. */
 
@@ -546,11 +547,6 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
     AmbientBackdrop()
     val insets = LocalChromeInsets.current
     Box(Modifier.fillMaxSize().besideNavigation().padding(start = insets.contentStart, top = insets.top, bottom = insets.bottom), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.widthIn(max = 520.dp).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
             // Being read, or not asked yet and never read: neither is an empty library.
             val working = activityLabel(activity, app.activeProfile?.id)
                 ?: "Connecting".takeIf { sources.any { it.availability == Availability.UNKNOWN && it.lastScanAtEpochMs == null } }
@@ -567,13 +563,10 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
             }
             // The brand's motion where it means something: the mark drawing itself to welcome a first run, and flowing
             // while a library is genuinely being built.
-            when {
+            EmptyState(headline, body, Modifier.widthIn(max = 520.dp).padding(24.dp), centered = true, mark = { when {
                 sources.isEmpty() -> dev.reflux.ui.components.RefluxMarkDrawIn(Modifier.padding(bottom = 6.dp), size = 64.dp)
                 working != null -> dev.reflux.ui.components.RefluxLoader(Modifier.padding(bottom = 6.dp), size = 64.dp, label = "Building your library", delayMs = 0)
-            }
-            Text(headline, Modifier.heading(), style = LocalTypography.current.headline, align = TextAlign.Center)
-            Text(body, color = RefluxColors.contentSecondary, align = TextAlign.Center)
-            Spacer(Modifier.height(6.dp))
+            } }) {
             Button(
                 if (sources.isEmpty()) "Choose a folder" else "Add another folder",
                 { app.addFolder() },

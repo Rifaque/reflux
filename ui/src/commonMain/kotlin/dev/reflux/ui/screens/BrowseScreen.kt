@@ -55,7 +55,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.reflux.design.MaterialRole
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -91,8 +90,8 @@ import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
-import dev.reflux.ui.theme.glass
 import kotlinx.coroutines.delay
+import dev.reflux.ui.components.EmptyState
 
 /**
  * A grid of posters with a header above it. The grid's density follows the adaptive layout. Each poster opens its
@@ -170,10 +169,20 @@ internal fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Uni
 @Composable
 internal fun LibraryScreen(app: AppState, shows: Boolean) {
     val page = app.libraryPage(if (shows) "shows" else "movies", LibraryScope.Unified, if (shows) MediaKind.SHOW else MediaKind.MOVIE)
-    LibraryGrid(app, page, LibraryScope.Unified, pullToRefresh = true) {
+    LibraryGrid(app, page, LibraryScope.Unified, pullToRefresh = true, below = { if (page.model?.works?.isEmpty() == true) NoneOfAKind(app, shows) }) {
         PinsRow(app)
         Text(if (shows) "TV Shows" else "Movies", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
         Text(page.count(), color = RefluxColors.contentTertiary)
+    }
+}
+
+/** Movies or Shows with none of them in the library: why, and the way to some (UX-19). */
+@Composable
+private fun NoneOfAKind(app: AppState, shows: Boolean) {
+    val kind = if (shows) "shows" else "movies"
+    EmptyState("No $kind yet", "None were found in what Reflux reads. Add a folder, a server, or a network share that has some, or see what your sources hold.") {
+        Button("Add media", { app.navigator.open(Destination.AddSource) }, Modifier.initialFocus(), icon = Icon.PLUS, style = dev.reflux.ui.components.ButtonStyle.PRIMARY)
+        Button("Sources", { app.go(Destination.Sources) }, icon = Icon.SOURCES)
     }
 }
 

@@ -177,10 +177,18 @@ class AppState(
         get() = when {
             docked == null -> VideoFrame.Full
             pageCovered -> VideoFrame.Hidden
+            // It gives way to the keyboard, its slot with it: without this the picture took the whole window (B-169).
+            typingOnPhone -> VideoFrame.Hidden
             // A dead picture is not left showing in the dock: the dock says what happened.
             docked?.error != null -> VideoFrame.Hidden
             else -> dockSlot?.let { VideoFrame.Docked(it) } ?: VideoFrame.Full
         }
+
+    /**
+     * The system's keyboard is up on a phone: it has half the screen, so what is typed into and what that finds have the rest (SEARCH-06).
+     * The destinations and the mini-player step aside, playing on, until it is put away.
+     */
+    internal val typingOnPhone: Boolean get() = !layoutHasSidebar && textInputActive && systemKeyboardShown
 
     private var offlineShown by mutableStateOf(false)
 
@@ -362,6 +370,9 @@ class AppState(
         val collapsed = navigationCollapsed
         return attempt("That couldn't be saved. Try again.") { read { setSetting(NAVIGATION_COLLAPSED, if (collapsed) "collapsed" else null) } }
     }
+
+    /** The setting of the open profile's that a search in Settings chose, by its row on the Profile page, until that page has gone to it. */
+    internal var profileSettingAsked: String? by mutableStateOf(null)
 
     fun toggleHints(): Job {
         hintsHidden = !hintsHidden
@@ -671,7 +682,7 @@ class AppState(
     }
 
     /** Whether pins are in a navigation down the side here, for what pinning is called; the composition says. */
-    internal var layoutHasSidebar: Boolean = true
+    internal var layoutHasSidebar: Boolean by mutableStateOf(true)
 
     /** How library pages are looked at now, before what is stored has been read again; of the open profile alone. */
     internal val pageViews = androidx.compose.runtime.mutableStateMapOf<String, dev.reflux.library.LibraryView>()

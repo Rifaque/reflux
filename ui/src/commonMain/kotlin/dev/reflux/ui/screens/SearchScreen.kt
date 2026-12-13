@@ -96,6 +96,22 @@ import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.SideEffect
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import dev.reflux.ui.components.rememberArtwork
+import dev.reflux.ui.components.ArtworkImage
+import dev.reflux.ui.components.TitlePlaceholder
+import dev.reflux.ui.components.quickView
+import dev.reflux.ui.components.describe
+import dev.reflux.ui.theme.MotionPolicy
+import dev.reflux.design.Motion
+import dev.reflux.ui.theme.tween
+import dev.reflux.ui.components.EmptyState
 
 /**
  * Search (B-057): one page from the first glance to what was found.
@@ -159,16 +175,22 @@ internal fun SearchScreen(app: AppState) {
     val hasResults = query.isNotBlank() && sections.any { it.cards.isNotEmpty() }
     val grid = rememberLazyGridState()
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
-    LazyVerticalGrid(
-        columns = EqualColumns(layout.posterWidthDp.dp),
-        modifier = Modifier.fillMaxSize(),
-        state = grid,
-        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
-        horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        fullWidth("field") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val phone = layout.formFactor == FormFactor.PHONE
+    val television = layout.formFactor == FormFactor.TV
+    // On a phone, Back puts the keyboard away (the system's own), then clears the search, then leaves (AC-SEARCH-06-2).
+    if (phone && query.isNotEmpty()) ClosesOnBack(app) { app.searchQuery = "" }
+    // Moving the results by hand puts the keyboard away and keeps what was typed (SEARCH-03).
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    LaunchedEffect(grid, keyboard) {
+        grid.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) keyboard?.hide() }
+    }
+    val places = rememberCoroutineScope()
+    val head: @Composable () -> Unit = {
+            Column(
+                // Come back to by keys from far down the results, the first of them is under the field again: Down goes to it.
+                if (television) Modifier else Modifier.onFocusChanged { if (it.hasFocus && layout.showsFocus && grid.firstVisibleItemIndex > 0) places.launch { grid.scrollToItem(0) } },
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 SearchField(app, query, field, Modifier, if (hasResults) firstResult else null, onDone = {
                     if (query.isNotBlank()) app.attempt("That search couldn't be remembered.") { app.read { rememberSearch(query) } }.invokeOnCompletion { recentVersion++ }
                     if (!hasResults || runCatching { firstResult.requestFocus() }.isFailure) focus.moveFocus(FocusDirection.Down)
@@ -176,7 +198,22 @@ internal fun SearchScreen(app: AppState) {
                 // The field's own line: what to search in, and (with a query) what was found.
                 SearchLine(app, model, sections.sumOf { it.cards.size }, query.isBlank(), field)
             }
-        }
+    }
+    val insets = LocalChromeInsets.current
+    // The field, what it searches and what that found stay at the top; only what is under them moves (SEARCH-03). A television's page
+    // moves a row at a time, the field with it, as it did.
+    Column(Modifier.fillMaxSize()) {
+      if (!television) Box(Modifier.padding(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = insets.top, bottom = 4.dp)) { head() }
+      StaysUnderTheField(television, insets.bottom) {
+    LazyVerticalGrid(
+        columns = EqualColumns(if (phone) RESULT_ROW_WIDTH else layout.posterWidthDp.dp),
+        modifier = Modifier.fillMaxWidth().weight(1f).then(if (television) Modifier else Modifier.fadesAtTheTop(grid)),
+        state = grid,
+        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = if (television) insets.top else if (phone) 6.dp else 14.dp, bottom = insets.bottom),
+        horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
+        verticalArrangement = Arrangement.spacedBy(if (phone) 4.dp else 22.dp),
+    ) {
+        if (television) fullWidth("field") { head() }
         val current = model
         when {
             query.isBlank() -> discovery?.let { found ->
@@ -213,9 +250,58 @@ internal fun SearchScreen(app: AppState) {
                 }
                 items(section.cards, key = { "${section.heading}-${it.id.value}" }) { card ->
                     val first = index == 0 && card === section.cards.first()
-                    PosterCard(card, { open(card) }, if (first) Modifier.focusRequester(firstResult) else Modifier, fill = true)
+                    val at = if (first) Modifier.focusRequester(firstResult) else Modifier
+                    if (phone) ResultRow(card, { open(card) }, at) else PosterCard(card, { open(card) }, at, fill = true)
                 }
             }
+        }
+    }
+      }
+    }
+}
+
+/** As wide as a result is on a phone at least: one column held upright, two on its side. */
+private val RESULT_ROW_WIDTH = 300.dp
+
+/** What has focus in the results stops clear of the field above them, its ring with it; a television's page places its own rows. */
+@Composable
+private fun StaysUnderTheField(television: Boolean, bottom: Dp, results: @Composable () -> Unit) {
+    if (television) results() else dev.reflux.ui.components.FocusScrollInsets(dev.reflux.ui.components.FocusRingReach + 6.dp, bottom + 8.dp, content = results)
+}
+
+/** What has moved up under the field goes softly, not at a line; nothing while the results are at their start. */
+private fun Modifier.fadesAtTheTop(grid: androidx.compose.foundation.lazy.grid.LazyGridState): Modifier =
+    graphicsLayer { compositingStrategy = if (grid.canScrollBackward) androidx.compose.ui.graphics.CompositingStrategy.Offscreen else androidx.compose.ui.graphics.CompositingStrategy.Auto }.drawWithContent {
+        drawContent()
+        if (grid.canScrollBackward) {
+            val reach = 14.dp.toPx()
+            drawRect(
+                androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = reach),
+                size = androidx.compose.ui.geometry.Size(size.width, reach), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+            )
+        }
+    }
+
+/** One thing found, on a phone: a small poster, its name whole where it fits, and what it is. Four are in sight above a keyboard. */
+@Composable
+private fun ResultRow(card: dev.reflux.ui.state.MediaCard, onClick: () -> Unit, modifier: Modifier) {
+    val focusReturn = dev.reflux.ui.components.rememberFocusReturn(card.id.value)
+    val image = rememberArtwork(dev.reflux.ui.state.ArtworkChoice.portrait(card.poster, card.wide), 56.dp)
+    Pressable(
+        { focusReturn.leaving(); onClick() },
+        modifier.then(focusReturn.modifier).fillMaxWidth().semantics { contentDescription = describe(card) },
+        Shapes.medium, lift = 0f, onContext = quickView(card),
+    ) { active ->
+        Row(
+            Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
+            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(width = 42.dp, height = 63.dp).clip(Shapes.small)) { ArtworkImage(image, Modifier.fillMaxSize()) { TitlePlaceholder("", null) } }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(card.title, style = LocalTypography.current.bodyStrong, maxLines = 2)
+                card.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1) }
+            }
+            if (card.watched) Icon(Icon.WATCHED, size = 16.dp, tint = RefluxColors.contentSecondary)
         }
     }
 }
@@ -253,6 +339,17 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
         Icon(Icon.SEARCH, size = 22.dp, tint = if (focused) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
         val self = remember { Any() }
         val opener = remember { FieldKeyboard() }
+        // UX-08: the field is empty at once; a picture of what was in it goes, and typing puts an end to that.
+        var gone by remember { mutableStateOf<String?>(null) }
+        var cleared by remember { mutableStateOf(false) }
+        val going = remember(gone) { androidx.compose.animation.core.Animatable(0f) }
+        LaunchedEffect(gone) {
+            if (gone == null) return@LaunchedEffect
+            going.animateTo(1f, Motion.dissolve.tween())
+            gone = null
+        }
+        if (query.isNotEmpty() && (gone != null || cleared)) SideEffect { gone = null; cleared = false }
+        Box(Modifier.announces("Search cleared".takeIf { cleared }))
         val (shown, change) = rememberFieldValue(self, query) { app.searchQuery = it }
         BasicTextField(
             value = shown,
@@ -270,14 +367,24 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
             cursorBrush = SolidColor(RefluxColors.contentPrimary),
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    // Short and quiet (B-034): lighter than what is typed.
-                    if (query.isEmpty()) Text(SEARCH_PLACEHOLDER, style = LocalTypography.current.bodyStrong, color = RefluxColors.contentTertiary, maxLines = 1)
+                    val words = gone
+                    if (words != null && query.isEmpty()) {
+                        Text(
+                            words,
+                            Modifier.clearAndSetSemantics { }.graphicsLayer { alpha = 1f - going.value; translationY = -6.dp.toPx() * going.value },
+                            style = LocalTypography.current.title, maxLines = 1,
+                        )
+                    }
+                    // Short and quiet (B-034): lighter than what is typed. It comes as what was cleared goes.
+                    if (query.isEmpty()) Text(SEARCH_PLACEHOLDER, if (words == null) Modifier else Modifier.graphicsLayer { alpha = going.value }, style = LocalTypography.current.bodyStrong, color = RefluxColors.contentTertiary, maxLines = 1)
                     inner()
                 }
             },
         )
         if (query.isNotEmpty()) {
             IconButton(Icon.CLOSE, "Clear search", {
+                if (!MotionPolicy.reduced) gone = query
+                cleared = true
                 app.searchQuery = ""
                 runCatching { field.requestFocus() }
             }, tint = RefluxColors.contentSecondary, drawn = FIELD_BUTTON)
@@ -521,14 +628,13 @@ private fun NoResults(
     onBrowse: () -> Unit,
     onChoose: (QuickFind) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("No matches for \u201c$query\u201d", Modifier.heading(), style = LocalTypography.current.title, align = TextAlign.Center, maxLines = 2)
-        Text(
+    Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        EmptyState(
+            "No matches for \u201c$query\u201d",
             if (scope == SearchScope.ALL) "Check the spelling, try fewer words, or ask for something like \u201cunfinished shows\u201d."
             else "Nothing in ${scope.label}. It may be among the rest of your library.",
-            Modifier.widthIn(max = 520.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, align = TextAlign.Center,
-        )
-        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            centered = true,
+        ) {
             Button("Clear search", onClear, style = ButtonStyle.QUIET)
             if (scope != SearchScope.ALL) Button("Search everything", onEverything, style = ButtonStyle.QUIET)
             else Button("Browse movies", onBrowse, style = ButtonStyle.QUIET)

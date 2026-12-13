@@ -113,6 +113,7 @@ import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.besideNavigation
+import androidx.compose.ui.BiasAlignment
 
 /**
  * A movie, a show, or an episode: what it is, what the main button will play, and which versions or episodes
@@ -754,17 +755,28 @@ private fun Cast(title: String, cast: List<CastMember>, modifier: Modifier = Mod
         LazyRow(contentPadding = PaddingValues(horizontal = layout.safeMarginDp.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             items(cast) { person ->
                 // One stop: who, and whom they play. The picture, or the initials standing in for it, says nothing more.
-                Column(Modifier.width(104.dp).semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(84.dp).clip(CircleShape).background(RefluxColors.surfaceElevated).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-                        ArtworkImage(person.picture, 84.dp, Modifier.fillMaxSize(), alignment = Alignment.TopCenter) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text(initials(person.name), style = LocalTypography.current.title, color = RefluxColors.contentSecondary)
-                            }
-                        }
-                    }
+                Column(Modifier.width(PORTRAIT_WIDTH).semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Portrait(person.name, person.picture, Modifier.padding(bottom = 4.dp))
                     Text(person.name, style = LocalTypography.current.captionStrong, maxLines = 1)
                     person.character?.takeIf { it.isNotBlank() }?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
                 }
+            }
+        }
+    }
+}
+
+private val PORTRAIT_WIDTH = 100.dp
+
+/**
+ * Who someone is, in a picture of two to three, the shape most of them have, so a face is whole (DETAIL-03). One of another shape
+ * fills it from the middle of its upper half. Without a picture, or with one that cannot be read, their initials on a plain tone.
+ */
+@Composable
+internal fun Portrait(name: String, picture: ArtworkLocator?, modifier: Modifier = Modifier) {
+    Box(modifier.width(PORTRAIT_WIDTH).aspectRatio(2f / 3f).clip(Shapes.medium).background(RefluxColors.surfaceElevated).clearAndSetSemantics { }) {
+        ArtworkImage(picture, PORTRAIT_WIDTH, Modifier.fillMaxSize(), alignment = BiasAlignment(0f, -0.5f)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(initials(name), style = LocalTypography.current.title, color = RefluxColors.contentSecondary)
             }
         }
     }

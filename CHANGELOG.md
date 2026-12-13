@@ -41,6 +41,9 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - On Linux (GNOME), after Reflux is brought back to the front, for example by starting it a second time, the field you were typing in takes your keys again without a click.
 - Search offers your recent searches and suggestions as soon as it opens, also on a very large library.
+- The Search field stays at the top while you move through the results.
+- On a phone, results are a compact list, so several are in sight above the keyboard. Scrolling them puts the keyboard away, and Back clears the search before it leaves the page.
+- On a phone, typing in Search with a film in the mini-player no longer shows the film across the page instead of the results. The mini-player steps aside while you type.
 
 ### Home & Discovery
 
@@ -72,6 +75,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - A profile's own settings (its name, its PIN, clearing its watch history) are on its Profile page, with switching and logging out; Settings holds only this device's settings and About. Each setting is in one place.
 - On a phone, Downloads, Sources and Settings opened from your profile now go back to your profile, where you left it, instead of to Home.
+- Settings is grouped by what each setting is for, says which are this profile's and which are this device's, and has a search that finds any of them by name or by an everyday word.
 - Entering a profile's PIN with the on-screen number pad, the PIN field and Forgot PIN stay in sight above the pad; on a television the pad used to cover the field and show a second one.
 - On Linux, a server or share you signed in to stays signed in after a restart when your keyring has no password; its sign-in used to be lost, and Play did nothing. One already lost now says to sign in again, in Sources. Reflux also waits while your keyring asks for a password, and says so when the keyring didn't keep a sign-in.
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
@@ -81,6 +85,7 @@ What changes for people using Reflux, version by version. The rules for versions
 ### Look & Feel
 
 - Settings has an interface size, from 90 % to 150 %, for everything Reflux shows; the picture and subtitles keep their size.
+- Cast pictures are whole: they have the shape the pictures come in, instead of a circle that cut faces.
 - The on-screen keyboard's corners follow its keys, and its suggestions are shown whole: a long one scrolls into view instead of being cut short.
 - With the largest text, Settings' and Sources' options show their names and descriptions whole instead of cutting them short.
 
@@ -109,7 +114,6 @@ What changes for people using Reflux, version by version. The rules for versions
 - Linux, full screen on a 4K HDMI screen: on one laptop, where the screen is driven by a different graphics chip from the one that draws Reflux, about one frame in 90 was dropped; it has not been measured on other hardware.
 - Linux: in a virtual machine (CachyOS in VirtualBox) the sound broke up while Reflux played, most on its first film after signing in. On a physical Ubuntu laptop it did not: the sound was continuous in every play measured, apart from one single 21-millisecond gap in one play. The virtual machine's cause is not known.
 - A film at 60 frames a second on a 60 Hz display (59.95 Hz in practice) drops a few frames a minute, which the difference between the two rates requires; on a display faster than the film nothing drops.
-- Android phone: with a film in the mini-player, typing in Search can show the video as a strip above the keyboard and no results. It was seen twice on an emulator and has not been tried on a physical phone; closing the mini-player first, or pressing Back, brings the normal Search page back.
 - PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
 
 ## 0.9.0-beta.3 — 2026-12-02

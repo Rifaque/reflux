@@ -87,6 +87,7 @@ import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
+import dev.reflux.ui.components.EmptyState
 
 /** How a window's sort and filter are shown (FI-01): the same choices, in the form that suits what is in the hand. */
 internal enum class ViewPanelForm {
@@ -218,15 +219,14 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
 @Composable
 internal fun NothingMatches(page: LibraryPage) {
     val active = page.active()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
+    EmptyState(
             when {
                 page.query.isNotBlank() && active.isNotEmpty() -> "Nothing here is called “${page.query.trim()}” and is ${active.joinToString(", ") { it.label }}."
                 page.query.isNotBlank() -> "Nothing here is called “${page.query.trim()}”."
                 else -> "Nothing here is ${active.joinToString(", ") { it.label }} all at once."
             },
-            color = RefluxColors.contentSecondary,
-        )
+            null,
+    ) {
         Button(if (active.isEmpty()) "Show everything" else "Clear filters", {
             page.query = ""
             page.change(page.view.cleared(), onPage = true)

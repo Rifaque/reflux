@@ -323,7 +323,7 @@ private fun StateMark(icon: Icon, modifier: Modifier) {
 internal val STATE_MARK_SIZE = 22.dp
 internal val STATE_MARK_INSET = 8.dp
 
-private fun describe(card: MediaCard): String = listOfNotNull(
+internal fun describe(card: MediaCard): String = listOfNotNull(
     card.title,
     // A series' line already says so.
     card.kindLabel?.takeUnless { card.caption?.startsWith(it) == true },
@@ -419,7 +419,7 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** A card's contextual action (F-P3): Quick View of the film or show it leads to, where Quick View can be opened. */
 @Composable
-private fun quickView(card: MediaCard): (() -> Unit)? {
+internal fun quickView(card: MediaCard): (() -> Unit)? {
     val open = LocalQuickView.current ?: return null
     return remember(open, card.detailsId) { { open(card.detailsId) } }
 }

@@ -19,6 +19,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 
 /**
  * The utility area's structure (RC 1 Part 2, A; docs/product/NAVIGATION.md, sections 1 to 3): the open profile's own
@@ -66,8 +69,12 @@ class UtilityNavigationTest {
         runOnIdle { app.go(Destination.Profiles) }
         awaitText("Add a profile")
         onNodeWithText("Settings").performScrollTo().performClick()
-        awaitText("About Reflux")
-        onNodeWithText("About Reflux").performScrollTo().performClick()
+        // The last row: scrolled to the end by hand, it is whole above the bar, and takes a tap.
+        repeat(6) { onRoot().performTouchInput { swipeUp(startY = 700f, endY = 250f) }; waitForIdle() }
+        val about = onNodeWithText("About Reflux").fetchSemanticsNode().boundsInRoot
+        val bar = onNodeWithContentDescription("Movies").fetchSemanticsNode().boundsInRoot
+        assertTrue(about.bottom <= bar.top, "About $about is clear of the bar $bar")
+        onNodeWithText("About Reflux").performClick()
         await("About") { app.navigator.current == Destination.About }
         assertEquals(listOf(Destination.Home, Destination.Profiles, Destination.Settings, Destination.About), app.navigator.path)
         for (expected in listOf(Destination.Settings, Destination.Profiles, Destination.Home)) {

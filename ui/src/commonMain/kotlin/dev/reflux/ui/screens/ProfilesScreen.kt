@@ -116,7 +116,15 @@ internal fun ProfilesScreen(app: AppState) {
             manageReturn.back()
         }
     }
-    Page {
+    val asked = app.profileSettingAsked
+    Page(goTo = asked, onThere = {
+        when (asked) {
+            "name", "profile-title" -> settings.nameReturn.back()
+            "pin" -> settings.pinReturn.back()
+            "clear" -> settings.clearReturn.back()
+        }
+        app.profileSettingAsked = null
+    }) {
         item(key = "heading") {
             Heading(
                 if (app.profilesShown) "Who's watching" else "Profile",

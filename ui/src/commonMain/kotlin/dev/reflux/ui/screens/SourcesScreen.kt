@@ -101,16 +101,33 @@ import dev.reflux.ui.components.Disclosure
 import dev.reflux.ui.components.DisclosureChevron
 import dev.reflux.ui.components.SwitchMark
 import dev.reflux.ui.state.Problems
+import dev.reflux.ui.components.EmptyState
 
 /** The width a page of rows and forms keeps to, however wide the window: a column to read, not a dashboard. */
 private val PageWidth = 640.dp
 
 /** A page that is one calm column in the middle of the screen, starting below the navigation. */
 @Composable
-internal fun Page(content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+internal fun Page(goTo: String? = null, onThere: () -> Unit = {}, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     val layout = LocalLayout.current
     val insets = LocalChromeInsets.current
     val list = rememberLazyListState()
+    // A row asked for by its key, from a search in Settings: the page goes on until it has it.
+    LaunchedEffect(goTo) {
+        if (goTo == null) return@LaunchedEffect
+        var last = -1
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { }
+            val shown = list.layoutInfo.visibleItemsInfo
+            val there = shown.firstOrNull { it.key == goTo }
+            if (there != null) { list.scrollToItem(there.index); break }
+            val end = shown.lastOrNull()?.index ?: continue
+            if (end == last) break
+            last = end
+            list.scrollToItem(end)
+        }
+        onThere()
+    }
     // Where pages move a row at a time (a television), what goes up under the navigation fades out.
     ReportPageScroll(remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 } }.value)
     AmbientBackdrop()
@@ -154,7 +171,7 @@ internal fun SourcesScreen(app: AppState) {
             }
         }
         if (model.rows.isEmpty()) {
-            item(key = "empty") { Text("Nothing has been added yet. Add a folder, a server, or a network share, and your library builds itself.", color = RefluxColors.contentTertiary) }
+            item(key = "empty") { EmptyState("Nothing has been added yet", "Add a folder, a server, or a network share with “Add media”, and your library builds itself.") }
         }
         items(model.rows, key = { it.id.value }) { row ->
             SourceItem(

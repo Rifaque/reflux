@@ -297,7 +297,8 @@ class DownloadsUiTest {
 
             storageGone = false
             onNodeWithText("Try again").performClick()
-            awaitText("Nothing is downloaded. Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.")
+            awaitText("Nothing is downloaded")
+            awaitText("Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.")
             assertTrue(onAllNodesWithText("Downloads couldn't be read just now.").fetchSemanticsNodes().isEmpty())
         }
     }
@@ -311,7 +312,8 @@ class DownloadsUiTest {
 
             // Reached from the navigation, as a page of its own; empty, it says how to fill it.
             onNode(destination("Downloads")).performClick()
-            awaitText("Nothing is downloaded. Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.")
+            awaitText("Nothing is downloaded")
+            awaitText("Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.")
             assertEquals(Destination.Downloads, app.navigator.current)
             save("downloads-page-empty")
 

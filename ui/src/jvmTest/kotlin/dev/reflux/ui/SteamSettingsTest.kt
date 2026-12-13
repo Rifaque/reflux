@@ -41,6 +41,8 @@ class SteamSettingsTest {
         screen(populated(), FakePlatform(steam = steam)) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Settings) }
+            // Under Advanced, closed until it is opened (PERS-06).
+            onNodeWithText("Advanced").performScrollTo().performClick()
             onNodeWithText("Add Reflux to Steam").performScrollTo().performClick()
             awaitText("Close Steam first, then try again. Steam keeps its library open while it runs.")
             assertFalse(steam.inLibrary, "nothing changed while Steam ran")

@@ -46,6 +46,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 
 /**
  * What assistive technology is given: read from the semantics tree, the same tree Android turns into TalkBack's
@@ -534,6 +536,18 @@ class AccessibilityTest {
 
     private fun DesktopComposeUiTest.firstEpisode(app: AppState) = app.library.showDetail(app.library.shows().first().item.id)!!.seasons.first().episodes.first()
 
+    /** What is typed into a field is whole, above and below the line, at every text size. */
+    @Test
+    fun whatIsTypedInAFieldIsWholeAtEveryTextSize() {
+        for (scale in listOf(1f, 1.3f, 1.5f, 2f)) screen(populated(), width = 360, height = 780, fontScale = scale) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Settings) }
+            await("the field") { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            onNode(hasSetTextAction()).performTextInput("\u00c5gjy")
+            assertNoTextCutShort("settings at $scale")
+        }
+    }
+
     private fun DesktopComposeUiTest.assertNoTextCutShort(page: String) {
         waitForIdle()
         for (node in onAllNodes(SemanticsMatcher("text") { SemanticsActions.GetTextLayoutResult in it.config }, useUnmergedTree = true).fetchSemanticsNodes()) {
@@ -541,6 +555,8 @@ class AccessibilityTest {
             val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
             val layout = layouts.singleOrNull() ?: continue
+            // An empty field has nothing to cut; it is measured a pixel short of a line. With words in it, it is whole (below).
+            if (layout.layoutInput.text.isEmpty()) continue
             // More lines than it may show: what is cut is not read. (Skia does not report isLineEllipsized.)
             val cut = layout.didOverflowHeight
             assertTrue(!cut, "$page: \"${layout.layoutInput.text}\" is cut short (at ${node.positionInRoot}, ${layout.size} of ${layout.multiParagraph.width.toInt()} x ${layout.multiParagraph.height.toInt()}, ${layout.layoutInput.maxLines} lines at most)")
