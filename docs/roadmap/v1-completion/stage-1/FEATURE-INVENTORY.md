@@ -17,9 +17,9 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Implemented and verified | 3 | | Approved | 172 | | P0 | 44 |
 | Implemented, needs refinement | 54 | | Proposed | 2 | | P1 | 84 |
-| Partially implemented | 55 | | Pending developer decision | 4 | | P2 | 42 |
+| Partially implemented | 55 | | Pending developer decision | 3 | | P2 | 42 |
 | Missing | 56 | | Deferred with explicit justification | 0 | | P3 | 8 |
-| Research required | 9 | | Rejected with explicit justification | 0 | |  |  |
+| Research required | 9 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
 | Not applicable | 0 | |  |  | |  |  |
 
@@ -45,7 +45,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [SRC-06](#src-06-dlna) | DLNA | Missing | Approved | P2 | L | 7 / 2 |
 | [SRC-07](#src-07-plex-home-managed-users) | Plex Home managed users | Missing | Approved | P2 | M | 7 / 2 |
 | [SRC-08](#src-08-open-with-reflux) | Open with Reflux | Missing | Approved | P2 | M | 7 / 2 |
-| [SRC-09](#src-09-casting-reassessment) | Casting reassessment | Missing | Pending developer decision | P3 | XL | 0 / 2 |
+| [SRC-09](#src-09-casting-reassessment) | Casting reassessment | Missing | Rejected with explicit justification | P3 | XL | 0 / 2 |
 | [SRC-10](#src-10-access-to-the-local-network-on-android-17) | Access to the local network on Android 17 | Missing | Proposed | P1 | M | 7 / 13 |
 | [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Missing | Approved | P1 | M | 1 / 2 |
 | [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented, needs refinement | Approved | P1 | S | 1 / 2 |
@@ -256,7 +256,7 @@ Accepted when:
 | Complexity | Small |
 | Risk | Low once SRC-01 exists |
 | Priority | P1: the most direct answer to B-027 |
-| Decisions open | Placement on phones, [D-22](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-22](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
@@ -285,7 +285,7 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Low |
 | Priority | P0: the most-asked library gap |
-| Decisions open | What "date added" means, [D-23](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-23](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 |
 
@@ -521,7 +521,7 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Medium: changes what Recently Added shows |
 | Priority | P0: the sorts and filters are wrong without it |
-| Decisions open | [D-23](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-23](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 1 (Library, sources and speed), workstream 1 (library organisation) |
 | Scope disposition | In 1.0 as a prerequisite of approved scope |
 
@@ -585,7 +585,7 @@ Accepted when:
 | Complexity | Large |
 | Risk | Medium: the navigation's focus rules assume four fixed entries |
 | Priority | P0: an explicit developer requirement, and LIB-02 uses it |
-| Decisions open | Phone placement and the number of pins, [D-22](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-22](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
 | Scope disposition | In 1.0 |
 
@@ -677,7 +677,7 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Low |
 | Priority | P0: with SRC-01 |
-| Decisions open | Interleaved or in two groups under "All": interleaved recommended, [D-22](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-22](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 1 (Library, sources and speed), workstream 2 (sources and pinning) |
 | Scope disposition | In 1.0 |
 
@@ -827,8 +827,8 @@ Accepted when:
 | Complexity | Very large |
 | Risk | High |
 | Priority | P3: the least value for the most cost in the programme |
-| Decisions open | Build or not, [D-32](DECISIONS.md#pending-decisions) (not in 1.0 recommended) |
-| Plan | Pending developer decision. Phase 0 (Foundations), workstream 2 (sources and pinning) |
+| Decisions open | None; [D-32](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
+| Plan | Rejected with explicit justification. Phase 0 (Foundations), workstream 2 (sources and pinning) |
 | Scope disposition | Reassessment in 1.0 and done; building it recommended against |
 
 Accepted when:
@@ -978,7 +978,7 @@ Accepted when:
 | Complexity | Small |
 | Risk | Low |
 | Priority | P1: a wrong row on the first screen a person sees |
-| Decisions open | [D-23](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-23](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
 | Scope disposition | In 1.0 |
 
@@ -4089,7 +4089,7 @@ Accepted when:
 | Complexity | Small |
 | Risk | Medium: the old fault must not return |
 | Priority | P1 |
-| Decisions open | Which surfaces and whether televisions too, [D-40](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-40](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
 | Scope disposition | In 1.0 |
 
@@ -4118,7 +4118,7 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Low |
 | Priority | P1 |
-| Decisions open | Shake on televisions, [D-40](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-40](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
 | Scope disposition | In 1.0 |
 
@@ -4343,7 +4343,7 @@ Accepted when:
 | Complexity | Medium |
 | Risk | Low |
 | Priority | P0: the other movements are written against it |
-| Decisions open | Whether the pages' 0.96 and the arrival's 1.04 change, [D-40](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-40](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
 | Scope disposition | In 1.0 |
 
@@ -4400,7 +4400,7 @@ Accepted when:
 | Complexity | Large |
 | Risk | Medium: touches every screen; visual changes need renders to compare |
 | Priority | P1 |
-| Decisions open | Text size in buttons, [D-40](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-40](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 14 (interface and motion) |
 | Scope disposition | In 1.0 |
 
@@ -4722,7 +4722,7 @@ Accepted when:
 | Complexity | Small |
 | Risk | Low |
 | Priority | P2 |
-| Decisions open | Keep the status bar while browsing, recommended in [D-53](DECISIONS.md#pending-decisions) |
+| Decisions open | None; [D-53](DECISIONS.md#taken-when-stage-2-opened-2026-12-13) is taken |
 | Plan | Approved. Phase 2 (Interface and settings), workstream 13 (Android: phone, tablet and television) |
 | Scope disposition | In 1.0 |
 

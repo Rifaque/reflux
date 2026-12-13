@@ -120,7 +120,7 @@ A downloader can check a package with `sha256sum -c SHA256SUMS --ignore-missing`
 
 ## Not done
 
-- **Flatpak**: not built. Flathub requires a manifest written without AI assistance, and the developer decides the channel and the application change for local folders. See [Phase 8.5](../roadmap/releases/rc-1/part-8/phase-5/PHASE-5-RESULTS.md).
+- **Flatpak**: evaluated and not built (2026-12-11). Flathub requires a manifest written without AI assistance, and the developer decides the channel and the application change for local folders. See [Phase 8.5](../roadmap/releases/rc-1/part-8/phase-5/PHASE-5-RESULTS.md). It is opened again when Flathub's policy changes, when the developer writes the manifest personally, or when the developer chooses another host (D-33, not decided).
 - **AppImage**: not built ([Phase 8.6](../roadmap/releases/rc-1/part-8/phase-6/PHASE-6-RESULTS.md)).
 - **openSUSE**: no package. The archive works with openSUSE's own `libmpv2`.
 - **ARM64**: not built.

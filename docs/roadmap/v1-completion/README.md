@@ -39,8 +39,8 @@ The folder keeps its name, `v1-completion`, because it holds 1.0's scope and oth
 
 **Approved:** the scope and the programme, D-01 to D-10 and D-43 to D-50 in [DECISIONS.md](stage-1/DECISIONS.md#decisions).
 
-**Pending:** twenty-six questions (D-11, D-22 to D-42, D-51 to D-54), each with a recommendation. None prevents Stage 2 from being opened; D-22, D-23 and D-39 come first.
+**Pending:** twenty-one questions (D-11, D-24 to D-31, D-33 to D-39, D-41, D-42, D-51, D-52, D-54), each with a recommendation. D-22, D-23, D-32, D-40 and D-53 were taken on 2026-12-13, when Stage 2 opened; D-11 and D-51 wait for renders.
 
 ## Relation to RC 1
 
-RC 1's Parts 1 to 8.10 are done and their results stand as history. They are the code Beta 4 starts from ([baseline](stage-1/RC1-BASELINE.md)). Part 9 never started; its outline is for the later candidates. `rc-1` is kept unchanged; work continues on `beta-4`. The source still declares `1.0.0-rc.1`, and this programme's first stage has not changed it.
+RC 1's Parts 1 to 8.10 are done and their results stand as history. They are the code Beta 4 starts from ([baseline](stage-1/RC1-BASELINE.md)). Part 9 never started; its outline is for the later candidates. `rc-1` is kept unchanged; work continues on `beta-4`. The source declares `0.9.0-beta.4` since 2026-12-13 (D-55).

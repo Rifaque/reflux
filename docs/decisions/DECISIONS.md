@@ -1395,6 +1395,15 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
 
+## 2026-12-13 — Beta 4, Stage 2 opened: what its first phases needed decided
+
+The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questions those phases waited for. The full list with its effects is in the programme's [decisions](../roadmap/v1-completion/stage-1/DECISIONS.md#taken-when-stage-2-opened-2026-12-13).
+
+- **The version is `0.9.0-beta.4` from now on** (D-55), in a commit of its own. Nothing is tagged, published or given to anyone by it. The changelog's `1.0.0-rc.1` section, never released, becomes Beta 4's. `beta-4` builds candidates of betas only.
+- **Pinned entries** (D-22), **the meaning of "date added"** (D-23), **motion** (D-40) and **Android's status bar** (D-53): as recommended.
+- **Casting is not built** (D-32, SRC-09). The Cast SDK is part of Google Play services, which does not fit a GPL application; a receiver has to fetch private media itself, with the server's token in its address; the televisions concerned can run Reflux. Opened again only if one of these changes.
+- **Not decided:** the tint of the neutral colours (D-11) and the pale light behind some pages (D-51). The developer wants to see renders of both first.
+
 ## 2026-12-13 — Beta 4 is the next release; RC 1 becomes a later programme of its own
 
 **Decided by the developer.** It answers the two questions that the entry below had left open, and replaces "RC 1 is the next release" (2026-12-02 to 2026-12-11) for the future. The older entries stay as the record.

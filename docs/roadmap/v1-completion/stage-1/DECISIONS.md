@@ -36,6 +36,21 @@ D-20 and D-21 were questions until then and are no longer pending.
 
 Unchanged: local first with no Reflux account or backend; the versioning policy; GPL-3.0-or-later; statistics off; haptics and rumble off by default; Vega OS, controller remapping (F-005), themes, a television mini-player, a transcoder of Reflux's own, Snap, AppImage and recommendations by AI stay outside 1.0.
 
+### Taken when Stage 2 opened (2026-12-13)
+
+The developer opened Stage 2 and answered the questions of Phases 0 to 2. The log has them as [one entry](../../../decisions/DECISIONS.md).
+
+| ID | Decision | What it changes | Record |
+| --- | --- | --- | --- |
+| D-22 | On a phone, pinned entries are a row at the top of Movies and Shows and a list in Profile. Six pins at most; the rest are in Sources. A mixed page orders films and shows together by title, with a choice of All, Films or Shows | As recommended | SRC-01 to SRC-04 |
+| D-23 | "Date added" is the server's own date for a server, the file's earliest time for a folder or share, and the newest episode for a show. A date that is missing, zero or in the future is replaced by when Reflux first saw the file, and such a file never comes first | As recommended | LIB-11, HOME-02 |
+| D-32 | Casting is not built | As recommended. The evidence: [SOURCES-AND-DISTRIBUTION-RESEARCH.md](SOURCES-AND-DISTRIBUTION-RESEARCH.md) | SRC-09 |
+| D-40 | Buttons scale to 0.97 when pressed; cards and televisions keep the dim. A wrong PIN shakes less on a television. Pages move from 0.96 to 0.97; the first arrival stays 1.04. Text in buttons grows step by step towards half the button's height where the label fits | As recommended | UX-05, UX-09 to UX-12 |
+| D-53 | Android's status bar stays visible while browsing, drawn over the page, and is hidden only in the full player | As recommended | UX-25 |
+| D-55 | The version becomes `0.9.0-beta.4` now; nothing is tagged or published by it | UPD-12 | [VERSIONING.md](../../../release/VERSIONING.md) |
+
+D-11 (the tint) and D-51 (the pale light) stay pending: the developer asked to see renders first, and nothing changes before that.
+
 ## Pending decisions
 
 Each has a recommendation so that the question can be answered quickly. "Needed by" is the phase of [Stage 2](../stage-2/IMPLEMENTATION-PHASES.md) that cannot finish without it.
@@ -43,8 +58,6 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | ID | Question | Recommendation and reason | Needed by |
 | --- | --- | --- | --- |
 | D-11 | How much blue may the neutral colours carry, and what is the new bound of the saturation test? | A trace: about 1 to 2 % chroma, chosen from renders beside today's. The requirement asks for tinted neutrals; today's test forbids any hue | 2 |
-| D-22 | Pinned entries: where on a phone, how many, and how are films and shows ordered together? | On phones a row at the top of Movies and Shows and a list in Profile; six pins, the rest in Sources; mixed pages interleave by title with a Films and Shows choice | 1 |
-| D-23 | What does "date added" mean? | The earliest file time for files, the server's date for servers; for shows the newest episode. The time of Reflux's scan says nothing after the first scan | 1 |
 | D-24 | Do smart collections keep text or a stored view? | A stored view, still reading the old text form | 3 |
 | D-25 | Downloads: does the poster grid stand beside the queue lists, and what marks a failure? | Yes: lists for what moves, a grid for what is kept. A neutral mark with a name; DESIGN.md asks for red and the code shows grey ([S1-06](ISSUE-AND-FINDING-REGISTER.md#found-in-this-stage)), so one of the two has to change | 4 |
 | D-26 | Three limits of the engines: another Windows libmpv with the disc libraries (GPL parts; the decision of 2026-11-19 keeps the LGPL build); Linux HDR; FFmpeg decoders on Android (rejected 2026-11-01) | Allow the build for discs only if its size, licence record and start-up time are acceptable. State Linux as SDR. Leave Android as decided | 6 |
@@ -53,7 +66,6 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | D-29 | Who is notified, and what about profiles with a PIN? | Profiles that turned it on. For a profile with a PIN nothing outside Reflux; the history inside has it | 5 |
 | D-30 | How often are sources checked, and may WorkManager be added (Apache 2.0)? | Hourly on Android, every 30 minutes on the desktop, unmetered networks; WorkManager yes | 5 |
 | D-31 | Emby and Plex Home depend on outside terms: Emby's for other clients, and endpoints Plex does not document | Read Emby's terms and test against a real server before any code. Accept Plex's endpoints only with a clean failure if they change | 7 |
-| D-32 | Is casting built? | No. The Cast SDK is tied to Play services, which does not fit a GPL application; a receiver would have to fetch private media; the televisions can run Reflux | 0 |
 | D-33 | Flatpak: another host, or wait? | Wait. Flathub's submission policy led to the decision in RC 1 Part 8; four Linux formats exist | 7 |
 | D-34 | A passphrase store for Linux desktops without a keyring | Fix B-174 first. Build the store only after a written security review, with Argon2id and the passphrase typed at each start | 7 |
 | D-35 | Households: how guests reach server sources; whether an age ceiling is built; who manages a shared device and how a lost PIN is recovered | Guests see folders and shares, and servers only through an account chosen for guests. An age ceiling only if enough works carry a usable rating. A manager role that is off by default | 4 |
@@ -61,12 +73,10 @@ Each has a recommendation so that the question can be answered quickly. "Needed 
 | D-37 | Updates: ask once or only in Settings; hand over to the installer in 1.0 or only link; who keeps the signing key; where urgency is recorded; Google's update library; how many backups | Settings plus one quiet line; link first, then the hand-over in the same release if it passes; a key kept offline with a second one built in; a separate advisory file; no; two backups | 8 |
 | D-38 | Equipment: an audio receiver, an HDR display for Windows, an 8BitDo, a DualSense, a Google TV device with its remote | Borrow or buy before phase 6 and phase 10. Criteria 7 and 12 already require a PlayStation controller and a physical Google TV device | 6, 10 |
 | D-39 | Targets for start and resize, and changes of the runtime | Cold start: median 5 s, 90th percentile 7 s. Resize: 95 % of frames within 16.7 ms. Set them after PERF-01 has measured. No new runtime before that | 7 |
-| D-40 | Motion: does the press scale apply to cards and on televisions; does a wrong PIN shake on televisions; do the pages' 0.96 and the first arrival's 1.04 change; how large is text in buttons? | Buttons yes, cards and televisions keep the dim; a smaller shake on televisions; pages move to 0.97 and the arrival stays; raise button text step by step towards half the height where the label fits | 2 |
 | D-41 | G-WIN: sign, use the Microsoft Store, or stay unsigned? | Open since RC 1. Decide before phase 8, because it decides how an update looks on Windows | 8 |
 | D-42 | The website's eleven questions (accent, navigation, About, topic pages, place of the exploded view, light theme, films, cropped stills, clips, licence page, `/testing`) | As the plan's [section 13](WEBSITE-REDESIGN-PLAN.md#13-pending-decisions-for-the-developer) recommends | 9 |
 | D-51 | Does the pale light behind Downloads, Settings, Profiles, Sources and About go? | Yes; it stays on the first-run and empty pages it was made for. Lists read better on an even ground, and one full-screen drawing is saved. Shown as renders beside each other first | 2 |
 | D-52 | Discovery beyond the library: is it built, and from which catalogue? | Build the four states and the section, off by default. Read Trakt's terms first; TMDB only if its non-commercial condition fits. If neither does, it leaves Beta 4 | 7 |
-| D-53 | Does Android's status bar stay visible while browsing? | Yes, drawn over the page; hidden only in the full player. A person in a media library still wants the clock and the battery, and hiding it costs a swipe each time | 2 |
 | D-54 | What do automatic downloads do without a choice by the viewer: how many episodes, what limit, what about finished copies? | Off; three episodes when turned on for a show; a limit of a tenth of the free space; finished copies are kept | 4 |
 
 ### Where the research's own questions went
