@@ -289,7 +289,7 @@ class WatchHandoffTest {
         watch(copyOn(local, heat), minutes = 30)
 
         server.reachable = false
-        library.scan(server)
+        library.missed(server) { clock += 3_000 }
         assertEquals(local.descriptor.id, plan(heat).version.version.location.sourceId)
 
         server.reachable = true
@@ -298,7 +298,7 @@ class WatchHandoffTest {
         assertEquals(server.descriptor.id, plan(heat).version.version.location.sourceId)
 
         server.reachable = false
-        library.scan(server)
+        library.missed(server) { clock += 3_000 }
         assertNull(library.planPlayback(heat, device, sources), "nothing is reachable")
         assertEquals(30 * MINUTE, library.watchState(heat)?.positionMs, "and the progress waits")
     }
@@ -582,7 +582,7 @@ class WatchHandoffTest {
 
         // Unreachable, then reachable but listing nothing (a server mid-rebuild).
         server.reachable = false
-        library.scan(server)
+        library.missed(server) { clock += 3_000 }
         assertEquals(30 * MINUTE, library.watchState(heat)?.positionMs)
         assertEquals(Availability.UNAVAILABLE, library.movies().single { it.item.id == arrival }.availability)
         assertTrue(library.watchState(arrival)!!.completed)

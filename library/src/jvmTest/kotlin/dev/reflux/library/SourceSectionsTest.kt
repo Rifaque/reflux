@@ -111,7 +111,8 @@ private object MirrorSeal : ConfigSeal {
 
 /** Sources and their libraries in the unified library: inclusion, browsing a source, and their independence (docs/product/NAVIGATION.md). */
 class SourceSectionsTest {
-    private val library = Library(testDatabase()) { 1_790_000_000_000L }
+    private var clock = 1_790_000_000_000L
+    private val library = Library(testDatabase()) { clock }
     private val registry = SourceRegistry(mapOf("shelves" to { record -> Shelves(MirrorSeal.open(record.config)) }))
     private val connections = SourceConnections(library, registry, listOf(ShelvesConnector), seal = MirrorSeal)
 
@@ -267,6 +268,8 @@ class SourceSectionsTest {
         scan(id)
         library.setLibraryIncluded(id, "kids", false)
         ShelvesServer.away = true
+        scan(id)
+        clock += 3_000
         scan(id)
         assertEquals(Availability.UNAVAILABLE, library.source(id)!!.availability)
         assertTrue(library.source(id)!!.included, "a source that is away stays included")

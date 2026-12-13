@@ -1,5 +1,6 @@
 package dev.reflux.library
 
+import dev.reflux.core.source.MediaSource
 import dev.reflux.library.db.RefluxDatabase
 import java.nio.file.Files
 
@@ -11,6 +12,16 @@ fun testDatabase(): RefluxDatabase {
     val directory = Files.createTempDirectory("reflux-db")
     directory.toFile().deleteOnExit()
     return LibraryDatabase.open(directory.resolve("library.db"))
+}
+
+/**
+ * Asks a server or a share that does not answer until it is away: twice, apart from each other (AC-PERF-05-3). [later]
+ * moves the test's clock on.
+ */
+suspend fun Library.missed(source: MediaSource, later: () -> Unit) {
+    scan(source)
+    later()
+    scan(source)
 }
 
 /** Counts the statements a library's reads run, by what is in them, over the same driver as production. */

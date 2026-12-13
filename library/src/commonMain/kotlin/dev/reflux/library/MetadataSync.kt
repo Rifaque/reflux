@@ -157,13 +157,17 @@ internal class MetadataSync(database: RefluxDatabase, private val now: () -> Lon
         return refreshed
     }
 
+    /** A source may be read again while a provider is asked: a work that is no longer in the library has nothing written for it. */
+    private fun gone(itemId: String): Boolean = queries.itemById(itemId).executeAsOneOrNull() == null
+
     private fun record(itemId: String, outcome: AttemptOutcome): AttemptOutcome {
-        queries.recordMetadataAttempt(itemId, now(), outcome.name)
+        db.transaction { if (!gone(itemId)) queries.recordMetadataAttempt(itemId, now(), outcome.name) }
         return outcome
     }
 
     private fun store(itemId: String, details: WorkMetadata, score: Double, providerId: String, language: String, evidence: MatchEvidence) =
         db.transaction {
+            if (gone(itemId)) return@transaction
             retireOtherProvider(itemId, providerId)
             queries.upsertMetadata(
                 item_id = itemId,
@@ -256,7 +260,7 @@ internal class MetadataSync(database: RefluxDatabase, private val now: () -> Lon
                 else -> null
             }
             if (match == null) {
-                queries.recordMetadataAttempt(episode.id, now(), AttemptOutcome.NO_MATCH.name)
+                record(episode.id, AttemptOutcome.NO_MATCH)
             } else {
                 storeEpisode(episode.id, match, ref, provider.id, known)
                 stored++
@@ -291,6 +295,7 @@ internal class MetadataSync(database: RefluxDatabase, private val now: () -> Lon
     }
 
     private fun storeSeason(itemId: String, season: SeasonMetadata, providerId: String, evidence: MatchEvidence?) = db.transaction {
+        if (gone(itemId)) return@transaction
         retireOtherProvider(itemId, providerId)
         val today = todayFromClock()
         val aired = season.episodes.count { episode -> episode.airDate.let { it == null || it <= today } }
@@ -302,6 +307,7 @@ internal class MetadataSync(database: RefluxDatabase, private val now: () -> Lon
     }
 
     private fun storeEpisode(itemId: String, episode: EpisodeMetadata, show: ProviderRef, providerId: String, evidence: MatchEvidence?) = db.transaction {
+        if (gone(itemId)) return@transaction
         retireOtherProvider(itemId, providerId)
         upsertSimple(
             itemId, episode.title, episode.overview, episode.airDate, episode.runtimeMinutes,

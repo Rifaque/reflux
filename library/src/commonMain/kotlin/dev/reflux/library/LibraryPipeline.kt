@@ -21,6 +21,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -71,9 +74,28 @@ class LibraryPipeline(
      * otherwise, when what is cached and what sources say is all there is.
      */
     private val metadata: MetadataProvider? get() = provider?.takeIf { library.onlineMetadata }
-    private val mutex = Mutex()
+    /** What is being read, in the order it began, and which later step runs beside it. */
+    private data class Work(val reading: Map<SourceId, PipelineActivity.Scanning> = emptyMap(), val step: PipelineActivity? = null) {
+        val activity: PipelineActivity get() = reading.values.firstOrNull() ?: step ?: PipelineActivity.Idle
+    }
+
+    private val work = MutableStateFlow(Work())
     private val mutableActivity = MutableStateFlow<PipelineActivity>(PipelineActivity.Idle)
     val activity: StateFlow<PipelineActivity> = mutableActivity.asStateFlow()
+
+    private val mutableReading = MutableStateFlow(emptySet<SourceId>())
+
+    /** The sources whose files or catalogs are being read now: several at a time, each on its own. */
+    val reading: StateFlow<Set<SourceId>> = mutableReading.asStateFlow()
+
+    private fun working(change: (Work) -> Work) {
+        work.update(change)
+        do {
+            val now = work.value
+            mutableActivity.value = now.activity
+            mutableReading.value = now.reading.keys
+        } while (work.value !== now)
+    }
 
     private val mutableMetadataUnreachable = MutableStateFlow(false)
 
@@ -89,69 +111,87 @@ class LibraryPipeline(
     /** Sources whose last reading did not finish: read again once they answer ([watch]). */
     private val unread = MutableStateFlow(emptySet<SourceId>())
 
-    /** Refreshes waiting for their turn, by the source they are for (null: every source). */
-    private val waiting = mutableMapOf<SourceId?, CompletableDeferred<List<ScanReport>>>()
-    private val waitingLock = Mutex()
+    /** Readings, one at a time for each source; what they write is kept in turn by the library ([Library.writing]). */
+    private val readings = Turns(::read)
+
+    /** Probing, titles and pictures, for the whole library: after a reading and apart from it, so neither waits for the other. */
+    private val enrichments = Turns<Unit, Unit> { enrich() }
+
+    /** When each source was last read whole while Reflux has been running. */
+    private val readAt = MutableStateFlow(emptyMap<SourceId, Long>())
 
     /**
-     * Scans [sourceId] (or every source) and enriches the library. Concurrent calls run one after another, and a call
-     * for a source whose refresh is already waiting its turn joins that one rather than queuing the same work again
+     * Scans [sourceId] (or every source, side by side) and enriches the library. One source is read once at a time, and a
+     * call for a source whose refresh is already waiting its turn joins that one rather than queuing the same work again
      * (a new server is asked for by its connection and by the availability check together). A refresh that has
-     * already started is not joined: what changed since may need scanning.
+     * already started is not joined: what changed since may need scanning. [onRead] is told what the sources said as soon as
+     * the last has answered, before titles and pictures are looked up.
      */
-    suspend fun refresh(sourceId: SourceId? = null): List<ScanReport> {
-        while (true) {
-            val (turn, mine) = waitingLock.withLock {
-                waiting[sourceId]?.let { return@withLock it to false }
-                CompletableDeferred<List<ScanReport>>().also { waiting[sourceId] = it } to true
-            }
-            if (mine) return takeTurn(sourceId, turn)
-            try {
-                return turn.await()
-            } catch (e: CancellationException) {
-                // Whoever was to make it was cancelled (the watch, started again as a source is connected: B-074), which is
-                // theirs and not this caller's: it is asked for again.
-                currentCoroutineContext().ensureActive()
-            }
-        }
-    }
+    suspend fun refresh(sourceId: SourceId? = null, onRead: suspend (List<ScanReport>) -> Unit = {}): List<ScanReport> =
+        refresh(sourceId?.let(::listOf) ?: library.sources().map { it.id }, onRead)
 
-    private suspend fun takeTurn(sourceId: SourceId?, turn: CompletableDeferred<List<ScanReport>>): List<ScanReport> = try {
-        mutex.withLock {
-            waitingLock.withLock { waiting.remove(sourceId) }
-            runRefresh(sourceId)
-        }.also { turn.complete(it) }
-    } catch (e: Throwable) {
-        // Also when cancelled: a turn left here would be joined by everyone after, and made by no one.
-        withContext(NonCancellable) { waitingLock.withLock { if (waiting[sourceId] === turn) waiting.remove(sourceId) } }
-        turn.completeExceptionally(e)
-        throw e
-    }
+    /**
+     * What a return to Reflux asks for (PERF-05): everything that has not been read while it has been running, and folders and
+     * shares, whose changes only a listing shows. A server read within [CATALOG_FRESH_MS] is left to [watch], which asks it
+     * for what changed.
+     */
+    suspend fun refreshChanges(): List<ScanReport> = refresh(
+        library.sources().map { it.id }.filter { id ->
+            val last = readAt.value[id]
+            last == null || registry.resolve(id) !is CatalogSource || library.now() - last !in 0..CATALOG_FRESH_MS
+        },
+    ) {}
 
-    private suspend fun runRefresh(sourceId: SourceId?): List<ScanReport> {
-        try {
-            val ids = sourceId?.let(::listOf) ?: library.sources().map { it.id }
-            val reports = ids.mapNotNull { id ->
-                val source = registry.resolve(id)?.takeIf { it is FileEnumeratingSource || it is CatalogSource } ?: return@mapNotNull null
-                mutableActivity.value = PipelineActivity.Scanning(source.descriptor.displayName, id, library.source(id)?.profileId)
-                library.scan(source).also { report ->
-                    unread.update { if (report.status == ScanReport.Status.UNAVAILABLE) it + id else it - id }
+    private suspend fun refresh(ids: List<SourceId>, onRead: suspend (List<ScanReport>) -> Unit): List<ScanReport> = coroutineScope {
+        // One source that fails does not take the others' reading with it; what it threw is the caller's once they are done.
+        val asked = ids.map { id ->
+            async {
+                val report = try {
+                    Result.success(readings.take(id))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Result.failure(e)
                 }
+                report
             }
-            enrich()
-            return reports
+        }
+        val following = asked.map { reading -> launch { if (reading.await().getOrNull() != null) enrichments.take(Unit) } }
+        val results = asked.awaitAll()
+        val reports = results.mapNotNull { it.getOrNull() }
+        onRead(reports)
+        following.joinAll()
+        if (reports.isEmpty()) enrichments.take(Unit)
+        results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+        reports
+    }
+
+    private suspend fun read(id: SourceId): ScanReport? {
+        val source = registry.resolve(id)?.takeIf { it is FileEnumeratingSource || it is CatalogSource } ?: return null
+        val sign = PipelineActivity.Scanning(source.descriptor.displayName, id, library.source(id)?.profileId)
+        return try {
+            library.scan(source) { working { it.copy(reading = it.reading + (id to sign)) } }.also { report ->
+                unread.update { if (report.status == ScanReport.Status.UNAVAILABLE) it + id else it - id }
+                if (report.status == ScanReport.Status.COMPLETED) readAt.update { it + (id to library.now()) }
+            }
         } finally {
-            mutableActivity.value = PipelineActivity.Idle
+            working { it.copy(reading = it.reading - id) }
         }
     }
 
-    private suspend fun enrich() {
+    private suspend fun enrich() = try {
+        enrichWhole()
+    } finally {
+        working { it.copy(step = null) }
+    }
+
+    private suspend fun enrichWhole() {
         prober?.let { prober ->
-            mutableActivity.value = PipelineActivity.Probing
+            working { it.copy(step = PipelineActivity.Probing) }
             while (library.probePending(registry::resolve, prober, limit = BATCH) == BATCH) Unit
         }
         metadata?.let { provider ->
-            mutableActivity.value = PipelineActivity.FetchingMetadata
+            working { it.copy(step = PipelineActivity.FetchingMetadata) }
             var report: MetadataReport
             do {
                 report = library.refreshMetadata(provider, language, limit = BATCH)
@@ -166,7 +206,7 @@ class LibraryPipeline(
         // Works that turned out to share a provider ID become one work with several versions.
         library.unifyWorks()
         prefetchArtwork?.let { prefetch ->
-            mutableActivity.value = PipelineActivity.FetchingArtwork
+            working { it.copy(step = PipelineActivity.FetchingArtwork) }
             val kinds = setOf(ArtworkKind.POSTER, ArtworkKind.BACKDROP, ArtworkKind.LOGO)
             // Posters, backdrops, and logos of every movie and show; of episodes, only the stills of those the
             // viewer is about to watch (Continue Watching). The rest are fetched as they come into view.
@@ -231,7 +271,8 @@ class LibraryPipeline(
                 val before = library.source(id)?.availability ?: break
                 here = library.refreshAvailability(source) == Availability.AVAILABLE
                 if (!asked) dev.reflux.core.diagnostics.StartTrace.mark(if (here) "source answered" else "source away")
-                val back = before != Availability.AVAILABLE
+                // One not asked yet, or that missed a check, was not away: the start reads it, or it is read already.
+                val back = before == Availability.UNAVAILABLE
                 // The first reading at start is the whole library's own; one it has not got to yet is not unread.
                 val again = id in unread.value && waits-- <= 0
                 if (here && (back || again) && reading == null) {
@@ -286,7 +327,7 @@ class LibraryPipeline(
     suspend fun refreshDetails(itemId: MediaId): MetadataRefresh? {
         val provider = metadata ?: return null
         this.provider?.reset()
-        val result = mutex.withLock { library.refreshDetails(itemId, provider, language) }
+        val result = library.writing.withLock { library.refreshDetails(itemId, provider, language) }
         mutableMetadataUnreachable.value = result == MetadataRefresh.UNREACHABLE
         if (result == MetadataRefresh.REFRESHED) prefetchArtwork?.let { prefetch -> library.entry(itemId)?.let { prefetch(it.artwork.values.toList()) } }
         return result
@@ -309,17 +350,20 @@ class LibraryPipeline(
     suspend fun identify(itemId: MediaId, candidate: MetadataCandidate): MediaId {
         val provider = metadata ?: return itemId
         this.provider?.wake()
-        val identified = mutex.withLock { library.identifyAs(itemId, candidate, provider, language) }
+        val identified = library.writing.withLock { library.identifyAs(itemId, candidate, provider, language) }
         prefetchArtwork?.let { prefetch -> library.entry(identified)?.let { entry -> prefetch(entry.artwork.values.toList()) } }
         return identified
     }
 
     /** Gives [itemId] back to automatic identification ([Library.undoIdentification]); the work it is now, if any. */
-    suspend fun undoIdentification(itemId: MediaId): MediaId? = mutex.withLock { library.undoIdentification(itemId) }
+    suspend fun undoIdentification(itemId: MediaId): MediaId? = library.writing.withLock { library.undoIdentification(itemId) }
 
     private companion object {
         const val BATCH = 50
         const val STALE_BATCH = 10
+
+        /** How long a server that was read whole is asked only for what changed when Reflux is come back to. */
+        const val CATALOG_FRESH_MS = 30 * 60_000L
 
         /** How soon a source that did not answer is asked again, the first time; doubled each time up to the interval. */
         const val FIRST_RECHECK_MS = 3_000L
@@ -327,5 +371,45 @@ class LibraryPipeline(
 
         /** A source that answers and cannot be read: at most 2^this intervals (16 minutes) between readings. */
         const val MAX_READ_BACKOFF = 5
+    }
+}
+
+/**
+ * Work asked for by key, done one at a time for each key. Who asks while the same work is waiting its turn is answered with
+ * it; who asks once it has begun gets a turn of their own.
+ */
+internal class Turns<K, T>(private val run: suspend (K) -> T) {
+    private val waiting = mutableMapOf<K, CompletableDeferred<T>>()
+    private val busy = mutableMapOf<K, Mutex>()
+    private val lock = Mutex()
+
+    suspend fun take(key: K): T {
+        while (true) {
+            val (turn, mine) = lock.withLock {
+                waiting[key]?.let { return@withLock it to false }
+                CompletableDeferred<T>().also { waiting[key] = it } to true
+            }
+            if (mine) return make(key, turn)
+            try {
+                return turn.await()
+            } catch (e: CancellationException) {
+                // Whoever was to make it was cancelled (the watch, started again as a source is connected: B-074), which is
+                // theirs and not this caller's: it is asked for again.
+                currentCoroutineContext().ensureActive()
+            }
+        }
+    }
+
+    private suspend fun make(key: K, turn: CompletableDeferred<T>): T = try {
+        val mutex = lock.withLock { busy.getOrPut(key) { Mutex() } }
+        mutex.withLock {
+            lock.withLock { waiting.remove(key) }
+            run(key)
+        }.also { turn.complete(it) }
+    } catch (e: Throwable) {
+        // Also when cancelled: a turn left here would be joined by everyone after, and made by no one.
+        withContext(NonCancellable) { lock.withLock { if (waiting[key] === turn) waiting.remove(key) } }
+        turn.completeExceptionally(e)
+        throw e
     }
 }

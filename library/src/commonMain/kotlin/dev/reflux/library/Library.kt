@@ -52,7 +52,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.reflux.core.source.SourceLocality
+import dev.reflux.core.source.SourceDescriptor
+import kotlin.coroutines.CoroutineContext
 import dev.reflux.core.model.StableIds
 import dev.reflux.core.source.WatchStateSyncSource
 import dev.reflux.core.versions.VersionCandidate
@@ -78,6 +90,15 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.toList
 
 /**
+ * How long a source is waited for: [checkMs] to say whether it is there, [silenceMs] without another word while it is read.
+ * [timer] is where the waiting is counted.
+ */
+class SourceLimits(val checkMs: Long = 30_000, val silenceMs: Long = 180_000, internal val timer: CoroutineContext = Dispatchers.Default)
+
+/** How far apart two checks without an answer are at least for a server or a share to be away. */
+internal const val SECOND_CHECK_MS = 2_000L
+
+/**
  * The local-first library: Reflux's persistent understanding of the user's media.
  *
  * Everything here keeps working while sources are offline. Scans only ever *add to or correct* the cached
@@ -87,6 +108,8 @@ import kotlinx.coroutines.flow.toList
  */
 class Library(
     internal val database: RefluxDatabase,
+    /** How long a source is waited for. */
+    private val limits: SourceLimits = SourceLimits(),
     internal val now: () -> Long,
 ) : WatchReporter {
     internal val queries = database.libraryQueries
@@ -180,9 +203,25 @@ class Library(
 
     /** Records a reachability check, e.g. on start-up or when a drive is plugged in. */
     suspend fun refreshAvailability(source: MediaSource): Availability {
-        val availability = source.availability()
-        recordAvailability(source.descriptor.id, availability)
+        val availability = answer(limits.checkMs) { source.availability() } ?: Availability.UNAVAILABLE
+        recordAvailability(source.descriptor.id, if (availability == Availability.AVAILABLE || away(source.descriptor)) availability else Availability.UNKNOWN)
         return availability
+    }
+
+    /** When each source first did not answer, since it last did. */
+    private val missed = MutableStateFlow(emptyMap<SourceId, Long>())
+
+    /**
+     * Whether a source that did not answer just now is away. A folder that is not there is not there; a server or a share
+     * that misses one check may be a network that is not up yet, so it is away only once it has missed two, apart from each
+     * other (PERF-05). Until then it is being checked, which is what is said of it and of what it holds.
+     */
+    private fun away(source: SourceDescriptor): Boolean {
+        if (source.locality == SourceLocality.DEVICE) return true
+        if (queries.sourceById(source.id.value).executeAsOneOrNull()?.availability == Availability.UNAVAILABLE.name) return true
+        val first = missed.value[source.id]
+        if (first == null) missed.update { it + (source.id to now()) }
+        return first != null && now() - first !in 0 until SECOND_CHECK_MS
     }
 
     /** Told of what pages show and no work or copy is written for ([changes]): whether a source is there, what was watched elsewhere. */
@@ -191,7 +230,9 @@ class Library(
     internal fun recordAvailability(id: SourceId, availability: Availability) {
         val before = queries.sourceById(id.value).executeAsOneOrNull()?.availability
         queries.setSourceAvailability(availability.name, now(), id.value)
-        awayBefore.update { it - id }
+        if (availability == Availability.AVAILABLE) missed.update { it - id }
+        // Being checked: not said to be away, but Play takes a copy that is known to be there first.
+        awayBefore.update { if (availability == Availability.UNKNOWN) it + id else it - id }
         if (before != availability.name) quietChanges.tryEmit(Unit)
     }
 
@@ -218,25 +259,28 @@ class Library(
 
     /**
      * Scans a source and updates the library: file-enumerating sources are parsed and identified by Reflux,
-     * catalog sources contribute their own identification. Safe to call repeatedly.
+     * catalog sources contribute their own identification. Safe to call repeatedly, and for several sources at once: they are
+     * read side by side and written one after another ([writing]). [onReading] is told once the source has answered and its
+     * files or its catalog are about to be read. A source that says nothing for [SourceLimits.silenceMs] is given up.
      */
-    suspend fun scan(source: MediaSource): ScanReport {
+    suspend fun scan(source: MediaSource, onReading: () -> Unit = {}): ScanReport {
         val id = source.descriptor.id
         check(registered(id)) { "source $id is not registered" }
         if (source !is FileEnumeratingSource && source !is CatalogSource) return ScanReport(id, ScanReport.Status.COMPLETED)
         if (refreshAvailability(source) != Availability.AVAILABLE) return ScanReport(id, ScanReport.Status.UNAVAILABLE)
+        onReading()
         return try {
-            (source as? SectionedSource)?.let { rememberSections(id, it.sections()) }
+            (source as? SectionedSource)?.let { rememberSections(id, answered(id) { _ -> it.sections() }) }
             when (source) {
                 is CatalogSource -> {
                     val asked = now()
-                    val entries = source.catalog().toList()
+                    val entries = source.catalog().answered(id)
                     val settled = now()
-                    val (report, updates) = scanCatalog(id, entries, source as? WatchStateSyncSource, asked)
+                    val (report, updates) = writing.withLock { scanCatalog(id, entries, source as? WatchStateSyncSource, asked) }
                     deliver(source, updates.second, updates.first, settled)
                     report
                 }
-                is FileEnumeratingSource -> scanFiles(id, source.files().toList())
+                is FileEnumeratingSource -> source.files().answered(id).let { writing.withLock { scanFiles(id, it) } }
                 else -> error("unreachable")
             }.also { syncDownloads() } // copies follow the works their origins belong to
         } catch (_: SourceSignInRequiredException) {
@@ -250,6 +294,40 @@ class Library(
             ScanReport(id, ScanReport.Status.UNAVAILABLE)
         }
     }
+
+    /** Held by whoever writes works and copies: scans, and what the viewer says a work is. */
+    internal val writing = Mutex()
+
+    /**
+     * What [ask] answers, or null when the source says nothing for [limitMs]: from the beginning, and from each time [ask] says
+     * that something was heard. The time is the world's ([SourceLimits.timer]), whatever the source itself runs on.
+     */
+    private suspend fun <T : Any> answer(limitMs: Long, ask: suspend (heard: () -> Unit) -> T): T? = coroutineScope {
+        val words = MutableStateFlow(0)
+        val silent = MutableStateFlow(false)
+        val asked = async { ask { words.update { it + 1 } } }
+        // Not a child of this: an answer is had when it is given, not once the timer has been put away on its own thread.
+        val waiting = CoroutineScope(currentCoroutineContext().minusKey(Job) + limits.timer).launch {
+            words.collectLatest {
+                delay(limitMs)
+                silent.value = true
+                asked.cancel()
+            }
+        }
+        try {
+            asked.await()
+        } catch (e: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            if (silent.value) null else throw e
+        } finally {
+            waiting.cancel()
+        }
+    }
+
+    private suspend fun <T : Any> answered(id: SourceId, ask: suspend (heard: () -> Unit) -> T): T =
+        answer(limits.silenceMs, ask) ?: throw SourceUnavailableException(id, null, "the source stopped answering")
+
+    private suspend fun <T> Flow<T>.answered(id: SourceId): List<T> = answered(id) { heard -> onEach { heard() }.toList() }
 
     private fun scanFiles(id: SourceId, listing: List<SourceFile>): ScanReport {
         val (unread, files) = listing.partition { it.unreadableFolder }

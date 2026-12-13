@@ -622,7 +622,7 @@ class OfflineTest {
         val waiting = assertNotNull(library.download(download.id))
         assertEquals(DownloadState.FAILED to DownloadFailure.SOURCE_UNAVAILABLE, waiting.state to waiting.failure)
         // While it is away there is nothing to plan either, and the reason is given.
-        library.scan(server)
+        library.missed(server) { clock += 3_000 }
         offline.remove(download.id)
         assertEquals(OfflineSkipReason.SOURCE_UNAVAILABLE, offline.planFor(listOf(heat)).skipped.single().reason)
 
