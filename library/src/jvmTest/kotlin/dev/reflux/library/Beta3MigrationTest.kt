@@ -4,6 +4,7 @@ import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.ProfileId
 import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.profile.PinCheck
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -90,6 +91,52 @@ class Beta3MigrationTest {
         assertTrue(dated.size > 2 && dated.distinct().size > 1, "the fixture has dates: $dates")
         assertEquals(dated.sortedDescending(), dated)
         assertEquals(dates.map { it.owner }, library.recentlyAdded(100).map { it.item.id.value })
+    }
+
+    /** DOWN-11, PROF-03: what the copies made so far were made from is recorded, and every profile that saw a copy keeps it. */
+    @Test
+    fun everyCopyIsKeptByWhoSawItAndKnowsItsOrigin() {
+        val after = rowsOf(file)
+        val copies = before.getValue("download")
+        assertTrue(copies.isNotEmpty())
+        val keepers = after.getValue("download_keeper").map { it["download_id"] to it["profile_id"] }.toSet()
+        val profiles = before.getValue("profile").map { it["id"] }
+        val expected = copies.flatMap { copy -> profiles.filter { copy["profile_id"] == null || copy["profile_id"] == it }.map { copy["id"] to it } }.toSet()
+        assertEquals(expected, keepers)
+        val versions = before.getValue("version").associateBy { it["id"] }
+        for (copy in after.getValue("download")) {
+            assertEquals(0L, (copy["automatic"] as Number).toLong())
+            assertEquals(0L, (copy["attempts"] as Number).toLong())
+            assertEquals(0L, (copy["private"] as Number).toLong())
+            assertNull(copy["queue_position"])
+            val origin = versions[copy["origin_version_id"]]
+            assertEquals((origin?.get("size_bytes") as Number?)?.toLong(), (copy["origin_size"] as Number?)?.toLong())
+            assertEquals((origin?.get("modified_at") as Number?)?.toLong(), (copy["origin_modified_at"] as Number?)?.toLong())
+        }
+        assertTrue(after.getValue("source_hidden").isEmpty() && after.getValue("download_rule").isEmpty() && after.getValue("artwork_choice").isEmpty())
+        assertTrue(after.getValue("profile").all { (it["is_guest"] as Number).toLong() == 0L && (it["manages"] as Number).toLong() == 1L })
+        assertTrue(after.getValue("source").all { (it["for_guests"] as Number).toLong() == 0L })
+        // The active profile sees what it saw.
+        assertEquals(2, library.visibleDownloads().size)
+    }
+
+    /** A library migrated from Beta 3 and one made new have the same tables, columns, types and order of columns. */
+    @Test
+    fun aMigratedLibraryHasTheShapeOfANewOne() {
+        val fresh = Files.createTempDirectory("reflux-fresh").resolve("library.db").also { LibraryDatabase.open(it).let { } }
+        fun shape(path: java.nio.file.Path) = java.sql.DriverManager.getConnection("jdbc:sqlite:$path").use { db ->
+            db.createStatement().use { sql ->
+                val tables = sql.executeQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
+                val indexes = sql.executeQuery("SELECT name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%' ORDER BY name").use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
+                tables.associateWith { table ->
+                    sql.executeQuery("PRAGMA table_info($table)").use { rows ->
+                        buildList { while (rows.next()) add(listOf(rows.getString("name"), rows.getString("type"), rows.getInt("notnull"), rows.getString("dflt_value"), rows.getInt("pk"))) }
+                    }
+                } + mapOf("indexes" to indexes.map { listOf(it) })
+            }
+        }
+        library.queries.anyPlayables().executeAsList() // opened by the migration above
+        assertEquals(shape(fresh), shape(file))
     }
 
     private class Seen(val collections: Set<String>, val favorites: List<String>, val searches: String?, val servers: List<String>)

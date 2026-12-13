@@ -1,0 +1,74 @@
+-- What downloads and shared devices need (DOWN-04 to DOWN-12, PROF-01 to PROF-03, PROF-10, PERS-02): where a copy stands in the queue
+-- and why it waits, who keeps it, which sources a profile does not see, a guest, who manages the device, and the artwork a viewer chose.
+-- Adds tables and columns and changes no row that was there, except that each copy made so far is kept by every profile that could see it.
+-- No media file is touched. Kept within SQLite 3.18.
+
+-- Where a copy stands. queue_position is the viewer's own order (null: the standing order, by hand before automatic, earlier episodes
+-- first); origin_size and origin_modified_at are what its origin was when the copy was made, to see that it changed; attempts and
+-- retry_at are the automatic tries of a copy that stopped for a reason that passes; waiting says what a queued copy waits for;
+-- removal_due_at is when a finished copy will be let go, until which it can be kept; replacement_path is where a newer file of the
+-- origin is being fetched while the copy it will replace stays playable.
+ALTER TABLE download ADD COLUMN queue_position INTEGER;
+ALTER TABLE download ADD COLUMN automatic INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE download ADD COLUMN origin_size INTEGER;
+ALTER TABLE download ADD COLUMN origin_modified_at INTEGER;
+ALTER TABLE download ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE download ADD COLUMN retry_at INTEGER;
+ALTER TABLE download ADD COLUMN waiting TEXT;
+ALTER TABLE download ADD COLUMN private INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE download ADD COLUMN folder TEXT;
+ALTER TABLE download ADD COLUMN removal_due_at INTEGER;
+ALTER TABLE download ADD COLUMN replacement_path TEXT;
+
+-- What the origin is now is the best that is known of what it was.
+UPDATE download SET
+    origin_size = (SELECT size_bytes FROM version WHERE version.id = download.origin_version_id),
+    origin_modified_at = (SELECT modified_at FROM version WHERE version.id = download.origin_version_id);
+
+-- The profiles that keep a copy: one file serves them all and goes when the last lets go.
+CREATE TABLE download_keeper (
+    download_id TEXT NOT NULL,
+    profile_id TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (download_id, profile_id)
+);
+
+CREATE INDEX download_keeper_profile ON download_keeper(profile_id);
+
+-- Each copy made so far is kept by every profile that could see it: all of them for a copy of a shared source, its own for an account's.
+INSERT OR IGNORE INTO download_keeper(download_id, profile_id, added_at)
+SELECT download.id, profile.id, download.created_at FROM download JOIN profile ON download.profile_id IS NULL OR download.profile_id = profile.id;
+
+-- A profile's wish to keep the next episodes of a show ready. There is one only where it was switched on.
+CREATE TABLE download_rule (
+    profile_id TEXT NOT NULL,
+    show_id TEXT NOT NULL,
+    ahead INTEGER NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, show_id)
+);
+
+-- A shared source a profile does not see.
+CREATE TABLE source_hidden (
+    profile_id TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    PRIMARY KEY (profile_id, source_id)
+);
+
+CREATE INDEX source_hidden_source ON source_hidden(source_id);
+
+-- A guest is a profile that lasts one visit; a profile that does not manage the device cannot add sources or remove profiles.
+ALTER TABLE profile ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE profile ADD COLUMN manages INTEGER NOT NULL DEFAULT 1;
+
+-- Whether a guest sees the source.
+ALTER TABLE source ADD COLUMN for_guests INTEGER NOT NULL DEFAULT 0;
+
+-- The artwork a viewer chose for a work, ahead of what its sources and its provider give; it holds through a refresh. Like Identify's, for everyone.
+CREATE TABLE artwork_choice (
+    item_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    locator TEXT NOT NULL,
+    chosen_at INTEGER NOT NULL,
+    PRIMARY KEY (item_id, kind)
+);

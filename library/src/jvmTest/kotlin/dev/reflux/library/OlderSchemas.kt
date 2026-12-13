@@ -1,7 +1,22 @@
 package dev.reflux.library
 
+/** The shape before migration 9: no queue, keepers or rules of downloads, no hidden sources, no guest, no chosen artwork. */
+fun shapeBeforeDownloadRules(execute: (String) -> Unit) {
+    execute("DROP TABLE download_keeper")
+    execute("DROP TABLE download_rule")
+    execute("DROP TABLE source_hidden")
+    execute("DROP TABLE artwork_choice")
+    for (column in listOf("queue_position", "automatic", "origin_size", "origin_modified_at", "attempts", "retry_at", "waiting", "private", "folder", "removal_due_at", "replacement_path")) {
+        execute("ALTER TABLE download DROP COLUMN $column")
+    }
+    execute("ALTER TABLE profile DROP COLUMN is_guest")
+    execute("ALTER TABLE profile DROP COLUMN manages")
+    execute("ALTER TABLE source DROP COLUMN for_guests")
+}
+
 /** The shape before migration 8: no list of every library a version is in, and no date from its source. */
 fun shapeBeforeEveryLibrary(execute: (String) -> Unit) {
+    shapeBeforeDownloadRules(execute)
     execute("DROP TABLE version_section")
     execute("ALTER TABLE version DROP COLUMN source_added_at")
     execute("ALTER TABLE source DROP COLUMN left_out")

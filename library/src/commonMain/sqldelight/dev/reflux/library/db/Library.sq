@@ -32,7 +32,9 @@ CREATE TABLE source (
     -- The profile whose watch state this source's own records are reconciled with; null when it keeps none.
     sync_profile_id TEXT,
     -- How many files its last reading left out, by why ("SAMPLE:2,EXTRA:1"); null when none was (LIB-12).
-    left_out TEXT
+    left_out TEXT,
+    -- Whether a guest sees it: only a source every profile shares can be (PROF-01). Added by a migration (9.sqm).
+    for_guests INTEGER NOT NULL DEFAULT 0
 );
 
 -- Local viewers of this installation (docs/product/WATCH_STATE.md, "Profiles"). Exactly one is active.
@@ -49,7 +51,11 @@ CREATE TABLE profile (
     pin_failures INTEGER NOT NULL DEFAULT 0,
     pin_locked_until INTEGER,
     -- When the viewer last cleared their local watch history: older source records are not news after it.
-    history_cleared_at INTEGER
+    history_cleared_at INTEGER,
+    -- A guest lasts one visit: it starts empty and everything that names it is erased when it leaves or at the next start (PROF-01).
+    is_guest INTEGER NOT NULL DEFAULT 0,
+    -- Whether it may add sources, change what belongs to the device or remove profiles (PROF-10); every profile may, unless it is told not to.
+    manages INTEGER NOT NULL DEFAULT 1
 );
 
 -- A viewer's own preferences, by name. What is about the device stays in `setting`.
@@ -1235,7 +1241,69 @@ CREATE TABLE download (
     updated_at INTEGER NOT NULL,
     completed_at INTEGER,
     -- The profile whose account the copy came from; null for a copy from a source every profile shares.
-    profile_id TEXT
+    profile_id TEXT,
+    -- The viewer's own place in the queue among the copies that wait; null while the standing order holds (DownloadQueue).
+    queue_position INTEGER,
+    -- Whether Reflux asked for it (the next episodes of a show) and not the viewer.
+    automatic INTEGER NOT NULL DEFAULT 0,
+    -- What its origin was when the copy was made, to see that the origin changed (DOWN-11).
+    origin_size INTEGER,
+    origin_modified_at INTEGER,
+    -- Automatic tries of a copy that stopped for a reason that passes, and when the next is due (RetryPlan).
+    attempts INTEGER NOT NULL DEFAULT 0,
+    retry_at INTEGER,
+    -- What a queued copy waits for (WaitReason), or null.
+    waiting TEXT,
+    -- Visible only to the profiles that keep it.
+    private INTEGER NOT NULL DEFAULT 0,
+    -- Where on this device it is kept when not where downloads are kept by default (a desktop's choice); null: the default.
+    folder TEXT,
+    -- When the finished copy will be let go, and can be kept until then (FinishedCopies); null while none is meant to go.
+    removal_due_at INTEGER,
+    -- Where a newer file of its origin is being fetched while this copy stays playable (DOWN-11); null when none is.
+    replacement_path TEXT
+);
+
+-- The profiles that keep a copy. One file serves them all and goes when the last lets go (PROF-03).
+-- Owner: profile.
+CREATE TABLE download_keeper (
+    download_id TEXT NOT NULL,
+    profile_id TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (download_id, profile_id)
+);
+
+CREATE INDEX download_keeper_profile ON download_keeper(profile_id);
+
+-- A profile's wish to keep the next episodes of a show ready (DOWN-08). Off for a show unless a row is here.
+-- Owner: profile.
+CREATE TABLE download_rule (
+    profile_id TEXT NOT NULL,
+    show_id TEXT NOT NULL,
+    ahead INTEGER NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, show_id)
+);
+
+-- A shared source a profile does not see (PROF-02): for that profile nothing of it exists, in any list, count, search or copy.
+-- Owner: profile.
+CREATE TABLE source_hidden (
+    profile_id TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    PRIMARY KEY (profile_id, source_id)
+);
+
+CREATE INDEX source_hidden_source ON source_hidden(source_id);
+
+-- The artwork a viewer chose for a work, which comes before what its sources and its provider give and holds through a refresh (PERS-02).
+-- Like Identify's correction it is the installation's: media truth, not one viewer's.
+-- Owner: library.
+CREATE TABLE artwork_choice (
+    item_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    locator TEXT NOT NULL,
+    chosen_at INTEGER NOT NULL,
+    PRIMARY KEY (item_id, kind)
 );
 
 -- A separate subtitle file kept with a download.

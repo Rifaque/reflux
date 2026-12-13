@@ -105,6 +105,7 @@ class ProfileMigrationTest {
         /** What one viewer did or chose (docs/product/WATCH_STATE.md, "Profiles"). */
         val VIEWER_STATE = setOf(
             "watch_state", "watch_sync", "favorite", "version_preference", "user_collection", "user_collection_item", "profile_setting",
+            "download_keeper", "download_rule", "source_hidden",
         )
 
         /** Media truth, sources, copies, and device settings: the installation's, shared by every profile. */
@@ -112,7 +113,7 @@ class ProfileMigrationTest {
             "source", "source_section", "excluded_section", "item", "version", "version_section", "track", "external_subtitle", "artwork",
             "identity_override", "metadata", "source_metadata", "catalog_description", "provider_collection", "credit",
             "metadata_attempt", "metadata_pin", "identity_alias", "download", "download_subtitle", "setting",
-            "profile", "server_endpoint",
+            "profile", "server_endpoint", "artwork_choice",
         )
     }
 }
