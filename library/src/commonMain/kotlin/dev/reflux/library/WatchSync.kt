@@ -77,6 +77,8 @@ class SyncingWatchReporter(
 
     private fun sync(action: suspend (WatchStateSyncSource) -> Unit) {
         val syncing = source as? WatchStateSyncSource ?: return
+        // A guest's viewing is told to nobody (PROF-01).
+        if (!library.mayTellServers(profile)) return
         // A source's account belongs to one profile: another profile's viewing is never told to it.
         if (library.syncProfileOf(syncing.descriptor.id) != profile) return
         val previous = lastReport
@@ -101,6 +103,7 @@ suspend fun Library.setWatchedEverywhere(itemId: MediaId, watched: Boolean, kept
     for (playable in playableIdsOf(itemId)) {
         for (info in versions(playable)) {
             // Only the active profile's own accounts are told: another profile's server record is not this viewer's.
+            if (!mayTellServers(profile)) continue
             if (syncProfileOf(info.version.location.sourceId) != profile) continue
             val source = sources(info.version.location.sourceId) as? WatchStateSyncSource ?: continue
             if (!bestEffort { source.setPlayed(info.version.location.path, watched) }) failures++

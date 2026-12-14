@@ -445,9 +445,13 @@ SELECT * FROM source WHERE id = ?;
 allSources:
 SELECT * FROM source ORDER BY added_at, id;
 
--- The sources the active profile sees: those every profile shares, and its own accounts.
+-- The sources the active profile sees: those every profile shares and has not hidden, and its own accounts; a guest sees those marked for guests.
 visibleSources:
-SELECT * FROM source WHERE profile_id IS NULL OR profile_id = (SELECT id FROM profile WHERE active = 1) ORDER BY added_at, id;
+SELECT * FROM source
+WHERE (profile_id IS NULL OR profile_id = (SELECT id FROM profile WHERE active = 1))
+  AND NOT EXISTS (SELECT 1 FROM source_hidden WHERE source_hidden.source_id = source.id AND source_hidden.profile_id = (SELECT id FROM profile WHERE active = 1))
+  AND ((SELECT is_guest FROM profile WHERE active = 1) = 0 OR for_guests = 1 OR type = 'downloads')
+ORDER BY added_at, id;
 
 setSourceOwnership:
 UPDATE source SET endpoint_id = :endpointId, profile_id = :profileId, sync_profile_id = :syncProfileId WHERE id = :id;
@@ -541,11 +545,21 @@ JOIN version_section ON version_section.version_id = download.origin_version_id
 WHERE source.type = 'downloads';
 
 -- Whether the active profile sees each version (docs/product/WATCH_STATE.md, "Profiles"): its library's source is shared
--- or the profile's own account, and a copy kept on the device came from a shared source or from the profile's.
+-- or the profile's own account, the profile has not hidden that source (PROF-02), a guest sees only what is marked for guests
+-- (PROF-01), and a copy kept on the device came from a shared source or from the profile's and is not another's private one (PROF-03).
+-- This is the one place the profile's view of the library is decided: every read of works requires `visible`.
 recomputeVisibility:
 UPDATE version SET visible = CASE
   WHEN EXISTS (SELECT 1 FROM source WHERE source.id = version.library_source_id AND source.profile_id IS NOT NULL
                AND source.profile_id IS NOT (SELECT id FROM profile WHERE active = 1)) THEN 0
+  WHEN EXISTS (SELECT 1 FROM source_hidden WHERE source_hidden.source_id = version.library_source_id
+               AND source_hidden.profile_id = (SELECT id FROM profile WHERE active = 1)) THEN 0
+  WHEN (SELECT is_guest FROM profile WHERE active = 1) = 1
+       AND NOT EXISTS (SELECT 1 FROM source WHERE source.id = version.library_source_id AND source.for_guests = 1) THEN 0
+  WHEN EXISTS (SELECT 1 FROM download JOIN source copies ON copies.id = version.source_id
+               WHERE copies.type = 'downloads' AND download.path = version.path AND download.private = 1
+               AND NOT EXISTS (SELECT 1 FROM download_keeper WHERE download_keeper.download_id = download.id
+                               AND download_keeper.profile_id = (SELECT id FROM profile WHERE active = 1))) THEN 0
   WHEN EXISTS (SELECT 1 FROM download JOIN source copies ON copies.id = version.source_id
                WHERE copies.type = 'downloads' AND download.path = version.path AND download.profile_id IS NOT NULL
                AND download.profile_id IS NOT (SELECT id FROM profile WHERE active = 1)) THEN 0
@@ -1328,9 +1342,24 @@ VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, NULL, (SELECT profile_id FROM sou
 allDownloads:
 SELECT * FROM download ORDER BY created_at, id;
 
--- The copies the active profile sees: from shared sources, and from its own accounts.
+-- The copies the active profile sees: from shared sources it has not hidden, and from its own accounts; a private copy only to those who keep it.
 visibleDownloads:
-SELECT * FROM download WHERE profile_id IS NULL OR profile_id = (SELECT id FROM profile WHERE active = 1) ORDER BY created_at, id;
+SELECT * FROM download
+WHERE (profile_id IS NULL OR profile_id = (SELECT id FROM profile WHERE active = 1))
+  AND (private = 0 OR EXISTS (SELECT 1 FROM download_keeper WHERE download_keeper.download_id = download.id AND download_keeper.profile_id = (SELECT id FROM profile WHERE active = 1)))
+  AND NOT EXISTS (SELECT 1 FROM source_hidden WHERE source_hidden.source_id = download.origin_source_id AND source_hidden.profile_id = (SELECT id FROM profile WHERE active = 1))
+  AND ((SELECT is_guest FROM profile WHERE active = 1) = 0 OR EXISTS (SELECT 1 FROM source WHERE source.id = download.origin_source_id AND source.for_guests = 1))
+ORDER BY created_at, id;
+
+-- The same, for one work.
+visibleDownloadsOfItem:
+SELECT * FROM download
+WHERE item_id = :itemId
+  AND (profile_id IS NULL OR profile_id = (SELECT id FROM profile WHERE active = 1))
+  AND (private = 0 OR EXISTS (SELECT 1 FROM download_keeper WHERE download_keeper.download_id = download.id AND download_keeper.profile_id = (SELECT id FROM profile WHERE active = 1)))
+  AND NOT EXISTS (SELECT 1 FROM source_hidden WHERE source_hidden.source_id = download.origin_source_id AND source_hidden.profile_id = (SELECT id FROM profile WHERE active = 1))
+  AND ((SELECT is_guest FROM profile WHERE active = 1) = 0 OR EXISTS (SELECT 1 FROM source WHERE source.id = download.origin_source_id AND source.for_guests = 1))
+ORDER BY created_at, id;
 
 downloadsOfProfile:
 SELECT * FROM download WHERE profile_id = ? ORDER BY created_at, id;
@@ -1357,6 +1386,115 @@ UPDATE download SET item_id = ? WHERE id = ?;
 
 deleteDownload:
 DELETE FROM download WHERE id = ?;
+
+-- Where a copy stands in the queue and why it waits.
+setDownloadOrigin:
+UPDATE download SET origin_size = :size, origin_modified_at = :modifiedAt, automatic = :automatic WHERE id = :id;
+
+setDownloadQueuePosition:
+UPDATE download SET queue_position = :position WHERE id = :id;
+
+clearDownloadQueuePositions:
+UPDATE download SET queue_position = NULL WHERE queue_position IS NOT NULL;
+
+setDownloadWaiting:
+UPDATE download SET waiting = :waiting WHERE id = :id;
+
+setDownloadRetry:
+UPDATE download SET attempts = :attempts, retry_at = :retryAt WHERE id = :id;
+
+setDownloadPrivate:
+UPDATE download SET private = :private WHERE id = :id;
+
+setDownloadFolder:
+UPDATE download SET folder = :folder WHERE id = :id;
+
+setDownloadRemovalDue:
+UPDATE download SET removal_due_at = :dueAt WHERE id = :id;
+
+setDownloadReplacement:
+UPDATE download SET replacement_path = :path WHERE id = :id;
+
+-- The profiles that keep a copy.
+keepersOfDownload:
+SELECT profile_id FROM download_keeper WHERE download_id = ? ORDER BY added_at, profile_id;
+
+insertKeeper:
+INSERT OR IGNORE INTO download_keeper(download_id, profile_id, added_at) VALUES (?, ?, ?);
+
+deleteKeeper:
+DELETE FROM download_keeper WHERE download_id = ? AND profile_id = ?;
+
+deleteKeepersOfProfile:
+DELETE FROM download_keeper WHERE profile_id = ?;
+
+deleteKeepersOfDownload:
+DELETE FROM download_keeper WHERE download_id = ?;
+
+-- The copies a profile keeps.
+downloadsKeptBy:
+SELECT download.* FROM download JOIN download_keeper ON download_keeper.download_id = download.id
+WHERE download_keeper.profile_id = ? ORDER BY download.created_at, download.id;
+
+-- The copies nobody but a profile keeps: they go when it does.
+downloadsKeptOnlyBy:
+SELECT download.* FROM download JOIN download_keeper ON download_keeper.download_id = download.id
+WHERE download_keeper.profile_id = :profileId
+  AND NOT EXISTS (SELECT 1 FROM download_keeper other WHERE other.download_id = download.id AND other.profile_id != :profileId)
+ORDER BY download.created_at, download.id;
+
+-- A profile's rules for keeping the next episodes of shows ready.
+downloadRulesOf:
+SELECT * FROM download_rule WHERE profile_id = ? ORDER BY added_at, show_id;
+
+setDownloadRule:
+INSERT OR REPLACE INTO download_rule(profile_id, show_id, ahead, added_at) VALUES (?, ?, ?, ?);
+
+deleteDownloadRule:
+DELETE FROM download_rule WHERE profile_id = ? AND show_id = ?;
+
+deleteDownloadRulesOfProfile:
+DELETE FROM download_rule WHERE profile_id = ?;
+
+-- Sources a profile does not see.
+hiddenSourcesOf:
+SELECT source_id FROM source_hidden WHERE profile_id = ? ORDER BY source_id;
+
+hideSource:
+INSERT OR IGNORE INTO source_hidden(profile_id, source_id) VALUES (?, ?);
+
+showSource:
+DELETE FROM source_hidden WHERE profile_id = ? AND source_id = ?;
+
+deleteHiddenOfProfile:
+DELETE FROM source_hidden WHERE profile_id = ?;
+
+-- A removed source is hidden from nobody.
+deleteHiddenOfSource:
+DELETE FROM source_hidden WHERE source_id = ?;
+
+-- Every profile and the sources it hides, for working out who can see a copy.
+allHiddenSources:
+SELECT profile_id, source_id FROM source_hidden;
+
+setSourceForGuests:
+UPDATE source SET for_guests = :forGuests WHERE id = :id AND profile_id IS NULL;
+
+-- Artwork a viewer chose.
+artworkChoicesOf:
+SELECT * FROM artwork_choice WHERE item_id = ?;
+
+artworkChoices:
+SELECT * FROM artwork_choice;
+
+setArtworkChoice:
+INSERT OR REPLACE INTO artwork_choice(item_id, kind, locator, chosen_at) VALUES (?, ?, ?, ?);
+
+deleteArtworkChoice:
+DELETE FROM artwork_choice WHERE item_id = ? AND kind = ?;
+
+deleteOrphanArtworkChoices:
+DELETE FROM artwork_choice WHERE item_id NOT IN (SELECT id FROM item);
 
 insertDownloadSubtitle:
 INSERT OR REPLACE INTO download_subtitle(download_id, origin_source_id, origin_path, path, format, language, forced, hearing_impaired, fetched)
@@ -1408,6 +1546,12 @@ INSERT OR IGNORE INTO profile(id, name, position, created_at, active) VALUES (?,
 
 renameProfile:
 UPDATE profile SET name = ? WHERE id = ?;
+
+insertGuestProfile:
+INSERT OR IGNORE INTO profile(id, name, position, created_at, active, is_guest, manages) VALUES (?, ?, ?, ?, 0, 1, 0);
+
+setProfileManages:
+UPDATE profile SET manages = :manages WHERE id = :id AND is_guest = 0;
 
 setActiveProfile:
 UPDATE profile SET active = CASE WHEN id = :id THEN 1 ELSE 0 END;

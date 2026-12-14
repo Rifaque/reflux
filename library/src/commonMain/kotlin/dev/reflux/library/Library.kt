@@ -197,6 +197,7 @@ class Library(
         queries.deleteExcludedSectionsOf(id.value)
         // So do its places in anyone's navigation (SRC-01).
         forgetPinsOf(id)
+        queries.deleteHiddenOfSource(id.value)
         queries.deleteSource(id.value)
         queries.deleteUnusedEndpoints()
         sourceOrderCache = null

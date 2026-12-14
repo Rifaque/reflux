@@ -22,6 +22,10 @@ data class Profile(
     val hasPin: Boolean,
     /** While set and in the future, its PIN cannot be tried. */
     val lockedUntilEpochMs: Long?,
+    /** A guest lasts one visit and is erased when it ends ([startGuest], [removeGuests]). */
+    val isGuest: Boolean = false,
+    /** Whether it may add sources, change what belongs to the device and remove profiles (PROF-10). */
+    val manages: Boolean = true,
 )
 
 /**
@@ -42,6 +46,8 @@ data class ServerEndpoint(val id: String, val type: String, val address: String,
 
 /** Makes sure there is a profile and that exactly one is active: a new library starts with one, invisible until a second. */
 internal fun Library.ensureProfiles() = database.transaction {
+    // A guest that was there when the last run ended goes before anything is shown (PROF-01).
+    removeGuests()
     val all = queries.profiles().executeAsList()
     if (all.isEmpty()) {
         queries.insertProfile(ProfileId.DEFAULT.value, DEFAULT_NAME, 0, now(), 1)
@@ -65,6 +71,8 @@ fun Library.profiles(): List<Profile> {
             active = row.active != 0L,
             hasPin = row.pin_verifier != null,
             lockedUntilEpochMs = row.pin_locked_until?.takeIf { it > now },
+            isGuest = row.is_guest != 0L,
+            manages = row.manages != 0L,
         )
     }
 }
@@ -127,12 +135,14 @@ sealed interface ProfileDeletion {
  */
 fun Library.deleteProfile(id: ProfileId, pin: String?, key: PinKey?): ProfileDeletion = database.transactionWithResult {
     val all = queries.profiles().executeAsList()
-    if (all.size <= 1 || all.none { it.id == id.value }) return@transactionWithResult ProfileDeletion.Kept
+    if (all.none { it.id == id.value }) return@transactionWithResult ProfileDeletion.Kept
+    // A guest is erased by [removeGuests]; a real profile needs another real one to stay.
+    if (all.single { it.id == id.value }.is_guest != 0L || all.count { it.is_guest == 0L } <= 1) return@transactionWithResult ProfileDeletion.Kept
     val verdict = verifyPin(id, pin, key)
     if (verdict != PinCheck.Accepted) return@transactionWithResult ProfileDeletion.Refused(verdict)
     check(queries.sourcesOfProfile(id.value).executeAsList().isEmpty()) { "a profile's accounts are removed before the profile" }
     if (all.single { it.id == id.value }.active != 0L) {
-        val next = all.first { it.id != id.value }.id
+        val next = all.first { it.id != id.value && it.is_guest == 0L }.id
         queries.setActiveProfile(next)
         activeProfileCache = ProfileId(next)
     }
@@ -143,6 +153,8 @@ fun Library.deleteProfile(id: ProfileId, pin: String?, key: PinKey?): ProfileDel
     queries.deleteCollectionsOfProfile(id.value)
     queries.deletePreferencesOfProfile(id.value)
     queries.deleteProfileSettingsOf(id.value)
+    forgetKeepingOf(id)
+    queries.deleteHiddenOfProfile(id.value)
     // A server everyone shares was compared with this profile's history: with it gone, with nobody's. Another
     // profile is never handed it, which would give that profile the server's record of this one.
     queries.clearSyncProfile(id.value)
@@ -168,6 +180,7 @@ fun Library.resetProfile(id: ProfileId) = database.transaction {
     queries.deleteCollectionsOfProfile(id.value)
     queries.deletePreferencesOfProfile(id.value)
     queries.deleteProfileSettingsOf(id.value)
+    forgetKeepingOf(id)
     queries.clearSyncProfile(id.value)
     queries.resetProfileLock(id.value)
     writer.recomputeLibraries()
@@ -187,8 +200,9 @@ fun Library.seenByActiveProfile(itemId: dev.reflux.core.model.MediaId): Boolean 
     else -> queries.itemHasVersions(itemId.value).executeAsOne()
 }
 
-/** The downloads that came from [id]'s own accounts: removed with the profile. */
-fun Library.profileDownloadIds(id: ProfileId): List<String> = queries.downloadsOfProfile(id.value).executeAsList().map { it.id }
+/** The downloads that came from [id]'s own accounts, and those nobody else keeps: removed with the profile. A copy another profile keeps stays. */
+fun Library.profileDownloadIds(id: ProfileId): List<String> =
+    (queries.downloadsOfProfile(id.value).executeAsList() + queries.downloadsKeptOnlyBy(id.value).executeAsList()).map { it.id }.distinct()
 
 /**
  * Clears [id]'s local watch history (docs/product/WATCH_STATE.md, "Clearing local watch history"): every position, watched

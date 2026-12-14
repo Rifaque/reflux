@@ -34,6 +34,8 @@ data class SourceRecord(
     val endpointId: String? = null,
     /** How many files its last reading left out of the library, and what they were (LIB-12). */
     val leftOut: Map<ParsedKind, Int> = emptyMap(),
+    /** Whether a guest sees it; only a source every profile shares can be (PROF-01). */
+    val forGuests: Boolean = false,
 )
 
 /**

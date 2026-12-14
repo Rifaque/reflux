@@ -83,6 +83,26 @@ data class Download(
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
     val completedAtEpochMs: Long? = null,
+    /** Reflux asked for it (the next episodes of a show), not the viewer. */
+    val automatic: Boolean = false,
+    /** Where the viewer put it among the copies that wait; null while the standing order holds ([DownloadQueue]). */
+    val queuePosition: Int? = null,
+    /** What its origin was when the copy was made, to see that it changed ([CopyFreshness]). */
+    val originSize: Long? = null,
+    val originModifiedAtEpochMs: Long? = null,
+    /** Automatic tries made after the first, and when the next is due ([RetryPlan]). */
+    val retries: Int = 0,
+    val retryAtEpochMs: Long? = null,
+    /** What it waits for before it starts, or null ([WaitRules]). */
+    val waiting: WaitReason? = null,
+    /** Visible only to the profiles that keep it. */
+    val isPrivate: Boolean = false,
+    /** Where on this device it is kept when not where downloads are kept by default; null: the default. */
+    val folder: String? = null,
+    /** When a finished copy will be let go, or null ([FinishedCopies]). */
+    val removalDueAtEpochMs: Long? = null,
+    /** Where a newer file of its origin is being fetched while this copy stays playable; null when none is. */
+    val replacementPath: String? = null,
 ) {
     /** How far along it is, 0 to 1, or null while the size is not known. */
     val progress: Float? get() = totalBytes?.takeIf { it > 0 }?.let { (bytesDownloaded.toFloat() / it).coerceIn(0f, 1f) }
@@ -161,6 +181,8 @@ data class OfflineRequest(
     val watchState: WatchState? = null,
     /** Whether a download of this work is already waiting or under way. */
     val pending: Boolean = false,
+    /** A version is pinned for this work and no copy of it is on the device: the pinned one is offered although another version is there (DOWN-06). */
+    val pinnedMissing: Boolean = false,
 )
 
 data class PlannedDownload(
@@ -174,6 +196,8 @@ data class PlannedDownload(
     val madeToFit: Boolean = false,
     /** Why this version and not another, for telling the user in a sentence. */
     val choice: OfflineChoice = if (madeToFit) OfflineChoice.MADE_TO_FIT else OfflineChoice.BEST_HERE,
+    /** Another version of the work is already on the device: the viewer is told before this one is kept as well. */
+    val otherOnDevice: Boolean = false,
 )
 
 /** Why the planner took the version it took. */
@@ -252,23 +276,26 @@ object OfflinePlanner {
         if (supported.isEmpty()) return Outcome.Skip(OfflineSkipReason.NOT_PLAYABLE_HERE)
         // A copy that is here and plays is all that offline means. A copy on the device whose storage is
         // away right now does not count.
-        if (supported.any { it.candidate.locality == SourceLocality.DEVICE && it.candidate.availability != Availability.UNAVAILABLE && continues(it, request) }) {
-            return Outcome.Skip(OfflineSkipReason.ALREADY_ON_DEVICE)
-        }
+        val deviceCopy = supported.any { it.candidate.locality == SourceLocality.DEVICE && it.candidate.availability != Availability.UNAVAILABLE && continues(it, request) }
+        // A pinned version that is not on the device is still offered although another version is: the pinned one is what was chosen.
+        val wantsPinned = deviceCopy && request.pinnedMissing && request.pinned != null
+        if (deviceCopy && !wantsPinned) return Outcome.Skip(OfflineSkipReason.ALREADY_ON_DEVICE)
         if (request.pending) return Outcome.Skip(OfflineSkipReason.ALREADY_DOWNLOADING)
+        fun skip(reason: OfflineSkipReason) = Outcome.Skip(if (wantsPinned) OfflineSkipReason.ALREADY_ON_DEVICE else reason)
 
         val remote = supported.filter { it.candidate.locality != SourceLocality.DEVICE }
         val downloadable = remote.filter { it.version.id in request.downloadable }
-        if (downloadable.isEmpty()) return Outcome.Skip(if (remote.isEmpty()) OfflineSkipReason.NOT_PLAYABLE_HERE else OfflineSkipReason.NOT_DOWNLOADABLE)
+        if (downloadable.isEmpty()) return skip(if (remote.isEmpty()) OfflineSkipReason.NOT_PLAYABLE_HERE else OfflineSkipReason.NOT_DOWNLOADABLE)
         val reachable = downloadable.filter { it.playable }
-        if (reachable.isEmpty()) return Outcome.Skip(OfflineSkipReason.SOURCE_UNAVAILABLE)
+        if (reachable.isEmpty()) return skip(OfflineSkipReason.SOURCE_UNAVAILABLE)
 
         fun planned(version: RankedVersion, madeToFit: Boolean, choice: OfflineChoice): PlannedDownload {
             val (bytes, known) = sizeOf(version.version)
-            return PlannedDownload(request.itemId, request.reason, version.version, bytes, known, madeToFit, choice)
+            return PlannedDownload(request.itemId, request.reason, version.version, bytes, known, madeToFit, choice, otherOnDevice = wantsPinned)
         }
 
         // What the user pinned is what they get, or nothing: never something else in its place.
+        if (wantsPinned && reachable.none { it.version.id == request.pinned }) return Outcome.Skip(OfflineSkipReason.ALREADY_ON_DEVICE)
         reachable.firstOrNull { it.version.id == request.pinned }?.let { pinned ->
             val download = planned(pinned, madeToFit = false, OfflineChoice.PINNED)
             return if (download.bytes <= remaining) Outcome.Take(download) else Outcome.Skip(OfflineSkipReason.NOT_ENOUGH_STORAGE)
