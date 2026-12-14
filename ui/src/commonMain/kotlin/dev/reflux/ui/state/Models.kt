@@ -155,7 +155,7 @@ data class HomeModel(
 
 internal fun Library.homeModel(session: Long = 0): HomeModel {
     val feed = home(session = session)
-    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.id == "continue") }
+    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.wide ?: (it.id == "continue")) }
     // Home always opens on something: without backdrops (no metadata yet), the first work of the first row.
     val featured = feed.featured?.let { cards(listOf(it)).single() } ?: rows.firstOrNull()?.cards?.firstOrNull()
     val overview = featured?.let { entry(it.detailsId)?.metadata?.overview ?: it.entry.metadata?.overview }

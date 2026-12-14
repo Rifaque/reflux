@@ -70,7 +70,14 @@ data class HomeLayout(val order: List<HomeSection> = HomeSection.entries, val hi
 }
 
 /** One row of the Home screen. [seeAll] is a smart search that shows the complete row, when meaningful. */
-data class HomeRow(val id: String, val title: String, val entries: List<LibraryEntry>, val seeAll: String? = null)
+data class HomeRow(
+    val id: String,
+    val title: String,
+    val entries: List<LibraryEntry>,
+    val seeAll: String? = null,
+    /** Wide cards or poster cards where the profile chose (HOME-03); null for the row's usual. */
+    val wide: Boolean? = null,
+)
 
 data class HomeFeed(
     /** The work featured at the top of Home, with a backdrop. Null for an empty or artless library. */
@@ -120,7 +127,7 @@ fun Library.home(rowLimit: Int = 20, session: Long = 0, layout: HomeLayout = Hom
     val rank = layout.shown.withIndex().associate { it.value to it.index }
     val arranged = rows.filter { HomeSection.of(it.id)?.let(rank::containsKey) ?: true }
         .withIndex().sortedWith(compareBy({ HomeSection.of(it.value.id)?.let(rank::get) ?: Int.MAX_VALUE }, { it.index })).map { it.value }
-    return HomeFeed(featured, arranged, Featured.suggestions(featured, movies + shows, session, viewer = activeProfile().value))
+    return HomeFeed(featured, customiseHome(arranged, layout, reading, rowLimit), Featured.suggestions(featured, movies + shows, session, viewer = activeProfile().value))
 }
 
 private const val DAY_MS = 86_400_000L

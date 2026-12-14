@@ -486,7 +486,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
             Modifier.padding(horizontal = margin),
             action = "See all".takeIf { hasSeeAll },
             actionModifier = Modifier.focusRequester(seeAll).focusProperties { down = intoRow() }.then(seeAllReturn.modifier),
-            onAction = { row.seeAll?.let { app.navigator.open(Destination.Listing(row.title, it)) } },
+            onAction = { row.seeAll?.let { app.navigator.open(dev.reflux.ui.state.seeAllDestination(row.title, it)) } },
         )
         Box(Modifier.hoverable(interaction)) {
             // Focus moving along the row keeps the next card in view instead of stopping at the window edge.
@@ -504,7 +504,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
                         val up = Modifier.focusRequester(own).onFocusChanged { if (it.hasFocus) lastInRow = card.id.value }
                             .then(if (hasSeeAll) Modifier.focusProperties { this.up = seeAll } else Modifier)
                         if (row.wide) {
-                            WideCard(card, { app.play(card.id) }, up, focusKey = "${row.id}/${card.id.value}")
+                            WideCard(card, { if (row.id == "continue") app.play(card.id) else app.navigator.open(Destination.Details(card.detailsId)) }, up, focusKey = "${row.id}/${card.id.value}")
                         } else {
                             // The same work can be in several rows; focus returns to the one it was opened from.
                             PosterCard(card, { app.navigator.open(Destination.Details(card.detailsId)) }, up, focusKey = "${row.id}/${card.id.value}")

@@ -80,7 +80,7 @@ class CollectionsUiTest {
         screen(world) { app ->
             runOnIdle { app.navigator.open(Destination.Details(dune)) }
             await("the page") { has("Add to collection") }
-            click("Add to collection")
+            press("Add to collection")
             await("the choice") { has("Make it and add") || has("New collection") }
             press("New collection")
             await("naming") { has("Make it and add") }
@@ -91,7 +91,7 @@ class CollectionsUiTest {
             // Another work, into the one that is there.
             runOnIdle { app.navigator.open(Destination.Details(heat)) }
             await("Heat's page") { app.navigator.current == Destination.Details(heat) && has("Add to collection") }
-            click("Add to collection")
+            press("Add to collection")
             await("the collection offered") { has("Slow nights") }
             save("collections-add-to")
             onNodeWithContentDescription("Slow nights").performClick()

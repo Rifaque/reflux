@@ -54,6 +54,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Each suggestion's picture fades into the next.
 - Home opens faster on a large library: its rows no longer read every film and show again for each of them. A show with many episodes opens its page faster too.
 - Home and the library pages come back as you left them, at once, instead of being read again.
+- Home can have rows of your own: a collection, a smart collection (a saved view of films or shows) or a library you pinned, each moved, hidden or taken off like the rest. Single genres can be switched on or off, each row can have poster or wide cards, and Reset Home says what it puts back.
 
 ### Library & Metadata
 
@@ -66,6 +67,9 @@ What changes for people using Reflux, version by version. The rules for versions
 - A show opened from one source says how many more episodes there are and where.
 - Files Reflux is unsure of (a phone's or a camera's recordings, files called "movie") say so on their source's page and can be identified from there; the page also says how many files were left out, and why.
 - A Jellyfin server's home videos and music videos are read.
+- Collections has a page of its own, down the side where there is room and in the row above Movies and Shows on a phone: your collections and the film series Reflux found, with artwork made of their titles, what kind each is and how many titles it holds. A collection opens in the same grid as Movies, with its own sort and filter.
+- "Add to collection" is on a film's or show's page and in Quick View, with "New collection". A collection's titles can be arranged with Move up and Move down, no dragging, and taken out; deleting a collection asks, says nothing is deleted from your drive, and can be undone while the notice shows.
+- "Save as collection" appears on any filtered Movies, Shows or source page and keeps its filters and order. A smart collection says its rules in words, changes them when you change the order or filters on its page, and gains new films and shows that fit without being touched. Collections saved by an earlier version as a search still open.
 
 ### Offline
 
