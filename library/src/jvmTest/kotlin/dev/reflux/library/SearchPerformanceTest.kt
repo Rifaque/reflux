@@ -1,5 +1,7 @@
 package dev.reflux.library
 
+import dev.reflux.core.metadata.Credit
+import dev.reflux.core.metadata.CreditRole
 import dev.reflux.sources.local.LocalFolderSource
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -82,6 +84,45 @@ class SearchPerformanceTest {
             val samples = (1..25).map { timed { query() } }.sorted()
             line("$label: median ${samples[samples.size / 2]} ms, p95 ${samples[(samples.size * 95 / 100).coerceAtMost(samples.size - 1)]} ms, max ${samples.last()} ms (25 runs)")
         }
+        // With what a real library has (SEARCH-02, SEARCH-04): genres, about fifteen credits a film, and some of it watched. Typo
+        // tolerance and the idle page are measured here, the idle page against what it was made of before it was made of one reading.
+        val provider = FakeMetadataProvider()
+        val genres = listOf("Drama", "Comedy", "Action", "Thriller", "Crime", "Science Fiction", "Horror", "Romance", "Animation", "Adventure", "War", "Music")
+        repeat(1_000) { i ->
+            val title = name(i)
+            val year = 1960 + i % 60
+            val ref = provider.movie("m$i", title, year, original = "Original ${name(i)}")
+            provider.works[ref] = provider.works.getValue(ref).copy(
+                genres = listOf(genres[i % genres.size], genres[(i / 7) % genres.size]).distinct(), runtimeMinutes = 90 + i % 60, rating = 5.0 + (i % 50) / 10.0,
+                credits = (0 until 15).map { c -> Credit("Given${(i * 7 + c) % 60} Family${(i * 13 + c * 5) % 90}", if (c == 0) CreditRole.DIRECTOR else CreditRole.ACTOR) } +
+                    Credit("Solo$i Unique${i % 400}", CreditRole.ACTOR),
+            )
+        }
+        val metaMs = timed { runBlocking { library.refreshMetadata(provider, "en-US") } }
+        library.movies().take(400).forEach { library.setWatched(it.item.id, true) }
+        line("metadata: ${library.movies().count { it.metadata != null }} films described, 400 watched; refresh ${metaMs} ms")
+        val first = timed { library.smartReading().searchOffer() }
+        line("idle page, the offer, first run after the metadata: $first ms")
+        val after = listOf(
+            "title, one mistake in a long word" to { library.search("silnet") },
+            "title, four letters (no mistake allowed)" to { library.search("iron") },
+            "title, a long miss (every word tried for a mistake)" to { library.search("zzzzzzz") },
+            "title, two long words, one wrong" to { library.search("northrn goldn") },
+            "smart, a surname that is one person's" to { library.smartSearch("unique37").results },
+            "smart, a person and a kind" to { library.smartSearch("family4 movies").results },
+            "idle page, Run 1's way: eight searches of one reading" to {
+                val reading = library.smartReading()
+                for (query in listOf("unfinished", "unwatched", "favorites", "4k", "hdr", "under 2 hours", "1990s", "2000s")) reading.search(query, 10_000)
+                reading.movies; reading.shows
+            },
+            "idle page, the offer (suggestions and genres of one reading)" to { library.smartReading().searchOffer() },
+        )
+        for ((label, query) in after) {
+            repeat(3) { query() }
+            val samples = (1..25).map { timed { query() } }.sorted()
+            line("$label: median ${samples[samples.size / 2]} ms, p95 ${samples[(samples.size * 95 / 100).coerceAtMost(samples.size - 1)]} ms, max ${samples.last()} ms (25 runs)")
+        }
+        line("offer: ${library.smartReading().searchOffer().let { "${it.suggestions.size} suggestions ${it.suggestions.map { s -> s.title }}, ${it.genres.size} genres" }}")
         val out = Path.of("build/perf").also { Files.createDirectories(it) }.resolve("search.txt")
         Files.writeString(out, report.toString())
         root.toFile().deleteRecursively()

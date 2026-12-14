@@ -174,12 +174,14 @@ private fun Library.overview(card: MediaCard): String? =
     else entry(card.detailsId)?.metadata?.overview ?: card.entry.metadata?.overview
 
 @Immutable
-data class SearchModel(val interpretation: List<String>, val cards: List<MediaCard>)
+data class SearchModel(val interpretation: List<String>, val cards: List<MediaCard>, val foundBy: Map<MediaId, String> = emptyMap())
 
 internal fun Library.searchModel(query: String): SearchModel {
     val result = smartSearch(query)
     val understood: SmartQuery = result.query
-    return SearchModel(if (understood.structured) Formatting.interpretation(understood) else emptyList(), cards(result.results))
+    // A work found by something other than its title says by what, in its line: seen, and part of its spoken name (SEARCH-04).
+    val found = cards(result.results).map { card -> result.foundBy[card.id]?.let { card.copy(caption = listOfNotNull(it, card.caption).joinToString(" · ")) } ?: card }
+    return SearchModel(if (understood.structured) Formatting.interpretation(understood) else emptyList(), found, result.foundBy)
 }
 
 /**

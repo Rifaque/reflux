@@ -76,8 +76,7 @@ import dev.reflux.ui.components.textEntry
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.GenreFind
-import dev.reflux.ui.state.QuickFind
-import dev.reflux.ui.state.QuickFindKind
+import dev.reflux.ui.state.SearchSuggestion
 import dev.reflux.ui.state.SearchDiscovery
 import dev.reflux.ui.state.SearchModel
 import dev.reflux.ui.state.SearchScope
@@ -120,10 +119,10 @@ import dev.reflux.ui.components.LetterTile
  * - **The field leads**, and its own line under it holds the scope as plain tabs (All, Movies, Shows): a filter, part of
  *   the search, never a widget beside it (B-057's second design, after the owner's review).
  * - **Idle, the page is an index set in type**, made of this library only: recent searches (this profile's, on this
- *   device), "Start with" (smart searches that find something here, each with its count), and the genre index. No boxes,
- *   badges or colours; nothing offered that would find nothing.
+ *   device), a few suggestions from what this viewer has finished and Home does not show (each with its reason), and the
+ *   genres of at least three works with a picture beside each name. Nothing offered that would find nothing.
  * - **Results** say how many there are and what was understood, in sections by kind where there is more than one.
- * - **Nothing found** keeps the query in the field and offers ways on: clear it, search everything, or a quick find
+ * - **Nothing found** keeps the query in the field and offers ways on: clear it, search everything, or a suggestion
  *   that does find something.
  *
  * Every element is a control a controller, a remote, a mouse and a finger reach alike; Down from the field goes on to them.
@@ -230,7 +229,7 @@ internal fun SearchScreen(app: AppState) {
             current == null -> Unit
             sections.isEmpty() || sections.all { it.cards.isEmpty() } -> fullWidth("none") {
                 NoResults(
-                    query, scope, discovery?.quickFinds.orEmpty().take(3),
+                    query, scope, discovery?.suggestions.orEmpty().take(3),
                     onClear = { ask("") },
                     onEverything = {
                         app.searchScope = SearchScope.ALL
@@ -362,7 +361,7 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
                 .onFocusChanged { focused = it.isFocused }
                 .focusProperties { if (results != null) down = results }
                 // Done on the Reflux keyboard goes on to what was found (B-011).
-                .textEntry(query, { app.searchQuery = it }, "Search", InputKind.SEARCH, onDone = onDone, field = self, opener = opener)
+                .textEntry(query, { app.searchQuery = it }, "Search", InputKind.SEARCH, onDone = onDone, field = self, opener = opener, caretAtStart = { shown.selection.collapsed && shown.selection.start == 0 })
                 .semantics { contentDescription = "Search your library" },
             singleLine = true,
             keyboardOptions = KeyboardOptions(showKeyboardOnFocus = showsKeyboardOnFocus()),
@@ -474,36 +473,44 @@ private fun ScopeTabs(app: AppState, field: FocusRequester) {
 }
 
 /**
- * The idle page as an index, set in type rather than built of boxes: on a wide screen two columns, "Start with" (recent
- * searches, then the library's quick finds) narrow on the left and the genre index wide on the right; on a phone, one above
- * the other. Everything here is this library's and finds something.
+ * The idle page as an index (SEARCH-02), set in type rather than built of boxes: on a wide screen two columns, recent searches
+ * and suggestions narrow on the left and the genres wide on the right; on a phone, one above the other, a few of each so that
+ * all three are on the first screen. Everything here is this library's and finds something.
  */
 @Composable
 private fun DiscoveryIndex(found: SearchDiscovery, onAsk: (String) -> Unit, onClearRecent: () -> Unit) {
     val layout = LocalLayout.current
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 18.dp)) {
         val wide = maxWidth >= 720.dp
+        var all by remember { mutableStateOf(false) }
+        // A phone's first screen holds three recent searches and four genres; what is left of them is under "All genres".
+        val first = if (wide) found.genres else found.genres.take(PHONE_GENRES)
+        val rest = (if (wide) emptyList() else found.genres.drop(PHONE_GENRES)) + found.moreGenres
         val starts: @Composable (Modifier) -> Unit = { modifier ->
-            Column(modifier, verticalArrangement = Arrangement.spacedBy(26.dp)) {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(if (wide) 26.dp else 18.dp)) {
                 if (found.recent.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
                         Label("Recent", trailing = { QuietAction("Clear", onClearRecent) })
-                        for (words in found.recent) IndexRow(words, null, "recent", quiet = true) { onAsk(words) }
+                        for (words in found.recent.take(if (wide) found.recent.size else PHONE_RECENT)) IndexRow(words, null, "recent", quiet = true) { onAsk(words) }
                     }
                 }
-                if (found.quickFinds.isNotEmpty()) {
+                if (found.suggestions.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
-                        Label("Start with")
-                        for (find in found.quickFinds) IndexRow(find.title, find.count, "suggestion") { onAsk(find.query) }
+                        Label("Suggested")
+                        for (suggestion in found.suggestions) IndexRow(suggestion.title, suggestion.reason, "suggestion") { onAsk(suggestion.query) }
                     }
                 }
             }
         }
         val genres: @Composable (Modifier) -> Unit = { modifier ->
-            if (found.genres.isNotEmpty()) {
+            if (first.isNotEmpty()) {
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
                     Label("Genres")
-                    GenreIndex(found.genres) { onAsk(it.name.lowercase()) }
+                    GenreGrid(first, if (wide) 3 else 2) { onAsk(it.name.lowercase()) }
+                    if (rest.isNotEmpty()) {
+                        IndexRow(if (all) "Fewer genres" else "All genres", null, "all-genres") { all = !all }
+                        if (all) GenreWords(rest) { onAsk(it.name.lowercase()) }
+                    }
                 }
             }
         }
@@ -513,13 +520,16 @@ private fun DiscoveryIndex(found: SearchDiscovery, onAsk: (String) -> Unit, onCl
                 genres(Modifier.weight(0.64f))
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(30.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 starts(Modifier.fillMaxWidth())
                 genres(Modifier.fillMaxWidth())
             }
         }
     }
 }
+
+private const val PHONE_RECENT = 3
+private const val PHONE_GENRES = 4
 
 /** A section's name, small and spaced, in the page's quietest colour: a label for what follows, not a heading competing with it. */
 @Composable
@@ -548,57 +558,82 @@ private fun QuietAction(text: String, onClick: () -> Unit) {
 }
 
 /**
- * One line of the index: what it is, and on the right how many titles it finds, quietly. No box: pointed at or focused, the
- * line takes a soft light behind it. [quiet] is a recent search, in the secondary colour.
+ * One line of the index: what it is and, under it where there is one, why it is offered, quietly. No box: pointed at or
+ * focused, the line takes a soft light behind it. [quiet] is a recent search, in the secondary colour.
  */
 @Composable
-private fun IndexRow(title: String, count: Int?, tag: String, quiet: Boolean = false, onClick: () -> Unit) {
+private fun IndexRow(title: String, reason: String?, tag: String, quiet: Boolean = false, onClick: () -> Unit) {
     val layout = LocalLayout.current
     Pressable(onClick, Modifier.fillMaxWidth().testTag(tag), Shapes.small, lift = 0f) { active ->
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = maxOf(44f, layout.minTargetDp).dp)
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = maxOf(if (reason == null) 44f else 56f, layout.minTargetDp).dp)
                 .background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 12.dp, vertical = if (reason == null) 0.dp else 6.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                title, Modifier.weight(1f), style = LocalTypography.current.body, maxLines = 1,
+                title, Modifier.fillMaxWidth(), style = LocalTypography.current.body, maxLines = 1,
                 color = when {
                     active -> RefluxColors.contentPrimary
                     quiet -> RefluxColors.contentSecondary
                     else -> RefluxColors.contentPrimary.copy(alpha = 0.9f)
                 },
             )
-            if (count != null) Text("$count", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+            if (reason != null) Text(reason, Modifier.fillMaxWidth(), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
         }
     }
 }
 
 /**
- * The genre index: the library's genres as words, set larger than the list beside them and flowing like an index, each with
- * its count small after it. No colour of its own and no tile: a word lights, and is underlined, when it is pointed at or focused.
+ * The first genres: each a small picture of one of its works and its name beside it with how many titles it has, in rows of
+ * [columns]. The name is text beside the picture, never only in it.
  */
 @Composable
-private fun GenreIndex(genres: List<GenreFind>, onChoose: (GenreFind) -> Unit) {
-    val ink = RefluxColors.contentPrimary
+private fun GenreGrid(genres: List<GenreFind>, columns: Int, onChoose: (GenreFind) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
+        for (row in genres.chunked(columns)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(IndexRowGap)) {
+                for (genre in row) GenreTile(genre, Modifier.weight(1f)) { onChoose(genre) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GenreTile(genre: GenreFind, modifier: Modifier, onClick: () -> Unit) {
+    val layout = LocalLayout.current
+    val image = rememberArtwork(dev.reflux.ui.state.ArtworkChoice.portrait(genre.poster, genre.wide), 40.dp)
+    val titles = if (genre.count == 1) "1 title" else "${genre.count} titles"
+    Pressable(onClick, modifier.testTag("genre"), Shapes.small, lift = 0f) { active ->
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = maxOf(54f, layout.minTargetDp).dp)
+                .background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(width = 36.dp, height = 54.dp).clip(Shapes.small).clearAndSetSemantics { }) { ArtworkImage(image, Modifier.fillMaxSize()) { LetterTile(genre.name) } }
+            Column(Modifier.weight(1f)) {
+                Text(genre.name, style = LocalTypography.current.bodyStrong, maxLines = 2, color = if (active) RefluxColors.contentPrimary else RefluxColors.contentPrimary.copy(alpha = 0.9f))
+                Text(titles, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The rest of the genres, words only, flowing: what "All genres" opens. */
+@Composable
+private fun GenreWords(genres: List<GenreFind>, onChoose: (GenreFind) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(SuggestionGap), verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
         for (genre in genres) {
-            Pressable({ onChoose(genre) }, Modifier.testTag("genre"), Shapes.small, lift = 0f) { active ->
+            Pressable({ onChoose(genre) }, Modifier.testTag("genre-more"), Shapes.small, lift = 0f) { active ->
                 Row(
                     Modifier.heightIn(min = maxOf(44f, LocalLayout.current.minTargetDp).dp)
                         .background(if (active) States.layer(StateLayers.ACTIVE_ON_GLASS) else Color.Transparent, Shapes.small)
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        genre.name,
-                        Modifier.drawBehind {
-                            if (active) drawRect(ink.copy(alpha = 0.7f), androidx.compose.ui.geometry.Offset(0f, size.height - 1.5.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, 1.5.dp.toPx()))
-                        },
-                        style = LocalTypography.current.title, maxLines = 1,
-                        color = if (active) RefluxColors.contentPrimary else RefluxColors.contentPrimary.copy(alpha = 0.82f),
-                    )
-                    Text("${genre.count}", Modifier.padding(start = 6.dp, bottom = 10.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+                    Text(genre.name, style = LocalTypography.current.body, maxLines = 1, color = if (active) RefluxColors.contentPrimary else RefluxColors.contentPrimary.copy(alpha = 0.82f))
                 }
             }
         }
@@ -619,17 +654,17 @@ private fun Starting() {
 
 /**
  * Nothing found (B-037, B-057): said plainly with the query, which stays in the field above to change, and ways on: clear it,
- * search everything when a tab narrowed it (else browse), or a line of the index that does find something here.
+ * search everything when a tab narrowed it (else browse), or a suggestion that does find something here.
  */
 @Composable
 private fun NoResults(
     query: String,
     scope: SearchScope,
-    alternatives: List<QuickFind>,
+    alternatives: List<SearchSuggestion>,
     onClear: () -> Unit,
     onEverything: () -> Unit,
     onBrowse: () -> Unit,
-    onChoose: (QuickFind) -> Unit,
+    onChoose: (SearchSuggestion) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         EmptyState(
@@ -644,8 +679,8 @@ private fun NoResults(
         }
         if (alternatives.isNotEmpty()) {
             Column(Modifier.widthIn(max = 420.dp).padding(top = 22.dp), verticalArrangement = Arrangement.spacedBy(IndexRowGap)) {
-                Label("Or start with")
-                for (find in alternatives) IndexRow(find.title, find.count, "suggestion") { onChoose(find) }
+                Label("Or try")
+                for (find in alternatives) IndexRow(find.title, find.reason, "suggestion") { onChoose(find) }
             }
         }
     }

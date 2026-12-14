@@ -42,6 +42,9 @@ interface TextEntry {
 
     /** Where the Reflux keyboard's cursor is in [field], while it is open for [field]; else null. */
     fun cursorOf(field: Any): Int? = null
+
+    /** Where [field]'s own caret is: whether it is at the beginning of its text, asked when Left is pressed. Null once it is gone. */
+    fun caretAtStart(field: Any, atStart: (() -> Boolean)?) {}
 }
 
 /** What a button beside a field calls to open the Reflux keyboard for it (B-051); set by [textEntry] while the field is shown. */
@@ -83,11 +86,19 @@ val LocalTextEntry = staticCompositionLocalOf<TextEntry?> { null }
  */
 class TextEditing(private val changed: (Boolean) -> Unit) {
     private val fields = HashSet<Any>()
+    private val carets = HashMap<Any, () -> Boolean>()
 
     fun report(field: Any, focused: Boolean) {
         if (focused) fields += field else fields -= field
         changed(fields.isNotEmpty())
     }
+
+    fun caret(field: Any, atStart: (() -> Boolean)?) {
+        if (atStart == null) carets -= field else carets[field] = atStart
+    }
+
+    /** Whether every field with focus has its caret before its first letter, so that Left has nothing left in it to move. */
+    val caretAtStart: Boolean get() = fields.isNotEmpty() && fields.all { carets[it]?.invoke() == true }
 }
 
 /**
@@ -111,6 +122,11 @@ internal fun Modifier.textEntry(
     field: Any = remember { Any() },
     /** For a button beside the field that opens the Reflux keyboard (B-051). */
     opener: FieldKeyboard? = null,
+    /**
+     * Whether the caret is before the first letter. Left there, a remote's or a controller's Left leaves the field, as from any
+     * other control; a keyboard's stays the caret's. Without it, a field is only at its start while it is empty.
+     */
+    caretAtStart: (() -> Boolean)? = null,
 ): Modifier {
     val entry = LocalTextEntry.current
     val control = LocalFocusedControl.current
@@ -122,6 +138,11 @@ internal fun Modifier.textEntry(
     val write by rememberUpdatedState(onValueChange)
     val finish by rememberUpdatedState(onDone)
     val name by rememberUpdatedState(label)
+    val atStart by rememberUpdatedState(caretAtStart)
+    DisposableEffect(entry, self) {
+        entry?.caretAtStart(self) { atStart?.invoke() ?: text.isEmpty() }
+        onDispose { entry?.caretAtStart(self, null) }
+    }
     var focused by remember { mutableStateOf(false) }
     // Where the field is, so the keyboard repeats it only when it would cover it (CACHY-005).
     val place = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }

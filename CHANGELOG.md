@@ -23,6 +23,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - With a controller on a computer, up on the D-pad takes "Skip intro" and down opens the player's lists, as on a television; the keyboard's arrows still change the volume.
 - "Undo" appears for a few seconds after you remove a favorite or unpin something; with a controller X takes it back, with a remote Menu does.
+- With a remote or a controller, Left in an empty Search field (or before the first letter of what is typed) leaves the field toward the navigation; it used to do nothing, so the navigation could only be reached by going down first. A keyboard's Left still moves its caret.
 - With a controller, X takes "Skip intro" (or recap, or credits) while it is shown; elsewhere X still opens Quick View.
 - The focus ring of the Search field's buttons and of the mini-player's buttons keeps to the button instead of reaching past the field.
 - 8BitDo and other controllers that call themselves a "Wireless Controller" are shown with Xbox letters, and their X and Y do what the letters say; PlayStation symbols are kept for PlayStation controllers.
@@ -42,6 +43,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - On Linux (GNOME), after Reflux is brought back to the front, for example by starting it a second time, the field you were typing in takes your keys again without a click.
 - Search offers your recent searches and suggestions as soon as it opens, also on a very large library.
+- The "Start with" list is gone from Search. In its place, under your recent searches, are a few suggestions from what you have finished (a person, a decade or a genre you have watched at least two titles of, with how many), leaving out what Home already shows; the same day gives the same suggestions, and a profile that has watched nothing is offered none. Genres come with a picture beside their name, only those of three titles or more, and "All genres" opens the rest.
+- Search forgives one mistake in a word of five letters or more ("Gladiater", "Interstelar", "Pulp Fcition"): such a title is listed after everything that matches as typed. A title is also found by its original name where Reflux knows it, and a surname that is one person's in your library lists their titles ("Villeneuve"). A result found by something other than its title says so, for example "Original title: …" or "With …", and a screen reader reads it with the title.
 - The Search field stays at the top while you move through the results.
 - On a phone, results are a compact list, so several are in sight above the keyboard. Scrolling them puts the keyboard away, and Back clears the search before it leaves the page.
 - On a phone, typing in Search with a film in the mini-player no longer shows the film across the page instead of the results. The mini-player steps aside while you type.

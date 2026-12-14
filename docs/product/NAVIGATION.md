@@ -11,7 +11,7 @@ Four primary destinations, the library itself, and a **utility area**, the same 
 | Home | Primary | The unified library's feed: Continue Watching, Next Up, rows |
 | Movies | Primary | Every film in the unified library |
 | Shows | Primary | Every show in the unified library |
-| Search | Primary | Smart Search over the unified library |
+| Search | Primary | Smart Search over the unified library: titles (also by original name, and one mistake in a long word), a surname that is one person's, genres, years and the rest in plain words. Idle, it offers recent searches, a few suggestions from what the viewer has finished that Home does not show, and the genres of three works or more |
 | Downloads | Utility | Every copy kept on this device (only where the platform keeps copies) |
 | Sources | Utility | Every source, its state, its libraries, inclusion, and the way into each source's own library |
 | Settings | Utility | The device's and Reflux's own settings, in groups (Library, Appearance, Sound and touch, Advanced), a search over every setting, and the ways to the open profile's settings and to About |

@@ -125,7 +125,7 @@ class KeptPageUiTest {
         screen(world, background = gate) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Search) }
-            awaitText("Not seen yet")
+            awaitText("Genres")
             awaitText("villeneuve")
             runOnIdle { app.go(Destination.Movies) }
             awaitText("10 titles")
@@ -133,24 +133,22 @@ class KeptPageUiTest {
             mainClock.autoAdvance = false
             runOnUiThread { app.go(Destination.Search) }
             mainClock.advanceTimeByFrame()
-            assertTrue(saysAnywhere("Not seen yet") && saysAnywhere("villeneuve"), "in the first frame, with no read answered")
+            assertTrue(saysAnywhere("Genres") && saysAnywhere("villeneuve"), "in the first frame, with no read answered")
             mainClock.autoAdvance = true
             gate.open()
         }
     }
 
-    /** AC-SEARCH-01-3: a suggestion's count is what choosing it finds. */
+    /** AC-SEARCH-01-3, AC-SEARCH-02-1: a genre's count is what choosing it finds, and a suggestion finds something. */
     @Test
-    fun everyCountIsWhatChoosingItFinds() {
+    fun everyCountIsWhatChoosingItFindsAndNoSuggestionFindsNothing() {
         val world = populated()
-        world.library.setWatched(world.movie("Alien").item.id, true)
-        world.library.setFavorite(world.movie("Heat").item.id, true)
-        world.library.progress(world.movie("Dune").item.id, 1_200_000, 9_300_000)
+        for (title in listOf("Alien", "Heat", "Dune", "Arrival", "Interstellar", "The Matrix")) world.library.setWatched(world.movie(title).item.id, true)
         for (scope in SearchScope.entries) {
             val offered = world.library.searchDiscovery(scope)
-            assertTrue(offered.quickFinds.size >= 4 && offered.genres.isNotEmpty(), "$scope offers ${offered.quickFinds.map { it.title }}")
-            for (find in offered.quickFinds) assertEquals(find.count, world.library.searchModel(find.query).cards.count { scope.admits(it.entry) }, "$scope, ${find.title}")
-            for (genre in offered.genres) assertEquals(genre.count, world.library.searchModel(genre.name).cards.count { scope.admits(it.entry) }, "$scope, ${genre.name}")
+            assertTrue(offered.genres.isNotEmpty(), "$scope offers genres")
+            for (genre in offered.genres + offered.moreGenres) assertEquals(genre.count, world.library.searchModel(genre.name).cards.count { scope.admits(it.entry) }, "$scope, ${genre.name}")
+            for (suggestion in offered.suggestions) assertTrue(world.library.searchModel(suggestion.query).cards.any { scope.admits(it.entry) }, "$scope, ${suggestion.title} finds nothing")
         }
     }
 
