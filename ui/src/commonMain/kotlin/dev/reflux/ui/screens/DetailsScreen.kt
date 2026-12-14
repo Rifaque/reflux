@@ -34,6 +34,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import dev.reflux.library.LibraryScope
 import androidx.compose.runtime.key
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import dev.reflux.core.input.InputModality
+import dev.reflux.ui.state.seasonFor
+import dev.reflux.ui.state.Problems
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.remember
@@ -104,7 +112,6 @@ import dev.reflux.ui.state.ArtworkChoice
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.DetailsModel
 import dev.reflux.ui.state.Formatting
-import dev.reflux.ui.state.Problems
 import dev.reflux.ui.state.unplayableReason
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.EpisodeOffline
@@ -127,8 +134,8 @@ import androidx.compose.ui.BiasAlignment
  * exist. An episode's own page is its versions under its show's name, reached from its row on the show's page.
  */
 @Composable
-internal fun DetailsScreen(app: AppState, itemId: MediaId, scope: LibraryScope = LibraryScope.Unified) {
-    CompositionLocalProvider(LocalLibraryScope provides scope) { DetailsPage(app, itemId, scope) }
+internal fun DetailsScreen(app: AppState, itemId: MediaId, scope: LibraryScope = LibraryScope.Unified, season: Int? = null, episode: MediaId? = null) {
+    CompositionLocalProvider(LocalLibraryScope provides scope) { DetailsPage(app, itemId, scope, season, episode) }
 }
 
 /**
@@ -138,7 +145,7 @@ internal fun DetailsScreen(app: AppState, itemId: MediaId, scope: LibraryScope =
 internal val LocalLibraryScope = staticCompositionLocalOf<LibraryScope> { LibraryScope.Unified }
 
 @Composable
-private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
+private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, seasonLink: Int?, episodeLink: MediaId?) {
     val loaded by app.libraryState(itemId, scope) {
         val model = detailsModel(itemId, app.platform.device, app.viewer, app.sourceCapabilities, scope)
         // Where Play would be, a work that cannot be played says why (DETAIL-01).
@@ -150,7 +157,8 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
     val details = (loaded ?: return).details ?: return Gone(app, itemId)
     val cannotPlay = loaded?.cannotPlay
     val layout = LocalLayout.current
-    var season by rememberSaveable(itemId) { mutableIntStateOf(details.initialSeason) }
+    // The page opens at the season being watched, or at the one a link names (an unknown one is the usual).
+    var season by rememberSaveable(itemId) { mutableIntStateOf(details.seasonFor(seasonLink, episodeLink)) }
     val shown = details.seasons.getOrNull(season)
     val episodes = shown?.episodes.orEmpty()
     // Whether it is, or is being, kept on this device; null where the platform keeps nothing.
@@ -163,6 +171,80 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
     }
     val list = rememberLazyListState()
     ReportPageScroll(remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 } }.value)
+
+    // Changing season (DETAIL-05): where each was left, what has focus, and the sheet a phone chooses in.
+    val places = rememberSaveable(itemId, saver = SeasonPlaces.Saver) { SeasonPlaces() }
+    var focusedEpisode by remember(seasonId) { mutableStateOf<MediaId?>(null) }
+    var seasonSheet by rememberSaveable(itemId) { mutableStateOf(false) }
+    var arriving by remember { mutableStateOf<Int?>(null) }
+    var previewed by remember { mutableStateOf<Int?>(null) }
+    val entry = remember { FocusRequester() }
+    val scroller = rememberCoroutineScope()
+    val hasVersions = details.versions.isNotEmpty()
+    val hasAbout = shown != null && (shown.name != null || shown.overview != null)
+    // Where the episodes begin in the page's list: what comes before them.
+    val seasonsAt = 1 + (if (hasVersions) 1 else 0)
+    val episodesAt = seasonsAt + 1 + (if (details.elsewhere != null) 1 else 0) + (if (hasAbout) 1 else 0)
+    fun firstUnseen(of: SeasonModel?): MediaId? = of?.episodes?.let { all -> (all.firstOrNull { !app.isWatched(it.id, it.watched) } ?: all.firstOrNull())?.id }
+    val target = focusedEpisode ?: seasonId?.let { places[it.value] }?.episode?.let(::MediaId)?.takeIf { id -> episodes.any { it.id == id } } ?: firstUnseen(shown)
+    val choose: (Int) -> Unit = choose@{ index ->
+        previewed = null
+        if (index == season || index !in details.seasons.indices) return@choose
+        // The place the one being left is at: the first episode in view, or the one that has focus.
+        seasonId?.let { id ->
+            val inView = list.layoutInfo.visibleItemsInfo.firstOrNull { item -> episodes.any { it.id.value == item.key } }
+            val at = focusedEpisode?.value ?: inView?.key as? String
+            places.keep(id.value, at?.let { SeasonPlace(it, if (focusedEpisode != null) 0 else -(inView?.offset ?: 0)) })
+        }
+        season = index
+        arriving = index
+    }
+    LaunchedEffect(arriving) {
+        val index = arriving ?: return@LaunchedEffect
+        arriving = null
+        androidx.compose.runtime.withFrameNanos { }
+        val now = details.seasons.getOrNull(index) ?: return@LaunchedEffect
+        val place = places[now.season.id.value]?.takeIf { p -> now.episodes.any { it.id.value == p.episode } }
+        when {
+            // With directions the seasons stay in view, where focus is; a step down goes to the episode.
+            layout.showsFocus -> list.scrollToItem(seasonsAt)
+            place != null -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id.value == place.episode }, place.offset.coerceAtLeast(0))
+            else -> firstUnseen(now)?.let { id -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id == id }.coerceAtLeast(0)) }
+        }
+    }
+    // A link to an episode brings it into view, once.
+    var linkShown by rememberSaveable(itemId) { mutableStateOf(false) }
+    LaunchedEffect(itemId, episodeLink) {
+        val at = episodes.indexOfFirst { it.id == episodeLink }
+        if (!linkShown && at >= 0) {
+            linkShown = true
+            androidx.compose.runtime.withFrameNanos { }
+            list.scrollToItem(episodesAt + at)
+        }
+    }
+    // On a remote, a season rests under focus a moment before the page follows it.
+    LaunchedEffect(previewed) {
+        val index = previewed ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(SEASON_FOLLOWS_MS)
+        if (previewed == index) choose(index)
+    }
+    // A step down from the seasons goes to the episode this season is at: the one last on, else the first not seen.
+    val stepDown: () -> Unit = step@{
+        previewed?.let { choose(it) }
+        // Already in the list, it is the next step; from further off the list is brought to it first.
+        if (runCatching { entry.requestFocus() }.getOrDefault(false)) return@step
+        scroller.launch {
+            val id = target
+            val at = episodes.indexOfFirst { it.id == id }
+            if (at >= 0) {
+                list.scrollToItem(episodesAt + at)
+                repeat(12) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    if (runCatching { entry.requestFocus() }.getOrDefault(false)) return@launch
+                }
+            }
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize().pane(details.card.title)) {
         val television = layout.formFactor == FormFactor.TV
         // Where the artwork runs under the navigation, the page's own content starts after it.
@@ -185,11 +267,12 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
         PageAtmosphere(tone, headerHeight)
         ReportMaterialBackdrop(fill ?: poster) { list.artworkPresence(with(density) { headerHeight.toPx() }) }
         val section = if (layout.formFactor == FormFactor.PHONE) 28.dp else 40.dp
+        val phone = layout.formFactor == FormFactor.PHONE
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = contentStart, bottom = LocalChromeInsets.current.bottom)) {
             item(key = "header") {
                 Header(app, details, offline, cannotPlay, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } })
             }
-            if (details.versions.isNotEmpty()) {
+            if (hasVersions) {
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
             }
             if (details.seasons.isNotEmpty()) {
@@ -199,28 +282,29 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                 val marks = episodeMarks.orEmpty()
                 val rowWidth = episodeRowWidth(room = versions.isNotEmpty(), keeps = marks.isNotEmpty())
                 item(key = "seasons") {
-                    val tabs: @Composable () -> Unit = {
-                        Row(
-                            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            details.seasons.forEachIndexed { index, model -> Tab(model.season.title, index == season) { season = index } }
+                    val chooser: @Composable () -> Unit = {
+                        when {
+                            shown == null -> Unit
+                            // A phone: one button with the season, how many episodes it has and how many were seen; the others are in its sheet.
+                            phone -> SeasonButton(shown, app.seen(shown), { seasonSheet = true }, Modifier.padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp))
+                            else -> SeasonTabs(details.seasons, previewed ?: season, choose, { if (layout.modality == InputModality.DIRECTIONAL && it != season) previewed = it })
                         }
                     }
                     // Keeping the whole season shown is at the end of its tabs' line, over the episodes' marks, so a
-                    // remote goes straight up and down between them; beneath the tabs on a phone.
+                    // remote goes straight up and down between them; beneath the choice on a phone.
                     val keep = seasonOffline?.takeIf { it.offered }
+                    val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }
                     when {
-                        keep == null || seasonId == null -> Box(Modifier.besideNavigation().padding(top = section, bottom = 10.dp)) { tabs() }
-                        layout.formFactor == FormFactor.PHONE -> Column(Modifier.besideNavigation().padding(top = section, bottom = 10.dp)) {
-                            tabs()
+                        keep == null || seasonId == null -> Box(down.besideNavigation().padding(top = section, bottom = 10.dp)) { chooser() }
+                        phone -> Column(down.besideNavigation().padding(top = section, bottom = 10.dp)) {
+                            chooser()
                             SeasonDownload(app, seasonId, keep, Modifier.padding(horizontal = layout.safeMarginDp.dp))
                         }
                         else -> Row(
-                            Modifier.besideNavigation().widthIn(max = rowWidth + layout.safeMarginDp.dp * 2).fillMaxWidth().padding(top = section, bottom = 10.dp),
+                            down.besideNavigation().widthIn(max = rowWidth + layout.safeMarginDp.dp * 2).fillMaxWidth().padding(top = section, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(Modifier.weight(1f)) { tabs() }
+                            Box(Modifier.weight(1f)) { chooser() }
                             SeasonDownload(app, seasonId, keep, Modifier.padding(start = if (television) 18.dp else 6.dp, end = layout.safeMarginDp.dp))
                         }
                     }
@@ -234,7 +318,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                     }
                 }
                 // What the season is, where it says more than its number: its name, when it aired, what it is about.
-                if (shown != null && (shown.name != null || shown.overview != null)) {
+                if (shown != null && hasAbout) {
                     item(key = "season-about/${shown.season.id.value}") {
                         SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
                     }
@@ -243,13 +327,24 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope) {
                     EpisodeItem(
                         app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
                         crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp),
+                        entry = if (episode.id == target) entry else null,
+                        onFocused = { focusedEpisode = episode.id },
                     )
+                }
+                // At the end of a season the next one is offered.
+                details.seasons.getOrNull(season + 1)?.let { next ->
+                    item(key = "next-season") {
+                        Box(Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 12.dp)) {
+                            Button("Next: ${next.heading()}", { choose(season + 1) }, icon = Icon.CHEVRON_RIGHT, style = ButtonStyle.QUIET)
+                        }
+                    }
                 }
             }
             val cast = details.credits.filter { it.role == CreditRole.ACTOR }.take(16)
             // An episode's own cast is its guests; the show's cast is on the show's page.
             if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) }
         }
+        if (seasonSheet) SeasonSheet(app, details.seasons, season, choose) { seasonSheet = false }
     }
 }
 

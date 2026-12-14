@@ -1,0 +1,206 @@
+package dev.reflux.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.reflux.design.FormFactor
+import dev.reflux.design.StateLayers
+import dev.reflux.ui.components.ArtworkImage
+import dev.reflux.ui.components.Icon
+import dev.reflux.ui.components.Pressable
+import dev.reflux.ui.components.TitlePlaceholder
+import dev.reflux.ui.components.takesFocus
+import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.SeasonModel
+import dev.reflux.ui.theme.LocalLayout
+import dev.reflux.ui.theme.LocalTypography
+import dev.reflux.ui.theme.RefluxColors
+import dev.reflux.ui.theme.Shapes
+import dev.reflux.ui.theme.States
+import dev.reflux.ui.theme.Text
+
+/** How many episodes of a season were seen, with what the viewer has just marked counted. */
+internal fun AppState.seen(season: SeasonModel): Int = season.episodes.count { isWatched(it.id, it.watched) }
+
+/** "10 episodes" or "10 episodes · 4 seen": what a season holds and how far the viewer is in it. */
+internal fun seasonCount(episodes: Int, seen: Int): String =
+    (if (episodes == 1) "1 episode" else "$episodes episodes") + if (seen > 0) " · $seen seen" else ""
+
+/** What a season is called, with its own name where it has one: "Season 1: The First Season". */
+internal fun SeasonModel.heading(): String = season.title + (name?.let { ": $it" }.orEmpty())
+
+/** What is said of a season as one thing: its name, how many episodes, how many seen. */
+private fun SeasonModel.spoken(seen: Int): String = heading() + ", " + seasonCount(episodes.size, seen).replace(" · ", ", ")
+
+/** A phone's way to change the season: one button with the season shown, how many episodes it has and how many were seen. */
+@Composable
+internal fun SeasonButton(season: SeasonModel, seen: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Pressable(
+        onClick,
+        modifier.fillMaxWidth().semantics { contentDescription = season.spoken(seen) + ". Choose a season" },
+        Shapes.medium,
+        lift = 0.15f,
+        actionLabel = "Choose a season",
+    ) { active ->
+        Row(
+            Modifier.fillMaxWidth().background(States.layer(if (active) 0.1f else StateLayers.SELECTED)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(season.heading(), style = LocalTypography.current.bodyStrong, maxLines = 2)
+                Text(seasonCount(season.episodes.size, seen), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+            }
+            Icon(Icon.CHEVRON_DOWN, size = 20.dp, tint = RefluxColors.contentSecondary)
+        }
+    }
+}
+
+/**
+ * The seasons of a show as a row, each with how many episodes it has, for a window with room: the one chosen is kept in view,
+ * and where focus moves with directions, resting on a season is [onPreview] (the page follows after a short pause).
+ */
+@Composable
+internal fun SeasonTabs(
+    seasons: List<SeasonModel>,
+    selected: Int,
+    onChoose: (Int) -> Unit,
+    onPreview: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val layout = LocalLayout.current
+    Row(
+        modifier.horizontalScroll(rememberScrollState()).padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        seasons.forEachIndexed { index, season ->
+            val here = index == selected
+            val requester = remember { BringIntoViewRequester() }
+            LaunchedEffect(here) { if (here) requester.bringIntoView() }
+            Pressable(
+                { onChoose(index) },
+                Modifier.bringIntoViewRequester(requester).onFocusChanged { if (it.isFocused) onPreview(index) },
+                CircleShape,
+                lift = 0f,
+                role = Role.Tab,
+            ) { active ->
+                Row(
+                    Modifier.background(States.layer(if (here) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f))
+                        .defaultMinSize(minHeight = 36.dp).padding(horizontal = 16.dp)
+                        // Said as one thing, selected, with its count (merged into the tab's own node).
+                        .semantics { this.selected = here; contentDescription = season.heading() + ", " + seasonCount(season.episodes.size, 0) },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(season.season.title, style = LocalTypography.current.bodyStrong, color = if (here || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
+                    Text(season.episodes.size.toString(), Modifier.clearAndSetSemantics { }, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** All the seasons, each with its picture, how many episodes it has and how many were seen, to choose one from. */
+@Composable
+internal fun SeasonSheet(app: AppState, seasons: List<SeasonModel>, selected: Int, onChoose: (Int) -> Unit, onClose: () -> Unit) {
+    DetailsSheet(app, "Seasons", onClose) {
+        val list = rememberLazyListState(initialFirstVisibleItemIndex = (selected - 2).coerceAtLeast(0))
+        LazyColumn(Modifier.weight(1f, fill = false).selectableGroup(), state = list, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            itemsIndexed(seasons, key = { _, season -> season.season.id.value }) { index, season ->
+                val here = index == selected
+                val seen = app.seen(season)
+                Pressable(
+                    { onChoose(index); onClose() },
+                    (if (here) Modifier.takesFocus() else Modifier).fillMaxWidth().semantics {
+                        this.selected = here
+                        role = Role.RadioButton
+                        contentDescription = season.spoken(seen)
+                    },
+                    Shapes.medium,
+                    lift = 0.15f,
+                ) { active ->
+                    Row(
+                        Modifier.fillMaxWidth().background(States.layer(if (here) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f)).defaultMinSize(minHeight = 64.dp).padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.width(40.dp).aspectRatio(2f / 3f).clip(Shapes.small).clearAndSetSemantics { }) {
+                            ArtworkImage(season.poster, 40.dp, Modifier.fillMaxSize()) { TitlePlaceholder(season.season.title, null) }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(season.heading(), style = LocalTypography.current.bodyStrong, maxLines = 2)
+                            Text(seasonCount(season.episodes.size, seen), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+                        }
+                        if (here) Icon(Icon.CHECK, size = 18.dp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.fillMaxSize(): Modifier = this.then(Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+
+/** Where a season was left: the episode that was first in view (or had focus), and how far above the top of the list it was. */
+internal class SeasonPlace(val episode: String, val offset: Int)
+
+/**
+ * Each season keeps its place while the page is open: going to another season and back returns to the same episode, where it
+ * was. Kept across a turn of the screen.
+ */
+internal class SeasonPlaces(saved: List<String> = emptyList()) {
+    private val places = mutableMapOf<String, SeasonPlace>()
+
+    init {
+        saved.forEach { line ->
+            val parts = line.split('\u0000')
+            if (parts.size == 3) parts[2].toIntOrNull()?.let { places[parts[0]] = SeasonPlace(parts[1], it) }
+        }
+    }
+
+    operator fun get(season: String): SeasonPlace? = places[season]
+
+    fun keep(season: String, place: SeasonPlace?) {
+        if (place == null) places.remove(season) else places[season] = place
+    }
+
+    fun encode(): List<String> = places.map { (season, place) -> listOf(season, place.episode, place.offset).joinToString("\u0000") }
+
+    companion object {
+        val Saver = androidx.compose.runtime.saveable.listSaver<SeasonPlaces, String>(save = { it.encode() }, restore = { SeasonPlaces(it) })
+    }
+}
+
+/** How long a season rests under a remote's focus before the page follows it: long enough to pass over several with a held press. */
+internal const val SEASON_FOLLOWS_MS = 450L

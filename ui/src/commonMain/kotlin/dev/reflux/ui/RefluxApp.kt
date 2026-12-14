@@ -890,7 +890,7 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.Shows -> LibraryScreen(app, shows = true)
         Destination.Search -> SearchScreen(app)
         is Destination.Listing -> ListingScreen(app, destination.title, destination.query)
-        is Destination.Details -> DetailsScreen(app, destination.itemId, destination.scope)
+        is Destination.Details -> DetailsScreen(app, destination.itemId, destination.scope, destination.season, destination.episode)
         is Destination.Identify -> IdentifyScreen(app, destination.itemId)
         Destination.Downloads -> DownloadsScreen(app)
         Destination.Sources -> SourcesScreen(app)

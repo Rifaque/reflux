@@ -48,8 +48,16 @@ sealed interface Destination {
     /**
      * A work's page. [scope] is where it was opened from: the unified library, or a source's own library, whose
      * page lists and plays only that source's copies (docs/product/NAVIGATION.md, section 4).
+     *
+     * A show's page opens at [season] (its number; 0 is the specials) or at the season of [episode], when a link names them (a
+     * notification, Home). What the show does not have is not an error: the page opens where it usually does.
      */
-    data class Details(val itemId: MediaId, val scope: LibraryScope = LibraryScope.Unified) : Destination
+    data class Details(
+        val itemId: MediaId,
+        val scope: LibraryScope = LibraryScope.Unified,
+        val season: Int? = null,
+        val episode: MediaId? = null,
+    ) : Destination
 
     /** Telling Reflux what a movie or show is ("Identify"), reached from its details page. */
     data class Identify(val itemId: MediaId) : Destination
