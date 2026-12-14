@@ -1785,3 +1785,19 @@ An earlier run on the phone, right after installing, had 9.4 % late frames and i
 | `tools/release/test_*.py` | PASS: all three files |
 
 A first run of `check` stopped at a live Jellyfin test that no longer compiled; `ade3703` corrects it. The run of the interface tests on `dece67a` before it had two failures: a phone's title actions took two lines (a fault, fixed in `7a7dea9`), and a test looked for taller posters than a phone now has (the test, `3412fe5`).
+
+### Checks of 2026-12-14, the night after Run 1's first closure
+
+Fire TV Stick 4K Plus (physical), the Windows 11 development machine (physical) and WSL2 Ubuntu 24.04 under Xvfb (VM). The library is the invented one of Beta 3's form. The phone and the tablet were not available.
+
+| Check | Environment, build | Result |
+| --- | --- | --- |
+| B-200: frame time, median and 90th percentile, before and after `e033949` | Fire TV, release-like build | Sidebar 105/121 → 44/57 ms; inside the sidebar 61/113 → 26/48; along a row 53/101 → 31/53; to Movies and back 53/121 → 38/61. **Improved, not smooth:** most frames still take longer than 16.7 ms |
+| Two profiles (PROF-09): Home, Movies, Shows, Search, Downloads, Sources, Settings, profile page, PIN page | Fire TV, debug build | Nothing of the other profile was seen; no key pressed on the PIN page reached anything behind it. Not walked on a phone or a tablet |
+| Published Beta 3's library opened by Beta 4 | Linux VM, packages of `v0.9.0-beta.3` and `06966ee` | Format 8 → 9, whole, the same counts, a copy of format 8 kept |
+| That copy opened by the published Beta 3 | Linux VM | Opens with everything in it. The published Beta 3 refuses the library of format 9 with a plain message and leaves it as it was |
+| A library of format 8 opened by Beta 4 | Windows, packaged application of `06966ee` | Format 8 → 9, whole (5 sources, 2 profiles, 21 items), a whole copy of format 8 kept. The library was the invented one, not made by an installed Beta 3; the copy was not opened by Beta 3 on Windows |
+| Ten starts each, scratch data folder, timed from outside until the window is seen | Windows, published Beta 3 and the application of `06966ee` | Beta 3: first 4,297 ms, then median 2,154 (highest 2,169). Beta 4: first 2,531 ms with the change of format in it, then median 2,141 (highest 2,207) |
+| Where a Beta 4 start goes, median of starts 2 to 10, from the process's first own mark | the same | Window 1,552 ms, first frame 1,885, Home read 2,418, Home shown 2,641. The operating system's part before that mark is about 190 ms |
+
+The reported 7 to 10 seconds were not reproduced on Windows: the files were in the system's cache after the first start, the library is small, and no server was away for long. A start just after the computer was switched on was not tried.
