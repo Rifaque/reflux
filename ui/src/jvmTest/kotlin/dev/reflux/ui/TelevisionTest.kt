@@ -147,12 +147,13 @@ class TelevisionTest {
         await("the first row to settle", { boundsOf("Recently Added") }) { abs(boundsOf("Recently Added").top - pageTop) < 14f }
         val first = focused()
         assertTrue(first.top > boundsOf("Recently Added").bottom - 4f && first.bottom < TV_HEIGHT, "the whole card is on screen: $first")
-        assertTrue(boundsOf("Ready to Watch").top < TV_HEIGHT - 60f, "the next row is in view")
+        assertTrue(boundsOf("Latest").top < TV_HEIGHT - 60f, "the next row is in view")
+        // The next row is Latest, gathered by show since B-210.
         save("tv-home-row")
 
         remote(app, Key.ARROW_DOWN)
-        await("the second row to settle") { abs(boundsOf("Ready to Watch").top - pageTop) < 14f }
-        assertTrue(focused().top > boundsOf("Ready to Watch").bottom - 4f)
+        await("the second row to settle") { abs(boundsOf("Latest").top - pageTop) < 14f }
+        assertTrue(focused().top > boundsOf("Latest").bottom - 4f)
         assertFalse(shows("Recently Added") && boundsOf("Recently Added").bottom > pageTop, "what went up is not left half showing")
 
         // Up from a row's card is its own See all first (B-007), then the row above.

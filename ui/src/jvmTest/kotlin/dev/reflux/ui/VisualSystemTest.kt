@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.reflux.design.ColorRoles
 import dev.reflux.design.FormFactor
 import dev.reflux.design.Motion
+import dev.reflux.library.profileSetting
 import dev.reflux.ui.theme.MotionPolicy
 import dev.reflux.ui.theme.tween
 import dev.reflux.design.Palette
@@ -136,7 +137,8 @@ class VisualSystemTest {
             assertTrue(on.any { distance(it, background) > 0.08f && saturation(it) > 0.15f }, "the artwork's atmosphere when on, clearly: $on")
             // Never more than a wash: it stays dark enough for primary text at AA, wherever it is.
             assertTrue(on.all { Palette.textPrimary.toColor().let { text -> contrast(text, it) >= 7.0 } }, "readable: $on")
-            await("the choice kept with the library") { app.library.setting(MEDIA_ATMOSPHERE) == "on" }
+            // Kept with the profile since the Profiles pages (each profile has its own appearance).
+            await("the choice kept with the profile") { app.library.profileSetting(MEDIA_ATMOSPHERE) == "on" }
         }
     }
 
@@ -159,7 +161,7 @@ class VisualSystemTest {
             onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Media Atmosphere"))
             val switch = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch) and SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off) and hasText("Media Atmosphere", substring = true))
             switch.performClick()
-            await("on") { app.mediaAtmosphere && world.library.setting(MEDIA_ATMOSPHERE) == "on" }
+            await("on") { app.mediaAtmosphere && world.library.profileSetting(MEDIA_ATMOSPHERE) == "on" }
             onNode(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On) and hasText("Media Atmosphere", substring = true)).assertExists()
             save("m4-sources-atmosphere-on")
         }

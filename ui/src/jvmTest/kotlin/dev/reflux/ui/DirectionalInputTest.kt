@@ -84,7 +84,8 @@ class DirectionalInputTest {
 
         assertTrue(press(app, GamepadButton.FACE_SOUTH), "confirm activates the focused card")
         await("details to open") { app.navigator.current is Destination.Details }
-        awaitText("Cast")
+        // The second row is Latest since B-210, so this opens a show: wait for its seasons, not a film's cast.
+        awaitText("Season 1")
         // A page opened from an item arrives on its main action, so Select again plays (B-053).
         await("Play focused") { runCatching { onNode(isFocused()).assert(hasText("Play", substring = true)) }.isSuccess }
 

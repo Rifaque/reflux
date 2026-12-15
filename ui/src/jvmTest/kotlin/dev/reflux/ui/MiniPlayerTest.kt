@@ -494,7 +494,7 @@ class MiniPlayerTest {
         screen(populated(), platform, width = 412, height = 915) { app ->
             await("the library") { exists(destination("Home")) }
             runOnIdle { app.navigator.show(Destination.Movies) }
-            await("the films") { onAllNodesWithText("Movies").fetchSemanticsNodes().isNotEmpty() }
+            await("the films") { onAllNodes(hasContentDescription("Movies") and SemanticsMatcher("a heading") { SemanticsProperties.Heading in it.config }).fetchSemanticsNodes().isNotEmpty() }
             docked(app, platform)
             // Notices are said above it, never over it.
             runOnIdle { app.notify("Its source isn't connected") }
