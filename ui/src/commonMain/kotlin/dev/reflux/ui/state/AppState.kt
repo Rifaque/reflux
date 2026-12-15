@@ -745,8 +745,9 @@ class AppState(
 
     /** The next or previous global destination, from the one the viewer is in; the ends do not wrap. */
     private fun step(by: Int): Boolean {
-        val all = destinations
-        val here = all.indexOf(navigator.section)
+        // The navigation's own places: Collections is a tab of Movies and TV Shows (B-214), stepped on from where TV Shows is.
+        val all = destinations - Destination.Collections
+        val here = all.indexOf(navigator.section.let { if (it == Destination.Collections) Destination.Shows else it })
         val next = all.getOrNull(here + by) ?: return false
         go(next)
         return true

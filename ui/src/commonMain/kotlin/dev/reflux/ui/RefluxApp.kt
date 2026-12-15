@@ -1424,9 +1424,8 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
             }
             // A phone's rail, on its side, has the height for the library and one more: its utility area is the one
             // profile entry, as when it is held upright (docs/product/NAVIGATION.md, section 3).
-            // A television's rail holds eight places inside its safe area: Collections is a tab on Movies and Shows there, as on a phone.
-            val shownDestinations = if (compact) PrimaryDestinations + Destination.Profiles
-            else if (television) app.destinations - Destination.Collections else app.destinations
+            // Collections is a tab of Movies and Shows everywhere (B-214), never a place in the navigation.
+            val shownDestinations = if (compact) PrimaryDestinations + Destination.Profiles else app.destinations - Destination.Collections
             // With six pinned places a short window, or a television, has more destinations than height: the list scrolls under
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.

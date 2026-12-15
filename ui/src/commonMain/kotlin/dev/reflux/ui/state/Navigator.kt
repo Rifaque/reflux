@@ -106,8 +106,8 @@ sealed interface Destination {
 val PrimaryDestinations: List<Destination.Section> = listOf(Destination.Home, Destination.Movies, Destination.Shows, Destination.Search)
 
 /**
- * The primary destinations where the navigation has room for Collections: down the side of a tablet, a desktop or a television. A
- * phone's bar keeps the four above, and its library pages switch to Collections in the row above their works.
+ * The library's destinations. Collections is one that can be gone to, but no navigation draws it: it is the third of
+ * Movies | TV Shows | Collections at the head of those pages (B-214), on every screen.
  */
 val LibraryDestinations: List<Destination.Section> = listOf(Destination.Home, Destination.Movies, Destination.Shows, Destination.Collections, Destination.Search)
 

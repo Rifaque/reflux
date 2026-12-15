@@ -154,7 +154,7 @@ internal fun CollectionsScreen(app: AppState) {
             Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 PinsRow(app)
                 Column(Modifier.pane("Collections"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Collections", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
+                    LibraryTabs(app)
                     Text(
                         when (model.summaries.size) { 0 -> "None yet"; 1 -> "1 collection"; else -> "${model.summaries.size} collections" },
                         color = RefluxColors.contentTertiary,

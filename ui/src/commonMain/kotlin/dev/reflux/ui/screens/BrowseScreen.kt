@@ -52,6 +52,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
@@ -175,7 +177,7 @@ internal fun LibraryScreen(app: AppState, shows: Boolean) {
     val page = app.libraryPage(if (shows) "shows" else "movies", LibraryScope.Unified, if (shows) MediaKind.SHOW else MediaKind.MOVIE)
     LibraryGrid(app, page, LibraryScope.Unified, pullToRefresh = true, below = { if (page.model?.works?.isEmpty() == true) NoneOfAKind(app, shows) }) {
         PinsRow(app)
-        Text(if (shows) "TV Shows" else "Movies", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
+        LibraryTabs(app)
         Text(page.count(), color = RefluxColors.contentTertiary)
     }
 }
@@ -214,8 +216,29 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
     }
     PosterGrid(app, cards, startsOnFirst = cards.isNotEmpty(), scope = scope, pullToRefresh = pullToRefresh, grid = grid) {
         Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
-            LibraryControls(app, page, search, if (nothing) Modifier.initialFocus() else Modifier)
+            if (model.mixed) {
+                // A page of films and shows has its tabs on the controls' line: the controls under the heading, as wide as they need.
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
+                LibraryControls(app, page, search, if (nothing) Modifier.initialFocus() else Modifier)
+            } else {
+                // The heading and its count at the start, how the page is sorted and narrowed at the end of the same line (B-213).
+                // Up from the works comes to Sort and filter, as it did when it stood above them (AC-UX-26-3): the tabs are beside it.
+                val controls = remember { androidx.compose.ui.focus.FocusRequester() }
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().focusProperties {
+                        onEnter = {
+                            if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up) {
+                                cancelFocusChange()
+                                controls.requestFocus()
+                            }
+                        }
+                    }.focusGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
+                    LibraryControls(app, page, search, (if (nothing) Modifier.initialFocus() else Modifier).focusRequester(controls))
+                }
+            }
             below()
             if (nothing) NothingMatches(page)
         }
@@ -264,7 +287,7 @@ private const val PLACEHOLDER_POSTERS = 24
 internal fun PinsRow(app: AppState) {
     val layout = LocalLayout.current
     val television = layout.formFactor == dev.reflux.design.FormFactor.TV
-    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE && !television) return
+    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE || app.pins.isEmpty()) return
     val here = app.navigator.current
     androidx.compose.foundation.layout.Row(
         // Upright, the profile button floats at the end of this line: the row ends before it.
@@ -272,11 +295,52 @@ internal fun PinsRow(app: AppState) {
             .horizontalScroll(rememberScrollState()).selectableGroup().testTag("pins"),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // Collections is a library page like Movies and Shows, with no room in the bar: it is switched to here (LIB-08).
-        val inCollections = here == Destination.Collections || here is Destination.Collection
-        PinTab("Collections", "Collections", Icon.LIBRARY, inCollections) { app.go(Destination.Collections) }
-        if (!television) app.pins.forEach { place ->
+        app.pins.forEach { place ->
             PinTab(app.pins.shownName(place), place.spokenName(), iconOf(place.pin.scope, app.kindOf(place.pin.source)), place.destination == here) { app.go(place.destination) }
+        }
+    }
+}
+
+/**
+ * Movies | TV Shows | Collections (B-214, LIB-08): the library's three pages as one selector at the head of each, the page's own
+ * name the chosen tab and its heading. The same on every screen; Left and Right move along it with a remote.
+ */
+@Composable
+internal fun LibraryTabs(app: AppState) {
+    val here = app.navigator.current
+    val inCollections = here == Destination.Collections || here is Destination.Collection
+    androidx.compose.foundation.layout.Row(
+        Modifier.horizontalScroll(rememberScrollState()).selectableGroup().testTag(LIBRARY_TABS),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LibraryTab("Movies", here == Destination.Movies) { app.go(Destination.Movies) }
+        LibraryTab("TV Shows", here == Destination.Shows) { app.go(Destination.Shows) }
+        LibraryTab("Collections", inCollections) { app.go(Destination.Collections) }
+    }
+}
+
+/** Tags the library's selector and each of its tabs, for its tests. */
+internal const val LIBRARY_TABS = "library-tabs"
+internal const val LIBRARY_TAB = "library-tab"
+
+@Composable
+private fun LibraryTab(label: String, selected: Boolean, onClick: () -> Unit) {
+    Pressable(
+        onClick,
+        Modifier.semantics { contentDescription = label; this.selected = selected }.then(if (selected) Modifier.heading() else Modifier).testTag(LIBRARY_TAB),
+        CircleShape, lift = 0f, role = androidx.compose.ui.semantics.Role.Tab,
+    ) { active ->
+        Box(
+            Modifier.background(States.layer((if (selected) StateLayers.SELECTED else 0f) + (if (active) StateLayers.HOVER else 0f)))
+                .heightIn(min = maxOf(44f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label, Modifier.clearAndSetSemantics { },
+                style = if (selected) LocalTypography.current.title else LocalTypography.current.title.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),
+                color = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentTertiary, maxLines = 1,
+            )
         }
     }
 }

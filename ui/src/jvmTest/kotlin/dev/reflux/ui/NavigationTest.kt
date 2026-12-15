@@ -40,7 +40,7 @@ internal fun destination(name: String): SemanticsMatcher =
     (hasText(name) or hasContentDescription(name)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
 @OptIn(ExperimentalTestApi::class)
-internal fun DesktopComposeUiTest.selectedDestination(): List<String> = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+internal fun DesktopComposeUiTest.selectedDestination(): List<String> = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true) and !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB))
     .fetchSemanticsNodes().map { node ->
         node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString().orEmpty()
     }
@@ -119,7 +119,8 @@ class NavigationTest {
         go("Movies")
         awaitText("12 titles")
         // The page starts beside the rail.
-        assertTrue(onAllNodesWithText("Movies").fetchSemanticsNodes().any { it.boundsInRoot.left > 100f }, "the page's own title is beside the rail")
+        // Its title is the chosen tab of Movies | TV Shows | Collections (B-214).
+        assertTrue(onAllNodes(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB) and hasContentDescription("Movies")).fetchSemanticsNodes().any { it.boundsInRoot.left > 100f }, "the page's own title is beside the rail")
     } }
 
     @Test
@@ -157,7 +158,8 @@ class NavigationTest {
             assertFalse(bumper(GamepadButton.SHOULDER_LEFT), "Home is the first: nothing before it")
             assertTrue(bumper(GamepadButton.SHOULDER_RIGHT))
             assertEquals(Destination.Movies, app.navigator.current)
-            repeat(5) { bumper(GamepadButton.SHOULDER_RIGHT) }
+            // Shows, Search, Downloads, Sources: Collections is a tab of Movies and TV Shows, not a place of the navigation (B-214).
+            repeat(4) { bumper(GamepadButton.SHOULDER_RIGHT) }
             assertEquals(Destination.Sources, app.navigator.current)
             // The utility area follows, in the navigation's own order.
             repeat(2) { bumper(GamepadButton.SHOULDER_RIGHT) }
@@ -393,8 +395,12 @@ class NavigationTest {
         runOnIdle { app.go(Destination.Movies) }
         awaitText("12 titles")
         await("a poster") { has(isFocused() and hasContentDescription("Alien", substring = true)) }
+        // Up to Movies | TV Shows | Collections at the head of the page (B-214), then along it.
+        val inTabs = isFocused() and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)
+        repeat(6) { if (!has(inTabs)) remote(app, Key.ARROW_UP) }
+        await("the library's tabs") { has(inTabs) }
         val tab = isFocused() and destination("Collections")
-        repeat(6) { if (!has(tab)) remote(app, Key.ARROW_UP) }
+        repeat(3) { if (!has(tab)) remote(app, Key.ARROW_RIGHT) }
         await("the Collections tab") { has(tab) }
         remote(app, Key.DPAD_CENTER)
         await("the Collections page") { app.navigator.current == Destination.Collections }
