@@ -169,8 +169,12 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     add(HomeSection.UNSEEN_FAVORITES, "waiting", "Favorites Not Yet Watched", HomeRules.unwatchedFavorites(favorites), "Your favorites that you have not finished", minimum = HomeRules.DISCOVERY_MINIMUM)
     add(HomeSection.RECENT, "recent", "Recently Added", recent, "The newest in your library, by the date each was added")
     // Latest (HOME-09), one of Home's fixed rows: judged with Recently Added, and its start is kept, since its order is its meaning.
+    // Like the library's other rows it waits for [HomeRules.DISCOVERY_MINIMUM] works: one dated film at the top of Home says nothing.
     if (wanted(HomeSection.LATEST)) {
-        candidates += RowCandidate("latest", "Latest", latest(rowLimit), "Films by their release date and episodes by their own air date, newest first", keepsItsStart = true)
+        candidates += RowCandidate(
+            "latest", "Latest", latest(rowLimit), "Films by their release date and episodes by their own air date, newest first",
+            minimum = HomeRules.DISCOVERY_MINIMUM, keepsItsStart = true,
+        )
     }
     add(HomeSection.READY, "unwatched", "Ready to Watch", unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "Films you have not watched, best rated first", "movies I haven't watched", minimum = 4)
     add(
