@@ -60,6 +60,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [HOME-09](#home-09-latest-what-was-released-most-recently) | Latest: what was released most recently | Missing | Approved | P1 | S | 3 / 3 |
 | [HOME-10](#home-10-recommendations-made-on-the-device) | Recommendations made on the device | Missing | Proposed | P2 | M | 3+ / 3 |
 | [HOME-11](#home-11-home-at-once-refreshed-behind) | Home at once, refreshed behind | Partially implemented | Approved | P1 | M | 3 / 3 |
+| [HOME-12](#home-12-a-curated-home) | A curated Home | Not started | Approved | P1 | M | Run 3 |
 | [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented and verified | Approved | P0 | M | 1 / 17 |
 | [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
 | [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented and verified | Approved | P1 | S | 2 / 17 |
@@ -1259,7 +1260,7 @@ Accepted when:
 | Status today | Partially implemented |
 | Evidence | HOME-07 keeps the last Home in memory and shows it on return (`KeptPages`, `pageState` in `AppState.kt`). Each profile's last Home is also written to its profile settings (`KeptHome.kt`, `home.kept`) and drawn first after a start, rebuilt from ids (`keptHomeFeed`); the full read replaces it in place. Shown on the JVM (library and UI tests); on a device the first-frame time is not yet measured (B-206) |
 | Tests today | `KeptPageUiTest`, `StartTraceTest`, `KeptHomeTest`, `KeptHomeUiTest` |
-| Tests missing | The device timings of AC-HOME-11-1 and -2 (phone, tablet, Fire TV); the cost of `home()` itself at large sizes (not reduced) |
+| Tests missing | The device timings of AC-HOME-11-1 and -2 on the tablet and the Fire TV; the cost of `home()` itself at large sizes (not reduced). Measured on the phone, 2026-12-15: first frame of Home 4.0 to 4.2 s after the process started (6.6 to 9.5 s before); the kept read takes 1.2 to 1.4 s there against 26 ms on the JVM. Likely cause, not proven: it runs beside the full read and both read the one database. The follow-up, to read the kept Home before the full read starts, changes the scheduling every page shares (`readState`), and is Run 3's |
 | Required behaviour | The last Home of each profile is kept on the device and drawn in the first frame after a start, before any source answers and before the library is read again; it is the active profile's own, never another's. A read then runs behind it and its result replaces the page in place, with lasting keys, no reset of place, focus or the hero's work, and no animation of small changes. What is kept is dropped and not shown when the profile changes, when the library's format changes, when a source is removed or hidden from the profile, and when it is older than a stated age; availability and watch state shown from it are corrected by the read. Without a kept Home, rows appear as they are ready rather than all at once. The read of Home itself is made cheaper where it is found to be slow; how much is set from the measurements of B-206 (D-39). |
 | Platforms | All |
 | Depends on | [HOME-07](#home-07-home-stays-where-it-was), [PERF-04](#perf-04-measure-androids-start-and-home) |
@@ -1281,6 +1282,35 @@ Accepted when:
 - **AC-HOME-11-4** After a change of profile, a removal or hiding of a source, or a new library format, no frame shows what was kept before it.
 - **AC-HOME-11-5** A work that became away or was watched elsewhere is shown so within one read after the start.
 - **AC-HOME-11-6** A guest's Home is never kept on the device.
+
+### HOME-12 A curated Home
+
+| Field | |
+| --- | --- |
+| Origin | Developer's walk of Beta 4 on the Fire TV, 2026-12-15, product-wide (the developer's clarification the same day) |
+| Problem | Home has too many rows competing for attention, in an order that puts history and whole catalogues above what is new, and subtitles that explain how a row is filtered rather than what is in it ("Films you have not watched, best rated first"; "Rated 7.5 or higher, never played, and in your library for over 30 days"). |
+| Objective | Home reads as a curated page, the same on every platform. |
+| Status today | Not started |
+| Required behaviour | Order: the hero, Continue Watching, Recently Added, Latest, a few useful recommendation rows (Hidden Gems, Highly Rated Unwatched), TV Shows, Movies, and Recently Watched last. Ready to Watch is named Highly Rated Unwatched. Hidden Gems takes works rated 8.5 or higher, unwatched, and shows only when enough qualify. Few rows have a subtitle; one that stays says what the row holds in plain words. Nothing is removed that the viewer can reach today; it is placed. Not a variation for one platform. |
+| Platforms | All |
+| Depends on | [HOME-01](#home-01-discovery-rows), [HOME-08](#home-08-home-for-each-form-factor), [HOME-10](#home-10-recommendations-made-on-the-device) |
+| Security and privacy | No change |
+| Accessibility | A row's name says what it is without its subtitle |
+| Performance | No added read |
+| Complexity | Medium |
+| Risk | Low: the order and the names are rules in `HomeRules` and `Home.kt` |
+| Priority | P1 |
+| Decisions open | How many recommendation rows at once; the number Hidden Gems needs to show |
+| Plan | Approved for Run 3, with HOME-10, which decides what the recommendation rows are |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-12-1** Home's rows come in the order above on phone, tablet, desktop and television, with Recently Watched last.
+- **AC-HOME-12-2** Ready to Watch is named Highly Rated Unwatched everywhere it is named.
+- **AC-HOME-12-3** Hidden Gems holds only unwatched works rated 8.5 or higher, and is not shown when fewer than its minimum qualify.
+- **AC-HOME-12-4** No row's subtitle describes its sorting or filtering; a subtitle that stays is one short plain sentence.
+- **AC-HOME-12-5** No more recommendation rows are shown at once than the decision sets.
 
 ## SEARCH: search
 

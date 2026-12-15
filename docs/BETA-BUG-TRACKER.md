@@ -4,7 +4,7 @@
 
 **Scope.** B-001 to B-042 and F-001 to F-005 (the owner's original findings), two registered sidebar proposals (F-P1, F-P2), every issue found since (B-043 onward), and an index of the personal issues B2-001 to B2-019, whose detail is [archived](history/beta-3/PERSONAL-BUG-REGISTER.md). Release gates, phase scope, phase order, and exit criteria are **not** here: they are in [BETA-2.md](history/phases/BETA-2-PHASES.md), which links back to this file. What each test run was, in full, is in [VERIFICATION.md](verification/VERIFICATION.md); decisions and their reasons are in [DECISIONS.md](decisions/DECISIONS.md).
 
-**Last updated:** 2026-12-15: B-201 to B-216 entered from the developer's use of Beta 4 (B-209 to B-216 from the Fire TV walk, product-wide); **the next free ID is B-217**. Before that, 2026-12-13: Beta 4's Stage 2, Phases 0 to 2 in progress ([change history](#change-history)): seventeen entries Fixed, B-169 Verified (physical); B-193 to B-200 entered; the next free ID was B-201. Before that, the same day: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID was then B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
+**Last updated:** 2026-12-16: B-209 to B-214 fixed, B-209 to B-212 Verified (physical, Fire TV), B-215 not reproduced, B-216 to Run 3; the next free ID is still B-217. Before that, 2026-12-15: B-201 to B-216 entered from the developer's use of Beta 4 (B-209 to B-216 from the Fire TV walk, product-wide); **the next free ID is B-217**. Before that, 2026-12-13: Beta 4's Stage 2, Phases 0 to 2 in progress ([change history](#change-history)): seventeen entries Fixed, B-169 Verified (physical); B-193 to B-200 entered; the next free ID was B-201. Before that, the same day: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID was then B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](roadmap/releases/rc-1/part-8/phase-10/CLOSEOUT.md)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md#7-linux-handover-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
 
 ## Contents
 
@@ -5050,70 +5050,70 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 - **Kind:** Reported · **Platforms:** All with a rail or sidebar and focus: televisions, desktop and Android by keys or controller (shared navigation code); touch is not affected
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** Read in the code (not yet shown by a test): when the focused poster goes with its page, Android gives focus to the first control it finds, the rail; Reflux marks that focus as the platform's (B-155) and moves it to the page's start, which Details does not have until it is read, so focus stays in the rail and a television's rail widens while it has focus, until Details takes focus. Desktop has no platform refocus of its own; which platforms show it is to be shown.
+- **Known:** Cause: when the chosen card goes with its page, Android gives focus to the rail; Reflux marked it as the platform's but the page arriving did not take it, and a television's rail widened for it. Fix (`29b7d083`): the arriving page takes focus the platform placed (`FocusEntry.unchosen`, `initialFocus`), and the rail widens only for focus the viewer gave it. `DetailsArrivalFocusTest`: the controller-on-a-desk case failed before the fix and passes after; the television case passed before and after (it does not reproduce the stick), so the device check decides it.
 - **Wanted:** OK on a card opens its page; the rail never opens unless the viewer goes to it; Back returns to the card.
 - **Placed:** Run 2 blocker.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): a show (VisionQuest, from Latest) and a film (from Movies) were recorded opening; the rail stayed narrow in every frame. Phone and tablet not walked. · **Last updated:** 2026-12-16
 
 ### B-210: Latest shows each new episode of a show as a card of its own, with the show's poster
 
 - **Kind:** Reported · **Platforms:** All (shared: `library/…/Home.kt`, `latest`)
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** HOME-09 lists episodes by their own air dates; nothing gathers them by show.
+- **Known:** Fix (`25a1690a`): `Library.latest` reads five times its limit of released items and gathers episodes by show, placed by the newest; the card carries `newEpisodes`, the count not finished, drawn as a count on the poster and kept in the kept Home so it shows at start. A show in Latest takes none of the show's two rows on Home (`HomeRules.compose`). `LatestRowTest.aShowIsInLatestOnceWithItsNewEpisodesCounted`, `KeptHomeTest.latestsCountsAreKeptAndAnOlderValueStillReads`; library tests pass.
 - **Wanted:** A show is in Latest once, with its poster and a count of its new or unwatched episodes, placed by its newest episode's air date; opening it opens the show. What qualifies for Latest does not change. An episode shown as itself elsewhere keeps its identity (SEARCH-07, B-204).
 - **Placed:** Run 2 blocker.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): each show once, Lanterns 7, Sterling Point 8, a show fully watched with its check mark. · **Last updated:** 2026-12-16
 
 ### B-211: A details page does not come back to its top when moving up
 
 - **Kind:** Reported · **Platforms:** All with keys, controller or remote on details pages; Home's hero was fixed before
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** Not yet read in the code.
+- **Known:** Fix (`29b7d083`): when focus comes back into the details header, the page scrolls to its first item. `DetailsArrivalFocusTest.upThroughADetailsPageComesBackToItsTop` (television and desk) passes.
 - **Wanted:** Up through a details page returns to its true top, the header whole; desktop regression test; touch unaffected.
 - **Placed:** Run 2 blocker.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): eight presses down and fourteen up on VisionQuest brought the header back whole. · **Last updated:** 2026-12-16
 
 ### B-212: The remote's menu key on the navigation opens Sources
 
 - **Kind:** Reported · **Platforms:** Remote-controlled platforms: Fire TV, Android TV; a controller's Start is F-P1's and is not changed here
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** The menu key is handled as a controller's Start where no card has focus; F-P1 opens Sources where there is no sidebar.
+- **Known:** Fix (`29b7d083`): a remote's Menu opens the focused card's Quick View and otherwise does nothing; a controller's Menu is unchanged. `QuickViewUiTest.aRemotesMenuWithNoCardFocusedStaysOnThePage` passes.
 - **Wanted:** On a card the menu key still opens Quick View (F-P3); on the navigation or elsewhere it does nothing that leaves the page.
 - **Placed:** Run 2 blocker.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): Menu on the sidebar stayed on Home; on a card it opened Quick View. · **Last updated:** 2026-12-16
 
 ### B-213: Movies' and Shows' Sort and filter sits under the heading
 
 - **Kind:** Reported · **Platforms:** All (shared: Movies and Shows pages); responsive
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** Not yet read in the code.
+- **Known:** Fix (`68c32f46`): the heading and count on the left and Sort and filter on the right share one line on Movies and TV Shows at every width; Up from the works still reaches Sort and filter (`LibraryPagesUiTest` passes).
 - **Wanted:** Title and count on the left, Sort and filter at the far right on one line, adapting to the width; both pages.
 - **Placed:** Run 2, low risk.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Status:** Fixed · Seen on the Fire TV (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16); phone and tablet by tests only. · **Last updated:** 2026-12-16
 
 ### B-214: A Collections pill floats above Movies' heading and opens a nearly empty page
 
 - **Kind:** Reported · **Platforms:** Televisions and phones, where Collections is a tab of Movies and Shows (the TV-rail change of 2026-12-15); desktop has it in the sidebar
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** Collections was taken out of a television's rail to keep the rail in its safe area, and placed as a pin in `PinsRow`.
+- **Known:** Fix (`68c32f46`), decided by the developer 2026-12-15: Movies | TV Shows | Collections is one selector at the head of the three pages on every platform, the chosen tab the heading. Collections is no longer drawn in any sidebar, rail or pin row, stays a destination (`go`), and bumpers step past it. Its empty page is unchanged. `NavigationTest.aRemoteReachesCollectionsFromMovies`, the Collections tests pass.
 - **Wanted:** Collections reached coherently from Movies and Shows without a floating pill and without a second destination; its empty page says what collections are for and offers what to do; nothing removed.
 - **Placed:** Run 2, low risk.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Status:** Fixed · Seen on the Fire TV (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16); phone and tablet by tests only. · **Last updated:** 2026-12-16
 
 ### B-215: A details page's year runs into its cast
 
 - **Kind:** Reported · **Platforms:** All (shared details header); seen on a television's width
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** Not yet read in the code.
+- **Known:** Not reproduced: The Accountant at 960 × 540 dp on the Fire TV (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16) has its title, tagline, the line "2016 · 2h 7m · R · ★ 7.1" and its overview on separate lines, and no cast in the header; no text overlaps text. What remains is legibility: the header text is drawn over the figure in the backdrop. No code changed.
 - **Wanted:** Title, year and cast clearly apart at every size, long titles and casts included, films and shows.
-- **Placed:** Run 2, low risk.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Placed:** Run 3: the legibility of the header over a busy backdrop, with HOME-12's visual work.
+- **Status:** Not reproduced · **Last updated:** 2026-12-16
 
 ### B-216: More Like This is on some details pages and not on others
 
 - **Kind:** Reported · **Platforms:** All (shared)
 - **Reported or found:** 2026-12-15, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `421f9926`); a product-wide finding, not one of the stick (the developer's clarification, same day).
-- **Known:** Not yet read in the code: data, eligibility, or a path that differs for films and shows.
+- **Known:** Cause, read in the code: `MoreLikeThis.of` needs at least three playable related works (the same series; a maker or one of the three lead actors; or two genres within ten years); films and shows use the same rule, an episode page never shows it, and when it hides it leaves no gap. Pages without it have fewer than three such works; not a layout fault.
 - **Wanted:** The same rule for films and shows; shown when there is something valid, gone without a gap when not; nothing made up.
-- **Placed:** Run 2, low risk.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Placed:** Run 3 (with HOME-10 recommendations); the investigation was time-boxed in Run 2.
+- **Status:** Open · **Last updated:** 2026-12-16

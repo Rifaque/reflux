@@ -1844,3 +1844,22 @@ Nothing Phone (2a), Android 17, debug build of `078b341e` (HOME-11 merged), the 
 | 3 | 2.03 s | 1.84 s | 3.12 s | 3.63 s | 4.19 s (the full read had answered first) |
 
 The first frame of Home came at about 4.0 to 4.2 s, against 6.6 to 9.5 s before HOME-11. **AC-HOME-11-1 (within 1.5 s) is not met on the phone:** the kept read itself took 1.2 to 1.4 s on the device (26 ms against 178 ms for a full read on the JVM), and it runs beside the full read, which itself now takes 1.7 to 2.3 s; in two runs of three the full read answered first. The kept read is marked twice in each run. To find: what the kept read waits on on the device (the database shared with the full read, the reading of every item it names), before a further change.
+
+### Run 2's Fire TV findings and a real download, 2026-12-16 (physical devices)
+
+Debug build (`dev.rsxdevelops.reflux.debug`) of the working tree that became `68c32f46`, installed over the earlier debug build, its library and source kept. Driven by `adb shell input keyevent`; screens captured with `screencap` and `screenrecord`, frames looked at, not counted.
+
+| Check | Device | Result |
+| --- | --- | --- |
+| B-209: opening Details | Fire TV Stick 4K Plus (Fire OS 8.1.8.6) | **Pass.** A show from Latest and a film from Movies, recorded at 5 frames a second: the rail stays narrow in every frame, Details opens with its first control focused. |
+| B-210: Latest | Fire TV | **Pass.** Each show once; Lanterns 7 and Sterling Point 8 new episodes; a show fully watched shows its check mark. |
+| B-211: back to the top | Fire TV | **Pass.** VisionQuest: eight presses down, fourteen up; the header is whole again. |
+| B-212: Menu | Fire TV | **Pass.** On the sidebar, nothing (Home stays); on a card, Quick View. |
+| B-213, B-214: the library's heading line | Fire TV | Seen: Movies, TV Shows, Collections and Sort and filter on one line; no Collections in the sidebar. |
+| B-215: The Accountant at 960 × 540 dp | Fire TV | **Not reproduced**: no text on text (see the tracker). |
+| A real download, screen off | Fire TV | **Pass.** A film was refused with "There isn't enough room" (2.1 GB free). One episode, 525 MB, 720p: 12.6 MB at 5 s and 37.7 MB at 15 s with the screen on, `DownloadService` in the foreground; then `KEYCODE_SLEEP` (`mWakefulness=Asleep`): 59.5 MB at 3 s, 304.9 MB at 33 s, 538.1 MB at 63 s, still asleep. Downloads then listed it on the device, 525 MB. |
+| B-203: menu sounds | Fire TV | **Not run**: it needs someone listening. |
+| HOME-11: cold start | Nothing Phone (2a) | First start after installing: `am start -W` 2.73 s; `home_asked` 2.46 s, `home_kept_read` 3.87 s, `home_read` 4.51 s; Home drawn from the kept copy at about 3.9 s; looked right. **AC-HOME-11-1 not met** (1.5 s). On mobile data, so no source: "none of these can be played now", as it should. |
+| Layout and Details | Xiaomi Pad 7 | **Not run**: its debug build is behind the PIN on Main. |
+
+The same session's whole-set interface run of the changes: 138 run, 1 failed (`PinsUiTest.aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop`, "Timed out waiting for its page"), which passed alone (9 of 9); recorded as intermittent until the whole run at Run 2's closure says otherwise.
