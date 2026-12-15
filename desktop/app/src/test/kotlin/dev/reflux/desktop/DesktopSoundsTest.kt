@@ -15,7 +15,9 @@ import kotlin.test.assertTrue
 /** Menu sounds on a desktop (F-007), on a device that makes none. */
 class DesktopSoundsTest {
     /** A device that says what is done with it. [drain] is called as it is let go, on the sounds' own thread. */
-    private class Device(private val drain: () -> Unit = {}) {
+    private class Device(private val drain: () -> Unit = {}, private val onWrite: (Int) -> Unit = {}) {
+        /** Size and loudest sample of each write, in order. */
+        val writes = java.util.concurrent.CopyOnWriteArrayList<Pair<Int, Int>>()
         val opened = AtomicInteger()
         val closed = AtomicInteger()
         val written = AtomicInteger()
@@ -24,7 +26,13 @@ class DesktopSoundsTest {
             opened.incrementAndGet()
             return Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SourceDataLine::class.java)) { _, method, args ->
                 when (method.name) {
-                    "write" -> args[2].also { written.incrementAndGet() }
+                    "write" -> {
+                        val bytes = args[0] as ByteArray
+                        val peak = (0 until args[2] as Int step 2).maxOf { i -> kotlin.math.abs((bytes[i].toInt() and 0xff) or (bytes[i + 1].toInt() shl 8)) }
+                        writes += (args[2] as Int) to peak
+                        onWrite(written.get())
+                        args[2].also { written.incrementAndGet() }
+                    }
                     "drain" -> drain()
                     "close" -> closed.incrementAndGet().let { }
                     else -> null
@@ -62,7 +70,7 @@ class DesktopSoundsTest {
     fun aSoundAskedForAsTheDeviceIsLetGoIsHeard() {
         val letting = CountDownLatch(1)
         val goOn = CountDownLatch(1)
-        val device = Device { letting.countDown(); goOn.await(5, TimeUnit.SECONDS) }
+        val device = Device(drain = { letting.countDown(); goOn.await(5, TimeUnit.SECONDS) })
         sounds(device).use { sounds ->
             sounds.move()
             until("the first") { device.written.get() == 1 }
@@ -115,5 +123,67 @@ class DesktopSoundsTest {
         sounds.move()
         Thread.sleep(100)
         assertEquals(0, device.opened.get())
+    }
+
+    private fun DesktopSounds.play(sound: MenuSound, gain: Float) = play(sound, MenuSoundDesign.pcm(sound), gain)
+
+    /** A device that holds the first write until [release] is counted down: a slow one. */
+    private fun slowDevice(entered: CountDownLatch, release: CountDownLatch) =
+        Device(onWrite = { n -> if (n == 0) { entered.countDown(); release.await(5, TimeUnit.SECONDS) } })
+
+    /** Moves asked for while one is being written: the newest is played after it, the ones between are not. */
+    @Test
+    fun aBurstOfMovesBehindASlowWriteLeavesOnlyTheNewest() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val device = slowDevice(entered, release)
+        sounds(device).use { sounds ->
+            sounds.play(MenuSound.MOVE, 0.1f)
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            sounds.play(MenuSound.MOVE, 0.2f)
+            sounds.play(MenuSound.MOVE, 0.3f)
+            sounds.play(MenuSound.MOVE, 0.4f)
+            release.countDown()
+            until("the first and the newest") { device.written.get() == 2 }
+            Thread.sleep(150)
+            assertEquals(2, device.written.get(), "nothing in between: ${device.writes}")
+            val (first, last) = device.writes.map { it.second }
+            assertTrue(last > first * 3, "the newest (0.4) after the first (0.1): ${device.writes}")
+        }
+    }
+
+    /** A confirmation asked for behind a move is played, and the move it stood behind is not played beside it. */
+    @Test
+    fun aConfirmBehindMovesIsPlayedAndTheStaleMoveIsNot() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val device = slowDevice(entered, release)
+        sounds(device).use { sounds ->
+            sounds.play(MenuSound.MOVE, 1f)
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            sounds.play(MenuSound.MOVE, 1f)
+            sounds.play(MenuSound.CONFIRM, 1f)
+            release.countDown()
+            until("the first and the confirm") { device.written.get() == 2 }
+            Thread.sleep(150)
+            assertEquals(listOf(MenuSoundDesign.pcm(MenuSound.MOVE).size * 2, MenuSoundDesign.pcm(MenuSound.CONFIRM).size * 2), device.writes.map { it.first })
+        }
+    }
+
+    /** What waited longer than the ear forgives is not played at all. */
+    @Test
+    fun aMoveThatWaitedTooLongIsNotPlayed() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val device = slowDevice(entered, release)
+        DesktopSounds(device::open, lateMs = 60).use { sounds ->
+            sounds.play(MenuSound.MOVE, 1f)
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            sounds.play(MenuSound.MOVE, 1f)
+            Thread.sleep(250)
+            release.countDown()
+            Thread.sleep(250)
+            assertEquals(1, device.written.get(), "late: ${device.writes}")
+        }
     }
 }

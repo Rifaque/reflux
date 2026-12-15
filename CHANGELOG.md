@@ -21,6 +21,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Navigation & Controllers
 
+- Menu sounds keep up with the focus: moving quickly down a list (a held direction, a fast remote) no longer leaves ticks that play late or together. Only the newest tick waits, one that comes too late is skipped, and a page opening or a choice is always heard.
 - With a controller on a computer, up on the D-pad takes "Skip intro" and down opens the player's lists, as on a television; the keyboard's arrows still change the volume.
 - "Undo" appears for a few seconds after you remove a favorite or unpin something; with a controller X takes it back, with a remote Menu does.
 - With a controller, X takes "Skip intro" (or recap, or credits) while it is shown; elsewhere X still opens Quick View.
