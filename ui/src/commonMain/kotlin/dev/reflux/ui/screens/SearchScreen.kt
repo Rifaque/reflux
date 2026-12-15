@@ -1,5 +1,11 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.core.model.Episode
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.Role
@@ -166,7 +172,9 @@ internal fun SearchScreen(app: AppState) {
         // What was searched for and then opened is worth remembering; a query nothing came of is not.
         val asked = query
         if (asked.isNotBlank()) app.attempt("That search couldn't be remembered.") { app.read { rememberSearch(asked) } }.invokeOnCompletion { recentVersion++ }
-        app.navigator.open(Destination.Details(card.detailsId))
+        // An episode opens its show at its season, with the episode named, never at the show's usual season (SEARCH-07, B-204).
+        val episode = card.entry.item as? Episode
+        app.navigator.open(Destination.Details(card.detailsId, season = episode?.seasonNumber, episode = episode?.id))
     }
 
     val sections = model?.let { searchSections(it.cards, scope) }.orEmpty()
@@ -249,10 +257,19 @@ internal fun SearchScreen(app: AppState) {
                         }
                     }
                 }
-                items(section.cards, key = { "${section.heading}-${it.id.value}" }) { card ->
+                items(
+                    section.cards, key = { "${section.heading}-${it.id.value}" },
+                    // An episode's still is wide: two columns of posters where there are two (SEARCH-07).
+                    span = { card -> GridItemSpan(if (!phone && card.entry.item is Episode) minOf(2, maxLineSpan) else 1) },
+                ) { card ->
                     val first = index == 0 && card === section.cards.first()
                     val at = if (first) Modifier.focusRequester(firstResult) else Modifier
-                    if (phone) ResultRow(card, { open(card) }, at) else PosterCard(card, { open(card) }, at, fill = true)
+                    val episode = card.entry.item as? Episode
+                    when {
+                        episode != null -> EpisodeResult(card, episode, phone, { open(card) }, at)
+                        phone -> ResultRow(card, { open(card) }, at)
+                        else -> PosterCard(card, { open(card) }, at, fill = true)
+                    }
                 }
             }
         }
@@ -307,6 +324,64 @@ private fun ResultRow(card: dev.reflux.ui.state.MediaCard, onClick: () -> Unit, 
         }
     }
 }
+
+/**
+ * An episode found (SEARCH-07, B-204): its own title first, then its show, season and number; its own still in a frame of 16:9
+ * that keeps its size while the picture comes. Without a still of its own the show's poster stands in the frame as the show's,
+ * upright and whole, so that it is not taken for a picture of the episode. An episode without a title is named by its number.
+ */
+@Composable
+private fun EpisodeResult(card: dev.reflux.ui.state.MediaCard, episode: Episode, phone: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val focusReturn = dev.reflux.ui.components.rememberFocusReturn(card.id.value)
+    val still = card.entry.artwork[dev.reflux.core.model.ArtworkKind.THUMBNAIL]
+    val title = episodeTitle(episode)
+    val where = dev.reflux.ui.state.Formatting.episodeNumber(episode)
+    val frame = if (phone) 112.dp else 320.dp
+    val image = rememberArtwork(listOfNotNull(still ?: card.poster), frame)
+    val picture: @Composable (Modifier) -> Unit = { box ->
+        Box(box.aspectRatio(16f / 9f).clip(Shapes.small).background(RefluxColors.surface).semantics { testTag = if (still != null) EPISODE_STILL else EPISODE_SHOWS_POSTER }) {
+            if (still != null) ArtworkImage(image, Modifier.fillMaxSize()) { LetterTile(title) }
+            else ArtworkImage(image, Modifier.fillMaxHeight().aspectRatio(2f / 3f).align(Alignment.Center)) { LetterTile(card.title) }
+        }
+    }
+    Pressable(
+        { focusReturn.leaving(); onClick() },
+        modifier.then(focusReturn.modifier).fillMaxWidth().semantics { contentDescription = describeEpisode(title, card.title, episode, card.watched) },
+        Shapes.medium, lift = if (phone) 0f else 0.6f, onContext = quickView(card),
+    ) { active ->
+        val words: @Composable () -> Unit = {
+            Text(title, style = LocalTypography.current.bodyStrong, maxLines = if (phone) 2 else 1)
+            Text("${card.title} · $where", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+        }
+        if (phone) Row(
+            Modifier.fillMaxWidth().background(States.layer(if (active) StateLayers.ACTIVE_ON_GLASS else 0f)).padding(horizontal = 6.dp, vertical = 5.dp).clearAndSetSemantics { },
+            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            picture(Modifier.width(frame))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) { words() }
+            if (card.watched) Icon(Icon.WATCHED, size = 16.dp, tint = RefluxColors.contentSecondary)
+        } else Column(Modifier.fillMaxWidth().clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box { picture(Modifier.fillMaxWidth()); if (active) Box(Modifier.matchParentSize().clip(Shapes.small).background(States.layer(0.06f))) }
+            Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { words() }
+        }
+    }
+}
+
+/** An episode's own title, or its number where it has none: a title is never made up (AC-SEARCH-07-7). */
+internal fun episodeTitle(episode: Episode): String =
+    episode.episodeTitle?.takeIf { it.isNotBlank() } ?: episode.episodeNumber?.let { "Episode $it" } ?: dev.reflux.ui.state.Formatting.episodeNumber(episode)
+
+/** Read as "episode title, show, season N episode M" (SEARCH-07). */
+internal fun describeEpisode(title: String, show: String, episode: Episode, watched: Boolean): String = listOfNotNull(
+    title, show,
+    if (episode.seasonNumber == 0) "special" else "season ${episode.seasonNumber}",
+    episode.episodeNumber?.let { "episode $it" },
+    "watched".takeIf { watched },
+).joinToString(", ")
+
+/** Test tags: an episode's own still, or its show's poster standing in for it. */
+internal const val EPISODE_STILL = "episode-still"
+internal const val EPISODE_SHOWS_POSTER = "episode-shows-poster"
 
 /** How far apart two renewals of what Search offers are at least, while it is open: a scan changes the library many times a second. */
 internal const val INDEX_RENEWAL_MS = 15_000L
