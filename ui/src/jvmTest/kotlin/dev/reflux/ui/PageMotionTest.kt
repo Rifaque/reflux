@@ -248,9 +248,11 @@ class PageMotionTest {
         screen(populated()) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Movies) }
-            await("movies") { onAllNodes(hasText("Movies")).fetchSemanticsNodes().size >= 2 }
+            // The page's heading is its selected library tab (B-214), named by its description.
+            fun headings() = onAllNodes(hasContentDescription("Movies")).fetchSemanticsNodes().filter { it.config.contains(SemanticsProperties.Heading) }
+            await("movies") { headings().isNotEmpty() }
             waitForIdle()
-            fun heading() = onAllNodes(hasText("Movies")).fetchSemanticsNodes().filter { it.config.contains(SemanticsProperties.Heading) }.map { it.boundsInRoot }.first().left
+            fun heading() = headings().map { it.boundsInRoot }.first().left
             fun rail() = onAllNodes(hasContentDescription("Movies", substring = true)).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left < 60f }.maxOfOrNull { it.right } ?: 0f
             val wide = heading()
             mainClock.autoAdvance = false
