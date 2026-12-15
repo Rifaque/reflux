@@ -84,6 +84,7 @@
         <service
             android:name=".download.DownloadJobService"
             android:exported="false"
+            tools:targetApi="34"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Wakes Reflux when a scheduled retry of a download is due or the network is back; no service is held in between. -->
         <service

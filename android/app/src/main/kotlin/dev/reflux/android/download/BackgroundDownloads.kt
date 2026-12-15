@@ -12,6 +12,7 @@ import android.content.Intent
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
+import androidx.annotation.RequiresApi
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.library.Library
 import dev.reflux.library.Offline
@@ -105,6 +106,7 @@ class BackgroundDownloads(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE) // a user-initiated job: called only from Android 14 on
     private fun scheduleJob(): Boolean {
         val scheduler = application.getSystemService(JobScheduler::class.java) ?: return false
         val bytes = library.visibleDownloads().filter { it.state != DownloadState.COMPLETED }.sumOf { it.remainingBytes }
