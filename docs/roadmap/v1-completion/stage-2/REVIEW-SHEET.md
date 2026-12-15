@@ -297,3 +297,19 @@ Looked at on 2026-12-15: in every state at the normal text size the title of the
 | Four sizes | ![idle](pictures/search-idle-sheet.png) | ![results](pictures/search-results-sheet.png) | ![nothing found](pictures/search-empty-sheet.png) |
 
 Each sheet is, left to right: phone 360 × 780, phone 780 × 360, large tablet 1280 × 800, television 960 × 540. The test library has no artwork, so a genre's picture is the letter tile. Made by `SearchRendersTest`; JVM render, not a device result.
+
+## Collections
+
+Renders (JVM harness, saved by `CollectionsRenderTest`; each sheet has the six sizes in one row: phone upright, phone on its side, small tablet, large tablet, desktop, television):
+
+| Page | Sheet |
+| --- | --- |
+| Collections (a manual and a smart collection) | [collections.jpg](pictures/collections.jpg) |
+| A smart collection's page, its rules in words | [collection-smart.jpg](pictures/collection-smart.jpg) |
+| Add to collection, over Details | [add-to-collection.jpg](pictures/add-to-collection.jpg) |
+| Home's rows (arrange, cards, genres, reset) | [home-layout.jpg](pictures/home-layout.jpg) |
+
+Looked at on 2026-12-15: Collections stands after Shows in the sidebar, the rail and the television's rail; on a phone upright it is the first chip of the row of pins above the page, not a fifth place in the bottom bar. A collection's cover is a 2 by 2 of its posters from four works, one poster below that, and each card says its kind and its count. The smart collection's page says what it keeps ("Films, From the 1990s, Ordered by year, newest first") and that changing the filters changes the rules. The dialog's choices, the focus ring on the television and the sidebar highlight are right at all six sizes. Nothing needed a fix from the sheets. Home's layout page is a long list; the sheets show its top, and the first row is focused on the television. The controls to move a row are small beside the switch on a phone, as drawn, but are 48 dp targets (checked by the phone target test).
+
+**Evidence:** `CollectionsUiTest`, `CollectionsRenderTest`, `HomeRowsChosenUiTest`, `HomeChoicesTest`, `ProfileWalkTest` (JVM harness), `CollectionsTest`, `HomeRowsChosenTest`, `ProfileIsolationTest` (library). No device, no Fire TV.
+**Open points:** arranging by up and down instead of dragging, and the place of Collections in the navigation, wait for review; the sheets do not show a collection of several hundred works or a very long name.
