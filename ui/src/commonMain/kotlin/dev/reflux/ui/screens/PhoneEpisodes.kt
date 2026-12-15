@@ -21,6 +21,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.model.Episode
 import dev.reflux.core.offline.DownloadState
@@ -85,8 +87,9 @@ internal fun PhoneEpisodeItem(
     val states = episodeStateWords(watched, mark)
     val overview = episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }
     val title = episode.numberedTitle()
-    Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // The gaps keep a focused part's ring off its neighbours: the description beneath the row, the next episode. Beside the button the gap is taken from the page's margin, so the text keeps its room.
+    Column(modifier.fillMaxWidth().padding(bottom = RING_ROOM), verticalArrangement = Arrangement.spacedBy(RING_ROOM)) {
+        Row(Modifier.fillMaxWidth().intoTheMargin(RING_ROOM), horizontalArrangement = Arrangement.spacedBy(RING_ROOM), verticalAlignment = Alignment.CenterVertically) {
             Pressable(
                 { app.play(episode.id, scope = libraryScope) },
                 Modifier.weight(1f).then(if (entry != null) Modifier.focusRequester(entry) else Modifier).semantics {
@@ -196,6 +199,16 @@ private val PICTURE = 112.dp
 
 /** The button at the row's end: the least a finger needs. */
 private val MORE = 48.dp
+
+/** The room a focus ring needs between one part and the next: its gap and line, and a little for the lift. */
+private val RING_ROOM = 8.dp
+
+/** A row [by] wider than the room it is given, to the end: the button there rests in the page's margin. */
+private fun Modifier.intoTheMargin(by: Dp): Modifier = layout { measurable, constraints ->
+    val wide = constraints.maxWidth + by.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(0, 0) }
+}
 
 /** How much of a 360 dp wide phone's row is left for the text: 328 dp of page, less the picture, a gap and the button. */
 internal val TEXT_ROOM = 328.dp - PICTURE - 8.dp - MORE
