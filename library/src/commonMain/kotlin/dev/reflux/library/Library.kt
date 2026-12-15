@@ -113,6 +113,9 @@ class Library(
     internal val now: () -> Long,
 ) : WatchReporter {
     internal val queries = database.libraryQueries
+
+    /** When this run began: a choice made before it is one of an earlier run ([finishedRemovalsDue]). */
+    internal val openedAtEpochMs: Long = now()
     internal val writer = PlanApplier(queries, now)
 
     /** Where downloads are kept, once something that downloads is running (see [Offline]). */
@@ -197,6 +200,7 @@ class Library(
         queries.deleteExcludedSectionsOf(id.value)
         // So do its places in anyone's navigation (SRC-01).
         forgetPinsOf(id)
+        queries.deleteHiddenOfSource(id.value)
         queries.deleteSource(id.value)
         queries.deleteUnusedEndpoints()
         sourceOrderCache = null
@@ -883,7 +887,7 @@ class Library(
 
     /** The active profile's favorites, most recently added first. */
     fun favorites(): List<LibraryEntry> {
-        val order = queries.allFavorites(activeProfile().value).executeAsList().map { it.item_id }
+        val order = queries.allFavorites(activeProfile().value).executeAsList().map { it.item_id }.let { all -> outOfView(all).let { gone -> all.filter { it !in gone } } }
         val items = itemsByIds(order).associateBy { it.id.value }
         return entries(order.mapNotNull { items[it] })
     }

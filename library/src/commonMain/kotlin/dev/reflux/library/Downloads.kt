@@ -18,6 +18,7 @@ import dev.reflux.core.offline.DownloadState
 import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.offline.OfflineRequest
 import dev.reflux.core.offline.StorageSnapshot
+import dev.reflux.core.offline.WaitReason
 import dev.reflux.core.playback.SubtitleFormat
 import dev.reflux.core.source.DownloadableSource
 import dev.reflux.core.source.MediaSource
@@ -108,6 +109,17 @@ internal fun dev.reflux.library.db.Download.toModel() = Download(
     createdAtEpochMs = created_at,
     updatedAtEpochMs = updated_at,
     completedAtEpochMs = completed_at,
+    automatic = automatic != 0L,
+    queuePosition = queue_position?.toInt(),
+    originSize = origin_size,
+    originModifiedAtEpochMs = origin_modified_at,
+    retries = attempts.toInt(),
+    retryAtEpochMs = retry_at,
+    waiting = enumOrNull<WaitReason>(waiting),
+    isPrivate = private_ != 0L,
+    folder = folder,
+    removalDueAtEpochMs = removal_due_at,
+    replacementPath = replacement_path,
 )
 
 /** Every download there is, oldest first, whichever profile it is from: what the download queue works through. */
@@ -121,13 +133,9 @@ fun Library.visibleDownloads(): List<Download> = queries.visibleDownloads().exec
 
 fun Library.download(id: String): Download? = queries.downloadById(id).executeAsOneOrNull()?.toModel()
 
-/** The downloads of a movie or episode, or of every episode of a show or season. */
-fun Library.downloadsOf(itemId: MediaId): List<Download> {
-    val profile = activeProfile().value
-    return playableIdsOf(itemId).flatMap { queries.downloadsOfItem(it.value).executeAsList() }
-        .filter { it.profile_id == null || it.profile_id == profile }
-        .map { it.toModel() }
-}
+/** The downloads of a movie or episode, or of every episode of a show or season, that the active profile sees. */
+fun Library.downloadsOf(itemId: MediaId): List<Download> =
+    playableIdsOf(itemId).flatMap { queries.visibleDownloadsOfItem(it.value).executeAsList() }.map { it.toModel() }
 
 /** The version a completed download is in the library, when its copy is registered. */
 fun Library.copyOf(download: Download): VersionInfo? = version(StableIds.versionId(MediaLocation(DownloadsSource.ID, download.path)))
@@ -258,6 +266,7 @@ fun Library.offlineRequest(
         watchState = watchState(itemId),
         // Only what this profile sees: that another's account is fetching the same work is the other's to know (PROF-09).
         pending = downloadsOf(itemId).any { it.state != DownloadState.COMPLETED && it.state != DownloadState.UNAVAILABLE },
+        pinnedMissing = pinned != null && downloadsOf(itemId).none { it.originVersionId == pinned && it.state == DownloadState.COMPLETED },
     )
 }
 

@@ -180,26 +180,102 @@ class ProfileIsolationTest {
      */
     @Test
     fun everyQueryIsBoundToTheActiveProfile() {
-        val sq = Path.of("src/commonMain/sqldelight/dev/reflux/library/db/Library.sq")
-        val schema = Files.readString(sq)
+        val schema = Files.readString(Path.of("src/commonMain/sqldelight/dev/reflux/library/db/Library.sq"))
+        val found = violations(schema)
+        assertTrue(found.getValue("versions").isEmpty(), "queries reading versions without the profile's view: ${found.getValue("versions")}")
+        assertTrue(found.getValue("viewerState").isEmpty(), "queries reading or writing viewer state without a profile: ${found.getValue("viewerState")}")
+        assertTrue(found.getValue("accounts").isEmpty(), "queries reading sources or downloads of every profile: ${found.getValue("accounts")}")
+        assertTrue(found.getValue("hiddenSources").isEmpty(), "queries reading sources or downloads without the sources the profile hides (PROF-02): ${found.getValue("hiddenSources")}")
+        assertTrue(found.getValue("view").isEmpty(), "the profile's view of the library (recomputeVisibility) lost a condition: ${found.getValue("view")}")
         val queries = labeled(schema)
-        val unboundVersionReads = queries.filter { (name, sql) ->
-            readsVersions(sql) && "visible" !in sql && "included" !in sql && name !in INSTALLATION_VERSION_READS
-        }.keys
-        assertTrue(unboundVersionReads.isEmpty(), "queries reading versions without the profile's view: $unboundVersionReads")
-        val unboundViewerReads = queries.filter { (name, sql) ->
-            viewerState(schema).any { Regex("""\b$it\b""").containsMatchIn(sql) } && "profile_id" !in sql && name !in INSTALLATION_VIEWER_STATE
-        }.keys
-        assertTrue(unboundViewerReads.isEmpty(), "queries reading or writing viewer state without a profile: $unboundViewerReads")
-        // A source or a download can be one profile's account's: a read that hands out more than one asks whose, or says why not.
-        val unboundAccountReads = queries.filter { (name, sql) ->
-            Regex("""^\s*SELECT\b.*\bFROM\s+(source|download)\b""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(sql) && "profile_id" !in sql && name !in INSTALLATION_ACCOUNT_READS
-        }.keys
-        assertTrue(unboundAccountReads.isEmpty(), "queries reading sources or downloads of every profile: $unboundAccountReads")
         assertTrue(INSTALLATION_ACCOUNT_READS.all { it in queries }, "${INSTALLATION_ACCOUNT_READS - queries.keys}")
+        assertTrue(HIDDEN_SOURCE_EXEMPT.all { it in queries }, "${HIDDEN_SOURCE_EXEMPT - queries.keys}")
         // The lists stay true: every name in them is a query that still exists.
         assertTrue((INSTALLATION_VERSION_READS + INSTALLATION_VIEWER_STATE).all { it in queries }, "${(INSTALLATION_VERSION_READS + INSTALLATION_VIEWER_STATE) - queries.keys}")
     }
+
+    /**
+     * The scan is only worth something if it fails when it should: each of these is the schema with one condition taken out, or one
+     * query added that forgets it, and the scan has to name it (PROF-02, AC-PROF-02).
+     */
+    @Test
+    fun theScanFailsWhenAQueryForgetsTheHiddenSourcesOrTheViewOfTheProfile() {
+        val schema = Files.readString(Path.of("src/commonMain/sqldelight/dev/reflux/library/db/Library.sq"))
+        assertTrue(violations(schema).values.all { it.isEmpty() }, "the real schema is clean: ${violations(schema)}")
+
+        fun inQuery(name: String, change: (String) -> String): String {
+            val at = Regex("""(?m)^$name:\s*$""").find(schema)!!.range.first
+            val end = Regex("""\n\s*\n""").find(schema, at)!!.range.first
+            return schema.substring(0, at) + change(schema.substring(at, end)) + schema.substring(end)
+        }
+        fun dropFilter(sql: String) = sql.replace(Regex("""version\.(visible|included) = 1"""), "1 = 1")
+
+        // A query of works that no longer requires the profile's view.
+        for (name in listOf("presentMovies", "presentShows", "versionsOfItem", "presentPlayables", "versionFacts", "datesAdded")) {
+            val broken = violations(inQuery(name, ::dropFilter))
+            assertTrue(name in broken.getValue("versions"), "$name without the profile's view must be seen: $broken")
+        }
+        // A query of copies kept on the device that no longer leaves out what the profile hides.
+        for (name in listOf("visibleDownloads", "visibleDownloadsOfItem", "downloadsKeptBy")) {
+            val broken = violations(inQuery(name) { it.replace("source_hidden", "source_shown") })
+            assertTrue(name in broken.getValue("hiddenSources"), "$name without the hidden sources must be seen: $broken")
+        }
+        // A query of sources that no longer does.
+        val sources = violations(inQuery("visibleSources") { it.replace("source_hidden", "source_shown") })
+        assertTrue("visibleSources" in sources.getValue("hiddenSources"), "$sources")
+        // The one place the view is decided loses a condition, whichever.
+        for (part in listOf("source_hidden", "is_guest", "for_guests", "download_keeper")) {
+            val broken = violations(inQuery("recomputeVisibility") { it.replace(part, "x_$part") })
+            assertTrue(broken.getValue("view").any { part in it }, "recomputeVisibility without $part must be seen: $broken")
+        }
+        // A new query nobody remembered to bind: of works, of versions, of copies, of sources.
+        val forgotten = violations(
+            schema + """
+            |
+            |newestWorks:
+            |SELECT version.item_id FROM version ORDER BY version.added_at DESC;
+            |
+            |newestCopies:
+            |SELECT * FROM download ORDER BY created_at DESC;
+            |
+            |allTheSources:
+            |SELECT * FROM source ORDER BY added_at;
+            |
+            """.trimMargin(),
+        )
+        assertTrue("newestWorks" in forgotten.getValue("versions"), "$forgotten")
+        assertTrue("newestCopies" in forgotten.getValue("hiddenSources"), "$forgotten")
+        assertTrue("allTheSources" in forgotten.getValue("hiddenSources"), "$forgotten")
+    }
+
+    /**
+     * The rules, by name: `versions` reads versions without requiring the view (`visible`, or `included`, which requires it);
+     * `viewerState` reads viewer state without naming a profile; `accounts` hands out sources or downloads of every profile;
+     * `hiddenSources` reads sources or copies, apart from one that already requires the view of versions, without leaving out what the profile hides; `view` is what
+     * `recomputeVisibility` has to say. Each maps to the queries that break it.
+     */
+    private fun violations(schema: String): Map<String, Set<String>> {
+        val queries = labeled(schema)
+        val selecting = queries.filter { (_, sql) -> Regex("""^\s*(SELECT|WITH)\b""", RegexOption.IGNORE_CASE).containsMatchIn(sql) }
+        val versions = queries.filter { (name, sql) -> readsVersions(sql) && !appliesTheView(sql) && name !in INSTALLATION_VERSION_READS }.keys
+        val viewer = queries.filter { (name, sql) ->
+            viewerState(schema).any { Regex("""\b$it\b""").containsMatchIn(sql) } && "profile_id" !in sql && name !in INSTALLATION_VIEWER_STATE
+        }.keys
+        val accounts = queries.filter { (name, sql) ->
+            Regex("""^\s*SELECT\b.*\bFROM\s+(source|download)\b""", RegexOption.DOT_MATCHES_ALL).containsMatchIn(sql) && "profile_id" !in sql && name !in INSTALLATION_ACCOUNT_READS
+        }.keys
+        val hidden = selecting.filter { (name, sql) ->
+            Regex("""\b(FROM|JOIN)\s+(source|download)\b""").containsMatchIn(sql) && !Regex("""\bsource_hidden\b""").containsMatchIn(sql) &&
+                !(readsVersions(sql) && appliesTheView(sql)) && name !in INSTALLATION_ACCOUNT_READS && name !in HIDDEN_SOURCE_EXEMPT && name !in INSTALLATION_VERSION_READS
+        }.keys
+        val view = queries["recomputeVisibility"].orEmpty().let { sql ->
+            listOf("source_hidden", "is_guest", "for_guests", "download_keeper", "source.profile_id").filter { !Regex("""\b${Regex.escape(it)}\b""").containsMatchIn(sql) }.toSet()
+        }
+        return mapOf("versions" to versions, "viewerState" to viewer, "accounts" to accounts, "hiddenSources" to hidden, "view" to view)
+    }
+
+    /** Whether a query of versions requires what the profile sees: `version.visible = 1`, or `included = 1` (a source's own `included` does not count). */
+    private fun appliesTheView(sql: String) = Regex("""(?<!source\.)\b(visible|included)\s*=\s*1""").containsMatchIn(sql)
 
     /** AC-PROF-09-1: a table that does not say whose it is fails here, and so does one that says it wrongly. */
     @Test
@@ -260,6 +336,17 @@ class ProfileIsolationTest {
             Regex("""EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+version""").containsMatchIn(sql) && sql.trimStart().startsWith("SELECT")
 
     private companion object {
+        /**
+         * Reads of sources and copies that do not leave out what a profile hides, and why: each is for the installation (the engine
+         * that scans, connects and downloads) or for one row by its ID that a read the profile sees handed out, or is about sources a
+         * profile cannot hide at all.
+         */
+        val HIDDEN_SOURCE_EXEMPT = setOf(
+            "sourcesOfProfile", // a profile's own accounts, to sign out of them when it is removed
+            "downloadsOfProfile", // the copies of a profile's own accounts, removed with it
+            "downloadsKeptOnlyBy", // the copies nobody else keeps, removed with the profile that did
+        )
+
         /** Reads of sources and downloads whoever's they are, and why. */
         val INSTALLATION_ACCOUNT_READS = setOf(
             "allSources", // what the engine connects and scans, whoever's account it is; a screen reads visibleSources
@@ -277,8 +364,6 @@ class ProfileIsolationTest {
          * keeping copies current, and counts for a source a profile already sees. Each says why.
          */
         val INSTALLATION_VERSION_READS = setOf(
-            "sourceContents", // counts for one source, shown only for sources the profile sees (visibleSources)
-            "sectionContents", // the same, for one library of such a source
             "yearHintsExcludingSource", // identification: years other sources know for a title (media truth)
             "anyPlayables", // the change signal every screen reloads on; returns nothing shown
             "versionsAwaitingProbe", // probing reads every source's files, whoever's they are
@@ -312,6 +397,8 @@ class ProfileIsolationTest {
             "removeFromUserCollection", // the same
             "userCollectionItemIds", // the same
             "addToUserCollection", // takes the profile from the collection itself
+            "deleteKeepersOfDownload", // a copy that goes takes every profile's keeping of it
+            "deleteHiddenOfSource", // a source that goes is hidden from nobody
         )
     }
 }

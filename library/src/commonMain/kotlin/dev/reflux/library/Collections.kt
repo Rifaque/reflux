@@ -73,7 +73,7 @@ fun Library.removeFromCollection(id: String, itemId: MediaId) = queries.removeFr
 fun Library.collectionEntries(collection: MediaCollection): List<LibraryEntry> = when (collection) {
     is MediaCollection.Franchise -> entries(queries.franchiseMovies(collection.id).executeAsList().map { it.toModel() })
     is MediaCollection.Manual -> {
-        val ids = queries.userCollectionItemIds(collection.id).executeAsList()
+        val ids = queries.userCollectionItemIds(collection.id).executeAsList().let { all -> outOfView(all).let { gone -> all.filter { it !in gone } } }
         val items = itemsByIds(ids).associateBy { it.id.value }
         entries(ids.mapNotNull { items[it] })
     }

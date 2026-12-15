@@ -80,6 +80,7 @@ internal fun Source.toModel() = SourceRecord(
     leftOut = left_out?.split(',').orEmpty().mapNotNull { part ->
         enumOrNull<ParsedKind>(part.substringBefore(':'))?.let { kind -> part.substringAfter(':', "").toIntOrNull()?.let { kind to it } }
     }.toMap(),
+    forGuests = for_guests != 0L,
 )
 
 internal fun Watch_state.toModel() = WatchState(

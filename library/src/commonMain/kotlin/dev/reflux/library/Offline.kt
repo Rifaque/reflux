@@ -5,6 +5,10 @@ import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.StableIds
 import dev.reflux.core.offline.Download
+import dev.reflux.core.offline.DeviceConditions
+import dev.reflux.core.offline.NextEpisodes
+import dev.reflux.core.offline.WaitReason
+import dev.reflux.core.offline.WaitRules
 import dev.reflux.core.offline.DownloadFailure
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.core.offline.OfflineAssets
@@ -56,6 +60,8 @@ class Offline(
     private val register: (MediaSource) -> Unit,
     private val dispatcher: CoroutineDispatcher,
     private val policy: StoragePolicy = StoragePolicy(),
+    /** What the device says about the moment: a metered network, a low battery. Where a platform cannot say, nothing is asked. */
+    private val conditions: () -> DeviceConditions = { DeviceConditions.UNRESTRICTED },
     private val report: (String, Throwable?) -> Unit = { _, _ -> },
 ) {
     /** The copies, as the source they are played from. */
@@ -92,7 +98,7 @@ class Offline(
         library.syncDownloads()
         return scope.launch(dispatcher) {
             while (true) {
-                val next = library.downloads().firstOrNull { it.state == DownloadState.QUEUED }
+                val next = nextToMake()
                 if (next == null) {
                     wake.receive()
                     continue
@@ -104,6 +110,41 @@ class Offline(
                 running = null
             }
         }
+    }
+
+    /**
+     * The copy to make next: the first of the queued ones, in the order of [DownloadQueue], that nothing keeps waiting. What keeps
+     * the others waiting is recorded on them (a metered network, a low battery, the limit for automatic copies, not enough room).
+     */
+    private fun nextToMake(): Download? {
+        val state = conditions()
+        val storage = store.storage()
+        val limit = WaitRules.limitBytes(library.automaticLimitBytes(), storage.freeBytes)
+        var next: Download? = null
+        for (copy in library.inQueueOrder(library.downloads().filter { it.state == DownloadState.QUEUED })) {
+            val others = library.downloads().filter { it.id != copy.id && (it.active || it.state == DownloadState.PAUSED) }.sumOf { it.remainingBytes }
+            val reason = WaitRules.waitingFor(
+                copy.automatic, state, copy.remainingBytes, library.automaticBytes(except = copy.id), limit,
+                // A copy asked for by hand that finds no room is tried and fails, and says so; only one Reflux asked for waits for room.
+                if (copy.automatic) policy.usableBytes(storage.copy(committedBytes = others)) else Long.MAX_VALUE,
+            )
+            if (reason != copy.waiting) library.setWaiting(copy.id, reason)
+            if (reason == null && next == null) next = copy
+        }
+        return next
+    }
+
+    /** The device's conditions changed (the network became unmetered, the charger was plugged in): what waited is looked at again. */
+    fun conditionsChanged() {
+        changed()
+        wake.trySend(Unit)
+    }
+
+    /** What a copy asked for by hand must ask the viewer before it is made: nothing, a metered network, or going over the limit set for automatic copies. */
+    fun asksBefore(plan: OfflinePlan): WaitRules.Ask {
+        val storage = store.storage()
+        val limit = WaitRules.limitBytes(library.automaticLimitBytes(), storage.freeBytes)
+        return plan.downloads.map { WaitRules.asksBefore(false, conditions(), it.bytes, library.automaticBytes(), limit) }.firstOrNull { it != WaitRules.Ask.NOTHING } ?: WaitRules.Ask.NOTHING
     }
 
     // Deciding -----------------------------------------------------------------------------------
@@ -135,20 +176,29 @@ class Offline(
     // Doing --------------------------------------------------------------------------------------
 
     /** Accepts a plan: its downloads wait their turn. A version already being copied is not queued twice. */
-    fun enqueue(plan: OfflinePlan): List<Download> {
+    fun enqueue(plan: OfflinePlan, automatic: Boolean = false): List<Download> {
         if (plan.downloads.isEmpty()) return emptyList()
+        // A guest leaves nothing behind, and a copy is a file that outlasts the visit (PROF-01).
+        if (library.activeIsGuest()) return emptyList()
         if (library.source(DownloadsSource.ID) == null) library.addSource(source, "")
         register(source)
         val time = library.now()
         val queued = plan.downloads.mapNotNull { planned ->
             val version = planned.version
             val id = "d" + StableIds.hash(version.id.value)
+            // Another profile's private copy of the same file is not joined, and not told of.
+            if (library.privateToOthers(id)) return@mapNotNull null
             library.database.transaction {
                 library.queries.insertDownload(
                     id, planned.itemId.value, version.id.value, version.location.sourceId.value, version.location.path,
                     "$id.${extensionOf(version.stream.container, version.location.fileName)}", DownloadState.QUEUED.name,
                     planned.bytes.takeIf { planned.sizeKnown }, time, time, version.location.sourceId.value,
                 )
+                // What the origin is now, to see later that it changed; the profile that asked keeps the copy, with any that already do.
+                if (library.queries.downloadById(id).executeAsOneOrNull()?.origin_modified_at == null) {
+                    library.queries.setDownloadOrigin(version.sizeBytes.takeIf { it > 0 }, version.modifiedAtEpochMs.takeIf { it > 0 }, if (automatic) 1L else 0L, id)
+                }
+                library.queries.insertKeeper(id, library.activeProfile().value, time)
                 // Only on a new download: one that exists keeps the subtitles it was given.
                 if (library.queries.subtitlesOfDownload(id).executeAsList().isEmpty()) {
                     val wanted = OfflineAssets.subtitles(version.externalSubtitles, { it.language }, preferredLanguages)
@@ -168,10 +218,74 @@ class Offline(
         return queued
     }
 
+    /**
+     * Keeps the next episodes ready for every show the active profile switched it on for (DOWN-08): the next few after the last one watched,
+     * by the same planner, within the limit for automatic copies and the room there is. Says for each show what was added and, if it
+     * stopped short, why. Off for a show without a rule: nothing is guessed.
+     */
+    fun keepNextEpisodesReady(): List<NextEpisodesReport> {
+        val rules = library.nextEpisodesRules()
+        if (rules.isEmpty()) return emptyList()
+        val limit = WaitRules.limitBytes(library.automaticLimitBytes(), store.storage().freeBytes)
+        var automaticBytes = library.automaticBytes()
+        return rules.map { (show, ahead) ->
+            val ready = NextEpisodes.plan(library.episodeCopies(show), ahead)
+            val plan = OfflinePlanner.plan(ready.wanted.map { library.offlineRequest(it, OfflineReason.NEXT_EPISODE, sources) }, device(), storage(), policy)
+            val fit = NextEpisodes.fit(plan.downloads.map { it.itemId to it.bytes }, automaticBytes, limit, usableBytes())
+            val chosen = plan.copy(downloads = plan.downloads.filter { it.itemId in fit.accepted })
+            enqueue(chosen, automatic = true)
+            automaticBytes += chosen.requiredBytes
+            val short = fit.endedBy ?: WaitReason.NOT_ENOUGH_SPACE.takeIf { plan.skipped.any { it.reason == dev.reflux.core.offline.OfflineSkipReason.NOT_ENOUGH_STORAGE } }
+            NextEpisodesReport(show, chosen.downloads.map { it.itemId }, short)
+        }
+    }
+
     /** Gives up a download that is not finished. Nothing of it is kept. */
     suspend fun cancel(id: String) = remove(id)
 
     /** Stops a download where it is, to be continued later. */
+    suspend fun pauseAll() = library.visibleDownloads().filter { it.active }.forEach { pause(it.id) }
+
+    /** Continues every paused copy the active profile sees. */
+    fun resumeAll() = library.visibleDownloads().filter { it.state == DownloadState.PAUSED }.forEach { resume(it.id) }
+
+    /** Asks again for every failed copy the active profile sees, a permanent failure included: the viewer asked. */
+    fun retryAllFailed() = library.visibleDownloads().filter { it.state == DownloadState.FAILED }.forEach { resume(it.id) }
+
+    /** Moves a waiting copy ([QueueMove]); the order is the viewer's from then on and survives a restart. */
+    fun move(id: String, move: dev.reflux.core.offline.QueueMove): Boolean = library.moveInQueue(id, move).also { if (it) changed() }
+
+    /**
+     * The active profile lets go of [id]: the file goes only when no other profile keeps it (PROF-03). Returns what came of it.
+     */
+    suspend fun release(id: String): Release {
+        val result = library.releaseDownload(id)
+        if (result == Release.FILE_GOES) remove(id)
+        changed()
+        return result
+    }
+
+    /** Lets go of several copies, a season's or a show's. Returns the bytes that were freed from the device. */
+    suspend fun release(ids: List<String>): Long {
+        var freed = 0L
+        for (id in ids) {
+            val size = library.download(id)?.let { it.totalBytes ?: it.bytesDownloaded } ?: 0L
+            if (release(id) == Release.FILE_GOES) freed += size
+        }
+        return freed
+    }
+
+    /**
+     * Applies the active profile's choice for finished copies: those chosen earlier and now due are let go (at the start of Reflux, all of
+     * those chosen in an earlier run), then finished episodes are chosen to go in a day. Only "remove after watching" does anything.
+     */
+    suspend fun applyFinishedPolicy(atStart: Boolean): List<String> {
+        val gone = library.finishedRemovalsDue(atStart)
+        gone.forEach { release(it) }
+        library.scheduleFinishedRemovals()
+        return gone
+    }
+
     suspend fun pause(id: String) {
         val download = library.download(id) ?: return
         if (!download.active) return
@@ -183,6 +297,7 @@ class Offline(
     fun resume(id: String) {
         val download = library.download(id) ?: return
         if (download.state != DownloadState.PAUSED && download.state != DownloadState.FAILED && download.state != DownloadState.UNAVAILABLE) return
+        library.forgetRetries(id)
         setState(id, DownloadState.QUEUED)
         wake.trySend(Unit)
     }
@@ -197,14 +312,18 @@ class Offline(
             it.itemId in works && (it.state == DownloadState.PAUSED || it.state == DownloadState.FAILED || it.state == DownloadState.UNAVAILABLE)
         }
         if (stopped.isEmpty()) return 0
-        stopped.forEach { setState(it.id, DownloadState.QUEUED) }
+        stopped.forEach { library.forgetRetries(it.id); setState(it.id, DownloadState.QUEUED) }
         wake.trySend(Unit)
         return stopped.size
     }
 
-    /** Tries again the downloads that stopped for a reason that passes by itself: a source away, a broken connection. */
-    fun retryWaiting() {
-        val waiting = library.downloads().filter { it.state == DownloadState.FAILED && (it.failure == DownloadFailure.SOURCE_UNAVAILABLE || it.failure == DownloadFailure.INTERRUPTED) }
+    /**
+     * Tries again the downloads that stopped for a reason that passes by itself (a source away, a broken connection, storage not plugged in),
+     * as many times as [RetryPlan] allows: all of them when the network is back ([networkReturned], which a start and a refresh of the
+     * library are), and otherwise those whose time has come. A permanent failure is never tried again.
+     */
+    fun retryWaiting(networkReturned: Boolean = true) {
+        val waiting = library.retryable(library.now(), networkReturned)
         if (waiting.isEmpty()) return
         waiting.forEach { setState(it.id, DownloadState.QUEUED) }
         wake.trySend(Unit)
@@ -220,6 +339,7 @@ class Offline(
         val subtitles = library.queries.subtitlesOfDownload(id).executeAsList().map { it.path }
         library.database.transaction {
             library.queries.deleteSubtitlesOfDownload(id)
+            library.queries.deleteKeepersOfDownload(id)
             library.queries.deleteDownload(id)
         }
         runCatching {
@@ -266,6 +386,7 @@ class Offline(
     private fun fail(download: Download, failure: DownloadFailure, cause: Throwable) {
         if (library.download(download.id) == null) return
         report("A download stopped: $failure", cause)
+        library.recordFailure(download.id, failure)
         setState(download.id, DownloadState.FAILED, failure)
     }
 
