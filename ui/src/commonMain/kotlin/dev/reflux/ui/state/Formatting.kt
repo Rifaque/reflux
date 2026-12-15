@@ -101,7 +101,7 @@ object Formatting {
     /** Progress through a work, 0..1, or null when there is nothing to show. */
     fun progress(state: WatchState?): Float? {
         val duration = state?.durationMs?.takeIf { it > 0 } ?: return null
-        if (state.completed || state.positionMs <= 0) return null
+        if (!state.inProgress) return null
         return (state.positionMs.toFloat() / duration).coerceIn(0f, 1f)
     }
 

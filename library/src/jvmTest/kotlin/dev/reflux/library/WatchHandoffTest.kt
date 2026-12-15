@@ -443,6 +443,28 @@ class WatchHandoffTest {
         library.scan(server)
         assertFalse(library.watchState(heat)!!.completed)
         assertEquals(listOf("played items/heat false"), server.told)
+
+        // B-202: marked unwatched while the server is there. Its next answers are "not played" with its old place and old date
+        // (a server that keeps a place when a work is un-marked), then, from a scan asked for before the mark, "played":
+        // neither brings back "watched" or the old place.
+        clock += 60_000
+        library.setWatched(heat, true)
+        server.says("heat", played = true, at = clock)
+        clock += 60_000
+        library.scan(server)
+        assertTrue(library.watchState(heat)!!.completed)
+        server.told.clear()
+        val before = clock
+        clock += 60_000
+        assertEquals(0, library.setWatchedEverywhere(heat, false, sources = sources))
+        assertEquals(listOf("played items/heat false"), server.told)
+        server.says("heat", played = false, minutes = 120, at = before)
+        clock += 60_000
+        library.scan(server)
+        assertFalse(library.watchState(heat)!!.completed, "a server's un-marking does not mark it watched again")
+        assertEquals(0L, library.watchState(heat)!!.positionMs, "nor brings back an old place")
+        assertTrue(library.continueWatching().isEmpty())
+        assertFalse(library.movies().single().watched)
     }
 
     @Test

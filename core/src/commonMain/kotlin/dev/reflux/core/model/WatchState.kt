@@ -24,5 +24,9 @@ data class WatchState(
     /** The cut the position was measured on; null is the work's ordinary cut. */
     val cut: String? = null,
 ) {
-    val inProgress: Boolean get() = !completed && positionMs > 0
+    /**
+     * Whether there is a place to go on from: one definition for Continue Watching, the card's progress and its time left (B-201).
+     * A work watched before and resumed is in progress again while it stays watched; a work finished and not resumed is not.
+     */
+    val inProgress: Boolean get() = positionMs > 0 && (!completed || dev.reflux.core.watch.WatchRules.resumePosition(this) != null)
 }

@@ -28,6 +28,7 @@ import kotlin.io.path.writeBytes
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -241,6 +242,28 @@ class LibraryTest {
         val continueWatching = library.continueWatching()
         assertEquals(listOf(episodes[1].item.id, heat.item.id), continueWatching.map { it.item.id })
         assertEquals<Any?>(episodes[1].item, library.showDetail(show.item.id)!!.nextUp)
+    }
+
+    /** B-201: a film finished, then resumed and stopped ten minutes in, is in Continue Watching with its place, and stays watched. */
+    @Test
+    fun aFinishedFilmResumedComesBackWithItsPlaceAndStaysWatched() = runTest {
+        sampleLibrary.forEach { file(it) }
+        library.scan(source)
+        val heat = library.movies().single { it.item.title == "Heat" }.item.id
+        clock += 1000
+        library.stopped(heat, 168 * 60_000L, 170 * 60_000L) // played to its end while nobody watched
+        val finished = library.movies().single { it.item.id == heat }
+        assertTrue(finished.watched)
+        assertFalse(finished.started)
+        assertTrue(heat !in library.continueWatching().map { it.item.id }, "finished and not resumed: not in Continue Watching")
+
+        clock += 86_400_000L
+        library.stopped(heat, 10 * 60_000L, 170 * 60_000L) // resumed the next day, ten minutes, stopped
+        val resumed = library.continueWatching().single { it.item.id == heat }
+        assertEquals(10 * 60_000L, resumed.watchState?.positionMs)
+        assertTrue(resumed.watchState!!.inProgress, "the card reads the same state as the row")
+        assertTrue(resumed.started)
+        assertTrue(resumed.watched, "resuming does not mark it unwatched")
     }
 
     @Test

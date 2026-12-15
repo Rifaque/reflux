@@ -4973,16 +4973,22 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-15, by the developer: a film played to its end while nobody watched was marked watched; the next day it was resumed, about ten minutes watched and stopped. Opening it again resumes at the new place, but Continue Watching does not show the new progress or time.
 - **Known:** `WatchRules.onProgress` keeps `completed` when a finished work is watched again ("keeps it completed until the user marks it unwatched", `core/…/watch/WatchRules.kt`). Continue Watching takes a film by `WatchRules.resumePosition`, which does not look at `completed`, so the film can be there; but `WatchState.inProgress` (`completed` false and a position) and `LibraryEntry.started` say "not started", and what draws progress follows them. Two readings of one state disagree. Whether a synchronizing server sets `played` again afterwards is not yet known.
 - **Wanted:** a viewing resumed after the end shows its place and progress in Continue Watching and on the card; the work stays watched (not marked unwatched by resuming); a finished work not resumed does not come back to Continue Watching.
-- **Next:** a failing test of the whole path (finish, resume, stop at ten minutes, read Continue Watching and the card), then one definition of "can be resumed" used by both.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Cause (proven by a test):** the row and the card read two definitions: `continuations()` takes a film by `WatchRules.resumePosition`, which does not look at `completed`, while `WatchState.inProgress` and `Formatting.progress` returned nothing for a completed state, so the film was in the row with no progress or time left.
+- **Fix (2026-12-15):** one definition: `WatchState.inProgress` is a place to go on from, `completed` or not (a completed work only with a place `resumePosition` resumes); `Formatting.progress` uses it. Resuming does not mark it unwatched; a finished work not resumed has no place and stays out.
+- **Tests:** `LibraryTest.aFinishedFilmResumedComesBackWithItsPlaceAndStaysWatched`, seen failing on the old definition and passing with the fix; core and library 872 run, 0 failed; UI tests of progress, Home, hero and kept pages 67 run, 0 failed. JVM only.
+- **Not shown:** a server that sets `played` again after the new viewing (Jellyfin, Plex); the phone or tablet by hand.
+- **Status:** Fixed (JVM) · **Last updated:** 2026-12-15
 
 ### B-202: Marking a film unwatched did not hold on the tablet once
 
 - **Kind:** Reported, not reproduced · **Platforms:** Seen on the Xiaomi Pad 7 (physical); worked in another try
 - **Reported or found:** 2026-12-15, by the developer.
 - **Known:** `WatchRules.markUnwatched` clears the position and `completed` and sets the time of change; `WatchSync` then tells syncing servers. A server that answers later with `played` and a newer time, or a page that keeps an older reading, could undo it; neither is shown yet.
-- **Next:** read `WatchSync` and the reconciliation's order of precedence for a change made here; a test with a server that answers late; one targeted check on the tablet when it is there. Not to hold up Run 2.
-- **Status:** Open · **Last updated:** 2026-12-15
+- **Read (2026-12-15):** marking goes through `AppState.setWatched` → `setWatchedEverywhere` (here first, then the servers). A scan cannot undo it from what it read before: `Library.reconcile` reads the local state when it compares and drops any answer asked for before the last change here (`asked < known`); a server that could not be told is told at the next scan (`WatchHandoffTest`, existing).
+- **Test added:** `WatchHandoffTest.progressFollowsTheWorkFromAServerToALocalFile` now also marks unwatched with the server there, then has the server answer "not played" with its old place and old date: the film stays unwatched, with no place, and out of Continue Watching. It passes on the current code: the fault is **not reproduced**.
+- **Uncertain:** a first meeting with a server (no record of the last agreement), where a server's "played" dated after the mark wins, as a newer viewing should; a server or device whose clock is ahead would look the same. Not shown to be what happened on the tablet.
+- **Next:** one targeted check on the Pad 7 when it is free: mark a film unwatched, leave and come back, scan, restart.
+- **Status:** Not reproduced (JVM); device check owed · **Last updated:** 2026-12-15
 
 ### B-203: Menu sounds fall behind and pile up while a direction is held
 
