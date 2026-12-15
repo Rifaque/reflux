@@ -7,7 +7,8 @@
 1. `CLAUDE.md`, and `AGENTS.md` from "Core product principles".
 2. [OVERNIGHT-HANDOVER.md](OVERNIGHT-HANDOVER.md).
 3. [RUN-2-WORKSTREAM-STATE.md](RUN-2-WORKSTREAM-STATE.md).
-4. For a workstream: its own `W/notes/<name>.md` and `W/tools/BRIEF.md`. Nothing more until the work asks for it.
+4. [OVERNIGHT-EXECUTION-STATE.md](OVERNIGHT-EXECUTION-STATE.md) for what is running now, and [GITHUB-CONTRIBUTOR-CLEANUP.md](GITHUB-CONTRIBUTOR-CLEANUP.md) before any history change or push: 22 commits still name another contributor, and the prepared correction rewrites every branch.
+5. For a workstream: its own `W/notes/<name>.md` and `W/tools/BRIEF.md`. Nothing more until the work asks for it.
 
 `W` is `../reflux-worktrees/`, beside the repository's folder.
 

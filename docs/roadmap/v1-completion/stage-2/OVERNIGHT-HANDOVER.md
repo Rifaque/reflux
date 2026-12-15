@@ -1,6 +1,6 @@
 # Handover: Run 1, Run 2 and Run 3 on 2026-12-14
 
-The main source for whoever continues. Then read [RUN-2-WORKSTREAM-STATE.md](RUN-2-WORKSTREAM-STATE.md) and [NEXT-AGENT-STARTUP.md](NEXT-AGENT-STARTUP.md). Where this and [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md) differ, this is newer: the closure was written before the night's work.
+The main source for whoever continues. **2026-12-15:** the developer's history rewrite and push of 2026-12-14 changed every hash below (find commits by subject); the state since then is in [OVERNIGHT-EXECUTION-STATE.md](OVERNIGHT-EXECUTION-STATE.md), and the contributor list on GitHub in [GITHUB-CONTRIBUTOR-CLEANUP.md](GITHUB-CONTRIBUTOR-CLEANUP.md). Then read [RUN-2-WORKSTREAM-STATE.md](RUN-2-WORKSTREAM-STATE.md) and [NEXT-AGENT-STARTUP.md](NEXT-AGENT-STARTUP.md). Where this and [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md) differ, this is newer: the closure was written before the night's work.
 
 ## A. Repository
 
