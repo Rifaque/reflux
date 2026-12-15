@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -146,8 +149,32 @@ internal fun PhoneEpisodeItem(
             }
         }
     }
-    if (sheet) EpisodeSheet(app, episode, title, watched, versions, mark) { sheet = false }
+    // The sheet is the page's, over everything, not part of this row: a row in a list would put it wherever the row is.
+    val host = LocalSheetHost.current
+    val latest = rememberUpdatedState(SheetFacts(watched, versions, mark))
+    if (sheet && host == null) EpisodeSheet(app, episode, title, watched, versions, mark) { sheet = false }
+    if (host != null) {
+        DisposableEffect(sheet, host) {
+            if (!sheet) return@DisposableEffect onDispose { }
+            val content: @Composable () -> Unit = {
+                val facts = latest.value
+                EpisodeSheet(app, episode, title, facts.watched, facts.versions, facts.mark) { sheet = false }
+            }
+            host.content = content
+            onDispose { if (host.content === content) host.content = null }
+        }
+    }
 }
+
+/** What the open sheet of an episode says, as it is now. */
+private class SheetFacts(val watched: Boolean, val versions: Int?, val mark: EpisodeOffline?)
+
+/** Where a page shows the sheet of the episode that opened one: one at a time, over the page. */
+internal class SheetHost {
+    var content by mutableStateOf<(@Composable () -> Unit)?>(null)
+}
+
+internal val LocalSheetHost = staticCompositionLocalOf<SheetHost?> { null }
 
 /** What can be done about one episode, in a sheet: keep it on the device, mark it, and choose between its versions. */
 @Composable

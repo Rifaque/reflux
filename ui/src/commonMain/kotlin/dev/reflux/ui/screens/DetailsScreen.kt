@@ -140,7 +140,8 @@ import androidx.compose.ui.BiasAlignment
  */
 @Composable
 internal fun DetailsScreen(app: AppState, itemId: MediaId, scope: LibraryScope = LibraryScope.Unified, season: Int? = null, episode: MediaId? = null) {
-    CompositionLocalProvider(LocalLibraryScope provides scope) { DetailsPage(app, itemId, scope, season, episode) }
+    val sheets = remember { SheetHost() }
+    CompositionLocalProvider(LocalLibraryScope provides scope, LocalSheetHost provides sheets) { DetailsPage(app, itemId, scope, season, episode) }
 }
 
 /**
@@ -369,6 +370,8 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) }
         }
         if (seasonSheet) SeasonSheet(app, details.seasons, season, choose) { seasonSheet = false }
+        // An episode's sheet, over the page and not inside the row that opened it.
+        LocalSheetHost.current?.content?.invoke()
     }
 }
 
