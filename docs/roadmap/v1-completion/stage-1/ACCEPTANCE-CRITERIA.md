@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 439 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+The 444 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
@@ -183,6 +183,11 @@ The 439 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-2 | Choosing an episode of season 2 opens the show at season 2 with that episode in focus, by touch, pointer, keyboard and remote | All |
 | AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-3 | Back from there returns to the results with the query and the place kept | All |
 | AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-4 | A kept page or link naming a season that no longer exists opens the show at its usual place | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-5 | An episode's picture is its own still where the source or the metadata already kept has one; the show's picture is used only where none exists, and drawn as the show's. Two episodes of one show that have stills are told apart at a glance | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-6 | Stills of 16:9 and 4:3 are shown whole or cropped only at the edges, never stretched; a card keeps its size when its picture arrives, and its words come before its picture | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-7 | An episode without a title of its own is named by its number ("Episode 4"), never given an invented title | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-8 | (Run 3) Where neither the source nor the kept metadata has a still, one is found by the episode's identifiers (the show's provider ID, season and number, or the episode's own ID), never by its title, from a provider Reflux already uses; cached, a missing one not asked again on every search, and search not waiting for it. No new provider or credential without its review | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-9 | (Run 4) The results are laid out for each kind of screen and reviewed at the six sizes, with films, shows and episodes told apart | All |
 
 ## DETAIL: details pages
 

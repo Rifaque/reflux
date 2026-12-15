@@ -1478,7 +1478,7 @@ Accepted when:
 | Evidence | Episodes are search documents (`Library.search`, "movies, shows, and episodes"); `Destination.Details` carries no season or episode on `feat/beta-4-foundations` |
 | Tests today | `SearchMatcherTest` |
 | Tests missing | Presentation and navigation of an episode result |
-| Required behaviour | An episode that matches is listed as an episode: its title first, then its show, season and number, with the episode's picture or else the show's. Choosing it opens the show at that season with that episode in focus, by touch, pointer, keyboard and remote; Back returns to the results with the query and place kept. The season and episode are carried in navigation, never inferred. |
+| Required behaviour | An episode that matches is listed as an episode: its title first, then its show, season and number, with its own still (from the source, the kept metadata, or in Run 3 a provider Reflux already uses, matched by identifiers), and the show's picture only where none exists. Choosing it opens the show at that season with that episode in focus, by touch, pointer, keyboard and remote; Back returns to the results with the query and place kept. The season and episode are carried in navigation, never inferred. |
 | Platforms | All |
 | Depends on | [DETAIL-05](#detail-05-changing-the-season), [SEARCH-04](#search-04-search-that-forgives) |
 | Security and privacy | Only episodes of the active profile's visible sources |
@@ -1497,6 +1497,11 @@ Accepted when:
 - **AC-SEARCH-07-2** Choosing an episode of season 2 opens the show at season 2 with that episode in focus, by touch, pointer, keyboard and remote.
 - **AC-SEARCH-07-3** Back from there returns to the results with the query and the place kept.
 - **AC-SEARCH-07-4** A kept page or link naming a season that no longer exists opens the show at its usual place.
+- **AC-SEARCH-07-5** An episode's picture is its own still where the source or the metadata already kept has one; the show's picture is used only where none exists, and drawn as the show's. Two episodes of one show that have stills are told apart at a glance.
+- **AC-SEARCH-07-6** Stills of 16:9 and 4:3 are shown whole or cropped only at the edges, never stretched; a card keeps its size when its picture arrives, and its words come before its picture.
+- **AC-SEARCH-07-7** An episode without a title of its own is named by its number ("Episode 4"), never given an invented title.
+- **AC-SEARCH-07-8** (Run 3) Where neither the source nor the kept metadata has a still, one is found by the episode's identifiers (the show's provider ID, season and number, or the episode's own ID), never by its title, from a provider Reflux already uses; cached, a missing one not asked again on every search, and search not waiting for it. No new provider or credential without its review.
+- **AC-SEARCH-07-9** (Run 4) The results are laid out for each kind of screen and reviewed at the six sizes, with films, shows and episodes told apart.
 
 ## DETAIL: details pages
 
