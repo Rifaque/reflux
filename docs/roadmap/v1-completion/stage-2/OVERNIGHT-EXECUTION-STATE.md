@@ -38,6 +38,11 @@ Git: `feat/beta-4-foundations` at `96faceca`, clean, 75 commits ahead of `beta-4
 
 Merging lesson: take every commit from `git merge-base`, not those a report lists.
 
+Storage closed (2026-12-15): its branch's three commits (`ab9eb579`, `50c2e9a5`, `6633b0e9`) are all on this branch as equivalent patches (`git cherry`); its tree is clean and its work stopped. Its follow-ups, open:
+- Measure what the visibility conditions (hidden sources, guests) cost the library's queries.
+- `CHANGELOG.md` and `docs/product/OFFLINE.md` for the download queue, keepers, guests and hidden sources.
+- Who may manage the device is enforced in the interface and services, not in the library (the Profiles pages' guards in `RefluxApp.Screen()` and `AppState.managingNow()`).
+
 ## How the rest of Run 2 is run (from 2026-12-15, 15:50)
 
 At most two implementation workstreams at once; a third only for a bounded investigation. No replacement starts by itself. Tests in three tiers: the touched behaviour after a change, the touched modules after a merge, everything once at Run 2's closure. Scope is frozen to the list below; the recommendation engine, the sound palette and the show-details redesign stay in later runs.
