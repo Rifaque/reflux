@@ -1801,3 +1801,24 @@ Fire TV Stick 4K Plus (physical), the Windows 11 development machine (physical) 
 | Where a Beta 4 start goes, median of starts 2 to 10, from the process's first own mark | the same | Window 1,552 ms, first frame 1,885, Home read 2,418, Home shown 2,641. The operating system's part before that mark is about 190 ms |
 
 The reported 7 to 10 seconds were not reproduced on Windows: the files were in the system's cache after the first start, the library is small, and no server was away for long. A start just after the computer was switched on was not tried.
+
+### Home's start and return, 2026-12-15 (physical devices)
+
+Builds: the `0.9.0-beta.4` debug build installed on 2026-12-14 (Run 1's code) and the published `0.9.0-beta.3` store build, side by side on each device. Times are from `adb shell am start -W` and the `RefluxStart` log (`setprop log.tag.RefluxStart DEBUG`), counted from the process's start; "home" is the first frame with Home's content. Screen recordings were read frame by frame at 4 per second. Each device's own debug library, read only; no setting or library was changed.
+
+| Device (physical) | Build | Library | Cold start: `home_asked` → `home_read` | First frame of Home | Then a second read |
+| --- | --- | --- | --- | --- | --- |
+| Nothing Phone (2a), Android 17 | Beta 4 debug | 6 MB; Movies lists 182 films | 3.5 s, 6.3 s, 6.4 s | 6.6 s, 9.4 s, 9.5 s | 1.0 s, 3.3 s |
+| Xiaomi Pad 7, Android 16 | Beta 4 debug | 0.3 MB, test library | 37, 27, 53 ms | 0.61 to 0.75 s | 18 to 30 ms |
+| Fire TV Stick 4K Plus, Fire OS 8.1.8.6 | Beta 4 debug | 0.3 MB, test library | 97, 82, 85 ms | 2.1 to 2.6 s | 37 to 46 ms |
+| Nothing Phone (2a) | Beta 3 store | its own | not readable (release build) | **about 35 to 45 s**, a full-page loader until then | |
+
+Returning to Home on the phone:
+
+| Build | From | What is seen | Read behind it |
+| --- | --- | --- | --- |
+| Beta 4 debug | Movies, Shows | Home whole in the first frames after the page's crossfade (about 250 ms); no loader | 0.56 s and 0.33 s |
+| Beta 4 debug | Search | Not measured: the tap landed under the keyboard | |
+| Beta 3 store | Movies | **A full-page loader for all 8.5 s recorded** | |
+
+Conclusions: the developer's report (B-206) is reproduced with the published Beta 3, both on return and at start. On return, Beta 4 already shows the kept Home at once (HOME-07; physical evidence for AC-HOME-07-1 on the phone, not yet on the tablet or the Fire TV with a large library). At start, Beta 4 still waits for a whole read of Home before the first frame of content, and that read grows with the library: seconds on the phone's real-sized library, under 0.1 s on the small test libraries. Not measured: Settings, the tablet and the Fire TV with a large library, a start without a network.

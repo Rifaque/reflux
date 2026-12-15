@@ -42,6 +42,21 @@ If this stops: each tree keeps its own work; read its `git log` and `git status`
 
 | Device | 2026-12-15 |
 | --- | --- |
-| Fire TV Stick 4K Plus | Not yet asked |
-| Nothing Phone (2a) | Not yet asked |
-| Xiaomi Pad 7 | Not yet asked |
+| Fire TV Stick 4K Plus | Connected over the network (address from the developer, not written here), authorised; Fire OS 8.1.8.6, Android 11 |
+| Nothing Phone (2a) | USB, authorised; Android 17 |
+| Xiaomi Pad 7 | USB, authorised; Android 16. HyperOS asks on the device before each USB install |
+
+All three have the debug build of Run 1's code and the published Beta 3. Measured on them on 2026-12-15: Home's start and return (B-206, VERIFICATION.md). Logs readable on all three; installing not yet exercised this session.
+
+## Queued, in order
+
+1. Collect the reports of Home, Details, Search, Storage and Sounds; review each diff; merge one at a time onto `feat/beta-4-foundations` (home, coll, details, search, store), with the tests of the touched pages after each.
+2. Collections, when Home is merged.
+3. HOME-11 (Home at once after a start) and the cost of Home's read, when Home is merged: one workstream owns `HomeScreen.kt`, `pageState`/`KeptPages` in `AppState.kt` and `Home.kt`.
+4. B-201 (Continue Watching after a resumed finished film) and B-202 (mark unwatched), after Home and Details: they touch `WatchRules`, `WatchState` and the cards.
+5. SEARCH-07 and HOME-09 once Details' navigation with a season is merged.
+6. Phase 4 pages and Android's background transfer when Storage is merged; isolation tests are their gate.
+7. Fire TV: B-200 again, B-203, Home's hero and seasons with the remote; phone and tablet: swipe, two profiles, Phase 4 checks (handover section F).
+8. The whole run again; RUN-1-CLOSURE.md from the run of `96faceca`; RUN-2-CLOSURE.md; then Run 3's research.
+
+Not to be done without the developer's word: the identity correction and any push ([GITHUB-CONTRIBUTOR-CLEANUP.md](GITHUB-CONTRIBUTOR-CLEANUP.md)); moving the three published tags.

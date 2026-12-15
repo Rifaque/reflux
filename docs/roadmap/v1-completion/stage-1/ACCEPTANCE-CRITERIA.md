@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 433 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+The 439 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
@@ -146,6 +146,12 @@ The 433 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-5 | No two discovery rows share more than half of their first eight works | All |
 | AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-6 | Continue Watching, Recently Added and Latest are shown whenever they have content, whatever the ranking says | All |
 | AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-7 | Ready to Watch either states a rule as its reason that the row makes true, or is replaced by a row that does | All |
+| AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-1 | After a cold start with a kept Home, the first frame with Home's content comes no later than 1.5 s after the application's first frame on the physical phone, tablet and Fire TV, with a library of at least the phone's size | All |
+| AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-2 | Returning to Home from Search, Movies, Shows and Settings shows Home in its first frame, with place, focus and the hero's work kept, on the three devices | All |
+| AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-3 | A read that finishes while the viewer scrolls or has focus on a work moves neither the place nor the focus, and does not change the hero's work on show | All |
+| AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-4 | After a change of profile, a removal or hiding of a source, or a new library format, no frame shows what was kept before it | All |
+| AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-5 | A work that became away or was watched elsewhere is shown so within one read after the start | All |
+| AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-6 | A guest's Home is never kept on the device | All |
 
 ## SEARCH: search
 

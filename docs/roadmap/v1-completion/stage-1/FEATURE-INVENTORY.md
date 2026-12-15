@@ -15,9 +15,9 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 47 | | Approved | 174 | | P0 | 44 |
-| Implemented, needs refinement | 44 | | Proposed | 5 | | P1 | 86 |
-| Partially implemented | 42 | | Pending developer decision | 3 | | P2 | 45 |
+| Implemented and verified | 47 | | Approved | 175 | | P0 | 44 |
+| Implemented, needs refinement | 44 | | Proposed | 5 | | P1 | 87 |
+| Partially implemented | 43 | | Pending developer decision | 3 | | P2 | 45 |
 | Missing | 43 | | Deferred with explicit justification | 0 | | P3 | 8 |
 | Research required | 6 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
@@ -59,6 +59,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [HOME-08](#home-08-home-for-each-form-factor) | Home for each form factor | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
 | [HOME-09](#home-09-latest-what-was-released-most-recently) | Latest: what was released most recently | Missing | Approved | P1 | S | 3 / 3 |
 | [HOME-10](#home-10-recommendations-made-on-the-device) | Recommendations made on the device | Missing | Proposed | P2 | M | 3+ / 3 |
+| [HOME-11](#home-11-home-at-once-refreshed-behind) | Home at once, refreshed behind | Partially implemented | Approved | P1 | M | 3 / 3 |
 | [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented and verified | Approved | P0 | M | 1 / 17 |
 | [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
 | [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented and verified | Approved | P1 | S | 2 / 17 |
@@ -1246,6 +1247,39 @@ Accepted when:
 - **AC-HOME-10-5** No two discovery rows share more than half of their first eight works.
 - **AC-HOME-10-6** Continue Watching, Recently Added and Latest are shown whenever they have content, whatever the ranking says.
 - **AC-HOME-10-7** Ready to Watch either states a rule as its reason that the row makes true, or is replaced by a row that does.
+
+### HOME-11 Home at once, refreshed behind
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15; B-206 |
+| Problem | After a start Home waits for a whole read of the library before it shows anything: 6.6 to 9.5 s on the Nothing Phone (2a) with a real library in Beta 4, 35 to 45 s in Beta 3. The read grows with the library. |
+| Objective | Home is usable at once after a start, from what it showed last, and fresh data comes in behind it without resetting the page. |
+| Status today | Partially implemented |
+| Evidence | HOME-07 keeps the last Home in memory and shows it on return (`KeptPages`, `pageState` in `AppState.kt`); nothing survives the process, so a start draws the loader until `home_read` (B-206) |
+| Tests today | `KeptPageUiTest`, `StartTraceTest` |
+| Tests missing | A kept Home across a start; its correctness rules; the cost of the read at large sizes |
+| Required behaviour | The last Home of each profile is kept on the device and drawn in the first frame after a start, before any source answers and before the library is read again; it is the active profile's own, never another's. A read then runs behind it and its result replaces the page in place, with lasting keys, no reset of place, focus or the hero's work, and no animation of small changes. What is kept is dropped and not shown when the profile changes, when the library's format changes, when a source is removed or hidden from the profile, and when it is older than a stated age; availability and watch state shown from it are corrected by the read. Without a kept Home, rows appear as they are ready rather than all at once. The read of Home itself is made cheaper where it is found to be slow; how much is set from the measurements of B-206 (D-39). |
+| Platforms | All |
+| Depends on | [HOME-07](#home-07-home-stays-where-it-was), [PERF-04](#perf-04-measure-androids-start-and-home) |
+| Security and privacy | Kept per profile, in the application's own storage; never shown to another profile; a guest's is not kept |
+| Accessibility | A refresh is not announced; focus stays on the same work |
+| Performance | Targets from the baseline of 2026-12-15: first frame with Home's content after a start not more than 1.5 s after the first frame on the phone, the tablet and the Fire TV with a kept Home; no frame of the read longer than the slowest page change of B-200 |
+| Complexity | Medium |
+| Risk | Medium: a kept page that is wrong for a moment; the rules for dropping it decide |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery), after the Home workstream is merged; incremental refreshes that depend on HOME-10 come with it |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-11-1** After a cold start with a kept Home, the first frame with Home's content comes no later than 1.5 s after the application's first frame on the physical phone, tablet and Fire TV, with a library of at least the phone's size.
+- **AC-HOME-11-2** Returning to Home from Search, Movies, Shows and Settings shows Home in its first frame, with place, focus and the hero's work kept, on the three devices.
+- **AC-HOME-11-3** A read that finishes while the viewer scrolls or has focus on a work moves neither the place nor the focus, and does not change the hero's work on show.
+- **AC-HOME-11-4** After a change of profile, a removal or hiding of a source, or a new library format, no frame shows what was kept before it.
+- **AC-HOME-11-5** A work that became away or was watched elsewhere is shown so within one read after the start.
+- **AC-HOME-11-6** A guest's Home is never kept on the device.
 
 ## SEARCH: search
 
