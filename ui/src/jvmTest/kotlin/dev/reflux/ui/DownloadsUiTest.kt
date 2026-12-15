@@ -7,7 +7,12 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import dev.reflux.ui.screens.DETAILS_SHEET
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -385,12 +390,22 @@ class DownloadsUiTest {
             with(downloads) { begin(app) }
             runOnIdle { app.navigator.open(Destination.Details(downloads.show)) }
             await("the season's action") { shows("Download season") }
-            // The season's action beneath its tabs, the mark at the end of each row, all within the screen.
+            // The season's action beneath its choice of season, the button at the end of each row, all within the screen.
             val season = onNodeWithText("Download season").performScrollTo().fetchSemanticsNode().boundsInRoot
             assertTrue(season.left >= 0f && season.right <= 412f, "within the screen: $season")
-            await("the marks") { has("Download S1 · E1") }
-            val mark = onNodeWithContentDescription("Download S1 · E1", substring = true).performScrollTo().fetchSemanticsNode().boundsInRoot
-            assertTrue(mark.left >= 0f && mark.right <= 412f, "within the screen: $mark")
+            // An episode's download is in the sheet its button opens (DETAIL-04): the button and the action are both within the screen and a thumb's size.
+            await("the episodes' buttons") { has("More for 1. Good News About Hell") }
+            val mark = onNodeWithContentDescription("More for 1. Good News About Hell").performScrollTo().fetchSemanticsNode().boundsInRoot
+            assertTrue(mark.left >= 0f && mark.right <= 412f && mark.width >= 48f && mark.height >= 48f, "within the screen: $mark")
+            onNodeWithContentDescription("More for 1. Good News About Hell").performClick()
+            await("the episode's sheet") { onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+            val keep = onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Download")).fetchSemanticsNode().boundsInRoot
+            assertTrue(keep.left >= 0f && keep.right <= 412f && keep.height >= 48f, "the download action within the screen: $keep")
+            // It opens what would be kept, which is left as it is.
+            onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Download")).performSemanticsAction(SemanticsActions.OnClick)
+            await("the episode's plan") { shows("Not now") }
+            onNodeWithText("Not now").performClick()
+            await("the plan to close") { !shows("Not now") }
             save("downloads-phone-show")
             onNodeWithText("Download season").performScrollTo().performTouchInput { click() }
             await("the plan") { shows("Download 4") }
@@ -499,10 +514,12 @@ class DownloadsUiTest {
             remote(app, Key.ARROW_UP)
             await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }
             // Left of it, across its line, are the seasons.
+            // Focus entering the row rests on the season that is chosen (DETAIL-05), and the tabs after it are to its right.
             steps = 0
-            while (onAllNodes(isFocused() and hasText("Season 2")).fetchSemanticsNodes().isEmpty() && steps++ < 4) remote(app, Key.ARROW_LEFT)
-            await("focus on a season's tab", { focused() }) { onAllNodes(isFocused() and hasText("Season 2")).fetchSemanticsNodes().isNotEmpty() }
-            remote(app, Key.ARROW_RIGHT)
+            while (onAllNodes(isFocused() and hasText("Season ", substring = true)).fetchSemanticsNodes().isEmpty() && steps++ < 4) remote(app, Key.ARROW_LEFT)
+            await("focus on a season's tab", { focused() }) { onAllNodes(isFocused() and hasText("Season ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            steps = 0
+            while (onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isEmpty() && steps++ < 4) remote(app, Key.ARROW_RIGHT)
             await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }
             save("downloads-tv-season")
             remote(app, Key.DPAD_CENTER)

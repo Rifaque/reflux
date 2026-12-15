@@ -109,8 +109,10 @@ class LibraryDepthUiTest {
                 runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText("The First Season")) }
                 awaitText("The First Season")
                 onNodeWithText("Mark leads a team whose memories are split between work and home.").assertExists()
-                runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText("S1 · E1 · Good News About Hell")) }
-                awaitText("S1 · E1 · Good News About Hell")
+                // A phone's row says "1. Title" under the season it is shown for (DETAIL-04); a wide window still names season and episode.
+                val first = if (name == "phone") "1. Good News About Hell" else "S1 · E1 · Good News About Hell"
+                runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText(first)) }
+                awaitText(first)
                 save("details-show-season-$name")
             }
         }

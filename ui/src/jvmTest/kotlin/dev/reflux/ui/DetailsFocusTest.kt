@@ -5,6 +5,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onFirst
@@ -90,7 +92,8 @@ class DetailsFocusTest {
     fun aPointerOpensThePageWithoutFocusBeingTaken() {
         screen(populated()) { app ->
             awaitText("Recently Added")
-            onAllNodesWithContentDescription("Heat, 1995").onFirst().mouseClick()
+            // A poster of Home's rows: which works come first follows each work's own date (HOME-02), so the first one shown is taken.
+            onAllNodes(hasContentDescription(", ", substring = true) and hasClickAction()).onFirst().mouseClick()
             await("details") { app.navigator.current is Destination.Details }
             waitForIdle()
             assertEquals(null, focusedName(), "no focus forced on a pointer user")

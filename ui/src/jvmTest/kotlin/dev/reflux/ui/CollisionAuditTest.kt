@@ -10,6 +10,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithText
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.ui.state.AppState
@@ -192,7 +193,7 @@ abstract class FocusRingAudit {
             walk(app, layout, screen, input, moves)
         }
         audit("Home", { app.go(Destination.Home) }, { saysAnywhere("Recently Added") })
-        audit("Movies", { app.go(Destination.Movies) }, { saysAnywhere("Heat") && !saysAnywhere("Recently Added") })
+        audit("Movies", { app.go(Destination.Movies) }, { onAllNodesWithText(" titles", substring = true).fetchSemanticsNodes().isNotEmpty() && !saysAnywhere("Recently Added") })
         audit("Shows", { app.go(Destination.Shows) }, { saysAnywhere("Breaking Bad") && !saysAnywhere("Recently Added") })
         audit("Search", { app.go(Destination.Search); app.searchQuery = "the" }, { saysAnywhere("The Matrix") })
         audit("Details: film", { app.navigator.open(Destination.Details(film)) }, { saysAnywhere("Mark as watched") })

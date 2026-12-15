@@ -8,6 +8,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithText
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.library.DownloadReceiver
@@ -70,7 +71,7 @@ class HandheldControllerAuditTest {
         val show = app.library.shows().first { it.item.title == "Breaking Bad" }.item.id
         return listOf(
             Page("Home", { go(Destination.Home) }, { saysAnywhere("Recently Added") }),
-            Page("Movies", { go(Destination.Movies) }, { saysAnywhere("Heat") && !saysAnywhere("Recently Added") }),
+            Page("Movies", { go(Destination.Movies) }, { onAllNodesWithText(" titles", substring = true).fetchSemanticsNodes().isNotEmpty() && !saysAnywhere("Recently Added") }),
             Page("Shows", { go(Destination.Shows) }, { saysAnywhere("Breaking Bad") && !saysAnywhere("Recently Added") }),
             Page("Search", { go(Destination.Search); searchQuery = "the" }, { saysAnywhere("The Matrix") }),
             Page("Downloads", { go(Destination.Downloads) }, { it.navigator.current == Destination.Downloads }),

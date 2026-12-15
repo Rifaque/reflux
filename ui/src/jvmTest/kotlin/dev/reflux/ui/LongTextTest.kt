@@ -49,7 +49,7 @@ class LongTextTest {
     @Test
     fun anEpisodesNameIsReadOnAPhone() = screen(world(), FakePlatform(artwork = false), 412, 915) { app ->
         app.navigator.open(Destination.Details(app.library.shows().single().item.id))
-        assertFalse(layoutOf("S1 · E1 · The One Where Ross Finds Out About Rachel").hasVisualOverflow, "not just its number")
+        assertFalse(layoutOf("1. The One Where Ross Finds Out About Rachel").hasVisualOverflow, "not just its number")
     }
 
     @Test
