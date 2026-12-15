@@ -597,6 +597,9 @@ private fun Hero(
     val beside = if (side < 0) before else if (side > 0) after else null
     // A remote reaches the arrow beside the buttons with one press (H13): the dots are not stops on the way.
     val directional = layout.formFactor == FormFactor.TV || layout.modality == dev.reflux.core.input.InputModality.DIRECTIONAL
+    // On a phone the dots sit under the words; in a low window they sit beside the buttons, unless the text is so large that the
+    // buttons need the width.
+    val dotsBelow = compact && (!low || LocalDensity.current.fontScale > 1.3f)
     val toNext = if (directional && !compact && carousel.count > 1) Modifier.focusProperties { right = next } else Modifier
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
     Box(
@@ -627,7 +630,7 @@ private fun Hero(
         Box(Modifier.matchParentSize().artworkScrims(tone, left = 0.9f, right = 0f, start = LocalChromeInsets.current.contentStart, travel = dev.reflux.ui.LocalNavigationTravel.current))
         Column(
             Modifier.align(Alignment.BottomStart).besideNavigation().padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
-                .padding(top = LocalChromeInsets.current.top, bottom = 4.dp).widthIn(max = 600.dp),
+                .padding(top = if (compact && !low) maxOf(LocalChromeInsets.current.top, 56.dp) else LocalChromeInsets.current.top, bottom = 4.dp).widthIn(max = 600.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
             val inProgress = card.entry.watchState?.inProgress == true
@@ -643,7 +646,7 @@ private fun Hero(
                     ) { HeroWords(beside.suggestion, away, compact, low, beside.suggestion.card.entry.watchState?.inProgress == true) }
                 }
             }
-            if (compact && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp).arrivingFromBelowGoesTo(main), next)
+            if (dotsBelow && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp).arrivingFromBelowGoesTo(main), next)
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
@@ -665,8 +668,8 @@ private fun Hero(
                 }
             }
         }
-        // Bottom right, level with the buttons; on a phone, under the words (above), where the width is.
-        if (!compact && carousel.count > 1) {
+        // Bottom right, level with the buttons; on a phone held upright, under the words (above), where the width is.
+        if (!dotsBelow && carousel.count > 1) {
             HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main), next)
         }
     }

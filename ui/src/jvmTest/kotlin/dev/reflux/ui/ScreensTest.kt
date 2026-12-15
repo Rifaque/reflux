@@ -72,9 +72,10 @@ class ScreensTest {
     }
 
     @Test
+    // Cards are shown by the date they were added, newest first: the test files are dated in the order they were made, so a show made last leads.
     fun homeLooksFinishedBeforeAnyArtworkExists() = screen(populated(metadata = false), FakePlatform(artwork = false)) {
         awaitText("Recently Added")
-        onAllNodesWithContentDescription("Heat", substring = true).fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
+        onAllNodesWithContentDescription("Severance", substring = true).fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
         save("home-without-artwork")
     }
 

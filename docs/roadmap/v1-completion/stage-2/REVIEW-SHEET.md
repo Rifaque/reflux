@@ -245,3 +245,34 @@ Renders: all six sizes and the phone at the largest text looked at. **Open point
 | Input / Accessibility | Every input (`ProfilesUiTest`). |
 
 Renders: all six sizes and the phone at the largest text looked at. **Open points:** the length of the page on a phone.
+
+## Home: the hero and its rows
+
+Filled from `screens/HomeScreen.kt`, `library/.../Home.kt` and `HomeRules.kt`, and [HeroRendersTest.kt](../../../../ui/src/jvmTest/kotlin/dev/reflux/ui/HeroRendersTest.kt), [HeroSwipeTest.kt](../../../../ui/src/jvmTest/kotlin/dev/reflux/ui/HeroSwipeTest.kt) and [HeroStatesTest.kt](../../../../ui/src/jvmTest/kotlin/dev/reflux/ui/HeroStatesTest.kt). The decisions are in [HERO-DESIGN.md](HERO-DESIGN.md). Reviewed against the code, the JVM tests and the renders below; no device.
+
+| Question | Answer |
+| --- | --- |
+| Main action | Play what the hero shows (Resume where it is under way). It is the only `PRIMARY` button and holds focus on arrival; with every work away, Details takes the focus and the way to Sources sits beside it. |
+| Fewest steps | One press from Home to playing the featured work. Another suggestion: swipe on a phone or tablet, or one press on an arrow or a dot. On a remote, one press right from the last button reaches the arrow. |
+| Familiar pattern | A featured picture with dots, as streaming apps have it; the swipe follows the finger and a flick moves on. Departure: each suggestion says why it is there (for example "Continue watching", "Added this week"), and so does each row under its title. |
+| Feedback | The picture and words slide with the finger and settle (`Motion.heroSwipe`); a short or slow drag goes back. Dots keep step; a screen reader hears the suggestion on show from them. With motion reduced or a screen reader on, nothing moves by itself, a swipe still steps but does not follow. |
+| Limits | Long title: two lines, then cut, one line in a low window. Largest text: the hero grows instead of running under the navigation; on a phone on its side the buttons are then below the first screen (scrolls). Nothing found: a plain page with "Add another folder". Every work away: a sentence and Sources, never a blank hero. Some away: those works are left out while one can play. |
+| Exclusions | Row order and hiding are in Home layout; "recently downloaded" and "found in one source" rows wait for the download and source readings. |
+| Input | Touch: swipe, vertical drag belongs to the page and to pull to refresh, a swipe that starts on Play or Details presses nothing (`HeroSwipeTest`). Pointer: unchanged, hover pauses. Remote: unchanged except that the arrow is one press from the last button (H13; not tried on a Fire TV). Controller: as the remote. |
+| Accessibility | Reason lines are read with their heading; the hero's neighbours drawn while a drag is on are hidden from screen readers; controls are 48 dp on a phone. Contrast and TalkBack order: not reviewed. |
+
+Renders (JVM harness, saved by `HeroRendersTest`; each sheet has the six sizes: top row phone upright, phone on its side, small tablet; bottom row large tablet, desktop, television):
+
+| State | Sheet |
+| --- | --- |
+| Normal text | [home-normal.jpg](pictures/home-normal.jpg) |
+| Largest text (200 %) | [home-text200.jpg](pictures/home-text200.jpg) |
+| Some sources away | [home-some-away.jpg](pictures/home-some-away.jpg) |
+| Every source away | [home-all-away.jpg](pictures/home-all-away.jpg) |
+| A very long title, no backdrops | [home-long-title.jpg](pictures/home-long-title.jpg) |
+| Nothing found | [home-empty.jpg](pictures/home-empty.jpg) |
+
+Looked at on 2026-12-15: in every state at the normal text size the title of the first row is in view at all six sizes (measured, `HeroRendersTest`). Found and fixed from the renders: on a phone on its side the dots under the words made the hero taller than the window, so no row showed (the dots now sit beside the buttons there); on a phone upright at the largest text the reason line ran under the profile button (the words now start below it); at the largest text on a phone on its side the dots overlapped Details (they stay under the words from 1.3 times). The floating bar of a phone upright covers the next row's title below the posters' captions; that is the page's scroll, as before. Loading is covered by `HomeLoadingUiTest` (logic), not rendered at the six sizes.
+
+**Evidence:** `HeroRendersTest`, `HeroSwipeTest`, `HeroStatesTest`, `HeroFocusTest`, `HomeChoicesTest`, `HomeFocusTest` (JVM harness), `FeaturedTest`, `HomeRulesTest`, `SmartLibraryTest` (library). No device, no Fire TV.
+**Open points:** the buttons at the largest text on a phone on its side start below the first screen; a Fire TV run of the one-press arrow (H13) and of the swipe on a finger.
