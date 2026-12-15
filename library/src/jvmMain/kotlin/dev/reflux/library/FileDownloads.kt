@@ -19,7 +19,8 @@ import java.net.URL
  * Android, its data directory on a desktop). Nothing outside it is ever touched, and a path that would
  * leave it is refused.
  */
-class FileDownloadStore(directory: File) : DownloadStore {
+/** Copies kept under [directory]. [room] says how much room there is; by default the disk's own, which tests replace. */
+class FileDownloadStore(directory: File, private val room: ((File) -> StorageSnapshot)? = null) : DownloadStore {
     private val root: File = directory.absoluteFile
 
     private fun file(path: String): File {
@@ -58,6 +59,7 @@ class FileDownloadStore(directory: File) : DownloadStore {
 
     override fun storage(): StorageSnapshot {
         root.mkdirs()
+        room?.let { return it(root) }
         return StorageSnapshot(freeBytes = root.usableSpace, totalBytes = root.totalSpace.takeIf { it > 0 })
     }
 }

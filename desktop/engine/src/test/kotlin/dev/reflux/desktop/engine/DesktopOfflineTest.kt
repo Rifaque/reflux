@@ -63,6 +63,10 @@ class DesktopOfflineTest {
     private val data: Path = root.resolve("data")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /** A disk of 128 GB with half of it free, whatever the machine running the test has left. */
+    private val disk: (java.io.File) -> dev.reflux.core.offline.StorageSnapshot =
+        { dev.reflux.core.offline.StorageSnapshot(freeBytes = 64L shl 30, totalBytes = 128L shl 30) }
+
     @AfterTest
     fun cleanUp() {
         scope.cancel()
@@ -77,7 +81,7 @@ class DesktopOfflineTest {
         val first = media("Dark/Season 1/Dark.S01E01.mkv", 1)
         media("Dark/Season 1/Dark.S01E02.mkv", 2)
         val share = NearbyShare(root.resolve("share"))
-        val environment = DesktopEnvironment(data)
+        val environment = DesktopEnvironment(data, room = disk)
         environment.library.addSource(share, "share")
         environment.registry.register(share)
         environment.library.scan(share)
@@ -103,7 +107,7 @@ class DesktopOfflineTest {
         assertTrue(environment.library.offlineCoverage(season.season.id).complete)
 
         // The next launch: the share is not there (its kind is not even known to this run), the copies are.
-        val next = DesktopEnvironment(data)
+        val next = DesktopEnvironment(data, room = disk)
         assertNotNull(next.source(DownloadsSource.ID), "the downloads source is recreated from what was persisted")
         assertEquals(2, next.library.downloads().count { it.state == DownloadState.COMPLETED })
         for (episode in episodes) {

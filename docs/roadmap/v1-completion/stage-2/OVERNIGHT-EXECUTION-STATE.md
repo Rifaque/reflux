@@ -38,16 +38,25 @@ Git: `feat/beta-4-foundations` at `96faceca`, clean, 75 commits ahead of `beta-4
 
 Merging lesson: take every commit from `git merge-base`, not those a report lists.
 
-## Running now
+## How the rest of Run 2 is run (from 2026-12-15, 15:50)
 
-| What | Where |
-| --- | --- |
-| `check -x :ui:jvmTest --continue` on `96faceca` (the whole run stopped at detekt before the other modules' tests) | `W/verify` |
-| Search's tests after its merge | main tree |
-| Details (DETAIL-05 with the season of the last episode, 04, 02; the remote-focus regression) | `W/details` |
-| Collections and Home by choice, rebuilt on the merged branch | `W/coll2`, `feat/beta-4-coll-2` (the old `W/coll` and its `wip` branch untouched) |
-| Downloads pages (DOWN-02 to 09, 11, 12) | `W/downloads`, `feat/beta-4-downloads`, from `72168d28` |
-| Profiles pages and UI isolation tests (PROF-01 to 08, 10) | `W/profiles`, `feat/beta-4-profiles`, from `72168d28` |
+At most two implementation workstreams at once; a third only for a bounded investigation. No replacement starts by itself. Tests in three tiers: the touched behaviour after a change, the touched modules after a merge, everything once at Run 2's closure. Scope is frozen to the list below; the recommendation engine, the sound palette and the show-details redesign stay in later runs.
+
+| # | Work | Who | State | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 | Details (DETAIL-05 at the last-watched season, 04, 02; remote focus on episode versions; `Destination.Details` with a season and episode) | Sonnet, `W/details` | in progress, 4 commits, 5 files open | none |
+| 2 | Collections and Home by choice (LIB-08 to 10, HOME-03, 04) | Sonnet, `W/coll2` | in progress, tests running | none |
+| 3 | Downloads pages (DOWN-02 to 09, 11, 12) | Sonnet, `W/downloads` | paused, kept as a wip commit | 1, 2 merged |
+| 4 | Profiles pages and UI isolation (PROF-01 to 08, 10) | Sonnet, `W/profiles` | paused, kept as a wip commit | 1, 2 merged |
+| 5 | Android background transfer (DOWN-01, DOWN-10 on Android) | not started | not started | 3 |
+| 6 | HOME-11, Home kept on the device and refreshed behind | not started | not started | 2 (same Home files) |
+| 7 | SEARCH-07, episode results | not started | not started | 1 (`Destination.Details` with a season) |
+| 8 | HOME-09, Latest | not started | not started | 2 |
+| 9 | B-201, B-202 | not started | not started | 1 |
+| 10 | Fire TV sound check (B-203) | the developer, with the remote | owed | none |
+| 11 | Run 2 closure: whole run, RUN-2-CLOSURE.md | Opus | not started | 1 to 10 |
+
+Order: 1 and 2 now; then 3 and 4; then 5 and 6; 7, 8 and 9 by Opus between merges where they are small.
 
 Whole run of `96faceca`: UI 869 run, 0 failed, 3 skipped (four shards); `check` failed at `:library:detektMetadataMain` (one finding) before other tests.
 

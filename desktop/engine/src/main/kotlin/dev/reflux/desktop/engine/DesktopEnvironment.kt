@@ -90,6 +90,8 @@ class DesktopEnvironment(
     sealFor: (Path, (String) -> Unit) -> ConfigSeal = { directory, report -> DesktopSecrets.seal(directory, report = report) },
     /** Narrows what this machine is said to play. For tests that need a plan a desktop would not otherwise make. */
     private val deviceFilter: (DeviceCapabilities) -> DeviceCapabilities = { it },
+    /** The room for copies; by default that of the disk. For tests, which must not depend on the machine's own disk. */
+    room: ((java.io.File) -> dev.reflux.core.offline.StorageSnapshot)? = null,
 ) {
     val http = JdkHttpFetcher(userAgent = USER_AGENT)
 
@@ -112,7 +114,7 @@ class DesktopEnvironment(
     val streams by lazy { LocalStreamServer() }
 
     /** Where copies for offline are kept: Reflux's own data directory, never one of the user's folders. */
-    private val downloads = FileDownloadStore(dataDirectory.resolve("downloads").toFile())
+    private val downloads = FileDownloadStore(dataDirectory.resolve("downloads").toFile(), room)
 
     val registry = SourceRegistry(
         mapOf(
