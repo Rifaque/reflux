@@ -13,6 +13,10 @@ data class TrackPreferences(
     /** Preferred languages in order, as ISO 639 codes (typically from the device locale). */
     val languages: List<String>,
     val subtitleMode: SubtitleMode = SubtitleMode.AUTO,
+    /** Subtitle languages in order when they differ from the audio's ([languages]); null keeps [languages] for both (PROF-04). */
+    val subtitleLanguages: List<String>? = null,
+    /** Whether captions for the hard of hearing are preferred over plain subtitles where the file has both (PROF-04). */
+    val preferCaptions: Boolean = false,
 )
 
 /**
@@ -35,16 +39,16 @@ object TrackSelector {
     fun selectSubtitle(tracks: List<PlayerTrack>, audio: PlayerTrack?, preferences: TrackPreferences): PlayerTrack? {
         val subtitles = tracks.filter { it.type == TrackType.SUBTITLE }
         if (subtitles.isEmpty()) return null
-        val preferred = preferences.languages
+        val preferred = preferences.subtitleLanguages ?: preferences.languages
         return when (preferences.subtitleMode) {
             SubtitleMode.OFF -> null
-            SubtitleMode.ALWAYS -> fullSubtitle(subtitles, preferred)
+            SubtitleMode.ALWAYS -> fullSubtitle(subtitles, preferred, preferences.preferCaptions)
             SubtitleMode.FORCED_ONLY -> forcedSubtitle(subtitles, audio?.language ?: preferred.firstOrNull())
             SubtitleMode.AUTO -> {
                 val audioLanguage = audio?.language
-                val understood = audioLanguage == null || preferred.any { sameLanguage(audioLanguage, it) }
+                val understood = audioLanguage == null || preferences.languages.any { sameLanguage(audioLanguage, it) }
                 when {
-                    !understood -> fullSubtitle(subtitles, preferred) ?: forcedSubtitle(subtitles, preferred.firstOrNull())
+                    !understood -> fullSubtitle(subtitles, preferred, preferences.preferCaptions) ?: forcedSubtitle(subtitles, preferred.firstOrNull())
                     audioLanguage != null -> forcedSubtitle(subtitles, audioLanguage)
                     // Unknown audio language: only what the file itself asks for.
                     else -> forcedSubtitle(subtitles, preferred.firstOrNull()) ?: subtitles.firstOrNull { it.default && it.forced }
@@ -53,11 +57,11 @@ object TrackSelector {
         }
     }
 
-    private fun fullSubtitle(subtitles: List<PlayerTrack>, languages: List<String>): PlayerTrack? {
+    private fun fullSubtitle(subtitles: List<PlayerTrack>, languages: List<String>, captions: Boolean = false): PlayerTrack? {
         for (language in languages) {
             val matches = subtitles.filter { sameLanguage(it.language, language) && !it.forced }
             if (matches.isNotEmpty()) {
-                return matches.sortedWith(compareBy({ it.hearingImpaired }, { !it.default }, { it.external })).first()
+                return matches.sortedWith(compareBy({ it.hearingImpaired != captions }, { !it.default }, { it.external })).first()
             }
         }
         return null
