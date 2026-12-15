@@ -2,6 +2,9 @@
 
 package dev.reflux.ui
 
+import dev.reflux.ui.components.DownloadSignMark
+import dev.reflux.ui.components.LocalDownloadSign
+import dev.reflux.ui.components.downloadSign
 import dev.reflux.ui.components.followPointer
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
@@ -712,7 +715,7 @@ fun RefluxApp(
         }
         val favorite: (dev.reflux.library.LibraryEntry) -> Unit = remember(app) { { work -> app.toggleFavorite(work) } }
         CompositionLocalProvider(
-            dev.reflux.ui.components.LocalFavoriteToggle provides favorite,
+            dev.reflux.ui.components.LocalFavoriteToggle provides favorite, LocalDownloadSign provides downloadSign(app),
             LocalFocusEntry provides entry, LocalFocusedControl provides focused, LocalNavigationTravel provides navigationTravel, LocalChromeInsets provides insets, LocalPageScroll provides page,
             dev.reflux.ui.components.LocalPressed provides pressed, dev.reflux.ui.components.LocalQuickView provides quickView, dev.reflux.ui.components.LocalArtworkConnection provides connection,
             LocalSystemBars provides bars, LocalMaterialBackdrop provides materialBackdrop, dev.reflux.ui.components.LocalTextEntry provides textEntry,
@@ -1525,10 +1528,10 @@ private fun CompactProfileEntry(app: AppState, modifier: Modifier) {
     val here = app.navigator.highlighted in app.utilityDestinations
     val who = app.activeProfile?.takeIf { app.profilesShown }?.name
     val busy = downloading(app)
-    val name = listOfNotNull(who?.let { "Profile, $it" } ?: "Profile and settings", "downloading".takeIf { busy }).joinToString(", ")
+    val name = listOfNotNull(who?.let { "Profile, $it" } ?: "Profile and settings", LocalDownloadSign.current.words.takeIf { busy }).joinToString(", ")
     Box {
         IconButton(Icon.PROFILE, name, { app.go(Destination.Profiles) }, modifier, size = 44.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false)
-        if (busy) BusyDot(Modifier.align(Alignment.TopEnd))
+        if (busy) BusyDot()
     }
 }
 
@@ -1559,13 +1562,14 @@ private fun NavigationItem(
     unfolded: (() -> Float)? = null,
     onClick: () -> Unit,
 ) {
-    val name = spoken ?: if (busy) "$label, downloading" else label
+    val sign = LocalDownloadSign.current
+    val name = spoken ?: if (busy) sign.named(label) else label
     if (shown == NavigationLabel.NONE) {
         // An icon alone still names itself to assistive technology and, to a resting pointer, to the eye.
         Box(place) {
             // The focus requester goes on the button itself: a box around it cannot take focus.
             IconButton(icon, name, onClick, modifier, size = 44.dp, tint = tabColor(selected), selected = selected, role = Role.Tab, lit = false)
-            if (busy) BusyDot(Modifier.align(Alignment.TopEnd))
+            if (busy) BusyDot()
         }
         return
     }
@@ -1578,7 +1582,7 @@ private fun NavigationItem(
         place.then(modifier).fillMaxWidth()
             .semantics {
                 this.selected = selected
-                if (busy) stateDescription = "Downloading"
+                if (busy) stateDescription = sign.state
                 if (spoken != null) contentDescription = spoken else if (shown == NavigationLabel.HIDDEN) contentDescription = label
             }
             .then(if (shown == NavigationLabel.HIDDEN && !television) Modifier.followPointer(pointer) else Modifier),
@@ -1596,7 +1600,7 @@ private fun NavigationItem(
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box { if (viewer != null) ProfileMark(viewer, 20.dp, lit = selected) else Icon(icon, size = 20.dp, tint = tint); if (busy) BusyDot(Modifier.align(Alignment.TopEnd)) }
+                Box { if (viewer != null) ProfileMark(viewer, 20.dp, lit = selected) else Icon(icon, size = 20.dp, tint = tint); if (busy) BusyDot() }
                 if (unfolded != null) {
                     // On its way in or out the name is there for the eye; what a screen reader hears is the state it is going to.
                     val there by remember(unfolded) { derivedStateOf { unfolded() > 0f } }
@@ -1619,7 +1623,7 @@ private fun NavigationItem(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             ) {
-                Box { if (viewer != null) ProfileMark(viewer, 22.dp, lit = selected) else Icon(icon, size = 22.dp, tint = tint); if (busy) BusyDot(Modifier.align(Alignment.TopEnd)) }
+                Box { if (viewer != null) ProfileMark(viewer, 22.dp, lit = selected) else Icon(icon, size = 22.dp, tint = tint); if (busy) BusyDot() }
                 Text(label, style = LocalTypography.current.navigationCompact, color = tint, maxLines = 1)
             }
         }
@@ -1643,26 +1647,11 @@ private fun Modifier.atItsFullWidth(room: Dp): Modifier = layout { measurable, c
 }
 
 @Composable
-private fun BusyDot(modifier: Modifier = Modifier) = DownloadBadge(modifier)
+private fun BoxScope.BusyDot() = DownloadSignMark(LocalDownloadSign.current, 26.dp)
 
-/**
- * The mark of something downloading, on the way to Downloads (B-047): a small arrow in a lit circle at the corner of the
- * entry, which says what it is where a bare dot said nothing. The entry's name says it as words ("…, downloading").
- */
+/** Whether the navigation has anything to say of downloading: something on its way, or a copy that did not finish (DOWN-02). */
 @Composable
-private fun DownloadBadge(modifier: Modifier = Modifier) {
-    Box(modifier.size(14.dp).background(RefluxColors.contentPrimary, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(Icon.DOWNLOAD, size = 10.dp, tint = RefluxColors.background)
-    }
-}
-
-/** Whether something is being downloaded, for a small dot on the way to Downloads; it does not move. */
-@Composable
-private fun downloading(app: AppState): Boolean {
-    if (app.platform.offline == null) return false
-    val busy by app.offlineState { visibleDownloads().any { it.active } }
-    return busy == true
-}
+private fun downloading(app: AppState): Boolean = LocalDownloadSign.current.shown
 
 /**
  * The top of a page beside a rail: the way back where the page was reached from somewhere (a remote has its own
@@ -1708,7 +1697,7 @@ private fun ProfileButton(app: AppState) {
     val busy = downloading(app)
     val here = app.navigator.section in app.utilityDestinations
     val who = app.activeProfile?.takeIf { app.profilesShown }?.name
-    val name = listOfNotNull(who?.let { "Profile, $it" } ?: "Profile and settings", "downloading".takeIf { busy }).joinToString(", ")
+    val name = listOfNotNull(who?.let { "Profile, $it" } ?: "Profile and settings", LocalDownloadSign.current.words.takeIf { busy }).joinToString(", ")
     Box {
         Pressable(
             { app.go(Destination.Profiles) },
@@ -1721,7 +1710,7 @@ private fun ProfileButton(app: AppState) {
                 if (who != null) ProfileMark(app.activeProfile, 28.dp, lit = here) else Icon(Icon.PROFILE, size = 22.dp, tint = tabColor(here))
             }
         }
-        if (busy) DownloadBadge(Modifier.align(Alignment.TopEnd))
+        if (busy) DownloadSignMark(LocalDownloadSign.current, 50.dp)
     }
 }
 

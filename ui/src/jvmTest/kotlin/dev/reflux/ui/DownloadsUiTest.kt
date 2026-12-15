@@ -65,7 +65,7 @@ import kotlin.test.assertTrue
 private const val MINUTE = 60_000L
 
 /** A server with a film and a show in two seasons, handing out its files; transfers can be held or made to fail. */
-internal class ShowServer : CatalogSource, DownloadableSource {
+internal class ShowServer(private val secondFilm: Boolean = false) : CatalogSource, DownloadableSource {
     var reachable = true
     val files = HashMap<String, ByteArray>()
 
@@ -88,14 +88,14 @@ internal class ShowServer : CatalogSource, DownloadableSource {
 
     private fun stream(minutes: Long) = StreamInfo(Container.MATROSKA, VideoStream(VideoCodec.H264, 1920, 1080, 8), listOf(AudioStream(AudioCodec.AAC, 2, "eng")), durationMs = minutes * MINUTE)
 
-    private fun file(path: String, megabytes: Int, minutes: Long, parsed: ParsedMedia): CatalogEntry {
+    private fun file(path: String, megabytes: Int, minutes: Long, parsed: ParsedMedia, more: List<CatalogVersion> = emptyList()): CatalogEntry {
         files["server://$path"] = ByteArray(64 * 1024) { it.toByte() }
         // The catalog says what the file weighs; the stand-in content is small so that tests are quick.
-        return CatalogEntry(parsed, listOf(CatalogVersion(path, megabytes * 1024L * 1024, 1, stream(minutes))))
+        return CatalogEntry(parsed, listOf(CatalogVersion(path, megabytes * 1024L * 1024, 1, stream(minutes))) + more)
     }
 
     private val titles = listOf("Good News About Hell", "Half Loop", "In Perpetuity", "The You You Are")
-    private val entries = listOf(file("items/ronin", 4_300, 122, ParsedMedia(ParsedKind.MOVIE, "Ronin", 1998))) +
+    private val entries = listOf(file("items/ronin", 4_300, 122, ParsedMedia(ParsedKind.MOVIE, "Ronin", 1998), if (secondFilm) listOf(CatalogVersion("items/ronin-4k", 9_000L * 1024 * 1024, 1, StreamInfo(Container.MATROSKA, VideoStream(VideoCodec.HEVC, 3840, 2160, 10), listOf(AudioStream(AudioCodec.AAC, 2, "eng")), durationMs = 122 * MINUTE)).also { files["server://items/ronin-4k"] = ByteArray(64 * 1024) { i -> i.toByte() } }) else emptyList())) +
         titles.mapIndexed { index, title -> file("items/slow-horses-1-${index + 1}", 1_200, 55, ParsedMedia(ParsedKind.EPISODE, "Slow Horses", season = 1, episode = index + 1, episodeTitle = title)) } +
         (1..2).map { number -> file("items/slow-horses-2-$number", 1_300, 50, ParsedMedia(ParsedKind.EPISODE, "Slow Horses", season = 2, episode = number, episodeTitle = "Second $number")) }
 
@@ -117,9 +117,9 @@ internal class ShowServer : CatalogSource, DownloadableSource {
 }
 
 /** The populated library, the server beside it, and Smart Offline over both. */
-internal class DownloadsWorld {
+internal class DownloadsWorld(twoFilmVersions: Boolean = false) {
     val world = populated()
-    val server = ShowServer()
+    val server = ShowServer(twoFilmVersions)
     private val directory = Files.createTempDirectory("reflux-ui-downloads").toFile().also { it.deleteOnExit() }
     val offline = Offline(
         world.library, RoomyStore(FileDownloadStore(directory)), server.transport, world.registry::resolve, { testDevice }, listOf("en"),
@@ -158,7 +158,7 @@ internal class DownloadsWorld {
 class DownloadsUiTest {
     /** The navigation's way to Downloads says that something is downloading, as its name or as its state. */
     private fun DesktopComposeUiTest.downloadingSaid() = onAllNodes(destination("Downloads")).fetchSemanticsNodes().any { node ->
-        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.StateDescription) == "Downloading" ||
+        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.StateDescription)?.startsWith("Downloading") == true ||
             node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription).orEmpty().any { "downloading" in it }
     }
 
@@ -347,7 +347,7 @@ class DownloadsUiTest {
             // Continued, the film finishes from where it was.
             downloads.server.release()
             onNodeWithContentDescription("Continue the download of Ronin, 1998").performClick()
-            await("every copy to be here") { app.library.downloads().all { it.state == DownloadState.COMPLETED } && !shows("Downloading") }
+            await("every copy to be here") { app.library.downloads().all { it.state == DownloadState.COMPLETED } && !shows("Downloading") && shows("3 on this device") }
             assertTrue(shows("3 on this device"))
             save("downloads-page-kept")
 
@@ -369,6 +369,7 @@ class DownloadsUiTest {
             app.navigator.back()
             awaitText("Downloads")
             // Selecting Downloads again from a work's page goes back to the top of Downloads.
+            await("the page to be read again") { shows("Good News About Hell") }
             onNode(hasText("Good News About Hell", substring = true) and hasClickAction()).performClick()
             awaitText("All episodes")
             onNode(destination("Downloads")).performClick()

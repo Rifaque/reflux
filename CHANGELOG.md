@@ -92,6 +92,12 @@ What changes for people using Reflux, version by version. The rules for versions
 
 - The Downloads page shows that it is loading, and says when it cannot read your downloads, with Try again; it could stay blank.
 - A show's downloaded episodes are gathered under the show, with its poster, how many there are and their size; a film, or a single episode, stays on its own.
+- The Downloads page lists what waits in the order it will be made, says in words what each copy waits for (a metered network, a low battery, the limit for automatic downloads, no room), and lets you move a copy up, down or to the front, pause or resume everything, and retry everything that stopped. A copy that did not finish says what to do and whether Reflux will try again.
+- A film kept in two versions is one entry, "2 versions", each named by its quality and removed on its own. A show's copies are listed by season, with how many of each season are kept and "Remove season", which says how much room it frees.
+- You can switch on keeping what's next ready for a show (off until you do), choose how many, and see what was added or which limit stopped it. You can choose what happens to watched copies: keep them (the default), be asked, or have watched episodes removed after a day with a way to keep them; something not watched to the end is never removed. You can set how much room Reflux may use by itself.
+- With more than one profile, the Downloads page says who else keeps a copy, lets you keep it too and make a copy private; you never see another profile's private copy, nor copies of a source hidden from you, and a guest sees only what the sources open to guests have and keeps nothing. Letting go of a copy someone else keeps leaves the file.
+- The Downloads icon in the navigation has a thin arc for how far everything has come, and a small mark after a copy did not finish, until you open Downloads. Both are named for a screen reader ("Downloads, downloading 40 percent, one did not finish").
+- The line of facts under a download is no longer cut short, and the page explains what being offline means.
 
 ### Profiles & Privacy
 
