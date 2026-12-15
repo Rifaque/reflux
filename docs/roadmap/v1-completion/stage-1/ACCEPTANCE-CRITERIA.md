@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 444 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+The 450 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
@@ -252,6 +252,12 @@ The 444 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[PLAY-14](FEATURE-INVENTORY.md#play-14-truthful-capability-reporting)-1 | No capability is true or false without an observation or a named engine fact, held by a test | All |
 | AC-[PLAY-14](FEATURE-INVENTORY.md#play-14-truthful-capability-reporting)-2 | After a playback the details name the output that was used | All |
 | AC-[PLAY-15](FEATURE-INVENTORY.md#play-15-seek-bar-space-and-control-density)-1 | After every player feature of this programme the layout test still passes at all six sizes and the largest text | All |
+| AC-[PLAY-16](FEATURE-INVENTORY.md#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked)-1 | A volume change by keyboard, D-pad or stick while the controls are hidden shows only the volume indicator; the controls stay hidden and focus does not move | All |
+| AC-[PLAY-16](FEATURE-INVENTORY.md#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked)-2 | Repeated changes update one indicator, which leaves after a short rest; while the controls are shown, a change updates their volume and adds no second indicator | All |
+| AC-[PLAY-16](FEATURE-INVENTORY.md#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked)-3 | In fullscreen, F and Escape each return to the window with the same session and position, and neither opens the mini-player | All |
+| AC-[PLAY-16](FEATURE-INVENTORY.md#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked)-4 | The mini-player opens only by its own command, and returning from it restores the presentation it was opened from | All |
+| AC-[PLAY-16](FEATURE-INVENTORY.md#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked)-5 | The volume control has a place in the bar at the six sizes and the largest text, and AC-PLAY-15-1 still passes | All |
+| AC-[PLAY-16](FEATURE-INVENTORY.md#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked)-6 | Checked with the Fire TV's remote and a desktop keyboard, recorded as physical | All |
 
 ## SUB: subtitles
 

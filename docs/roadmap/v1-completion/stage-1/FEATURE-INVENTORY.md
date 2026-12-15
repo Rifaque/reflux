@@ -16,8 +16,8 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Implemented and verified | 47 | | Approved | 175 | | P0 | 44 |
-| Implemented, needs refinement | 44 | | Proposed | 5 | | P1 | 87 |
-| Partially implemented | 43 | | Pending developer decision | 3 | | P2 | 45 |
+| Implemented, needs refinement | 44 | | Proposed | 6 | | P1 | 88 |
+| Partially implemented | 44 | | Pending developer decision | 3 | | P2 | 45 |
 | Missing | 43 | | Deferred with explicit justification | 0 | | P3 | 8 |
 | Research required | 6 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
@@ -88,6 +88,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PLAY-13](#play-13-playback-speed) | Playback speed | Implemented, needs refinement | Approved | P2 | S | 6 / 4 |
 | [PLAY-14](#play-14-truthful-capability-reporting) | Truthful capability reporting | Partially implemented | Approved | P0 | M | 6 / 4 |
 | [PLAY-15](#play-15-seek-bar-space-and-control-density) | Seek-bar space and control density | Implemented and verified | Approved | P1 | S | 6 / 4 |
+| [PLAY-16](#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked) | Volume and fullscreen that do only what they are asked | Partially implemented | Proposed | P1 | M | 3+ / 4 |
 | [SUB-01](#sub-01-subtitle-background) | Subtitle background | Implemented and verified | Approved | P2 | S | 6 / 5 |
 | [SUB-02](#sub-02-subtitle-size) | Subtitle size | Implemented, needs refinement | Approved | P2 | S | 6 / 5 |
 | [SUB-03](#sub-03-subtitle-position-delay-and-kinds) | Subtitle position, delay and kinds | Partially implemented | Approved | P1 | S | 6 / 5 |
@@ -2127,6 +2128,39 @@ Accepted when:
 Accepted when:
 
 - **AC-PLAY-15-1** After every player feature of this programme the layout test still passes at all six sizes and the largest text.
+
+### PLAY-16 Volume and fullscreen that do only what they are asked
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15; B-207, B-208 |
+| Problem | Changing the volume with arrows, the D-pad or a stick brings up all of the player's controls; and in fullscreen, F or Escape can return to the window and put the film in the mini-player at the same time. |
+| Objective | A player whose inputs each change one thing: volume shows only a volume indicator, F and Escape change only fullscreen, and the mini-player comes only when asked for. |
+| Status today | Partially implemented |
+| Evidence | Volume, fullscreen and the mini-player exist (PLAYBACK.md); the faults are B-207 and B-208, causes not yet read in the code |
+| Tests today | `PlayerChromeLayoutTest`, the player's key tests |
+| Tests missing | Volume while the controls are hidden; F and Escape in fullscreen; mini-player and back |
+| Required behaviour | A volume change by keyboard, D-pad, stick or the player's own control shows one compact indicator (icon and level) that updates in place and leaves after a short rest, without bringing the controls, moving focus, seeking or changing presentation. Windowed, fullscreen and the mini-player are three separate presentations of one session: F toggles fullscreen and the window; Escape in fullscreen returns to the window; Escape in the window keeps its current meaning; only an explicit command opens the mini-player, and returning from it restores the presentation it left. The permanent volume control has a place in the bar that keeps PLAY-15's timeline width. Android's hardware volume keys keep the system's behaviour. |
+| Platforms | All |
+| Depends on | [PLAY-15](#play-15-seek-bar-space-and-control-density) |
+| Security and privacy | None |
+| Accessibility | The indicator is announced as the volume level; focus never moves to it |
+| Performance | The indicator draws without the controls' layer |
+| Complexity | Medium |
+| Risk | Medium: input routing is shared by every page |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Proposed. Run 3 (state, input and layout), Run 4 (polish and device checks); not a condition of Run 2 |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-PLAY-16-1** A volume change by keyboard, D-pad or stick while the controls are hidden shows only the volume indicator; the controls stay hidden and focus does not move.
+- **AC-PLAY-16-2** Repeated changes update one indicator, which leaves after a short rest; while the controls are shown, a change updates their volume and adds no second indicator.
+- **AC-PLAY-16-3** In fullscreen, F and Escape each return to the window with the same session and position, and neither opens the mini-player.
+- **AC-PLAY-16-4** The mini-player opens only by its own command, and returning from it restores the presentation it was opened from.
+- **AC-PLAY-16-5** The volume control has a place in the bar at the six sizes and the largest text, and AC-PLAY-15-1 still passes.
+- **AC-PLAY-16-6** Checked with the Fire TV's remote and a desktop keyboard, recorded as physical.
 
 ## SUB: subtitles
 
