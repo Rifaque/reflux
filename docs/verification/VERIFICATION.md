@@ -1832,3 +1832,15 @@ Debug build of `421f9926` (`dev.rsxdevelops.reflux.debug`, beside the store buil
 | `BackgroundDownloadsOnDeviceTest` (3: the service is of the data-sync kind and nothing is exported; the transfer job is bound only by the system where it exists; metered network and low battery read without failing) | OK (3) | OK (3) | OK (3) |
 
 Not run, and why: a real copy with the screen off (AC-DOWN-01-1), a forced stop (AC-DOWN-01-3), and the network lost and back (AC-DOWN-01-2) on a device. The phone was on mobile data and its debug build's sources were away ("None of your sources is connected"); the Pad 7's debug build has a PIN on Main, not known here; the Fire TV's debug build has no library, and connecting a server needs the developer's sign-in. The engine's behaviour for all three is covered by JVM tests (`OfflineTest`), which are not device evidence.
+
+### Home kept on the device: cold starts, 2026-12-15 (physical device)
+
+Nothing Phone (2a), Android 17, debug build of `078b341e` (HOME-11 merged), the same 6 MB library and method as "Home's start and return" above; a kept Home written by the launch before. Times from the process's start (`RefluxStart`).
+
+| Run | `am start -W` | `home_asked` | `home_kept_read` | `home_read` | First frame of Home (`home`) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2.11 s | 1.87 s | 3.25 s | 4.19 s | 4.11 s (from the kept Home) |
+| 2 | 1.98 s | 1.78 s | 3.00 s | 3.53 s | 4.03 s (the full read had answered first) |
+| 3 | 2.03 s | 1.84 s | 3.12 s | 3.63 s | 4.19 s (the full read had answered first) |
+
+The first frame of Home came at about 4.0 to 4.2 s, against 6.6 to 9.5 s before HOME-11. **AC-HOME-11-1 (within 1.5 s) is not met on the phone:** the kept read itself took 1.2 to 1.4 s on the device (26 ms against 178 ms for a full read on the JVM), and it runs beside the full read, which itself now takes 1.7 to 2.3 s; in two runs of three the full read answered first. The kept read is marked twice in each run. To find: what the kept read waits on on the device (the database shared with the full read, the reading of every item it names), before a further change.
