@@ -153,14 +153,9 @@ internal fun EpisodeItem(
     }
     val download: @Composable () -> Unit = { Box(Modifier.width(MarkWidth), contentAlignment = Alignment.Center) { mark?.let { EpisodeDownload(app, episode, it) } } }
     when {
+        // A phone has a row of its own (DETAIL-04): its picture and title, a description that opens, and a button for the rest.
+        LocalLayout.current.formFactor == FormFactor.PHONE -> PhoneEpisodeItem(app, episode, versions, mark, modifier, entry)
         !room && !keeps -> EpisodeRow(app, episode, modifier.widthIn(max = 980.dp).then(row))
-        LocalLayout.current.formFactor == FormFactor.PHONE -> Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                EpisodeRow(app, episode, Modifier.weight(1f).then(row))
-                if (keeps) download()
-            }
-            if (room) choice()
-        }
         // A focused control grows; on a television the gap leaves its ring clear of the row beside it.
         else -> Row(
             modifier.widthIn(max = episodeRowWidth(room, keeps)).fillMaxWidth(),
@@ -273,15 +268,7 @@ private fun EpisodeRow(app: AppState, episode: MediaCard, modifier: Modifier = M
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val thumbnail = Shapes.small
-            Box(Modifier.width(176.dp).aspectRatio(16f / 9f).clip(thumbnail)) {
-                ArtworkImage(episode.wide, 176.dp, Modifier.fillMaxSize()) { EpisodePlaceholder(episode) }
-                episode.progress?.let {
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
-                    ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(6.dp))
-                }
-                Box(Modifier.matchParentSize().border(1.dp, States.layer(0.07f), thumbnail))
-            }
+            EpisodeThumbnail(episode, 176.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // Up to three lines: beside its picture on a phone, one line keeps only the number, and episodes are
                 // told apart by name.
@@ -296,6 +283,20 @@ private fun EpisodeRow(app: AppState, episode: MediaCard, modifier: Modifier = M
             }
             if (episode.watched) Icon(Icon.CHECK, Modifier.padding(end = 10.dp), size = 18.dp, tint = RefluxColors.contentSecondary)
         }
+    }
+}
+
+/** An episode's picture, 16:9 and [width] wide, with how far it was watched on it. */
+@Composable
+internal fun EpisodeThumbnail(episode: MediaCard, width: Dp) {
+    val thumbnail = Shapes.small
+    Box(Modifier.width(width).aspectRatio(16f / 9f).clip(thumbnail)) {
+        ArtworkImage(episode.wide, width, Modifier.fillMaxSize()) { EpisodePlaceholder(episode) }
+        episode.progress?.let {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
+            ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(6.dp))
+        }
+        Box(Modifier.matchParentSize().border(1.dp, States.layer(0.07f), thumbnail))
     }
 }
 

@@ -92,7 +92,9 @@ class SeasonSwitchTest {
             onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasScrollAction()).performScrollToNode(hasContentDescription("Season 17", substring = true))
             onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Season 17", substring = true)).performClick()
             await("the sheet to close and the season to be shown") { said("Season 17, 2 episodes") && onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
-            await("its episodes") { onAllNodes(hasText("S17 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            // The phone's rows are numbered "1. Title"; the page may have to be scrolled to them.
+            onNode(pageList).performScrollToNode(hasContentDescription("More for 1.", substring = true))
+            await("its episodes") { onAllNodesWithContentDescription("More for 1.", substring = true).fetchSemanticsNodes().isNotEmpty() }
         }
     }
 
