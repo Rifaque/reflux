@@ -690,6 +690,7 @@ fun RefluxApp(
                 override fun focused(field: Any, focused: Boolean) = app.editing.report(field, focused)
                 override fun open(request: dev.reflux.ui.state.KeyboardRequest) = app.openKeyboard(request)
                 override fun close(field: Any) = app.closeKeyboard(field)
+                override fun caretAtStart(field: Any, atStart: (() -> Boolean)?) = app.editing.caret(field, atStart)
                 override fun cursorOf(field: Any): Int? = app.keyboard?.takeIf { it.request.field === field }?.cursor
             }
         }

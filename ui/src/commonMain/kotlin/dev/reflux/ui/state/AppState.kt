@@ -1535,7 +1535,12 @@ class AppState(
         if (!browsing && key == Key.TAB) return true
         // A field is one line: up and down move between fields, everything else is typing, but for the
         // destination shortcuts, which no typing makes.
-        if (browsing && textInputActive && key != Key.ESCAPE && key != Key.ARROW_DOWN && key != Key.ARROW_UP && key !in SHORTCUTS) return false
+        if (browsing && textInputActive && key != Key.ESCAPE && key != Key.ARROW_DOWN && key != Key.ARROW_UP && key !in SHORTCUTS) {
+            // With a remote or a controller, Left before the first letter has nothing to move in the field: it leaves it, as from any
+            // other control (toward the navigation). A keyboard's Left stays its caret's.
+            if (key == Key.ARROW_LEFT && input.modality == InputModality.DIRECTIONAL && editing.caretAtStart) return dispatch(SemanticAction.NAVIGATE_LEFT)
+            return false
+        }
         // A panel that has not got focus yet takes a key's move or press as it takes a controller's (B-109): left to the toolkit,
         // it would be for what is behind.
         if (browsing && panelWaits() && key == Key.TAB) return true

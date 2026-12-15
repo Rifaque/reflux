@@ -89,7 +89,7 @@ Touch/pointer/keyboard interaction should still remain possible.
 An input goes to the first of these that wants it (the interaction contract; history/phases/PHASE-2-PLAN.md, Stage B):
 
 1. **The active text editor.** This is a field with focus, or the Reflux keyboard bound to one.
-   - It takes every key that types or edits: characters, Backspace, Delete, Enter, Space, Left/Right, Home/End.
+   - It takes every key that types or edits: characters, Backspace, Delete, Enter, Space, Left/Right, Home/End. The one exception is a remote's or a controller's Left with the caret before the first letter (or the field empty): it has nothing to move, so it leaves the field as from any other control, toward the navigation (`SearchFieldLeftTest`). A keyboard's Left stays the caret's.
    - Every field reports its own focus through `Modifier.textEntry`, and no screen sets `textInputActive` (B-019 to B-021).
 2. **The active modal**: the Reflux keyboard, the profile gate, the folder picker, the offline sheet, a confirmation. Back closes it, or steps back inside it, and no destination, section or Menu acts while it is open.
 3. **The focused control.** Select activates it.
