@@ -15,11 +15,11 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 49 | | Approved | 175 | | P0 | 44 |
-| Implemented, needs refinement | 43 | | Proposed | 6 | | P1 | 88 |
-| Partially implemented | 43 | | Pending developer decision | 3 | | P2 | 45 |
-| Missing | 43 | | Deferred with explicit justification | 0 | | P3 | 8 |
-| Research required | 6 | | Rejected with explicit justification | 1 | |  |  |
+| Implemented and verified | 49 | | Approved | 176 | | P0 | 44 |
+| Implemented, needs refinement | 43 | | Proposed | 6 | | P1 | 90 |
+| Partially implemented | 43 | | Pending developer decision | 5 | | P2 | 46 |
+| Missing | 44 | | Deferred with explicit justification | 0 | | P3 | 8 |
+| Research required | 8 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
 | Not applicable | 0 | |  |  | |  |  |
 
@@ -60,7 +60,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [HOME-09](#home-09-latest-what-was-released-most-recently) | Latest: what was released most recently | Missing | Approved | P1 | S | 3 / 3 |
 | [HOME-10](#home-10-recommendations-made-on-the-device) | Recommendations made on the device | Missing | Proposed | P2 | M | 3+ / 3 |
 | [HOME-11](#home-11-home-at-once-refreshed-behind) | Home at once, refreshed behind | Partially implemented | Approved | P1 | M | 3 / 3 |
-| [HOME-12](#home-12-a-curated-home) | A curated Home | Not started | Approved | P1 | M | Run 3 |
+| [HOME-12](#home-12-a-curated-home) | A curated Home | Missing | Approved | P1 | M | Run 3 |
 | [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented and verified | Approved | P0 | M | 1 / 17 |
 | [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
 | [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented and verified | Approved | P1 | S | 2 / 17 |
@@ -90,6 +90,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PLAY-14](#play-14-truthful-capability-reporting) | Truthful capability reporting | Partially implemented | Approved | P0 | M | 6 / 4 |
 | [PLAY-15](#play-15-seek-bar-space-and-control-density) | Seek-bar space and control density | Implemented and verified | Approved | P1 | S | 6 / 4 |
 | [PLAY-16](#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked) | Volume and fullscreen that do only what they are asked | Partially implemented | Proposed | P1 | M | 3+ / 4 |
+| [PLAY-17](#play-17-the-systems-own-volume-on-the-desktop) | The system's own volume on the desktop | Research required | Pending developer decision | P1 | L | Run 3 |
 | [SUB-01](#sub-01-subtitle-background) | Subtitle background | Implemented and verified | Approved | P2 | S | 6 / 5 |
 | [SUB-02](#sub-02-subtitle-size) | Subtitle size | Implemented, needs refinement | Approved | P2 | S | 6 / 5 |
 | [SUB-03](#sub-03-subtitle-position-delay-and-kinds) | Subtitle position, delay and kinds | Partially implemented | Approved | P1 | S | 6 / 5 |
@@ -187,6 +188,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [UX-27](#ux-27-the-systems-bars-on-android) | The system's bars on Android | Implemented and verified | Approved | P2 | S | 2 / 13 |
 | [UX-28](#ux-28-plain-pages-for-lists) | Plain pages for lists | Implemented and verified | Approved | P2 | S | 2 / 14 |
 | [UX-29](#ux-29-a-sound-for-refluxs-menus) | A sound for Reflux's menus | Implemented, needs refinement | Proposed | P2 | M | 3, 10 / 14 |
+| [UX-30](#ux-30-navigation-that-belongs-to-the-page) | Navigation that belongs to the page | Research required | Pending developer decision | P2 | L | Run 3 |
 | [WEB-01](#web-01-website-direction) | Website direction | Implemented, needs refinement | Approved | P0 | M | 9 / 15 |
 | [WEB-02](#web-02-navigation-bar) | Navigation bar | Implemented, needs refinement | Approved | P1 | S | 9 / 15 |
 | [WEB-03](#web-03-home-page) | Home page | Implemented, needs refinement | Approved | P1 | M | 9 / 15 |
@@ -1290,7 +1292,7 @@ Accepted when:
 | Origin | Developer's walk of Beta 4 on the Fire TV, 2026-12-15, product-wide (the developer's clarification the same day) |
 | Problem | Home has too many rows competing for attention, in an order that puts history and whole catalogues above what is new, and subtitles that explain how a row is filtered rather than what is in it ("Films you have not watched, best rated first"; "Rated 7.5 or higher, never played, and in your library for over 30 days"). |
 | Objective | Home reads as a curated page, the same on every platform. |
-| Status today | Not started |
+| Status today | Missing |
 | Required behaviour | Order: the hero, Continue Watching, Recently Added, Latest, a few useful recommendation rows (Hidden Gems, Highly Rated Unwatched), TV Shows, Movies, and Recently Watched last. Ready to Watch is named Highly Rated Unwatched. Hidden Gems takes works rated 8.5 or higher, unwatched, and shows only when enough qualify. Few rows have a subtitle; one that stays says what the row holds in plain words. Nothing is removed that the viewer can reach today; it is placed. Not a variation for one platform. |
 | Platforms | All |
 | Depends on | [HOME-01](#home-01-discovery-rows), [HOME-08](#home-08-home-for-each-form-factor), [HOME-10](#home-10-recommendations-made-on-the-device) |
@@ -2191,6 +2193,38 @@ Accepted when:
 - **AC-PLAY-16-4** The mini-player opens only by its own command, and returning from it restores the presentation it was opened from.
 - **AC-PLAY-16-5** The volume control has a place in the bar at the six sizes and the largest text, and AC-PLAY-15-1 still passes.
 - **AC-PLAY-16-6** Checked with the Fire TV's remote and a desktop keyboard, recorded as physical.
+
+### PLAY-17 The system's own volume on the desktop
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-16 |
+| Problem | On Windows and Linux the player's volume is a gain inside Reflux, apart from the system's master volume: with the system at 5 % and Reflux at 100 %, the slider says full while the sound is faint. |
+| Objective | On the desktop, Reflux's volume is the system's master volume: changing it in Reflux changes the system's, and a change made outside Reflux shows in Reflux. |
+| Status today | Research required |
+| Evidence | Volume is mpv's `volume` and `mute` (`MpvPlayer.kt`), kept for the session in `AppState.volume`; Android and televisions already follow the system's media volume (`AndroidPlatform.systemVolume`). Research: [SYSTEM-VOLUME.md](../stage-2/run-3/SYSTEM-VOLUME.md) |
+| Tests today | `PlaybackSessionTest`, `PointerTest` (the wheel), `PlayerChromeLayoutTest` |
+| Tests missing | A fake system volume: setting, external change, mute, unavailable service, device change, no echo |
+| Required behaviour | On Windows (the default output device's endpoint volume) and Linux (the sound server's default output, PulseAudio or PipeWire, with ALSA as a fallback), Reflux's volume control and indicator show and set the master level and mute, and follow changes made elsewhere and a change of output device. Where the system's volume cannot be reached, Reflux's own volume works as today. Android and televisions keep the system's media volume. |
+| Platforms | Windows, Linux; Android and televisions unchanged |
+| Depends on | [PLAY-16](#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked) |
+| Security and privacy | Changes a setting outside Reflux that other applications share; nothing is sent |
+| Accessibility | The level is announced as today |
+| Performance | No polling where the system reports changes |
+| Complexity | Large |
+| Risk | High: the master volume outlives Reflux and affects every application |
+| Priority | P1 |
+| Decisions open | Whether it is a setting and its default; whether a vertical slider at the player's right replaces the bar's ([research](../stage-2/RUN-3-RESEARCH.md#4-volume-as-the-systems-master-volume-new-under-research)) |
+| Plan | Pending developer decision; Run 3, after PLAY-16 |
+| Scope disposition | In 1.0, subject to the decision |
+
+Accepted when (proposed, to be confirmed with the decision):
+
+- **AC-PLAY-17-1** On Windows, a change in Reflux moves the system's master level to the same value within 1 %, and a change in the system's own control shows in Reflux's indicator within a second.
+- **AC-PLAY-17-2** The same in the Linux VM with PipeWire, recorded as VM.
+- **AC-PLAY-17-3** Mute in either direction is reflected; a change of output device shows the new device's level.
+- **AC-PLAY-17-4** With no system volume reachable, Reflux's own volume works as before and says nothing alarming.
+- **AC-PLAY-17-5** Android and televisions behave as before.
 
 ## SUB: subtitles
 
@@ -5038,6 +5072,32 @@ Accepted when:
 - **AC-UX-29-4** Menu sounds can be turned off and given a volume apart from playback, with a preview, and the choice is kept.
 - **AC-UX-29-5** No menu sound plays during playback or over audio that plays.
 - **AC-UX-29-6** Checked on the physical Fire TV, phone and tablet, on Windows, and in the Linux VM.
+
+### UX-30 Navigation that belongs to the page
+
+| Field | |
+| --- | --- |
+| Origin | A tester's feedback, 2026-12-16 |
+| Problem | The sidebar floats over the page: Home's and Details' artwork runs behind it, a margin shows to its left, and it reads as an overlay rather than part of the application. |
+| Objective | Navigation that occupies its own place in the layout, with the page's artwork and content beginning where it ends. |
+| Status today | Research required |
+| Evidence | `Chrome` draws `NavigationRail` over the pages and `chromeInsets` reserves its width; artwork pages are drawn under it on every material tier but BASIC; the desktop and tablet rail is a rounded card with margins. Research: [SIDEBAR.md](../stage-2/run-3/SIDEBAR.md) |
+| Tests today | `NavigationTest`, `SidebarCollapseTest`, `RailEntryTest`, `UtilityNavigationTest`, `ShellSurfaceTest`, `CollisionAuditTest` |
+| Tests missing | Bounds of the hero and the page against the rail's edge, collapsed and expanded, on each layout |
+| Required behaviour | To be set by the decision among three directions: a fixed integrated column, an expandable integrated sidebar, or a hybrid by device ([research](../stage-2/RUN-3-RESEARCH.md#5-the-sidebar-new-under-research)). Destinations, focus, Details, Quick View, the Menu key, the TV rail's safe area and the library tabs (B-214) are kept. |
+| Platforms | All with a rail or sidebar: desktop, tablet, televisions |
+| Depends on | None |
+| Security and privacy | None |
+| Accessibility | Focus order and announcements unchanged |
+| Performance | No worse on the Fire TV Stick than B-200's measure |
+| Complexity | Large |
+| Risk | Medium: the chrome is drawn by every page |
+| Priority | P2 |
+| Decisions open | The direction; the hero under or beside the rail; a solid or frosted surface; the television's behaviour |
+| Plan | Pending developer decision; Run 3 |
+| Scope disposition | To be decided |
+
+Accepted when: to be written with the decision.
 
 ## WEB: website
 
