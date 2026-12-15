@@ -12,7 +12,8 @@ import dev.reflux.core.model.MediaId
  * [signature] is not the current one: another library format, a source removed or hidden, a layout or card choice changed.
  */
 internal data class KeptHome(val signature: String, val savedAt: Long, val rows: List<KeptRow>, val picks: List<KeptPick>, val awayOnly: Boolean) {
-    data class KeptRow(val id: String, val title: String, val reason: String, val seeAll: String?, val wide: Boolean?, val items: List<String>)
+    /** [counts]: a show's count of new episodes in Latest (B-210), by item, so the kept Home says it at once. */
+    data class KeptRow(val id: String, val title: String, val reason: String, val seeAll: String?, val wide: Boolean?, val items: List<String>, val counts: Map<String, Int> = emptyMap())
     data class KeptPick(val id: String, val reason: HeroReason)
 
     fun encode(): String = buildString {
@@ -21,7 +22,10 @@ internal data class KeptHome(val signature: String, val savedAt: Long, val rows:
             append("R\t").append(esc(row.id)).append('\t').append(esc(row.title)).append('\t').append(esc(row.reason)).append('\t')
                 .append(row.seeAll?.let { "+" + esc(it) } ?: "-").append('\t')
                 .append(when (row.wide) { true -> "w"; false -> "p"; null -> "-" }).append('\t')
-                .append(row.items.joinToString(",") { esc(it) }).append('\n')
+                .append(row.items.joinToString(",") { esc(it) })
+            // Optional, after the items and in their order: a value kept before it was written reads as no counts.
+            if (row.counts.isNotEmpty()) append('\t').append(row.items.joinToString(",") { row.counts[it]?.toString().orEmpty() })
+            append('\n')
         }
         for (pick in picks) append("H\t").append(esc(pick.id)).append('\t').append(pick.reason.name).append('\n')
         // The end, so that what was cut short is not taken for a smaller Home.
@@ -63,6 +67,7 @@ internal data class KeptHome(val signature: String, val savedAt: Long, val rows:
                             unesc(f[1]), unesc(f[2]), unesc(f[3]), f[4].takeIf { it.startsWith("+") }?.let { unesc(it.drop(1)) },
                             when (f[5]) { "w" -> true; "p" -> false; else -> null },
                             f[6].split(',').filter { it.isNotEmpty() }.map(::unesc),
+                            f.getOrNull(7)?.let { counts -> f[6].split(',').filter { it.isNotEmpty() }.map(::unesc).zip(counts.split(',')).mapNotNull { (id, n) -> n.toIntOrNull()?.let { id to it } }.toMap() }.orEmpty(),
                         )
                         "H" -> picks += KeptPick(unesc(f[1]), HeroReason.valueOf(f[2]))
                         else -> return null
@@ -74,7 +79,7 @@ internal data class KeptHome(val signature: String, val savedAt: Long, val rows:
 
         fun of(feed: HomeFeed, signature: String, at: Long) = KeptHome(
             signature, at,
-            feed.rows.map { KeptRow(it.id, it.title, it.reason, it.seeAll, it.wide, it.entries.map { e -> e.item.id.value }) },
+            feed.rows.map { row -> KeptRow(row.id, row.title, row.reason, row.seeAll, row.wide, row.entries.map { it.item.id.value }, row.entries.mapNotNull { e -> e.newEpisodes?.let { e.item.id.value to it } }.toMap()) },
             feed.hero.picks.map { KeptPick(it.entry.item.id.value, it.reason) }, feed.hero.awayOnly,
         )
     }
@@ -118,7 +123,7 @@ fun Library.keptHomeFeed(): HomeFeed? {
     val ids = (kept.rows.flatMap { it.items } + kept.picks.map { it.id }).distinct()
     val byId = entries(itemsByIds(ids)).associateBy { it.item.id.value }
     val rows = kept.rows.mapNotNull { row ->
-        row.items.mapNotNull(byId::get).takeIf { it.isNotEmpty() }?.let { HomeRow(row.id, row.title, it, row.seeAll, row.reason, row.wide) }
+        row.items.mapNotNull { id -> byId[id]?.let { e -> row.counts[id]?.let { e.copy(newEpisodes = it) } ?: e } }.takeIf { it.isNotEmpty() }?.let { HomeRow(row.id, row.title, it, row.seeAll, row.reason, row.wide) }
     }
     val picks = kept.picks.mapNotNull { pick -> byId[pick.id]?.let { HeroPick(it, pick.reason) } }
     if (rows.isEmpty()) return null

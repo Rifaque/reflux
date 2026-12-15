@@ -66,7 +66,8 @@ internal object HomeRules {
             var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
             while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
             if (entries.isEmpty() || entries.size < candidate.minimum) continue
-            entries.forEach { uses[it.item.id] = (uses[it.item.id] ?: 0) + 1 }
+            // A show in Latest stands for its new episodes (B-210), as the episodes themselves did: it takes none of the show's two rows.
+            entries.forEach { if (it.newEpisodes == null) uses[it.item.id] = (uses[it.item.id] ?: 0) + 1 }
             if (entries.size >= FIRST) beginnings += entries.take(FIRST).mapTo(HashSet()) { it.item.id }
             rows += HomeRow(candidate.id, candidate.title, entries, candidate.seeAll, candidate.reason)
         }

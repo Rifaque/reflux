@@ -2,6 +2,8 @@ package dev.reflux.library
 
 import kotlinx.coroutines.flow.update
 import dev.reflux.core.model.MediaId
+import dev.reflux.core.model.Episode
+import dev.reflux.core.model.MediaItem
 
 /**
  * The kinds of row Home has (RC 1 Part 2, L): each can be shown or hidden and put in an order, per profile, and nothing else.
@@ -105,10 +107,27 @@ data class HomeFeed(
  * newest first, at most [limit]. Independent of when anything was added; nothing without a date of its own, nothing still to come.
  */
 internal fun Library.latest(limit: Int): List<LibraryEntry> {
-    val ids = queries.latestReleased(Library.dateOf(now()).toString(), limit.toLong()).executeAsList().map { it.id }.distinct()
-    val items = itemsByIds(ids).associateBy { it.id.value }
-    return entries(ids.mapNotNull(items::get))
+    // Episodes are read by their own air dates, newest first, then gathered by show (B-210): a show is in the row once, where
+    // its newest episode would be, with how many of those episodes the viewer has not finished. Enough is read for the row
+    // to fill when several of its newest are one show's.
+    val ids = queries.latestReleased(Library.dateOf(now()).toString(), (limit * LATEST_READ_FACTOR).toLong()).executeAsList().map { it.id }.distinct()
+    val byId = itemsByIds(ids).associateBy { it.id.value }
+    val released = ids.mapNotNull(byId::get)
+    val groups = LinkedHashMap<MediaId, MutableList<MediaItem>>()
+    for (item in released) {
+        val key = (item as? Episode)?.showId ?: item.id
+        if (key in groups || groups.size < limit) groups.getOrPut(key) { mutableListOf() } += item
+    }
+    val showIds = groups.filterValues { it.first() is Episode }.keys
+    val shows = itemsByIds(showIds.map { it.value }).associateBy { it.id }
+    val unfinished = entries(groups.filterKeys { it in showIds }.values.flatten()).filter { it.watchState?.completed != true }
+        .groupingBy { (it.item as Episode).showId }.eachCount()
+    val works = groups.map { (key, items) -> if (key in showIds) shows[key] else items.first() }.filterNotNull()
+    return entries(works).map { entry -> if (entry.item.id in showIds) entry.copy(newEpisodes = unfinished[entry.item.id] ?: 0) else entry }
 }
+
+/** How many released works Latest reads for each place in it, so that a show's several episodes still leave a full row. */
+private const val LATEST_READ_FACTOR = 5
 
 /**
  * The default Home screen, composed by fixed rules so it is useful on first launch with no configuration. One reading of the

@@ -161,7 +161,8 @@ class SmartLibraryTest {
         val sets = (1..6).map { clock += 86_400_000L; library.home().rows.single { it.id == "gems" }.entries.map { it.item.id } }
         assertTrue(sets.toSet().size > 1, "another day, another order")
         assertTrue(one.rows.map { it.entries.take(HomeRules.FIRST).map { e -> e.item.id }.toSet() }.filter { it.size == HomeRules.FIRST }.let { it.size == it.toSet().size }, "no two rows begin with the same four")
-        assertTrue(one.rows.flatMap { it.entries }.groupingBy { it.item.id }.eachCount().values.all { it <= 2 }, "no work in more than two rows")
+        // A show in Latest stands for its new episodes, which were cards of their own before they were gathered (B-210): not the show's place.
+        assertTrue(one.rows.flatMap { it.entries }.filter { it.newEpisodes == null }.groupingBy { it.item.id }.eachCount().values.all { it <= 2 }, "no work in more than two rows")
     }
 
     @Test

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -312,6 +314,9 @@ private fun StateBadges(card: MediaCard, modifier: Modifier = Modifier) {
             StateMark(Icon.OFFLINE, Modifier.align(Alignment.TopStart))
         }
         if (card.watched) StateMark(Icon.WATCHED, Modifier.align(Alignment.TopEnd))
+        // A show in Latest: how many of its new episodes are still to see (B-210). A show with any is not watched, so the
+        // two never share the corner.
+        else card.entry.newEpisodes?.takeIf { it > 0 }?.let { CountMark(it, Modifier.align(Alignment.TopEnd)) }
         card.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter).padding(horizontal = 8.dp, vertical = 8.dp)) }
     }
 }
@@ -333,6 +338,18 @@ private fun StateMark(icon: Icon, modifier: Modifier) {
     }
 }
 
+/** A count over a card's corner, as high as a state mark and as wide as its figures need. */
+@Composable
+private fun CountMark(count: Int, modifier: Modifier) {
+    Box(
+        modifier.padding(STATE_MARK_INSET).height(STATE_MARK_SIZE).widthIn(min = STATE_MARK_SIZE).clip(CircleShape)
+            .background(RefluxColors.background.copy(alpha = 0.78f)).padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(if (count > 99) "99+" else count.toString(), style = LocalTypography.current.caption, maxLines = 1)
+    }
+}
+
 /** A state mark's size, and how far it sits in from the card's corner. */
 internal val STATE_MARK_SIZE = 22.dp
 internal val STATE_MARK_INSET = 8.dp
@@ -343,6 +360,7 @@ internal fun describe(card: MediaCard): String = listOfNotNull(
     card.kindLabel?.takeUnless { card.caption?.startsWith(it) == true },
     card.caption,
     Formatting.remaining(card.entry.watchState),
+    card.entry.newEpisodes?.takeIf { it > 0 }?.let { if (it == 1) "1 new episode" else "$it new episodes" },
     card.entry.episodes?.takeIf { card.entry.started }?.let { "${it.watched} of ${it.total} episodes watched" },
     "watched".takeIf { card.watched },
     "in your favorites".takeIf { card.entry.favorite },

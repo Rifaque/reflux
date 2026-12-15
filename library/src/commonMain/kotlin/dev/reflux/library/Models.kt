@@ -67,6 +67,8 @@ data class LibraryEntry(
     val metadata: ItemMetadata? = null,
     /** For a show or a season: how far the active profile is through its episodes. A show has no [watchState] of its own. */
     val episodes: EpisodeProgress? = null,
+    /** For a show in Latest (B-210): how many of its newly released episodes the active profile has not finished. */
+    val newEpisodes: Int? = null,
 ) {
     /** Seen to the end: a film or an episode by its own state, a show or a season when every episode it has is. */
     val watched: Boolean get() = episodes?.let { it.total > 0 && it.watched == it.total } ?: (watchState?.completed == true)

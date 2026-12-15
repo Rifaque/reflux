@@ -160,4 +160,15 @@ class KeptHomeTest {
         println("HOME-11: 3000 films: home() median $full ms, kept rebuild median $rebuilt ms")
         assertTrue(rebuilt * 3 < full, "kept $rebuilt ms against home() $full ms")
     }
+
+    /** B-210: a show's count of new episodes in Latest is kept with it, and a value kept before counts were written still reads. */
+    @Test
+    fun latestsCountsAreKeptAndAnOlderValueStillReads() {
+        val kept = KeptHome("sig", 1L, listOf(KeptHome.KeptRow("latest", "Latest", "why", null, null, listOf("a", "b"), mapOf("a" to 4))), emptyList(), false)
+        val back = KeptHome.decode(kept.encode())!!
+        kept.rows.single().let { assertEquals(mapOf("a" to 4), back.rows.single().counts, "the count comes back with its show") }
+        val older = kept.encode().lines().joinToString("\n") { line -> if (line.startsWith("R\t")) line.substringBeforeLast('\t') else line }
+        assertEquals(listOf("a", "b"), KeptHome.decode(older)!!.rows.single().items, "a row written without counts")
+        assertEquals(emptyMap(), KeptHome.decode(older)!!.rows.single().counts)
+    }
 }

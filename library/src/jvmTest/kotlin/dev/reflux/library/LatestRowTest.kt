@@ -44,7 +44,8 @@ class LatestRowTest {
     private fun episodes(show: String) = library.showDetail(dev.reflux.core.model.MediaId(id(show)))!!.seasons
         .flatMap { it.episodes }.map { it.item as Episode }
 
-    private fun latest() = library.home().rows.firstOrNull { it.id == "latest" }?.entries.orEmpty()
+    /** What Latest holds; whether Home shows the row (four works at least) is [HomeRules]' and tested there. */
+    private fun latest() = library.latest(20)
 
     @Test
     fun filmsAndEpisodesByTheirOwnDatesNewestFirstAndNothingUndatedOrToCome() = runTest {
@@ -68,7 +69,8 @@ class LatestRowTest {
         dated(third.id.value, null)
 
         val row = latest()
-        assertEquals(listOf(second.id, dev.reflux.core.model.MediaId(id("Alien")), dev.reflux.core.model.MediaId(id("Heat")), first.id), row.map { it.item.id })
+        // The show once, where its newest episode is (B-210); its older episode does not bring it in a second time.
+        assertEquals(listOf(id("Old Show"), id("Alien"), id("Heat")).map { dev.reflux.core.model.MediaId(it) }, row.map { it.item.id })
         assertTrue(row.none { it.item.title == "Arrival" || it.item.title == "Dune" }, "undated and still to come are left out")
         assertTrue(row.none { it.item.id == third.id }, "the show's premiere is never an episode's date")
         assertEquals(row.size, row.map { it.item.id }.distinct().size, "each once")
@@ -76,6 +78,28 @@ class LatestRowTest {
         // The date to come arrives.
         clock = epochOf(CalendarDate(today.year + 1, 1, 2))
         assertTrue(latest().any { it.item.title == "Dune" })
+    }
+
+    /** B-210: several new episodes of one show are one card, the show's, saying how many of them are still to see. */
+    @Test
+    fun aShowIsInLatestOnceWithItsNewEpisodesCounted() = runTest {
+        for (e in 1..6) file("Vision Quest/Season 1/Vision.Quest.S01E0$e.mkv")
+        file("Heat (1995).mkv")
+        library.scan(source)
+        val all = episodes("Vision Quest").sortedBy { it.episodeNumber }
+        all.forEachIndexed { index, episode -> dated(episode.id.value, daysAgo(7 - index)) } // E6 newest, yesterday
+        dated(id("Heat"), daysAgo(3))
+        library.setWatched(all[0].id, true)
+        library.setWatched(all[1].id, true)
+
+        val row = latest()
+        assertEquals(listOf(id("Vision Quest"), id("Heat")).map { dev.reflux.core.model.MediaId(it) }, row.map { it.item.id }, "the show once, placed by its newest episode")
+        assertEquals(4, row.first().newEpisodes, "four of its six new episodes are still to see")
+        assertEquals(null, row.last().newEpisodes, "a film carries no count")
+
+        // Every one seen: the show stays, by its episodes' dates, with nothing to count.
+        all.forEach { library.setWatched(it.id, true) }
+        assertEquals(0, latest().first { it.item.id.value == id("Vision Quest") }.newEpisodes)
     }
 
     @Test
