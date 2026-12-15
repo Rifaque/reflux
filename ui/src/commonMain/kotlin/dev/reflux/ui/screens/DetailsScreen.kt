@@ -309,7 +309,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                             shown == null -> Unit
                             // A phone: one button with the season, how many episodes it has and how many were seen; the others are in its sheet.
                             phone -> SeasonButton(shown, app.seen(shown), { seasonSheet = true }, Modifier.padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp))
-                            else -> SeasonTabs(details.seasons, previewed ?: season, choose, { if (layout.modality == InputModality.DIRECTIONAL && it != season) previewed = it })
+                            else -> SeasonTabs(details.seasons, previewed ?: season, choose, { if (layout.modality == InputModality.DIRECTIONAL && it != season) previewed = it }, onLeave = { previewed = null })
                         }
                     }
                     // Keeping the whole season shown is at the end of its tabs' line, over the episodes' marks, so a

@@ -95,7 +95,8 @@ internal fun SeasonButton(season: SeasonModel, seen: Int, onClick: () -> Unit, m
 
 /**
  * The seasons of a show as a row, each with how many episodes it has, for a window with room: the one chosen is kept in view,
- * and where focus moves with directions, resting on a season is [onPreview] (the page follows after a short pause).
+ * and where focus moves with directions, resting on a season is [onPreview] (the page follows after a short pause); [onLeave] is
+ * focus leaving the row, which ends a pause that was not finished.
  */
 @Composable
 internal fun SeasonTabs(
@@ -104,13 +105,16 @@ internal fun SeasonTabs(
     onChoose: (Int) -> Unit,
     onPreview: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    onLeave: () -> Unit = {},
 ) {
     val layout = LocalLayout.current
     val places = remember(seasons.size) { List(seasons.size) { FocusRequester() } }
     // Focus coming into the row from above or below lands on the season that is chosen, not on whichever is nearest: a
     // season resting under focus is followed by the page, so landing on a neighbour would change the season on the way down.
     Row(
-        modifier.focusProperties { enter = { places.getOrNull(selected) ?: FocusRequester.Default } }.focusGroup()
+        modifier.focusProperties { enter = { places.getOrNull(selected) ?: FocusRequester.Default } }
+            // Focus passing on to something else, such as the season's action beside the row, leaves the season as it was.
+            .onFocusChanged { if (!it.hasFocus) onLeave() }.focusGroup()
             .horizontalScroll(rememberScrollState()).padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
