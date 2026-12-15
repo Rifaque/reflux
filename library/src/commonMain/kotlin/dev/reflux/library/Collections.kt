@@ -165,6 +165,10 @@ fun Library.collectionsHolding(itemId: MediaId): Set<String> {
         .mapTo(LinkedHashSet()) { it.id }
 }
 
+/** Every work a manual collection of the active profile holds, in its order, whether or not it is in the library now. */
+fun Library.collectionMemberIds(id: String): List<MediaId> =
+    queries.userCollectionItemIds(id, activeProfile().value).executeAsList().map { MediaId(it) }
+
 /**
  * [itemId] moved [by] places in a manual collection (−1 earlier, +1 later), kept inside it. The order is the order the works were
  * added in, so this writes those moments again, strictly one after the other; nothing else about a membership changes.

@@ -151,11 +151,11 @@ class HomeChoicesTest {
     fun aProfileChoosesItsRowsAndTheirOrder() {
         val world = populated()
         // Tall enough for every row the page lists, with Reset to default at its end.
-        screen(world, height = 1500) { app ->
+        screen(world, height = 3200) { app ->
             awaitText("Recently Added")
             app.navigator.open(Destination.HomeLayout)
-            awaitText("Choose which rows Home shows for this profile, and their order. What is in each row is still chosen for you.")
-            assertTrue(SemanticsProperties.Disabled in onNodeWithText("Reset to default").fetchSemanticsNode().config, "nothing to reset yet")
+            awaitText("Choose which rows Home shows for this profile, in what order, and with which cards. What is in each row of Reflux's own is still chosen for you.")
+            assertTrue(SemanticsProperties.Disabled in onNodeWithContentDescription("Reset Home to its default").fetchSemanticsNode().config, "nothing to reset yet")
             onNodeWithText("Recently Added").performClick()
             await("Recently Added hidden", state = { saysAnywhere("Hidden") }) { saysAnywhere("Hidden") }
             onNodeWithContentDescription("Move Movies up").performClick()
@@ -167,9 +167,9 @@ class HomeChoicesTest {
             assertEquals(dev.reflux.library.HomeSection.MOVIES, stored.order[stored.order.lastIndex - 1], "one place up")
 
             app.navigator.open(Destination.HomeLayout)
-            awaitText("Reset to default")
+            await("the reset") { saysAnywhere("Reset Home") }
             save("l-home-layout")
-            onNodeWithText("Reset to default").performClick()
+            onNodeWithContentDescription("Reset Home to its default").performClick()
             app.navigator.back()
             awaitText("Recently Added")
         }

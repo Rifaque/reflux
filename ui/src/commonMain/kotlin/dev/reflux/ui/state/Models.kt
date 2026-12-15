@@ -163,7 +163,7 @@ data class HomeModel(
 
 internal fun Library.homeModel(): HomeModel {
     val feed = home()
-    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.id == "continue", reason = it.reason) }
+    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.wide ?: (it.id == "continue"), reason = it.reason) }
     val picks = feed.hero.picks
     val suggestions = cards(picks.map { it.entry }).zip(picks) { card, pick -> HeroSuggestion(card, overview(card), pick.reason.text) }
     // Home always opens on something: without backdrops (no metadata yet), the first work of the first row.

@@ -77,7 +77,15 @@ data class HomeLayout(val order: List<HomeSection> = HomeSection.entries, val hi
  * which rule chose the row's works (HOME-05): it is written by the code that applies the rule, so it cannot say more than the
  * rule does, and it names only the active profile's viewing.
  */
-data class HomeRow(val id: String, val title: String, val entries: List<LibraryEntry>, val seeAll: String? = null, val reason: String = "")
+data class HomeRow(
+    val id: String,
+    val title: String,
+    val entries: List<LibraryEntry>,
+    val seeAll: String? = null,
+    val reason: String = "",
+    /** Wide cards or poster cards where the profile chose (HOME-03); null for the row's usual. */
+    val wide: Boolean? = null,
+)
 
 data class HomeFeed(
     /** The hero's selection (HOME-06): works with a backdrop, each with the reason it is there. */
@@ -191,6 +199,7 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         ),
         day, viewer,
     )
-    genresOnHome.update { it + (viewer to arranged.filter { it.id.startsWith("genre:") }.mapTo(HashSet()) { row -> row.title }) }
-    return HomeFeed(hero, arranged)
+    val rows = customiseHome(arranged, layout, reading, rowLimit)
+    genresOnHome.update { it + (viewer to rows.filter { it.id.startsWith("genre:") }.mapTo(HashSet()) { row -> row.title }) }
+    return HomeFeed(hero, rows)
 }
