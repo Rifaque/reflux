@@ -126,6 +126,8 @@ import kotlin.math.sign
 import dev.reflux.ui.state.HomeRowModel
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.homeModel
+import dev.reflux.ui.state.keptHomeModel
+import dev.reflux.ui.state.firstRead
 import dev.reflux.ui.state.pageState
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -147,7 +149,11 @@ internal fun HomeScreen(app: AppState) {
     }
     // Reading a large library on a cold start is a genuine wait: the loader, which shows only if it lasts (DESIGN.md,
     // "Motion language").
-    val home = model ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // What was kept from the last Home, drawn while the full read runs and replaced by it in place (HOME-11). Not read when the
+    // page is already kept in memory, or once the read has answered; keyed by the viewer, so it is never another profile's.
+    val wantsKept = remember { app.keptPages[listOf<Any?>("home")] == null }
+    val kept by app.firstRead(app.activeProfile?.id) { if (wantsKept) keptHomeModel().also { StartTrace.mark("home kept read") } else null }
+    val home = model ?: kept?.takeIf { wantsKept } ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         dev.reflux.ui.components.RefluxLoader(size = 64.dp, label = "Loading your library")
     }
     LaunchedEffect(Unit) {

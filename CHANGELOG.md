@@ -52,6 +52,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Home & Discovery
 
+- Home appears at once when Reflux starts, from what it showed last time, and is brought up to date in place without moving your place, focus or the suggestion on show. It is kept for each profile on the device, is dropped when the profile, its sources or the library change, and is never kept for a guest.
 - Home's top shows up to ten suggestions in turn, with dots to go to any of them, previous and next, and a pause; it never moves by itself with reduced motion or a screen reader, or while you point at it.
 - Each profile can hide Home's rows and change their order, from its settings ("Home"), and reset them.
 - On a computer, a heart appears on a film's or a show's poster under the mouse, to add it to your favorites or remove it.

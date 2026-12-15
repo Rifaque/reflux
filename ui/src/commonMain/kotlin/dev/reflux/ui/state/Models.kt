@@ -37,6 +37,9 @@ import dev.reflux.library.visibleDownloads
 import dev.reflux.library.worksOf
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.library.home
+import dev.reflux.library.HomeFeed
+import dev.reflux.library.keepHome
+import dev.reflux.library.keptHomeFeed
 
 /**
  * A work ready to be drawn as a card. Episodes borrow their show's title and artwork, so a card always
@@ -161,8 +164,21 @@ data class HomeModel(
     val empty: Boolean get() = rows.isEmpty()
 }
 
+/** Called before Home is read in full: a test holds the read here to see what is drawn meanwhile (HOME-11). */
+internal var beforeHomeRead: (() -> Unit)? = null
+
 internal fun Library.homeModel(): HomeModel {
+    beforeHomeRead?.invoke()
     val feed = home()
+    // The next start draws this at once (HOME-11); a failure to keep it is not a failure to show Home.
+    runCatching { keepHome(feed) }
+    return homeModel(feed)
+}
+
+/** The Home kept from the last time, drawn before the library is read in full (HOME-11); null when there is none to show. */
+internal fun Library.keptHomeModel(): HomeModel? = keptHomeFeed()?.let { homeModel(it) }
+
+private fun Library.homeModel(feed: HomeFeed): HomeModel {
     val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.wide ?: (it.id == "continue"), reason = it.reason) }
     val picks = feed.hero.picks
     val suggestions = cards(picks.map { it.entry }).zip(picks) { card, pick -> HeroSuggestion(card, overview(card), pick.reason.text) }

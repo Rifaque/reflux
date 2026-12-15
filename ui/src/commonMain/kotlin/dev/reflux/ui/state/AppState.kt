@@ -2684,6 +2684,10 @@ fun <T> AppState.libraryState(vararg keys: Any?, block: Library.() -> T): State<
     return readState(null, keys, { revision }, block)
 }
 
+/** One read of the library, made again only when [keys] change, not when the library does: what is drawn first while a page's own read runs (HOME-11). */
+@Composable
+internal fun <T> AppState.firstRead(vararg keys: Any?, block: Library.() -> T): State<T?> = readState(null, keys, { Unit }, block)
+
 /**
  * [libraryState] for a main page (HOME-07): what the page showed last is kept while Reflux runs, so coming back to it shows
  * it in the first frame, and the read that follows only changes what is different. [page] names the page; with [keys] it
