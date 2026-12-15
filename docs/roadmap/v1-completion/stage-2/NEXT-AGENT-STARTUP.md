@@ -1,5 +1,7 @@
 # Startup for the next session
 
+**Superseded on 2026-12-16:** Runs 1 and 2 are closed. Start Run 3 at [RUN-3-STARTUP-HANDOFF.md](RUN-3-STARTUP-HANDOFF.md). What follows is kept as the record of how Run 2 was resumed.
+
 **Do not repeat the overnight repository audit. Use the handover documents and existing workstream checkpoints as the starting point.**
 
 ## Read, in this order
