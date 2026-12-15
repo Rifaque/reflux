@@ -79,9 +79,14 @@ What changes for people using Reflux, version by version. The rules for versions
 - A show opened from one source says how many more episodes there are and where.
 - Files Reflux is unsure of (a phone's or a camera's recordings, files called "movie") say so on their source's page and can be identified from there; the page also says how many files were left out, and why.
 - A Jellyfin server's home videos and music videos are read.
-- Collections has a page of its own, down the side where there is room and in the row above Movies and Shows on a phone: your collections and the film series Reflux found, with artwork made of their titles, what kind each is and how many titles it holds. A collection opens in the same grid as Movies, with its own sort and filter.
+- Collections has a page of its own, down the side where there is room, and in the row above Movies and Shows on a phone and a television: your collections and the film series Reflux found, with artwork made of their titles, what kind each is and how many titles it holds. A collection opens in the same grid as Movies, with its own sort and filter.
 - "Add to collection" is on a film's or show's page and in Quick View, with "New collection". A collection's titles can be arranged with Move up and Move down, no dragging, and taken out; deleting a collection asks, says nothing is deleted from your drive, and can be undone while the notice shows.
 - "Save as collection" appears on any filtered Movies, Shows or source page and keeps its filters and order. A smart collection says its rules in words, changes them when you change the order or filters on its page, and gains new films and shows that fit without being touched. Collections saved by an earlier version as a search still open.
+- A show's page opens at the season of the episode you watched last, whether or not the seasons before it are marked; the specials are never the first choice.
+- On a phone, the season is one button with its name, how many episodes it has and how many you have seen; it opens a list of all the seasons with their pictures, so any season is two taps away even with twenty. On a tablet, a computer and a television, the seasons are a row with their episode counts; on a television, left and right change the season and the list follows after a short pause. Each season keeps its place while the page is open, and the end of a season offers the next one.
+- A link to a season or an episode (from a notification or another page) opens that season; one that no longer exists opens the show where it usually opens.
+- On a phone, an episode shows its number and title, its length and what is marked, with a button for download, watched and versions; its description is one line that opens in place.
+- A film's or show's page offers "More like this" from your own library, each with its reason (same series, same director or actors, shared genres); it is left out when fewer than three works fit.
 
 ### Offline
 

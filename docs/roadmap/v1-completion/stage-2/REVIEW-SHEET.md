@@ -313,3 +313,26 @@ Looked at on 2026-12-15: Collections stands after Shows in the sidebar, the rail
 
 **Evidence:** `CollectionsUiTest`, `CollectionsRenderTest`, `HomeRowsChosenUiTest`, `HomeChoicesTest`, `ProfileWalkTest` (JVM harness), `CollectionsTest`, `HomeRowsChosenTest`, `ProfileIsolationTest` (library). No device, no Fire TV.
 **Open points:** arranging by up and down instead of dragging, and the place of Collections in the navigation, wait for review; the sheets do not show a collection of several hundred works or a very long name.
+## Details: season choice, episodes on a phone, More like this
+
+Filled from `screens/DetailsScreen.kt`, `SeasonSwitch.kt`, `PhoneEpisodes.kt`, `DetailsSimilar.kt` and the tests `SeasonSwitchTest`, `SeasonChoiceTest`, `PhoneEpisodesTest`, `DetailsSimilarUiTest`, `MoreLikeThisTest`. Rendered by `DetailsRenderTest` in the JVM harness (film, show, a work whose source is away, twenty seasons with long titles), at the six sizes, at 100 % and 200 % text; the contact sheets are `sheet-details-<page>[-text].png` in the screenshots folder. The renders are the top of each page only: they were looked at, and the lower parts are covered by the assertions of the tests, not by pictures.
+
+| Question | Answer |
+| --- | --- |
+| Main action | Play, which says where it picks up. A show opens at the season of the episode watched last, or at the season a link names. |
+| Fewest steps | On a phone: one button with the season, then one tap in a sheet (two taps from any season, also with twenty). With a pointer: one tap on a season. On a television: left and right, then down for the first episode not seen. |
+| Familiar pattern | A sheet of choices from a button at the end of a row (the phone's episode), a segmented row of seasons elsewhere. |
+| Feedback | The chosen season is selected and said with its count; each season keeps its place; a season rests under a remote's focus for a moment before the page follows it. |
+| Limits | At 360 dp the episode's text has at least 160 dp beside the 112 dp picture and the 48 dp button (`PhoneEpisodesTest`). Not measured: the text at 200 % on a 320 dp phone. |
+| Exclusions | Tablets, desktops and televisions keep the wide episode row. "More like this" is not on an episode's page, and has no works from outside the library. |
+| Input | Remote: down from the seasons arrives on the chosen season and then the first episode not seen; focus entering the row from above lands on the chosen season. Controller and keyboard as the remote. Touch: tested with semantic clicks on the lower rows; a pointer click on a row under the floating bottom bar was not reached by the test. |
+| Accessibility | "Season 18, 2 episodes" is said as selected; an episode says its number, title, length, then Watched or kept; "More for 3. Title" is 48 dp. TalkBack not run. |
+
+| Size | Normal text | Largest text |
+| --- | --- | --- |
+| 360 × 780 | looked at: the header fits, Play with its two icons and Identify on one line; the first episode is under the floating bar until scrolled | looked at: the title takes five lines, the actions stay on one line |
+| 780 × 360 | looked at: header only in sight, as before | looked at: header only |
+| 960 × 600, 1280 × 800, 1440 × 900 | looked at: seasons as a row with counts, wide episode rows | looked at: the row of seasons keeps the chosen season in view |
+| 960 × 540 (television) | looked at: the seasons row and the first episodes in sight | looked at: the title wraps to three lines, one season in the row is cut at its right edge (a scroll row; the chosen one is whole) |
+
+**Not reviewed:** a physical phone, a television or a tablet; rotation with an open description (the state is kept with `rememberSaveable`, no test turns the screen); "More like this" with works that have no pictures.
