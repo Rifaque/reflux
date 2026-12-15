@@ -125,6 +125,26 @@ class OfflinePlannerTest {
         assertEquals(OfflineSkipReason.NOT_ENOUGH_STORAGE, nothing.skipped.single().reason)
     }
 
+    /** AC-DOWN-06-3: with one version on the device and another pinned, asking for the download offers the pinned one, and says another is there. */
+    @Test
+    fun aPinnedVersionMissingFromTheDeviceIsOfferedAlthoughAnotherVersionIsThere() {
+        val uhd = version("uhd", 2160, VideoCodec.HEVC, 10, DynamicRange.HDR10, bytes = 40 * GB)
+        val hd = version("hd", 1080, bytes = 8 * GB)
+        val local = version("local", 1080, bytes = 8 * GB, source = SourceId("downloads"))
+        val request = request(onDevice(local), remote(uhd), remote(hd), pinned = "uhd")
+        // Without the word that the pinned one is not here, what is here is all that offline means.
+        assertEquals(OfflineSkipReason.ALREADY_ON_DEVICE, plan(request, device = Devices.tv4kHdr).skipped.single().reason)
+        val offered = plan(request.copy(pinnedMissing = true), device = Devices.tv4kHdr).downloads.single()
+        assertEquals("uhd", offered.version.id.value)
+        assertEquals(OfflineChoice.PINNED, offered.choice)
+        assertTrue(offered.otherOnDevice, "the viewer is told before it is kept as well")
+        // Never something else in its place: when the pinned one cannot be had, nothing is, and the reason is that a version is here.
+        val away = request(onDevice(local), remote(uhd, Availability.UNAVAILABLE), remote(hd), pinned = "uhd").copy(pinnedMissing = true)
+        assertEquals(OfflineSkipReason.ALREADY_ON_DEVICE, plan(away, device = Devices.tv4kHdr).skipped.single().reason)
+        // Nothing is offered twice while it is being made.
+        assertEquals(OfflineSkipReason.ALREADY_DOWNLOADING, plan(request.copy(pinnedMissing = true, pending = true), device = Devices.tv4kHdr).skipped.single().reason)
+    }
+
     @Test
     fun aPinnedVersionIsDownloadedOrNothingIs() {
         val uhd = version("uhd", 2160, VideoCodec.HEVC, 10, DynamicRange.HDR10, bytes = 40 * GB)
