@@ -21,7 +21,6 @@ import dev.reflux.ui.components.CARD_CAPTION
 import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.STATE_MARK_INSET
 import dev.reflux.ui.components.STATE_MARK_SIZE
-import dev.reflux.ui.screens.SuggestionGap
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
@@ -162,31 +161,27 @@ class CardLayoutTest {
 
     @Test
     fun suggestionChipsKeepTheirRingsApartAndScrollWholeIntoView() {
-        // B-010: on a desktop window and on a phone.
+        // B-010: on a desktop window and on a phone. An empty field offers its genres as tiles with pictures since
+        // SEARCH-02 (the suggestions above them are rows, and only after something has been finished).
         for ((width, height) in listOf(1440 to 900, 412 to 900)) {
             screen(populated(), width = width, height = height) { app ->
                 awaitText("Recently Added")
                 runOnIdle { app.go(Destination.Search) }
                 await("the field") { app.textInputActive }
-                assertTrue(SuggestionGap > FocusRingReach * 1.5f, "a ring reaches ${FocusRingReach}, the gap is $SuggestionGap")
+                await("the genres") { onAllNodes(hasTestTag("genre")).fetchSemanticsNodes().size >= 3 }
                 press(app, GamepadButton.DPAD_DOWN)
-                var last: Rect? = null
                 repeat(8) {
                     mainClock.advanceTimeBy(400)
                     waitForIdle()
-                    val chip = focused()
-                    assertTrue(chip.left >= 0f && chip.right <= width.toFloat(), "$width: the focused chip is whole on screen ($chip)")
-                    val row = onAllNodes(hasTestTag("suggestion")).fetchSemanticsNodes().map { it.boundsInRoot }.sortedBy { it.left }
-                    // Tiles in rows (B-057): neighbours in a row are apart by the gap, and so are the rows.
-                    // A focused tile lifts a little; it is told by its centre, which the lift does not move.
-                    val lines = row.groupBy { (it.center.y / 8f).toInt() }.toSortedMap().values.toList()
-                    lines.forEach { line -> line.sortedBy { it.left }.zipWithNext().forEach { (a, b) -> assertTrue(b.left - a.right >= SuggestionGap.value - 4f, "$width: tiles $a and $b are apart") } }
-                    lines.zipWithNext().forEach { (a, b) -> assertTrue(b.minOf { it.top } - a.maxOf { it.bottom } >= SuggestionGap.value - 4f, "$width: rows are apart") }
-                    last = chip
+                    val tile = focused()
+                    assertTrue(tile.left >= 0f && tile.right <= width.toFloat(), "$width: the focused tile is whole on screen ($tile)")
+                    val tiles = onAllNodes(hasTestTag("genre")).fetchSemanticsNodes().map { it.boundsInRoot }
+                    // A focused tile's ring never reaches its neighbour: tiles in a row, and the rows, are further apart than it reaches.
+                    val lines = tiles.groupBy { (it.center.y / 8f).toInt() }.toSortedMap().values.toList()
+                    lines.forEach { line -> line.sortedBy { it.left }.zipWithNext().forEach { (a, b) -> assertTrue(b.left - a.right > FocusRingReach.value, "$width: tiles $a and $b are apart") } }
+                    lines.zipWithNext().forEach { (a, b) -> assertTrue(b.minOf { it.top } - a.maxOf { it.bottom } > FocusRingReach.value, "$width: rows are apart") }
                     press(app, GamepadButton.DPAD_RIGHT)
                 }
-                val chips = onAllNodes(hasTestTag("suggestion")).fetchSemanticsNodes().map { it.boundsInRoot }
-                assertTrue(chips.size >= 3, "suggestions shown")
             }
         }
     }

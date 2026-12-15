@@ -37,7 +37,8 @@ import kotlin.test.assertTrue
 
 /** A destination in the navigation, by its name, whether it is drawn as words or as an icon that says them. */
 internal fun destination(name: String): SemanticsMatcher =
-    (hasText(name) or hasContentDescription(name)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+    (hasText(name) or hasContentDescription(name)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and
+        !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB) // the navigation's, not the library's own tabs (B-214)
 
 @OptIn(ExperimentalTestApi::class)
 internal fun DesktopComposeUiTest.selectedDestination(): List<String> = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true) and !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB))
@@ -399,7 +400,7 @@ class NavigationTest {
         val inTabs = isFocused() and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)
         repeat(6) { if (!has(inTabs)) remote(app, Key.ARROW_UP) }
         await("the library's tabs") { has(inTabs) }
-        val tab = isFocused() and destination("Collections")
+        val tab = isFocused() and hasContentDescription("Collections") and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)
         repeat(3) { if (!has(tab)) remote(app, Key.ARROW_RIGHT) }
         await("the Collections tab") { has(tab) }
         remote(app, Key.DPAD_CENTER)

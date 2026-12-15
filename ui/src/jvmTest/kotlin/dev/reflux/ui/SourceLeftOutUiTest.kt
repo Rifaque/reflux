@@ -53,7 +53,8 @@ class SourceLeftOutUiTest {
         world.factories["damaged"] = { throw IllegalArgumentException("Invalid URI") }
         world.library.leaveAway(world.registry.load(world.library.sources()))
         screen(world) { app ->
-            awaitText("Recently Added")
+            // Home is up with the kept work. (Recently Added waits for dates that say something; one scan dates every work alike.)
+            awaitText("Kept Film")
             runOnIdle { app.navigator.open(Destination.Sources) }
             awaitText("Old drive")
             await("it to be said away") { shows("Not connected") }
