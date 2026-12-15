@@ -248,7 +248,7 @@ data class DetailsModel(
     val versions: List<VersionRow>,
     val bestReason: SelectionCriterion?,
     val seasons: List<SeasonModel>,
-    /** The season to open on: the one holding the episode to continue with. */
+    /** The season to open on: the one of the episode watched most recently ([seasonBeingWatched]). */
     val initialSeason: Int,
     /** Whether Reflux is unsure what this is, which the page says, offering Identify. */
     val weak: Boolean = false,
@@ -350,7 +350,15 @@ internal fun Library.detailsModel(
                 versions = emptyList(),
                 bestReason = null,
                 seasons = seasons,
-                initialSeason = seasons.indexOfFirst { it.season.id == next?.seasonId }.coerceAtLeast(0),
+                initialSeason = seasonBeingWatched(
+                    seasons.map { it.season.number },
+                    detail.seasons.flatMap { season ->
+                        season.episodes.mapNotNull { e ->
+                            val at = e.watchState?.activityAt() ?: return@mapNotNull null
+                            EpisodeActivity(season.season.number, (e.item as? Episode)?.episodeNumber ?: 0, at)
+                        }
+                    },
+                ),
                 weak = identificationStatus(itemId)?.weak == true,
                 originalTitle = Formatting.originalTitle(metadata?.originalTitle, card.title),
                 elsewhere = episodesElsewhere(itemId, scope)?.sentence(),

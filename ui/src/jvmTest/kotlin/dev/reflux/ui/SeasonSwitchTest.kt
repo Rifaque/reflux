@@ -58,9 +58,9 @@ class SeasonSwitchTest {
         val model = assertNotNull(world.library.detailsModel(show, testDevice))
         assertEquals((1..20).toList() + 0, model.seasons.map { it.season.number })
         assertEquals(0, model.initialSeason)
-        // Having watched all of the first season, the page opens on the second.
-        world.library.setWatched(model.seasons[0].episodes.last().id, true)
-        for (episode in model.seasons[0].episodes) world.library.setWatched(episode.id, true)
+        // The page opens at the season of the last episode watched, with the seasons before it never marked.
+        world.clock += 1000
+        world.library.setWatched(model.seasons[1].episodes.first().id, true)
         assertEquals(1, assertNotNull(world.library.detailsModel(show, testDevice)).initialSeason)
     }
 
@@ -170,6 +170,23 @@ class SeasonSwitchTest {
             await("the second season's episodes") { has("S2 · E1 · Seven Thirty-Seven") }
             assertTrue(onAllNodes(selectedTab and hasText("Season 2")).fetchSemanticsNodes().isNotEmpty())
             save("seasons-tv-second")
+        }
+    }
+
+    @Test
+    fun aLinkToASeasonOpensItAndBackLeavesTheShowWhereItUsuallyOpens() {
+        val world = longRunning()
+        val show = world.library.shows().single().item.id
+        // The history says season 1; the link says season 5, and the link wins.
+        world.clock += 1000
+        world.library.setWatched(assertNotNull(world.library.detailsModel(show, testDevice)).seasons[0].episodes.first().id, true)
+        screen(world, FakePlatform(), 1440, 900) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(show, season = 5)) }
+            await("the fifth season selected") { onAllNodes(selectedTab and hasText("Season 5")).fetchSemanticsNodes().isNotEmpty() }
+            runOnIdle { app.navigator.back() }
+            runOnIdle { app.navigator.open(Destination.Details(show)) }
+            await("the season being watched selected") { onAllNodes(selectedTab and hasText("Season 1")).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(onAllNodes(selectedTab and hasText("Season 5")).fetchSemanticsNodes().isEmpty())
         }
     }
 }
