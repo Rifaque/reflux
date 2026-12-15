@@ -49,7 +49,7 @@ private const val HOME_GENRE_MINIMUM = 4
  *
  * Each suggestion is asked of the same reading before it is offered, so none leads to nothing.
  */
-fun SmartReading.searchOffer(movies: Boolean = true, shows: Boolean = true): SearchOffer {
+fun SmartReading.searchOffer(movies: Boolean = true, shows: Boolean = true, onHome: Set<String> = homeGenreRows(this.movies)): SearchOffer {
     val entries = buildList {
         if (movies) addAll(this@searchOffer.movies)
         if (shows) addAll(this@searchOffer.shows)
@@ -62,10 +62,10 @@ fun SmartReading.searchOffer(movies: Boolean = true, shows: Boolean = true): Sea
                 .maxWithOrNull(compareBy<LibraryEntry> { it.metadata?.rating ?: 0.0 }.thenByDescending { it.item.id.value })
             GenreOffer(name, works.size, cover?.artwork?.get(ArtworkKind.POSTER), cover?.artwork?.get(ArtworkKind.BACKDROP))
         }
-    return SearchOffer(suggestions(entries, byGenre), genres)
+    return SearchOffer(suggestions(entries, byGenre, onHome), genres)
 }
 
-private fun SmartReading.suggestions(entries: List<LibraryEntry>, byGenre: Map<String, List<LibraryEntry>>): List<SuggestedSearch> {
+private fun SmartReading.suggestions(entries: List<LibraryEntry>, byGenre: Map<String, List<LibraryEntry>>, onHome: Set<String>): List<SuggestedSearch> {
     if (entries.count { it.watched } < MIN_FINISHED) return emptyList()
     val found = mutableListOf<Pair<SuggestedSearch, Int>>()
     fun offer(kind: SuggestionKind, title: String, query: String, works: List<LibraryEntry>) {
@@ -76,7 +76,6 @@ private fun SmartReading.suggestions(entries: List<LibraryEntry>, byGenre: Map<S
     for ((name, works) in byPerson) offer(SuggestionKind.PERSON, name, name, works)
     val byDecade = entries.mapNotNull { entry -> yearOf(entry.item)?.let { it / 10 * 10 to entry } }.groupBy({ it.first }, { it.second })
     for ((decade, works) in byDecade) offer(SuggestionKind.DECADE, "The ${decade}s", "${decade}s", works)
-    val onHome = homeGenreRows(movies)
     for ((name, works) in byGenre) if (name !in onHome && works.size >= MIN_GENRE_WORKS) offer(SuggestionKind.GENRE, name, name.lowercase(), works)
 
     val shown = entries.mapTo(HashSet()) { it.item.id }
@@ -102,10 +101,14 @@ fun <T> turn(pool: List<T>, day: Long, viewer: String): List<T> {
 }
 
 /**
- * The genres Home has a row for: of the four with most films, ties alphabetical, those with at least [HOME_GENRE_MINIMUM] films
- * (Home leaves a row of fewer out). This is the rule of [home], which keeps it to itself; a test holds the two together.
+ * The genres Home would make a row for, by Home's own rule ([HomeRules.genres]: those of what was finished first, then the
+ * library's most common), each with at least [HOME_GENRE_MINIMUM] films. Used only before Home has been made for the profile;
+ * after that [Library.genresOnHome] says what it did show, as Home may leave a row out among the others.
  */
-fun homeGenreRows(movies: List<LibraryEntry>): Set<String> =
-    movies.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
-        .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).take(HOME_GENRE_ROWS)
-        .filter { it.value >= HOME_GENRE_MINIMUM }.map { it.key }.toSet()
+fun homeGenreRows(movies: List<LibraryEntry>): Set<String> {
+    val count = movies.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
+    return HomeRules.genres(movies.filter { it.watched }, movies, count = HOME_GENRE_ROWS).first.filter { (count[it] ?: 0) >= HOME_GENRE_MINIMUM }.toSet()
+}
+
+/** The genre rows Home last showed the active profile, or by its rule when Home has not been made since Reflux opened. */
+fun Library.genresOnHome(reading: SmartReading): Set<String> = genresOnHome.value[activeProfile().value] ?: homeGenreRows(reading.movies)

@@ -14,6 +14,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -80,9 +82,13 @@ class PointerTest {
     @Test
     fun clickingAPosterOpensItsDetailsAndBackReturns() = screen(populated()) { app ->
         awaitText("Recently Added")
-        onAllNodesWithContentDescription("Heat, 1995").onFirst().mouseClick()
-        awaitText("Versions")
-        assertTrue(app.navigator.current is Destination.Details)
+        // A poster of Home's rows: which works come first follows each work's own date (HOME-02), so the first one shown is taken.
+        val poster = onAllNodes(hasContentDescription(", ", substring = true) and hasClickAction()).onFirst()
+        val title = poster.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first().substringBeforeLast(", ")
+        poster.mouseClick()
+        await("the poster's details") { onAllNodesWithContentDescription("Add to favorites").fetchSemanticsNodes().isNotEmpty() }
+        val opened = app.navigator.current as Destination.Details
+        assertEquals(title, (app.library.movies() + app.library.shows()).single { it.item.id == opened.itemId }.item.title)
 
         onNodeWithContentDescription("Add to favorites").mouseClick()
         await("the favorite to be saved") { exists("Remove from favorites") }
@@ -378,7 +384,8 @@ class PointerTest {
         screen(world, platform) {
             awaitText("Point Reflux at your media")
             onNodeWithText("Choose a folder").mouseClick()
-            awaitText("Recently Added")
+            // The library builds itself; a first scan has no Recently Added (its works share one date, AC-HOME-02-1).
+            await("the chosen folder's film on Home") { onAllNodesWithText("Heat").fetchSemanticsNodes().isNotEmpty() }
             assertEquals(1, asked)
             onAllNodesWithText("Heat").fetchSemanticsNodes().let { assertTrue(it.isNotEmpty()) }
         }

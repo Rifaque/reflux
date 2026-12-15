@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.library.genresOnHome
 import dev.reflux.library.home
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.SearchScope
@@ -221,7 +222,7 @@ class SearchDesignTest {
         }
         // Home has a row for each of these genres: Search does not say them again.
         val onHome = world.library.home().rows.filter { it.id.startsWith("genre:") }.map { it.title }.toSet()
-        assertEquals(onHome, dev.reflux.library.homeGenreRows(world.library.movies()), "the rule Search leaves out is the rule Home keeps")
+        assertEquals(onHome, world.library.genresOnHome(world.library.smartReading()), "Search leaves out what Home shows")
         assertTrue(world.library.searchDiscovery(SearchScope.ALL).suggestions.none { it.title in onHome })
         // Genres of fewer than three works are left to search.
         val everyGenre = world.library.searchDiscovery(SearchScope.ALL).let { found -> found.genres + found.moreGenres }

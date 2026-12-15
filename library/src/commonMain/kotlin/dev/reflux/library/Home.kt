@@ -1,5 +1,6 @@
 package dev.reflux.library
 
+import kotlinx.coroutines.flow.update
 import dev.reflux.core.model.MediaId
 
 /**
@@ -190,5 +191,6 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         ),
         day, viewer,
     )
+    genresOnHome.update { it + (viewer to arranged.filter { it.id.startsWith("genre:") }.mapTo(HashSet()) { row -> row.title }) }
     return HomeFeed(hero, arranged)
 }

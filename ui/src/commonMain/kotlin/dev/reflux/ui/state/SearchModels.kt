@@ -8,6 +8,7 @@ import dev.reflux.core.model.Movie
 import dev.reflux.core.model.Show
 import dev.reflux.library.Library
 import dev.reflux.library.LibraryEntry
+import dev.reflux.library.genresOnHome
 import dev.reflux.library.searchOffer
 import dev.reflux.library.profileSetting
 import dev.reflux.library.setProfileSetting
@@ -64,7 +65,8 @@ data class SearchSection(val heading: String?, val cards: List<MediaCard>)
  * [searchOffer] makes of it, the first genres with their pictures, and the rest a tap on "All genres" away.
  */
 internal fun Library.searchDiscovery(scope: SearchScope): SearchDiscovery {
-    val offer = smartReading().searchOffer(movies = scope != SearchScope.SHOWS, shows = scope != SearchScope.MOVIES)
+    val reading = smartReading()
+    val offer = reading.searchOffer(movies = scope != SearchScope.SHOWS, shows = scope != SearchScope.MOVIES, onHome = genresOnHome(reading))
     val genres = offer.genres.map { GenreFind(it.name, it.count, it.poster, it.wide) }
     return SearchDiscovery(
         offer.suggestions.map { SearchSuggestion(it.title, it.reason, it.query, it.kind) },

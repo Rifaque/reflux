@@ -225,6 +225,9 @@ class Library(
     /** When each server or share first did not answer, since it last did. */
     internal val missed = MutableStateFlow(emptyMap<SourceId, Long>())
 
+    /** The genre rows Home last showed each profile, so that Search does not offer them again (SEARCH-02). Kept only while open. */
+    internal val genresOnHome = MutableStateFlow(emptyMap<String, Set<String>>())
+
     /**
      * Whether a source that did not answer just now is away. A folder that is not there is not there; a server or a share
      * that misses one check may be a network that is not up yet, so it is away only once it has missed two, apart from each

@@ -26,17 +26,30 @@ Git: `feat/beta-4-foundations` at `96faceca`, clean, 75 commits ahead of `beta-4
 
 "Identical": the safety branch's parent is the tree's head, and `git diff <wip>` over the tree (untracked files included) is empty. Nothing is lost. `W` = `../reflux-worktrees/`. `tools/slot1.who` held a stale line from 2026-12-14 with no slot folder: harmless.
 
+## Merged onto `feat/beta-4-foundations` (2026-12-15)
+
+| Workstream | Commits on the branch | Tests after the merge |
+| --- | --- | --- |
+| Home (HOME-01, 02, 05, 06, 08) | `51066b22`, `a7bb7390`, `e6b72450`; test correction `3c486283` | 16 UI classes 139 run, 1 failed (`TelevisionTest`, an expectation made old by AC-HOME-02-1; corrected, 5 of 5 then); library 388, 0 failed |
+| Sounds (B-203) | `6d59c7bd` | desktop 8, Android 6, UI 22: 0 failed. Fire TV: keys sent by adb make no sound, so the device check is owed with the physical remote |
+| Storage (data of DOWN-04 to 12, PROF-01 to 03, 10, PERS-02) | `d6f1339d`, `dd30b4c2`, then format 10 `7e1fd878` (picked last: the two before it do not build alone) | core and library 842, 0 failed, 1 skipped; 102 UI tests of profiles, downloads and Home, 0 failed |
+| Search (SEARCH-02, 04; Left in an empty field) | `6f27e8c5`, `2d270cf4`, then SEARCH-04 `72168d28` (picked last, as above) | running |
+| detekt finding of the whole run | `669f0ebf` (`SourceRegistry.retry`) | detekt and the registry's tests pass |
+
+Merging lesson: take every commit from `git merge-base`, not those a report lists.
+
 ## Running now
 
-| What | Where | Owner |
-| --- | --- | --- |
-| Whole test run of `96faceca` | `W/verify` (detached) | directing session |
-| Home recovery | `W/home` | Sonnet workstream |
-| Details recovery, season choice by last watched episode | `W/details` | Sonnet workstream |
-| Search recovery; investigation of episode results | `W/search` | Sonnet workstream |
-| Storage review, isolation and rule tests | `W/store` | Sonnet workstream |
+| What | Where |
+| --- | --- |
+| `check -x :ui:jvmTest --continue` on `96faceca` (the whole run stopped at detekt before the other modules' tests) | `W/verify` |
+| Search's tests after its merge | main tree |
+| Details (DETAIL-05 with the season of the last episode, 04, 02; the remote-focus regression) | `W/details` |
+| Collections and Home by choice, rebuilt on the merged branch | `W/coll2`, `feat/beta-4-coll-2` (the old `W/coll` and its `wip` branch untouched) |
+| Downloads pages (DOWN-02 to 09, 11, 12) | `W/downloads`, `feat/beta-4-downloads`, from `72168d28` |
+| Profiles pages and UI isolation tests (PROF-01 to 08, 10) | `W/profiles`, `feat/beta-4-profiles`, from `72168d28` |
 
-If this stops: each tree keeps its own work; read its `git log` and `git status`, and `W/tools/state-<tree>.md` if one was written.
+Whole run of `96faceca`: UI 869 run, 0 failed, 3 skipped (four shards); `check` failed at `:library:detektMetadataMain` (one finding) before other tests.
 
 ## Devices
 
