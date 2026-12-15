@@ -81,6 +81,9 @@ enum class WaitReason {
 
     /** There is not the room, counting the reserve. */
     NOT_ENOUGH_SPACE,
+
+    /** The system stopped the background work (its time ran out, or it needed the resources); the copy continues where it was. */
+    SYSTEM_STOPPED,
 }
 
 /** What the device says about the moment. A platform fills it; where it cannot know, the defaults ask for nothing. */
@@ -94,6 +97,17 @@ data class DeviceConditions(
 
         /** Below this share of charge a battery is low, unless it is charging. */
         const val LOW_BATTERY_PERCENT = 20
+
+        /**
+         * What a platform's readings make of the moment. A battery whose level is not known is not low; a network that is not
+         * known to be metered is not treated as one.
+         */
+        fun from(unmetered: Boolean?, batteryPercent: Int?, charging: Boolean, systemSaysLow: Boolean = false): DeviceConditions =
+            DeviceConditions(
+                unmetered = unmetered ?: true,
+                batteryLow = !charging && (systemSaysLow || (batteryPercent != null && batteryPercent in 0 until LOW_BATTERY_PERCENT)),
+                charging = charging,
+            )
     }
 }
 
@@ -120,6 +134,10 @@ object WaitRules {
         bytes > usableBytes -> WaitReason.NOT_ENOUGH_SPACE
         else -> null
     }
+
+    /** Whether a copy under way is stopped now rather than finished: only an automatic one, and only by the device's conditions. */
+    fun stopsRunning(automatic: Boolean, conditions: DeviceConditions): Boolean =
+        automatic && (!conditions.unmetered || (conditions.batteryLow && !conditions.charging))
 
     /** What a copy asked for by hand must ask the viewer before it starts. */
     enum class Ask { NOTHING, METERED_NETWORK, OVER_LIMIT }

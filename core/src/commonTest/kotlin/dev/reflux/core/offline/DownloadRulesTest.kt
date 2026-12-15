@@ -346,4 +346,36 @@ class DownloadRulesTest {
         assertEquals(listOf("a", "b"), groups.first().copies.map { it.id })
         assertEquals(1, groups.last().versions)
     }
+
+    // What a platform's readings make of the moment ------------------------------------------------
+
+    @Test
+    fun readingsBecomeConditionsAndWhatIsNotKnownAsksForNothing() {
+        assertEquals(DeviceConditions.UNRESTRICTED, DeviceConditions.from(unmetered = null, batteryPercent = null, charging = false))
+        assertEquals(false, DeviceConditions.from(unmetered = false, batteryPercent = 80, charging = false).unmetered)
+        assertEquals(true, DeviceConditions.from(true, batteryPercent = 19, charging = false).batteryLow)
+        assertEquals(false, DeviceConditions.from(true, batteryPercent = 20, charging = false).batteryLow)
+        assertEquals(false, DeviceConditions.from(true, batteryPercent = 5, charging = true).batteryLow, "the charger lifts the wait")
+        assertEquals(true, DeviceConditions.from(true, batteryPercent = 50, charging = false, systemSaysLow = true).batteryLow)
+    }
+
+    @Test
+    fun onlyAnAutomaticCopyIsStoppedWhileRunningAndOnlyByTheDevice() {
+        val metered = DeviceConditions(unmetered = false)
+        val low = DeviceConditions(batteryLow = true)
+        assertEquals(true, WaitRules.stopsRunning(true, metered))
+        assertEquals(true, WaitRules.stopsRunning(true, low))
+        assertEquals(false, WaitRules.stopsRunning(true, low.copy(charging = true)))
+        assertEquals(false, WaitRules.stopsRunning(false, metered), "one the viewer asked for goes on")
+        assertEquals(false, WaitRules.stopsRunning(true, DeviceConditions.UNRESTRICTED))
+    }
+
+    @Test
+    fun theLimitAutomaticCopiesStopAtIsTheViewersOrATenthOfTheRoom() {
+        assertEquals(5 * GB, WaitRules.limitBytes(5 * GB, 100 * GB))
+        assertEquals(10 * GB, WaitRules.limitBytes(null, 100 * GB))
+        assertEquals(WaitReason.OVER_LIMIT, WaitRules.waitingFor(true, DeviceConditions.UNRESTRICTED, 2 * GB, 4 * GB, 5 * GB, 50 * GB))
+        assertNull(WaitRules.waitingFor(false, DeviceConditions.UNRESTRICTED, 2 * GB, 4 * GB, 5 * GB, 50 * GB), "by hand, the limit is told before, not enforced")
+        assertEquals(WaitRules.Ask.OVER_LIMIT, WaitRules.asksBefore(false, DeviceConditions.UNRESTRICTED, 2 * GB, 4 * GB, 5 * GB))
+    }
 }

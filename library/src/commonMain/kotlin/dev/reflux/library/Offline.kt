@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
 
 /**
@@ -77,6 +78,8 @@ class Offline(
     @Volatile
     private var running: Pair<String, Job>? = null
 
+    private var scope: CoroutineScope? = null
+
     /** What the user did to the download under way, so that its end is recorded as that and not as a failure. */
     @Volatile
     private var interruption: DownloadState? = null
@@ -96,11 +99,14 @@ class Offline(
         }
         retryWaiting()
         library.syncDownloads()
+        this.scope = scope
         return scope.launch(dispatcher) {
             while (true) {
                 val next = nextToMake()
                 if (next == null) {
-                    wake.receive()
+                    // Nothing to make: wait to be woken, or until the next retry that was scheduled (growing intervals, RetryPlan) is due.
+                    val due = library.downloads().mapNotNull { if (it.state == DownloadState.FAILED) it.retryAtEpochMs else null }.minOrNull()
+                    if (due == null) wake.receive() else if (withTimeoutOrNull((due - library.now()).coerceAtLeast(0) + 1) { wake.receive() } == null) retryWaiting(networkReturned = false)
                     continue
                 }
                 interruption = null
@@ -138,6 +144,42 @@ class Offline(
     fun conditionsChanged() {
         changed()
         wake.trySend(Unit)
+        // An automatic copy under way does not go on over a metered network or a low battery: it goes back to waiting, keeping what it has.
+        val (id, _) = running ?: return
+        val copy = library.download(id) ?: return
+        if (!WaitRules.stopsRunning(copy.automatic, conditions())) return
+        scope?.launch(dispatcher) {
+            if (running?.first != id) return@launch
+            stop(id, DownloadState.QUEUED)
+            setState(id, DownloadState.QUEUED)
+            wake.trySend(Unit)
+        }
+    }
+
+    /** Whether there is anything to make now: a copy under way, or one that waits its turn and nothing holds back. */
+    fun hasWork(): Boolean = library.downloads().any { it.state == DownloadState.PREPARING || it.state == DownloadState.DOWNLOADING || (it.state == DownloadState.QUEUED && it.waiting == null) }
+
+    /** Whether a copy that stopped for a temporary reason has its next try scheduled: the background work stays while it waits for it. */
+    fun waitsToRetry(): Boolean = library.downloads().any { it.state == DownloadState.FAILED && it.retryAtEpochMs != null }
+
+    /**
+     * The system stopped the background work (its time ran out, or it needed the resources). What was being made stops where it is, and
+     * is kept paused with that reason, not failed and not started again: it continues from the bytes it has ([resumeSystemStopped]).
+     */
+    suspend fun systemStopped() {
+        for (download in library.downloads().filter { it.active }) {
+            stop(download.id, DownloadState.PAUSED)
+            library.setWaiting(download.id, WaitReason.SYSTEM_STOPPED)
+            setState(download.id, DownloadState.PAUSED)
+        }
+    }
+
+    /** Continues what [systemStopped] paused, when the system lets the work run again. Returns how many continue. */
+    fun resumeSystemStopped(): Int {
+        val stopped = library.downloads().filter { it.state == DownloadState.PAUSED && it.waiting == WaitReason.SYSTEM_STOPPED }
+        stopped.forEach { library.setWaiting(it.id, null); setState(it.id, DownloadState.QUEUED) }
+        if (stopped.isNotEmpty()) wake.trySend(Unit)
+        return stopped.size
     }
 
     /** What a copy asked for by hand must ask the viewer before it is made: nothing, a metered network, or going over the limit set for automatic copies. */

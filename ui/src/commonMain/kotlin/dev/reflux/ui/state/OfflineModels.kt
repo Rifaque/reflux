@@ -13,6 +13,7 @@ import dev.reflux.core.model.SourceId
 import dev.reflux.core.offline.Download
 import dev.reflux.core.offline.DownloadFailure
 import dev.reflux.core.offline.DownloadState
+import dev.reflux.core.offline.WaitReason
 import dev.reflux.core.offline.OfflineChoice
 import dev.reflux.core.offline.OfflinePlan
 import dev.reflux.core.offline.OfflineReason
@@ -374,7 +375,7 @@ internal fun Library.downloadsModel(offline: Offline, device: dev.reflux.core.pl
             kept = download.id in keptHere,
             privateCopy = download.isPrivate,
             alsoKeptBy = otherKeepers(download, mine, people),
-            waits = if (download.state == DownloadState.QUEUED) Problems.waiting(download.waiting) else null,
+            waits = if (download.state == DownloadState.QUEUED || (download.state == DownloadState.PAUSED && download.waiting == WaitReason.SYSTEM_STOPPED)) Problems.waiting(download.waiting) else null,
             advice = if (download.state == DownloadState.FAILED) Problems.downloadAdvice(download) else if (download.state == DownloadState.UNAVAILABLE) "Connect the drive it was kept on, and it is back. Nothing was removed." else null,
             reached = if (download.state == DownloadState.COMPLETED) Formatting.reached(watchState(download.itemId)) else null,
             newer = newer[download.id],

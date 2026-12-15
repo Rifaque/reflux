@@ -8,7 +8,10 @@ import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaVersion
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.StableIds
+import dev.reflux.core.offline.DeviceConditions
 import dev.reflux.core.offline.DownloadFailure
+import dev.reflux.core.offline.WaitReason
+import dev.reflux.core.offline.WaitRules
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.offline.OfflineSkipReason
@@ -48,6 +51,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.io.File
@@ -261,8 +265,14 @@ class OfflineTest {
         root.deleteRecursively()
     }
 
+    /** What the device says about the moment; a test changes it and says so with [Offline.conditionsChanged]. */
+    private var conditions = DeviceConditions.UNRESTRICTED
+
     private fun TestScope.offline(languages: List<String> = listOf("en")): Offline =
-        Offline(library, store, WireTransport(wire), sources, { device }, languages, { registered[it.descriptor.id] = it }, UnconfinedTestDispatcher(testScheduler)) { problem, _ -> reports += problem }
+        Offline(
+            library, store, WireTransport(wire), sources, { device }, languages, { registered[it.descriptor.id] = it }, UnconfinedTestDispatcher(testScheduler),
+            conditions = { conditions },
+        ) { problem, _ -> reports += problem }
 
     private fun TestScope.started(languages: List<String> = listOf("en")): Offline = offline(languages).also { it.start(backgroundScope) }
 
@@ -968,5 +978,146 @@ class OfflineTest {
         // What was watched is still what Continue Watching and Next Up go by.
         assertEquals(20 * MINUTE, library.watchState(episodes[0])?.positionMs)
         assertEquals(true, library.watchState(episodes[1])?.completed)
+    }
+
+    // Background work and the rules for the network and the battery (DOWN-01, DOWN-10) ---------------
+
+    @Test
+    fun whenTheSystemStopsTheWorkTheCopyIsPausedWithThatReasonAndContinuesWhereItWas() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val offline = started()
+        wire.hold = CompletableDeferred()
+        val id = offline.enqueue(offline.planFor(listOf(movie("Heat")))).single().id
+        runCurrent()
+        assertEquals(DownloadState.DOWNLOADING, library.download(id)?.state)
+        assertTrue(offline.hasWork())
+
+        offline.systemStopped()
+        val paused = assertNotNull(library.download(id))
+        assertEquals(DownloadState.PAUSED, paused.state)
+        assertEquals(WaitReason.SYSTEM_STOPPED, paused.waiting)
+        assertEquals(null, paused.failure, "a stop by the system is not a failure")
+        assertFalse(offline.hasWork())
+        val had = assertNotNull(store.length(paused.path + ".part"))
+        assertTrue(had > 0)
+
+        assertEquals(1, offline.resumeSystemStopped())
+        runCurrent()
+        val done = assertNotNull(library.download(id))
+        assertEquals(DownloadState.COMPLETED, done.state)
+        assertEquals(null, done.waiting)
+        assertEquals(had, wire.fetched.last().second, "it continued from the bytes it had, not from the start")
+        assertContentEquals(wire.files.getValue("server://items/heat"), bytesOf(downloaded(movie("Heat"))))
+    }
+
+    @Test
+    fun anAutomaticCopyWaitsForAnUnmeteredNetworkAndSaysWhy() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val offline = started()
+        conditions = DeviceConditions(unmetered = false)
+        val id = offline.enqueue(offline.planFor(listOf(movie("Heat"))), automatic = true).single().id
+        runCurrent()
+        assertEquals(DownloadState.QUEUED, library.download(id)?.state)
+        assertEquals(WaitReason.METERED_NETWORK, library.download(id)?.waiting)
+        assertTrue(wire.fetched.isEmpty())
+        assertFalse(offline.hasWork(), "what only waits does not keep the background work alive")
+
+        conditions = DeviceConditions(unmetered = true)
+        offline.conditionsChanged()
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.download(id)?.state)
+    }
+
+    @Test
+    fun anAutomaticCopyWaitsForTheBatteryButOneAskedForByHandDoesNot() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        server.movie("Alien", 1979, "alien" to stream(117.0))
+        library.scan(server)
+        val offline = started()
+        conditions = DeviceConditions(batteryLow = true)
+        val automatic = offline.enqueue(offline.planFor(listOf(movie("Heat"))), automatic = true).single().id
+        val byHand = offline.enqueue(offline.planFor(listOf(movie("Alien")))).single().id
+        runCurrent()
+        assertEquals(WaitReason.BATTERY_LOW, library.download(automatic)?.waiting)
+        assertEquals(DownloadState.COMPLETED, library.download(byHand)?.state)
+
+        conditions = DeviceConditions(batteryLow = true, charging = true)
+        offline.conditionsChanged()
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.download(automatic)?.state)
+    }
+
+    @Test
+    fun anAutomaticCopyUnderWayGoesBackToWaitingWhenTheNetworkBecomesMeteredAndKeepsWhatItHas() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val offline = started()
+        wire.hold = CompletableDeferred()
+        val id = offline.enqueue(offline.planFor(listOf(movie("Heat"))), automatic = true).single().id
+        runCurrent()
+        assertEquals(DownloadState.DOWNLOADING, library.download(id)?.state)
+
+        conditions = DeviceConditions(unmetered = false)
+        offline.conditionsChanged()
+        runCurrent()
+        val waiting = assertNotNull(library.download(id))
+        assertEquals(DownloadState.QUEUED, waiting.state)
+        assertEquals(WaitReason.METERED_NETWORK, waiting.waiting)
+        assertTrue(waiting.bytesDownloaded > 0)
+
+        conditions = DeviceConditions(unmetered = true)
+        offline.conditionsChanged()
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.download(id)?.state)
+        assertTrue(wire.fetched.last().second > 0, "continued, not started again")
+    }
+
+    @Test
+    fun aCopyAskedForByHandOnMobileDataAsksOnceAndThenGoesAhead() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val offline = started()
+        conditions = DeviceConditions(unmetered = false)
+        val plan = offline.planFor(listOf(movie("Heat")))
+        assertEquals(WaitRules.Ask.METERED_NETWORK, offline.asksBefore(plan))
+        val id = offline.enqueue(plan).single().id
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.download(id)?.state, "the viewer said yes by asking")
+    }
+
+    @Test
+    fun aTemporaryFailureIsTriedAgainAtTheScheduledTimeAndAPermanentOneNever() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        server.movie("Alien", 1979, "alien" to stream(117.0))
+        library.scan(server)
+        val offline = started()
+        wire.breakAfter = 32 * KB
+        val heat = offline.enqueue(offline.planFor(listOf(movie("Heat")))).single().id
+        runCurrent()
+        val failed = assertNotNull(library.download(heat))
+        assertEquals(DownloadState.FAILED, failed.state)
+        assertEquals(DownloadFailure.INTERRUPTED, failed.failure)
+        assertEquals(clock + 30_000, failed.retryAtEpochMs)
+
+        clock += 30_000
+        advanceTimeBy(30_001)
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.download(heat)?.state)
+        assertTrue(wire.fetched.last().second > 0, "from where it stopped")
+
+        wire.files.remove("server://items/alien")
+        val alien = offline.enqueue(offline.planFor(listOf(movie("Alien")))).single().id
+        runCurrent()
+        val gone = assertNotNull(library.download(alien))
+        assertEquals(DownloadFailure.MEDIA_GONE, gone.failure)
+        assertEquals(null, gone.retryAtEpochMs)
+        val tries = wire.fetched.size
+        clock += 10 * 3_600_000L
+        advanceTimeBy(10 * 3_600_000L)
+        offline.retryWaiting(networkReturned = true)
+        runCurrent()
+        assertEquals(tries, wire.fetched.size, "a permanent failure is never tried again by itself")
     }
 }

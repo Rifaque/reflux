@@ -77,6 +77,7 @@ internal fun Problems.waiting(reason: WaitReason?): String = when (reason) {
     WaitReason.BATTERY_LOW -> "Waiting for the battery to charge"
     WaitReason.OVER_LIMIT -> "Waiting: automatic downloads reached their limit"
     WaitReason.NOT_ENOUGH_SPACE -> "Waiting for room on this device"
+    WaitReason.SYSTEM_STOPPED -> "Paused by the system, continues where it stopped"
     null -> "Waiting for its turn"
 }
 

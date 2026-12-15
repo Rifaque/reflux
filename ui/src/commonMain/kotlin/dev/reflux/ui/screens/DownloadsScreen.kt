@@ -582,6 +582,7 @@ internal fun reportWords(report: NextEpisodesReport): String? {
         WaitReason.BATTERY_LOW -> "the battery is low"
         WaitReason.OVER_LIMIT -> "the limit for automatic downloads is reached"
         WaitReason.NOT_ENOUGH_SPACE -> "there isn't room on this device"
+        WaitReason.SYSTEM_STOPPED -> "the system stopped the download"
         null -> null
     }
     return when {
