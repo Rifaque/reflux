@@ -145,3 +145,10 @@ fun Library.removeGuests(): Boolean = database.transactionWithResult {
     setSetting(GUEST_RETURN_TO, null)
     true
 }
+
+/**
+ * The sources every profile shares, whether or not the active profile sees them: what a profile that manages the device chooses
+ * from when it decides who sees what. Not where copies are kept, and not an account (those are one profile's own).
+ */
+fun Library.sharedSources(): List<SourceRecord> =
+    queries.allSources().executeAsList().filter { it.profile_id == null && it.type != DownloadsSource.TYPE }.map { it.toModel() }

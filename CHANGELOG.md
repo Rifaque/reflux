@@ -95,6 +95,12 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Profiles & Privacy
 
+- Guest: turned on by a profile that manages the device, a Guest appears in Who's watching. A guest sees only the sources marked for guests, has no Continue Watching, cannot open Sources, Settings or the other profiles, keeps nothing, and tells no server anything. Ending the visit, or starting Reflux again after it was cut short, erases it.
+- A shared source can be hidden from a profile, and marked for guests, from the Profile page's "Shared device". A hidden source's films and shows are gone for that profile everywhere, search and Home's suggestions included.
+- A profile can be told not to manage the device. Only a profile that does can add or remove sources, open Settings, change who sees what, or delete a profile; somebody always manages.
+- Each profile has its own audio and subtitle languages, when subtitles show, captions for the hard of hearing, Media Atmosphere, more contrast and less motion. A profile that chose nothing behaves as before.
+- Switching profiles lists the one used last first, starts on the profile watching now, and comes back to the page you were on if the new profile may see it. Reflux can ask who is watching at every start.
+- The Profile page folds its newer settings under their titles, and says in plain words what a PIN does not protect.
 - A profile's own settings (its name, its PIN, clearing its watch history) are on its Profile page, with switching and logging out; Settings holds only this device's settings and About. Each setting is in one place.
 - On a phone, Downloads, Sources and Settings opened from your profile now go back to your profile, where you left it, instead of to Home.
 - Settings is grouped by what each setting is for, says which are this profile's and which are this device's, and has a search that finds any of them by name or by an everyday word.

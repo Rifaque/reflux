@@ -402,7 +402,7 @@ private fun Controls(
     val menus = session.menus(state)
     val open = session.menu?.takeIf { session.showable(it, state) }
     val failed = session.error != null
-    val accessibility = app.platform.accessibility
+    val accessibility = app.accessibility
     // Where transparency is not wanted the bar is a plate, and the scrims are denser.
     val solid = accessibility.reduceTransparency || accessibility.highContrast
     // What this device shows, and where: a phone or tablet in hand has the transport under the thumbs and

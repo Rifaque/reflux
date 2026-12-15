@@ -71,7 +71,6 @@ internal fun rememberProfileSettings(): ProfileSettingsState {
  * A): its name, its PIN, and its watch history on this device. What belongs to the device is in Settings.
  */
 internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettingsState) {
-    item(key = "profile-title") { Section(if (app.profilesShown) "${app.activeProfile?.name ?: "This profile"}'s settings" else "Your settings") }
     item(key = "name") {
         val profile = app.activeProfile
         if (state.renaming) {
@@ -101,6 +100,18 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
             Option(Icon.PROFILE, "Name", profile?.name ?: "", Modifier.returnsFocus(state.nameReturn)) { state.renaming = true }
         }
     }
+    // Which of Home's rows this profile sees, and their order (RC 1 Part 2, L).
+    item(key = "home-layout") {
+        val back = dev.reflux.ui.components.rememberFocusReturn("profile/home-layout")
+        Option(Icon.HOME, "Home", "Choose which rows Home shows, and their order", back.modifier) {
+            back.leaving()
+            app.navigator.open(dev.reflux.ui.state.Destination.HomeLayout)
+        }
+    }
+}
+
+/** The open profile's PIN and what it says plainly about it, and its watch history on this device (PROF-07). */
+internal fun LazyListScope.privacySettings(app: AppState, state: ProfileSettingsState) {
     if (app.pinsAvailable) {
         item(key = "pin") {
             val profile = app.activeProfile
@@ -130,14 +141,6 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
             }
         }
     }
-    // Which of Home's rows this profile sees, and their order (RC 1 Part 2, L).
-    item(key = "home-layout") {
-        val back = dev.reflux.ui.components.rememberFocusReturn("profile/home-layout")
-        Option(Icon.HOME, "Home", "Choose which rows Home shows, and their order", back.modifier) {
-            back.leaving()
-            app.navigator.open(dev.reflux.ui.state.Destination.HomeLayout)
-        }
-    }
     item(key = "clear") {
         if (state.clearing) {
             Confirm(
@@ -152,7 +155,13 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
             Option(Icon.REFRESH, "Clear watch history", "Forget what this profile watched on this device. Your servers keep their own history.", Modifier.returnsFocus(state.clearReturn)) { state.clearing = true }
         }
     }
+    if (app.pinsAvailable) {
+        item(key = "pin-limits") { Text(PIN_LIMITS, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+    }
 }
+
+/** What a PIN does not protect, said where it is set (PROF-07). */
+internal const val PIN_LIMITS = "A PIN keeps this profile from being opened by someone who walks up to the device. It does not protect the files on the device, the device's own storage, or against a determined person."
 
 internal const val NAME_NEEDED = "A profile needs a name."
 private const val PINS_DIFFER = "The two PINs don't match."

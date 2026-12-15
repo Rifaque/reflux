@@ -366,7 +366,7 @@ fun RefluxTheme(app: AppState, modifier: Modifier = Modifier, content: @Composab
 private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable () -> Unit) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed)
-        val accessibility = app.platform.accessibility
+        val accessibility = app.accessibility
         val roles = if (accessibility.highContrast) ColorRoles.RefluxHighContrast else ColorRoles.Reflux
         // Internal, never a setting: what this device can draw, and what the viewer's system asks for.
         val tier = MaterialTiers.select(
@@ -885,6 +885,9 @@ internal fun opensOnArtwork(destination: Destination): Boolean = destination == 
 
 @Composable
 private fun Screen(app: AppState, destination: Destination) {
+    // Whatever the route (a link, a button on another page, a key), a profile that may not manage the device does not reach its pages (PROF-10).
+    val managesDevice = destination == Destination.Sources || destination == Destination.AddSource || destination is Destination.Connect || destination == Destination.Settings
+    if (managesDevice && !app.mayManage) return dev.reflux.ui.screens.DeviceManagersOnlyScreen(app)
     when (destination) {
         Destination.Home -> HomeScreen(app)
         Destination.Movies -> LibraryScreen(app, shows = false)

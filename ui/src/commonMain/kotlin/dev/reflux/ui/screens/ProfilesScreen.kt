@@ -116,7 +116,15 @@ internal fun ProfilesScreen(app: AppState) {
             manageReturn.back()
         }
     }
+    // A guest has one page: what a guest visit is, and the way to end it. Nothing of anyone's profiles is on it.
+    if (app.isGuest) return GuestPage(app)
+    // The settings of one kind are folded under their title, so that the page is the list of people first and one question per title.
+    var open by remember { mutableStateOf(setOf<String>()) }
+    fun fold(group: String, on: Boolean) { open = if (on) open + group else open - group }
     val asked = app.profileSettingAsked
+    LaunchedEffect(asked) { asked?.let { key -> settingGroup(key)?.let { fold(it, true) } } }
+    LaunchedEffect(Unit) { app.loadSharing() }
+    val people = app.profilesByRecent
     Page(goTo = asked, onThere = {
         when (asked) {
             "name", "profile-title" -> settings.nameReturn.back()
@@ -131,18 +139,23 @@ internal fun ProfilesScreen(app: AppState) {
                 if (app.profilesShown) "Each profile has its own watch history, favorites, collections, and server accounts." else "Add a profile for each person who watches here. Each keeps their own history, favorites, and server accounts.",
             )
         }
-        app.profiles.forEachIndexed { index, profile ->
+        people.forEach { profile ->
             item(key = "profile/${profile.id.value}") {
-                val open = managing == profile.id
+                val manage = managing == profile.id
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // The open profile's own settings are below, under its name: its row has nothing more to manage.
+                    // The open profile's own settings are below, under its name: its row has nothing more to manage. Deleting is for a profile that manages the device.
                     ProfileRow(
                         profile,
-                        if (index == 0) Modifier.initialFocus() else Modifier,
-                        manage = if (profile.active) null else ManageButton(open, if (open) manageReturn else null) { managing = if (open) null else profile.id },
+                        if (profile.active) Modifier.initialFocus() else Modifier,
+                        manage = if (profile.active || !app.mayManage) null else ManageButton(manage, if (manage) manageReturn else null) { managing = if (manage) null else profile.id },
                     ) { app.chooseProfile(profile) }
-                    if (open) ManageProfile(app, profile, onClose = { managing = null; app.deletionRefused = null; manageReturn.back() })
+                    if (manage) ManageProfile(app, profile, onClose = { managing = null; app.deletionRefused = null; manageReturn.back() })
                 }
+            }
+        }
+        if (app.profiles.size > 1 && app.mayManage) {
+            item(key = "delete-note") {
+                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
         }
         // Leaving the open profile without choosing another yet (B-017): Reflux then asks who is watching.
@@ -157,7 +170,10 @@ internal fun ProfilesScreen(app: AppState) {
                 ClosesOnBack(app) { adding = false; addReturn.back() }
                 AddProfile(onAdd = { name -> adding = false; addReturn.back(); app.addProfile(name) }, onCancel = { adding = false; addReturn.back() })
             } else {
-                Button("Add a profile", { adding = true }, Modifier.padding(top = 4.dp).returnsFocus(addReturn), icon = Icon.PLUS, style = ButtonStyle.QUIET)
+                FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button("Add a profile", { adding = true }, Modifier.returnsFocus(addReturn), icon = Icon.PLUS, style = ButtonStyle.QUIET)
+                    if (app.guestOffered) Button("Guest", { app.startGuestVisit() }, icon = Icon.PROFILE, style = ButtonStyle.QUIET)
+                }
             }
         }
         // A phone's utility area is this one entry: the rest of it is reached from here, before the profile's own settings
@@ -167,18 +183,65 @@ internal fun ProfilesScreen(app: AppState) {
             if (Destination.Downloads in app.utilityDestinations) {
                 item(key = "downloads") { UtilityLink(app, Destination.Downloads, Icon.DOWNLOAD, "Downloads", "Everything kept on this device for watching offline.") }
             }
-            item(key = "sources") { UtilityLink(app, Destination.Sources, Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") }
-            item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", "This device: online lookups, sounds, haptics, appearance, and About Reflux.") }
+            if (Destination.Sources in app.utilityDestinations) {
+                item(key = "sources") { UtilityLink(app, Destination.Sources, Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") }
+            }
+            if (Destination.Settings in app.utilityDestinations) {
+                item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", "This device: online lookups, sounds, haptics, appearance, and About Reflux.") }
+            }
             pinnedPlaces(app)
         }
         // The open profile's own settings: here, their one home, and nowhere else (RC 1 Part 2, A).
+        item(key = "profile-title") { Section(if (app.profilesShown) "${app.activeProfile?.name ?: "This profile"}'s settings" else "Your settings") }
+        // The name, PIN and history have always been here, and stay in the open; what is newer is folded under its title.
         profileSettings(app, settings)
-        if (app.profiles.size > 1) {
-            item(key = "delete-note") {
-                Text("To delete this profile, switch to another one first.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-            }
+        privacySettings(app, settings)
+        folded(open, ::fold, "playback", Icon.PLAY, "Languages and subtitles", "Audio and subtitle languages, and when subtitles show") { playbackSettings(app) }
+        folded(open, ::fold, "look", Icon.SETTINGS, "Look", "Media Atmosphere, contrast and motion for this profile") { lookSettings(app) }
+        if (app.mayManage) {
+            item(key = "device-title") { Section("This device") }
+            folded(open, ::fold, "device", Icon.SOURCES, "Shared device", "Guests, who manages the device, who sees which source") { sharedDeviceSettings(app) }
         }
     }
+}
+
+/** The page a guest has: what a visit is, and the way out. */
+@Composable
+private fun GuestPage(app: AppState) {
+    Page {
+        item(key = "heading") { Heading("Guest", "A guest sees only what the household chose for guests. Nothing a guest watches or does is kept, and nothing is sent to a server.") }
+        item(key = "end") { Button("End guest visit", { app.endGuestVisit() }, Modifier.initialFocus(), icon = Icon.LOCK, style = ButtonStyle.PRIMARY) }
+        item(key = "who") { Button("Who's watching", { app.askWhoIsWatching() }, icon = Icon.PROFILE, style = ButtonStyle.QUIET) }
+    }
+}
+
+/** What a page with no right to the device's pages says; there is one way on. */
+@Composable
+internal fun DeviceManagersOnlyScreen(app: AppState) {
+    Page {
+        item(key = "heading") { Heading("Only for the profile that manages this device", "Sources and Settings belong to the device, and this profile does not manage it. Ask a profile that does.") }
+        item(key = "home") { Button("Home", { app.go(Destination.Home) }, Modifier.initialFocus(), icon = Icon.HOME, style = ButtonStyle.PRIMARY) }
+    }
+}
+
+/** The group of the Profile page a setting of the open profile is in, by its key; null for one that is not one of them. */
+private fun settingGroup(key: String): String? = when (key) {
+    else -> null
+}
+
+/** One title on the Profile page that folds its settings away, with what is inside it said under it. */
+private fun androidx.compose.foundation.lazy.LazyListScope.folded(
+    open: Set<String>,
+    fold: (String, Boolean) -> Unit,
+    group: String,
+    icon: Icon,
+    title: String,
+    summary: String,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
+    val shown = group in open
+    item(key = "fold/$group") { FoldHeader(icon, title, summary, shown) { fold(group, !shown) } }
+    if (shown) content()
 }
 
 /** One of the utility area's other destinations, from a phone's Profile: opened above it, and focus comes back to it. */
@@ -352,9 +415,13 @@ internal fun ProfileGateOverlay(app: AppState, gate: ProfileGate) {
             when (gate) {
                 is ProfileGate.Choose -> {
                     Text("Who's watching?", Modifier.heading(), style = LocalTypography.current.headline, align = TextAlign.Center)
-                    app.profiles.forEachIndexed { index, profile ->
-                        ProfileRow(profile, if (index == 0) Modifier.initialFocus() else Modifier) { app.chooseProfile(profile) }
+                    // The one used last first, and focus on the one watching now (PROF-06).
+                    val choices = app.profilesByRecent
+                    val first = choices.firstOrNull { it.active } ?: choices.firstOrNull()
+                    choices.forEach { profile ->
+                        ProfileRow(profile, if (profile == first) Modifier.initialFocus() else Modifier) { app.chooseProfile(profile) }
                     }
+                    if (app.guestOffered && !app.isGuest) Button("Guest", { app.startGuestVisit() }, icon = Icon.PROFILE, style = ButtonStyle.QUIET)
                     if (!gate.required) Button("Cancel", { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }, style = ButtonStyle.QUIET)
                 }
                 is ProfileGate.Unlock -> when {

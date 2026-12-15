@@ -34,6 +34,8 @@ internal object Problems {
     const val ENTER_USERNAME = "Enter the user name you use for this server."
     const val SOURCE_NOT_REMOVED = "That source couldn't be removed."
     const val TRACK_GONE ="That track is no longer available."
+    const val MANAGER_ONLY = "Only a profile that manages this device can do that."
+    const val LAST_MANAGER = "Somebody has to manage this device. Choose another profile to manage it first."
 
     /** The television's subtitle list, for a local video with no subtitle in it (DECISIONS.md, 2026-10-17). */
     const val SIDECARS_UNREADABLE = "Subtitle files beside videos can't be read on this TV"

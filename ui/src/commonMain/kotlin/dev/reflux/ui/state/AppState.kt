@@ -77,6 +77,20 @@ import dev.reflux.library.ProfileDeletion
 import dev.reflux.library.deleteProfile
 import dev.reflux.library.profileDownloadIds
 import dev.reflux.library.profiles
+import dev.reflux.library.SourceRecord
+import dev.reflux.core.playback.ProfilePlayback
+import dev.reflux.library.activeIsGuest
+import dev.reflux.library.endGuest
+import dev.reflux.library.guestEnabled
+import dev.reflux.library.hiddenSources
+import dev.reflux.library.manages
+import dev.reflux.library.removeGuests
+import dev.reflux.library.setGuestEnabled
+import dev.reflux.library.setProfileManages
+import dev.reflux.library.setSourceForGuests
+import dev.reflux.library.setSourceHidden
+import dev.reflux.library.sharedSources
+import dev.reflux.library.startGuest
 import dev.reflux.library.removePin
 import dev.reflux.library.removePinConfirmedBySystem
 import dev.reflux.library.changePin
@@ -423,7 +437,8 @@ class AppState(
 
     fun setMediaAtmosphere(on: Boolean): Job {
         mediaAtmosphere = on
-        return attempt("That couldn't be saved. Try again.") { read { setSetting(MEDIA_ATMOSPHERE, if (on) "on" else null) } }
+        // The open profile's own: another profile that never chose has the device's (PROF-05).
+        return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(MEDIA_ATMOSPHERE, if (on) "on" else "off") } }
     }
 
     /** Volume and mute carry over from one playback session to the next. */
@@ -629,7 +644,7 @@ class AppState(
 
     /** The global destinations this platform has, in the navigation's order: the primary ones, the pinned ones, then the utility area. */
     val destinations: List<Destination.Section> get() =
-        LibraryDestinations + pins.map { it.destination } + UtilityDestinations.filter { it != Destination.Downloads || keepsCopies }
+        LibraryDestinations + pins.map { it.destination } + UtilityDestinations.filter { (it != Destination.Downloads || keepsCopies) && (mayManage || it != Destination.Sources && it != Destination.Settings) }
 
     /** The open profile's pinned places, in its order (SRC-01). Only its own, and none while it is not known who is watching. */
     var pins: List<dev.reflux.library.PinnedPlace> by mutableStateOf(emptyList())
@@ -853,6 +868,7 @@ class AppState(
 
     /** Asks for a media folder and scans it. Everything after the choice is automatic. */
     fun addFolder(): Job = attempt(Problems.FOLDER_NOT_ADDED) {
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
         if (choosingFolder || folderPicker != null) return@attempt
         platform.folderBrowser?.let { browser ->
             // No picker of the platform's to hand over to: Reflux shows its own, over the same storage.
@@ -879,6 +895,8 @@ class AppState(
     }
 
     internal suspend fun folderChosen(choice: FolderChoice) {
+        // Read now, not from what the page last knew: a profile that may not has added nothing, whichever route the choice came by.
+        if (!managingNow()) return notify(Problems.MANAGER_ONLY)
         Problems.folder(choice)?.let(::notify)
         when (choice) {
             is FolderChoice.Added -> {
@@ -902,6 +920,7 @@ class AppState(
     }
 
     fun removeSource(id: SourceId): Job = attempt("That source couldn't be removed.") {
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
         stopPlayingFrom(id)
         platform.removeSource(id)
         watchSources()
@@ -913,6 +932,7 @@ class AppState(
      * stay. A source's only address is not removed this way: removing the source is.
      */
     fun removeSourceAddress(id: SourceId, address: String): Job = attempt("That address couldn't be removed.") {
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
         val connections = platform.connections ?: return@attempt
         if (withContext(background) { connections.removeAddress(id, address) }) {
             invalidate()
@@ -1249,7 +1269,7 @@ class AppState(
     internal val sourceCapabilities: (SourceId) -> Set<dev.reflux.core.source.SourceCapability> = { sources(it)?.descriptor?.capabilities.orEmpty() }
 
     /** The viewer's languages, which decide which audio a version would play. */
-    internal val viewer: TrackPreferences get() = TrackPreferences(platform.preferredLanguages)
+    internal val viewer: TrackPreferences get() = playbackLanguages.over(platform.preferredLanguages)
 
     /** Takes back what the notice on screen tells of. Returns false when there is nothing to take back. */
     private fun undo(): Boolean {
@@ -2058,7 +2078,17 @@ class AppState(
 
     internal suspend fun loadProfiles() {
         val before = activeProfile?.id
-        profiles = read { profiles() }
+        val loaded = read { Triple(profiles(), guestEnabled(), profilePreferences()) }
+        profiles = loaded.first
+        guestOffered = loaded.second
+        loaded.third.let { (languages, atmosphere, contrast, motion, recent, ask) ->
+            recentProfiles = recent
+            askWhoAtStart = ask
+            playbackLanguages = languages
+            profileMoreContrast = contrast
+            profileLessMotion = motion
+            mediaAtmosphere = atmosphere
+        }
         if (before != null && before != activeProfile?.id) {
             keptPages.clear()
             marks.clear()
@@ -2076,12 +2106,18 @@ class AppState(
     private var continuedFromOutside = false
 
     private suspend fun askWhoIsWatchingAtStart() {
+        // A guest the last run left is gone before anything is shown (PROF-01); the library does it as it opens, and this is for a library that stayed open.
+        read { removeGuests() }
         loadProfiles()
         if (continuedFromOutside) return
         val active = activeProfile ?: return
         // Every device opens the profile it had (B-016; DECISIONS.md, 2026-11-20): a television no longer asks at every
         // start. A profile with a PIN still opens locked, and "Who's watching?" is a press away (B-017).
-        profileGate = if (active.hasPin) ProfileGate.Unlock(active, required = true) else null
+        profileGate = when {
+            askWhoAtStart && profilesShown -> ProfileGate.Choose(required = true)
+            active.hasPin -> ProfileGate.Unlock(active, required = true)
+            else -> null
+        }
     }
 
     /** Opens the question of who is watching, from the profile entry. */
@@ -2089,6 +2125,8 @@ class AppState(
         scope.launch {
             loadProfiles()
             closePanels()
+            // Switching from a page comes back to that page, where the new profile may see it (PROF-06).
+            switchedFrom = navigator.section.takeIf { it != Destination.Profiles }
             profileGate = ProfileGate.Choose(required = false)
         }
     }
@@ -2276,25 +2314,44 @@ class AppState(
      * for; then everything shown is the new profile's, from Home.
      */
     private suspend fun becomeProfile(profile: Profile) {
+        // A guest who chose a profile is over: nothing of the visit stays.
+        changeViewer(returnTo = switchedFrom.also { switchedFrom = null }) { removeGuests(); switchProfile(profile.id); rememberRecent(profile.id) }
+        if (profilesShown) notify("Watching as ${profile.name}")
+    }
+
+    /**
+     * Whoever is watching changes ([change] says how): what played stops, nothing of the last viewer's session is left for the
+     * next (what they searched for, how their last playback went, what Reflux was telling them), and everything shown is the new
+     * viewer's, from Home.
+     */
+    private suspend fun changeViewer(returnTo: Destination.Section? = null, change: Library.() -> Unit) {
         finishPlayback()
         closePanels()
-        read { switchProfile(profile.id) }
-        // Nothing of the last viewer's session is left for the next: what they searched for, how their last playback
-        // went, what Reflux was telling them.
+        closeKeyboard()
+        read { change() }
         searchQuery = ""
         lastPlayback = emptyList()
         notice = null
+        noticeAction = null
         unlocked = false
         loadProfiles()
         profileGate = null
-        navigator.show(Destination.Home)
+        navigator.show(returnTo?.takeIf { it in destinations } ?: Destination.Home)
         invalidate()
         watchSources()
-        if (profilesShown) notify("Watching as ${profile.name}")
+    }
+
+    /** The page a switch of profile was asked from, which the new profile is shown if it may see it. */
+    private var switchedFrom: Destination.Section? = null
+
+    private fun Library.rememberRecent(id: ProfileId) {
+        val kept = (listOf(id.value) + setting(RECENT_PROFILES).orEmpty().split(',').filter { it.isNotBlank() && it != id.value }).take(8)
+        setSetting(RECENT_PROFILES, kept.joinToString(","))
     }
 
     /** Adds a profile and opens it: a new viewer starts with nothing of anyone else's. */
     fun addProfile(name: String): Job = attempt("The profile couldn't be added. Try again.") {
+        if (read { activeIsGuest() }) return@attempt
         val id = read { createProfile(name) }
         loadProfiles()
         profiles.firstOrNull { it.id == id }?.let { becomeProfile(it) }
@@ -2380,6 +2437,7 @@ class AppState(
      */
     fun deleteProfile(profile: Profile, pin: String? = null): Job = attempt("The profile couldn't be deleted. Try again.") {
         if (profile.active || profiles.size <= 1) return@attempt
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
         // A profile with a PIN is deleted only with its own PIN (docs/product/WATCH_STATE.md, "Profiles"). It is checked before
         // anything is signed out of or deleted, and again by the library in the same transaction that deletes.
         val key = platform.pinKey
@@ -2410,6 +2468,149 @@ class AppState(
             // Only if the PIN changed between the two checks; its accounts and downloads are already gone, as asked.
             is ProfileDeletion.Refused -> deletionRefused = DeletionRefusal(profile.id, refusal(outcome.check), 1)
         }
+    }
+
+    // A device shared by several people (PROF-01, PROF-02, PROF-10) ----------------------------------------------
+
+    /** Whether the open profile is a guest, who leaves nothing behind. */
+    val isGuest: Boolean get() = activeProfile?.isGuest == true
+
+    /**
+     * Whether the open profile may add sources, change what belongs to the device and delete profiles. Every profile may until told
+     * not to, a guest never. Where this is false the pages for it are not offered and not opened by any route; what a function that
+     * changes the device does is decided again from the library ([managingNow]), not from what a page last knew.
+     */
+    val mayManage: Boolean get() = activeProfile?.let { it.manages && !it.isGuest } ?: true
+
+    /** Whether guests are offered ("Guest" in who is watching); off until a profile that manages turns it on. */
+    var guestOffered: Boolean by mutableStateOf(false)
+        private set
+
+    /** The sources every profile shares, for choosing who sees them; read for a profile that manages, never for another. */
+    var sharedList: List<SourceRecord> by mutableStateOf(emptyList())
+        private set
+
+    /** For each profile, the shared sources it does not see. */
+    var hiddenFrom: Map<ProfileId, Set<SourceId>> by mutableStateOf(emptyMap())
+        private set
+
+    internal suspend fun loadSharing() {
+        val (shared, hidden) = read {
+            if (!manages() || activeIsGuest()) emptyList<SourceRecord>() to emptyMap<ProfileId, Set<SourceId>>()
+            else sharedSources() to profiles().associate { it.id to hiddenSources(it.id) }
+        }
+        sharedList = shared
+        hiddenFrom = hidden
+    }
+
+    /** Whether the open profile may manage the device, read from the library now. */
+    private suspend fun managingNow(): Boolean = read { manages() && !activeIsGuest() }
+
+    /** Starts a guest visit: a profile with nothing of anyone's, seeing only what is marked for guests. */
+    fun startGuestVisit(): Job = attempt("The guest couldn't be started. Try again.") {
+        if (!guestOffered) return@attempt
+        var started = false
+        changeViewer { started = startGuest() != null }
+        if (started) notify("Watching as Guest. Nothing is kept.")
+    }
+
+    /**
+     * Ends the guest visit: the guest and everything of it are erased, and the profile that was open before is open again, asking
+     * for its PIN where it has one.
+     */
+    fun endGuestVisit(): Job = attempt("The guest couldn't be ended. Try again.") {
+        if (!isGuest) return@attempt
+        changeViewer { endGuest() }
+        activeProfile?.takeIf { it.hasPin }?.let { profileGate = ProfileGate.Unlock(it, required = true) }
+    }
+
+    /** Turns guests on or off, for a profile that manages. Off ends a visit that is open. */
+    fun setGuestOffered(on: Boolean): Job = attempt("That couldn't be saved. Try again.") {
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
+        read { setGuestEnabled(on) }
+        loadProfiles()
+        loadSharing()
+    }
+
+    /** Hides a shared source from [profile], or shows it again; only a profile that manages may. */
+    fun setSourceHiddenFrom(source: SourceId, profile: ProfileId, hidden: Boolean): Job = attempt("That couldn't be saved. Try again.") {
+        if (!read { setSourceHidden(source, profile, hidden) }) return@attempt notify(Problems.MANAGER_ONLY)
+        loadSharing()
+        invalidate()
+    }
+
+    /** Marks a shared source as one a guest sees, or not; only a profile that manages may. */
+    fun setSourceSeenByGuests(source: SourceId, forGuests: Boolean): Job = attempt("That couldn't be saved. Try again.") {
+        if (!read { setSourceForGuests(source, forGuests) }) return@attempt notify(Problems.MANAGER_ONLY)
+        loadSharing()
+    }
+
+    /** Lets [profile] manage the device, or not; the last that does stays. */
+    fun setManages(profile: ProfileId, manages: Boolean): Job = attempt("That couldn't be saved. Try again.") {
+        if (!read { setProfileManages(profile, manages) }) return@attempt notify(if (manages) Problems.MANAGER_ONLY else Problems.LAST_MANAGER)
+        loadProfiles()
+    }
+
+    /** The profiles that were open, the last first. */
+    private var recentProfiles: List<ProfileId> by mutableStateOf(emptyList())
+
+    /** The profiles to choose from, the one used last first, and never a guest (a guest is started, not chosen). */
+    val profilesByRecent: List<Profile> get() = profiles.filter { !it.isGuest }.sortedBy { profile -> recentProfiles.indexOf(profile.id).let { if (it < 0) Int.MAX_VALUE else it } }
+
+    /** Whether Reflux asks who is watching at every start, where there are several (PROF-10); otherwise it opens the profile that was open. */
+    var askWhoAtStart: Boolean by mutableStateOf(false)
+        private set
+
+    fun setAskWhoAtStart(on: Boolean): Job = attempt("That couldn't be saved. Try again.") {
+        if (!managingNow()) return@attempt notify(Problems.MANAGER_ONLY)
+        read { setSetting(ASK_AT_START, if (on) "on" else null) }
+        askWhoAtStart = on
+    }
+
+    // What a profile chose for itself (PROF-04, PROF-05) -----------------------------------------------------------
+
+    /** The open profile's languages and subtitle rule; nothing chosen leaves the device's own, as before profiles had any. */
+    var playbackLanguages: ProfilePlayback by mutableStateOf(ProfilePlayback.DEFAULT)
+        private set
+
+    fun setPlaybackLanguages(choice: ProfilePlayback): Job {
+        playbackLanguages = choice
+        return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(ProfilePlayback.KEY, choice.takeIf { !it.isDefault }?.encode()) } }
+    }
+
+    /** Whether the open profile asked for more contrast than the device does. The device's own request always stands. */
+    var profileMoreContrast: Boolean by mutableStateOf(false)
+        private set
+
+    /** Whether the open profile asked for less motion than the device does. */
+    var profileLessMotion: Boolean by mutableStateOf(false)
+        private set
+
+    fun setMoreContrast(on: Boolean): Job {
+        profileMoreContrast = on
+        return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(PROFILE_CONTRAST, if (on) "on" else null) } }
+    }
+
+    fun setLessMotion(on: Boolean): Job {
+        profileLessMotion = on
+        return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(PROFILE_MOTION, if (on) "on" else null) } }
+    }
+
+    /**
+     * What the system asks of accessibility, with what the open profile asks on top. Before it is known who is watching, and while
+     * Reflux asks, the device's alone, so that the question is never unreadable (PROF-05).
+     */
+    val accessibility: AccessibilityPreferences
+        get() = platform.accessibility.let { device ->
+            if (profileGate != null || activeProfile == null) device
+            else device.copy(highContrast = device.highContrast || profileMoreContrast, reduceMotion = device.reduceMotion || profileLessMotion)
+        }
+
+    /** What the open profile kept for itself, read together with who is watching: its languages, atmosphere (its own or the device's), contrast and motion. */
+    private fun Library.profilePreferences(): ProfilePreferences {
+        val atmosphere = (profileSetting(MEDIA_ATMOSPHERE) ?: setting(MEDIA_ATMOSPHERE)) == "on"
+        val recent = setting(RECENT_PROFILES).orEmpty().split(',').filter { it.isNotBlank() }.map(::ProfileId)
+        return ProfilePreferences(ProfilePlayback.decode(profileSetting(ProfilePlayback.KEY)), atmosphere, profileSetting(PROFILE_CONTRAST) == "on", profileSetting(PROFILE_MOTION) == "on", recent, setting(ASK_AT_START) == "on")
     }
 
     /** Why the PIN given to delete a profile was not accepted, for the question that asked for it; null when none was refused. */
@@ -2450,7 +2651,6 @@ class AppState(
     // Last, after every property (they are made in order): on a scope of another thread a read can be answered while the rest of
     // this is still being made (B-106).
     init {
-        scope.launch { runCatching { read { setting(MEDIA_ATMOSPHERE) } }.getOrNull()?.let { mediaAtmosphere = it == "on" } }
         scope.launch { runCatching { read { setting(UI_SCALE) } }.getOrNull()?.toIntOrNull()?.let { stored -> uiScale = UI_SCALES.minBy { kotlin.math.abs(it - stored) } } }
         scope.launch {
             // Both are off until turned on (F-001, F-006). A rumble choice never made, or made before F-006 as "on" (which was kept as
@@ -2570,6 +2770,16 @@ fun <T> AppState.offlineState(vararg keys: Any?, block: Library.() -> T): State<
 
 /** Where the Media Atmosphere choice is kept ([Library.setting]). */
 internal const val MEDIA_ATMOSPHERE = "appearance.mediaAtmosphere"
+
+/** A profile asks for more contrast, or less motion, than the device does (PROF-05). */
+/** Which profiles were open, last first, and whether Reflux asks who is watching at every start: of the device (PROF-06, PROF-10). */
+internal const val RECENT_PROFILES = "profiles.recent"
+internal const val ASK_AT_START = "profiles.askAtStart"
+
+internal const val PROFILE_CONTRAST = "appearance.moreContrast"
+internal const val PROFILE_MOTION = "appearance.lessMotion"
+
+private data class ProfilePreferences(val languages: ProfilePlayback, val atmosphere: Boolean, val contrast: Boolean, val motion: Boolean, val recent: List<ProfileId>, val askAtStart: Boolean)
 
 /** The interface's size, a device setting (RC 1 Part 2, O). */
 internal const val UI_SCALE = "appearance.uiScale"
