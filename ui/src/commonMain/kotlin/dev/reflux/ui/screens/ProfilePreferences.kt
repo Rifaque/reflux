@@ -56,7 +56,7 @@ internal fun FoldHeader(icon: Icon, title: String, summary: String, open: Boolea
                 Text(title, style = LocalTypography.current.bodyStrong)
                 Text(summary, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
             }
-            Icon(if (open) Icon.CHEVRON_UP else Icon.CHEVRON_DOWN, size = 16.dp, tint = RefluxColors.contentTertiary)
+            IconSwap(if (open) Icon.CHEVRON_UP else Icon.CHEVRON_DOWN, size = 16.dp, tint = RefluxColors.contentTertiary)
         }
     }
 }
