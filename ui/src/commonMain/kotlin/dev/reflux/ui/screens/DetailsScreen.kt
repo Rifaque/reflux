@@ -44,6 +44,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import dev.reflux.core.input.InputModality
 import dev.reflux.ui.state.seasonFor
+import dev.reflux.library.moreLikeThis
+import dev.reflux.ui.state.cards
 import dev.reflux.ui.state.Problems
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -154,7 +156,9 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         // Where Play would be, a work that cannot be played says why (DETAIL-01).
         val why = model?.takeIf { it.playId == null || it.card.offline }
             ?.let { unplayableReason(it.playId ?: itemId, app.platform.device, app.sources, app.viewer, scope) }
-        Loaded(model, why)
+        // Only a film's or a show's page has the row, worked out from this profile's library alone.
+        val similar = if (model?.showId == null) moreLikeThis(itemId, scope).let { found -> cards(found.map { it.first }).zip(found).map { (card, like) -> SimilarWork(card, like.second.why) } } else emptyList()
+        Loaded(model, why, similar)
     }
     // Null while loading; a loaded page without details is a work that has left the library.
     val details = (loaded ?: return).details ?: return Gone(app, itemId)
@@ -359,6 +363,8 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                 }
             }
             val cast = details.credits.filter { it.role == CreditRole.ACTOR }.take(16)
+            val similar = loaded?.similar.orEmpty()
+            if (similar.isNotEmpty()) item(key = "similar") { MoreLikeThisRow(app, similar, scope, Modifier.besideNavigation().padding(top = section)) }
             // An episode's own cast is its guests; the show's cast is on the show's page.
             if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) }
         }
@@ -373,7 +379,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
 private fun LazyItemScope.crossfades(): Modifier =
     Modifier.animateItem(fadeInSpec = Motion.stillFade.asItIs(), placementSpec = null, fadeOutSpec = Motion.stillFade.asItIs())
 
-private class Loaded(val details: DetailsModel?, val cannotPlay: String? = null)
+private class Loaded(val details: DetailsModel?, val cannotPlay: String? = null, val similar: List<SimilarWork> = emptyList())
 
 /** Tags the page's poster, for the test that sees where it comes from (F-008). */
 internal const val DETAILS_POSTER = "details-poster"
