@@ -55,13 +55,17 @@ class SourceRegistry(private val factories: Map<String, (SourceRecord) -> MediaS
         factories[record.type]?.invoke(record)?.let(::register)
     }
 
-    /** Makes the adapter of [record] again, as Try again asks for one that could not be made at start (B-196); null if it still cannot be. */
-    fun retry(record: SourceRecord): MediaSource? {
+    /**
+     * Makes the adapter of [record] again, as Try again asks for one that could not be made at start (B-196); null if it still cannot
+     * be. [report] is told, as at [load], only the kind of source and the kind of error.
+     */
+    fun retry(record: SourceRecord, report: (String) -> Unit = {}): MediaSource? {
         val source = try {
             factories[record.type]?.invoke(record)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            report("A stored ${record.type} source still could not be made (${e::class.simpleName})")
             null
         }
         return source?.also(::register)
