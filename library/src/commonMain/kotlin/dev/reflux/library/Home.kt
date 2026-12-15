@@ -10,6 +10,7 @@ import dev.reflux.core.model.MediaId
 enum class HomeSection(val key: String, val title: String) {
     CONTINUE("continue", "Continue Watching"),
     RECENT("recent", "Recently Added"),
+    LATEST("latest", "Latest"),
     FAVORITES("favorites", "Favorites"),
     NEW_EPISODES("episodes", "New Episodes"),
     WATCHED("watched", "Recently Watched"),
@@ -100,6 +101,16 @@ data class HomeFeed(
 }
 
 /**
+ * What was released most recently (HOME-09): films by their release date and episodes by their own air date, together and
+ * newest first, at most [limit]. Independent of when anything was added; nothing without a date of its own, nothing still to come.
+ */
+internal fun Library.latest(limit: Int): List<LibraryEntry> {
+    val ids = queries.latestReleased(Library.dateOf(now()).toString(), limit.toLong()).executeAsList().map { it.id }.distinct()
+    val items = itemsByIds(ids).associateBy { it.id.value }
+    return entries(ids.mapNotNull(items::get))
+}
+
+/**
  * The default Home screen, composed by fixed rules so it is useful on first launch with no configuration. One reading of the
  * library serves every row and the hero (PERF-05). Rows are judged in the order of their priority, the viewer's own first:
  * a work stands in at most two rows, and no two rows begin with the same four ([HomeRules.compose]). What is random elsewhere
@@ -157,6 +168,10 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     }
     add(HomeSection.UNSEEN_FAVORITES, "waiting", "Favorites Not Yet Watched", HomeRules.unwatchedFavorites(favorites), "Your favorites that you have not finished", minimum = HomeRules.DISCOVERY_MINIMUM)
     add(HomeSection.RECENT, "recent", "Recently Added", recent, "The newest in your library, by the date each was added")
+    // Latest (HOME-09), one of Home's fixed rows: judged with Recently Added, and its start is kept, since its order is its meaning.
+    if (wanted(HomeSection.LATEST)) {
+        candidates += RowCandidate("latest", "Latest", latest(rowLimit), "Films by their release date and episodes by their own air date, newest first", keepsItsStart = true)
+    }
     add(HomeSection.READY, "unwatched", "Ready to Watch", unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "Films you have not watched, best rated first", "movies I haven't watched", minimum = 4)
     add(
         HomeSection.GEMS, "gems", "Hidden Gems", HomeRules.hiddenGems(works, addedAt, time, seed),

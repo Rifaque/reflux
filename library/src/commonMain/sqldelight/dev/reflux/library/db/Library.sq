@@ -1053,6 +1053,18 @@ SELECT * FROM watch_state WHERE profile_id = ? AND last_played_at IS NOT NULL OR
 -- When each film, and each show by its newest episode, was added (LIB-11, D-23): the earliest date any of its copies in the scope
 -- was given by its source, and the first time Reflux saw one for those that have none. Newest first, and what has no date of its
 -- own after everything that has.
+-- Latest (HOME-09): films by their release date and episodes by their own air date, newest first, released by :today. A
+-- work's own date only: an episode's air date or its own metadata, never its show's. Undated works are left out.
+latestReleased:
+SELECT item.id, COALESCE(item.air_date, metadata.release_date) AS released
+FROM item LEFT JOIN metadata ON metadata.item_id = item.id
+WHERE item.kind IN ('MOVIE', 'EPISODE')
+  AND COALESCE(item.air_date, metadata.release_date) IS NOT NULL
+  AND COALESCE(item.air_date, metadata.release_date) <= :today
+  AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND version.included = 1)
+ORDER BY released DESC, item.sort_key
+LIMIT :limit;
+
 datesAdded:
 SELECT owner, MAX(dated) AS dated_at, MAX(seen) AS seen_at FROM (
     SELECT COALESCE(item.show_id, item.id) AS owner, MIN(version.source_added_at) AS dated, MIN(version.first_seen_at) AS seen

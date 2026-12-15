@@ -72,7 +72,7 @@ class HomeSuggestionsTest {
         assertEquals(HomeLayout.DEFAULT, HomeLayout.decode("v9;movies"))
         assertEquals(HomeLayout.DEFAULT, HomeLayout.decode(null))
         val older = HomeLayout.decode("v1;movies,continue,-recent")
-        assertEquals(listOf(HomeSection.MOVIES, HomeSection.CONTINUE, HomeSection.RECENT, HomeSection.FAVORITES), older.order.take(4))
+        assertEquals(listOf(HomeSection.MOVIES, HomeSection.CONTINUE, HomeSection.RECENT, HomeSection.LATEST, HomeSection.FAVORITES), older.order.take(5))
         assertEquals(setOf(HomeSection.RECENT), older.hidden)
         assertEquals(HomeSection.entries.size, older.order.size)
     }

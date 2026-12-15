@@ -28,6 +28,8 @@ internal class RowCandidate(
     val reason: String,
     val seeAll: String? = null,
     val minimum: Int = 1,
+    /** A row whose order is its meaning (Latest, newest first): its start is never cut for beginning as another row does. */
+    val keepsItsStart: Boolean = false,
 )
 
 /**
@@ -62,7 +64,7 @@ internal object HomeRules {
         val rows = mutableListOf<HomeRow>()
         for (candidate in candidates) {
             var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
-            while (entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+            while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
             if (entries.isEmpty() || entries.size < candidate.minimum) continue
             entries.forEach { uses[it.item.id] = (uses[it.item.id] ?: 0) + 1 }
             if (entries.size >= FIRST) beginnings += entries.take(FIRST).mapTo(HashSet()) { it.item.id }

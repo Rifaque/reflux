@@ -98,8 +98,10 @@ class SmartLibraryTest {
         library.refreshMetadata(provider, "en-US")
 
         val home = library.home()
-        // A fresh library has no Recently Added: everything in it arrived together (HOME-02).
-        assertEquals(listOf("franchise:tmdb:collection:263", "shows", "movies"), home.rows.map { it.id })
+        // A fresh library has no Recently Added: everything in it arrived together (HOME-02). Latest is by release date, not by
+        // when anything was added, so it is there (HOME-09, AC-HOME-09-5). Its two films are then in two rows, Latest and their
+        // series, and a work stands in no more than two: Movies has nothing left to show.
+        assertEquals(listOf("latest", "franchise:tmdb:collection:263", "shows"), home.rows.map { it.id })
         assertTrue(home.rows.all { it.reason.isNotBlank() }, "every row says why it is there")
         assertNotNull(home.featured?.artwork?.get(ArtworkKind.BACKDROP))
 
@@ -110,10 +112,10 @@ class SmartLibraryTest {
         // A profile's Home layout (RC 1 Part 2, L): its order, without what it hid; the hero stays; another profile's is its own.
         library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.moved(HomeSection.MOVIES, -HomeSection.entries.size).toggled(HomeSection.COLLECTIONS).encode())
         val arranged = library.home()
-        assertEquals(listOf("movies", "continue", "shows"), arranged.rows.map { it.id })
+        assertEquals(listOf("movies", "continue", "latest", "shows"), arranged.rows.map { it.id })
         assertNotNull(arranged.featured)
         library.switchProfile(library.createProfile("Sam"))
-        assertEquals("franchise:tmdb:collection:263", library.home().rows.first().id, "Sam has the default (and nothing to continue)")
+        assertEquals(listOf("latest", "franchise:tmdb:collection:263"), library.home().rows.take(2).map { it.id }, "Sam has the default (and nothing to continue)")
     }
 
     /** HOME-02, AC-HOME-02-1 and -4: a fresh library has no Recently Added; a file added the next day brings it back with that file first. */
@@ -150,6 +152,8 @@ class SmartLibraryTest {
         }
         library.scan(source)
         library.refreshMetadata(provider, "en-US")
+        // Twenty-four films of one kind, all dated: Latest would hold most of them, and this is about the order of the day.
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.toggled(HomeSection.LATEST).encode())
         val one = library.home()
         assertEquals(one.rows.map { it.id to it.entries.map { e -> e.item.id } }, library.home().rows.map { it.id to it.entries.map { e -> e.item.id } })
         assertEquals(one.hero.entries, library.home().hero.entries)
