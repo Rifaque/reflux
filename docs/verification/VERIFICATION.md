@@ -1822,3 +1822,13 @@ Returning to Home on the phone:
 | Beta 3 store | Movies | **A full-page loader for all 8.5 s recorded** | |
 
 Conclusions: the developer's report (B-206) is reproduced with the published Beta 3, both on return and at start. On return, Beta 4 already shows the kept Home at once (HOME-07; physical evidence for AC-HOME-07-1 on the phone, not yet on the tablet or the Fire TV with a large library). At start, Beta 4 still waits for a whole read of Home before the first frame of content, and that read grows with the library: seconds on the phone's real-sized library, under 0.1 s on the small test libraries. Not measured: Settings, the tablet and the Fire TV with a large library, a start without a network.
+
+### Background downloads on the devices, 2026-12-15 (physical devices)
+
+Debug build of `421f9926` (`dev.rsxdevelops.reflux.debug`, beside the store build) and its instrumented tests, on the Nothing Phone (2a) (Android 17), the Xiaomi Pad 7 (Android 16) and the Fire TV Stick 4K Plus (Fire OS 8, Android 11). Each device was unlocked and on its launcher before; each was left on its launcher after.
+
+| Check | Phone | Pad 7 | Fire TV |
+| --- | --- | --- | --- |
+| `BackgroundDownloadsOnDeviceTest` (3: the service is of the data-sync kind and nothing is exported; the transfer job is bound only by the system where it exists; metered network and low battery read without failing) | OK (3) | OK (3) | OK (3) |
+
+Not run, and why: a real copy with the screen off (AC-DOWN-01-1), a forced stop (AC-DOWN-01-3), and the network lost and back (AC-DOWN-01-2) on a device. The phone was on mobile data and its debug build's sources were away ("None of your sources is connected"); the Pad 7's debug build has a PIN on Main, not known here; the Fire TV's debug build has no library, and connecting a server needs the developer's sign-in. The engine's behaviour for all three is covered by JVM tests (`OfflineTest`), which are not device evidence.
