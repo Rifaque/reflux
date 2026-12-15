@@ -167,6 +167,21 @@ class QuickViewUiTest {
         }
     }
 
+    /** B-212: a remote's Menu on the navigation, or with no card focused, stays where the viewer is; it no longer opens Sources. */
+    @Test
+    fun aRemotesMenuWithNoCardFocusedStaysOnThePage() {
+        television(populated()) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.focusNavigation?.invoke() }
+            waitForIdle()
+            runOnIdle { app.onKey(Key.MENU) }
+            mainClock.advanceTimeBy(700)
+            waitForIdle()
+            assertEquals(Destination.Home, app.navigator.current, "Menu on the navigation did not leave Home")
+            assertFalse(open(), "nor opened a Quick View")
+        }
+    }
+
     @Test
     fun xWithNoFilmOrShowFocusedDoesNothing() {
         screen(populated(), width = 1440, height = 900) { app ->

@@ -80,7 +80,7 @@ class FocusEntry {
      * takes the window out of touch mode: the page's Back button, or the navigation. Such focus is treated as none: an item
      * to come back to still takes it, and the next direction starts the page, as where the platform leaves nothing focused.
      */
-    internal var unchosen = false
+    internal var unchosen by mutableStateOf(false)
 
     /**
      * Each page's starting control and the control to come back to, kept per page. While one page gives way to
@@ -227,7 +227,10 @@ fun Modifier.initialFocus(onArrival: Boolean = false): Modifier {
     }
     if (onArrival) {
         val showsFocus = LocalLayout.current.showsFocus
-        LaunchedEffect(Unit) { if (showsFocus && entry.screen == screen && !entry.inChrome) runCatching { requester.requestFocus() } }
+        // Focus the platform put in the navigation as the chosen card went (B-209) is none: the arriving page takes it.
+        LaunchedEffect(Unit) {
+            if (showsFocus && entry.screen == screen && (!entry.inChrome || entry.unchosen) && runCatching { requester.requestFocus() }.getOrDefault(false)) entry.unchosen = false
+        }
     }
     return focusRequester(requester)
 }

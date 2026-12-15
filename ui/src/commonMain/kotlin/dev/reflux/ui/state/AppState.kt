@@ -1943,11 +1943,14 @@ class AppState(
                 platform.television && navigator.current is Destination.Section && focusNavigation?.invoke() == true -> true
                 else -> navigator.back()
             }
-            // A remote's Menu on a focused film or show is its Quick View (F-P3); anywhere else it opens Sources, as
-            // a controller's Start always does (Start is not a context key: CLAUDE.md, "Controller mapping").
+            // A remote's Menu on a focused film or show is its Quick View (F-P3); anywhere else it does nothing that leaves the
+            // page (B-212: on the navigation it opened Sources, which no one asked for). A controller's Menu still opens
+            // Sources, as its Start does where there is no sidebar (Start is not a context key: CLAUDE.md, "Controller mapping").
             SemanticAction.MENU -> {
                 if (!fromController && undo()) return true
-                if (folderPicker == null && !offlineOpen && (fromController || focusedContext?.invoke() != true)) toggleSources()
+                if (folderPicker == null && !offlineOpen) {
+                    if (fromController) toggleSources() else focusedContext?.invoke()
+                }
                 true
             }
             SemanticAction.CONTEXT -> undo() || folderPicker == null && !offlineOpen && focusedContext?.invoke() == true

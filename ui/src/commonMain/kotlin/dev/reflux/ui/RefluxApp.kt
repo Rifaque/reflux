@@ -1332,8 +1332,9 @@ private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFoc
     // A phone's rail has one entry for the whole utility area; it is where the viewer is while they are anywhere in it.
     val marked: Any? = navigator.highlighted?.let { if (compact && it in app.utilityDestinations) Destination.Profiles else it }
     var focused by remember { mutableStateOf(false) }
-    // A television's rail widens over the page while it has focus, to say what each icon is.
-    val open = television && focused
+    // A television's rail widens over the page while it has focus, to say what each icon is: focus the viewer gave it, not
+    // focus Android placed there as a chosen card went with its page (B-209), which the arriving page takes.
+    val open = television && focused && entry?.unchosen != true
     // F-P1: a sidebar the viewer shrank to its icons (Start, or the button at its foot).
     val layout = LocalLayout.current
     val collapsed = style == NavigationStyle.SIDEBAR && layout.navigationCollapsed

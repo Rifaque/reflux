@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.launch
 import dev.reflux.core.input.InputModality
 import dev.reflux.ui.state.seasonFor
@@ -293,7 +294,10 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         val phone = layout.formFactor == FormFactor.PHONE
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = contentStart, bottom = LocalChromeInsets.current.bottom)) {
             item(key = "header") {
-                Header(app, details, offline, cannotPlay, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } })
+                Header(app, details, offline, cannotPlay, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
+                    // Coming back up into the header by keys, a remote or a controller shows all of it again, not only
+                    // the button that took focus (B-211): the page is at its true top whenever focus is in its header.
+                    .onFocusChanged { if (it.hasFocus && layout.showsFocus && (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0)) scroller.launch { list.animateScrollToItem(0) } })
             }
             if (hasVersions) {
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
