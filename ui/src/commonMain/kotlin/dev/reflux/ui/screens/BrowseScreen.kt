@@ -310,7 +310,8 @@ internal fun LibraryTabs(app: AppState) {
     val here = app.navigator.current
     val inCollections = here == Destination.Collections || here is Destination.Collection
     androidx.compose.foundation.layout.Row(
-        Modifier.horizontalScroll(rememberScrollState()).selectableGroup().testTag(LIBRARY_TABS),
+        // The scroll clips at its edges: room inside it for the focus ring, and the row reaches as far into the margin, so the tabs stay in line.
+        Modifier.ringRoom(TAB_RING_ROOM).horizontalScroll(rememberScrollState()).padding(horizontal = TAB_RING_ROOM).selectableGroup().testTag(LIBRARY_TABS),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -318,6 +319,17 @@ internal fun LibraryTabs(app: AppState) {
         LibraryTab("TV Shows", here == Destination.Shows) { app.go(Destination.Shows) }
         LibraryTab("Collections", inCollections) { app.go(Destination.Collections) }
     }
+}
+
+private val TAB_RING_ROOM = 6.dp
+
+/** Measured [by] wider on each side and placed that far to the left: what it draws there stays in line with its neighbours. */
+private fun Modifier.ringRoom(by: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
+    val room = by.roundToPx()
+    val wider = if (constraints.hasBoundedWidth) constraints.copy(maxWidth = constraints.maxWidth + 2 * room) else constraints
+    val placeable = measurable.measure(wider.copy(minWidth = 0))
+    val width = (placeable.width - 2 * room).coerceIn(constraints.minWidth, constraints.maxWidth)
+    layout(width, placeable.height) { placeable.place(-room, 0) }
 }
 
 /** Tags the library's selector and each of its tabs, for its tests. */
