@@ -72,3 +72,13 @@ class DownloadNoticeTest {
         assertNull(notice.percent)
     }
 }
+
+class NotificationAskTest {
+    @Test
+    fun theViewerIsAskedOnceAndOnlyWhereTheSystemAsks() {
+        assertTrue(dev.reflux.android.download.NotificationAsk.shouldAsk(sdk = 34, granted = false, askedBefore = false))
+        assertFalse(dev.reflux.android.download.NotificationAsk.shouldAsk(sdk = 34, granted = false, askedBefore = true), "once")
+        assertFalse(dev.reflux.android.download.NotificationAsk.shouldAsk(sdk = 34, granted = true, askedBefore = false))
+        assertFalse(dev.reflux.android.download.NotificationAsk.shouldAsk(sdk = 31, granted = false, askedBefore = false), "no permission below Android 13")
+    }
+}

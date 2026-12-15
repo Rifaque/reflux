@@ -153,6 +153,15 @@ interface Platform {
      */
     val offline: Offline? get() = null
 
+    /** Called when the viewer starts a download: where the system must be asked before it shows notifications, it is asked now, once. */
+    fun askForDownloadNotifications() {}
+
+    /** Whether the system hides the notification that shows downloads' progress; the page then says so. False where it does not apply. */
+    val downloadNotificationsOff: Boolean get() = false
+
+    /** Opens the system's notification settings for this application; false where there are none. */
+    fun openNotificationSettings(): Boolean = false
+
     /**
      * Connecting servers and network shares by their address, with the kinds this platform has; null where
      * it has none, and then only folders can be added.

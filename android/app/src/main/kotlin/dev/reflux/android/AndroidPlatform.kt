@@ -198,6 +198,15 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     /** Hands text to the system's share sheet; set by the activity. False where nothing could take it. */
     var share: ((subject: String, text: String) -> Boolean)? = null
 
+    /** Set by the activity: asks for the notification permission (once), shows whether notifications are off, and opens their settings. */
+    var askNotifications: (() -> Unit)? = null
+    var notificationsOff: (() -> Boolean)? = null
+    var notificationSettings: (() -> Boolean)? = null
+
+    override fun askForDownloadNotifications() { askNotifications?.invoke() }
+    override val downloadNotificationsOff: Boolean get() = notificationsOff?.invoke() == true
+    override fun openNotificationSettings(): Boolean = notificationSettings?.invoke() == true
+
     /** Opens an address in a browser; set by the activity. False where there is none. */
     var browse: ((url: String) -> Boolean)? = null
 

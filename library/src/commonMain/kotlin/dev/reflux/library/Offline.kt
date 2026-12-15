@@ -105,7 +105,7 @@ class Offline(
                 val next = nextToMake()
                 if (next == null) {
                     // Nothing to make: wait to be woken, or until the next retry that was scheduled (growing intervals, RetryPlan) is due.
-                    val due = library.downloads().mapNotNull { if (it.state == DownloadState.FAILED) it.retryAtEpochMs else null }.minOrNull()
+                    val due = nextRetryAt()
                     if (due == null) wake.receive() else if (withTimeoutOrNull((due - library.now()).coerceAtLeast(0) + 1) { wake.receive() } == null) retryWaiting(networkReturned = false)
                     continue
                 }
@@ -159,8 +159,11 @@ class Offline(
     /** Whether there is anything to make now: a copy under way, or one that waits its turn and nothing holds back. */
     fun hasWork(): Boolean = library.downloads().any { it.state == DownloadState.PREPARING || it.state == DownloadState.DOWNLOADING || (it.state == DownloadState.QUEUED && it.waiting == null) }
 
-    /** Whether a copy that stopped for a temporary reason has its next try scheduled: the background work stays while it waits for it. */
-    fun waitsToRetry(): Boolean = library.downloads().any { it.state == DownloadState.FAILED && it.retryAtEpochMs != null }
+    /** Whether a copy that stopped for a temporary reason has its next try scheduled. The foreground work is not held for it: a job wakes at the due time. */
+    fun waitsToRetry(): Boolean = nextRetryAt() != null
+
+    /** When the earliest scheduled retry is due, or null when none is scheduled. */
+    fun nextRetryAt(): Long? = library.downloads().mapNotNull { if (it.state == DownloadState.FAILED) it.retryAtEpochMs else null }.minOrNull()
 
     /**
      * The system stopped the background work (its time ran out, or it needed the resources). What was being made stops where it is, and

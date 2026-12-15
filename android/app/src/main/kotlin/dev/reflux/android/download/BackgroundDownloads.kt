@@ -60,12 +60,29 @@ class BackgroundDownloads(
             onChange = { offline.conditionsChanged() },
         )
         scope.launch(Dispatchers.Default) {
-            offline.changes.collect { if (keepAlive() && !held.get()) request() }
+            offline.changes.collect { if (keepAlive()) { if (!held.get()) request() } else scheduleRetry() }
         }
     }
 
-    /** Whether the system should keep the process working: something can be made now, or a retry is on its way. */
-    fun keepAlive(): Boolean = offline.hasWork() || offline.waitsToRetry()
+    /**
+     * Whether the system should keep the process working: something can be made now. A copy that only waits for a scheduled retry does not
+     * hold the foreground work (Android 15 limits what a data-sync service may run per day); [scheduleRetry] wakes it.
+     */
+    fun keepAlive(): Boolean = offline.hasWork()
+
+    /** Wakes Reflux when the next scheduled retry is due, or when a network is back, without a service running meanwhile. */
+    fun scheduleRetry() {
+        val due = offline.nextRetryAt() ?: return
+        val scheduler = application.getSystemService(JobScheduler::class.java) ?: return
+        val job = JobInfo.Builder(RETRY_JOB_ID, ComponentName(application, DownloadRetryJobService::class.java))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setMinimumLatency((due - System.currentTimeMillis()).coerceAtLeast(0L))
+            .build()
+        runCatching { scheduler.schedule(job) }.onFailure { report("The retry of a download could not be scheduled", it) }
+    }
+
+    /** What the wake does: what waited for its time or the network is tried again, which starts the foreground work if a copy transfers. */
+    fun retryDue() = offline.retryWaiting(networkReturned = false)
 
     /** The service or the job began or ended. */
     fun holding(now: Boolean) = held.set(now)
@@ -110,7 +127,7 @@ class BackgroundDownloads(
 
     fun resume() = scope.launch(Dispatchers.IO) { offline.resumeAll(); offline.resumeSystemStopped() }
 
-    /** Cancel on the notification: gives up the copy being made, which leaves nothing behind. */
+    /** Cancel on the notification: gives up only the copy it names (the one being made), which leaves nothing behind; the others go on. */
     fun cancel() = scope.launch(Dispatchers.IO) {
         val copy = library.inQueueOrder(library.visibleDownloads()).firstOrNull { it.state == DownloadState.PREPARING || it.state == DownloadState.DOWNLOADING }
             ?: library.inQueueOrder(library.visibleDownloads()).firstOrNull { it.state == DownloadState.QUEUED || it.state == DownloadState.PAUSED }
@@ -142,7 +159,7 @@ class BackgroundDownloads(
             .setProgress(100, notice.percent ?: 0, notice.percent == null)
         if (notice.canPause) builder.addAction(action("Pause", DownloadActionReceiver.PAUSE))
         else builder.addAction(action("Resume", DownloadActionReceiver.RESUME))
-        if (notice.canCancel) builder.addAction(action("Cancel download", DownloadActionReceiver.CANCEL))
+        if (notice.canCancel) builder.addAction(action("Cancel this download", DownloadActionReceiver.CANCEL))
         return builder.build()
     }
 
@@ -156,6 +173,7 @@ class BackgroundDownloads(
         const val CHANNEL = "downloads"
         const val NOTIFICATION_ID = 4101
         const val JOB_ID = 4101
+        const val RETRY_JOB_ID = 4102
 
         fun of(context: Context): BackgroundDownloads =
             (context.applicationContext as dev.reflux.android.RefluxApplication).environment.backgroundDownloads

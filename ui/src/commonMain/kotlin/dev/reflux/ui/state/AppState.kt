@@ -821,6 +821,7 @@ class AppState(
      */
     fun download(itemId: MediaId, scope: LibraryScope = LibraryScope.Unified): Job = attempt(Problems.OFFLINE_NOT_PREPARED) {
         val offline = platform.offline ?: return@attempt
+        platform.askForDownloadNotifications()
         val (plan, resumed) = withContext(background) {
             val plan = offline.planFor(listOf(itemId), scope).also(offline::enqueue)
             plan to offline.resumeStopped(listOf(itemId), scope)
@@ -840,6 +841,7 @@ class AppState(
     /** Accepts what the offline sheet proposes. */
     fun prepareOffline(): Job = attempt(Problems.OFFLINE_NOT_PREPARED) {
         val offline = platform.offline ?: return@attempt
+        platform.askForDownloadNotifications()
         val plan = withContext(background) { offline.suggest().also(offline::enqueue) }
         if (plan.downloads.isNotEmpty()) notify(if (plan.downloads.any { it.madeToFit }) Problems.OFFLINE_PREPARING_TO_FIT else Problems.OFFLINE_PREPARING)
         invalidate()

@@ -218,6 +218,9 @@ class MainActivity : ComponentActivity() {
             it.pickFolder = ::pickFolder
             it.allowStorage = ::allowStorage
             it.share = ::share
+            it.askNotifications = ::askForNotifications
+            it.notificationsOff = { !getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled() }
+            it.notificationSettings = ::openNotificationSettings
             it.browse = ::browse
             it.systemLock = SystemLock(this)
             it.haptics = AndroidDeviceHaptics(this)
@@ -298,6 +301,22 @@ class MainActivity : ComponentActivity() {
         pendingStorage?.complete(granted)
         pendingStorage = null
     }
+
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Asks for the permission to show the downloads' notification, at the first download the viewer starts and never again; a refusal leaves the download running. */
+    private fun askForNotifications() {
+        val preferences = getSharedPreferences("downloads", MODE_PRIVATE)
+        val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!dev.reflux.android.download.NotificationAsk.shouldAsk(android.os.Build.VERSION.SDK_INT, granted, preferences.getBoolean("askedNotifications", false))) return
+        preferences.edit().putBoolean("askedNotifications", true).apply()
+        runOnUiThread { runCatching { notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS) } }
+    }
+
+    private fun openNotificationSettings(): Boolean = runCatching {
+        startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+        true
+    }.getOrDefault(false)
 
     /** The system's own question, asked when the user first goes to choose a folder on a television. */
     /** The system's share sheet with [text]: the person chooses where it goes. */

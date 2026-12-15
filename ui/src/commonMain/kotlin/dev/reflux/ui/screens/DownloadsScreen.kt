@@ -154,6 +154,14 @@ internal fun DownloadsScreen(app: AppState) {
         }
         offered(context, extras)
         section("downloading", "Downloading", model.activeGroups, context)
+        if (!model.empty && context.app.platform.downloadNotificationsOff) {
+            item(key = "notifications-off") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Note("Notifications are off, so a download in the background shows no progress and cannot be paused from the notification. Downloads still run.")
+                    Tab("Notification settings", false) { context.app.platform.openNotificationSettings() }
+                }
+            }
+        }
         queue(context, model.waiting)
         section("stopped", "Didn't finish", model.stoppedGroups, context)
         kept(context, model)
