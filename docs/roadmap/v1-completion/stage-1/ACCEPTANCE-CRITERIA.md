@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+The 433 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
@@ -109,6 +109,8 @@ The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-2 | A work without artwork or year is shown without breaking the row | All |
 | AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-3 | Works added to a Jellyfin library in a known order appear in that order after the server is added to Reflux | All |
 | AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-4 | A work without a usable date never stands before one that has one | All |
+| AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-5 | A work is in Recently Added only within seven days of its date added (D-23), and is gone from the row after them (Developer requirement 2026-12-15) | All |
+| AC-[HOME-02](FEATURE-INVENTORY.md#home-02-recently-added-that-means-something)-6 | A release or premiere date never makes a work eligible for Recently Added, and neither does a missing or future date (Developer requirement 2026-12-15) | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-1 | A collection can be added to Home, moved first and removed | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-2 | A layout saved by an earlier version keeps its order when new rows appear | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-3 | A viewer who changes nothing sees the default Home | All |
@@ -122,6 +124,8 @@ The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-6 | While at least one work with a backdrop can be played now, no work that is away is in the hero. When none can, the hero shows works that are away, says so in words, and offers a way to Sources | All |
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-7 | When a source goes away or comes back, the hero follows without a restart, and the work on show stays if it still qualifies | All |
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-8 | Every suggestion carries a reason that its rule makes true | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-9 | A Continue suggestion in the hero has a place to resume, and a finished work that was not resumed is never offered as Continue (Developer requirement 2026-12-15) | All |
+| AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-10 | While the hero has focus, a finger on it or the pointer over it, it does not change by itself (Developer requirement 2026-12-15) | All |
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-1 | The first frame after returning to Home shows its content, with neither logo nor blank page | All |
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-2 | Place and focused work are those that were left | All |
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-3 | A new Continue Watching work appears in its place, and the other rows do not redraw their pictures | All |
@@ -130,6 +134,18 @@ The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-07](FEATURE-INVENTORY.md#home-07-home-stays-where-it-was)-6 | After a change of profile no frame shows anything of the former one | All |
 | AC-[HOME-08](FEATURE-INVENTORY.md#home-08-home-for-each-form-factor)-1 | A reviewed render exists for phone, tablet (both directions), desktop at three widths, and television | All |
 | AC-[HOME-08](FEATURE-INVENTORY.md#home-08-home-for-each-form-factor)-2 | On a television one press down moves one row and focus is never outside the safe area | All |
+| AC-[HOME-09](FEATURE-INVENTORY.md#home-09-latest-what-was-released-most-recently)-1 | Films by their release date and episodes by their own air date share one row, newest first, of at most twenty | All |
+| AC-[HOME-09](FEATURE-INVENTORY.md#home-09-latest-what-was-released-most-recently)-2 | An episode released this week of a show first shown years ago is in the row; a show's premiere date is never used as an episode's date | All |
+| AC-[HOME-09](FEATURE-INVENTORY.md#home-09-latest-what-was-released-most-recently)-3 | A work or episode without a usable date is left out, and one dated in the future waits until that date | All |
+| AC-[HOME-09](FEATURE-INVENTORY.md#home-09-latest-what-was-released-most-recently)-4 | No work or episode appears twice, and each episode's card names its show, season and number | All |
+| AC-[HOME-09](FEATURE-INVENTORY.md#home-09-latest-what-was-released-most-recently)-5 | Being in the row does not depend on when the work was added, and only the active profile's visible sources count | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-1 | Nothing of a profile's viewing leaves the device: a test of every network call made while Home and the ranking are computed finds none that carries it | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-2 | A work the profile has finished is not offered in a discovery row or as a discovery suggestion in the hero | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-3 | A profile with no viewing sees discovery rows from the library alone, none with a personal reason | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-4 | A single viewing in a genre does not move that genre's row above rows backed by more of the profile's viewing | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-5 | No two discovery rows share more than half of their first eight works | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-6 | Continue Watching, Recently Added and Latest are shown whenever they have content, whatever the ranking says | All |
+| AC-[HOME-10](FEATURE-INVENTORY.md#home-10-recommendations-made-on-the-device)-7 | Ready to Watch either states a rule as its reason that the row makes true, or is replaced by a row that does | All |
 
 ## SEARCH: search
 
@@ -157,6 +173,10 @@ The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[SEARCH-06](FEATURE-INVENTORY.md#search-06-search-on-a-phone)-1 | With the keyboard open on a 360 dp wide phone at least three results are visible, with the mini-player open as well | Phone |
 | AC-[SEARCH-06](FEATURE-INVENTORY.md#search-06-search-on-a-phone)-2 | Back takes the three steps in order | Phone |
 | AC-[SEARCH-06](FEATURE-INVENTORY.md#search-06-search-on-a-phone)-3 | B-169 does not happen on the physical phone | Phone |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-1 | A query matching an episode's title lists that episode with its own title first, then its show, season and number, and a picture | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-2 | Choosing an episode of season 2 opens the show at season 2 with that episode in focus, by touch, pointer, keyboard and remote | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-3 | Back from there returns to the results with the query and the place kept | All |
+| AC-[SEARCH-07](FEATURE-INVENTORY.md#search-07-episodes-found-by-their-titles)-4 | A kept page or link naming a season that no longer exists opens the show at its usual place | All |
 
 ## DETAIL: details pages
 
@@ -179,6 +199,12 @@ The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-2 | Going to another season and back returns to the same episode | All |
 | AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-3 | On a television the chosen season is always fully visible, and down leads to its first unseen episode | All |
 | AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-4 | A link to a season that no longer exists opens the show at its usual place | All |
+| AC-[DETAIL-05](FEATURE-INVENTORY.md#detail-05-changing-the-season)-5 | The page opens at the season of the episode the active profile played last, also when earlier seasons are not marked watched; without any history at the first regular season; a season given in navigation always wins (Developer requirement 2026-12-15) | All |
+| AC-[DETAIL-06](FEATURE-INVENTORY.md#detail-06-seasons-and-episodes-presented)-1 | On every size the chosen season is shown as chosen and each episode shows its number, title, length and watched or progress state | All |
+| AC-[DETAIL-06](FEATURE-INVENTORY.md#detail-06-seasons-and-episodes-presented)-2 | At 1280 dp and wider the room beside the episodes holds information on the show or season, and the first episodes stay in view without scrolling | All |
+| AC-[DETAIL-06](FEATURE-INVENTORY.md#detail-06-seasons-and-episodes-presented)-3 | Below that width the information moves below the episodes or is left out, without sideways overflow | All |
+| AC-[DETAIL-06](FEATURE-INVENTORY.md#detail-06-seasons-and-episodes-presented)-4 | A remote never lands in the side panel unless it holds something to act on | All |
+| AC-[DETAIL-06](FEATURE-INVENTORY.md#detail-06-seasons-and-episodes-presented)-5 | Reviewed renders at the six sizes with twenty seasons, long titles and 200 % text | All |
 
 ## PLAY: playback
 
@@ -470,6 +496,12 @@ The 401 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[UX-27](FEATURE-INVENTORY.md#ux-27-the-systems-bars-on-android)-2 | Leaving the player always brings the bars back, also after picture-in-picture | Phone, tablet |
 | AC-[UX-28](FEATURE-INVENTORY.md#ux-28-plain-pages-for-lists)-1 | Downloads, Settings, Profiles, Sources and About have one background colour from top to bottom | All |
 | AC-[UX-28](FEATURE-INVENTORY.md#ux-28-plain-pages-for-lists)-2 | The first-run and empty pages are unchanged | All |
+| AC-[UX-29](FEATURE-INVENTORY.md#ux-29-a-sound-for-refluxs-menus)-1 | Every kind of action in the record has its sound or a stated reason for none, and every sound is original to Reflux | All |
+| AC-[UX-29](FEATURE-INVENTORY.md#ux-29-a-sound-for-refluxs-menus)-2 | Holding a direction for ten seconds on the physical Fire TV never plays a move more than 50 ms after the focus moved, and never two moves at once | All |
+| AC-[UX-29](FEATURE-INVENTORY.md#ux-29-a-sound-for-refluxs-menus)-3 | A confirmation right after fast moves is heard | All |
+| AC-[UX-29](FEATURE-INVENTORY.md#ux-29-a-sound-for-refluxs-menus)-4 | Menu sounds can be turned off and given a volume apart from playback, with a preview, and the choice is kept | All |
+| AC-[UX-29](FEATURE-INVENTORY.md#ux-29-a-sound-for-refluxs-menus)-5 | No menu sound plays during playback or over audio that plays | All |
+| AC-[UX-29](FEATURE-INVENTORY.md#ux-29-a-sound-for-refluxs-menus)-6 | Checked on the physical Fire TV, phone and tablet, on Windows, and in the Linux VM | All |
 
 ## WEB: website
 

@@ -15,10 +15,10 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 47 | | Approved | 172 | | P0 | 44 |
-| Implemented, needs refinement | 43 | | Proposed | 2 | | P1 | 84 |
-| Partially implemented | 41 | | Pending developer decision | 3 | | P2 | 42 |
-| Missing | 40 | | Deferred with explicit justification | 0 | | P3 | 8 |
+| Implemented and verified | 47 | | Approved | 174 | | P0 | 44 |
+| Implemented, needs refinement | 44 | | Proposed | 5 | | P1 | 86 |
+| Partially implemented | 42 | | Pending developer decision | 3 | | P2 | 45 |
+| Missing | 43 | | Deferred with explicit justification | 0 | | P3 | 8 |
 | Research required | 6 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
 | Not applicable | 0 | |  |  | |  |  |
@@ -57,17 +57,21 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [HOME-06](#home-06-hero-selection-movement-and-size) | Hero: selection, movement and size | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
 | [HOME-07](#home-07-home-stays-where-it-was) | Home stays where it was | Implemented, needs refinement | Approved | P0 | M | 1 / 3 |
 | [HOME-08](#home-08-home-for-each-form-factor) | Home for each form factor | Implemented, needs refinement | Approved | P2 | M | 3 / 3 |
+| [HOME-09](#home-09-latest-what-was-released-most-recently) | Latest: what was released most recently | Missing | Approved | P1 | S | 3 / 3 |
+| [HOME-10](#home-10-recommendations-made-on-the-device) | Recommendations made on the device | Missing | Proposed | P2 | M | 3+ / 3 |
 | [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented and verified | Approved | P0 | M | 1 / 17 |
 | [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
 | [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented and verified | Approved | P1 | S | 2 / 17 |
 | [SEARCH-04](#search-04-search-that-forgives) | Search that forgives | Partially implemented | Approved | P1 | L | 3 / 17 |
 | [SEARCH-05](#search-05-beyond-ones-own-library) | Beyond one's own library | Research required | Pending developer decision | P2 | L | 7 / 17 |
 | [SEARCH-06](#search-06-search-on-a-phone) | Search on a phone | Implemented and verified | Approved | P1 | M | 2 / 17 |
+| [SEARCH-07](#search-07-episodes-found-by-their-titles) | Episodes found by their titles | Partially implemented | Approved | P1 | S | 3 / 17 |
 | [DETAIL-01](#detail-01-details-page-order-and-actions) | Details page: order and actions | Implemented, needs refinement | Approved | P1 | L | 3 / 18 |
 | [DETAIL-02](#detail-02-more-like-this) | More like this | Missing | Approved | P1 | M | 3 / 18 |
 | [DETAIL-03](#detail-03-faces-that-fit) | Faces that fit | Implemented and verified | Approved | P2 | S | 2 / 18 |
 | [DETAIL-04](#detail-04-episodes-on-a-phone) | Episodes on a phone | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
 | [DETAIL-05](#detail-05-changing-the-season) | Changing the season | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
+| [DETAIL-06](#detail-06-seasons-and-episodes-presented) | Seasons and episodes, presented | Missing | Proposed | P2 | M | 10 / 18 |
 | [PLAY-01](#play-01-audio-passthrough-on-windows-and-linux) | Audio passthrough on Windows and Linux | Missing | Approved | P1 | L | 6 / 4 |
 | [PLAY-02](#play-02-audio-passthrough-on-android-and-televisions) | Audio passthrough on Android and televisions | Partially implemented | Approved | P1 | M | 6 / 4 |
 | [PLAY-03](#play-03-hdr-output-on-the-desktop) | HDR output on the desktop | Research required | Approved | P1 | M | 6 / 4 |
@@ -179,6 +183,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [UX-26](#ux-26-sorting-and-filtering-for-each-kind-of-screen) | Sorting and filtering for each kind of screen | Implemented and verified | Approved | P0 | M | 1 / 14 |
 | [UX-27](#ux-27-the-systems-bars-on-android) | The system's bars on Android | Implemented and verified | Approved | P2 | S | 2 / 13 |
 | [UX-28](#ux-28-plain-pages-for-lists) | Plain pages for lists | Implemented and verified | Approved | P2 | S | 2 / 14 |
+| [UX-29](#ux-29-a-sound-for-refluxs-menus) | A sound for Reflux's menus | Implemented, needs refinement | Proposed | P2 | M | 3, 10 / 14 |
 | [WEB-01](#web-01-website-direction) | Website direction | Implemented, needs refinement | Approved | P0 | M | 9 / 15 |
 | [WEB-02](#web-02-navigation-bar) | Navigation bar | Implemented, needs refinement | Approved | P1 | S | 9 / 15 |
 | [WEB-03](#web-03-home-page) | Home page | Implemented, needs refinement | Approved | P1 | M | 9 / 15 |
@@ -988,6 +993,8 @@ Accepted when:
 - **AC-HOME-02-2** A work without artwork or year is shown without breaking the row.
 - **AC-HOME-02-3** Works added to a Jellyfin library in a known order appear in that order after the server is added to Reflux.
 - **AC-HOME-02-4** A work without a usable date never stands before one that has one.
+- **AC-HOME-02-5** A work is in Recently Added only within seven days of its date added (D-23), and is gone from the row after them. (Developer requirement 2026-12-15)
+- **AC-HOME-02-6** A release or premiere date never makes a work eligible for Recently Added, and neither does a missing or future date. (Developer requirement 2026-12-15)
 
 ### HOME-03 Customisable Home sections
 
@@ -1109,6 +1116,8 @@ Accepted when:
 - **AC-HOME-06-6** While at least one work with a backdrop can be played now, no work that is away is in the hero. When none can, the hero shows works that are away, says so in words, and offers a way to Sources.
 - **AC-HOME-06-7** When a source goes away or comes back, the hero follows without a restart, and the work on show stays if it still qualifies.
 - **AC-HOME-06-8** Every suggestion carries a reason that its rule makes true.
+- **AC-HOME-06-9** A Continue suggestion in the hero has a place to resume, and a finished work that was not resumed is never offered as Continue. (Developer requirement 2026-12-15)
+- **AC-HOME-06-10** While the hero has focus, a finger on it or the pointer over it, it does not change by itself. (Developer requirement 2026-12-15)
 
 ### HOME-07 Home stays where it was
 
@@ -1171,6 +1180,72 @@ Accepted when:
 
 - **AC-HOME-08-1** A reviewed render exists for phone, tablet (both directions), desktop at three widths, and television.
 - **AC-HOME-08-2** On a television one press down moves one row and focus is never outside the safe area.
+
+### HOME-09 Latest: what was released most recently
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15 |
+| Problem | Home has no row for what was released lately; Recently Added says when a work came into the library, not when it came out. |
+| Objective | A row of the newest films and episodes by their release dates, separate from Recently Added in data, rules and words. |
+| Status today | Missing |
+| Evidence | No release-date row in `library/…/Home.kt`; Recently Added orders by the date added (D-23) |
+| Tests today | None |
+| Tests missing | All |
+| Required behaviour | Films by their release date and episodes by their own air date, together, newest first, at most twenty. A show first shown years ago appears through a new episode. The show's premiere date is never an episode's date. Works without a usable date are left out; nothing is invented. A date in the future waits. Independent of the date added. Each work once; an episode's card names its show, season and number. |
+| Platforms | All |
+| Depends on | [HOME-01](#home-01-discovery-rows), [HOME-02](#home-02-recently-added-that-means-something) |
+| Security and privacy | Only the active profile's sources; hidden sources left out (PROF-02) |
+| Accessibility | An episode is read with its show, season and number |
+| Performance | Within Home's one reading; Home's time not noticeably longer |
+| Complexity | Small |
+| Risk | Low: release dates are already read from metadata |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 3 (Home and discovery) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-09-1** Films by their release date and episodes by their own air date share one row, newest first, of at most twenty.
+- **AC-HOME-09-2** An episode released this week of a show first shown years ago is in the row; a show's premiere date is never used as an episode's date.
+- **AC-HOME-09-3** A work or episode without a usable date is left out, and one dated in the future waits until that date.
+- **AC-HOME-09-4** No work or episode appears twice, and each episode's card names its show, season and number.
+- **AC-HOME-09-5** Being in the row does not depend on when the work was added, and only the active profile's visible sources count.
+
+### HOME-10 Recommendations made on the device
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15 |
+| Problem | Genre rows repeat one another, follow an order unrelated to what the viewer watches, and "Ready to Watch" is unwatched films by rating, which says little. |
+| Objective | One local, explainable ranking from the profile's own viewing and the library's metadata, used by Home's rows and the hero, with nothing of the viewing leaving the device. |
+| Status today | Missing |
+| Evidence | Rows are made by rule in `HomeRules` (`feat/beta-4-home`): genres, "because you watched", gems; "Ready to Watch" = unwatched films by rating (`Home.kt:107`). No scoring of the viewer's interests exists |
+| Tests today | `HomeRulesTest` |
+| Tests missing | All of the ranking |
+| Required behaviour | A deterministic score per work from the active profile's finished, started and recent viewing (genres, collections, people, kinds), weighed by how often and how lately, so that one viewing does not reorder Home. Finished works are not offered again in discovery; away works only when nothing else can play. A profile with no viewing gets rows from the library alone, none with an invented personal reason. Continue Watching, Recently Added and Latest stay whenever they have content; the other rows come, go and are ordered by the ranking, with no two nearly the same. "Ready to Watch" gets a rule it can say, or is replaced. The hero takes its suggestions from the same ranking. |
+| Platforms | All |
+| Depends on | [HOME-01](#home-01-discovery-rows), [HOME-05](#home-05-rows-that-explain-themselves), [HOME-06](#home-06-hero-selection-movement-and-size), [HOME-09](#home-09-latest-what-was-released-most-recently) |
+| Security and privacy | Computed on the device only. No viewing, profile or score sent to a server, metadata provider or service; no telemetry, account or synchronisation for it |
+| Accessibility | Every row and suggestion keeps a reason in words |
+| Performance | Computed once per Home reading or cached per day and profile; Home's time not noticeably longer |
+| Complexity | Medium |
+| Risk | Medium: rows that feel arbitrary are worse than plain ones |
+| Priority | P2 |
+| Decisions open | None |
+| Plan | Proposed. After Run 2, beside Phases 5 to 8 (the developer's Run 3); not a condition of Run 2 |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-HOME-10-1** Nothing of a profile's viewing leaves the device: a test of every network call made while Home and the ranking are computed finds none that carries it.
+- **AC-HOME-10-2** A work the profile has finished is not offered in a discovery row or as a discovery suggestion in the hero.
+- **AC-HOME-10-3** A profile with no viewing sees discovery rows from the library alone, none with a personal reason.
+- **AC-HOME-10-4** A single viewing in a genre does not move that genre's row above rows backed by more of the profile's viewing.
+- **AC-HOME-10-5** No two discovery rows share more than half of their first eight works.
+- **AC-HOME-10-6** Continue Watching, Recently Added and Latest are shown whenever they have content, whatever the ranking says.
+- **AC-HOME-10-7** Ready to Watch either states a rule as its reason that the row makes true, or is replaced by a row that does.
 
 ## SEARCH: search
 
@@ -1358,6 +1433,37 @@ Accepted when:
 - **AC-SEARCH-06-2** Back takes the three steps in order.
 - **AC-SEARCH-06-3** B-169 does not happen on the physical phone.
 
+### SEARCH-07 Episodes found by their titles
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15; B-204 |
+| Problem | An episode found by a word of its title looks like its show, and choosing it opens the show, at season 1 even for an episode of season 2. |
+| Objective | An episode found is shown as that episode and leads to it. |
+| Status today | Partially implemented |
+| Evidence | Episodes are search documents (`Library.search`, "movies, shows, and episodes"); `Destination.Details` carries no season or episode on `feat/beta-4-foundations` |
+| Tests today | `SearchMatcherTest` |
+| Tests missing | Presentation and navigation of an episode result |
+| Required behaviour | An episode that matches is listed as an episode: its title first, then its show, season and number, with the episode's picture or else the show's. Choosing it opens the show at that season with that episode in focus, by touch, pointer, keyboard and remote; Back returns to the results with the query and place kept. The season and episode are carried in navigation, never inferred. |
+| Platforms | All |
+| Depends on | [DETAIL-05](#detail-05-changing-the-season), [SEARCH-04](#search-04-search-that-forgives) |
+| Security and privacy | Only episodes of the active profile's visible sources |
+| Accessibility | Read as "episode title, show, season N episode M" |
+| Performance | None new |
+| Complexity | Small |
+| Risk | Low |
+| Priority | P1 |
+| Decisions open | None |
+| Plan | Approved. Phase 3 (Home, search and details), workstream 17 (search) |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-SEARCH-07-1** A query matching an episode's title lists that episode with its own title first, then its show, season and number, and a picture.
+- **AC-SEARCH-07-2** Choosing an episode of season 2 opens the show at season 2 with that episode in focus, by touch, pointer, keyboard and remote.
+- **AC-SEARCH-07-3** Back from there returns to the results with the query and the place kept.
+- **AC-SEARCH-07-4** A kept page or link naming a season that no longer exists opens the show at its usual place.
+
 ## DETAIL: details pages
 
 ### DETAIL-01 Details page: order and actions
@@ -1511,6 +1617,39 @@ Accepted when:
 - **AC-DETAIL-05-2** Going to another season and back returns to the same episode.
 - **AC-DETAIL-05-3** On a television the chosen season is always fully visible, and down leads to its first unseen episode.
 - **AC-DETAIL-05-4** A link to a season that no longer exists opens the show at its usual place.
+- **AC-DETAIL-05-5** The page opens at the season of the episode the active profile played last, also when earlier seasons are not marked watched; without any history at the first regular season; a season given in navigation always wins. (Developer requirement 2026-12-15)
+
+### DETAIL-06 Seasons and episodes, presented
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15 |
+| Problem | On wide screens the list of episodes takes part of the width and leaves the rest empty; the chosen season and an episode's state are not always clear at a glance. |
+| Objective | A show page whose seasons and episodes are clear and quick to move through, using the room there is without crowding it. |
+| Status today | Missing |
+| Evidence | Episode rows and the season switch are being rebuilt in DETAIL-04 and DETAIL-05 (`feat/beta-4-details`); nothing uses the room beside them |
+| Tests today | `SeasonSwitchTest`, `EpisodeVersionsUiTest` |
+| Tests missing | Layout at each size, the side panel |
+| Required behaviour | The chosen season is unmistakable. Each episode shows its number, title, length, and watched or progress state, and its air date where it helps. Where the window is wide enough, the room beside the episodes holds what is known of the show or season: synopsis, cast and crew, genres, dates and ratings, and reliable facts if the metadata has them; related works only by DETAIL-02's rules. Narrower, it moves below or goes. Never advertising; nothing that pushes the episodes out of view. |
+| Platforms | All |
+| Depends on | [DETAIL-04](#detail-04-episodes-on-a-phone), [DETAIL-05](#detail-05-changing-the-season), [DETAIL-02](#detail-02-more-like-this) |
+| Security and privacy | None of its own |
+| Accessibility | The panel is in reading order after the episodes; remote focus enters it only if it has something to act on |
+| Performance | No new full-screen layer (B-200) |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P2 |
+| Decisions open | None |
+| Plan | Proposed. Phase 10 (Convergence), after DETAIL-04 and DETAIL-05 are merged |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-DETAIL-06-1** On every size the chosen season is shown as chosen and each episode shows its number, title, length and watched or progress state.
+- **AC-DETAIL-06-2** At 1280 dp and wider the room beside the episodes holds information on the show or season, and the first episodes stay in view without scrolling.
+- **AC-DETAIL-06-3** Below that width the information moves below the episodes or is left out, without sideways overflow.
+- **AC-DETAIL-06-4** A remote never lands in the side panel unless it holds something to act on.
+- **AC-DETAIL-06-5** Reviewed renders at the six sizes with twenty seasons, long titles and 200 % text.
 
 ## PLAY: playback
 
@@ -4763,6 +4902,39 @@ Accepted when:
 
 - **AC-UX-28-1** Downloads, Settings, Profiles, Sources and About have one background colour from top to bottom.
 - **AC-UX-28-2** The first-run and empty pages are unchanged.
+
+### UX-29 A sound for Reflux's menus
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-15; B-203 |
+| Problem | The menu sounds feel slightly off, and while a direction is held on the Fire TV they fall behind and pile up (B-203). |
+| Objective | An original, coherent family of menu sounds, as satisfying to move through as the interface is to look at, that keeps time with focus on every platform. |
+| Status today | Implemented, needs refinement |
+| Evidence | Five sounds made in code (`MenuSounds.kt`: MOVE, OPEN, CLOSE, CONFIRM, REFUSED); outputs `AndroidSounds.kt`, `DesktopSounds.kt`; a setting on or off |
+| Tests today | `MenuSoundsTest`, `AndroidSoundsTest`, `DesktopSoundsTest`, `MenuSoundsOnDeviceTest` |
+| Tests missing | Timing under held and rapid input; loudness of the family |
+| Required behaviour | Each kind of action has its sound or a stated reason for none: move, open, back, confirm, switch, section, playback start, pause and resume, refused, edge. Moves are very short and soft enough for hundreds in a row; choices have more character. Made for Reflux, not copied or imitated from another product; consistent loudness, no clipping or long tails. A held or rapid direction never builds a backlog: the latest move wins, a stale one is not played, and choices are not dropped because of moves just before. Off and a volume of their own, apart from playback, with a preview; kept per device. Never over something that plays. |
+| Platforms | All |
+| Depends on | [UX-14](#ux-14-one-set-of-motion-rules) |
+| Security and privacy | None of its own |
+| Accessibility | Sounds never carry information that is not also seen |
+| Performance | No sound is ever later than a stated bound after its action; no player created per sound |
+| Complexity | Medium |
+| Risk | Low |
+| Priority | P2 |
+| Decisions open | None |
+| Plan | Proposed. The fault (B-203) in Phase 3; the family of sounds after Run 2 (the developer's Run 3); checks on devices in Phase 10 |
+| Scope disposition | In 1.0 |
+
+Accepted when:
+
+- **AC-UX-29-1** Every kind of action in the record has its sound or a stated reason for none, and every sound is original to Reflux.
+- **AC-UX-29-2** Holding a direction for ten seconds on the physical Fire TV never plays a move more than 50 ms after the focus moved, and never two moves at once.
+- **AC-UX-29-3** A confirmation right after fast moves is heard.
+- **AC-UX-29-4** Menu sounds can be turned off and given a volume apart from playback, with a preview, and the choice is kept.
+- **AC-UX-29-5** No menu sound plays during playback or over audio that plays.
+- **AC-UX-29-6** Checked on the physical Fire TV, phone and tablet, on Windows, and in the Linux VM.
 
 ## WEB: website
 
