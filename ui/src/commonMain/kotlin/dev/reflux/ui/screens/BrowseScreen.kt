@@ -216,8 +216,9 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
     }
     PosterGrid(app, cards, startsOnFirst = cards.isNotEmpty(), scope = scope, pullToRefresh = pullToRefresh, grid = grid) {
         Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (model.mixed) {
-                // A page of films and shows has its tabs on the controls' line: the controls under the heading, as wide as they need.
+            if (model.mixed || LocalLayout.current.formFactor == dev.reflux.design.FormFactor.PHONE) {
+                // A page of films and shows has its tabs on the controls' line, and a phone has no room for the heading and the
+                // controls side by side: the controls under the heading, as wide as they need.
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
                 LibraryControls(app, page, search, if (nothing) Modifier.initialFocus() else Modifier)
             } else {
@@ -309,9 +310,12 @@ internal fun PinsRow(app: AppState) {
 internal fun LibraryTabs(app: AppState) {
     val here = app.navigator.current
     val inCollections = here == Destination.Collections || here is Destination.Collection
+    val layout = LocalLayout.current
+    // On a phone with no pins the tabs are the page's top line, at whose end the profile button floats: they end before it.
+    val clear = layout.formFactor == dev.reflux.design.FormFactor.PHONE && layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR && app.pins.isEmpty()
     androidx.compose.foundation.layout.Row(
         // The scroll clips at its edges: room inside it for the focus ring, and the row reaches as far into the margin, so the tabs stay in line.
-        Modifier.ringRoom(TAB_RING_ROOM).horizontalScroll(rememberScrollState()).padding(horizontal = TAB_RING_ROOM).selectableGroup().testTag(LIBRARY_TABS),
+        Modifier.padding(end = if (clear) 56.dp else 0.dp).ringRoom(TAB_RING_ROOM).horizontalScroll(rememberScrollState()).padding(horizontal = TAB_RING_ROOM).selectableGroup().testTag(LIBRARY_TABS),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -350,7 +354,8 @@ private fun LibraryTab(label: String, selected: Boolean, onClick: () -> Unit) {
         ) {
             Text(
                 label, Modifier.clearAndSetSemantics { },
-                style = if (selected) LocalTypography.current.title else LocalTypography.current.title.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),
+                // One weight whatever the state (TY-04): the selected tab is told by its colour and its layer.
+                style = LocalTypography.current.title,
                 color = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentTertiary, maxLines = 1,
             )
         }
