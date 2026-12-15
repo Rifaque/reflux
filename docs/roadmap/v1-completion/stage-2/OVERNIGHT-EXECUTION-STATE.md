@@ -47,21 +47,77 @@ Storage closed (2026-12-15): its branch's three commits (`ab9eb579`, `50c2e9a5`,
 
 At most two implementation workstreams at once; a third only for a bounded investigation. No replacement starts by itself. Tests in three tiers: the touched behaviour after a change, the touched modules after a merge, everything once at Run 2's closure. Scope is frozen to the list below; the recommendation engine, the sound palette and the show-details redesign stay in later runs.
 
-| # | Work | Who | State | Waits for |
+| # | Work | Who | State (2026-12-15, evening) | Next |
 | --- | --- | --- | --- | --- |
-| 1 | Details (DETAIL-05 at the last-watched season, 04, 02; remote focus on episode versions; `Destination.Details` with a season and episode) | Sonnet, `W/details` | in progress, 4 commits, 5 files open | none |
-| 2 | Collections and Home by choice (LIB-08 to 10, HOME-03, 04) | Sonnet, `W/coll2` | in progress, tests running | none |
-| 3 | Downloads pages (DOWN-02 to 09, 11, 12) | Sonnet, `W/downloads` | paused, kept as a wip commit | 1, 2 merged |
-| 4 | Profiles pages and UI isolation (PROF-01 to 08, 10) | Sonnet, `W/profiles` | paused, kept as a wip commit | 1, 2 merged |
-| 5 | Android background transfer (DOWN-01, DOWN-10 on Android) | not started | not started | 3 |
-| 6 | HOME-11, Home kept on the device and refreshed behind | not started | not started | 2 (same Home files) |
-| 7 | SEARCH-07, episode results | not started | not started | 1 (`Destination.Details` with a season) |
-| 8 | HOME-09, Latest | not started | not started | 2 |
-| 9 | B-201, B-202 | not started | not started | 1 |
+| 1 | Details (DETAIL-02, 04, 05) | merged | `7d7661f0` to `e1d89320` | device checks |
+| 2 | Collections and Home by choice (LIB-08 to 10, HOME-03, 04) | merged | `e5f41670` to `05952d0c`; TV rail fix after | the developer's review of its five choices |
+| 3 | Downloads pages | merged | `81eca304` (failures fixed); open in scope: DOWN-05 folder choice, DOWN-11 newer version, DOWN-12 "On this device" filter and Home with every source away, grid, size sort, source filter, `OfflinePanel` to `release`, focus after a completed copy | a second pass after 5 |
+| 4 | Profiles pages | merged | `75e88f69`, `08231a04`, `bdc1ac64`; Search after a switch: no leak (the test read the empty-state line). Not shown failing alone: the `managingNow()` guards, guests removed at start | renders, PROF-08 measurements |
+| 5 | Android background transfer (DOWN-01, DOWN-10) | Sonnet, `W/bgdl` | in progress | device: 5 GB with the screen off |
+| 6 | HOME-11 | Sonnet, `W/home11` | in progress | device timings |
+| 7 | SEARCH-07 (Run 2 part) | Opus | `9e50a70e`, 5 tests | Run 3: stills by identifiers; Run 4: layouts |
+| 8 | HOME-09 Latest | Opus | `4b08a785`, `4d3439b4` (waits for four works) | none |
+| 9 | B-201 fixed, B-202 not reproduced | Opus | `6d3a5726` | B-202 on the Pad 7 |
 | 10 | Fire TV sound check (B-203) | the developer, with the remote | owed | none |
-| 11 | Run 2 closure: whole run, RUN-2-CLOSURE.md | Opus | not started | 1 to 10 |
+| 11 | Baseline after the merges: ten UI failures | Sonnet, fixed | `92382c94` to `9ece9b1d`; combined targeted run 172, then 1 fixed (`bdc1ac64`) | none |
+| 12 | Run 2 closure: whole run, RUN-2-CLOSURE.md | Opus | not started | 5, 6 |
 
-Order: 1 and 2 now; then 3 and 4; then 5 and 6; 7, 8 and 9 by Opus between merges where they are small.
+
+Whole run of `96faceca`: 2,256 tests, 2 failures, both settled (`669f0ebf`, `4607a642`). Criteria: 135 Met, 10 Partly, 1 Open of 146. Owed and carried into Run 2: CI, a signed candidate, an installed Beta 3 updated on Windows and Android, the phone and tablet checks, B-200 (improved, not resolved). [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md) |
+| C. Run 2 (Phases 3 and 4) | Home, Details, Search and Storage resumed in their own trees on 2026-12-15. Collections waits for Home (both change `HomeScreen.kt`). Phase 4 pages not started |
+| D. Research for Run 3 | Not started |
+| E. GitHub contributor list | Investigated; correction prepared and rehearsed, not applied: [GITHUB-CONTRIBUTOR-CLEANUP.md](GITHUB-CONTRIBUTOR-CLEANUP.md). Must not run while a workstream commits |
+
+## Recovery, 2026-12-15
+
+Git: `feat/beta-4-foundations` at `96faceca`, clean, 75 commits ahead of `beta-4`, no merge, rebase or cherry-pick under way. Every local branch equals its counterpart on GitHub (the developer's rewrite and push of 2026-12-14 included the feature and `wip` branches), so local trees and the remote share one history: nothing in the trees rests on a pre-rewrite parent.
+
+| Workstream | Tree, branch | Head | Uncommitted | Safety copy | Last done | Remaining |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home | `W/home`, `feat/beta-4-home` | `c7e6a6c3` | none | none needed | Hero UI committed | `HeroRendersTest` (5 of 6), sheets, review section, tests together |
+| Collections | `W/coll`, `feat/beta-4-coll` | `2f54799d` | 13 lines | `wip/…-coll`: parent = head, files identical | Collections committed; Home by choice written | `HomeRowsChosenUiTest`, commit, sheets |
+| Details | `W/details`, `feat/beta-4-details` | `1d3421d9` | 9 lines | `wip/…-details`: identical | DETAIL-01 committed; seasons written | 4 failing tests (one a regression of remote focus), DETAIL-05, 04, 02 |
+| Search | `W/search`, `feat/beta-4-search` | `676f812b` | 17 lines | `wip/…-search`: identical | SEARCH-04 committed; SEARCH-02 written | Three lines that do not compile, then tests |
+| Storage | `W/store`, `feat/beta-4-store` | `ab9eb579` | 12 lines | `wip/…-store`: identical | Format 10 committed; rules written | Review, isolation and rule tests, commit |
+
+"Identical": the safety branch's parent is the tree's head, and `git diff <wip>` over the tree (untracked files included) is empty. Nothing is lost. `W` = `../reflux-worktrees/`. `tools/slot1.who` held a stale line from 2026-12-14 with no slot folder: harmless.
+
+## Merged onto `feat/beta-4-foundations` (2026-12-15)
+
+| Workstream | Commits on the branch | Tests after the merge |
+| --- | --- | --- |
+| Home (HOME-01, 02, 05, 06, 08) | `51066b22`, `a7bb7390`, `e6b72450`; test correction `3c486283` | 16 UI classes 139 run, 1 failed (`TelevisionTest`, an expectation made old by AC-HOME-02-1; corrected, 5 of 5 then); library 388, 0 failed |
+| Sounds (B-203) | `6d59c7bd` | desktop 8, Android 6, UI 22: 0 failed. Fire TV: keys sent by adb make no sound, so the device check is owed with the physical remote |
+| Storage (data of DOWN-04 to 12, PROF-01 to 03, 10, PERS-02) | `d6f1339d`, `dd30b4c2`, then format 10 `7e1fd878` (picked last: the two before it do not build alone) | core and library 842, 0 failed, 1 skipped; 102 UI tests of profiles, downloads and Home, 0 failed |
+| Search (SEARCH-02, 04; Left in an empty field) | `6f27e8c5`, `2d270cf4`, then SEARCH-04 `72168d28` (picked last, as above) | running |
+| detekt finding of the whole run | `669f0ebf` (`SourceRegistry.retry`) | detekt and the registry's tests pass |
+
+Merging lesson: take every commit from `git merge-base`, not those a report lists.
+
+Storage closed (2026-12-15): its branch's three commits (`ab9eb579`, `50c2e9a5`, `6633b0e9`) are all on this branch as equivalent patches (`git cherry`); its tree is clean and its work stopped. Its follow-ups, open:
+- Measure what the visibility conditions (hidden sources, guests) cost the library's queries.
+- `CHANGELOG.md` and `docs/product/OFFLINE.md` for the download queue, keepers, guests and hidden sources.
+- Who may manage the device is enforced in the interface and services, not in the library (the Profiles pages' guards in `RefluxApp.Screen()` and `AppState.managingNow()`).
+
+## How the rest of Run 2 is run (from 2026-12-15, 15:50)
+
+At most two implementation workstreams at once; a third only for a bounded investigation. No replacement starts by itself. Tests in three tiers: the touched behaviour after a change, the touched modules after a merge, everything once at Run 2's closure. Scope is frozen to the list below; the recommendation engine, the sound palette and the show-details redesign stay in later runs.
+
+| # | Work | Who | State (2026-12-15, evening) | Next |
+| --- | --- | --- | --- | --- |
+| 1 | Details (DETAIL-02, 04, 05) | merged | `7d7661f0` to `e1d89320` | device checks |
+| 2 | Collections and Home by choice (LIB-08 to 10, HOME-03, 04) | merged | `e5f41670` to `05952d0c`; TV rail fix after | the developer's review of its five choices |
+| 3 | Downloads pages | merged | `81eca304` (failures fixed); open in scope: DOWN-05 folder choice, DOWN-11 newer version, DOWN-12 "On this device" filter and Home with every source away, grid, size sort, source filter, `OfflinePanel` to `release`, focus after a completed copy | a second pass after 5 |
+| 4 | Profiles pages | merged | `75e88f69`, `08231a04`, `bdc1ac64`; Search after a switch: no leak (the test read the empty-state line). Not shown failing alone: the `managingNow()` guards, guests removed at start | renders, PROF-08 measurements |
+| 5 | Android background transfer (DOWN-01, DOWN-10) | Sonnet, `W/bgdl` | in progress | device: 5 GB with the screen off |
+| 6 | HOME-11 | Sonnet, `W/home11` | in progress | device timings |
+| 7 | SEARCH-07 (Run 2 part) | Opus | `9e50a70e`, 5 tests | Run 3: stills by identifiers; Run 4: layouts |
+| 8 | HOME-09 Latest | Opus | `4b08a785`, `4d3439b4` (waits for four works) | none |
+| 9 | B-201 fixed, B-202 not reproduced | Opus | `6d3a5726` | B-202 on the Pad 7 |
+| 10 | Fire TV sound check (B-203) | the developer, with the remote | owed | none |
+| 11 | Baseline after the merges: ten UI failures | Sonnet, fixed | `92382c94` to `9ece9b1d`; combined targeted run 172, then 1 fixed (`bdc1ac64`) | none |
+| 12 | Run 2 closure: whole run, RUN-2-CLOSURE.md | Opus | not started | 5, 6 |
+
 
 ### Paused: Downloads (`feat/beta-4-downloads`, HEAD `30e1fa5d`, working tree clean)
 
