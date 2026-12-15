@@ -1,6 +1,6 @@
 # Stage 2: implementation of Beta 4
 
-**Status: in progress since 2026-12-13.** Phases 0 to 2 are built and partially complete: [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md) says what is shown and what is owed. Phases 3 to 10 are not started. The other documents here are the plan.
+**Status: in progress since 2026-12-13.** Run 1 (Phases 0 to 2) is **closed** (2026-12-15): its engineering is done, and the verification it still owes (CI, a signed build, Beta 3 updated on Windows and Android, the phone and tablet) is listed in [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md#h-what-remains) and carried into Run 2. Run 2 (Phases 3 and 4) is in progress ([execution state](OVERNIGHT-EXECUTION-STATE.md)). Phases 5 to 10 are not started. The other documents here are the plan.
 
 Stage 2 builds the approved scope of [Beta 4](../README.md), `0.9.0-beta.4`: 178 records with 401 criteria in the [feature inventory](../stage-1/FEATURE-INVENTORY.md). Stage 1 decided what and why; Stage 2 builds it and tests it as it goes; [Stage 3](../stage-3/README.md) proves the whole on one build.
 

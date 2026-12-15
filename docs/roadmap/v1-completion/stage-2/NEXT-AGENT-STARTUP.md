@@ -26,7 +26,7 @@ Expected: `home` clean; `coll` 13 lines, `details` 9, `search` 17, `store` 12. I
 
 ## First action
 
-Finish Run 1: the whole test run of `feat/beta-4-foundations`, as below. The starts on Windows are already read and in VERIFICATION.md.
+Run 1 is closed (2026-12-15, [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md)); what it owes is carried into Run 2. Continue Run 2 from [OVERNIGHT-EXECUTION-STATE.md](OVERNIGHT-EXECUTION-STATE.md), "How the rest of Run 2 is run".
 
 ## Tests
 

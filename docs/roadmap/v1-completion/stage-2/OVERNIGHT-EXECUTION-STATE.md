@@ -7,7 +7,7 @@ Continue with [OVERNIGHT-HANDOVER.md](OVERNIGHT-HANDOVER.md), [RUN-2-WORKSTREAM-
 | Stage | State |
 | --- | --- |
 | A. Recovery and baseline | Recovery done (table below). Whole test run of `96faceca` running in `../reflux-worktrees/verify` (`tools/fullrun.sh`, results in `tools/fullrun-96faceca.txt`) |
-| B. Run 1's remaining work | Waits for the whole run; then criteria and RUN-1-CLOSURE.md |
+| B. Run 1 | **Closed 2026-12-15.** Whole run of `96faceca`: 2,256 tests, 2 failures, both settled (`669f0ebf`, `4607a642`). Criteria: 135 Met, 10 Partly, 1 Open of 146. Owed and carried into Run 2: CI, a signed candidate, an installed Beta 3 updated on Windows and Android, the phone and tablet checks, B-200 (improved, not resolved). [RUN-1-CLOSURE.md](RUN-1-CLOSURE.md) |
 | C. Run 2 (Phases 3 and 4) | Home, Details, Search and Storage resumed in their own trees on 2026-12-15. Collections waits for Home (both change `HomeScreen.kt`). Phase 4 pages not started |
 | D. Research for Run 3 | Not started |
 | E. GitHub contributor list | Investigated; correction prepared and rehearsed, not applied: [GITHUB-CONTRIBUTOR-CLEANUP.md](GITHUB-CONTRIBUTOR-CLEANUP.md). Must not run while a workstream commits |

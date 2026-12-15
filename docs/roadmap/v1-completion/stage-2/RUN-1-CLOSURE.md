@@ -1,19 +1,19 @@
 # Run 1: closure of Phases 0, 1 and 2
 
-**As of 2026-12-14, branch `feat/beta-4-foundations`.** This is the record of the first run of [Stage 2](README.md): what was built, what shows that it works, and what is still owed. It is not a qualification of Beta 4; that is [Stage 3](../stage-3/README.md).
+**Closed 2026-12-15, branch `feat/beta-4-foundations`.** This is the record of the first run of [Stage 2](README.md): what was built, what shows that it works, and what is still owed. It is not a qualification of Beta 4; that is [Stage 3](../stage-3/README.md).
 
-**Result: all three phases are partially complete.** Their code is written and merged on the feature branch. None meets its whole gate in [COMPLETION-CRITERIA.md](COMPLETION-CRITERIA.md#a-phase): Windows was not measured, an update over the published Beta 3 was not tried, the Fire TV Stick changes pages more slowly than before (B-200), and CI has not run, because nothing was pushed.
+**Result: Run 1 is closed.** Its engineering is done: the code of Phases 0, 1 and 2 is written, merged on the feature branch and tested, and the whole test run of its last commit has no failure left that is a fault of Reflux. What it still owes is verification that needs a push, a signed build or a device, listed in [section H](#h-what-remains) and carried into Run 2. No phase meets its whole gate in [COMPLETION-CRITERIA.md](COMPLETION-CRITERIA.md#a-phase), because each gate also asks for CI and those checks; nothing here says they passed.
 
 ## A. Summary
 
 | | Records | With every criterion met | Criteria met | Partly | Open |
 | --- | --- | --- | --- | --- | --- |
-| Phase 0: Foundations | 14 | 7 | 17 | 5 | 4 |
+| Phase 0: Foundations | 14 | 9 | 20 | 5 | 1 |
 | Phase 1: Library, sources and speed | 20 | 19 | 71 | 1 | 0 |
 | Phase 2: Interface and settings | 27 | 23 | 44 | 4 | 0 |
-| Together | 61 | 49 | 132 | 10 | 4 |
+| Together | 61 | 51 | 135 | 10 | 1 |
 
-"Met" means that an automated test, an emulator, a test server, a physical device or a document shows it; the [criteria](#criteria) say which for each. Only those marked P speak for a physical device. **By the programme's own rule no record is finished yet,** since each also needs CI on its commit.
+"Met" means that an automated test, an emulator, a test server or a document shows it, as the [criteria](#criteria) say. It is not a statement about a physical device. **By the programme's own rule no record is finished yet,** since each also needs CI on its commit.
 
 What a person gets from it, once it is released: Movies, Shows and every source, library and folder sorted, filtered and pinned; pages that come back as they were left; one source that hangs no longer holds up the others; a copy of the library before its format changes; a phone's Search with results above the keyboard; Settings that can be searched; one set of movements, controls and messages.
 
@@ -21,9 +21,9 @@ What a person gets from it, once it is released: Movies, Shows and every source,
 
 | Phase | State | What its gate still lacks |
 | --- | --- | --- |
-| 0 | Partially complete | The starts on Windows (PERF-01); starts without a network and just after waking (PERF-04); two profiles walked on devices (PROF-09); a candidate built from `beta-4` (UPD-12); the copy opened by the published Beta 3 (UPD-09) |
-| 1 | Partially complete | PERF-01 repeated after the phase. Its records are built, and all but one meet every criterion |
-| 2 | Partially complete | The Fire TV Stick's slower frames (UX-24, B-200); the rest of the component gallery (UX-16) and of the table of states (UX-19); typographic rules that were read and not measured (UX-17) |
+| 0 | Engineering done; verification owed | Starts without a network and just after waking (PERF-04); two profiles walked on a phone, a tablet and the desktop (PROF-09); a candidate built from `beta-4` and an installed Beta 3 updated on Windows and Android (UPD-12); CI (QA-01) |
+| 1 | Engineering done; verification owed | CI. All its records but HOME-07 meet every criterion |
+| 2 | Engineering done; verification owed | The Fire TV Stick's frames, improved and still slow (UX-24, B-200); the rest of the component gallery (UX-16) and of the table of states (UX-19); typographic rules that were read and not measured (UX-17); CI |
 
 ## C. What was built
 
@@ -38,19 +38,21 @@ Faults found on the way are in the [tracker](../../../BETA-BUG-TRACKER.md#beta-4
 
 ## D. Test evidence
 
-On Windows 11 with the JVM unless another place is named. The code of every result in this table is commit `ade3703`.
+On Windows 11 with the JVM unless another place is named. The code of every result in this table is commit `96faceca`.
 
 | Check | Result |
 | --- | --- |
-| The interface tests, all four parts on one commit (`e93ef09`; the next commit changes two lines of a desktop test) | PASS: 845 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
-| `./gradlew check -x :ui:jvmTest --rerun-tasks`, with detekt, the Android build and lint | PASS: 1,378 tests, 1,326 passed, 0 failed, 52 skipped. Those that need libmpv ran in a second run of their three modules |
+| The interface tests, in four parts, all on `96faceca` | PASS: 869 run, 0 failed, 3 skipped (two measurements and the website's pictures, which run when asked for) |
+| `./gradlew check -x :ui:jvmTest --rerun-tasks --continue` on `96faceca` | 1,387 run: core 407, library 369, design 45, sources 139, desktop app 185, desktop engine 85, Android 63, mpv 64, CLI 7, Trakt 23. 2 failures, both settled below; 52 skipped |
+| Together | 2,256 tests; 2,254 passed or skipped, 2 failed |
+| Failure 1: detekt, `SourceRegistry.retry` swallowed its exception (it came with B-196's fix) | Fixed in `669f0ebf`: it reports the kind of source and of error, as `load` does. detekt and `SourceRegistryTest` pass |
+| Failure 2: `DesktopOfflineTest.aSeasonIsKeptInTheDataDirectoryAndPlaysFromThereAfterTheNextLaunch` | The environment, not the code: the test read the free space of the machine's own disk, and a disk more than 95 % full leaves no room above the 5 % reserve, so the planner rightly planned nothing. Fixed in `4607a642` with a disk of the test's own; it passes, 1 of 1 |
 | What is skipped | Tests that open windows (not asked for), need Linux, or need a Plex, SMB or second Jellyfin account. They are not counted as passed |
-| `npm test`, `build`, `check-dist`, `check-links` in `website/` | PASS: 74 tests; 27 pages, 29 external links, 0 broken, 3 not asked |
-| `tools/release/test_*.py` | PASS: all three files |
+| The whole run was not repeated after the two fixes | Each fix ran with its own tests; the whole run is repeated at Run 2's closure |
 
-Earlier results, each with its commit, are in [VERIFICATION.md](../../../verification/VERIFICATION.md). The emulator's tests ran on earlier commits (`75974bd` and before) and were not repeated.
+Earlier results, each with its commit, are in [VERIFICATION.md](../../../verification/VERIFICATION.md). The emulator's tests ran on earlier commits (`42f0534` and before) and were not repeated.
 
-**Devices.** Sessions on the Nothing Phone (2a), the Xiaomi Pad 7 and the Fire TV Stick 4K Plus took place on 2026-12-13 and 14 with the application's code of `7a7dea9`, which is the code tested above: [their results](../../../verification/VERIFICATION.md#device-sessions-of-beta-4-run-1-2026-12-13-and-14). No page was walked on a Google TV emulator. Renders at the six review sizes (D-56) show layouts. They do not prove that a device works.
+**Devices.** Sessions on the Nothing Phone (2a), the Xiaomi Pad 7 and the Fire TV Stick 4K Plus took place on 2026-12-13 and 14 with the application's code of `bf90286`, which is the code tested above: [their results](../../../verification/VERIFICATION.md#device-sessions-of-beta-4-run-1-2026-12-13-and-14). No page was walked on a Google TV emulator. Renders at the six review sizes (D-56) show layouts. They do not prove that a device works.
 
 ## E. Performance
 
@@ -64,7 +66,9 @@ Earlier results, each with its commit, are in [VERIFICATION.md](../../../verific
 | A structured search | 93 ms | 24 ms |
 | **Recently Added** | 22 ms | **35 ms: slower**, because each work now has its own date |
 
-The library's readings are medians on the development computer. The gate asks that a slower step be accepted: **Recently Added needs the developer's acceptance.** The phone and the tablet change pages as smoothly as before. No target was set (D-39 is open). Not measured: starts on Windows.
+The library's readings are medians on the development computer. **Recently Added's slower reading is accepted** (D-57, 2026-12-15): each work keeps its own date, and a study of making it faster found nothing worth its change. The phone and the tablet change pages as smoothly as before. No target was set (D-39 is open).
+
+**Windows** (physical, 2026-12-14, ten starts each, timed until the window is seen): published Beta 3 2,154 ms in the median, Beta 4 2,141 ms; the largest phase is the window's creation. The reported 7 to 10 s were not reproduced. **B-200** (Fire TV Stick, physical): the full-screen gradients were found and drawn in one pass; opening the sidebar went from 105 to 44 ms a frame. Improved, not smooth, and not resolved.
 
 ## F. Migration and recovery
 
@@ -72,44 +76,46 @@ The library's readings are medians on the development computer. The gate asks th
 - A process ended in the middle, a failure at each step, a damaged copy and too little room all leave the library as it was (`LibraryBackupTest`; on the phone emulator `LibraryBackupOnDeviceTest`).
 - An older Reflux refuses the newer library and names the copy.
 - On the Xiaomi Pad 7 and the Fire TV Stick Beta 3's debug build was updated with the library it had: profiles, works, watch history and settings are the same before, in the copy and after.
-- **Not shown:** an update over the *published* Beta 3 on any platform, and the published Beta 3 opening the copy. Both belong before anybody receives a build.
+- **In the Linux VM** (2026-12-14): the published Beta 3's library was opened by Beta 4 whole, and the published Beta 3 opened the copy with everything in it. On Windows a library of Beta 3's format was brought to Beta 4 whole; it was the invented library, not one made by an installed Beta 3.
+- **Not shown:** an installed published Beta 3 updated on Windows, and on Android. Both belong before anybody receives a build.
 
 ## G. Decisions
 
-Taken on 2026-12-13: D-11, D-22, D-23, D-32, D-40, D-51, D-53, D-55, D-56 ([DECISIONS.md](../stage-1/DECISIONS.md)). Nineteen are pending. **Run 2 needs these first:** D-24 (smart collections), D-25 (the page of Downloads), D-35 (guests and the shared device), D-54 (automatic downloads). D-39 (targets) waits for PERF-01's measurements.
+Taken on 2026-12-13: D-11, D-22, D-23, D-32, D-40, D-51, D-53, D-55, D-56; on 2026-12-15: D-57, Recently Added's slower reading accepted ([DECISIONS.md](../stage-1/DECISIONS.md)). Nineteen are pending. **Run 2 needs these first:** D-24 (smart collections), D-25 (the page of Downloads), D-35 (guests and the shared device), D-54 (automatic downloads). D-39 (targets) waits for PERF-01's measurements.
 
 ## H. What remains
 
-**Needs a device or a desktop that is free:**
+Run 1's engineering is finished; these are verifications it owes, carried into Run 2 ([execution state](OVERNIGHT-EXECUTION-STATE.md)) and done no later than Stage 3. None is claimed as passed.
 
-1. The Fire TV Stick: why its pages change slowly (B-200), and a whole walk by remote.
-2. The phone and the tablet: starts without a network and just after waking.
-3. Windows: ten cold starts, and the arrow keys with a game in front (WIN-01).
-4. An update over the published Beta 3 on Android, Windows and Linux, and the copy opened by Beta 3.
-5. A walk with two profiles on each platform (PROF-09).
+**Needs a push or a signed build:** CI for every record and the fixture's migration in CI (QA-01); a signed candidate built from `beta-4` (UPD-12).
 
-**Needs a push:** CI for every record, the fixture's migration in CI (QA-01), a signed candidate (UPD-12).
+**Needs a device:**
 
-**Can be done at the desk:** the open parts of UX-15, UX-16, UX-17, UX-19 and UX-22; B-193 (an intermittent test failure without a known cause); B-196 (one stored folder that cannot be opened keeps the library from opening).
+1. An installed published Beta 3 updated to Beta 4 on Windows, and on Android, with its library kept (UPD-12).
+2. The phone and the tablet: starts without a network and just after waking (PERF-04); the two-profile walk (PROF-09), also on the desktop.
+3. The Fire TV Stick: B-200 is improved, not resolved; a whole walk by remote.
+4. Windows: a start just after the computer was switched on; the arrow keys with a game in front (WIN-01).
 
-**Small things seen and not changed:** on a phone held sideways the offline sheet hangs from the top right and does not rise from the bottom; buttons in one column can have words of two sizes, because the size grows only where it fits (D-40; folders and a phone's title page are excepted); on a television About's focus ring is close to its text.
+**At the desk, left open:** UX-15 (German texts and 200 % text), UX-16, UX-17, UX-19, UX-22 and HOME-07-3. B-193 retries the library's opening; its cause is not proven. B-196 is fixed with tests.
+
+**Small things seen and not changed:** on a phone held sideways the offline sheet hangs from the top right and does not rise from the bottom; buttons in one column can have words of two sizes, because the size grows only where it fits (D-40); on a television About's focus ring is close to its text.
 
 ## I. Git
 
 | | |
 | --- | --- |
 | Branch | `feat/beta-4-foundations`, from `beta-4`. Local only |
-| Code as tested | `ade3703` |
+| Code as tested | `96faceca`, with the two fixes `669f0ebf` and `4607a642` after it |
 | Merged into `beta-4` or `main` | No |
 | Tags, releases, deployments, store changes | None |
 
 ## J. Handover to Run 2
 
-Run 2 is Phase 3 (Home, collections, details, search) and Phase 4 (downloads, profiles). Nothing of either was begun.
+Run 2 (Phases 3 and 4) began on 2026-12-14 and goes on with the obligations of section H carried into it; its state is in [OVERNIGHT-EXECUTION-STATE.md](OVERNIGHT-EXECUTION-STATE.md).
 
 - **Ready to build on:** works in several libraries and their dates (HOME-02, LIB-08), the view model (LIB-10), kept pages (HOME-01 to 08), undo, sheets and motion for every new page, the isolation test for every new query and table.
 - **Rules that tests now enforce:** no timing outside `Motion`; no icon swapped without `IconSwap`; every table says whose it is; every query is bound to the active profile; every control on a phone has room and 48 dp.
-- **Before it starts:** merge this branch into `beta-4` after CI; take D-24, D-25, D-35 and D-54; decide whether B-200 is worked on first, since Run 2 adds to the same pages.
+- **Merging into `beta-4`** waits for CI and the developer's approval.
 
 ## Criteria
 
@@ -125,12 +131,12 @@ A: automated. E: emulator. L: test server. P: physical device. D: document.
 | AC-LINUX-02-1 | Met | D: [LINUX-PACKAGES.md](../../../release/LINUX-PACKAGES.md) |
 
 <a id="perf-01"></a>
-**[PERF-01](../stage-1/FEATURE-INVENTORY.md#perf-01-measure-the-windows-start) Measure the Windows start.** Partially implemented.
+**[PERF-01](../stage-1/FEATURE-INVENTORY.md#perf-01-measure-the-windows-start) Measure the Windows start.** Implemented and verified.
 
 | | | Evidence |
 | --- | --- | --- |
-| AC-PERF-01-1 | **Open** | No start of the Windows application was measured: it opens windows on the developer's screen |
-| AC-PERF-01-2 | **Open** | Not tried |
+| AC-PERF-01-1 | Met | P: [ten starts each of the published Beta 3 and Beta 4](../../../verification/VERIFICATION.md#checks-of-2026-12-14-the-night-after-run-1s-first-closure) on the Windows 11 development machine, timed until the window is seen; the largest phase is the window's own creation, 1,552 ms of a median 2,641 to Home shown |
+| AC-PERF-01-2 | Met | P: not reproduced: Beta 4 2,141 ms and Beta 3 2,154 ms in the median. Conditions: files in the system's cache after the first start, a small library, no server away for long; a start just after the computer was switched on was not tried |
 
 <a id="perf-04"></a>
 **[PERF-04](../stage-1/FEATURE-INVENTORY.md#perf-04-measure-androids-start-and-home) Measure Android's start and Home.** Implemented, needs refinement.
@@ -147,7 +153,7 @@ A: automated. E: emulator. L: test server. P: physical device. D: document.
 | | | Evidence |
 | --- | --- | --- |
 | AC-PROF-09-1 | Met | A: `ProfileIsolationTest.everyTableSaysWhoseItIs`, `aTableThatSaysNothingIsSeen` |
-| AC-PROF-09-2 | **Partly** | A: `ProfileWalkTest`, all pages at four sizes; it found B-197. Not walked on a device of any platform |
+| AC-PROF-09-2 | **Partly** | A: `ProfileWalkTest`, all pages at four sizes; it found B-197. P: [walked on the Fire TV Stick](../../../verification/VERIFICATION.md#checks-of-2026-12-14-the-night-after-run-1s-first-closure), nothing of the other profile seen. Not walked on a phone, a tablet or the desktop |
 
 <a id="qa-01"></a>
 **[QA-01](../stage-1/FEATURE-INVENTORY.md#qa-01-a-populated-beta-3-library-as-a-fixture) A populated Beta 3 library as a fixture.** Implemented, needs refinement.
@@ -187,12 +193,12 @@ A: automated. E: emulator. L: test server. P: physical device. D: document.
 | AC-SRC-09-1 | Met | D: D-32, casting is not built |
 
 <a id="upd-09"></a>
-**[UPD-09](../stage-1/FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes) Recovery: backup before the library changes.** Implemented, needs refinement.
+**[UPD-09](../stage-1/FEATURE-INVENTORY.md#upd-09-recovery-backup-before-the-library-changes) Recovery: backup before the library changes.** Implemented and verified.
 
 | | | Evidence |
 | --- | --- | --- |
 | AC-UPD-09-1 | Met | A: `LibraryBackupTest.aProcessThatEndsInTheMiddleLeavesWhatThereWas`, `aChangeThatFailsAtAnyStepLeavesWhatThereWas`; E, P: `LibraryBackupOnDeviceTest` |
-| AC-UPD-09-2 | **Open** | The copy was compared with what was there (A). It was not opened by the published Beta 3 |
+| AC-UPD-09-2 | Met | VM: [the copy opened by the published Beta 3](../../../verification/VERIFICATION.md#checks-of-2026-12-14-the-night-after-run-1s-first-closure) in the Linux VM, with everything in it; not tried on Windows or Android |
 | AC-UPD-09-3 | Met | A: `withTooLittleRoomNothingStartsAndWhatIsNeededIsSaid` |
 | AC-UPD-09-4 | Met | A: `aDamagedCopyStopsTheChangeBeforeItBegins` |
 
@@ -202,7 +208,7 @@ A: automated. E: emulator. L: test server. P: physical device. D: document.
 | | | Evidence |
 | --- | --- | --- |
 | AC-UPD-12-1 | **Open** | The workflow is ready and its tests pass. No candidate was run: nothing is pushed |
-| AC-UPD-12-2 | **Partly** | The number is above Beta 3's (A). P: Beta 3's debug build was updated on the Xiaomi Pad 7 and the Fire TV Stick with everything in its library kept. The published Beta 3, Windows and Linux were not |
+| AC-UPD-12-2 | **Partly** | The number is above Beta 3's (A). VM: [the published Beta 3's library opened by Beta 4](../../../verification/VERIFICATION.md#checks-of-2026-12-14-the-night-after-run-1s-first-closure) in the Linux VM, whole. P: Beta 3's debug build updated on the Xiaomi Pad 7 and the Fire TV Stick. Not tried: an installed published Beta 3 updated on Windows or on Android |
 | AC-UPD-12-3 | Met | A: `tools/release/test_release_workflow.py` |
 
 <a id="ux-22"></a>
@@ -340,7 +346,7 @@ A: automated. E: emulator. L: test server. P: physical device. D: document.
 | --- | --- | --- |
 | AC-SEARCH-01-1 | Met | P: on the phone each visit waited for the suggestions, 84 ms in the median, 187 ms at most; now 0 ms, the first visit after a start 115 ms with a large library whose server was away |
 | AC-SEARCH-01-2 | Met | A: `KeptPageUiTest.searchOffersWhatItKnowsAtOnce` |
-| AC-SEARCH-01-3 | Met | A: `everyCountIsWhatChoosingItFinds` |
+| AC-SEARCH-01-3 | Met | A: `everyCountIsWhatChoosingItFindsAndNoSuggestionFindsNothing` |
 | AC-SEARCH-01-4 | Met | A: `aPageIsRenewedNoMoreOftenThanItSays` |
 
 <a id="src-01"></a>
@@ -605,7 +611,7 @@ A: automated. E: emulator. L: test server. P: physical device. D: document.
 | --- | --- | --- |
 | AC-UX-24-1 | Met | A: `PageMotionTest.eachRelationHasItsOneMovement` |
 | AC-UX-24-2 | Met | A: `aKeyOnTheFirstFrameActsOnTheNewPage`; it found B-198 |
-| AC-UX-24-3 | **Partly** | P: on the phone and the tablet pages change as smoothly as before. On the Fire TV Stick the usual frame takes 32 to 34 ms, before 25 to 26 ms (B-200) |
+| AC-UX-24-3 | **Partly** | P: on the phone and the tablet pages change as smoothly as before. On the Fire TV Stick B-200's full-screen gradients were found and drawn in one pass: [the sidebar 105 to 44 ms a frame, a row 53 to 31](../../../verification/VERIFICATION.md#checks-of-2026-12-14-the-night-after-run-1s-first-closure); improved, most frames still longer than 16.7 ms, and not measured again against Beta 3's 25 to 26 ms |
 | AC-UX-24-4 | Met | A: `eachRelationIsItsOwnTransitionAndReducedMotionLeavesNone` |
 
 <a id="ux-25"></a>

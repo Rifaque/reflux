@@ -57,6 +57,12 @@ D-11 and D-51 waited for renders. The developer compared four of them side by si
 | D-51 | The pale light goes from Downloads, Settings, Profiles, Sources and About. It stays on the first-run and empty pages it was made for | As recommended | UX-28 |
 | D-56 | The six sizes a page is reviewed at: phone 360 × 780 and 780 × 360, small tablet 960 × 600, large tablet 1280 × 800, desktop 1440 × 900, television 960 × 540 (dp) | "The six sizes" of UX-22 had not been named anywhere | UX-22, [REVIEW-SHEET.md](../stage-2/REVIEW-SHEET.md) |
 
+Taken by the developer, 2026-12-15.
+
+| ID | Decision | What it changes | Record |
+| --- | --- | --- | --- |
+| D-57 | Recently Added keeps each work's own date of addition (LIB-11, D-23), and its reading being slower is accepted: 22 ms became 35 ms in the median on 11,000 files, and a study of making it faster found nothing worth its change | The step of Run 1's performance gate that was slower is accepted; the order is not reverted | [RUN-1-CLOSURE.md](../stage-2/RUN-1-CLOSURE.md#e-performance) |
+
 ## Pending decisions
 
 Each has a recommendation so that the question can be answered quickly. "Needed by" is the phase of [Stage 2](../stage-2/IMPLEMENTATION-PHASES.md) that cannot finish without it.

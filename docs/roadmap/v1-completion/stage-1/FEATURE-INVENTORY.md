@@ -15,9 +15,9 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 
 | Status today | Records |   | Plan | Records |   | Priority | Records |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Implemented and verified | 47 | | Approved | 175 | | P0 | 44 |
-| Implemented, needs refinement | 44 | | Proposed | 6 | | P1 | 88 |
-| Partially implemented | 44 | | Pending developer decision | 3 | | P2 | 45 |
+| Implemented and verified | 49 | | Approved | 175 | | P0 | 44 |
+| Implemented, needs refinement | 43 | | Proposed | 6 | | P1 | 88 |
+| Partially implemented | 43 | | Pending developer decision | 3 | | P2 | 45 |
 | Missing | 43 | | Deferred with explicit justification | 0 | | P3 | 8 |
 | Research required | 6 | | Rejected with explicit justification | 1 | |  |  |
 | Blocked by an external dependency | 1 | |  |  | |  |  |
@@ -143,11 +143,11 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [UPD-06](#upd-06-updating-through-the-amazon-appstore) | Updating through the Amazon Appstore | Implemented, needs refinement | Approved | P2 | S | 8 / 10 |
 | [UPD-07](#upd-07-release-channels) | Release channels | Partially implemented | Approved | P1 | S | 8 / 10 |
 | [UPD-08](#upd-08-kinds-of-update) | Kinds of update | Partially implemented | Approved | P1 | S | 8 / 10 |
-| [UPD-09](#upd-09-recovery-backup-before-the-library-changes) | Recovery: backup before the library changes | Implemented, needs refinement | Approved | P0 | M | 0 / 10 |
+| [UPD-09](#upd-09-recovery-backup-before-the-library-changes) | Recovery: backup before the library changes | Implemented and verified | Approved | P0 | M | 0 / 10 |
 | [UPD-10](#upd-10-what-changed) | What changed | Partially implemented | Approved | P2 | S | 8 / 10 |
 | [UPD-11](#upd-11-security-critical-updates) | Security-critical updates | Missing | Approved | P1 | S | 8 / 10 |
 | [UPD-12](#upd-12-a-release-line-for-beta-4) | A release line for Beta 4 | Implemented, needs refinement | Approved | P0 | S | 0 / 10 |
-| [PERF-01](#perf-01-measure-the-windows-start) | Measure the Windows start | Partially implemented | Approved | P0 | M | 0 / 11 |
+| [PERF-01](#perf-01-measure-the-windows-start) | Measure the Windows start | Implemented and verified | Approved | P0 | M | 0 / 11 |
 | [PERF-02](#perf-02-improve-the-start) | Improve the start | Research required | Approved | P1 | L | 7 / 11 |
 | [PERF-03](#perf-03-smooth-window-resizing) | Smooth window resizing | Research required | Approved | P1 | M | 7 / 11 |
 | [PERF-04](#perf-04-measure-androids-start-and-home) | Measure Android's start and Home | Implemented, needs refinement | Approved | P0 | M | 0 / 11 |
@@ -3756,7 +3756,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13  (confirmed as a priority, 2026-12-13) |
 | Problem | A migration changes the only copy of the library, and an older build refuses the result. |
 | Objective | An upgrade that goes wrong can be undone. |
-| Status today | Implemented, needs refinement ([evidence](../stage-2/RUN-1-CLOSURE.md#upd-09)) |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#upd-09)) |
 | Evidence | No backup code exists in `library`, `desktop` or `android`; `LibraryDowngradeTest` shows the refusal |
 | Tests today | `LibraryDowngradeTest`, `ProfileMigrationTest` |
 | Tests missing | The backup, restoring it, a full disk, a crash during it |
@@ -3877,7 +3877,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-13 (warm 2 to 3 s, cold 7 to 10 s) |
 | Problem | A cold start feels slow, and the recorded 5.0 to 5.2 s does not explain the report. |
 | Objective | Numbers that name the cause before anything is changed. |
-| Status today | Partially implemented ([evidence](../stage-2/RUN-1-CLOSURE.md#perf-01)) |
+| Status today | Implemented and verified ([evidence](../stage-2/RUN-1-CLOSURE.md#perf-01)) |
 | Evidence | `StartupTrace` writes checkpoints; earlier runs are in VERIFICATION.md (B-022); the protocol is in section A of [PERFORMANCE-AND-INPUT-RESEARCH.md](PERFORMANCE-AND-INPUT-RESEARCH.md) |
 | Tests today | None that measures |
 | Tests missing | Cold starts after a reboot with a real library, per phase |
