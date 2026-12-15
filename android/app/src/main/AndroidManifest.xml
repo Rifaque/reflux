@@ -4,6 +4,16 @@
 
     <!-- Metadata, artwork, and network sources. Local playback and browsing never need it. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+        Downloads continue with Reflux out of sight (DOWN-01): the network state for the rule about metered networks, a foreground service of
+        the data-sync kind with its notification (Android below 14, televisions and Fire OS), and the user-initiated transfer job (Android 14 and later).
+        The notification needs the notification permission from Android 13; without it the work still runs, shown only in the system's task manager.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A controller's motors, for rumble (F-002), reached only through the haptics gateway. A normal permission: no prompt. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- The system's own biometric or screen-lock prompt, for Forgot PIN on a phone or tablet (Reflux never sees what is entered). A normal permission: no prompt. -->
@@ -64,6 +74,20 @@
         <activity
             android:name=".LibraryNotOpenedActivity"
             android:theme="@style/Theme.Reflux"
+            android:exported="false" />
+
+        <!-- Keeps downloads going out of sight: the foreground service below Android 14 (and on televisions), the transfer job from 14. -->
+        <service
+            android:name=".download.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".download.DownloadJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The notification's Pause, Resume and Cancel. -->
+        <receiver
+            android:name=".download.DownloadActionReceiver"
             android:exported="false" />
 
         <!--

@@ -99,7 +99,15 @@ Shared, and the same on every platform: the model and planner (`core/offline`), 
 Android supplies where the copies go and when they are made:
 
 - Copies are kept in the application's **own internal storage**. No other application can read them, no permission is needed or asked for, and they go when Reflux is uninstalled. They are not offered on removable storage.
-- Copies are made **while Reflux is running**, in a scope that outlives any one screen. Reflux does not run a foreground service or show a notification to keep downloading with the application closed; a download cut short continues from where it was the next time Reflux starts. This is the same product line as background playback, and can be revisited with it.
+- Copies are made in a scope that outlives any one screen, and **continue with Reflux out of sight** (DOWN-01; D-06 reverses the 2026-10-14 decision against it, for downloads only, not for playback). The engine is the same one; Android asks the system to keep the process working while there is something to make, and shows one notification with the progress, **Pause** and **Cancel download** (named actions). The notification names no title for a profile with a PIN.
+  - Android 14 and later: the user-initiated data transfer job (`JobScheduler`, `setUserInitiated`). The system lists it in its task manager and may stop it; the copies in progress are then **paused with that reason** ("stopped by the system") and continue **from the bytes they already have** (the `.part` file's length is the offset) when the job runs again, never from the start and never as a broken file. A viewer who ends it in the task manager is not run again by itself.
+  - Below Android 14, and where the job cannot be scheduled (a call made while Reflux is not in front): a foreground service of type `dataSync`. On Android 15 the system ends it after its daily time (`onTimeout`); the copies are paused the same way.
+  - Android TV, Google TV and Fire OS take the foreground-service route (Fire TV Stick 4K Plus runs Android 9, which has no user-initiated jobs). Their notification drawer is the system's own; what a television shows of it is not verified.
+  - Nothing is held while nothing can be made: copies that wait for an unmetered network or the battery let the work end, and it is started again when the condition changes.
+- **Network and battery** (DOWN-10) come from the device: `ConnectivityManager` (a network without `NET_CAPABILITY_NOT_METERED` is metered; no network is not treated as metered) and `BatteryManager` (below 20% and not charging, or power saver on, is low; a television has no battery and is never low). Automatic copies wait for an unmetered network and a battery that is not low, say so ("Waiting for a network that isn't metered", and so on), and one already under way goes back to waiting, keeping its bytes, when the network turns metered or the battery low. A copy asked for by hand on mobile data asks once before it starts. Automatic copies stop at the limit the viewer sets (by default a tenth of the free space); one made by hand may pass it after a warning.
+- **Retries**: a broken connection or an unreachable source is tried again when the network returns, then after 30 seconds, 2, 10 and 30 minutes and 2 hours, at most five times, then the page says it gave up and why. A source that no longer has the file, or does not hand it out, is never tried again. While a retry is scheduled the background work stays up.
+- The defaults of automatic downloads (off until switched on for a show; three episodes; a limit of a tenth of the free space; finished copies kept) are implemented as settings. **Decision D-54 is pending**: they are the recommended values, not yet confirmed.
+- Not verified: a 5 GB copy with the screen off on the phone and the tablet (AC-DOWN-01-1), on any Fire OS or Google TV device, and the Android 14 job and Android 15 timeout on a device. The notification permission (Android 13 and later) is declared; where it is refused the work still runs, without the notification.
 
 Windows and Linux supply the same (DECISIONS.md, 2026-10-17, "Smart Offline on the desktop is in V1"):
 
@@ -112,7 +120,7 @@ Where a platform offers no `Platform.offline`, nothing about downloads is shown.
 
 Planned for Beta 4 ([the records DOWN-01 to DOWN-12](../roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md#down-downloads)), not built, unless a line says otherwise:
 
-- Downloads do not continue with the application closed.
+- Downloads on Windows and Linux do not continue with the application closed; on Android they do (see the platform boundary), not yet verified on a device.
 - A server that only offers a transcoded stream for a file is not a download source.
 - A copy made from a file whose identity the user corrected follows it; a merge of two works while the origin is permanently gone does not move the copy.
 

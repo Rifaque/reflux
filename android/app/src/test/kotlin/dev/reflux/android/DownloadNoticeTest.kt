@@ -1,0 +1,74 @@
+package dev.reflux.android
+
+import dev.reflux.android.download.DownloadNotices
+import dev.reflux.core.model.MediaId
+import dev.reflux.core.model.MediaLocation
+import dev.reflux.core.model.SourceId
+import dev.reflux.core.model.VersionId
+import dev.reflux.core.offline.Download
+import dev.reflux.core.offline.DownloadState
+import dev.reflux.core.offline.WaitReason
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** What the notification of the background downloads says, and what it never says (DOWN-01). */
+class DownloadNoticeTest {
+    private fun copy(
+        id: String,
+        state: DownloadState,
+        done: Long = 0,
+        total: Long = 100,
+        waiting: WaitReason? = null,
+        retryAt: Long? = null,
+    ) = Download(
+        id = id, itemId = MediaId("item-$id"), originVersionId = VersionId("v$id"), origin = MediaLocation(SourceId("s"), id), path = "$id.mkv",
+        state = state, bytesDownloaded = done, totalBytes = total, createdAtEpochMs = 0, updatedAtEpochMs = 0, waiting = waiting, retryAtEpochMs = retryAt,
+    )
+
+    private val titles = mapOf("item-a" to "Heat", "item-b" to "Alien")
+
+    @Test
+    fun theNoticeNamesTheCopyUnderWayAndHowFarItIs() {
+        val notice = DownloadNotices.of(listOf(copy("a", DownloadState.DOWNLOADING, done = 40), copy("b", DownloadState.QUEUED)), hidesTitles = false) { titles[it.itemId.value] }
+        assertEquals("Heat", notice.title)
+        assertEquals("1 of 2, 40%", notice.text)
+        assertEquals(40, notice.percent)
+        assertTrue(notice.canPause)
+        assertTrue(notice.canCancel)
+    }
+
+    @Test
+    fun aProfileWithAPinGetsNoTitleAndTheTitleIsNotEvenLookedUp() {
+        val asked = ArrayList<String>()
+        val notice = DownloadNotices.of(listOf(copy("a", DownloadState.DOWNLOADING, done = 10)), hidesTitles = true) { asked += it.id; titles[it.itemId.value] }
+        assertEquals(DownloadNotices.GENERIC_TITLE, notice.title)
+        assertFalse("Heat" in notice.text)
+        assertTrue(asked.isEmpty())
+    }
+
+    @Test
+    fun whatOnlyWaitsSaysForWhatAndWhatWasPausedOffersResume() {
+        val waits = DownloadNotices.of(listOf(copy("a", DownloadState.QUEUED, waiting = WaitReason.METERED_NETWORK)), false) { null }
+        assertEquals("Waiting for a network that isn't metered", waits.text)
+        assertFalse(waits.canPause)
+
+        val paused = DownloadNotices.of(listOf(copy("a", DownloadState.PAUSED, done = 5)), false) { null }
+        assertEquals("Paused", paused.text)
+        assertFalse(paused.canPause, "the action is Resume")
+        assertTrue(paused.canCancel)
+
+        val retry = DownloadNotices.of(listOf(copy("a", DownloadState.FAILED, retryAt = 1_000)), false) { null }
+        assertEquals("Waiting to try again", retry.text)
+    }
+
+    @Test
+    fun whenTheSystemStoppedTheWorkTheReasonIsTheText() {
+        val notice = DownloadNotices.of(listOf(copy("a", DownloadState.PAUSED, waiting = WaitReason.SYSTEM_STOPPED)), false) { null }
+        assertEquals("Paused", notice.text)
+        assertEquals("Stopped by the system, continues where it was", DownloadNotices.waitingText(WaitReason.SYSTEM_STOPPED))
+        assertNull(notice.percent)
+    }
+}

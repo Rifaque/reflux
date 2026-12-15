@@ -1,0 +1,57 @@
+package dev.reflux.android.download
+
+import android.app.job.JobParameters
+import android.app.job.JobService
+import android.os.Build
+import androidx.annotation.RequiresApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/**
+ * The user-initiated data transfer job of Android 14 and later (DOWN-01): started because the viewer asked for a download, shown by the
+ * system, with the notification of [BackgroundDownloads]. The engine makes the copies; when the system stops the job, what was being made
+ * is paused with that reason and continues where it was when the job runs again.
+ */
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+class DownloadJobService : JobService() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var watching: Job? = null
+
+    override fun onStartJob(params: JobParameters): Boolean {
+        val downloads = BackgroundDownloads.of(this)
+        downloads.holding(true)
+        setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
+        downloads.systemResumed()
+        watching = scope.launch {
+            downloads.offline.changes.collect {
+                if (downloads.keepAlive()) {
+                    setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
+                } else {
+                    downloads.holding(false)
+                    setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
+                    jobFinished(params, false)
+                }
+            }
+        }
+        return true
+    }
+
+    override fun onStopJob(params: JobParameters): Boolean {
+        val downloads = BackgroundDownloads.of(this)
+        downloads.holding(false)
+        watching?.cancel()
+        // Whoever stopped it, the copy is kept paused with the system as the reason, from the bytes it has. When the viewer ended it in the
+        // system's task manager it is not run again by itself.
+        downloads.systemStopped()
+        return params.stopReason != JobParameters.STOP_REASON_USER
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+}

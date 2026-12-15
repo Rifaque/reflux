@@ -24,6 +24,8 @@ import dev.reflux.core.net.Redaction
 import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.source.MediaSource
 import dev.reflux.library.ArtworkCache
+import dev.reflux.android.download.AndroidConditions
+import dev.reflux.android.download.BackgroundDownloads
 import dev.reflux.library.DownloadsSource
 import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.HttpDownloadTransport
@@ -56,6 +58,7 @@ import android.os.LocaleList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -240,9 +243,17 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
             preferredLanguages = LocaleList.getDefault().let { locales -> (0 until locales.size()).map { locales[it].language } }.filter { it.isNotBlank() },
             register = registry::register,
             dispatcher = Dispatchers.IO,
+            conditions = { deviceConditions.current() },
             report = ::report,
         )
     }
+
+    private val deviceConditions by lazy { AndroidConditions(application) }
+
+    /** Keeps downloads going when Reflux is out of sight: the system's transfer job, or a foreground service (DOWN-01). */
+    val backgroundDownloads: BackgroundDownloads by lazy { BackgroundDownloads(application, offline, library, backgroundScope, ::report) }
+
+    private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var offlineJob: Job? = null
 
@@ -250,6 +261,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     @Synchronized
     fun startOffline(scope: CoroutineScope) {
         if (offlineJob == null) offlineJob = offline.start(scope)
+        backgroundDownloads.start()
     }
 
     fun source(id: SourceId): MediaSource? = registry.resolve(id)

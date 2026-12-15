@@ -98,6 +98,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - With more than one profile, the Downloads page says who else keeps a copy, lets you keep it too and make a copy private; you never see another profile's private copy, nor copies of a source hidden from you, and a guest sees only what the sources open to guests have and keeps nothing. Letting go of a copy someone else keeps leaves the file.
 - The Downloads icon in the navigation has a thin arc for how far everything has come, and a small mark after a copy did not finish, until you open Downloads. Both are named for a screen reader ("Downloads, downloading 40 percent, one did not finish").
 - The line of facts under a download is no longer cut short, and the page explains what being offline means.
+- On Android, downloads continue with Reflux closed or the screen off. A notification shows progress with Pause and Cancel download, and names no title when the profile has a PIN. If the system stops the work, the copy is paused with that said and continues from where it was. Downloads Reflux started by itself wait for an unmetered network and a battery that is not low, and stop for those if they change; one you ask for on mobile data asks first. A broken connection is tried again when the network returns and then at growing intervals, and a copy the source no longer has is not tried again.
 
 ### Profiles & Privacy
 
