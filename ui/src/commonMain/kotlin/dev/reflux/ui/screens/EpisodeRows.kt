@@ -118,6 +118,7 @@ import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.besideNavigation
 import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.focus.onFocusChanged
 
 /**
  * An episode and, beside it, the way to its versions when it has several ("2 versions", its own page) and its
@@ -127,8 +128,22 @@ import androidx.compose.ui.BiasAlignment
  * rows line up.
  */
 @Composable
-internal fun EpisodeItem(app: AppState, episode: MediaCard, versions: Int?, room: Boolean, mark: EpisodeOffline?, keeps: Boolean, modifier: Modifier = Modifier) {
+internal fun EpisodeItem(
+    app: AppState,
+    episode: MediaCard,
+    versions: Int?,
+    room: Boolean,
+    mark: EpisodeOffline?,
+    keeps: Boolean,
+    modifier: Modifier = Modifier,
+    /** Where a step down from the seasons arrives, when this is the episode it leads to. */
+    entry: FocusRequester? = null,
+    /** Focus is now on this episode (or something beside it), so the page can bring the viewer back to it. */
+    onFocused: () -> Unit = {},
+) {
     val libraryScope = LocalLibraryScope.current
+    val modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() }
+    val row = if (entry != null) Modifier.focusRequester(entry) else Modifier
     val choice: @Composable () -> Unit = {
         if (versions != null) {
             // Back from the episode's page comes back here, not to the top of the show's.
@@ -138,10 +153,10 @@ internal fun EpisodeItem(app: AppState, episode: MediaCard, versions: Int?, room
     }
     val download: @Composable () -> Unit = { Box(Modifier.width(MarkWidth), contentAlignment = Alignment.Center) { mark?.let { EpisodeDownload(app, episode, it) } } }
     when {
-        !room && !keeps -> EpisodeRow(app, episode, modifier.widthIn(max = 980.dp))
+        !room && !keeps -> EpisodeRow(app, episode, modifier.widthIn(max = 980.dp).then(row))
         LocalLayout.current.formFactor == FormFactor.PHONE -> Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                EpisodeRow(app, episode, Modifier.weight(1f))
+                EpisodeRow(app, episode, Modifier.weight(1f).then(row))
                 if (keeps) download()
             }
             if (room) choice()
@@ -152,7 +167,7 @@ internal fun EpisodeItem(app: AppState, episode: MediaCard, versions: Int?, room
             horizontalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.TV) 24.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            EpisodeRow(app, episode, Modifier.weight(1f))
+            EpisodeRow(app, episode, Modifier.weight(1f).then(row))
             if (room) Box(Modifier.width(160.dp), contentAlignment = Alignment.CenterStart) { choice() }
             if (keeps) download()
         }

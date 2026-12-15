@@ -1,0 +1,175 @@
+package dev.reflux.ui
+
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import dev.reflux.core.input.Key
+import dev.reflux.core.model.MediaId
+import dev.reflux.ui.screens.DETAILS_SHEET
+import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.detailsModel
+import dev.reflux.ui.state.seasonFor
+import kotlinx.coroutines.runBlocking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** Changing the season of a show (DETAIL-05): where the page opens, a phone's sheet, each season's place, a remote's steps, and links. */
+@OptIn(ExperimentalTestApi::class)
+class SeasonSwitchTest {
+    /** A show of twenty seasons (and its specials, which come last), the first with thirty episodes. */
+    private fun longRunning() = TestWorld(metadata = false).also {
+        for (season in 1..20) for (episode in 1..(if (season == 1) 30 else 2)) it.file("Long Show/Season $season/Long.Show.S%02dE%02d.mkv".format(season, episode))
+        it.file("Long Show/Season 0/Long.Show.S00E01.mkv")
+        runBlocking { it.pipeline.refresh() }
+    }
+
+    private fun DesktopComposeUiTest.has(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    private fun DesktopComposeUiTest.said(text: String) = onAllNodesWithContentDescription(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+    // The navigation's places are tabs too: a season's is the one that says how many episodes it has.
+    private val pageList = SemanticsMatcher("the page's list") { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null && it.config.getOrNull(SemanticsProperties.CollectionInfo) != null }
+    private val tab = SemanticsMatcher("a season tab") {
+        it.config.getOrNull(SemanticsProperties.Role) == Role.Tab && it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { text -> text.contains("episode") }
+    }
+    private val selectedTab = SemanticsMatcher("the selected season") { tab.matches(it) && it.config.getOrNull(SemanticsProperties.Selected) == true }
+
+    @Test
+    fun specialsComeLastAndTheShowOpensAtTheSeasonBeingWatched() {
+        val world = longRunning()
+        val show = world.library.shows().single().item.id
+        val model = assertNotNull(world.library.detailsModel(show, testDevice))
+        assertEquals((1..20).toList() + 0, model.seasons.map { it.season.number })
+        assertEquals(0, model.initialSeason)
+        // Having watched all of the first season, the page opens on the second.
+        world.library.setWatched(model.seasons[0].episodes.last().id, true)
+        for (episode in model.seasons[0].episodes) world.library.setWatched(episode.id, true)
+        assertEquals(1, assertNotNull(world.library.detailsModel(show, testDevice)).initialSeason)
+    }
+
+    @Test
+    fun aLinkNamesASeasonOrAnEpisodeAndWhatIsGoneOpensTheUsualOne() {
+        val world = longRunning()
+        val model = assertNotNull(world.library.detailsModel(world.library.shows().single().item.id, testDevice))
+        val episodeOfSeven = model.seasons[6].episodes.first().id
+        assertEquals(4, model.seasonFor(5, null))
+        assertEquals(6, model.seasonFor(null, episodeOfSeven))
+        assertEquals(6, model.seasonFor(2, episodeOfSeven), "the episode says more than the season")
+        assertEquals(20, model.seasonFor(0, null), "the specials")
+        assertEquals(model.initialSeason, model.seasonFor(99, null), "a season that does not exist")
+        assertEquals(model.initialSeason, model.seasonFor(null, MediaId("gone")), "an episode that does not exist")
+        assertEquals(4, model.seasonFor(5, MediaId("gone")), "the season, when only the episode is gone")
+    }
+
+    @Test
+    fun aPhoneReachesAnySeasonInTwoTapsEvenWithTwentyOfThem() {
+        val world = longRunning()
+        screen(world, FakePlatform(), 360, 780) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.library.shows().single().item.id)) }
+            await("the season button") { said("Choose a season") }
+            assertTrue(said("Season 1, 30 episodes"), "it says the season, how many episodes it has")
+            save("seasons-phone-button")
+            onAllNodesWithContentDescription("Choose a season", substring = true).onFirst().performClick()
+            await("the sheet") { onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+            save("seasons-phone-sheet")
+            onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasScrollAction()).performScrollToNode(hasContentDescription("Season 17", substring = true))
+            onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Season 17", substring = true)).performClick()
+            await("the sheet to close and the season to be shown") { said("Season 17, 2 episodes") && onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
+            await("its episodes") { onAllNodes(hasText("S17 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
+    @Test
+    fun goingToAnotherSeasonAndBackReturnsToTheSameEpisodeWhereItWas() {
+        val world = longRunning()
+        screen(world, FakePlatform(), 1440, 900) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.library.shows().single().item.id)) }
+            await("the seasons") { onAllNodes(tab).fetchSemanticsNodes().size == 21 }
+            val episode = "S1 · E20"
+            fun top() = onNode(hasText(episode, substring = true) and hasClickAction()).fetchSemanticsNode().boundsInRoot.top
+            onNode(pageList).performScrollToNode(hasText(episode, substring = true) and hasClickAction())
+            waitForIdle()
+            val before = top()
+            onNode(pageList).performScrollToNode(tab and hasText("Season 2"))
+            onNode(tab and hasText("Season 2")).performClick()
+            await("the second season") { onAllNodes(hasText("S2 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            // At the end of a season the next one is offered.
+            onNode(pageList).performScrollToNode(hasText("Next: Season 3"))
+            assertTrue(has("Next: Season 3"))
+            onNode(pageList).performScrollToNode(tab and hasText("Season 1"))
+            onNode(tab and hasText("Season 1")).performScrollTo().performClick()
+            await("the first season again") { onAllNodes(hasText(episode, substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+            waitForIdle()
+            assertTrue(kotlin.math.abs(top() - before) < 2f, "the episode is where it was: $before, then ${top()}")
+        }
+    }
+
+    @Test
+    fun theChosenSeasonIsSaidAsSelectedWithItsCountAndKeptInView() {
+        val world = longRunning()
+        screen(world, FakePlatform(), 960, 600) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.library.shows().single().item.id, season = 18)) }
+            await("the eighteenth season selected") { onAllNodes(selectedTab).fetchSemanticsNodes().isNotEmpty() }
+            val node = onNode(selectedTab).fetchSemanticsNode()
+            assertEquals(listOf("Season 18, 2 episodes"), node.config.getOrNull(SemanticsProperties.ContentDescription))
+            assertTrue(node.boundsInRoot.left >= 0f && node.boundsInRoot.right <= 960f, "in view: ${node.boundsInRoot}")
+            save("seasons-tabs-linked")
+        }
+    }
+
+    @Test
+    fun aLinkToAMissingSeasonOpensTheShowWhereItUsuallyOpens() {
+        val world = longRunning()
+        screen(world, FakePlatform(), 1440, 900) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.library.shows().single().item.id, season = 77)) }
+            await("the first season selected") { onAllNodes(selectedTab and hasText("Season 1")).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
+    @Test
+    fun onATelevisionDownFromTheSeasonsLeadsToTheFirstEpisodeNotSeenAndSidewaysChangesTheSeason() {
+        val world = populated()
+        val episodes = world.episodes("Breaking Bad")
+        world.library.setWatched(episodes[0].item.id, true)
+        world.library.setWatched(episodes[1].item.id, true)
+        television(world) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.show("Breaking Bad").item.id)) }
+            await("the seasons") { onAllNodes(tab).fetchSemanticsNodes().size == 2 }
+            var steps = 0
+            while (onAllNodes(tab and isFocused()).fetchSemanticsNodes().isEmpty() && steps++ < 8) remote(app, Key.ARROW_DOWN)
+            await("focus on the seasons") { onAllNodes(tab and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+            val seasons = onAllNodes(tab).fetchSemanticsNodes().map { it.boundsInRoot }
+            assertTrue(seasons.all { it.left >= 0f && it.right <= TV_WIDTH * TV_DENSITY }, "every season fully in view: $seasons")
+            save("seasons-tv-tabs")
+
+            remote(app, Key.ARROW_DOWN)
+            await("focus on the first episode not seen") { onAllNodes(isFocused() and hasText("S1 · E3", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+            // Back up through the episodes before it to the seasons, and to the right: the second season follows after a pause.
+            var ups = 0
+            while (onAllNodes(tab and isFocused()).fetchSemanticsNodes().isEmpty() && ups++ < 6) remote(app, Key.ARROW_UP)
+            await("focus on the seasons again") { onAllNodes(tab and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+            remote(app, Key.ARROW_RIGHT)
+            await("the second season's episodes") { has("S2 · E1 · Seven Thirty-Seven") }
+            assertTrue(onAllNodes(selectedTab and hasText("Season 2")).fetchSemanticsNodes().isNotEmpty())
+            save("seasons-tv-second")
+        }
+    }
+}

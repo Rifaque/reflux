@@ -51,8 +51,16 @@ sealed interface Destination {
     /**
      * A work's page. [scope] is where it was opened from: the unified library, or a source's own library, whose
      * page lists and plays only that source's copies (docs/product/NAVIGATION.md, section 4).
+     *
+     * A show's page opens at [season] (its number; 0 is the specials) or at the season of [episode], when a link names them (a
+     * notification, Home). What the show does not have is not an error: the page opens where it usually does.
      */
-    data class Details(val itemId: MediaId, val scope: LibraryScope = LibraryScope.Unified) : Destination
+    data class Details(
+        val itemId: MediaId,
+        val scope: LibraryScope = LibraryScope.Unified,
+        val season: Int? = null,
+        val episode: MediaId? = null,
+    ) : Destination
 
     /** One collection's page: its works in the standard grid, with the ways to manage it (LIB-08, LIB-09). */
     data class Collection(val id: String) : Destination
