@@ -5026,7 +5026,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reproduced (physical, Nothing Phone (2a)):** published Beta 3: about 35 to 45 s from start to Home, and a full-page loader for more than 8.5 s on returning from Movies. Beta 4 debug build (Run 1's code): returning shows Home at once (HOME-07); at start the first frame with content comes after 6.6 to 9.5 s, of which reading Home is 3.5 to 6.4 s with a 6 MB library. Numbers: [VERIFICATION.md](verification/VERIFICATION.md#homes-start-and-return-2026-12-15-physical-devices).
 - **Known:** `pageState` keeps the last Home in memory only (`KeptPages`), so a new process has nothing to draw until a whole read of Home ends; a second whole read starts at once after the first. Which part of the read costs the seconds is not yet measured.
 - **Wanted:** HOME-11.
-- **Status:** Open (return: fixed in Beta 4 by HOME-07, verified on the phone; start: open) · **Last updated:** 2026-12-15
+- **Fix (2026-12-15, JVM only):** each profile's last Home is kept in its profile settings (`home.kept`: row ids, titles, reasons, see-all, card shape, item ids, hero picks) and, after a start, drawn first from ids with `itemsByIds` and `entries` instead of `home()`; the full read then replaces it in place (row and work keys unchanged; `KeptHomeUiTest` shows focus and the hero's work kept when it answers). Dropped when the format, a visible source, the layout or the card choices differ, after 30 days, and for a guest, which is never written. On the JVM with 3,000 films the rebuild takes about 26 ms against 178 ms for `home()` (medians, `KeptHomeTest`); `home()` itself is not made cheaper.
+- **Tests:** `KeptHomeTest` (library), `KeptHomeUiTest` (UI).
+- **Status:** Open (return: fixed in Beta 4 by HOME-07, verified on the phone; start: implemented, verified on the JVM only; the cold-start first frame within 1.5 s on the phone, tablet and Fire TV is not yet measured) · **Last updated:** 2026-12-15
 
 ### B-207: Changing the volume brings up all of the player's controls
 

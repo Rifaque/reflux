@@ -1257,9 +1257,9 @@ Accepted when:
 | Problem | After a start Home waits for a whole read of the library before it shows anything: 6.6 to 9.5 s on the Nothing Phone (2a) with a real library in Beta 4, 35 to 45 s in Beta 3. The read grows with the library. |
 | Objective | Home is usable at once after a start, from what it showed last, and fresh data comes in behind it without resetting the page. |
 | Status today | Partially implemented |
-| Evidence | HOME-07 keeps the last Home in memory and shows it on return (`KeptPages`, `pageState` in `AppState.kt`); nothing survives the process, so a start draws the loader until `home_read` (B-206) |
-| Tests today | `KeptPageUiTest`, `StartTraceTest` |
-| Tests missing | A kept Home across a start; its correctness rules; the cost of the read at large sizes |
+| Evidence | HOME-07 keeps the last Home in memory and shows it on return (`KeptPages`, `pageState` in `AppState.kt`). Each profile's last Home is also written to its profile settings (`KeptHome.kt`, `home.kept`) and drawn first after a start, rebuilt from ids (`keptHomeFeed`); the full read replaces it in place. Shown on the JVM (library and UI tests); on a device the first-frame time is not yet measured (B-206) |
+| Tests today | `KeptPageUiTest`, `StartTraceTest`, `KeptHomeTest`, `KeptHomeUiTest` |
+| Tests missing | The device timings of AC-HOME-11-1 and -2 (phone, tablet, Fire TV); the cost of `home()` itself at large sizes (not reduced) |
 | Required behaviour | The last Home of each profile is kept on the device and drawn in the first frame after a start, before any source answers and before the library is read again; it is the active profile's own, never another's. A read then runs behind it and its result replaces the page in place, with lasting keys, no reset of place, focus or the hero's work, and no animation of small changes. What is kept is dropped and not shown when the profile changes, when the library's format changes, when a source is removed or hidden from the profile, and when it is older than a stated age; availability and watch state shown from it are corrected by the read. Without a kept Home, rows appear as they are ready rather than all at once. The read of Home itself is made cheaper where it is found to be slow; how much is set from the measurements of B-206 (D-39). |
 | Platforms | All |
 | Depends on | [HOME-07](#home-07-home-stays-where-it-was), [PERF-04](#perf-04-measure-androids-start-and-home) |
