@@ -98,7 +98,7 @@ class MotionRulesTest {
         // The two that do the swapping, and the places that used to draw it themselves.
         val controls = File(repository(), "ui/src/commonMain/kotlin/dev/reflux/ui/components/Controls.kt").readText()
         assertTrue(Regex("""IconSwap\(icon""").findAll(controls).count() >= 2, "Button and IconButton draw their icon with IconSwap")
-        for (swapper in listOf("DetailsScreen.kt" to "IconSwap(\n                if (state == DownloadState.COMPLETED)", "SourcesScreen.kt" to "IconSwap(icon, size = 22.dp)")) {
+        for (swapper in listOf("EpisodeRows.kt" to "IconSwap(\n                if (state == DownloadState.COMPLETED)", "SourcesScreen.kt" to "IconSwap(icon, size = 22.dp)")) {
             val file = roots.map { File(repository(), it) }.filter { it.isDirectory }.flatMap { r -> r.walkTopDown().filter { it.name == swapper.first }.toList() }.single()
             assertTrue(swapper.second in file.readText().replace("\r\n", "\n"), "${swapper.first} swaps through IconSwap")
         }

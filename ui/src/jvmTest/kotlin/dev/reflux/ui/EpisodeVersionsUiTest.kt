@@ -3,12 +3,16 @@ package dev.reflux.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import dev.reflux.core.input.Key
@@ -106,17 +110,29 @@ class EpisodeVersionsUiTest {
         assertEquals(ofHeight(2160), selection().best?.version?.id)
     }
 
+    private val pageList = androidx.compose.ui.test.SemanticsMatcher("the page's list") {
+        it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange) != null && it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.CollectionInfo) != null
+    }
+
+    /** The button at the end of the pilot's row, with the page scrolled to it (a lazy page has not made the row until then). */
+    private fun androidx.compose.ui.test.DesktopComposeUiTest.reachMore(): androidx.compose.ui.test.SemanticsNodeInteraction {
+        await("the page") { onAllNodes(pageList).fetchSemanticsNodes().isNotEmpty() }
+        onNode(pageList).performScrollToNode(hasContentDescription("More for 1. Pilot"))
+        waitForIdle()
+        return onNodeWithContentDescription("More for 1. Pilot")
+    }
+
     @Test
-    fun theVersionsAreBeneathTheEpisodeOnAPhone() = screen(world, width = 412, height = 915) { app ->
+    fun theVersionsAreInTheEpisodesSheetOnAPhone() = screen(world, width = 412, height = 915) { app ->
         app.navigator.open(Destination.Details(show))
-        awaitText("2 versions")
-        val choice = onNodeWithText("2 versions").performScrollTo()
-        val bounds = choice.fetchSemanticsNode().boundsInRoot
-        assertTrue(bounds.left >= 0f && bounds.right <= 412f, "within the screen: $bounds")
-        val row = onNode(hasText("Pilot", substring = true) and hasClickAction()).fetchSemanticsNode().boundsInRoot
-        assertTrue(bounds.top >= row.bottom, "beneath the episode, not over it: $bounds under $row")
+        // On a phone the versions are one of the things the button at the end of the episode's row opens (DETAIL-04).
+        val more = reachMore()
+        val button = more.fetchSemanticsNode().boundsInRoot
+        assertTrue(button.left >= 0f && button.right <= 412f && button.width >= 48f, "within the screen, a finger's size: $button")
+        more.performClick()
+        await("the sheet") { onAllNodes(hasContentDescription("2 versions", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         save("episode-versions-phone")
-        choice.performClick()
+        onNode(hasContentDescription("2 versions", substring = true)).performClick()
         awaitText("Versions")
         onAllNodesWithText("Always play this").onFirst().performScrollTo().performClick()
         await("the choice to be kept") { world.library.pinnedVersions(pilot).isNotEmpty() }
@@ -127,8 +143,9 @@ class EpisodeVersionsUiTest {
     @Test
     fun aMousePressNearTheBarKeepsTheButtonUnderThePointer() = screen(world, width = 412, height = 915) { app ->
         app.navigator.open(Destination.Details(show))
-        awaitText("2 versions")
-        onNodeWithText("2 versions").performScrollTo().performClick()
+        reachMore().performClick()
+        await("the sheet") { onAllNodes(hasContentDescription("2 versions", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasContentDescription("2 versions", substring = true)).performClick()
         awaitText("Versions")
         val button = onAllNodesWithText("Always play this").onFirst().performScrollTo()
         val before = button.fetchSemanticsNode().boundsInRoot
