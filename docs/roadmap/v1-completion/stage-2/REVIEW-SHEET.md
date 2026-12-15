@@ -276,3 +276,24 @@ Looked at on 2026-12-15: in every state at the normal text size the title of the
 
 **Evidence:** `HeroRendersTest`, `HeroSwipeTest`, `HeroStatesTest`, `HeroFocusTest`, `HomeChoicesTest`, `HomeFocusTest` (JVM harness), `FeaturedTest`, `HomeRulesTest`, `SmartLibraryTest` (library). No device, no Fire TV.
 **Open points:** the buttons at the largest text on a phone on its side start below the first screen; a Fire TV run of the one-press arrow (H13) and of the swipe on a finger.
+
+## Search (SEARCH-02, SEARCH-04)
+
+**Page:** Search, idle, results and nothing found. **Form factors:** phone portrait, phone landscape, large tablet (sidebar), television (960 × 540 dp at 2x). **Reviewed by / date:** the developer's JVM harness, 2026-12-15; renders looked at, not a device.
+
+| Question | Answer |
+| --- | --- |
+| Main action | Find a title by typing. The field leads and has focus on arrival; there is no `PRIMARY` button. |
+| Fewest steps | Idle: one press on a recent search, a suggestion or a genre asks it. Typing: results follow each letter. |
+| Familiar pattern | A search field, then an index in type. Recent searches, "Suggested" (a person, decade or genre the viewer has finished at least two titles of, each with its reason, for example "You watched 3 of 6"), then genres with a small picture, name and count. "All genres" opens genres without a picture only where there are more than the first six. |
+| Feedback | Nothing found keeps the query and offers "Clear search", "Browse movies" and "Or try" with suggestions that find something. A result found by something other than its title says so in its line ("Original title: ...", "With ..."), and a screen reader reads it. |
+| Limits | A new profile has no suggestions and sees genres only. A genre with fewer than three works is left to search. Same day, same suggestions (`SearchDesignTest`). Phone portrait: recent, suggested and the first genres are on the first screen with nothing past either side (`aPhoneShowsRecentSuggestionsAndGenresOnOneScreen`). Phone landscape: the genres are below the first screen and scroll; this is a render finding, not hidden. On the television a result's line "With Denis Villeneuve" is cut to "With Denis Villeneuv..." (seen in the render, open). Largest text and the longest names: not reviewed. |
+| Exclusions | "Start with" and its quality, length and decade shortcuts (the filters of the library pages have them). Nothing Home already shows as a genre row is suggested again. |
+| Input | A remote's or controller's Left in an empty field, or before the first letter, goes to the navigation (`SearchFieldLeftTest`); a keyboard's Left stays the caret's. Down from the field reaches the index. |
+| Accessibility | A genre's name is text beside its picture, and the picture has no name of its own. A suggestion is one stop with its reason. Contrast and TalkBack's order: not reviewed. |
+
+| Size | Idle | Results | Nothing found |
+| --- | --- | --- | --- |
+| Four sizes | ![idle](pictures/search-idle-sheet.png) | ![results](pictures/search-results-sheet.png) | ![nothing found](pictures/search-empty-sheet.png) |
+
+Each sheet is, left to right: phone 360 × 780, phone 780 × 360, large tablet 1280 × 800, television 960 × 540. The test library has no artwork, so a genre's picture is the letter tile. Made by `SearchRendersTest`; JVM render, not a device result.

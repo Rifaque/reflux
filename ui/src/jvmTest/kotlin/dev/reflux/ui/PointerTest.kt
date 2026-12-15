@@ -126,15 +126,15 @@ class PointerTest {
     @Test
     fun searchIsUsableWithAPointer() = screen(populated()) { app ->
         onNode(destination("Search")).mouseClick()
-        // A genre of this library, by its tile (B-057).
-        awaitText("Crime")
-        onNodeWithText("Crime").mouseClick()
+        // A genre of this library with three works or more, by its tile (B-057, SEARCH-02: Crime has two and is left to search).
+        awaitText("Drama")
+        onNodeWithText("Drama").mouseClick()
         awaitText("Heat")
-        assertEquals("crime", app.searchQuery)
+        assertEquals("drama", app.searchQuery)
         assertEquals(0, onAllNodesWithText("Dune").fetchSemanticsNodes().size)
 
         onNodeWithContentDescription("Clear search").mouseClick()
-        awaitText("Start with")
+        awaitText("Genres")
         assertEquals("", app.searchQuery)
         onNode(hasSetTextAction()).performTextInput("villeneuve movies")
         awaitText("Arrival")

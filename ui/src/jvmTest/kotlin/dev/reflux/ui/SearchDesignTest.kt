@@ -18,8 +18,12 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.library.home
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.SearchScope
+import dev.reflux.ui.state.rememberSearch
+import dev.reflux.ui.state.searchDiscovery
+import dev.reflux.ui.state.searchModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,26 +42,23 @@ class SearchDesignTest {
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Search) }
         await("search") { app.navigator.current == Destination.Search }
-        awaitText("Start with")
+        awaitText("Genres")
     }
 
     @Test
-    fun theIdlePageOffersOnlyWhatThisLibraryHasWithCounts() = screen(populated()) { app ->
+    fun theIdlePageOffersGenresWithPicturesAndNoStartWithList() = screen(populated()) { app ->
         toSearch(app)
-        // Every quick find says how many titles it finds, and none finds nothing.
-        val tiles = onAllNodes(hasTestTag("suggestion")).fetchSemanticsNodes()
-        assertTrue(tiles.size >= 3, "quick finds shown: ${tiles.size}")
-        // Each says how many it finds, quietly, and none finds nothing (B-057).
-        assertEquals(0, onAllNodesWithText("0").fetchSemanticsNodes().size, "nothing offered that finds nothing")
-        // Nothing is anyone's favorite yet: no Favorites shortcut.
-        assertEquals(0, onAllNodesWithText("Favorites").fetchSemanticsNodes().size)
-        // The library's own genres, as an index of words.
-        awaitText("Genres")
-        assertTrue(onAllNodes(hasTestTag("genre")).fetchSemanticsNodes().isNotEmpty())
-        // Choosing a quick find asks it.
-        onNodeWithText("In 4K").mouseClick()
-        await("asked") { app.searchQuery == "4k" }
-        awaitText("Blade Runner 2049")
+        // "Start with" and its list are gone; the genres are rows with a name beside a picture, and each says how many titles it has.
+        assertEquals(0, onAllNodesWithText("Start with").fetchSemanticsNodes().size)
+        val tiles = onAllNodes(hasTestTag("genre")).fetchSemanticsNodes()
+        assertTrue(tiles.size >= 2, "genres shown: ${tiles.size}")
+        assertEquals(0, onAllNodesWithText("0 titles").fetchSemanticsNodes().size, "no genre of fewer than three works")
+        // A profile that has finished nothing is offered no invented suggestion.
+        assertEquals(0, onAllNodes(hasTestTag("suggestion")).fetchSemanticsNodes().size)
+        // Choosing a genre asks it.
+        onAllNodes(hasTestTag("genre")).onFirst().mouseClick()
+        await("asked") { app.searchQuery.isNotBlank() }
+        assertTrue(app.searchQuery == app.searchQuery.lowercase())
     }
 
     /**
@@ -105,7 +106,7 @@ class SearchDesignTest {
         await("movies") { app.searchScope == SearchScope.MOVIES }
         // The idle counts follow the scope too.
         onNode(hasSetTextAction()).performTextReplacement("")
-        awaitText("Start with")
+        awaitText("Genres")
         save("search-idle-movies")
     }
 
@@ -146,7 +147,7 @@ class SearchDesignTest {
         runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
         repeat(3) { runOnIdle { app.onGamepadButton(GamepadButton.SHOULDER_RIGHT, ControllerFamily.XBOX) } }
         await("the field") { app.navigator.current == Destination.Search && app.textInputActive }
-        awaitText("Start with")
+        awaitText("Genres")
         runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
         await("off the field") { !app.textInputActive }
         repeat(2) { runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) } }
@@ -193,8 +194,88 @@ class SearchDesignTest {
         screen(populated(), FakePlatform(television = true), width = 960, height = 540, density = 2f) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Search) }
-            awaitText("Start with")
+            awaitText("Genres")
             save("search-idle-tv")
         }
+    }
+
+    private fun dune2021(world: TestWorld) = world.library.movies().first { it.item.title == "Dune" && (it.item as dev.reflux.core.model.Movie).year == 2021 }
+
+    /** AC-SEARCH-02-1, -3, -4: from what was finished, never what Home shows, none that finds nothing, the same on the same day. */
+    @Test
+    fun suggestionsComeFromWhatWasFinishedAndAreNotWhatHomeShows() {
+        val world = populated()
+        // A new profile: genres, and no invented personal suggestion.
+        val fresh = world.library.searchDiscovery(SearchScope.ALL)
+        assertTrue(fresh.genres.isNotEmpty() && fresh.suggestions.isEmpty(), "genres ${fresh.genres.map { it.name }}, suggestions ${fresh.suggestions}")
+        for (film in listOf(world.movie("Arrival"), dune2021(world), world.movie("Interstellar"))) world.library.setWatched(film.item.id, true)
+        for (scope in SearchScope.entries) {
+            val offered = world.library.searchDiscovery(scope)
+            val said = offered.suggestions.associate { it.title to it.reason }
+            if (scope != SearchScope.SHOWS) {
+                assertEquals("You watched 2 of 3", said["Denis Villeneuve"], "$scope: $said")
+                assertEquals("You watched 2 of 6", said["The 2010s"], "$scope: $said")
+            } else assertTrue(offered.suggestions.isEmpty(), "no film is a show: $said")
+            for (suggestion in offered.suggestions) assertTrue(world.library.searchModel(suggestion.query).cards.any { scope.admits(it.entry) }, "${suggestion.title} finds something")
+            assertEquals(offered.suggestions, world.library.searchDiscovery(scope).suggestions, "the same day, the same suggestions")
+        }
+        // Home has a row for each of these genres: Search does not say them again.
+        val onHome = world.library.home().rows.filter { it.id.startsWith("genre:") }.map { it.title }.toSet()
+        assertEquals(onHome, dev.reflux.library.homeGenreRows(world.library.movies()), "the rule Search leaves out is the rule Home keeps")
+        assertTrue(world.library.searchDiscovery(SearchScope.ALL).suggestions.none { it.title in onHome })
+        // Genres of fewer than three works are left to search.
+        val everyGenre = world.library.searchDiscovery(SearchScope.ALL).let { found -> found.genres + found.moreGenres }
+        assertTrue(everyGenre.all { genre -> genre.count >= 3 })
+    }
+
+    @Test
+    fun theDayTurnsWhichSuggestionsAreOfferedAndNothingElse() {
+        val pool = (1..9).toList()
+        assertEquals(dev.reflux.library.turn(pool, 20_000, "p"), dev.reflux.library.turn(pool, 20_000, "p"))
+        assertTrue((0L..8L).map { dev.reflux.library.turn(pool, 20_000 + it, "p").first() }.toSet().size == 9, "each of nine days starts elsewhere")
+        assertEquals(pool.toSet(), dev.reflux.library.turn(pool, 20_001, "p").toSet())
+    }
+
+    /** AC-SEARCH-02-2: recent searches, suggestions and the first genres on a phone's first screen, nothing past its sides. */
+    @Test
+    fun aPhoneShowsRecentSuggestionsAndGenresOnOneScreen() {
+        for ((width, height) in listOf(360 to 780, 780 to 360)) {
+            val world = populated()
+            for (film in listOf(world.movie("Arrival"), dune2021(world), world.movie("Interstellar"))) world.library.setWatched(film.item.id, true)
+            world.library.rememberSearch("villeneuve")
+            world.library.rememberSearch("dune")
+            screen(world, FakePlatform(), width = width, height = height) { app ->
+                // Home's rows may be below the fold on a phone on its side: wait for the app, not for a row.
+                waitForIdle()
+                runOnIdle { app.go(Destination.Search) }
+                awaitText("Genres")
+                awaitText("Suggested")
+                awaitText("Recent")
+                val everything = onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { true }).fetchSemanticsNodes()
+                for (node in everything) assertTrue(node.boundsInRoot.right <= width + 1f && node.boundsInRoot.left >= -1f, "nothing past a side at $width: ${node.boundsInRoot}")
+                if (height > width) {
+                    // "All genres" is there only where genres are left over (this library has three of three works or more).
+                    for (word in listOf("Recent", "Suggested", "Genres")) {
+                        val bounds = onAllNodesWithText(word).onFirst().fetchSemanticsNode().boundsInRoot
+                        assertTrue(bounds.bottom <= height, "$word is on the first screen of a phone: $bounds")
+                    }
+                    assertTrue(onAllNodes(hasTestTag("genre")).fetchSemanticsNodes().isNotEmpty())
+                }
+                save("search-idle-first-screen-${width}x$height")
+            }
+        }
+    }
+
+    /** AC-SEARCH-04: a work found by a person says so, in its line and in its spoken name. */
+    @Test
+    fun aResultFoundByAPersonSaysSoAndItsSpokenNameDoes() = screen(populated()) { app ->
+        toSearch(app)
+        onNode(hasSetTextAction()).performTextInput("villeneuve")
+        awaitText("Arrival")
+        assertTrue(onAllNodesWithContentDescription("With Denis Villeneuve", substring = true).fetchSemanticsNodes().size >= 3, "each of the three films says why it is there")
+        onNode(hasSetTextAction()).performTextReplacement("arrivla")
+        await("the results of the new words") { onAllNodesWithContentDescription("With Denis Villeneuve", substring = true).fetchSemanticsNodes().isEmpty() }
+        awaitText("Arrival")
+        assertEquals(0, onAllNodesWithContentDescription("With Denis Villeneuve", substring = true).fetchSemanticsNodes().size, "found by its title, one mistake away, nothing to add")
     }
 }

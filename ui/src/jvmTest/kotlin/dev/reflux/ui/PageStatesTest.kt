@@ -100,7 +100,7 @@ class PageStatesTest {
         },
         PageState("Search", "no results", listOf("No matches for “zzzz”"), "Clear search", takesFocus = false, world = { populated() }) { app, _ ->
             opens(app, Destination.Search)
-            await("the page") { says("Start with") }
+            await("the page") { says("Genres") }
             onAllNodes(hasSetTextAction()).onFirst().performTextInput("zzzz")
         },
         PageState("Details", "a work that is not in the library", listOf("This is no longer in your library"), "Back", world = { populated() }) { app, _ ->
