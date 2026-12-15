@@ -146,7 +146,8 @@ class SearchDesignTest {
     fun aControllerGoesFromTheFieldToTheTilesAndBack() = screen(populated()) { app ->
         awaitText("Recently Added")
         runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }
-        repeat(3) { runOnIdle { app.onGamepadButton(GamepadButton.SHOULDER_RIGHT, ControllerFamily.XBOX) } }
+        // RB moves along the primary places to Search; how many lie before it is the navigation's business (Collections follows Shows).
+        repeat(8) { if (app.navigator.current != Destination.Search) runOnIdle { app.onGamepadButton(GamepadButton.SHOULDER_RIGHT, ControllerFamily.XBOX) } }
         await("the field") { app.navigator.current == Destination.Search && app.textInputActive }
         awaitText("Genres")
         runOnIdle { app.onGamepadButton(GamepadButton.DPAD_DOWN, ControllerFamily.XBOX) }

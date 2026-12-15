@@ -288,8 +288,10 @@ class NavigationTest {
     fun theRemoteHasARailBesideThePageAndBackGoesToItFirst() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
         awaitText("Recently Added")
         await("focus on the page") { has(isFocused()) }
-        val rail = listOf("Home", "Movies", "Shows", "Collections", "Search", "Downloads", "Sources", "Settings", "Profiles").map { onNode(destination(it)).fetchSemanticsNode().boundsInRoot.let { r -> Rect(r.left / 2, r.top / 2, r.right / 2, r.bottom / 2) } }
+        val rail = listOf("Home", "Movies", "Shows", "Search", "Downloads", "Sources", "Settings", "Profiles").map { onNode(destination(it)).fetchSemanticsNode().boundsInRoot.let { r -> Rect(r.left / 2, r.top / 2, r.right / 2, r.bottom / 2) } }
         assertTrue(rail.all { it.right < 90f }, "the rail is on the left: $rail")
+        // Eight places fit a television's safe area; Collections is a tab on Movies and Shows instead (LIB-08).
+        assertFalse(has(destination("Collections")), "Collections is not in a television's rail")
         save("nav-tv")
         runOnIdle { app.go(Destination.Movies) }
         awaitText("12 titles")
@@ -314,7 +316,7 @@ class NavigationTest {
         // From the rail, OK goes to a destination.
         remote(app, Key.ARROW_LEFT)
         await("the rail on Home") { has(isFocused() and destination("Home")) }
-        remote(app, Key.ARROW_DOWN, times = 6)
+        remote(app, Key.ARROW_DOWN, times = 5)
         await("Sources") { has(isFocused() and destination("Sources")) }
         // The utility area at the rail's foot continues the same list: Settings, then the profile entry.
         remote(app, Key.ARROW_DOWN, times = 2)
@@ -383,4 +385,18 @@ class NavigationTest {
         remote(app, Key.ARROW_RIGHT)
         await("back on the switch", { runCatching { onNode(isFocused()).fetchSemanticsNode().let { n -> n.config.getOrNull(SemanticsProperties.Text).toString() + n.config.getOrNull(SemanticsProperties.ContentDescription) + n.boundsInRoot } }.getOrNull() }) { has(isFocused() and switch) }
     }
+
+    /** LIB-08 on a television: Collections, not in the rail, is a tab at the head of Movies that the remote reaches and opens. */
+    @Test
+    fun aRemoteReachesCollectionsFromMovies() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Movies) }
+        awaitText("12 titles")
+        await("a poster") { has(isFocused() and hasContentDescription("Alien", substring = true)) }
+        val tab = isFocused() and destination("Collections")
+        repeat(6) { if (!has(tab)) remote(app, Key.ARROW_UP) }
+        await("the Collections tab") { has(tab) }
+        remote(app, Key.DPAD_CENTER)
+        await("the Collections page") { app.navigator.current == Destination.Collections }
+    } }
 }

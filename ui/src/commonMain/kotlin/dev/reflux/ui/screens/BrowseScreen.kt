@@ -257,12 +257,14 @@ private const val PLACEHOLDER_POSTERS = 24
 
 /**
  * The pinned places and Collections on a phone, whose bar has no room for them (D-22): a row across the top of Movies, Shows, Collections
- * and each pinned page. Everywhere else they are in the navigation itself.
+ * and each pinned page. On a television the rail has the pins but no room for Collections within its safe area: the row holds Collections
+ * alone. Everywhere else they are in the navigation itself.
  */
 @Composable
 internal fun PinsRow(app: AppState) {
     val layout = LocalLayout.current
-    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE) return
+    val television = layout.formFactor == dev.reflux.design.FormFactor.TV
+    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE && !television) return
     val here = app.navigator.current
     androidx.compose.foundation.layout.Row(
         // Upright, the profile button floats at the end of this line: the row ends before it.
@@ -273,7 +275,7 @@ internal fun PinsRow(app: AppState) {
         // Collections is a library page like Movies and Shows, with no room in the bar: it is switched to here (LIB-08).
         val inCollections = here == Destination.Collections || here is Destination.Collection
         PinTab("Collections", "Collections", Icon.LIBRARY, inCollections) { app.go(Destination.Collections) }
-        app.pins.forEach { place ->
+        if (!television) app.pins.forEach { place ->
             PinTab(app.pins.shownName(place), place.spokenName(), iconOf(place.pin.scope, app.kindOf(place.pin.source)), place.destination == here) { app.go(place.destination) }
         }
     }
