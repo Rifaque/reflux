@@ -4986,10 +4986,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 ### B-203: Menu sounds fall behind and pile up while a direction is held
 
-- **Kind:** Confirmed by the developer on a device; cause not yet proven · **Platforms:** Seen on the Fire TV Stick 4K Plus (physical)
+- **Kind:** Confirmed by the developer on a device; cause found in the code · **Platforms:** Seen on the Fire TV Stick 4K Plus (physical); the same pattern on Android phones and tablets, a related one on the desktop
 - **Reported or found:** 2026-12-15, by the developer: holding down or pressing it fast through a list, focus moves at once, but the sounds come late, several together, sometimes three at once.
-- **Known:** `MenuSounds` limits how often each sound is asked for. On Android each one is then handed to a single thread that stops, reloads and starts a track, with no check of how old the request is (`android/…/AndroidSounds.kt`); if that is slower than the presses, requests wait and are played late. To be proven.
-- **Status:** Investigating (workstream `feat/beta-4-sounds`) · **Last updated:** 2026-12-15
+- **Cause (from the code; the device's timings are not measured):** on Android every sound was handed to one thread that stopped, reloaded and started a track, with no check of the request's age, so when that took longer than the gap between presses, moves waited and played late one after another; a move was never stopped for a page opening or a choice, so two or three kinds sounded together; each sound also scheduled its own idle check. On the desktop a full queue kept the old request and refused the new one, so the newest move or a choice behind a move was lost. No action makes two sounds: one focus change, one request.
+- **Fix:** `6d59c7bd` (on `feat/beta-4-foundations`). One small queue for both platforms (`SoundQueue`): moves keep only the newest and are dropped after 80 ms; open, close, confirm and refused keep three at most, in order, dropped after 400 ms; a move waiting beside one of those is dropped, and on Android a playing move stops for them. The caller never waits; one idle check at a time.
+- **Tests:** `SoundQueueTest` (6), `AndroidSoundsTest` (4 new, with a slow track and a clock), `DesktopSoundsTest` (3 new; two failed on the code before). The Android tests need the new seams, so they were not run against the old code.
+- **Not yet:** the Fire TV by ear and by `dumpsys media.audio_flinger` during a held direction; whether 80 ms suits the stick.
+- **Status:** Fixed (automated tests); device check owed · **Last updated:** 2026-12-15
 
 ### B-204: An episode found by its title is shown as the show, and opens the show at its first season
 
