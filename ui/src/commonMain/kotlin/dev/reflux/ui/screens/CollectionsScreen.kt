@@ -68,6 +68,7 @@ import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
+import dev.reflux.ui.components.IconSwap
 import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.LocalFocusedControl
 import dev.reflux.ui.components.Pressable
@@ -459,7 +460,7 @@ private fun AddTo(app: AppState, dialog: CollectionDialog.AddTo) {
                         .heightIn(min = maxOf(48f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 14.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(if (held) Icon.CHECK else Icon.PLUS, size = 18.dp, tint = if (held) RefluxColors.contentPrimary else RefluxColors.contentTertiary)
+                    IconSwap(if (held) Icon.CHECK else Icon.PLUS, size = 18.dp, tint = if (held) RefluxColors.contentPrimary else RefluxColors.contentTertiary)
                     Text(collection.name, Modifier.weight(1f).clearAndSetSemantics { }, style = LocalTypography.current.bodyStrong, maxLines = 1)
                 }
             }
