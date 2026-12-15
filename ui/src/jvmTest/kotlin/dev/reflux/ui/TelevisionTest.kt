@@ -337,8 +337,8 @@ class TelevisionTest {
             remote(app, Key.DPAD_CENTER)
             await("the folder to be added") { folders.added == listOf("storage/Movies") && app.folderPicker == null }
 
-            // The library builds itself, and focus is on what to do with it.
-            awaitText("Recently Added")
+            // The library builds itself, and focus is on what to do with it: the hero's Play exists only once a work can be played.
+            // (A first scan has no Recently Added: its works share one date, AC-HOME-02-1.)
             awaitFocusOn("Play")
             save("tv-first-library")
 
