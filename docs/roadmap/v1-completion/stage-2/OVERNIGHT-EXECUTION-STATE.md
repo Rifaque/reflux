@@ -51,6 +51,15 @@ Merging lesson: take every commit from `git merge-base`, not those a report list
 
 Whole run of `96faceca`: UI 869 run, 0 failed, 3 skipped (four shards); `check` failed at `:library:detektMetadataMain` (one finding) before other tests.
 
+`check --continue` on `96faceca`: core 407, library 369 (1 skipped), design 45, sources 139 (2 skipped), desktop/app 185 (36 skipped), desktop/engine 85 (1 failed, 12 skipped), android/app 63, playback/mpv 64 (1 skipped), tools/cli 7, metadata/trakt 23. With the UI, 2,256 tests.
+
+- detekt: `SourceRegistry.retry` swallowed its exception (came with B-196); fixed in `669f0ebf`.
+- `DesktopOfflineTest.aSeasonIsKeptInTheDataDirectoryAndPlaysFromThereAfterTheNextLaunch`: **environment**. It fails every time because the test plans on the real disk, and `StoragePolicy` keeps 5 % of the volume free (about 48 GB of 952 GB) while the development machine's disk had 34 GB free. The planner is right to plan nothing. A bisect named a commit that only adds a test fixture, because free space fell during the bisect. The test should be given a storage snapshot of its own instead of reading the host disk; open.
+
+After the merges: Search's merged run had 3 failures, all expectations of the merged Home (`PointerTest` two, `SearchDesignTest` one: Search's copy of Home's genre rule had drifted). Fixed in `2b31a00b`; 38 UI and 37 library tests pass.
+
+The usage limit stopped Details, Collections, Downloads and Profiles mid-work at about 13:00; their work was kept in their trees and they were resumed.
+
 ## Devices
 
 | Device | 2026-12-15 |
