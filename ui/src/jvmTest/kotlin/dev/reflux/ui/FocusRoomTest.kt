@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.FocusRoom
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -70,9 +71,8 @@ class FocusRoomTest {
                 var parent = node.parent
                 while (parent != null) {
                     val (across, down) = scrollOf(parent)
-                    // A sidebar is a rounded glass panel that clips what it holds at its own edge by design (D-67 redraws it).
-                    val panel = parent.config.getOrNull(SemanticsProperties.TestTag) == NAVIGATION_RAIL && !size.television
-                    if ((across != null || down != null) && !panel) {
+                    // The navigation's list is held to the same room as every other scroller (D-67: the column is solid and clips nothing).
+                    if (across != null || down != null) {
                         for (fault in shortfalls(node.boundsInRoot, parent, room, window)) {
                             val tag = parent.config.getOrNull(SemanticsProperties.TestTag) ?: "scroller"
                             problems += "${size.name} $name: focus ${node.boundsInRoot.describe()} in $tag ${parent.boundsInRoot.describe()}: $fault"
@@ -111,4 +111,56 @@ class FocusRoomTest {
 
     @Test
     fun onADesktopNothingCutsTheGlow() = audit(ReviewSize.DESKTOP)
+
+    /**
+     * The navigation column (UX-30, D-67): walked through every destination by a controller, each one's whole ring stays inside the
+     * column, clear of the window's edge at its left and of the hairline at its right (1 dp), and the list that scrolls them keeps
+     * [FocusRoom] at its ends, as [audit] requires of every scroller. Its glow may reach over the hairline: nothing clips it there.
+     */
+    private fun column(size: ReviewSize) {
+        val problems = sortedSetOf<String>()
+        var visited = 0
+        screen(populated(), FakePlatform(television = size.television), width = size.width, height = size.height, density = size.density) { app ->
+            awaitText("Recently Added")
+            press(app, GamepadButton.DPAD_DOWN)
+            repeat(6) { press(app, GamepadButton.DPAD_LEFT) }
+            val ring = FocusRingReach.value * size.density
+            val hairline = 1f * size.density
+            val names = mutableSetOf<String>()
+            for (button in List(12) { GamepadButton.DPAD_UP } + List(14) { GamepadButton.DPAD_DOWN }) {
+                press(app, button)
+                val node = runCatching { onNode(isFocused()).fetchSemanticsNode() }.getOrNull() ?: continue
+                val column = generateSequence(node.parent) { it.parent }.firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == NAVIGATION_COLUMN } ?: continue
+                val name = node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
+                    ?: node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text ?: "#${node.id}"
+                names += name
+                val focus = node.boundsInRoot
+                val edge = column.boundsInRoot
+                if (focus.left - ring < edge.left - 0.5f) problems += "${size.name} $name: ring ${"%.1f".format(focus.left - edge.left)} px from the window's edge, needs ${"%.1f".format(ring)}"
+                if (focus.right + ring > edge.right - hairline + 0.5f) problems += "${size.name} $name: ring crosses the hairline (${"%.1f".format(edge.right - hairline - focus.right)} px, needs ${"%.1f".format(ring)})"
+                var parent = node.parent
+                while (parent != null && parent.id != column.id) {
+                    if (scrollOf(parent).let { it.first != null || it.second != null }) {
+                        val window = Rect(0f, 0f, size.width * size.density, size.height * size.density)
+                        for (fault in shortfalls(focus, parent, FocusRoom.value * size.density, window)) problems += "${size.name} $name: in the list, $fault"
+                    }
+                    parent = parent.parent
+                }
+            }
+            visited = names.size
+            println("COLUMN ${size.name}: ${names.joinToString()}")
+        }
+        problems.forEach { println("COLUMN $it") }
+        assertTrue(visited >= 5, "the walk reached the navigation's destinations ($visited)")
+        assertTrue(problems.isEmpty(), "${problems.size} places where the column cuts the focus treatment:\n" + problems.joinToString("\n"))
+    }
+
+    @Test
+    fun onADesktopTheSidebarHoldsEachDestinationsRing() = column(ReviewSize.DESKTOP)
+
+    @Test
+    fun onATabletTheRailHoldsEachDestinationsRing() = column(ReviewSize.SMALL_TABLET)
+
+    @Test
+    fun onATelevisionTheRailHoldsEachDestinationsRing() = column(ReviewSize.TELEVISION)
 }

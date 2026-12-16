@@ -131,10 +131,13 @@ class CollectionsUiTest {
             onNodeWithTag("arranged").performClick()
             await("the page again") { has("Rename Friday picks") }
             click("Rename Friday picks")
-            await("naming") { has("Rename") }
+            // The field itself: the button that opens it says "Rename" too.
+            await("naming") { hasField() }
             type(" night")
             press("Rename")
             await("renamed") { world.library.userCollections().any { it.name == "Friday picks night" } }
+            // The page reads the collection again after the name is kept: it is pressed by its new name once it says it.
+            await("the new name on the page") { has("Delete Friday picks night") }
             click("Delete Friday picks night")
             await("the question") { has("Nothing is deleted from your drive") }
             save("collection-delete-question")
