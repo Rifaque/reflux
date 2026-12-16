@@ -121,6 +121,9 @@ class PlaybackSession internal constructor(
     private val scope: CoroutineScope = app.scope + SupervisorJob(app.scope.coroutineContext[Job])
     private val autoplay = AutoplayPolicy()
     private val wasFullscreen = app.platform.fullscreen
+
+    /** Whether the player was stepped aside from a desktop window's fullscreen by a command, to be given back on [expand]. */
+    private var minimisedFromFullscreen = false
     private var controller: PlaybackController? = null
     private var reporter: SerialWatchReporter? = null
     private var sourceId: SourceId? = null
@@ -244,6 +247,7 @@ class PlaybackSession internal constructor(
         cancelSeekHold()
         // The window goes back to how it was before the player took it: browsing is not done across a whole screen
         // the viewer did not ask for.
+        minimisedFromFullscreen = inWindowFullscreen
         if (app.platform.fullscreen != wasFullscreen) app.platform.requestFullscreen(wasFullscreen)
         presentation = PlayerPresentation.MINI
         return true
@@ -253,8 +257,15 @@ class PlaybackSession internal constructor(
     fun expand() {
         if (closed || presentation != PlayerPresentation.MINI) return
         presentation = PlayerPresentation.FULL
+        // The player comes back as it was stepped aside from: from fullscreen, to fullscreen; from the window, to the window.
+        if (minimisedFromFullscreen && inWindowFullscreen.not()) app.platform.requestFullscreen(true)
+        minimisedFromFullscreen = false
         touch()
     }
+
+    /** A desktop window is fullscreen (Android's landscape lock also sets the flag, but is not a layer of its own). */
+    private val inWindowFullscreen: Boolean
+        get() = app.platform.fullscreenMode == FullscreenMode.WINDOW && app.platform.fullscreen
 
     /**
      * The system's window has taken the picture (Android's picture-in-picture), confirmed by the platform. The same
@@ -563,6 +574,8 @@ class PlaybackSession internal constructor(
             }
             action == SemanticAction.MENU -> showMenu(defaultMenu())
             // Where the device has a mini-player, Back steps aside into it and the playback goes on; elsewhere it is the way out.
+            // In a desktop window's fullscreen Back peels that layer only: the same player, in the window, with no mini-player.
+            action == SemanticAction.BACK && inWindowFullscreen -> app.platform.requestFullscreen(false)
             action == SemanticAction.BACK -> if (!collapse()) close()
             action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD -> seekKey(action, repeat = false)
             action == SemanticAction.PLAY_PAUSE || action == SemanticAction.SELECT -> when {
