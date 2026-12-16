@@ -347,6 +347,8 @@ class FakePlatform(
     override val deskKeyboard: Boolean = false,
     /** The system's keyboard layout as the desk keyboard reads it; null as where it cannot be read (US, with a note). */
     private val keymap: dev.reflux.ui.state.SystemKeymap? = dev.reflux.ui.state.KeyboardLayouts.US,
+    /** The operating system's master volume where the desktop can reach it (PLAY-17); null as where it cannot, or on Android. */
+    override val masterVolume: dev.reflux.core.playback.SystemVolume? = null,
 ) : Platform {
     override fun keyboardLayout(): dev.reflux.ui.state.SystemKeymap? = keymap
 
@@ -574,3 +576,51 @@ class TestPinKey : dev.reflux.library.PinKey {
     override fun randomBytes(count: Int) = java.security.SecureRandom().let { random -> ByteArray(count).also(random::nextBytes) }
 }
 
+
+/**
+ * The operating system's master volume as a test can drive it: what Reflux writes is in [writes], and what happens "outside"
+ * (the system's keys, another application) is made with [outside]. [volume] is null while [unreachable].
+ */
+class FakeSystemVolume(initial: dev.reflux.core.playback.MasterVolume? = dev.reflux.core.playback.MasterVolume(70, false)) : dev.reflux.core.playback.SystemVolume {
+    private val reading = kotlinx.coroutines.flow.MutableStateFlow(initial)
+    private val changes = kotlinx.coroutines.flow.MutableSharedFlow<dev.reflux.core.playback.MasterVolume>(extraBufferCapacity = 64)
+
+    /** Every write Reflux made, in order: "level 65", "muted true". */
+    val writes = mutableListOf<String>()
+    var closed = false
+        private set
+
+    override val volume: kotlinx.coroutines.flow.StateFlow<dev.reflux.core.playback.MasterVolume?> get() = reading
+    override val outsideChanges: kotlinx.coroutines.flow.Flow<dev.reflux.core.playback.MasterVolume> get() = changes
+
+    override fun setLevel(level: Int) {
+        writes += "level $level"
+        reading.value?.let { reading.value = it.copy(level = level) }
+    }
+
+    override fun setMuted(muted: Boolean) {
+        writes += "muted $muted"
+        reading.value?.let { reading.value = it.copy(muted = muted) }
+    }
+
+    /** A change made by something else: the system's volume keys, its own controls, another application. */
+    fun outside(level: Int, muted: Boolean = reading.value?.muted ?: false) {
+        val now = dev.reflux.core.playback.MasterVolume(level, muted)
+        reading.value = now
+        changes.tryEmit(now)
+    }
+
+    /** The sound service or the output device is gone. */
+    fun unreachable() {
+        reading.value = null
+    }
+
+    /** It is back, with whatever the default output's volume is by then. */
+    fun reachable(level: Int, muted: Boolean = false) {
+        reading.value = dev.reflux.core.playback.MasterVolume(level, muted)
+    }
+
+    override fun close() {
+        closed = true
+    }
+}

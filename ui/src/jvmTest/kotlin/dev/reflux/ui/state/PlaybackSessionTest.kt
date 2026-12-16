@@ -618,17 +618,23 @@ class PlaybackSessionTest {
         val player = playing.player
         val before = session.interactions
 
-        session.handle(SemanticAction.SEEK_FORWARD)
-        assertEquals(10_000L, player.state.value.positionMs)
+        // The volume is the exception to "every action reveals the controls" (B-207): it is still watching, but it does not
+        // bring them up; where they are up, the overlay keeps them. What it does is shown by `volumeNudge`.
+        val nudge = session.volumeNudge
         session.handle(SemanticAction.NAVIGATE_DOWN)
         assertEquals(95, player.state.value.volume)
         session.handle(SemanticAction.MUTE)
         assertTrue(player.state.value.muted)
+        assertEquals(before, session.interactions, "the volume does not reveal the controls")
+        assertEquals(nudge + 2, session.volumeNudge, "and it is what the indicator follows")
+
+        session.handle(SemanticAction.SEEK_FORWARD)
+        assertEquals(10_000L, player.state.value.positionMs)
         session.handle(SemanticAction.SPEED_UP)
         assertEquals(1.25, player.state.value.speed)
         session.selectSubtitle("1")
         assertEquals("1", player.state.value.selectedSubtitleId)
-        assertTrue(session.interactions > before, "every action reveals the controls")
+        assertTrue(session.interactions > before, "every other action reveals the controls")
 
         session.handle(SemanticAction.FULLSCREEN)
         assertTrue(playing.platform.fullscreen)

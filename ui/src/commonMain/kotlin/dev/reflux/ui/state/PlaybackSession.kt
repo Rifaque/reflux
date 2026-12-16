@@ -14,6 +14,8 @@ import dev.reflux.core.model.MediaItem
 import dev.reflux.core.model.ProfileId
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.playback.AutoplayPolicy
+import dev.reflux.core.playback.MasterVolume
+import dev.reflux.core.playback.SystemVolume
 import dev.reflux.core.model.VersionId
 import dev.reflux.core.playback.AudioChoice
 import dev.reflux.core.playback.DeliveryMode
@@ -66,6 +68,15 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /** The post-play prompt: a countdown into [entry], or a "still watching?" question when [asks] is set. */
+/**
+ * The volume the player shows: [level] from 0 to 100 and whether it is [muted], and whether it is the [system]'s master volume
+ * (the desktop's, D-58) or, where that cannot be reached, Reflux's own.
+ */
+data class VolumeReading(val level: Int, val muted: Boolean, val system: Boolean) {
+    /** What a bar and a number show: nothing while muted. */
+    val shown: Int get() = if (muted) 0 else level
+}
+
 data class UpNext(val entry: LibraryEntry, val totalMs: Long, val remainingMs: Long, val asks: Boolean)
 
 /**
@@ -244,6 +255,7 @@ class PlaybackSession internal constructor(
         if (closed || !app.miniPlayerAvailable || error != null || presentation == PlayerPresentation.SYSTEM) return false
         if (presentation == PlayerPresentation.MINI) return true
         menu = null
+        volumePanelOpen = false
         cancelSeekHold()
         // The window goes back to how it was before the player took it: browsing is not done across a whole screen
         // the viewer did not ask for.
@@ -295,10 +307,101 @@ class PlaybackSession internal constructor(
         }
     }
 
+    /** The system's master volume as last read, while it can be reached; null while it cannot, or where there is none. */
+    private var master: MasterVolume? by mutableStateOf(null)
+
+    /** Advances on each change of the volume, whoever made it, so the player can show it where the controls are not. */
+    var volumeNudge by mutableIntStateOf(0)
+        private set
+
+    /** The volume overlay (D-59) is open above the volume button. */
+    var volumePanelOpen by mutableStateOf(false)
+        private set
+
     init {
-        player.setVolume(app.volume)
-        player.setMuted(app.muted)
+        val port = app.platform.masterVolume
+        master = port?.volume?.value
+        if (master != null) {
+            // The system's volume is the volume; the engine stays at full so that nothing is attenuated twice.
+            player.setVolume(100)
+            player.setMuted(false)
+        } else {
+            player.setVolume(app.volume)
+            player.setMuted(app.muted)
+        }
+        if (port != null) {
+            scope.launch { port.volume.collect(::onMasterReading) }
+            // A change made elsewhere is shown here; it is never written back.
+            scope.launch { port.outsideChanges.collect { volumeNudge++ } }
+        }
         scope.launch { player.state.collect(::onState) }
+    }
+
+    // Volume ---------------------------------------------------------------------------------------
+
+    /**
+     * What the volume is, and whose: the system's master volume where Reflux can reach it, otherwise the engine's own, which
+     * the viewer is told is Reflux's alone (D-58).
+     */
+    fun volumeReading(state: PlayerState = player.state.value): VolumeReading =
+        master?.let { VolumeReading(it.level, it.muted, system = true) } ?: VolumeReading(state.volume, state.muted, system = false)
+
+    private fun reachablePort(): SystemVolume? = app.platform.masterVolume?.takeIf { it.volume.value != null }
+
+    private fun onMasterReading(reading: MasterVolume?) {
+        val was = master
+        master = reading
+        if (reading != null) {
+            val engine = player.state.value
+            if (engine.volume != 100) player.setVolume(100)
+            if (engine.muted) player.setMuted(false)
+        } else if (was != null) {
+            // The system's volume went out of reach: Reflux's own, as it was before, until it comes back.
+            player.setVolume(app.volume)
+            player.setMuted(app.muted)
+        }
+    }
+
+    /** Opens the volume overlay, or puts it away. */
+    fun toggleVolumePanel() {
+        touch()
+        menu = null
+        volumePanelOpen = !volumePanelOpen
+    }
+
+    fun closeVolumePanel() {
+        volumePanelOpen = false
+    }
+
+    /** One step of the volume (and the mute) wherever it lives; false for any other action. */
+    private fun volumeAction(action: SemanticAction): Boolean {
+        when (action) {
+            SemanticAction.VOLUME_UP -> stepVolume(VOLUME_STEP)
+            SemanticAction.VOLUME_DOWN -> stepVolume(-VOLUME_STEP)
+            SemanticAction.MUTE -> toggleMute()
+            else -> return false
+        }
+        return true
+    }
+
+    private fun stepVolume(delta: Int) {
+        val port = reachablePort()
+        if (port == null) {
+            controller?.handle(if (delta > 0) SemanticAction.VOLUME_UP else SemanticAction.VOLUME_DOWN)
+        } else {
+            val now = port.volume.value ?: return
+            port.setLevel((now.level + delta).coerceIn(0, 100))
+            if (delta > 0 && now.muted) port.setMuted(false)
+        }
+        volumeNudge++
+    }
+
+    /** Mutes, or unmutes, the volume. */
+    fun toggleMute() {
+        stillWatching()
+        val port = reachablePort()
+        if (port == null) controller?.handle(SemanticAction.MUTE) else port.volume.value?.let { port.setMuted(!it.muted) }
+        volumeNudge++
     }
 
     internal suspend fun load(plan: PlaybackPlan) {
@@ -545,7 +648,9 @@ class PlaybackSession internal constructor(
 
     /** Handles a semantic action while the player is open. Every action counts as "still watching". */
     fun handle(action: SemanticAction): Boolean {
-        touch()
+        // The volume does not bring the controls up (B-207): it counts as still watching, and where the controls are showing
+        // the player keeps them for as long as it keeps for any change of the volume.
+        if (changesVolume(action)) stillWatching() else touch()
         // The right stick's scene navigation takes the buttons while it is under way (B-029): A commits, B cancels,
         // left and right fine-tune by one scene; nothing else acts until it ends.
         if (sceneScrub != null) {
@@ -567,6 +672,11 @@ class PlaybackSession internal constructor(
             action == SemanticAction.STOP -> close()
             action == SemanticAction.FULLSCREEN -> app.platform.requestFullscreen(!app.platform.fullscreen)
             open != null -> handleInMenu(open, action)
+            // The volume overlay is closed first, as an open list is.
+            volumePanelOpen && action == SemanticAction.BACK -> volumePanelOpen = false
+            // With the overlay open the keys that move along a bar move this one.
+            volumePanelOpen && (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.SEEK_BACKWARD) -> stepVolume(-VOLUME_STEP)
+            volumePanelOpen && (action == SemanticAction.NAVIGATE_RIGHT || action == SemanticAction.SEEK_FORWARD) -> stepVolume(VOLUME_STEP)
             // Select takes the failure's first offer, Try again where there is one; back is always the way back.
             error != null -> when {
                 action == SemanticAction.BACK -> close()
@@ -592,11 +702,18 @@ class PlaybackSession internal constructor(
             // its corner (RC 1 Part 2, I5). Browsing, X stays Quick View; with nothing on offer it does nothing here.
             action == SemanticAction.CONTEXT -> if (prompt == null) skippable()?.let(::skip)
             // Otherwise, without directional focus in the player, up and down are the volume, as in every desktop player.
-            action == SemanticAction.NAVIGATE_UP -> controller?.handle(SemanticAction.VOLUME_UP)
-            action == SemanticAction.NAVIGATE_DOWN -> controller?.handle(SemanticAction.VOLUME_DOWN)
-            else -> controller?.handle(action)
+            action == SemanticAction.NAVIGATE_UP -> stepVolume(VOLUME_STEP)
+            action == SemanticAction.NAVIGATE_DOWN -> stepVolume(-VOLUME_STEP)
+            else -> if (!volumeAction(action)) controller?.handle(action)
         }
         return true
+    }
+
+    /** Whether [action] is, now, a change of the volume: its own actions, and the arrows where they mean it. */
+    private fun changesVolume(action: SemanticAction): Boolean = when (action) {
+        SemanticAction.VOLUME_UP, SemanticAction.VOLUME_DOWN, SemanticAction.MUTE -> true
+        SemanticAction.NAVIGATE_UP, SemanticAction.NAVIGATE_DOWN -> sceneScrub == null && menu == null && error == null && !directional
+        else -> false
     }
 
     /** Up and down are the lists and the offer on screen, not the volume: a remote's or a phone's keys, or a controller in hand. */
@@ -623,7 +740,7 @@ class PlaybackSession internal constructor(
             }
             SemanticAction.SELECT, SemanticAction.PLAY_PAUSE -> choose(open, highlighted)
             SemanticAction.BACK, SemanticAction.MENU -> menu = null
-            else -> controller?.handle(action)
+            else -> if (!volumeAction(action)) controller?.handle(action)
         }
     }
 
@@ -643,9 +760,15 @@ class PlaybackSession internal constructor(
 
     /** Any user activity in the player that is not a semantic action (pointer movement, scrubbing). */
     fun touch() {
-        autoplay.onInteraction()
+        stillWatching()
         interactions++
     }
+
+    /**
+     * The viewer is there, and the controls are not asked to show: the volume's keys and wheel count as watching but do not bring
+     * the controls up (B-207).
+     */
+    private fun stillWatching() = autoplay.onInteraction()
 
     // Held seek ----------------------------------------------------------------------------------
 
@@ -836,6 +959,7 @@ class PlaybackSession internal constructor(
         // The season line is the first; the episode playing is where the list opens.
         highlighted = options(menu).indexOfFirst { it.selected }.coerceAtLeast(if (menu == PlayerMenu.EPISODES && seasonLine) 1 else 0)
         this.menu = menu
+        volumePanelOpen = false
     }
 
     /** The episode browser goes from its seasons to one season's episodes, or back; the menu stays open. */
@@ -1071,10 +1195,19 @@ class PlaybackSession internal constructor(
 
     fun skip(segment: SkipSegment) = seekTo(segment.endMs)
 
+    /** Sets the volume to [volume] (0 to 100), from the overlay's bar or a screen reader. */
     fun setVolume(volume: Int) {
         touch()
-        player.setVolume(volume)
-        if (volume > 0) player.setMuted(false)
+        val level = volume.coerceIn(0, 100)
+        val port = reachablePort()
+        if (port == null) {
+            player.setVolume(level)
+            if (level > 0) player.setMuted(false)
+        } else {
+            port.setLevel(level)
+            if (level > 0 && port.volume.value?.muted == true) port.setMuted(false)
+        }
+        volumeNudge++
     }
 
     fun setSpeed(speed: Double) {
@@ -1309,6 +1442,8 @@ class PlaybackSession internal constructor(
     }
 
     private fun rememberVolume() {
+        // What carries over is Reflux's own volume; the system's stays where it is.
+        if (reachablePort() != null) return
         val current = player.state.value
         app.volume = current.volume
         app.muted = current.muted
@@ -1322,6 +1457,8 @@ class PlaybackSession internal constructor(
     )
 
     internal companion object {
+        private const val VOLUME_STEP = PlaybackController.VOLUME_STEP
+
         /** One scene where a version has no previews: the right stick still moves, by this much a step. */
         const val FALLBACK_SCENE_MS = 10_000L
 
