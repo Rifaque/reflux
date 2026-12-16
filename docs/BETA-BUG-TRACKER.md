@@ -5153,14 +5153,23 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-16, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `b56ebddb`).
 - **Wanted:** the white outline kept; the glow around it a smooth, gradual diffusion with no visible concentric lines or hard edges; still clearly visible on a television; the same on every kind of component. Not fixed by lowering opacity alone: the way it is drawn is to be found and replaced.
 - **Where:** `focusGlow` in `ui/.../components/Controls.kt`.
-- **Status:** Open · **Last updated:** 2026-12-16
+- **Cause:** the glow was six stroked outlines, 2 dp apart, each at one alpha (0.16 stepping down by 0.023 per ring): a staircase of six plateaus, each 2 dp wide, 5 to 6 of the display's 256 levels apart on a dark page (measured on a flat background: plateaus 4 px wide at 2x, steps of 6), with a hard edge between them and a hard last edge. Its corners were also drawn from the same corner radius at every size, so the rings were not parallel there.
+- **Fix:** one gradient in bands one pixel wide (at most 32), each stroked on an outline grown from the shape's own (a rounded corner's radius grows with it), with alpha following a smooth S-curve (zero slope at the ring and at the far edge), peak 0.16, reach 16 dp (was 12). The outlines are made once per size (`drawWithCache`); a frame of the animation only draws them again at the animated strength. Public sizes: `FocusRoom` (ring and glow), `FocusGlowReach`.
+- **Tests:** `FocusGlowTest` (samples the light outward from the ring on a flat background: it only falls, and no step exceeds 2.5 levels at 2x, 4 at 1x). Before: both fail (steps of 6, plateaus). `FocusGlowRendersTest` saves renders at 960 x 540 (2x) and 1440 x 900.
+- **Verification:** unit and render only (desktop toolkit). **Device check owed:** on the Fire TV Stick 4K Plus, that the glow reads as one gradient and the interface does not lag more than before (B-221); the cost is about 3 times the strokes of the old glow on the one focused element, with no allocation per frame.
+- **Status:** Fixed in source, device check owed · **Last updated:** 2026-12-16
 
 ### B-220: Rows clip the focus glow at their edges
 
 - **Kind:** Reported (defect) · **Platforms:** All with directional focus; seen on the Fire TV
 - **Reported or found:** 2026-12-16, by the developer, on the Fire TV Stick 4K Plus (physical, debug build of `b56ebddb`): in several places the container of a row leaves too little room, so the focused item's glow stops sharply at the container's edge.
 - **Wanted:** room for the whole focus treatment in every focusable row, at its first and last item and near the screen's edges, by fixing the rows' layout rather than per-component offsets, without changing alignment, spacing or scrolling otherwise.
-- **Status:** Open · **Last updated:** 2026-12-16
+- **Cause:** a scroller clips at its ends along the axis it scrolls (across it, the toolkit's clip reaches 30 dp past its bounds). Rows and lists left `FocusRingReach` (6 dp), the ring alone, or a margin, at their ends, while the glow reaches 22 dp: the library's tabs and the pinned places (ring only), the player's menu tabs (2 dp), the library's chips and a source's libraries (none), the vertical lists of the view panel, the folder picker and the player's menus (6 dp), and the television's navigation list (10 dp).
+- **Fix:** one shared constant, `FocusRoom` (22 dp), and one modifier, `focusRoom`, which measures the scroller that much larger at both ends and places it that far out, with the same padding added inside the scroll: the clip is wider, the items, the spacing and the space taken in the page are what they were. The tabs' own `ringRoom` is replaced by it. Home's and Details' rows have a page margin (64 dp on a television) at their ends and needed nothing along their scroll.
+- **Not changed:** the desktop and tablet sidebar is a rounded glass panel whose items are 6 dp from its edge: the panel clips the glow by design, and the sidebar is redrawn under D-67.
+- **Tests:** `FocusRoomTest` walks Home, Movies, TV Shows, Collections, Search, Settings, a show's and a film's page with a controller at 960 x 540 (2x) and 1440 x 900, and fails where what has focus is less than `FocusRoom` from the end of the scroller that scrolls it (the end of its own scroll, not the window's edge).
+- **Verification:** unit (desktop toolkit). **Device check owed:** the Fire TV, first and last tab, the pinned row on a phone, the player's menus.
+- **Status:** Fixed in source, device check owed · **Last updated:** 2026-12-16
 
 ### B-221: The interface sometimes lags while a direction is held on the Fire TV
 

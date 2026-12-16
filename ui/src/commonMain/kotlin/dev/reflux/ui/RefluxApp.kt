@@ -2,6 +2,8 @@
 
 package dev.reflux.ui
 
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import dev.reflux.ui.components.DownloadSignMark
 import dev.reflux.ui.components.LocalDownloadSign
 import dev.reflux.ui.components.downloadSign
@@ -935,7 +937,7 @@ private fun Modifier.reachingUp(up: Dp): Modifier = layout { measurable, constra
 /** Tags the list of destinations down the side, for the tests that tell the navigation from the page under it. */
 internal const val NAVIGATION_RAIL = "navigation-rail"
 
-/** Room inside the scrolling list of destinations for a whole focus ring and its glow, at its first and its last. */
+/** Room the list of destinations keeps at its head and its foot beside its own, which the layout around it is arranged for; the rest of [FocusRoom] comes from outside it (B-220). */
 private val RailRingRoom = FocusRingReach + 4.dp
 
 /**
@@ -944,7 +946,7 @@ private val RailRingRoom = FocusRingReach + 4.dp
  */
 @Composable
 private fun RailScroll(content: @Composable () -> Unit) =
-    dev.reflux.ui.components.FocusScrollInsets(RailRingRoom, RailRingRoom, stillForPress = true, content = content)
+    dev.reflux.ui.components.FocusScrollInsets(FocusRoom, FocusRoom, stillForPress = true, content = content)
 
 /** A sheet rises, a side panel comes in from the side, and a menu, which is used many times a day, only fades (NV-04). */
 private fun Modifier.fromItsEdge(scope: androidx.compose.animation.AnimatedVisibilityScope, form: ViewPanelForm): Modifier = with(scope) {
@@ -1438,8 +1440,8 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.
             val gap = if (style == NavigationStyle.SIDEBAR) 4.dp else 6.dp
-            Box(Modifier.weight(1f).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap)) { RailScroll { Column(
-                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(rememberScrollState()).padding(vertical = RailRingRoom)
+            Box(Modifier.weight(1f).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap).focusRoom(vertical = FocusRoom - RailRingRoom)) { RailScroll { Column(
+                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(rememberScrollState()).padding(vertical = FocusRoom)
                     // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
                     .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact),
                 verticalArrangement = Arrangement.spacedBy(gap),
