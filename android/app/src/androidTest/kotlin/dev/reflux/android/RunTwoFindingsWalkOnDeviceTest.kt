@@ -138,12 +138,23 @@ class RunTwoFindingsWalkOnDeviceTest {
 
     private fun focusBounds(): Rect? = focusNode()?.bounds()
 
-    /** The navigation's own area: the highest ancestor of its Reflux mark that holds no page heading. */
+    /**
+     * The navigation's own area, whatever its form. A tablet's rail and a desktop's sidebar carry the brand ("Reflux, ..."): the
+     * highest ancestor of that mark that holds no page heading. A phone's navigation has no brand: a bottom bar when upright,
+     * a compact rail down the side when on its side (RefluxApp.kt, CompactNavigation and NavigationRail). Both expose their
+     * destinations as the same kind of node, the bar's or rail's focusable items of one size lined up in a row or a column,
+     * of which the one for where the viewer is has `isSelected`. The area is the union of those items.
+     */
     private fun railRect(): Rect {
-        until("the navigation", 15_000) { nodes().any { it.words().startsWith("Reflux,") } }
+        until("the navigation", 15_000) { nodes().let { all -> all.any { it.words().startsWith("Reflux,") } || navigationItems(all).isNotEmpty() } }
         val all = nodes()
         val headings = all.filter { it.isHeading && it.isVisibleToUser }.map { it.bounds() }
-        val brand = all.firstOrNull { it.words().startsWith("Reflux,") } ?: run { shot("no-navigation"); dump("no-navigation"); error("no navigation on this layout") }
+        val brand = all.firstOrNull { it.words().startsWith("Reflux,") }
+        if (brand == null) {
+            val items = navigationItems(all)
+            if (items.isEmpty()) { shot("no-navigation"); dump("no-navigation"); error("no navigation on this layout") }
+            return Rect(items.first()).also { r -> items.forEach { r.union(it) } }
+        }
         var rect = brand.bounds()
         var up = brand.parent
         while (up != null) {
@@ -154,6 +165,24 @@ class RunTwoFindingsWalkOnDeviceTest {
         }
         return rect
     }
+
+    /**
+     * A phone's navigation destinations: the selected, focusable item and the focusable items of its size that share its row
+     * or its column (at least three, so that one selected chip in a page does not pass for a navigation).
+     */
+    private fun navigationItems(all: List<AccessibilityNodeInfo>): List<Rect> {
+        val focusable = all.filter { it.isFocusable && it.isVisibleToUser }.map { it.bounds() }
+        for (selected in all.filter { it.isSelected && it.isFocusable && it.isVisibleToUser }.map { it.bounds() }) {
+            val row = focusable.filter { it.width() == selected.width() && it.height() == selected.height() && it.top == selected.top }
+            val column = focusable.filter { it.width() == selected.width() && it.height() == selected.height() && it.left == selected.left }
+            val line = listOf(row, column).maxByOrNull { it.size }!!
+            if (line.size >= 3) return line
+        }
+        return emptyList()
+    }
+
+    /** A bottom bar runs along a row (a phone held upright); a rail runs down a column (a tablet, a phone on its side). */
+    private fun isBar(rail: Rect) = rail.width() > rail.height()
 
     private fun inRail(rail: Rect, focus: Rect?) = focus != null && rail.contains(focus.centerX(), focus.centerY())
 
@@ -176,7 +205,7 @@ class RunTwoFindingsWalkOnDeviceTest {
         val focus = focusBounds()
         if (focus != null && target != null && focusHolds(title)) return null
         if (focus == null) return KeyEvent.KEYCODE_DPAD_DOWN
-        if (inRail(rail, focus)) return KeyEvent.KEYCODE_DPAD_RIGHT
+        if (inRail(rail, focus)) return if (isBar(rail)) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_RIGHT
         if (target == null) return KeyEvent.KEYCODE_DPAD_DOWN
         val dy = target.centerY() - focus.centerY()
         val dx = target.centerX() - focus.centerX()
@@ -193,12 +222,14 @@ class RunTwoFindingsWalkOnDeviceTest {
         throw AssertionError("could not reach the card of $title by direction keys; focus is at ${focusBounds()}")
     }
 
+    /** Goes to the navigation by the direction its form is entered by: Left for a rail at the side, Down for a bar below the page (B-156: never sideways). */
     private fun focusRail(rail: Rect) {
-        repeat(12) {
+        val toward = if (isBar(rail)) KeyEvent.KEYCODE_DPAD_DOWN else KeyEvent.KEYCODE_DPAD_LEFT
+        repeat(if (isBar(rail)) 60 else 12) {
             if (inRail(rail, focusBounds())) return
-            key(KeyEvent.KEYCODE_DPAD_LEFT, 350)
+            key(toward, 350)
         }
-        throw AssertionError("could not reach the navigation by Left; focus is at ${focusBounds()}")
+        throw AssertionError("could not reach the navigation by ${KeyEvent.keyCodeToString(toward)}; focus is at ${focusBounds()}")
     }
 
     /** Frames looked at by [sampling], as (ms, how much of a focus ring is drawn around the navigation's current item). */
@@ -207,10 +238,19 @@ class RunTwoFindingsWalkOnDeviceTest {
     /** The navigation's item for where the viewer is: selected, and one of the navigation's focusable nodes. */
     private fun currentRailItem(rail: Rect): Rect = nodes().first { it.isSelected && it.isFocusable && inRail(rail, it.bounds()) }.bounds()
 
-    /** The share of the rows beside [item]'s left and right edges that hold a bright pixel: a focus ring is a bright outline, a selected item is not. */
-    private fun ringScore(bitmap: Bitmap, item: Rect): Double {
+    /**
+     * The share of the lines beside [item]'s edges that hold a bright pixel: a focus ring is a bright outline, a selected item
+     * is not. For a rail: the rows beside its left and right edges. For a bar: the columns beside its top and bottom edges
+     * (a bar's items are side by side, so their left and right edges lie close to a neighbour's).
+     */
+    private fun ringScore(bitmap: Bitmap, item: Rect, bar: Boolean = false): Double {
         fun bright(x: Int, y: Int) = x in 0 until bitmap.width && y in 0 until bitmap.height && bitmap.getPixel(x, y).let { c ->
             (android.graphics.Color.red(c) + android.graphics.Color.green(c) + android.graphics.Color.blue(c)) / 3 > 215
+        }
+        if (bar) {
+            val columns = (item.left + item.width() / 4)..(item.right - item.width() / 4) step 4
+            val hits = columns.count { x -> (item.top - 10..item.top + 6).any { bright(x, it) } && (item.bottom - 6..item.bottom + 10).any { bright(x, it) } }
+            return hits.toDouble() / columns.count()
         }
         val rows = (item.top + item.height() / 4)..(item.bottom - item.height() / 4) step 4
         val hits = rows.count { y -> (item.left - 10..item.left + 6).any { bright(it, y) } && (item.right - 6..item.right + 10).any { bright(it, y) } }
@@ -237,7 +277,7 @@ class RunTwoFindingsWalkOnDeviceTest {
             thread {
                 while (!stop.get()) {
                     val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: continue
-                    rings += (SystemClock.uptimeMillis() - t0) to ringScore(bitmap, it)
+                    rings += (SystemClock.uptimeMillis() - t0) to ringScore(bitmap, it, isBar(rail))
                 }
             }
         }
@@ -271,7 +311,7 @@ class RunTwoFindingsWalkOnDeviceTest {
         assertTrue(focusHolds(title), "$label: focus is on $title's card, at ${focusBounds()}")
         shot("$label-1-focused")
         val item = currentRailItem(rail)
-        val resting = instrumentation.uiAutomation.takeScreenshot()!!.let { ringScore(it, item) }
+        val resting = instrumentation.uiAutomation.takeScreenshot()!!.let { ringScore(it, item, isBar(rail)) }
         val samples = sampling(rail, item = item) {
             Thread.sleep(150)
             key(KeyEvent.KEYCODE_DPAD_CENTER, 120)
