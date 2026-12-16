@@ -14,6 +14,8 @@ import dev.reflux.library.startGuest
 import dev.reflux.library.switchProfile
 import dev.reflux.library.keptHomeFeed
 import dev.reflux.library.profileSetting
+import dev.reflux.core.diagnostics.StartLog
+import dev.reflux.core.diagnostics.StartTrace
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.beforeHomeRead
 import dev.reflux.ui.state.homeModel
@@ -35,6 +37,7 @@ class KeptHomeUiTest {
     fun release() {
         latch.countDown()
         beforeHomeRead = null
+        StartTrace.follow(null)
     }
 
     private fun holdTheRead() { beforeHomeRead = { latch.await() } }
@@ -118,5 +121,39 @@ class KeptHomeUiTest {
         world.library.homeModel()
         assertNull(world.library.profileSetting("home.kept"), "nothing of the guest's Home is written")
         assertNull(world.library.keptHomeFeed())
+    }
+
+    @Test
+    fun theFullReadBeginsOnlyOnceTheKeptHomeIsDrawn() {
+        val world = populated()
+        world.library.homeModel()
+        val open = java.util.concurrent.atomic.AtomicReference<AppState?>(null)
+        val shownWhenItBegan = java.util.concurrent.atomic.AtomicReference<Boolean?>(null)
+        beforeHomeRead = {
+            // The test's block gives the state a moment after the first frame; the read is not to be ahead of it.
+            val until = System.nanoTime() + 5_000_000_000L
+            while (open.get() == null && System.nanoTime() < until) Thread.sleep(2)
+            shownWhenItBegan.set(open.get()?.homeIsShown)
+        }
+        screen(world) { app ->
+            open.set(app)
+            awaitText("Recently Added")
+            await("the full read") { shownWhenItBegan.get() != null }
+            assertEquals(true, shownWhenItBegan.get(), "the kept Home was drawn before the full read began")
+        }
+    }
+
+    @Test
+    fun theKeptHomeIsReadOnceInAStart() {
+        val world = populated()
+        world.library.homeModel()
+        val said = mutableListOf<String>()
+        StartTrace.follow(StartLog(0, { 0 }, guard = { it() }, say = { synchronized(said) { said += it } }))
+        screen(world) {
+            awaitText("Recently Added")
+            await("the first frame of Home") { synchronized(said) { said.any { "home=" in it } } }
+        }
+        val marks = synchronized(said) { said.joinToString(" ") }
+        assertEquals(1, Regex("home_kept_read_began").findAll(marks).count(), marks)
     }
 }

@@ -110,11 +110,14 @@ import dev.reflux.core.metadata.ProviderAttribution
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
@@ -460,6 +463,9 @@ class AppState(
 
     /** Starts keeping the library current: an initial refresh, then change and reconnect watching. */
     fun start() {
+        // The kept Home is read from the moment the library is open, not when Home's composition asks: the first composition
+        // keeps the interface's thread busy for most of a second on a phone, and a read asked for from it began after (HOME-11).
+        if (navigator.current == Destination.Home && keptPages[listOf<Any?>("home")] == null) keptHomeAhead = scope.async { readKeptHome() }
         scope.launch { library.changes().collect { revision++ } }
         // A download's progress is something the places that show downloads follow: often enough to watch it
         // move, not so often that they reload for every megabyte, and without reloading every other screen.
@@ -480,12 +486,33 @@ class AppState(
         }
     }
 
+    private var keptHomeAhead: Deferred<KeptHomeAnswer>? = null
+
+    /** The kept Home's read, begun at start when Home is the first page, or begun now: always the last one Home is to draw first. */
+    internal suspend fun keptHome(): KeptHomeAnswer = (keptHomeAhead ?: scope.async { readKeptHome() }).also { keptHomeAhead = null }.await()
+
+    private suspend fun readKeptHome(): KeptHomeAnswer {
+        dev.reflux.core.diagnostics.StartTrace.mark("home kept read began")
+        return try {
+            read { activeProfile().let { viewer -> KeptHomeAnswer(viewer, keptHomeModel()) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            KeptHomeAnswer(null, null)
+        }.also { dev.reflux.core.diagnostics.StartTrace.mark("home kept read") }
+    }
+
+    /** Whether Home's content has been drawn: what a page's first read may wait for ([pageStateAfter]). */
+    internal var homeIsShown by mutableStateOf(false)
+        private set
+
     private var homeWasShown = false
 
     /** Home's content is on screen: the first time, the start has reached what the person waits for. */
     internal fun homeShown() {
         if (homeWasShown) return
         homeWasShown = true
+        homeIsShown = true
         dev.reflux.core.diagnostics.StartTrace.usable("home")
         platform.homeShown()
     }
@@ -2706,16 +2733,33 @@ fun <T> AppState.pageState(page: String, vararg keys: Any?, changes: () -> Any =
     readState(listOf(page, *keys), keys, changes, block, atMostEveryMs)
 
 /**
+ * [pageState] whose first read waits until [ready], or at most [READY_WAIT_MS] (HOME-11): Android reads the library through one
+ * connection, so a read started beside the kept Home's makes both slow, and the kept Home then comes after the read it was to stand in for.
+ */
+@Composable
+internal fun <T> AppState.pageStateAfter(page: String, ready: () -> Boolean, block: Library.() -> T): State<T?> =
+    readState(listOf(page), emptyArray(), { revision }, block, ready = ready)
+
+/**
  * One read at a time (HOME-07, PERF-05). A change during a read does not stop it, since a library read cannot be stopped and its
  * answer is still better than none; the read after it has every change since, however many there were. Between two reads
  * there is a pause as long as the last one took, up to [READ_REST_MS], so a scan's many changes do not keep a slow device
  * reading without end. A read that fails keeps what was shown. What another profile read is never shown.
  */
 @Composable
-private fun <T> AppState.readState(page: List<Any?>?, keys: Array<out Any?>, changes: () -> Any, block: Library.() -> T, atMostEveryMs: Long = 0): State<T?> {
+private fun <T> AppState.readState(
+    page: List<Any?>?,
+    keys: Array<out Any?>,
+    changes: () -> Any,
+    block: Library.() -> T,
+    atMostEveryMs: Long = 0,
+    ready: () -> Boolean = { true },
+): State<T?> {
     val held = remember(*keys) { mutableStateOf(page?.let { keptPages[it] }) }
     val latest = rememberUpdatedState(block)
+    val isReady = rememberUpdatedState(ready)
     LaunchedEffect(*keys) {
+        if (held.value == null) withTimeoutOrNull(READY_WAIT_MS) { snapshotFlow { isReady.value() }.first { it } }
         snapshotFlow(changes).collect {
             val began = TimeSource.Monotonic.markNow()
             try {
@@ -2774,6 +2818,9 @@ internal class KeptPages {
 }
 
 private const val READ_REST_MS = 1_000L
+
+/** How long a page's first read waits for what it waits for ([pageStateAfter]) before it reads anyway. */
+private const val READY_WAIT_MS = 2_000L
 
 /** As [libraryState], for what shows downloads: it also follows their progress ([AppState.downloadRevision]). */
 @Composable
@@ -2851,3 +2898,6 @@ internal class NoticeAction(
 
     constructor(label: String, action: () -> Unit) : this(label, undoes = false, takesFocus = false, action = action)
 }
+
+/** What the kept Home's read found: [model] is null when there was none to draw, and it is [viewer]'s (null when none is open). */
+internal class KeptHomeAnswer(val viewer: ProfileId?, val model: HomeModel?)

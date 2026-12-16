@@ -53,6 +53,7 @@ import dev.reflux.ui.components.Pressable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -126,9 +127,8 @@ import kotlin.math.sign
 import dev.reflux.ui.state.HomeRowModel
 import dev.reflux.ui.state.MediaCard
 import dev.reflux.ui.state.homeModel
-import dev.reflux.ui.state.keptHomeModel
-import dev.reflux.ui.state.firstRead
-import dev.reflux.ui.state.pageState
+import dev.reflux.ui.state.KeptHomeAnswer
+import dev.reflux.ui.state.pageStateAfter
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.MotionPolicy
@@ -143,19 +143,25 @@ import dev.reflux.ui.components.EmptyState
 
 @Composable
 internal fun HomeScreen(app: AppState) {
-    val model by app.pageState("home") {
-        StartTrace.mark("home asked")
+    remember { StartTrace.mark("home asked") }
+    // What was kept from the last Home, drawn while the full read runs and replaced by it in place (HOME-11). Not read when the
+    // page is already kept in memory; read once, from the start (AppState.start), for whoever is open, and never drawn for another.
+    val wantsKept = remember { app.keptPages[listOf<Any?>("home")] == null }
+    val kept by produceState<KeptHomeAnswer?>(null) { if (wantsKept) value = app.keptHome() }
+    // The full read waits for the kept Home to be drawn: both go through one connection on Android, and beside the interface's
+    // first composition the full read made the kept Home come after the read it was to stand in for.
+    // Only the open profile's kept Home is ever drawn.
+    val keptModel = { kept?.takeIf { wantsKept && it.viewer.let { viewer -> viewer == null || app.activeProfile.let { p -> p == null || p.id == viewer } } }?.model }
+    val model by app.pageStateAfter("home", ready = { !wantsKept || kept != null && (keptModel() == null || app.homeIsShown) }) {
+        StartTrace.mark("home read began")
         homeModel().also { StartTrace.mark("home read") }
     }
     // Reading a large library on a cold start is a genuine wait: the loader, which shows only if it lasts (DESIGN.md,
     // "Motion language").
-    // What was kept from the last Home, drawn while the full read runs and replaced by it in place (HOME-11). Not read when the
-    // page is already kept in memory, or once the read has answered; keyed by the viewer, so it is never another profile's.
-    val wantsKept = remember { app.keptPages[listOf<Any?>("home")] == null }
-    val kept by app.firstRead(app.activeProfile?.id) { if (wantsKept) keptHomeModel().also { StartTrace.mark("home kept read") } else null }
-    val home = model ?: kept?.takeIf { wantsKept } ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    val home = model ?: keptModel() ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         dev.reflux.ui.components.RefluxLoader(size = 64.dp, label = "Loading your library")
     }
+    remember { StartTrace.mark("home in hand") }
     LaunchedEffect(Unit) {
         androidx.compose.runtime.withFrameNanos { }
         app.homeShown()
