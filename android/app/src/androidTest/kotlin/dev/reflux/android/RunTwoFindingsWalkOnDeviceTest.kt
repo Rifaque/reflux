@@ -1,0 +1,441 @@
+package dev.reflux.android
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.reflux.android.storage.DocumentTreeSource
+import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.Destination
+import kotlinx.coroutines.runBlocking
+import java.util.Collections
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class RunTwoFindingsWalkOnDeviceTest {
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private val context get() = instrumentation.targetContext
+    private val environment get() = (context.applicationContext as RefluxApplication).environment
+    private lateinit var directory: File
+    private lateinit var folder: DocumentTreeSource
+    private var activity: Activity? = null
+    private lateinit var app: AppState
+    private val shots get() = File(context.getExternalFilesDir(null), "walks").also { it.mkdirs() }
+    private val model = android.os.Build.MODEL.replace(' ', '_')
+
+    @Before
+    fun setUp() {
+        directory = File(context.filesDir, "walk-run2-${System.nanoTime()}").also { it.mkdirs() }
+        val red = { path: String ->
+            File(directory, path).also { it.parentFile.mkdirs() }.outputStream().use { out -> instrumentation.context.assets.open("red.mp4").use { it.copyTo(out) } }
+        }
+        FILMS.forEachIndexed { i, title -> red("$title (${2001 + i})/${title.replace(' ', '.')}.${2001 + i}.mp4") }
+        // Twelve episodes, so that the page is longer than a portrait tablet's screen.
+        (1..12).forEach { red("Lantern Hill/Season 1/Lantern.Hill.S01E${"%02d".format(it)}.mkv") }
+        folder = DocumentTreeSource(FolderTree(directory), "test://walk-run2", "Walk run two")
+        environment.library.addSource(folder, "test://walk-run2")
+        environment.registry.register(folder)
+        runBlocking { environment.pipeline.refresh(folder.descriptor.id) }
+    }
+
+    @After
+    fun tearDown() {
+        runCatching { instrumentation.runOnMainSync { activity?.finish() } }
+        runCatching { environment.library.removeSource(folder.descriptor.id) }
+        directory.deleteRecursively()
+    }
+
+    private fun start() {
+        val started = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        activity = started
+        app = MainActivity::class.java.getDeclaredField("app").apply { isAccessible = true }.get(started) as AppState
+        until("Home") { app.navigator.current == Destination.Home && app.profileGate == null }
+        Thread.sleep(1500)
+    }
+
+    private fun until(what: String, timeoutMs: Long = 20_000, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (!condition()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("Timed out waiting for $what")
+            Thread.sleep(50)
+        }
+    }
+
+    private fun nodes(): List<AccessibilityNodeInfo> {
+        val out = ArrayList<AccessibilityNodeInfo>()
+        fun walk(node: AccessibilityNodeInfo?) {
+            if (node == null) return
+            out += node
+            for (i in 0 until node.childCount) walk(node.getChild(i))
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        walk(instrumentation.uiAutomation.rootInActiveWindow)
+        return out
+    }
+
+    private fun AccessibilityNodeInfo.words() = (text ?: contentDescription)?.toString().orEmpty()
+    private fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
+
+    private fun dump(name: String) {
+        val text = nodes().joinToString("\n") { n ->
+            "${n.className} | ${n.words()} | ${n.bounds().flattenToString()} | focused=${n.isFocused} focusable=${n.isFocusable} clickable=${n.isClickable} sel=${n.isSelected} head=${n.isHeading} vis=${n.isVisibleToUser} pane=${n.paneTitle} id=${n.viewIdResourceName}"
+        }
+        File(shots, "dump-$model-$orientation-$name.txt").writeText(text)
+    }
+
+    private val orientation get() = if (context.resources.displayMetrics.let { it.widthPixels > it.heightPixels }) "land" else "port"
+
+    private fun shot(name: String) {
+        val bitmap: Bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
+        File(shots, "run2-$model-$orientation-$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun key(code: Int, settle: Long = 450) {
+        val t = SystemClock.uptimeMillis()
+        for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            val e = KeyEvent(t, SystemClock.uptimeMillis(), action, code, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD)
+            instrumentation.uiAutomation.injectInputEvent(e, true)
+        }
+        Thread.sleep(settle)
+    }
+
+    private val log = StringBuilder()
+    private val findings = mutableListOf<String>()
+
+    private fun note(line: String) {
+        log.appendLine(line)
+        android.util.Log.i("RunTwoWalk", line)
+        File(shots, "run2-$model-$orientation-notes.txt").appendText(line + "\n")
+    }
+
+    // Input and focus --------------------------------------------------------------------------------------------
+
+    /**
+     * The node that holds focus, read from a fresh walk of the accessibility tree. The platform's own answer to "where is
+     * focus" (`findFocus`) is kept until Compose sends its next batch of events and was seen to be a press behind, so it is
+     * not used. The host view, which answers for the whole window while nothing inside has focus, does not count.
+     */
+    private fun focusNode(): AccessibilityNodeInfo? {
+        val window = context.resources.displayMetrics
+        return nodes().lastOrNull { it.isFocused && it.isFocusable && it.bounds().let { b -> b.width() < window.widthPixels * 0.95 || b.height() < window.heightPixels * 0.95 } }
+    }
+
+    private fun focusBounds(): Rect? = focusNode()?.bounds()
+
+    /** The navigation's own area: the highest ancestor of its Reflux mark that holds no page heading. */
+    private fun railRect(): Rect {
+        until("the navigation", 15_000) { nodes().any { it.words().startsWith("Reflux,") } }
+        val all = nodes()
+        val headings = all.filter { it.isHeading && it.isVisibleToUser }.map { it.bounds() }
+        val brand = all.firstOrNull { it.words().startsWith("Reflux,") } ?: run { shot("no-navigation"); dump("no-navigation"); error("no navigation on this layout") }
+        var rect = brand.bounds()
+        var up = brand.parent
+        while (up != null) {
+            val b = up.bounds()
+            if (headings.any { b.contains(it.centerX(), it.centerY()) }) break
+            rect = b
+            up = up.parent
+        }
+        return rect
+    }
+
+    private fun inRail(rail: Rect, focus: Rect?) = focus != null && rail.contains(focus.centerX(), focus.centerY())
+
+    /** A film's card says its title and year; a show's, its title (and, on Home, how many episodes are new). */
+    private fun String.isCardOf(title: String) = this == title || startsWith("$title,")
+
+    /** The card for [title] on the page: its described node, not a heading. */
+    private fun card(title: String): Rect? = nodes().firstOrNull {
+        it.isVisibleToUser && !it.isHeading && it.className == "android.view.View" && it.words().isCardOf(title) && it.bounds().height() > 100
+    }?.bounds()
+
+    /** Whether focus holds [title]'s card: the focused node holds the card's description (a focused card is drawn larger, so its bounds are not compared). */
+    private fun focusHolds(title: String): Boolean {
+        val focus = focusBounds() ?: return false
+        return nodes().any { it.isVisibleToUser && !it.isHeading && it.words().isCardOf(title) && focus.contains(it.bounds()) }
+    }
+
+    private fun movesToward(title: String, rail: Rect): Int? {
+        val target = card(title)
+        val focus = focusBounds()
+        if (focus != null && target != null && focusHolds(title)) return null
+        if (focus == null) return KeyEvent.KEYCODE_DPAD_DOWN
+        if (inRail(rail, focus)) return KeyEvent.KEYCODE_DPAD_RIGHT
+        if (target == null) return KeyEvent.KEYCODE_DPAD_DOWN
+        val dy = target.centerY() - focus.centerY()
+        val dx = target.centerX() - focus.centerX()
+        return if (Math.abs(dy) > target.height() / 2) { if (dy > 0) KeyEvent.KEYCODE_DPAD_DOWN else KeyEvent.KEYCODE_DPAD_UP }
+        else if (dx > 0) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+    }
+
+    /** Puts focus on [title]'s card by direction keys alone, as a viewer with a keyboard or remote would. */
+    private fun focusCard(title: String, rail: Rect) {
+        repeat(90) {
+            val next = movesToward(title, rail) ?: return
+            key(next, 350)
+        }
+        throw AssertionError("could not reach the card of $title by direction keys; focus is at ${focusBounds()}")
+    }
+
+    private fun focusRail(rail: Rect) {
+        repeat(12) {
+            if (inRail(rail, focusBounds())) return
+            key(KeyEvent.KEYCODE_DPAD_LEFT, 350)
+        }
+        throw AssertionError("could not reach the navigation by Left; focus is at ${focusBounds()}")
+    }
+
+    /** Frames looked at by [sampling], as (ms, how much of a focus ring is drawn around the navigation's current item). */
+    private var rings: MutableList<Pair<Long, Double>> = Collections.synchronizedList(mutableListOf())
+
+    /** The navigation's item for where the viewer is: selected, and one of the navigation's focusable nodes. */
+    private fun currentRailItem(rail: Rect): Rect = nodes().first { it.isSelected && it.isFocusable && inRail(rail, it.bounds()) }.bounds()
+
+    /** The share of the rows beside [item]'s left and right edges that hold a bright pixel: a focus ring is a bright outline, a selected item is not. */
+    private fun ringScore(bitmap: Bitmap, item: Rect): Double {
+        fun bright(x: Int, y: Int) = x in 0 until bitmap.width && y in 0 until bitmap.height && bitmap.getPixel(x, y).let { c ->
+            (android.graphics.Color.red(c) + android.graphics.Color.green(c) + android.graphics.Color.blue(c)) / 3 > 215
+        }
+        val rows = (item.top + item.height() / 4)..(item.bottom - item.height() / 4) step 4
+        val hits = rows.count { y -> (item.left - 10..item.left + 6).any { bright(it, y) } && (item.right - 6..item.right + 10).any { bright(it, y) } }
+        return hits.toDouble() / rows.count()
+    }
+
+    private class Sample(val ms: Long, val dest: Destination, val focus: Rect?, val inRail: Boolean)
+
+    /** Samples the destination and where focus is, as fast as the accessibility tree answers, while [act] runs and for [forMs] after it. */
+    private fun sampling(rail: Rect, forMs: Long = 1500, item: Rect? = null, act: () -> Unit): List<Sample> {
+        rings = Collections.synchronizedList(mutableListOf())
+        val out = Collections.synchronizedList(mutableListOf<Sample>())
+        val stop = AtomicBoolean(false)
+        val t0 = SystemClock.uptimeMillis()
+        val sampler = thread {
+            while (!stop.get()) {
+                val f = runCatching { focusBounds() }.getOrNull()
+                out += Sample(SystemClock.uptimeMillis() - t0, app.navigator.current, f, inRail(rail, f))
+            }
+        }
+        // What is drawn, too: the accessibility tree is kept until Compose's next batch of events and can miss a focus ring that
+        // is on screen for half a second, so the navigation's current item is also looked at in screenshots.
+        val painter = item?.let {
+            thread {
+                while (!stop.get()) {
+                    val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: continue
+                    rings += (SystemClock.uptimeMillis() - t0) to ringScore(bitmap, it)
+                }
+            }
+        }
+        act()
+        Thread.sleep(forMs)
+        stop.set(true)
+        sampler.join()
+        painter?.join()
+        return out.toList()
+    }
+
+    private fun goTo(destination: Destination.Section, rail: Rect) {
+        instrumentation.runOnMainSync { app.go(destination) }
+        until("$destination") { app.navigator.current == destination }
+        Thread.sleep(1200)
+    }
+
+    private fun idOf(title: String, show: Boolean) =
+        (if (show) environment.library.shows() else environment.library.movies()).first { it.item.title == title }.item.id
+
+    private fun keyModality() {
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue(app.input.modality in setOf(dev.reflux.core.input.InputModality.KEYBOARD, dev.reflux.core.input.InputModality.DIRECTIONAL), "the app is in a key modality, was ${app.input.modality}")
+    }
+
+    // B-209 ------------------------------------------------------------------------------------------------------
+
+    /** OK on [title]'s card: Details of [show]/[title] is where it goes, the navigation never takes focus, Back returns to the card. */
+    private fun chooseAndReturn(label: String, title: String, show: Boolean, rail: Rect, origin: Destination) {
+        focusCard(title, rail)
+        assertTrue(focusHolds(title), "$label: focus is on $title's card, at ${focusBounds()}")
+        shot("$label-1-focused")
+        val item = currentRailItem(rail)
+        val resting = instrumentation.uiAutomation.takeScreenshot()!!.let { ringScore(it, item) }
+        val samples = sampling(rail, item = item) {
+            Thread.sleep(150)
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 120)
+            shot("$label-2-after-ok")
+        }
+        val expected = idOf(title, show)
+        val railSamples = samples.count { it.inRail }
+        val onDetails = samples.count { (it.dest as? Destination.Details)?.itemId == expected }
+        note("$label: ${samples.size} samples (each a fresh walk of the tree, about ${samples.last().ms / samples.size} ms apart) over ${samples.last().ms} ms; destination Details of $title in $onDetails; focus in the navigation in $railSamples; first Details sample at ${samples.firstOrNull { it.dest is Destination.Details }?.ms} ms")
+        assertTrue(samples.size >= 6, "$label: enough samples were taken (${samples.size})")
+        assertTrue(app.navigator.current.let { it is Destination.Details && it.itemId == expected }, "$label: Details of $title is the destination, was ${app.navigator.current}")
+        val ringed = rings.filter { it.second > resting + 0.6 }
+        note("$label: ${rings.size} frames looked at (about ${rings.lastOrNull()?.first?.div(maxOf(1, rings.size))} ms apart); a focus ring on the navigation's ${item} (resting score $resting) in ${ringed.size}: ${ringed.take(8).map { "${it.first} ms" }}")
+        // These two are kept and reported at the end, so that the walk goes on to the other cards and the rest of its checks.
+        if (ringed.isNotEmpty()) findings += "$label: a focus ring was drawn on the navigation's current item in ${ringed.size} of ${rings.size} frames, from ${ringed.first().first} to ${ringed.last().first} ms"
+        if (railSamples > 0) findings += "$label: focus was in the navigation in $railSamples of ${samples.size} samples: ${samples.filter { it.inRail }.take(5).map { it.ms to it.focus }}"
+        // Details' first control holds focus: the page's main action (Play or Resume), not the Back button or the navigation.
+        shot("$label-2b-details-settled"); dump("$label-details")
+        val focus = focusNode()
+        assertNotNull(focus, "$label: something on Details holds focus")
+        val focusRect = focus.bounds()
+        assertTrue(!inRail(rail, focusRect), "$label: focus on Details is not in the navigation: $focusRect")
+        val inside = nodes().filter { it.isVisibleToUser && focusRect.contains(it.bounds()) && it.words().isNotEmpty() }.map { it.words() }
+        note("$label: Details' focus is $focusRect holding $inside")
+        assertTrue(inside.any { it.startsWith("Play") || it.startsWith("Resume") }, "$label: Details' first control (Play or Resume) holds focus, not $inside at $focusRect")
+        shot("$label-3-details")
+        key(KeyEvent.KEYCODE_BACK, 900)
+        assertEquals(origin, app.navigator.current, "$label: Back returned to $origin")
+        Thread.sleep(500)
+        assertTrue(focusHolds(title), "$label: focus is on $title's card again, at ${focusBounds()}")
+        shot("$label-4-back")
+    }
+
+    @Test
+    fun choosingACardOpensItsDetailsAndTheNavigationStaysShut() {
+        start()
+        val rail = railRect()
+        note("navigation area $rail, ${orientation}")
+        keyModality()
+        chooseAndReturn("b209-home-film", FILMS[0], false, rail, Destination.Home)
+        chooseAndReturn("b209-home-show", SHOW, true, rail, Destination.Home)
+        goTo(Destination.Movies, rail)
+        keyModality()
+        chooseAndReturn("b209-movies-film", FILMS[4], false, rail, Destination.Movies)
+        goTo(Destination.Shows, rail)
+        keyModality()
+        chooseAndReturn("b209-shows-show", SHOW, true, rail, Destination.Shows)
+        findings.forEach { note("FINDING $it") }
+        assertTrue(findings.isEmpty(), "the navigation took focus while a chosen card's page was arriving:\n" + findings.joinToString("\n"))
+    }
+
+    // B-211 ------------------------------------------------------------------------------------------------------
+
+    @Test
+    fun upThroughADetailsPageComesBackToItsTop() {
+        start()
+        val rail = railRect()
+        keyModality()
+        goTo(Destination.Shows, rail)
+        keyModality()
+        focusCard(SHOW, rail)
+        key(KeyEvent.KEYCODE_DPAD_CENTER, 1500)
+        val id = idOf(SHOW, true)
+        until("the show's page") { app.navigator.current.let { it is Destination.Details && it.itemId == id } }
+        Thread.sleep(1000)
+        val screen = context.resources.displayMetrics
+        fun title() = nodes().filter { it.isHeading && it.isVisibleToUser && it.words() == SHOW }.minByOrNull { it.bounds().top }?.bounds()
+        // The header is the page's first item: a node from the window's top edge, wide as the page, a good part of the screen high.
+        // Its bottom edge is the page's offset: it is its whole height while the page is at its true top and less as it scrolls away.
+        fun header() = nodes().firstOrNull {
+            val b = it.bounds()
+            it.className == "android.view.View" && !it.isFocusable && it.words().isEmpty() && b.top == 0 && b.width() >= 0.8 * screen.widthPixels &&
+                b.height() > 0.25 * screen.heightPixels && b.height() < 0.9 * screen.heightPixels
+        }?.bounds()
+        val before = title()
+        val headerAtTop = header()
+        note("b211: arrival: title $before, header $headerAtTop, focus ${focusBounds()}")
+        assertNotNull(before, "the title is on the page at first")
+        assertNotNull(headerAtTop, "the header is on the page at first")
+        shot("b211-1-top")
+        repeat(8) { i ->
+            key(KeyEvent.KEYCODE_DPAD_DOWN, 600)
+            if (i == 3) shot("b211-2-down4")
+        }
+        shot("b211-3-down8")
+        val scrolled = title()
+        note("b211: after 8 presses down: title ${scrolled}, header ${header()}, focus ${focusBounds()}")
+        assertTrue(scrolled == null || scrolled.top < before.top - 100, "the page scrolled down (title from ${before.top} to ${scrolled?.top}); otherwise it is too short for this check")
+        repeat(14) { key(KeyEvent.KEYCODE_DPAD_UP, 600) }
+        Thread.sleep(900)
+        shot("b211-4-up14")
+        val after = title()
+        val headerAfter = header()
+        note("b211: after 14 presses up: title $after, header $headerAfter, focus ${focusBounds()}, screen ${screen.widthPixels}x${screen.heightPixels}")
+        assertNotNull(after, "the header's title is on screen after going up")
+        assertNotNull(headerAfter, "the header is on screen after going up")
+        assertEquals(0, headerAfter.top, "the header starts at the page's top edge")
+        assertEquals(headerAtTop.bottom, headerAfter.bottom, "the header is whole again: its bottom edge is where it was on arrival (page offset 0)")
+        assertTrue(after.top >= 0 && after.bottom <= screen.heightPixels, "the header's title is whole on screen: $after")
+    }
+
+    // B-212 ------------------------------------------------------------------------------------------------------
+
+    /**
+     * What the product says for a tablet (INPUT_MODEL.md, "Controller mapping": a remote's or keyboard's Menu; AppState,
+     * SemanticAction.MENU): on a focused film or show Quick View opens, and Back closes it with focus back on the card;
+     * on the navigation (or anywhere else) it does nothing that leaves the page. A controller's Start (F-P1) is not this key.
+     */
+    @Test
+    fun menuOpensQuickViewOnACardAndDoesNothingOnTheNavigation() {
+        start()
+        val rail = railRect()
+        keyModality()
+        focusCard(FILMS[0], rail)
+        key(KeyEvent.KEYCODE_MENU, 900)
+        shot("b212-1-quick-view")
+        note("b212: Menu on a card: quickView=${app.quickView}, destination ${app.navigator.current}")
+        assertEquals(idOf(FILMS[0], false), app.quickView, "Menu on a card opens that card's Quick View")
+        assertEquals(Destination.Home, app.navigator.current, "and stays on the page")
+        key(KeyEvent.KEYCODE_BACK, 900)
+        assertEquals(null, app.quickView, "Back closes Quick View")
+        Thread.sleep(400)
+        assertTrue(focusHolds(FILMS[0]), "focus is on the card again, at ${focusBounds()}")
+        focusRail(rail)
+        shot("b212-2-on-navigation")
+        assertTrue(inRail(rail, focusBounds()), "focus is on the navigation")
+        val samples = sampling(rail, 1200) { key(KeyEvent.KEYCODE_MENU, 300) }
+        note("b212: Menu on the navigation: ${samples.size} samples, destinations ${samples.map { it.dest }.toSet()}, quickView=${app.quickView}, folderPicker=${app.folderPicker}, offlineOpen=${app.offlineOpen}")
+        shot("b212-3-after-menu-on-navigation")
+        assertEquals(setOf<Destination>(Destination.Home), samples.map { it.dest }.toSet(), "Menu on the navigation never left Home (Sources was not opened)")
+        assertEquals(null, app.quickView, "and opened no Quick View")
+        assertTrue(app.folderPicker == null && !app.offlineOpen, "and no sheet or picker")
+        assertTrue(inRail(rail, focusBounds()), "focus stayed on the navigation")
+    }
+
+    // Layouts ----------------------------------------------------------------------------------------------------
+
+    @Test
+    fun layouts() {
+        start()
+        shot("layout-home"); dump("home")
+        val rail = railRect()
+        for ((name, destination) in listOf("movies" to Destination.Movies, "shows" to Destination.Shows)) {
+            goTo(destination, rail)
+            shot("layout-$name"); dump(name)
+        }
+        val id = idOf(SHOW, true)
+        instrumentation.runOnMainSync { app.navigator.open(Destination.Details(id)) }
+        until("the show's page") { app.navigator.current.let { it is Destination.Details && it.itemId == id } }
+        Thread.sleep(1500)
+        shot("layout-details"); dump("details")
+        val film = idOf(FILMS[1], false)
+        instrumentation.runOnMainSync { app.navigator.open(Destination.Details(film)) }
+        until("the film's page") { app.navigator.current.let { it is Destination.Details && it.itemId == film } }
+        Thread.sleep(1500)
+        shot("layout-details-film")
+        goTo(Destination.Search, rail)
+        shot("layout-search")
+        goTo(Destination.Settings, rail)
+        shot("layout-settings"); dump("settings")
+    }
+
+    companion object {
+        val FILMS = listOf("Amber Coast", "Birch Harbor", "Cedar Line", "Dune Signal", "Ember Court", "Fable Ridge", "Glass Orchard", "Heron Pass", "Iron Meadow", "Juniper Tide")
+        const val SHOW = "Lantern Hill"
+    }
+}
