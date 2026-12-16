@@ -187,7 +187,7 @@ fun Pressable(
     val hovered by interaction.collectIsHoveredAsState()
     val focused by interaction.collectIsFocusedAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val ring = focused && layout.showsFocus
+    val ring = focused && layout.showsFocus && !LocalFocusWithheld.current
     // Hover and focus are separate states (B-042): a pointer resting on one card while a controller or a keyboard
     // moves focus to another never lifts the card under it, so the two never fight over a card. Hover shows again
     // as soon as the pointer is the input in use.
@@ -271,6 +271,12 @@ fun Pressable(
 }
 
 /** How what a control does when the toolkit presses it is heard (F-007); as it is, where nothing is heard. */
+/**
+ * Focus that no viewer chose is not shown (B-209): Android gives focus to the navigation for a moment as a chosen card goes
+ * with its page, before the arriving page takes it, and a ring there would be a flash of the navigation.
+ */
+internal val LocalFocusWithheld = androidx.compose.runtime.compositionLocalOf { false }
+
 val LocalPressed = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit) -> Unit> { { control -> control() } }
 
 /** How much a control dims while it is held down. */
@@ -285,7 +291,7 @@ fun Modifier.readable(shape: Shape = Shapes.medium): Modifier {
     val layout = LocalLayout.current
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ring = focused && layout.showsFocus
+    val ring = focused && layout.showsFocus && !LocalFocusWithheld.current
     val glow by animateFloatAsState(if (ring && layout.modality == InputModality.DIRECTIONAL) 1f else 0f, Motion.focusChange.tween())
     return this.focusGlow(shape, glow).then(if (ring) Modifier.focusRing(shape) else Modifier).focusable(interactionSource = interaction)
 }

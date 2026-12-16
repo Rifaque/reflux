@@ -498,6 +498,8 @@ class AppState(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // Home then waits for its full read, as it did before anything was kept.
+            platform.report("Reading the kept Home failed", e)
             KeptHomeAnswer(null, null)
         }.also { dev.reflux.core.diagnostics.StartTrace.mark("home kept read") }
     }
