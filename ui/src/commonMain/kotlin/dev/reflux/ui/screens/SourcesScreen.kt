@@ -325,8 +325,9 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
             if (inline) {
                 // Down from either goes into the open card's first control, as from the card itself.
                 val intoCard = Modifier.focusProperties { if (expanded) down = firstAction }
-                // Far enough apart that the ring of either, lifted, stays clear of the other (H2 to H4).
-                Row(Modifier.padding(start = 4.dp, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Far enough apart that the ring of either, lifted, stays clear of the other (H2 to H4): from the card's own
+                // header too, which a ring's reach crossed by a point at 4 dp.
+                Row(Modifier.padding(start = FocusRingReach, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     InlineSwitch("In your library", "In your library, ${row.name}", row.included, intoCard) { app.setSourceIncluded(row.id, !row.included, row.name) }
                     Button(refreshLabel, { app.checkSource(row.id) }, intoCard, icon = Icon.REFRESH, style = ButtonStyle.QUIET, enabled = !scanning, name = "$refreshLabel ${row.name}")
                 }
