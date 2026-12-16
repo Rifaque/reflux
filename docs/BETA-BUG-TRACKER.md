@@ -5135,7 +5135,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Audition, 2026-12-16 (Fire TV Stick 4K Plus, physical, debug build of `c7b814fc` with `SoundAuditionOnDeviceTest`):** today's open, move and close sounds, then five candidates through Reflux's own `AndroidSounds`, each three times and once after two moves: A soft pluck (659 Hz, 110 ms), B two-note step (523 then 784 Hz, 140 ms), C muted bell (880 Hz with an inharmonic partial, 150 ms), D warm tap (392 Hz, 75 ms), E short lift (523 to 587 Hz, 95 ms). Played twice. **The developer chose A, the soft pluck.**
 - **Approach:** a few alternatives auditioned on the Fire TV's own output, not chosen on a computer's speakers. **The replacement is the developer's choice:** alternatives are presented for listening before one is adopted.
 - **Fix:** `MenuSoundDesign`'s OPEN is the soft pluck exactly as auditioned (659.3 Hz with its octave at 0.18, decays 10 and 16, 110 ms, peak -28.9 dBFS, the same as before); move, close, confirm and refused unchanged. `MenuSoundsTest`'s "open rises" became "open holds its note" (the design changed by the developer's choice, not to pass). `MenuSoundsTest`, `SoundQueueTest`, `HapticsTest` and `AndroidSoundsTest` pass (JVM).
-- **Status:** Fixed · chosen by ear on the Fire TV (physical); the shipped sound in the app not yet heard on a device · **Last updated:** 2026-12-16
+- **In use, 2026-12-16 (Fire TV Stick 4K Plus, physical, debug build of `e015797a`, its own remote):** the developer chose posters and navigation items and called the sound "perfect".
+- **Status:** Fixed · Verified by ear (physical, Fire TV) · **Last updated:** 2026-12-16
 
 ### B-218: The Movies | TV Shows | Collections selector spoils the head of the page
 
