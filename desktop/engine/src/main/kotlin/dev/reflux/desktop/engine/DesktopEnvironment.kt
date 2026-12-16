@@ -1,5 +1,6 @@
 package dev.reflux.desktop.engine
 
+import dev.reflux.library.migrateHomeLayouts
 import dev.reflux.library.PinKey
 import dev.reflux.library.SealedPinKey
 import dev.reflux.core.diagnostics.StartTrace
@@ -149,6 +150,8 @@ class DesktopEnvironment(
         // A connection an earlier version wrote into the database is moved into the credential store first.
         connections.sealStored()
         connections.migrateExcludedSections()
+        // Home layouts written before HOME-12 changed the default order (D-71).
+        library.migrateHomeLayouts()
         // Sources from before profiles become the first profile's or shared (docs/product/WATCH_STATE.md, "Profiles").
         connections.adoptProfiles()
         // A connection the keyring did not give back whole asks for a sign-in, instead of the source just not connecting (B-171).

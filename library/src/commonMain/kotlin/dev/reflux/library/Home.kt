@@ -18,7 +18,7 @@ enum class HomeSection(val key: String, val title: String) {
     WATCHED("watched", "Recently Watched"),
     BECAUSE("because", "Because You Watched"),
     UNSEEN_FAVORITES("waiting", "Favorites Not Yet Watched"),
-    READY("unwatched", "Ready to Watch"),
+    READY("unwatched", "Highly Rated Unwatched"),
     GEMS("gems", "Hidden Gems"),
     QUALITY("quality", "Stunning in 4K HDR"),
     COLLECTIONS("franchise", "Collections"),
@@ -27,22 +27,50 @@ enum class HomeSection(val key: String, val title: String) {
     MOVIES("movies", "Movies"),
     ;
 
+    /** Whether the row's cards are landscape by default (Continue Watching's progress; New Episodes' stills); the profile may choose otherwise. */
+    val usuallyWide: Boolean get() = this == CONTINUE || this == NEW_EPISODES
+
     companion object {
         fun of(rowId: String): HomeSection? = entries.firstOrNull { it.key == rowId.substringBefore(':') }
+
+        /**
+         * The recommended order (HOME-12, D-68), written out and not read from the declaration order above, so the enum can be
+         * extended without moving Home, and stored layouts (which name sections by [key]) never depend on it.
+         */
+        val RECOMMENDED_ORDER: List<HomeSection> = listOf(
+            CONTINUE, RECENT, LATEST, BECAUSE, GEMS, READY, NEW_EPISODES, FAVORITES, UNSEEN_FAVORITES,
+            QUALITY, COLLECTIONS, GENRES, SHOWS, MOVIES, WATCHED,
+        )
+
+        /** The default order before HOME-12 (layout version 1): what a profile that stored exactly it is moved off (D-71). */
+        val VERSION_1_ORDER: List<HomeSection> = listOf(
+            CONTINUE, RECENT, LATEST, FAVORITES, NEW_EPISODES, WATCHED, BECAUSE, UNSEEN_FAVORITES, READY, GEMS,
+            QUALITY, COLLECTIONS, SHOWS, GENRES, MOVIES,
+        )
     }
 }
 
 /**
  * Which of Home's sections a profile shows, in what order (RC 1 Part 2, L). Every section is always in [order], once; a
  * section that a newer Reflux adds and a stored layout does not name goes where it is by default, shown.
+ *
+ * Kept in the profile setting [KEY] as text with a version (D-71): `v2;` is this layout, `v1;` was written before HOME-12 changed
+ * the default order. Nothing is kept for the default, so a profile that never customised Home, or restored it, always gets the
+ * current one; [decode] reads a `v1;` layout that is exactly the old default as the new default, and every other one as it is.
  */
-data class HomeLayout(val order: List<HomeSection> = HomeSection.entries, val hidden: Set<HomeSection> = emptySet()) {
+data class HomeLayout(val order: List<HomeSection> = HomeSection.RECOMMENDED_ORDER, val hidden: Set<HomeSection> = emptySet()) {
     val isDefault: Boolean get() = this == DEFAULT
     val shown: List<HomeSection> get() = order.filter { it !in hidden }
 
-    fun encode(): String = "v1;" + order.joinToString(",") { (if (it in hidden) "-" else "") + it.key }
+    fun encode(): String = "$CURRENT;" + order.joinToString(",") { (if (it in hidden) "-" else "") + it.key }
 
     fun toggled(section: HomeSection): HomeLayout = copy(hidden = if (section in hidden) hidden - section else hidden + section)
+
+    /** The recommended order, with what is shown and hidden as it is (D-70). */
+    fun withRecommendedOrder(): HomeLayout = copy(order = HomeSection.RECOMMENDED_ORDER)
+
+    /** Every section shown, in the order as it is (D-70). */
+    fun withRecommendedVisibility(): HomeLayout = copy(hidden = emptySet())
 
     /** [section] moved [by] places (−1 up, +1 down), kept inside the list. */
     fun moved(section: HomeSection, by: Int): HomeLayout {
@@ -55,24 +83,62 @@ data class HomeLayout(val order: List<HomeSection> = HomeSection.entries, val hi
     companion object {
         val DEFAULT = HomeLayout()
         const val KEY = "home.layout"
+        private const val CURRENT = "v2"
+        private const val PREVIOUS = "v1"
 
-        fun decode(text: String?): HomeLayout {
-            if (text.isNullOrBlank() || !text.startsWith("v1;")) return DEFAULT
-            val named = text.removePrefix("v1;").split(',').mapNotNull { part ->
+        /** The layout before HOME-12: the old order, nothing hidden. */
+        private val VERSION_1_DEFAULT = HomeLayout(HomeSection.VERSION_1_ORDER)
+
+        /**
+         * The layout [text] stores. Nothing, or text that is not a layout, is the default; a `v1;` layout that is exactly the old
+         * default is the new one, and any other `v1;` layout (a changed order, a hidden row) is kept as it was written.
+         */
+        fun decode(text: String?): HomeLayout = when {
+            text.isNullOrBlank() -> DEFAULT
+            text.startsWith("$CURRENT;") -> parse(text.removePrefix("$CURRENT;"), HomeSection.RECOMMENDED_ORDER)
+            text.startsWith("$PREVIOUS;") -> parse(text.removePrefix("$PREVIOUS;"), HomeSection.VERSION_1_ORDER).let { if (it == VERSION_1_DEFAULT) DEFAULT else it }
+            else -> DEFAULT
+        }
+
+        /** What a profile's setting should hold after [decode] has read it: nothing for the default, else the current version. Idempotent. */
+        fun upgraded(text: String?): String? = if (text == null || !text.startsWith("$PREVIOUS;")) text else decode(text).let { if (it.isDefault) null else it.encode() }
+
+        private fun parse(body: String, reference: List<HomeSection>): HomeLayout {
+            val named = body.split(',').mapNotNull { part ->
                 val key = part.removePrefix("-")
                 HomeSection.entries.firstOrNull { it.key == key }?.let { it to part.startsWith("-") }
             }.distinctBy { it.first }
-            // A section the stored layout does not name (added later) keeps its default place, after the one before it.
+            // A section the stored layout does not name (added later) keeps its place in [reference], after the one before it.
             val order = named.map { it.first }.toMutableList()
-            HomeSection.entries.forEachIndexed { index, section ->
+            reference.forEachIndexed { index, section ->
                 if (section !in order) {
-                    val before = HomeSection.entries.take(index).lastOrNull { it in order }
+                    val before = reference.take(index).lastOrNull { it in order }
                     order.add(if (before == null) 0 else order.indexOf(before) + 1, section)
                 }
             }
+            // A section in no reference at all goes last.
+            HomeSection.entries.filter { it !in order }.forEach { order += it }
             return HomeLayout(order, named.filter { it.second }.map { it.first }.toSet())
         }
     }
+}
+
+/**
+ * Moves every profile's stored Home layout of version 1 to what [HomeLayout.decode] reads it as (D-71): the old default is
+ * forgotten, so the profile follows the current default, and any other layout is rewritten as version 2 with its order and its
+ * hidden rows exactly as they were. Run at each start; a layout already current is not touched, so a second run changes nothing.
+ * Returns how many profiles' layouts were changed.
+ */
+fun Library.migrateHomeLayouts(): Int {
+    var changed = 0
+    for (profile in queries.profiles().executeAsList()) {
+        val stored = queries.profileSettingValue(profile.id, HomeLayout.KEY).executeAsOneOrNull() ?: continue
+        val upgraded = HomeLayout.upgraded(stored)
+        if (upgraded == stored) continue
+        if (upgraded == null) queries.deleteProfileSetting(profile.id, HomeLayout.KEY) else queries.setProfileSetting(profile.id, HomeLayout.KEY, upgraded)
+        changed++
+    }
+    return changed
 }
 
 /**
@@ -126,6 +192,21 @@ internal fun Library.latest(limit: Int): List<LibraryEntry> {
     return entries(works).map { entry -> if (entry.item.id in showIds) entry.copy(newEpisodes = unfinished[entry.item.id] ?: 0) else entry }
 }
 
+/**
+ * New Episodes (HOME-12, D-72): each episode released within [HomeRules.NEW_EPISODES_DAYS] by its own air date, of a show the
+ * viewer has started ([startedShows]) and not yet finished, newest first, at most [limit]. Every episode is its own entry, so a show
+ * with three new episodes has three; a show being in Latest does not take them out. Nothing dated in the future, nothing without a date.
+ */
+internal fun Library.newEpisodeCards(startedShows: Set<MediaId>, limit: Int): List<LibraryEntry> {
+    if (startedShows.isEmpty()) return emptyList()
+    val today = Library.dateOf(now())
+    val from = Library.dateOf(now() - HomeRules.NEW_EPISODES_DAYS * DAY_MS)
+    val ids = queries.releasedEpisodes(from.toString(), today.toString(), (limit * LATEST_READ_FACTOR).toLong()).executeAsList()
+        .filter { MediaId(it.show_id ?: return@filter false) in startedShows }.map { it.id }
+    val byId = itemsByIds(ids).associateBy { it.id.value }
+    return entries(ids.mapNotNull(byId::get)).filter { it.watchState?.completed != true }.take(limit)
+}
+
 /** How many released works Latest reads for each place in it, so that a show's several episodes still leave a full row. */
 private const val LATEST_READ_FACTOR = 5
 
@@ -162,7 +243,9 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         val items = itemsByIds(order).associateBy { it.id.value }
         entries(order.mapNotNull(items::get))
     }
+    // The hero features the shows with something new; the row of New Episodes is the episodes themselves (D-72).
     val newEpisodes = if (datesSay) HomeRules.newEpisodes(shows, addedAt, time) else emptyList()
+    val newEpisodeCards = newEpisodeCards(shows.filter { it.started }.mapTo(HashSet()) { it.item.id }, rowLimit)
 
     val finished = works.filter { it.watched }
     val franchises = franchises().map { it to collectionEntries(it) }
@@ -176,7 +259,11 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     }
     // The viewer's own rows first, then the library's: that is the order in which a work is given to a row.
     add(HomeSection.CONTINUE, "continue", "Continue Watching", continueWatching, "What you started and did not finish, and the next episode of shows you follow, latest first")
-    add(HomeSection.NEW_EPISODES, "episodes", "New Episodes", newEpisodes, "Shows you have started that got something new in the last ${HomeRules.NEW_EPISODES_DAYS} days", minimum = 2)
+    add(
+        HomeSection.NEW_EPISODES, "episodes", "New Episodes", newEpisodeCards,
+        "Episodes of shows you have started, released in the last ${HomeRules.NEW_EPISODES_DAYS} days and not yet watched, newest first",
+        minimum = 2,
+    )
     add(HomeSection.FAVORITES, "favorites", "Favorites", favorites, "What you marked as a favorite, latest first")
     if (seedWork != null) {
         add(
@@ -195,10 +282,10 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
             minimum = HomeRules.DISCOVERY_MINIMUM, keepsItsStart = true,
         )
     }
-    add(HomeSection.READY, "unwatched", "Ready to Watch", unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "Films you have not watched, best rated first", "movies I haven't watched", minimum = 4)
+    add(HomeSection.READY, "unwatched", HomeSection.READY.title, unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "Films you have not watched, the better rated tending to come first", "movies I haven't watched", minimum = 4)
     add(
         HomeSection.GEMS, "gems", "Hidden Gems", HomeRules.hiddenGems(works, addedAt, time, seed),
-        "Rated ${HomeRules.GEM_RATING} or higher, never played, and in your library for over ${HomeRules.GEM_DAYS} days", minimum = HomeRules.DISCOVERY_MINIMUM,
+        "Rated ${HomeRules.GEM_RATING} or higher, never played, and in your library for over ${HomeRules.GEM_DAYS} days, the better rated tending to come first", minimum = HomeRules.DISCOVERY_MINIMUM,
     )
     add(HomeSection.QUALITY, "quality", "Stunning in 4K HDR", reading.search("4k hdr").results, "Films and shows with a 4K HDR copy", "4k hdr", minimum = 4)
     for ((franchise, members) in franchises) {

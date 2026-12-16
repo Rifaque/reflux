@@ -141,6 +141,25 @@ internal fun HomeLayoutScreen(app: AppState) {
                 }
             }
         }
+        item(key = "restore") {
+            Column2 {
+                Section("Recommended")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        "Restore recommended order", { adding = null; app.setHome(layout.withRecommendedOrder(), choices) }, Modifier.testTag("restore-order"),
+                        style = ButtonStyle.QUIET, icon = Icon.CHEVRON_UP, enabled = layout.order != HomeSection.RECOMMENDED_ORDER,
+                    )
+                    Button(
+                        "Restore recommended visibility", { adding = null; app.setHome(layout.withRecommendedVisibility(), choices) }, Modifier.testTag("restore-visibility"),
+                        style = ButtonStyle.QUIET, icon = Icon.WATCHED, enabled = layout.hidden.isNotEmpty(),
+                    )
+                }
+                Text(
+                    "The recommended order puts Reflux's own rows where Reflux puts them; rows you added stay after the row they follow. The recommended visibility shows every row again. Neither changes your cards or the rows you added.",
+                    style = LocalTypography.current.caption, color = RefluxColors.contentTertiary,
+                )
+            }
+        }
         item(key = "reset") {
             Column2 {
                 Button(
@@ -165,7 +184,7 @@ private fun HomeItem.cardsKey(): String = key
 /** Poster or wide cards for one row; a row of progress is wide by itself, the others are posters. */
 @Composable
 private fun CardStyle(name: String, entry: HomeItem, choices: HomeChoices, onChoose: (Boolean?) -> Unit) {
-    val usual = entry is HomeItem.Section && entry.section == HomeSection.CONTINUE
+    val usual = entry is HomeItem.Section && entry.section.usuallyWide
     val wide = choices.cardsOf(entry.cardsKey()) ?: usual
     Row(Modifier.padding(start = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Cards", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, modifier = Modifier.padding(end = 6.dp))
@@ -190,12 +209,12 @@ private fun sectionNote(section: HomeSection): String = when (section) {
     HomeSection.RECENT -> "The newest in your library"
     HomeSection.LATEST -> "Films and episodes released most recently"
     HomeSection.FAVORITES -> "What you've marked as a favorite"
-    HomeSection.NEW_EPISODES -> "Shows you've started that got something new"
+    HomeSection.NEW_EPISODES -> "Episodes of shows you've started, released lately"
     HomeSection.WATCHED -> "What you finished lately"
     HomeSection.BECAUSE -> "More like the last thing you finished"
     HomeSection.UNSEEN_FAVORITES -> "Favorites you haven't finished"
-    HomeSection.GEMS -> "Well rated, never played, in your library a while"
-    HomeSection.READY -> "Films you haven't watched, best first"
+    HomeSection.GEMS -> "Rated 8 or higher, never played, in your library a while"
+    HomeSection.READY -> "Films you haven't watched, best rated first"
     HomeSection.QUALITY -> "Your 4K HDR films and shows"
     HomeSection.COLLECTIONS -> "Film series you have more than one of"
     HomeSection.SHOWS -> "Every show"

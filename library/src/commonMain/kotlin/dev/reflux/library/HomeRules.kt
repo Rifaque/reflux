@@ -46,7 +46,8 @@ internal object HomeRules {
     const val DISCOVERY_MINIMUM = 4
     const val NEW_EPISODES_DAYS = 14
     const val WATCHED_DAYS = 60
-    const val GEM_RATING = 7.5
+    const val GEM_RATING = 8.0
+    const val GEM_BIAS = 1.5
     const val GEM_DAYS = 30
     const val BECAUSE_GENRES = 2
 
@@ -119,16 +120,27 @@ internal object HomeRules {
 
     /**
      * Well rated works never played that have been in the library over [GEM_DAYS]: a work with no date does not qualify,
-     * since "in your library for over a month" would be a claim nothing supports. In the day's order.
+     * since "in your library for over a month" would be a claim nothing supports. In the day's order, biased to the higher
+     * rated: a weighted shuffle without replacement (Efraimidis and Spirakis), each work's weight rising with its rating
+     * ([gemWeight]), its random number a function of [seed] and the work, so the same day gives the same order whatever
+     * the order read and the next day another; a lower rated work can still come first.
      */
     fun hiddenGems(works: List<LibraryEntry>, addedAt: Map<MediaId, Long>, now: Long, seed: String): List<LibraryEntry> =
-        dailyOrder(
-            works.filter { entry ->
-                (entry.metadata?.rating ?: 0.0) >= GEM_RATING && !entry.watched && !entry.started && entry.lastPlayedAtEpochMs == null &&
-                    addedAt[entry.item.id]?.let { now - it > GEM_DAYS * DAY_MS } == true
-            },
-            seed,
+        works.filter { entry ->
+            (entry.metadata?.rating ?: 0.0) >= GEM_RATING && !entry.watched && !entry.started && entry.lastPlayedAtEpochMs == null &&
+                addedAt[entry.item.id]?.let { now - it > GEM_DAYS * DAY_MS } == true
+        }.sortedWith(
+            compareByDescending<LibraryEntry> { gemKey(it, seed) }.thenBy { it.item.id.value },
         )
+
+    /** How much likelier a work is to come early: [GEM_BIAS] per point of rating above [GEM_RATING], so a 9.0 is about 4.5 times an 8.0. */
+    fun gemWeight(rating: Double): Double = kotlin.math.exp(GEM_BIAS * (rating - GEM_RATING))
+
+    /** The work's sort key for the day: ln(u) / weight with u in (0, 1) from the seed, larger first. */
+    private fun gemKey(entry: LibraryEntry, seed: String): Double {
+        val u = ((stableHash("$seed/${entry.item.id.value}").toLong() and 0xFFFFFFFFL) + 0.5) / 4_294_967_296.0
+        return kotlin.math.ln(u) / gemWeight(entry.metadata?.rating ?: GEM_RATING)
+    }
 
     /**
      * Genres for the genre rows: those of what the viewer has finished first, most finished first, then the library's own most

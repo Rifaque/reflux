@@ -164,7 +164,7 @@ class HomeChoicesTest {
             await("Home without Recently Added", state = { onAllNodesWithText("Recently Added").fetchSemanticsNodes().size }) { !saysAnywhere("Recently Added") }
             val stored = runBlocking { dev.reflux.library.HomeLayout.decode(app.read { profileSetting(dev.reflux.library.HomeLayout.KEY) }) }
             assertTrue(dev.reflux.library.HomeSection.RECENT in stored.hidden)
-            assertEquals(dev.reflux.library.HomeSection.MOVIES, stored.order[stored.order.lastIndex - 1], "one place up")
+            assertEquals(dev.reflux.library.HomeSection.RECOMMENDED_ORDER.indexOf(dev.reflux.library.HomeSection.MOVIES) - 1, stored.order.indexOf(dev.reflux.library.HomeSection.MOVIES), "one place up")
 
             app.navigator.open(Destination.HomeLayout)
             await("the reset") { saysAnywhere("Reset Home") }

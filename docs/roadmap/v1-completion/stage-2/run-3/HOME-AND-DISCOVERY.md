@@ -64,3 +64,17 @@ To find first: which episodes have no still and why (a folder source has none; T
 ## DETAIL-06 (Phase 10, not Run 3)
 
 Recorded as Phase 10 (Convergence), after DETAIL-04 and DETAIL-05. Not mapped here.
+
+## Home layout migration (HOME-12, D-62, D-71)
+
+Storage: the profile setting `home.layout` (table `profile_setting`, one row per profile and key; no schema change). The editor stores nothing for the default (`HomeLayout.isDefault` writes null), so a profile that never customised Home, or restored it, has no row and always gets the current default.
+
+Versions: `v1;` is the text written before HOME-12 (the default was the declaration order of `HomeSection`); `v2;` is current. The default order is now the explicit list `HomeSection.RECOMMENDED_ORDER`; the old one is kept as `HomeSection.VERSION_1_ORDER` for the migration only. Section keys are unchanged.
+
+Rules, in `HomeLayout.decode` (read time) and `Library.migrateHomeLayouts()` (written once at start, from `DesktopEnvironment` and `AndroidEnvironment`):
+- no value, blank, unknown version or malformed: the new default;
+- `v1;` exactly the old default (old order, nothing hidden; a section missing from the text is placed as the old default placed it): the new default, and the stored value is deleted;
+- any other `v1;` (changed order or any hidden row): kept verbatim, rewritten as `v2;`; sections it does not name are placed by the old order;
+- `v2;` is never touched, so a viewer who later chooses the old order on purpose keeps it; a second run changes nothing.
+
+Tests: `HomeLayoutMigrationTest` (exact default, custom order, custom visibility, repeat run, missing and older data, a new profile, restoring, a restart on the same file). The editor's "Restore recommended order" and "Restore recommended visibility" (`HomeLayout.withRecommendedOrder`, `withRecommendedVisibility`) are tested there and in `HomeEditorUiTest`.

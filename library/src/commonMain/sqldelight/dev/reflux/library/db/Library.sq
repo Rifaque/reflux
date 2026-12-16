@@ -1065,6 +1065,19 @@ WHERE item.kind IN ('MOVIE', 'EPISODE')
 ORDER BY released DESC, item.sort_key
 LIMIT :limit;
 
+-- New Episodes (HOME-12, D-72): the episodes released from :from to :today by their own air date, newest first, each its own
+-- row; the show of an episode is read from the episode.
+releasedEpisodes:
+SELECT item.id, item.show_id
+FROM item LEFT JOIN metadata ON metadata.item_id = item.id
+WHERE item.kind = 'EPISODE'
+  AND COALESCE(item.air_date, metadata.release_date) IS NOT NULL
+  AND COALESCE(item.air_date, metadata.release_date) >= :from
+  AND COALESCE(item.air_date, metadata.release_date) <= :today
+  AND EXISTS (SELECT 1 FROM version WHERE version.item_id = item.id AND version.included = 1)
+ORDER BY COALESCE(item.air_date, metadata.release_date) DESC, item.show_id, item.sort_key
+LIMIT :limit;
+
 datesAdded:
 SELECT owner, MAX(dated) AS dated_at, MAX(seen) AS seen_at FROM (
     SELECT COALESCE(item.show_id, item.id) AS owner, MIN(version.source_added_at) AS dated, MIN(version.first_seen_at) AS seen

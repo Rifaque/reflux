@@ -114,6 +114,9 @@ The 450 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-1 | A collection can be added to Home, moved first and removed | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-2 | A layout saved by an earlier version keeps its order when new rows appear | All |
 | AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-3 | A viewer who changes nothing sees the default Home | All |
+| AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-4 | Rows can be reordered, and each shown or hidden, by remote or controller, keyboard, pointer and touch on every form factor, kept for each profile across restarts and upgrades | All |
+| AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-5 | Restore recommended order and restore recommended visibility are separate and each leaves the other's state | All |
+| AC-[HOME-03](FEATURE-INVENTORY.md#home-03-customisable-home-sections)-6 | A hidden row never appears; a shown row with too little still does not; hiding deletes nothing | All |
 | AC-[HOME-04](FEATURE-INVENTORY.md#home-04-a-home-layout-for-each-profile)-1 | Two profiles with different layouts switch back and forth without either changing | All |
 | AC-[HOME-05](FEATURE-INVENTORY.md#home-05-rows-that-explain-themselves)-1 | Every row of every kind has a reason in words that a test can check against its rule | All |
 | AC-[HOME-06](FEATURE-INVENTORY.md#home-06-hero-selection-movement-and-size)-1 | Two starts on the same day show the same suggestions in the same order for a profile | All |
@@ -152,6 +155,13 @@ The 450 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so t
 | AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-4 | After a change of profile, a removal or hiding of a source, or a new library format, no frame shows what was kept before it | All |
 | AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-5 | A work that became away or was watched elsewhere is shown so within one read after the start | All |
 | AC-[HOME-11](FEATURE-INVENTORY.md#home-11-home-at-once-refreshed-behind)-6 | A guest's Home is never kept on the device | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-1 | Home's rows come in the recommended order on phone, tablet, desktop and television, with Recently Watched last; the order is an explicit list | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-2 | Ready to Watch is named Highly Rated Unwatched everywhere it is named, and its key is unchanged | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-3 | Hidden Gems holds only unwatched, never played works rated 8.0 or higher that have been in the library more than 30 days, in a daily order biased to the higher rated, and is not shown below its minimum | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-4 | No Home row heading has a line of explanation beneath it; the reason stays in the data and is read with the heading | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-5 | No more recommendation rows are shown at once than the decision sets | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-6 | A profile whose stored layout is exactly the previous default has the new default; a changed order or hidden row is kept; the move runs once and a second run changes nothing | All |
+| AC-[HOME-12](FEATURE-INVENTORY.md#home-12-a-curated-home)-7 | Latest shows each show once; New Episodes shows each new episode as its own landscape card with the episode's still, naming the show and the episode; one show with three new episodes is one Latest entry and three cards | All |
 
 ## SEARCH: search
 

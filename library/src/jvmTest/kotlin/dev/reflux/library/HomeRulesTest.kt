@@ -147,7 +147,7 @@ class HomeRulesTest {
     @Test
     fun hiddenGemsAreRatedNeverPlayedAndOldEnoughToSayIt() {
         val gems = listOf(
-            film("g1", rating = 8.0), film("g2", rating = 7.5), film("low", rating = 7.4), film("played", rating = 9.0, playedAt = now - 100 * DAY_MS),
+            film("g1", rating = 8.0), film("g2", rating = 9.1), film("low", rating = 7.9), film("played", rating = 9.0, playedAt = now - 100 * DAY_MS),
             film("recent", rating = 9.0), film("undated", rating = 9.0), film("seen", rating = 9.0, watched = true, playedAt = now - 90 * DAY_MS),
         )
         val added = mapOf(
@@ -155,8 +155,23 @@ class HomeRulesTest {
             MediaId("played") to now - 40 * DAY_MS, MediaId("recent") to now - 29 * DAY_MS, MediaId("seen") to now - 400 * DAY_MS,
         )
         val row = HomeRules.hiddenGems(gems, added, now, "main:1")
-        assertEquals(setOf("g1", "g2"), row.map { it.item.id.value }.toSet())
+        assertEquals(8.0, HomeRules.GEM_RATING)
+        assertEquals(setOf("g1", "g2"), row.map { it.item.id.value }.toSet(), "8.0 is in, 7.9 is out")
         assertEquals(row, HomeRules.hiddenGems(gems.reversed(), added, now, "main:1"), "the same day gives the same order whatever the order read")
+    }
+
+    @Test
+    fun hiddenGemsComeBiasedToTheHigherRatedAndYetNotInAFixedOrder() {
+        val works = listOf(film("high", rating = 9.2), film("mid", rating = 8.6), film("edge", rating = 8.0), film("edge2", rating = 8.0))
+        val added = works.associate { it.item.id to now - 60 * DAY_MS }
+        val orders = (1..500).map { day -> HomeRules.hiddenGems(works, added, now, "main:$day").map { it.item.id.value } }
+        fun mean(id: String) = orders.map { it.indexOf(id) }.average()
+        assertTrue(mean("high") < mean("edge"), "a 9.2 comes earlier on average than an 8.0: ${mean("high")} against ${mean("edge")}")
+        assertTrue(mean("high") < mean("mid") && mean("mid") < mean("edge"), "and the order of the means follows the ratings")
+        assertTrue(orders.any { it.first() == "edge" }, "a lower rated film can still come first")
+        assertTrue(orders.map { it.first() }.toSet().size > 1, "the order is not fixed")
+        assertEquals(orders[7], HomeRules.hiddenGems(works.reversed(), added, now, "main:8").map { it.item.id.value }, "the same seed gives the same order")
+        assertTrue(orders.distinct().size > 1 && orders[0] != orders[1] || orders[1] != orders[2], "another day, another order")
     }
 
     @Test

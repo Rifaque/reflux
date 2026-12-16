@@ -1030,6 +1030,9 @@ Accepted when:
 - **AC-HOME-03-1** A collection can be added to Home, moved first and removed.
 - **AC-HOME-03-2** A layout saved by an earlier version keeps its order when new rows appear.
 - **AC-HOME-03-3** A viewer who changes nothing sees the default Home.
+- **AC-HOME-03-4** Rows can be reordered, and each shown or hidden, with a remote or controller's directions, a keyboard, a pointer and a touch, on phone, tablet, desktop and television, by one editor; the choice is kept for each profile across restarts and upgrades (D-70).
+- **AC-HOME-03-5** "Restore recommended order" puts the sections in the recommended order and leaves what is hidden; "Restore recommended visibility" shows every section and leaves the order; neither changes the cards chosen or the rows added (D-70).
+- **AC-HOME-03-6** A hidden row never appears and is not computed; a shown row with fewer works than its minimum still does not appear; hiding a row deletes nothing and showing it again brings the same row back (D-70).
 
 ### HOME-04 A Home layout for each profile
 
@@ -1085,7 +1088,7 @@ Accepted when:
 
 Accepted when:
 
-- **AC-HOME-05-1** Every row of every kind has a reason in words that a test can check against its rule.
+- **AC-HOME-05-1** Every row of every kind has a reason in words that a test can check against its rule. The reason is in the row's data and is read with its heading by a screen reader; it is not drawn under the heading (D-61, HOME-12).
 
 ### HOME-06 Hero: selection, movement and size
 
@@ -1290,10 +1293,10 @@ Accepted when:
 | Field | |
 | --- | --- |
 | Origin | Developer's walk of Beta 4 on the Fire TV, 2026-12-15, product-wide (the developer's clarification the same day) |
-| Problem | Home has too many rows competing for attention, in an order that puts history and whole catalogues above what is new, and subtitles that explain how a row is filtered rather than what is in it ("Films you have not watched, best rated first"; "Rated 7.5 or higher, never played, and in your library for over 30 days"). |
+| Problem | Home has too many rows competing for attention, in an order that puts history and whole catalogues above what is new, and subtitles that explain how a row is filtered rather than what is in it ("Films you have not watched, best rated first"; "Rated 7.5 or higher, never played, and in your library for over 30 days"). Implemented on `feat/run3-home12`. |
 | Objective | Home reads as a curated page, the same on every platform. |
 | Status today | Missing |
-| Required behaviour | Order: the hero, Continue Watching, Recently Added, Latest, a few useful recommendation rows (Hidden Gems, Highly Rated Unwatched), TV Shows, Movies, and Recently Watched last. Ready to Watch is named Highly Rated Unwatched. Hidden Gems takes works rated 8.5 or higher, unwatched, and shows only when enough qualify. Few rows have a subtitle; one that stays says what the row holds in plain words. Nothing is removed that the viewer can reach today; it is placed. Not a variation for one platform. |
+| Required behaviour | Order (D-68): the hero, then Continue Watching, Recently Added, Latest, Because You Watched, Hidden Gems, Highly Rated Unwatched, New Episodes, Favorites, Favorites Not Yet Watched, Stunning in 4K HDR, Collections, Genres, TV Shows, Movies, and Recently Watched last; a row appears only when its own rules and minimum are met. Ready to Watch is named Highly Rated Unwatched (its stored key is unchanged). Hidden Gems takes unwatched, never played works rated 8.0 or higher that have been in the library more than 30 days, in the day's order biased to the higher rated, and shows only when four qualify. Row headings keep their name and have no line of explanation beneath (D-61); the reason stays in the data and in what a screen reader says. Latest is works (a show once); New Episodes is episodes, each its own 16:9 card with the episode's own still (D-72). Home is customisable per profile (D-70). A profile that stored exactly the previous default order moves to the new one; any changed order or hidden row is kept (D-71). Nothing is removed that the viewer can reach today; it is placed. Not a variation for one platform. |
 | Platforms | All |
 | Depends on | [HOME-01](#home-01-discovery-rows), [HOME-08](#home-08-home-for-each-form-factor), [HOME-10](#home-10-recommendations-made-on-the-device) |
 | Security and privacy | No change |
@@ -1308,11 +1311,13 @@ Accepted when:
 
 Accepted when:
 
-- **AC-HOME-12-1** Home's rows come in the order above on phone, tablet, desktop and television, with Recently Watched last.
-- **AC-HOME-12-2** Ready to Watch is named Highly Rated Unwatched everywhere it is named.
-- **AC-HOME-12-3** Hidden Gems holds only unwatched works rated 8.5 or higher, and is not shown when fewer than its minimum qualify.
-- **AC-HOME-12-4** No row's subtitle describes its sorting or filtering; a subtitle that stays is one short plain sentence.
+- **AC-HOME-12-1** Home's rows come in the order above on phone, tablet, desktop and television, with Recently Watched last; the order is an explicit list, not the declaration order of the sections (D-68).
+- **AC-HOME-12-2** Ready to Watch is named Highly Rated Unwatched everywhere it is named, and its key `unwatched` is unchanged.
+- **AC-HOME-12-3** Hidden Gems holds only unwatched, never played works rated 8.0 or higher (7.9 is out, 8.0 is in) that have been in the library more than 30 days, is not shown when fewer than its minimum qualify, and comes in the day's order biased to the higher rated: the same for the same profile and day, another the next day.
+- **AC-HOME-12-4** No Home row heading has a line of explanation beneath it on any form factor (D-61); each row's reason stays in the data and is read with its heading.
 - **AC-HOME-12-5** No more recommendation rows are shown at once than the decision sets.
+- **AC-HOME-12-6** A profile whose stored layout is exactly the previous default (order, nothing hidden) has the new default; a changed order or any hidden row is kept as it was; nothing stored, or a new profile, has the new default; the move runs once, is recorded by a layout version, and a second run changes nothing; restoring the default stores nothing; the result is the same after a restart (D-71).
+- **AC-HOME-12-7** Latest shows each show once, however many of its episodes were released recently, with films released recently; New Episodes shows each recently released, unwatched episode of a show the viewer has started as its own landscape 16:9 card with the episode's own still (the show's poster upright in the frame where there is none), naming the show and the episode's number and title; one show with three new episodes is one entry in Latest and three cards in New Episodes, and being in Latest takes none of them out (D-72).
 
 ## SEARCH: search
 
