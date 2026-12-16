@@ -27,6 +27,7 @@ import dev.reflux.library.ArtworkCache
 import dev.reflux.android.download.AndroidConditions
 import dev.reflux.android.download.BackgroundDownloads
 import dev.reflux.library.DownloadsSource
+import dev.reflux.library.migrateHomeLayouts
 import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.HttpDownloadTransport
 import dev.reflux.library.Offline
@@ -203,6 +204,8 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
         // Whatever an earlier version stored in the open is sealed before anything else reads it.
         connections.sealStored()
         connections.migrateExcludedSections()
+        // Home layouts written before HOME-12 changed the default order (D-71).
+        library.migrateHomeLayouts()
         // Sources from before profiles become the first profile's or shared (docs/product/WATCH_STATE.md, "Profiles").
         connections.adoptProfiles()
         StartTrace.mark("connections checked")
