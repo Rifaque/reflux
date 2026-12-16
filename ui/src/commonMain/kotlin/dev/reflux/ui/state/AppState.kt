@@ -2051,7 +2051,7 @@ class AppState(
             if (session?.presentation == PlayerPresentation.SYSTEM) return BackRoute.SYSTEM
             watching?.let { full ->
                 return when {
-                    full.menu != null || full.error != null -> BackRoute.APP
+                    full.menu != null || full.error != null || full.volumePanelOpen -> BackRoute.APP
                     platform.fullscreenMode == FullscreenMode.WINDOW && platform.fullscreen -> BackRoute.APP
                     miniPlayerAvailable -> BackRoute.COLLAPSE
                     else -> BackRoute.APP
