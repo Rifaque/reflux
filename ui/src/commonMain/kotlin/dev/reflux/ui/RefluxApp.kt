@@ -563,7 +563,9 @@ fun RefluxApp(
                     val after = rail.focusedBounds
                     if (!entry.inChrome && (!moved || (before != null && after != null && after.right > before.left + 1f))) rail.focusCurrent() || moved else moved
                 } else {
-                    focus.moveFocus(direction)
+                    // A grid of posters moves by rows itself (B-222); anywhere else, and from its edges, the toolkit's search.
+                    (direction == FocusDirection.Down || direction == FocusDirection.Up) && entry.verticalMoves[entry.screen]?.invoke(direction == FocusDirection.Down) == true ||
+                        focus.moveFocus(direction)
                 }
             }
             app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }

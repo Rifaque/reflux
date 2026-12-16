@@ -137,6 +137,12 @@ class FocusEntry {
      */
     internal fun leaveChrome(action: SemanticAction): Boolean = action == chrome && start()
 
+    /**
+     * Vertical moves a page makes itself, by screen: a grid of posters keeps the column by counting cards, where the toolkit's search
+     * can only ask which are placed (B-222). Called with whether the move is down; true where it took the press.
+     */
+    internal val verticalMoves = HashMap<Any?, (Boolean) -> Boolean>()
+
     /** Advances whenever a screen names a new main action, so a television can start there. */
     internal var starts by mutableIntStateOf(0)
         private set
