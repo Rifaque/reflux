@@ -84,6 +84,26 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         }
     }
 
+    /**
+     * The operating system's master volume where Reflux's volume is that volume (PLAY-17, D-58): Windows' default output and
+     * the default sink of a Linux sound server. Made on first use; null on any other system.
+     */
+    override val masterVolume: dev.reflux.core.playback.SystemVolume? get() = followedVolume.value
+
+    private val followedVolume = lazy {
+        val record = { problem: String -> environment.diagnostics.record(problem, null) }
+        when {
+            WINDOWS -> runCatching { WindowsMasterVolume(record) }.onFailure { record("The system volume could not be followed (${it::class.simpleName})") }.getOrNull()
+            LINUX -> runCatching { LinuxMasterVolume(record) }.onFailure { record("The system volume could not be followed (${it::class.simpleName})") }.getOrNull()
+            else -> null
+        }
+    }
+
+    /** Stops following the system's volume, if it was followed; the volume itself is left as it is. */
+    fun closeMasterVolume() {
+        if (followedVolume.isInitialized()) runCatching { followedVolume.value?.close() }
+    }
+
     override val canPlay: Boolean get() = environment.canPlay
 
     /**
@@ -307,6 +327,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
 
     internal companion object {
         private val LINUX = System.getProperty("os.name").startsWith("Linux")
+        private val WINDOWS = System.getProperty("os.name").startsWith("Windows")
 
         /** Reflux draws its own controls and handles all input, so mpv's are switched off. */
         private val EMBEDDED_OPTIONS = mapOf(

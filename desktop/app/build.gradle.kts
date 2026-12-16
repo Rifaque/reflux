@@ -472,8 +472,9 @@ tasks.register<PackageLinuxDeb>("packageLinuxDeb") {
 tasks.withType<Test>().configureEach {
     jvmArgs(linuxWindowClassOpens)
     // Tests that open real windows run only on request: -Preflux.windowTests=true (and -Preflux.controller=true
-    // for the one that needs a person holding a controller).
-    for (name in listOf("reflux.windowTests", "reflux.screenshots", "reflux.controller")) {
+    // for the one that needs a person holding a controller). -Preflux.masterVolumeTests=true runs the one that changes
+    // the real system volume and puts it back.
+    for (name in listOf("reflux.windowTests", "reflux.screenshots", "reflux.controller", "reflux.masterVolumeTests")) {
         providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
     }
 }
