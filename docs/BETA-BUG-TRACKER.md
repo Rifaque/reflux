@@ -5042,9 +5042,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 - **Kind:** Reported · **Platforms:** desktop seen
 - **Reported or found:** 2026-12-15, by the developer: in fullscreen, F or Escape returns to the window and puts the film in the mini-player at the same time; F should only toggle fullscreen, and Escape in fullscreen only return to the window.
-- **Known:** not yet read in the code; suspected that leaving fullscreen and leaving the player share a path, or that one key is handled twice.
+- **Known:** Cause (Run 3, P1): Escape, a controller's B and a mouse's back are all Back, and Back in the full player was "step aside into the mini-player", whose `collapse()` also gave the window back: one press left fullscreen and opened the mini-player. F itself never reached `collapse()`; held, it toggled fullscreen again with each repeat. Fix (`2c307e83`, merged `3ff4a19a`): in a desktop window's fullscreen Back leaves fullscreen only, the same player in the window (`PlaybackSession.handle`, `AppState.backRoute` agreeing); a repeated F is ignored; the mini-player opened from fullscreen by its own command returns to fullscreen (AC-PLAY-16-4). Android's landscape lock is not window fullscreen and is unchanged. `PresentationTest` (11 new or changed; 6 failed before the fix), `PlaybackSessionTest`, `DirectionalInputTest`: 211 tests of the related classes pass (JVM, 2026-12-16).
 - **Wanted:** PLAY-16 (AC-PLAY-16-3, -4).
-- **Status:** Open, planned for Run 3 · **Last updated:** 2026-12-15
+- **Status:** Fixed · Verified (automated, JVM). Owed: a physical Windows keyboard in fullscreen (the developer's desktop was in use), the Ubuntu VM's F11 and Escape (VM). · **Last updated:** 2026-12-16
 
 ### B-209: Choosing a film or show flashes the navigation open and the details page does not come
 
