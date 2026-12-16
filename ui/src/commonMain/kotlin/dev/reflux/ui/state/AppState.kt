@@ -1617,6 +1617,8 @@ class AppState(
         if (repeat && !browsing && (action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD) && profileGate == null) {
             watching?.let { session -> if (session.menu == null && session.error == null) return run { session.seekKey(action, repeat = true); true } }
         }
+        // A held F is one toggle, not a flicker in and out of fullscreen.
+        if (repeat && !browsing && action == SemanticAction.FULLSCREEN && profileGate == null) return true
         return dispatch(action)
     }
 
@@ -2021,6 +2023,7 @@ class AppState(
             watching?.let { full ->
                 return when {
                     full.menu != null || full.error != null -> BackRoute.APP
+                    platform.fullscreenMode == FullscreenMode.WINDOW && platform.fullscreen -> BackRoute.APP
                     miniPlayerAvailable -> BackRoute.COLLAPSE
                     else -> BackRoute.APP
                 }
