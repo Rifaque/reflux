@@ -239,6 +239,10 @@ class DirectionalInputTest {
             awaitText("S1 · E2 · Cat's in the Bag...")
             press(app, GamepadButton.SELECT)
             assertTrue(platform.fullscreen)
+            // B-208: B in a desktop window's fullscreen leaves fullscreen only; the next B leaves the player.
+            press(app, GamepadButton.FACE_EAST)
+            assertFalse(platform.fullscreen, "B leaves fullscreen first")
+            assertNotNull(app.playback, "and the player stays")
             press(app, GamepadButton.FACE_EAST)
             await("the player to close") { app.playback == null }
             assertFalse(platform.fullscreen, "leaving the player restores the window")

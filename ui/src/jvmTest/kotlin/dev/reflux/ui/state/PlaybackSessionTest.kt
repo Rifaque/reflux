@@ -632,6 +632,11 @@ class PlaybackSessionTest {
 
         session.handle(SemanticAction.FULLSCREEN)
         assertTrue(playing.platform.fullscreen)
+        // B-208: Back in a desktop window's fullscreen leaves fullscreen only; the next Back leaves the player.
+        session.handle(SemanticAction.BACK)
+        runCurrent()
+        assertFalse(playing.platform.fullscreen, "Back leaves fullscreen first")
+        assertNotNull(playing.app.playback, "and the player stays")
         session.handle(SemanticAction.BACK)
         runCurrent()
         assertFalse(playing.platform.fullscreen, "leaving the player restores the window")

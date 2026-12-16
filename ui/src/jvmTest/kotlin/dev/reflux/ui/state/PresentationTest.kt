@@ -165,14 +165,128 @@ class PresentationTest {
         assertFalse(app.dispatch(SemanticAction.MINI_PLAYER))
     }
 
+    // AC-PLAY-16-4 (B-208): the mini-player opens only by its own commands, and coming back restores the presentation it was
+    // opened from. This replaces "expand does not take the screen unasked": minimised from fullscreen by command, expand returns to it.
     @Test
-    fun steppingAsideLeavesFullscreen() = runTest {
+    fun steppingAsideLeavesFullscreenAndComingBackRestoresIt() = runTest {
         val playing = playing()
         playing.platform.requestFullscreen(true)
         assertTrue(playing.session.collapse())
         assertFalse(playing.platform.fullscreen, "browsing happens in the window the viewer had")
         playing.session.expand()
-        assertFalse(playing.platform.fullscreen, "and coming back does not take the screen unasked")
+        assertTrue(playing.platform.fullscreen, "and the player returns to the fullscreen it was put aside from")
+    }
+
+    @Test
+    fun steppingAsideFromTheWindowComesBackToTheWindow() = runTest {
+        val playing = playing()
+        assertTrue(playing.session.collapse())
+        playing.session.expand()
+        assertFalse(playing.platform.fullscreen, "a player put aside from the window does not take the screen")
+    }
+
+    @Test
+    fun theMiniPlayerCommandFromFullscreenAlsoComesBackToFullscreen() = runTest {
+        val playing = playing()
+        playing.platform.requestFullscreen(true)
+        assertTrue(playing.app.onKey(Key.I))
+        assertFalse(playing.platform.fullscreen)
+        assertTrue(playing.app.onKey(Key.I))
+        assertEquals(PlayerPresentation.FULL, playing.session.presentation)
+        assertTrue(playing.platform.fullscreen)
+    }
+
+    @Test
+    fun escapeInFullscreenLeavesFullscreenAndKeepsThePlayerFull() = runTest {
+        val playing = playing()
+        playing.player.playTo(40 * MINUTE)
+        runCurrent()
+        val session = playing.session
+        val position = playing.player.state.value.positionMs
+        playing.platform.requestFullscreen(true)
+        assertTrue(playing.app.onKey(Key.ESCAPE))
+        runCurrent()
+        assertFalse(playing.platform.fullscreen)
+        assertEquals(PlayerPresentation.FULL, session.presentation, "no mini-player")
+        assertSame(session, playing.app.playback)
+        assertSame(session, playing.app.watching)
+        assertEquals(1, playing.platform.players.size)
+        assertEquals(position, playing.player.state.value.positionMs)
+        assertEquals(PlayerStatus.PLAYING, playing.player.state.value.status)
+        // The next Escape is the window's Escape.
+        assertTrue(playing.app.onKey(Key.ESCAPE))
+        assertEquals(PlayerPresentation.MINI, session.presentation)
+    }
+
+    @Test
+    fun escapeInTheWindowStillStepsAside() = runTest {
+        val playing = playing()
+        assertTrue(playing.app.onKey(Key.ESCAPE))
+        assertEquals(PlayerPresentation.MINI, playing.session.presentation)
+        assertFalse(playing.platform.fullscreen)
+    }
+
+    @Test
+    fun controllerBInFullscreenBehavesAsEscape() = runTest {
+        val playing = playing()
+        playing.platform.requestFullscreen(true)
+        playing.app.onGamepadButton(dev.reflux.core.input.GamepadButton.FACE_EAST, dev.reflux.core.input.ControllerFamily.XBOX)
+        assertFalse(playing.platform.fullscreen)
+        assertEquals(PlayerPresentation.FULL, playing.session.presentation)
+    }
+
+    @Test
+    fun fInFullscreenNeverOpensTheMiniPlayer() = runTest {
+        val playing = playing()
+        playing.platform.requestFullscreen(true)
+        assertTrue(playing.app.onKey(Key.F))
+        assertFalse(playing.platform.fullscreen)
+        assertEquals(PlayerPresentation.FULL, playing.session.presentation)
+        assertTrue(playing.app.onKey(Key.F))
+        assertTrue(playing.platform.fullscreen)
+        assertEquals(PlayerPresentation.FULL, playing.session.presentation)
+    }
+
+    @Test
+    fun aHeldFTogglesFullscreenOnce() = runTest {
+        val playing = playing()
+        assertTrue(playing.app.onKey(Key.F))
+        repeat(5) { assertTrue(playing.app.onKey(Key.F, repeat = true)) }
+        assertTrue(playing.platform.fullscreen, "one toggle, however long the key is held")
+        assertEquals(PlayerPresentation.FULL, playing.session.presentation)
+    }
+
+    @Test
+    fun backRouteAgreesWithEscapeInFullscreen() = runTest {
+        val playing = playing()
+        assertEquals(BackRoute.COLLAPSE, playing.app.backRoute)
+        playing.platform.requestFullscreen(true)
+        assertEquals(BackRoute.APP, playing.app.backRoute, "Back leaves fullscreen first: the app's, not a step aside")
+        assertTrue(playing.app.dispatch(SemanticAction.BACK))
+        assertEquals(PlayerPresentation.FULL, playing.session.presentation)
+        assertEquals(BackRoute.COLLAPSE, playing.app.backRoute)
+    }
+
+    @Test
+    fun anOpenListIsClosedBeforeFullscreenIsLeft() = runTest {
+        val playing = playing()
+        playing.platform.requestFullscreen(true)
+        playing.session.toggleMenu(PlayerMenu.AUDIO)
+        assertTrue(playing.app.dispatch(SemanticAction.BACK))
+        assertNull(playing.session.menu)
+        assertTrue(playing.platform.fullscreen, "the list went first")
+    }
+
+    @Test
+    fun androidsLandscapeLockIsNotWindowFullscreen() = runTest {
+        val playing = playing(FakePlatform(docksVideo = true, fullscreenMode = FullscreenMode.LANDSCAPE))
+        playing.platform.requestFullscreen(true)
+        assertEquals(BackRoute.COLLAPSE, playing.app.backRoute)
+        assertTrue(playing.app.dispatch(SemanticAction.BACK))
+        assertEquals(PlayerPresentation.MINI, playing.session.presentation, "Back steps aside as it did")
+        assertFalse(playing.platform.fullscreen)
+        playing.session.expand()
+        assertFalse(playing.platform.fullscreen, "the landscape lock is not given back")
     }
 
     @Test
