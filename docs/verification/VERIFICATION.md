@@ -1906,3 +1906,11 @@ The same session's whole-set interface run of the changes: 138 run, 1 failed (`P
   4. Other: the select sound is the main complaint.
 - **Not reported, so not passed:** sounds overlapping while a direction is held; sounds continuing after release; OK or Back swallowed by moves.
 - **Result:** B-203's move sounds acceptable by ear on the stick; the check is not complete (the items above, and the timing).
+
+## Desktop volume as the system master volume, merged, 2026-12-16 (PLAY-17, D-58, D-59, B-207)
+
+- **Environment:** Windows 11 development machine, JVM Compose tests with a fake system volume; no window opened, no device.
+- **Scope:** `5f978cb3` (merge of `b98a2805`, `d67fb29f` onto `cd848954`'s parent): the volume button and its horizontal overlay above the speaker button, the vertical indicator at the left, routing through the `SystemVolume` port, the honest label when it cannot be reached.
+- **Run:** `./gradlew :ui:jvmTest --tests` VolumeUiTest, VolumeSessionTest, PlaybackSessionTest, PointerTest, PlayerChromeLayoutTest, ScreensTest, ChromeModelTest, PresentationTest, DetailsArrivalFocusTest, KeptHomeUiTest, and `:desktop:app:test`: exit 0; 374 tests, 0 failed, 38 skipped (the gated master-volume round trips). Earlier, on the branch itself: 296 tests, 0 failed, detekt clean.
+- **Renders looked at:** desktop and small tablet; the overlay sits above the timeline over the speaker button and covers no control; the indicator at the left, vertically centred, clear of Skip intro.
+- **Owed:** a real window on Windows (a 1 % write round trip, restored) and in the Ubuntu and CachyOS VMs with `pactl`; the operating system's own volume display beside Reflux's (D-60).
