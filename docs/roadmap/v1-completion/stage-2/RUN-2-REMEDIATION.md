@@ -19,7 +19,7 @@ Columns: **At closure** is the closure's verdict (P partly, O open, D later run)
 | AC-HOME-06-7 | Hero keeps its work when a source changes | P | no test | test | Owed | |
 | AC-HOME-06-10 | Hero's Continue | P | no test | test | Owed | |
 | AC-HOME-08-1 | Home renders reviewed at six sizes | P | review sheets for some sizes only (UX-22) | test, person | Owed | |
-| AC-HOME-11-1 | Home within 1.5 s of the first frame, phone, tablet, Fire TV | O | 3.87 s from process start on the phone | build, device | **In work (Run 3 H2).** Re-measured 2026-12-16 on the phone at `362f969b`: Home 2.4 to 2.8 s after the first frame; the kept read is started twice and finishes after the full read, so Home is drawn from the full read | VERIFICATION.md, 2026-12-16 |
+| AC-HOME-11-1 | Home within 1.5 s of the first frame, phone, tablet, Fire TV | O | 3.87 s from process start on the phone | build, device | **Partly met.** Phone: met with a release-compiled build (0.65 to 1.46 s after the first frame as installed, 0.48 to 0.61 s after ART compiles; also met before the change). Debug build 1.6 to 1.8 s after `ca352bb8` (2.4 to 2.8 s before). Tablet and Fire TV owed: neither has a library of the phone's size | VERIFICATION.md, "Home's first frame, Run 3", 2026-12-16 (physical) |
 | AC-HOME-11-2 | Measured on the tablet and Fire TV | P | phone only | device | Owed (tablet needs its PIN) | |
 | AC-SEARCH-02-3 | Search suggestions | P | not named in a test | test | Owed | |
 | AC-SEARCH-04-1 | The list runs in CI | P | runs locally; CI needs the push | push | Owed, waits for an approved push | |

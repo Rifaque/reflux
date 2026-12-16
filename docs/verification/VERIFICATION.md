@@ -1845,6 +1845,23 @@ Nothing Phone (2a), Android 17, debug build of `078b341e` (HOME-11 merged), the 
 
 The first frame of Home came at about 4.0 to 4.2 s, against 6.6 to 9.5 s before HOME-11. **AC-HOME-11-1 (within 1.5 s) is not met on the phone:** the kept read itself took 1.2 to 1.4 s on the device (26 ms against 178 ms for a full read on the JVM), and it runs beside the full read, which itself now takes 1.7 to 2.3 s; in two runs of three the full read answered first. The kept read is marked twice in each run. To find: what the kept read waits on on the device (the database shared with the full read, the reading of every item it names), before a further change.
 
+### Home's first frame, Run 3 (HOME-11), 2026-12-16 (physical device)
+
+Nothing Phone (2a), Android 17; the debug build's own library (6 MB, the same as on 2026-12-15); a kept Home written by the launch before. Each start: `am force-stop`, then `am start -W`; times from the `RefluxStart` log, in ms from the process's start. **AC-HOME-11-1 counts from the application's first frame** (`first_pass`), not from the process's start; the table gives `home − first_pass`. Two builds of each version: the debug build as developers install it, and the same app compiled as a release (`-Preflux.measured=true`: not debuggable, minified), first as installed, then after `cmd package compile -m speed-profile -f` (ART compiled from the runs before it, as a device does after some use). There is no baseline profile in the project.
+
+| Build | Code | Runs: home − first_pass (ms) |
+| --- | --- | --- |
+| Debug | `362f969b` (Run 2's close) | 2359, 4344, 2551, 2491, 2465 (2.4 to 2.8 s; one outlier at 4.3 s) |
+| Debug | `ca352bb8` (H2) | 1762, 1776, 1617, 1749, 1811, 1628 |
+| Release-compiled, as installed | `b0264c0b` (without H2) | 1377, 1062, 996, 976, 790 |
+| Release-compiled, as installed | `b2e67947` (with H2) | 1461, 852, 718, 646, 663 |
+| Release-compiled, after ART compiles | `b0264c0b` (without H2) | 664, 573, 585, 613, 611 |
+| Release-compiled, after ART compiles | `b2e67947` (with H2) | 513, 479, 579, 609, 574 |
+
+What the measurement found (a Perfetto trace of one debug start and an SQL trace, kept outside the repository): at Run 2's close the kept Home was read twice (keyed first by no profile, then by the profile), both beside the full read, and Home was drawn from the full read every time; the wait before the profile was known was the interface's thread busy with the first composition, not the database; the kept read and the first composition of Home are CPU work (JIT and class verification in a debug build), not a lock. The change (`ca352bb8`, merged `b2e67947`): the kept Home is read from `AppState.start()` once, carrying its own viewer, and the full read waits until the kept Home is drawn (at most 2 s).
+
+**Conclusion.** On the phone, a release-compiled build draws Home within 1.5 s of the first frame in every run, with or without the change; Run 2's 3.87 s and the 2.4 to 2.8 s above are a debug build's. The change shortens the debug start by about 0.7 s and the first starts of a release-compiled build by about 0.2 to 0.3 s. A store build was not measured: the store app on the phone is Beta 3. Not measured: the tablet and the Fire TV with a library of the phone's size (neither has one: the Pad 7's debug library is empty, the Fire TV's is small), so AC-HOME-11-1 is met on the phone only.
+
 ### Run 2's Fire TV findings and a real download, 2026-12-16 (physical devices)
 
 Debug build (`dev.rsxdevelops.reflux.debug`) of the working tree that became `68c32f46`, installed over the earlier debug build, its library and source kept. Driven by `adb shell input keyevent`; screens captured with `screencap` and `screenrecord`, frames looked at, not counted.
