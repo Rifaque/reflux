@@ -1,5 +1,8 @@
 package dev.reflux.ui.player
 
+import dev.reflux.ui.components.FocusGlowReach
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -116,7 +119,6 @@ import dev.reflux.ui.RefluxTheme
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonPrompts
 import dev.reflux.ui.components.ButtonStyle
-import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.heading
@@ -867,7 +869,7 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
             }
         } else {
             // A large text size scrolls the tabs rather than cutting off the last of them.
-            Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 2.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.focusRoom(horizontal = FocusRoom - 2.dp).horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = FocusRoom, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                 menus.forEachIndexed { index, menu ->
                     if (index > 0 && menuGroup(menus[index - 1]) != menuGroup(menu)) {
                         Box(Modifier.padding(horizontal = 4.dp).size(width = 1.dp, height = 16.dp).background(RefluxColors.contentTertiary.copy(alpha = 0.5f)))
@@ -880,7 +882,7 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
             SpeedChoice(session, options, showsHighlight)
             return@Column
         }
-        LazyColumn(Modifier.heightIn(max = 312.dp).then(if (choice) Modifier.selectableGroup() else Modifier), state = list, contentPadding = PaddingValues(vertical = FocusRingReach)) {
+        LazyColumn(Modifier.heightIn(max = 312.dp).focusRoom(vertical = FocusGlowReach).then(if (choice) Modifier.selectableGroup() else Modifier), state = list, contentPadding = PaddingValues(vertical = FocusRoom)) {
             itemsIndexed(options) { index, option ->
                 // A line that leads to another list (a season, the playback details) is a button among choices, never one of them.
                 val chosen = choice && !option.opens

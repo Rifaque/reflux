@@ -1,5 +1,8 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.components.FocusGlowReach
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -60,7 +63,6 @@ import dev.reflux.ui.LocalSystemBars
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.ChoiceChip
-import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.InputKind
 import dev.reflux.ui.components.LocalFocusEntry
@@ -213,7 +215,7 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
                 Button("Clear all", clear, style = ButtonStyle.QUIET)
             }
             if (layout.formFactor == FormFactor.PHONE) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { chips() }
+                Row(Modifier.focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { chips() }
             } else {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) { chips() }
             }
@@ -309,7 +311,7 @@ internal fun ViewPanelOverlay(app: AppState, panel: ViewPanel, motion: @Composab
 @Composable
 private fun Orders(page: LibraryPage, modifier: Modifier, onChosen: () -> Unit = {}) {
     val listing = page.listing ?: return
-    Column(modifier.verticalScroll(rememberScrollState()).selectableGroup().padding(vertical = FocusRingReach), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier.focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).selectableGroup().padding(vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         listing.sorts.forEach { sort ->
             val here = sort == listing.sort
             val way = direction(sort, if (here) shownDescending(page) else sort.descendingFirst)
@@ -332,7 +334,7 @@ private fun ColumnScope.Filters(app: AppState, page: LibraryPage, title: String)
         Text(title, Modifier.weight(1f).alignByBaseline().heading(), style = LocalTypography.current.title)
         Text(page.count(), Modifier.alignByBaseline(), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
     }
-    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = FocusRingReach), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         var first = true
         @Composable
         fun choices(heading: String?, choices: List<FilterOption>, note: String? = null) {
@@ -391,7 +393,7 @@ private fun ColumnScope.Steps(app: AppState, panel: ViewPanel) {
         Text(page.count(), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
     }
     when (step) {
-        null -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = FocusRingReach), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        null -> Column(Modifier.weight(1f).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val start = panel.from ?: ViewStep.Order
             fun at(target: ViewStep) = target == start || (start is ViewStep.Choices && start.group !in groups && target == ViewStep.Order)
             PanelRow("Sort by", "${page.label(listing.sort)}, ${direction(listing.sort, shownDescending(page))}", false, if (at(ViewStep.Order)) Modifier.takesFocus() else Modifier) { panel.step = ViewStep.Order }
@@ -410,7 +412,7 @@ private fun ColumnScope.Steps(app: AppState, panel: ViewPanel) {
             if (page.view.filterCount > 0) PanelRow("Clear all", null, false) { page.change(page.view.cleared()) }
         }
         ViewStep.Order -> Orders(page, Modifier.weight(1f)) { panel.back() }
-        is ViewStep.Choices -> Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = FocusRingReach), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        is ViewStep.Choices -> Column(Modifier.weight(1f).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val choices = groups[step.group].orEmpty()
             val start = choices.indexOfFirst { it.on }.coerceAtLeast(0)
             choices.forEachIndexed { index, option ->
