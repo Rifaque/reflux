@@ -24,7 +24,7 @@ data class PlayerControlSet(
     val back: Boolean,
     val previous: Boolean,
     val next: Boolean,
-    /** Loudness in the bar, where the device has no volume of its own. */
+    /** The volume button in the bar, where the device has no volume of its own. */
     val volume: Boolean,
     val fullscreen: Boolean,
     /** The lists with a button of their own in the bar, in order. */
@@ -60,9 +60,18 @@ object PlayerControls {
     /**
      * Whether the timeline goes above the buttons, across the whole bar, rather than between them: when beside them it would have
      * less than half the bar or less than [MIN_TIMELINE_DP]. [barDp] is the bar's width; [buttonsDp] what the buttons and the
-     * two clocks beside the timeline take. The buttons keep their size: the timeline gets room, nothing is shrunk.
+     * two clocks beside the timeline take. The buttons keep their size: the timeline gets room, nothing is shrunk. A bar that stops
+     * growing with a large window ([windowDp]) is held to half of the window all the same: the timeline is not to be shorter on a
+     * wide screen for the bar's having a limit.
      */
-    fun timelineAbove(barDp: Float, buttonsDp: Float): Boolean = barDp - buttonsDp < maxOf(MIN_TIMELINE_DP, barDp / 2)
+    fun timelineAbove(barDp: Float, buttonsDp: Float, windowDp: Float = barDp): Boolean =
+        barDp - buttonsDp < maxOf(MIN_TIMELINE_DP, barDp / 2, windowDp / 2)
+
+    /**
+     * Whether the player has a volume of its own to offer (D-59): a desktop's, with the button, its overlay and the indicator. Not
+     * a phone's or a tablet's in hand, nor a television's, whose volume is the device's.
+     */
+    fun offersVolume(formFactor: FormFactor, systemVolume: Boolean): Boolean = !systemVolume && formFactor != FormFactor.PHONE && formFactor != FormFactor.TV
 
     fun of(
         formFactor: FormFactor,
@@ -91,7 +100,7 @@ object PlayerControls {
             // episode before is in its Episodes list, which has a button: one fewer in a narrow bar.
             previous = hasPrevious && !(phone && PlayerMenu.EPISODES in inline),
             next = hasNext,
-            volume = !systemVolume && !phone,
+            volume = offersVolume(formFactor, systemVolume),
             fullscreen = when (fullscreenMode) {
                 FullscreenMode.WINDOW -> true
                 // Already the whole screen: only turning a portrait screen sideways, or back, changes anything.

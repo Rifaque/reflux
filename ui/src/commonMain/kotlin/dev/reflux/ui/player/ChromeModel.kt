@@ -60,6 +60,9 @@ enum class Pin(val hard: Boolean) {
     /** A pointer rests over the controls. */
     POINTER_OVER_CONTROLS(false),
 
+    /** The volume overlay is open above the volume button: it is part of the controls, which stay for as long as it does. */
+    VOLUME_PANEL(true),
+
     /** The timeline is being dragged. */
     SCRUBBING(true),
 
@@ -143,14 +146,19 @@ data class ChromeLayers(
     val skipOffer: Boolean,
     val upNext: Boolean,
     val failure: Boolean,
+    /**
+     * The vertical volume indicator at the left (D-59), for a change made while the controls are away. With the controls up the
+     * volume button shows the change, so a second indicator is not expressible: only [ChromeMode.HIDDEN] has this layer.
+     */
+    val volume: Boolean,
 )
 
 fun ChromeMode.layers(): ChromeLayers = when (this) {
-    ChromeMode.NONE -> ChromeLayers(false, false, false, false, false, false, false, false, false)
-    ChromeMode.HIDDEN -> ChromeLayers(false, false, false, false, false, false, true, false, false)
-    ChromeMode.SHOWN -> ChromeLayers(true, true, true, true, true, false, true, false, false)
-    ChromeMode.LOADING -> ChromeLayers(true, true, false, false, false, true, false, false, false)
-    ChromeMode.ENDING -> ChromeLayers(true, true, false, false, false, false, false, true, false)
+    ChromeMode.NONE -> ChromeLayers(false, false, false, false, false, false, false, false, false, false)
+    ChromeMode.HIDDEN -> ChromeLayers(false, false, false, false, false, false, true, false, false, true)
+    ChromeMode.SHOWN -> ChromeLayers(true, true, true, true, true, false, true, false, false, false)
+    ChromeMode.LOADING -> ChromeLayers(true, true, false, false, false, true, false, false, false, false)
+    ChromeMode.ENDING -> ChromeLayers(true, true, false, false, false, false, false, true, false, false)
     // A failure is answered where it is: it is not put aside into the mini-player.
-    ChromeMode.FAILURE -> ChromeLayers(true, false, false, false, false, false, false, false, true)
+    ChromeMode.FAILURE -> ChromeLayers(true, false, false, false, false, false, false, false, true, false)
 }

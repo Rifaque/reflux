@@ -184,10 +184,14 @@ class PointerTest {
         onNodeWithContentDescription("Back 10 seconds").mouseClick()
         await("the skip back") { playing.state.positionMs == 95_000L }
 
+        // The volume is a button that opens its own overlay, with the mute and the bar (D-59); there is no slider in the bar.
+        onNodeWithContentDescription("Volume, 100 percent").mouseClick()
         onNodeWithContentDescription("Mute").mouseClick()
         await("mute") { playing.state.muted }
         onNodeWithContentDescription("Volume").performMouseInput { click(center) }
-        await("the volume slider to set the level and unmute") { !playing.state.muted && abs(playing.state.volume - 50) <= 6 }
+        await("the volume bar to set the level and unmute") { !playing.state.muted && abs(playing.state.volume - 50) <= 6 }
+        playing.app.playback!!.closeVolumePanel()
+        waitForIdle()
 
         onNodeWithContentDescription("Fullscreen").mouseClick()
         await("fullscreen") { playing.platform.fullscreen }

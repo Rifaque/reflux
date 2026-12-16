@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,6 +60,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.Alignment
@@ -151,7 +156,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
 /** The video cannot be sampled for blur, so player glass is a denser tint of the same material. */
-private val playerTint = Materials.spec(MaterialRole.FLOATING).tint.toColor().copy(alpha = 0.72f)
+internal val playerTint = Materials.spec(MaterialRole.FLOATING).tint.toColor().copy(alpha = 0.72f)
 
 /**
  * The player's controls, drawn over the platform's video surface. The picture is the interface and the controls are
@@ -222,6 +227,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             if (focusInside && layout.showsFocus) add(Pin.FOCUS_IN_CONTROLS)
             if (pointerOver) add(Pin.POINTER_OVER_CONTROLS)
             if (scrubbing) add(Pin.SCRUBBING)
+            if (session.volumePanelOpen) add(Pin.VOLUME_PANEL)
             if (session.seekPreview != null) add(Pin.SEEK_HOLD)
         }
         val hold = ChromeHold(revealedUntil, pins, dismissed)
@@ -237,8 +243,34 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         // What the pointer handlers below ask: the mode as it is at the moment of the press, not as it was when they started.
         val currentMode by rememberUpdatedState(mode)
         val layers = mode.layers()
-        // A list left open under a wait would be open and not drawn.
-        LaunchedEffect(mode) { if (mode == ChromeMode.LOADING) session.closeMenu() }
+        // A list left open under a wait would be open and not drawn; the volume overlay goes with the controls.
+        LaunchedEffect(mode) {
+            if (mode == ChromeMode.LOADING) session.closeMenu()
+            if (mode != ChromeMode.SHOWN) session.closeVolumePanel()
+        }
+
+        // A change of the volume (B-207): with the controls up the volume button shows it and they are kept; with them away it is
+        // the indicator at the left that shows it, once, until a moment after the last change. It never brings the controls up.
+        val hasVolume = PlayerControls.offersVolume(layout.formFactor, app.platform.systemVolume)
+        var indicatorOn by remember { mutableStateOf(false) }
+        var volumeSeen by remember { mutableIntStateOf(session.volumeNudge) }
+        val nudge = session.volumeNudge
+        LaunchedEffect(nudge, hasVolume) {
+            if (nudge == volumeSeen) return@LaunchedEffect
+            volumeSeen = nudge
+            if (!hasVolume) return@LaunchedEffect
+            if (currentMode == ChromeMode.SHOWN) {
+                now = nowMs()
+                revealedUntil = now + patience
+                dismissed = false
+                indicatorOn = false
+            } else {
+                indicatorOn = true
+                delay(VOLUME_INDICATOR_REST_MS)
+                indicatorOn = false
+            }
+        }
+        LaunchedEffect(mode) { if (mode != ChromeMode.HIDDEN) indicatorOn = false }
 
         BoxWithConstraints(
             Modifier.fillMaxSize()
@@ -332,6 +364,22 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             // Said as it happens, from a node that was already here.
             Box(Modifier.announces(if (mode == ChromeMode.LOADING) (if (bufferingSince != null) "Buffering" else "Loading ${session.title}") else null))
 
+            // The volume, where the controls are away: at the left, in the middle, clear of the subtitles, the offer to skip and the lists.
+            if (hasVolume) {
+                val reading = session.volumeReading(state)
+                val visible = layers.volume && indicatorOn
+                // Said as it changes, from a node that was already here.
+                Box(Modifier.announces(if (visible) reading.announcement() else null))
+                AnimatedVisibility(
+                    visible = visible,
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = (layout.safeMarginDp + chrome.sideMarginDp + 20f).dp),
+                    enter = fadeIn(Motion.controlsShow.tween()),
+                    exit = fadeOut(Motion.controlsHide.tween()),
+                ) {
+                    VolumeIndicator(reading, chrome)
+                }
+            }
+
             // Kept off the screen's edges where the window is narrower than the notice can be.
             Box(Modifier.align(Alignment.TopCenter).padding(top = 28.dp).padding(horizontal = layout.safeMarginDp.dp).announces(app.notice)) {
                 AnimatedVisibility(
@@ -419,11 +467,14 @@ private fun Controls(
         menus = menus,
     )
     val compact = layout.formFactor == FormFactor.PHONE
+    // Where the volume button and the bar are, so that the volume overlay can be set above the button without being in the bar's layout.
+    var volumeButton by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    var barTop by remember { mutableFloatStateOf(0f) }
     val centre = controls.transport == Transport.CENTRE
     // The timeline beside the buttons only where that leaves it real width (N): on a desktop, with its volume and five lists,
     // that is never; on a phone or tablet in landscape, with a few buttons, it usually is.
     val bar = minOf(maxWidth.value - 2 * margin.value - 8f, chrome.barMaxWidthDp)
-    val wide = maxWidth >= 560.dp && !PlayerControls.timelineAbove(bar, buttonsWidth(controls, chrome))
+    val wide = maxWidth >= 560.dp && !PlayerControls.timelineAbove(bar, buttonsWidth(controls, chrome), maxWidth.value)
     // Lists the player's own keys reach; named in a pointer's label, and they are the same on every list.
     val listsKey = "O"
     val shown = mode == ChromeMode.SHOWN
@@ -519,12 +570,14 @@ private fun Controls(
     @Composable
     fun Actions() {
         if (controls.volume) {
-            IconButton(if (state.muted || state.volume == 0) Icon.VOLUME_MUTED else Icon.VOLUME, if (state.muted) "Unmute" else "Mute", { session.handle(SemanticAction.MUTE) }, size = chrome.buttonDp.dp, shortcut = "M")
-            Slider(
-                fraction = if (state.muted) 0f else state.volume / 100f,
-                description = "Volume",
-                onChange = { session.setVolume((it * 100).toInt()) },
-                modifier = Modifier.width(chrome.volumeWidthDp.dp).padding(end = 8.dp),
+            val reading = session.volumeReading(state)
+            IconButton(
+                if (reading.shown == 0) Icon.VOLUME_MUTED else Icon.VOLUME,
+                reading.buttonName(),
+                { session.toggleVolumePanel() },
+                Modifier.onGloballyPositioned { volumeButton = it.boundsInRoot() },
+                size = chrome.buttonDp.dp,
+                expanded = session.volumePanelOpen,
             )
         }
         controls.lists.forEach { menu ->
@@ -579,6 +632,7 @@ private fun Controls(
                     // the bar: what is playing above it and an open list beside it come and go without moving the
                     // subtitles, which a list may cover for as long as it is open.
                     val window = bar.findRootCoordinates().size.height.toFloat()
+                    barTop = bar.positionInRoot().y
                     if (window > 0f) onBar(((window - bar.positionInRoot().y + air) / window).coerceIn(0f, 1f))
                 }
                 .then(if (solid) Modifier.background(RefluxColors.surface, Shapes.large).padding(horizontal = 12.dp, vertical = 6.dp) else Modifier.padding(horizontal = 4.dp)),
@@ -629,10 +683,34 @@ private fun Controls(
             }
         }
     }
+
+    // The volume overlay: above the volume button, over the picture and the bar's own space, in none of its layout. A press anywhere
+    // else closes it and does nothing more.
+    val anchor = volumeButton
+    if (session.volumePanelOpen && controls.volume && shown && anchor != null) {
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { session.closeVolumePanel() } })
+        val density = LocalDensity.current
+        val panelWidth = minOf(VOLUME_PANEL_WIDTH_DP.dp, maxWidth - margin * 2)
+        val above = with(density) { (constraints.maxHeight - barTop).coerceAtLeast(0f).toDp() } + VOLUME_PANEL_GAP_DP.dp
+        VolumePanel(
+            session,
+            session.volumeReading(state),
+            chrome,
+            panelWidth,
+            Modifier.align(Alignment.BottomStart).padding(bottom = above).offset {
+                val width = panelWidth.roundToPx()
+                IntOffset((anchor.center.x - width / 2f).roundToInt().coerceIn(margin.roundToPx(), (constraints.maxWidth - width - margin.roundToPx()).coerceAtLeast(0)), 0)
+            },
+        )
+    }
 }
 
+/** The volume overlay's width, at most, and the air between it and what is beneath it. */
+private const val VOLUME_PANEL_WIDTH_DP = 300f
+private const val VOLUME_PANEL_GAP_DP = 6f
+
 /**
- * What the bar's buttons take beside the timeline, in dp: each button at its size with the gaps between, the volume slider, the
+ * What the bar's buttons take beside the timeline, in dp: each button at its size with the gaps between (the volume's among them), the
  * speed's button (its value as text), and the two clocks and their padding. An estimate on the generous side, so the timeline
  * is never squeezed by one that is wider than thought.
  */
@@ -642,10 +720,12 @@ private fun buttonsWidth(controls: PlayerControlSet, chrome: PlayerChromeSpec): 
         controls.lists.count { it != PlayerMenu.SPEED }
     val speed = if (PlayerMenu.SPEED in controls.lists) 64f else 0f
     val play = if (controls.transport == Transport.BAR) chrome.playButtonDp else 0f
-    val volume = if (controls.volume) chrome.volumeWidthDp + 8f else 0f
     val pieces = buttons + (if (play > 0f) 1 else 0) + (if (speed > 0f) 1 else 0) + 1
-    return buttons * chrome.buttonDp + play + speed + volume + pieces * chrome.buttonGapDp + CLOCKS_DP
+    return buttons * chrome.buttonDp + play + speed + pieces * chrome.buttonGapDp + CLOCKS_DP + ROW_PADDING_DP
 }
+
+/** The air round the row (the bar's own, and the timeline's on each side), which the timeline does not have. */
+private const val ROW_PADDING_DP = 24f
 
 /** The two clocks beside the timeline and the padding around it, for a film of some hours. */
 private const val CLOCKS_DP = 130f
