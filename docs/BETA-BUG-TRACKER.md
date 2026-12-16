@@ -5053,7 +5053,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Cause: when the chosen card goes with its page, Android gives focus to the rail; Reflux marked it as the platform's but the page arriving did not take it, and a television's rail widened for it. Fix (`29b7d083`): the arriving page takes focus the platform placed (`FocusEntry.unchosen`, `initialFocus`), and the rail widens only for focus the viewer gave it. `DetailsArrivalFocusTest`: the controller-on-a-desk case failed before the fix and passes after; the television case passed before and after (it does not reproduce the stick), so the device check decides it.
 - **Wanted:** OK on a card opens its page; the rail never opens unless the viewer goes to it; Back returns to the card.
 - **Placed:** Run 2 blocker.
-- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): a show (VisionQuest, from Latest) and a film (from Movies) were recorded opening; the rail stayed narrow in every frame. Phone and tablet not walked. · **Last updated:** 2026-12-16
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): a show (VisionQuest, from Latest) and a film (from Movies) were recorded opening; the rail stayed narrow in every frame. Xiaomi Pad 7 (physical, 2026-12-16, `RunTwoFindingsWalkOnDeviceTest`, both ways up): Details opened and Back returned to the card, but the rail's current item drew its focus ring for up to half a second as Details arrived; fixed by `ec062ee5` (focus the platform placed is not drawn on the rail; `DetailsArrivalFocusTest.theNavigationShowsNoFocusThePlatformPlacedThere` failed before it), then the walk passed on the Pad 7 both ways up with the debug build of `fef3e523`. Phone not walked. · **Last updated:** 2026-12-16
 
 ### B-210: Latest shows each new episode of a show as a card of its own, with the show's poster
 
@@ -5071,7 +5071,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Fix (`29b7d083`): when focus comes back into the details header, the page scrolls to its first item. `DetailsArrivalFocusTest.upThroughADetailsPageComesBackToItsTop` (television and desk) passes.
 - **Wanted:** Up through a details page returns to its true top, the header whole; desktop regression test; touch unaffected.
 - **Placed:** Run 2 blocker.
-- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): eight presses down and fourteen up on VisionQuest brought the header back whole. · **Last updated:** 2026-12-16
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): eight presses down and fourteen up on VisionQuest brought the header back whole. · Xiaomi Pad 7 (physical, 2026-12-16, `RunTwoFindingsWalkOnDeviceTest`, both ways up): pass. Phone not walked. · **Last updated:** 2026-12-16
 
 ### B-212: The remote's menu key on the navigation opens Sources
 
@@ -5080,7 +5080,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Fix (`29b7d083`): a remote's Menu opens the focused card's Quick View and otherwise does nothing; a controller's Menu is unchanged. `QuickViewUiTest.aRemotesMenuWithNoCardFocusedStaysOnThePage` passes.
 - **Wanted:** On a card the menu key still opens Quick View (F-P3); on the navigation or elsewhere it does nothing that leaves the page.
 - **Placed:** Run 2 blocker.
-- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): Menu on the sidebar stayed on Home; on a card it opened Quick View. · **Last updated:** 2026-12-16
+- **Status:** Fixed · Verified (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16): Menu on the sidebar stayed on Home; on a card it opened Quick View. · Xiaomi Pad 7 (physical, 2026-12-16, `RunTwoFindingsWalkOnDeviceTest`, both ways up): Menu on a card opens its Quick View; on the navigation it stays on the page. Phone not walked. · **Last updated:** 2026-12-16
 
 ### B-213: Movies' and Shows' Sort and filter sits under the heading
 

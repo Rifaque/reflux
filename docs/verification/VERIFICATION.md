@@ -1845,6 +1845,20 @@ Nothing Phone (2a), Android 17, debug build of `078b341e` (HOME-11 merged), the 
 
 The first frame of Home came at about 4.0 to 4.2 s, against 6.6 to 9.5 s before HOME-11. **AC-HOME-11-1 (within 1.5 s) is not met on the phone:** the kept read itself took 1.2 to 1.4 s on the device (26 ms against 178 ms for a full read on the JVM), and it runs beside the full read, which itself now takes 1.7 to 2.3 s; in two runs of three the full read answered first. The kept read is marked twice in each run. To find: what the kept read waits on on the device (the database shared with the full read, the reading of every item it names), before a further change.
 
+### Run 2's findings walked on the Xiaomi Pad 7, 2026-12-16 (physical device)
+
+Xiaomi Pad 7 (HyperOS, Android 16), 3200 × 2136 at 440 dpi (the tablet rail, both ways up). Debug build and `RunTwoFindingsWalkOnDeviceTest` (instrumented, added in Run 3): a temporary folder source of ten films and a twelve-episode show, removed afterwards; real key events (keyboard source) through the instrumentation, so Android's own focus path runs; judged by the application's state, the accessibility tree and screenshots taken every 37 ms or so. The Pad 7's debug profile had no PIN and an empty library on the day (its data had been reset since 2026-12-15); no PIN was entered, set or changed.
+
+| Check | Debug build of `ec5e4152` (Run 2's code) | Debug build of `fef3e523` (with `ec062ee5`) |
+| --- | --- | --- |
+| B-209: OK on a card opens that work's Details, its first control focused; Back returns to the card (a film and a show, from Home, Movies and TV Shows) | Pass, both ways up | Pass, both ways up |
+| B-209: the navigation shows no focus while Details arrives | **Fail**, both ways up: the rail's current item drew its focus ring in 3 to 10 of 56 to 77 frames, between 281 and 660 ms after OK (a screen recording shows the same) | **Pass**, both ways up |
+| B-211: eight presses down and fourteen up on a show's Details bring the header back whole to the top | Pass, both ways up | Pass, both ways up |
+| B-212: Menu on a card opens its Quick View and Back closes it; Menu on the navigation stays on the page | Pass, both ways up | Pass, both ways up |
+| Layouts of Home, Movies, TV Shows, Details of a film and a show, Search, Settings | Looked at: nothing clipped or overlapping; the rail on the left with names beneath; on Search the system keyboard opens and covers the lower half | Not looked at again |
+
+The cause of the ring (B-209 on a tablet): the rail ignored focus the platform placed only for widening, which a tablet's rail never does; its ring was still drawn. The fix withholds focus drawing on the rail for that focus; `DetailsArrivalFocusTest.theNavigationShowsNoFocusThePlatformPlacedThere` (JVM) compares the rail's pixels before and during, and failed before the fix (146 pixels changed). Not walked: the Nothing Phone (2a), which was disconnected from the computer when its run was due.
+
 ### Home's first frame, Run 3 (HOME-11), 2026-12-16 (physical device)
 
 Nothing Phone (2a), Android 17; the debug build's own library (6 MB, the same as on 2026-12-15); a kept Home written by the launch before. Each start: `am force-stop`, then `am start -W`; times from the `RefluxStart` log, in ms from the process's start. **AC-HOME-11-1 counts from the application's first frame** (`first_pass`), not from the process's start; the table gives `home − first_pass`. Two builds of each version: the debug build as developers install it, and the same app compiled as a release (`-Preflux.measured=true`: not debuggable, minified), first as installed, then after `cmd package compile -m speed-profile -f` (ART compiled from the runs before it, as a device does after some use). There is no baseline profile in the project.

@@ -63,6 +63,6 @@ Columns: **At closure** is the closure's verdict (P partly, O open, D later run)
 | Check | Device | Now |
 | --- | --- | --- |
 | B-203: menu sounds while moving fast through a long list, listened to | Fire TV | Needs the developer listening; the test is prepared in VERIFICATION.md |
-| B-209, B-211, B-212 walked | Nothing Phone (2a) | Owed |
-| B-209, B-211, B-212 walked; layouts and Details | Xiaomi Pad 7 | Needs the PIN on Main for one session, given by the developer and never stored |
+| B-209, B-211, B-212 walked | Nothing Phone (2a) | Owed: the test is ready (`RunTwoFindingsWalkOnDeviceTest`); the phone was disconnected when its run was due |
+| B-209, B-211, B-212 walked; layouts and Details | Xiaomi Pad 7 | **Done, physical, 2026-12-16.** The walk found B-209's ring on the tablet's rail; fixed (`ec062ee5`) and walked again: all pass both ways up. Layouts looked at. No PIN was needed: the profile had none that day. VERIFICATION.md, "Run 2's findings walked on the Xiaomi Pad 7" |
 | B-209 to B-212 | Fire TV | Passed 2026-12-16 (RUN-2-CLOSURE.md, E); not repeated unless the code changes |
