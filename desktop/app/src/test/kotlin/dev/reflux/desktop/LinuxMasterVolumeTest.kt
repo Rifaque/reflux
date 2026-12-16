@@ -69,6 +69,7 @@ class LinuxMasterVolumeTest {
             pactl.writeVolumes(List(original.channels.size) { 78643L }) // 120 %
             val over = kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(6000) { adapter.volume.first { it?.level == 100 } } }
             org.junit.Assert.assertNotNull("120 % not shown as 100", over)
+            println("outside change: ${original.volume.level} -> $target seen as ${seen?.level}; 120 % shown as ${over?.level}")
         } finally {
             adapter.close()
             pactl.writeVolumes(original.channels)
