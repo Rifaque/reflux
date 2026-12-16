@@ -63,6 +63,20 @@ Taken by the developer, 2026-12-15.
 | --- | --- | --- | --- |
 | D-57 | Recently Added keeps each work's own date of addition (LIB-11, D-23), and its reading being slower is accepted: 22 ms became 35 ms in the median on 11,000 files, and a study of making it faster found nothing worth its change | The step of Run 1's performance gate that was slower is accepted; the order is not reverted | [RUN-1-CLOSURE.md](../stage-2/RUN-1-CLOSURE.md#e-performance) |
 
+Taken by the developer, 2026-12-16 (Run 3).
+
+| ID | Decision | What it changes | Record |
+| --- | --- | --- | --- |
+| D-58 | On Windows and Linux the desktop player's volume is the operating system's master volume: one volume, no separate Reflux volume. Reflux's changes set the master volume and outside changes (keys, the system's controls, the developer's own key mappings) show in Reflux. Where the master volume cannot be reached, Reflux says so and never presents its own volume as the system's. Android and televisions keep their system media volume | PLAY-17 is built as the default, not as an option. Replaces the research's "opt-in setting" recommendation | [SYSTEM-VOLUME.md](../stage-2/run-3/SYSTEM-VOLUME.md) |
+| D-59 | The desktop player has no permanent volume slider beside the seek bar. A volume button among the player's controls opens a volume overlay of its own, separate from settings: a horizontal bar just above the speaker button, outside the controls' layout, covering none of them, for pointer and touch. A change by keyboard or controller shows a vertical indicator on the left of the screen. Neither is added on Android or televisions | Replaces the bar's Mute and slider (PLAY-16 AC-5 is read against the button) and the vertical slider at the right under research | PLAY-16, PLAY-17 |
+| D-60 | The operating system's own volume display is suppressed only by a supported, tested means; no shell manipulation, hooks, registry changes or third-party utility. Where there is none, it stays beside Reflux's indicator | Research 2026-12-16 found no supported means on Windows | PLAY-17 |
+| D-61 | Home keeps each row's heading and drops the line of explanation beneath it | HOME-12; the reason stays in the data and in what a screen reader says (AC-HOME-05-1) | HOME-12 |
+| D-62 | When Home's default order changes, a profile whose stored order is exactly the old default moves to the new one; a profile that changed its order or hid a row is left untouched. The new order itself waits for the developer's approval of a render | HOME-12 | HOME-12 |
+| D-63 | Hidden Gems keeps its rule of more than 30 days in the library (`HomeRules.GEM_DAYS`) | HOME-12 | HOME-12 |
+| D-64 | AC-UX-29-2 stays at 50 ms. The 80 ms in the code does not change it; if 50 ms cannot be reached, the measurement comes to the developer before the criterion changes | UX-29, B-203 | UX-29 |
+| D-65 | No new picture provider (TMDB) for episode stills for now; Search keeps Jellyfin, Plex and Trakt | AC-SEARCH-07-8 stays not met by this route | SEARCH-07 |
+| D-66 | The integrated sidebar (UX-30) is not approved: no redesign is built until the developer has seen real renders, with the material and the tablet's behaviour | UX-30 waits | [SIDEBAR.md](../stage-2/run-3/SIDEBAR.md) |
+
 ## Pending decisions
 
 Each has a recommendation so that the question can be answered quickly. "Needed by" is the phase of [Stage 2](../stage-2/IMPLEMENTATION-PHASES.md) that cannot finish without it.
