@@ -5126,6 +5126,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Reported · **Platforms:** Wherever menu sounds play (Android, Fire TV, desktop); heard on the Fire TV
 - **Reported or found:** 2026-12-16, by the developer, during B-203's listening check on the Fire TV Stick 4K Plus (physical, debug build of `b56ebddb`).
 - **Wanted:** a subtle, clean confirmation sound that suits a media app: no harsh click, no sharp high frequencies, not loud; distinct from the move and Back sounds; not the move sound reused; adds no latency and does not get in the way of fast navigation. The move and Back sounds stay.
+- **Which sound (the developer, 2026-12-16):** the one heard on choosing a film's poster or a navigation item: `MenuSound.OPEN`, the rising glide 440 → 659 Hz over 150 ms (`MenuSoundDesign`), not `CONFIRM` (D-73).
 - **Approach:** a few alternatives auditioned on the Fire TV's own output, not chosen on a computer's speakers. **The replacement is the developer's choice:** alternatives are presented for listening before one is adopted.
 - **Status:** Open · **Last updated:** 2026-12-16
 
