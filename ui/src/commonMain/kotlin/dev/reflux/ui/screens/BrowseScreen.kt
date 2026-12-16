@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -139,8 +140,12 @@ private fun PosterGridContent(
 ) {
     val layout = LocalLayout.current
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
+    val columns = remember { ColumnCount() }
+    val current = rememberUpdatedState(cards)
+    val moves = rememberGridMoves(grid, columns) { current.value.size }
+    KeepsTheChosenCardInView(grid, columns, { current.value }, layout.showsFocus)
     LazyVerticalGrid(
-        columns = EqualColumns(layout.posterWidthDp.dp),
+        columns = EqualColumns(layout.posterWidthDp.dp, columns),
         modifier = Modifier.fillMaxSize(),
         state = grid,
         contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
@@ -152,7 +157,7 @@ private fun PosterGridContent(
             PosterCard(
                 card,
                 { app.navigator.open(Destination.Details(card.detailsId, scope)) },
-                if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier,
+                with(moves) { (if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier).inMoves(index) },
                 fill = true,
             )
         }
@@ -163,9 +168,10 @@ private fun PosterGridContent(
  * As many columns of at least [minimum] as fit, every one exactly the same width. Columns that differ by a
  * pixel make posters of different heights, and the captions under a row no longer line up.
  */
-internal data class EqualColumns(private val minimum: Dp) : GridCells {
+internal data class EqualColumns(private val minimum: Dp, private val counted: ColumnCount? = null) : GridCells {
     override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
         val count = ((availableSize + spacing) / (minimum.roundToPx() + spacing)).coerceAtLeast(1)
+        counted?.value = count
         return List(count) { (availableSize - spacing * (count - 1)) / count }
     }
 }
