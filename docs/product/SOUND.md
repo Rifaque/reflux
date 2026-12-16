@@ -5,8 +5,8 @@ Reflux's own, made in code (`MenuSoundDesign`): no recordings, nothing of anyone
 | Sound | When | What it is | Length | Peak |
 | --- | --- | --- | --- | --- |
 | Move | Focus went somewhere; into the sidebar and out | One high soft tick | 34 ms | -30.5 dBFS |
-| Open | Further in: a page, a panel, the keyboard, the sidebar widening | A tone rising a fifth | 150 ms | -28.9 dBFS |
-| Close | Back out of any of them | The same fifth, falling | 140 ms | -29.6 dBFS |
+| Open | Further in: a page, a panel, the keyboard, the sidebar widening | A soft pluck: one mid note (659 Hz) with a light octave, no glide (B-217) | 110 ms | -28.9 dBFS |
+| Close | Back out of any of them | A tone falling a fifth | 140 ms | -29.6 dBFS |
 | Confirm | A choice that took effect where it is | A muted low tap | 80 ms | -27.1 dBFS |
 | Refused | A wrong PIN and its like | A low soft note | 150 ms | -28.0 dBFS |
 
@@ -18,4 +18,4 @@ Reflux's own, made in code (`MenuSoundDesign`): no recordings, nothing of anyone
 - **Settings, "Menu sounds":** on until turned off, kept as a device setting. A separate volume was considered and left out: there is nothing to turn down to.
 - One gateway (`MenuSounds`); a test fails if anything else plays a sound.
 
-**Not judged by ear by anyone yet.** Levels and shapes are measured (`MenuSoundsTest`); whether they are pleasant is the owner's to say.
+**Judged by ear, 2026-12-16 (Fire TV Stick 4K Plus):** the developer found the move and close sounds acceptable and disliked the old open sound (a tone rising a fifth); of five candidates auditioned on the stick (`SoundAuditionOnDeviceTest`), chose the soft pluck (B-217, D-73). Confirm and Refused have not been judged by ear. Levels and shapes are measured (`MenuSoundsTest`).
