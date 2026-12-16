@@ -250,7 +250,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         }
 
         // A change of the volume (B-207): with the controls up the volume button shows it and they are kept; with them away it is
-        // the indicator at the left that shows it, once, until a moment after the last change. It never brings the controls up.
+        // the indicator at the bottom right that shows it, once, until a moment after the last change. It never brings the controls up.
         val hasVolume = PlayerControls.offersVolume(layout.formFactor, app.platform.systemVolume)
         var indicatorOn by remember { mutableStateOf(false) }
         var volumeSeen by remember { mutableIntStateOf(session.volumeNudge) }
@@ -364,19 +364,21 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             // Said as it happens, from a node that was already here.
             Box(Modifier.announces(if (mode == ChromeMode.LOADING) (if (bufferingSince != null) "Buffering" else "Loading ${session.title}") else null))
 
-            // The volume, where the controls are away: at the left, in the middle, clear of the subtitles, the offer to skip and the lists.
-            if (hasVolume) {
+            // The volume, where the controls are away: small, at the bottom right, with no surface of its own. It leaves at once when
+            // the controls come (its layer is not there in any other mode), and while the overlay is open the button shows it.
+            if (hasVolume && layers.volume) {
                 val reading = session.volumeReading(state)
-                val visible = layers.volume && indicatorOn
+                val visible = indicatorOn && !session.volumePanelOpen
                 // Said as it changes, from a node that was already here.
                 Box(Modifier.announces(if (visible) reading.announcement() else null))
                 AnimatedVisibility(
                     visible = visible,
-                    modifier = Modifier.align(Alignment.CenterStart).padding(start = (layout.safeMarginDp + chrome.sideMarginDp + 20f).dp),
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                        .padding(end = (layout.safeMarginDp + chrome.sideMarginDp + 24f).dp, bottom = volumeIndicatorLift(maxHeight, app.subtitleStyle)),
                     enter = fadeIn(Motion.controlsShow.tween()),
                     exit = fadeOut(Motion.controlsHide.tween()),
                 ) {
-                    VolumeIndicator(reading, chrome)
+                    VolumeIndicator(reading)
                 }
             }
 
@@ -575,7 +577,7 @@ private fun Controls(
                 if (reading.shown == 0) Icon.VOLUME_MUTED else Icon.VOLUME,
                 reading.buttonName(),
                 { session.toggleVolumePanel() },
-                Modifier.onGloballyPositioned { volumeButton = it.boundsInRoot() },
+                Modifier.onGloballyPositioned { volumeButton = it.boundsInRoot() }.turnsVolume(session),
                 size = chrome.buttonDp.dp,
                 expanded = session.volumePanelOpen,
             )

@@ -212,4 +212,23 @@ class VolumeSessionTest {
         assertFalse(playing.session.volumePanelOpen)
         assertEquals(PlayerMenu.SPEED, playing.session.menu)
     }
+
+    @Test
+    fun aWheelStepIsAnyNumberOfPercentAndIsQuietLikeTheKeys() = runTest {
+        val master = FakeSystemVolume(MasterVolume(60, false))
+        val playing = playing(master)
+        val interactions = playing.session.interactions
+        val nudge = playing.session.volumeNudge
+        playing.session.adjustVolume(2)
+        playing.session.adjustVolume(-7)
+        playing.session.adjustVolume(0)
+        assertEquals(listOf("level 62", "level 55"), master.writes)
+        assertEquals(interactions, playing.session.interactions)
+        assertEquals(nudge + 2, playing.session.volumeNudge)
+        assertEquals(100, playing.player.state.value.volume)
+
+        val own = playing(null)
+        own.session.adjustVolume(-3)
+        assertEquals(97, own.player.state.value.volume, "Reflux's own, where the system's cannot be reached")
+    }
 }

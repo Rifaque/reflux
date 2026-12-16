@@ -2172,11 +2172,11 @@ Accepted when:
 | Evidence | Volume, fullscreen and the mini-player exist (PLAYBACK.md); the faults are B-207 and B-208, causes not yet read in the code |
 | Tests today | `PlayerChromeLayoutTest`, the player's key tests |
 | Tests missing | Volume while the controls are hidden; F and Escape in fullscreen; mini-player and back |
-| Required behaviour | A volume change by keyboard, D-pad, stick or the player's own control shows one compact indicator (icon and level) that updates in place and leaves after a short rest, without bringing the controls, moving focus, seeking or changing presentation. Windowed, fullscreen and the mini-player are three separate presentations of one session: F toggles fullscreen and the window; Escape in fullscreen returns to the window; Escape in the window keeps its current meaning; only an explicit command opens the mini-player, and returning from it restores the presentation it left. The permanent volume control has a place in the bar that keeps PLAY-15's timeline width. Android's hardware volume keys keep the system's behaviour. |
+| Required behaviour | A volume change by keyboard, D-pad, stick or the player's own control shows one compact indicator (a speaker that is muted, low or high, and a short level bar, at the bottom right, with no background: a soft dark edge keeps it legible over any picture) that updates in place and leaves after a short rest, without bringing the controls, moving focus, seeking or changing presentation. Windowed, fullscreen and the mini-player are three separate presentations of one session: F toggles fullscreen and the window; Escape in fullscreen returns to the window; Escape in the window keeps its current meaning; only an explicit command opens the mini-player, and returning from it restores the presentation it left. The permanent volume control has a place in the bar that keeps PLAY-15's timeline width. Android's hardware volume keys keep the system's behaviour. |
 | Platforms | All |
 | Depends on | [PLAY-15](#play-15-seek-bar-space-and-control-density) |
 | Security and privacy | None |
-| Accessibility | The indicator is announced as the volume level; focus never moves to it |
+| Accessibility | The indicator is announced as the volume level; focus never moves to it. The wheel over the volume button turns the volume by 2 % a notch |
 | Performance | The indicator draws without the controls' layer |
 | Complexity | Medium |
 | Risk | Medium: input routing is shared by every page |

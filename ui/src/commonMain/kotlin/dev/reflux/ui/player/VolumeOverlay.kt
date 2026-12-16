@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.input.SemanticAction
+import dev.reflux.core.playback.SubtitleStyle
 import dev.reflux.design.MaterialRole
 import dev.reflux.design.Motion
 import dev.reflux.design.PlayerChromeSpec
@@ -158,30 +165,88 @@ private fun VolumeBar(reading: VolumeReading, onSet: (Int) -> Unit, modifier: Mo
 }
 
 /**
- * What a change of the volume shows while the controls are away (D-59): a slim vertical bar, the speaker, and the level, at the
- * left of the picture. It takes no focus and says nothing of itself: [announcement] is said by a node that was already there.
+ * What a change of the volume shows while the controls are away (D-59): a small speaker and a short bar at the bottom right of
+ * the picture, and nothing behind them. It reads over any picture by a soft dark edge round the strokes, as a caption does,
+ * not by a surface. It takes no focus and says nothing of itself: [announcement] is said by a node that was already there.
  */
 @Composable
-internal fun VolumeIndicator(reading: VolumeReading, chrome: PlayerChromeSpec, modifier: Modifier = Modifier) {
+internal fun VolumeIndicator(reading: VolumeReading, modifier: Modifier = Modifier) {
     val fraction by animateFloatAsState(reading.shown / 100f, Motion.focusChange.tween())
-    val typography = LocalTypography.current
-    Column(
-        modifier.testTag(VOLUME_INDICATOR).cutsVideo()
-            .glass(MaterialRole.MODAL, RoundedCornerShape(24.dp), tint = playerTint.copy(alpha = 0.92f))
-            .padding(horizontal = 14.dp, vertical = 14.dp)
-            .clearAndSetSemantics { },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    Row(
+        modifier.testTag(VOLUME_INDICATOR).cutsVideo().clearAndSetSemantics { },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(if (reading.shown == 0) Icon.VOLUME_MUTED else Icon.VOLUME, size = (chrome.buttonDp * 0.6f).dp, tint = RefluxColors.contentPrimary)
-        Canvas(Modifier.size(6.dp, 120.dp)) {
-            val x = size.width / 2
-            val stroke = size.width
-            drawLine(States.layer(0.26f), Offset(x, 0f), Offset(x, size.height), stroke, StrokeCap.Round)
-            if (fraction > 0f) drawLine(Color.White, Offset(x, size.height), Offset(x, size.height * (1f - fraction)), stroke, StrokeCap.Round)
+        Box {
+            // The edge: the glyph again in shadow, a pixel round it.
+            for ((dx, dy) in EDGE) {
+                SpeakerGlyph(reading, Color.Black.copy(alpha = 0.55f), Modifier.offset(dx.dp, dy.dp))
+            }
+            SpeakerGlyph(reading, Color.White)
         }
-        Box(Modifier.width(36.dp), contentAlignment = Alignment.Center) {
-            Text(reading.shown.toString(), style = typography.bodyStrong.copy(fontFeatureSettings = TABULAR_FIGURES), maxLines = 1)
+        Canvas(Modifier.size(INDICATOR_BAR_WIDTH_DP.dp, 8.dp).testTag(VOLUME_INDICATOR_BAR)) {
+            val y = size.height / 2
+            val stroke = 3.dp.toPx()
+            val end = size.width - stroke / 2
+            val x = stroke / 2 + (end - stroke / 2) * fraction
+            drawLine(Color.Black.copy(alpha = 0.6f), Offset(stroke / 2, y), Offset(end, y), stroke + 3.dp.toPx(), StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = 0.28f), Offset(stroke / 2, y), Offset(end, y), stroke, StrokeCap.Round)
+            if (fraction > 0f) drawLine(Color.White, Offset(stroke / 2, y), Offset(x, y), stroke, StrokeCap.Round)
         }
     }
 }
+
+/** Muted, low (the inner wave only) or high (both). */
+@Composable
+private fun SpeakerGlyph(reading: VolumeReading, tint: Color, modifier: Modifier = Modifier) {
+    val size = 22.dp
+    when {
+        reading.shown == 0 -> Icon(Icon.VOLUME_MUTED, modifier, size, tint)
+        // The outer wave is cut away: the icon's own drawing, less its last arc.
+        reading.shown < LOW_VOLUME -> Box(modifier.size(size).clipToBounds().drawWithContent { clipRect(right = this.size.width * 19.5f / 24f) { this@drawWithContent.drawContent() } }) {
+            Icon(Icon.VOLUME, Modifier, size, tint)
+        }
+        else -> Icon(Icon.VOLUME, modifier, size, tint)
+    }
+}
+
+private val EDGE = listOf(0 to 1, 1 to 0, -1 to 0, 0 to -1, 1 to 1, -1 to 1)
+private const val LOW_VOLUME = 40
+private const val INDICATOR_BAR_WIDTH_DP = 64f
+internal const val VOLUME_INDICATOR_BAR = "volume-indicator-bar"
+
+/**
+ * How far the indicator sits above the window's bottom: clear of the subtitles, which are centred and can run long enough to
+ * reach the right, and of the offer to skip in the corner. The subtitles' band is two lines at the viewer's size from where
+ * the viewer put them ([style]: its position lifts them, its size grows them), with a little air.
+ */
+internal fun volumeIndicatorLift(windowHeight: Dp, style: SubtitleStyle): Dp =
+    maxOf(96.dp, windowHeight * (style.position / 100f + SUBTITLE_BAND * (style.size / 100f).coerceAtLeast(1f) + 0.03f))
+
+/** Two lines of subtitles at their usual size, as a share of the window's height. */
+internal const val SUBTITLE_BAND = 0.12f
+
+/**
+ * The wheel over the volume button turns the system's volume by [WHEEL_PERCENT] a notch, and is used up there. A touchpad's
+ * small steps are added up until they make a whole percent, so one gesture does not jump.
+ */
+internal fun Modifier.turnsVolume(session: PlaybackSession): Modifier = pointerInput(session) {
+    var pending = 0f
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Main)
+            val change = event.changes.firstOrNull() ?: continue
+            if (event.type != PointerEventType.Scroll || change.scrollDelta.y == 0f) continue
+            // Up (negative) raises.
+            pending += -change.scrollDelta.y * WHEEL_PERCENT
+            val whole = pending.toInt()
+            if (whole != 0) {
+                pending -= whole
+                session.adjustVolume(whole)
+            }
+            change.consume()
+        }
+    }
+}
+
+internal const val WHEEL_PERCENT = 2f

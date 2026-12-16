@@ -387,13 +387,23 @@ class PlaybackSession internal constructor(
     private fun stepVolume(delta: Int) {
         val port = reachablePort()
         if (port == null) {
-            controller?.handle(if (delta > 0) SemanticAction.VOLUME_UP else SemanticAction.VOLUME_DOWN)
+            player.setVolume((player.state.value.volume + delta).coerceIn(0, 100))
         } else {
             val now = port.volume.value ?: return
             port.setLevel((now.level + delta).coerceIn(0, 100))
             if (delta > 0 && now.muted) port.setMuted(false)
         }
         volumeNudge++
+    }
+
+    /**
+     * Moves the volume by [delta] percent: the wheel over the volume button, which turns it by a few percent a notch rather than
+     * the keys' five. Counts as still watching and, like the keys, brings nothing up.
+     */
+    fun adjustVolume(delta: Int) {
+        if (delta == 0) return
+        stillWatching()
+        stepVolume(delta)
     }
 
     /** Mutes, or unmutes, the volume. */
