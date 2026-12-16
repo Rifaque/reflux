@@ -726,10 +726,9 @@ fun Tab(label: String, selected: Boolean, modifier: Modifier = Modifier, compact
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, actionModifier: Modifier = Modifier, onAction: () -> Unit = {}, reason: String? = null) {
     Row(modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        // Why the row is there, under its title, and read with it (HOME-05).
+        // Why the row is there is read with the title (HOME-05) and not drawn under it (D-61).
         Column(Modifier.weight(1f)) {
             Text(title, Modifier.heading().then(if (reason.isNullOrBlank()) Modifier else Modifier.semantics { stateDescription = reason }), style = LocalTypography.current.title, maxLines = 1)
-            if (!reason.isNullOrBlank()) Text(reason, Modifier.clearAndSetSemantics { }, style = LocalTypography.current.metadata, color = RefluxColors.contentTertiary, maxLines = 1)
         }
         if (action != null) Button(action, onAction, actionModifier, style = ButtonStyle.QUIET)
     }

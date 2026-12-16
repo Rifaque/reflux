@@ -23,6 +23,7 @@ import dev.reflux.core.watch.Timeline
 import dev.reflux.core.watch.TimelineMatch
 import dev.reflux.core.watch.Timelines
 import dev.reflux.core.watch.WatchRules
+import dev.reflux.library.HomeSection
 import dev.reflux.library.Library
 import dev.reflux.library.identificationStatus
 import dev.reflux.library.userSources
@@ -179,7 +180,7 @@ internal fun Library.homeModel(): HomeModel {
 internal fun Library.keptHomeModel(): HomeModel? = keptHomeFeed()?.let { homeModel(it) }
 
 private fun Library.homeModel(feed: HomeFeed): HomeModel {
-    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.wide ?: (it.id == "continue"), reason = it.reason) }
+    val rows = feed.rows.map { HomeRowModel(it.id, it.title, cards(it.entries), it.seeAll, wide = it.wide ?: (HomeSection.of(it.id)?.usuallyWide == true), reason = it.reason) }
     val picks = feed.hero.picks
     val suggestions = cards(picks.map { it.entry }).zip(picks) { card, pick -> HeroSuggestion(card, overview(card), pick.reason.text) }
     // Home always opens on something: without backdrops (no metadata yet), the first work of the first row.

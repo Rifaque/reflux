@@ -808,7 +808,9 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
                         androidx.compose.runtime.DisposableEffect(card.id.value) { onDispose { requesters.remove(card.id.value) } }
                         val up = Modifier.focusRequester(own).onFocusChanged { if (it.hasFocus) lastInRow = card.id.value }
                             .then(if (hasSeeAll) Modifier.focusProperties { this.up = seeAll } else Modifier)
-                        if (row.wide) {
+                        if (row.wide && row.id == "episodes") {
+                            dev.reflux.ui.components.EpisodeWideCard(card, { app.navigator.open(Destination.Details(card.detailsId)) }, up, focusKey = "${row.id}/${card.id.value}")
+                        } else if (row.wide) {
                             WideCard(card, { if (row.id == "continue") app.play(card.id) else app.navigator.open(Destination.Details(card.detailsId)) }, up, focusKey = "${row.id}/${card.id.value}")
                         } else {
                             // The same work can be in several rows; focus returns to the one it was opened from.
