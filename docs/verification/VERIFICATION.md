@@ -1930,3 +1930,10 @@ The same session's whole-set interface run of the changes: 138 run, 1 failed (`P
 - **Restored:** the master volume left at 50 %, not muted, as found.
 - **Not covered:** the volume keys themselves and Windows' own volume display beside Reflux's (only Reflux's windows may be captured: D-60's coexistence stays unobserved); the horizontal overlay opened by pointer; a change of the default device. Linux still owed.
 - **Side effect:** the development build moved the shared library to format 8 on start, after copying it to `library.db.format-8-1797406444301.backup` (the installed 0.9.33 cannot open format 8). Recorded for the developer; see the session's report.
+
+## Linux master volume adapter in WSL2, 2026-12-16 (PLAY-17)
+
+- **Environment:** WSL2 Ubuntu (a **VM, not a Linux desktop session**: no GNOME, KDE or other desktop, no real sound output), OpenJDK 21.0.13.1, WSLg's PulseAudio server 17.0 (`PULSE_SERVER=unix:/mnt/wslg/PulseServer`), default sink `RDPSink` (WSLg's own; not the Windows volume), real `pactl`. A fresh local clone of `feat/beta-4-foundations` at `c7b814fc`.
+- **Run:** `./gradlew :desktop:app:test --tests LinuxMasterVolumeTest --tests PulseMasterVolumeTest --tests MasterVolumeSupportTest -Preflux.masterVolumeTests=true --offline`: exit 0; 17 tests, 0 skipped, 0 failed (`LinuxMasterVolumeTest` 1: the round trip; `PulseMasterVolumeTest` 9; `MasterVolumeSupportTest` 7).
+- **What the round trip did through `pactl`:** read 100 %, not muted; set 99 % and saw its own write, not reported as an outside change; restored 100 %; muted and unmuted. The sink was left at 100 %, not muted, as found.
+- **What this does not show:** a Linux desktop session (GNOME, KDE Plasma or any other), X11 or Wayland, PipeWire, the player's indicator in a real window, the desktop's own volume display. Not verified on any distribution's desktop; the QA VMs cannot start (their snapshot disks are missing; left untouched, D-75). Coverage across distributions and desktops (D-74) is being designed separately.
