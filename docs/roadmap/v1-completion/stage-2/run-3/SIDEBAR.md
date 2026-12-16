@@ -1,4 +1,46 @@
-# Sidebar integration: findings (read-only; line numbers verified 2026-12-16)
+# UX-30: the integrated navigation column
+
+Decision: D-67 (2026-12-16). Branch `feat/run3-sidebar`. The first part is what was built; the second, "Research (before D-67)", is the code map the decision was taken from, kept as it was written (its line numbers are those of 2026-12-16, before the change).
+
+## What was built
+
+**The requirement (D-67).** A solid column attached to the window's left edge, part of the layout. No floating card, glass or frosting, no margin at the window's edge. The page and its artwork begin at the column's right edge and never run under it. Desktop: fixed, expanded (216 dp) and shrunk (76 dp), content reflows. Tablet: a fixed rail (88 dp), the small tablet included. Television: a narrow rail (64 dp) at rest that opens over the page without moving it. Phone: unchanged.
+
+**The column** (`RefluxApp.kt`, `NavigationRailContent`). One `RefluxColors.surface` fill from the window's left edge to its right edge at the column's width, as tall as the window, with a 1 dp `RefluxColors.divider` hairline at its right edge. The system's bars (`LocalSystemBars`) no longer pad the rail from outside: the surface runs under them and the contents are padded inside it, so on Android the column is attached to the window and not to the safe area. The column's inner padding is 14 dp each side on the sidebar (a shrunk 76 dp sidebar keeps its icons on the centre line), 12 dp on the tablet's rail and 10 dp on the television's; top and bottom are 22 dp (28 dp on a television), where the floating card's 10 dp margin and 12 dp padding used to be. A focused destination therefore has 6 dp or more between its ring and the hairline (it had about 4).
+
+**The page.** `chromeInsets` no longer lets any page except a phone's on its side run under the navigation: `contentStart` is set only for `COMPACT_RAIL`. A page's box is padded by the column's width (`start`) and carried by the same travel animation as the column's edge (`besideNavigation`), as the BASIC tier's pages already were; the hero, the scrims and the details header are drawn inside that box. `MaterialTier.artworkUnderNavigation` is kept for the phone's rail. Page bounds are exposed to tests as `NAVIGATION_PAGE`, the column's as `NAVIGATION_COLUMN`.
+
+**Television.** The shade gradient and the glass panel with rounded trailing corners are gone. The resting rail is the column; open (focus, as before, `TV_RAIL_OPEN`, now 216 dp, 8 dp more so that the focused item's ring clears the hairline) it is the same surface widened over the page, square-cornered, with the same hairline. Decision and reason: a rounded panel would be a second object laid on the page, whereas the column is part of the window; flat means one shape in both states, nothing behind it to blur or shade, and no per-frame work beyond the width (B-200). The page begins at the resting 64 dp edge plus the page margin (48 dp): the text at 112 dp is the same as before, and the hero's artwork now starts at 64 dp instead of 0, so it is narrower by the column and not clipped by it. A smaller margin on the column's side was considered and not taken: rows, focus scale and the safe area on the other three sides share that one margin.
+
+**Phone.** Unchanged: the upright bar, and the landscape compact rail still a floating card with Home's artwork running under it.
+
+### Inventory of the prototype (`proto/run3-previews`, reference only, not merged)
+
+| Prototype element | Use |
+| --- | --- |
+| `ProtoFlags` | Not kept. No flags exist in the build. |
+| Flat `Box` with `RefluxColors.surface` or `glass(FLOATING, RectangleShape)` and a hairline in `NavigationRailContent` | Reused in its solid form; the frosted variants were rejected. Adapted: the hairline and surface sit under the contents for every column, system bars handled, the compact rail excluded. |
+| Removing the card padding and `glass(FLOATING, xlarge)` for the flat variants | Reused for sidebar and tablet rail; kept for the phone's compact rail. |
+| `artworkPage` gated by the flag | Replaced by `chromeInsets`: `contentStart` only for the compact rail. The prototype left `LocalNavigationTravel` and the page's padding untouched, which is why its television hero stood clipped at the column: here the page box begins at the column. |
+| Television shade skipped for the flat variants | Replaced: the shade, the glass panel and `TV_RAIL_SHADE` are removed. |
+| `ProposalRendersTest` | Replaced by `SidebarRendersTest`. |
+
+### Implications
+
+- **Layout.** Nothing changes in `AdaptiveLayout`: the column widths and the reflow already existed (`navigationWidthDp`, `usable`). What changed is that the page box no longer starts at 0 on artwork pages.
+- **Focus and navigation.** The rail's focus group, entry (`focusCurrent`), `RailFocus`, the television's focus-open rule and the unchosen-focus rule (B-209) are untouched; the same tests pass. The television's open column covers 152 dp of page that does not move: the focus that was in the page stays there and is restored on leaving.
+- **Accessibility.** The solid surface gives the labels a known contrast (they were over artwork or glass); the destinations, their order and names are unchanged.
+- **Windows and Linux.** Reflux's desktop window uses the system's own title bar on both (`desktop/app/.../Main.kt` darkens it on Windows only); the column begins under it, at the client area's edge, in the same place on both, and there is no custom caption to reserve. XWayland changes nothing here: the size of the content area is all the layout reads. Not checked in a real window on either in this change.
+- **Performance.** A JVM measure of a television's rail opening and closing (`SidebarFrameCostTest`, 4 runs of 30 frames each way, mean per frame including compose, layout and draw on a computer): before about 43 to 46 ms, after about 28 to 29 ms (median 33 to 35 ms against 20 to 21 ms). The glass, the shade gradient and the artwork under it are what went. It is a comparison on one machine, not a Fire TV figure; the device capture is outstanding.
+
+### Open points
+
+- A widening sidebar shows the window's background at the page's far edge for the length of the animation (220 ms), as every page beside the sidebar already did; for a hero it is a few frames of dark. Not changed.
+- `ChromeInsets.contentStart`, `bleedStart`, the scrims' `start` and `travel` are kept for the phone's rail and can go with it if the phone's rail is later made flat too.
+- The Fire TV Stick's frame capture (B-200's 44 ms baseline) and a real-window check on Windows and in the Ubuntu VM are not done.
+
+## Research (before D-67)
+
 Files: ui/src/commonMain/kotlin/dev/reflux/ui/RefluxApp.kt (RA), design/.../Layout.kt (L), design/.../Material.kt (M), ui/.../screens/HomeScreen.kt (H)
 
 ## 1 Placement

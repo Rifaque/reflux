@@ -188,7 +188,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [UX-27](#ux-27-the-systems-bars-on-android) | The system's bars on Android | Implemented and verified | Approved | P2 | S | 2 / 13 |
 | [UX-28](#ux-28-plain-pages-for-lists) | Plain pages for lists | Implemented and verified | Approved | P2 | S | 2 / 14 |
 | [UX-29](#ux-29-a-sound-for-refluxs-menus) | A sound for Reflux's menus | Implemented, needs refinement | Proposed | P2 | M | 3, 10 / 14 |
-| [UX-30](#ux-30-navigation-that-belongs-to-the-page) | Navigation that belongs to the page | Research required | Pending developer decision | P2 | L | Run 3 |
+| [UX-30](#ux-30-navigation-that-belongs-to-the-page) | Navigation that belongs to the page | Implemented, needs refinement | Approved | P2 | L | Run 3 |
 | [WEB-01](#web-01-website-direction) | Website direction | Implemented, needs refinement | Approved | P0 | M | 9 / 15 |
 | [WEB-02](#web-02-navigation-bar) | Navigation bar | Implemented, needs refinement | Approved | P1 | S | 9 / 15 |
 | [WEB-03](#web-03-home-page) | Home page | Implemented, needs refinement | Approved | P1 | M | 9 / 15 |
@@ -5080,11 +5080,11 @@ Accepted when:
 | Origin | A tester's feedback, 2026-12-16 |
 | Problem | The sidebar floats over the page: Home's and Details' artwork runs behind it, a margin shows to its left, and it reads as an overlay rather than part of the application. |
 | Objective | Navigation that occupies its own place in the layout, with the page's artwork and content beginning where it ends. |
-| Status today | Research required |
-| Evidence | `Chrome` draws `NavigationRail` over the pages and `chromeInsets` reserves its width; artwork pages are drawn under it on every material tier but BASIC; the desktop and tablet rail is a rounded card with margins. Research: [SIDEBAR.md](../stage-2/run-3/SIDEBAR.md) |
-| Tests today | `NavigationTest`, `SidebarCollapseTest`, `RailEntryTest`, `UtilityNavigationTest`, `ShellSurfaceTest`, `CollisionAuditTest` |
-| Tests missing | Bounds of the hero and the page against the rail's edge, collapsed and expanded, on each layout |
-| Required behaviour | To be set by the decision among three directions: a fixed integrated column, an expandable integrated sidebar, or a hybrid by device ([research](../stage-2/RUN-3-RESEARCH.md#5-the-sidebar-new-under-research)). Destinations, focus, Details, Quick View, the Menu key, the TV rail's safe area and the library tabs (B-214) are kept. |
+| Status today | Implemented, needs refinement. Built on the Run 3 branch (D-67); automated and render evidence only; the Fire TV Stick's frame capture is taken on the device |
+| Evidence | Before: `Chrome` drew `NavigationRail` over the pages, artwork pages ran under it, and the desktop and tablet rail was a rounded card with margins. Now: [SIDEBAR.md](../stage-2/run-3/SIDEBAR.md), "What was built" |
+| Tests today | `SidebarLayoutTest`, `SidebarRendersTest`, `SidebarFrameCostTest`, `NavigationTest`, `SidebarCollapseTest`, `RailEntryTest`, `UtilityNavigationTest`, `ShellSurfaceTest`, `CollisionAuditTest` |
+| Tests missing | The Fire TV Stick's frame capture, and a real window on Windows and in the Ubuntu QA VM |
+| Required behaviour | D-67: a solid column attached to the window's left edge, part of the layout; no floating card, glass or frosting; the page and its artwork begin at its right edge. Desktop: fixed, expanded and shrunk, content reflows. Tablet: a fixed rail, the small tablet included. Television: a narrow rail at rest that opens over the page without moving it. Phone: unchanged. Destinations, focus, Details, Quick View, the Menu key, the TV rail's safe area and the library tabs (B-214) are kept. |
 | Platforms | All with a rail or sidebar: desktop, tablet, televisions |
 | Depends on | None |
 | Security and privacy | None |
@@ -5093,11 +5093,11 @@ Accepted when:
 | Complexity | Large |
 | Risk | Medium: the chrome is drawn by every page |
 | Priority | P2 |
-| Decisions open | The direction; the hero under or beside the rail; a solid or frosted surface; the television's behaviour |
-| Plan | Pending developer decision; Run 3 |
-| Scope disposition | To be decided |
+| Decisions open | None: D-66 is superseded by D-67 |
+| Plan | Run 3, workstream N |
+| Scope disposition | In Beta 4 |
 
-Accepted when: to be written with the decision.
+Accepted when: AC-UX-30-1 to AC-UX-30-8 in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
 
 ## WEB: website
 
