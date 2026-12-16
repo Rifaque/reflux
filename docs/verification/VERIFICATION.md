@@ -1914,3 +1914,10 @@ The same session's whole-set interface run of the changes: 138 run, 1 failed (`P
 - **Run:** `./gradlew :ui:jvmTest --tests` VolumeUiTest, VolumeSessionTest, PlaybackSessionTest, PointerTest, PlayerChromeLayoutTest, ScreensTest, ChromeModelTest, PresentationTest, DetailsArrivalFocusTest, KeptHomeUiTest, and `:desktop:app:test`: exit 0; 374 tests, 0 failed, 38 skipped (the gated master-volume round trips). Earlier, on the branch itself: 296 tests, 0 failed, detekt clean.
 - **Renders looked at:** desktop and small tablet; the overlay sits above the timeline over the speaker button and covers no control; the indicator at the left, vertically centred, clear of Skip intro.
 - **Owed:** a real window on Windows (a 1 % write round trip, restored) and in the Ubuntu and CachyOS VMs with `pactl`; the operating system's own volume display beside Reflux's (D-60).
+
+## Windows master volume round trip, 2026-12-16 (PLAY-17)
+
+- **Environment:** Windows 11 development machine (physical), its default output device, with the developer's permission while the PC was free; branch `feat/beta-4-foundations` at `e12d0ad5`.
+- **Run:** `./gradlew :desktop:app:test --tests "dev.reflux.desktop.WindowsMasterVolumeTest" -Preflux.masterVolumeTests=true --rerun-tasks`: exit 0; 3 tests, 0 skipped, 0 failed (`readsWithoutWriting`, `writesAfterCloseDoNothing`, `roundTrip`), 3.9 s.
+- **What `roundTrip` did, through Core Audio's endpoint volume:** read 50 %, not muted; set 49 % and saw its own write; restored 50 % exactly; muted and unmuted; no own write was reported as an outside change. The system was left as found.
+- **Not covered:** a change made outside Reflux (a volume key, the taskbar) reaching the player's indicator in a real window; a change of the default device; the operating system's own volume display beside Reflux's (D-60). Linux (Ubuntu and CachyOS VMs) still owed.
