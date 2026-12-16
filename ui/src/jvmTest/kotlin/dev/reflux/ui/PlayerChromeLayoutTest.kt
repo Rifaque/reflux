@@ -78,7 +78,7 @@ class PlayerChromeLayoutTest {
      */
     @Test
     fun theTimelineKeepsRealWidthAtEverySizeAndNextEpisodeTakesNoneOfIt() {
-        val buttons = listOf("Previous", "Back 10 seconds", "Play", "Forward 10 seconds", "Next episode", "Mute", "Volume", "Episodes", "Chapters",
+        val buttons = listOf("Previous", "Back 10 seconds", "Play", "Forward 10 seconds", "Next episode", "Volume, 100 percent", "Episodes", "Chapters",
             "Subtitles", "Audio", "Playback speed", "More options", "Fullscreen")
         val found = mutableListOf<String>()
         for ((w, h) in listOf(600 to 400, 800 to 500, 960 to 600, 1280 to 720, 1440 to 900, 1920 to 1080)) {
@@ -104,7 +104,7 @@ class PlayerChromeLayoutTest {
                     }.distinctBy { it.first }
                     for ((name, box) in shown) {
                         if (box.left < 0f || box.right > w + 0.5f || box.bottom > h + 0.5f) found += "$what: $name leaves the window: $box"
-                        if (box.overlaps(timeline) && name != "Volume") found += "$what: $name is over the timeline"
+                        if (box.overlaps(timeline)) found += "$what: $name is over the timeline"
                     }
                     for ((i, a) in shown.withIndex()) for (b in shown.drop(i + 1)) {
                         if (a.second.intersect(b.second).let { it.width > 1f && it.height > 1f }) found += "$what: ${a.first} and ${b.first} overlap"

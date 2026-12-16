@@ -35,7 +35,7 @@ interface SoundOutput {
 
 /**
  * Reflux's own menu sounds, made here out of a few soft tones rather than kept as files: original, and a few kilobytes when
- * made (docs/product/SOUND.md). One small family: a move is the lightest tick; in rises a fifth and out falls it again;
+ * made (docs/product/SOUND.md). One small family: a move is the lightest tick; in is a soft pluck (B-217, the developer's choice of five auditioned on a television, D-73) and out a falling fifth;
  * choosing is a muted tap below them; refusing is a low soft note. All far quieter than anything that plays, and none with an
  * edge at either end.
  */
@@ -46,7 +46,7 @@ object MenuSoundDesign {
 
     private fun design(sound: MenuSound): Triple<Int, Double, List<Tone>> = when (sound) {
         MenuSound.MOVE -> Triple(34, 0.030, listOf(Tone(1_244.5, 1_244.5, 1.0, 9.0), Tone(2_489.0, 2_489.0, 0.12, 16.0)))
-        MenuSound.OPEN -> Triple(150, 0.036, listOf(Tone(440.0, 659.3, 1.0, 4.2), Tone(880.0, 1_318.5, 0.16, 7.0)))
+        MenuSound.OPEN -> Triple(110, 0.036, listOf(Tone(659.3, 659.3, 1.0, 10.0), Tone(1_318.5, 1_318.5, 0.18, 16.0)))
         MenuSound.CLOSE -> Triple(140, 0.033, listOf(Tone(659.3, 440.0, 1.0, 4.4), Tone(1_318.5, 880.0, 0.12, 8.0)))
         MenuSound.CONFIRM -> Triple(80, 0.044, listOf(Tone(329.6, 311.1, 1.0, 7.0), Tone(659.3, 622.3, 0.22, 12.0)))
         MenuSound.REFUSED -> Triple(150, 0.040, listOf(Tone(196.0, 174.6, 1.0, 4.0), Tone(392.0, 349.2, 0.14, 7.0)))

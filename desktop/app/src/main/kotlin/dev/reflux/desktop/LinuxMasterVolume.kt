@@ -39,8 +39,15 @@ internal object PactlParsing {
     }
 }
 
-/** The PulseAudio command line tool, as the adapter uses it; a fake in tests. */
-internal interface PulseTool {
+/**
+ * One way to reach the default sink, as the adapter uses it: libpulse, `pactl`, `wpctl` or `amixer` (see
+ * [LinuxVolumeBackends]); a fake in tests. Every backend reports in PulseAudio's scale (65536 is 100 %) so that the model
+ * and its echo handling are the same for all of them. Methods are called from the adapter's worker thread only.
+ */
+internal interface PulseTool : AutoCloseable {
+    /** What the backend is called in the diagnostics. */
+    val label: String get() = "pulse"
+
     /** The default sink now, or null when there is no sound server or no default sink. */
     fun readDefaultSink(): SinkReading?
 
@@ -49,12 +56,19 @@ internal interface PulseTool {
 
     fun writeMute(muted: Boolean): Boolean
 
-    /** Follows the server's events, calling [onEvent] for each line, until it ends or [onEnd]; returns the way to stop it, or null when it cannot be started. */
-    fun subscribe(onEvent: (String) -> Unit, onEnd: () -> Unit): AutoCloseable?
+    /**
+     * Calls [onChange] whenever the default sink may have changed (an event, or a poll where the backend has no events)
+     * until it is closed or the source ends ([onEnd]); returns the way to stop it, or null when it cannot be started.
+     */
+    fun subscribe(onChange: () -> Unit, onEnd: () -> Unit): AutoCloseable?
+
+    override fun close() {}
 }
 
 /** [PulseTool] over the `pactl` program, which pipewire-pulse answers as PulseAudio does. */
 internal class PactlTool(private val program: String = "pactl") : PulseTool {
+    override val label: String get() = "pactl"
+
     override fun readDefaultSink(): SinkReading? {
         val name = run("get-default-sink")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val volumes = PactlParsing.volumes(run("get-sink-volume", "@DEFAULT_SINK@") ?: return null).takeIf { it.isNotEmpty() } ?: return null
@@ -66,15 +80,15 @@ internal class PactlTool(private val program: String = "pactl") : PulseTool {
 
     override fun writeMute(muted: Boolean) = run("set-sink-mute", "@DEFAULT_SINK@", if (muted) "1" else "0") != null
 
-    override fun subscribe(onEvent: (String) -> Unit, onEnd: () -> Unit): AutoCloseable? {
+    override fun subscribe(onChange: () -> Unit, onEnd: () -> Unit): AutoCloseable? {
         val process = try {
-            processOf(listOf(program, "subscribe")).start()
+            Subprocess.builder(listOf(program, "subscribe")).start()
         } catch (_: IOException) {
             return null
         }
         val reader = Thread({
             try {
-                BufferedReader(InputStreamReader(process.inputStream)).forEachLine(onEvent)
+                BufferedReader(InputStreamReader(process.inputStream)).forEachLine { if (PactlParsing.concernsDefaultSink(it)) onChange() }
             } catch (_: IOException) {
                 // The process was stopped.
             } finally {
@@ -89,9 +103,20 @@ internal class PactlTool(private val program: String = "pactl") : PulseTool {
 
     private fun run(vararg args: String) = run(args.toList())
 
-    /** The output of `pactl` with [args], or null when it is not installed, is refused or does not answer. */
-    private fun run(args: List<String>): String? = try {
-        val process = processOf(listOf(program) + args).redirectErrorStream(false).start()
+    private fun run(args: List<String>): String? = Subprocess.run(listOf(program) + args)
+}
+
+/** Runs the audio tools: English and plain whatever the session's locale, bounded in time, never throwing. */
+internal object Subprocess {
+    fun builder(command: List<String>) = ProcessBuilder(command).also {
+        it.environment()["LC_ALL"] = "C"
+        it.environment()["LANG"] = "C"
+        it.redirectError(ProcessBuilder.Redirect.DISCARD)
+    }
+
+    /** The output of [command], or null when it is not installed, exits with an error or does not answer within three seconds. */
+    fun run(command: List<String>): String? = try {
+        val process = builder(command).start()
         process.outputStream.close()
         val output = process.inputStream.bufferedReader().readText()
         if (!process.waitFor(3, TimeUnit.SECONDS)) {
@@ -100,13 +125,6 @@ internal class PactlTool(private val program: String = "pactl") : PulseTool {
         } else if (process.exitValue() == 0) output else null
     } catch (_: IOException) {
         null
-    }
-
-    /** English and plain, whatever the session's locale. */
-    private fun processOf(command: List<String>) = ProcessBuilder(command).also {
-        it.environment()["LC_ALL"] = "C"
-        it.environment()["LANG"] = "C"
-        it.redirectError(ProcessBuilder.Redirect.DISCARD)
     }
 }
 
@@ -162,6 +180,8 @@ internal class PulseSinkVolume(private val tool: PulseTool, private val echoes: 
         val current = tool.readDefaultSink() ?: return refresh()
         val target = MasterVolumeScale.toPulse(level)
         val average = current.average
+        // Above 100 % the port shows 100: asking for 100 again is no reason to turn the system down to 100 %.
+        if (average > MasterVolumeScale.PULSE_NORM && level >= 100) return
         val channels = if (average == 0L) current.channels.map { target } else current.channels.map { (it * target.toDouble() / average).roundToLong().coerceIn(0, MasterVolumeScale.PULSE_NORM) }
         tool.writeVolumes(channels)
     }
@@ -172,14 +192,14 @@ internal class PulseSinkVolume(private val tool: PulseTool, private val echoes: 
 }
 
 /**
- * The master volume on a Linux desktop (PLAY-17, D-58): the default sink of PulseAudio, or of PipeWire through
- * pipewire-pulse, driven with `pactl` (the choice is explained in the commit). A thread of its own reads, writes and follows
- * `pactl subscribe`; nothing is called on the caller's thread but a handover. Without `pactl` or a sound server [volume] stays
- * null and nothing is written.
+ * The master volume on a Linux desktop (PLAY-17, D-58, D-74): the default sink of the session's sound server, reached
+ * by the first of libpulse, `pactl`, `wpctl` and `amixer` that works ([LinuxVolumeBackends]). A thread of its own reads,
+ * writes and follows the backend's events; nothing is called on the caller's thread but a handover. Where none works
+ * [volume] stays null and nothing is written.
  */
 internal class LinuxMasterVolume(
     private val record: (String) -> Unit,
-    private val tool: PulseTool = PactlTool(),
+    private val tool: PulseTool = LinuxVolumeBackends.chain(record),
     clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : SystemVolume {
     private val model = PulseSinkVolume(tool, WriteEchoes(clock))
@@ -223,6 +243,7 @@ internal class LinuxMasterVolume(
         }
         runCatching { subscription?.close() }
         worker.join(2000)
+        runCatching { tool.close() }
     }
 
     private fun wake() = synchronized(lock) {
@@ -247,17 +268,15 @@ internal class LinuxMasterVolume(
                 read = refresh.also { refresh = false }
             }
             try {
-                if (subscription == null && System.currentTimeMillis() >= resubscribeAt) {
-                    subscription = tool.subscribe({ if (PactlParsing.concernsDefaultSink(it)) wake() }, { subscription = null; wake() })
-                    if (subscription == null) resubscribeAt = System.currentTimeMillis() + RETRY_MS
-                }
+                resubscribeAt = followEvents(resubscribeAt)
                 writeMuted?.let(model::writeMuted)
                 writeLevel?.let(model::writeLevel)
                 if (!read) Thread.sleep(ECHO_SETTLE_MS) // the server reports a write a moment later; one read after it
                 model.refresh()
+                resubscribeAt = followEvents(resubscribeAt) // a backend may have been chosen by this read
                 if (model.flows.volume.value == null && !said) {
                     said = true
-                    record("The system volume could not be reached: pactl or a sound server is not available")
+                    record("The system volume could not be reached: no sound server answered to libpulse, pactl, wpctl or amixer")
                 }
             } catch (e: InterruptedException) {
                 return
@@ -269,6 +288,13 @@ internal class LinuxMasterVolume(
                 model.flows.unreachable()
             }
         }
+    }
+
+    /** Starts following the backend's events when that is not done; returns when to try again. */
+    private fun followEvents(retryAt: Long): Long {
+        if (subscription != null || System.currentTimeMillis() < retryAt) return retryAt
+        subscription = tool.subscribe({ wake() }, { subscription = null; wake() })
+        return if (subscription == null) System.currentTimeMillis() + RETRY_MS else retryAt
     }
 
     private companion object {

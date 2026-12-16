@@ -66,9 +66,11 @@ class MenuSoundsTest {
             assertTrue(abs(pcm.average()) < 40, "$sound is centred")
         }
         assertTrue(MenuSoundDesign.pcm(MenuSound.MOVE).size < MenuSoundDesign.pcm(MenuSound.OPEN).size / 3, "a move is the least of them")
-        // In rises, out falls: higher at the end than at the start, and the other way.
+        // In is a pluck that holds its note (B-217: no glide), out falls.
         fun pitch(s: MenuSound, a: Float, b: Float) = MenuSoundDesign.pcm(s).let { crossings(it, a, b) }
-        assertTrue(pitch(MenuSound.OPEN, 0.55f, 0.75f) > pitch(MenuSound.OPEN, 0.05f, 0.25f), "open rises")
+        val early = pitch(MenuSound.OPEN, 0.05f, 0.25f)
+        val late = pitch(MenuSound.OPEN, 0.55f, 0.75f)
+        assertTrue(abs(late - early) <= maxOf(1, early / 10), "open holds its note: $early, then $late")
         assertTrue(pitch(MenuSound.CLOSE, 0.55f, 0.75f) < pitch(MenuSound.CLOSE, 0.05f, 0.25f), "close falls")
         assertEquals(MenuSound.entries.size, MenuSound.entries.map { MenuSoundDesign.pcm(it).toList() }.toSet().size, "each its own")
     }

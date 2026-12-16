@@ -2,6 +2,8 @@
 
 package dev.reflux.ui
 
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import dev.reflux.ui.components.DownloadSignMark
 import dev.reflux.ui.components.LocalDownloadSign
 import dev.reflux.ui.components.downloadSign
@@ -10,9 +12,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import dev.reflux.design.ColorRoles
 import dev.reflux.design.MaterialEnvironment
 import dev.reflux.design.MaterialTiers
@@ -57,7 +57,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -253,9 +252,10 @@ internal data class ChromeInsets(
     val bottom: Dp,
     val start: Dp = 0.dp,
     /**
-     * How far a page that opens on artwork indents its own content: where its artwork runs under the navigation
-     * (MaterialTier.artworkUnderNavigation), the page is the whole window and its content starts after [start].
-     * Zero on every other page, which is placed beside the navigation instead.
+     * How far a page that opens on artwork indents its own content: where its artwork runs under the navigation, the page is the
+     * whole window and its content starts after [start]. Zero on every other page, which is placed beside the navigation instead.
+     * Since D-67 (UX-30) only a phone on its side, whose rail is as it was, runs artwork under it: beside a sidebar, a rail or a
+     * television's rail the page begins where the column ends.
      */
     val contentStart: Dp = 0.dp,
 )
@@ -323,7 +323,7 @@ private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompt
         // A page reached from somewhere has a way back in its top corner; with a controller in hand, its
         // button prompts sit above the sections, and the page ends clear of them too.
         NavigationStyle.BOTTOM_BAR -> ChromeInsets(top = if (onSection) 20.dp else 72.dp, bottom = if (typing) 12.dp else 10.dp + NavigationBarHeight + 28.dp + if (prompts) 52.dp else 0.dp)
-        // A remote has its own Back: a television's pages start close to the top of its safe area.
+        // A remote has its own Back: a television's pages start close to the top of its safe area (a page that opens on artwork reaches the window's top).
         // With a controller's prompts across its top, a page that starts with a control (Search's field) starts beneath them,
         // where focus already stops (B2-017): the field cannot scroll any lower than where the page starts (H2 to H4, B-144).
         NavigationStyle.TV_RAIL -> ChromeInsets(top = if (topPrompts && !artworkPage) PageBarHeight else 36.dp, bottom = 32.dp, start = navigationWidth.dp)
@@ -333,7 +333,7 @@ private fun chromeInsets(navigation: NavigationStyle, onSection: Boolean, prompt
     // A page ends clear of the mini-player too, while something plays there: its last row scrolls out from under it.
     val docked = dock?.let { (it.heightDp + MiniPlayerDock.GAP_DP).dp } ?: 0.dp
     val withBars = insets.copy(top = insets.top + bars.top, bottom = insets.bottom + bars.bottom + docked, start = insets.start + bars.start)
-    return if (artworkPage && navigation.vertical) withBars.copy(contentStart = withBars.start) else withBars
+    return if (artworkPage && navigation == NavigationStyle.COMPACT_RAIL) withBars.copy(contentStart = withBars.start) else withBars
 }
 
 /**
@@ -563,7 +563,9 @@ fun RefluxApp(
                     val after = rail.focusedBounds
                     if (!entry.inChrome && (!moved || (before != null && after != null && after.right > before.left + 1f))) rail.focusCurrent() || moved else moved
                 } else {
-                    focus.moveFocus(direction)
+                    // A grid of posters moves by rows itself (B-222); anywhere else, and from its edges, the toolkit's search.
+                    (direction == FocusDirection.Down || direction == FocusDirection.Up) && entry.verticalMoves[entry.screen]?.invoke(direction == FocusDirection.Down) == true ||
+                        focus.moveFocus(direction)
                 }
             }
             app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }
@@ -628,10 +630,10 @@ fun RefluxApp(
         val pressed: (() -> Unit) -> Unit = remember(app) { { control -> app.pressed(control) } }
         entry.screen = app.navigator.current
         val layout = LocalLayout.current
-        val tier = LocalMaterialTier.current
         val motion = LocalMotion.current
-        // A page that opens on artwork lets it run under the navigation where the material can carry it (M4); on
-        // BASIC the page stays beside the navigation, which is the cleaner layout there.
+        // The navigation is a column attached to the window's edge (D-67): a page, its artwork included, begins at its right edge.
+        // Only a phone on its side keeps its floating rail, and a page that opens on artwork lets it run under it where the material can carry it (M4).
+        val tier = LocalMaterialTier.current
         val travelDensity = LocalDensity.current
         // The page and the sidebar are moved by one thing (F-008, UX-01): the page takes its new width once and keeps beside the
         // sidebar's edge, frame by frame. A change of the navigation itself (a window resized past it) is at once, as the rest of the layout is.
@@ -762,12 +764,11 @@ fun RefluxApp(
                             val holdsFocus = remember { BooleanArray(1) }
                             if (leaving) LaunchedEffect(Unit) { if (holdsFocus[0]) focus.clearFocus() }
                             val named = accessibleTitle(destination)
-                            // Each page keeps its own place while it leaves: one that opens on artwork reaches under the
-                            // navigation, the others start beside it.
+                            // Each page keeps its own place while it leaves: beside the navigation column, or, on a phone's rail, under it.
                             val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts, typing)
                             val overArtwork = own.contentStart > 0.dp
                             Box(
-                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier else Modifier.besideNavigation()).padding(start = own.start - own.contentStart).traversal(Traversal.PAGE).inert(leaving || behind)
+                                Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier else Modifier.besideNavigation()).padding(start = own.start - own.contentStart).semantics { testTag = NAVIGATION_PAGE }.traversal(Traversal.PAGE).inert(leaving || behind)
                                     .then(if (named != null) Modifier.pane(named) else Modifier)
                                     // Coming back into the page from the navigation lands where focus was in it (RailFocus):
                                     // the page is a focus group, and one that can say where focus is inside it. A page on
@@ -932,10 +933,16 @@ private fun Modifier.reachingUp(up: Dp): Modifier = layout { measurable, constra
     layout(placeable.width, placeable.height - by) { placeable.place(0, -by) }
 }
 
+/** Tags the navigation column as a whole: its surface from the window's edge to its hairline, for the tests of where it and the page stand. */
+internal const val NAVIGATION_COLUMN = "navigation-column"
+
+/** Tags the page's own box, which begins where the navigation column ends (D-67): its artwork and its content are drawn inside it. */
+internal const val NAVIGATION_PAGE = "navigation-page"
+
 /** Tags the list of destinations down the side, for the tests that tell the navigation from the page under it. */
 internal const val NAVIGATION_RAIL = "navigation-rail"
 
-/** Room inside the scrolling list of destinations for a whole focus ring and its glow, at its first and its last. */
+/** Room the list of destinations keeps at its head and its foot beside its own, which the layout around it is arranged for; the rest of [FocusRoom] comes from outside it (B-220). */
 private val RailRingRoom = FocusRingReach + 4.dp
 
 /**
@@ -944,7 +951,7 @@ private val RailRingRoom = FocusRingReach + 4.dp
  */
 @Composable
 private fun RailScroll(content: @Composable () -> Unit) =
-    dev.reflux.ui.components.FocusScrollInsets(RailRingRoom, RailRingRoom, stillForPress = true, content = content)
+    dev.reflux.ui.components.FocusScrollInsets(FocusRoom, FocusRoom, stillForPress = true, content = content)
 
 /** A sheet rises, a side panel comes in from the side, and a menu, which is used many times a day, only fades (NV-04). */
 private fun Modifier.fromItsEdge(scope: androidx.compose.animation.AnimatedVisibilityScope, form: ViewPanelForm): Modifier = with(scope) {
@@ -970,9 +977,11 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
     // everything else here moves above the keyboard, as the page does.
     Box(Modifier.fillMaxSize()) {
         if (app.profileGate == null && !bottomBar) LimitedTextSize(NAVIGATION_TEXT_LIMIT) {
-            Box(Modifier.fillMaxSize().padding(start = bars.start, end = bars.end).inert(navigationInert)) {
-                NavigationRail(app, layout.navigation, rail, Modifier.align(Alignment.TopStart).padding(top = bars.top, bottom = bars.bottom).traversal(Traversal.BEFORE_PAGE))
-                PageBar(app, Modifier.align(Alignment.TopStart).besideNavigation().padding(start = layout.navigationWidthDp.dp, top = bars.top).traversal(Traversal.BEFORE_PAGE))
+            // The column is attached to the window's edge and as tall as the window: its surface runs under the system's bars, its
+            // contents stay clear of them (D-67).
+            Box(Modifier.fillMaxSize().padding(end = bars.end).inert(navigationInert)) {
+                NavigationRail(app, layout.navigation, rail, Modifier.align(Alignment.TopStart).traversal(Traversal.BEFORE_PAGE))
+                PageBar(app, Modifier.align(Alignment.TopStart).besideNavigation().padding(start = bars.start + layout.navigationWidthDp.dp, top = bars.top).traversal(Traversal.BEFORE_PAGE))
             }
         }
     Box(Modifier.fillMaxSize().then(keyboard)) {
@@ -1351,41 +1360,36 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     // A sidebar's edge is where the page's is, at every frame. How much of it is open decides how much of the names there is.
     val sidebar = style == NavigationStyle.SIDEBAR
     val travel = LocalNavigationTravel.current
-    val width = if (sidebar) (layout.navigationWidthDp + travel()).dp else openWidth
+    val bars = LocalSystemBars.current
+    val width = (if (sidebar) (layout.navigationWidthDp + travel()).dp else openWidth) + bars.start
     val unfolded: () -> Float = remember(travel, layout.navigationWidthDp) {
         { ((layout.navigationWidthDp + travel() - NavigationStyle.COLLAPSED_SIDEBAR_DP) / (NavigationStyle.SIDEBAR.widthDp - NavigationStyle.COLLAPSED_SIDEBAR_DP)).coerceIn(0f, 1f) }
     }
     val openness by animateFloatAsState(if (open) 1f else 0f, motion.railExpand.tween())
     Box(
-        modifier.fillMaxHeight().width(width)
+        modifier.fillMaxHeight().width(width).semantics { testTag = NAVIGATION_COLUMN }
             .absorbsPointer()
             .onFocusChanged {
                 focused = it.hasFocus
                 entry?.chrome = SemanticAction.NAVIGATE_RIGHT.takeIf { _ -> it.hasFocus }
             },
     ) {
-        if (television) {
-            // Content first: closed, the rail is its icons over a soft shade that keeps them readable over artwork;
-            // open, it is functional material over the page, as far as its names reach.
-            Box(
-                Modifier.matchParentSize().drawBehind {
-                    val shade = RefluxColors.background
-                    val reach = size.width + TV_RAIL_SHADE.toPx()
-                    drawRect(Brush.horizontalGradient(0f to shade.copy(alpha = 0.82f * (1f - openness)), 1f to Color.Transparent, endX = reach), size = Size(reach, size.height))
-                },
-            )
-            if (openness > 0f) {
-                Box(Modifier.matchParentSize().graphicsLayer { alpha = openness }.glass(MaterialRole.FLOATING, RoundedCornerShape(topEnd = Radius.XLARGE.dp, bottomEnd = Radius.XLARGE.dp)))
-            }
+        if (!compact) {
+            // One solid surface, flat to the window's edge, with a hairline at its right edge (D-67): the same column resting and,
+            // on a television, open over the page, where it only reaches further and does not move the page.
+            Box(Modifier.matchParentSize().background(RefluxColors.surface))
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(1.dp).background(RefluxColors.divider))
         }
         Column(
             Modifier.fillMaxHeight().fillMaxWidth()
-                .then(if (television) Modifier else Modifier.padding(start = 8.dp, top = 10.dp, bottom = 10.dp, end = 4.dp).glass(MaterialRole.FLOATING, Shapes.xlarge))
+                .padding(start = bars.start, top = bars.top, bottom = bars.bottom)
+                // A phone on its side keeps its floating card (D-67: the phone is unchanged).
+                .then(if (compact) Modifier.padding(start = 8.dp, top = 10.dp, bottom = 10.dp, end = 4.dp).glass(MaterialRole.FLOATING, Shapes.xlarge) else Modifier)
                 .focusProperties { onEnter = { focus.focusCurrent() } }
                 .focusGroup()
                 .selectableGroup()
-                .padding(top = if (television) 28.dp else 12.dp, bottom = (if (television) 28.dp else 12.dp) - RailRingRoom)
-                .padding(horizontal = if (television) 10.dp else 6.dp),
+                .padding(top = if (television) 28.dp else if (compact) 12.dp else 22.dp, bottom = (if (television) 28.dp else if (compact) 12.dp else 22.dp) - RailRingRoom)
+                .padding(horizontal = if (television) 10.dp else if (sidebar) SIDEBAR_INSET else if (compact) 6.dp else RAIL_INSET),
             horizontalAlignment = if (sidebar || open) Alignment.Start else Alignment.CenterHorizontally,
         ) {
             // Reflux says its own name where there is room to: the lockup on a desktop, the mark alone on a tablet, and
@@ -1438,8 +1442,8 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.
             val gap = if (style == NavigationStyle.SIDEBAR) 4.dp else 6.dp
-            Box(Modifier.weight(1f).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap)) { RailScroll { Column(
-                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(rememberScrollState()).padding(vertical = RailRingRoom)
+            Box(Modifier.weight(1f).reachingUp(if (compact) RailRingRoom else RailRingRoom - gap).focusRoom(vertical = FocusRoom - RailRingRoom)) { RailScroll { Column(
+                Modifier.fillMaxSize().semantics { testTag = NAVIGATION_RAIL }.verticalScroll(rememberScrollState()).padding(vertical = FocusRoom)
                     // Where the viewer is: one lit shape with a bar at its leading edge, which travels between destinations.
                     .selectionMark(track, marked, radius = if (compact) null else Radius.MEDIUM.dp, bar = !compact),
                 verticalArrangement = Arrangement.spacedBy(gap),
@@ -1544,10 +1548,13 @@ private fun CompactProfileEntry(app: AppState, modifier: Modifier) {
 }
 
 /** How wide a television's rail is while it has focus and shows its names. */
-private val TV_RAIL_OPEN = 208.dp
+private val TV_RAIL_OPEN = 216.dp
 
-/** How far past a television's closed rail its shade fades out over the page. */
-private val TV_RAIL_SHADE = 56.dp
+/** Room between the column's edges and what stands in it, a focus ring's reach included: the hairline at its right is never touched. */
+private val RAIL_INSET = 12.dp
+
+/** The sidebar's own, wider on each side so that a shrunk sidebar (76 dp) still holds its icons on the centre line. */
+private val SIDEBAR_INSET = 14.dp
 
 /** How much of a destination's name the navigation shows: none (an icon button), beneath, beside, or kept hidden in a row that can show it. */
 private enum class NavigationLabel { NONE, HIDDEN, BENEATH, BESIDE }
@@ -1640,10 +1647,10 @@ private fun NavigationItem(
 
 /** A sidebar's icon, and how far into its row it starts: in the middle of a shrunk sidebar, and nowhere else in a full one. */
 private val SIDEBAR_ICON = 20.dp
-private val SIDEBAR_ICON_INSET = 16.dp
+private val SIDEBAR_ICON_INSET = 14.dp
 
 /** The room a full sidebar has for a name: what is left of its 216 dp after its edges, its rows' padding and the icon. */
-private val SIDEBAR_LABEL = NavigationStyle.SIDEBAR.widthDp.dp - 24.dp - SIDEBAR_ICON_INSET - SIDEBAR_ICON - 8.dp
+private val SIDEBAR_LABEL = NavigationStyle.SIDEBAR.widthDp.dp - SIDEBAR_INSET * 2 - SIDEBAR_ICON_INSET - SIDEBAR_ICON - 8.dp
 
 /** Names are gone before the sidebar is half shut, and come when it is half open. */
 private const val LABEL_FADES_BELOW = 0.45f

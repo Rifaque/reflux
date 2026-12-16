@@ -535,7 +535,7 @@ The lists are `PlayerMenu` on `PlaybackSession`, each offered only when it has s
 
 ## 21. The bar's layout (RC 1 Part 2, N)
 
-The desktop bar holds, from left to right, the transport (Previous where there is one, back 10 seconds, Play or Pause, forward 10 seconds, Next episode), then the volume (Mute and its slider), a button for each list (Episodes, Chapters, Subtitles, Audio, the speed shown as its value), and Fullscreen. Every one stays at its size: the timeline gets room, nothing is shrunk or dropped for it.
+The desktop bar holds, from left to right, the transport (Previous where there is one, back 10 seconds, Play or Pause, forward 10 seconds, Next episode), then the volume button (a speaker: it opens the volume overlay, and the wheel over it turns the system's volume by 2 % a notch), a button for each list (Episodes, Chapters, Subtitles, Audio, the speed shown as its value), and Fullscreen. Every one stays at its size: the timeline gets room, nothing is shrunk or dropped for it.
 
 - **The timeline above the buttons.** Where, beside the buttons, the timeline would have less than half the bar or less than 320 dp (`PlayerControls.timelineAbove`), it takes a row of its own across the whole bar, with its clocks, and the buttons go on the row beneath, the transport at the left and the rest at the right. On a desktop, with its volume and five lists, that is every window size: measured at 960 × 600 the timeline went from 230 dp (24 % of the window) beside the buttons to 807 dp (84 %); at 1280 × 720, 441 to 1,090 dp; at 1920 × 1080, 680 to 1,573 dp.
 - **Next episode costs the timeline nothing.** It sits with the transport, on the buttons' row, so an episode's timeline is as wide as a film's.

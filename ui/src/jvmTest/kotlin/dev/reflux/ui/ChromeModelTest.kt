@@ -121,6 +121,17 @@ class ChromeModelTest {
         assertFalse(ChromeMode.NONE.layers().context)
     }
 
+    /** B-207, D-59: the volume indicator is a layer of the model, only where nothing else of the controls is: two indicators cannot be drawn. */
+    @Test
+    fun theVolumeIndicatorIsOnlyDrawnWithTheControlsAway() {
+        for (mode in ChromeMode.entries) {
+            assertEquals(mode == ChromeMode.HIDDEN, mode.layers().volume, "$mode")
+        }
+        // The panel's pin keeps the controls up like an open list does, whatever the clock says.
+        assertEquals(ChromeMode.SHOWN, chrome(facts(), hold(0, Pin.VOLUME_PANEL), 5_000))
+        assertNull(nextChange(facts(), hold(3_000, Pin.VOLUME_PANEL), 1_000), "pinned: only a new fact changes it")
+    }
+
     @Test
     fun thePlayerWaitsForOneDeadline() {
         assertEquals(3_000, nextChange(facts(), hold(3_000), 1_000))

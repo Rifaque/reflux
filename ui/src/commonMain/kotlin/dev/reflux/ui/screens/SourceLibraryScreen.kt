@@ -1,5 +1,7 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -126,7 +128,7 @@ internal fun SourceLibraryScreen(app: AppState, opened: LibraryScope.OfSource, p
             // A source made of several libraries can be looked at one library at a time; a pinned place stays what it is.
             if (!pinned && opened.section == null && opened.folder == null && model.libraries.size > 1) {
                 Row(
-                    Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
+                    Modifier.focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom).selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

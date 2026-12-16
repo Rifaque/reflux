@@ -1,5 +1,8 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.components.FocusGlowReach
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
 import androidx.compose.foundation.background
@@ -29,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import dev.reflux.design.MaterialRole
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
-import dev.reflux.ui.components.FocusRingReach
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.absorbsPointer
@@ -80,7 +82,7 @@ internal fun FolderPickerPanel(picker: FolderPicker) {
         }
         if (folders.isNotEmpty()) {
             // The list clips; the first and last rows keep room for their focus ring.
-            LazyColumn(Modifier.heightIn(max = 236.dp), contentPadding = PaddingValues(vertical = FocusRingReach), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LazyColumn(Modifier.heightIn(max = 236.dp).focusRoom(vertical = FocusGlowReach), contentPadding = PaddingValues(vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 itemsIndexed(folders, key = { _, folder -> folder.id }) { index, folder ->
                     FolderRow(folder, if (current == null && index == 0) Modifier.focusRequester(main) else Modifier, enabled = !picker.busy) { picker.open(folder) }
                 }

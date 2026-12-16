@@ -1,5 +1,6 @@
 package dev.reflux.ui.components
 
+import androidx.compose.ui.layout.layout
 import dev.reflux.ui.player.cutsVideo
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
@@ -55,8 +56,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -332,20 +337,78 @@ val FocusRingReach = RING_GAP + RING_WIDTH + 1.dp
 fun liftReach(height: androidx.compose.ui.unit.Dp, focusScale: Float, lift: Float = 1f, ring: Boolean = true): androidx.compose.ui.unit.Dp =
     height * ((focusScale - 1f) * lift / 2f) + if (ring) FocusRingReach else 0.dp
 
-/** A soft light around [shape], fading outwards from the focus ring. Drawn outside the control's own bounds. */
-private fun Modifier.focusGlow(shape: Shape, strength: Float, inset: Dp = 0.dp): Modifier = if (strength <= 0f) this else drawBehind {
-    val step = 2.dp.toPx()
+/**
+ * A soft light around [shape], fading outwards from the focus ring. Drawn outside the control's own bounds.
+ *
+ * It is one gradient, not a few rings (B-219): the light is drawn in bands a pixel wide, so that what each band differs from
+ * the next by is no more than a level or two of the display's own 256, and its strength follows a smooth S-curve
+ * (zero slope at the ring and again at the far edge), so neither end shows an edge. The outlines are made once per size
+ * ([drawWithCache]); a frame of the animation only draws them again with its strength, so a weak GPU's cost is the strokes alone.
+ */
+private fun Modifier.focusGlow(shape: Shape, strength: Float, inset: Dp = 0.dp): Modifier = if (strength <= 0f) this else drawWithCache {
+    val band = maxOf(1f, GLOW_REACH.toPx() / GLOW_BANDS_MAX)
+    val bands = (GLOW_REACH.toPx() / band).toInt().coerceAtLeast(1)
     val start = (RING_GAP + RING_WIDTH - inset).toPx()
-    for (ring in 1..GLOW_RINGS) {
-        val spread = start + ring * step
-        val outline = shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this)
-        translate(-spread, -spread) {
-            drawOutline(outline, States.layer(0.16f * strength * (1f - ring / (GLOW_RINGS + 1f))), style = Stroke(step))
+    val base = shape.createOutline(size, layoutDirection, this)
+    val outlines = List(bands) { index ->
+        val spread = start + index * band + band / 2
+        // A band is the shape grown by [spread] all round, corners included: a rounded corner's radius grows with it, so
+        // the bands stay parallel to each other and meet no gap there. Another kind of shape is only drawn larger.
+        when (base) {
+            is Outline.Rounded -> base.roundRect.grown(spread).let { Outline.Rounded(it) } to 0f
+            is Outline.Rectangle -> Outline.Rectangle(base.rect.inflate(spread)) to 0f
+            else -> shape.createOutline(Size(size.width + spread * 2, size.height + spread * 2), layoutDirection, this) to spread
+        }
+    }
+    onDrawBehind {
+        outlines.forEachIndexed { index, (outline, offset) ->
+            val along = (index + 0.5f) / bands
+            val eased = 1f - along * along * (3f - 2f * along)
+            val color = States.layer(GLOW_PEAK * strength * eased)
+            if (offset == 0f) drawOutline(outline, color, style = Stroke(band)) else translate(-offset, -offset) { drawOutline(outline, color, style = Stroke(band)) }
         }
     }
 }
 
-private const val GLOW_RINGS = 6
+private fun RoundRect.grown(by: Float): RoundRect {
+    fun CornerRadius.grown() = if (x <= 0f && y <= 0f) this else CornerRadius(x + by, y + by)
+    return RoundRect(left - by, top - by, right + by, bottom + by, topLeftCornerRadius.grown(), topRightCornerRadius.grown(), bottomRightCornerRadius.grown(), bottomLeftCornerRadius.grown())
+}
+
+/** How far the glow reaches beyond its start, just outside the ring. */
+private val GLOW_REACH = 16.dp
+
+/** The glow's strength next to the ring, before it fades. */
+private const val GLOW_PEAK = 0.16f
+
+/** The most bands the glow is drawn in, on a screen so dense that a pixel is finer than it needs. */
+private const val GLOW_BANDS_MAX = 32
+
+/**
+ * How far everything a focused control draws reaches beyond its own bounds: the ring and its glow. A scroller that clips
+ * leaves this much room on every side of what it holds (B-220); [FocusRingReach] is the ring alone, for what must not be crossed.
+ */
+val FocusRoom = RING_GAP + RING_WIDTH + GLOW_REACH + 1.dp
+
+/** What the glow needs beyond [FocusRingReach]: a scroller that already left room for the ring adds this much (B-220). */
+val FocusGlowReach = FocusRoom - FocusRingReach
+
+/**
+ * Makes room inside a scroller for the whole focus treatment without moving anything (B-220). A scroller clips what is drawn outside
+ * it, so a focused first or last item has its ring and glow cut at the clip's edge. Put this before the scroll modifier and the
+ * same [horizontal] and [vertical] as padding after it (or as the list's content padding): what holds the scroller measures that
+ * much larger on each side and places it that far out, so the clip is wider while the items, their spacing and the space the
+ * scroller takes in the page are exactly what they were.
+ */
+fun Modifier.focusRoom(horizontal: Dp = 0.dp, vertical: Dp = 0.dp): Modifier = layout { measurable, constraints ->
+    val across = horizontal.roundToPx()
+    val down = vertical.roundToPx()
+    fun grown(limit: Int, by: Int) = if (limit == Constraints.Infinity) limit else limit + 2 * by
+    val placeable = measurable.measure(Constraints(0, grown(constraints.maxWidth, across), 0, grown(constraints.maxHeight, down)))
+    val width = (placeable.width - 2 * across).coerceIn(constraints.minWidth, constraints.maxWidth)
+    val height = (placeable.height - 2 * down).coerceIn(constraints.minHeight, constraints.maxHeight)
+    layout(width, height) { placeable.place(-across, -down) }
+}
 
 /**
  * [PRIMARY] is the one thing a screen exists to do (play, connect, use this folder): bright and neutral, so it

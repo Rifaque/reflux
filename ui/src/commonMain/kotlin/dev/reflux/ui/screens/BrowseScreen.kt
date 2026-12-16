@@ -1,5 +1,7 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.components.focusRoom
+import dev.reflux.ui.components.FocusRoom
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,8 +139,12 @@ private fun PosterGridContent(
 ) {
     val layout = LocalLayout.current
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
+    val columns = remember { ColumnCount() }
+    val current = rememberUpdatedState(cards)
+    val moves = rememberGridMoves(grid, columns) { current.value.size }
+    KeepsTheChosenCardInView(grid, columns, { current.value }, layout.showsFocus)
     LazyVerticalGrid(
-        columns = EqualColumns(layout.posterWidthDp.dp),
+        columns = EqualColumns(layout.posterWidthDp.dp, columns),
         modifier = Modifier.fillMaxSize(),
         state = grid,
         contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
@@ -150,7 +156,7 @@ private fun PosterGridContent(
             PosterCard(
                 card,
                 { app.navigator.open(Destination.Details(card.detailsId, scope)) },
-                if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier,
+                with(moves) { (if (index == 0 && startsOnFirst) Modifier.initialFocus() else Modifier).inMoves(index) },
                 fill = true,
             )
         }
@@ -161,9 +167,10 @@ private fun PosterGridContent(
  * As many columns of at least [minimum] as fit, every one exactly the same width. Columns that differ by a
  * pixel make posters of different heights, and the captions under a row no longer line up.
  */
-internal data class EqualColumns(private val minimum: Dp) : GridCells {
+internal data class EqualColumns(private val minimum: Dp, private val counted: ColumnCount? = null) : GridCells {
     override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
         val count = ((availableSize + spacing) / (minimum.roundToPx() + spacing)).coerceAtLeast(1)
+        counted?.value = count
         return List(count) { (availableSize - spacing * (count - 1)) / count }
     }
 }
@@ -293,7 +300,7 @@ internal fun PinsRow(app: AppState) {
     androidx.compose.foundation.layout.Row(
         // Upright, the profile button floats at the end of this line: the row ends before it.
         Modifier.padding(bottom = 6.dp, end = if (layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) 56.dp else 0.dp)
-            .horizontalScroll(rememberScrollState()).selectableGroup().testTag("pins"),
+            .focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom).selectableGroup().testTag("pins"),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         app.pins.forEach { place ->
@@ -314,8 +321,8 @@ internal fun LibraryTabs(app: AppState) {
     // On a phone with no pins the tabs are the page's top line, at whose end the profile button floats: they end before it.
     val clear = layout.formFactor == dev.reflux.design.FormFactor.PHONE && layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR && app.pins.isEmpty()
     androidx.compose.foundation.layout.Row(
-        // The scroll clips at its edges: room inside it for the focus ring, and the row reaches as far into the margin, so the tabs stay in line.
-        Modifier.padding(end = if (clear) 56.dp else 0.dp).ringRoom(TAB_RING_ROOM).horizontalScroll(rememberScrollState()).padding(horizontal = TAB_RING_ROOM).selectableGroup().testTag(LIBRARY_TABS),
+        // The scroll clips at its edges: room inside it, along its scroll, for the focus ring and its glow, and the row reaches as far out, so the tabs stay in line.
+        Modifier.padding(end = if (clear) 56.dp else 0.dp).focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom).selectableGroup().testTag(LIBRARY_TABS),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -323,17 +330,6 @@ internal fun LibraryTabs(app: AppState) {
         LibraryTab("TV Shows", here == Destination.Shows) { app.go(Destination.Shows) }
         LibraryTab("Collections", inCollections) { app.go(Destination.Collections) }
     }
-}
-
-private val TAB_RING_ROOM = 6.dp
-
-/** Measured [by] wider on each side and placed that far to the left: what it draws there stays in line with its neighbours. */
-private fun Modifier.ringRoom(by: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
-    val room = by.roundToPx()
-    val wider = if (constraints.hasBoundedWidth) constraints.copy(maxWidth = constraints.maxWidth + 2 * room) else constraints
-    val placeable = measurable.measure(wider.copy(minWidth = 0))
-    val width = (placeable.width - 2 * room).coerceIn(constraints.minWidth, constraints.maxWidth)
-    layout(width, placeable.height) { placeable.place(-room, 0) }
 }
 
 /** Tags the library's selector and each of its tabs, for its tests. */

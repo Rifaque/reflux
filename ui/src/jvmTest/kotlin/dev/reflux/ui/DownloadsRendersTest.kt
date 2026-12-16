@@ -27,11 +27,17 @@ class DownloadsRendersTest {
                 if (suffix.isEmpty()) save("review-downloads-empty-$name")
                 downloads.server.holds["ronin"] = CompletableDeferred()
                 downloads.server.failing += "slow-horses-1-3"
+                // Asked for one after the other, as a viewer does: the world's clock stands still unless moved, and copies asked
+                // for at one time are made in the order of their ids, which could put the held film before the failing episode
+                // and leave the queue waiting on it, the episode never tried.
                 runBlocking {
                     with(downloads.offline) {
                         enqueue(planFor(listOf(downloads.episode(1, 3))))
+                        downloads.world.clock += 1
                         enqueue(planFor(listOf(downloads.ronin)))
+                        downloads.world.clock += 1
                         enqueue(planFor(listOf(downloads.episode(1, 1), downloads.episode(1, 2))))
+                        downloads.world.clock += 1
                         enqueue(planFor(listOf(downloads.episode(2, 1))), automatic = true)
                     }
                 }

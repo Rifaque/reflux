@@ -55,7 +55,7 @@ class PulseMasterVolumeTest {
             sink = sink?.let { SinkReading(it.name, it.channels, muted) }
             return true
         }
-        override fun subscribe(onEvent: (String) -> Unit, onEnd: () -> Unit): AutoCloseable? = null
+        override fun subscribe(onChange: () -> Unit, onEnd: () -> Unit): AutoCloseable? = null
     }
 
     private var now = 0L
@@ -157,7 +157,7 @@ class PulseMasterVolumeTest {
             override fun readDefaultSink(): SinkReading? = null
             override fun writeVolumes(channels: List<Long>) = false
             override fun writeMute(muted: Boolean) = false
-            override fun subscribe(onEvent: (String) -> Unit, onEnd: () -> Unit): AutoCloseable? = null
+            override fun subscribe(onChange: () -> Unit, onEnd: () -> Unit): AutoCloseable? = null
         }
         val adapter = LinuxMasterVolume({ said += it }, missing)
         adapter.setLevel(10)
