@@ -342,6 +342,7 @@ internal fun runReflux(
                     window.removeWindowFocusListener(settings)
                     displays.close()
                     controllers?.close()
+                    platform.closeMasterVolume()
                     Toolkit.getDefaultToolkit().removeAWTEventListener(mouse)
                     focus.removeKeyEventDispatcher(keys)
                     focus.removePropertyChangeListener("activeWindow", away)
