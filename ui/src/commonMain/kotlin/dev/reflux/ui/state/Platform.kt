@@ -148,6 +148,13 @@ interface Platform {
     val systemVolume: Boolean get() = false
 
     /**
+     * The operating system's master volume, on a desktop that can reach it (PLAY-17, D-58): the player's volume is then that
+     * volume, and the player's own stays at full. Null where there is none: Android and televisions (their volume is
+     * [systemVolume]), or a desktop whose master volume cannot be reached, where the player says so.
+     */
+    val masterVolume: dev.reflux.core.playback.SystemVolume? get() = null
+
+    /**
      * Keeping copies on the device for watching without their sources, where the platform has it set up;
      * null where it does not, and then nothing about downloads is offered.
      */
