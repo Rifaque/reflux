@@ -206,7 +206,7 @@ private fun chosenNote(row: ChosenRow, model: HomeLayoutModel): String {
 /** What a row holds, said under its name where it is shown. */
 private fun sectionNote(section: HomeSection): String = when (section) {
     HomeSection.CONTINUE -> "What you're in the middle of"
-    HomeSection.RECENT -> "The newest in your library"
+    HomeSection.RECENT -> "Added to your library in the last week"
     HomeSection.LATEST -> "Films and episodes released most recently"
     HomeSection.FAVORITES -> "What you've marked as a favorite"
     HomeSection.NEW_EPISODES -> "Episodes of shows you've started, released lately"

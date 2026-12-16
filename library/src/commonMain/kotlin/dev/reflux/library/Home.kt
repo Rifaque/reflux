@@ -239,7 +239,12 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     for (row in dates) (row.dated_at ?: row.seen_at)?.let { addedAt[MediaId(row.owner)] = it }
     val newest = dates.take(rowLimit)
     val datesSay = HomeRules.spread(newest.mapNotNull { it.dated_at }, newest.mapNotNull { it.seen_at })
-    val recent = if (!datesSay) emptyList() else newest.map { it.owner }.let { order ->
+    // Recently Added (AC-HOME-02-5, -6): what its date added (D-23, unchanged) puts in the last seven days, the seventh included,
+    // newest first. A work without a usable date (none, zero, in the future: kept as no date) is never in it, however lately it
+    // was first seen; with nothing in the window there is no row.
+    val since = time - HomeRules.RECENTLY_ADDED_DAYS * DAY_MS
+    val inWindow = dates.filter { row -> row.dated_at?.let { at -> at in since..time } == true }.take(rowLimit)
+    val recent = if (!datesSay) emptyList() else inWindow.map { it.owner }.let { order ->
         val items = itemsByIds(order).associateBy { it.id.value }
         entries(order.mapNotNull(items::get))
     }
@@ -273,7 +278,7 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         )
     }
     add(HomeSection.UNSEEN_FAVORITES, "waiting", "Favorites Not Yet Watched", HomeRules.unwatchedFavorites(favorites), "Your favorites that you have not finished", minimum = HomeRules.DISCOVERY_MINIMUM)
-    add(HomeSection.RECENT, "recent", "Recently Added", recent, "The newest in your library, by the date each was added")
+    add(HomeSection.RECENT, "recent", "Recently Added", recent, "Added to your library in the last ${HomeRules.RECENTLY_ADDED_DAYS} days, newest first")
     // Latest (HOME-09), one of Home's fixed rows: judged with Recently Added, and its start is kept, since its order is its meaning.
     // Like the library's other rows it waits for [HomeRules.DISCOVERY_MINIMUM] works: one dated film at the top of Home says nothing.
     if (wanted(HomeSection.LATEST)) {
