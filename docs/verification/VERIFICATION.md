@@ -1894,3 +1894,15 @@ Debug build (`dev.rsxdevelops.reflux.debug`) of the working tree that became `68
 | Layout and Details | Xiaomi Pad 7 | **Not run**: its debug build is behind the PIN on Main. |
 
 The same session's whole-set interface run of the changes: 138 run, 1 failed (`PinsUiTest.aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop`, "Timed out waiting for its page"), which passed alone (9 of 9); recorded as intermittent until the whole run at Run 2's closure says otherwise.
+
+## B-203: menu sounds by ear on the Fire TV, 2026-12-16
+
+- **Environment:** Fire TV Stick 4K Plus (physical), its own remote; debug build of `b56ebddb`; Movies (182 films), focus on a film card, Menu sounds on (checked in Settings first).
+- **Kind of evidence:** the developer's listening, reported in their words; subjective, not a measurement. The 50 ms timing (AC-UX-29-2) is measured separately and is not part of this result.
+- **Steps and what the developer reported:**
+  1. Down held about 10 s: the move sounds behave reasonably and do not noticeably lag behind focus; the interface itself sometimes lags (B-221).
+  2. Right held about 5 s: left and right sounds generally fine, no obvious delay; the interface can lag.
+  3. Down pressed fast, then OK and Back: the Back sound is present; the OK (select) sound is disliked (B-217).
+  4. Other: the select sound is the main complaint.
+- **Not reported, so not passed:** sounds overlapping while a direction is held; sounds continuing after release; OK or Back swallowed by moves.
+- **Result:** B-203's move sounds acceptable by ear on the stick; the check is not complete (the items above, and the timing).
