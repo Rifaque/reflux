@@ -9,6 +9,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import dev.reflux.core.input.InputSignal
 import dev.reflux.core.input.Key
 import dev.reflux.ui.screens.HERO_DWELL_MS
 import kotlin.test.Test
@@ -16,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** AC-HOME-06-10: while the hero has focus, or the pointer is over it, it does not move on by itself. */
+/** AC-HOME-06-10: while the hero has focus, a finger on it or the pointer over it, it does not move on by itself; let go, it waits a whole dwell. */
 @OptIn(ExperimentalTestApi::class)
 class HeroHoldTest {
     private fun DesktopComposeUiTest.shownTitle(): String? =
@@ -68,5 +70,29 @@ class HeroHoldTest {
         mainClock.advanceTimeBy(HERO_DWELL_MS + 500)
         waitForIdle()
         assertTrue(shownTitle() != first, "without the pointer it moves on")
+    }
+
+    @Test
+    fun whileAFingerRestsOnTheHeroItDoesNotMoveOn() = screen(populated(), width = 360, height = 780) { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.onSignal(InputSignal.Touch) }
+        waitForIdle()
+        val first = assertNotNull(shownTitle(), "a suggestion on show")
+        // A finger on the picture, still, away from the buttons.
+        onRoot().performTouchInput { down(Offset(180f, 120f)) }
+        repeat(3) {
+            mainClock.advanceTimeBy(HERO_DWELL_MS)
+            waitForIdle()
+            assertEquals(first, shownTitle(), "with a finger on it, the hero stays (after ${it + 1} dwells)")
+        }
+        onRoot().performTouchInput { up() }
+        waitForIdle()
+        assertEquals(first, shownTitle(), "lifting the finger changes nothing at once")
+        mainClock.advanceTimeBy(HERO_DWELL_MS - 1_000)
+        waitForIdle()
+        assertEquals(first, shownTitle(), "nor before a whole dwell has passed")
+        mainClock.advanceTimeBy(1_500)
+        waitForIdle()
+        assertTrue(shownTitle() != first, "after a dwell it moves on again")
     }
 }

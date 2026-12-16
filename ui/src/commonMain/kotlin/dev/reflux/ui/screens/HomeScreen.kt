@@ -454,6 +454,9 @@ internal class HeroCarousel {
         interactions++
     }
 
+    /** A finger rests on the hero (AC-HOME-06-10): it does not move on by itself until the finger is lifted. */
+    var held by mutableStateOf(false)
+
     /** Moves on by itself: not an interaction. */
     fun advance() {
         if (count > 1) {
@@ -540,6 +543,27 @@ private fun Modifier.heroSwipe(swipe: HeroSwipe, carousel: HeroCarousel, scope: 
 }
 
 /**
+ * A finger resting on the hero holds it (AC-HOME-06-10) from the moment it touches until it is lifted, whether it then swipes, presses
+ * a button or stays still. It only watches: nothing is consumed, so the swipe and the buttons see the touch as before.
+ */
+private fun Modifier.heldByAFinger(carousel: HeroCarousel): Modifier = pointerInput(carousel) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (down.type != PointerType.Touch) return@awaitEachGesture
+        carousel.held = true
+        try {
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) break
+            }
+        } finally {
+            carousel.held = false
+            carousel.touched()
+        }
+    }
+}
+
+/**
  * The dots are reached across from the hero's buttons (right from the last), never on the way up from the rows: arriving from below,
  * focus goes on to the hero's main action, as it did before there were dots (B-013, B-062).
  */
@@ -598,7 +622,10 @@ private fun Hero(
     val scope = rememberCoroutineScope()
     LaunchedEffect(hovered) { if (hovered) carousel.touched() }
     // Moving on by itself: only where it may (above), and only after a quiet spell.
-    val rotates = carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered
+    // Focus anywhere in the hero holds it, as the pointer over it and a finger on it do (AC-HOME-06-10); each lets go into a whole
+    // new wait, never a change at once.
+    var focusedIn by remember { mutableStateOf(false) }
+    val rotates = carousel.count > 1 && !reduce && !accessibility.screenReader && !carousel.paused && !hovered && !focusedIn && !carousel.held
     LaunchedEffect(rotates, carousel.current, carousel.interactions) {
         if (!rotates) return@LaunchedEffect
         kotlinx.coroutines.delay(HERO_DWELL_MS)
@@ -615,7 +642,10 @@ private fun Hero(
     val toNext = if (directional && !compact && carousel.count > 1) Modifier.focusProperties { right = next } else Modifier
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
     Box(
-        Modifier.fillMaxWidth().heightIn(min = height).hoverable(hover).onFocusChanged { if (it.hasFocus) carousel.touched() }
+        Modifier.fillMaxWidth().heightIn(min = height).hoverable(hover).onFocusChanged {
+            if (it.hasFocus || focusedIn) carousel.touched()
+            focusedIn = it.hasFocus
+        }.heldByAFinger(carousel)
             .onSizeChanged { swipe.width = it.width.toFloat() }.heroSwipe(swipe, carousel, scope),
     ) {
         // Each layer draws its own suggestion's picture, so the old one fades out under the new; a picture arriving for the
