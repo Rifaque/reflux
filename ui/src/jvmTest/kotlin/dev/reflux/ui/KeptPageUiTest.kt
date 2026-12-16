@@ -10,6 +10,7 @@ import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.homeModel
 import dev.reflux.ui.state.pageState
+import dev.reflux.ui.state.pageStateAfter
 import dev.reflux.ui.state.rememberSearch
 import dev.reflux.ui.state.searchDiscovery
 import dev.reflux.ui.state.searchModel
@@ -60,6 +61,43 @@ class KeptPageUiTest {
                 gate.open()
                 waitForIdle()
             }
+        }
+    }
+
+    /** A page whose first read waits for something ([pageStateAfter]): it reads once that is so, and reads anyway when it never is. */
+    private fun waiting(ready: () -> Boolean, reads: AtomicInteger, test: androidx.compose.ui.test.DesktopComposeUiTest.(AppState, () -> Int?) -> Unit) {
+        val shell = mutableStateOf<AppState?>(null)
+        var shown: State<Int?>? = null
+        screen(populated(), around = { content ->
+            content()
+            shell.value?.let { shown = it.pageStateAfter("waits", ready) { reads.incrementAndGet() } }
+        }) { app ->
+            runOnIdle { shell.value = app }
+            test(app) { shown?.value }
+        }
+    }
+
+    @Test
+    fun aPageThatWaitsReadsOnlyOnceWhatItWaitsForIsSo() {
+        val ready = mutableStateOf(false)
+        val reads = AtomicInteger()
+        waiting({ ready.value }, reads) { _, shown ->
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            assertEquals(0, reads.get(), "no read while it waits")
+            assertEquals(null, shown())
+            runOnIdle { ready.value = true }
+            await("the read") { shown() != null }
+            assertEquals(1, reads.get())
+        }
+    }
+
+    @Test
+    fun aPageThatWaitsForWhatNeverComesReadsAnyway() {
+        val reads = AtomicInteger()
+        waiting({ false }, reads) { _, shown ->
+            await("the read, after the wait") { shown() != null }
+            assertEquals(1, reads.get())
         }
     }
 
