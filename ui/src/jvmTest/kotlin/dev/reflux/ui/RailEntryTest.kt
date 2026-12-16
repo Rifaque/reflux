@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
@@ -81,9 +82,11 @@ class RailEntryTest {
         screen(populated()) { app ->
             awaitText("Recently Added")
             val more = hasContentDescription("More of Recently Added")
-            // The mouse over the row, moving: its arrow to page.
-            val row = onAllNodes(androidx.compose.ui.test.hasScrollAction()).fetchSemanticsNodes()
-                .first { it.boundsInRoot.width > it.boundsInRoot.height && it.boundsInRoot.left > 200f }
+            // The mouse over the row, moving: its arrow to page. The row is what scrolls sideways just below its title; the page,
+            // which scrolls down and since D-67 begins beside the column too, is not a row.
+            val title = onAllNodesWithText("Recently Added").fetchSemanticsNodes().first().boundsInRoot
+            val row = onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a row") { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange) })
+                .fetchSemanticsNodes().filter { it.boundsInRoot.top >= title.top }.minBy { it.boundsInRoot.top }
             onRoot().performMouseInput { moveTo(androidx.compose.ui.geometry.Offset(row.boundsInRoot.center.x - 40f, row.boundsInRoot.center.y)); repeat(6) { moveBy(androidx.compose.ui.geometry.Offset(8f, 0f)) } }
             await("the mouse's arrow") { onAllNodes(more).fetchSemanticsNodes().isNotEmpty() }
             // The controller moves; the pointer rests where it was: the arrows fade.

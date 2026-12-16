@@ -21,8 +21,9 @@ class HeroRendersTest {
         val faults = mutableListOf<String>()
         for (size in ReviewSize.entries) {
             screen(build(), platform(size), width = size.width, height = size.height, density = size.density, fontScale = text) { app: AppState ->
-                // The first row is only composed once it is near the window: waiting for the hero's own button says the page is up.
-                waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("Details").fetchSemanticsNodes().isNotEmpty() || onAllNodesWithText("Sources").fetchSemanticsNodes().isNotEmpty() }
+                // The first row is only composed once it is near the window: waiting for the hero's own button, or for that row, says
+                // Home has read its library. Never a word the navigation also shows ("Sources"), which is there before Home is.
+                waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("Details").fetchSemanticsNodes().isNotEmpty() || onAllNodesWithText(ready).fetchSemanticsNodes().isNotEmpty() }
                 if (touch && size.form != dev.reflux.design.FormFactor.DESKTOP && !size.television) runOnIdle { app.onSignal(InputSignal.Touch) }
                 waitForIdle()
                 mainClock.advanceTimeBy(900)

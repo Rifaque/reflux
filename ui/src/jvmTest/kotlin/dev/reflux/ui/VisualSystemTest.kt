@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
@@ -74,33 +75,32 @@ class VisualSystemTest {
     private val background = Palette.background.toColor()
     private val surface = Palette.surface.toColor()
 
+    /**
+     * D-67 and AC-UX-30-1/-2: on a desktop the navigation is one solid column from the window's edge on every material tier, a
+     * blurring one (PREMIUM) as much as one asked for less transparency (BASIC); nothing of the page is drawn under it, and Home's
+     * hero begins at its edge. (Before D-67 a capable desktop let the hero run under a floating panel; that is no longer so.)
+     */
     @Test
-    fun capableLayoutsLetTheHeroRunUnderTheNavigationAndBasicKeepsItBeside() {
-        // PREMIUM (a desktop that blurs): the hero reaches the window's edge, beside and beneath the sidebar.
+    fun everyTierKeepsTheNavigationASolidColumnWithTheHeroBesideIt() {
         val premium = FakePlatform()
-        lateinit var premiumPixels: PixelMap
-        screen(populated(), premium) {
-            awaitText("Recently Added")
-            settle(premium, "backdrop")
-            save("m4-desktop-premium-home")
-            premiumPixels = pixels()
-        }
-        // BASIC (the system asked for less transparency): the page starts beside an opaque sidebar.
         val basic = FakePlatform().also { it.accessibility = AccessibilityPreferences(reduceTransparency = true) }
-        lateinit var basicPixels: PixelMap
-        screen(populated(), basic) {
-            awaitText("Recently Added")
-            settle(basic, "backdrop")
-            save("m4-desktop-basic-home")
-            basicPixels = pixels()
+        for ((tier, platform) in listOf("premium" to premium, "basic" to basic)) {
+            screen(populated(), platform) {
+                awaitText("Recently Added")
+                settle(platform, "backdrop")
+                save("m4-desktop-$tier-home")
+                val column = onNode(hasTestTag(NAVIGATION_COLUMN)).fetchSemanticsNode().boundsInRoot
+                val pixels = pixels()
+                assertEquals(0f, column.left, "$tier: the column begins at the window's edge")
+                // By the window's edge at the hero's height, and below the destinations: the column's own opaque surface, whatever is behind.
+                for ((x, y) in listOf(3 to 300, column.center.x.toInt() to 450)) {
+                    assertTrue(distance(pixels[x, y], surface) < 0.03f, "$tier: the column's surface at ($x, $y): ${pixels[x, y]} against $surface")
+                }
+                // Just past the hairline, the hero's artwork, not the plain page: it runs to the column and no further.
+                val beside = column.right.toInt() + 4 to 300
+                assertTrue(distance(pixels[beside.first, beside.second], background) > 0.06f, "$tier: artwork beside the column at $beside: ${pixels[beside.first, beside.second]}")
+            }
         }
-        // Left of the sidebar's floating panel (its 8 dp margin), at the hero's height.
-        val edge = 3 to 300
-        assertTrue(distance(premiumPixels[edge.first, edge.second], background) > 0.06f, "artwork at the window's edge: ${premiumPixels[edge.first, edge.second]}")
-        assertTrue(distance(basicPixels[edge.first, edge.second], background) < 0.04f, "the plain page (and the panel's shadow) beside the sidebar: ${basicPixels[edge.first, edge.second]}")
-        // Inside the sidebar, below its destinations: opaque surface on BASIC whatever is behind it.
-        val inside = basicPixels[110, 450]
-        assertTrue(distance(inside, surface) < 0.03f, "opaque material: $inside against $surface")
     }
 
     @Test
