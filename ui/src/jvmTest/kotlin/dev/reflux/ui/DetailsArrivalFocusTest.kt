@@ -2,6 +2,7 @@ package dev.reflux.ui
 
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.graphics.toPixelMap
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.ui.state.AppState
@@ -71,6 +72,37 @@ class DetailsArrivalFocusTest {
     private fun DesktopComposeUiTest.headerTop(): Float =
         onAllNodes(androidx.compose.ui.test.SemanticsMatcher("anything") { true }, useUnmergedTree = true).fetchSemanticsNodes()
             .filter { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Heading) }.minOf { it.boundsInRoot.top }
+
+    /**
+     * B-209 on a tablet (physical Pad 7, 2026-12-16): the rail never widened, but its current item showed its focus ring for up to
+     * half a second while the details page arrived. Focus the platform placed is not drawn: the rail looks as it did before the press.
+     */
+    @Test
+    fun theNavigationShowsNoFocusThePlatformPlacedThere() {
+        screen(populated(), FakePlatform(), width = 960, height = 540) { app ->
+            runOnIdle { app.go(Destination.Movies) }
+            await("Movies") { app.navigator.current == Destination.Movies }
+            awaitText("Arrival")
+            press(app, GamepadButton.DPAD_DOWN)
+            assertTrue(app.focusInPageForTest?.invoke() == true, "a film has focus on Movies")
+            val rail = onNode(androidx.compose.ui.test.hasTestTag(NAVIGATION_RAIL), useUnmergedTree = true)
+            val before = rail.captureToImage().toPixelMap()
+            mainClock.autoAdvance = false
+            runOnIdle {
+                app.focusNavigation?.invoke()
+                app.onFocusPlacedByPlatform()
+            }
+            repeat(3) { mainClock.advanceTimeByFrame() }
+            val during = rail.captureToImage().toPixelMap()
+            mainClock.autoAdvance = true
+            var differ = 0
+            // A ring is a bright line; a shade's gradient may differ by a level from one frame to the next, which is not seen.
+            fun apart(a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.Color) =
+                maxOf(kotlin.math.abs(a.red - b.red), kotlin.math.abs(a.green - b.green), kotlin.math.abs(a.blue - b.blue)) > 8f / 255f
+            for (x in 0 until before.width) for (y in 0 until before.height) if (apart(before[x, y], during[x, y])) differ++
+            assertTrue(differ < 20, "the rail drew focus it was given by the platform: $differ pixels changed")
+        }
+    }
 
     @Test
     fun onATelevision() = choosingAFilmOpensItsPageWithFocusInIt(television = true)

@@ -1324,6 +1324,14 @@ internal class RailFocus {
  */
 @Composable
 private fun NavigationRail(app: AppState, style: NavigationStyle, focus: RailFocus, modifier: Modifier = Modifier) {
+    // Focus Android placed on the rail as a chosen card went with its page is not drawn: the arriving page takes it (B-209).
+    androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalFocusWithheld provides (LocalFocusEntry.current?.unchosen == true)) {
+        NavigationRailContent(app, style, focus, modifier)
+    }
+}
+
+@Composable
+private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: RailFocus, modifier: Modifier = Modifier) {
     val navigator = app.navigator
     val entry = LocalFocusEntry.current
     val television = style == NavigationStyle.TV_RAIL
