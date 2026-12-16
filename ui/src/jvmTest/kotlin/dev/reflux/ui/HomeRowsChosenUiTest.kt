@@ -75,6 +75,41 @@ class HomeRowsChosenUiTest {
         }
     }
 
+    /**
+     * B-227: each press is made on what is kept at that moment, not on what the page showed before the last one was saved. Two presses
+     * of Move up with no time between them move the row two places; a genre switched twice is back as it was.
+     */
+    @Test
+    fun pressesInQuickSuccessionAreEachCounted() {
+        val world = world()
+        fun order() = world.library.homeChoices().arrangement(HomeLayout.decode(world.library.profileSetting(HomeLayout.KEY))).map { it.key }
+        screen(world, width = 1440, height = 3200) { app ->
+            runOnIdle { app.navigator.open(Destination.HomeLayout) }
+            await("the page") { has("Add a collection") }
+            press("Add a collection")
+            await("the choice") { has("Add Friday picks to Home") }
+            onNodeWithContentDescription("Add Friday picks to Home").performClick()
+            await("its row") { has("Move Friday picks up") }
+            val at = order().indexOfFirst { it.startsWith("collection:") }
+            assertTrue(at >= 2, "the new row has two places above it to move into (it is at $at)")
+            val up = onNodeWithContentDescription("Move Friday picks up")
+            up.performClick()
+            up.performClick()
+            await("two places up") { order().indexOfFirst { it.startsWith("collection:") } == at - 2 }
+            waitForIdle()
+            assertEquals(at - 2, order().indexOfFirst { it.startsWith("collection:") }, "both presses counted, and nothing more")
+
+            val genre = world.library.homeGenres().first()
+            val before = world.library.homeChoices().showsGenre(genre.name, genre.automatic)
+            val switch = onNode(androidx.compose.ui.test.hasTestTag("genre:${genre.name}"))
+            switch.performClick()
+            switch.performClick()
+            waitForIdle()
+            await("settled") { true }
+            assertEquals(before, world.library.homeChoices().showsGenre(genre.name, genre.automatic), "switched twice is as it was")
+        }
+    }
+
     @Test
     fun singleGenresAreSwitchedOnAndOff() {
         val world = world()
