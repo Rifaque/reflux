@@ -63,11 +63,8 @@ Nothing has been pushed, tagged, published or merged into another branch.
 
    Record its counts in VERIFICATION.md, then reproduce any failure alone three times and classify it.
 2. **If it passes, merge `fix/run3-regression` into `feat/beta-4-foundations`** (`git merge --no-ff`). The merge needs the two untracked originals out of the way: move them to `scratchpad\reports-orig\` first (copies are already there), and check they match the copies.
-3. **The checkpoint** ([RUN-3-CHECKPOINT.md](RUN-3-CHECKPOINT.md)):
-   - Fold this session in.
-   - Correct its "Windows library" item: the restore was done.
-   - Correct its Detekt task names: the gate is `detektMetadataMain`.
-4. **Correct the headline counts:** FEATURE-INVENTORY.md says "401 acceptance criteria" and holds 465 IDs; ACCEPTANCE-CRITERIA.md says "450".
+3. ~~The checkpoint.~~ Updated on 2026-12-17.
+4. ~~The headline counts.~~ Corrected: 473 criteria by ID.
 5. **Run 3's remaining priority work** (audit §8, §12):
    - S1;
    - C;

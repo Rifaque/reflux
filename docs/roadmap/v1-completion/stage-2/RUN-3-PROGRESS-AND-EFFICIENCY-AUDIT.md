@@ -164,9 +164,7 @@ Delivery:
 | B. Engineering (10.75 of 39; core 10.75 of 19) | **27.6 %** | **56.6 %** |
 | C. Delivery readiness (6.4 of 40; core 6.4 of 20) | **16.0 %** | **32.0 %** |
 
-**The headline counts are still to be corrected in the documents themselves:**
-- FEATURE-INVENTORY.md opens with "401 acceptance criteria" and holds 465 distinct IDs.
-- ACCEPTANCE-CRITERIA.md opens with "The 450 criteria".
+**The headline counts are corrected** with dated notes in both documents. FEATURE-INVENTORY.md has 188 records and 465 criteria; ACCEPTANCE-CRITERIA.md has 468; the programme has 473 by ID. PLAY-17's 5 are in the inventory only, and UX-30's 8 in ACCEPTANCE-CRITERIA.md only. The 211 of this audit are unaffected: they are counted by ID.
 
 **Whether Run 3 closes on its priority core is not decided.** Phases 5 to 8 stay in the whole-programme column until the developer decides.
 

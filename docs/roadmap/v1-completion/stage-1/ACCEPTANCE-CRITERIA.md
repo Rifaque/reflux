@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The 450 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
+(**Counted again 2026-12-17:** this page has 468 criteria. The programme has 473 in all, by ID: PLAY-17's 5 are written in the [feature inventory](FEATURE-INVENTORY.md) only, and UX-30's 8 here only. The "450" that follows was the count when this page was written.) The 450 criteria of the [feature inventory](FEATURE-INVENTORY.md), gathered so that Stage 2 can be judged and Stage 3 can test against them. They are added to the [seventeen criteria of 1.0](../../releases/V1.0.md#criteria), which stay as written, and replace none of them.
 
 ## Rules for every criterion
 
