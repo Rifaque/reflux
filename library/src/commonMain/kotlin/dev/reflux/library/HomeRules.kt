@@ -73,10 +73,13 @@ internal object HomeRules {
         val suggested = mutableListOf<Set<MediaId>>()
         val rows = mutableListOf<HomeRow>()
         for (candidate in candidates) {
-            var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }
-            if (candidate.discovery) entries = apart(entries, suggested)
-            entries = entries.take(rowLimit)
-            while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+            var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
+            // The two rules each move works; both are applied until neither changes the row (each only removes or reorders, so it ends).
+            do {
+                val before = entries
+                while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+                if (candidate.discovery) entries = apart(entries, suggested)
+            } while (entries != before)
             if (entries.isEmpty() || entries.size < candidate.minimum) continue
             if (candidate.discovery) suggested += entries.take(OVERLAP_SPAN).mapTo(HashSet()) { it.item.id }
             // A show in Latest stands for its new episodes (B-210), as the episodes themselves did: it takes none of the show's two rows.

@@ -22,7 +22,7 @@ class DiscoveryOverlapTest {
         assertEquals(2, rows.size)
         val shared = firstEight(rows[0]).intersect(firstEight(rows[1])).size
         assertTrue(shared <= HomeRules.OVERLAP_SPAN / 2, "shared $shared")
-        assertEquals((1..4).map { MediaId("f$it") }, rows[1].entries.take(4).map { it.item.id }, "it keeps what it may, in its order")
+        assertEquals(19, rows[1].entries.size, "it loses only the first, for beginning as the other does; the rest move down")
     }
 
     @Test
