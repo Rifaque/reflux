@@ -30,7 +30,7 @@ import dev.reflux.library.episodesOffDevice
 import dev.reflux.library.activeProfile
 import dev.reflux.library.keptDownloads
 import dev.reflux.library.qualityOf
-import dev.reflux.library.waitingDownloads
+import dev.reflux.library.inQueueOrder
 
 /** Where a work stands with being kept on the device, as a details page shows it. */
 @Immutable
@@ -388,8 +388,9 @@ internal fun Library.downloadsModel(offline: Offline, device: dev.reflux.core.pl
     val showPosters = mutableMapOf<MediaId, ArtworkLocator?>()
     val showPoster: (MediaId) -> ArtworkLocator? = { show -> showPosters.getOrPut(show) { entry(show)?.let { cards(listOf(it)).firstOrNull() }?.let { it.poster ?: it.wide } } }
     // Under way first; what waits, in the order the queue will make it ([DownloadQueue]), the viewer's own arrangement included.
+    // Both from the one read above (B-226): a second read could find a copy paused or started since, and put it in both sections.
     val running = all.filter { it.state == DownloadState.DOWNLOADING || it.state == DownloadState.PREPARING }.map(::item)
-    val waiting = waitingDownloads().filter { it.state == DownloadState.QUEUED || it.state == DownloadState.PAUSED }.map(::item)
+    val waiting = inQueueOrder(all.filter { it.state == DownloadState.QUEUED || it.state == DownloadState.PAUSED }).map(::item)
     val stopped = all.filter { it.state == DownloadState.FAILED || it.state == DownloadState.UNAVAILABLE }.map(::item)
     val kept = completed.sortedWith(order).map(::item)
     return DownloadsModel(

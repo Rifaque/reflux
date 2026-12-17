@@ -18,6 +18,7 @@ import dev.reflux.library.setProfileSetting
 import dev.reflux.library.userCollection
 import dev.reflux.library.userCollections
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.withLock
 
 /** What Home's layout page shows: the layout, what the profile chose besides, and what could still be chosen (HOME-03). */
 internal class HomeLayoutModel(
@@ -52,11 +53,17 @@ internal fun Library.homeLayoutModel(): HomeLayoutModel {
     )
 }
 
-/** Keeps the layout and what was chosen besides, for the open profile; the default of either is kept as nothing. */
-internal fun AppState.setHome(layout: HomeLayout, choices: HomeChoices): Job = attempt("That couldn't be saved. Try again.") {
-    read {
-        setProfileSetting(HomeLayout.KEY, if (layout.isDefault) null else layout.encode())
-        setHomeChoices(choices)
+/**
+ * Changes Home's layout and what was chosen besides, for the open profile; the default of either is kept as nothing. [change] is given
+ * what is kept now, not what the page last showed (B-227): two presses before the page is read again are both made, in their order.
+ */
+internal fun AppState.changeHome(change: (HomeLayout, HomeChoices) -> Pair<HomeLayout, HomeChoices>): Job = attempt("That couldn't be saved. Try again.") {
+    homeEditing.withLock {
+        read {
+            val (layout, choices) = change(HomeLayout.decode(profileSetting(HomeLayout.KEY)), homeChoices())
+            setProfileSetting(HomeLayout.KEY, if (layout.isDefault) null else layout.encode())
+            setHomeChoices(choices)
+        }
     }
     invalidate()
 }

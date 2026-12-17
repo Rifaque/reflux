@@ -73,6 +73,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -738,15 +739,30 @@ fun RefluxApp(
                     val compactRow = if (layout.navigation == NavigationStyle.BOTTOM_BAR) bars.top + CompactRowBottom + FocusRingReach else 0.dp
                     FocusScrollInsets(start = maxOf(if (prompted) maxOf(insets.top, PageBarHeight) else insets.top, compactRow), end = insets.bottom + 8.dp) {
                         val deeper = remember { BooleanArray(1) }
+                        // Where each page keeps its own place while it leaves: beside the navigation column, or, on a phone's rail, under it.
+                        fun insetsOf(destination: Destination, depth: Int) =
+                            chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts, typing)
+                        // A page that scales scales about its own middle, not the window's (B-228): beside the column it would otherwise travel.
+                        val pagesWidth = remember { IntArray(1) }
+                        fun middleOf(at: PageAt): androidx.compose.ui.graphics.TransformOrigin {
+                            val width = pagesWidth[0].toFloat().takeIf { it > 0f } ?: return androidx.compose.ui.graphics.TransformOrigin.Center
+                            val own = insetsOf(at.destination, at.depth)
+                            val start = with(travelDensity) { (own.start - own.contentStart).toPx() }.coerceIn(0f, width)
+                            return androidx.compose.ui.graphics.TransformOrigin((start + (width - start) / 2f) / width, 0.5f)
+                        }
                         AnimatedContent(
                             targetState = PageAt(app.navigator.current, app.navigator.path.size, app.navigator.section, app.navigator.finished),
+                            modifier = Modifier.onSizeChanged { pagesWidth[0] = it.width },
                             contentKey = { it.destination },
                             transitionSpec = {
                                 // What the arriving page is to the one it replaces is what its motion says (F-008). The page that
                                 // leaves is not clipped: one that opens on artwork reaches under the navigation.
                                 val between = relation(initialState, targetState, app.pins.map { it.destination })
                                 deeper[0] = between == dev.reflux.design.PageRelation.DEEPER
-                                pageTransition(between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() }) using SizeTransform(clip = false)
+                                pageTransition(
+                                    between, motion, sideways = !sideNavigation, travel = with(travelDensity) { motion.sectionTravelDp.dp.roundToPx() },
+                                    arriving = middleOf(targetState), leaving = middleOf(initialState),
+                                ) using SizeTransform(clip = false)
                             },
                         ) { (destination, depth) ->
                             // A page on its way out stays on screen while it fades, but it is no longer there for
@@ -764,8 +780,7 @@ fun RefluxApp(
                             val holdsFocus = remember { BooleanArray(1) }
                             if (leaving) LaunchedEffect(Unit) { if (holdsFocus[0]) focus.clearFocus() }
                             val named = accessibleTitle(destination)
-                            // Each page keeps its own place while it leaves: beside the navigation column, or, on a phone's rail, under it.
-                            val own = chromeInsets(layout.navigation, destination is Destination.Section && depth <= 2, app.namesButtons, bars, tier.artworkUnderNavigation && opensOnArtwork(destination), dock, layout.navigationWidthDp, topPrompts, typing)
+                            val own = insetsOf(destination, depth)
                             val overArtwork = own.contentStart > 0.dp
                             Box(
                                 Modifier.fillMaxSize().onPlaced { arriving.at = it }.then(if (overArtwork) Modifier else Modifier.besideNavigation()).padding(start = own.start - own.contentStart).semantics { testTag = NAVIGATION_PAGE }.traversal(Traversal.PAGE).inert(leaving || behind)
@@ -845,7 +860,15 @@ internal fun relation(from: PageAt, to: PageAt, pins: List<Destination> = emptyL
 }
 
 /** The motion of [relation]; none with motion reduced. */
-internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: dev.reflux.design.MotionProfile, sideways: Boolean, travel: Int): androidx.compose.animation.ContentTransform {
+internal fun pageTransition(
+    relation: dev.reflux.design.PageRelation,
+    motion: dev.reflux.design.MotionProfile,
+    sideways: Boolean,
+    travel: Int,
+    /** The middle of the arriving page's own box and of the leaving one's, what each scales about (B-228). */
+    arriving: androidx.compose.ui.graphics.TransformOrigin = androidx.compose.ui.graphics.TransformOrigin.Center,
+    leaving: androidx.compose.ui.graphics.TransformOrigin = androidx.compose.ui.graphics.TransformOrigin.Center,
+): androidx.compose.animation.ContentTransform {
     // A motion that takes no time is still drawn once where it begins, a frame out of place: with motion reduced there is none (N5).
     if (MotionPolicy.reduced) return EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
     val enter = motion.pageEnter
@@ -865,10 +888,10 @@ internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: de
     return when (relation) {
         // Further in: the page comes up from behind, and the one before it passes the viewer.
         dev.reflux.design.PageRelation.DEEPER ->
-            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f - depth)) togetherWith (leave + androidx.compose.animation.scaleOut(Motion.pageLeave.tween(), 1f + depth / 2f))
+            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f - depth, arriving)) togetherWith (leave + androidx.compose.animation.scaleOut(Motion.pageLeave.tween(), 1f + depth / 2f, leaving))
         // Back out: the same, undone.
         dev.reflux.design.PageRelation.BACK ->
-            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f + depth / 2f)) togetherWith (leave + androidx.compose.animation.scaleOut(Motion.pageLeave.tween(), 1f - depth))
+            (fadeIn(enter.tween()) + androidx.compose.animation.scaleIn(enter.tween(), 1f + depth / 2f, arriving)) togetherWith (leave + androidx.compose.animation.scaleOut(Motion.pageLeave.tween(), 1f - depth, leaving))
         // Along the navigation, the way its own list runs.
         dev.reflux.design.PageRelation.ONWARD -> (fadeIn(enter.tween()) + slideIn(travel)) togetherWith (leave + slideOut(-travel / 2))
         dev.reflux.design.PageRelation.BACKWARD -> (fadeIn(enter.tween()) + slideIn(-travel)) togetherWith (leave + slideOut(travel / 2))
@@ -876,11 +899,11 @@ internal fun pageTransition(relation: dev.reflux.design.PageRelation, motion: de
         dev.reflux.design.PageRelation.ACROSS -> {
             val through = Motion.fadeThrough
             val spec = through.copy(delayMs = Motion.FADE_THROUGH_GAP_MS).tween<Float>()
-            (fadeIn(spec) + androidx.compose.animation.scaleIn(spec, 1f - depth / 2f)) togetherWith leave
+            (fadeIn(spec) + androidx.compose.animation.scaleIn(spec, 1f - depth / 2f, arriving)) togetherWith leave
         }
         // Home, at the end of a way in: it settles into place.
         dev.reflux.design.PageRelation.ARRIVAL ->
-            (fadeIn(Motion.arrival.tween()) + androidx.compose.animation.scaleIn(Motion.arrival.tween(), 1f + (Motion.ARRIVAL_FROM - 1f) * depth / (1f - Motion.APPEAR))) togetherWith leave
+            (fadeIn(Motion.arrival.tween()) + androidx.compose.animation.scaleIn(Motion.arrival.tween(), 1f + (Motion.ARRIVAL_FROM - 1f) * depth / (1f - Motion.APPEAR), arriving)) togetherWith leave
     }
 }
 

@@ -112,7 +112,9 @@ class SidebarCollapseTest {
                 }
                 fun first(): Float = onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.boundsInRoot }.filter { it.left > 70f && it.top > 70f }.minOf { it.left }
                 val rest = column()
-                assertTrue(rest.all { it in 38..42 }, "on the line at 40: $rest")
+                // On the shrunk column's centre line (AC-UX-30-6): the column begins at the window's edge (D-67), so its middle, 38.
+                val line = (dev.reflux.design.NavigationStyle.COLLAPSED_SIDEBAR_DP / 2).toInt()
+                assertTrue(rest.all { it in line - 2..line + 2 }, "on the line at $line: $rest")
                 val wide = first()
                 mainClock.autoAdvance = false
                 runOnUiThread { app.toggleNavigationCollapsed() }

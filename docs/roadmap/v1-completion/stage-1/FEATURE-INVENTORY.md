@@ -1,6 +1,10 @@
 # Feature inventory
 
-Every feature of the Beta 4 Completion Programme, one record each: 178 records and 401 acceptance criteria, as of 2026-12-14 (four added to HOME-06 that day). The scope they come from is [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md); where each V1.x item went is [V1X-ROADMAP-ABSORPTION.md](V1X-ROADMAP-ABSORPTION.md); the criteria alone are in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
+Every feature of the Beta 4 Completion Programme, one record each: 178 records and 401 acceptance criteria, as of 2026-12-14 (four added to HOME-06 that day). **Counted again 2026-12-17:**
+
+- 188 records and 465 criteria written here.
+- UX-30's 8 criteria are written in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md) only; its record here points to them.
+- The programme has 473 criteria in all. The scope they come from is [PRODUCT-SCOPE.md](PRODUCT-SCOPE.md); where each V1.x item went is [V1X-ROADMAP-ABSORPTION.md](V1X-ROADMAP-ABSORPTION.md); the criteria alone are in [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md).
 
 ## How to read a record
 

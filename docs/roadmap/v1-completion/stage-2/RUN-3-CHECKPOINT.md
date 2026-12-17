@@ -1,4 +1,6 @@
-# Run 3: progress checkpoint, 2026-12-16
+# Run 3: progress checkpoint, 2026-12-16, updated 2026-12-17
+
+**Updated 2026-12-17:** the five branches are merged (`1e6d39f9`). The full regression of `1e6d39f9` found 12 failures, triaged in [RUN-3-REGRESSION-TRIAGE.md](RUN-3-REGRESSION-TRIAGE.md). All are fixed on `fix/run3-regression`, which also merges B-224 and B-225. That branch's consolidated regression at `d74a194a` passed with 0 failures (VERIFICATION.md). The session's state, commit by commit, and the next actions are in [RUN-3-SESSION-HANDOFF.md](RUN-3-SESSION-HANDOFF.md), which supersedes this file's "Branches not yet merged" and "Next actions" sections below. The progress measures, corrected, are in the audit's section 4.2a.
 
 **Updated later on 2026-12-16, during integration:** the focus glow merged and checked; the causes of the three test failures the earlier session left unexplained found; B-224 and B-225 found. Sections below are updated; the commit counts are corrected from Git.
 
@@ -29,7 +31,7 @@ Where Run 3 and the Run 2 remediation stand at the end of the session of 2026-12
 
 ## Branches not yet merged (all committed, working trees clean; review, test, merge in this order)
 
-Each was implemented and tested on its own branch; none has a finished full `:ui:jvmTest` (each started one in the background as the session ended: read its log for counts, or re-run). Merge order: glow, gridfocus, home12, volume-ui2, then sidebar (sidebar and glow both touch `RefluxApp.kt`; home12 and glow both touch `Controls.kt` in different places). After all merges, one full `./gradlew :ui:jvmTest :library:jvmTest :desktop:app:test` and the real detekt tasks (`:ui:detektJvmMain :ui:detektMetadataCommonMain` and the library's equivalent; `:ui:detekt` and `:library:detekt` report NO-SOURCE).
+Each was implemented and tested on its own branch; none has a finished full `:ui:jvmTest` (each started one in the background as the session ended: read its log for counts, or re-run). Merge order: glow, gridfocus, home12, volume-ui2, then sidebar (sidebar and glow both touch `RefluxApp.kt`; home12 and glow both touch `Controls.kt` in different places). After all merges, one full `./gradlew :ui:jvmTest :library:jvmTest :desktop:app:test` and detekt. (Corrected 2026-12-17: the gate `check` runs is `detektMetadataMain` for the multiplatform modules and `detekt` for the JVM ones, as `build.gradle.kts` says; the `detektJvmMain` tasks named here before are not part of it and carry no baseline.)
 
 | Worktree, branch | Commits | Done and tested | Owed |
 | --- | --- | --- | --- |
@@ -41,14 +43,18 @@ Each was implemented and tested on its own branch; none has a finished full `:ui
 
 ## Waiting on the developer
 
-- **Windows library:** the development build moved `C:\Users\rifaq\AppData\Local\Reflux\library.db` to format 8 on 2026-12-16; the installed 0.9.33 cannot open it. **Restore later, not yet** (the developer, 2026-12-16): keep the upgraded file under a separate name, put `library.db.format-8-1797406444301.backup` back as `library.db`, delete nothing. Until then both files stay untouched. Any desktop run sets `LOCALAPPDATA` to a scratch folder.
+- **Windows library:** ~~waiting~~ **restored on 2026-12-16 at the developer's request.**
+  - Beta 3 runs on a verified copy of `library.db.format-8-1797406444301.backup` (format 8).
+  - The format-10 library is kept as `library.format-10.preserved-2026-12-16.db` (with `-wal`, `-shm`) and in `C:\Users\rifaq\AppData\Local\Reflux-recovery-2026-12-16\`. Nothing was deleted.
+  - Leave all these files alone.
+  - Any desktop run sets `LOCALAPPDATA` to a scratch folder.
 - **B-218:** the Movies | TV Shows | Collections selector: alternatives to render and present; no redesign without approval.
 - **AC-UX-29-2 (50 ms, D-64):** measurement on the Fire TV not yet made; no change to the criterion without the developer.
 - **B-203:** overlap, after-release and burst behaviour not confirmed by ear; timing owed.
 
 ## Open issues found this session
 
-B-224 (Recently Added holds works older than seven days and works without a usable date: AC-HOME-02-5 and -6, which Run 2's closure took as met by the hero's rule) and B-225 (the hero moves on by itself while it has focus: AC-HOME-06-10), both found by new tests on `test/run3-home-criteria` (`cdfc8263`, not merged: its two failing tests are merged with their fixes); B-221 (Fire TV lag while a direction is held: debug-build numbers recorded, release-compiled build to measure), B-222 and B-223 (grid focus: fix on `fix/run3-grid-focus`), B-219 and B-220 (glow), B-218 (selector), B-216 (More Like This, Run 3).
+(2026-12-17: B-224 to B-228 fixed (automated) on `fix/run3-regression`; see the tracker.) B-224 (Recently Added holds works older than seven days and works without a usable date: AC-HOME-02-5 and -6, which Run 2's closure took as met by the hero's rule) and B-225 (the hero moves on by itself while it has focus: AC-HOME-06-10), both found by new tests on `test/run3-home-criteria` (`cdfc8263`, not merged: its two failing tests are merged with their fixes); B-221 (Fire TV lag while a direction is held: debug-build numbers recorded, release-compiled build to measure), B-222 and B-223 (grid focus: fix on `fix/run3-grid-focus`), B-219 and B-220 (glow), B-218 (selector), B-216 (More Like This, Run 3).
 
 ## Devices at the checkpoint
 

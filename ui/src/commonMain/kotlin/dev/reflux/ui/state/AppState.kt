@@ -1015,6 +1015,9 @@ class AppState(
     private val marks = androidx.compose.runtime.mutableStateMapOf<MediaId, Marks>()
     private val marking = kotlinx.coroutines.sync.Mutex()
 
+    /** Home's layout page changes one thing at a time, each on what the one before it kept (B-227). */
+    internal val homeEditing = kotlinx.coroutines.sync.Mutex()
+
     internal fun isFavorite(entry: LibraryEntry): Boolean = marks[entry.item.id]?.favorite?.on ?: entry.favorite
     internal fun isWatched(itemId: MediaId, known: Boolean): Boolean = marks[itemId]?.watched?.on ?: known
 

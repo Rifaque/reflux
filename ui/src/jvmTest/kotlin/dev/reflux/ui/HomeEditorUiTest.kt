@@ -4,6 +4,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -78,6 +79,8 @@ class HomeEditorUiTest {
             await("moved") { stored(world).order.indexOf(HomeSection.MOVIES) == HomeSection.RECOMMENDED_ORDER.indexOf(HomeSection.MOVIES) - 1 }
             onAllNodes(hasTestTag("row:shows"))[0].performClick()
             await("hidden") { HomeSection.SHOWS in stored(world).hidden }
+            // Pressed once the page offers it, as a viewer can: before the page has read the change, there is nothing to restore.
+            await("the restore offered") { onAllNodes(hasTestTag("restore-visibility") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             onAllNodes(hasTestTag("restore-visibility"))[0].performClick()
             await("shown") { stored(world).hidden.isEmpty() }
             assertEquals(HomeSection.RECOMMENDED_ORDER.indexOf(HomeSection.MOVIES) - 1, stored(world).order.indexOf(HomeSection.MOVIES), "the order kept")

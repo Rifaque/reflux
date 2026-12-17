@@ -1954,3 +1954,50 @@ All on the Windows 11 development machine (physical), the desktop toolkit's offs
 - **`CollectionsUiTest.aCollectionIsListedOpenedArrangedRenamedAndDeletedWithUndo` on `feat/run3-sidebar`:** alone, fails every time it was run without an added wait: once unmodified (5 tests, 1 failed), twice with only print statements added; always at `click("Delete Friday picks night")`; passes at `f5dac112` (5 of 5 tests). Nodes captured at the failure: the page still names "Friday picks" at the moment the library holds the new name; with one more idle wait the page shows the new name. Cause: the test waits on the library's data and then presses a control by the name the screen has not drawn yet (the rename is written, then the page's model read again, by design); its "naming" wait (`has("Rename")`) matches the Rename button itself, which is how the concurrent run failed at line 49 instead. Not an application fault (Delete acts on the collection's id). The test's waits to be fixed when the sidebar is merged.
 - **`DownloadsRendersTest` on `feat/run3-home12`:** alone, 3 runs: pass, pass, fail (`theStatesAtTheSixSizes`, 49 s: "Timed out waiting for the queue and what did not finish. Instead: [QUEUED, QUEUED, QUEUED, QUEUED, DOWNLOADING]"). Not home12's: nothing it changes is on this path. Cause: the test world's clock stands still, so the four copies asked for share one time and are made in the order of their ids; when the worker has not started the failing episode before the held film is queued, the film starts first and holds the queue, and the episode is never tried. More likely under load. Fixed in the test (`392c3703`: the clock moves a millisecond between requests, as time does); then 5 runs, 2 of 2 each, 0 failed.
 - **New tests for Run 2's remediation (branch `test/run3-home-criteria`, `cdfc8263`, on `feat/run3-home12`), each alone:** `HomeWithoutGenresTest` 1, 0 failed (AC-HOME-01-3 met). `RecentlyAddedWindowTest` 5, 5 failed (B-224): works older than seven days, and works without a usable date, are in the row. `HeroHoldTest` 2, 1 failed (B-225): with focus on the hero's Play on the television layout, the suggestion changed after one dwell; the pointer case passes both ways.
+
+## Run 3: full regressions after the five merges, 2026-12-16 and 17
+
+All on the Windows 11 development machine (physical). The desktop toolkit's offscreen test harness gives simulated input and renders; it is not a device. One Gradle process at a time; each task `./gradlew <task> --rerun --continue`, one after the other.
+
+**`1e6d39f9`** (`feat/beta-4-foundations` after glow, gridfocus, home12, volume-ui2 and sidebar), 2026-12-16, 19:20 to 20:42:
+
+| Task | Tests | Failed | Skipped | Time |
+| --- | --- | --- | --- | --- |
+| `:ui:jvmTest` | 1,056 | **12** | 3 | 1 h 19 m 23 s |
+| `:library:jvmTest` | 470 | 0 | 1 | 1 m 27 s |
+| `:desktop:app:test` | 226 | 0 | 44 | 1 m 8 s |
+
+Each of the 12 failed 3 of 3 times alone. Bisected over `f5dac112`, `1baceb78`, `4ee0cb54` and `1e6d39f9`. Classified in [RUN-3-REGRESSION-TRIAGE.md](../roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md):
+- three product defects, B-226 to B-228;
+- one test that waited on a navigation label;
+- seven expectations older than the solid column (D-67) or New Episodes' cards.
+
+**`d74a194a`** (`fix/run3-regression`: the triage's fixes, 5 commits on `1e6d39f9`), 2026-12-17, 10:25:38 to 11:58:27. The PC had been restarted, with 20.8 GB free at the start. (A first attempt at 00:43 was stopped after 3 minutes by the agent's host, the PC being low on memory; it gave no results.)
+
+| Task | Classes | Tests | Failed | Skipped | Time (wall) |
+| --- | --- | --- | --- | --- | --- |
+| `:ui:jvmTest` | 157 | 1,058 | 0 | 3 | 1 h 28 m 50 s |
+| `:library:jvmTest` | 53 | 470 | 0 | 1 | 2 m 28 s |
+| `:desktop:app:test` | 54 | 226 | 0 | 47 | 1 m 31 s |
+
+- **The interface suite's tests:** two more than at `1e6d39f9`, `DownloadsModelSnapshotTest` and `HomeRowsChosenUiTest.pressesInQuickSuccessionAreEachCounted`.
+- **The desktop's skips:** all gated on the environment (window tests not requested, Linux only, physical controllers, the system volume round trip not requested).
+  - Three more than at `1e6d39f9`: `SilentSourceTest` (2) and `PlaybackTimingLogTest` (1), "libmpv not installed" and "libmpv and ffmpeg are needed".
+  - After the restart the shell did not find libmpv, so those three engine tests did not run this time.
+  - The branch changes no desktop or playback code.
+- **Detekt, the project's gate** (`detektMetadataMain` of the multiplatform modules, as `build.gradle.kts` wires it into `check`): `:ui:detektMetadataMain` and `:library:detektMetadataMain` pass.
+  - `:library:detektJvmMain`, which is not part of the gate and has no baseline, reports findings in files the branch does not touch (`ArtworkCache.kt`, `FileDownloads.kt`, `LibraryBackup.kt`); they were there before Run 3's branch.
+- **The targeted runs of each fix**, three runs alone for the product fixes: in the triage's resolution section and in the tracker entries B-226 to B-228.
+
+**`e9ee1068`** (`fix/run3-regression` with B-224 and B-225 merged, `2ba0f564`, and the shared fixture's dates moved inside seven days, `8a06926a`), 2026-12-17. `:ui:jvmTest` from 12:51:48 to 14:08:04; then the other two:
+
+| Task | Classes | Tests | Failed | Skipped | Time (wall) |
+| --- | --- | --- | --- | --- | --- |
+| `:ui:jvmTest` | 158 | 1,061 | 0 | 3 | 1 h 16 m 16 s |
+| `:library:jvmTest` | 55 | 476 | 0 | 1 | 1 m 18 s |
+| `:desktop:app:test` | 54 | 226 | 0 | 47 | 49 s |
+
+- **The interface suite:** three more tests than at `d74a194a`, all `HeroHoldTest`.
+- **The library suite:** six more, `RecentlyAddedWindowTest` (5) and `HomeWithoutGenresTest` (1).
+- **The earlier intermittents passed this time:** `LibraryBackupTest`'s SQLite truncate error, and `HomeEntryMatrixTest`'s 1,200 ms budget. Both had failed once in class runs after the merge, and each passed 3 of 3 alone (tracker B-224).
+- **The desktop's skips** are the same 47 as at `d74a194a`.
