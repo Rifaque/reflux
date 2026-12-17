@@ -75,4 +75,16 @@ class HomeTasteTest {
         val finished = setOf("Drama 0", "Drama 1", "Drama 2", "Horror 0")
         assertTrue(rows.flatMap { it.entries }.none { it.item.title in finished }, "AC-HOME-10-2: ${rows.map { r -> r.id to r.entries.map { it.item.title } }}")
     }
+
+    @Test
+    fun theTasteAndHomeAreMadeWithoutAskingAnythingOfAProvider() = runTest {
+        shelves()
+        listOf("Drama 0", "Horror 0").forEach { library.setWatched(film(it), true) }
+        val before = provider.calls.toList()
+        library.home()
+        library.home()
+        // AC-HOME-10-1, in part: Home and its ranking read only the library. Library.home has no client of any kind to send with;
+        // what the profile watched goes nowhere. The interface's own requests (artwork) carry no viewing and are not tested here.
+        assertEquals(before, provider.calls, "no call to the metadata provider while Home was made")
+    }
 }
