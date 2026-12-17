@@ -90,7 +90,8 @@ class GridFocusKeptTest {
 
     /**
      * B-223 with nothing changing: a controller throughout, the grid comes back as it was left, the same columns, the same card in the
-     * same place.
+     * same place. This is AC-DETAIL-01-4 (Back returns to the same card in the same place) for a library grid; Home's rows are
+     * `HomeFocusTest`'s.
      */
     @Test
     fun backFromAFilmsPageWithAControllerComesBackToTheSameGrid() {
