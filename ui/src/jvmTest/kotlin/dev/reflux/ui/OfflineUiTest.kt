@@ -185,6 +185,30 @@ class OfflineUiTest {
         }
     }
 
+    /** AC-DOWN-03-2: with nothing downloaded the page says how to start and leads there, by pointer and by remote. */
+    @Test
+    fun anEmptyDownloadsPageSaysHowToStartAndLeadsThere() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform) { app ->
+            awaitText("Recently Added")
+            with(offline) { begin(app) }
+            runOnIdle { app.go(Destination.Downloads) }
+            awaitText("Nothing is downloaded")
+            assertTrue(shows("Use Download on a movie, an episode, or a season"), "it says how")
+            onNodeWithText("Browse movies").performClick()
+            await("Movies") { app.navigator.current == Destination.Movies }
+        }
+        screen(offline.world, offline.tvPlatform(), width = 960, height = 540) { app ->
+            awaitText("Recently Added")
+            with(offline) { begin(app) }
+            runOnIdle { app.go(Destination.Downloads) }
+            awaitText("Nothing is downloaded")
+            // The way there has focus when the page opens: one press of the remote's centre key.
+            remote(app, Key.DPAD_CENTER)
+            await("Movies, by remote") { app.navigator.current == Destination.Movies }
+        }
+    }
+
     /** AC-DOWN-06-2: downloading a kept version again starts nothing and says why. */
     @Test
     fun askingAgainForWhatIsKeptStartsNothingAndSaysWhy() {
