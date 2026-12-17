@@ -77,17 +77,71 @@ class TasteTest {
     }
 
     @Test
-    fun aStartedWorkCountsLessThanAFinishedOne() {
+    fun aStartedWorkIsOneWorkAndWeighsLessThanAFinishedOne() {
         val taste = Taste.of(listOf(film("a", "Western", started = true, daysAgo = 1), film("b", "Musical", watched = true, daysAgo = 100)), now)
-        assertEquals(Taste.STARTED_SHARE, taste.genre("Western")!!.works)
-        assertEquals(1.0, taste.genre("Musical")!!.works)
-        assertEquals(listOf("Musical", "Western"), taste.genres())
+        assertEquals(1, taste.genre("Western")!!.works)
+        assertEquals(0, taste.genre("Western")!!.finished)
+        assertEquals(Taste.STARTED_SHARE, taste.genre("Western")!!.weight)
+        assertEquals(1.0, taste.genre("Musical")!!.weight)
+        assertTrue(taste.finishedIn("Musical"))
+        assertFalse(taste.finishedIn("Western"), "R2: a genre only started is not one finished")
+    }
+
+    @Test
+    fun twoStartedWorksOutrankOneFinishedYesterday() {
+        // D-78 (R3): the number of distinct works decides; a start is a work as much as a finish.
+        val taste = Taste.of(
+            listOf(
+                film("w1", "War", started = true, daysAgo = 300),
+                film("w2", "War", started = true, daysAgo = 310),
+                film("m", "Mystery", watched = true, daysAgo = 1),
+            ),
+            now,
+        )
+        assertEquals(listOf("War", "Mystery"), taste.genres())
+        assertTrue(taste.backs("War"))
+        assertFalse(taste.backs("Mystery"))
+    }
+
+    @Test
+    fun finishedAndStartedTogetherAreCountedAsWorks() {
+        val taste = Taste.of(
+            listOf(
+                film("a", "Crime", watched = true, daysAgo = 50),
+                film("b", "Crime", started = true, daysAgo = 2),
+                film("c", "Crime", "Drama", watched = true, daysAgo = 400),
+                film("d", "Drama", started = true, daysAgo = 3),
+            ),
+            now,
+        )
+        assertEquals(3, taste.genre("Crime")!!.works)
+        assertEquals(2, taste.genre("Crime")!!.finished)
+        assertEquals(1.0 + Taste.STARTED_SHARE + 1.0, taste.genre("Crime")!!.weight)
+        assertEquals(2, taste.genre("Drama")!!.works)
+        assertEquals(listOf("Crime", "Drama"), taste.genres(), "three works before two, whatever their recency")
+    }
+
+    @Test
+    fun aFilmInTwoGenresCountsTowardEach() {
+        val taste = Taste.of(listOf(film("a", "Action", "Comedy", watched = true, daysAgo = 4)), now)
+        assertEquals(1, taste.genre("Action")!!.works)
+        assertEquals(1, taste.genre("Comedy")!!.works)
+    }
+
+    @Test
+    fun aSeriesWithoutGenresStillMakesATaste() {
+        val seriesOf = { id: MediaId -> if (id.value == "b1") "bond" else null }
+        val taste = Taste.of(listOf(film("b1", watched = true, daysAgo = 4)), now, seriesOf)
+        assertFalse(taste.isEmpty)
+        assertEquals(emptyList(), taste.genres())
     }
 
     @Test
     fun aShowCountsOnceAsAWorkWhateverItsEpisodes() {
         val taste = Taste.of(listOf(show("s", "Crime", watched = 4, total = 4), show("t", "Crime", watched = 1, total = 10)), now)
-        assertEquals(1.0 + Taste.STARTED_SHARE, taste.genre("Crime")!!.works, "a finished show and a started one")
+        assertEquals(2, taste.genre("Crime")!!.works, "a finished show and a started one: two works")
+        assertEquals(1, taste.genre("Crime")!!.finished)
+        assertEquals(1.0 + Taste.STARTED_SHARE, taste.genre("Crime")!!.weight)
     }
 
     @Test

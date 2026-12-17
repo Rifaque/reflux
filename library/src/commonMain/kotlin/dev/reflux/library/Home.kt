@@ -307,7 +307,11 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
             val ordered = taste.rank(inGenre, seriesOf::get) { dailyOrder(it, seed) }
             add(
                 HomeSection.GENRES, "genre:$genre", genre, ordered,
-                if (genre in fromViewing) "A genre you have watched films or shows in, films you have not finished" else "One of the genres most of your films have, films you have not finished",
+                when {
+                    genre !in fromViewing -> "One of the genres most of your films have, films you have not finished"
+                    taste.finishedIn(genre) -> "A genre you have finished films or shows in, films you have not finished"
+                    else -> "A genre you have started films or shows in, films you have not finished"
+                },
                 "$genre movies", minimum = 4,
             )
         }

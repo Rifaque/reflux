@@ -7,8 +7,9 @@ import dev.reflux.core.model.Show
  * What the active profile's own viewing says it likes (HOME-10): a weight per genre, film series and kind, from the works it
  * finished or started, computed on the device from what Home has already read. Nothing here reads, keeps or sends anything.
  *
- * Each facet's [Support] counts the works behind it first and only then how lately they were seen, so a single viewing never
- * puts a facet above one backed by more of the profile's viewing (AC-HOME-10-4): recency orders facets of equal support only.
+ * Each facet's [Support] counts the distinct works behind it first, finished or started alike, and only then how lately they
+ * were seen, so a single viewing never puts a facet above one backed by more works (AC-HOME-10-4, D-78): recency orders facets
+ * with the same number of works only.
  * A profile with no viewing has an empty taste ([isEmpty]), and nothing ranked by it claims a personal reason (AC-HOME-10-3).
  * Deterministic: the same entries and [now] give the same taste whatever order they come in.
  */
@@ -21,13 +22,14 @@ internal class Taste private constructor(
     enum class Kind { FILM, SHOW }
 
     /**
-     * How much of the profile's viewing stands behind a facet: [works] seen in it (a finished work counts 1, a started one
-     * [STARTED_SHARE]), and [lately], the same works weighed by how recently each was played. Compared by [works] first.
+     * What of the profile's viewing stands behind a facet: [works], the distinct works seen in it, finished or started; [finished],
+     * those of them finished; [weight], the works weighed (a finished one 1, a started one [STARTED_SHARE]), for scoring a work;
+     * and [lately], that weight by how recently each was played. Compared by [works], then [lately] (D-78).
      */
-    data class Support(val works: Double, val lately: Double) : Comparable<Support> {
+    data class Support(val works: Int, val finished: Int, val weight: Double, val lately: Double) : Comparable<Support> {
         override fun compareTo(other: Support): Int = compareValuesBy(this, other, { it.works }, { it.lately })
 
-        operator fun plus(other: Support) = Support(works + other.works, lately + other.lately)
+        operator fun plus(other: Support) = Support(works + other.works, finished + other.finished, weight + other.weight, lately + other.lately)
     }
 
     val isEmpty: Boolean get() = genres.isEmpty() && series.isEmpty()
@@ -38,16 +40,19 @@ internal class Taste private constructor(
     fun genre(name: String): Support? = genres[name]
 
     /** How many of the profile's works are in [genre]: a single one is not enough to say the profile likes it. */
-    fun backs(genre: String): Boolean = (genres[genre]?.works ?: 0.0) >= SAYS_SOMETHING
+    fun backs(genre: String): Boolean = (genres[genre]?.works ?: 0) >= SAYS_SOMETHING
+
+    /** Whether the profile finished anything in [genre], or only started (R2: a row's reason says which). */
+    fun finishedIn(genre: String): Boolean = (genres[genre]?.finished ?: 0) > 0
 
     /**
      * How well a work [entry] matches the taste: its genres' support, its series' (counted [SERIES_WEIGHT] times, a series being
      * the closest likeness there is) and its kind's, each by works seen. Zero for an empty taste or a work sharing nothing.
      */
     fun score(entry: LibraryEntry, seriesOf: (MediaId) -> String? = { null }): Double {
-        val ofGenres = entry.metadata?.genres.orEmpty().distinct().sumOf { genres[it]?.works ?: 0.0 }
-        val ofSeries = seriesOf(entry.item.id)?.let { series[it]?.works }?.times(SERIES_WEIGHT) ?: 0.0
-        val ofKind = (kinds[kindOf(entry)]?.works ?: 0.0) * KIND_WEIGHT
+        val ofGenres = entry.metadata?.genres.orEmpty().distinct().sumOf { genres[it]?.weight ?: 0.0 }
+        val ofSeries = seriesOf(entry.item.id)?.let { series[it]?.weight }?.times(SERIES_WEIGHT) ?: 0.0
+        val ofKind = (kinds[kindOf(entry)]?.weight ?: 0.0) * KIND_WEIGHT
         return ofGenres + ofSeries + ofKind
     }
 
@@ -65,14 +70,14 @@ internal class Taste private constructor(
         /** A started work counts this much of a finished one. */
         const val STARTED_SHARE = 0.5
 
-        /** After this many days a viewing counts half as much toward [Support.lately]; never toward [Support.works]. */
+        /** After this many days a viewing counts half as much toward [Support.lately]; never toward [Support.works] or [Support.weight]. */
         const val HALF_LIFE_DAYS = 90.0
 
         /** A viewing with no date counts toward [Support.lately] as one this many half-lives old. */
         const val UNDATED_HALF_LIVES = 2.0
 
         /** The works a genre needs for the taste to speak for it. */
-        const val SAYS_SOMETHING = 2.0
+        const val SAYS_SOMETHING = 2
         const val SERIES_WEIGHT = 2.0
         const val KIND_WEIGHT = 0.25
 
@@ -92,7 +97,7 @@ internal class Taste private constructor(
                     entry.started -> STARTED_SHARE
                     else -> continue
                 }
-                val support = Support(share, share * recency(entry.lastPlayedAtEpochMs, now))
+                val support = Support(1, if (entry.watched) 1 else 0, share, share * recency(entry.lastPlayedAtEpochMs, now))
                 entry.metadata?.genres.orEmpty().distinct().forEach { genres.merge(it, support, Support::plus) }
                 seriesOf(entry.item.id)?.let { series.merge(it, support, Support::plus) }
                 kinds.merge(kindOf(entry), support, Support::plus)

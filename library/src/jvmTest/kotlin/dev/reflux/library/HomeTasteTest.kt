@@ -58,7 +58,7 @@ class HomeTasteTest {
         shelves()
         val rows = genreRows()
         assertEquals(listOf("genre:Drama", "genre:Horror", "genre:Comedy"), rows.map { it.id }, "the library's most common first")
-        assertTrue(rows.none { it.reason.contains("you have watched") }, "AC-HOME-10-3: ${rows.map { it.reason }}")
+        assertTrue(rows.none { it.reason.contains("you have finished") || it.reason.contains("you have started") }, "AC-HOME-10-3: ${rows.map { it.reason }}")
     }
 
     @Test
@@ -71,9 +71,21 @@ class HomeTasteTest {
         val rows = genreRows()
         val ids = rows.map { it.id }
         assertTrue(ids.indexOf("genre:Drama") < ids.indexOf("genre:Horror"), "AC-HOME-10-4: $ids")
-        assertTrue(rows.first { it.id == "genre:Drama" }.reason.contains("you have watched"), rows.first().reason)
+        assertTrue(rows.first { it.id == "genre:Drama" }.reason.contains("you have finished"), rows.first().reason)
         val finished = setOf("Drama 0", "Drama 1", "Drama 2", "Horror 0")
         assertTrue(rows.flatMap { it.entries }.none { it.item.title in finished }, "AC-HOME-10-2: ${rows.map { r -> r.id to r.entries.map { it.item.title } }}")
+    }
+
+    @Test
+    fun aGenreOnlyStartedSaysSo() = runTest {
+        shelves()
+        // R2: two Horrors started, nothing of it finished.
+        listOf("Horror 0", "Horror 1").forEach { title ->
+            val id = film(title)
+            library.stopped(id, 600_000, 6_000_000)
+        }
+        val horror = genreRows().first { it.id == "genre:Horror" }
+        assertTrue(horror.reason.contains("you have started"), horror.reason)
     }
 
     @Test

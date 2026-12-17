@@ -244,7 +244,7 @@ internal class HeroInputs(
  * 2. a new episode of a show the viewer started, at most two;
  * 3. what was added this week, at most two;
  * 4. what is well rated and not seen, in an order of the day, to the number left;
- * 5. what the viewer marked as a favorite, at most two, and then anything else of the library, in the order of the day.
+ * 5. what the viewer marked as a favorite, at most two, and then anything else of the library not finished, in the order of the day.
  * At most [MAX] together. Works that can be played now only, while there is one; when there is none, up to [AWAY_MAX] works that
  * are away, and [HeroSelection.awayOnly] says so. Deterministic: the same library, profile and day give the same picks whatever
  * order they are read in, ties go by identity and never by title.
@@ -289,9 +289,10 @@ internal object Hero {
         // The best match to the profile's taste first, ties in the day's order (HOME-10); nothing finished is among them.
         claim(inputs.taste.rank(rated, inputs.seriesOf) { dailyOrder(it, seed) }, HeroReason.RATED, (limit - picks.size - favorites.size).coerceAtLeast(0))
         claim(favorites, HeroReason.FAVORITE, FAVORITES_MAX)
-        // Anything else of the library with a backdrop keeps a small library's hero from being empty; what is unseen first.
-        val rest = (inputs.library.hero() + inputs.favorites.hero()).filter { it.item.id !in picks }.distinctBy { it.item.id }
-        claim(dailyOrder(rest.filter { !it.watched }, seed) + dailyOrder(rest.filter { it.watched }, seed), HeroReason.LIBRARY, limit)
+        // Anything else of the library with a backdrop that the profile has not finished fills a small library's hero. What it
+        // finished is never suggested again (AC-HOME-10-2, D-77): a hero with nothing left to suggest shows fewer, or none.
+        val rest = (inputs.library.hero() + inputs.favorites.hero()).filter { it.item.id !in picks && !it.watched }.distinctBy { it.item.id }
+        claim(dailyOrder(rest, seed), HeroReason.LIBRARY, limit)
         return HeroSelection(picks.values.toList(), awayOnly)
     }
 
