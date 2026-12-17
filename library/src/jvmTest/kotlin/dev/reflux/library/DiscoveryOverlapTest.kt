@@ -42,7 +42,8 @@ class DiscoveryOverlapTest {
 
     @Test
     fun rowsThatAreNotSuggestionsAreLeftAsTheyAre() {
-        val rows = HomeRules.compose(listOf(row("a", 1..10), row("movies", 1..10, discovery = false)), rowLimit = 20)
-        assertEquals(10, rows.single { it.id == "movies" }.entries.size)
+        // Six of its first eight are in the first row's, and its first four are not the first row's (the row-start rule).
+        val rows = HomeRules.compose(listOf(row("a", 1..10), row("movies", 3..12, discovery = false)), rowLimit = 20)
+        assertEquals((3..12).map { MediaId("f$it") }, rows.single { it.id == "movies" }.entries.map { it.item.id })
     }
 }

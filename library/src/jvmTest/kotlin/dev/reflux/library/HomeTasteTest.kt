@@ -47,6 +47,9 @@ class HomeTasteTest {
         }
         library.scan(source)
         library.refreshMetadata(provider, "en-US")
+        // Twenty-one films: Latest and Highly Rated Unwatched would each hold nearly all of them, and a work is in two rows at
+        // most (AC-HOME-01-5), so nothing would be left for the genre rows this is about. Both are hidden, as a profile may.
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.toggled(HomeSection.LATEST).toggled(HomeSection.READY).encode())
     }
 
     private fun film(title: String) = library.movies().single { it.item.title == title }.item.id
