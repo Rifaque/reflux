@@ -261,7 +261,9 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
 
     val candidates = mutableListOf<RowCandidate>()
     fun add(section: HomeSection, id: String, title: String, entries: List<LibraryEntry>, reason: String, seeAll: String? = null, minimum: Int = 1) {
-        if (wanted(section)) candidates += RowCandidate(id, title, entries, reason, seeAll, minimum)
+        // Rows of suggestions keep apart from one another (AC-HOME-10-5); the viewer's own rows and the whole-library rows are what they are.
+        val discovery = section in setOf(HomeSection.BECAUSE, HomeSection.READY, HomeSection.GEMS, HomeSection.GENRES)
+        if (wanted(section)) candidates += RowCandidate(id, title, entries, reason, seeAll, minimum, discovery = discovery)
     }
     // The viewer's own rows first, then the library's: that is the order in which a work is given to a row.
     add(HomeSection.CONTINUE, "continue", "Continue Watching", continueWatching, "What you started and did not finish, and the next episode of shows you follow, latest first")
