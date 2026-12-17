@@ -198,9 +198,10 @@ class OfflineUiTest {
             onNodeWithText("Browse movies").performClick()
             await("Movies") { app.navigator.current == Destination.Movies }
         }
-        screen(offline.world, offline.tvPlatform(), width = 960, height = 540) { app ->
+        val television = OfflineWorld()
+        screen(television.world, television.tvPlatform(), width = 960, height = 540) { app ->
             awaitText("Recently Added")
-            with(offline) { begin(app) }
+            with(television) { begin(app) }
             runOnIdle { app.go(Destination.Downloads) }
             awaitText("Nothing is downloaded")
             // The way there has focus when the page opens: one press of the remote's centre key.
