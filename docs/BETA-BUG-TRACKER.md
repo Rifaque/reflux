@@ -5126,7 +5126,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Cause, read in the code: `MoreLikeThis.of` needs at least three playable related works (the same series; a maker or one of the three lead actors; or two genres within ten years); films and shows use the same rule, an episode page never shows it, and when it hides it leaves no gap. Pages without it have fewer than three such works; not a layout fault.
 - **Wanted:** The same rule for films and shows; shown when there is something valid, gone without a gap when not; nothing made up.
 - **Placed:** Run 3 (with HOME-10 recommendations); the investigation was time-boxed in Run 2.
-- **Status:** Open · **Last updated:** 2026-12-16
+- **Decision pending (2026-12-17):** HOME-10's taste ranking exists on `feat/run3-taste`. Whether More Like This falls back to it when fewer than three related works exist, or keeps its rule, is the developer's choice; no fallback implemented ([H3 review](roadmap/v1-completion/stage-2/run-3/H3-REVIEW.md)).
+- **Status:** Open · **Last updated:** 2026-12-17
 
 ### B-217: The select (OK) sound is unpleasant
 
