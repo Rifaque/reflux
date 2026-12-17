@@ -76,4 +76,26 @@ class MoreLikeThisTest {
         val many = (1..40).map { work("s$it", 2000, series = "Saga") }
         assertEquals(MoreLikeThis.LIMIT, MoreLikeThis.of(subject, many).size)
     }
+
+    @Test
+    fun aShowIsJudgedByTheSameRuleAsAFilm() {
+        // B-216: films and shows by one rule. The same works, as shows: the same row, the maker named as a creator; and with
+        // fewer than three, none, as for a film.
+        fun asShows(works: List<Resemblance>) = works.map { it.copy(show = true) }
+        val show = subject.copy(series = null, show = true)
+        val films = MoreLikeThis.of(subject.copy(series = null), library.filter { it.series == null })
+        val shows = MoreLikeThis.of(show, asShows(library.filter { it.series == null }))
+        assertEquals(films.map { it.id }, shows.map { it.id })
+        assertEquals("Same creator: Ana Reyes", shows.first { it.id.value == "same-director" }.why)
+        assertEquals(emptyList(), MoreLikeThis.of(show, asShows(library.filter { it.id.value in setOf("same-actor", "one-genre", "far-period") })))
+    }
+
+    @Test
+    fun tooFewSimilarGivesFewerOrNoneAndNothingElseIsBroughtIn() {
+        // D-81: More Like This never falls back to anything but resemblance (the profile's taste included). A library of works
+        // that share nothing with the subject, however many and however watched, gives no row; it is never filled up to three.
+        val unrelated = (1..30).map { work("other$it", 1960 + it, listOf("Western"), makers = listOf("Someone Else")) }
+        assertEquals(emptyList(), MoreLikeThis.of(subject, unrelated))
+        assertEquals(listOf("sequel", "same-director", "same-actor"), MoreLikeThis.of(subject, unrelated + library.take(3)).map { it.id.value })
+    }
 }
