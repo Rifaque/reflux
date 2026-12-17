@@ -54,8 +54,8 @@ class HomeSuggestionsTest {
         assertEquals("Lead", suggestions.first())
         assertTrue("Bare" !in suggestions, "no backdrop, no hero")
         assertTrue("Away" !in suggestions, "a work that is away waits while others can be played")
-        assertEquals(setOf("Lead", "Seen", "Fresh"), suggestions.toSet(), "a small library shows what it has")
-        assertTrue(suggestions.indexOf("Fresh") < suggestions.indexOf("Seen"), "unwatched before watched")
+        // AC-HOME-10-2, D-77: what the profile finished is not suggested again, even to fill a small library's hero.
+        assertEquals(setOf("Lead", "Fresh"), suggestions.toSet(), "a small library shows what it has not finished")
         assertTrue(select(HeroInputs()).picks.isEmpty(), "nothing featured, nothing to turn through")
     }
 

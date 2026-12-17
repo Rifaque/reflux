@@ -30,6 +30,8 @@ internal class RowCandidate(
     val minimum: Int = 1,
     /** A row whose order is its meaning (Latest, newest first): its start is never cut for beginning as another row does. */
     val keepsItsStart: Boolean = false,
+    /** A row of suggestions (HOME-10): it shares at most half of its first [HomeRules.OVERLAP_SPAN] with any earlier such row. */
+    val discovery: Boolean = false,
 )
 
 /**
@@ -41,6 +43,9 @@ internal object HomeRules {
 
     /** No two rows begin with the same this many works (AC-HOME-01-2). */
     const val FIRST = 4
+
+    /** Two rows of suggestions share at most half of their first this many works (AC-HOME-10-5). */
+    const val OVERLAP_SPAN = 8
 
     /** The least a row of discoveries shows. */
     const val DISCOVERY_MINIMUM = 4
@@ -65,17 +70,47 @@ internal object HomeRules {
     fun compose(candidates: List<RowCandidate>, rowLimit: Int): List<HomeRow> {
         val uses = HashMap<MediaId, Int>()
         val beginnings = mutableListOf<Set<MediaId>>()
+        val suggested = mutableListOf<Set<MediaId>>()
         val rows = mutableListOf<HomeRow>()
         for (candidate in candidates) {
             var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
-            while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+            // The two rules each move works; both are applied until neither changes the row (each only removes or reorders, so it ends).
+            do {
+                val before = entries
+                while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+                if (candidate.discovery) entries = apart(entries, suggested)
+            } while (entries != before)
             if (entries.isEmpty() || entries.size < candidate.minimum) continue
+            if (candidate.discovery) suggested += entries.take(OVERLAP_SPAN).mapTo(HashSet()) { it.item.id }
             // A show in Latest stands for its new episodes (B-210), as the episodes themselves did: it takes none of the show's two rows.
             entries.forEach { if (it.newEpisodes == null) uses[it.item.id] = (uses[it.item.id] ?: 0) + 1 }
             if (entries.size >= FIRST) beginnings += entries.take(FIRST).mapTo(HashSet()) { it.item.id }
             rows += HomeRow(candidate.id, candidate.title, entries, candidate.seeAll, candidate.reason)
         }
         return rows
+    }
+
+    /**
+     * [entries] arranged so that its first [OVERLAP_SPAN] share at most half with each of [earlier] (AC-HOME-10-5): in order, a work
+     * that would make one more than half is passed over for the next. A row that fills its span keeps the passed-over works after
+     * it; a shorter one leaves them out, since they would be in its span.
+     */
+    fun apart(entries: List<LibraryEntry>, earlier: List<Set<MediaId>>): List<LibraryEntry> {
+        if (earlier.isEmpty()) return entries
+        val allowed = OVERLAP_SPAN / 2
+        val head = mutableListOf<LibraryEntry>()
+        val shared = IntArray(earlier.size)
+        for (entry in entries) {
+            if (head.size >= OVERLAP_SPAN) break
+            val hits = earlier.indices.filter { entry.item.id in earlier[it] }
+            if (hits.all { shared[it] < allowed }) {
+                head += entry
+                hits.forEach { shared[it]++ }
+            }
+        }
+        if (head.size < OVERLAP_SPAN) return head
+        val taken = head.mapTo(HashSet()) { it.item.id }
+        return head + entries.filter { it.item.id !in taken }
     }
 
     /**
@@ -118,6 +153,10 @@ internal object HomeRules {
             )
     }
 
+    /** [genres] for a profile whose viewing is [finished]: what the search offer guesses before Home has been made. */
+    fun genres(finished: List<LibraryEntry>, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> =
+        genres(Taste.of(finished.filter { it.watched }, now = 0L), films, count, fromViewing)
+
     /** Favorites not finished, in the order they were marked. */
     fun unwatchedFavorites(favorites: List<LibraryEntry>): List<LibraryEntry> = favorites.filter { !it.watched }
 
@@ -146,12 +185,12 @@ internal object HomeRules {
     }
 
     /**
-     * Genres for the genre rows: those of what the viewer has finished first, most finished first, then the library's own most
-     * common, each once, [count] at most. The second of the pair names those that came from viewing, for the row's reason.
+     * Genres for the genre rows: those of the profile's [taste] first, the best supported first (HOME-10: by the works seen in
+     * each, so one viewing never goes above more, AC-HOME-10-4), then the library's own most common, each once, [count] at most.
+     * The second of the pair names those that came from viewing, for the row's reason.
      */
-    fun genres(finished: List<LibraryEntry>, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> {
-        val own = finished.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
-            .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }.take(fromViewing)
+    fun genres(taste: Taste, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> {
+        val own = taste.genres().take(fromViewing)
         val library = films.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
             .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }
         val all = (own + library).distinct().take(count)
@@ -193,6 +232,9 @@ internal class HeroInputs(
     val added: List<LibraryEntry> = emptyList(),
     val favorites: List<LibraryEntry> = emptyList(),
     val library: List<LibraryEntry> = emptyList(),
+    /** The profile's taste (HOME-10): it orders the well rated suggestions; an empty one leaves them in the day's order. */
+    val taste: Taste = Taste.NONE,
+    val seriesOf: (MediaId) -> String? = { null },
 )
 
 /**
@@ -202,7 +244,7 @@ internal class HeroInputs(
  * 2. a new episode of a show the viewer started, at most two;
  * 3. what was added this week, at most two;
  * 4. what is well rated and not seen, in an order of the day, to the number left;
- * 5. what the viewer marked as a favorite, at most two, and then anything else of the library, in the order of the day.
+ * 5. what the viewer marked as a favorite, at most two, and then anything else of the library not finished, in the order of the day.
  * At most [MAX] together. Works that can be played now only, while there is one; when there is none, up to [AWAY_MAX] works that
  * are away, and [HeroSelection.awayOnly] says so. Deterministic: the same library, profile and day give the same picks whatever
  * order they are read in, ties go by identity and never by title.
@@ -244,11 +286,13 @@ internal object Hero {
             .filter { !it.watched && !it.started && (it.metadata?.rating ?: 0.0) >= RATING_FLOOR && it.item.id !in picks }
             .distinctBy { it.item.id }
             .sortedWith(compareByDescending<LibraryEntry> { it.metadata?.rating ?: 0.0 }.thenBy { it.item.id.value }).take(POOL)
-        claim(dailyOrder(rated, seed), HeroReason.RATED, (limit - picks.size - favorites.size).coerceAtLeast(0))
+        // The best match to the profile's taste first, ties in the day's order (HOME-10); nothing finished is among them.
+        claim(inputs.taste.rank(rated, inputs.seriesOf) { dailyOrder(it, seed) }, HeroReason.RATED, (limit - picks.size - favorites.size).coerceAtLeast(0))
         claim(favorites, HeroReason.FAVORITE, FAVORITES_MAX)
-        // Anything else of the library with a backdrop keeps a small library's hero from being empty; what is unseen first.
-        val rest = (inputs.library.hero() + inputs.favorites.hero()).filter { it.item.id !in picks }.distinctBy { it.item.id }
-        claim(dailyOrder(rest.filter { !it.watched }, seed) + dailyOrder(rest.filter { it.watched }, seed), HeroReason.LIBRARY, limit)
+        // Anything else of the library with a backdrop that the profile has not finished fills a small library's hero. What it
+        // finished is never suggested again (AC-HOME-10-2, D-77): a hero with nothing left to suggest shows fewer, or none.
+        val rest = (inputs.library.hero() + inputs.favorites.hero()).filter { it.item.id !in picks && !it.watched }.distinctBy { it.item.id }
+        claim(dailyOrder(rest, seed), HeroReason.LIBRARY, limit)
         return HeroSelection(picks.values.toList(), awayOnly)
     }
 

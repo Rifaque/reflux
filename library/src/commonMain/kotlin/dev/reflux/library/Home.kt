@@ -252,15 +252,18 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     val newEpisodes = if (datesSay) HomeRules.newEpisodes(shows, addedAt, time) else emptyList()
     val newEpisodeCards = newEpisodeCards(shows.filter { it.started }.mapTo(HashSet()) { it.item.id }, rowLimit)
 
-    val finished = works.filter { it.watched }
     val franchises = franchises().map { it to collectionEntries(it) }
     val seriesOf = HashMap<MediaId, String>().also { map -> franchises.forEach { (franchise, members) -> members.forEach { map[it.item.id] = franchise.id } } }
+    // HOME-10: what the profile's own viewing says it likes, from what was read above; nothing is read or sent for it.
+    val taste = Taste.of(works, time, seriesOf::get)
     val seedWork = HomeRules.lastFinished(works)
     val unwatchedMovies = movies.filter { !it.watched }
 
     val candidates = mutableListOf<RowCandidate>()
     fun add(section: HomeSection, id: String, title: String, entries: List<LibraryEntry>, reason: String, seeAll: String? = null, minimum: Int = 1) {
-        if (wanted(section)) candidates += RowCandidate(id, title, entries, reason, seeAll, minimum)
+        // Rows of suggestions keep apart from one another (AC-HOME-10-5); the viewer's own rows and the whole-library rows are what they are.
+        val discovery = section in setOf(HomeSection.BECAUSE, HomeSection.READY, HomeSection.GEMS, HomeSection.GENRES)
+        if (wanted(section)) candidates += RowCandidate(id, title, entries, reason, seeAll, minimum, discovery = discovery)
     }
     // The viewer's own rows first, then the library's: that is the order in which a work is given to a row.
     add(HomeSection.CONTINUE, "continue", "Continue Watching", continueWatching, "What you started and did not finish, and the next episode of shows you follow, latest first")
@@ -297,14 +300,18 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         add(HomeSection.COLLECTIONS, "franchise:${franchise.id}", franchise.name, members, "Films of one series, of which you have more than one", minimum = 2)
     }
     if (wanted(HomeSection.GENRES)) {
-        val (genres, fromViewing) = HomeRules.genres(finished, movies, count = 4)
+        val (genres, fromViewing) = HomeRules.genres(taste, movies, count = 4)
         for (genre in genres) {
             val inGenre = reading.search("$genre movies").results
-            // Unwatched first, then in the day's order: the same all day, another tomorrow.
-            val ordered = dailyOrder(inGenre.filter { !it.watched }, seed) + dailyOrder(inGenre.filter { it.watched }, seed)
+            // What the taste matches best first, ties in the day's order; nothing the profile finished (AC-HOME-10-2).
+            val ordered = taste.rank(inGenre, seriesOf::get) { dailyOrder(it, seed) }
             add(
                 HomeSection.GENRES, "genre:$genre", genre, ordered,
-                if (genre in fromViewing) "A genre you have finished films or shows in" else "One of the genres most of your films have",
+                when {
+                    genre !in fromViewing -> "One of the genres most of your films have, films you have not finished"
+                    taste.finishedIn(genre) -> "A genre you have finished films or shows in, films you have not finished"
+                    else -> "A genre you have started films or shows in, films you have not finished"
+                },
                 "$genre movies", minimum = 4,
             )
         }
@@ -326,6 +333,8 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
             added = recent.filter { addedAt[it.item.id]?.let { at -> at >= week } == true },
             favorites = favorites,
             library = works,
+            taste = taste,
+            seriesOf = seriesOf::get,
         ),
         day, viewer,
     )

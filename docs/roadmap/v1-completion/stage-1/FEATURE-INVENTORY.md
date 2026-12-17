@@ -1232,7 +1232,7 @@ Accepted when:
 | Origin | Developer requirement 2026-12-15 |
 | Problem | Genre rows repeat one another, follow an order unrelated to what the viewer watches, and "Ready to Watch" is unwatched films by rating, which says little. |
 | Objective | One local, explainable ranking from the profile's own viewing and the library's metadata, used by Home's rows and the hero, with nothing of the viewing leaving the device. |
-| Status today | Missing |
+| Status today | Implemented, 2026-12-17 (Run 3, H3; `feat/run3-taste`): `Taste.kt`, used by the genre rows, the overlap rule and the hero. Per criterion: [H3-REVIEW.md](../stage-2/run-3/H3-REVIEW.md#criterion-status-2026-12-17). Missing before |
 | Evidence | Rows are made by rule in `HomeRules` (`feat/beta-4-home`): genres, "because you watched", gems; "Ready to Watch" = unwatched films by rating (`Home.kt:107`). No scoring of the viewer's interests exists |
 | Tests today | `HomeRulesTest` |
 | Tests missing | All of the ranking |
@@ -1255,7 +1255,7 @@ Accepted when:
 - **AC-HOME-10-2** A work the profile has finished is not offered in a discovery row or as a discovery suggestion in the hero.
 - **AC-HOME-10-3** A profile with no viewing sees discovery rows from the library alone, none with a personal reason.
 - **AC-HOME-10-4** A single viewing in a genre does not move that genre's row above rows backed by more of the profile's viewing.
-- **AC-HOME-10-5** No two discovery rows share more than half of their first eight works.
+- **AC-HOME-10-5** No two discovery rows share more than half of their first eight works. (D-79: the discovery rows are Because You Watched, Highly Rated Unwatched, Hidden Gems and the genre rows.)
 - **AC-HOME-10-6** Continue Watching, Recently Added and Latest are shown whenever they have content, whatever the ranking says.
 - **AC-HOME-10-7** Ready to Watch either states a rule as its reason that the row makes true, or is replaced by a row that does.
 
