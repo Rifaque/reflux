@@ -1,5 +1,7 @@
 # Run 3: progress checkpoint, 2026-12-16, updated 2026-12-17
 
+> **Superseded 2026-12-17** by the Beta 4 completion programme (D-82). The current handoff is [BETA-4-SESSION-HANDOFF.md](../BETA-4-SESSION-HANDOFF.md) and the status record is [BETA-4-CRITERIA-REGISTER.md](../BETA-4-CRITERIA-REGISTER.md). This document is kept as history.
+
 **Updated 2026-12-17:** the five branches are merged (`1e6d39f9`). The full regression of `1e6d39f9` found 12 failures, triaged in [RUN-3-REGRESSION-TRIAGE.md](RUN-3-REGRESSION-TRIAGE.md). All are fixed on `fix/run3-regression`, which also merges B-224 and B-225. That branch's consolidated regression at `d74a194a` passed with 0 failures (VERIFICATION.md). The session's state, commit by commit, and the next actions are in [RUN-3-SESSION-HANDOFF.md](RUN-3-SESSION-HANDOFF.md), which supersedes this file's "Branches not yet merged" and "Next actions" sections below. The progress measures, corrected, are in the audit's section 4.2a.
 
 **Updated later on 2026-12-16, during integration:** the focus glow merged and checked; the causes of the three test failures the earlier session left unexplained found; B-224 and B-225 found. Sections below are updated; the commit counts are corrected from Git.

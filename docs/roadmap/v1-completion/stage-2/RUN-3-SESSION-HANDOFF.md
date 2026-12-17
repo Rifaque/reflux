@@ -1,5 +1,7 @@
 # Run 3: session handoff
 
+> **Superseded 2026-12-17** by the Beta 4 completion programme (D-82). The current handoff is [BETA-4-SESSION-HANDOFF.md](../BETA-4-SESSION-HANDOFF.md) and the status record is [BETA-4-CRITERIA-REGISTER.md](../BETA-4-CRITERIA-REGISTER.md). This document is kept as history.
+
 **Kept current during the session of 2026-12-17; the last update is the date and time below.** The state of the repository and the next actions, so the next session starts without rediscovering anything. Issues are in [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md), results in [VERIFICATION.md](../../../verification/VERIFICATION.md), the stage view in [RUN-3-CHECKPOINT.md](RUN-3-CHECKPOINT.md).
 
 **Last updated:** 2026-12-17, 13:30.
