@@ -45,6 +45,9 @@ internal object HomeRules {
     /** The least a row of discoveries shows. */
     const val DISCOVERY_MINIMUM = 4
     const val NEW_EPISODES_DAYS = 14
+
+    /** How long a work stays in Recently Added after its date added (AC-HOME-02-5, D-23), the last day included. */
+    const val RECENTLY_ADDED_DAYS = 7
     const val WATCHED_DAYS = 60
     const val GEM_RATING = 8.0
     const val GEM_BIAS = 1.5
@@ -210,7 +213,7 @@ internal object Hero {
     const val NEW_EPISODES_MAX = 2
     const val ADDED_MAX = 2
     const val FAVORITES_MAX = 2
-    const val ADDED_DAYS = 7
+    const val ADDED_DAYS = HomeRules.RECENTLY_ADDED_DAYS
     const val RATING_FLOOR = 7.0
 
     /** The best rated this many are shuffled for the day; the rest wait. */
