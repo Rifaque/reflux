@@ -92,6 +92,23 @@ class HomeTasteTest {
     }
 
     @Test
+    fun eachProfileHasItsOwnTaste() = runTest {
+        shelves()
+        // The first profile started two Comedies; a second, two Horrors. Neither sees the other's.
+        listOf("Comedy 0", "Comedy 1").forEach { library.stopped(film(it), 600_000, 6_000_000) }
+        val first = library.activeProfile()
+        val second = library.createProfile("Sam")
+        library.switchProfile(second)
+        library.setProfileSetting(HomeLayout.KEY, HomeLayout.DEFAULT.toggled(HomeSection.LATEST).toggled(HomeSection.READY).encode())
+        listOf("Horror 0", "Horror 1").forEach { library.stopped(film(it), 600_000, 6_000_000) }
+        assertEquals(listOf("genre:Horror", "genre:Drama", "genre:Comedy"), genreRows().map { it.id })
+        assertTrue(genreRows().first().reason.contains("you have started"))
+        assertTrue(genreRows().drop(1).none { it.reason.contains("you have started") || it.reason.contains("you have finished") }, "Comedy was the other profile's")
+        library.switchProfile(first)
+        assertEquals(listOf("genre:Comedy", "genre:Drama", "genre:Horror"), genreRows().map { it.id })
+    }
+
+    @Test
     fun theTasteAndHomeAreMadeWithoutAskingAnythingOfAProvider() = runTest {
         shelves()
         listOf("Drama 0", "Horror 0").forEach { library.setWatched(film(it), true) }

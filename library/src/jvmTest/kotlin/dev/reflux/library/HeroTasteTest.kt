@@ -14,11 +14,11 @@ import kotlin.test.assertTrue
 class HeroTasteTest {
     private val now = 1_000 * DAY_MS
 
-    private fun film(id: String, genre: String, watched: Boolean = false) = LibraryEntry(
+    private fun film(id: String, genre: String, watched: Boolean = false, away: Boolean = false) = LibraryEntry(
         item = Movie(MediaId(id), "Film $id", 2000),
         artwork = mapOf(ArtworkKind.BACKDROP to ArtworkLocator.Remote("https://img/$id.jpg")),
         watchState = if (watched) WatchState(MediaId(id), completed = true, lastPlayedAtEpochMs = now - DAY_MS) else null,
-        availability = Availability.AVAILABLE,
+        availability = if (away) Availability.UNAVAILABLE else Availability.AVAILABLE,
         favorite = false,
         metadata = ItemMetadata(
             ref = null, title = null, originalTitle = null, overview = null, tagline = null, genres = listOf(genre), runtimeMinutes = null,
@@ -36,6 +36,17 @@ class HeroTasteTest {
             assertEquals(setOf("x1", "x2"), rated.take(2).map { it.entry.item.id.value }.toSet(), "day $day: ${rated.map { it.entry.item.id.value }}")
             assertTrue(rated.none { it.entry.watched }, "nothing finished is suggested")
         }
+    }
+
+    @Test
+    fun withEverythingAwayTheFewShownAreUnfinishedAndFollowTheTaste() {
+        val seen = listOf(film("w1", "Western", watched = true, away = true), film("w2", "Western", watched = true, away = true))
+        val library = seen + (1..5).map { film("d$it", "Drama", away = true) } + film("x1", "Western", away = true)
+        val selection = Hero.select(HeroInputs(library = library, taste = Taste.of(library, now)), 3, "main")
+        assertTrue(selection.awayOnly)
+        assertTrue(selection.picks.size <= Hero.AWAY_MAX)
+        assertTrue(selection.picks.none { it.entry.watched }, "D-77: nothing finished, away or not")
+        assertEquals("x1", selection.picks.first().entry.item.id.value, "the taste's match first")
     }
 
     @Test

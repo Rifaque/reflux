@@ -41,6 +41,14 @@ class DiscoveryOverlapTest {
     }
 
     @Test
+    fun withRowsShorterThanEightTheWholeRowIsTheSpan() {
+        // A narrow screen's row limit of six: the second row still shares at most four works with the first.
+        val rows = HomeRules.compose(listOf(row("a", 1..20), row("b", 1..20)), rowLimit = 6)
+        assertEquals(2, rows.size)
+        assertTrue(rows[0].entries.map { it.item.id }.intersect(rows[1].entries.map { it.item.id }.toSet()).size <= 4)
+    }
+
+    @Test
     fun rowsThatAreNotSuggestionsAreLeftAsTheyAre() {
         // Six of its first eight are in the first row's, and its first four are not the first row's (the row-start rule).
         val rows = HomeRules.compose(listOf(row("a", 1..10), row("movies", 3..12, discovery = false)), rowLimit = 20)
