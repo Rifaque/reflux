@@ -185,6 +185,22 @@ class OfflineUiTest {
         }
     }
 
+    /** AC-DOWN-06-2: downloading a kept version again starts nothing and says why. */
+    @Test
+    fun askingAgainForWhatIsKeptStartsNothingAndSaysWhy() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform) { app ->
+            awaitText("Recently Added")
+            with(offline) { begin(app) }
+            val ronin = offline.movie("Ronin")
+            runOnIdle { app.download(ronin) }
+            await("the copy to be here") { app.library.downloads().singleOrNull()?.let { it.state.name == "COMPLETED" } == true }
+            runOnIdle { app.download(ronin) }
+            awaitText("This is already on this device.")
+            assertEquals(1, app.library.downloads().size, "nothing more was started")
+        }
+    }
+
     @Test
     fun theSheetProposesWhatIsBeingWatchedAndKeepsNoSecretsAboutRoom() {
         val offline = OfflineWorld()
