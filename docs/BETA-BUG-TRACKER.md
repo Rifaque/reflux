@@ -5221,7 +5221,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Expected:** no change by itself for as long as focus is anywhere in the hero; when focus leaves, nothing changes at once, and it moves on after a whole dwell from then. The pointer already behaves so (`HeroHoldTest.whileThePointerIsOverTheHeroItDoesNotMoveOn` passes both ways).
 - **Fix:** focus anywhere in the hero holds it, as the pointer over it does, and so does a finger resting on it, from touch to lift (it only watches the touch; swipes and buttons see it as before); each lets go into a whole new dwell. `869500d0` (branch `test/run3-home-criteria`), merged into `fix/run3-regression` in `2ba0f564`.
 - **Tests:** `HeroHoldTest` 3 of 3, which failed before: focus held through four dwells (32 s) with no change, then no change at once nor at 7 s after focus leaves, and a change after a whole dwell; the pointer's two sides; a finger's. Hero classes as under B-224. Windows development machine, toolkit tests; the television's focus is simulated, not the Fire TV.
-- **Status:** Fixed (automated; the full interface suite owed; Fire TV by remote owed) · **Last updated:** 2026-12-17
+- **Status:** Fixed (automated; full suites passed at `e9ee1068`; Fire TV by remote owed) · **Last updated:** 2026-12-17
 
 ### B-226: The Downloads page can list one copy twice and end the app
 
