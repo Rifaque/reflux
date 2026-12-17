@@ -2,66 +2,78 @@
 
 **Kept current during the session of 2026-12-17; the last update is the date and time below.** The state of the repository and the next actions, so the next session starts without rediscovering anything. Issues are in [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md), results in [VERIFICATION.md](../../../verification/VERIFICATION.md), the stage view in [RUN-3-CHECKPOINT.md](RUN-3-CHECKPOINT.md).
 
-**Last updated:** 2026-12-17, 12:10, after the consolidated regression.
+**Last updated:** 2026-12-17, 13:30.
 
 ## Repository
 
 | Where | Branch | HEAD | State |
 | --- | --- | --- | --- |
-| `C:\Users\rifaq\Documents\Projects\reflux` (main worktree) | `feat/beta-4-foundations` | `1e6d39f9` | Untracked: `RUN-3-PROGRESS-AND-EFFICIENCY-AUDIT.md` and `RUN-3-REGRESSION-TRIAGE.md` (the originals; their copies are in `regfix`, the triage there extended). Not to be changed while the fix branch is open. |
-| `reflux-worktrees\regfix` | `fix/run3-regression` (from `1e6d39f9`) | `d74a194a` | B-226 to B-228 fixed and the nine tests updated (5 commits). Uncommitted: the tracker (B-226 to B-228 entered), the two reports, this file. |
-| `reflux-worktrees\homecrit` | `test/run3-home-criteria` | `869500d0` | B-224 (`59050108`) and B-225 (`869500d0`) committed on the tests' merge `9e9610bb` (itself on `1e6d39f9`). **Their tests not yet run.** Merges cleanly into `regfix` (no file in common but `HomeLayoutScreen.kt`, in another place). |
+| `C:\Users\rifaq\Documents\Projects\reflux` (main worktree) | `feat/beta-4-foundations` | `1e6d39f9` | Untracked: `RUN-3-PROGRESS-AND-EFFICIENCY-AUDIT.md` and `RUN-3-REGRESSION-TRIAGE.md`, the originals of 2026-12-16 (copies in `scratchpad\reports-orig\`). The fix branch holds their committed, extended versions. Not changed this session. |
+| `reflux-worktrees\regfix` | `fix/run3-regression` | see `git log -1` | Everything of this session, committed; working tree clean. |
+| `reflux-worktrees\homecrit` | `test/run3-home-criteria` | `869500d0` | Merged into `regfix` (`2ba0f564`); nothing left on it. |
 | `reflux-worktrees\coll` | `feat/beta-4-coll` | `2f54799d` | **The developer's uncommitted work (8 modified, 5 untracked files). Never touched.** |
 | `reflux-worktrees\triage`, `base` | detached | `1e6d39f9`, `f5dac112` | Scratch worktrees of the triage, clean; can be removed with the developer's agreement. |
 
-Nothing has been pushed, tagged, published or merged into a protected branch.
+Commits on `fix/run3-regression` after `1e6d39f9`, in order:
+
+| Commit | What |
+| --- | --- |
+| `0c1d6206`, `608e71c3`, `d2583951` | B-226, B-227, B-228 |
+| `a8d3125d`, `d74a194a` | The nine test updates |
+| `7fe20416` | Records |
+| `2ba0f564` | Merge of B-224 (`59050108`), B-225 (`869500d0`) and their tests |
+| `8a06926a` | The shared fixture's dates inside seven days |
+| `c1c192ab` | The tracker and the remediation record |
+| `b12d3981` | The audit's corrections |
+| This handoff's update | |
+
+Nothing has been pushed, tagged, published or merged into another branch.
 
 ## Verified complete
 
-- **Triage of the 12 interface failures of `1e6d39f9`:** [RUN-3-REGRESSION-TRIAGE.md](RUN-3-REGRESSION-TRIAGE.md), with its resolution section.
-- **B-226** (`0c1d6206`), **B-227** (`608e71c3`), **B-228** (`d2583951`): each with a regression test that failed before its fix. Each product-fix class passed 3 of 3 runs alone.
-- **The nine test updates** (`a8d3125d`, `d74a194a`): each class passed alone. The shell baseline's difference is exactly the documented insets.
-- **The Beta 3 library recovery** (2026-12-16, with the developer's authorisation):
+- **B-226, B-227, B-228:** each has a regression test that failed before its fix, and each product-fix class passed 3 of 3 runs alone.
+- **The nine test updates.**
+- **The consolidated regression at `d74a194a`,** 2026-12-17, 10:25 to 11:58, with 0 failures:
+
+  | Task | Tests | Skipped | Time |
+  | --- | --- | --- | --- |
+  | `:ui:jvmTest` | 1,058 | 3 | 1 h 29 m |
+  | `:library:jvmTest` | 470 | 1 | 2.5 m |
+  | `:desktop:app:test` | 226 | 47 | 1.5 m |
+
+  The desktop's three extra skips are libmpv not found after the PC restarted.
+- **The Detekt gate:** `:ui:detektMetadataMain` and `:library:detektMetadataMain` pass. That is what `build.gradle.kts` wires into `check`; `detektJvmMain` is not the gate.
+- **The Beta 3 library recovery** (2026-12-16, authorised):
   - Beta 3 runs on the format-8 backup's copy.
   - The format-10 library is kept as `C:\Users\rifaq\AppData\Local\Reflux\library.format-10.preserved-2026-12-16.db` (with `-wal`, `-shm`), and in `C:\Users\rifaq\AppData\Local\Reflux-recovery-2026-12-16\`.
   - Do not touch any of these files.
 
-## Implemented, not fully verified
+## Implemented, verified in part
 
-- **B-224 and B-225:** committed on `homecrit`, tests not run.
-
-## Verified since (2026-12-17)
-
-- **The consolidated regression of `fix/run3-regression` at `d74a194a`,** 10:25 to 11:58, with 0 failures:
-
-  | Task | Tests | Skipped |
-  | --- | --- | --- |
-  | `:ui:jvmTest` | 1,058 | 3 |
-  | `:library:jvmTest` | 470 | 1 |
-  | `:desktop:app:test` | 226 | 47 |
-
-  The desktop's three extra skips are libmpv not found after the restart. Recorded in VERIFICATION.md.
-- **The Detekt gate:** `:ui:detektMetadataMain` and `:library:detektMetadataMain` pass. This is what `build.gradle.kts` wires into `check`. The `detektJvmMain` tasks named in the checkpoint are not the gate.
+- **B-224 and B-225, after the merge** (tracker entries have every count):
+  - `:library:jvmTest`: 476 tests, 1 failed. `LibraryBackupTest`, an SQLite I/O error while truncating a temporary file; alone it passed 3 of 3.
+  - 14 Hero and Home classes, each alone: all passed except one wall-clock budget, `HomeEntryMatrixTest.aPageScrolledAwayFromItsStartIsEnteredWhereItIs` (1,319 ms against 1,200). Alone it passed 3 of 3, at 762 to 834 ms.
+- **Owed: one full `:ui:jvmTest` on the fix branch's HEAD.** The fixture change (`8a06926a`) touches every `populated()` world. Not started: only 7.2 to 7.5 GB were free, against the developer's 8 GB rule, and a game was running.
 
 ## Next actions, in order
 
-1. ~~Regression and Detekt.~~ Done, as above.
-2. ~~Commit in `regfix`.~~ Done.
-3. **Merge `test/run3-home-criteria` into `fix/run3-regression`** (`git merge --no-ff`, no history rewritten). Then run alone, one at a time:
-   - `RecentlyAddedWindowTest`, `HomeWithoutGenresTest` (`:library:jvmTest`);
-   - `HeroHoldTest`, then the Home classes that read Recently Added.
+1. **When at least 8 GB is free and the PC is not in use:** run in `regfix`
 
-   **Known before running: the shared fixture must move with B-224.** `ui/src/jvmTest/.../Fixtures.kt:97` dates every file `clock - 10 days + 2 h × n` (15 files: 10 to 8.8 days old). Under the seven-day window, Recently Added is empty in every `populated()` world, and 403 `awaitText("Recently Added")` calls wait for it. The line was added in `a7bb7390` "so a library made over time has a Recently Added (HOME-02)": move it inside the window, for example `clock - 6 days + 2 h × n`, which is not weakening a test.
+   `./gradlew :ui:jvmTest --rerun --continue`
 
-   Side effect to measure: the hero's "added this week" picks (`Hero.ADDED_DAYS`, 7) then find fixture works, which may change the first suggestion in hero tests such as `HeroHoldTest` and `HeroStatesTest`. Read each change; do not adjust an expectation without understanding it.
-
-   Update B-224 and B-225 in the tracker.
-4. **Merge `fix/run3-regression` into `feat/beta-4-foundations`.** First move the two untracked reports out of the main worktree into the scratchpad: the merge brings the branch's versions, and the originals are in `scratchpad\reports-orig\`. Then one full `:ui:jvmTest` if B-224 or B-225 changed shared Home behaviour.
-5. **Records:**
-   - [RUN-2-REMEDIATION.md](RUN-2-REMEDIATION.md): AC-HOME-01-3 by `HomeWithoutGenresTest`; AC-HOME-02-5/-6 by B-224; AC-HOME-06-10 by B-225; rows 02-2, 02-4 and 06-7 re-described, since they are not hero rules (FEATURE-INVENTORY.md, lines 998, 1000 and 1125).
-   - The checkpoint: its "Windows library" item is out of date, as the restore was done.
-   - Reconcile the audit's progress figures before publishing new percentages (audit §4.1: 450, 468 or 465 criteria).
-6. **Run 3's remaining priority work** (audit §8, §12): S1, C, H3; the remediation tests; device windows (Fire TV, phone, Pad 7) when the developer frees them.
+   Record its counts in VERIFICATION.md, then reproduce any failure alone three times and classify it.
+2. **If it passes, merge `fix/run3-regression` into `feat/beta-4-foundations`** (`git merge --no-ff`). The merge needs the two untracked originals out of the way: move them to `scratchpad\reports-orig\` first (copies are already there), and check they match the copies.
+3. **The checkpoint** ([RUN-3-CHECKPOINT.md](RUN-3-CHECKPOINT.md)):
+   - Fold this session in.
+   - Correct its "Windows library" item: the restore was done.
+   - Correct its Detekt task names: the gate is `detektMetadataMain`.
+4. **Correct the headline counts:** FEATURE-INVENTORY.md says "401 acceptance criteria" and holds 465 IDs; ACCEPTANCE-CRITERIA.md says "450".
+5. **Run 3's remaining priority work** (audit §8, §12):
+   - S1;
+   - C;
+   - H3;
+   - the remediation's 24 remaining test criteria (AC-HOME-02-2, -02-4 and -06-7 among them);
+   - device windows (Fire TV: glow, Home order, New Episodes, editor by remote, B-221, AC-UX-29-2; phone; Pad 7) when the developer frees them.
 
 ## Waiting on the developer
 
