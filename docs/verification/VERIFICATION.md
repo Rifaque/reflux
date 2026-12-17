@@ -1988,3 +1988,16 @@ Each of the 12 failed 3 of 3 times alone. Bisected over `f5dac112`, `1baceb78`, 
 - **Detekt, the project's gate** (`detektMetadataMain` of the multiplatform modules, as `build.gradle.kts` wires it into `check`): `:ui:detektMetadataMain` and `:library:detektMetadataMain` pass.
   - `:library:detektJvmMain`, which is not part of the gate and has no baseline, reports findings in files the branch does not touch (`ArtworkCache.kt`, `FileDownloads.kt`, `LibraryBackup.kt`); they were there before Run 3's branch.
 - **The targeted runs of each fix**, three runs alone for the product fixes: in the triage's resolution section and in the tracker entries B-226 to B-228.
+
+**`e9ee1068`** (`fix/run3-regression` with B-224 and B-225 merged, `2ba0f564`, and the shared fixture's dates moved inside seven days, `8a06926a`), 2026-12-17. `:ui:jvmTest` from 12:51:48 to 14:08:04; then the other two:
+
+| Task | Classes | Tests | Failed | Skipped | Time (wall) |
+| --- | --- | --- | --- | --- | --- |
+| `:ui:jvmTest` | 158 | 1,061 | 0 | 3 | 1 h 16 m 16 s |
+| `:library:jvmTest` | 55 | 476 | 0 | 1 | 1 m 18 s |
+| `:desktop:app:test` | 54 | 226 | 0 | 47 | 49 s |
+
+- **The interface suite:** three more tests than at `d74a194a`, all `HeroHoldTest`.
+- **The library suite:** six more, `RecentlyAddedWindowTest` (5) and `HomeWithoutGenresTest` (1).
+- **The earlier intermittents passed this time:** `LibraryBackupTest`'s SQLite truncate error, and `HomeEntryMatrixTest`'s 1,200 ms budget. Both had failed once in class runs after the merge, and each passed 3 of 3 alone (tracker B-224).
+- **The desktop's skips** are the same 47 as at `d74a194a`.
