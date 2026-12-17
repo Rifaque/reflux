@@ -329,6 +329,8 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
             added = recent.filter { addedAt[it.item.id]?.let { at -> at >= week } == true },
             favorites = favorites,
             library = works,
+            taste = taste,
+            seriesOf = seriesOf::get,
         ),
         day, viewer,
     )

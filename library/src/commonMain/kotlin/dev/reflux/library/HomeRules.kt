@@ -232,6 +232,9 @@ internal class HeroInputs(
     val added: List<LibraryEntry> = emptyList(),
     val favorites: List<LibraryEntry> = emptyList(),
     val library: List<LibraryEntry> = emptyList(),
+    /** The profile's taste (HOME-10): it orders the well rated suggestions; an empty one leaves them in the day's order. */
+    val taste: Taste = Taste.NONE,
+    val seriesOf: (MediaId) -> String? = { null },
 )
 
 /**
@@ -283,7 +286,8 @@ internal object Hero {
             .filter { !it.watched && !it.started && (it.metadata?.rating ?: 0.0) >= RATING_FLOOR && it.item.id !in picks }
             .distinctBy { it.item.id }
             .sortedWith(compareByDescending<LibraryEntry> { it.metadata?.rating ?: 0.0 }.thenBy { it.item.id.value }).take(POOL)
-        claim(dailyOrder(rated, seed), HeroReason.RATED, (limit - picks.size - favorites.size).coerceAtLeast(0))
+        // The best match to the profile's taste first, ties in the day's order (HOME-10); nothing finished is among them.
+        claim(inputs.taste.rank(rated, inputs.seriesOf) { dailyOrder(it, seed) }, HeroReason.RATED, (limit - picks.size - favorites.size).coerceAtLeast(0))
         claim(favorites, HeroReason.FAVORITE, FAVORITES_MAX)
         // Anything else of the library with a backdrop keeps a small library's hero from being empty; what is unseen first.
         val rest = (inputs.library.hero() + inputs.favorites.hero()).filter { it.item.id !in picks }.distinctBy { it.item.id }
