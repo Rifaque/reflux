@@ -104,3 +104,72 @@ None of this has been compiled or run yet. Owed:
 1. The new and changed classes, one at a time.
 2. The Home and SearchDesign tests.
 3. Evidence for AC-HOME-10-1's image requests.
+
+## Verification, 2026-12-17
+
+All on the Windows 11 development machine (physical), one Gradle process at a time, each `./gradlew <task> --tests <class> --rerun` in `reflux-worktrees/taste`. Run after `feat/beta-4-foundations` (`3212efea`) was merged in (`530edb38`).
+
+**New library classes:**
+
+| Class | Tests | Result |
+| --- | --- | --- |
+| `TasteTest` | 14 | pass |
+| `HomeTasteTest` | 5 | pass |
+| `DiscoveryOverlapTest` | 5 | pass |
+| `HeroTasteTest` | 3 | pass |
+
+**Fixture corrections on the first run, not product changes:**
+- **`HomeTasteTest`:** Latest and Highly Rated Unwatched had used both of every film's two places (AC-HOME-01-5), so no genre row could appear. Both are now hidden in its layout, as `SmartLibraryTest` hides Latest.
+- **`DiscoveryOverlapTest`:** one case started a row with an earlier row's first four, and the existing row-start rule cut one work from it.
+- **`HomeTasteTest`, the profile case:** its first assertion matched "you have" in "films you have not finished".
+
+**Changed expectation, D-77:** `FeaturedTest.watchedWorksStepAsideWhileAnythingIsUnwatched` asserted that a library with everything finished still filled the hero with finished works, the behaviour D-77 reverses. It now asserts no suggestion, and only the unfinished work where there is one. `HomeSuggestionsTest.onlyWorksWithArtworkAndPlayableAndUnwatchedFirst` was changed the same way (`8f11787c`). 12 of 12. Recorded separately from the criteria below: it is a decision applied to an existing test, not new coverage.
+
+**Suites and gate:**
+- `:library:jvmTest --rerun --continue` (whole suite, `8d152153`): 59 classes, 503 tests, 0 failed, 1 skipped, 1 m 55 s.
+  - An earlier run, before the `FeaturedTest` change and the edge-case tests, had 500 tests and that one failure.
+- Detekt gate `:ui:detektMetadataMain :library:detektMetadataMain`: both analysed, pass.
+
+**Interface classes, each alone** (`:ui:jvmTest --tests dev.reflux.ui.<Class> --rerun`, at `20f6fce3`). Every one exited 0, with 0 failed and 0 skipped:
+
+| Class | Tests | Time (s) |
+| --- | --- | --- |
+| `HeroFocusTest` | 2 | 36 |
+| `HeroHoldTest` | 3 | 79 |
+| `HeroRendersTest` | 6 | 44 |
+| `HeroStatesTest` | 4 | 13 |
+| `HeroSwipeTest` | 11 | 29 |
+| `HomeChoicesTest` | 6 | 80 |
+| `HomeEditorUiTest` | 4 | 13 |
+| `HomeEntryMatrixTest` | 10 | 268 |
+| `HomeFocusTest` | 6 | 31 |
+| `HomeLoadingUiTest` | 2 | 10 |
+| `HomeNewEpisodesUiTest` | 2 | 13 |
+| `HomeRowsChosenUiTest` | 3 | 15 |
+| `KeptHomeUiTest` | 7 | 13 |
+| `SearchDesignTest` | 12 | 25 |
+| `SearchEpisodesUiTest` | 5 | 14 |
+| `SearchFieldLeftTest` | 3 | 10 |
+| `SearchRendersTest` | 1 | 10 |
+| `SourcesInlineAndBrandHomeTest` | 8 | 17 |
+| `ScreensTest` | 23 | 39 |
+
+That is 120 tests across 19 classes. No interface expectation changed.
+
+`SearchDesignTest` checks Search against Home only after Home has been made, where the two agree by construction (`genresOnHome`). The window before it (R6, B-229) is not exercised by any test, and stays deferred.
+
+The full interface suite has not been run on this branch; it is owed after the merge into `feat/beta-4-foundations`.
+
+## Criterion status, 2026-12-17
+
+| Criterion | Implemented | Unit tests | Interface tests | Status |
+| --- | --- | --- | --- | --- |
+| AC-HOME-10-1 nothing of the viewing leaves the device | Home and the taste read only the library | `HomeTasteTest`: no metadata-provider call while Home is made | none | **Partly verified.** The interface's image requests (artwork for Home's cards and hero) are not yet shown to carry nothing of the viewing; a recording HTTP client under the interface is owed |
+| AC-HOME-10-2 nothing finished in suggestions or the hero | yes, with D-77 | `HomeTasteTest`, `TasteTest`, `HeroTasteTest`, `FeaturedTest` | Home classes pass unchanged | **Met (automated)** |
+| AC-HOME-10-3 no viewing, no personal reason | yes | `HomeTasteTest`, `TasteTest` | as above | **Met (automated)** |
+| AC-HOME-10-4 one viewing below more | yes, D-78 (distinct works) | `TasteTest` (two started against one finished; together; equal counts by recency), `HomeTasteTest` | as above | **Met (automated)** |
+| AC-HOME-10-5 suggestion rows apart | yes, D-79's rows | `DiscoveryOverlapTest` (5, including rows shorter than eight) | as above | **Met (automated)** |
+| AC-HOME-10-6 fixed rows always shown | unchanged by H3 | existing Home tests | as above | Unchanged: not re-proved by H3 |
+| AC-HOME-10-7 Highly Rated Unwatched states its rule | unchanged, its reason holds | none new | none | Unchanged; no mismatch found |
+
+Physical devices: none used for H3. HOME-10 has no criterion that needs one, beyond the Home walks already planned for the Fire TV and the phone.
