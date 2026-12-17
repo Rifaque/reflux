@@ -1,6 +1,6 @@
 # Run 2: remediation after closure
 
-**Opened 2026-12-16, during Run 3, on `feat/beta-4-foundations`.** [RUN-2-CLOSURE.md](RUN-2-CLOSURE.md) is the historical record and is not rewritten: 84 met, 35 partly met, 11 open, 2 placed in a later run (132). This file follows each of the 48 criteria that were not met at closure, says what has happened to it since, and gives its final disposition with evidence. A criterion is moved to met here only with its evidence named; the closure's own counts stay as they were.
+**Opened 2026-12-16, during Run 3, on `feat/beta-4-foundations`; last updated 2026-12-17 (AC-HOME-01-3, -02-5, -02-6, -06-10 met; four rows' requirements corrected).** [RUN-2-CLOSURE.md](RUN-2-CLOSURE.md) is the historical record and is not rewritten: 84 met, 35 partly met, 11 open, 2 placed in a later run (132). This file follows each of the 48 criteria that were not met at closure, says what has happened to it since, and gives its final disposition with evidence. A criterion is moved to met here only with its evidence named; the closure's own counts stay as they were.
 
 Columns: **At closure** is the closure's verdict (P partly, O open, D later run). **Route** is how it can close: *test* (an automated test named for it), *device* (a physical check), *person* (needs the developer's eyes or ears), *build* (engineering not done), *decision* (the developer decides), *push* (needs CI or a signed build, after an approved push). **Now** is the state at the date of the last update.
 
@@ -9,15 +9,15 @@ Columns: **At closure** is the closure's verdict (P partly, O open, D later run)
 | Criterion | Requirement, in short | At closure | What was missing | Route | Now | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-LIB-09-1 | Collections reachable by every input | P | keyboard and controller not walked | test | Owed | |
-| AC-HOME-01-3 | Rows by rule, a library without genres | P | not named in a test | test | Owed | |
+| AC-HOME-01-3 | Rows by rule, a library without genres | P | not named in a test | test | **Met (automated).** A library without genres shows no genre row and no gap | `HomeWithoutGenresTest` (`cdfc8263`, merged in `2ba0f564`): 1 of 1, and in `:library:jvmTest` 2026-12-17 (VERIFICATION.md) |
 | AC-HOME-01-5 | A work in at most two rows | P | a show gathered in Latest does not count towards its two rows (B-210) | test, decision | Owed: B-210's rule (a show in Latest takes none of its two rows) is the behaviour; the criterion's text needs the developer's reading | |
-| AC-HOME-02-2 | Hero rules | P | not named in a test | test | Owed | |
+| AC-HOME-02-2 | Recently Added: a work without artwork or year does not break the row (a rule of the row, not the hero; the earlier "hero rules" was a misreading) | P | not named in a test | test | Owed | |
 | AC-HOME-02-3 | Hero with a server | P | no server walk | device | Owed | |
-| AC-HOME-02-4 | Hero rules | P | not named in a test | test | Owed | |
-| AC-HOME-02-5, -6 | Hero date boundaries (`Hero.ADDED_DAYS`) | P | no boundary test | test | Owed | |
+| AC-HOME-02-4 | Recently Added: a work without a usable date never stands before one that has one (the row's rule, not the hero's) | P | not named in a test | test | Owed. Since B-224 such a work is not in the row at all; a test naming 02-4 is still owed | |
+| AC-HOME-02-5, -6 | Recently Added within seven days of its date added (D-23); a release, missing or future date never makes a work eligible. These are the row's rules: the closure took them as met by `Hero.ADDED_DAYS`, which limits only the hero | P | no boundary test | test | **Met (automated)**, after B-224 was found and fixed | `RecentlyAddedWindowTest` 5 of 5 (5 failed before the fix); B-224 (`59050108`, `8a06926a`) |
 | AC-HOME-06-5 | Hero swipe | P | automated only, not swiped on a device | device | Owed | |
-| AC-HOME-06-7 | Hero keeps its work when a source changes | P | no test | test | Owed | |
-| AC-HOME-06-10 | Hero's Continue | P | no test | test | Owed | |
+| AC-HOME-06-7 | When a source goes away or comes back, the hero follows without a restart, and keeps the work on show if it still qualifies | P | no test | test | Owed: no test names it yet | |
+| AC-HOME-06-10 | While the hero has focus, a finger on it or the pointer over it, it does not change by itself (the earlier "Hero's Continue" was a misreading) | P | no test | test | **Met (automated)**, after B-225 was found and fixed; by remote on the Fire TV owed | `HeroHoldTest` 3 of 3 (focus failed before the fix); B-225 (`869500d0`) |
 | AC-HOME-08-1 | Home renders reviewed at six sizes | P | review sheets for some sizes only (UX-22) | test, person | Owed | |
 | AC-HOME-11-1 | Home within 1.5 s of the first frame, phone, tablet, Fire TV | O | 3.87 s from process start on the phone | build, device | **Partly met.** Phone: met with a release-compiled build (0.65 to 1.46 s after the first frame as installed, 0.48 to 0.61 s after ART compiles; also met before the change). Debug build 1.6 to 1.8 s after `ca352bb8` (2.4 to 2.8 s before). Tablet and Fire TV owed: neither has a library of the phone's size | VERIFICATION.md, "Home's first frame, Run 3", 2026-12-16 (physical) |
 | AC-HOME-11-2 | Measured on the tablet and Fire TV | P | phone only | device | Owed (tablet needs its PIN) | |
