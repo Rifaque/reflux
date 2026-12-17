@@ -386,6 +386,44 @@ class WatchHandoffTest {
         assertEquals(1, server.told.size, "and it is not told again and again")
     }
 
+    /**
+     * AC-DOWN-12-3: progress made away from the server arrives there once, and never over a newer one. The viewer watched to 55
+     * minutes on the local copy while the server could not be told; meanwhile another of the server's clients went on to 80. When
+     * the server is reachable again, its newer 80 is adopted and the older 55 is not sent over it.
+     */
+    @Test
+    fun progressMadeAwayArrivesOnceAndNeverOverANewerOne() = runTest {
+        localFile("Heat (1995)/Heat.1995.1080p.x264.mkv", stream(170.0))
+        server.movie("heat", "Heat", 1995, stream(170.0))
+        server.says("heat", minutes = 10, at = clock - 86_400_000)
+        library.scan(server)
+        val heat = movie("Heat")
+
+        // Away: the position is kept here and waits.
+        server.acceptsUpdates = false
+        watch(copyOn(local, heat), minutes = 55)
+        clock += 60_000
+        library.scan(server)
+        assertTrue(server.told.isEmpty(), "nothing could be told")
+
+        // Later, elsewhere: the server's own client reached 80 minutes, after the 55 here.
+        clock += 60_000
+        server.says("heat", minutes = 80, at = clock)
+        server.acceptsUpdates = true
+        clock += 60_000
+        library.scan(server)
+        assertEquals(80 * MINUTE, library.watchState(heat)?.positionMs, "the newer position is adopted")
+        assertTrue(server.told.none { it.endsWith(" 55") }, "the older one is not sent over it: ${server.told}")
+
+        // And a position made here after that arrives, once.
+        watch(copyOn(local, heat), minutes = 95)
+        clock += 60_000
+        library.scan(server)
+        clock += 60_000
+        library.scan(server)
+        assertEquals(1, server.told.count { it == "position items/heat 95" }, "once: ${server.told}")
+    }
+
     @Test
     fun newsFromTheServerIsAdopted() = runTest {
         localFile("Heat (1995)/Heat.1995.1080p.x264.mkv", stream(170.0))
