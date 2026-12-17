@@ -194,6 +194,30 @@ class ProfilesTest {
         assertEquals(PinCheck.Accepted, library.checkPin(main, "", key))
     }
 
+    /**
+     * AC-PROF-07-3: the back-off goes on after a restart. A wait that has run out does not reset the count: the next wrong
+     * entry, in a library opened again on the same file, waits twice as long, and so on, as it would have without the restart.
+     */
+    @Test
+    fun theBackOffGoesOnAfterARestart() {
+        val key = MemoryPinKey()
+        val main = library.activeProfile()
+        assertTrue(library.setPin(main, "2580", key))
+        repeat(PinPolicy.FREE_ATTEMPTS - 1) { library.checkPin(main, "0000", key) }
+        assertEquals(clock + PinPolicy.FIRST_LOCK_MS, assertIs<PinCheck.Rejected>(library.checkPin(main, "0000", key)).lockedUntilEpochMs)
+        // The device restarts, and the wait runs out.
+        var reopened = Library(LibraryDatabase.open(file)) { clock }
+        clock += PinPolicy.FIRST_LOCK_MS
+        assertEquals(clock + 2 * PinPolicy.FIRST_LOCK_MS, assertIs<PinCheck.Rejected>(reopened.checkPin(main, "0000", key)).lockedUntilEpochMs, "twice as long")
+        // Again: restarted, waited out, wrong once more.
+        reopened = Library(LibraryDatabase.open(file)) { clock }
+        clock += 2 * PinPolicy.FIRST_LOCK_MS
+        assertEquals(clock + 4 * PinPolicy.FIRST_LOCK_MS, assertIs<PinCheck.Rejected>(reopened.checkPin(main, "0000", key)).lockedUntilEpochMs, "and twice again")
+        // The right PIN, once the wait is over, starts the count again.
+        clock += 4 * PinPolicy.FIRST_LOCK_MS
+        assertEquals(PinCheck.Accepted, Library(LibraryDatabase.open(file)) { clock }.checkPin(main, "2580", key))
+    }
+
     @Test
     fun aPinIsChangedOrRemovedOnlyWithItself() = runTest {
         // B-049: being the open profile is not authorisation; the current PIN is, checked where the change is made.
