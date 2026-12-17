@@ -87,3 +87,20 @@ The hero's last-resort fill (reason "From your library", `Hero.select`'s `rest`)
 - **B-216, More Like This:** whether it falls back to the taste when fewer than three related works exist, or keeps its rule as it is. **Pending; no fallback implemented.**
 - **R1 and R4:** the extent of "discovery".
 - **R3:** the reading of "more of the profile's viewing".
+
+## Decided, 2026-12-17
+
+| Finding | Decision | Done |
+| --- | --- | --- |
+| R1 | D-77: the hero's fill suggests nothing finished; fewer or none if nothing is left | `8f11787c`; `HomeSuggestionsTest` updated to the decided behaviour |
+| R2 | Say "started" when no work of the genre was finished | `8f11787c`; `HomeTasteTest.aGenreOnlyStartedSaysSo` |
+| R3 | D-78: distinct works first, recency breaks ties | `8f11787c`; `TasteTest`: two started works against one finished yesterday, works and finishes together, equal counts by recency, a film in two genres, a series without genres |
+| R4 | D-79: the four rows above are the suggestions | Recorded with AC-HOME-10-5 in FEATURE-INVENTORY.md |
+| R5 | D-80: taste first, the day breaks ties | No change |
+| R6 | Deferred as B-229 | Tracker entry; no code change |
+| B-216 | D-81: More Like This keeps its rule, no taste fallback | Tracker entry |
+
+None of this has been compiled or run yet. Owed:
+1. The new and changed classes, one at a time.
+2. The Home and SearchDesign tests.
+3. Evidence for AC-HOME-10-1's image requests.
