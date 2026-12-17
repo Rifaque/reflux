@@ -141,6 +141,35 @@ This is an assessment against the evidence recorded. "Met (automated)" means imp
 | Need physical or external evidence | About 34 | A keyword reading of the criteria's text and "Where" column found 26 among the records, and the remediation file routes 8 to "device". This is an estimate. |
 | Need the developer | 13 pending decisions; 4 remediation rows routed "decision"; B-218; the Windows library restore; the phone's release; the PC's availability; listening checks (UX-29 palette, B-203) | DECISIONS.md, the checkpoint |
 
+### 4.2a Corrections of 2026-12-17
+
+Read with 4.2 and 4.3; the figures above are left as they were written.
+
+- **AC-HOME-06-7 was counted as met in error.** No test names it, and the remediation record has it as owed. It moves to untouched.
+- **AC-HOME-02-5, -02-6 and -06-10 are met (automated).** B-224 and B-225 were fixed and their tests pass alone. The full interface suite is owed after the shared fixture's change (`8a06926a`). They move from "partly met" to met.
+- **The 21 other criteria of "met, automated" are confirmed** by the consolidated regression of `fix/run3-regression` at `d74a194a`: 0 failures in 1,754 tests (VERIFICATION.md).
+- **B-226 to B-228 were found and fixed in the same work.** No criterion was added; B-228 restores AC-UX-24-1, which the sidebar merge had broken.
+
+Recomputed with the same weights and rules as 4.3. Engineering:
+- Run 3's issues move from 0.7 to 0.85: B-224 to B-228 fixed; B-218 and B-221 open.
+- The remediation tests move from 0.1 to 0.15: 4 of the 28 criteria met.
+
+Delivery:
+- The issues move from 0.4 to 0.5.
+- The remediation tests from 0.05 to 0.1.
+
+| Measure | Whole programme | Priority core |
+| --- | --- | --- |
+| A. Scope (25 met + 8 partly at half = 29 of 208; core 86) | **13.9 %** | **33.7 %** |
+| B. Engineering (10.75 of 39; core 10.75 of 19) | **27.6 %** | **56.6 %** |
+| C. Delivery readiness (6.4 of 40; core 6.4 of 20) | **16.0 %** | **32.0 %** |
+
+**The headline counts are still to be corrected in the documents themselves:**
+- FEATURE-INVENTORY.md opens with "401 acceptance criteria" and holds 465 distinct IDs.
+- ACCEPTANCE-CRITERIA.md opens with "The 450 criteria".
+
+**Whether Run 3 closes on its priority core is not decided.** Phases 5 to 8 stay in the whole-programme column until the developer decides.
+
 ### 4.3 Three measures
 
 **Weights.** The plan gives effort only in "working sessions", and only for its first workstreams. I used its figures where it gives them and estimated the rest, as shown. No weight was chosen to move the result. The two estimates that matter most can be checked:
