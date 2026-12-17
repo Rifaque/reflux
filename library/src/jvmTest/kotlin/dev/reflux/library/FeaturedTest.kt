@@ -75,7 +75,9 @@ class FeaturedTest {
         val watched = library.map { movie(it.item.title, it.item.id.value, watched = it.item.title != "Heat") }
         repeat(10) { day -> assertEquals("Heat", titles(select(HeroInputs(library = watched), day.toLong())).first()) }
         val allWatched = library.map { movie(it.item.title, it.item.id.value, watched = true) }
-        assertEquals(Hero.MAX, select(HeroInputs(library = allWatched)).picks.size, "with nothing unwatched, the rest are still shown")
+        // D-77 (AC-HOME-10-2): what the profile finished is never suggested again, even when nothing else is left.
+        assertEquals(0, select(HeroInputs(library = allWatched)).picks.size, "with everything finished, the library suggests nothing")
+        assertEquals(listOf("Heat"), titles(select(HeroInputs(library = watched))), "only the unfinished one")
     }
 
     @Test
