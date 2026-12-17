@@ -10,6 +10,23 @@ Reflux's own, made in code (`MenuSoundDesign`): no recordings, nothing of anyone
 | Confirm | A choice that took effect where it is | A muted low tap | 80 ms | -27.1 dBFS |
 | Refused | A wrong PIN and its like | A low soft note | 150 ms | -28.0 dBFS |
 
+
+**Every kind of action and what it sounds like** (AC-UX-29-1; the kinds are UX-29's). The choice is made in one place, `AppState.heard`, from what the action did:
+
+| Kind | Sound | Why |
+| --- | --- | --- |
+| Move | Move | Focus went somewhere |
+| Open | Open | The surface went deeper: a page, a panel, the keyboard, the sidebar widening |
+| Back | Close | The surface came back out, or Back went to another page |
+| Confirm | Confirm | A choice that took effect where it is |
+| Switch | Confirm | Turning a switch or choosing a step is a choice that takes effect where it is; a sound of its own would be a sixth to learn for the same meaning |
+| Section | Open, or Close going to Home | Changing destination is going to another page. Home is where Back leads, so arriving there sounds like coming back |
+| Playback start | None | The sound would land on the film's first second. The sounds are checked after the action, and once something plays they are not heard (AC-UX-29-5) |
+| Pause and resume | None | Play and pause are never sounded (`PLAY_PAUSE` is left out); the picture and the controls say it, and the sound would fall on the film |
+| Refused | Refused | A wrong PIN and its like |
+| Edge | None | Pressing against the end of a page changes nothing, and a noise there is heard as a fault, many times in a row while a direction is held |
+
+Every sound is Reflux's own, made in code from a few soft tones when first needed (`MenuSounds.synthesize`); no recorded or borrowed sound is shipped.
 - **Who hears them:** a controller, a remote, a keyboard's arrows. Never a mouse or a finger.
 - **Never over what plays:** none in the player, and none while the mini-player plays. Android asks for no audio focus and uses the system's own volume for interface sounds.
 - **Few:** a move at most every 90 ms, at 45 % while a direction is held; nothing beside another sound; the edge of a page is silent.
