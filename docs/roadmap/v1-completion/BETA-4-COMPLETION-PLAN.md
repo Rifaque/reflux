@@ -1,6 +1,6 @@
 # Beta 4 completion plan
 
-**Status: proposed, 2026-12-17. Phase 1 (research and reconciliation) is this document and the [criteria register](BETA-4-CRITERIA-REGISTER.md). Phase 2 does not start until the developer approves it.**
+**Status: approved by the developer, 2026-12-17 ([D-82](stage-1/DECISIONS.md)). Phase 1 (research and reconciliation) is this document and the [criteria register](BETA-4-CRITERIA-REGISTER.md). Phase 2 is under way with batches 2.1 to 2.4; 2.5 to 2.9 wait for their decisions.**
 
 ## 1. Objective
 
@@ -54,6 +54,38 @@ The groups do not stand for percentages: the criteria differ greatly in size.
 5. **Gate C4 conflicts with D-76.** [RELEASE-GATES.md](stage-3/RELEASE-GATES.md), C4, asks for Linux qualification in the Ubuntu VM. D-76 records that the QA VMs were deleted, with no recovery "during Run 3 or Run 4".
 6. **Tracker entries that may be stale.** B-181 (phone episode list), B-183 (changing season) and B-205 (show opens at season 1) read "Not Started" or "Open", but Run 2 built the season sheet, the phone's episode rows and "the season being watched" (DETAIL-05-5, met). They need checking against the code, not closing on assumption.
 7. **The headline counts.** The criteria file says 450 and holds 468; the inventory says 401 and holds 465; there are 473 in all. Both files now carry a dated correction.
+
+### Phases 9 and 10: what each requirement is (D-82)
+
+Each record was checked against its scope disposition in the inventory, Stage 1's decision of 2026-12-13 (everything planned for 1.0 is Beta 4) and [RELEASE-GATES.md](stage-3/RELEASE-GATES.md).
+
+**Approved and needed by a gate:** these stay, as approved.
+
+| Record | Approved | Gate that needs it |
+| --- | --- | --- |
+| SEC-05 | In 1.0 (Stage 1) | B4 |
+| QA-03 | In 1.0 | C1 to C6 |
+| QA-04 | In 1.0 | The seventeen criteria, "Beta 4 is measured against each" |
+| UX-20, UX-21 | In 1.0 | Criterion 9 (accessibility) |
+| WEB-13 | In 1.0; its deployment needs its own approval | D6 |
+| DETAIL-06 | The developer's requirement, recorded 2026-12-15 (`98c32866`) | A1 |
+
+**Approved, but their weight in Beta 4 is ambiguous:** these come to the developer.
+
+1. **WEB-01 to WEB-12.**
+   - They are the website redesign, in 1.0 since Stage 1.
+   - Gate D6 asks only for "the website that describes Beta 4", and criterion 16 says the website's help "covers what Beta 4 changes; the final state belongs to 1.0".
+   - Five of the twelve (WEB-01, -02, -04, -06, -07) wait on D-42's eleven questions.
+   - AC-WEB-05-1 speaks of "the release candidate".
+   - **Question:** is the whole redesign a condition of Beta 4, or does Beta 4 need only D6's describing website, with the redesign completed in the candidates?
+2. **AC-LINUX-03-1** asks for a named 8BitDo controller walked on Windows and on *physical* Linux.
+   - Linux's acceptance is the Ubuntu VM's (DECISIONS.md, 2026-12-04), and the controller is equipment D-38 has not bought.
+   - **Question:** the physical-Linux half becomes the Ubuntu VM with the controller passed through, or a recorded limit.
+3. **AC-QA-04-1** asks for each of the seventeen criteria's evidence "from the final build".
+   - RELEASE-GATES.md says Beta 4 is measured against each, and leaves 7, 12, 16 and 17 open or in part for 1.0.
+   - **Reading proposed:** for Beta 4, "the final build" is Beta 4's candidate, and the four are recorded as open.
+
+**New scope:** none found. No requirement in Phases 9 and 10 was added after Stage 1 except DETAIL-06, which is the developer's own.
 
 ## 4. The four phases
 
@@ -212,7 +244,16 @@ Passing tests does not authorise release; only gate D8 does.
 
 ## 7. Decisions for the developer
 
-**For this plan (gate G1):**
+**For this plan (gate G1): taken 2026-12-17 (D-82).**
+
+- Decision 1 is approved.
+- Decision 2: approved requirements of Phases 5 to 10 stay. What is new or ambiguous in Phases 9 and 10 comes back to the developer.
+- Decision 3: approved.
+- Decision 4: the text is reworded to B-210's rule, and the behaviour is kept.
+- Decision 5: AC-SEARCH-07-9 moves to Batch 2.4.
+- Decision 6: gate C4 stands, with a clean Ubuntu QA VM in Phase 3.
+
+The original questions:
 
 1. **Approve the four-phase programme** and this register as the one status record. The runs stay as history.
 2. **Beta 4's scope.** Confirm that all of Phases 5 to 10 belong to Beta 4, as the programme index says ("everything planned for 1.0"). The alternative is to name which records move to a later beta or to the release candidates. This is the largest single factor in the remaining time.

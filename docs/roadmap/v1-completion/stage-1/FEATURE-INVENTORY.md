@@ -970,7 +970,7 @@ Accepted when:
 - **AC-HOME-01-2** No two rows begin with the same four works.
 - **AC-HOME-01-3** A library without genres shows none of the genre rows and no gap.
 - **AC-HOME-01-4** Leaving Home and returning, and restarting on the same day, never reorder a row without a change in the library.
-- **AC-HOME-01-5** A work stands in at most two rows of one Home.
+- **AC-HOME-01-5** A work stands in at most two rows of one Home; a show in Latest, which stands for its new episodes, does not count towards its two (B-210, D-82).
 
 ### HOME-02 Recently Added that means something
 
@@ -1543,7 +1543,7 @@ Accepted when:
 - **AC-SEARCH-07-6** Stills of 16:9 and 4:3 are shown whole or cropped only at the edges, never stretched; a card keeps its size when its picture arrives, and its words come before its picture.
 - **AC-SEARCH-07-7** An episode without a title of its own is named by its number ("Episode 4"), never given an invented title.
 - **AC-SEARCH-07-8** (Run 3) Where neither the source nor the kept metadata has a still, one is found by the episode's identifiers (the show's provider ID, season and number, or the episode's own ID), never by its title, from a provider Reflux already uses; cached, a missing one not asked again on every search, and search not waiting for it. No new provider or credential without its review.
-- **AC-SEARCH-07-9** (Run 4) The results are laid out for each kind of screen and reviewed at the six sizes, with films, shows and episodes told apart.
+- **AC-SEARCH-07-9** (Batch 2.4, D-82; first placed in "Run 4") The results are laid out for each kind of screen and reviewed at the six sizes, with films, shows and episodes told apart.
 
 ## DETAIL: details pages
 
@@ -2191,7 +2191,7 @@ Accepted when:
 | Risk | Medium: input routing is shared by every page |
 | Priority | P1 |
 | Decisions open | None |
-| Plan | Proposed. Run 3 (state, input and layout), Run 4 (polish and device checks); not a condition of Run 2 |
+| Plan | Proposed. Run 3 (state, input and layout), Run 4 (polish and device checks); not a condition of Run 2. Since D-82: Batch 2.4, device checks in Phase 3 |
 | Scope disposition | In 1.0 |
 
 Accepted when:

@@ -4769,7 +4769,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** A 176 dp thumbnail and a 56 dp mark leave about 60 dp for the text at 360 dp (`DetailsScreen.kt:574`, `:694`).
 - **Not known:** How it looks on the device with large text.
 - **Where it goes:** DETAIL-04 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix (Run 2, 2026-12-15):** a numbered title, the row's own button, a sheet for the episode's actions and a description that opens where it is (`85ebf8f3`, focus ring `73c77343`). `PhoneEpisodesTest` (360 × 780): the text has its room at normal size; the description opens and closes; the sheet marks an episode watched without leaving the list.
+- **Checked 2026-12-17 against the code and Run 2's closure:** AC-DETAIL-04-1 met. AC-DETAIL-04-2 (200 % text), -3 (the download state read and changed from the list) and -4 (an open description kept across a rotation) are partly met, and are Batch 2.2's ([register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md)).
+- **Status:** Fixed in part (automated) · **Last updated:** 2026-12-17
 
 ### B-182: Cast portraits are cut
 
@@ -4790,7 +4792,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** A sideways row of tabs without counts, which does not bring the chosen one into view; the place in a season is not kept (`DetailsScreen.kt:186`).
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** DETAIL-05 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [DETAILS-PHONE-AND-MOTION-RESEARCH.md](roadmap/v1-completion/stage-1/DETAILS-PHONE-AND-MOTION-RESEARCH.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Fix (Run 2, 2026-12-15):** a sheet or a row of seasons, each keeping its place (`ec878766`). DETAIL-05 was met at Run 2's closure on all five criteria (`SeasonSwitchTest`, `SeasonChoiceTest`).
+- **Checked 2026-12-17:** the code and both tests are on `feat/beta-4-foundations`. Not yet seen on a device.
+- **Status:** Fixed (automated); device check owed · **Last updated:** 2026-12-17
 
 ### B-184: Changes between pages all feel like the same fade
 
@@ -5020,7 +5024,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Reported · **Platforms:** All
 - **Reported or found:** 2026-12-15, by the developer; most visible when earlier seasons were watched elsewhere (for example in another Jellyfin client) and never marked here.
 - **Wanted:** the page opens at the season of the episode watched last by the active profile, whether or not earlier seasons are complete; without any history, at the first season. Part of DETAIL-05 ("the page opens at the season being watched").
-- **Status:** Open; in the Details workstream · **Last updated:** 2026-12-15
+- **Fix (Run 2, 2026-12-15):** `seasonBeingWatched` (`SeasonChoice.kt`, `b0f9374c`). The page opens at the season of the active profile's most recently watched or begun episode, whether earlier seasons are marked or not. Without history it opens at the first regular season, and never at the specials unless they are all there is. AC-DETAIL-05-5 was met at Run 2's closure.
+- **Tests:** `SeasonChoiceTest`, which covers the active profile alone, an episode marked unwatched no longer counting, and ties; and `SeasonSwitchTest`.
+- **Not checked:** the case reported, earlier seasons watched in another Jellyfin client. It depends on the server's play state reaching Reflux's watch state, and is a device check with the developer's server.
+- **Status:** Fixed (automated); device check owed · **Last updated:** 2026-12-17
 
 ### B-206: Home takes seconds to appear at start, and in Beta 3 also on every return
 

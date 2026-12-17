@@ -10,7 +10,7 @@ One row for every acceptance criterion of the Beta 4 programme, by its original 
 
 The historical closures are not changed by this register. Where a later record moves a criterion, the later record is cited.
 
-**Baseline:** `feat/beta-4-foundations` at `2f486834` (2026-12-17), with S1 on `feat/run3-sounds` (`e8dca4c1`), not merged. The plan that uses this register: [BETA-4-COMPLETION-PLAN.md](BETA-4-COMPLETION-PLAN.md).
+**Adopted 2026-12-17 (D-82)** as the one operational status record. **Baseline:** `feat/beta-4-foundations` at `2f486834` (2026-12-17), with S1 on `feat/run3-sounds` (`e8dca4c1`), not merged. The plan that uses this register: [BETA-4-COMPLETION-PLAN.md](BETA-4-COMPLETION-PLAN.md).
 
 ## Status levels
 
@@ -153,7 +153,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-01-2 | HOME-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-01-3 | HOME-01 | Phase 3 | Run 2 | 8 Consolidated automated passed | `HomeWithoutGenresTest` (`cdfc8263`, merged in `2ba0f564`): 1 of 1, and in `:library:jvmTest` 2026-12-17 (VERI |  |  |
 | AC-HOME-01-4 | HOME-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
-| AC-HOME-01-5 | HOME-01 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2 closure letter M, note says not met (closure inconsistency) | the developer's reading of the criterion (B-210) | needed |
+| AC-HOME-01-5 | HOME-01 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2 closure letter M, note says not met (closure inconsistency). Text reworded to name B-210's Latest rule (D-82); the behaviour is `HomeRules.compose`'s | a test naming the reworded criterion (Batch 2.2) | D-82 (taken) |
 | AC-HOME-02-1 | HOME-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-02-2 | HOME-02 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not named in a test | a test naming the criterion |  |
 | AC-HOME-02-3 | HOME-02 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | no server walk |  |
@@ -241,7 +241,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SEARCH-07-6 | SEARCH-07 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; no test | a test naming the criterion |  |
 | AC-SEARCH-07-7 | SEARCH-07 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-SEARCH-07-8 | SEARCH-07 | Phase 3 | Run 2 | 11 Deferred / superseded with approval | Not met by decision D-65 (no new picture provider) |  | D-65 |
-| AC-SEARCH-07-9 | SEARCH-07 | Phase 3 | Run 2 | 1 Not started | Placed in "Run 4" by the plan; no Run 4 plan exists | placement | placement |
+| AC-SEARCH-07-9 | SEARCH-07 | Phase 3 | Run 2 | 1 Not started | First placed in "Run 4"; Batch 2.4 since D-82 | layouts and renders at six sizes (Batch 2.4); device checks in Phase 3 | D-82 (taken) |
 | AC-DETAIL-01-1 | DETAIL-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-01-2 | DETAIL-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-01-3 | DETAIL-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
