@@ -252,9 +252,10 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     val newEpisodes = if (datesSay) HomeRules.newEpisodes(shows, addedAt, time) else emptyList()
     val newEpisodeCards = newEpisodeCards(shows.filter { it.started }.mapTo(HashSet()) { it.item.id }, rowLimit)
 
-    val finished = works.filter { it.watched }
     val franchises = franchises().map { it to collectionEntries(it) }
     val seriesOf = HashMap<MediaId, String>().also { map -> franchises.forEach { (franchise, members) -> members.forEach { map[it.item.id] = franchise.id } } }
+    // HOME-10: what the profile's own viewing says it likes, from what was read above; nothing is read or sent for it.
+    val taste = Taste.of(works, time, seriesOf::get)
     val seedWork = HomeRules.lastFinished(works)
     val unwatchedMovies = movies.filter { !it.watched }
 
@@ -297,14 +298,14 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         add(HomeSection.COLLECTIONS, "franchise:${franchise.id}", franchise.name, members, "Films of one series, of which you have more than one", minimum = 2)
     }
     if (wanted(HomeSection.GENRES)) {
-        val (genres, fromViewing) = HomeRules.genres(finished, movies, count = 4)
+        val (genres, fromViewing) = HomeRules.genres(taste, movies, count = 4)
         for (genre in genres) {
             val inGenre = reading.search("$genre movies").results
-            // Unwatched first, then in the day's order: the same all day, another tomorrow.
-            val ordered = dailyOrder(inGenre.filter { !it.watched }, seed) + dailyOrder(inGenre.filter { it.watched }, seed)
+            // What the taste matches best first, ties in the day's order; nothing the profile finished (AC-HOME-10-2).
+            val ordered = taste.rank(inGenre, seriesOf::get) { dailyOrder(it, seed) }
             add(
                 HomeSection.GENRES, "genre:$genre", genre, ordered,
-                if (genre in fromViewing) "A genre you have finished films or shows in" else "One of the genres most of your films have",
+                if (genre in fromViewing) "A genre you have watched films or shows in, films you have not finished" else "One of the genres most of your films have, films you have not finished",
                 "$genre movies", minimum = 4,
             )
         }

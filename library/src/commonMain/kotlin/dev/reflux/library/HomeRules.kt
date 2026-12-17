@@ -118,6 +118,10 @@ internal object HomeRules {
             )
     }
 
+    /** [genres] for a profile whose viewing is [finished]: what the search offer guesses before Home has been made. */
+    fun genres(finished: List<LibraryEntry>, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> =
+        genres(Taste.of(finished.filter { it.watched }, now = 0L), films, count, fromViewing)
+
     /** Favorites not finished, in the order they were marked. */
     fun unwatchedFavorites(favorites: List<LibraryEntry>): List<LibraryEntry> = favorites.filter { !it.watched }
 
@@ -146,12 +150,12 @@ internal object HomeRules {
     }
 
     /**
-     * Genres for the genre rows: those of what the viewer has finished first, most finished first, then the library's own most
-     * common, each once, [count] at most. The second of the pair names those that came from viewing, for the row's reason.
+     * Genres for the genre rows: those of the profile's [taste] first, the best supported first (HOME-10: by the works seen in
+     * each, so one viewing never goes above more, AC-HOME-10-4), then the library's own most common, each once, [count] at most.
+     * The second of the pair names those that came from viewing, for the row's reason.
      */
-    fun genres(finished: List<LibraryEntry>, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> {
-        val own = finished.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
-            .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }.take(fromViewing)
+    fun genres(taste: Taste, films: List<LibraryEntry>, count: Int, fromViewing: Int = 2): Pair<List<String>, Set<String>> {
+        val own = taste.genres().take(fromViewing)
         val library = films.flatMap { it.metadata?.genres.orEmpty() }.groupingBy { it }.eachCount()
             .entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).map { it.key }
         val all = (own + library).distinct().take(count)

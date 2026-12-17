@@ -1,0 +1,78 @@
+package dev.reflux.library
+
+import dev.reflux.core.metadata.RemoteArtwork
+import dev.reflux.core.model.ArtworkKind
+import dev.reflux.sources.local.LocalFolderSource
+import kotlinx.coroutines.test.runTest
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.writeBytes
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** HOME-10 on a real library: Home's genre rows follow the profile's taste and offer nothing it finished. */
+class HomeTasteTest {
+    private val day = 86_400_000L
+    private val root: Path = Files.createTempDirectory("reflux-hometaste")
+    private var clock = 1_790_000_000_000L
+    private val library = Library(testDatabase()) { clock }
+    private val source = LocalFolderSource(root)
+    private val provider = FakeMetadataProvider()
+
+    init {
+        library.addSource(source, root.toString())
+    }
+
+    @AfterTest
+    fun cleanUp() {
+        root.toFile().deleteRecursively()
+    }
+
+    /** Eight Dramas, seven Horrors and six Comedies, one genre each, all with a backdrop. */
+    private suspend fun shelves() {
+        listOf("Drama" to 8, "Horror" to 7, "Comedy" to 6).forEach { (genre, count) ->
+            repeat(count) { index ->
+                val title = "$genre $index"
+                val ref = provider.movie("$genre$index", title, 1990 + index)
+                provider.works[ref] = provider.works.getValue(ref).copy(
+                    artwork = listOf(RemoteArtwork(ArtworkKind.BACKDROP, "https://img/$genre$index.jpg")),
+                    genres = listOf(genre),
+                )
+                root.resolve("$title (${1990 + index}).mkv").also { it.parent.createDirectories(); it.writeBytes(ByteArray(8)) }
+                    .toFile().setLastModified(clock - 90 * day)
+            }
+        }
+        library.scan(source)
+        library.refreshMetadata(provider, "en-US")
+    }
+
+    private fun film(title: String) = library.movies().single { it.item.title == title }.item.id
+
+    private fun genreRows() = library.home().rows.filter { it.id.startsWith("genre:") }
+
+    @Test
+    fun aProfileWithNoViewingGetsTheLibrarysGenresWithNoPersonalReason() = runTest {
+        shelves()
+        val rows = genreRows()
+        assertEquals(listOf("genre:Drama", "genre:Horror", "genre:Comedy"), rows.map { it.id }, "the library's most common first")
+        assertTrue(rows.none { it.reason.contains("you have watched") }, "AC-HOME-10-3: ${rows.map { it.reason }}")
+    }
+
+    @Test
+    fun oneRecentViewingDoesNotPutItsGenreAboveOneWithMoreAndFinishedWorksAreNotOffered() = runTest {
+        shelves()
+        // Three Dramas finished weeks ago; one Horror finished today.
+        listOf("Drama 0", "Drama 1", "Drama 2").forEach { library.setWatched(film(it), true) }
+        clock += 30 * day
+        library.setWatched(film("Horror 0"), true)
+        val rows = genreRows()
+        val ids = rows.map { it.id }
+        assertTrue(ids.indexOf("genre:Drama") < ids.indexOf("genre:Horror"), "AC-HOME-10-4: $ids")
+        assertTrue(rows.first { it.id == "genre:Drama" }.reason.contains("you have watched"), rows.first().reason)
+        val finished = setOf("Drama 0", "Drama 1", "Drama 2", "Horror 0")
+        assertTrue(rows.flatMap { it.entries }.none { it.item.title in finished }, "AC-HOME-10-2: ${rows.map { r -> r.id to r.entries.map { it.item.title } }}")
+    }
+}
