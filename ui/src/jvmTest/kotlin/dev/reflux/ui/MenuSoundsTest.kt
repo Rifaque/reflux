@@ -193,6 +193,51 @@ class MenuSoundsTest {
         }
     }
 
+    /** AC-UX-29-4: the menu sounds' own volume scales every sound, a held direction's lower level included, and keeps its ratios. */
+    @Test
+    fun theMenuVolumeScalesEverySoundAndKeepsItsRatios() {
+        val out = Out()
+        val sounds = MenuSounds({ out }, { clock })
+        sounds.play(MenuSound.MOVE)
+        clock += 100
+        sounds.play(MenuSound.MOVE)
+        sounds.volume = 40
+        clock += 1_000
+        sounds.play(MenuSound.MOVE)
+        clock += 100
+        sounds.play(MenuSound.MOVE)
+        clock += 1_000
+        sounds.play(MenuSound.CONFIRM)
+        val gains = out.played.map { it.second }
+        assertEquals(1f, gains[0], 1e-6f)
+        assertEquals(MenuSounds.HELD_GAIN, gains[1], 1e-6f)
+        assertEquals(0.4f, gains[2], 1e-6f)
+        assertEquals(MenuSounds.HELD_GAIN * 0.4f, gains[3], 1e-6f, "a held direction keeps its share of the level")
+        assertEquals(0.4f, gains[4], 1e-6f)
+        assertEquals(MenuSounds.DEFAULT_VOLUME, MenuSounds.volumeOf(null))
+        assertEquals(MenuSounds.DEFAULT_VOLUME, MenuSounds.volumeOf("37"), "only a step is read back")
+        assertEquals(60, MenuSounds.volumeOf("60"))
+    }
+
+    /** AC-UX-29-4: each step is heard as it is chosen, at its level, and the choice is kept for the next start. */
+    @Test
+    fun theVolumeIsHeardAsItIsChosenAndKeptAcrossStarts() {
+        val platform = FakePlatform().apply { heard = mutableListOf() }
+        val world = populated()
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            // The stored choices are read at the start; the sounds are on (and their volume read) once that is done.
+            await("the stored choices read") { app.sounds.on }
+            runOnIdle { app.setMenuSoundsVolume(60) }
+            assertEquals(listOf(MenuSound.CONFIRM to 0.6f), platform.heard!!.toList(), "the preview, at the new level")
+            await("kept") { world.library.setting(MenuSounds.MENU_SOUNDS_VOLUME) == "60" }
+        }
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            await("60 % at the next start") { app.sounds.volume == 60 }
+        }
+    }
+
     /** A move that waited and landed is over: what is done next is heard. */
     @Test
     fun whatIsDoneAfterAMoveThatWaitedIsHeard() {

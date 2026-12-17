@@ -326,6 +326,14 @@ class AppState(
         return attempt("That couldn't be saved. Try again.") { read { setSetting(MenuSounds.MENU_SOUNDS, if (on) "on" else "off") } }
     }
 
+    /** The menu sounds' volume (AC-UX-29-4), heard at once at its new level, and kept for this device. */
+    fun setMenuSoundsVolume(percent: Int): Job {
+        val volume = percent.takeIf { it in MenuSounds.VOLUMES } ?: MenuSounds.DEFAULT_VOLUME
+        sounds.volume = volume
+        sounds.play(MenuSound.CONFIRM)
+        return attempt("That couldn't be saved. Try again.") { read { setSetting(MenuSounds.MENU_SOUNDS_VOLUME, volume.toString()) } }
+    }
+
     /** Whether the input being handled now came from a controller's buttons, for its rumble. */
     private var fromController = false
 
@@ -2704,6 +2712,7 @@ class AppState(
         scope.launch {
             // Quiet until the choice is known; the sounds are made meanwhile, off the thread that draws.
             val choice = runCatching { read { MenuSoundDesign.make(); setting(MenuSounds.MENU_SOUNDS) } }
+            sounds.volume = MenuSounds.volumeOf(runCatching { read { setting(MenuSounds.MENU_SOUNDS_VOLUME) } }.getOrNull())
             sounds.on = choice.isFailure || choice.getOrNull() != "off"
         }
         scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }

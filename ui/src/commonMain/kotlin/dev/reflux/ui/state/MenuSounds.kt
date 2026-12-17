@@ -99,6 +99,10 @@ class MenuSounds(
     var on by mutableStateOf(true)
         internal set
 
+    /** How loud, in percent, one of [VOLUMES] (AC-UX-29-4): apart from playback's volume, and from the device's. */
+    var volume by mutableStateOf(DEFAULT_VOLUME)
+        internal set
+
     val available: Boolean get() = output() != null
 
     private var lastAt = HashMap<MenuSound, Long>()
@@ -115,13 +119,23 @@ class MenuSounds(
         lastAt[sound] = time
         anyAt = time
         // A held direction: there, and soon hardly.
-        val gain = if (sound == MenuSound.MOVE && since < HELD_MS) HELD_GAIN else 1f
+        val gain = (if (sound == MenuSound.MOVE && since < HELD_MS) HELD_GAIN else 1f) * volume / 100f
         runCatching { target.play(sound, MenuSoundDesign.pcm(sound), gain) }
     }
 
     companion object {
         /** The device setting the choice is kept in. */
         const val MENU_SOUNDS = "menu_sounds"
+
+        /** The device setting the menu sounds' volume is kept in. */
+        const val MENU_SOUNDS_VOLUME = "menu_sounds_volume"
+
+        /** The steps of the menu sounds' volume, in percent; turning them off is the switch's. */
+        val VOLUMES = listOf(20, 40, 60, 80, 100)
+        const val DEFAULT_VOLUME = 100
+
+        /** A stored volume read back: one of [VOLUMES], else the default. */
+        fun volumeOf(stored: String?): Int = stored?.toIntOrNull()?.takeIf { it in VOLUMES } ?: DEFAULT_VOLUME
 
         val MIN_INTERVAL_MS = mapOf(MenuSound.MOVE to 90L, MenuSound.OPEN to 120L, MenuSound.CLOSE to 120L, MenuSound.CONFIRM to 120L, MenuSound.REFUSED to 500L)
         const val AFTER_ANOTHER_MS = 60L
