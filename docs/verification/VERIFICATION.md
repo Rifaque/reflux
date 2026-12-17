@@ -2001,3 +2001,11 @@ Each of the 12 failed 3 of 3 times alone. Bisected over `f5dac112`, `1baceb78`, 
 - **The library suite:** six more, `RecentlyAddedWindowTest` (5) and `HomeWithoutGenresTest` (1).
 - **The earlier intermittents passed this time:** `LibraryBackupTest`'s SQLite truncate error, and `HomeEntryMatrixTest`'s 1,200 ms budget. Both had failed once in class runs after the merge, and each passed 3 of 3 alone (tracker B-224).
 - **The desktop's skips** are the same 47 as at `d74a194a`.
+
+**`2f486834`** (`feat/beta-4-foundations` with H3 merged, after the regression fixes), 2026-12-17, 14:32:29 to 15:47:30, `./gradlew :ui:jvmTest --rerun --continue`:
+
+| Task | Classes | Tests | Failed | Skipped | Time |
+| --- | --- | --- | --- | --- | --- |
+| `:ui:jvmTest` | 158 | 1,061 | 0 | 3 | 4,501 s |
+
+The library suite on H3's branch had passed before the merge (503 tests, 0 failed, 1 skipped). The merge's tree is identical to that branch. The desktop suite was not run again on `2f486834`; H3 changed no desktop code.

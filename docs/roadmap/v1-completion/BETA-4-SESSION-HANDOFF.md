@@ -15,7 +15,7 @@ Read these first:
 | Integrated branch | `feat/beta-4-foundations` (main worktree `reflux/`) at `0a9fecea`. Its code is `2f486834` (H3 merged); `8d131a2b` and `0a9fecea` are documents only |
 | Pushed, merged elsewhere, tagged, published | Nothing |
 | Last full consolidated pass | `e9ee1068`: interface 1,061 tests / 0 failed / 3 skipped; library 476 / 0 / 1; desktop 226 / 0 / 47 |
-| Full interface suite on `2f486834` | Started 14:32:29, `./gradlew :ui:jvmTest --rerun --continue`, in the main worktree. Result in section 6 |
+| Full interface suite on `2f486834` | **Passed**: 1,061 tests, 0 failed, 3 skipped, 75 min (section 6) |
 
 ## 2. Branches and worktrees in play
 
@@ -106,7 +106,7 @@ Branch `test/b22-named-criteria`. None of these is compiled or run.
 
 One Gradle process at a time. Never two interface test processes. No full suites during Phase 2 (D-82).
 
-1. **Record the full interface suite on `2f486834`** (section 6) in VERIFICATION.md, under "Run 3: full regressions after the five merges", as the H3-integrated run. Reproduce any failure alone, three times, before classifying it.
+1. ~~Record the full interface suite on `2f486834`~~: done (section 6, passed, recorded in VERIFICATION.md).
 2. **S1** (`reflux-worktrees/s1`), each run alone:
    - `./gradlew :ui:jvmTest --tests "dev.reflux.ui.MenuSoundsTest"`;
    - then `SoundQueueTest`, then `SettingsTest`;
@@ -170,4 +170,10 @@ One Gradle process at a time. Never two interface test processes. No full suites
 
 ## 6. The full interface suite on `2f486834`
 
-Result: see the status line added when it finished (below).
+**Passed.** Exit 0, `BUILD SUCCESSFUL`.
+
+| Classes | Tests | Failed | Errors | Skipped | Time |
+| --- | --- | --- | --- | --- | --- |
+| 158 | 1,061 | 0 | 0 | 3 | 14:32:29 to 15:47:30 (4,501 s) |
+
+The run was on the H3-integrated code, with nothing else running in Gradle. It is recorded in VERIFICATION.md.
