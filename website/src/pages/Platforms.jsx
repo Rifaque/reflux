@@ -32,7 +32,7 @@ const rows = [
 export default function Platforms() {
   return (
     <article className="page">
-      <PageHead kicker="Platforms and compatibility" title="Where Reflux runs, and what it plays." light="sprite">
+      <PageHead kicker="Platforms and compatibility" title="Where Reflux runs, and what it plays.">
         <p>One Reflux on every platform below, laid out for each and sharing one idea of your library. What follows is what has been seen working on real devices, and nothing more.</p>
       </PageHead>
 
@@ -48,12 +48,12 @@ export default function Platforms() {
           {platforms.map((p) => (
             <li key={p.name} className="get-row">
               <div className="get-name"><h3>{p.name}</h3></div>
-              <div className="get-facts"><p>{p.needs}</p><p className="quiet">{p.from}</p></div>
+              <div className="get-facts"><p>{p.needs}</p><p className="muted">{p.from}</p></div>
               <div className="get-note"><p>{p.notes}</p></div>
             </li>
           ))}
         </ul>
-        <p className="quiet small after">Not supported: iOS, iPadOS, macOS, and Fire TV devices on Vega OS. {release.latest ? `The current ${channelOf(release.latest.version)} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
+        <p className="muted small after">Not supported: iOS, iPadOS, macOS, and Fire TV devices on Vega OS. {release.latest ? `The current ${channelOf(release.latest.version)} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
       </section>
 
       <section className="wide" aria-labelledby="plays">
@@ -62,8 +62,8 @@ export default function Platforms() {
           <p>Reflux plays your files as they are whenever the device can. When it cannot and the file is on a Jellyfin server, Reflux asks the server to convert only what the device lacks, usually the sound, and keeps the original picture. Local files and shares are played by the device alone, so what the device cannot decode is said, not hidden.</p>
         </div>
         <Matrix label="What each device plays" columns={columns} rows={rows} />
-        <p className="quiet small after">* Not decoded by that device. When the file is on a Jellyfin server, Reflux asks the server to convert only that part (the sound alone when only the sound is the problem). From a folder, a share, or Plex, Reflux plays what the device can and says what it cannot: a film whose sound the device cannot decode plays without that track, and Reflux says so.</p>
-        <p className="quiet small">Seen on a Windows 11 laptop, a Fire TV Stick 4K Plus, a Xiaomi Pad 7, a Nothing Phone 2a, and the Google TV emulator (no physical Google TV device yet); other devices differ by their decoders, and Reflux asks each device what it has rather than assuming. Linux plays what its libmpv was built with.</p>
+        <p className="muted small after">* Not decoded by that device. When the file is on a Jellyfin server, Reflux asks the server to convert only that part (the sound alone when only the sound is the problem). From a folder, a share, or Plex, Reflux plays what the device can and says what it cannot: a film whose sound the device cannot decode plays without that track, and Reflux says so.</p>
+        <p className="muted small">Seen on a Windows 11 laptop, a Fire TV Stick 4K Plus, a Xiaomi Pad 7, a Nothing Phone 2a, and the Google TV emulator (no physical Google TV device yet); other devices differ by their decoders, and Reflux asks each device what it has rather than assuming. Linux plays what its libmpv was built with.</p>
       </section>
 
       <Row id="hdr" title="HDR, Dolby Vision, and surround sound">

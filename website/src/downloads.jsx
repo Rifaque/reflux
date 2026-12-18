@@ -67,7 +67,7 @@ function StoreAction({ platform }) {
   const { listing, beta, store, name } = platform
   if (listing?.state === 'available' && listing.url) return <Out className="button ghost" href={listing.url}>Get it on {store}</Out>
   if (listing?.state === 'testing') return <Link className="button ghost" to={`/testing#${beta}`} viewTransition>Join the beta<span className="visually-hidden"> for {name}</span></Link>
-  return <span className="quiet small">Not listed yet</span>
+  return <span className="muted small">Not listed yet</span>
 }
 
 /** A GitHub-delivered file, straight from the release (never through this site), with its size and, in full, its hash. */
@@ -75,8 +75,8 @@ function FileAction({ file, label, what, ghost, full }) {
   return (
     <div className="file">
       <Out className={`button${ghost ? ' ghost' : ''}`} href={file.url}>{label}</Out>
-      <p className="small quiet file-facts">{full ? file.name : what} · {megabytes(file.size)}</p>
-      {full && <p className="small quiet checksum">SHA-256 <code title={file.sha256}>{file.sha256.slice(0, 16)}…</code> · <Out href={latest.checksumsUrl}>SHA256SUMS</Out> · <Link to="/docs/install/verify">How to check</Link></p>}
+      <p className="small muted file-facts">{full ? file.name : what} · {megabytes(file.size)}</p>
+      {full && <p className="small muted checksum">SHA-256 <code title={file.sha256}>{file.sha256.slice(0, 16)}…</code> · <Out href={latest.checksumsUrl}>SHA256SUMS</Out> · <Link to="/docs/install/verify">How to check</Link></p>}
     </div>
   )
 }
@@ -103,7 +103,7 @@ export function PlatformList({ full = false }) {
           <li key={p.id} id={full ? p.id : undefined} className="get-row">
             <div className="get-name">
               <Heading>{p.name}</Heading>
-              <p className="small quiet">{STATE_LABELS[p.state] ?? p.state}{here === p.id && ' · this device'}</p>
+              <p className="small muted">{STATE_LABELS[p.state] ?? p.state}{here === p.id && ' · this device'}</p>
             </div>
             <div className="get-facts">
               <p>{p.needs}</p>
@@ -112,7 +112,7 @@ export function PlatformList({ full = false }) {
             </div>
             <div className="get-action">
               {!p.files && <StoreAction platform={p} />}
-              {p.files && files.length === 0 && <span className="quiet small">No public build yet</span>}
+              {p.files && files.length === 0 && <span className="muted small">No public build yet</span>}
               {p.files && (full ? files : files.slice(0, 1)).map((f, i) => <FileAction key={f.file.name} {...f} ghost={i > 0} full={full} />)}
             </div>
           </li>

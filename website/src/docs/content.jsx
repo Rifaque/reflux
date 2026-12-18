@@ -39,7 +39,7 @@ function Engine({ command, packageName, tested, children }) {
       <h3>Install the playback engine</h3>
       <p>Reflux plays through libmpv, the engine of the mpv player, which your distribution packages as <code>{packageName}</code>. Install it from your distribution's own repositories:</p>
       <Code>{command}</Code>
-      <p className="small quiet"><code>sudo</code> is needed because this installs a system package for every user of the computer; it adds a library, not an application, and changes nothing else. {tested}</p>
+      <p className="small muted"><code>sudo</code> is needed because this installs a system package for every user of the computer; it adds a library, not an application, and changes nothing else. {tested}</p>
       {children}
     </>
   )
@@ -129,7 +129,7 @@ export const DOC_BODIES = {
                   <Code>sudo apt install libmpv1</Code>
                 </Engine>
                 {linuxReflux}
-                <p className="small quiet">To keep server sign-ins in your desktop's keyring, install <code>libsecret-tools</code> (it provides <code>secret-tool</code>). Without it Reflux keeps them in its own files, and its log says so.</p>
+                <p className="small muted">To keep server sign-ins in your desktop's keyring, install <code>libsecret-tools</code> (it provides <code>secret-tool</code>). Without it Reflux keeps them in its own files, and its log says so.</p>
               </>
             ),
           },
@@ -142,7 +142,7 @@ export const DOC_BODIES = {
                   <Code>sudo apt install libmpv1</Code>
                 </Engine>
                 {linuxReflux}
-                <p className="small quiet">For server sign-ins in your keyring, install <code>libsecret-tools</code>.</p>
+                <p className="small muted">For server sign-ins in your keyring, install <code>libsecret-tools</code>.</p>
               </>
             ),
           },
@@ -152,7 +152,7 @@ export const DOC_BODIES = {
               <>
                 <Engine packageName="mpv-libs" command="sudo dnf install mpv-libs" tested="It is in Fedora's own repositories; checked with Reflux on Fedora 41." />
                 {linuxReflux}
-                <p className="small quiet">For server sign-ins in your keyring, install <code>libsecret</code> (it provides <code>secret-tool</code>); it is usually installed already.</p>
+                <p className="small muted">For server sign-ins in your keyring, install <code>libsecret</code> (it provides <code>secret-tool</code>); it is usually installed already.</p>
               </>
             ),
           },
@@ -162,7 +162,7 @@ export const DOC_BODIES = {
               <>
                 <Engine packageName="mpv" command="sudo pacman -S mpv" tested="On Arch, libmpv comes with the mpv package; checked with Reflux on Arch Linux (mpv 0.42.0)." />
                 {linuxReflux}
-                <p className="small quiet">For server sign-ins in your keyring, install <code>libsecret</code> (it provides <code>secret-tool</code>).</p>
+                <p className="small muted">For server sign-ins in your keyring, install <code>libsecret</code> (it provides <code>secret-tool</code>).</p>
               </>
             ),
           },
@@ -185,7 +185,7 @@ export const DOC_BODIES = {
       <h2>Remove</h2>
       <Code>{`rm -rf ~/Applications/${linuxFolder}
 rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
-      <p className="small quiet">Server sign-ins kept in your keyring are removed with your desktop's passwords app. The playback engine is a normal package of your distribution; remove it with your package manager if nothing else uses it.</p>
+      <p className="small muted">Server sign-ins kept in your keyring are removed with your desktop's passwords app. The playback engine is a normal package of your distribution; remove it with your package manager if nothing else uses it.</p>
       <h2>If something is wrong</h2>
       <ul className="plain">
         <li><strong>“Playback needs libmpv”</strong>: install the package for your distribution above, then restart Reflux.</li>
@@ -270,7 +270,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>The build attestation</h2>
       <p>For a stronger check, GitHub's command-line tool verifies that Reflux's release workflow built exactly this file from the commit it names:</p>
       <Code>{`gh attestation verify ${linuxName} -R Rifaque/reflux --signer-workflow Rifaque/reflux/.github/workflows/release.yml`}</Code>
-      <p className="small quiet">An attestation says where the file came from and that it has not changed since. It is not a publisher signature, and it does not say the software has no bugs.</p>
+      <p className="small muted">An attestation says where the file came from and that it has not changed since. It is not a publisher signature, and it does not say the software has no bugs.</p>
     </>
   ),
 

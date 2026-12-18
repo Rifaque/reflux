@@ -93,7 +93,7 @@ function Reel({ open, onClose }) {
   return (
     <dialog ref={dialog} className="reel" aria-labelledby="reel-title" onClose={onClose} onCancel={onClose}>
       <div className="reel-top">
-        <p id="reel-title" className="reel-title">Reflux <span className="quiet">· the road ahead</span></p>
+        <p id="reel-title" className="reel-title">Reflux <span className="muted">· the road ahead</span></p>
         <button type="button" className="reel-close" onClick={onClose} aria-label="Close">×</button>
       </div>
       <div className={`reel-frame reel-${STAGES[at].status}`} aria-live="polite">
@@ -144,7 +144,7 @@ function Reel({ open, onClose }) {
         </div>
         <span className="reel-time" aria-hidden="true">{STAGES[at].version} / {STAGES[last].version}</span>
       </div>
-      <p className="reel-hints quiet small" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> scenes · <kbd>▶</kbd> play · <kbd>Esc</kbd> close</p>
+      <p className="reel-hints muted small" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> scenes · <kbd>▶</kbd> play · <kbd>Esc</kbd> close</p>
       <p className="sr-only">Use the left and right arrow keys on the timeline to move between versions.</p>
     </dialog>
   )
@@ -157,12 +157,12 @@ export default function Roadmap() {
   useEffect(() => setReady(true), [])
   return (
     <article className="page roadmap-page">
-      <PageHead kicker="Roadmap" title="Where Reflux is going." light="elephants">
+      <PageHead kicker="Roadmap" title="Where Reflux is going.">
         <p>What Reflux already does, what is being finished now, and what comes after 1.0. Later versions are plans, and the furthest ones are directions we are exploring: none of it is a promise of a date.</p>
       </PageHead>
 
       <ul className="legend" aria-label="What the labels mean">
-        {Object.entries(STATUS).map(([k, s]) => <li key={k}><span className={`chip chip-${k}`}>{s.label}</span> <span className="quiet small">{s.note}</span></li>)}
+        {Object.entries(STATUS).map(([k, s]) => <li key={k}><span className={`chip chip-${k}`}>{s.label}</span> <span className="muted small">{s.note}</span></li>)}
       </ul>
 
       <ol className="stages" ref={progress} data-current={CURRENT} data-count={STAGES.length}>

@@ -4,7 +4,7 @@ import { Out, PageHead, Row } from '../components.jsx'
 export default function Support() {
   return (
     <article className="page">
-      <PageHead kicker="Support" title="Help and feedback." light="sintel">
+      <PageHead kicker="Support" title="Help and feedback.">
         <p>Reflux is made by RSX Develops. Questions, problems, and ideas are all welcome.</p>
       </PageHead>
       <Row id="first" title="Start here">

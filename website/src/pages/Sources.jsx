@@ -5,7 +5,7 @@ import { SOURCES } from '../sources.js'
 export default function Sources() {
   return (
     <article className="page">
-      <PageHead kicker="Sources" title="Wherever your media lives, one library." light="cosmos">
+      <PageHead kicker="Sources" title="Wherever your media lives, one library.">
         <p>Add as many sources as you like. The same film on two of them is one film in Reflux, with every copy as a version. A source that goes away keeps its titles in your library until it comes back.</p>
       </PageHead>
       <div className="source-list">

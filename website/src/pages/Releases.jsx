@@ -11,7 +11,7 @@ export default function Releases() {
   const sections = release.changelog.filter((section) => section.items.length || section.version !== 'Unreleased')
   return (
     <article className="page releases-page">
-      <PageHead kicker="Releases" title="What's new in Reflux." light="cosmos">
+      <PageHead kicker="Releases" title="What's new in Reflux.">
         <p>
           Every change people using Reflux will notice, version by version, from its changelog.{' '}
           {release.latest ? '' : 'Nothing has been released yet; “Unreleased” is what the next build brings.'}
@@ -25,12 +25,12 @@ export default function Releases() {
         <section key={section.version} className="release" aria-labelledby={`v-${section.version}`}>
           <div className="release-head">
             <h2 id={`v-${section.version}`}>{section.version === 'Unreleased' ? 'In development' : section.version}</h2>
-            {section.date && <p className="quiet small">{section.date}</p>}
-            {section.version === 'Unreleased' && <p className="quiet small">Not in a downloadable build yet.</p>}
+            {section.date && <p className="muted small">{section.date}</p>}
+            {section.version === 'Unreleased' && <p className="muted small">Not in a downloadable build yet.</p>}
             {section.version === release.latest?.version && <p className="small">{section.version.includes('-') ? <>The current {channelOf(section.version)}. <Link to="/testing">Join it</Link> or <Link to="/download">download it</Link>.</> : <>The current release. <Link to="/download">Download</Link>.</>}</p>}
             {section.groups?.length > 1 && (
               <ul className="release-groups" aria-label={`Categories in ${section.version}`}>
-                {section.groups.map((g) => <li key={g.title}><a href={`#${slug(section.version, g.title)}`}>{g.title} <span className="quiet">{g.items.length}</span></a></li>)}
+                {section.groups.map((g) => <li key={g.title}><a href={`#${slug(section.version, g.title)}`}>{g.title} <span className="muted">{g.items.length}</span></a></li>)}
               </ul>
             )}
           </div>
