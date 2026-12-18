@@ -51,7 +51,7 @@ class SettingsTest {
         assertEquals(
             setOf(
                 "profile/name", "profile/pin", "profile/home-layout", "profile/clear", "subtitles",
-                "online", "ui-scale", "atmosphere", "hints", "menu-sounds", "controller-rumble", "steam", "about",
+                "online", "ui-scale", "atmosphere", "hints", "menu-sounds", "menu-sounds-volume", "controller-rumble", "steam", "about",
             ),
             all.map { it.key }.toSet() - setOf("support-report", "interface-haptics"),
         )

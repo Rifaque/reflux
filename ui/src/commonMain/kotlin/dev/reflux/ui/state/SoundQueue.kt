@@ -41,7 +41,11 @@ class SoundQueue(private val now: () -> Long, private val moveStaleMs: Long = MO
     }
 
     companion object {
-        const val MOVE_STALE_MS = 80L
+        /**
+         * How long a move may wait for the player. AC-UX-29-2 asks that none sound more than 50 ms after focus moved (D-64), so
+         * the wait is held under it, leaving the device's own start of the sound the rest; that start is measured on the Fire TV.
+         */
+        const val MOVE_STALE_MS = 40L
         const val KEEP_STALE_MS = 400L
         const val KEEP = 3
     }

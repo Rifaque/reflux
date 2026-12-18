@@ -249,6 +249,21 @@ internal fun settings(app: AppState): List<Setting> = buildList {
                 app.sounds.on, modifier,
             ) { app.setMenuSounds(!app.sounds.on) }
         })
+        // Their own volume (AC-UX-29-4), apart from playback's; each step is heard as it is chosen. Only while they are on.
+        if (app.sounds.on) {
+            add(Setting("menu-sounds-volume", "Menu sounds volume", "audio click noise volume quiet loud louder softer sound level", SettingGroup.FELT) { modifier ->
+                val volumes = dev.reflux.ui.state.MenuSounds.VOLUMES
+                StepRow(
+                    "Menu sounds volume",
+                    "How loud the menu sounds are, apart from what plays. You hear each step as you choose it.",
+                    "${app.sounds.volume}%",
+                    order = app.sounds.volume,
+                    previous = volumes.lastOrNull { it < app.sounds.volume }?.let { { app.setMenuSoundsVolume(it) } },
+                    next = volumes.firstOrNull { it > app.sounds.volume }?.let { { app.setMenuSoundsVolume(it) } },
+                    modifier = modifier,
+                )
+            })
+        }
     }
     // What is felt (F-001, F-002, F-006): offered only where it means something. Both are off until turned on.
     if (app.haptics.interfaceAvailable) {
