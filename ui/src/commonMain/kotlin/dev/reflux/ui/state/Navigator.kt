@@ -19,7 +19,11 @@ sealed interface Destination {
     data object Movies : Section
     data object Shows : Section
 
-    /** The collections of the open profile and the franchises Reflux found (LIB-08): a library page, in the navigation where there is room. */
+    /**
+     * The collections of the open profile and the franchises Reflux found (LIB-08). Not a destination every profile passes
+     * through (D-83): it is in the navigation, beside the pinned places, once the profile has collections of its own or chose
+     * to show it, and otherwise reached from Home's collection rows, a work's page and the navigation's settings.
+     */
     data object Collections : Section
     data object Search : Section
 
@@ -100,16 +104,22 @@ sealed interface Destination {
 
     /** Which of Home's rows the open profile shows, and in what order (RC 1 Part 2, L). Reached from the profile's settings. */
     data object HomeLayout : Destination
+
+    /**
+     * How the open profile's navigation is arranged (D-83): its pinned places' order, marks and visibility, Collections' place,
+     * and a phone bar's fifth destination. Reached from Settings, Sources and a phone's Profile.
+     */
+    data object NavigationLayout : Destination
 }
 
 /** The primary destinations (docs/product/NAVIGATION.md, section 1): the library itself, in the navigation's order. */
 val PrimaryDestinations: List<Destination.Section> = listOf(Destination.Home, Destination.Movies, Destination.Shows, Destination.Search)
 
 /**
- * The library's destinations. Collections is one that can be gone to, but no navigation draws it: it is the third of
- * Movies | TV Shows | Collections at the head of those pages (B-214), on every screen.
+ * The library's destinations, each of which can always be gone to: the primary ones and Collections. Collections is drawn in a
+ * navigation only where the profile shows it (D-83, which replaced B-214's Movies | TV Shows | Collections selector).
  */
-val LibraryDestinations: List<Destination.Section> = listOf(Destination.Home, Destination.Movies, Destination.Shows, Destination.Collections, Destination.Search)
+val LibraryDestinations: List<Destination.Section> = PrimaryDestinations + Destination.Collections
 
 /**
  * The utility area (docs/product/NAVIGATION.md, section 1): managing where the library comes from, what is kept on the device,

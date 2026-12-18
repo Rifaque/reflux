@@ -22,6 +22,9 @@ import dev.reflux.library.PinList
 import dev.reflux.library.pinList
 import dev.reflux.library.setPinList
 import dev.reflux.library.pinnedPlaces
+import dev.reflux.library.navigationChoices
+import dev.reflux.library.setBarChoice
+import dev.reflux.library.setCollectionsShown
 import dev.reflux.library.userSources
 import dev.reflux.library.placeName
 import dev.reflux.library.setLibraryView
@@ -679,9 +682,36 @@ class AppState(
     /** Whether this platform keeps copies, and so has a Downloads destination. */
     val keepsCopies: Boolean get() = platform.offline != null
 
-    /** The global destinations this platform has, in the navigation's order: the primary ones, the pinned ones, then the utility area. */
-    val destinations: List<Destination.Section> get() =
-        LibraryDestinations + pins.map { it.destination } + UtilityDestinations.filter { (it != Destination.Downloads || keepsCopies) && (mayManage || it != Destination.Sources && it != Destination.Settings) }
+    /**
+     * The global destinations this platform has, every one that can be gone to: the library's, every pinned place (a hidden one
+     * too, from Sources), then the utility area.
+     */
+    val destinations: List<Destination.Section> get() = LibraryDestinations + pins.map { it.destination } + utilityArea
+
+    /** The utility area this platform and this profile have. */
+    private val utilityArea: List<Destination.Section> get() =
+        UtilityDestinations.filter { (it != Destination.Downloads || keepsCopies) && (mayManage || it != Destination.Sources && it != Destination.Settings) }
+
+    /**
+     * What a navigation down the side draws, in its order (D-83): the primary destinations, the places the profile put beside
+     * them, then the utility area.
+     */
+    val navigationDestinations: List<Destination.Section> get() = PrimaryDestinations + navigationPlaces + utilityDestinations
+
+    /** The places the profile put in its navigation: its pins that are not hidden, in its order, then Collections where shown. */
+    val navigationPlaces: List<Destination.Section> get() =
+        pins.filter { !it.pin.hidden }.map { it.destination } + listOfNotNull(Destination.Collections.takeIf { navigation.collectionsShown })
+
+    /** How the open profile arranged its navigation beyond its pins (D-83). */
+    var navigation: dev.reflux.library.NavigationChoices by mutableStateOf(dev.reflux.library.NavigationChoices(false, dev.reflux.library.BarChoice.None, false))
+        private set
+
+    /** The phone bar's fifth destination (D-83): one pinned place, Collections, or none. */
+    val barDestination: Destination.Section? get() = when (val bar = navigation.bar) {
+        dev.reflux.library.BarChoice.None -> null
+        dev.reflux.library.BarChoice.Collections -> Destination.Collections
+        is dev.reflux.library.BarChoice.Place -> Destination.Pinned(bar.scope).takeIf { place -> pins.any { it.destination == place } }
+    }
 
     /** The open profile's pinned places, in its order (SRC-01). Only its own, and none while it is not known who is watching. */
     var pins: List<dev.reflux.library.PinnedPlace> by mutableStateOf(emptyList())
@@ -690,9 +720,11 @@ class AppState(
     internal suspend fun loadPins() {
         val connections = platform.connections
         val (viewer, places, kinds) = read { Triple(activeProfile(), pinnedPlaces(), userSources().associate { it.id to connections?.describe(it)?.kind }) }
+        val choices = read { navigationChoices() }
         if (activeProfile.let { it == null || it.id == viewer }) {
             pins = places
             sourceKinds = kinds
+            navigation = choices
         }
     }
 
@@ -727,6 +759,22 @@ class AppState(
     }
 
     internal fun movePin(scope: dev.reflux.library.LibraryScope.OfSource, by: Int): Job = attempt("That couldn't be changed. Try again.") { changePins { it.moved(scope, by) } }
+
+    /** Gives the pin of [scope] the mark [icon] (null: its kind's own), D-83. */
+    internal fun setPinIcon(scope: dev.reflux.library.LibraryScope.OfSource, icon: dev.reflux.library.PinIcon?): Job =
+        attempt("That couldn't be changed. Try again.") { changePins { list -> list.changed(scope) { it.copy(icon = icon?.key) } } }
+
+    /** Shows or hides the pin of [scope] in the navigation, keeping it and its place (D-83). */
+    internal fun setPinHidden(scope: dev.reflux.library.LibraryScope.OfSource, hidden: Boolean): Job =
+        attempt("That couldn't be changed. Try again.") { changePins { list -> list.changed(scope) { it.copy(hidden = hidden) } } }
+
+    /** What the phone bar holds beside the four destinations (D-83). */
+    internal fun setBarChoice(choice: dev.reflux.library.BarChoice): Job =
+        attempt("That couldn't be changed. Try again.") { read { setBarChoice(choice) }; loadPins() }
+
+    /** Shows or hides Collections in the navigation (D-83). */
+    internal fun setCollectionsShown(shown: Boolean): Job =
+        attempt("That couldn't be changed. Try again.") { read { setCollectionsShown(shown) }; loadPins() }
 
     private suspend fun changePins(change: (PinList) -> PinList) {
         read { setPinList(change(pinList())) }
@@ -782,9 +830,9 @@ class AppState(
 
     /** The next or previous global destination, from the one the viewer is in; the ends do not wrap. */
     private fun step(by: Int): Boolean {
-        // The navigation's own places: Collections is a tab of Movies and TV Shows (B-214), stepped on from where TV Shows is.
-        val all = destinations - Destination.Collections
-        val here = all.indexOf(navigator.section.let { if (it == Destination.Collections) Destination.Shows else it })
+        // The navigation's own places, as drawn (D-83); Collections, where it is not drawn, is stepped on from where TV Shows is.
+        val all = navigationDestinations
+        val here = all.indexOf(navigator.section.let { if (it !in all && it == Destination.Collections) Destination.Shows else it })
         val next = all.getOrNull(here + by) ?: return false
         go(next)
         return true

@@ -26,6 +26,7 @@ import dev.reflux.library.libraryWorks
 import dev.reflux.library.of
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.makeCollection
 import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
@@ -37,11 +38,10 @@ import kotlin.test.assertTrue
 
 /** A destination in the navigation, by its name, whether it is drawn as words or as an icon that says them. */
 internal fun destination(name: String): SemanticsMatcher =
-    (hasText(name) or hasContentDescription(name)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and
-        !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB) // the navigation's, not the library's own tabs (B-214)
+    (hasText(name) or hasContentDescription(name)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
 @OptIn(ExperimentalTestApi::class)
-internal fun DesktopComposeUiTest.selectedDestination(): List<String> = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true) and !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB))
+internal fun DesktopComposeUiTest.selectedDestination(): List<String> = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
     .fetchSemanticsNodes().map { node ->
         node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString().orEmpty()
     }
@@ -120,8 +120,8 @@ class NavigationTest {
         go("Movies")
         awaitText("12 titles")
         // The page starts beside the rail.
-        // Its title is the chosen tab of Movies | TV Shows | Collections (B-214).
-        assertTrue(onAllNodes(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB) and hasContentDescription("Movies")).fetchSemanticsNodes().any { it.boundsInRoot.left > 100f }, "the page's own title is beside the rail")
+        // Its title is its own heading (D-83 removed B-214's Movies | TV Shows | Collections selector).
+        assertTrue(onAllNodes(hasText("Movies") and androidx.compose.ui.test.isHeading()).fetchSemanticsNodes().any { it.boundsInRoot.left > 100f }, "the page's own title is beside the rail")
     } }
 
     @Test
@@ -389,20 +389,23 @@ class NavigationTest {
         await("back on the switch", { runCatching { onNode(isFocused()).fetchSemanticsNode().let { n -> n.config.getOrNull(SemanticsProperties.Text).toString() + n.config.getOrNull(SemanticsProperties.ContentDescription) + n.boundsInRoot } }.getOrNull() }) { has(isFocused() and switch) }
     }
 
-    /** LIB-08 on a television: Collections, not in the rail, is a tab at the head of Movies that the remote reaches and opens. */
+    /**
+     * LIB-08 on a television, since D-83: Collections is not a selector above Movies any more. A profile without collections of
+     * its own has no Collections in the rail; once it makes one, Collections is in the rail, the remote reaches it, and it opens.
+     */
     @Test
-    fun aRemoteReachesCollectionsFromMovies() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
+    fun aRemoteReachesCollectionsInTheRailOnceTheProfileHasSome() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Movies) }
         awaitText("12 titles")
-        await("a poster") { has(isFocused() and hasContentDescription("Alien", substring = true)) }
-        // Up to Movies | TV Shows | Collections at the head of the page (B-214), then along it.
-        val inTabs = isFocused() and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)
-        repeat(6) { if (!has(inTabs)) remote(app, Key.ARROW_UP) }
-        await("the library's tabs") { has(inTabs) }
-        val tab = isFocused() and hasContentDescription("Collections") and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)
-        repeat(3) { if (!has(tab)) remote(app, Key.ARROW_RIGHT) }
-        await("the Collections tab") { has(tab) }
+        assertFalse(has(androidx.compose.ui.test.hasTestTag("library-tab")), "no Movies | TV Shows | Collections selector (D-83)")
+        assertFalse(has(destination("Collections")), "no collections of its own: no Collections in the rail")
+        runOnIdle { app.makeCollection("Weekend") }
+        await("Collections in the rail") { has(destination("Collections")) }
+        remote(app, Key.BACK)
+        await("the rail") { has(isFocused() and destination("Movies")) }
+        repeat(8) { if (!has(isFocused() and destination("Collections"))) remote(app, Key.ARROW_DOWN) }
+        await("on Collections") { has(isFocused() and destination("Collections")) }
         remote(app, Key.DPAD_CENTER)
         await("the Collections page") { app.navigator.current == Destination.Collections }
     } }

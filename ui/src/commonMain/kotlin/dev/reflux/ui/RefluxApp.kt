@@ -157,6 +157,7 @@ import dev.reflux.ui.screens.ListingScreen
 import dev.reflux.ui.screens.ViewPanelForm
 import dev.reflux.ui.screens.ViewPanelOverlay
 import dev.reflux.ui.state.PrimaryDestinations
+import dev.reflux.ui.state.pinIcon
 import dev.reflux.ui.state.destination
 import dev.reflux.ui.state.shownName
 import dev.reflux.ui.state.spokenName
@@ -847,7 +848,7 @@ internal data class PageAt(val destination: Destination, val depth: Int, val sec
 
 /** Where a page is in the navigation's order, and in which part of it; null for one that is in none. */
 private fun place(page: Destination, pins: List<Destination>): Pair<Int, Boolean>? =
-    (dev.reflux.ui.state.LibraryDestinations + pins).indexOf(page).takeIf { it >= 0 }?.let { it to true }
+    (PrimaryDestinations + pins + Destination.Collections).indexOf(page).takeIf { it >= 0 }?.let { it to true }
         ?: dev.reflux.ui.state.UtilityDestinations.indexOf(page).takeIf { it >= 0 }?.let { it to false }
 
 internal fun relation(from: PageAt, to: PageAt, pins: List<Destination> = emptyList()): dev.reflux.design.PageRelation {
@@ -938,6 +939,7 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.Credits -> CreditsScreen(app)
         is Destination.Notice -> NoticeScreen(app, destination.name)
         Destination.HomeLayout -> dev.reflux.ui.screens.HomeLayoutScreen(app)
+        Destination.NavigationLayout -> dev.reflux.ui.screens.NavigationLayoutScreen(app)
     }
 }
 
@@ -1230,9 +1232,8 @@ private fun label(app: AppState, destination: Destination.Section): String = whe
 
 private fun icon(app: AppState, destination: Destination.Section): Icon = when (destination) {
     // One that is not there now says so by its mark too; its page says why.
-    is Destination.Pinned ->
-        if (app.pins.firstOrNull { it.destination == destination }?.let { it.gone || it.signInRequired || it.availability == dev.reflux.core.model.Availability.UNAVAILABLE } == true) Icon.OFFLINE
-        else dev.reflux.ui.screens.iconOf(destination.scope, app.kindOf(destination.scope.sourceId))
+    is Destination.Pinned -> app.pins.firstOrNull { it.destination == destination }?.let { app.pinIcon(it, marksAway = true) }
+        ?: dev.reflux.ui.screens.iconOf(destination.scope, app.kindOf(destination.scope.sourceId))
     Destination.Home -> Icon.HOME
     Destination.Movies -> Icon.MOVIES
     Destination.Shows -> Icon.SHOWS
@@ -1283,7 +1284,10 @@ private fun BoxScope.CompactNavigation(app: AppState) {
                 val family = app.input.controllerFamily ?: ControllerFamily.GENERIC
                 ButtonPrompts(browsePrompts(app, family), family, hold = rememberBackHold(app, family))
             }
-            // The bar is as wide as its four destinations and no wider: a compact capsule that floats over the page.
+            // The bar is as wide as its destinations and no wider: a compact capsule that floats over the page. Four, and a fifth
+            // where the profile chose one of its places for it (D-83): a pinned source or library, or Collections.
+            val barDestinations = PrimaryDestinations + listOfNotNull(app.barDestination)
+            val five = barDestinations.size > PrimaryDestinations.size
             val track = remember { SelectionTrack() }
             // Where focus is shown (a controller, a keyboard), each destination is drawn smaller than the bar, with room
             // between them, so its ring is whole inside the bar and clear of its neighbours (H2 to H4, B-144). A finger
@@ -1302,16 +1306,16 @@ private fun BoxScope.CompactNavigation(app: AppState) {
                     }.focusGroup()
                     .selectableGroup().padding(horizontal = 6.dp)
                     // Where the viewer is: one lit pill, which travels to the destination they go to.
-                    .selectionMark(track, navigator.highlighted.takeIf { it in PrimaryDestinations }),
-                horizontalArrangement = Arrangement.spacedBy(if (rings) 16.dp else 4.dp),
+                    .selectionMark(track, navigator.highlighted.takeIf { it in barDestinations }),
+                horizontalArrangement = Arrangement.spacedBy(if (rings) (if (five) 12.dp else 16.dp) else 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Icons, with no words beneath them: each still says its name and whether it is where the viewer is.
-                PrimaryDestinations.forEach { destination ->
+                barDestinations.forEach { destination ->
                     val here = navigator.highlighted == destination
                     // A white icon in the lit pill. Shape and light, not color alone.
                     Box(Modifier.selectionPlace(track, destination)) {
-                        IconButton(icon(app, destination), label(app, destination), { app.go(destination) }, size = 44.dp, width = if (rings) 52.dp else 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false, compact = rings)
+                        IconButton(icon(app, destination), label(app, destination), { app.go(destination) }, size = 44.dp, width = if (rings) 52.dp else if (five) 58.dp else 64.dp, tint = tabColor(here), selected = here, role = Role.Tab, lit = false, compact = rings)
                     }
                 }
             }
@@ -1457,10 +1461,10 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                 television -> if (open) NavigationLabel.BESIDE else NavigationLabel.HIDDEN
                 else -> NavigationLabel.NONE
             }
-            // A phone's rail, on its side, has the height for the library and one more: its utility area is the one
-            // profile entry, as when it is held upright (docs/product/NAVIGATION.md, section 3).
-            // Collections is a tab of Movies and Shows everywhere (B-214), never a place in the navigation.
-            val shownDestinations = if (compact) PrimaryDestinations + Destination.Profiles else app.destinations - Destination.Collections
+            // A phone's rail, on its side, has the height for what its bar holds upright, and one more: its utility area is the
+            // one profile entry (docs/product/NAVIGATION.md, section 3). Elsewhere: the library, the places the profile put
+            // beside it (its pins and, where shown, Collections, D-83), then the utility area.
+            val shownDestinations = if (compact) PrimaryDestinations + listOfNotNull(app.barDestination) + Destination.Profiles else app.navigationDestinations
             // With six pinned places a short window, or a television, has more destinations than height: the list scrolls under
             // Reflux's name, and what has focus is brought into sight (AC-SRC-01-3). Where there is room the utility area keeps the foot.
             // The ring's room at its head is taken from the space under the name, so the destinations keep their places.
@@ -1474,7 +1478,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             ) {
             for (destination in shownDestinations) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
-                if (destination == shownDestinations.firstOrNull { it is Destination.Pinned }) {
+                if (!compact && destination == shownDestinations.firstOrNull { it in app.navigationPlaces }) {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).height(1.dp).background(RefluxColors.divider))
                 }
                 if (destination == shownDestinations.firstOrNull { it in app.utilityDestinations }) {
@@ -1745,7 +1749,9 @@ private fun ProfileButton(app: AppState) {
             role = Role.Tab,
         ) {
             Box(Modifier.size(44.dp).glass(MaterialRole.FLOATING, CircleShape), contentAlignment = Alignment.Center) {
-                if (who != null) ProfileMark(app.activeProfile, 28.dp, lit = here) else Icon(Icon.PROFILE, size = 22.dp, tint = tabColor(here))
+                // With several viewers the button is the viewer, as an account's avatar is: their mark fills the circle (D-83's review of
+                // the profile entry); with one, the person glyph says "profile and settings".
+                if (who != null) ProfileMark(app.activeProfile, 36.dp, lit = here) else Icon(Icon.PROFILE, size = 22.dp, tint = tabColor(here))
             }
         }
         if (busy) DownloadSignMark(LocalDownloadSign.current, 50.dp)
@@ -1869,6 +1875,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     Destination.Credits -> "Credits and technology"
     is Destination.Notice -> destination.name
     Destination.HomeLayout -> "Home"
+    Destination.NavigationLayout -> "Navigation"
     is Destination.Details -> null
     is Destination.Identify -> "Identify"
 }

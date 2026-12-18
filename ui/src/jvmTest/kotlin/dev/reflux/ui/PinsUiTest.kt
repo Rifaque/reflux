@@ -234,4 +234,64 @@ class PinsUiTest {
         assertEquals(listOf("Movies, library of Attic", "Movies, library of Cellar", "Movies, folder of Share"), places.map { it.spokenName() })
         assertEquals("Movies", places.take(1).let { it.shownName(it.single()) })
     }
+
+    /**
+     * D-83 on a desktop: a pin's own mark, hiding a pin from the sidebar without unpinning it, and Collections beside the pins once
+     * shown, all from the Navigation page.
+     */
+    @Test
+    fun theNavigationPageGivesAPinItsMarkHidesItAndShowsCollections() {
+        val world = world().also { it.pin(films, kids) }
+        screen(world, platform(world)) { app ->
+            await("the pins") { app.pins.size == 2 }
+            val kidsName = app.pins.first { it.pin.scope == kids }.spokenName()
+            await("both in the sidebar") { has(kidsName) }
+            runOnIdle { app.navigator.open(Destination.NavigationLayout) }
+            await("the page") { saysAnywhere("Pinned places") }
+            assertFalse(has("The bar's fifth place"), "no bar on a desktop, so no bar to arrange")
+            // A mark of its own.
+            onNodeWithContentDescription("Mark of Films: choose another").performClick()
+            await("the marks") { has("Star") }
+            onNodeWithContentDescription("Star").performScrollTo().performClick()
+            await("kept") { world.library.pinList().pins.first { it.scope == films }.icon == "star" }
+            // Hidden: out of the sidebar, still pinned and still on this page.
+            onNodeWithContentDescription("Hide Kids from the navigation", substring = true).performScrollTo().performClick()
+            await("hidden") { world.library.pinList().pins.first { it.scope == kids }.hidden }
+            await("not in the sidebar") { onAllNodes(destination(kidsName)).fetchSemanticsNodes().isEmpty() }
+            assertTrue(app.pins.any { it.pin.scope == kids }, "still pinned")
+            assertTrue(Destination.Pinned(kids) !in app.navigationDestinations && Destination.Pinned(kids) in app.destinations, "still reachable from Sources")
+            // Collections, which this profile has none of, joins the sidebar when shown.
+            assertFalse(Destination.Collections in app.navigationDestinations)
+            onNode(hasText("Show Collections in the navigation")).performScrollTo().performClick()
+            await("Collections in the sidebar") { onAllNodes(destination("Collections")).fetchSemanticsNodes().isNotEmpty() }
+            save("navigation-layout-desktop")
+        }
+    }
+
+    /** D-83 on a phone: the bar holds Home, Movies, Shows and Search, and a fifth place the profile chooses, or none. */
+    @Test
+    fun aPhonesBarHoldsTheFifthPlaceTheProfileChoosesOrNone() {
+        val world = world()
+        screen(world, platform(world), width = 412, height = 915) { app ->
+            awaitText("Recently Added")
+            assertEquals(null, app.barDestination, "nothing pinned: the four destinations alone")
+            assertFalse(has("Films"))
+            runOnIdle { world.pin(films, kids); kotlinx.coroutines.runBlocking { app.loadPins() } }
+            await("the first pinned place in the bar") { app.barDestination == Destination.Pinned(films) }
+            await("drawn in the bar") { onAllNodes(destination("Films")).fetchSemanticsNodes().isNotEmpty() }
+            save("navigation-phone-bar-five")
+            runOnIdle { app.navigator.open(Destination.NavigationLayout) }
+            await("the bar's choices") { has("None, Home, Movies, Shows and Search only") }
+            onAllNodes(hasContentDescription("Kids, Library of", substring = true))[0].performScrollTo().performClick()
+            await("Kids in the bar") { app.barDestination == Destination.Pinned(kids) && app.navigation.barChosen }
+            onNodeWithContentDescription("None, Home, Movies, Shows and Search only").performScrollTo().performClick()
+            await("the four alone") { app.barDestination == null }
+            runOnIdle { app.go(Destination.Home) }
+            await("no fifth tab") { onAllNodes(destination("Kids")).fetchSemanticsNodes().isEmpty() && onAllNodes(destination("Films")).fetchSemanticsNodes().isEmpty() }
+            // Both pins are still on the phone: at the top of Movies.
+            runOnIdle { app.go(Destination.Movies) }
+            await("the row") { has("Films, library of Living Room") && has("Kids, library of Living Room") }
+            save("navigation-phone-bar-four")
+        }
+    }
 }

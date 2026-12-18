@@ -74,6 +74,7 @@ import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.pinIcon
 import dev.reflux.ui.state.SourceRow
 import dev.reflux.ui.state.SourceSetup
 import dev.reflux.ui.state.libraryState
@@ -222,6 +223,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: Ap
         Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("Pinned", Modifier.heading(), style = LocalTypography.current.title)
             Text("${pins.size} of ${PinList.LIMIT}. They are beside Movies and Shows for this profile.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+            // Their marks, which are shown, and on a phone which one the bar holds (D-83).
+            Button("Arrange navigation", { app.navigator.open(Destination.NavigationLayout) }, Modifier.padding(top = 4.dp), icon = Icon.PIN, style = dev.reflux.ui.components.ButtonStyle.QUIET)
         }
     }
     pins.forEachIndexed { index, place ->
@@ -233,7 +236,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: Ap
                         Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp).clearAndSetSemantics { },
                         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(iconOf(scope, app.kindOf(place.pin.source)), size = 18.dp, tint = RefluxColors.contentSecondary)
+                        Icon(app.pinIcon(place), size = 18.dp, tint = RefluxColors.contentSecondary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(place.name, style = LocalTypography.current.bodyStrong, maxLines = 1)
                             Text(place.spokenName().removePrefix(place.name + ", ").replaceFirstChar { it.uppercase() }, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)

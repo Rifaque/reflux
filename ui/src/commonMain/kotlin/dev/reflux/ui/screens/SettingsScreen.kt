@@ -182,6 +182,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
     onProfile("name", Icon.PROFILE, "Name", "Rename this profile, on your profile page", "rename profile who")
     if (app.pinsAvailable) onProfile("pin", Icon.LOCK, "PIN", "Add, change, or remove this profile's PIN, on your profile page", "lock password code private security protect")
     onProfile("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide") { app.navigator.open(Destination.HomeLayout) }
+    onProfile("navigation", Icon.PIN, "Navigation", "Choose which pinned sources and libraries the navigation shows, their marks and order, and Collections' place", "pins pinned sidebar bar tabs icons collections order hide") { app.navigator.open(Destination.NavigationLayout) }
     onProfile("clear", Icon.REFRESH, "Clear watch history", "Forget what this profile watched, on your profile page", "delete forget watched progress privacy reset")
     add(Setting("subtitles", "Subtitle appearance", "captions text size color background font", SettingGroup.PROFILE, onPage = false) { modifier ->
         // Set where it can be seen on a picture: told, not led to.

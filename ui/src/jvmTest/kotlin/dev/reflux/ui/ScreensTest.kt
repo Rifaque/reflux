@@ -401,10 +401,10 @@ class ScreensTest {
         // Part way through the change: the old page is still fading on screen, the new one coming in.
         mainClock.advanceTimeBy(64)
         assertEquals(0, onAllNodesWithText("Recently Added").fetchSemanticsNodes().size, "Home, leaving, is not read out")
-        // Its name is its selected library tab since B-214.
-        assertTrue(onAllNodes(androidx.compose.ui.test.hasContentDescription("TV Shows") and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)).fetchSemanticsNodes().isNotEmpty(), "the page being opened is")
+        // Its name is its heading (D-83).
+        assertTrue(onAllNodes(androidx.compose.ui.test.hasText("TV Shows") and androidx.compose.ui.test.isHeading()).fetchSemanticsNodes().isNotEmpty(), "the page being opened is")
         mainClock.autoAdvance = true
-        await("TV Shows") { onAllNodes(androidx.compose.ui.test.hasContentDescription("TV Shows") and androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.LIBRARY_TAB)).fetchSemanticsNodes().isNotEmpty() }
+        await("TV Shows") { onAllNodes(androidx.compose.ui.test.hasText("TV Shows") and androidx.compose.ui.test.isHeading()).fetchSemanticsNodes().isNotEmpty() }
         runOnUiThread { app.navigator.back() }
         awaitText("Recently Added")
     }

@@ -29,6 +29,8 @@ enum class Icon {
     VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
     SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
+    // The marks a pinned place can be given (D-83), drawn in PinMarks.kt.
+    MARK_FILM, MARK_TV, MARK_STAR, MARK_FAMILY, MARK_KIDS, MARK_MUSIC, MARK_ANIME, MARK_DOCUMENTARY, MARK_SPORT, MARK_ARCHIVE, MARK_TRAVEL,
 }
 
 @Composable
@@ -110,6 +112,8 @@ private fun DrawScope.seek(color: Color, ahead: Boolean) {
 
 internal fun DrawScope.draw(icon: Icon, color: Color) {
     when (icon) {
+        Icon.MARK_FILM, Icon.MARK_TV, Icon.MARK_STAR, Icon.MARK_FAMILY, Icon.MARK_KIDS, Icon.MARK_MUSIC, Icon.MARK_ANIME,
+        Icon.MARK_DOCUMENTARY, Icon.MARK_SPORT, Icon.MARK_ARCHIVE, Icon.MARK_TRAVEL -> drawPinMark(icon, color)
         Icon.PLAY -> solid(color) { moveTo(8f, 5.2f); lineTo(18.6f, 12f); lineTo(8f, 18.8f); close() }
         Icon.PAUSE -> solid(color) { bar(6.6f, 5.2f, 3.6f, 13.6f); bar(13.8f, 5.2f, 3.6f, 13.6f) }
         Icon.NEXT -> solid(color) { moveTo(5.5f, 5.5f); lineTo(14.5f, 12f); lineTo(5.5f, 18.5f); close(); bar(16.4f, 5.5f, 2.2f, 13f) }

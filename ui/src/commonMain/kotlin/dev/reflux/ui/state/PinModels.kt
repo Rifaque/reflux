@@ -28,3 +28,12 @@ internal fun PinnedPlace.spokenName(): String = listOfNotNull(
         else -> null
     },
 ).joinToString(", ")
+
+/**
+ * The mark a pin is drawn with: the one the viewer chose for it (D-83), else its kind's (SRC-12). With [marksAway], one that is
+ * not there now says so by its mark, as the navigation does; its page says why.
+ */
+internal fun AppState.pinIcon(place: PinnedPlace, marksAway: Boolean = false): dev.reflux.ui.components.Icon =
+    if (marksAway && (place.gone || place.signInRequired || place.availability == Availability.UNAVAILABLE)) dev.reflux.ui.components.Icon.OFFLINE
+    else dev.reflux.library.PinIcon.of(place.pin.icon)?.let { with(dev.reflux.ui.components.PinMarksAccess) { it.mark } }
+        ?: dev.reflux.ui.screens.iconOf(place.pin.scope, kindOf(place.pin.source))

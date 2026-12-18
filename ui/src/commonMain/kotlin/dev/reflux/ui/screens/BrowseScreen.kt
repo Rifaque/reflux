@@ -1,5 +1,6 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.state.pinIcon
 import dev.reflux.ui.components.focusRoom
 import dev.reflux.ui.components.FocusRoom
 import androidx.compose.foundation.horizontalScroll
@@ -184,7 +185,8 @@ internal fun LibraryScreen(app: AppState, shows: Boolean) {
     val page = app.libraryPage(if (shows) "shows" else "movies", LibraryScope.Unified, if (shows) MediaKind.SHOW else MediaKind.MOVIE)
     LibraryGrid(app, page, LibraryScope.Unified, pullToRefresh = true, below = { if (page.model?.works?.isEmpty() == true) NoneOfAKind(app, shows) }) {
         PinsRow(app)
-        LibraryTabs(app)
+        // The page's own name: Movies and TV Shows are destinations of their own (D-83 removed B-214's selector, B-218).
+        Text(if (shows) "TV Shows" else "Movies", Modifier.heading(), style = LocalTypography.current.headline, maxLines = 1)
         Text(page.count(), color = RefluxColors.contentTertiary)
     }
 }
@@ -287,15 +289,16 @@ internal fun LoadingPosters(header: @Composable () -> Unit) {
 private const val PLACEHOLDER_POSTERS = 24
 
 /**
- * The pinned places and Collections on a phone, whose bar has no room for them (D-22): a row across the top of Movies, Shows, Collections
- * and each pinned page. On a television the rail has the pins but no room for Collections within its safe area: the row holds Collections
- * alone. Everywhere else they are in the navigation itself.
+ * On a phone, the places the profile put in its navigation that its bar has no room for (D-22, D-83): the bar holds one of them
+ * beside the four destinations; the rest are a row across the top of Movies, Shows, Collections and each pinned page. Nothing
+ * when the bar holds them all. Everywhere else they are in the navigation itself.
  */
 @Composable
 internal fun PinsRow(app: AppState) {
     val layout = LocalLayout.current
-    val television = layout.formFactor == dev.reflux.design.FormFactor.TV
-    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE || app.pins.isEmpty()) return
+    if (layout.formFactor != dev.reflux.design.FormFactor.PHONE) return
+    val others = app.navigationPlaces - setOfNotNull(app.barDestination)
+    if (others.isEmpty()) return
     val here = app.navigator.current
     androidx.compose.foundation.layout.Row(
         // Upright, the profile button floats at the end of this line: the row ends before it.
@@ -303,57 +306,13 @@ internal fun PinsRow(app: AppState) {
             .focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom).selectableGroup().testTag("pins"),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        app.pins.forEach { place ->
-            PinTab(app.pins.shownName(place), place.spokenName(), iconOf(place.pin.scope, app.kindOf(place.pin.source)), place.destination == here) { app.go(place.destination) }
-        }
-    }
-}
-
-/**
- * Movies | TV Shows | Collections (B-214, LIB-08): the library's three pages as one selector at the head of each, the page's own
- * name the chosen tab and its heading. The same on every screen; Left and Right move along it with a remote.
- */
-@Composable
-internal fun LibraryTabs(app: AppState) {
-    val here = app.navigator.current
-    val inCollections = here == Destination.Collections || here is Destination.Collection
-    val layout = LocalLayout.current
-    // On a phone with no pins the tabs are the page's top line, at whose end the profile button floats: they end before it.
-    val clear = layout.formFactor == dev.reflux.design.FormFactor.PHONE && layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR && app.pins.isEmpty()
-    androidx.compose.foundation.layout.Row(
-        // The scroll clips at its edges: room inside it, along its scroll, for the focus ring and its glow, and the row reaches as far out, so the tabs stay in line.
-        Modifier.padding(end = if (clear) 56.dp else 0.dp).focusRoom(horizontal = FocusRoom).horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoom).selectableGroup().testTag(LIBRARY_TABS),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LibraryTab("Movies", here == Destination.Movies) { app.go(Destination.Movies) }
-        LibraryTab("TV Shows", here == Destination.Shows) { app.go(Destination.Shows) }
-        LibraryTab("Collections", inCollections) { app.go(Destination.Collections) }
-    }
-}
-
-/** Tags the library's selector and each of its tabs, for its tests. */
-internal const val LIBRARY_TABS = "library-tabs"
-internal const val LIBRARY_TAB = "library-tab"
-
-@Composable
-private fun LibraryTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    Pressable(
-        onClick,
-        Modifier.semantics { contentDescription = label; this.selected = selected }.then(if (selected) Modifier.heading() else Modifier).testTag(LIBRARY_TAB),
-        CircleShape, lift = 0f, role = androidx.compose.ui.semantics.Role.Tab,
-    ) { active ->
-        Box(
-            Modifier.background(States.layer((if (selected) StateLayers.SELECTED else 0f) + (if (active) StateLayers.HOVER else 0f)))
-                .heightIn(min = maxOf(44f, LocalLayout.current.minTargetDp).dp).padding(horizontal = 16.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                label, Modifier.clearAndSetSemantics { },
-                // One weight whatever the state (TY-04): the selected tab is told by its colour and its layer.
-                style = LocalTypography.current.title,
-                color = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentTertiary, maxLines = 1,
-            )
+        others.forEach { destination ->
+            val place = app.pins.firstOrNull { it.destination == destination }
+            if (place != null) {
+                PinTab(app.pins.shownName(place), place.spokenName(), app.pinIcon(place), place.destination == here) { app.go(place.destination) }
+            } else if (destination == Destination.Collections) {
+                PinTab("Collections", "Collections", Icon.LIBRARY, here == Destination.Collections || here is Destination.Collection) { app.go(Destination.Collections) }
+            }
         }
     }
 }

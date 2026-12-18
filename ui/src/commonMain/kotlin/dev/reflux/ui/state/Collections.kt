@@ -145,6 +145,8 @@ internal fun AppState.makeCollection(name: String, add: MediaId? = null, then: (
     if (clean.isEmpty()) return@attempt
     val made = read { createCollection(clean).also { if (add != null) addToCollection(it.id, add) } }
     invalidate()
+    // A profile's first collection brings Collections into its navigation, unless it chose otherwise (D-83).
+    loadPins()
     notify(if (add != null) "Added to $clean" else "Collection $clean made")
     then(made)
 }
@@ -200,6 +202,7 @@ internal fun AppState.removeCollection(collection: MediaCollection, then: () -> 
     val kept = read { snapshotCollection(collection.id) } ?: return@attempt
     if (!read { deleteCollection(collection.id) }) return@attempt
     invalidate()
+    loadPins()
     then()
     notify("Deleted the collection ${collection.name}", NoticeAction("Undo", undoes = true) {
         attempt(NOT_SAVED) {
