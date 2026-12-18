@@ -1,0 +1,65 @@
+// The redesign's own rules (docs/release/WEBSITE.md): the navigation reaches every page, the exploded view's layers are
+// pieces of one capture and stay within budget, and nothing in the source breaks the content security policy.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { routes } from '../src/routes.js'
+import { PRIMARY, FOOTER, reachable, secondary } from '../src/nav.js'
+
+const site = join(dirname(fileURLToPath(import.meta.url)), '..')
+const read = (...p) => readFileSync(join(site, ...p), 'utf8')
+
+test('every page is reached from the bar, its More list or the footer (documentation pages from the documentation rail)', () => {
+  const reached = reachable('0.9.0-beta.4')
+  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !reached.has(r.path)).map((r) => r.path)
+  assert.deepEqual(missing, [])
+})
+
+test('the bar has four primary links, and no link points at a page that does not exist', () => {
+  assert.equal(PRIMARY.length, 4)
+  const known = new Set(routes.map((r) => r.path))
+  for (const [to] of [...PRIMARY, ...secondary('0.9.0-beta.4'), ...FOOTER.flatMap(([, l]) => l)]) assert.ok(known.has(to), `${to} is not a route`)
+})
+
+test('the testing page is named for the newest build’s channel', () => {
+  const label = (v) => secondary(v).find(([to]) => to === '/testing')[1]
+  assert.equal(label('0.9.0-beta.3'), 'Beta')
+  assert.equal(label('1.0.0-rc.1'), 'Release candidate')
+  assert.equal(label('1.0.0'), 'Testing')
+})
+
+test('exploded view: layers are cut from the capture, placed by generated CSS, and within the 900 KB budget', () => {
+  const m = JSON.parse(read('src', 'layers.json'))
+  const css = read('src', 'layers.css')
+  assert.ok(m.layers.length >= 6, 'at least six components')
+  assert.ok(existsSync(join(site, 'public', 'showcase', `${m.source}.webp`)))
+  for (const l of m.layers) {
+    const [a, b, c, d] = l.box
+    assert.ok(a >= 0 && b >= 0 && c <= m.width && d <= m.height && c > a && d > b, `${l.id} lies inside the capture`)
+    assert.ok(existsSync(join(site, 'public', 'showcase', 'layers', `${l.id}.webp`)), `${l.id} file`)
+    assert.ok(css.includes(`.layer-${l.id} {`), `${l.id} has a position`)
+    assert.ok(l.bytes <= 90 * 1024, `${l.id} is at most 90 KB`)
+    const left = Number(new RegExp(`\\.layer-${l.id.replace('-', '\\-')} \\{ left: ([\\d.]+)%`).exec(css)[1])
+    assert.ok(Math.abs(left - (a / m.width) * 100) < 0.001, `${l.id} is where it was cut`)
+  }
+  assert.ok(m.totalBytes <= 900 * 1024)
+})
+
+test('no source file sets an inline style or loosens the content security policy', () => {
+  const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p] })
+  for (const f of walk(join(site, 'src')).filter((p) => /\.jsx$/.test(p))) assert.ok(!/\sstyle=\{/.test(readFileSync(f, 'utf8')), `${f} has a style prop`)
+  const csp = JSON.parse(read('vercel.json')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value
+  assert.match(csp, /script-src 'self';/)
+  assert.match(csp, /style-src 'self';/)
+  assert.ok(!/unsafe-|wasm/.test(csp))
+})
+
+test('only motion-safe properties move in the exploded view, and reduced motion leaves the finished picture', () => {
+  const css = read('src', 'styles.css')
+  const block = css.slice(css.indexOf('Home: the opening, and the exploded view'))
+  assert.ok(!/@keyframes (explode|tilt|ghost|ring|step)[^{]*\{[^]*?(width|height|top|left|filter|box-shadow)\s*:/.test(block.slice(block.indexOf('@keyframes stage-rise'), block.indexOf('@media (forced-colors'))))
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important/)
+  assert.ok(block.includes('(prefers-reduced-motion: no-preference)'))
+})

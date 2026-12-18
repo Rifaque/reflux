@@ -1,0 +1,145 @@
+{
+ "source": "home-tablet",
+ "width": 2000,
+ "height": 1150,
+ "layers": [
+  {
+   "id": "nav",
+   "label": "Navigation",
+   "box": [
+    0,
+    0,
+    335,
+    1150
+   ],
+   "bytes": 9232
+  },
+  {
+   "id": "art",
+   "label": "Artwork",
+   "box": [
+    335,
+    0,
+    2000,
+    770
+   ],
+   "bytes": 23398
+  },
+  {
+   "id": "title",
+   "label": "Title",
+   "box": [
+    390,
+    335,
+    830,
+    500
+   ],
+   "bytes": 5602
+  },
+  {
+   "id": "meta",
+   "label": "Metadata",
+   "box": [
+    390,
+    500,
+    1220,
+    640
+   ],
+   "bytes": 8418
+  },
+  {
+   "id": "actions",
+   "label": "Actions",
+   "box": [
+    395,
+    648,
+    760,
+    724
+   ],
+   "bytes": 2204
+  },
+  {
+   "id": "row",
+   "label": "Row",
+   "box": [
+    395,
+    790,
+    665,
+    842
+   ],
+   "bytes": 2520
+  },
+  {
+   "id": "card-1",
+   "label": "Media card",
+   "box": [
+    400,
+    872,
+    898,
+    1150
+   ],
+   "bytes": 5022
+  },
+  {
+   "id": "card-2",
+   "label": "Media card",
+   "box": [
+    923,
+    872,
+    1421,
+    1150
+   ],
+   "bytes": 9628
+  },
+  {
+   "id": "card-3",
+   "label": "Media card",
+   "box": [
+    1447,
+    872,
+    1945,
+    1150
+   ],
+   "bytes": 15334
+  }
+ ],
+ "steps": {
+  "step-nav": {
+   "box": [
+    0,
+    0,
+    335,
+    1150
+   ],
+   "bytes": 4142
+  },
+  "step-art": {
+   "box": [
+    335,
+    0,
+    2000,
+    770
+   ],
+   "bytes": 7566
+  },
+  "step-details": {
+   "box": [
+    335,
+    300,
+    1230,
+    740
+   ],
+   "bytes": 12370
+  },
+  "step-cards": {
+   "box": [
+    335,
+    770,
+    2000,
+    1150
+   ],
+   "bytes": 9966
+  }
+ },
+ "totalBytes": 115402
+}
