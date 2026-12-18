@@ -35,11 +35,9 @@ const SCREENS = [
   },
   {
     id: 'phone', label: 'Android phone', title: 'A bar under your thumb.',
-    text: 'Keep browsing while a film plays on in the mini-player, or leave Reflux and it carries on in picture-in-picture. These pictures are from Android’s emulator.',
+    text: 'Keep browsing while a film plays on in the mini-player, or leave Reflux and it carries on in picture-in-picture. This picture is from Android’s emulator.',
     shots: [
       { name: 'home-phone', alt: 'Reflux on an Android phone: Home, with Coffee Run to resume.' },
-      { name: 'details-phone', alt: 'Reflux on an Android phone: Sintel’s page, with its 4K HDR10 version from a home server.' },
-      { name: 'miniplayer-phone', alt: 'Reflux on an Android phone: Home, with Elephants Dream still playing in the mini-player.' },
     ],
   },
 ]

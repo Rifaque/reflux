@@ -42,8 +42,8 @@ function Search() {
       {query.trim().length > 1 && (
         <div className="doc-results" aria-live="polite">
           {results.length
-            ? <ul>{results.slice(0, 8).map((r) => <li key={r.slug}><Link to={r.path} onClick={() => setQuery('')}><strong>{r.title}</strong> <span className="quiet small">{r.group}</span><span className="small">{r.snippet}</span></Link></li>)}</ul>
-            : <p className="small quiet">Nothing in the documentation matches “{query.trim()}”. <Link to="/support">Support</Link> can help.</p>}
+            ? <ul>{results.slice(0, 8).map((r) => <li key={r.slug}><Link to={r.path} onClick={() => setQuery('')}><strong>{r.title}</strong> <span className="muted small">{r.group}</span><span className="small">{r.snippet}</span></Link></li>)}</ul>
+            : <p className="small muted">Nothing in the documentation matches “{query.trim()}”. <Link to="/support">Support</Link> can help.</p>}
         </div>
       )}
     </div>
@@ -101,7 +101,7 @@ export function DocsIndex() {
     <div className="doc-layout">
       <Sidebar current={null} />
       <article className="page doc-page">
-        <PageHead kicker="Documentation" title="Using Reflux." light="sintel">
+        <PageHead kicker="Documentation" title="Using Reflux.">
           <p>From installing Reflux to playing your first film, every platform's install guide, and what to do when something does not work.</p>
         </PageHead>
         {DOC_GROUPS.map((group) => (
@@ -144,8 +144,8 @@ export function DocArticle({ slug }) {
         )}
         {withAnchors(body)}
         <nav className="doc-pager" aria-label="More documentation">
-          {previous ? <Link to={previous.path} rel="prev" viewTransition><span className="quiet small">Previous</span>{previous.title}</Link> : <span />}
-          {next ? <Link to={next.path} rel="next" viewTransition className="next"><span className="quiet small">Next</span>{next.title}</Link> : <Link to="/download" className="next" viewTransition><span className="quiet small">Next</span>Download Reflux</Link>}
+          {previous ? <Link to={previous.path} rel="prev" viewTransition><span className="muted small">Previous</span>{previous.title}</Link> : <span />}
+          {next ? <Link to={next.path} rel="next" viewTransition className="next"><span className="muted small">Next</span>{next.title}</Link> : <Link to="/download" className="next" viewTransition><span className="muted small">Next</span>Download Reflux</Link>}
         </nav>
       </article>
     </div>

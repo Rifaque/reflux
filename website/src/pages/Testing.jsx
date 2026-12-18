@@ -14,7 +14,7 @@ function Platform({ id, name, status, children }) {
   return (
     <section className="join" aria-labelledby={id}>
       <h3 id={id}>{name}</h3>
-      <p className="quiet small">{status}</p>
+      <p className="muted small">{status}</p>
       {children}
     </section>
   )
@@ -45,7 +45,7 @@ export default function Testing() {
   const setup = installerFile(latest)
   return (
     <article className="page">
-      <PageHead kicker="Beta" title="The Reflux beta." light="sprite">
+      <PageHead kicker="Beta" title="The Reflux beta.">
         <p>
           The beta season runs from {SEASON.start} to {SEASON.end}, on Android phones and tablets, Android TV, Fire TV, Windows, and Linux.
           {latest ? ` The newest build testers can install is Reflux ${latest.version}.` : ''}{beta4Out ? '' : ' Beta 4 comes next; it is being built, and this page will say when it is out.'} This
@@ -84,7 +84,7 @@ export default function Testing() {
               <li>Please stay opted in for at least 14 days: Google requires a two-week closed test before Reflux can be published to everyone.</li>
             </ol>
             {play.testing?.url && <p><Out className="button" href={play.testing.url}>Open the opt-in page</Out></p>}
-            <p className="small quiet">The opt-in page only works for accounts on the tester list. Reflux is not on public Google Play yet.</p>
+            <p className="small muted">The opt-in page only works for accounts on the tester list. Reflux is not on public Google Play yet.</p>
           </Platform>
 
           <Platform id="fire-tv" name="Fire TV" status={`Amazon Live App Testing${amazon.state === 'testing' ? ', by invitation' : ''}. Fire TV on Fire OS 7 or later.`}>
@@ -94,7 +94,7 @@ export default function Testing() {
               <li>Open Beta Hub: Reflux is under “Beta Apps Not Installed”. Installing it accepts the invitation. Updates arrive through Beta Hub.</li>
               <li>If Reflux or an update does not appear: Settings → Account &amp; Profile Settings → Sync Amazon Content.</li>
             </ol>
-            <p className="small quiet">
+            <p className="small muted">
               Reflux is not in the public Amazon Appstore yet, and there is no download link: only invited accounts can install it. It is built
               for Fire TV devices running Fire OS; devices on Vega OS cannot run it, even though Beta Hub exists there.
             </p>
@@ -107,7 +107,7 @@ export default function Testing() {
               <li>If Windows says “Windows protected your PC”, choose More info → Run anyway, once.</li>
               <li>To update, {setup ? 'run the newer installer; or ' : ''}download the newer zip, extract it to a new folder, and delete the old one. Your library is kept.</li>
             </ol>
-            {windows && <p className="small quiet">{setup ? `${setup.name}, or ${windows.name}.` : `${windows.name}. There is no installer yet.`}</p>}
+            {windows && <p className="small muted">{setup ? `${setup.name}, or ${windows.name}.` : `${windows.name}. There is no installer yet.`}</p>}
           </Platform>
 
           <Platform id="linux" name="Linux" status="A public beta download. 64-bit x86 (x86-64), X11 or XWayland.">
@@ -117,7 +117,7 @@ export default function Testing() {
               <li>Extract it (<code>tar -xzf</code>) and run <code>bin/Reflux</code> inside it. No root access is needed.</li>
               <li>To update, extract the newer archive to a new folder and delete the old one. Your library is kept.</li>
             </ol>
-            {linux && <p className="small quiet">{linux.name}. There is no AppImage, Flatpak, or distribution package.</p>}
+            {linux && <p className="small muted">{linux.name}. There is no AppImage, Flatpak, or distribution package.</p>}
           </Platform>
         </div>
       </section>
@@ -128,7 +128,7 @@ export default function Testing() {
           You need no account anywhere, and you do not need to know how Reflux is built.
         </p>
         <dl className="steps">{REPORT_FIELDS.map(([name, help]) => <div key={name}><dt>{name}</dt><dd>{help}</dd></div>)}</dl>
-        <p className="small quiet">
+        <p className="small muted">
           The support report holds your version, device, the kinds of sources you use, the last playback, and recent problems, with passwords,
           addresses, file paths, and titles taken out. Reflux never sends it by itself; you attach it. Security problems go privately through
           <Link to="/security"> Security</Link>, never in a public issue.
@@ -137,7 +137,7 @@ export default function Testing() {
 
       <Row id="known" title="Known issues in this beta">
         <ul className="plain">{knownIssues.map((k) => <li key={k}>{k}</li>)}</ul>
-        <p className="small quiet">More on what each device plays: <Link to="/platforms">Platforms and compatibility</Link>. Common questions: <Link to="/docs/troubleshooting">Troubleshooting and FAQ</Link>.</p>
+        <p className="small muted">More on what each device plays: <Link to="/platforms">Platforms and compatibility</Link>. Common questions: <Link to="/docs/troubleshooting">Troubleshooting and FAQ</Link>.</p>
       </Row>
 
       <Row id="privacy" title="Privacy while testing">
@@ -151,7 +151,7 @@ export default function Testing() {
       <Row id="schedule" title="From the beta to 1.0">
         <Timeline />
         <p>{V1_WINDOW}</p>
-        <p className="small quiet">
+        <p className="small muted">
           Each platform is released on its own: Google Play, the Amazon Appstore, and the Windows and Linux downloads each have their own review
           or release step, and approval on one does not publish the others. Until 1.0, Reflux is not in the public Google Play or Amazon Appstore.
         </p>

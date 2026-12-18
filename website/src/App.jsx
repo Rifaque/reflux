@@ -14,6 +14,8 @@ import Features from './pages/Features.jsx'
 import Roadmap from './pages/Roadmap.jsx'
 import Support from './pages/Support.jsx'
 import { License, Notices, Privacy, Security } from './pages/Legal.jsx'
+import Topic from './pages/Topic.jsx'
+import { TOPICS } from './topics.js'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -37,6 +39,7 @@ export default function App() {
           <Route path="/sources" element={<Sources />} />
           <Route path="/download" element={<Download />} />
           <Route path="/testing" element={<Testing />} />
+          {TOPICS.map((t) => <Route key={t.path} path={t.path} element={<Topic path={t.path} />} />)}
           <Route path="/docs" element={<DocsIndex />} />
           {docSlugs.map((slug) => <Route key={slug} path={`/docs/${slug}`} element={<DocArticle slug={slug} />} />)}
           <Route path="/roadmap" element={<Roadmap />} />

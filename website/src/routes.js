@@ -1,14 +1,20 @@
 // Every page of the site, with its title and description: the app's routes, the prerendered files, the links check,
 // and the search engines all read this one list (docs/release/WEBSITE.md).
 import { DOC_PAGES } from './docs/pages.js'
+import { TOPICS } from './topics.js'
 
 export const SITE = 'https://reflux.rsxdevelops.dev'
+
+const topicRoute = (t) => ({ path: t.path, title: t.title, description: t.description })
 
 export const routes = [
   { path: '/', title: 'Reflux | Your media, played well', description: 'A free and open-source media player for your own films and shows: local folders, Jellyfin, Plex, and network shares, on Android, Android TV, Fire TV, Windows, and Linux.' },
   { path: '/features', title: 'Features', description: 'What Reflux does: one library from every source, versions explained, Quick View, a player that puts the picture first, and remotes and controllers.' },
+  ...TOPICS.filter((t) => t.parent === '/features').map(topicRoute),
   { path: '/platforms', title: 'Platforms and compatibility', description: 'Where Reflux runs, what each platform needs, and what it plays: formats, HDR, sound, and subtitles, as verified on real devices.' },
+  ...TOPICS.filter((t) => t.parent === '/platforms').map(topicRoute),
   { path: '/sources', title: 'Sources', description: 'Folders on your device, Jellyfin, Plex, Windows and NAS shares (SMB), and web shares (WebDAV): what each needs and what Reflux does with it.' },
+  ...TOPICS.filter((t) => t.parent === '/sources').map(topicRoute),
   { path: '/download', title: 'Download', description: 'Get the Reflux beta: checksummed downloads for Windows and Linux, and Google Play and Amazon test programmes for Android and Fire TV.' },
   { path: '/testing', title: 'The Reflux beta', description: 'Join the Reflux beta (17 November to 15 December 2026): how to install it on each platform, known issues, reporting a problem, and the 1.0 plan.' },
   { path: '/docs', title: 'Documentation', description: 'How to install Reflux on Windows, Linux, Android, Android TV, and Fire TV, add your sources, and get the most from playback.' },

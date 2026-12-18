@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Light, Out, Shot, Status } from '../components.jsx'
+import { Out, Shot, Status } from '../components.jsx'
+import Story from '../story.jsx'
 import { PlatformList } from '../downloads.jsx'
 import { Inputs } from '../inputs.jsx'
 import { Screens } from '../screens.jsx'
@@ -7,31 +8,6 @@ import { SOURCES } from '../sources.js'
 import { V1_WINDOW } from '../beta.js'
 import { beta3Out } from '../released.js'
 import { MarkMotion } from '../motion.jsx'
-
-/** Two copies of one film, from two places, becoming one film in Reflux: the library's idea, in motion. */
-const copies = [
-  ['On this laptop', '1080p'],
-  ['On your Jellyfin server', '4K · HDR10'],
-]
-
-function Convergence() {
-  return (
-    <figure className="converge" data-reveal>
-      <div className="converge-stage">
-        {copies.map(([where, what], i) => (
-          <div key={where} className={`copy copy-${i}`} aria-hidden="true">
-            <img src="/showcase/poster-sintel.webp" width="360" height="509" alt="" loading="lazy" decoding="async" />
-            <span className="copy-label"><span>{where}</span><b>{what}</b></span>
-          </div>
-        ))}
-        <div className="converge-result">
-          <Shot name="details-desktop" alt="Sintel's page in Reflux on Windows: one film with two versions, the 1080p copy on this laptop recommended as the one that plays best here, and the 4K HDR10 copy on a Jellyfin server, its HDR adapted to this display." />
-        </div>
-      </div>
-      <figcaption className="caption">Two copies, one film. On this laptop Reflux recommends the 1080p one, and says why.</figcaption>
-    </figure>
-  )
-}
 
 const travels = [
   ['Your place in a film', 'Through Jellyfin or Plex. Both devices ask the same server, so the one you pick up next knows where you stopped.'],
@@ -58,7 +34,7 @@ const questions = [
   ['Is it really free?', <p key="a">Yes: no subscription, no paid tier, no ads, and nothing a payment unlocks. It is open source under the GNU GPL, version 3 or later (<Link to="/license">License</Link>).</p>],
   ['Do I need a server, or an account?', <p key="a">Neither. A folder is enough. If you run Jellyfin or Plex, you sign in to your own server; Reflux has no account of its own.</p>],
   ['Will it rename or move my files?', <p key="a">Never. Reflux’s library is its own. Your files are read, and corrections and choices stay in Reflux.</p>],
-  ['What can it play?', <p key="a">What the device can decode. <Link to="/platforms">Platforms</Link> lists what was seen playing on real devices, and what was not. Dolby Vision is not claimed on any device, and Windows shows HDR tone-mapped for now.</p>],
+  ['What can it play?', <p key="a">What the device can decode. <Link to="/platforms">Platforms</Link> lists what was seen playing on physical devices, and what was not. Dolby Vision is not claimed on any device, and Windows shows HDR tone-mapped for now.</p>],
   ['Why does Windows warn me about it?', <p key="a">Reflux is not yet signed with a publisher certificate. <Link to="/docs/install/verify">Check the download</Link> against its published SHA-256 before you open it. Where Smart App Control is on, Windows will not open it at all.</p>],
   ['Is there an APK? An iPhone or Mac app?', <p key="a">Android and Fire TV builds come only from Google Play and Amazon. There is no app for iPhone, iPad, or Mac, and Fire TV devices on Vega OS cannot run it.</p>],
 ]
@@ -66,36 +42,32 @@ const questions = [
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <Light name="coffee" />
-        <div className="hero-copy">
-          <p className="kicker"><Status /></p>
-          <h1>Your media,<br />played well.</h1>
-          <div className="hero-row">
-            <p className="lead">Reflux is a free, open-source player that makes one library of the films and shows you already have, wherever you keep them, and plays the best copy for the screen you are at.</p>
-            <div className="hero-act">
-              <div className="actions">
-                <Link to="/download" className="button big" viewTransition>Get Reflux</Link>
-                <a href="#library" className="button ghost big">Look around</a>
-              </div>
-              <p className="platform-line">Windows, Linux, Android, Android TV, and Fire TV</p>
+      <section className="hero" aria-labelledby="hero-title">
+        <p className="kicker"><Status /></p>
+        <h1 id="hero-title">Your media,<br />played well.</h1>
+        <div className="hero-row">
+          <p className="lead">Reflux is a free, open-source player that makes one library of the films and shows you already have, wherever you keep them, and plays the best copy for the screen you are at.</p>
+          <div className="hero-act">
+            <div className="actions">
+              <Link to="/download" className="button big" viewTransition>Get Reflux</Link>
+              <a href="#library" className="button ghost big">Look around</a>
             </div>
+            <p className="platform-line">Windows, Linux, Android, Android TV, and Fire TV</p>
           </div>
         </div>
-        <figure className="hero-stage">
-          <Shot className="hero-wide" name="home-tablet" eager small alt="Reflux on a 10-inch Android tablet: Home, with Coffee Run to resume, two minutes left, and a Continue Watching row." />
-          <Shot className="hero-tall" name="home-phone" eager alt="Reflux on an Android phone: the same Home, with the same two minutes of Coffee Run left." />
-        </figure>
-        <p className="caption hero-caption">A tablet and a phone (Android emulators) on one Jellyfin server. The same film, the same two minutes left.</p>
       </section>
 
+      <Story />
+
       <section id="library" className="chapter library" aria-labelledby="library-title">
-        <Light name="sintel" />
         <div className="chapter-head" data-reveal>
           <h2 id="library-title">Every copy of a film is one film.</h2>
           <p className="lead">Point Reflux at a folder, and it knows what is there from ordinary file names. Add a server, and the same film on both is one title, with one place you left off. Play takes the copy this screen plays best.</p>
         </div>
-        <Convergence />
+        <figure className="library-shot" data-reveal>
+          <Shot name="details-tablet" alt="Reflux on a 10-inch Android tablet: Sprite Fright’s page, part-watched, with Resume and From the start, and its version listed beneath." />
+          <figcaption className="caption">A film’s page on a tablet: where you stopped, and every version beneath, each saying what it is.</figcaption>
+        </figure>
       </section>
 
       <section className="chapter sources" aria-labelledby="sources-title">
@@ -118,12 +90,10 @@ export default function Home() {
       </section>
 
       <section className="chapter playback" aria-labelledby="playback-title">
-        <Light name="elephants" />
         <div className="chapter-head" data-reveal>
           <h2 id="playback-title">Then everything else gets out of the way.</h2>
           <p className="lead">A title, a timeline, and the way out. They leave while you watch.</p>
         </div>
-        <figure className="cinema"><Shot name="player-tv" alt="Reflux’s player on a TV: Elephants Dream filling the screen, with its title and timeline at the foot." /></figure>
         <div className="facts" data-reveal>
           <div>
             <h3>The original, whenever it can be.</h3>
@@ -140,19 +110,13 @@ export default function Home() {
       </section>
 
       <section className="chapter find" aria-labelledby="find-title">
-        <Light name="cosmos" />
         <div className="chapter-head" data-reveal>
           <h2 id="find-title">A closer look, without losing your place.</h2>
-          <p className="lead">Quick View opens over the row you were on: what it is, Play, keep it for later. Back, and you are where you were. Search suggests titles from your own library as you type.</p>
-        </div>
-        <div className="find-shots" data-reveal>
-          <figure className="find-wide"><Shot name="quickview-tv" alt="Reflux on a TV: a quick view of Sintel over the Movies grid, with Play, Favorite, Download, and Details." /><figcaption className="caption">Menu on a remote</figcaption></figure>
-          <figure className="find-tall"><Shot name="quickview-phone" alt="Reflux on a phone: the same quick view of Sintel over the Movies grid." /><figcaption className="caption">A long press on a phone</figcaption></figure>
+          <p className="lead">Quick View opens over the row you were on: what it is, Play, keep it for later. Back, and you are where you were. Search suggests titles from your own library as you type. Menu on a remote, a long press on a phone, a right-click on a desktop.</p>
         </div>
       </section>
 
       <section className="chapter inputs" aria-labelledby="inputs-title">
-        <Light name="sprite" />
         <div className="chapter-head" data-reveal>
           <h2 id="inputs-title">Use whatever is in your hand.</h2>
           <p className="lead">Nothing in Reflux needs a mouse, and nothing is a phone app stretched over a television. Pick up a controller and the interface is laid out for it at the first press, with that controller’s own symbols.</p>
@@ -178,9 +142,9 @@ export default function Home() {
       </section>
 
       <section className="chapter private" aria-labelledby="private-title">
-        <h2 id="private-title" data-reveal><span>No account. </span><span>No analytics. </span><span>No ads.</span></h2>
+        <h2 id="private-title" data-reveal>Nothing leaves your device that you did not ask for.</h2>
         <div className="private-copy" data-reveal>
-          <p className="lead">Reflux sends nothing to the people who make it. Your library stays on your device, and your servers see only what you play from them. To recognise a title Reflux asks Trakt, with the title and nothing about you, and you can turn that off.</p>
+          <p className="lead">There is no account, no analytics and no ads. Reflux sends nothing to the people who make it. Your library stays on your device, and your servers see only what you play from them. To recognise a title Reflux asks Trakt, with the title and nothing about you, and you can turn that off.</p>
           <p><Link to="/privacy" className="more" viewTransition>Read the privacy page</Link></p>
         </div>
       </section>
@@ -211,9 +175,8 @@ export default function Home() {
       </section>
 
       <section className="closing" data-reveal>
-        <Light name="coffee" />
         <MarkMotion className="mark-motion closing-mark" />
-        <h2>Open a folder. Press Play.</h2>
+        <h2>Open a folder, then press Play.</h2>
         <p className="lead">Free and open source. <Out href="https://github.com/Rifaque/reflux">Read the source</Out>, or just watch something.</p>
         <div className="actions center">
           <Link to="/download" className="button big" viewTransition>Get Reflux</Link>

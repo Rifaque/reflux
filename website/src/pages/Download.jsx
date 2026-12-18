@@ -11,7 +11,7 @@ const latest = release.latest
 export default function Download() {
   return (
     <article className="page">
-      <PageHead kicker="Download" title="Get Reflux." light="coffee">
+      <PageHead kicker="Download" title="Get Reflux.">
         <p>
           {latest ? `Reflux ${latest.version}.` : `Reflux ${release.version} is in development and has not been released yet.`}
           {latest && channelOf(latest.version) === 'beta' && ' A beta: a release candidate and then Reflux 1.0 follow when they are ready (see the roadmap).'}
@@ -29,7 +29,7 @@ export default function Download() {
           <li><Link to="/platforms">Platforms and compatibility</Link>: what each device plays.</li>
           <li><Link to="/testing">Testing</Link>: how to join on Android and Fire TV, and how to report a problem.</li>
         </ul>
-        <p className="small quiet">Windows and Linux files are delivered by GitHub's release service directly; this site only links to them. Reflux is free and open source (<Link to="/license">License</Link>).</p>
+        <p className="small muted">Windows and Linux files are delivered by GitHub's release service directly; this site only links to them. Reflux is free and open source (<Link to="/license">License</Link>).</p>
       </Row>
     </article>
   )

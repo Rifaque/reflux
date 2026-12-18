@@ -4,7 +4,7 @@ import showcase from '../showcase.json'
 import { Out, PageHead, Publisher } from '../components.jsx'
 
 const Review = () => (
-  <p className="quiet review">This page describes Reflux as it is built today. Its wording has not yet had legal review, which is due before Reflux 1.0 (Reflux is in beta: given to testers since 17 November 2026).</p>
+  <p className="muted review">This page describes Reflux as it is built today. Its wording has not yet had legal review, which is due before Reflux 1.0 (Reflux is in beta: given to testers since 17 November 2026).</p>
 )
 
 /**
@@ -69,8 +69,8 @@ export function License() {
       <h2>Reflux's notice</h2>
       <pre className="notice-text">{release.notice}</pre>
       <p><a href="/license.txt" className="more">The full text of the GNU General Public License, version 3</a></p>
-      <p className="quiet small">The same text is in the repository's <a href="https://github.com/Rifaque/reflux/blob/main/LICENSE" rel="noopener noreferrer">LICENSE</a> and at <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener noreferrer">gnu.org</a>. Downloads from Google Play and the Amazon Appstore are also subject to those stores' own terms.</p>
-      <p className="quiet review">Whether Reflux needs end-user terms beyond its license and the stores' own terms is a question for its legal review, due before release.</p>
+      <p className="muted small">The same text is in the repository's <a href="https://github.com/Rifaque/reflux/blob/main/LICENSE" rel="noopener noreferrer">LICENSE</a> and at <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener noreferrer">gnu.org</a>. Downloads from Google Play and the Amazon Appstore are also subject to those stores' own terms.</p>
+      <p className="muted review">Whether Reflux needs end-user terms beyond its license and the stores' own terms is a question for its legal review, due before release.</p>
     </article>
   )
 }
