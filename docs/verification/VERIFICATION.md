@@ -2009,3 +2009,18 @@ Each of the 12 failed 3 of 3 times alone. Bisected over `f5dac112`, `1baceb78`, 
 | `:ui:jvmTest` | 158 | 1,061 | 0 | 3 | 4,501 s |
 
 The library suite on H3's branch had passed before the merge (503 tests, 0 failed, 1 skipped). The merge's tree is identical to that branch. The desktop suite was not run again on `2f486834`; H3 changed no desktop code.
+
+## Beta 4 completion, 2026-12-19: Batches 2.1 and 2.2, D-83 navigation (targeted, JVM)
+
+Environment: the Windows 11 development machine (physical), JVM tests in the desktop toolkit; no device, emulator or VM. Targeted runs only (Phase 2, D-82); the consolidated run is Phase 3's.
+
+| Run | Classes | Tests | Result | Time |
+| --- | --- | --- | --- | --- |
+| `:library:jvmTest` HomeFixedRowsTest, MoreLikeThisTest, RowPlacesTest, RecentlyAddedWindowTest, SearchOfferNewProfileTest, WatchHandoffTest, ProfilesTest, Beta3MigrationTest | 8 | 73 | 72 passed, 1 failed: `HomeFixedRowsTest.continueRecentlyAddedAndLatestAreThereWhateverTheTasteSays`, a fixture that could not meet the test's own precondition; fixture fixed (`3a61368b`), rerun 2/2 passed | 47 s |
+| `:ui:jvmTest` MenuSoundsTest, SoundQueueTest, SettingsTest, HomeViewingStaysTest, OfflineUiTest, HomeFocusTest, GridFocusKeptTest, SearchEpisodesUiTest | 8 | 44 | First compile failed (missing opt-in); then 43 passed, 1 failed: `HomeViewingStaysTest` waited for a row its history leaves empty; anchored on Continue Watching (`9879e155`), rerun 1/1 passed | 150 s |
+| `:android:app:testDebugUnitTest` AndroidSoundsTest; `:ui:detektMetadataMain`, `:library:detektMetadataMain` | 1 | 6 | Passed | 24 s |
+| `:library:jvmTest` NavigationChoicesTest (new), PinsAndFoldersTest | 2 | 14 | Passed | |
+| `:ui:jvmTest` PinsUiTest (2 new), NavigationTest (one test replaced for D-83), ScreensTest | 3 | 48 | Passed | 98 s |
+| `:android:app:compileDebugAndroidTestKotlin` (NavigationOnDeviceTest) | | | Compiles; **not run on a device** | |
+
+Renders looked at: `navigation-phone-bar-five`, `navigation-phone-bar-four`, `navigation-layout-desktop`, `phone-movies`, `phone-home` (412 × 915 and 1440 × 900 dp).

@@ -1,11 +1,29 @@
 # Beta 4 completion programme: session handoff
 
-**Written 2026-12-17, at a usage-limit stop.** This is the current operational handoff. It replaces [RUN-3-SESSION-HANDOFF.md](stage-2/RUN-3-SESSION-HANDOFF.md), which stays as history.
+**Updated 2026-12-19** (the autonomous completion session). Sections 1 to 6 below this block are the state of 2026-12-17, kept as written; this block is current and wins where they differ.
 
-Read these first:
-- [BETA-4-COMPLETION-PLAN.md](BETA-4-COMPLETION-PLAN.md), the plan approved by D-82;
-- [BETA-4-CRITERIA-REGISTER.md](BETA-4-CRITERIA-REGISTER.md), the one status record;
-- this document.
+## 0. Current state, 2026-12-19
+
+**Integrated branch:** `feat/beta-4-foundations` at `77109c7b` (local only; nothing pushed, merged elsewhere, tagged or published). Working branch of the lead: `feat/b4-states` (same commit).
+
+**Done and verified this session (JVM, Windows development machine; evidence in VERIFICATION.md and `reflux-worktrees/tools/EVIDENCE-2026-12-19.md`):**
+- Batch 2.1 merged: S1 (40 ms move limit, menu-sound volume), S3, `HomeViewingStaysTest`, `HomeFixedRowsTest`, `MoreLikeThisTest` cases. Batch 2.2's written tests merged. Two test defects fixed (`3a61368b`, `9879e155`). Library 8 classes 73 tests, interface 8 classes 44 tests, `AndroidSoundsTest` 6, Detekt: all pass.
+- **D-83 navigation** (the developer's brief): pins with marks and hiding, the phone bar's fifth place, Collections only where the profile has or shows it, the Movies | TV Shows | Collections selector removed (B-218), a Navigation page; `NavigationOnDeviceTest` for the devices. `NavigationChoicesTest` 6, `PinsAndFoldersTest` 8, `PinsUiTest` 11, `NavigationTest` 14, `ScreensTest` 23 pass. Records: DECISIONS D-83, D-84, D-85 (pending recommendations adopted provisionally), NAVIGATION.md, tracker B-214 and B-218, `stage-2/UI-UX-IMPLEMENTATION-MAP.md`, `stage-3/PHYSICAL-DEVICE-PLAN.md`.
+
+**Workstreams (Sonnet agents, one worktree and branch each; the lead reviews and merges; brief: `reflux-worktrees/tools/BRIEF-COMMON.md`; Gradle only through `reflux-worktrees/tools/gradle-locked.sh`, one build at a time):**
+
+| Worktree | Branch | Scope | State at this writing |
+| --- | --- | --- | --- |
+| `reflux-worktrees/web` | `feat/b4-website` | WEB-01 to WEB-12 (D-84): exploded-view Home, navigation, motion, per-topic pages | Committed to `ae08bb04`; five site checks passed at `c9929132`. Open: AC-WEB-06-1 recaptures, AC-WEB-11-1, -13, -14-1 |
+| `reflux-worktrees/motion` | `feat/b4-motion` | D-84 motion: skeleton handoff, origin-aware menus, search expansion, drawn checkmark, micro-interactions, loading | Uncommitted work in progress |
+| `reflux-worktrees/b23` | `feat/b4-downloads-profiles` | Batch 2.3: DOWN-05, DOWN-11-3, DOWN-12-2, PROF-07, PERS-01, PERS-02-1 | Uncommitted work in progress (touches `Library.sq`: migration test required) |
+| `reflux-worktrees/pages` | `feat/b4-pages` | Batch 2.4 (DETAIL-06, DETAIL-04-3, SEARCH-07-9, B-186 to B-188, B-216) and Batch 2.2's unstarted tests | Uncommitted work in progress |
+
+A workstream with uncommitted work is never cleaned or reset; a fresh agent reads its `git status` and diff, finishes and commits it on its branch.
+
+**Next, in order:** review and merge each workstream as it reports (targeted tests of what it touched, Detekt); then Phases 5 to 8 under D-85 (2.5 monitoring and notifications, 2.6 playback, 2.7 SEC-04/SRC-08/SRC-10, 2.8 signed update information and check, verified with test keys only); then Phase 3's consolidated run (`:library:jvmTest`, `:ui:jvmTest`, `:desktop:app:test`, `check`, website checks, one at a time); then Phase 4's documents. Devices: `stage-3/PHYSICAL-DEVICE-PLAN.md`.
+
+**Never:** touch `reflux-worktrees/coll`; touch the real library or its recovery copies; push, tag, publish, deploy the website, or merge into `beta-4`/`main`.
 
 ## 1. Where things are
 
