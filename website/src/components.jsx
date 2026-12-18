@@ -4,6 +4,7 @@ import release from './generated/release.json'
 import showcase from './showcase.json'
 import { TIMELINE } from './beta.js'
 import { channelOf } from './availability.js'
+import { FOOTER, PRIMARY, secondary } from './nav.js'
 
 /** The Reflux mark, in the colour of the text around it. Decorative unless given a label. */
 export function Mark({ className = 'mark', label }) {
@@ -59,43 +60,46 @@ export function Out({ href, children, className }) {
   return <a className={className} href={href} rel="noopener noreferrer">{children}</a>
 }
 
-const primary = [
-  ['/features', 'Features'],
-  ['/platforms', 'Platforms'],
-  ['/sources', 'Sources'],
-  ['/docs', 'Docs'],
-  ['/roadmap', 'Roadmap'],
-  ['/testing', 'Beta'],
-]
-
-/** The bar every page has. On a narrow screen its links are a sheet, a native disclosure that opens without script. */
+/** The bar every page has: four pages, a "More" disclosure, and the one action. Below 62 rem the links are a sheet. Both
+ *  disclosures are native `<details>`, so they open without script; script adds Escape, a click outside, and focus's return. */
 export function Header() {
-  const menu = useRef(null)
+  const sheet = useRef(null)
+  const more = useRef(null)
   const { pathname } = useLocation()
-  // A page chosen from the menu closes it; so does Escape, which gives focus back to the button that opened it.
-  useEffect(() => { if (menu.current) menu.current.open = false }, [pathname])
+  const secondaryLinks = secondary(release.latest?.version)
+  const moreCurrent = secondaryLinks.some(([to]) => pathname === to)
+  // A page chosen from either closes it; so does Escape, which gives focus back to the control that opened it.
+  useEffect(() => { for (const el of [sheet.current, more.current]) if (el) el.open = false }, [pathname])
   useEffect(() => {
-    const key = (e) => {
-      const el = menu.current
-      if (e.key === 'Escape' && el?.open) { el.open = false; el.querySelector('summary').focus() }
-    }
+    const close = (el, focus) => { if (el?.open) { el.open = false; if (focus) el.querySelector('summary').focus() } }
+    const key = (e) => { if (e.key === 'Escape') { close(sheet.current, true); close(more.current, true) } }
+    const outside = (e) => { if (more.current && !more.current.contains(e.target)) close(more.current, false) }
+    const leave = (e) => { if (more.current && more.current.open && !more.current.contains(e.relatedTarget) && e.relatedTarget) close(more.current, false) }
     document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
+    document.addEventListener('pointerdown', outside)
+    more.current?.addEventListener('focusout', leave)
+    const detail = more.current
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', outside); detail?.removeEventListener('focusout', leave) }
   }, [])
-  const links = primary.map(([to, label]) => <NavLink key={to} to={to} viewTransition>{label}</NavLink>)
+  const link = ([to, label]) => <NavLink key={to} to={to} viewTransition>{label}</NavLink>
   return (
     <header className="site-header">
       <div className="bar">
         <Link to="/" className="home-link" aria-label="Reflux home" viewTransition><Lockup /></Link>
-        <nav className="nav-wide" aria-label="Main">{links}</nav>
+        <nav className="nav-wide" aria-label="Main">
+          {PRIMARY.map(link)}
+          <details className={`more-menu${moreCurrent ? ' has-current' : ''}`} ref={more}>
+            <summary>More</summary>
+            <div className="more-list">{secondaryLinks.map(link)}</div>
+          </details>
+        </nav>
         <Link to="/download" className="button small nav-cta" viewTransition>Get Reflux</Link>
-        <details className="nav-menu" ref={menu}>
+        <details className="nav-menu" ref={sheet}>
           <summary aria-label="Menu"><span aria-hidden="true" className="burger" /></summary>
-          <nav aria-label="Main">
-            {links}
-            <NavLink to="/releases" viewTransition>Releases</NavLink>
-            <NavLink to="/support" viewTransition>Support</NavLink>
-            <NavLink to="/download" viewTransition>Download</NavLink>
+          <nav aria-label="Menu">
+            {PRIMARY.map(link)}
+            {secondaryLinks.map(link)}
+            <Link to="/download" className="button big sheet-cta" viewTransition>Get Reflux</Link>
           </nav>
         </details>
       </div>
@@ -111,35 +115,18 @@ export function Footer() {
         <div className="footer-brand">
           <Lockup className="lockup footer-lockup" />
           <p>Your media, played well.</p>
-          <p className="quiet small">{status}.</p>
+          <p className="muted small">{status}.</p>
           <Publisher />
         </div>
-        <nav aria-label="Product">
-          <h2>Product</h2>
-          <Link to="/features" viewTransition>Features</Link>
-          <Link to="/platforms" viewTransition>Platforms</Link>
-          <Link to="/sources" viewTransition>Sources</Link>
-          <Link to="/download" viewTransition>Download</Link>
-          <Link to="/releases" viewTransition>Releases</Link>
-          <Link to="/roadmap" viewTransition>Roadmap</Link>
-          <Link to="/testing" viewTransition>Beta</Link>
-        </nav>
-        <nav aria-label="Help">
-          <h2>Help</h2>
-          <Link to="/docs" viewTransition>Documentation</Link>
-          <Link to="/docs/troubleshooting" viewTransition>FAQ</Link>
-          <Link to="/support" viewTransition>Support</Link>
-          <Link to="/security" viewTransition>Security</Link>
-          <Out href="https://github.com/Rifaque/reflux">Source code</Out>
-        </nav>
-        <nav aria-label="Legal">
-          <h2>Legal</h2>
-          <Link to="/privacy" viewTransition>Privacy</Link>
-          <Link to="/license" viewTransition>License</Link>
-          <Link to="/legal/third-party" viewTransition>Third-party notices</Link>
-        </nav>
+        {FOOTER.map(([title, links]) => (
+          <nav key={title} aria-label={title}>
+            <h2>{title}</h2>
+            {links.map(([to, label]) => <Link key={to} to={to} viewTransition>{label}</Link>)}
+            {title === 'Help' && <Out href="https://github.com/Rifaque/reflux">Source code</Out>}
+          </nav>
+        ))}
       </div>
-      <p className="footer-fine quiet small">
+      <p className="footer-fine muted small">
         Copyright © 2026 RSX Develops. Reflux is free and open-source software under the <Link to="/license">GNU GPL, version 3 or later</Link>; the
         components it is built with keep their own licenses. Film artwork shown on this site is from the Blender Foundation's open films, used
         under Creative Commons licenses (<Link to="/legal/third-party#artwork">credits</Link>).
@@ -148,19 +135,10 @@ export function Footer() {
   )
 }
 
-/**
- * The light of a film on the page around it: a piece of a real capture's artwork, blurred until only its colour is left
- * (scripts/make-showcase.py), as Reflux's Media Atmosphere does. Decorative; the only colour the site has.
- */
-export function Light({ name }) {
-  return <div className={`light light-${name}`} aria-hidden="true" />
-}
-
 /** A page's opening: what it is, in the biggest words on it, and one paragraph. */
-export function PageHead({ kicker, title, light, children }) {
+export function PageHead({ kicker, title, children }) {
   return (
     <header className="page-head">
-      {light && <Light name={light} />}
       {kicker && <p className="kicker">{kicker}</p>}
       <h1>{title}</h1>
       {children && <div className="lead">{children}</div>}
@@ -172,7 +150,7 @@ export function PageHead({ kicker, title, light, children }) {
 export function Row({ id, title, note, children, className = '' }) {
   return (
     <section className={`row ${className}`} aria-labelledby={id}>
-      <div className="row-head"><h2 id={id}>{title}</h2>{note && <p className="quiet small">{note}</p>}</div>
+      <div className="row-head"><h2 id={id}>{title}</h2>{note && <p className="muted small">{note}</p>}</div>
       <div className="row-body">{children}</div>
     </section>
   )
@@ -201,7 +179,7 @@ export function Status() {
   if (!latest) return <span className="status">In development, beta coming</span>
   // A pre-release (x.y.z-beta.n) is a beta in testing, never presented as the release.
   return latest.version.includes('-')
-    ? <Link to="/testing" className="status" viewTransition>{`${channelOf(latest.version) === 'beta' ? 'Beta' : 'Release candidate'} ${latest.version} · testing now`}</Link>
+    ? <Link to="/testing" className="status" viewTransition>{`${channelOf(latest.version) === 'beta' ? 'Beta' : 'Release candidate'} ${latest.version}, testing now`}</Link>
     : <span className="status">{`Reflux ${latest.version} is available`}</span>
 }
 
