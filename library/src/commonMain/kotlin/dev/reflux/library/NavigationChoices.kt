@@ -51,10 +51,11 @@ fun Library.navigationChoices(): NavigationChoices {
     return NavigationChoices(collections, bar, barChosen = chosen != null)
 }
 
-/** Keeps [choice] as the phone bar's fifth place for the active profile. */
-fun Library.setBarChoice(choice: BarChoice) = setProfileSetting(
+/** Keeps [choice] as the phone bar's fifth place for the active profile; null goes back to the rule for a profile that never chose. */
+fun Library.setBarChoice(choice: BarChoice?) = setProfileSetting(
     NavigationKeys.BAR,
     when (choice) {
+        null -> null
         BarChoice.None -> "none"
         BarChoice.Collections -> "collections"
         is BarChoice.Place -> "place:" + keyOf(choice.scope)

@@ -10,7 +10,8 @@ import dev.reflux.android.storage.DocumentTreeSource
 import dev.reflux.core.input.InputSignal
 import dev.reflux.library.BarChoice
 import dev.reflux.library.LibraryScope
-import dev.reflux.library.NavigationKeys
+import dev.reflux.library.navigationChoices
+import dev.reflux.library.setBarChoice
 import dev.reflux.library.Pin
 import dev.reflux.library.PinIcon
 import dev.reflux.library.PinList
@@ -73,8 +74,8 @@ class NavigationOnDeviceTest {
             instrumentation.context.assets.open("red.mp4").use { input -> file.outputStream().use(input::copyTo) }
         }
         val folder = DocumentTreeSource(FolderTree(directory), "test://navwalk", "Navigation walk")
-        val keptPins = library.profileSetting(PinList.KEY)
-        val keptBar = library.profileSetting(NavigationKeys.BAR)
+        val keptPins = library.pinList()
+        val keptBar = library.navigationChoices().let { if (it.barChosen) it.bar else null }
         var activity: Activity? = null
         try {
             library.addSource(folder, "test://navwalk")
@@ -83,7 +84,7 @@ class NavigationOnDeviceTest {
             val films = LibraryScope.OfSource(folder.descriptor.id, folder = "Walk Films")
             val kids = LibraryScope.OfSource(folder.descriptor.id, folder = "Walk Kids")
             library.setPinList(PinList.decode(null).with(Pin(films.sourceId, folder = films.folder, name = "Walk Films")).with(Pin(kids.sourceId, folder = kids.folder, name = "Walk Kids")))
-            library.setProfileSetting(NavigationKeys.BAR, null)
+            library.setBarChoice(null)
             val started = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             activity = started
             val app = MainActivity::class.java.getDeclaredField("app").apply { isAccessible = true }.get(started) as AppState
@@ -119,8 +120,8 @@ class NavigationOnDeviceTest {
             println("D-83 on ${android.os.Build.MODEL}: ${if (phone) "phone bar" else "rail"} walk done; screenshots in ${shots.path}")
         } finally {
             runCatching { instrumentation.runOnMainSync { activity?.finish() } }
-            library.setProfileSetting(PinList.KEY, keptPins)
-            library.setProfileSetting(NavigationKeys.BAR, keptBar)
+            library.setPinList(keptPins)
+            library.setBarChoice(keptBar)
             runCatching { library.removeSource(folder.descriptor.id) }
             directory.deleteRecursively()
         }

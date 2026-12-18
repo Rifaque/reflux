@@ -761,19 +761,19 @@ class AppState(
     internal fun movePin(scope: dev.reflux.library.LibraryScope.OfSource, by: Int): Job = attempt("That couldn't be changed. Try again.") { changePins { it.moved(scope, by) } }
 
     /** Gives the pin of [scope] the mark [icon] (null: its kind's own), D-83. */
-    internal fun setPinIcon(scope: dev.reflux.library.LibraryScope.OfSource, icon: dev.reflux.library.PinIcon?): Job =
+    fun setPinIcon(scope: dev.reflux.library.LibraryScope.OfSource, icon: dev.reflux.library.PinIcon?): Job =
         attempt("That couldn't be changed. Try again.") { changePins { list -> list.changed(scope) { it.copy(icon = icon?.key) } } }
 
     /** Shows or hides the pin of [scope] in the navigation, keeping it and its place (D-83). */
-    internal fun setPinHidden(scope: dev.reflux.library.LibraryScope.OfSource, hidden: Boolean): Job =
+    fun setPinHidden(scope: dev.reflux.library.LibraryScope.OfSource, hidden: Boolean): Job =
         attempt("That couldn't be changed. Try again.") { changePins { list -> list.changed(scope) { it.copy(hidden = hidden) } } }
 
     /** What the phone bar holds beside the four destinations (D-83). */
-    internal fun setBarChoice(choice: dev.reflux.library.BarChoice): Job =
+    fun setBarChoice(choice: dev.reflux.library.BarChoice): Job =
         attempt("That couldn't be changed. Try again.") { read { setBarChoice(choice) }; loadPins() }
 
     /** Shows or hides Collections in the navigation (D-83). */
-    internal fun setCollectionsShown(shown: Boolean): Job =
+    fun setCollectionsShown(shown: Boolean): Job =
         attempt("That couldn't be changed. Try again.") { read { setCollectionsShown(shown) }; loadPins() }
 
     private suspend fun changePins(change: (PinList) -> PinList) {
