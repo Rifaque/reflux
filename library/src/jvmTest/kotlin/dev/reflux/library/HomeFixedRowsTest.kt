@@ -35,18 +35,18 @@ class HomeFixedRowsTest {
     }
 
     /**
-     * Twelve Dramas and six Comedies, each with a rating and a backdrop. The Comedies were added two days ago, so they are
+     * Twenty-four Dramas (also Thrillers, so Because You Watched has two genres to match) and six Comedies, each with a rating and a backdrop. The Comedies were added two days ago, so they are
      * Recently Added; the Dramas months ago. Released over the years, so Latest has an order.
      */
     private suspend fun shelves() {
-        listOf("Drama" to 12, "Comedy" to 6).forEach { (genre, count) ->
+        listOf("Drama" to 24, "Comedy" to 6).forEach { (genre, count) ->
             repeat(count) { index ->
                 val title = "$genre $index"
                 val year = (if (genre == "Comedy") 2010 else 1990) + index
                 val ref = provider.movie("$genre$index", title, year)
                 provider.works[ref] = provider.works.getValue(ref).copy(
                     artwork = listOf(RemoteArtwork(ArtworkKind.BACKDROP, "https://img/$genre$index.jpg")),
-                    genres = listOf(genre),
+                    genres = if (genre == "Drama") listOf("Drama", "Thriller") else listOf(genre),
                     rating = 5.0 + (index * 37 % 40) / 10.0,
                 )
                 root.resolve("$title ($year).mkv").also { it.parent.createDirectories(); it.writeBytes(ByteArray(8)) }
