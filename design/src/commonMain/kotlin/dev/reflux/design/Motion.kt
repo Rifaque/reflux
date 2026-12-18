@@ -93,6 +93,27 @@ object Motion {
     /** Artwork arriving over its placeholder, or one hero giving way to another. */
     val artworkReveal = MotionSpec(240, standard)
 
+    /** Placeholders waiting for their content: one soft band passing along all of them together, once per lap. */
+    const val SHIMMER_LAP_MS = 1_600
+
+    /** How much lighter the band is than the placeholder it passes over. */
+    const val SHIMMER_STRENGTH = 0.06f
+
+    /** A menu, a popup or a sheet grows from the control that opened it: this much of its size at the start, and how it comes and goes. */
+    const val ORIGIN_FROM = 0.9f
+    val originGrow = MotionSpec(200, emphasized)
+
+    /** The search field unfolding from its icon: its width from the icon's to its own. */
+    val searchUnfold = MotionSpec(320, emphasized)
+
+    /** A choice or a completion confirmed: the circle closes in the first half, and the check draws itself in the second. */
+    val confirm = MotionSpec(480, standard)
+    const val CONFIRM_CIRCLE_SHARE = 0.5f
+
+    /** What waits for something shows nothing under [LOADING_SHOW_AFTER_MS], and once shown stays [LOADING_KEEP_MS]. */
+    const val LOADING_SHOW_AFTER_MS = 150L
+    const val LOADING_KEEP_MS = 300L
+
     /** A sheet or a panel arriving, and leaving. */
     val sheetEnter = MotionSpec(260, emphasized)
     val sheetExit = MotionSpec(200, exit)

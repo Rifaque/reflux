@@ -35,6 +35,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import dev.reflux.ui.components.fadesInWith
+import dev.reflux.ui.components.unfolds
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -185,6 +187,8 @@ internal fun SearchScreen(app: AppState) {
     ReportPageScroll(remember { derivedStateOf { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 0 } }.value)
     val phone = layout.formFactor == FormFactor.PHONE
     val television = layout.formFactor == FormFactor.TV
+    // The field unfolds from its icon as the page arrives, and what is under it comes in as it widens (UX-08).
+    val unfold = dev.reflux.ui.components.rememberUnfold()
     // On a phone, Back puts the keyboard away (the system's own), then clears the search, then leaves (AC-SEARCH-06-2).
     if (phone && query.isNotEmpty()) ClosesOnBack(app) { app.searchQuery = "" }
     // Moving the results by hand puts the keyboard away and keeps what was typed (SEARCH-03).
@@ -199,12 +203,12 @@ internal fun SearchScreen(app: AppState) {
                 if (television) Modifier else Modifier.onFocusChanged { if (it.hasFocus && layout.showsFocus && grid.firstVisibleItemIndex > 0) places.launch { grid.scrollToItem(0) } },
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                SearchField(app, query, field, Modifier, if (hasResults) firstResult else null, onDone = {
+                SearchField(app, query, field, Modifier, if (hasResults) firstResult else null, { unfold.value }, onDone = {
                     if (query.isNotBlank()) app.attempt("That search couldn't be remembered.") { app.read { rememberSearch(query) } }.invokeOnCompletion { recentVersion++ }
                     if (!hasResults || runCatching { firstResult.requestFocus() }.isFailure) focus.moveFocus(FocusDirection.Down)
                 })
                 // The field's own line: what to search in, and (with a query) what was found.
-                SearchLine(app, model, sections.sumOf { it.cards.size }, query.isBlank(), field)
+                androidx.compose.foundation.layout.Box(Modifier.fadesInWith { unfold.value }) { SearchLine(app, model, sections.sumOf { it.cards.size }, query.isBlank(), field) }
             }
     }
     val insets = LocalChromeInsets.current
@@ -397,7 +401,7 @@ private val FIELD_BUTTON = 36.dp
 
 /** The field: the page's lead, its focus shown by a brighter rim, its clear and (on a desk) keyboard buttons inside it. */
 @Composable
-private fun SearchField(app: AppState, query: String, field: FocusRequester, modifier: Modifier, results: FocusRequester?, onDone: () -> Unit) {
+private fun SearchField(app: AppState, query: String, field: FocusRequester, modifier: Modifier, results: FocusRequester?, unfolded: () -> Float, onDone: () -> Unit) {
     val layout = LocalLayout.current
     var focused by remember { mutableStateOf(false) }
     val height = when (layout.formFactor) {
@@ -405,8 +409,10 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
         FormFactor.TV -> 60.dp
         else -> 64.dp
     }
+    // The field is as wide as its icon, and grows to its own; held to its pill while it does.
+    val folding by remember { derivedStateOf { unfolded() < 1f } }
     Row(
-        modifier.fillMaxWidth().heightIn(min = height)
+        modifier.unfolds(unfolded, height).then(if (folding) Modifier.clip(CircleShape) else Modifier).fillMaxWidth().heightIn(min = height)
             .glass(MaterialRole.ELEVATED, CircleShape)
             .border(if (focused) 1.5.dp else 1.dp, if (focused) RefluxColors.contentPrimary.copy(alpha = 0.55f) else RefluxColors.divider, CircleShape)
             .padding(start = 22.dp, end = 10.dp),
@@ -432,7 +438,7 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
             value = shown,
             onValueChange = change,
             // Searching starts in the field, with a remote as with a keyboard.
-            modifier = Modifier.weight(1f).focusRequester(field).initialFocus()
+            modifier = Modifier.weight(1f).fadesInWith(unfolded).focusRequester(field).initialFocus()
                 .onFocusChanged { focused = it.isFocused }
                 .focusProperties { if (results != null) down = results }
                 // Done on the Reflux keyboard goes on to what was found (B-011).
@@ -471,7 +477,7 @@ private fun SearchField(app: AppState, query: String, field: FocusRequester, mod
             IconButton(Icon.KEYBOARD, "On-screen keyboard", {
                 runCatching { field.requestFocus() }
                 opener.open()
-            }, tint = RefluxColors.contentSecondary, drawn = FIELD_BUTTON)
+            }, Modifier.fadesInWith(unfolded), tint = RefluxColors.contentSecondary, drawn = FIELD_BUTTON)
         }
     }
 }

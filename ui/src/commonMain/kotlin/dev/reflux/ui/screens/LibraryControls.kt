@@ -72,6 +72,7 @@ import dev.reflux.ui.components.TextInput
 import dev.reflux.ui.components.absorbsPointer
 import dev.reflux.ui.components.announces
 import dev.reflux.ui.components.focusPanel
+import dev.reflux.ui.components.growsFrom
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.takesFocus
@@ -286,8 +287,10 @@ internal fun ViewPanelOverlay(app: AppState, panel: ViewPanel, motion: @Composab
             ViewPanel.Kind.BOTH -> "Sort and filter"
         }
         val isOpen = { app.viewPanel === panel && app.profileGate == null }
+        // A menu grows from the button that opened it, and a sheet rises from beneath it; a side panel comes from its edge (UX-11).
+        val grows = if (form == ViewPanelForm.MENU || form == ViewPanelForm.SHEET) Modifier.growsFrom(panel.anchor, bottomAnchored = form == ViewPanelForm.SHEET) else Modifier
         Column(
-            motion(form).then(place).testTag(VIEW_PANEL).glass(MaterialRole.MODAL, shape).absorbsPointer()
+            motion(form).then(place).then(grows).testTag(VIEW_PANEL).glass(MaterialRole.MODAL, shape).absorbsPointer()
                 .pane(title) { app.closeViewPanel() }
                 .focusPanel(isOpen).focusProperties { onExit = { if (isOpen()) cancelFocusChange() } }.focusGroup()
                 .then(inner).padding(horizontal = 18.dp, vertical = 16.dp),
@@ -449,7 +452,9 @@ private fun PanelRow(label: String, value: String?, on: Boolean, modifier: Modif
                 value?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
             }
             // Its room is kept, so nothing moves when it comes.
-            Box(Modifier.size(18.dp)) { if (on) Icon(Icon.CHECK, size = 18.dp) }
+            val onAsItCame = remember { booleanArrayOf(on) }
+            if (!on) onAsItCame[0] = false
+            Box(Modifier.size(18.dp)) { if (on) dev.reflux.ui.components.ConfirmCheck(size = 18.dp, animate = !onAsItCame[0]) }
         }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,8 @@ import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.TitlePlaceholder
+import dev.reflux.ui.components.TriggerOrigin
+import dev.reflux.ui.components.growsFrom
 import dev.reflux.ui.components.absorbsPointer
 import dev.reflux.ui.components.focusPanel
 import dev.reflux.ui.components.initialFocus
@@ -80,8 +83,10 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
         // Loading takes a moment at most: nothing is drawn until there is something to say, then it is said whole.
         val state = loaded ?: return@Box
         val details = state.details
+        // It grows from the card it was opened from (UX-11); a phone's sheet rises from beneath it.
+        val opener = remember { TriggerOrigin.recent() }
         Column(
-            panel.widthIn(max = if (layout.formFactor == FormFactor.TV) 760.dp else 640.dp).fillMaxWidth()
+            panel.growsFrom(opener, bottomAnchored = phone).widthIn(max = if (layout.formFactor == FormFactor.TV) 760.dp else 640.dp).fillMaxWidth()
                 .then(if (phone) Modifier else Modifier.padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 24.dp))
                 .absorbsPointer()
                 // More solid and a little darker than the elevated material, with a lighter blur: it stands out by its own

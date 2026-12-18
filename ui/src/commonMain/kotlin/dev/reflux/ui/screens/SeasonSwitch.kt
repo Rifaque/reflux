@@ -176,7 +176,7 @@ internal fun SeasonSheet(app: AppState, seasons: List<SeasonModel>, selected: In
                             Text(season.heading(), style = LocalTypography.current.bodyStrong, maxLines = 2)
                             Text(seasonCount(season.episodes.size, seen), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
                         }
-                        if (here) Icon(Icon.CHECK, size = 18.dp)
+                        if (here) dev.reflux.ui.components.ConfirmCheck(size = 18.dp, animate = false)
                     }
                 }
             }
