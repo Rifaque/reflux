@@ -7,9 +7,43 @@ import dev.reflux.core.model.SourceId
 /**
  * A place the viewer keeps in the navigation (SRC-01): a whole source, one of its libraries ([section]), or one of its folders
  * ([folder]). [name] is what it was called when it was last seen, for when nothing else says.
+ *
+ * [icon] is the mark the viewer chose for it ([PinIcon]'s key), null for the one of its kind; a [hidden] pin is kept, in its
+ * place, but not drawn in the navigation (the developer's direction of 2026-12-19, D-83).
  */
-data class Pin(val source: SourceId, val section: String? = null, val folder: String? = null, val name: String = "") {
+data class Pin(
+    val source: SourceId,
+    val section: String? = null,
+    val folder: String? = null,
+    val name: String = "",
+    val icon: String? = null,
+    val hidden: Boolean = false,
+) {
     val scope: LibraryScope.OfSource get() = LibraryScope.OfSource(source, section, folder)
+}
+
+/**
+ * The marks a pin can be given in place of its kind's (D-83): enough to tell six pins apart when the navigation shows icons
+ * alone. The keys are stored; the drawing of each is the interface's.
+ */
+enum class PinIcon(val key: String, val label: String) {
+    FILM("film", "Film"),
+    TV("tv", "Television"),
+    STAR("star", "Star"),
+    HEART("heart", "Heart"),
+    FAMILY("family", "Family"),
+    KIDS("kids", "Kids"),
+    MUSIC("music", "Music"),
+    ANIME("anime", "Anime"),
+    DOCUMENTARY("documentary", "Documentary"),
+    SPORT("sport", "Sport"),
+    ARCHIVE("archive", "Archive"),
+    TRAVEL("travel", "Travel"),
+    ;
+
+    companion object {
+        fun of(key: String?): PinIcon? = entries.firstOrNull { it.key == key }
+    }
 }
 
 /**
@@ -34,6 +68,13 @@ class PinList private constructor(private val entries: List<Entry>) {
 
     /** Nothing of [source] any more: it was removed. */
     fun without(source: SourceId): PinList = PinList(entries.filter { it.pin?.source != source && !(it.pin == null && escaped(source.value) in it.stored.split('|')) })
+
+    /** The pin of [scope] with [change] made to it, where it is. */
+    fun changed(scope: LibraryScope.OfSource, change: (Pin) -> Pin): PinList =
+        PinList(entries.map { entry -> entry.pin?.takeIf { it.scope == scope }?.let(change)?.let { Entry(stored(it), it) } ?: entry })
+
+    /** The pins drawn in the navigation, in their order: all but the hidden. */
+    val shown: List<Pin> get() = pins.filter { !it.hidden }
 
     /** The pin of [scope] moved [by] places (−1 up, +1 down) among the ones that are shown. */
     fun moved(scope: LibraryScope.OfSource, by: Int): PinList {
@@ -65,17 +106,26 @@ class PinList private constructor(private val entries: List<Entry>) {
                 pin.folder != null -> "folder" to pin.folder
                 else -> "source" to ""
             }
-            return listOf(kind, escaped(pin.source.value), escaped(place), escaped(pin.name)).joinToString("|")
+            // What a pin has beyond Beta 3's four fields goes in a fifth, only when there is something: a Reflux that reads four
+            // fields reads this one's pins as they were, and one without a chosen mark is stored exactly as before.
+            val options = listOfNotNull(pin.icon?.let { "icon=$it" }, "hidden".takeIf { pin.hidden }).joinToString(",")
+            return (listOf(kind, escaped(pin.source.value), escaped(place), escaped(pin.name)) + listOfNotNull(escaped(options).takeIf { options.isNotEmpty() })).joinToString("|")
+        }
+
+        private fun optionsOf(text: String?): Pair<String?, Boolean> {
+            val parts = text?.let(::unescaped)?.split(',').orEmpty()
+            return parts.firstOrNull { it.startsWith("icon=") }?.removePrefix("icon=")?.takeIf { it.isNotEmpty() } to ("hidden" in parts)
         }
 
         private fun pinOf(stored: String): Pin? {
             val parts = stored.split('|')
             if (parts.size < 4 || parts[1].isEmpty()) return null
             val (source, place, name) = parts.drop(1).take(3).map(::unescaped)
+            val (icon, hidden) = optionsOf(parts.getOrNull(4))
             return when (parts[0]) {
-                "source" -> Pin(SourceId(source), name = name)
-                "library" -> Pin(SourceId(source), section = place, name = name).takeIf { place.isNotEmpty() }
-                "folder" -> Pin(SourceId(source), folder = place, name = name).takeIf { place.isNotEmpty() }
+                "source" -> Pin(SourceId(source), name = name, icon = icon, hidden = hidden)
+                "library" -> Pin(SourceId(source), section = place, name = name, icon = icon, hidden = hidden).takeIf { place.isNotEmpty() }
+                "folder" -> Pin(SourceId(source), folder = place, name = name, icon = icon, hidden = hidden).takeIf { place.isNotEmpty() }
                 else -> null
             }
         }
