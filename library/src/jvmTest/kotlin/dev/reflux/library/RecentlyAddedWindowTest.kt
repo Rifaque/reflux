@@ -108,6 +108,9 @@ class RecentlyAddedWindowTest {
         library.addSource(folder, "test")
         library.scan(folder)
         assertEquals(listOf("Show with a new episode", "Server recent", "Folder recent"), recent())
+        // AC-HOME-02-4: a work without a usable date never stands before one that has one. Since B-224 it is not in the row at
+        // all, which is the strongest form of it: every work in the row has a date, and they are newest first.
+        assertTrue(listOf("Unsaid", "Zero", "Ahead").none { it in recent() }, "the undated are not in the row: ${recent()}")
     }
 
     @Test

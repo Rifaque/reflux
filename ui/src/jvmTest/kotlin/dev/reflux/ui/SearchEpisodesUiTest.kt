@@ -83,7 +83,7 @@ class SearchEpisodesUiTest {
         await("the show at season 2") { (app.navigator.current as? Destination.Details)?.season == 2 }
     }
 
-    /** AC-SEARCH-07-2 by remote: OK on the episode opens its season. */
+    /** AC-SEARCH-07-2 by remote: OK on the episode opens its season. AC-SEARCH-07-3 by remote: Back returns to the results with the query and the place kept. */
     @Test
     fun aRemoteOpensTheEpisodesSeason() = television { app ->
         awaitText("Recently Added")
@@ -96,6 +96,10 @@ class SearchEpisodesUiTest {
         await("focus on the episode") { has(isFocused() and result) }
         remote(app, Key.DPAD_CENTER)
         await("the show at season 2") { (app.navigator.current as? Destination.Details)?.season == 2 }
+        remote(app, Key.BACK)
+        await("back on the search") { app.navigator.current == Destination.Search }
+        assertEquals("grilled", app.searchQuery, "the query is kept")
+        await("focus on the episode again: the place is kept") { has(isFocused() and result) }
     }
 
     /** AC-SEARCH-07-7: an episode without a title is named by its number, never given one. */

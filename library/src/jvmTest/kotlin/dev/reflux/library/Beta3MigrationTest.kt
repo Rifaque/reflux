@@ -148,6 +148,25 @@ class Beta3MigrationTest {
         library.visibleSources().filter { it.type == "jellyfin" }.map { it.id.value },
     )
 
+    /**
+     * AC-PROF-05-2: an upgrade from Beta 3 changes no visible setting. Every setting the Beta 3 library held, of the device and
+     * of each profile, reads back through the library as it was; the migration adds none of its own to a profile, so what Beta 3
+     * left unset is still unset and shows its default as before.
+     */
+    @Test
+    fun anUpgradeChangesNoSetting() {
+        val device = before["setting"].orEmpty()
+        val profiles = before["profile_setting"].orEmpty()
+        assertTrue(device.isNotEmpty() || profiles.isNotEmpty(), "the fixture holds settings to compare")
+        for (row in device) assertEquals(row["value"], library.setting(row["key"] as String), "device setting ${row["key"]}")
+        for ((profile, rows) in profiles.groupBy { it["profile_id"] as String }) {
+            library.switchProfile(ProfileId(profile))
+            for (row in rows) assertEquals(row["value"], library.profileSetting(row["key"] as String), "setting ${row["key"]} of $profile")
+        }
+        val keysAfter = rowsOf(file)["profile_setting"].orEmpty().map { it["profile_id"] to it["key"] }.toSet()
+        assertEquals(profiles.map { it["profile_id"] to it["key"] }.toSet(), keysAfter, "no profile was given a setting it did not have")
+    }
+
     @Test
     fun thePinIsStillTheSame() {
         val sam = ProfileId(Beta3Library.SAM)

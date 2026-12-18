@@ -102,6 +102,7 @@ class HomeFocusTest {
         }
     }
 
+    /** AC-DETAIL-01-4 on Home: Back returns to the same card in the same place. */
     @Test
     fun aDetailsPageAndBackReturnsToTheCardItWasOpenedFrom() {
         screen(populated()) { app ->
@@ -110,11 +111,18 @@ class HomeFocusTest {
             press(app, GamepadButton.DPAD_RIGHT)
             press(app, GamepadButton.DPAD_RIGHT)
             val card = focusedName()
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
+            val place = focused()
             press(app, GamepadButton.FACE_SOUTH)
             await("details") { app.navigator.current is Destination.Details }
             press(app, GamepadButton.FACE_EAST)
             await("home") { app.navigator.current == Destination.Home }
             await("the card again") { focusedName() == card }
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
+            val back = focused()
+            assertTrue(place != null && back != null && kotlin.math.abs(place.top - back.top) <= 2f && kotlin.math.abs(place.left - back.left) <= 2f, "in the same place: $place, then $back")
         }
     }
 

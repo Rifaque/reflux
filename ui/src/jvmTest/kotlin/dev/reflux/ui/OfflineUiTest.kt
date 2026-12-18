@@ -185,6 +185,47 @@ class OfflineUiTest {
         }
     }
 
+    /** AC-DOWN-03-2: with nothing downloaded the page says how to start and leads there, by pointer and by remote. */
+    @Test
+    fun anEmptyDownloadsPageSaysHowToStartAndLeadsThere() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform) { app ->
+            awaitText("Recently Added")
+            with(offline) { begin(app) }
+            runOnIdle { app.go(Destination.Downloads) }
+            awaitText("Nothing is downloaded")
+            assertTrue(shows("Use Download on a movie, an episode, or a season"), "it says how")
+            onNodeWithText("Browse movies").performClick()
+            await("Movies") { app.navigator.current == Destination.Movies }
+        }
+        val television = OfflineWorld()
+        screen(television.world, television.tvPlatform(), width = 960, height = 540) { app ->
+            awaitText("Recently Added")
+            with(television) { begin(app) }
+            runOnIdle { app.go(Destination.Downloads) }
+            awaitText("Nothing is downloaded")
+            // The way there has focus when the page opens: one press of the remote's centre key.
+            remote(app, Key.DPAD_CENTER)
+            await("Movies, by remote") { app.navigator.current == Destination.Movies }
+        }
+    }
+
+    /** AC-DOWN-06-2: downloading a kept version again starts nothing and says why. */
+    @Test
+    fun askingAgainForWhatIsKeptStartsNothingAndSaysWhy() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform) { app ->
+            awaitText("Recently Added")
+            with(offline) { begin(app) }
+            val ronin = offline.movie("Ronin")
+            runOnIdle { app.download(ronin) }
+            await("the copy to be here") { app.library.downloads().singleOrNull()?.let { it.state.name == "COMPLETED" } == true }
+            runOnIdle { app.download(ronin) }
+            awaitText("This is already on this device.")
+            assertEquals(1, app.library.downloads().size, "nothing more was started")
+        }
+    }
+
     @Test
     fun theSheetProposesWhatIsBeingWatchedAndKeepsNoSecretsAboutRoom() {
         val offline = OfflineWorld()
