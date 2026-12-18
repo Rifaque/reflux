@@ -33,6 +33,20 @@ Things that change where they are, from `components/Changes.kt` and the values i
 | A row or a page pulled past its end | On Android the system's own effect. On a desktop's touch screen (`DragOverscroll`) it gives at most half as far as the finger moves, less the further it goes and never more than 18 % of its length, and springs back (`Motion.follow`). A wheel, keys and a remote simply stop. Off with motion reduced | |
 | Search text that was cleared | The field is empty at once; a picture of the words rises 6 dp and fades while the placeholder comes in | 180 ms |
 
+## Beta 4 additions: handoff, origin, unfolding, confirming, waiting (2026-12-19)
+
+Values are in `Motion.kt`; every one is off, or whole at once, with motion reduced. Tested by `MotionPiecesTest` (the rules as functions, the drawing frame by frame) unless it says otherwise. Not yet judged by eye on a device.
+
+| What | Motion | Where |
+| --- | --- | --- |
+| Placeholders (`Skeleton`, `ShimmerHost`) | The shape of what will be there, with one soft band (6 % lighter, 1.6 s a lap) passing over all of them from one clock; each only draws its part. Still with motion reduced and on a television. A placeholder is the size of what replaces it, so nothing moves when content arrives. Used by `LoadingPosters` (Movies, Shows, a source's page) | `components/Skeleton.kt` |
+| Artwork over its placeholder | Unchanged: cross-fades in 240 ms over the title tile, which stays until the picture is whole | `ArtworkImage` |
+| A menu, a popup or a sheet (`growsFrom`) | Grows from 90 % to its size about the control that opened it, in 200 ms: a menu about the button's place on it, a sheet from its foot at the button's place along it. The control is whichever `Pressable` was activated last, by any input (`TriggerOrigin`, valid for 1.5 s), or the explicit anchor of the sort and filter panel. A side panel still comes from its edge; a television only fades | `components/Origin.kt`; the sort and filter menu and sheet (`LibraryControls.kt`), the season and episode sheet (`DetailsSheet.kt`), Quick View (`QuickView.kt`) |
+| Search unfolding | The field arrives as wide as its magnifier and grows to its own width in 320 ms, the magnifier at its leading edge; what is in the field, and the scope line below it, come in once it is wide enough. Whole at once with motion reduced and on a television | `components/Unfold.kt`, `SearchScreen.kt` |
+| A choice or completion confirmed (`ConfirmCheck`) | A circle closes (first half of 480 ms), then the check draws itself (a trimmed path). Where one is on as the page comes it is drawn whole, and with motion reduced it is whole at once | A filter chip turned on, a row of the sort and filter panel turned on, the chosen season |
+| A wait (`LoadingTiming`, `LoadingGate`) | Nothing for a load shorter than 150 ms; one that was shown stays 300 ms; the content then replaces it by a cross-fade in the same place. The posters' places keep the longer 400 ms (`LOADER_DELAY_MS`) because their page holds nothing back once its content is there | `components/Loading.kt` |
+| A control that cannot be used (`disabledReason`) | A pointer is told why in a label beside it; a screen reader hears the reason as its state. Button, icon button, choice chip and tab take `enabled` and `disabledReason`; a disabled one is not lit and its words are in the disabled colour | `components/Controls.kt` |
+
 ## What was learned, and from whom
 
 | Source | Taken | Not taken |

@@ -1,6 +1,8 @@
 package dev.reflux.ui.components
 
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import dev.reflux.ui.player.cutsVideo
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Shapes
@@ -202,10 +204,13 @@ fun Pressable(
     val click by rememberUpdatedState(onClick)
     val contextual by rememberUpdatedState(onContext)
     val self = remember { FocusRequester() }
+    // Where it is, so that what it opens grows from it (UX-11): taken as it is activated, however.
+    val placed = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
+    val noteTrigger = { placed[0]?.takeIf { it.isAttached }?.let { TriggerOrigin.note(it.boundsInRoot()) } ?: Unit }
     if (focusedControl != null && focused && enabled) {
         DisposableEffect(focusedControl, onContext != null) {
-            val action = { click() }
-            val menu: (() -> Unit)? = if (onContext == null) null else ({ contextual?.invoke(); Unit })
+            val action = { noteTrigger(); click() }
+            val menu: (() -> Unit)? = if (onContext == null) null else ({ noteTrigger(); contextual?.invoke(); Unit })
             focusedControl.activate = action
             focusedControl.requester = self
             focusedControl.context = menu
@@ -244,6 +249,7 @@ fun Pressable(
                 }
             }
             .focusRequester(self)
+            .onPlaced { placed[0] = it }
             .staysForAPress(layout.showsFocus)
             .then(
                 if (onContext == null || !enabled) Modifier else Modifier.pointerInput(Unit) {
@@ -253,6 +259,7 @@ fun Pressable(
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
                                 event.changes.forEach { it.consume() }
+                                noteTrigger()
                                 contextual?.invoke()
                             }
                         }
@@ -261,13 +268,13 @@ fun Pressable(
             )
             .then(
                 if (onContext == null) {
-                    Modifier.clickable(interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role, onClick = { heardPress { click() } })
+                    Modifier.clickable(interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role, onClick = { noteTrigger(); heardPress { click() } })
                 } else {
                     // A long touch is the contextual action, named for a screen reader as one.
                     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
                     Modifier.combinedClickable(
                         interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role,
-                        onLongClickLabel = "Quick view", onLongClick = { heardPress { contextual?.invoke() } }, onClick = { heardPress { click() } },
+                        onLongClickLabel = "Quick view", onLongClick = { noteTrigger(); heardPress { contextual?.invoke() } }, onClick = { noteTrigger(); heardPress { click() } },
                     )
                 },
             ),
@@ -436,15 +443,21 @@ fun Button(
     name: String? = null,
     /** What it does is under way: its icon gives way to a small sign of work, its words stay, and it cannot be pressed again. */
     busy: Boolean = false,
+    /** Why it cannot be pressed now, where that is not plain: shown beside it to a pointer and said to a screen reader (UX-05). */
+    disabledReason: String? = null,
 ) {
     val layout = LocalLayout.current
     val shape = CircleShape
     val height = maxOf(40f, layout.minTargetDp).dp
+    val pointer = remember { HoverState() }
+    val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
     Pressable(
         { if (!busy) onClick() },
-        (if (name != null) modifier.semantics { contentDescription = name } else modifier).then(if (busy) Modifier.semantics { stateDescription = "Working" } else Modifier),
+        (if (name != null) modifier.semantics { contentDescription = name } else modifier).then(if (busy) Modifier.semantics { stateDescription = "Working" } else Modifier)
+            .because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
         shape, enabled, lift = 0.6f, sinks = !busy,
     ) { active ->
+        if (why != null) HoverLabel(pointer, why)
         val surface = when (style) {
             // Active is the same surface lit fully; what cannot be done right now is not lit at all.
             ButtonStyle.PRIMARY -> Modifier.background(
@@ -549,8 +562,11 @@ fun IconButton(
      * whose ring must not reach the edge of what holds it. Null draws the whole target.
      */
     drawn: Dp? = null,
+    /** Why it cannot be pressed now, where that is not plain: shown to a pointer in place of its name and said to a screen reader (UX-05). */
+    disabledReason: String? = null,
 ) {
     val layout = LocalLayout.current
+    val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
     val target = if (compact && layout.modality != InputModality.TOUCH) size else maxOf(size.value, minOf(layout.minTargetDp, 56f)).dp
     val face = drawn?.coerceAtMost(target) ?: target
     // A pointer can rest on an icon and ask what it is; a finger or a remote cannot, and is not shown labels.
@@ -563,7 +579,7 @@ fun IconButton(
             // Only what is on says so: "not selected" on every button would be noise. A tab always says.
             if (selected || role == Role.Tab) this.selected = selected
             expanded?.let { stateDescription = if (it) "Open" else "Closed" }
-        }.followPointer(pointer),
+        }.because(why).followPointer(pointer),
         CircleShape,
         enabled,
         lift = if (compact || drawn != null) 0f else 0.8f,
@@ -572,7 +588,7 @@ fun IconButton(
         inset = if (width == null) (target - face) / 2 else 0.dp,
         sinks = true,
     ) { active ->
-        if (layout.modality == InputModality.POINTER || layout.modality == InputModality.KEYBOARD) HoverLabel(pointer, if (shortcut != null) "$description ($shortcut)" else description)
+        if (layout.modality == InputModality.POINTER || layout.modality == InputModality.KEYBOARD) HoverLabel(pointer, if (why != null) "$description: $why" else if (shortcut != null) "$description ($shortcut)" else description)
         Box(Modifier.size(width?.coerceAtLeast(target) ?: target, target), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(width?.coerceAtLeast(target) ?: face, if (width == null) face else target)
@@ -707,29 +723,41 @@ fun Chip(text: String, modifier: Modifier = Modifier, emphasized: Boolean = fals
  * room is kept only while it is on, as chips wrap. With [removes] it is one that is in force, and pressing it takes it away.
  */
 @Composable
-fun ChoiceChip(label: String, on: Boolean, modifier: Modifier = Modifier, removes: Boolean = false, onClick: () -> Unit) {
+fun ChoiceChip(
+    label: String, on: Boolean, modifier: Modifier = Modifier, removes: Boolean = false, enabled: Boolean = true, disabledReason: String? = null,
+    onClick: () -> Unit,
+) {
     val layout = LocalLayout.current
     val shape = CircleShape
+    val pointer = remember { HoverState() }
+    val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
+    // One that was on as it came is not confirmed again; one that is turned on is.
+    val onAsItCame = remember { booleanArrayOf(on) }
+    if (!on) onAsItCame[0] = false
     Pressable(
         onClick,
         modifier.semantics {
             if (removes) contentDescription = "Remove the filter $label" else toggleableState = androidx.compose.ui.state.ToggleableState(on)
-        },
-        shape, lift = 0f, role = if (removes) Role.Button else Role.Checkbox, sinks = true,
+        }.because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
+        shape, enabled, lift = 0f, role = if (removes) Role.Button else Role.Checkbox, sinks = true,
     ) { active ->
+        if (why != null) HoverLabel(pointer, why)
         Row(
-            Modifier.background(States.layer((if (on) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
-                .border(1.dp, if (on) States.layer(0.5f) else RefluxColors.divider, shape)
+            Modifier.background(States.layer((if (on && enabled) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
+                .border(1.dp, if (on && enabled) States.layer(0.5f) else RefluxColors.divider, shape)
                 .heightIn(min = if (layout.modality == InputModality.TOUCH || layout.formFactor == FormFactor.TV) layout.minTargetDp.dp else 36.dp).padding(horizontal = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (on && !removes) Icon(Icon.CHECK, size = 14.dp)
-            Text(label, if (removes) Modifier.clearAndSetSemantics { } else Modifier, style = LocalTypography.current.captionStrong, color = if (on || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
+            if (on && !removes) ConfirmCheck(size = 14.dp, circle = false, animate = !onAsItCame[0], tint = if (enabled) RefluxColors.contentPrimary else RefluxColors.contentDisabled)
+            Text(label, if (removes) Modifier.clearAndSetSemantics { } else Modifier, style = LocalTypography.current.captionStrong, color = if (!enabled) RefluxColors.contentDisabled else if (on || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
             if (removes) Icon(Icon.CLOSE, size = 14.dp, tint = RefluxColors.contentSecondary)
         }
     }
 }
+
+/** What a screen reader says of a control that cannot be used now, where [reason] is given: why, as its state (UX-05). */
+internal fun Modifier.because(reason: String?): Modifier = if (reason == null) this else semantics { stateDescription = reason }
 
 /** Progress through a work: a hairline that reads at a glance without competing with artwork. */
 @Composable
@@ -759,8 +787,13 @@ fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, stroke: Dp = 2.
  * selected is white on a soft pill; the rest are grey until pointed at. [compact] is for small panels.
  */
 @Composable
-fun Tab(label: String, selected: Boolean, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
+fun Tab(
+    label: String, selected: Boolean, modifier: Modifier = Modifier, compact: Boolean = false, enabled: Boolean = true, disabledReason: String? = null,
+    onClick: () -> Unit,
+) {
     val layout = LocalLayout.current
+    val pointer = remember { HoverState() }
+    val why = disabledReason?.takeIf { !enabled && it.isNotBlank() }
     // A finger needs the height a pointer does not; words that have grown take what they need.
     val target = when {
         layout.modality == InputModality.TOUCH -> layout.minTargetDp.dp
@@ -769,7 +802,11 @@ fun Tab(label: String, selected: Boolean, modifier: Modifier = Modifier, compact
         compact -> 32.dp
         else -> 36.dp
     }
-    Pressable(onClick, modifier.semantics { this.selected = selected }, CircleShape, lift = 0f, role = Role.Tab) { active ->
+    Pressable(
+        onClick, modifier.semantics { this.selected = selected }.because(why).then(if (why != null) Modifier.followPointer(pointer) else Modifier),
+        CircleShape, enabled, lift = 0f, role = Role.Tab,
+    ) { active ->
+        if (why != null) HoverLabel(pointer, why)
         Box(
             Modifier.background(States.layer(if (selected) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f)).heightIn(min = target)
                 .then(if (compact) Modifier.padding(horizontal = 11.dp, vertical = 7.dp) else Modifier.padding(horizontal = if (layout.formFactor == FormFactor.PHONE) 10.dp else 16.dp)),
@@ -778,7 +815,7 @@ fun Tab(label: String, selected: Boolean, modifier: Modifier = Modifier, compact
             Text(
                 label,
                 style = if (compact) LocalTypography.current.captionStrong else LocalTypography.current.bodyStrong,
-                color = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary,
+                color = if (!enabled) RefluxColors.contentDisabled else if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary,
                 maxLines = 1,
             )
         }

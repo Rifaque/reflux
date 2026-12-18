@@ -264,22 +264,26 @@ internal fun LoadingPosters(header: @Composable () -> Unit) {
     val layout = LocalLayout.current
     var late by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(dev.reflux.ui.components.LOADER_DELAY_MS); late = true }
-    LazyVerticalGrid(
-        columns = EqualColumns(layout.posterWidthDp.dp),
-        modifier = Modifier.fillMaxSize(),
-        userScrollEnabled = false,
-        contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
-        horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        fullWidth("header") { header() }
-        if (late) items(PLACEHOLDER_POSTERS, key = { "place-$it" }) { index ->
-            Column(
-                Modifier.fillMaxWidth().then(if (index == 0) Modifier.semantics { contentDescription = "Loading" } else Modifier.clearAndSetSemantics { }),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(States.layer(0.04f), Shapes.medium))
-                Box(Modifier.fillMaxWidth(0.6f).height(10.dp).background(States.layer(0.04f), CircleShape))
+    // One soft band passes along all the places together; with motion reduced, and on a television, they are still.
+    dev.reflux.ui.components.ShimmerHost {
+        LazyVerticalGrid(
+            columns = EqualColumns(layout.posterWidthDp.dp),
+            modifier = Modifier.fillMaxSize(),
+            userScrollEnabled = false,
+            contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = LocalChromeInsets.current.top, bottom = LocalChromeInsets.current.bottom),
+            horizontalArrangement = Arrangement.spacedBy(layout.gutterDp.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            fullWidth("header") { header() }
+            if (late) items(PLACEHOLDER_POSTERS, key = { "place-$it" }) { index ->
+                // The places are the poster's and its caption's own size, so what arrives takes the same room.
+                Column(
+                    Modifier.fillMaxWidth().then(if (index == 0) Modifier.semantics { contentDescription = "Loading" } else Modifier.clearAndSetSemantics { }),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    dev.reflux.ui.components.Skeleton(Shapes.medium, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+                    dev.reflux.ui.components.Skeleton(CircleShape, Modifier.fillMaxWidth(0.6f).height(10.dp))
+                }
             }
         }
     }

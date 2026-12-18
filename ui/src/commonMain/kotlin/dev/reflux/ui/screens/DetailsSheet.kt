@@ -38,6 +38,8 @@ import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
 import dev.reflux.ui.theme.tween
+import dev.reflux.ui.components.TriggerOrigin
+import dev.reflux.ui.components.growsFrom
 import dev.reflux.ui.theme.unlessStill
 
 /** Tags the sheet a details page opens over itself, for the tests that look for it. */
@@ -54,6 +56,8 @@ internal fun DetailsSheet(app: AppState, title: String, onClose: () -> Unit, con
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.5f)))
         val travel = LocalMotion.current.sheetTravel
         val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+        // It rises from beneath the control that opened it (UX-11).
+        val opener = remember { TriggerOrigin.recent() }
         AnimatedVisibility(
             shown,
             Modifier.align(Alignment.BottomCenter),
@@ -62,6 +66,7 @@ internal fun DetailsSheet(app: AppState, title: String, onClose: () -> Unit, con
             Column(
                 Modifier.padding(horizontal = 8.dp).padding(bottom = LocalChromeInsets.current.bottom + 8.dp)
                     .widthIn(max = 640.dp).fillMaxWidth().heightIn(max = maxHeight * 0.78f)
+                    .growsFrom(opener, bottomAnchored = true)
                     .testTag(DETAILS_SHEET).glass(MaterialRole.MODAL, Shapes.xlarge).absorbsPointer()
                     .pane(title, onClose).focusPanel().focusGroup()
                     .padding(horizontal = 18.dp, vertical = 16.dp),
