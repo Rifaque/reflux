@@ -5115,7 +5115,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Wanted:** Collections reached coherently from Movies and Shows without a floating pill and without a second destination; its empty page says what collections are for and offers what to do; nothing removed.
 - **Found by the whole run of `89f11cb5`, fixed:** the tabs' scroll cut the last tab's focus ring on desktop, tablet and television (`606756f3`); on a phone the tabs, the count and Sort and filter shared one line, overlapped and ran under the profile button, and the selected tab was heavier than the others, against TY-04 (`b9aba4a5`: the controls go under the heading on a phone, the tabs end before the profile button when they are the top line, one weight). `CollisionAuditTest`, `CollisionAuditDevicesTest`, `ProfileWalkTest`, `TypographyRulesTest` pass on `678d963c`.
 - **Placed:** Run 2, low risk.
-- **Status:** Fixed · Seen on the Fire TV (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16); phone and tablet by tests only. · **Last updated:** 2026-12-16
+- **Superseded, 2026-12-19 (D-83):** the selector this fix introduced is removed. Collections is in the navigation once the profile has collections or turns it on, and Movies and TV Shows have their own headings again (`fb66ce14`). `NavigationTest.aRemoteReachesCollectionsInTheRailOnceTheProfileHasSome` replaces `aRemoteReachesCollectionsFromMovies`; `PinsUiTest`, `NavigationTest` and `ScreensTest` pass (48 tests, JVM). The wanted outcome (no floating pill, no empty second destination) still holds.
+- **Status:** Fixed · Seen on the Fire TV (physical, Fire TV Stick 4K Plus, debug build of the working tree that became `68c32f46`, 2026-12-16); phone and tablet by tests only. · **Last updated:** 2026-12-19
 
 ### B-215: A details page's year runs into its cast
 
@@ -5155,7 +5156,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Context:** the selector was the developer's decision of 2026-12-15 for B-214 (Collections reached from Movies and Shows without a floating pill or a second destination). That decision stands until the developer replaces it.
 - **Wanted:** access to Movies, TV Shows and Collections kept, without a cluttered head; compared with the earlier heading treatment; its behaviour on Fire TV, Windows and Linux looked at.
 - **Approach:** alternatives rendered and presented; **no navigation redesign without the developer's approval.**
-- **Status:** Open · **Last updated:** 2026-12-16
+- **Decided (D-83, the developer, 2026-12-19):** remove the selector; Movies and TV Shows are destinations with their own headings; Collections goes to the navigation beside the pinned places where the profile has or shows it.
+- **Fix:** `fb66ce14`. The head of Movies, TV Shows and Collections is the page's name and count, as before B-214, with Sort and filter beneath. Tests: `NavigationTest` (14), `ScreensTest` (23), `PinsUiTest` (11) pass (JVM, 2026-12-19); renders `phone-movies`, `navigation-phone-bar-five` looked at. **Device check owed:** the head of Movies on the Fire TV and a phone.
+- **Status:** Fixed (automated), device check owed · **Last updated:** 2026-12-19
 
 ### B-219: The focus glow looks like several translucent rings, not a soft glow
 
