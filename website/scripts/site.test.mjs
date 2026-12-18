@@ -6,6 +6,9 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { routes } from '../src/routes.js'
+import { TOPICS, FEATURES, topicsOf } from '../src/topics.js'
+import { SOURCES } from '../src/sources.js'
+import { platformList, playsOn, rows as formatRows, columns as formatColumns } from '../src/platforms.js'
 import { PRIMARY, FOOTER, reachable, secondary } from '../src/nav.js'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -13,7 +16,8 @@ const read = (...p) => readFileSync(join(site, ...p), 'utf8')
 
 test('every page is reached from the bar, its More list or the footer (documentation pages from the documentation rail)', () => {
   const reached = reachable('0.9.0-beta.4')
-  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !reached.has(r.path)).map((r) => r.path)
+  const inTopics = new Set(TOPICS.map((t) => t.path))
+  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !inTopics.has(r.path) && !reached.has(r.path)).map((r) => r.path)
   assert.deepEqual(missing, [])
 })
 
@@ -62,4 +66,45 @@ test('only motion-safe properties move in the exploded view, and reduced motion 
   assert.ok(!/@keyframes (explode|tilt|ghost|ring|step)[^{]*\{[^]*?(width|height|top|left|filter|box-shadow)\s*:/.test(block.slice(block.indexOf('@keyframes stage-rise'), block.indexOf('@media (forced-colors'))))
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important/)
   assert.ok(block.includes('(prefers-reduced-motion: no-preference)'))
+})
+
+test('topic pages: every one is a route under an index the navigation reaches, with a title and description the checks accept', () => {
+  const paths = new Set(routes.map((r) => r.path))
+  for (const t of TOPICS) {
+    assert.ok(paths.has(t.path), `${t.path} is a route`)
+    assert.ok(reachable('0.9.0-beta.4').has(t.parent), `${t.parent} is in the navigation`)
+    const route = routes.find((r) => r.path === t.path)
+    assert.ok(`${route.title} | Reflux`.length <= 65, `${t.path} title length`)
+    assert.ok(route.description.length >= 40 && route.description.length <= 170, `${t.path} description length`)
+  }
+  assert.equal(topicsOf('/platforms').length, 5)
+  assert.equal(topicsOf('/sources').length, SOURCES.length)
+})
+
+test('source and platform pages say what the index pages say, from the same data', () => {
+  assert.deepEqual(topicsOf('/sources').map((t) => t.slug), SOURCES.map((s) => s.id))
+  const list = platformList(null)
+  for (const p of list) {
+    const plays = playsOn(p)
+    if (!p.column) { assert.equal(plays, null); continue }
+    const i = formatColumns.indexOf(p.column)
+    assert.ok(i > 0, `${p.id} has a column in the table`)
+    assert.deepEqual(plays.rows, formatRows.map((r) => [r[0], r[i]]))
+  }
+})
+
+test('no page for a source or a feature the product does not have (Emby, DLNA), and no capture of the three excluded films on a new page', () => {
+  assert.ok(!routes.some((r) => /emby|dlna/i.test(r.path)))
+  const excluded = /sintel|elephants|bunny|movies-|quickview|player-tv|miniplayer|details-desktop|details-phone|focus-tv|keyboard-tv/
+  const used = [...FEATURES.map((f) => f.capture?.name), ...platformList(null).map((p) => p.capture?.name)].filter(Boolean)
+  for (const name of used) {
+    assert.ok(!excluded.test(name), `${name} shows an excluded film`)
+    assert.ok(existsSync(join(site, 'public', 'showcase', `${name}.webp`)), `${name} exists`)
+  }
+})
+
+test('the chevron on every text link, and the coloured left border, are gone', () => {
+  const css = read('src', 'styles.css')
+  assert.ok(!/\.more::after/.test(css))
+  assert.ok(!/border-left:\s*[23]px/.test(css))
 })

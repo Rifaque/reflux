@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PageHead, Row } from '../components.jsx'
 import { SOURCES } from '../sources.js'
+import { TopicIndex } from './Topic.jsx'
 
 export default function Sources() {
   return (
@@ -11,7 +12,7 @@ export default function Sources() {
       <div className="source-list">
         {SOURCES.map((s) => (
           <section key={s.id} className="source" aria-labelledby={s.id}>
-            <h2 id={s.id}>{s.name}</h2>
+            <h2 id={s.id}><Link to={`/sources/${s.id}`} viewTransition>{s.name}</Link></h2>
             <div className="source-body">
               <p className="source-what">{s.what}</p>
               <dl>
@@ -30,6 +31,7 @@ export default function Sources() {
         <p>Each source, and each library on a server, can be left out of your library without disconnecting it: it stays under Sources, where you can still open it and play from it, and what you watched is kept. Reflux never renames, moves, or changes your files.</p>
         <p><Link to="/docs/sources" className="more" viewTransition>Adding and managing sources</Link></p>
       </Row>
+      <TopicIndex parent="/sources" title="One page for each" />
     </article>
   )
 }

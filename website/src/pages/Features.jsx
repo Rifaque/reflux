@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHead, Shot } from '../components.jsx'
+import { TopicIndex } from './Topic.jsx'
 import { Inputs } from '../inputs.jsx'
 import { beta3Out } from '../released.js'
 
@@ -120,6 +121,7 @@ export default function Features() {
         </dl>
         <p className="after">Separate libraries, sorting and filters, more playback depth, and more sources are planned after 1.0. <Link to="/roadmap" className="more" viewTransition>See the roadmap</Link></p>
       </section>
+      <TopicIndex parent="/features" title="Each part, in detail" />
     </article>
   )
 }

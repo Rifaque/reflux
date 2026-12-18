@@ -1,33 +1,11 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Matrix, PageHead, Row, Shot } from '../components.jsx'
-import { channelOf, installerFile } from '../availability.js'
+import { TopicIndex } from './Topic.jsx'
+import { channelOf } from '../availability.js'
+import { columns, platformList, rows } from '../platforms.js'
 
-// Each platform's needs and how it is distributed (docs/ROADMAP.md, Platforms; docs/release/RELEASE.md).
-const platforms = [
-  { name: 'Windows', needs: 'Windows 10 or 11, 64-bit (tested on Windows 11)', from: 'GitHub Release, linked from Download', notes: `Everything included, playback engine too${installerFile(release.latest) ? ', as an installer or a zip' : ''}. Not yet signed by a publisher, so Windows may warn before it first opens.` },
-  { name: 'Linux', needs: '64-bit, with your distribution’s libmpv', from: 'GitHub Release, linked from Download', notes: 'Runs on X11 and through XWayland. One command installs libmpv: the Linux guide has it for Ubuntu, Debian, Mint, Fedora, and Arch.' },
-  { name: 'Android phones and tablets', needs: 'Android 8.0 or later', from: 'Google Play (closed testing until 1.0)', notes: 'Folders are chosen with the system picker, one at a time, read-only. Picture-in-picture where the device offers it.' },
-  { name: 'Android TV and Google TV', needs: 'Android 8.0 or later', from: 'Google Play (closed testing until 1.0)', notes: 'Built for the remote. What you are watching and your next episodes appear in the home screen’s Watch Next row.' },
-  { name: 'Fire TV', needs: 'Fire OS 7 or later', from: 'Amazon Appstore (testing by invitation until 1.0)', notes: 'Devices on Vega OS do not run Android apps and are not supported.' },
-]
-
-// What was seen playing on real devices and the Google TV emulator (docs/product/PLAYBACK.md, section 17), and nothing more.
-// "Not decoded*": the device cannot play it; from a Jellyfin server that part is converted (see the note under the table).
-const columns = ['Format', 'Windows', 'Fire TV Stick 4K Plus', 'Android phone and tablet', 'Google TV (emulator)']
-const rows = [
-  ['H.264 and HEVC (8-bit) to 1080p', 'Yes', 'Yes', 'Yes', 'Yes'],
-  ['HEVC 10-bit to 1080p', 'Yes', 'Yes', 'Yes', 'Not decoded*'],
-  ['HEVC 10-bit 4K', 'Yes', 'Yes', 'Yes on the Pad 7; not tested on the phone', 'Not decoded*'],
-  ['H.264 10-bit', 'Yes', 'Not decoded*', 'Yes on the Phone 2a; not decoded* on the Pad 7', 'Not decoded*'],
-  ['AV1', 'Yes', 'Yes, in hardware, to 4K', 'To 1080p in software on the Pad 7; not tested on the phone', 'To 1080p in software'],
-  ['VP9', 'Yes', 'Yes', 'Yes on the Pad 7; not tested on the phone', 'Yes'],
-  ['AAC, AC-3, E-AC-3', 'Yes', 'Yes', 'Yes on the Pad 7; AC-3 and E-AC-3 not decoded* on the Phone 2a', 'AAC yes; AC-3 and E-AC-3 not decoded*'],
-  ['DTS and TrueHD', 'Yes', 'Not decoded*', 'Not decoded*', 'Not decoded*'],
-  ['Opus', 'Yes', 'Yes', 'Yes on the Pad 7; not tested on the phone', 'Yes'],
-  ['Text subtitles (SRT, ASS)', 'Yes', 'Yes', 'Yes', 'Yes'],
-  ['Image subtitles (PGS, VobSub)', 'Yes', 'Yes', 'Yes', 'Yes'],
-]
+const platforms = platformList(release.latest)
 
 export default function Platforms() {
   return (
@@ -47,7 +25,7 @@ export default function Platforms() {
         <ul className="get">
           {platforms.map((p) => (
             <li key={p.name} className="get-row">
-              <div className="get-name"><h3>{p.name}</h3></div>
+              <div className="get-name"><h3><Link to={`/platforms/${p.id}`} viewTransition>{p.name}</Link></h3></div>
               <div className="get-facts"><p>{p.needs}</p><p className="muted">{p.from}</p></div>
               <div className="get-note"><p>{p.notes}</p></div>
             </li>
@@ -77,6 +55,7 @@ export default function Platforms() {
       <Row id="input" title="Remotes, controllers, and screen readers">
         <p>Reflux is built for touch, mouse, keyboard, TV remotes, and game controllers with Xbox and PlayStation layouts; the first press of a controller turns the interface into one laid out for it. The Fire TV and Google TV remotes are used on real devices and the emulator for every build; physical controllers are among what the beta qualifies. Every control is labelled for screen readers, and Reflux follows the system's text size and reduce-motion settings.</p>
       </Row>
+      <TopicIndex parent="/platforms" title="One page for each" />
     </article>
   )
 }
