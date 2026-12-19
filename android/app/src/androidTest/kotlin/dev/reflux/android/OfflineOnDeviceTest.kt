@@ -164,10 +164,16 @@ class OfflineOnDeviceTest {
         assertTrue(abs(resumed.positionMs - 120_000) < 6_000, "resumed at ${resumed.positionMs}")
         player.close()
 
-        // Removing the copy removes the file. With the share away the film cannot play, and it is still in the library.
+        // Removing the copy removes the file. With the share away the film cannot play, and it is still in the library. A share
+        // is away once it has missed two checks apart from each other (PERF-05, 06eb452d); until then it is being checked. The
+        // restarted application asks it twice, that far apart on the device's own clock.
         restarted.offline.remove(download.id)
         assertTrue(!File(java.net.URI(target)).exists())
         assertEquals(1, restarted.library.movies().size)
+        restarted.registry.register(share)
+        restarted.pipeline.refresh()
+        Thread.sleep(SECOND_CHECK_APART_MS)
+        restarted.pipeline.refresh()
         assertEquals(Availability.UNAVAILABLE, restarted.library.movies().single().availability)
     }
 
@@ -252,3 +258,6 @@ class OfflineOnDeviceTest {
         server.setPlayed(path, false)
     }
 }
+
+/** At least as far apart as the library's own second check (`SECOND_CHECK_MS`, 2 s, internal to :library), with room. */
+private const val SECOND_CHECK_APART_MS = 2_500L

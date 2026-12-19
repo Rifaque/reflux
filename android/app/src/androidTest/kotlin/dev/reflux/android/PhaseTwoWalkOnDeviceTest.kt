@@ -189,7 +189,7 @@ class PhaseTwoWalkOnDeviceTest {
         // A handheld's walk (touch, the system keyboard, the device lock): a television has none of them.
         org.junit.Assume.assumeFalse(television)
         start()
-        until("Home") { app.navigator.current == Destination.Home && (says("Recently Added") || says("Continue Watching")) }
+        until("Home") { app.navigator.current == Destination.Home && says("Jungle Walk") }
         instrumentation.runOnMainSync { app.go(Destination.Search) }
         until("the field") { nodes().any { it.isEditable } }
         val phone = context.resources.configuration.smallestScreenWidthDp < 600
@@ -242,7 +242,7 @@ class PhaseTwoWalkOnDeviceTest {
     @Test
     fun profilesHasNoButtonToItselfAndHomeHasOne() {
         start()
-        until("Home") { app.navigator.current == Destination.Home && (says("Recently Added") || says("Continue Watching")) }
+        until("Home") { app.navigator.current == Destination.Home && says("Jungle Walk") }
         val phone = context.resources.configuration.smallestScreenWidthDp < 600 &&
             context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
         val profileButton = { nodes().any { it.isVisibleToUser && (it.words().startsWith("Profile and settings") || it.words().startsWith("Profile, ")) } }
@@ -262,7 +262,7 @@ class PhaseTwoWalkOnDeviceTest {
         // A handheld's walk (touch, the system keyboard, the device lock): a television has none of them.
         org.junit.Assume.assumeFalse(television)
         start()
-        until("Home") { app.navigator.current == Destination.Home && (says("Recently Added") || says("Continue Watching")) }
+        until("Home") { app.navigator.current == Destination.Home && says("Jungle Walk") }
         File(directory, "Paterson Walk (2016)/Paterson.Walk.2016.mkv").also { it.parentFile.mkdirs() }
             .outputStream().use { out -> instrumentation.context.assets.open("blue.mkv").use { it.copyTo(out) } }
         val metrics = context.resources.displayMetrics
@@ -289,7 +289,7 @@ class PhaseTwoWalkOnDeviceTest {
         try {
             environment.library.setPin(sam, "2580", key)
             start()
-            until("Home") { app.navigator.current == Destination.Home && (says("Recently Added") || says("Continue Watching")) }
+            until("Home") { app.navigator.current == Destination.Home && says("Jungle Walk") }
             until("the profiles") { app.profiles.any { it.id == sam } }
             instrumentation.runOnMainSync { app.chooseProfile(app.profiles.first { it.id == sam }) }
             until("the PIN") { says("Enter this profile's PIN.") }
@@ -687,7 +687,7 @@ class PhaseTwoWalkOnDeviceTest {
         // Phase 2's close (2026-11-20): a handheld's Search by touch, after B-057's redesign.
         org.junit.Assume.assumeFalse(television)
         start()
-        until("Home") { app.navigator.current == Destination.Home && (says("Recently Added") || says("Continue Watching")) }
+        until("Home") { app.navigator.current == Destination.Home && says("Jungle Walk") }
         instrumentation.runOnMainSync {
             app.searchQuery = ""
             app.searchScope = dev.reflux.ui.state.SearchScope.ALL
