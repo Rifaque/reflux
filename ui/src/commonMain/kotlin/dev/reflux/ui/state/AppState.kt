@@ -150,6 +150,11 @@ class AppState(
 ) {
     val navigator = Navigator()
 
+    // Notifications (NOTIF-07) ---------------------------------------------------------------
+    /** What opens the history page, set by the shell that has a destination for it; Settings offers the history only where this is set. */
+    var whatsNewOpener: (() -> Unit)? by mutableStateOf(null)
+    // ---------------------------------------------------------------------------------------
+
     /** Advances whenever library content or user state may have changed; screens reload when it does. */
     var revision by mutableIntStateOf(0)
         private set

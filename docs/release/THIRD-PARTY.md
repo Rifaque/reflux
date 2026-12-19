@@ -4,7 +4,7 @@ What each release artifact distributes, under which license, with which obligati
 
 ## Android (`.apk`, `.aab`)
 
-- JVM libraries: every line of `legal/components.txt` with target `android`: Kotlin and kotlinx (Apache-2.0), Compose and AndroidX (Apache-2.0), Media3 (Apache-2.0), SQLDelight (Apache-2.0), smbj and ASN.1 (Apache-2.0), Bouncy Castle (MIT), MBassador (MIT), SLF4J (MIT), JSpecify (Apache-2.0), Guava (Apache-2.0), OkHttp and Okio (Apache-2.0). The release runtime classpath is the one checked.
+- JVM libraries: every line of `legal/components.txt` with target `android`: Kotlin and kotlinx (Apache-2.0), Compose and AndroidX including WorkManager 2.12.0, which runs the periodic check for new media (Apache-2.0; D-30, D-85), Media3 (Apache-2.0), SQLDelight (Apache-2.0), smbj and ASN.1 (Apache-2.0), Bouncy Castle (MIT), MBassador (MIT), SLF4J (MIT), JSpecify (Apache-2.0), Guava (Apache-2.0), OkHttp and Okio (Apache-2.0). The release runtime classpath is the one checked.
 - Native code: none of Reflux's own; Media3 uses the platform's decoders, so no FFmpeg is in the package.
 - Modifications: none. R8 shrinks and renames, which the licenses permit; the notices are shown in-app (About → Third-party software) with full texts.
 - Obligations: Apache-2.0 notice and license text (no component ships a `NOTICE` file); MIT copyright and permission notice. Both met by the About page.

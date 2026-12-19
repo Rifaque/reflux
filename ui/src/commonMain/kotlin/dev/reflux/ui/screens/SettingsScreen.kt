@@ -137,6 +137,7 @@ internal fun SettingsScreen(app: AppState) {
 internal enum class SettingGroup(val title: String, val ofDevice: Boolean = false) {
     PROFILE("This profile"),
     LIBRARY("Library", ofDevice = true),
+    NOTIFICATIONS("Notifications", ofDevice = true),
     LOOK("Appearance", ofDevice = true),
     FELT("Sound and touch", ofDevice = true),
     UPDATES("Updates", ofDevice = true),
@@ -196,6 +197,8 @@ internal fun settings(app: AppState): List<Setting> = buildList {
         }
     })
 
+    // Notifications of new media, where the platform can run while Reflux is closed (NOTIF-06): its own file.
+    addAll(notificationSettings(app))
     // Whether titles, descriptions, and artwork may be looked up online: a privacy choice for the device, so it is
     // the viewer's to make. Only where the build has a provider to ask (docs/product/METADATA.md, "Online lookups").
     val lookup = "internet posters pictures descriptions privacy tmdb network"

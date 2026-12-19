@@ -169,6 +169,9 @@ interface Platform {
     /** Opens the system's notification settings for this application; false where there are none. */
     fun openNotificationSettings(): Boolean = false
 
+    /** Background checks and notifications of new media (BG-02 to BG-05, NOTIF-01); null where this platform has no way to run while closed. */
+    val monitoring: MonitoringPlatform? get() = null
+
     /**
      * Connecting servers and network shares by their address, with the kinds this platform has; null where
      * it has none, and then only folders can be added.

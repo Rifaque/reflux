@@ -1,0 +1,53 @@
+-- What background monitoring needs (BG-01, BG-06, NOTIF-05, NOTIF-07): where each source stands, what has already been accounted
+-- for, and the events found, each told once. Adds tables only and changes no row that was there. A source with no standing is
+-- read once without telling anything (its baseline). No media file is touched. Kept within SQLite 3.18.
+
+CREATE TABLE monitor_state (
+    source_id TEXT NOT NULL PRIMARY KEY,
+    baseline_at INTEGER,
+    watermark TEXT,
+    last_check_at INTEGER,
+    last_full_read_at INTEGER,
+    last_changed_at INTEGER,
+    failures INTEGER NOT NULL DEFAULT 0,
+    outage_started_at INTEGER,
+    outage_told INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE monitor_known (
+    source_id TEXT NOT NULL,
+    key TEXT NOT NULL,
+    PRIMARY KEY (source_id, key)
+);
+
+CREATE INDEX monitor_known_key ON monitor_known(key);
+
+CREATE TABLE monitor_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    season INTEGER,
+    first_number INTEGER,
+    last_number INTEGER,
+    count INTEGER NOT NULL DEFAULT 1,
+    item_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    delivery TEXT NOT NULL,
+    delivered_at INTEGER,
+    read_at INTEGER
+);
+
+CREATE INDEX monitor_event_profile ON monitor_event(profile_id, updated_at);
+CREATE INDEX monitor_event_group ON monitor_event(profile_id, group_key);
+
+CREATE TABLE monitor_event_key (
+    profile_id TEXT NOT NULL,
+    dedupe_key TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    PRIMARY KEY (profile_id, dedupe_key)
+);

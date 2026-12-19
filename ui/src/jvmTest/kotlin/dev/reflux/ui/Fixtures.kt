@@ -351,6 +351,8 @@ class FakePlatform(
     private val keymap: dev.reflux.ui.state.SystemKeymap? = dev.reflux.ui.state.KeyboardLayouts.US,
     /** The operating system's master volume where the desktop can reach it (PLAY-17); null as where it cannot, or on Android. */
     override val masterVolume: dev.reflux.core.playback.SystemVolume? = null,
+    /** Background checks and notifications, where the platform has them (BG-02 to BG-05). */
+    override val monitoring: dev.reflux.ui.state.MonitoringPlatform? = null,
 ) : Platform {
     override fun keyboardLayout(): dev.reflux.ui.state.SystemKeymap? = keymap
 

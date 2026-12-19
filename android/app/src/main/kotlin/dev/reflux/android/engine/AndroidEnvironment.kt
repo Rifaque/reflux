@@ -269,6 +269,9 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
 
     fun source(id: SourceId): MediaSource? = registry.resolve(id)
 
+    /** Whether the store that holds [id]'s sign-in cannot be asked now; a background check leaves such a source alone (SEC-02). */
+    fun sourceLocked(id: SourceId): Boolean = seal.couldNotRead(id)
+
     /**
      * Offers a folder the user picked as a media source and keeps the grant across restarts. A folder that
      * is already covered by a source is not added twice, and a folder that contains existing folder sources
