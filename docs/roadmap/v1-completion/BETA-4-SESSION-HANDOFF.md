@@ -4,24 +4,29 @@
 
 ## 0. Current state, 2026-12-19
 
-**Integrated branch:** `feat/beta-4-foundations` at `77109c7b` (local only; nothing pushed, merged elsewhere, tagged or published). Working branch of the lead: `feat/b4-states` (same commit).
+**Integrated branch:** `feat/beta-4-foundations` at `7c372060` (local only; nothing pushed, merged elsewhere, tagged or published). The lead works on `feat/b4-states` (same commit).
 
-**Done and verified this session (JVM, Windows development machine; evidence in VERIFICATION.md and `reflux-worktrees/tools/EVIDENCE-2026-12-19.md`):**
-- Batch 2.1 merged: S1 (40 ms move limit, menu-sound volume), S3, `HomeViewingStaysTest`, `HomeFixedRowsTest`, `MoreLikeThisTest` cases. Batch 2.2's written tests merged. Two test defects fixed (`3a61368b`, `9879e155`). Library 8 classes 73 tests, interface 8 classes 44 tests, `AndroidSoundsTest` 6, Detekt: all pass.
-- **D-83 navigation** (the developer's brief): pins with marks and hiding, the phone bar's fifth place, Collections only where the profile has or shows it, the Movies | TV Shows | Collections selector removed (B-218), a Navigation page; `NavigationOnDeviceTest` for the devices. `NavigationChoicesTest` 6, `PinsAndFoldersTest` 8, `PinsUiTest` 11, `NavigationTest` 14, `ScreensTest` 23 pass. Records: DECISIONS D-83, D-84, D-85 (pending recommendations adopted provisionally), NAVIGATION.md, tracker B-214 and B-218, `stage-2/UI-UX-IMPLEMENTATION-MAP.md`, `stage-3/PHYSICAL-DEVICE-PLAN.md`.
+**Merged and verified (JVM on the Windows development machine; detail and counts in VERIFICATION.md and `reflux-worktrees/tools/EVIDENCE-2026-12-19.md`):**
+- Batch 2.1, Batch 2.2's written tests, D-83 navigation (pins, marks, the phone bar's fifth place, Navigation page, selector removed), `NavigationOnDeviceTest` (compiled, not run).
+- D-84 motion (`feat/b4-motion`): shimmer, origin-aware sheets and menus, search unfold, drawn check, disabled reasons. Not wired: `LoadingGate` on library pages (it would hide the page's name for 150 ms), player menus, watched/download checks.
+- D-84 website (`feat/b4-website`): exploded-view Home, navigation, 15 topic pages; 84 tests, build, 41 pages clean. Open: AC-WEB-06-1 recaptures, AC-WEB-11-1, -13, -14-1, tablet capture after D-83.
+- Batch 2.3 (`feat/b4-downloads-profiles`): download folders, newer copies, On this device (filter wired by the lead), artwork picker (Choose artwork wired), PIN idle lock and poster size (wired), recents conceal on Android 13+ (compiled, device check owed). Open: CardShape/CaptionStyle/OpeningPage not applied, desktop Alt-Tab conceal, PROF-08 (decision).
+- Batch 2.4 (`feat/b4-pages`): season side room at 1280 dp+, episode download state in phone rows, named tests. Open: AC-LIB-09-1, AC-HOME-02-2, AC-DOWN-03-1, AC-DOWN-04-1, AC-PROF-06-1 tests; B-186 to B-188 (feature requirements).
+- Batch 2.8 (`feat/b4-updates`): signed release information (Ed25519, two key slots, placeholder keys that fail release packaging), check and notice in Settings and under Home's hero, store builds defer to their store, release tooling. Open: the real key (D-41 custody), Windows hand-over, Windows signing, Android What's new.
 
-**Workstreams (Sonnet agents, one worktree and branch each; the lead reviews and merges; brief: `reflux-worktrees/tools/BRIEF-COMMON.md`; Gradle only through `reflux-worktrees/tools/gradle-locked.sh`, one build at a time):**
+**Failure register (Phase 2):** FR-01 `DetailsPhoneCriteriaTest.downloadStateIsReadAndChangedWithoutLeavingTheList` failed once in a combined run (sheet did not open); not reproduced alone or in the same combination; to be watched in Phase 3, not called flaky.
 
-| Worktree | Branch | Scope | State at this writing |
-| --- | --- | --- | --- |
-| `reflux-worktrees/web` | `feat/b4-website` | WEB-01 to WEB-12 (D-84): exploded-view Home, navigation, motion, per-topic pages | Committed to `ae08bb04`; five site checks passed at `c9929132`. Open: AC-WEB-06-1 recaptures, AC-WEB-11-1, -13, -14-1 |
-| `reflux-worktrees/motion` | `feat/b4-motion` | D-84 motion: skeleton handoff, origin-aware menus, search expansion, drawn checkmark, micro-interactions, loading | Uncommitted work in progress |
-| `reflux-worktrees/b23` | `feat/b4-downloads-profiles` | Batch 2.3: DOWN-05, DOWN-11-3, DOWN-12-2, PROF-07, PERS-01, PERS-02-1 | Uncommitted work in progress (touches `Library.sq`: migration test required) |
-| `reflux-worktrees/pages` | `feat/b4-pages` | Batch 2.4 (DETAIL-06, DETAIL-04-3, SEARCH-07-9, B-186 to B-188, B-216) and Batch 2.2's unstarted tests | Uncommitted work in progress |
+**Workstreams running at this writing (Sonnet agents; brief `reflux-worktrees/tools/BRIEF-COMMON.md`; Gradle only through `reflux-worktrees/tools/gradle-locked.sh`):**
 
-A workstream with uncommitted work is never cleaned or reset; a fresh agent reads its `git status` and diff, finishes and commits it on its branch.
+| Worktree | Branch | Scope |
+| --- | --- | --- |
+| `reflux-worktrees/notif` | `feat/b4-notifications` | Batch 2.5: SEC-02, BG-01 to BG-06, NOTIF-01 to NOTIF-07 (D-28, D-29, D-30) |
+| `reflux-worktrees/play` | `feat/b4-playback` | Batch 2.6: PLAY-14 first, PLAY-01 to PLAY-15, SUB-01 to SUB-04, PERS-04 |
+| `reflux-worktrees/src` | `feat/b4-sources` | Batch 2.7: SEC-04, SRC-08, SRC-10, PERF-02/03, LINUX-01, PERS-03/05 (not Emby, DLNA, Plex Home, casting: D-31) |
 
-**Next, in order:** review and merge each workstream as it reports (targeted tests of what it touched, Detekt); then Phases 5 to 8 under D-85 (2.5 monitoring and notifications, 2.6 playback, 2.7 SEC-04/SRC-08/SRC-10, 2.8 signed update information and check, verified with test keys only); then Phase 3's consolidated run (`:library:jvmTest`, `:ui:jvmTest`, `:desktop:app:test`, `check`, website checks, one at a time); then Phase 4's documents. Devices: `stage-3/PHYSICAL-DEVICE-PLAN.md`.
+A workstream with uncommitted work is never cleaned or reset; a fresh agent reads its `git status` and diff, finishes and commits on its branch. Merged branches (`feat/b4-motion`, `-website`, `-downloads-profiles`, `-pages`, `-updates`) and their worktrees are kept.
+
+**Next, in order:** merge the three running workstreams as they report (targeted tests, Detekt, Android compile); Phase 2 closure audit; Phase 3's consolidated run with a failure register; Phase 4's documents and the format-8 upgrade check. Devices: `stage-3/PHYSICAL-DEVICE-PLAN.md`.
 
 **Never:** touch `reflux-worktrees/coll`; touch the real library or its recovery copies; push, tag, publish, deploy the website, or merge into `beta-4`/`main`.
 
