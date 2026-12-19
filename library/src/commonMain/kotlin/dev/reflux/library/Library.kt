@@ -942,11 +942,13 @@ class Library(
         // Each kind of picture by the artwork precedence (core ArtworkPrecedence): the sources' own, the oldest
         // source first, then the provider's. Never the order they were scanned in.
         val ranks = sourceRanks()
-        val artwork = ids.chunked(QUERY_CHUNK).flatMap { queries.artworkOfItems(it).executeAsList() }
-            .groupBy { it.item_id }
-            .mapValues { (_, rows) ->
-                ArtworkPrecedence.choose(rows.mapNotNull { row -> row.offer(ranks) }).mapValues { it.value.locator }
-            }
+        val rowsOf = ids.chunked(QUERY_CHUNK).flatMap { queries.artworkOfItems(it).executeAsList() }.groupBy { it.item_id }
+        // What the viewer chose comes before all of it and is not touched by a refresh (PERS-02).
+        val chosen = queries.artworkChoices().executeAsList().groupBy { it.item_id }
+        val artwork = (rowsOf.keys + ids.filter { it in chosen }).associateWith { id ->
+            ArtworkPrecedence.choose(rowsOf[id].orEmpty().mapNotNull { row -> row.offer(ranks) } + chosen[id].orEmpty().mapNotNull { it.offer() })
+                .mapValues { it.value.locator }
+        }
         return items.map { item ->
             val itemMetadata = metadata[item.id.value]
             LibraryEntry(

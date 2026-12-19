@@ -1,6 +1,7 @@
 package dev.reflux.library
 
 import dev.reflux.core.identify.TitleText
+import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaKind
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.StreamInfoOrigin
@@ -57,10 +58,12 @@ data class LibraryView(
     val resolutions: Set<Resolution> = emptySet(),
     val hdr: Boolean = false,
     val places: Set<LibraryPlace> = emptySet(),
+    /** Only works with a finished copy on this device (DOWN-12). */
+    val onDevice: Boolean = false,
 ) {
     /** How many choices narrow the page. */
     val filterCount: Int get() =
-        genres.size + decades.size + watched.size + resolutions.size + places.size + (if (favorites) 1 else 0) + (if (hdr) 1 else 0)
+        genres.size + decades.size + watched.size + resolutions.size + places.size + (if (favorites) 1 else 0) + (if (hdr) 1 else 0) + (if (onDevice) 1 else 0)
 
     /** Every filter gone; the order, and whether films or shows are looked at, stay. */
     fun cleared(): LibraryView = LibraryView(sort, descending, kind)
@@ -79,6 +82,7 @@ data class LibraryView(
         put("resolution", resolutions.sorted().map { it.key })
         if (favorites) add("favorite=1")
         if (hdr) add("hdr=1")
+        if (onDevice) add("device=1")
         put("place", places.map { it.source.value + (it.section?.let { section -> "/$section" } ?: "") }.sorted())
     }.joinToString(";")
 
@@ -99,6 +103,7 @@ data class LibraryView(
                 favorites = fields["favorite"] == "1",
                 resolutions = values("resolution").mapNotNull { key -> Resolution.entries.firstOrNull { it.key == key } }.toSet(),
                 hdr = fields["hdr"] == "1",
+                onDevice = fields["device"] == "1",
                 places = values("place").map { LibraryPlace(SourceId(it.substringBefore('/')), it.substringAfter('/', "").ifEmpty { null }) }.toSet(),
             )
         }
@@ -127,6 +132,11 @@ class LibraryWork(
     /** Whether Reflux is unsure of what a file of it is: it is listed as its file is called, and can be identified (LIB-12). */
     val unsure: Boolean,
     val places: Set<LibraryPlace>,
+    /** A movie with a finished copy on this device, or a show with a finished copy of at least one episode (DOWN-12). */
+    val onDevice: Boolean = false,
+    /** For a show: how many of its episodes have a finished copy, and how many it has. */
+    val episodesOnDevice: Int = 0,
+    val episodes: Int = 0,
 ) {
     internal val sortKey: String by lazy { TitleText.sortKey(entry.item.title) }
     val year: Int? get() = yearOf(entry.item)
@@ -151,12 +161,14 @@ class LibraryListing(
     val resolutions: List<Resolution>,
     val hdr: Boolean,
     val places: List<LibraryPlace>,
+    /** Whether anything on the page has a copy on this device, so that "On this device" leads somewhere. */
+    val onDevice: Boolean,
     /** How many works are left out only because a copy of theirs has not been looked into yet; 0 unless the picture is asked about. */
     val unchecked: Int,
     /** The order the works are in: the view's, or by title where nothing on the page has what the view asks for. */
     val sort: LibrarySort,
 ) {
-    val offersFilters: Boolean get() = genres.isNotEmpty() || decades.isNotEmpty() || watched.isNotEmpty() || favorites || resolutions.isNotEmpty() || hdr || places.isNotEmpty()
+    val offersFilters: Boolean get() = genres.isNotEmpty() || decades.isNotEmpty() || watched.isNotEmpty() || favorites || resolutions.isNotEmpty() || hdr || places.isNotEmpty() || onDevice
 }
 
 /** [works] as [view] asks for them. Reads nothing: a change of order or filter costs no more than this (AC-LIB-03-3). */
@@ -190,6 +202,8 @@ fun LibraryView.of(all: List<LibraryWork>): LibraryListing {
         resolutions = offered { it.resolutions }.sorted().ifChoice { resolution -> works.count { resolution in it.resolutions } },
         hdr = works.any { it.hdr },
         places = places.sortedWith(compareBy({ it.source.value }, { it.section.orEmpty() })).filterNot { place -> works.all { place in it.places } },
+        // Offered while something is on the device, and while it is chosen, so that a choice that left nothing can be taken back.
+        onDevice = this.onDevice || works.any { it.onDevice },
         unchecked = if (resolutions.isEmpty() && !hdr) 0 else wanted.count { it.unchecked && !matchesPicture(it) },
         sort = sort,
     )
@@ -200,6 +214,7 @@ private fun LibraryView.matchesButForPicture(work: LibraryWork): Boolean =
         (decades.isEmpty() || work.year?.let(::decadeOf) in decades) &&
         (watched.isEmpty() || work.watched in watched) &&
         (!favorites || work.entry.favorite) &&
+        (!onDevice || work.onDevice) &&
         (places.isEmpty() || work.places.any { it in places })
 
 private fun LibraryView.matchesPicture(work: LibraryWork): Boolean =
@@ -237,6 +252,7 @@ fun Library.libraryWorks(scope: LibraryScope = LibraryScope.Unified, kind: Media
     val copies = queries.copiesInScope(scope.sourceValue, scope.sectionValue, scope.folderValue).executeAsList().groupBy { it.show_id ?: it.item_id }
     val dates = queries.datesAdded(scope.sourceValue, scope.sectionValue, scope.folderValue, -1).executeAsList().associateBy { it.owner }
     val libraries = queries.librariesOfCopies().executeAsList().groupBy({ it.version_id }, { it.section_id })
+    val kept = copiesOnDevice()
     return entries.map { entry ->
         val own = copies[entry.item.id.value].orEmpty()
         val heights = own.map { VideoStream(width = it.width?.toInt(), height = it.height?.toInt()).nominalHeight }
@@ -253,8 +269,35 @@ fun Library.libraryWorks(scope: LibraryScope = LibraryScope.Unified, kind: Media
                 val source = SourceId(copy.library_source_id)
                 listOf(LibraryPlace(source)) + libraries[copy.id].orEmpty().map { LibraryPlace(source, it) }
             },
+            onDevice = entry.item.id in kept,
+            episodesOnDevice = kept.count(entry.item.id),
+            episodes = entry.episodes?.total ?: 0,
         )
     }
+}
+
+/**
+ * The works the active profile has a finished copy of on this device (DOWN-12): a movie itself, and a show for each of its episodes that has one.
+ * A copy that is away (its drive is not connected) is not on the device now, and a copy another profile keeps and hides from this one is not seen.
+ */
+internal class CopiesOnDevice(private val episodesOf: Map<MediaId, Int>, private val movies: Set<MediaId>) {
+    operator fun contains(id: MediaId): Boolean = id in movies || (episodesOf[id] ?: 0) > 0
+    fun count(id: MediaId): Int = episodesOf[id] ?: 0
+}
+
+internal fun Library.copiesOnDevice(): CopiesOnDevice {
+    // Finished, and there now: a copy whose storage is away is on its way back, not on the device.
+    val finished = visibleDownloads().filter { it.state == dev.reflux.core.offline.DownloadState.COMPLETED && downloadStore?.reachable(it.path) != false }
+    val episodes = HashMap<MediaId, MutableSet<MediaId>>()
+    val movies = HashSet<MediaId>()
+    for (copy in finished) {
+        when (val item = rawItem(copy.itemId)) {
+            is dev.reflux.core.model.Episode -> episodes.getOrPut(item.showId) { HashSet() } += item.id
+            null -> Unit
+            else -> movies += item.id
+        }
+    }
+    return CopiesOnDevice(episodes.mapValues { it.value.size }, movies)
 }
 
 /** How the active profile left the page called [page]; as it is at first when it never changed it. */

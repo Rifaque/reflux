@@ -1,6 +1,7 @@
 package dev.reflux.ui.state
 
 import androidx.compose.runtime.Immutable
+import dev.reflux.core.model.Availability
 import dev.reflux.core.model.Episode
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaKind
@@ -29,6 +30,7 @@ import dev.reflux.library.nextEpisodesRules
 import dev.reflux.library.nextEpisodesToKeep
 import dev.reflux.library.profiles
 import dev.reflux.library.qualityOf
+import dev.reflux.library.replacementFor
 import dev.reflux.library.staleCopies
 import dev.reflux.library.visibleDownloads
 import dev.reflux.library.willRetry
@@ -70,6 +72,8 @@ data class DownloadsExtras(
     val seasons: Map<MediaId, List<SeasonLine>> = emptyMap(),
     /** Whether the active profile's copies are the only reason anything is on this page: a profile with no copies of its own and a shared one. */
     val canKeep: Boolean = true,
+    /** Where copies are kept, where the viewer may choose (DOWN-05). */
+    val places: StoragePlaces = StoragePlaces(),
 )
 
 internal fun Problems.waiting(reason: WaitReason?): String = when (reason) {
@@ -108,11 +112,58 @@ internal fun Formatting.reached(state: WatchState?): String? = when {
     else -> remaining(state)
 }
 
+/** What a copy says of its newer version and what can be done about it ([DownloadItem.newerCopy]). */
+@Immutable
+data class NewerCopy(
+    /** Fetching the newer file now, and how far it is. */
+    val running: Boolean = false,
+    val progress: Float? = null,
+    /** Why the last try stopped short, in words; the copy that is there is as it was. */
+    val failed: String? = null,
+    /** The newer file can be fetched now. */
+    val canDownload: Boolean = false,
+    /** Why it cannot, when it cannot. */
+    val whyNot: String? = null,
+)
+
+internal fun Problems.newerFailed(failure: DownloadFailure): String = "The newer version didn't download: " + when (failure) {
+    DownloadFailure.INSUFFICIENT_STORAGE -> "there isn't room for both copies while it is made."
+    DownloadFailure.SOURCE_UNAVAILABLE -> "its source isn't connected."
+    DownloadFailure.INTERRUPTED -> "the connection was lost."
+    DownloadFailure.STORAGE_UNAVAILABLE -> "the drive the copy is kept on isn't connected."
+    DownloadFailure.MEDIA_GONE -> "its source no longer has the file."
+    DownloadFailure.NOT_ALLOWED -> "its source didn't allow it."
+    DownloadFailure.UNKNOWN -> "it didn't finish."
+} + " The copy you have is as it was."
+
+internal fun Library.newerCopy(download: Download, offline: Offline, device: DeviceCapabilities?): NewerCopy {
+    val state = offline.replacements.value[download.id]
+    val target = device?.let { replacementFor(download, it) }
+    val reachable = target?.availability != Availability.UNAVAILABLE
+    return NewerCopy(
+        running = state?.running == true,
+        progress = state?.progress,
+        failed = state?.failed?.let(Problems::newerFailed),
+        canDownload = target != null && reachable && !activeIsGuest() && state?.running != true,
+        whyNot = when {
+            target == null -> "Reflux can't tell which version to fetch."
+            !reachable -> "Its source isn't connected."
+            activeIsGuest() -> "A guest keeps nothing."
+            else -> null
+        },
+    )
+}
+
 internal fun Problems.newer(staleness: Staleness): String? = when (staleness) {
     Staleness.CURRENT -> null
     Staleness.ORIGIN_CHANGED -> "A newer version is available. Its source has changed the file."
     Staleness.BETTER_VERSION -> "A newer version is available that plays better on this device."
 }
+
+/** A copy that is not on the device now, and where it waits. Said the same for a drive and for a file that is gone: nothing is removed by it. */
+internal fun Problems.copyAway(drive: String?): String =
+    if (drive != null) "It is kept on $drive, which isn't connected. Connect it and the copy is back; nothing was removed."
+    else "The copy is no longer where Reflux keeps it. Try again to download it anew; nothing else was removed."
 
 /** The words that explain, once, what this page is when a source is away or there is no network (DOWN-12). */
 internal object OfflineWords {

@@ -367,6 +367,26 @@ class LibraryPipeline(
         return identified
     }
 
+    /**
+     * What the picker for [itemId]'s [kind] of picture lists: what the library has, and what the provider offers when it is on and reachable
+     * ([Library.artworkCandidates]). Asked when the picker opens.
+     */
+    suspend fun artworkCandidates(itemId: MediaId, kind: dev.reflux.core.model.ArtworkKind = dev.reflux.core.model.ArtworkKind.POSTER): ArtworkCandidates {
+        this.provider?.wake()
+        return library.artworkCandidates(itemId, kind, metadata, language)
+    }
+
+    /** Keeps [candidate] as what [itemId] shows ([Library.chooseArtwork]), and fetches the picture. Null when kept, or why not. */
+    suspend fun chooseArtwork(itemId: MediaId, candidate: ArtworkCandidate, offered: Collection<ArtworkCandidate>): ArtworkRefusal? {
+        val refused = library.writing.withLock { library.chooseArtwork(itemId, candidate, offered) }
+        if (refused == null) prefetchArtwork?.let { prefetch -> prefetch(listOf(candidate.locator)) }
+        return refused
+    }
+
+    /** Takes the viewer's pick back ([Library.resetArtwork]). */
+    suspend fun resetArtwork(itemId: MediaId, kind: dev.reflux.core.model.ArtworkKind = dev.reflux.core.model.ArtworkKind.POSTER) =
+        library.writing.withLock { library.resetArtwork(itemId, kind) }
+
     /** Gives [itemId] back to automatic identification ([Library.undoIdentification]); the work it is now, if any. */
     suspend fun undoIdentification(itemId: MediaId): MediaId? = library.writing.withLock { library.undoIdentification(itemId) }
 

@@ -171,6 +171,8 @@ internal fun DownloadsScreen(app: AppState) {
             automaticLimit(context, extras)
             space(model, extras)
         }
+        // Chosen before the first copy as well as after: where new ones go is not something to find only once there are some.
+        if (!extras.guest) folderSection(app, extras.places)
         item(key = "offline") { OfflineExplained() }
     }
 }
@@ -448,10 +450,7 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
                     if (order.down) IconButton(Icon.CHEVRON_DOWN, "Move $name down in the queue", { app.moveDownload(item.id, QueueMove.DOWN) }, tint = RefluxColors.contentSecondary)
                     if (order.up) Button("To the front", { app.moveDownload(item.id, QueueMove.TOP) }, style = ButtonStyle.QUIET, name = "Move $name to the front of the queue")
                 }
-                if (item.newer != null) {
-                    Text(item.newer, Modifier.padding(end = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
-                    Button("See it", { app.navigator.open(Destination.Details(item.itemId, item.scope)) }, style = ButtonStyle.QUIET, name = "See the newer version of $name")
-                }
+                if (item.newer != null) NewerVersionActions(app, item, name)
                 if (item.alsoKeptBy.isNotEmpty() && item.kept) {
                     Text("Also kept by ${item.alsoKeptBy.joinToString(", ")}", Modifier.padding(end = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
                 }
