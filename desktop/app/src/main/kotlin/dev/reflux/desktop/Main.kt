@@ -83,14 +83,16 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 
-fun main() {
+fun main(args: Array<String>) {
     StartupTrace.begin()
     StartTrace.mark("main")
     // Before any window, thread, or engine: libmpv needs the numeric locale to be C (B-031; NumericLocale).
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
     prepareToolkit()
     // Before the library is opened: a Reflux that is already open comes forward, and this one opens nothing (B-103).
-    val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data())
+    // SRC-08: a video named on the command line ("Open with"): read as hostile input, and handed to the Reflux that is already open.
+    val opening = dev.reflux.core.intake.OpenRequests.fromArguments(args)
+    val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data(), open = opening)
     if (launched !is SingleInstance.Launch.Opens) return
     StartTrace.mark("alone")
     val environment = try {
@@ -109,7 +111,11 @@ fun main() {
     launched.why?.let(environment.diagnostics::record)
     runReflux(
         environment,
-        onStarted = { running -> launched.instance?.onAsked { bringForward(running.window) } },
+        onStarted = { running ->
+            launched.instance?.onOpened = { target -> running.app.openFromOutside(target) }
+            opening?.let(running.app::openFromOutside)
+            launched.instance?.onAsked { bringForward(running.window) }
+        },
         onLeaving = { launched.instance?.leaving() },
     )
 }

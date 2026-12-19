@@ -274,9 +274,14 @@ class MainActivity : ComponentActivity() {
      * and plays it from where that viewer is (docs/product/WATCH_STATE.md, "Profiles").
      */
     private fun continueFromLauncher(intent: Intent?) {
+        openedFile(intent)?.let { return app.openFromOutside(it) }
         val target = WatchNextLink.target(intent?.dataString) ?: return
         app.continueFromOutside(target.itemId, target.profile)
     }
+
+    /** A video another app asked Reflux to play (SRC-08): read as hostile input, and nothing but a video's address is taken. */
+    private fun openedFile(intent: Intent?): dev.reflux.core.intake.OpenTarget? =
+        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.let { dev.reflux.core.intake.OpenRequests.parse(it.dataString, it.type) }
 
     /**
      * The launcher's row follows the user's state: whenever it may have changed (a playback stopped, a

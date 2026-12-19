@@ -82,13 +82,14 @@ internal object LinuxDesktopEntry {
             Name=Reflux
             GenericName=Media Player
             Comment=Play and organise your own films and shows
-            Exec=${quote("$path/bin/Reflux")}
+            Exec=${quote("$path/bin/Reflux")} %F
             Icon=${plain("$path/lib/Reflux.png")}
             Terminal=false
             StartupNotify=false
             StartupWMClass=$LINUX_WINDOW_CLASS
             Categories=AudioVideo;Video;Player;
             Keywords=movies;films;shows;tv;player;jellyfin;plex;
+            MimeType=video/x-matroska;video/mp4;video/quicktime;video/x-msvideo;video/webm;video/mpeg;video/x-m4v;video/x-ms-wmv;video/mp2t;video/ogg;video/3gpp;video/x-flv;
             $MANAGED
         """.trimIndent() + "\n"
     }
