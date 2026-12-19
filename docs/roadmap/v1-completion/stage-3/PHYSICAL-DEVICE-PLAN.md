@@ -61,6 +61,24 @@ and Collections, and a whole walk by remote: `TelevisionOnDeviceTest`, `StickOnD
 
 Only a build from a commit on which Phase 3's consolidated run passed: its hash is written with every result. Phase 3's second run is on `77996d89`; a device session starts once that run is green, from that commit or a later one that changes no product code.
 
+## 2b. Device state and the criteria each one owes (read 2026-12-19, nothing installed)
+
+| Device | System | Screen | Installed | Free | In front when read |
+| --- | --- | --- | --- | --- | --- |
+| Nothing Phone (2a) | Android 17 (API 37) | 1084 × 2412, 420 dpi | store `0.9.0-beta.3` (90033); debug `0.9.0-beta.4` and its test package, from an earlier build | 28 GB | the launcher |
+| Xiaomi Pad 7 | HyperOS, Android 16 (API 36) | 2136 × 3200, 440 dpi | as the phone | 168 GB | the launcher |
+| Fire TV Stick 4K Plus | Fire OS 8 (Android 11, API 30), network adb | 3840 × 2160, drawn at 1920 × 1080 | as the phone | 1.4 GB | asleep, then woken by the developer |
+
+The debug build installs over the earlier debug build only, never over the store build, which stays for the upgrade checks.
+
+Criteria still owed on a device (the register, 2026-12-19), and how each is taken:
+
+- **Pad 7:** AC-HOME-11-1 (start, `StartThreadOnDeviceTest`), AC-BG-02-1/-2 (background checks with a test server, HyperOS battery rules), AC-NOTIF-01-1 (a notification seen), AC-UX-24-3, AC-UX-29-6, D-83's rail (`NavigationOnDeviceTest`), AC-WEB-04-2 (fresh captures after D-83). AC-UPD-05-1 needs the signed candidate.
+- **Phone (2a):** AC-HOME-11-2, AC-DETAIL-04-4 (an activity recreation, `ActivityRecreationOnDeviceTest`), AC-BG-02-1/-2, AC-NOTIF-01-1, AC-PROF-07-2 (recents hide the screen), AC-PERF-04-1 (cold start ×5), AC-UX-22-1, AC-UX-24-3, AC-UX-29-6, D-83's bar and fifth place (`NavigationOnDeviceTest`), AC-NOTIF-03 once built. AC-UPD-05-1 needs the signed candidate.
+- **Fire TV:** AC-HOME-03-4 and AC-HOME-12-1 (the editor and the television look by remote), AC-HOME-06-10 (the hero by remote), AC-HOME-11-1, AC-DETAIL-06-4 (a remote walk), AC-PLAY-16-6, AC-DOWN-01-1 (`BackgroundDownloadsOnDeviceTest`), AC-PROF-09-2, AC-UX-16-1, AC-UX-24-3, AC-UX-29-2/-3 (the sound's hold and delay), AC-UX-30-8 (the rail's frame cost), with `TelevisionOnDeviceTest`, `StickOnDeviceTest` and `ControllerNavigationOnDeviceTest`. AC-UPD-06-1 needs the signed candidate; AC-PLAY-01 to 03 need a receiver and an HDR display (blocked, D-38); AC-BG-05 is the Google TV emulator's.
+
+Keys reach the Fire TV only after `dumpsys window` shows Reflux in front; the phone and the Pad are checked the same way before an instrumented walk.
+
 ## 3. What is never done
 
 - Installing over the store build, clearing the store build's data, or copying a device's own library off it (it holds
