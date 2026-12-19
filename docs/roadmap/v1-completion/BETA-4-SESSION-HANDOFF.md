@@ -2,6 +2,43 @@
 
 **Updated 2026-12-19** (the autonomous completion session). Sections 1 to 6 below this block are the state of 2026-12-17, kept as written; this block is current and wins where they differ.
 
+## Paused 2026-12-19, 20:00 IST: state to resume from
+
+This block is current and wins over everything below it. Raw evidence: `reflux-worktrees/tools/EVIDENCE-2026-12-19.md`; logs in the session scratchpad (`logs/pad*`, `logs/ph2-*`), which a reboot may clear.
+
+**Branches.** Work is on `feat/b4-states` (main worktree), local only. Nothing pushed, tagged, published, or merged into `beta-4` or `main`. Its commits since `9c7de449`, oldest first:
+
+| Commit | What |
+| --- | --- |
+| `96060f1a` | fix(navigation): two pin changes at once no longer lose one (D-83; `PinsUiTest` 12/12) |
+| `4245d569` | fix(ui): new-media notification subtitle in one sentence (NOTIF-06) |
+| `80a7f2a1` | feat(details): the episode a search result opened is marked in Reflux blue, then fades (SEARCH-07) |
+| `295147dd` | fix(details): FR-01, the episodes no longer move 40 dp while the season's keep line is read. **Introduced a B-209 regression**, fixed by `af9f791b` |
+| `4f7dfa0a` | docs: FR-01's cause and fix, FR-03, FR-04 |
+| `b97c3438` | test(android): two stale device tests corrected |
+| `38e520af` | merge of `feat/b4-one-tap-download` (`47da2825`): one tap on Download keeps the item; the sheet is for a copy that exists. 115/115 targeted JVM tests, Detekt clean |
+| `860a30eb`, `8bb7c392`, `703df468` | test(android): walks follow Search's new idle page (`2d270cf4` removed "Start with"), Home's own "TV Shows" row, and clear the accessibility cache (B-095) |
+| `47cc6d41` | feat(home): phone hero; dots beside Play and Details where they fit, else a "k / n" count (a tap moves on); a line above the buttons only at 200 % text on 360 dp or with arrows (keys, mouse), as decided 2026-12-19. 39/39 hero tests, Detekt clean. **Not device-verified** |
+| `af9f791b` | fix(details): a show's page is drawn at once and only what follows the season's line is held (B-209). New `DetailsArrivalFocusTest.aShowWhoseSeasonIsReadSlowlyStillTakesFocusAsItArrives` fails without it and passes with it. 115/115, Detekt (forced) clean |
+| `d6729240` | test(android): `EpisodeListOnDeviceTest`, the FR-01 / AC-DETAIL-04-3 phone walk by a finger. **Not yet run** |
+
+**Device candidate 2** (no hero, no one-tap): worktree `reflux-worktrees/fr01`, branch `verify/b97c3438-walks` at `352a85eb` = `b97c3438` + `b33ef71a` (=`860a30eb`) + `ba8dd74f` (=`8bb7c392`) + `109141da` (=`703df468`) + `eb68b7f6` (=`af9f791b`) + `352a85eb` (=`d6729240`, test only). Checked: contains `b97c3438`, not `47cc6d41`, not `47da2825`. `app-debug.apk` 24,250,617 bytes, 19:31, from `eb68b7f6` (sha256 `9809b3cedf50938f…`); `app-debug-androidTest.apk` 15,740,375 bytes, 19:52, from `352a85eb`. `dev.rsxdevelops.reflux.debug`, versionCode 90034, 0.9.0-beta.4.
+
+**Devices (all physical):**
+- Pad 7: candidate 2 app and the 18:54 test APK installed 19:36. RunTwoFindings 4/4, Navigation 1/1, PhaseTwoWalk 11/11, GroupBWalk 7/7, Offline 3/3 (2 skipped: no server named). The B-209 walk alone: 4 of 5 passed; the one failure, and the two before the fix, are a single sample with focus on the rail at exactly the first sample whose destination is Details, with no focus ring drawn on the navigation in any frame. See the pending decision below.
+- Nothing Phone (2a): candidate 2 app and the 18:54 test APK installed 19:50; seven classes running at the pause (RunTwoFindings, Navigation, PhaseTwoWalk, GroupBWalk, Offline, ControllerNavigation, BackgroundDownloads), logs `logs/ph2-<Class>.log`. `EpisodeListOnDeviceTest` needs the 19:52 test APK installed first.
+- Fire TV: offline on adb at 19:54; not run on candidate 2. Its open items from `9c7de449`: `SQLITE_READONLY_ROLLBACK` (VideoGeometry, StoragePermission crash), Playback stuck PAUSED once, Pgs timeout once.
+
+**Classified on the Pad (candidate 1, `b97c3438`):** stale tests, all corrected: PhaseTwoWalk's index and cleared waits, GroupBWalk's "Not seen yet", RunTwoFindings' show row, Navigation's uncleared accessibility cache. Product defect: the B-209 regression, fixed in `af9f791b`. The pin race (`96060f1a`) is confirmed fixed on the Pad.
+
+**Open, not attributed:** FR-03 (`DownloadsUiTest.aRemoteRemovesACopyFromTheSheetWithoutLosingFocus`, intermittent, "focus on Download in the sheet"): 2 of 6 with `af9f791b`, 0 of 4 without, and recorded before it existed. FR-04 (DownloadsPages RoomyStore) per PHASE-2-CLOSURE.
+
+**Pending decision (B-209's device check):** the walk counts any sample with focus in the navigation. The remaining samples fall on the instant the destination changes, with no ring and no widened rail, which is what B-209's design accepts (focus the platform placed, taken back by the arriving page). Either (a) the criterion is the visible one (no ring, rail not opened) and the walk ignores a sample coincident with the first Details sample, or (b) it stays strict and the card keeps focus until the page can take it (product work). Not changed without the developer's choice.
+
+**Running at the pause:** the phone's seven classes (background shell of the paused session: check `logs/ph2-*.log` for an `OK` or `Tests run` line, and `adb shell dumpsys activity activities | grep topResumed` for whether a test still drives the phone). The `feat/b4-fit` agent (tablet layout and label truncation) in `reflux-worktrees/fit`, uncommitted (Layout.kt, DesignTest.kt, RefluxApp.kt, Controls.kt, About, NavigationLayout, Sources, new `ResponsiveLabelsTest.kt`): never reset; read its diff, finish and commit on its branch, review before merging.
+
+**Next, in order:** (1) collect the phone's seven results and classify them; (2) install the 19:52 test APK on the phone and run `EpisodeListOnDeviceTest` (FR-01's phone walk), then the B-209 method several times; (3) Fire TV when it is back on adb: candidate 2, its earlier failing classes; (4) the B-209 decision; (5) the hero on the phone (a build of `feat/b4-states`, separately from candidate 2); (6) review and merge `feat/b4-fit`; (7) tracker IDs for one-tap downloads and the hero (next free B-230 at the last count); (8) the unmerged fix branches: `19af1fef`, `4b7343ce`, `e0d786e4`, `591dd497`; (9) Phase 3/4 per BETA-4-COMPLETION-PLAN.md.
+
 ## 0. Current state, 2026-12-19
 
 **Integrated branch:** `feat/beta-4-foundations` at `7c372060` (local only; nothing pushed, merged elsewhere, tagged or published). The lead works on `feat/b4-states` (same commit).

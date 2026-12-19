@@ -2024,3 +2024,27 @@ Environment: the Windows 11 development machine (physical), JVM tests in the des
 | `:android:app:compileDebugAndroidTestKotlin` (NavigationOnDeviceTest) | | | Compiles; **not run on a device** | |
 
 Renders looked at: `navigation-phone-bar-five`, `navigation-phone-bar-four`, `navigation-layout-desktop`, `phone-movies`, `phone-home` (412 × 915 and 1440 × 900 dp).
+
+## Beta 4 completion, 2026-12-19 evening: FR-01, B-209 and the first device candidates (Pad 7)
+
+**Computer:** the Windows 11 development machine (physical), JVM tests in the desktop toolkit, on `feat/b4-states`.
+
+| Run | Tests | Result |
+| --- | --- | --- |
+| One-tap merge (`38e520af`): OneTapDownload, OfflineUi, DownloadsUi, DownloadsPagesUi, DownloadsRenders, Accessibility, DetailsPhoneCriteria, PhonePages, SearchEpisodesUi, SeasonSwitch, SeasonChoice, PhoneEpisodes, QuickView; `:ui:detektMetadataMain` | 115 | Passed |
+| Phone hero (`47cc6d41`): HeroPhoneLayout, HeroSwipe, HeroStates, HomeChoices, Television, CardFocus; Detekt | 39 | Passed |
+| B-209 regression test, `DetailsArrivalFocusTest.aShowWhoseSeasonIsReadSlowlyStillTakesFocusAsItArrives` | 1 | Fails without `af9f791b` (focus reaches the page only in the frame the episodes come, 1808 ms); passes with it |
+| With `af9f791b`: DetailsArrivalFocus, DetailsPhoneCriteria, SeasonChoice, SeasonSideRoom, SeasonSwitch, PhoneEpisodes, EpisodeVersions, SearchEpisodesUi, OfflineUi, OneTapDownload, DownloadsUi, Television, Accessibility, QuickView, CardFocus; Detekt with `--rerun` | 115 | Passed |
+| FR-03, `DownloadsUiTest.aRemoteRemovesACopyFromTheSheetWithoutLosingFocus`, alone | 10 runs | 2 of 6 failed with `af9f791b`, 0 of 4 without; intermittent, recorded before the change; open |
+
+**Physical, Xiaomi Pad 7 (USB adb), debug build beside the store build:**
+
+| Build | Class | Result |
+| --- | --- | --- |
+| Candidate 1, app and tests of `b97c3438` | Offline | 3 run, passed (2 skipped: no server named) |
+| Candidate 1 | Navigation, PhaseTwoWalk, GroupBWalk, RunTwoFindings | Failed; each a stale test (Search's idle page changed in `2d270cf4`; Home's show row; an uncleared accessibility cache). Corrected in `860a30eb`, `8bb7c392`, `703df468` |
+| Candidate 1 app, corrected tests | RunTwoFindings' B-209 check, 3 runs | 2 failed, shows only: the B-209 regression of `295147dd`, fixed in `af9f791b` |
+| Candidate 2, app of `eb68b7f6` (`b97c3438` + `af9f791b`), tests of `109141da` | RunTwoFindings 4, Navigation 1, PhaseTwoWalk 11, GroupBWalk 7, Offline 3 | Passed |
+| Candidate 2 | RunTwoFindings' B-209 check, 5 runs | 4 passed; 1 failed with one sample of 36 on the rail at the first Details sample, no focus ring drawn. Classification pending a decision (session handoff) |
+
+Not yet run: the Nothing Phone (2a) on candidate 2 (running at this writing), `EpisodeListOnDeviceTest` (FR-01's phone walk), the Fire TV on candidate 2, the phone hero on a device.
