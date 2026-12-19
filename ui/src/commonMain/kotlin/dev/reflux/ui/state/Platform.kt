@@ -119,6 +119,12 @@ interface Platform {
     /** Home has its content on screen for the first time since Reflux started: what a system counts as fully drawn (PERF-04). */
     fun homeShown() {}
 
+    /** Whether the engine can pass compressed sound on to a receiver by the viewer's choice, format by format (PLAY-01, PERS-04-2). */
+    val offersPassthroughChoice: Boolean get() = false
+
+    /** Whether the engine can send an HDR picture on to a display that shows it, by the viewer's choice (PLAY-03, PERS-04-2). */
+    val offersHdrChoice: Boolean get() = false
+
     /** Whether this is a television: a 10-foot layout inside overscan-safe margins, driven by a remote. */
     val television: Boolean get() = false
 

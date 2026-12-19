@@ -2,6 +2,9 @@ package dev.reflux.ui.state
 
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.core.playback.AudioPreference
+import dev.reflux.core.playback.AudioCodec
+import dev.reflux.core.playback.HdrOutputMode
+import dev.reflux.core.playback.PassthroughPolicy
 import dev.reflux.core.playback.CapabilityFact
 import dev.reflux.library.profileSetting
 import dev.reflux.core.playback.CapabilityKind
@@ -261,6 +264,70 @@ class PlaybackDepthSessionTest {
         playing.session.playNext()
         runCurrent()
         assertEquals(1.0, playing.player.state.value.speed, "the next title plays at normal speed")
+    }
+
+    // PLAY-01, PLAY-02, PLAY-03 ----------------------------------------------------------------------
+
+    @Test
+    fun withoutAChoiceThePlatformIsNeverAskedForPassthroughOrHdr() = runTest {
+        val playing = playing()
+        playing.app.setPassthrough(AudioCodec.AC3, true)
+        runCurrent()
+        assertTrue(playing.player.passthrough.isEmpty(), "an engine with no such choice is not given one")
+    }
+
+    @Test
+    fun theOutputRowsAreOfferedOnlyWhereTheEngineCanHonourThem() = runTest {
+        suspend fun keys(platform: FakePlatform) = dev.reflux.ui.screens.settings(appState(TestWorld().apply { populate() }, platform)).map { it.key }
+        val none = keys(FakePlatform())
+        assertTrue(none.none { it.startsWith("passthrough/") || it == "hdr-output" }, "no row for what cannot be done: $none")
+        val both = keys(FakePlatform().apply { offersPassthroughChoice = true; offersHdrChoice = true })
+        assertEquals(PassthroughPolicy.OFFERED.map { "passthrough/${it.name}" }, both.filter { it.startsWith("passthrough/") }, "one row per format")
+        assertTrue("hdr-output" in both)
+    }
+
+    @Test
+    fun theChosenFormatsReachTheEngineAndTheSpeedTakesThemAwayAndBack() = runTest {
+        val playing = playing { offersPassthroughChoice = true; offersHdrChoice = true }
+        val app = playing.app
+        val session = playing.session
+        assertTrue(playing.player.passthrough.isEmpty(), "none chosen, none asked for")
+        app.setPassthrough(AudioCodec.AC3, true)
+        app.setPassthrough(AudioCodec.TRUEHD, true)
+        session.setSpeed(1.0)
+        assertEquals(setOf(AudioCodec.AC3, AudioCodec.TRUEHD), playing.player.passthrough)
+        assertEquals(null, session.speedNotice)
+        session.setSpeed(1.5)
+        assertTrue(playing.player.passthrough.isEmpty(), "at 1.5x the sound is decoded here")
+        assertEquals(PassthroughPolicy.speedNotice(app.passthroughFormats, 1.5), session.speedNotice)
+        assertTrue(session.speedNotice!!.contains("decoded here"))
+        session.setSpeed(1.0)
+        assertEquals(setOf(AudioCodec.AC3, AudioCodec.TRUEHD), playing.player.passthrough, "back to normal, back to passthrough")
+        assertEquals(null, session.speedNotice)
+    }
+
+    @Test
+    fun theHdrChoiceIsGivenToTheEngineAndKept() = runTest {
+        val playing = playing { offersHdrChoice = true }
+        assertEquals(HdrOutputMode.SDR, playing.player.hdr, "converted to SDR until the viewer chooses")
+        playing.app.setHdrOutput(HdrOutputMode.AUTOMATIC)
+        runCurrent()
+        assertEquals(HdrOutputMode.AUTOMATIC, playing.app.hdrOutput)
+    }
+
+    @Test
+    fun anOutputThatDidNotTakeTheChosenFormatIsSaidOnceAndPlaybackGoesOn() = runTest {
+        val playing = playing { offersPassthroughChoice = true }
+        playing.app.setPassthrough(AudioCodec.AC3, true)
+        val player = playing.player
+        player.tracks = player.tracks.map { if (it.type == TrackType.AUDIO && it.id == "1") it.copy(codec = "ac3") else it }
+        player.load(player.requests.last())
+        runCurrent()
+        playing.app.setPassthrough(AudioCodec.AC3, true)
+        player.reportOutput(OutputInUse(audio = "wasapi", video = "gpu", audioPassedThrough = false, transfer = null, primaries = null))
+        runCurrent()
+        assertEquals(PassthroughPolicy.REFUSED_NOTICE, playing.app.notice)
+        assertEquals(dev.reflux.core.playback.PlayerStatus.PLAYING, player.state.value.status)
     }
 
     // PLAY-14 ----------------------------------------------------------------------------------------

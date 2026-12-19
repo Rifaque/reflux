@@ -15,6 +15,16 @@ internal enum class PictureLine { NOTE, ASPECT, ZOOM, DEINTERLACE, BRIGHTNESS, C
  * with. Plain functions, so the list can be read and stepped without a player.
  */
 internal object PictureMenu {
+    /** A passthrough format as a viewer knows it. */
+    fun formatName(format: dev.reflux.core.playback.AudioCodec): String = when (format) {
+        dev.reflux.core.playback.AudioCodec.AC3 -> "Dolby Digital"
+        dev.reflux.core.playback.AudioCodec.EAC3 -> "Dolby Digital Plus"
+        dev.reflux.core.playback.AudioCodec.DTS -> "DTS"
+        dev.reflux.core.playback.AudioCodec.DTS_HD_MA -> "DTS-HD Master Audio"
+        dev.reflux.core.playback.AudioCodec.TRUEHD -> "Dolby TrueHD"
+        else -> format.name
+    }
+
     const val HDR_REASON = "Off for HDR pictures: colour controls would change what the HDR picture means."
     const val RESET_LABEL = "Reset the picture"
 

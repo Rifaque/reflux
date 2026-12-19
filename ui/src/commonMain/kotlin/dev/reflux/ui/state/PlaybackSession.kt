@@ -29,6 +29,7 @@ import dev.reflux.core.playback.PictureAspect
 import dev.reflux.core.playback.SubtitleDelay
 import dev.reflux.core.playback.CapabilityFacts
 import dev.reflux.core.playback.DeliveryMode
+import dev.reflux.core.playback.PassthroughPolicy
 import dev.reflux.core.playback.PlanPart
 import dev.reflux.core.playback.PlanReason
 import dev.reflux.core.playback.PlaybackComparison
@@ -366,7 +367,31 @@ class PlaybackSession internal constructor(
             // A change made elsewhere is shown here; it is never written back.
             scope.launch { port.outsideChanges.collect { volumeNudge++ } }
         }
+        applyOutputChoices()
         scope.launch { player.state.collect(::onState) }
+    }
+
+    // Outputs (PLAY-01, PLAY-03) ---------------------------------------------------------------------
+
+    /** Gives the engine the viewer's passthrough formats (none at a speed other than normal) and HDR choice. */
+    private fun applyOutputChoices() {
+        if (app.platform.offersPassthroughChoice) player.setAudioPassthrough(PassthroughPolicy.effective(app.passthroughFormats, speedNow))
+        if (app.platform.offersHdrChoice) player.setHdrOutput(app.hdrOutput)
+    }
+
+    private var speedNow = 1.0
+    private var refusedSaid = false
+
+    /** What is said while the speed has taken passthrough away; null otherwise (AC-PLAY-02-3). */
+    val speedNotice: String? get() = if (app.platform.offersPassthroughChoice) PassthroughPolicy.speedNotice(app.passthroughFormats, speedNow) else null
+
+    /** Once per playback: formats were asked for the track playing and the output did not take it compressed (AC-PLAY-01-2). */
+    private fun watchPassthrough(state: PlayerState) {
+        if (refusedSaid || !app.platform.offersPassthroughChoice) return
+        val codec = state.audioTracks.firstOrNull { it.id == state.selectedAudioId }?.codec
+        if (!PassthroughPolicy.refused(app.passthroughFormats, speedNow, codec, state.output)) return
+        refusedSaid = true
+        app.notify(Problems.PASSTHROUGH_REFUSED)
     }
 
     // Volume ---------------------------------------------------------------------------------------
@@ -1210,6 +1235,9 @@ class PlaybackSession internal constructor(
     /** Puts what belongs to the title back for the next one: its speed, its subtitle delay, and the file's own picture controls. */
     private fun startTitleAfresh() {
         player.setSpeed(1.0)
+        speedNow = 1.0
+        refusedSaid = false
+        applyOutputChoices()
         subtitleDelayTenths = 0
         player.setSubtitleDelay(0.0)
         picture = picture.copy(aspect = PictureAspect.ORIGINAL, zoom = 0, deinterlace = false)
@@ -1363,6 +1391,8 @@ class PlaybackSession internal constructor(
     fun setSpeed(speed: Double) {
         touch()
         player.setSpeed(speed)
+        speedNow = speed
+        if (app.platform.offersPassthroughChoice) player.setAudioPassthrough(PassthroughPolicy.effective(app.passthroughFormats, speed))
     }
 
     /** Switches the audio track. A track the engine no longer offers is refused with a word, not silently. */
@@ -1563,6 +1593,7 @@ class PlaybackSession internal constructor(
         }
         watchWaiting(state.status)
         watchSilence(state)
+        watchPassthrough(state)
         watchSubtitles(state)
         watchPlace(state)
         if (state.status == PlayerStatus.PLAYING) askForEvidence()

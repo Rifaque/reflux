@@ -409,6 +409,38 @@ class AppState(
     /** The setting of the open profile's that a search in Settings chose, by its row on the Profile page, until that page has gone to it. */
     internal var profileSettingAsked: String? by mutableStateOf(null)
 
+    // Playback outputs (PLAY-01, PLAY-03, PERS-04-2): what this device sends on. Per device, off or automatic until chosen.
+
+    /** The formats passed on to a receiver untouched; none until the viewer chooses (PLAY-01). */
+    var passthroughFormats: Set<dev.reflux.core.playback.AudioCodec> by mutableStateOf(emptySet())
+        private set
+
+    /** Whether an HDR picture may leave for a display that shows it; the picture is converted to SDR until then (PLAY-03). */
+    var hdrOutput: dev.reflux.core.playback.HdrOutputMode by mutableStateOf(dev.reflux.core.playback.HdrOutputMode.SDR)
+        private set
+
+    /** Turns passthrough of [format] on or off for this device, kept at once. */
+    fun setPassthrough(format: dev.reflux.core.playback.AudioCodec, on: Boolean): Job {
+        passthroughFormats = if (on) passthroughFormats + format else passthroughFormats - format
+        val kept = passthroughFormats.map { it.name }.sorted().joinToString(",").ifEmpty { null }
+        return attempt("That couldn't be saved. Try again.") { read { setSetting(PASSTHROUGH_FORMATS, kept) } }
+    }
+
+    /** Chooses whether HDR leaves for a display that shows it, kept at once. */
+    fun setHdrOutput(mode: dev.reflux.core.playback.HdrOutputMode): Job {
+        hdrOutput = mode
+        return attempt("That couldn't be saved. Try again.") { read { setSetting(HDR_OUTPUT, if (mode == dev.reflux.core.playback.HdrOutputMode.AUTOMATIC) "automatic" else null) } }
+    }
+
+    private fun loadPlaybackOutputs() {
+        scope.launch {
+            runCatching { read { setting(PASSTHROUGH_FORMATS) to setting(HDR_OUTPUT) } }.getOrNull()?.let { (formats, hdr) ->
+                passthroughFormats = formats.orEmpty().split(',').mapNotNull { name -> dev.reflux.core.playback.PassthroughPolicy.OFFERED.firstOrNull { it.name == name } }.toSet()
+                hdrOutput = if (hdr == "automatic") dev.reflux.core.playback.HdrOutputMode.AUTOMATIC else dev.reflux.core.playback.HdrOutputMode.SDR
+            }
+        }
+    }
+
     fun toggleHints(): Job {
         hintsHidden = !hintsHidden
         val hidden = hintsHidden
@@ -2825,6 +2857,7 @@ class AppState(
         scope.launch { runCatching { read { this.onlineMetadata } }.getOrNull()?.let { onlineMetadata = it } }
         scope.launch { runCatching { read { setting(CONTROLLER_HINTS) } }.getOrNull()?.let { hintsHidden = it == "hidden" } }
         scope.launch { runCatching { read { setting(NAVIGATION_COLLAPSED) } }.getOrNull()?.let { navigationCollapsed = it == "collapsed" } }
+        loadPlaybackOutputs()
         // Who is watching is known, or asked, from the moment Reflux opens (docs/product/WATCH_STATE.md, "Profiles").
         scope.launch { askWhoIsWatchingAtStart() }
     }
@@ -2957,6 +2990,8 @@ internal const val MEDIA_ATMOSPHERE = "appearance.mediaAtmosphere"
 internal const val RECENT_PROFILES = "profiles.recent"
 private const val IDLE_CHECK_MS = 5_000L
 internal const val ASK_AT_START = "profiles.askAtStart"
+internal const val PASSTHROUGH_FORMATS = "playback.passthrough"
+internal const val HDR_OUTPUT = "playback.hdrOutput"
 
 internal const val PROFILE_CONTRAST = "appearance.moreContrast"
 internal const val PROFILE_MOTION = "appearance.lessMotion"

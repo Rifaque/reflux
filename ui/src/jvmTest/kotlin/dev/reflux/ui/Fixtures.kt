@@ -391,6 +391,8 @@ class FakePlatform(
 
     override val artwork: FakeArtwork = FakeArtwork(artwork, backdrops, posters, artworkFiles)
     override var device: DeviceCapabilities = testDevice
+    override var offersPassthroughChoice: Boolean = false
+    override var offersHdrChoice: Boolean = false
     override val preferredLanguages: List<String> = listOf("en")
     override var canPlay: Boolean = true
     override var accessibility: AccessibilityPreferences by mutableStateOf(AccessibilityPreferences())
@@ -563,6 +565,11 @@ class FakePlayer(override val capabilities: DeviceCapabilities) : Player {
     }
 
     override fun selectVideo(trackId: String) = mutable.update { it.copy(selectedVideoId = trackId) }
+
+    var hdr = dev.reflux.core.playback.HdrOutputMode.SDR
+    override fun setHdrOutput(mode: dev.reflux.core.playback.HdrOutputMode) {
+        hdr = mode
+    }
 
     var passthrough: Set<dev.reflux.core.playback.AudioCodec> = emptySet()
     override fun setAudioPassthrough(formats: Set<dev.reflux.core.playback.AudioCodec>) {
