@@ -30,6 +30,23 @@ What Reflux stores, sends, and to whom, as the code does it (checked 2026-11-08 
 | RSX Develops | Nothing | Never: no account, analytics, crash reporting, advertising, or telemetry. An opt-in statistics foundation exists in the code (2026-11-18; DECISIONS.md, "Beta 2, Phase 1"), off by default, with no transport and no Settings switch in any build: it cannot send anything. This row, the website's privacy page, and the store declarations change only when a provider is approved and the actual flow exists |
 | The Android TV provider (on the device) | Titles and pictures of the active profile's works in progress, for the launcher's Watch Next row, each naming that profile so it opens there | Android TV and Google TV only; not on Fire OS. Nothing at all for a profile with a PIN: the launcher is outside the lock, so whoever holds the remote would see it |
 
+## Android permissions
+
+Every permission the Android app declares, and what for (AC-SEC-05-2). None gives Reflux, or anyone, data from outside the app beyond what the user points it at. The store forms take their wording from `release/google-play.md`, step 8, and `release/amazon-appstore.md`.
+
+| Permission | What for | Asked of the user |
+| --- | --- | --- |
+| `INTERNET` | The user's own servers and shares, Trakt when "Online metadata & artwork" is on | No |
+| `ACCESS_NETWORK_STATE` (Beta 4) | Whether the network is metered, so automatic copies and background checks wait for one that is not | No |
+| `ACCESS_LOCAL_NETWORK` (Beta 4) | Reaching servers and shares on the user's own network (Android 17) | By the system, where it asks |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` (Beta 4) | A copy for offline the user started, with a notification showing its progress and a way to stop it | No |
+| `RUN_USER_INITIATED_JOBS`, `BIND_JOB_SERVICE` (Beta 4) | The same copies as user-initiated jobs on Android 14 and later, and their retries | No |
+| `POST_NOTIFICATIONS` (Beta 4) | A copy's progress, and new films and episodes only when the profile turned that on | Yes, at the first download or when notifications are turned on |
+| `VIBRATE` | A controller's rumble and interface haptics, both off until turned on | No |
+| `USE_BIOMETRIC` | The system's own prompt for Forgot PIN; Reflux never sees what is entered | No |
+| `READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE` (up to Android 12) | On a television only, which has no folder picker: listing storage to choose a media folder and reading its videos | Yes, on a television |
+| `WRITE_EPG_DATA` (TV provider) | The launcher's Watch Next row on Android TV and Google TV | No |
+
 ## Store disclosures (prepared, not submitted)
 
 No longer true, and not to be used: "no user data leaves the device". With "Online metadata & artwork" on, the titles of the user's media leave the device for Trakt. The facts for each console, to be matched to the console's own wording when the form is filled (the classification itself is not decided here; check the current Play Console and Amazon wording first, and record the answer given in docs/verification/VERIFICATION.md):
