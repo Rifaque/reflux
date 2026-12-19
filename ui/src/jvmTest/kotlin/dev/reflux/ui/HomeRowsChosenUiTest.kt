@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
@@ -24,6 +25,21 @@ class HomeRowsChosenUiTest {
     private fun DesktopComposeUiTest.has(words: String) =
         onAllNodes(hasContentDescription(words, substring = true) or hasText(words, substring = true)).fetchSemanticsNodes().isNotEmpty()
 
+    /** Opens the sheet of the row [key], and waits for it. */
+    private fun DesktopComposeUiTest.sheetOf(key: String) {
+        onAllNodes(hasTestTag("row:$key"))[0].performClick()
+        await("the sheet of $key") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Presses what a row's sheet offers, by its name. */
+    private fun DesktopComposeUiTest.inSheet(action: String) =
+        onAllNodes(androidx.compose.ui.test.hasAnyAncestor(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)) and hasContentDescription(action, substring = true))[0].performClick()
+
+    private fun DesktopComposeUiTest.closeSheet(app: dev.reflux.ui.state.AppState) {
+        runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+        await("the sheet closed") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun DesktopComposeUiTest.press(words: String) = onAllNodes(hasContentDescription(words) or hasText(words))[0].performClick()
 
     private fun world() = populated().also { w ->
@@ -44,13 +60,15 @@ class HomeRowsChosenUiTest {
             save("home-layout-add")
             onNodeWithContentDescription("Add Friday picks to Home").performClick()
             await("added") { world.library.homeChoices().rows.size == 1 }
-            await("its row") { has("Move Friday picks up") }
+            val key = "collection:" + world.library.homeChoices().rows.single().ref
+            await("its row") { onAllNodes(hasTestTag("row:$key")).fetchSemanticsNodes().isNotEmpty() }
+            sheetOf(key)
             // Up is offered while the row has something above it; press it until nothing is, the last press being what puts it first.
             fun first() = world.library.homeChoices().arrangement(HomeLayout.decode(world.library.profileSetting(HomeLayout.KEY))).first().key.startsWith("collection:")
             var presses = 0
             while (!first() && presses < 30) {
                 val before = world.library.homeChoices().arrangement(HomeLayout.decode(world.library.profileSetting(HomeLayout.KEY))).map { it.key }
-                onNodeWithContentDescription("Move Friday picks up").performClick(); waitForIdle(); presses++
+                inSheet("Move up"); waitForIdle(); presses++
                 await("it moved up one place") { world.library.homeChoices().arrangement(HomeLayout.decode(world.library.profileSetting(HomeLayout.KEY))).map { it.key } != before }
             }
             assertTrue(presses > 0 && first(), "the row moved to the first place by the up button")
@@ -59,15 +77,21 @@ class HomeRowsChosenUiTest {
             onNodeWithContentDescription("Wide cards for Friday picks").performClick()
             await("wide") { world.library.homeChoices().cardsOf("collection:" + world.library.homeChoices().rows.single().ref) == true }
             save("home-layout-chosen")
+            // Leaving as a viewer does: the sheet first (its scrim is over the navigation), then the page.
+            closeSheet(app)
             runOnIdle { app.go(Destination.Home) }
             await("the row on Home") { saysAnywhere("Friday picks") }
             save("home-with-collection")
             runOnIdle { app.navigator.open(Destination.HomeLayout) }
-            await("the page again") { has("Take Friday picks off Home") }
-            onNodeWithContentDescription("Take Friday picks off Home").performClick()
+            await("the page again") { onAllNodes(hasTestTag("row:$key")).fetchSemanticsNodes().isNotEmpty() }
+            sheetOf(key)
+            inSheet("Take off Home")
             await("removed") { world.library.homeChoices().rows.isEmpty() }
             // Reset: everything back, and nothing kept.
-            press("Wide cards for Recently Added")
+            await("the sheet closed") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
+            sheetOf("recent")
+            inSheet("Wide cards for Recently Added")
+            closeSheet(app)
             await("a card style") { !world.library.homeChoices().isDefault }
             press("Reset Home to its default")
             await("reset") { world.library.homeChoices() == HomeChoices.NONE && world.library.profileSetting(HomeLayout.KEY) == null }
@@ -89,23 +113,29 @@ class HomeRowsChosenUiTest {
             press("Add a collection")
             await("the choice") { has("Add Friday picks to Home") }
             onNodeWithContentDescription("Add Friday picks to Home").performClick()
-            await("its row") { has("Move Friday picks up") }
+            await("added") { world.library.homeChoices().rows.size == 1 }
+            val key = "collection:" + world.library.homeChoices().rows.single().ref
+            await("its row") { onAllNodes(hasTestTag("row:$key")).fetchSemanticsNodes().isNotEmpty() }
             val at = order().indexOfFirst { it.startsWith("collection:") }
             assertTrue(at >= 2, "the new row has two places above it to move into (it is at $at)")
-            val up = onNodeWithContentDescription("Move Friday picks up")
+            sheetOf(key)
+            val up = onAllNodes(androidx.compose.ui.test.hasAnyAncestor(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)) and hasContentDescription("Move up", substring = true))[0]
             up.performClick()
             up.performClick()
             await("two places up") { order().indexOfFirst { it.startsWith("collection:") } == at - 2 }
             waitForIdle()
             assertEquals(at - 2, order().indexOfFirst { it.startsWith("collection:") }, "both presses counted, and nothing more")
+            closeSheet(app)
 
             val genre = world.library.homeGenres().first()
             val before = world.library.homeChoices().showsGenre(genre.name, genre.automatic)
             val switch = onNode(androidx.compose.ui.test.hasTestTag("genre:${genre.name}"))
+            // Each change is kept in the background and then said (the revision): both are waited for, so a press that was lost is
+            // a wait that never ends, and the state is never read between the two.
+            val said = app.revision
             switch.performClick()
             switch.performClick()
-            waitForIdle()
-            await("settled") { true }
+            await("both presses to be kept", { "${app.revision - said} of 2" }) { app.revision >= said + 2 }
             assertEquals(before, world.library.homeChoices().showsGenre(genre.name, genre.automatic), "switched twice is as it was")
         }
     }

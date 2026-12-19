@@ -1,5 +1,11 @@
 package dev.reflux.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -32,7 +38,6 @@ import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
-import dev.reflux.ui.components.Tab
 import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.state.AppState
@@ -64,7 +69,14 @@ internal fun HomeLayoutScreen(app: AppState) {
     val layout = model.layout
     val choices = model.choices
     var adding by rememberSaveable { mutableStateOf<String?>(null) }
+    // The row whose sheet is open: its cards, its place, taking it off Home.
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
     val items = choices.arrangement(layout)
+    items.firstOrNull { it.key == open }?.let { entry ->
+        val shownRows = items.filter { it.shown(layout) }
+        val at = shownRows.indexOfFirst { it.key == entry.key }
+        HomeRowSheet(app, entry, model, at, shownRows.size) { open = null }
+    }
     // Watched, never taken: every press still reaches what it is on.
     Box(
         Modifier.pointerInput(Unit) {
@@ -75,37 +87,26 @@ internal fun HomeLayoutScreen(app: AppState) {
     ) {
         Page {
             item(key = "heading") { Heading("Home", "Choose which rows Home shows for this profile, in what order, and with which cards. What is in each row of Reflux's own is still chosen for you.") }
-            items.forEachIndexed { index, entry ->
+            val shownRows = items.filter { it.shown(layout) }
+            val hiddenRows = items.filter { !it.shown(layout) }
+            item(key = "on-home") { Section("On Home") }
+            shownRows.forEachIndexed { index, entry ->
                 item(key = entry.key) {
-                    Column2 {
-                        val name = when (entry) {
-                            is HomeItem.Section -> entry.section.title
-                            is HomeItem.Chosen -> model.names[entry.key]?.first ?: entry.key
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val on = when (entry) {
-                                is HomeItem.Section -> entry.section !in layout.hidden
-                                is HomeItem.Chosen -> !entry.row.hidden
-                            }
-                            SwitchRow(
-                                name,
-                                if (!on) "Hidden" else when (entry) {
-                                    is HomeItem.Section -> sectionNote(entry.section)
-                                    is HomeItem.Chosen -> chosenNote(entry.row, model)
-                                },
-                                on,
-                                Modifier.weight(1f).then(if (index == 0) Modifier.initialFocus() else Modifier).testTag("row:${entry.key}"),
-                            ) {
-                                when (entry) {
-                                    is HomeItem.Section -> app.changeHome { l, c -> l.toggled(entry.section) to c }
-                                    is HomeItem.Chosen -> app.changeHome { l, c -> l to c.toggled(entry.key) }
-                                }
-                            }
-                            IconButton(Icon.CHEVRON_UP, "Move $name up", { app.changeHome { l, c -> c.moved(l, entry.key, -1) } }, size = 40.dp, iconSize = 16.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
-                            IconButton(Icon.CHEVRON_DOWN, "Move $name down", { app.changeHome { l, c -> c.moved(l, entry.key, 1) } }, size = 40.dp, iconSize = 16.dp, enabled = index < items.lastIndex, tint = RefluxColors.contentSecondary)
-                            if (entry is HomeItem.Chosen) IconButton(Icon.CLOSE, "Take $name off Home", { app.changeHome { l, c -> l to c.without(entry.key) } }, size = 40.dp, iconSize = 16.dp, tint = RefluxColors.contentSecondary)
-                        }
-                        CardStyle(name, entry, choices) { wide -> app.changeHome { l, c -> l to c.cards(entry.cardsKey(), wide) } }
+                    val name = entry.name(model)
+                    HomeRowLine(
+                        name, entry.note(model), wide = entry.wide(choices), first = index == 0, last = index == shownRows.lastIndex,
+                        Modifier.then(if (index == 0) Modifier.initialFocus() else Modifier).testTag("row:${entry.key}"),
+                        onMove = { by -> app.changeHome { l, c -> c.moved(l, entry.key, by) } },
+                        onRemove = { app.changeHome { l, c -> entry.hiddenIn(l, c) } },
+                    ) { open = entry.key }
+                }
+            }
+            if (hiddenRows.isNotEmpty()) {
+                item(key = "off-home") { Section("Not on Home") }
+                hiddenRows.forEach { entry ->
+                    item(key = entry.key) {
+                        val name = entry.name(model)
+                        HiddenRowLine(name, entry.note(model), Modifier.testTag("row:${entry.key}")) { app.changeHome { l, c -> entry.shownIn(l, c) } }
                     }
                 }
             }
@@ -197,15 +198,173 @@ private fun Column2(content: @Composable androidx.compose.foundation.layout.Colu
 
 private fun HomeItem.cardsKey(): String = key
 
-/** Poster or wide cards for one row; a row of progress is wide by itself, the others are posters. */
+private fun HomeItem.name(model: HomeLayoutModel): String = when (this) {
+    is HomeItem.Section -> section.title
+    is HomeItem.Chosen -> model.names[key]?.first ?: key
+}
+
+private fun HomeItem.shown(layout: HomeLayout): Boolean = when (this) {
+    is HomeItem.Section -> section !in layout.hidden
+    is HomeItem.Chosen -> !row.hidden
+}
+
+private fun HomeItem.note(model: HomeLayoutModel): String = when (this) {
+    is HomeItem.Section -> sectionNote(section)
+    is HomeItem.Chosen -> chosenNote(row, model)
+}
+
+/** Whether the row has wide cards; a row of progress is wide by itself, the others are posters. */
+private fun HomeItem.wide(choices: HomeChoices): Boolean = choices.cardsOf(cardsKey()) ?: (this is HomeItem.Section && section.usuallyWide)
+
+/** Home as it is with this row off it: one of Reflux's own is hidden, one that was added is taken off. */
+private fun HomeItem.hiddenIn(layout: HomeLayout, choices: HomeChoices): Pair<HomeLayout, HomeChoices> = when (this) {
+    is HomeItem.Section -> (if (section in layout.hidden) layout else layout.toggled(section)) to choices
+    is HomeItem.Chosen -> layout to choices.without(key)
+}
+
+/** Home as it is with this row shown again. */
+private fun HomeItem.shownIn(layout: HomeLayout, choices: HomeChoices): Pair<HomeLayout, HomeChoices> = when (this) {
+    is HomeItem.Section -> (if (section in layout.hidden) layout.toggled(section) else layout) to choices
+    is HomeItem.Chosen -> layout to (if (row.hidden) choices.toggled(key) else choices)
+}
+
+/**
+ * A row that is on Home, as one line: its name and what it holds, how its cards look, and the way to its sheet. A screen reader is
+ * offered moving it up or down and taking it off Home without opening the sheet.
+ */
 @Composable
-private fun CardStyle(name: String, entry: HomeItem, choices: HomeChoices, onChoose: (Boolean?) -> Unit) {
+private fun HomeRowLine(
+    name: String,
+    note: String,
+    wide: Boolean,
+    first: Boolean,
+    last: Boolean,
+    modifier: Modifier,
+    onMove: (Int) -> Unit,
+    onRemove: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    val cards = if (wide) "Wide cards" else "Poster cards"
+    dev.reflux.ui.components.Pressable(
+        onOpen,
+        modifier.fillMaxWidth().semantics {
+            contentDescription = "$name, $note, ${cards.lowercase()}"
+            customActions = listOfNotNull(
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Move $name up") { onMove(-1); true }.takeIf { !first },
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Move $name down") { onMove(1); true }.takeIf { !last },
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Take $name off Home") { onRemove(); true },
+            )
+        },
+        dev.reflux.ui.theme.Shapes.medium,
+        lift = 0f,
+        actionLabel = "Change $name",
+    ) { active ->
+        Row(
+            Modifier.fillMaxWidth().background(dev.reflux.ui.theme.States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            androidx.compose.foundation.layout.Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(name, style = LocalTypography.current.bodyStrong, maxLines = 2)
+                Text(note, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+            }
+            CardsSketch(wide, Modifier.clearAndSetSemantics { })
+            dev.reflux.ui.components.Icon(Icon.CHEVRON_RIGHT, size = 18.dp, tint = RefluxColors.contentTertiary)
+        }
+    }
+}
+
+/** A row that is not on Home: its name and what it would hold, and the way to put it back. */
+@Composable
+private fun HiddenRowLine(name: String, note: String, modifier: Modifier, onAdd: () -> Unit) {
+    Row(
+        modifier.fillMaxWidth().padding(start = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(name, style = LocalTypography.current.bodyStrong, color = RefluxColors.contentSecondary, maxLines = 2)
+            Text(note, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+        }
+        IconButton(Icon.PLUS, "Add $name to Home", onAdd, size = 48.dp, iconSize = 20.dp)
+    }
+}
+
+/** How a row's cards look, drawn small: three posters, or two wide cards. */
+@Composable
+private fun CardsSketch(wide: Boolean, modifier: Modifier = Modifier, scale: Float = 1f) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy((3 * scale).dp), verticalAlignment = Alignment.CenterVertically) {
+        val shape = androidx.compose.foundation.shape.RoundedCornerShape((2 * scale).dp)
+        repeat(if (wide) 2 else 3) {
+            Box(
+                Modifier.width(((if (wide) 16 else 8) * scale).dp).height((12 * scale).dp)
+                    .background(RefluxColors.contentTertiary.copy(alpha = 0.55f), shape),
+            )
+        }
+    }
+}
+
+/**
+ * One row's sheet: what it holds, its cards chosen by how they look, its place on Home, and taking it off. It stays open while the
+ * row is moved, so it can be moved again.
+ */
+@Composable
+private fun HomeRowSheet(app: AppState, entry: HomeItem, model: HomeLayoutModel, at: Int, count: Int, onClose: () -> Unit) {
+    val name = entry.name(model)
+    val choices = model.choices
+    val wide = entry.wide(choices)
     val usual = entry is HomeItem.Section && entry.section.usuallyWide
-    val wide = choices.cardsOf(entry.cardsKey()) ?: usual
-    Row(Modifier.padding(start = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Cards", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, modifier = Modifier.padding(end = 6.dp))
-        Tab("Posters", !wide, Modifier.semantics { contentDescription = "Poster cards for $name" }.testTag("posters:${entry.key}"), compact = true) { onChoose(if (usual) false else null) }
-        Tab("Wide", wide, Modifier.semantics { contentDescription = "Wide cards for $name" }.testTag("wide:${entry.key}"), compact = true) { onChoose(if (usual) null else true) }
+    DetailsSheet(app, name, onClose, width = 380.dp, header = {
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(bottom = 4.dp).heading().semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(name, style = LocalTypography.current.title, maxLines = 2)
+            Text(entry.note(model), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2)
+        }
+    }) {
+        Text("Cards", Modifier.heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
+        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CardsChoice("Posters", false, !wide, "Poster cards for $name", Modifier.weight(1f).testTag("posters:${entry.key}")) {
+                app.changeHome { l, c -> l to c.cards(entry.cardsKey(), if (usual) false else null) }
+            }
+            CardsChoice("Wide", true, wide, "Wide cards for $name", Modifier.weight(1f).testTag("wide:${entry.key}")) {
+                app.changeHome { l, c -> l to c.cards(entry.cardsKey(), if (usual) null else true) }
+            }
+        }
+        if (at >= 0) {
+            if (at > 0) SheetAction(Icon.CHEVRON_UP, "Move up", "Now ${at + 1} of $count") { app.changeHome { l, c -> c.moved(l, entry.key, -1) } }
+            if (at < count - 1) SheetAction(Icon.CHEVRON_DOWN, "Move down", if (at == 0) "Now first" else null) { app.changeHome { l, c -> c.moved(l, entry.key, 1) } }
+            SheetAction(Icon.EYE_OFF, if (entry is HomeItem.Chosen) "Take off Home" else "Hide from Home", "It stays under Not on Home") {
+                onClose()
+                app.changeHome { l, c -> entry.hiddenIn(l, c) }
+            }
+        }
+    }
+}
+
+/** One of a row's two looks, shown as it looks: chosen, it is lit and checked. */
+@Composable
+private fun CardsChoice(label: String, wide: Boolean, chosen: Boolean, name: String, modifier: Modifier, onChoose: () -> Unit) {
+    dev.reflux.ui.components.Pressable(
+        onChoose,
+        modifier.semantics {
+            contentDescription = name
+            selected = chosen
+        },
+        dev.reflux.ui.theme.Shapes.medium,
+        lift = 0f,
+        role = androidx.compose.ui.semantics.Role.RadioButton,
+    ) { active ->
+        androidx.compose.foundation.layout.Column(
+            Modifier.fillMaxWidth().background(dev.reflux.ui.theme.States.layer(if (chosen) dev.reflux.design.StateLayers.SELECTED else if (active) 0.07f else 0.03f))
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CardsSketch(wide, scale = 2.4f)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = LocalTypography.current.bodyStrong, color = if (chosen) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
+                if (chosen) dev.reflux.ui.components.ConfirmCheck(size = 16.dp, animate = false)
+            }
+        }
     }
 }
 

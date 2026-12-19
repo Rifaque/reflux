@@ -156,9 +156,19 @@ class HomeChoicesTest {
             app.navigator.open(Destination.HomeLayout)
             awaitText("Choose which rows Home shows for this profile, in what order, and with which cards. What is in each row of Reflux's own is still chosen for you.")
             assertTrue(SemanticsProperties.Disabled in onNodeWithContentDescription("Reset Home to its default").fetchSemanticsNode().config, "nothing to reset yet")
-            onNodeWithText("Recently Added").performClick()
-            await("Recently Added hidden", state = { saysAnywhere("Hidden") }) { saysAnywhere("Hidden") }
-            onNodeWithContentDescription("Move Movies up").performClick()
+            val sheet = androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)
+            fun inSheet(action: String) = onAllNodes(androidx.compose.ui.test.hasAnyAncestor(sheet) and androidx.compose.ui.test.hasContentDescription(action, substring = true))[0].performClick()
+            onAllNodes(androidx.compose.ui.test.hasTestTag("row:recent"))[0].performClick()
+            await("the sheet") { onAllNodes(sheet).fetchSemanticsNodes().isNotEmpty() }
+            inSheet("Hide from Home")
+            await("Recently Added hidden", state = { saysAnywhere("Not on Home") }) { saysAnywhere("Not on Home") }
+            await("the sheet closed") { onAllNodes(sheet).fetchSemanticsNodes().isEmpty() }
+            onAllNodes(androidx.compose.ui.test.hasTestTag("row:movies"))[0].performClick()
+            await("the sheet") { onAllNodes(sheet).fetchSemanticsNodes().isNotEmpty() }
+            inSheet("Move up")
+            await("Movies moved") { runBlocking { dev.reflux.library.HomeLayout.decode(app.read { profileSetting(dev.reflux.library.HomeLayout.KEY) }) }.order.indexOf(dev.reflux.library.HomeSection.MOVIES) == dev.reflux.library.HomeSection.RECOMMENDED_ORDER.indexOf(dev.reflux.library.HomeSection.MOVIES) - 1 }
+            runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+            await("the sheet closed") { onAllNodes(sheet).fetchSemanticsNodes().isEmpty() }
             app.navigator.back()
             awaitText("Movies")
             await("Home without Recently Added", state = { onAllNodesWithText("Recently Added").fetchSemanticsNodes().size }) { !saysAnywhere("Recently Added") }

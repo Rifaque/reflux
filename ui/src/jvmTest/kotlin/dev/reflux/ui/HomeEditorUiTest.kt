@@ -19,6 +19,7 @@ import dev.reflux.library.setProfileSetting
 import dev.reflux.library.switchProfile
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import androidx.compose.ui.semantics.getOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -34,6 +35,33 @@ class HomeEditorUiTest {
 
     private fun DesktopComposeUiTest.has(words: String) =
         onAllNodes(hasContentDescription(words, substring = true) or hasText(words, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    /** Opens the sheet of the row [key], and waits for it. */
+    private fun DesktopComposeUiTest.sheetOf(key: String) {
+        onAllNodes(hasTestTag("row:$key"))[0].performClick()
+        await("the sheet of $key") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Presses what a row's sheet offers, by its name. */
+    private fun DesktopComposeUiTest.inSheet(action: String) =
+        onAllNodes(androidx.compose.ui.test.hasAnyAncestor(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)) and hasContentDescription(action, substring = true))[0].performClick()
+
+    private fun DesktopComposeUiTest.closeSheet(app: AppState) {
+        runOnIdle { app.dispatch(dev.reflux.core.input.SemanticAction.BACK) }
+        await("the sheet closed") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private fun DesktopComposeUiTest.focusedNode() = onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+
+    private fun DesktopComposeUiTest.focusedIsInSheet() = focusedNode()?.let { node ->
+        generateSequence(node) { it.parent }.any { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) == dev.reflux.ui.screens.DETAILS_SHEET }
+    } == true
+
+    /** The name the focused control is said by, before what is said beneath it. */
+    private fun DesktopComposeUiTest.focusedName() = focusedNode()?.let { node ->
+        generateSequence(node) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.firstOrNull() }
+            ?.substringBefore(",")
+    }
 
     private fun DesktopComposeUiTest.press(app: AppState, button: GamepadButton) {
         runOnIdle { app.onGamepadButton(button, ControllerFamily.XBOX) }
@@ -51,11 +79,15 @@ class HomeEditorUiTest {
             assertTrue(has("Highly Rated Unwatched"), "the renamed row is named in the editor")
             // The recommended order is what the editor starts from.
             assertEquals(HomeSection.RECOMMENDED_ORDER, stored(world).order)
-            onNodeWithContentDescription("Move Continue Watching down").performClick()
+            sheetOf("continue")
+            inSheet("Move down")
             await("moved") { stored(world).order.first() == HomeSection.RECENT }
             assertEquals(HomeSection.CONTINUE, stored(world).order[1])
-            onAllNodes(hasTestTag("row:recent"))[0].performClick()
+            closeSheet(app)
+            sheetOf("recent")
+            inSheet("Hide from Home")
             await("hidden") { HomeSection.RECENT in stored(world).hidden }
+            await("listed under Not on Home") { has("Add Recently Added to Home") }
             assertTrue(world.library.profileSetting(HomeLayout.KEY)!!.startsWith("v2;"), "kept with its version")
 
             // The two restores are separate: the order first, hidden rows as they were.
@@ -75,9 +107,12 @@ class HomeEditorUiTest {
         screen(world, width = 1440, height = 3600) { app ->
             runOnIdle { app.navigator.open(Destination.HomeLayout) }
             await("the page") { has("Restore recommended visibility") }
-            onNodeWithContentDescription("Move Movies up").performClick()
+            sheetOf("movies")
+            inSheet("Move up")
             await("moved") { stored(world).order.indexOf(HomeSection.MOVIES) == HomeSection.RECOMMENDED_ORDER.indexOf(HomeSection.MOVIES) - 1 }
-            onAllNodes(hasTestTag("row:shows"))[0].performClick()
+            closeSheet(app)
+            sheetOf("shows")
+            inSheet("Hide from Home")
             await("hidden") { HomeSection.SHOWS in stored(world).hidden }
             // Pressed once the page offers it, as a viewer can: before the page has read the change, there is nothing to restore.
             await("the restore offered") { onAllNodes(hasTestTag("restore-visibility") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -94,10 +129,16 @@ class HomeEditorUiTest {
             val world = populated()
             screen(world, FakePlatform(television = television), width = 960, height = 540) { app ->
                 runOnIdle { app.navigator.open(Destination.HomeLayout) }
-                await("the page") { has("Move Continue Watching down") }
+                await("the page") { has("Continue Watching") }
                 waitForIdle()
-                // The first row's switch has focus (off a television, once the first direction has placed it); the first row cannot move up, so right reaches its Move down.
-                press(app, GamepadButton.DPAD_RIGHT)
+                // The first row has focus; A opens its sheet. As with every panel over the page (B-109), the next move goes into it, on
+                // its cards; down from them is Move down (the first row cannot move up).
+                press(app, GamepadButton.FACE_SOUTH)
+                await("the sheet") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+                press(app, GamepadButton.DPAD_DOWN)
+                assertTrue(focusedIsInSheet(), "the first move went into the sheet")
+                press(app, GamepadButton.DPAD_DOWN)
+                assertEquals("Move down", focusedName(), "down from the cards")
                 press(app, GamepadButton.FACE_SOUTH)
                 await("moved by the pad (television $television)") { stored(world).order.firstOrNull() == HomeSection.RECENT }
                 assertEquals(HomeSection.CONTINUE, stored(world).order[1])
@@ -105,11 +146,17 @@ class HomeEditorUiTest {
             val other = populated()
             screen(other, FakePlatform(television = television), width = 960, height = 540) { app ->
                 runOnIdle { app.navigator.open(Destination.HomeLayout) }
-                await("the page") { has("Move Continue Watching down") }
+                await("the page") { has("Continue Watching") }
                 waitForIdle()
-                // Down past the first row's card choice to the second row's switch, A: Recently Added is hidden, and nothing else.
+                // Down to the second row, A opens its sheet; the first move goes into it, then down past Move up and Move down to Hide
+                // from Home, A: Recently Added is hidden, and nothing else.
                 press(app, GamepadButton.DPAD_DOWN)
+                press(app, GamepadButton.FACE_SOUTH)
+                await("the sheet") { onAllNodes(hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
                 press(app, GamepadButton.DPAD_DOWN)
+                assertTrue(focusedIsInSheet(), "the first move went into the sheet")
+                repeat(3) { press(app, GamepadButton.DPAD_DOWN) }
+                assertEquals("Hide from Home", focusedName(), "down past Move up and Move down")
                 press(app, GamepadButton.FACE_SOUTH)
                 await("hidden by the pad (television $television)") { stored(other).hidden.isNotEmpty() }
                 assertEquals(setOf(HomeSection.RECENT), stored(other).hidden)
