@@ -97,6 +97,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.text.Cue
+import dev.reflux.android.download.VisibleActivities
 import dev.reflux.android.engine.AndroidEnvironment
 import dev.reflux.android.launcher.WatchNextLink
 import dev.reflux.android.launcher.WatchNextPublisher
@@ -139,6 +140,14 @@ import kotlinx.coroutines.plus
 class RefluxApplication : Application() {
     private val made = lazy { AndroidEnvironment(this) }
     val environment: AndroidEnvironment by made
+
+    /** Whether a window of Reflux is in view, for what is told only when none is. */
+    val visible = VisibleActivities()
+
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(visible)
+    }
 
     /** Whether the library is open, for a test of the start itself. */
     internal val opened: Boolean get() = made.isInitialized()
