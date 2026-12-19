@@ -31,7 +31,11 @@ class LibraryDepthUiTest {
         // A season whose name is only its number says nothing more than its tab.
         app.navigator.open(Destination.Details(app.library.shows().first { it.item.title == "Breaking Bad" }.item.id))
         awaitText("S1 · E1 · Pilot")
-        assertTrue(onAllNodesWithText("5 episodes", substring = true).fetchSemanticsNodes().isEmpty())
+        // Below the episodes' room, that is; the room beside them at this width says the season's facts on purpose (DETAIL-06).
+        val outsideTheRoom = androidx.compose.ui.test.hasText("5 episodes", substring = true) and
+            !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.SEASON_SIDE_ROOM) and
+            !androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.SEASON_SIDE_ROOM))
+        assertTrue(onAllNodes(outsideTheRoom).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -494,7 +495,7 @@ class MiniPlayerTest {
         screen(populated(), platform, width = 412, height = 915) { app ->
             await("the library") { exists(destination("Home")) }
             runOnIdle { app.navigator.show(Destination.Movies) }
-            await("the films") { onAllNodes(hasContentDescription("Movies") and SemanticsMatcher("a heading") { SemanticsProperties.Heading in it.config }).fetchSemanticsNodes().isNotEmpty() }
+            await("the films") { onAllNodes(hasText("Movies") and SemanticsMatcher("a heading") { SemanticsProperties.Heading in it.config }).fetchSemanticsNodes().isNotEmpty() }
             docked(app, platform)
             // Notices are said above it, never over it.
             runOnIdle { app.notify("Its source isn't connected") }
