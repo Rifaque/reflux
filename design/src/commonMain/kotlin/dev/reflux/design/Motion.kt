@@ -148,6 +148,9 @@ object Motion {
     /** With motion reduced, what still shows that something was exchanged for something else: a short fade, and no travel. */
     val stillFade = MotionSpec(150, standard)
 
+    /** An episode opened from a search result, marked in the focus blue: held long enough to be found, then let go (SEARCH-07). */
+    val linkedMark = MotionSpec(900, exit, delayMs = 1800)
+
     /** The brand's own: the loader's line once along the mark, and the mark drawing itself and settling. */
     val flow = Easing(0.2f, 0.7f, 0.2f, 1f)
     val markDraw = MotionSpec(900, flow)

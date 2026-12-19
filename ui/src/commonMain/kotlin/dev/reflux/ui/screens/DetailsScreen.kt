@@ -78,6 +78,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import dev.reflux.design.Radius
+import dev.reflux.ui.theme.tween
 import dev.reflux.library.CastMember
 import dev.reflux.core.model.Episode
 import dev.reflux.ui.state.SeasonModel
@@ -185,7 +189,9 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
 
     // Changing season (DETAIL-05): where each was left, what has focus, and the sheet a phone chooses in.
     val places = rememberSaveable(itemId, saver = SeasonPlaces.Saver) { SeasonPlaces() }
-    var focusedEpisode by remember(seasonId) { mutableStateOf<MediaId?>(null) }
+    // A link to an episode is, until it has been shown, where a step down from the seasons goes (SEARCH-07).
+    var linkShown by rememberSaveable(itemId) { mutableStateOf(false) }
+    var focusedEpisode by remember(seasonId) { mutableStateOf(episodeLink?.takeIf { link -> !linkShown && episodes.any { it.id == link } }) }
     var seasonSheet by rememberSaveable(itemId) { mutableStateOf(false) }
     var arriving by remember { mutableStateOf<Int?>(null) }
     var previewed by remember { mutableStateOf<Int?>(null) }
@@ -238,14 +244,17 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             else -> firstUnseen(now)?.let { id -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id == id }.coerceAtLeast(0)) }
         }
     }
-    // A link to an episode brings it into view, once.
-    var linkShown by rememberSaveable(itemId) { mutableStateOf(false) }
+    // A link to an episode brings it into view, once, and marks it in the focus blue a moment so the eye finds it among the
+    // season's; the mark is let go by itself. Back to this page later, it is not marked again.
+    val linkMark = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(itemId, episodeLink) {
         val at = episodes.indexOfFirst { it.id == episodeLink }
         if (!linkShown && at >= 0) {
             linkShown = true
             androidx.compose.runtime.withFrameNanos { }
             list.scrollToItem(episodesAt + at)
+            linkMark.snapTo(1f)
+            linkMark.animateTo(0f, dev.reflux.design.Motion.linkedMark.tween())
         }
     }
     // On a remote, a season rests under focus a moment before the page follows it.
@@ -361,9 +370,11 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                     }
                 }
                 items(episodes, key = { it.id.value }) { episode ->
+                    val linked = episode.id == episodeLink
                     EpisodeItem(
                         app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
-                        crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp).padding(end = reserve),
+                        crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp).padding(end = reserve)
+                            .then(if (linked) Modifier.linkedMark { linkMark.value } else Modifier),
                         entry = if (episode.id == target) entry else null,
                         onFocused = { focusedEpisode = episode.id },
                     )
@@ -612,4 +623,20 @@ private fun credit(credits: List<CastMember>): String? {
     val creators = credits.filter { it.role == CreditRole.CREATOR }.map { it.name }.distinct()
     return if (creators.isNotEmpty()) "Created by ${creators.take(3).joinToString()}" else null
 }
+
+/** Marks an episode opened from a link while [strength] is above nothing: a wash and an edge in the focus blue, around the row. */
+internal const val LINKED_EPISODE = "linked-episode"
+
+private fun Modifier.linkedMark(strength: () -> Float): Modifier = this
+    .semantics { if (strength() > 0f) testTag = LINKED_EPISODE }
+    .drawBehind {
+        val shown = strength()
+        if (shown <= 0f) return@drawBehind
+        val reach = 6.dp.toPx()
+        val corner = androidx.compose.ui.geometry.CornerRadius(Radius.MEDIUM.dp.toPx())
+        val at = Offset(-reach, -reach)
+        val size = androidx.compose.ui.geometry.Size(size.width + reach * 2, size.height + reach * 2)
+        drawRoundRect(RefluxColors.focused.copy(alpha = 0.16f * shown), at, size, corner)
+        drawRoundRect(RefluxColors.focused.copy(alpha = 0.9f * shown), at, size, corner, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+    }
 
