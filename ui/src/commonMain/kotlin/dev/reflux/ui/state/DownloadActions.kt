@@ -4,6 +4,7 @@ import dev.reflux.core.model.MediaId
 import dev.reflux.core.offline.FinishedPolicy
 import dev.reflux.core.offline.QueueMove
 import dev.reflux.library.NextEpisodesReport
+import dev.reflux.library.ReplaceStart
 import dev.reflux.library.Offline
 import dev.reflux.library.keepDownload
 import dev.reflux.library.keepNextEpisodes
@@ -66,6 +67,15 @@ fun AppState.keepNextEpisodesOf(show: MediaId, ahead: Int?, told: (NextEpisodesR
     library.keepNextEpisodes(show, ahead)
     told(if (ahead == null) null else offline.keepNextEpisodesReady().firstOrNull { it.show == show })
 }
+
+/**
+ * Fetches the newer file of what the copy [id] was made from, beside the copy (DOWN-11). The copy stays whole and playable until the new one is
+ * complete; [told] receives whether it began.
+ */
+fun AppState.replaceDownload(id: String, told: (ReplaceStart) -> Unit = {}): Job = changeKeeping { told(it.replaceCopy(id)) }
+
+/** Breaks off the newer copy of [id]: the copy that is there is as it was. */
+fun AppState.stopReplacingDownload(id: String): Job = changeKeeping { it.stopReplacing(id) }
 
 /** Looks again at every show the viewer switched it on for, now; [told] receives what was added to each and why it stopped short, if it did. */
 fun AppState.keepNextEpisodesNow(told: (List<NextEpisodesReport>) -> Unit): Job = changeKeeping { told(it.keepNextEpisodesReady()) }

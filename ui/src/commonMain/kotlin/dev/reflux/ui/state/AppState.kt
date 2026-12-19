@@ -47,7 +47,10 @@ import dev.reflux.core.model.Show
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.VersionId
 import dev.reflux.core.source.MediaSource
+import dev.reflux.library.IdleLockRules
 import dev.reflux.library.Library
+import dev.reflux.library.idleLock
+import dev.reflux.library.locksOnLeaving
 import dev.reflux.core.diagnostics.SupportReport
 import dev.reflux.core.playback.PlaybackReport
 import dev.reflux.library.LibraryEntry
@@ -2699,6 +2702,55 @@ class AppState(
 
     // Last, after every property (they are made in order): on a scope of another thread a read can be answered while the rest of
     // this is still being made (B-106).
+    // Batch 2.3: the PIN asked again (PROF-07). The rule is `IdleLockRules`; these are the only parts that need what AppState keeps private.
+
+    private var lastInput = TimeSource.Monotonic.markNow()
+    private var idleWatch: Job? = null
+
+    /**
+     * Something was pressed, touched or moved: the idle time starts again. A shell calls it from its root input handler ([idleLockActivity]);
+     * the first call starts the watch.
+     */
+    fun noteActivity() {
+        lastInput = TimeSource.Monotonic.markNow()
+        if (idleWatch == null) idleWatch = scope.launch { watchIdle() }
+    }
+
+    private suspend fun watchIdle() {
+        while (true) {
+            delay(IDLE_CHECK_MS)
+            val profile = activeProfile?.takeIf { it.hasPin } ?: continue
+            // What plays is watched, not idle: the time counts from when it stopped.
+            if (playback != null) { lastInput = TimeSource.Monotonic.markNow(); continue }
+            val choice = runCatching { read { idleLock() } }.getOrNull() ?: continue
+            val idle = lastInput.elapsedNow().inWholeMilliseconds
+            if (IdleLockRules.due(choice, profile.hasPin, profileGate != null, playback != null, 0, idle)) lockProfile()
+        }
+    }
+
+    /** Asks for the open profile's PIN again, as at a start, over whatever is open. Nothing is stopped, closed for good or signed out of. */
+    fun lockProfile() {
+        val profile = activeProfile?.takeIf { it.hasPin } ?: return
+        if (profileGate != null || playback != null) return
+        unlocked = false
+        closePanels()
+        closeKeyboard()
+        profileGate = ProfileGate.Unlock(profile, required = true)
+    }
+
+    /** Reflux was left (sent to the background, or the computer locked): the PIN is asked on return, for a profile that chose so. */
+    fun leftReflux() {
+        scope.launch { if (runCatching { read { locksOnLeaving() } }.getOrDefault(false)) lockProfile() }
+    }
+
+    // Batch 2.3: the artwork picker (PERS-02) reaches the pipeline through these.
+    internal suspend fun artworkCandidatesOf(id: MediaId) = pipeline.artworkCandidates(id)
+    internal suspend fun chooseArtworkOf(id: MediaId, candidate: dev.reflux.library.ArtworkCandidate, offered: Collection<dev.reflux.library.ArtworkCandidate>) = pipeline.chooseArtwork(id, candidate, offered)
+    internal suspend fun resetArtworkOf(id: MediaId) = pipeline.resetArtwork(id)
+
+    /** Whether what the window shows must not be pictured by the system's list of recent applications: a profile with a PIN, open or asking. */
+    val concealsContent: Boolean get() = activeProfile?.hasPin == true || profileGate != null
+
     init {
         scope.launch { runCatching { read { setting(UI_SCALE) } }.getOrNull()?.toIntOrNull()?.let { stored -> uiScale = UI_SCALES.minBy { kotlin.math.abs(it - stored) } } }
         scope.launch {
@@ -2848,6 +2900,7 @@ internal const val MEDIA_ATMOSPHERE = "appearance.mediaAtmosphere"
 /** A profile asks for more contrast, or less motion, than the device does (PROF-05). */
 /** Which profiles were open, last first, and whether Reflux asks who is watching at every start: of the device (PROF-06, PROF-10). */
 internal const val RECENT_PROFILES = "profiles.recent"
+private const val IDLE_CHECK_MS = 5_000L
 internal const val ASK_AT_START = "profiles.askAtStart"
 
 internal const val PROFILE_CONTRAST = "appearance.moreContrast"

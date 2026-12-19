@@ -141,6 +141,7 @@ internal fun LazyListScope.privacySettings(app: AppState, state: ProfileSettings
             }
         }
     }
+    if (app.pinsAvailable && app.activeProfile?.hasPin == true) idleLockSettings(app)
     item(key = "clear") {
         if (state.clearing) {
             Confirm(

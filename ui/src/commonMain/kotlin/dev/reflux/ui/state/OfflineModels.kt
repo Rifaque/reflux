@@ -19,6 +19,7 @@ import dev.reflux.core.offline.OfflinePlan
 import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.offline.OfflineSkipReason
 import dev.reflux.core.source.SourceLocality
+import dev.reflux.library.DownloadPaths
 import dev.reflux.library.Library
 import dev.reflux.library.Offline
 import dev.reflux.library.copyOf
@@ -261,6 +262,10 @@ data class DownloadItem(
     val newer: String? = null,
     /** It is chosen to be removed (after watching) and can still be kept. */
     val removalDue: Boolean = false,
+    /** What can be done about its newer version: fetch it, break it off, or why not; null when the copy is the right one. */
+    val newerCopy: NewerCopy? = null,
+    /** The drive or folder it is kept on, when that is not where Reflux keeps copies otherwise. */
+    val keptIn: String? = null,
 )
 
 /**
@@ -376,10 +381,12 @@ internal fun Library.downloadsModel(offline: Offline, device: dev.reflux.core.pl
             privateCopy = download.isPrivate,
             alsoKeptBy = otherKeepers(download, mine, people),
             waits = if (download.state == DownloadState.QUEUED || (download.state == DownloadState.PAUSED && download.waiting == WaitReason.SYSTEM_STOPPED)) Problems.waiting(download.waiting) else null,
-            advice = if (download.state == DownloadState.FAILED) Problems.downloadAdvice(download) else if (download.state == DownloadState.UNAVAILABLE) "Connect the drive it was kept on, and it is back. Nothing was removed." else null,
+            advice = if (download.state == DownloadState.FAILED) Problems.downloadAdvice(download) else if (download.state == DownloadState.UNAVAILABLE) Problems.copyAway(DownloadPaths.folderOf(download.path)?.let(::folderName)) else null,
             reached = if (download.state == DownloadState.COMPLETED) Formatting.reached(watchState(download.itemId)) else null,
             newer = newer[download.id],
             removalDue = download.removalDueAtEpochMs != null,
+            newerCopy = if (newer[download.id] != null) newerCopy(download, offline, device) else null,
+            keptIn = DownloadPaths.folderOf(download.path)?.let(::folderName),
         )
     }
     // What is kept reads as the library does: by work, and a show's episodes in their order.
@@ -407,7 +414,7 @@ internal fun Library.downloadsModel(offline: Offline, device: dev.reflux.core.pl
         ).joinToString("  ·  "),
         running = running,
         waiting = waiting,
-        extras = downloadsExtras(offline, device),
+        extras = downloadsExtras(offline, device).copy(places = storagePlaces(offline)),
     )
 }
 

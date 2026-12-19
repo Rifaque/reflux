@@ -145,6 +145,7 @@ internal fun LazyListScope.lookSettings(app: AppState) {
     item(key = "look-motion") {
         SwitchRow("Less motion", "Changes happen at once instead of travelling, for this profile, on top of the device's own choice.", app.profileLessMotion) { app.setLessMotion(!app.profileLessMotion) }
     }
+    libraryPresentationSettings(app)
 }
 
 /** What the people of this device agree on: guests, who asks who is watching, who manages, and who sees which source. Only for a profile that manages. */
