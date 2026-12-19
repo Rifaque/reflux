@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -292,6 +294,17 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         ReportMaterialBackdrop(fill ?: poster) { list.artworkPresence(with(density) { headerHeight.toPx() }) }
         val section = if (layout.formFactor == FormFactor.PHONE) 28.dp else 40.dp
         val phone = layout.formFactor == FormFactor.PHONE
+        // Room for a choice of versions beside every row of a season where any episode has one, and for a download mark
+        // where episodes can be kept, so the rows line up.
+        val versions = shown?.versions.orEmpty()
+        val marks = episodeMarks.orEmpty()
+        val rowWidth = episodeRowWidth(room = versions.isNotEmpty(), keeps = marks.isNotEmpty())
+        // Wide enough, a show's episodes have a room beside them for what is known of the season and the show (DETAIL-06).
+        val margin = layout.safeMarginDp.dp
+        // The page is placed beside the navigation, so the window is what the page has and the navigation's column.
+        val window = if (contentStart > 0.dp) maxWidth else maxWidth + layout.navigationWidthDp.dp
+        val sideRoom = shown != null && hasSideRoom(window, maxWidth - contentStart - margin * 2, phone)
+        val reserve = if (sideRoom) SIDE_ROOM_WIDTH + SIDE_ROOM_GAP else 0.dp
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = contentStart, bottom = LocalChromeInsets.current.bottom)) {
             item(key = "header") {
                 Header(app, details, offline, cannotPlay, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
@@ -303,11 +316,6 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
             }
             if (details.seasons.isNotEmpty()) {
-                // Room for a choice of versions beside every row of a season where any episode has one, and for a
-                // download mark where episodes can be kept, so the rows line up.
-                val versions = shown?.versions.orEmpty()
-                val marks = episodeMarks.orEmpty()
-                val rowWidth = episodeRowWidth(room = versions.isNotEmpty(), keeps = marks.isNotEmpty())
                 item(key = "seasons") {
                     val chooser: @Composable () -> Unit = {
                         when {
@@ -320,7 +328,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                     // Keeping the whole season shown is at the end of its tabs' line, over the episodes' marks, so a
                     // remote goes straight up and down between them; beneath the choice on a phone.
                     val keep = seasonOffline?.takeIf { it.offered }
-                    val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }
+                    val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }.padding(end = reserve)
                     when {
                         keep == null || seasonId == null -> Box(down.besideNavigation().padding(top = section, bottom = 10.dp)) { chooser() }
                         phone -> Column(down.besideNavigation().padding(top = section, bottom = 10.dp)) {
@@ -339,21 +347,23 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                 details.elsewhere?.let { note ->
                     item(key = "elsewhere") {
                         Text(
-                            note, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp),
+                            note, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(end = reserve).padding(start = 8.dp, bottom = 12.dp),
                             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
                         )
                     }
                 }
-                // What the season is, where it says more than its number: its name, when it aired, what it is about.
+                // What the season is, where it says more than its number: its name, when it aired, what it is about. With the room
+                // beside the episodes, it is said there.
                 if (shown != null && hasAbout) {
+                    // Kept as an empty item there, so the page's indices do not depend on the window's width.
                     item(key = "season-about/${shown.season.id.value}") {
-                        SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
+                        if (!sideRoom) SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
                     }
                 }
                 items(episodes, key = { it.id.value }) { episode ->
                     EpisodeItem(
                         app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
-                        crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp),
+                        crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp).padding(end = reserve),
                         entry = if (episode.id == target) entry else null,
                         onFocused = { focusedEpisode = episode.id },
                     )
@@ -372,6 +382,13 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             if (similar.isNotEmpty()) item(key = "similar") { MoreLikeThisRow(app, similar, scope, Modifier.besideNavigation().padding(top = section)) }
             // An episode's own cast is its guests; the show's cast is on the show's page.
             if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) }
+        }
+        if (sideRoom && shown != null) {
+            val bar = with(density) { (LocalChromeInsets.current.top + 8.dp).roundToPx() }
+            val bottomEdge = with(density) { maxHeight.roundToPx() }
+            val lead = with(density) { section.roundToPx() }
+            val at = with(density) { (contentStart + margin + minOf(rowWidth, maxWidth - contentStart - margin * 2 - reserve) + SIDE_ROOM_GAP).roundToPx() }
+            SeasonSideRoom(shown, app.seen(shown), details, list, Modifier.besideNavigation().offset { IntOffset(at, sideRoomTop(list, bar, bottomEdge, lead)) })
         }
         if (seasonSheet) SeasonSheet(app, details.seasons, season, choose) { seasonSheet = false }
         // An episode's sheet, over the page and not inside the row that opened it.

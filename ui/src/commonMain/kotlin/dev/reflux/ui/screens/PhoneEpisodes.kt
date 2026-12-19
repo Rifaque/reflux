@@ -33,6 +33,7 @@ import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.IconSwap
 import dev.reflux.ui.components.Pressable
+import dev.reflux.ui.components.ProgressRing
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -69,6 +70,12 @@ internal fun episodeStateWords(watched: Boolean, mark: EpisodeOffline?): List<St
     },
 )
 
+/** [episodeStateWords] with how far a copy on its way has come, where that is known: "Downloading, 42 percent" (AC-DETAIL-04-3). */
+internal fun phoneStateWords(watched: Boolean, mark: EpisodeOffline?): List<String> = episodeStateWords(watched, mark).map { words ->
+    val progress = mark?.progress
+    if (words == "Downloading" && progress != null) "$words, ${(progress * 100).toInt().coerceIn(0, 100)} percent" else words
+}
+
 /**
  * An episode on a phone (DETAIL-04): a 112 dp picture with how far it was watched, beside it "3. Title" in at most two lines
  * and its length, and a button at the end for the rest (its sheet). Touching the row plays. Its description is one line below
@@ -87,7 +94,7 @@ internal fun PhoneEpisodeItem(
     var sheet by rememberSaveable(episode.id.value) { mutableStateOf(false) }
     var open by rememberSaveable(episode.id.value, "description") { mutableStateOf(false) }
     val watched = app.isWatched(episode.id, episode.watched)
-    val states = episodeStateWords(watched, mark)
+    val states = phoneStateWords(watched, mark)
     val overview = episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }
     val title = episode.numberedTitle()
     // The gaps keep a focused part's ring off its neighbours: the description beneath the row, the next episode. Beside the button the gap is taken from the page's margin, so the text keeps its room.
@@ -120,11 +127,16 @@ internal fun PhoneEpisodeItem(
                             // Small marks, each named with the row (its state is said there).
                             if (watched) Icon(Icon.CHECK, size = 14.dp, tint = RefluxColors.contentSecondary)
                             mark?.state?.let { kept ->
-                                IconSwap(
-                                    if (kept == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD,
-                                    size = 14.dp,
-                                    tint = if (kept == DownloadState.FAILED || kept == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
-                                )
+                                if (kept == DownloadState.QUEUED || kept == DownloadState.PREPARING || kept == DownloadState.DOWNLOADING || kept == DownloadState.PAUSED) {
+                                    // On its way: a ring that moves with the copy, so how far it is can be read without leaving the list.
+                                    ProgressRing(mark.progress ?: 0f, Modifier.size(14.dp), stroke = 1.5.dp, color = if (kept == DownloadState.PAUSED) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
+                                } else {
+                                    IconSwap(
+                                        if (kept == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD,
+                                        size = 14.dp,
+                                        tint = if (kept == DownloadState.FAILED || kept == DownloadState.UNAVAILABLE) RefluxColors.unavailable else RefluxColors.contentSecondary,
+                                    )
+                                }
                             }
                         }
                     }
@@ -182,7 +194,7 @@ private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watch
     val libraryScope = LocalLibraryScope.current
     DetailsSheet(app, title, onClose) {
         if (mark != null) {
-            val kept = episodeStateWords(false, mark).firstOrNull()
+            val kept = phoneStateWords(false, mark).firstOrNull()
             SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {
                 onClose()
                 app.reviewDownload(episode.id, libraryScope)

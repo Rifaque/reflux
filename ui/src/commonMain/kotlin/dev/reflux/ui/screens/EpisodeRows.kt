@@ -155,14 +155,14 @@ internal fun EpisodeItem(
     when {
         // A phone has a row of its own (DETAIL-04): its picture and title, a description that opens, and a button for the rest.
         LocalLayout.current.formFactor == FormFactor.PHONE -> PhoneEpisodeItem(app, episode, versions, mark, modifier, entry)
-        !room && !keeps -> EpisodeRow(app, episode, modifier.widthIn(max = 980.dp).then(row))
+        !room && !keeps -> EpisodeRow(app, episode, mark, modifier.widthIn(max = 980.dp).then(row))
         // A focused control grows; on a television the gap leaves its ring clear of the row beside it.
         else -> Row(
             modifier.widthIn(max = episodeRowWidth(room, keeps)).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.TV) 24.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            EpisodeRow(app, episode, Modifier.weight(1f).then(row))
+            EpisodeRow(app, episode, mark, Modifier.weight(1f).then(row))
             if (room) Box(Modifier.width(160.dp), contentAlignment = Alignment.CenterStart) { choice() }
             if (keeps) download()
         }
@@ -252,12 +252,15 @@ internal fun SeasonDownload(app: AppState, seasonId: MediaId, status: OfflineSta
 }
 
 @Composable
-private fun EpisodeRow(app: AppState, episode: MediaCard, modifier: Modifier = Modifier) {
+private fun EpisodeRow(app: AppState, episode: MediaCard, mark: EpisodeOffline?, modifier: Modifier = Modifier) {
     val libraryScope = LocalLibraryScope.current
     val shape = Shapes.medium
+    // Watched, and what is kept of it, said as one state with the row (DETAIL-06-1), counting what was just marked.
+    val watched = app.isWatched(episode.id, episode.watched)
+    val states = episodeStateWords(watched, mark)
     Pressable(
         { app.play(episode.id, scope = libraryScope) },
-        modifier.fillMaxWidth().semantics { if (episode.watched) stateDescription = "Watched" },
+        modifier.fillMaxWidth().semantics { if (states.isNotEmpty()) stateDescription = states.joinToString(", ") },
         shape,
         enabled = !episode.offline,
         lift = 0.15f,
@@ -281,7 +284,7 @@ private fun EpisodeRow(app: AppState, episode: MediaCard, modifier: Modifier = M
                 if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                 episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2) }
             }
-            if (episode.watched) Icon(Icon.CHECK, Modifier.padding(end = 10.dp), size = 18.dp, tint = RefluxColors.contentSecondary)
+            if (watched) Icon(Icon.CHECK, Modifier.padding(end = 10.dp), size = 18.dp, tint = RefluxColors.contentSecondary)
         }
     }
 }
