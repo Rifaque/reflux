@@ -215,6 +215,8 @@ internal fun runReflux(
                 state.start()
                 // Copies are made for as long as Reflux runs, whatever screen is open.
                 environment.startOffline(scope)
+                // B-174: a keyring unlocked after the start gives the sign-ins back without a restart.
+                environment.startKeyringWatch(scope) { SwingUtilities.invokeLater { state.invalidate() } }
                 // What is observed of the display and decoding changes what Best Version says; pages read it again.
                 environment.capabilities.onChange = { SwingUtilities.invokeLater { state.invalidate() } }
                 scope.launch(Dispatchers.IO) {

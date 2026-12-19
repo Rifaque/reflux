@@ -181,6 +181,18 @@ class SourceConnections(
         }
     }
 
+    /** Whether a source's connection is waiting for a keyring that could not be asked (B-174, LINUX-01): [reconnectUnread] has work. */
+    fun hasUnread(): Boolean = library.sources().any { seal.sealed(it.config) && seal.couldNotRead(it.id) }
+
+    /**
+     * Opens again the sources whose connection could not be read at start because the keyring was locked or did not answer
+     * (B-174, AC-LINUX-01-1): once the keyring answers they connect without a restart. Returns the sources that are connected
+     * now, for the caller to read again; a store that still does not answer leaves them as they are, to be asked later.
+     */
+    fun reconnectUnread(): List<SourceId> = library.sources()
+        .filter { seal.sealed(it.config) && seal.couldNotRead(it.id) }
+        .mapNotNull { record -> record.id.takeIf { registry.retry(record) { report(it, null) } != null } }
+
     /** What [record] connects with, opened. For the platform's source factories. */
     fun open(record: SourceRecord): String = seal.open(record.id, record.config)
 
