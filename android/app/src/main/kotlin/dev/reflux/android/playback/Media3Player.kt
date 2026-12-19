@@ -148,6 +148,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     private var engine: ExoPlayer? = null
     private var surface: SurfaceView? = null
     private var videoDecoder: DecoderInUse? = null
+    private var audioDecoder: DecoderInUse? = null
     private var started = false
     private var closed = false
 
@@ -231,6 +232,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         val player = engine ?: create().also { engine = it }
         started = false
         videoDecoder = null
+        audioDecoder = null
         // What the last plan turned off is not this one's.
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_AUDIO).setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).build()
@@ -394,6 +396,12 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
                     publish()
                 }
 
+                override fun onAudioDecoderInitialized(eventTime: AnalyticsListener.EventTime, decoderName: String, initializedTimestampMs: Long, initializationDurationMs: Long) {
+                    // FFmpeg's decoder is not in the platform's list: it is software, by what it is.
+                    audioDecoder = DecoderInUse(decoderName, if (decoderName.startsWith("ffmpeg", ignoreCase = true)) false else AndroidCapabilities.isHardware(decoderName))
+                    publish()
+                }
+
                 override fun onVideoDisabled(eventTime: AnalyticsListener.EventTime, decoderCounters: androidx.media3.exoplayer.DecoderCounters) {
                     videoDisabled++
                 }
@@ -450,6 +458,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
                 tracks = tracks.map { it.first },
                 unsupportedAudioCodecs = unsupportedAudio(player.currentTracks),
                 videoDecoder = videoDecoder,
+                audioDecoder = audioDecoder,
                 selectedAudioId = tracks.firstOrNull { it.second && it.first.type == TrackType.AUDIO }?.first?.id,
                 selectedSubtitleId = tracks.firstOrNull { it.second && it.first.type == TrackType.SUBTITLE }?.first?.id,
                 selectedVideoId = tracks.firstOrNull { it.second && it.first.type == TrackType.VIDEO }?.first?.id,
@@ -619,8 +628,17 @@ internal class SystemControls(
  * The default renderers, with the text renderer decoding subtitle files itself (Media3's established path, which
  * asks the decoded file for the lines at any position, so a seek into a line shows it at once). Cues Reflux's own
  * PGS extractor hands over ready-made are taken as they are in this mode too.
+ *
+ * Sound the device's own decoders refuse (AC-3, E-AC-3, DTS, TrueHD on most phones and tablets) is decoded by FFmpeg
+ * in software (B-230). Its renderer comes after the platform's, so a hardware decoder, or passthrough to a receiver,
+ * is still chosen whenever there is one; and a platform decoder that fails to start gives way to the next.
  */
 private class SubtitleRenderers(context: Context) : androidx.media3.exoplayer.DefaultRenderersFactory(context) {
+    init {
+        setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON)
+        setEnableDecoderFallback(true)
+    }
+
     override fun buildTextRenderers(
         context: Context,
         output: androidx.media3.exoplayer.text.TextOutput,

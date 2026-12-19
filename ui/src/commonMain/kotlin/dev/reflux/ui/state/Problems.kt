@@ -26,6 +26,7 @@ internal object Problems {
     const val FOLDER_NOT_OPENED = "That folder couldn't be opened."
     const val OFFLINE_PREPARING = "Preparing the best offline version for this device."
     const val OFFLINE_PREPARING_TO_FIT = "Preparing the best offline version that fits on this device."
+    const val OFFLINE_PREPARING_WITHOUT_SOUND = "Downloading. This device can't play its sound, so the download will play without sound."
     const val OFFLINE_NOT_PREPARED = "That couldn't be prepared for offline."
     const val OFFLINE_RESUMED = "Picking up where the download stopped."
     const val OFFLINE_PIN_SET_ASIDE = "The version you chose can't be downloaded right now. This is the best one that can be."

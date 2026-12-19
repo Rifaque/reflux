@@ -198,6 +198,11 @@ data class PlannedDownload(
     val choice: OfflineChoice = if (madeToFit) OfflineChoice.MADE_TO_FIT else OfflineChoice.BEST_HERE,
     /** Another version of the work is already on the device: the viewer is told before this one is kept as well. */
     val otherOnDevice: Boolean = false,
+    /**
+     * Nothing on this device decodes the copy's sound (B-230). A copy is the file as its source keeps it: a server that
+     * converts the sound while streaming does not convert what is kept, so the copy would play without sound.
+     */
+    val withoutSound: Boolean = false,
 )
 
 /** Why the planner took the version it took. */
@@ -291,7 +296,8 @@ object OfflinePlanner {
 
         fun planned(version: RankedVersion, madeToFit: Boolean, choice: OfflineChoice): PlannedDownload {
             val (bytes, known) = sizeOf(version.version)
-            return PlannedDownload(request.itemId, request.reason, version.version, bytes, known, madeToFit, choice, otherOnDevice = wantsPinned)
+            val silent = dev.reflux.core.playback.PlaybackIssue.NO_PLAYABLE_AUDIO in dev.reflux.core.playback.PlaybackAssessor.assess(version.version.stream, device).issues
+            return PlannedDownload(request.itemId, request.reason, version.version, bytes, known, madeToFit, choice, otherOnDevice = wantsPinned, withoutSound = silent)
         }
 
         // What the user pinned is what they get, or nothing: never something else in its place.

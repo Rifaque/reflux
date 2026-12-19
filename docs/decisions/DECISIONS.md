@@ -926,7 +926,7 @@ The 2026-10-08 Jellyfin decision used static streams alone, with no server-side 
 - **A failed negotiation is today's behavior:** the static stream. Copies for Smart Offline stay the file byte for byte.
 - **A device is described by what it reports,** extending `DeviceCapabilities`. Nothing is keyed by brand, model, or Android version.
 - **`media3-exoplayer-hls` is added when negotiation lands** (Apache-2.0): Media3 cannot open a server's HLS without it, it comes from the same project at the same version, and there is no smaller way to follow the server's stream.
-- **No FFmpeg extension on Android for now.** Server conversion covers server files; what remains is DTS and TrueHD on local or share files (4 of about 1,280 real tracks, and silent rather than unplayable). `org.jellyfin.media3:media3-ffmpeg-decoder` is GPL-3.0, which proprietary Reflux cannot ship. Reopened only with measurements and legal review.
+- **No FFmpeg extension on Android for now.** (Superseded 2026-12-20, "Android ships FFmpeg audio decoders, after the device's own".) Server conversion covers server files; what remains is DTS and TrueHD on local or share files (4 of about 1,280 real tracks, and silent rather than unplayable). `org.jellyfin.media3:media3-ffmpeg-decoder` is GPL-3.0, which proprietary Reflux cannot ship. Reopened only with measurements and legal review.
 
 - **Observing comes first, and is separate from choosing.** The truth layer (PLAYBACK.md, section 3a) reports and decides nothing. `PlaybackInfo` is asked after playback begins, with a short limit, so that seeing what a server would do can never cost a start.
 - **Direct Play has to be shown.** The server keeps no record of it, so it needs the original requested, the server listing that playback, and no conversion listed; otherwise it is unknown.
@@ -1006,7 +1006,7 @@ The domain stays reflux.rsxdevelops.dev; the hosting provider is decided in M6, 
 
 ## 2026-11-02 — M2P's last decisions
 
-- **No new Android decoder.** The library has 2 DTS tracks and no TrueHD; both convert on a server, and the fixtures show TrueHD would too. Only local, SMB, and WebDAV files on devices without those decoders lose sound, and they say so. An FFmpeg extension would need an LGPL build per ABI and legal review (PLAYBACK.md, section 10) for that. Not justified; revisit on evidence.
+- **No new Android decoder.** (Superseded 2026-12-20, "Android ships FFmpeg audio decoders, after the device's own".) The library has 2 DTS tracks and no TrueHD; both convert on a server, and the fixtures show TrueHD would too. Only local, SMB, and WebDAV files on devices without those decoders lose sound, and they say so. An FFmpeg extension would need an LGPL build per ABI and legal review (PLAYBACK.md, section 10) for that. Not justified; revisit on evidence.
 - **Desktop passthrough stays unimplemented and unclaimed.** mpv can (`audio-spdif`), but whether an output accepts it cannot be read without trying, and no receiver was here to hear it. Desktop decodes every format locally, so nothing converts for want of it. Deferred to M7, where real receivers are in scope.
 - **HDR is four separate questions.** Codec and decoder (verified: HEVC Main 10 at 4K and AV1 10-bit decode where listed); display (read on Android, not claimed on desktop); signalling (HDR10 and HLG read correctly from files on every platform); and HDR on a screen (not seen anywhere). The last stays unknown, not unsupported.
 - **Dolby Vision stays unknown.** No legitimate sample is held, and FFmpeg cannot make one.
@@ -1394,6 +1394,36 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 - **Feedback.** One route for testers: e-mail to support@rsxdevelops.dev with fixed fields (platform and device, version, source, steps, expected, actual, screenshot or support report). GitHub issues remain, secondary and public.
 - **1.0 communication.** "Planned for December 2026", depending on feedback, qualification, and store approval; 10 December is an internal readiness checkpoint and 15 December the release decision, never a promised release date. Each platform publishes through its own path.
 - **No Windows installer in the beta**: none exists or is tested, and building one would change the release; reconsidered for 1.0.
+
+## 2026-12-20 — Android ships FFmpeg audio decoders, after the device's own (B-230)
+
+**Decided by the developer (2026-12-20): Reflux's Android packages carry FFmpeg's audio decoders**, as Media3's FFmpeg renderer, so that a file whose sound the device cannot decode plays with its sound. This replaces "No FFmpeg extension on Android for now" (2026-11-01) and "No new Android decoder" (2026-11-02), both left open to evidence. The evidence is B-230: the Nothing Phone (2a) has no AC-3, E-AC-3, DTS or TrueHD decoder (measured), and a download is the source's file byte for byte, which no server converts.
+
+- **What is shipped:** `org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1`, unmodified (AAR SHA-256 `dfc726c8bc9d9db02e15b160f886a03bdd6dd51e88ba2de89aa74caf5e8cd181`), on Media3 1.11.1. Inside it: Media3's `decoder_ffmpeg` Java and JNI code, and FFmpeg 6.0 (its native library names itself Lavc60.3.100) with audio decoders only: FLAC, ALAC, G.711, MP3, AAC, AC-3, E-AC-3, DTS (`dca`), MLP and TrueHD. Four ABIs, 1.4 to 1.55 MB each; the debug APK went from 24.2 to 29.0 MB.
+- **Hardware first.** The renderer is added after the platform's (`EXTENSION_RENDERER_MODE_ON`), so the device's own decoder, or passthrough to a receiver, is used whenever it takes the sound. Video is untouched: no software video decoder is added.
+- **A server's conversion stays the fallback** for sound nothing on the device decodes, and what plays without sound is said before it is downloaded.
+- **The codec exclusion of 2026-11-19 is not changed.** It is about a libmpv bundled with the Linux package. This decision is for Android only.
+
+**Copyright licences.**
+
+| Part | Licence | What follows |
+| --- | --- | --- |
+| The Jellyfin artifact | GPL-3.0 (its POM) | Compatible with Reflux (GPL-3.0-or-later). The Android package as a whole is conveyed under GPL-3.0, with its complete corresponding source, this artifact's included |
+| Media3's Java and JNI code in it | Apache-2.0 | Notice and licence text |
+| FFmpeg 6.0 | LGPL-2.1-or-later: configured without `--enable-gpl`, `--enable-version3` or `--enable-nonfree` | Licence text, and source for the version shipped |
+
+The notices are in `legal/components.txt` (shown in About) with the licence texts. The artifact's source is github.com/jellyfin/jellyfin-androidx-media, with Media3 and FFmpeg as submodules.
+
+**Patents are a separate question, and not settled by any of this.** A copyright licence, the GPL included, is not a licence to patents others hold. AC-3, E-AC-3, DTS and TrueHD are or have been covered by licensing programmes (Dolby, DTS/Xperi, and others). No claim is made that shipping a software decoder needs no patent licence, in any country or store.
+
+**Conditions before any build with these decoders is distributed** (Google Play, the Amazon Appstore, a tester's APK or any other channel). None is met yet:
+
+1. **Legal review of codec patents** for the formats above, for the countries and stores Reflux is distributed in. If a format cannot be shipped, it is left out of the build (the decoder set is a build option) before distribution, not after.
+2. **Licensing review of the Android package as a whole:** that the GPL-3.0 artifact is used as its publisher intends, and that each store's terms and signing allow what the GPL asks.
+3. **Corresponding source published with the release**, as Windows' libmpv has it (RELEASE.md): the exact source of the artifact's version, its Media3 and FFmpeg submodules at the commits it was built from, its build scripts, and Reflux's own source at the release's commit. A link to a moving branch is not enough. Android artifacts are store-only (D1), so where the offer stands (About, the GitHub release, the website) is part of this.
+4. **The build's provenance.** Reflux did not build the artifact. Either it is matched to its published source, or Reflux builds its own from pinned sources, as it does libmpv.
+
+Until then the decoders are in the source and in development builds only. Alternatives weighed: warning only (the film stays silent); downloading the server's converted sound (no help for SMB, WebDAV or local files, and not every server offers it); preferring the server's version (no help offline); Reflux's own FFmpeg build now (a toolchain to maintain, still open under condition 4).
 
 ## 2026-12-13 — Beta 4, Stage 2 opened: what its first phases needed decided
 

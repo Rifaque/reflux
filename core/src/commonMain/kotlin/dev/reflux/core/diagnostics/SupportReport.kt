@@ -60,6 +60,7 @@ data class SupportReport(
                 "tone-maps HDR".takeIf { display.canToneMap },
             ).joinToString(", ")))
             add(Fact("Audio decoders", device.audioDecoders.sorted().joinToString(", ") { it.name }.ifEmpty { "none known" }))
+            if (device.softwareAudioDecoders.isNotEmpty()) add(Fact("Audio decoded in software", device.softwareAudioDecoders.sorted().joinToString(", ") { it.name }))
             add(Fact("Audio passthrough", device.audioPassthrough.sorted().joinToString(", ") { it.name }.ifEmpty { "none" } + if (device.audioPassthroughKnown) "" else " (others unknown)"))
             add(Fact("Output channels", "${device.maxOutputChannels}" + if (device.maxOutputChannelsKnown) "" else " or more"))
             add(Fact("Containers", device.containers.sorted().joinToString(", ") { it.name }))

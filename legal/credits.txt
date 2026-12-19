@@ -14,6 +14,7 @@
 
 mpv | Plays video on Windows and Linux | desktop | Reflux plays through libmpv, mpv's player library.
 FFmpeg | Reads and decodes media, inside mpv | desktop |
+FFmpeg | Decodes the sound a device cannot decode itself, inside Media3 | android |
 AndroidX Media3 | Plays video on Android, Android TV, and Fire TV | android |
 Compose Multiplatform | Draws the interface | android desktop | By JetBrains, on Jetpack Compose.
 Kotlin | The language Reflux is written in | android desktop |

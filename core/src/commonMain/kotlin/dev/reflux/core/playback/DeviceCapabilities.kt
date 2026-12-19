@@ -85,6 +85,8 @@ enum class PlaybackFeature {
 data class DeviceCapabilities(
     val videoDecoders: List<VideoDecoderSupport>,
     val audioDecoders: Set<AudioCodec>,
+    /** Those of [audioDecoders] only software decodes here, the device having no decoder of its own for them (B-230). */
+    val softwareAudioDecoders: Set<AudioCodec> = emptySet(),
     val audioPassthrough: Set<AudioCodec> = emptySet(),
     val maxOutputChannels: Int = 2,
     val display: DisplayCapabilities,

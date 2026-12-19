@@ -5,9 +5,10 @@ What each release artifact distributes, under which license, with which obligati
 ## Android (`.apk`, `.aab`)
 
 - JVM libraries: every line of `legal/components.txt` with target `android`: Kotlin and kotlinx (Apache-2.0), Compose and AndroidX including WorkManager 2.12.0, which runs the periodic check for new media (Apache-2.0; D-30, D-85), Media3 (Apache-2.0), SQLDelight (Apache-2.0), smbj and ASN.1 (Apache-2.0), Bouncy Castle (MIT), MBassador (MIT), SLF4J (MIT), JSpecify (Apache-2.0), Guava (Apache-2.0), OkHttp and Okio (Apache-2.0). The release runtime classpath is the one checked.
-- Native code: none of Reflux's own; Media3 uses the platform's decoders, so no FFmpeg is in the package.
+- Native code: none of Reflux's own. Since 2026-12-20 the package carries `libffmpegJNI.so` (arm64-v8a, armeabi-v7a, x86, x86_64) from `org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1` (GPL-3.0 by its POM; AAR SHA-256 `dfc726c8…d181`), unmodified. It holds Media3's JNI code (Apache-2.0) and FFmpeg 6.0 (LGPL-2.1-or-later as configured), audio decoders only. Media3 uses the platform's decoders first.
+- **Not cleared for distribution.** No Android build with this library goes to a store or a tester until the conditions in DECISIONS.md, 2026-12-20, are met: codec patent review, licensing review of the whole package, its corresponding source published with the release, and its provenance.
 - Modifications: none. R8 shrinks and renames, which the licenses permit; the notices are shown in-app (About → Third-party software) with full texts.
-- Obligations: Apache-2.0 notice and license text (no component ships a `NOTICE` file); MIT copyright and permission notice. Both met by the About page.
+- Obligations: Apache-2.0 notice and license text (no component ships a `NOTICE` file); MIT copyright and permission notice. Both met by the About page. GPL-3.0 and LGPL-2.1: licence texts on the About page; the corresponding source is **not yet arranged** (above).
 
 ## Windows (`.zip`)
 

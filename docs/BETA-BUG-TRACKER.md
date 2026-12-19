@@ -5276,3 +5276,38 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What the viewer could see:** a suggestion for a genre Home also has a row for (a duplicate), or one held back for a genre Home does not show. It lasts until Home is read, which happens behind the kept Home at every start (HOME-11). The guess could already be wrong in the second way before HOME-10.
 - **Fix, when taken:** build the same `Taste` in `homeGenreRows` from the films (finished and started) and the shows, or make Search wait for Home's first reading. Deferred by the developer (2026-12-17): not part of H3.
 - **Status:** Open (deferred) · **Last updated:** 2026-12-17
+
+### B-230: A downloaded episode can play without sound where streaming it had sound
+
+- **Kind:** Reported (the developer, 2026-12-19: a downloaded episode fails to play, with an error about audio transcoding) · **Platforms:** Android (phone and tablet); possibly Fire TV and Google TV without a receiver
+- **Reported or found:** 2026-12-19. The exact message and the episode's audio codec are not known yet (the screenshots did not arrive).
+- **What the code did before the fix (read 2026-12-19):** a download is the server's original file, byte for byte (`downloadTarget`), and the copy's version carries the original's stream description. Streaming, a server that converts sound (`SERVER_AUDIO_CONVERSION`, Jellyfin and Plex) is asked for converted sound when the device cannot decode the original (`DeliveryMode.AUDIO_CONVERSION`); the copy on the device is in `DownloadsSource`, which converts nothing, so the same audio plan is not open to it. Android decodes only what MediaCodec lists (no FFmpeg extension in the build). A version whose sound nothing on the device can decode is `NO_PLAYABLE_AUDIO`, a *degraded* verdict, not an unplayable one, so the offline planner downloads it without a word, and Best Version prefers the copy on the device over the server's when the two are otherwise equal, also while the server is reachable.
+- **Measured on the Nothing Phone (2a) (physical, `dumpsys media.player`, 2026-12-19):** audio decoders AAC, MP3, FLAC, Opus, Vorbis, PCM, AMR-NB/WB, G.711, IAMF. **No AC-3, E-AC-3, DTS or TrueHD decoder.** Most streaming-service and disc episodes carry E-AC-3, AC-3, DTS or TrueHD sound.
+- **Compatibility before the fix, as the planner decided it (from the code):**
+
+  | Sound in the file | Phone (2a), streamed from Jellyfin or Plex | Phone (2a), downloaded copy | A device with that decoder, or passthrough to a receiver |
+  | --- | --- | --- | --- |
+  | AAC, MP3, FLAC, Opus, Vorbis, PCM | Plays as it is | Plays | Plays |
+  | AC-3, E-AC-3 | The server converts the sound | **Plays without sound** (`PLAYS_WITHOUT_AUDIO`) | Plays, or passed through |
+  | DTS, DTS-HD MA, TrueHD | The server converts the sound | **Plays without sound** | Plays where decoded or passed through |
+  | A file with a second, playable track (for example AC-3 and AAC) | Plays the playable track | Plays the playable track | Plays |
+
+- **Hypothesis (not confirmed):** the reported episode's sound is one of the formats the device has no decoder for; streamed, the server converted it; downloaded, nothing does. The report's wording ("transcoding") is not a string Reflux has; Reflux's own text for this case is "No audio track can be played on this device", and its playback report says "The server converts the sound; the picture is the original." for the streamed case.
+- **Reproduction (automated, 2026-12-19):** `OfflineTest` pinned the fault with a converting server and the phone's measured decoders: streamed, the sound was converted; the AC-3 film was downloaded without a word; the copy was chosen while the server was there and played without sound. That test became the two named below.
+- **Fix (implemented 2026-12-19 and 2026-12-20):**
+  - Android decodes in software what the device cannot: Media3's FFmpeg renderer, after the platform's, so the device's decoder or passthrough comes first. The planner is told what the library itself says it decodes on that device (`softwareAudioDecoders`).
+  - A version that would play without sound loses to the same work with sound (`VersionSelector`, compatibility), so a silent copy no longer beats a server that converts.
+  - A download whose sound nothing here decodes says so: "Downloading. This device can't play its sound, so the download will play without sound."
+  - The support report names the formats decoded in software.
+- **Dependency and licences:** [DECISIONS.md, 2026-12-20](decisions/DECISIONS.md), with four conditions before any build is distributed (patent review, licensing review, corresponding source, provenance). None is met.
+- **Built for Media3 1.9.0, used with 1.11.1:** every Media3 member the artifact refers to exists in 1.11.1 (checked in the bytecode), and it runs on both devices below. A Media3 upgrade needs the same check.
+- **Tests (automated):** `OfflineTest.aCopyWhoseSoundNothingHereDecodesIsSaidSoAndTheServerPlaysWithSound`, `OfflineTest.aCopyWhoseSoundIsDecodedInSoftwarePlaysWithSound`; on a device, `CodecMatrixOnDeviceTest`.
+- **Physical devices (2026-12-20; VERIFICATION.md):** AC-3, E-AC-3, DTS and TrueHD play, seek and play on, on the Nothing Phone (2a) (all four by FFmpeg) and the Pad 7 (AC-3 and E-AC-3 by its own Dolby decoder, DTS and TrueHD by FFmpeg). AAC, MP3, FLAC, Opus and PCM stay on the device's own. The sound was muted and not listened to: the evidence is the decoder in use and the moving clock.
+- **Outstanding, so this stays open:**
+  - DTS-HD MA and Atmos (E-AC-3 JOC, TrueHD): **untested**, FFmpeg cannot write either. The library answers that it takes DTS-HD; nothing shows what it makes of it.
+  - Fire TV (`armeabi-v7a`, with and without a receiver): not run, adb was offline. Google TV: not run.
+  - Jellyfin, Plex, SMB and WebDAV end to end, streamed and downloaded: not run on a device with these builds. The server's conversion as the fallback is covered by the planner's tests only.
+  - Sound heard by a person, and passthrough.
+  - The developer's own episode: its exact message and codec are still not known, so the report itself is not shown to be fixed.
+  - The four conditions before distribution.
+- **Status:** Open. Implemented; automated and partly verified on physical devices · **Last updated:** 2026-12-20

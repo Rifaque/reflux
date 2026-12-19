@@ -123,6 +123,32 @@ abstract class GenerateTestMedia : DefaultTask() {
                 "-c:a", "dca", "-strict", "-2", "-ar", "48000", "-ac", "2", output.get().file("dts.mkv").asFile.path,
             )
         }
+        // One short film per kind of sound, for the codec matrix (B-230): what a device decodes itself, what Reflux's FFmpeg renderer
+        // decodes in software, and what nothing does. A tone over a moving picture, so that a position that moves is the sound's clock.
+        // FFmpeg cannot write DTS-HD MA or Atmos: those are not here, and the matrix says so.
+        for ((name, audio) in listOf(
+            "sound-ac3.mkv" to listOf("-c:a", "ac3", "-b:a", "192k", "-ac", "2"),
+            "sound-ac3-51.mkv" to listOf("-c:a", "ac3", "-b:a", "384k", "-ac", "6"),
+            "sound-eac3.mkv" to listOf("-c:a", "eac3", "-b:a", "192k", "-ac", "2"),
+            "sound-eac3-51.mp4" to listOf("-c:a", "eac3", "-b:a", "384k", "-ac", "6"),
+            "sound-dts.mkv" to listOf("-c:a", "dca", "-strict", "-2", "-ac", "2"),
+            "sound-truehd.mkv" to listOf("-c:a", "truehd", "-strict", "-2", "-ac", "2"),
+            "sound-aac.mp4" to listOf("-c:a", "aac", "-b:a", "96k", "-ac", "2"),
+            "sound-opus.mkv" to listOf("-c:a", "libopus", "-b:a", "64k", "-ac", "2"),
+            "sound-flac.mkv" to listOf("-c:a", "flac", "-ac", "2"),
+            "sound-pcm.mkv" to listOf("-c:a", "pcm_s16le", "-ac", "2"),
+            "sound-mp3.mkv" to listOf("-c:a", "libmp3lame", "-b:a", "128k", "-ac", "2"),
+        )) {
+            exec.exec {
+                commandLine(
+                    listOf(
+                        "ffmpeg", "-loglevel", "error", "-y",
+                        "-f", "lavfi", "-i", "testsrc=size=320x180:rate=10", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+                        "-t", "12", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "38", "-pix_fmt", "yuv420p", "-g", "10", "-ar", "48000",
+                    ) + audio + listOf("-metadata:s:a:0", "language=eng", output.get().file(name).asFile.path),
+                )
+            }
+        }
         // A film of three seconds with three chapters, as Matroska and as MP4: what Media3 reads chapters out of
         // (docs/product/PLAYBACK.md, section 18). The same chapters for both; clip.mp4 is the film that has none.
         val chapterList = output.get().file("chapters.ffmetadata").asFile
@@ -406,6 +432,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls) // a server's converted stream; DefaultMediaSourceFactory finds it by itself
+    implementation(libs.media3.ffmpeg.decoder) // the sound the device's own decoders cannot play (B-230); DefaultRenderersFactory finds it by itself
     implementation(libs.media3.session)
     // The launcher's Watch Next row on Android TV and Google TV (DECISIONS.md, 2026-10-18).
     implementation(libs.androidx.tvprovider)

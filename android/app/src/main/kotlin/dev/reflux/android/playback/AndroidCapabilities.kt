@@ -179,6 +179,7 @@ object AndroidCapabilities {
         display: DisplayCapabilities,
         pictureInPicture: Boolean,
         audio: AudioOutputCapabilities = AudioOutputCapabilities(),
+        software: Set<AudioCodec> = emptySet(),
     ): DeviceCapabilities = DeviceCapabilities(
         videoDecoders = decoders.mapNotNull { decoder ->
             val codec = videoCodecs[decoder.mimeType.lowercase()] ?: return@mapNotNull null
@@ -189,7 +190,9 @@ object AndroidCapabilities {
             )
         }.distinct(),
         // Uncompressed audio needs no decoder.
-        audioDecoders = decoders.mapNotNull { audioCodecs[it.mimeType.lowercase()] }.toSet() + AudioCodec.PCM,
+        // What the device decodes itself, and what Reflux's FFmpeg renderer decodes when it cannot (B-230).
+        audioDecoders = decoders.mapNotNull { audioCodecs[it.mimeType.lowercase()] }.toSet() + AudioCodec.PCM + software,
+        softwareAudioDecoders = software - decoders.mapNotNull { audioCodecs[it.mimeType.lowercase()] }.toSet(),
         // A device's own speakers and most headphones are stereo; more is what a connected output reports.
         audioPassthrough = audio.passthrough,
         audioPassthroughKnown = audio.passthroughKnown,
@@ -292,7 +295,18 @@ object AndroidCapabilities {
             val format = Format.Builder().setSampleMimeType(mimeType).setChannelCount(channels).setSampleRate(48_000).build()
             runCatching { engine.isPassthroughPlaybackSupported(format, attributes) }.getOrDefault(false)
         }
-        return of(decoders, display(context), context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE), audio)
+        return of(decoders, display(context), context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE), audio, softwareAudio)
+    }
+
+    /**
+     * The sound Reflux's FFmpeg renderer decodes on this device, asked of the library itself: what it was built with
+     * and, before that, whether its native code loads here at all (it is built for arm64-v8a, armeabi-v7a, x86 and x86_64).
+     */
+    val softwareAudio: Set<AudioCodec> by lazy {
+        runCatching {
+            if (!androidx.media3.decoder.ffmpeg.FfmpegLibrary.isAvailable()) emptySet()
+            else audioCodecs.filter { (mime, _) -> androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(mime) }.values.toSet()
+        }.getOrDefault(emptySet())
     }
 
     private fun outputs(context: Context): List<AudioOutputDescription> =

@@ -1008,6 +1008,8 @@ class AppState(
                 plan.downloads.isEmpty() && resumed > 0 -> Problems.OFFLINE_RESUMED
                 // What was left out of a season is said where its episodes are listed; the rest is on its way.
                 plan.downloads.isEmpty() -> plan.skipped.firstOrNull()?.let { Problems.offlineSkip(it.reason) } ?: Problems.NOTHING_TO_PLAY
+                // Said before anything else: a copy that will play without sound is not what anyone expects of a download (B-230).
+                plan.downloads.any { it.withoutSound } -> Problems.OFFLINE_PREPARING_WITHOUT_SOUND
                 plan.downloads.any { it.madeToFit } -> Problems.OFFLINE_PREPARING_TO_FIT
                 else -> Problems.OFFLINE_PREPARING
             },
@@ -1020,7 +1022,15 @@ class AppState(
         val offline = platform.offline ?: return@attempt
         platform.askForDownloadNotifications()
         val plan = withContext(background) { offline.suggest().also(offline::enqueue) }
-        if (plan.downloads.isNotEmpty()) notify(if (plan.downloads.any { it.madeToFit }) Problems.OFFLINE_PREPARING_TO_FIT else Problems.OFFLINE_PREPARING)
+        if (plan.downloads.isNotEmpty()) {
+            notify(
+                when {
+                    plan.downloads.any { it.withoutSound } -> Problems.OFFLINE_PREPARING_WITHOUT_SOUND
+                    plan.downloads.any { it.madeToFit } -> Problems.OFFLINE_PREPARING_TO_FIT
+                    else -> Problems.OFFLINE_PREPARING
+                },
+            )
+        }
         invalidate()
     }
 

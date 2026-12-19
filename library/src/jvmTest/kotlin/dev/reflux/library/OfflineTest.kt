@@ -19,7 +19,10 @@ import dev.reflux.core.offline.StorageSnapshot
 import dev.reflux.core.playback.AudioCodec
 import dev.reflux.core.playback.AudioStream
 import dev.reflux.core.playback.Container
+import dev.reflux.core.playback.DeliveryMode
 import dev.reflux.core.playback.DeviceCapabilities
+import dev.reflux.core.playback.PlanOutcome
+import dev.reflux.core.playback.PlannedPlayback
 import dev.reflux.core.playback.DisplayCapabilities
 import dev.reflux.core.playback.StreamInfo
 import dev.reflux.core.playback.SubtitleFormat
@@ -33,6 +36,8 @@ import dev.reflux.core.source.CatalogVersion
 import dev.reflux.core.source.DownloadableSource
 import dev.reflux.core.source.FileEnumeratingSource
 import dev.reflux.core.source.MediaSource
+import dev.reflux.core.source.NegotiatedDelivery
+import dev.reflux.core.source.NegotiatingSource
 import dev.reflux.core.source.PlaybackTarget
 import dev.reflux.core.source.SourceCapability
 import dev.reflux.core.source.SourceDescriptor
@@ -126,7 +131,7 @@ private class WireTransport(private val wire: Wire) : DownloadTransport {
 }
 
 /** A media server: identifies its own works, keeps its own watch state, and hands out its files. */
-private class KeepingServer(private val wire: Wire) : CatalogSource, WatchStateSyncSource, DownloadableSource {
+private class KeepingServer(private val wire: Wire) : CatalogSource, WatchStateSyncSource, DownloadableSource, NegotiatingSource {
     private val entries = linkedMapOf<String, CatalogEntry>()
     var reachable = true
         set(value) {
@@ -135,10 +140,22 @@ private class KeepingServer(private val wire: Wire) : CatalogSource, WatchStateS
         }
     val told = mutableListOf<String>()
 
-    override val descriptor = SourceDescriptor(
+    /** Whether it converts sound a device cannot decode, as a media server does while it streams; off unless a test says so. */
+    var convertsSound = false
+
+    override val descriptor get() = SourceDescriptor(
         StableIds.sourceId("server", "https://home.example"), "server", "Home Server", SourceLocality.LOCAL_NETWORK,
-        setOf(SourceCapability.PROVIDES_CATALOG, SourceCapability.WATCH_STATE_SYNC, SourceCapability.DOWNLOAD),
+        setOfNotNull(
+            SourceCapability.PROVIDES_CATALOG, SourceCapability.WATCH_STATE_SYNC, SourceCapability.DOWNLOAD,
+            SourceCapability.SERVER_AUDIO_CONVERSION.takeIf { convertsSound },
+        ),
     )
+
+    /** Only converted sound is negotiated: everything else is the file, as before. */
+    override suspend fun negotiate(version: MediaVersion, plan: PlannedPlayback, device: DeviceCapabilities): NegotiatedDelivery? =
+        if (convertsSound && plan.delivery == DeliveryMode.AUDIO_CONVERSION) NegotiatedDelivery(PlaybackTarget("server://converted/${version.location.path}")) else null
+
+    override suspend fun release(path: String) = Unit
 
     override suspend fun availability() = if (reachable) Availability.AVAILABLE else Availability.UNAVAILABLE
     override suspend fun playbackTarget(path: String) = PlaybackTarget("server://$path")
@@ -356,6 +373,73 @@ class OfflineTest {
         assertEquals(OfflineSkipReason.ALREADY_ON_DEVICE, offline.planFor(listOf(heat)).skipped.single().reason)
         assertTrue(offline.enqueue(offline.planFor(listOf(heat))).isEmpty())
         assertEquals(1, library.downloads().size)
+    }
+
+    /**
+     * The downloaded-episode sound report (B-230): the server converts AC-3 sound for a phone with no AC-3 decoder of its own (the
+     * Nothing Phone (2a)'s list, read from it: AAC, MP3, FLAC, Opus, Vorbis, PCM), so streaming has sound; the copy is the original
+     * file, which nothing converts. Without a decoder for it, the viewer is told when the download starts, and while the server is
+     * there the film is played from it, with its sound, not from the silent copy; away from it, the copy plays and says it has no sound.
+     */
+    @Test
+    fun aCopyWhoseSoundNothingHereDecodesIsSaidSoAndTheServerPlaysWithSound() = runTest {
+        server.convertsSound = true
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val heat = movie("Heat")
+        val phone = device.copy(audioDecoders = setOf(AudioCodec.AAC, AudioCodec.MP3, AudioCodec.FLAC, AudioCodec.OPUS, AudioCodec.VORBIS, AudioCodec.PCM))
+        assertEquals(AudioCodec.AC3, onServer(heat).stream.audio.single().codec)
+
+        val streamed = assertNotNull(library.planPlayback(heat, phone, sources))
+        assertEquals(DeliveryMode.AUDIO_CONVERSION, streamed.planned?.delivery, "streamed, the server converts the sound")
+        assertEquals(PlanOutcome.PLAYS, streamed.planned?.outcome)
+
+        val offline = Offline(
+            library, store, WireTransport(wire), sources, { phone }, listOf("en"), { registered[it.descriptor.id] = it }, UnconfinedTestDispatcher(testScheduler),
+            conditions = { conditions },
+        ) { problem, _ -> reports += problem }.also { it.start(backgroundScope) }
+        val plan = offline.planFor(listOf(heat))
+        assertEquals(listOf(heat), plan.downloads.map { it.itemId })
+        assertTrue(plan.downloads.single().withoutSound, "the plan says the copy will have no sound here")
+        offline.enqueue(plan)
+        runCurrent()
+        assertEquals(AudioCodec.AC3, downloaded(heat).stream.audio.single().codec, "the copy is the original: its sound is AC-3")
+
+        val both = assertNotNull(library.planPlayback(heat, phone, sources))
+        assertEquals(server.descriptor.id, both.version.version.location.sourceId, "with the server there, it plays from the server")
+        assertEquals(SelectionCriterion.COMPATIBILITY, both.selection.decidedBy, "because the copy would have no sound")
+        assertEquals(PlanOutcome.PLAYS, both.planned?.outcome)
+
+        serverGoesAway()
+        val away = assertNotNull(library.planPlayback(heat, phone, sources))
+        assertEquals(DownloadsSource.ID, away.version.version.location.sourceId)
+        assertEquals(PlanOutcome.PLAYS_WITHOUT_AUDIO, away.planned?.outcome, "away from it, the copy plays, and says it has no sound")
+    }
+
+    /** The same copy where Reflux's software decoder takes AC-3 (Android's FFmpeg renderer, B-230): it is kept, and played, with its sound. */
+    @Test
+    fun aCopyWhoseSoundIsDecodedInSoftwarePlaysWithSound() = runTest {
+        server.convertsSound = true
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val heat = movie("Heat")
+        val own = setOf(AudioCodec.AAC, AudioCodec.MP3, AudioCodec.FLAC, AudioCodec.OPUS, AudioCodec.VORBIS, AudioCodec.PCM)
+        val software = setOf(AudioCodec.AC3, AudioCodec.EAC3, AudioCodec.DTS, AudioCodec.DTS_HD_MA, AudioCodec.TRUEHD)
+        val phone = device.copy(audioDecoders = own + software, softwareAudioDecoders = software)
+
+        val offline = Offline(
+            library, store, WireTransport(wire), sources, { phone }, listOf("en"), { registered[it.descriptor.id] = it }, UnconfinedTestDispatcher(testScheduler),
+            conditions = { conditions },
+        ) { problem, _ -> reports += problem }.also { it.start(backgroundScope) }
+        val plan = offline.planFor(listOf(heat))
+        assertFalse(plan.downloads.single().withoutSound)
+        offline.enqueue(plan)
+        runCurrent()
+
+        val both = assertNotNull(library.planPlayback(heat, phone, sources))
+        assertEquals(DownloadsSource.ID, both.version.version.location.sourceId, "the copy, closer, plays")
+        assertEquals(PlanOutcome.PLAYS, both.planned?.outcome, "with its sound")
+        assertEquals(DeliveryMode.DIRECT_PLAY, both.planned?.delivery)
     }
 
     @Test

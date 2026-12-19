@@ -2048,3 +2048,34 @@ Renders looked at: `navigation-phone-bar-five`, `navigation-phone-bar-four`, `na
 | Candidate 2 | RunTwoFindings' B-209 check, 5 runs | 4 passed; 1 failed with one sample of 36 on the rail at the first Details sample, no focus ring drawn. Classification pending a decision (session handoff) |
 
 Not yet run: the Nothing Phone (2a) on candidate 2 (running at this writing), `EpisodeListOnDeviceTest` (FR-01's phone walk), the Fire TV on candidate 2, the phone hero on a device.
+
+## Beta 4 completion, 2026-12-20: B-230, sound the device cannot decode (physical phone and tablet)
+
+**Computer:** the Windows 11 development machine (physical), states of this work on `de860a3d` before it was committed: core 553 of 553; library 565, 0 failed, 1 skipped; Android unit tests 76 of 76; both `checkThirdPartyNotices` pass.
+
+**The build on the devices.** It is *not* commit `de860a3d`: it was made from that commit with uncommitted changes, the B-230 work among them.
+
+| | |
+| --- | --- |
+| Application APK | debug, `dev.rsxdevelops.reflux.debug`, built 2026-12-20 00:59, SHA-256 `d7471b22bb6093c2b4b8435970e36506b2438d7f991fc6676e2d5c4e988a8039` |
+| Test APK | built 01:01:59, SHA-256 `06ce580e29287bb86d4fd65027aedbe2cd6c4f0e87d3e6cb6b2bd1bbd1fde358` |
+| Source | `de860a3d` plus the tracked changes of local stash object `7ca00ec73b827c0af8305463d7a701be10abf6cf`. New files are not in that object, so it does not reproduce the build by itself |
+| Limitation | The committed B-230 has not been built and run on a device again |
+
+Fixtures: 12-second films made by FFmpeg at build time (`GenerateTestMedia`), a tone over a moving picture, read from the device's own storage. Both devices on USB, media volume at zero during the Pad's run and restored after.
+
+| Sound | Nothing Phone (2a), physical | Xiaomi Pad 7, physical |
+| --- | --- | --- |
+| AC-3 stereo and 5.1 | FFmpeg | The device's (`c2.dolby.eac3.decoder.ac3`) |
+| E-AC-3 stereo and 5.1 | FFmpeg | The device's (`c2.dolby.eac3.decoder.eac3`) |
+| DTS core, TrueHD, stereo | FFmpeg | FFmpeg |
+| AAC, MP3, FLAC, Opus | The device's | The device's |
+| PCM | No decoder needed | No decoder needed |
+| DTS-HD MA, Atmos | **Not tested** | **Not tested** |
+
+- `CodecMatrixOnDeviceTest` 2 of 2 on both. Each film played, its clock moved about 3.5 s in 4 s of wall time, and it played on after a seek. The half second is the same for every format, AAC and PCM included, so it is not the software decoder's; its cause was not looked for. A film with DTS and AAC tracks changes between them, each on its right decoder.
+- The first run failed on both devices, 2 of 2, by the test's own mistakes: it expected a decoder for PCM, and read the decoder's name before the new track's had started. Corrected, then the runs above.
+- `PlaybackOnDeviceTest` 6 of 6 on both; its silent-DTS check now skips by assumption, since DTS has a decoder.
+- **Processor use** (the whole application, share of one core, one reading per film): the phone AC-3 57.5 % and 5.1 58.6 %, E-AC-3 49 % and 43 %, DTS 51 %, TrueHD 28 %, against AAC 58.5 % and Opus 60 % on its own decoders. The Pad 10 to 33 % for everything. No cost of software decoding shows above the spread; battery was not measured.
+- **What this does not show:** audible sound (muted, nobody listened); Fire TV (adb offline), Google TV; Jellyfin, Plex, SMB or WebDAV end to end; passthrough.
+- **To repeat:** `assembleDebug assembleDebugAndroidTest`, install both, `am instrument -w -e class dev.reflux.android.CodecMatrixOnDeviceTest` with the debug package's runner; the readings are under the log tag `RefluxCodecMatrix`.

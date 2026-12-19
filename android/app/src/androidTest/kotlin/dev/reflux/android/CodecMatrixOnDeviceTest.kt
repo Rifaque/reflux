@@ -1,0 +1,149 @@
+package dev.reflux.android
+
+import android.os.SystemClock
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.reflux.android.playback.AndroidCapabilities
+import dev.reflux.android.playback.Media3Player
+import dev.reflux.core.playback.AudioCodec
+import dev.reflux.core.playback.PlaybackRequest
+import dev.reflux.core.playback.PlayerStatus
+import dev.reflux.core.source.PlaybackTarget
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.fail
+
+/**
+ * The sound matrix on this device's real engine (B-230): one short film per kind of sound, each played, sought into and
+ * played on. A kind the device decodes, itself or through Reflux's FFmpeg renderer, must play with its sound and say which
+ * decoder took it; a kind nothing decodes must say it plays without sound, never pass for normal playback. How much of one
+ * processor core the app takes while each plays is measured and logged ("RefluxCodecMatrix" in logcat), with the decoder.
+ *
+ * A file that plays is not a sound that is heard: the engine's audio clock moving with the sound decoded is what is seen.
+ */
+@RunWith(AndroidJUnit4::class)
+class CodecMatrixOnDeviceTest {
+    private val players = ArrayList<Media3Player>()
+    private val worlds = ArrayList<DeviceWorld>()
+
+    @After
+    fun cleanUp() {
+        players.forEach(Media3Player::close)
+        worlds.forEach(DeviceWorld::close)
+    }
+
+    private data class Kind(val file: String, val codec: AudioCodec, val channels: Int)
+
+    private val kinds = listOf(
+        Kind("sound-ac3.mkv", AudioCodec.AC3, 2),
+        Kind("sound-ac3-51.mkv", AudioCodec.AC3, 6),
+        Kind("sound-eac3.mkv", AudioCodec.EAC3, 2),
+        Kind("sound-eac3-51.mp4", AudioCodec.EAC3, 6),
+        Kind("sound-dts.mkv", AudioCodec.DTS, 2),
+        Kind("sound-truehd.mkv", AudioCodec.TRUEHD, 2),
+        Kind("sound-aac.mp4", AudioCodec.AAC, 2),
+        Kind("sound-opus.mkv", AudioCodec.OPUS, 2),
+        Kind("sound-flac.mkv", AudioCodec.FLAC, 2),
+        Kind("sound-pcm.mkv", AudioCodec.PCM, 2),
+        Kind("sound-mp3.mkv", AudioCodec.MP3, 2),
+    )
+
+    /** Processor time this process has used, in milliseconds (utime and stime, in clock ticks of 10 ms). */
+    private fun cpuMs(): Long {
+        val fields = File("/proc/self/stat").readText().substringAfterLast(')').trim().split(' ')
+        return (fields[11].toLong() + fields[12].toLong()) * 10
+    }
+
+    @Test
+    fun everyKindOfSoundPlaysWithItsSoundOrSaysItHasNone() {
+        val world = DeviceWorld("codecs").also { worlds += it }
+        val capabilities = world.environment.capabilities
+        Log.i(TAG, "device ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.SUPPORTED_ABIS.first()}")
+        Log.i(TAG, "decoders: ${capabilities.audioDecoders.sorted()}; in software: ${capabilities.softwareAudioDecoders.sorted()}; passthrough: ${capabilities.audioPassthrough.sorted()}")
+        Log.i(TAG, "FFmpeg renderer: ${AndroidCapabilities.softwareAudio.sorted().ifEmpty { "not available" }}")
+
+        val wrong = ArrayList<String>()
+        for (kind in kinds) {
+            val file = File(context.cacheDir, kind.file)
+            InstrumentationRegistry.getInstrumentation().context.assets.open(kind.file).use { input -> file.outputStream().use { input.copyTo(it) } }
+            val player = Media3Player(context, capabilities).also { players += it }
+            try {
+                player.load(PlaybackRequest(PlaybackTarget(android.net.Uri.fromFile(file).toString()), kind.file))
+                player.await("${kind.file} to play") { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 }
+                val decodes = kind.codec in capabilities.audioDecoders || kind.codec in capabilities.audioPassthrough
+
+                // Four seconds of playing, measured.
+                val cpuBefore = cpuMs()
+                val wallBefore = SystemClock.elapsedRealtime()
+                val from = player.state.value.positionMs
+                Thread.sleep(4_000)
+                val cpu = 100.0 * (cpuMs() - cpuBefore) / (SystemClock.elapsedRealtime() - wallBefore)
+                val moved = player.state.value.positionMs - from
+
+                // Into the middle, and on from there.
+                player.seekTo(6_000)
+                val sought = player.await("${kind.file} to play on from the seek") { it.status == PlayerStatus.PLAYING && it.positionMs in 6_500..9_000 }
+                val state = player.state.value
+                val decoder = state.audioDecoder
+                Log.i(
+                    TAG,
+                    "${kind.file}: ${kind.codec} ${kind.channels} ch; sound ${if (state.audioUnavailable) "NONE" else "yes"}; " +
+                        "decoder ${decoder?.name ?: "none"} (${when (decoder?.hardware) { true -> "hardware"; false -> "software"; null -> "unknown" }}); " +
+                        "cpu ${"%.1f".format(cpu)}% of a core; clock moved $moved ms in 4 s; after seek at ${sought.positionMs} ms; unsupported ${state.unsupportedAudioCodecs}",
+                )
+                when {
+                    decodes && state.audioUnavailable -> wrong += "${kind.file}: said to decode ${kind.codec}, played without sound (${state.unsupportedAudioCodecs})"
+                    // Uncompressed sound goes to the output as it is: no decoder takes it, and none is named.
+                    decodes && decoder == null && kind.codec != AudioCodec.PCM && kind.codec !in capabilities.audioPassthrough -> wrong += "${kind.file}: sound, but no decoder said it took it"
+                    !decodes && !state.audioUnavailable -> wrong += "${kind.file}: nothing here decodes ${kind.codec}, and silence was not said"
+                    moved !in 3_000..5_000 -> wrong += "${kind.file}: four seconds of playing moved the clock $moved ms"
+                    // Hardware first: what the device decodes itself is never handed to the software decoder.
+                    kind.codec !in capabilities.softwareAudioDecoders && decoder?.name?.startsWith("ffmpeg") == true ->
+                        wrong += "${kind.file}: the device decodes ${kind.codec} itself, and FFmpeg took it"
+                }
+            } catch (failure: Throwable) {
+                wrong += "${kind.file}: ${failure.message}"
+            } finally {
+                player.close()
+                players -= player
+                file.delete()
+            }
+        }
+        if (wrong.isNotEmpty()) fail(wrong.joinToString("\n"))
+    }
+
+    /** Two sound tracks, one only software decodes here: each is chosen in turn and plays with its sound. */
+    @Test
+    fun aSoftwareTrackAndAHardwareTrackAreChosenInTurn() {
+        val world = DeviceWorld("tracks").also { worlds += it }
+        val capabilities = world.environment.capabilities
+        org.junit.Assume.assumeTrue("FFmpeg's renderer decodes DTS here", AudioCodec.DTS in capabilities.audioDecoders)
+        val file = File(context.cacheDir, "tracks.mkv")
+        InstrumentationRegistry.getInstrumentation().context.assets.open("tracks.mkv").use { input -> file.outputStream().use { input.copyTo(it) } }
+        val player = Media3Player(context, capabilities).also { players += it }
+        player.load(PlaybackRequest(PlaybackTarget(android.net.Uri.fromFile(file).toString()), "Tracks"))
+        val playing = player.await("the film to play") { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 && it.audioTracks.size == 2 }
+        assertTrue(playing.unsupportedAudioCodecs.isEmpty(), "both tracks can be played: ${playing.unsupportedAudioCodecs}")
+        val (dts, aac) = playing.audioTracks.partition { it.language?.startsWith("en") == true }.let { it.first.single() to it.second.single() }
+
+        player.selectAudio(aac.id)
+        // The device's own decoder starts for AAC; until it has, the one named is still the one before.
+        val onAac = player.await("the AAC track, on the device's own decoder") { it.selectedAudioId == aac.id && it.audioDecoder?.name?.startsWith("ffmpeg") == false }
+        assertEquals(false, onAac.audioUnavailable)
+        player.selectAudio(dts.id)
+        val onDts = player.await("the DTS track") { it.selectedAudioId == dts.id && it.audioDecoder?.name?.startsWith("ffmpeg") == true }
+        assertEquals(false, onDts.audioUnavailable)
+        val from = onDts.positionMs
+        player.await("the film to play on with DTS") { it.positionMs > from + 1_500 && it.status == PlayerStatus.PLAYING }
+        file.delete()
+    }
+
+    private companion object {
+        const val TAG = "RefluxCodecMatrix"
+    }
+}

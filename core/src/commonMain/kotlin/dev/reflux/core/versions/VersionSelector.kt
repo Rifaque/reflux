@@ -9,6 +9,7 @@ import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.playback.DynamicRange
 import dev.reflux.core.playback.PlaybackAssessment
 import dev.reflux.core.playback.PlaybackAssessor
+import dev.reflux.core.playback.PlaybackIssue
 import dev.reflux.core.playback.PlanOutcome
 import dev.reflux.core.playback.PlaybackPlanner
 import dev.reflux.core.playback.PlaybackRequirements
@@ -58,6 +59,8 @@ data class RankedVersion(
     val assessment: PlaybackAssessment,
     /** The device cannot play it as it is, and its source can convert it into something it can. */
     val throughSource: Boolean = false,
+    /** It plays here only without its sound: no track of it can be decoded here, nor converted by its source (B-230). */
+    val silent: Boolean = false,
 ) {
     val version: MediaVersion get() = candidate.version
 
@@ -106,9 +109,11 @@ object VersionSelector {
             val assessment = preferences?.let { PlaybackPlanner.assess(PlaybackRequirements(candidate.version, it), device) }
                 ?: PlaybackAssessor.assess(candidate.version.stream, device)
             val viewer = preferences ?: TrackPreferences(emptyList())
-            val convertible = assessment.verdict == PlaybackVerdict.UNSUPPORTED &&
-                PlaybackPlanner.plan(PlaybackRequirements(candidate.version, viewer, candidate.source), device).outcome != PlanOutcome.CANNOT_PLAY
-            RankedVersion(candidate, assessment, convertible)
+            // What its own source makes of it: a server converts what the device cannot take, a copy on the device does not.
+            val route by lazy { PlaybackPlanner.plan(PlaybackRequirements(candidate.version, viewer, candidate.source), device).outcome }
+            val convertible = assessment.verdict == PlaybackVerdict.UNSUPPORTED && route != PlanOutcome.CANNOT_PLAY
+            val silent = assessment.verdict != PlaybackVerdict.UNSUPPORTED && PlaybackIssue.NO_PLAYABLE_AUDIO in assessment.issues && route == PlanOutcome.PLAYS_WITHOUT_AUDIO
+            RankedVersion(candidate, assessment, convertible, silent)
         }
         val criteria = criteria(device, preferred, resuming, continuing)
         val comparator = Comparator<RankedVersion> { a, b ->
@@ -142,7 +147,9 @@ object VersionSelector {
         continuing: Boolean,
     ): List<Pair<SelectionCriterion, (RankedVersion, RankedVersion) -> Int>> = listOf(
         SelectionCriterion.AVAILABILITY to { a, b -> availabilityRank(a).compareTo(availabilityRank(b)) },
-        SelectionCriterion.COMPATIBILITY to { a, b -> better(supported(a), supported(b)) },
+        // Played with its sound before played without: a copy on the device whose sound nothing here decodes loses to the
+        // same film from a server that converts it (B-230).
+        SelectionCriterion.COMPATIBILITY to { a, b -> better(supported(a), supported(b)).takeIf { it != 0 } ?: better(!a.silent, !b.silent) },
         SelectionCriterion.CONTINUITY to { a, b -> breaksContinuity(a, resuming, continuing).compareTo(breaksContinuity(b, resuming, continuing)) },
         SelectionCriterion.USER_PREFERENCE to { a, b -> better(isPreferred(a, preferred), isPreferred(b, preferred)) },
         SelectionCriterion.FEWER_COMPROMISES to { a, b ->

@@ -67,6 +67,8 @@ data class PlayerState(
     /** The codecs of audio tracks the engine found and cannot decode here. They are not in [tracks]. */
     val unsupportedAudioCodecs: List<String> = emptyList(),
     val videoDecoder: DecoderInUse? = null,
+    /** What decodes the sound: the device's own decoder, or software where it has none (B-230). Null with passthrough or no sound. */
+    val audioDecoder: DecoderInUse? = null,
     /** Set with [PlayerStatus.ERROR]. */
     val failure: PlaybackFailure? = null,
     /** The engine's description of [failure], for diagnostics rather than for display. */
