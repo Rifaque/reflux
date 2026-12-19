@@ -81,7 +81,7 @@ Proposed procedure (D-37's recommendation: a key kept offline, a second one buil
 ## What remains
 
 - The release key: its making, custody and the first signed file (the developer's, D-37), and the real values in `ReleaseKeys.kt`.
-- Publishing the file: the website build copying the signed pair to `/releases/`, and running `release_feed.py check` (AC-UPD-01-2). `website/` was outside this batch.
+- Publishing the file: the signed pair is put in `release/feed/` (`releases.json`, `releases.json.sig`) at release time; the website build (`scripts/release-data.mjs`) runs `release_feed.py check` against the records and the advisories and stops on any problem, then serves the pair as `/releases/` (AC-UPD-01-2, `release-data.test.mjs`). Without a feed there, none is served.
 - Windows hand-over (UPD-03): download to the data folder, compare size and SHA-256 with the signed file, delete on one changed byte, close, run Setup visibly, restart. Not built, because it runs a downloaded program and needs the library backup path, Setup's exit codes and a Windows VM to be proven; the signed file already carries the size and digest it needs.
 - Windows signing (WIN-02, D-41).
 - Android's "What's new" text (the desktop build reads its changelog section in; an Android build step is not done) and device runs on every platform.
