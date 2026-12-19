@@ -142,6 +142,9 @@ tasks.withType<Test>().configureEach {
     providers.gradleProperty("reflux.perf").orNull?.let { systemProperty("reflux.perf", it) }
     // -Preflux.showcase=<dir> renders the website's product images (WebsiteShowcaseTest) from the artwork in <dir>/art.
     providers.gradleProperty("reflux.showcase").orNull?.let { systemProperty("reflux.showcase", it) }
+    // -Preflux.testForks=<n> runs the test classes in n JVMs at once on one machine, as CI's shards do on four (the classes are
+    // independent there, so they are here); nothing is left out or run twice. Unset, one JVM, as before.
+    providers.gradleProperty("reflux.testForks").orNull?.toIntOrNull()?.takeIf { it > 1 }?.let { maxParallelForks = it }
 }
 
 // -Preflux.uiTestShard=<n> runs one shard of the UI tests: the classes tools/ci/ui-test-shards.txt gives it, or, for the last,
