@@ -60,7 +60,12 @@ object XmlGuard {
                 starts("<![CDATA[") -> { at += 9; if (!skipPast("]]>")) return Refusal.BROKEN }
                 starts("<?") -> { at += 2; if (!skipPast("?>")) return Refusal.BROKEN }
                 starts("<!") -> return Refusal.DECLARES_TYPE
-                starts("</") -> { depth--; if (depth < 0) return Refusal.BROKEN; at += 2; if (!skipPast(">")) return Refusal.BROKEN }
+                starts("</") -> {
+                    depth--
+                    if (depth < 0) return Refusal.BROKEN
+                    at += 2
+                    if (!skipPast(">")) return Refusal.BROKEN
+                }
                 else -> return startTag()
             }
             return null
