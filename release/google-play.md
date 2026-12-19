@@ -122,6 +122,9 @@ Nothing here is claimed as done. Each state (uploaded, sent for review, approved
   - Target audience: not directed to children; the age groups per `release/store-listing.md`.
   - Data safety: from `docs/release/PRIVACY.md`; do not claim more or less than it says.
   - Permission declarations: `READ_MEDIA_VIDEO` (it is requested only on televisions, to list and read the videos in a folder the user picks) and, if Play asks, `WRITE_EPG_DATA` (the launcher's Watch Next row). Use the wording in `release/store-listing.md` if present; otherwise write the reason in one plain sentence and tell the agent so it is added there.
+  - Foreground service (from `0.9.0-beta.4`): type **Data sync**, for `DownloadService`. Wording: "Reflux copies a film or an episode the user chose from their own media server or network share to the device, to watch offline. The copy runs only after the user asks for it, shows a notification with its progress and a way to stop it, and ends when the copy is complete." Play may ask for a short video: record a download started from a film's page, with its notification showing. Reflux also uses user-initiated data transfer jobs (`RUN_USER_INITIATED_JOBS`) for the same copies on Android 14 and later; no separate form is known for them (check what the console asks).
+  - Notifications (`POST_NOTIFICATIONS`, from `0.9.0-beta.4`): asked for at the first download, for the copy's progress, and for new episodes only if the user turns monitoring on. No declaration form; Data safety does not change, because nothing leaves the device.
+  - Local network (`ACCESS_LOCAL_NETWORK`, Android 17): to reach the user's own servers and shares on their network. No form is expected; if Play asks, use this sentence.
   - Other forms the console shows (government apps, financial features, news, health): not applicable; answer No.
 - **Why:** Play will not allow testing tracks beyond internal, nor production, with incomplete forms.
 - **Needs:** step 2.

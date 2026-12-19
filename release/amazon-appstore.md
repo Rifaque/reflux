@@ -83,6 +83,7 @@ Nothing here is claimed as done. Uploaded, submitted, approved and published are
 | Testing on a physical device and the test criteria | Fire TV Stick 4K Plus. Criteria to walk: D-pad moves a visible focus in all four directions, no screen traps the user, Back returns to the previous screen, media buttons (rewind, fast-forward, play/pause) act on playback, the app exits on Home within about 2 seconds, install size under 4 GB, no force close, graceful behaviour without optional capabilities |
 | Device targeting in the manifest | Touchscreen not required (done); device list in step 4 |
 | Installation location | Amazon recommends `preferExternal` on Fire OS; the manifest does not set it. Android build change, owned outside this runbook; decide before the first submission |
+| Permissions (from `0.9.0-beta.4`) | New: `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC` (a download the user started, with its notification), `RUN_USER_INITIATED_JOBS`, `ACCESS_NETWORK_STATE`, `ACCESS_LOCAL_NETWORK`. Answer the console's permission questions with the sentences in `google-play.md`, step 8; Fire OS 8 is Android 11, where the Android 13 to 17 permissions are not asked for |
 | Security profile | Reflux uses no Amazon APIs requiring one |
 | Compile errors (method count) | Not applicable at Reflux's size; R8 is on |
 | Minimum functionality, test credentials | The app is empty without media: provide a reachable test source (open films) and instructions for the reviewer, and keep it up during review |
