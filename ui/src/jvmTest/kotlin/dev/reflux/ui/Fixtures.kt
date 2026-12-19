@@ -333,6 +333,7 @@ class FakePlatform(
     override val offline: Offline? = null,
     override val connections: SourceConnections? = null,
     override val build: BuildIdentity = BuildIdentity(commit = "8bd4bba"),
+    override val updates: dev.reflux.ui.state.UpdateSupport? = null,
     override val notices: NoticeTarget? = NoticeTarget.DESKTOP,
     artworkFiles: Map<String, java.io.File> = emptyMap(),
     override val pinKey: dev.reflux.library.PinKey? = TestPinKey(),

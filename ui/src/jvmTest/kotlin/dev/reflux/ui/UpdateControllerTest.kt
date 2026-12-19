@@ -33,27 +33,9 @@ import kotlin.test.assertTrue
 /** UPD-02, UPD-07, UPD-10, UPD-11 in the application: off means silence, then each state, kept across a restart. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UpdateControllerTest {
-    private val pair = KeyPairGenerator.getInstance("Ed25519").generateKeyPair() // made here, gone with the test
-    private val publicKey = pair.public.encoded.takeLast(32).toByteArray()
-    private val keys = TrustedKeys(listOf(publicKey))
-
-    private fun sign(bytes: ByteArray) = "ed25519 ${TrustedKeys.idOf(publicKey)} ${Base64.getEncoder().encodeToString(Signature.getInstance("Ed25519").run { initSign(pair.private); update(bytes); sign() })}\n"
-
-    private fun release(version: String, channel: String, security: String? = null) =
-        """{"channel":"$channel","files":[{"arch":"x64","kind":"setup","name":"reflux-$version-setup.exe","platform":"windows","sha256":"${"a".repeat(64)}","size":10,"url":"https://example.test/$version.exe"}],"notes":"• Notes of $version","notesUrl":"https://example.test/r/$version","publishedAt":"2026-12-01T00:00:00Z","${if (security != null) "securitySummary\":\"$security\",\"urgency\":\"security" else "urgency\":\"normal"}","version":"$version"}"""
-
-    private fun feed(vararg releases: String, generatedAt: String = "2026-12-19T00:00:00Z") =
-        """{"generatedAt":"$generatedAt","releases":[${releases.joinToString(",")}],"schema":1,"validUntil":"2027-06-01T00:00:00Z"}"""
-
-    private class Site(var feed: String, val sign: (ByteArray) -> String) : HttpFetcher {
-        var requests = 0
-        var offline = false
-        override suspend fun send(request: dev.reflux.core.net.HttpRequest): HttpResult {
-            requests++
-            if (offline) throw IOException("no route")
-            return if (request.url.endsWith(".sig")) HttpResult(200, sign(feed.encodeToByteArray()).encodeToByteArray()) else HttpResult(200, feed.encodeToByteArray())
-        }
-    }
+    private val keys = UpdateFixtures.keys
+    private fun release(version: String, channel: String, security: String? = null) = UpdateFixtures.release(version, channel, security)
+    private fun feed(vararg releases: String, generatedAt: String = "2026-12-19T00:00:00Z") = UpdateFixtures.feed(*releases, generatedAt = generatedAt)
 
     private class MapStore(val values: MutableMap<String, String> = mutableMapOf()) : UpdateStore {
         override suspend fun get(key: String) = values[key]
@@ -72,7 +54,7 @@ class UpdateControllerTest {
 
     @Test
     fun withChecksOffNoRequestEverLeaves() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val c = controller(site, MapStore())
         backgroundScope.launch { c.start() }
         runCurrent(); advanceTimeBy(3 * 24 * 3_600_000L); runCurrent()
@@ -84,7 +66,7 @@ class UpdateControllerTest {
 
     @Test
     fun turningItOnAsksOnceAndAnUpdateGivesTheQuietLine() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val c = controller(site, MapStore())
         backgroundScope.launch { c.start() }
         runCurrent()
@@ -97,7 +79,7 @@ class UpdateControllerTest {
 
     @Test
     fun itChecksAtMostOnceADayAndNotWhenStartedAgainTheSameDay() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val store = MapStore()
         val c = controller(site, store)
         backgroundScope.launch { c.start() }
@@ -116,7 +98,7 @@ class UpdateControllerTest {
 
     @Test
     fun aKeptFileChangedOnTheDiskGivesNothing() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val store = MapStore()
         val c = controller(site, store)
         backgroundScope.launch { c.start() }
@@ -131,7 +113,7 @@ class UpdateControllerTest {
 
     @Test
     fun theChannelDecidesAndAChangeNeedsNoRequest() = runTest {
-        val site = Site(feed(release("0.9.0-beta.4", "beta"), release("1.0.0-rc.1", "rc"), release("1.1.0-beta.1", "beta")), ::sign)
+        val site = UpdateFixtures.Site(feed(release("0.9.0-beta.4", "beta"), release("1.0.0-rc.1", "rc"), release("1.1.0-beta.1", "beta")), UpdateFixtures::sign)
         val c = controller(site, MapStore())
         assertEquals(ReleaseChannel.BETA, c.channel, "a beta build starts on beta")
         backgroundScope.launch { c.start() }
@@ -147,7 +129,7 @@ class UpdateControllerTest {
 
     @Test
     fun everyStateIsReached() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val c = controller(site, MapStore())
         backgroundScope.launch { c.start() }
         runCurrent()
@@ -169,7 +151,7 @@ class UpdateControllerTest {
     @Test
     fun aFileSignedByAnotherKeyIsRefusedInWords() = runTest {
         val other = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
-        val site = Site(offered) { bytes ->
+        val site = UpdateFixtures.Site(offered) { bytes ->
             "ed25519 00000000 ${Base64.getEncoder().encodeToString(Signature.getInstance("Ed25519").run { initSign(other.private); update(bytes); sign() })}\n"
         }
         val c = controller(site, MapStore())
@@ -181,7 +163,7 @@ class UpdateControllerTest {
 
     @Test
     fun laterAndSkipPutTheLineAwayAndSecurityComesBackInAWeek() = runTest {
-        val site = Site(feed(release("0.9.0-beta.4", "beta"), release("1.0.0", "stable", security = "A flaw lets a server read files.")), ::sign)
+        val site = UpdateFixtures.Site(feed(release("0.9.0-beta.4", "beta"), release("1.0.0", "stable", security = "A flaw lets a server read files.")), UpdateFixtures::sign)
         val store = MapStore()
         val c = controller(site, store)
         backgroundScope.launch { c.start() }
@@ -200,7 +182,7 @@ class UpdateControllerTest {
 
     @Test
     fun aSkippedOrdinaryVersionStaysSkippedAndALaterOneComesBackTomorrow() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val c = controller(site, MapStore())
         backgroundScope.launch { c.start() }
         runCurrent(); c.turn(true); runCurrent()
@@ -216,7 +198,7 @@ class UpdateControllerTest {
 
     @Test
     fun aStoreBuildNeverAsksAndSaysWhoUpdatesIt() = runTest {
-        val site = Site(offered, ::sign)
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
         val c = controller(site, MapStore(), install = InstallKind.GOOGLE_PLAY)
         backgroundScope.launch { c.start() }
         runCurrent()
@@ -260,7 +242,7 @@ class UpdateControllerTest {
     fun eachKindSaysItsOwnThing() = runTest {
         val kinds = mapOf("0.9.0-beta.4" to listOf("1.0.1", "A major version"), "1.0.0" to listOf("1.0.1", "A small fix"), "1.0.1" to listOf("1.1.0", "A new version with new things"))
         for ((current, expected) in kinds) {
-            val site = Site(feed(release(expected[0], "stable")), ::sign)
+            val site = UpdateFixtures.Site(feed(release(expected[0], "stable")), UpdateFixtures::sign)
             val c = controller(site, MapStore(), version = current)
             backgroundScope.launch { c.start() }
             runCurrent(); c.turn(true); runCurrent()
@@ -271,7 +253,7 @@ class UpdateControllerTest {
 
     @Test
     fun aPreReleaseIsMarkedAsOne() = runTest {
-        val site = Site(feed(release("1.1.0-beta.1", "beta")), ::sign)
+        val site = UpdateFixtures.Site(feed(release("1.1.0-beta.1", "beta")), UpdateFixtures::sign)
         val c = controller(site, MapStore(), version = "1.0.0")
         backgroundScope.launch { c.start() }
         runCurrent(); c.choose(ReleaseChannel.BETA); c.turn(true); runCurrent()

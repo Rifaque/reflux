@@ -62,10 +62,12 @@ internal fun UpdateNotice(app: AppState, modifier: Modifier = Modifier, stays: B
             }
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (target != null) Button(
-                    if (offer.kind == UpdateKind.MAJOR) "What changes" else "Download",
-                    { if (!app.platform.openLink(target)) app.notify(target.removePrefix("https://")) },
+                    "Download", { if (!app.platform.openLink(target)) app.notify(target.removePrefix("https://")) },
                     style = ButtonStyle.PRIMARY, icon = Icon.DOWNLOAD,
                 )
+                // A major version has a page of its own that says what changes (UPD-08).
+                val page = offer.release.notesUrl
+                if (offer.kind == UpdateKind.MAJOR && page != null) Button("What changes", { if (!app.platform.openLink(page)) app.notify(page.removePrefix("https://")) }, style = ButtonStyle.GLASS)
                 Button("Later", { app.updates.dismiss(skip = false) }, style = ButtonStyle.QUIET)
                 Button("Skip this version", { app.updates.dismiss(skip = true) }, style = ButtonStyle.QUIET)
             }
