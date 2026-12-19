@@ -278,7 +278,7 @@ jobs:
         shell: bash
         run: |
           python -I tools/release/make-dry-run-key.py
-          python -I tools/release/release.py build --signing-env "$(python -I -c "import pathlib; print(pathlib.Path.home() / '.reflux-release' / 'dry-run.env')")" --out out
+          python -I tools/release/release.py build --signing-env "$(python -I -c "import pathlib; print(pathlib.Path.home() / '.reflux-release' / 'dry-run.env')")" --out out --allow-placeholder-update-key
       - name: Verify the release locally
         shell: bash
         run: python -I tools/release/release.py verify out
