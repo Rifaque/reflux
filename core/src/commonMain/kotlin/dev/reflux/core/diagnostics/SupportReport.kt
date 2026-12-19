@@ -2,6 +2,7 @@ package dev.reflux.core.diagnostics
 
 import dev.reflux.core.BuildIdentity
 import dev.reflux.core.net.Redaction
+import dev.reflux.core.playback.CapabilityFacts
 import dev.reflux.core.playback.DeviceCapabilities
 
 /**
@@ -64,6 +65,8 @@ data class SupportReport(
             add(Fact("Containers", device.containers.sorted().joinToString(", ") { it.name }))
             add(Fact("Subtitle formats", device.subtitleFormats.sorted().joinToString(", ") { it.name }))
             if (device.features.isNotEmpty()) add(Fact("Features", device.features.sorted().joinToString(", ") { it.name }))
+            // Where the answers come from (PLAY-14): observed, stated by the engine, or not known. No file, title or address.
+            CapabilityFacts.complete(device.facts).forEach { add(Fact("Source: ${it.kind.label}", it.line().substringAfter(": "))) }
         }
     }
 

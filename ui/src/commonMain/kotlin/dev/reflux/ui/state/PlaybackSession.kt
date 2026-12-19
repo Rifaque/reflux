@@ -18,6 +18,7 @@ import dev.reflux.core.playback.MasterVolume
 import dev.reflux.core.playback.SystemVolume
 import dev.reflux.core.model.VersionId
 import dev.reflux.core.playback.AudioChoice
+import dev.reflux.core.playback.CapabilityFacts
 import dev.reflux.core.playback.DeliveryMode
 import dev.reflux.core.playback.PlanPart
 import dev.reflux.core.playback.PlanReason
@@ -852,6 +853,13 @@ class PlaybackSession internal constructor(
 
     private fun info(planned: dev.reflux.core.playback.PlannedPlayback, compared: PlaybackComparison) = PlaybackReport.summary(PlaybackReport.of(planned, compared, player.state.value))
 
+    /**
+     * What this device can do, each with where the answer comes from, and the outputs this playback used once it started
+     * (PLAY-14): never a claim without an observation or a named fact of the engine.
+     */
+    internal fun capabilityLines(state: PlayerState = player.state.value): List<MenuOption> =
+        CapabilityFacts.lines(player.capabilities.facts, state.output).map { MenuOption(it.substringAfter(": "), it.substringBefore(": ")) }
+
     /** Why this playback is what it is, in words, for the Playback info list (PlaybackReport). */
     fun report(state: PlayerState = player.state.value): List<PlaybackReport.Line> =
         current?.planned?.let { PlaybackReport.of(it, comparison, state) }.orEmpty()
@@ -920,7 +928,7 @@ class PlaybackSession internal constructor(
                 state.subtitleTracks.map { MenuOption(Formatting.track(it), selected = it.id == state.selectedSubtitleId) }
             )) + MenuOption(SUBTITLE_APPEARANCE, "Size, colour, place", opens = true)
         PlayerMenu.SUBTITLE_STYLE -> styleLines(state).map { it.second }
-        PlayerMenu.INFO -> report(state).map { MenuOption(it.text, it.heading) }
+        PlayerMenu.INFO -> report(state).map { MenuOption(it.text, it.heading) } + capabilityLines(state)
         PlayerMenu.ADVANCED -> listOf(MenuOption(PLAYBACK_DETAILS, "How this is playing", opens = true))
         PlayerMenu.SPEED -> {
             val current = PlaybackController.SPEEDS.minBy { abs(it - state.speed) }

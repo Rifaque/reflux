@@ -7,6 +7,7 @@ import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.playback.PlaybackFailure
 import dev.reflux.core.playback.PlaybackRequest
 import dev.reflux.core.playback.Player
+import dev.reflux.core.playback.OutputInUse
 import dev.reflux.core.playback.PlayerState
 import dev.reflux.core.playback.PlayerStatus
 import dev.reflux.core.playback.SubtitleAttachment
@@ -37,6 +38,7 @@ class MpvPlayer private constructor(
     private val log: ((String) -> Unit)?,
     private val onDecode: ((DecodeObservation) -> Unit)?,
     private val onAudioOutput: ((source: Int, output: Int) -> Unit)?,
+    private val onOutput: ((OutputInUse) -> Unit)? = null,
 ) : Player {
     private val mutableState = MutableStateFlow(PlayerState())
     override val state: StateFlow<PlayerState> = mutableState.asStateFlow()
@@ -179,6 +181,7 @@ class MpvPlayer private constructor(
                 LibMpv.EVENT_PLAYBACK_RESTART -> {
                     mutableState.update { it.copy(status = runningStatus()) }
                     noteDecoder()
+                    noteOutput()
                     if (!decodeReported && onDecode != null) reportDecode(onDecode)
                     if (!outputReported && onAudioOutput != null) reportAudioOutput(onAudioOutput)
                 }
@@ -211,6 +214,13 @@ class MpvPlayer private constructor(
         val current = mpv.getString(handle, "hwdec-current") ?: return
         val decoder = DecoderInUse(current.takeIf { MpvDecodeProbe.hardwareInUse(it) } ?: mpv.getString(handle, "video-codec"), MpvDecodeProbe.hardwareInUse(current))
         mutableState.update { it.copy(videoDecoder = decoder) }
+    }
+
+    /** What the outputs are, as the engine names them, once playback has started (PLAY-14). */
+    private fun noteOutput() {
+        val output = MpvOutput.read { mpv.getString(handle, it) } ?: return
+        mutableState.update { it.copy(output = output) }
+        onOutput?.let { runCatching { it(output) } }
     }
 
     /** How many channels the output took, against how many there were, for what is known about this machine. */
@@ -345,6 +355,7 @@ class MpvPlayer private constructor(
          *   given, the HTTP headers of a server's stream with its access token among them.
          * @param onDecode told, once per file, how its video was decoded (from the engine's event thread).
          * @param onAudioOutput told, once per file, how many channels went in and came out (likewise).
+         * @param onOutput told, once per file, which outputs the engine used and the picture's signal (likewise; PLAY-14).
          */
         fun create(
             capabilities: DeviceCapabilities,
@@ -352,6 +363,7 @@ class MpvPlayer private constructor(
             log: ((String) -> Unit)? = null,
             onDecode: ((DecodeObservation) -> Unit)? = null,
             onAudioOutput: ((source: Int, output: Int) -> Unit)? = null,
+            onOutput: ((OutputInUse) -> Unit)? = null,
         ): MpvPlayer? {
             val mpv = LibMpv.loadOrNull() ?: return null
             val handle = mpv.createHandle() ?: return null
@@ -371,7 +383,7 @@ class MpvPlayer private constructor(
             }
             lastFailure = null
             if (log != null) mpv.mpv_request_log_messages(handle, "debug")
-            return MpvPlayer(mpv, handle, capabilities, log, onDecode, onAudioOutput)
+            return MpvPlayer(mpv, handle, capabilities, log, onDecode, onAudioOutput, onOutput)
         }
 
         /** Options whose value is a list of names in order of preference, any of which a build may not have. */

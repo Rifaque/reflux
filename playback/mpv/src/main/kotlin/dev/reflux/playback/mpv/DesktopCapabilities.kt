@@ -1,6 +1,8 @@
 package dev.reflux.playback.mpv
 
 import dev.reflux.core.playback.AudioCodec
+import dev.reflux.core.playback.CapabilityFact
+import dev.reflux.core.playback.CapabilityKind
 import dev.reflux.core.playback.Container
 import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.playback.DisplayCapabilities
@@ -65,6 +67,8 @@ object DesktopCapabilities {
      * @param displayShowsHdr whether the display the window is on is showing HDR now, as the system reports it;
      *   HDR is claimed only where that and [hdrOutput] are both true.
      * @param audioOutput what playbacks have shown of the output; null before any has.
+     * @param signalHdr whether the last playback's picture left the engine as an HDR signal (PQ or HLG); null before one has said.
+     * @param passedThrough whether the last playback's sound went to the output compressed; null before one has said.
      */
     fun of(
         display: DisplayCapabilities,
@@ -72,6 +76,8 @@ object DesktopCapabilities {
         displayShowsHdr: Boolean = false,
         hdrOutput: Boolean = ENGINE_OUTPUTS_HDR,
         audioOutput: ObservedAudioOutput? = null,
+        signalHdr: Boolean? = null,
+        passedThrough: Boolean? = null,
     ): DeviceCapabilities = DeviceCapabilities(
         videoDecoders = decode.decoders(),
         audioDecoders = decode.audio ?: AudioCodec.entries.filter { it != AudioCodec.UNKNOWN }.toSet(),
@@ -88,5 +94,56 @@ object DesktopCapabilities {
         subtitleFormats = SubtitleFormat.entries.toSet(),
         subtitles = subtitles,
         features = setOf(PlaybackFeature.EXTERNAL_SUBTITLES, PlaybackFeature.NETWORK_STREAMING),
+        facts = facts(decode, displayShowsHdr, hdrOutput, audioOutput, signalHdr, passedThrough),
     )
+
+    /**
+     * Where each answer comes from (PLAY-14): an observation of this machine or a named fact of how the engine is set up, and
+     * unknown where neither exists. Passthrough and HDR output are never claimed before a playback has shown them (AC-PLAY-01-3).
+     */
+    internal fun facts(
+        decode: DecodeEvidence,
+        displayShowsHdr: Boolean,
+        hdrOutput: Boolean,
+        audioOutput: ObservedAudioOutput?,
+        signalHdr: Boolean?,
+        passedThrough: Boolean?,
+    ): List<CapabilityFact> = listOf(
+        hardware(decode),
+        when {
+            passedThrough != null -> CapabilityFact.observed(
+                CapabilityKind.AUDIO_PASSTHROUGH, passedThrough,
+                if (passedThrough) "the last playback's sound reached the output compressed" else "the last playback's sound was decoded by the engine",
+            )
+            else -> CapabilityFact.stated(CapabilityKind.AUDIO_PASSTHROUGH, false, "Reflux does not ask libmpv to pass sound through (audio-spdif is not set)")
+        },
+        when {
+            signalHdr != null -> CapabilityFact.observed(
+                CapabilityKind.HDR_OUTPUT, signalHdr, if (signalHdr) "the last playback left the engine as PQ or HLG" else "the last playback left the engine as SDR",
+            )
+            !hdrOutput -> CapabilityFact.stated(CapabilityKind.HDR_OUTPUT, false, "Reflux does not ask libmpv to switch the display's colour space, so HDR is converted to SDR")
+            displayShowsHdr -> CapabilityFact.unknown(CapabilityKind.HDR_OUTPUT, "the display shows HDR; no HDR picture has played yet")
+            else -> CapabilityFact.unknown(CapabilityKind.HDR_OUTPUT, "the display does not show HDR now")
+        },
+        CapabilityFact.stated(CapabilityKind.TONE_MAPPING, true, "libmpv converts HDR to SDR with libplacebo"),
+        when {
+            audioOutput == null -> CapabilityFact.unknown(CapabilityKind.SURROUND_OUTPUT, "no playback has used the output yet")
+            audioOutput.exact -> CapabilityFact.observed(CapabilityKind.SURROUND_OUTPUT, audioOutput.channels > 2, "a playback came out with ${audioOutput.channels} channels from more")
+            audioOutput.channels > 2 -> CapabilityFact.observed(CapabilityKind.SURROUND_OUTPUT, true, "a playback came out with ${audioOutput.channels} channels")
+            else -> CapabilityFact.unknown(CapabilityKind.SURROUND_OUTPUT, "only stereo has been played")
+        },
+    )
+
+    private fun hardware(decode: DecodeEvidence): CapabilityFact {
+        val seen = decode.hardware
+        val worked = seen.entries.filter { it.value is HardwareDecode.Yes }
+        return when {
+            worked.isNotEmpty() -> CapabilityFact.observed(
+                CapabilityKind.HARDWARE_DECODING, true,
+                "decoded in hardware: " + worked.joinToString(", ") { "${it.key.codec.name} ${it.key.bitDepth}-bit" },
+            )
+            seen.isNotEmpty() -> CapabilityFact.observed(CapabilityKind.HARDWARE_DECODING, false, "the engine decoded in software wherever hardware was asked for")
+            else -> CapabilityFact.unknown(CapabilityKind.HARDWARE_DECODING, "no playback or probe has shown it")
+        }
+    }
 }

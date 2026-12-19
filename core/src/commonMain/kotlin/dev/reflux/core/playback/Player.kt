@@ -73,6 +73,8 @@ data class PlayerState(
      * Only the engine knows: Media3 can find no index in a file that FFmpeg seeks through, and no source reports that.
      */
     val seekable: Boolean? = null,
+    /** What the engine really used for this playback, read once it had started (PLAY-14); null before that. */
+    val output: OutputInUse? = null,
 ) {
     val audioTracks: List<PlayerTrack> get() = tracks.filter { it.type == TrackType.AUDIO }
     val subtitleTracks: List<PlayerTrack> get() = tracks.filter { it.type == TrackType.SUBTITLE }
