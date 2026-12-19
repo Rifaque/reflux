@@ -409,6 +409,8 @@ dependencies {
     implementation(libs.media3.session)
     // The launcher's Watch Next row on Android TV and Google TV (DECISIONS.md, 2026-10-18).
     implementation(libs.androidx.tvprovider)
+    // Periodic background checks for new media, on the system's own scheduler (BG-02, D-30; Apache-2.0).
+    implementation(libs.androidx.work.runtime)
     // The platform's launch screen on every supported Android, with the brand mark (DESIGN.md, "Motion language").
     implementation(libs.androidx.core.splashscreen)
     // WebDAV's PROPFIND, which HttpURLConnection refuses; used by the WebDAV transport only (DECISIONS.md, 2026-10-18).

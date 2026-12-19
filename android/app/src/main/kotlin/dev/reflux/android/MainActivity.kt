@@ -121,6 +121,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.syncMonitoringSchedule
 import dev.reflux.ui.theme.RefluxColors
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -230,6 +231,8 @@ class MainActivity : ComponentActivity() {
         // The last line of defence: a failure nobody handled is written down instead of ending the app.
         work = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, error -> platform.report("An unexpected error was not handled", error) })
         app = AppState(environment.library, environment.pipeline, environment.registry::resolve, platform, work).also { it.start() }
+        // The background schedule says what the profiles want (NOTIF-06), also for a device set up before this build.
+        app.syncMonitoringSchedule()
         platform.enterSystem = ::enterPictureInPicture
 
         // Back is handled where the state says so, by handlers that are enabled only while Reflux has something to do with it

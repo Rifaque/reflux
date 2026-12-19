@@ -172,3 +172,6 @@ fun Library.enableNotifications(profile: ProfileId) {
 
 /** Turns them off for [profile]; its history stays until it is cleared. */
 fun Library.disableNotifications(profile: ProfileId) = setNotificationPrefs(profile, notificationPrefs(profile).copy(enabled = false))
+
+/** The library's own clock, which the history's days are counted on (a test's, or the wall clock's). */
+fun Library.newsClock(): Long = now()

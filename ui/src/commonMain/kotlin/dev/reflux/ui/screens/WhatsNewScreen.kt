@@ -19,6 +19,7 @@ import dev.reflux.library.NewsEvent
 import dev.reflux.library.NewsKind
 import dev.reflux.library.NewsText
 import dev.reflux.library.activeProfile
+import dev.reflux.library.newsClock
 import dev.reflux.library.newsHistory
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
@@ -58,7 +59,7 @@ internal fun WhatsNewScreen(app: AppState) {
     var unread by remember { mutableStateOf<Set<String>?>(null) }
     if (unread == null) unread = events.filter { it.unread }.map { it.id }.toSet()
     DisposableEffect(Unit) { onDispose { app.markNewsRead() } }
-    val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+    val now = app.library.newsClock()
     Page {
         item(key = "heading") { Heading("What's new", "What Reflux found in your sources, for this profile. Kept for ${dev.reflux.library.HISTORY_DAYS} days.") }
         if (events.isEmpty()) {
