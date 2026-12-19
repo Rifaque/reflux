@@ -176,8 +176,8 @@ private val MarkWidth = 56.dp
 internal fun episodeRowWidth(room: Boolean, keeps: Boolean): Dp = 980.dp + (if (room) 184.dp else 0.dp) + (if (keeps) MarkWidth + 24.dp else 0.dp)
 
 /**
- * Whether an episode is kept, on its way, or can be: one control that opens what Reflux would keep of it, or
- * the copy there is and what can be done about it. Progress is a thin ring that moves only with the download.
+ * Whether an episode is kept, on its way, or can be: one control that keeps it, or, once there is a copy, opens it and what
+ * can be done about it. Progress is a thin ring that moves only with the download.
  */
 @Composable
 private fun EpisodeDownload(app: AppState, episode: MediaCard, mark: EpisodeOffline) {
@@ -197,11 +197,8 @@ private fun EpisodeDownload(app: AppState, episode: MediaCard, mark: EpisodeOffl
     }
     val target = maxOf(40f, minOf(LocalLayout.current.minTargetDp, 56f)).dp
     Pressable(
-        {
-            // The sheet takes focus; when it closes, focus comes back here.
-            entry?.afterPanel = requester
-            app.reviewDownload(episode.id, libraryScope)
-        },
+        // One tap keeps the episode; the sheet, which takes focus and gives it back here, opens for a copy to look after.
+        { app.downloadOrManage(episode.id, libraryScope) { entry?.afterPanel = requester } },
         Modifier.focusRequester(requester).semantics { contentDescription = description },
         CircleShape,
         lift = 0.8f,
@@ -226,7 +223,7 @@ private fun EpisodeDownload(app: AppState, episode: MediaCard, mark: EpisodeOffl
 
 /**
  * Keeping every episode of a season: "Download season", or "Season on this device" once all of it is, with how
- * much of it is kept beside it. It opens what Reflux would keep and the season's copies, for the user to confirm.
+ * much of it is kept beside it. One tap keeps what of it is not kept yet; once it is all kept or on its way, it opens the season's copies.
  */
 @Composable
 internal fun SeasonDownload(app: AppState, seasonId: MediaId, status: OfflineStatus, modifier: Modifier = Modifier) {
@@ -240,10 +237,7 @@ internal fun SeasonDownload(app: AppState, seasonId: MediaId, status: OfflineSta
         status.progress?.let { ProgressBar(it, Modifier.width(72.dp)) }
         Button(
             if (status.downloaded) "Season on this device" else "Download season",
-            {
-                entry?.afterPanel = requester
-                app.reviewDownload(seasonId, libraryScope)
-            },
+            { app.downloadOrManage(seasonId, libraryScope) { entry?.afterPanel = requester } },
             Modifier.focusRequester(requester),
             icon = if (status.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
             style = ButtonStyle.QUIET,

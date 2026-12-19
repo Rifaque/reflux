@@ -31,6 +31,7 @@ import dev.reflux.ui.screens.DETAILS_SHEET
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The phone's episode list (DETAIL-04), criterion by criterion: large text, download state, and a turn of the screen. */
@@ -90,13 +91,12 @@ class DetailsPhoneCriteriaTest {
             reach(row)
             fun state() = onNode(row).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
             assertTrue(state() == null, "nothing kept yet: ${state()}")
-            // Changed: Download in the row's sheet asks what would be kept, over the page.
+            // Changed: Download in the row's sheet keeps the episode at once; no second sheet opens over the page.
             onNodeWithContentDescription("More for 2. Half Loop").performScrollTo().performClick()
             await("the sheet (a)", { app.navigator.current }) { onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
             onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Download")).performSemanticsAction(SemanticsActions.OnClick)
-            awaitText("Watch offline")
             assertEquals(Destination.Details(downloads.show), app.navigator.current)
-            onNodeWithText("Download").performClick()
+            assertFalse(app.offlineOpen, "no sheet to confirm")
             // Read: the row says it is on the device.
             reach(row)
             await("the row to say it is kept", { state() }) { state()?.contains("On this device") == true }

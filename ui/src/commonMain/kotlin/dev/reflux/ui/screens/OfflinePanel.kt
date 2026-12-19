@@ -87,9 +87,13 @@ internal fun OfflinePanel(app: AppState) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Watch offline", style = LocalTypography.current.title)
-            model?.subject?.let { Text(it, style = LocalTypography.current.bodyStrong, maxLines = 1) }
+            model?.subject?.let { Text(it, style = LocalTypography.current.bodyStrong, maxLines = 2) }
             Text(
-                if (reviewing != null) Problems.OFFLINE_PREPARING else "Reflux keeps a copy on this device, in the version that plays best here. Where you are in it carries over, both ways.",
+                when {
+                    reviewing != null && model != null && model.proposal == null -> "On this device or on its way, with what can be done about each."
+                    reviewing != null -> Problems.OFFLINE_PREPARING
+                    else -> "Reflux keeps a copy on this device, in the version that plays best here. Where you are in it carries over, both ways."
+                },
                 style = LocalTypography.current.caption,
                 color = RefluxColors.contentSecondary,
             )
@@ -198,9 +202,9 @@ internal fun OfflinePanel(app: AppState) {
 private fun Line(line: OfflineLine, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(line.title, style = LocalTypography.current.bodyStrong, maxLines = 1)
-            line.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
-            Text(line.detail, style = LocalTypography.current.caption, color = if (line.state == DownloadState.FAILED) RefluxColors.unavailable else RefluxColors.contentSecondary, maxLines = 1)
+            Text(line.title, style = LocalTypography.current.bodyStrong, maxLines = 2)
+            line.caption?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
+            Text(line.detail, style = LocalTypography.current.caption, color = if (line.state == DownloadState.FAILED) RefluxColors.unavailable else RefluxColors.contentSecondary)
             line.note?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2) }
             line.progress?.let { ProgressBar(it, Modifier.padding(top = 3.dp)) }
         }

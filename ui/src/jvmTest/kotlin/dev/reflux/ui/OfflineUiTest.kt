@@ -153,16 +153,11 @@ class OfflineUiTest {
             await("the action") { has("Download") }
             save("offline-details-before")
             offline.server.hold = CompletableDeferred()
+            // One tap keeps it: no sheet to confirm, the action itself says it is on its way.
             onNodeWithContentDescription("Download").performClick()
-            // What would be kept is shown first, and nothing happens until the user says so.
-            awaitText("Preparing the best offline version for this device.")
-            await("the plan") { shows("1080p") && shows("from Home Server") && shows("available") }
-            assertTrue(app.library.downloads().isEmpty())
-            save("offline-review")
-            onNodeWithText("Download").performClick()
-            await("the sheet to close") { !app.offlineOpen }
             await("the download to be under way") { has("Downloading") && shows("Downloading") }
             save("offline-details-downloading")
+            assertFalse(app.offlineOpen, "no sheet asked to confirm it")
             assertEquals(1, app.library.downloads().size)
 
             offline.server.hold?.complete(Unit)
@@ -314,10 +309,8 @@ class OfflineUiTest {
             runOnIdle { app.navigator.open(Destination.Details(phone.movie("Sicario"))) }
             await("the action") { has("Download") }
             onNodeWithContentDescription("Download").performTouchInput { click() }
-            awaitText("Not now")
-            save("offline-phone-review")
-            onNodeWithText("Download").performTouchInput { click() }
             await("the copy to be here") { has("Downloaded") }
+            assertFalse(app.offlineOpen, "one tap, and no sheet to confirm")
             save("offline-phone-details")
             onNodeWithContentDescription("Downloaded").performTouchInput { click() }
             await("the sheet", { "open=${app.offlineOpen} review=${app.offlineReview}" }) { onAllNodesWithText("Watch offline").fetchSemanticsNodes().isNotEmpty() }
@@ -340,13 +333,10 @@ class OfflineUiTest {
             // Along the actions to Download, and OK: the same one step.
             remote(app, Key.ARROW_RIGHT, 3)
             await("focus on Download") { onAllNodes(isFocused() and hasContentDescription("Download")).fetchSemanticsNodes().isNotEmpty() }
-            remote(app, Key.DPAD_CENTER)
-            // The plan, with focus on its confirmation: OK again is "yes, keep it".
-            awaitText("Not now")
-            await("focus on Download in the sheet") { onAllNodes(isFocused() and hasText("Download")).fetchSemanticsNodes().isNotEmpty() }
-            save("offline-tv-review")
             tv.server.hold = CompletableDeferred()
+            // OK keeps it at once; focus stays on the action, which now says it is downloading.
             remote(app, Key.DPAD_CENTER)
+            assertFalse(app.offlineOpen, "no sheet to confirm")
             await("focus back on the action while it downloads", { onAllNodes(isFocused()).fetchSemanticsNodes().map { it.config.filter { e -> e.key.name == "ContentDescription" || e.key.name == "Text" }.joinToString { e -> e.key.name + "=" + e.value } + " offlineOpen=" + app.offlineOpen + " " + it.boundsInRoot } }) {
                 onAllNodes(isFocused() and hasContentDescription("Downloading")).fetchSemanticsNodes().isNotEmpty()
             }

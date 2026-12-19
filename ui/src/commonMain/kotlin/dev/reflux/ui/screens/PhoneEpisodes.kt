@@ -197,7 +197,7 @@ private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watch
             val kept = phoneStateWords(false, mark).firstOrNull()
             SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {
                 onClose()
-                app.reviewDownload(episode.id, libraryScope)
+                app.downloadOrManage(episode.id, libraryScope)
             }
         }
         SheetAction(if (watched) Icon.UNWATCHED else Icon.WATCHED, if (watched) "Mark as unwatched" else "Mark as watched", null) {

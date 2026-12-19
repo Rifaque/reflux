@@ -954,6 +954,32 @@ class AppState(
         offlineScope = scope
     }
 
+    private val decidingDownload = mutableSetOf<MediaId>()
+
+    /**
+     * What a tap on a Download control does: starts the download where nothing of [itemId] is kept or under way (a
+     * failed or paused copy is tried again, a season only partly kept has the rest fetched), and opens the offline
+     * sheet only where there is a copy to look after, one that is complete or in progress. [onSheet] runs just
+     * before the sheet opens, for the caller to say where focus returns to. A second tap while the first is still
+     * being decided is ignored, so it cannot plan the same download twice.
+     */
+    fun downloadOrManage(itemId: MediaId, scope: LibraryScope = LibraryScope.Unified, onSheet: () -> Unit = {}): Job {
+        if (!decidingDownload.add(itemId)) return this.scope.launch { }
+        return attempt(Problems.OFFLINE_NOT_PREPARED) {
+            try {
+                if (platform.offline == null) return@attempt
+                if (read { managesCopy(itemId, scope) }) {
+                    onSheet()
+                    reviewDownload(itemId, scope)
+                } else {
+                    download(itemId, scope).join()
+                }
+            } finally {
+                decidingDownload.remove(itemId)
+            }
+        }
+    }
+
     /**
      * Keeps [itemId] for watching without its source: a film or an episode itself, every episode of a season,
      * the next few episodes of a show. What of it was paused or did not finish is picked up again. Which version

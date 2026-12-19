@@ -1,5 +1,7 @@
 package dev.reflux.ui
 
+import dev.reflux.core.offline.DownloadState
+import dev.reflux.library.downloads
 import androidx.compose.ui.input.key.Key as ComposeKey
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -476,14 +478,18 @@ class AccessibilityTest {
         val offline = OfflineWorld()
         screen(offline.world, offline.platform) { app ->
             with(offline) { begin(app) }
-            runOnIdle { app.navigator.open(Destination.Details(offline.movie("Ronin"))) }
-            await("the page") { exists("Download") }
+            // One tap starts a download; the sheet is for a copy there is, so keep one first.
+            val ronin = offline.movie("Ronin")
+            runOnIdle { app.download(ronin) }
+            await("the copy to be here") { app.library.downloads().singleOrNull()?.state == DownloadState.COMPLETED }
+            runOnIdle { app.navigator.open(Destination.Details(ronin)) }
+            await("the page") { exists("Downloaded") }
             runOnIdle { app.onKey(Key.TAB) }
             await("a keyboard") { app.input.modality == InputModality.KEYBOARD }
-            onNodeWithContentDescription("Download").performSemanticsAction(SemanticsActions.OnClick)
-            await("the sheet to take focus") { app.offlineOpen && onAllNodes(isFocused() and hasText("Download")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithContentDescription("Downloaded").performSemanticsAction(SemanticsActions.OnClick)
+            await("the sheet to take focus") { app.offlineOpen && onAllNodes(isFocused() and hasText("Done")).fetchSemanticsNodes().isNotEmpty() }
             runOnIdle { assertTrue(app.dispatch(SemanticAction.BACK)) }
-            await("focus to come back") { onAllNodes(isFocused() and hasContentDescription("Download")).fetchSemanticsNodes().isNotEmpty() }
+            await("focus to come back") { onAllNodes(isFocused() and hasContentDescription("Downloaded")).fetchSemanticsNodes().isNotEmpty() }
         }
     }
 
@@ -492,10 +498,14 @@ class AccessibilityTest {
         val offline = OfflineWorld()
         screen(offline.world, offline.platform) { app ->
             with(offline) { begin(app) }
-            runOnIdle { app.navigator.open(Destination.Details(offline.movie("Ronin"))) }
-            await("the page") { exists("Download") }
+            // One tap starts a download; the sheet is for a copy there is, so keep one first.
+            val ronin = offline.movie("Ronin")
+            runOnIdle { app.download(ronin) }
+            await("the copy to be here") { app.library.downloads().singleOrNull()?.state == DownloadState.COMPLETED }
+            runOnIdle { app.navigator.open(Destination.Details(ronin)) }
+            await("the page") { exists("Downloaded") }
             // Opened with a pointer, so nothing yet has focus.
-            onNodeWithContentDescription("Download").performClick()
+            onNodeWithContentDescription("Downloaded").performClick()
             await("the sheet to take focus") { onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
             repeat(4) {
                 onRoot().performKeyInput { pressKey(ComposeKey.Tab) }
