@@ -122,6 +122,47 @@ Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; Co
 ; The task a person's notifications made (BG-03): nothing of Reflux remains scheduled once it is uninstalled (AC-BG-03-2). Ending in an error where there is none is harmless.
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""Reflux\Background check"" /F"; Flags: runhidden; RunOnceId: "RemoveBackgroundCheck"
 
+[Registry]
+; SRC-08: Reflux is offered under "Open with" for video files and is never made the default: the person chooses that. Per user, removed on uninstall.
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\shell\open\command"; ValueType: string; ValueData: """{app}\{#Exe}"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#Name}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".mkv"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".mp4"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".m4v"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".mov"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".avi"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".wmv"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".webm"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".ts"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".m2ts"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".mts"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".mpg"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".mpeg"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".flv"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".ogv"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".3gp"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".divx"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".vob"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\{#Exe}\SupportedTypes"; ValueType: string; ValueName: ".asf"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.mkv\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.mp4\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.m4v\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.mov\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.avi\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.wmv\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.webm\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.ts\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.m2ts\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.mts\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.mpg\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.mpeg\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.flv\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.ogv\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.3gp\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.divx\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.vob\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.asf\OpenWithList\{#Exe}"; ValueType: none; Flags: uninsdeletekey
+
 [UninstallDelete]
 ; Only there if a computer stopped during an update (the files that update moved aside).
 Type: filesandordirs; Name: "{app}\.previous"

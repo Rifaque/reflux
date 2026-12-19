@@ -1,5 +1,6 @@
 package dev.reflux.sources.webdav
 
+import dev.reflux.core.intake.XmlGuard
 import dev.reflux.core.model.Availability
 import dev.reflux.core.model.StableIds
 import dev.reflux.core.net.HttpFetcher
@@ -142,6 +143,8 @@ class WebDavSource(
         // No entity in an answer is ever expanded (XXE, entity bombs), and a listing has no use for a document
         // type. Refused here, because Android's parser accepts no setting for it and would read one.
         check(!declaresDoctype(xml)) { "a listing that declares a document type" }
+        // SEC-04: size, depth and count are bounded before any parser reads it (a listing of a whole share can be large).
+        XmlGuard.check(xml, XmlGuard.Limits(bytes = MAX_LISTING_BYTES))?.let { throw IllegalStateException("a listing that ${it.reason}") }
         val factory = DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
             runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
@@ -183,6 +186,9 @@ class WebDavSource(
 
     companion object {
         const val TYPE: String = "webdav"
+
+        /** The largest listing taken from a share in one answer. */
+        private const val MAX_LISTING_BYTES = 32 * 1024 * 1024
         private const val DAV = "DAV:"
         private val PROPFIND_BODY = """<?xml version="1.0" encoding="utf-8"?>
             |<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/><d:getlastmodified/></d:prop></d:propfind>""".trimMargin()

@@ -252,6 +252,77 @@ class SingleInstanceTest {
         }
     }
 
+    /** SRC-08: a file the second launch is given reaches the first, which comes forward as it always did. */
+    @Test
+    fun aFileTheSecondLaunchIsGivenReachesTheFirst() {
+        val raised = AtomicInteger()
+        val first = firstWithAWindow { raised.incrementAndGet() }
+        val opened = java.util.concurrent.CopyOnWriteArrayList<dev.reflux.core.intake.OpenTarget>()
+        first.onOpened = { opened += it }
+        val file = dev.reflux.core.intake.OpenTarget.LocalFile("/home/a/Videos/Heat (1995).mkv")
+        assertEquals(SingleInstance.Launch.Already, SingleInstance.launch(directory, 3_000, 3_000, place, allowForeground = {}, open = file))
+        assertEquals(listOf<dev.reflux.core.intake.OpenTarget>(file), opened)
+        assertEquals(1, raised.get())
+        // Without a file, nothing is opened, and the window still comes forward, without waiting for a request to be done.
+        val began = System.nanoTime()
+        assertEquals(SingleInstance.Launch.Already, launch())
+        assertTrue((System.nanoTime() - began) / 1_000_000 < 1_000)
+        assertEquals(1, opened.size)
+        assertEquals(2, raised.get())
+    }
+
+    /** SRC-08, SEC-04 (AC-SRC-08-3): what is said to the hand-over is read again as hostile, whoever says it. */
+    @Test
+    fun aHostileRequestIsNotOpenedAndTheWindowStillComesForward() {
+        val raised = AtomicInteger()
+        val first = firstWithAWindow { raised.incrementAndGet() }
+        val opened = java.util.concurrent.CopyOnWriteArrayList<dev.reflux.core.intake.OpenTarget>()
+        first.onOpened = { opened += it }
+        val hostile = listOf(
+            "O\\\\server\\share\\a.mkv\n", "Ohttp://example.org/a.mkv\n", "O--script=evil.lua\n", "O/etc/passwd\n", "OC:\\a.exe\n", "O../a.mkv\n",
+            "O" + "a".repeat(100_000) + "\n", "O/home/a/a.mkv\u0000\n", "O\n", "Ofile:///C:/a/b/../../c.mkv\n", "X/home/a/a.mkv\n", "O/home/a/a.mkv", "OOOO\n",
+        )
+        for (request in hostile) {
+            connect().use { socket ->
+                runCatching {
+                    socket.getOutputStream().apply { write(secret().toByteArray() + request.toByteArray()); flush() }
+                    socket.shutdownOutput()
+                    assertEquals(1, socket.getInputStream().read(), request.take(30))
+                }
+            }
+        }
+        assertEquals(emptyList(), opened.toList())
+        // One without the secret is not heard at all, whatever it asks.
+        connect().use { socket ->
+            socket.getOutputStream().apply { write(("0".repeat(32) + "O/home/a/a.mkv\n").toByteArray()); flush() }
+            assertEquals(-1, socket.getInputStream().read())
+        }
+        assertEquals(emptyList(), opened.toList())
+        // A valid one after all that is still opened.
+        connect().use { socket ->
+            socket.getOutputStream().apply { write(secret().toByteArray() + "O/home/a/a.mkv\n".toByteArray()); flush() }
+            socket.shutdownOutput()
+            assertEquals(1, socket.getInputStream().read())
+        }
+        assertEquals(listOf<dev.reflux.core.intake.OpenTarget>(dev.reflux.core.intake.OpenTarget.LocalFile("/home/a/a.mkv")), opened.toList())
+    }
+
+    /** SRC-08: a request that never ends does not hold the launch, nor the Reflux that listens. */
+    @Test
+    fun aRequestThatNeverEndsIsLetGoOf() {
+        val first = firstWithAWindow()
+        val opened = java.util.concurrent.CopyOnWriteArrayList<dev.reflux.core.intake.OpenTarget>()
+        first.onOpened = { opened += it }
+        connect().use { slow ->
+            slow.getOutputStream().apply { write(secret().toByteArray() + "O/home/a/never".toByteArray()); flush() }
+            val began = System.nanoTime()
+            assertEquals(-1, runCatching { slow.getInputStream().read() }.getOrDefault(-1))
+            assertTrue((System.nanoTime() - began) / 1_000_000 < 3_000)
+        }
+        assertEquals(SingleInstance.Launch.Already, launch())
+        assertEquals(emptyList(), opened.toList())
+    }
+
     /** L3: and none of them keeps it from closing. */
     @Test
     fun closingWaitsForNoClient() {

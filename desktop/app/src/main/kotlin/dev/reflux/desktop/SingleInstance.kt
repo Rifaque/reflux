@@ -3,11 +3,15 @@ package dev.reflux.desktop
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.ptr.IntByReference
+import dev.reflux.core.intake.OpenRequests
+import dev.reflux.core.intake.OpenTarget
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.nio.channels.FileChannel
 import java.nio.channels.FileLock
 import java.nio.channels.OverlappingFileLockException
@@ -42,6 +46,13 @@ internal class SingleInstance private constructor(private val channel: FileChann
     private var leaving = false
     private val answering = Semaphore(MOST_AT_ONCE)
 
+    /**
+     * What is done with a file a second launch brings (SRC-08), on the thread the window is on and before the window comes
+     * forward. It is only ever a value of [OpenTarget]: what was said is read again here, as hostile (SEC-04).
+     */
+    @Volatile
+    var onOpened: (OpenTarget) -> Unit = {}
+
     /** How this Reflux comes forward: [raise], on the thread its window is on, which [post] hands it to. */
     private class Forward(val post: (Runnable) -> Unit, val raise: () -> Unit)
 
@@ -59,7 +70,10 @@ internal class SingleInstance private constructor(private val channel: FileChann
     }
 
     private fun answer(socket: Socket) {
-        if (!MessageDigest.isEqual(hear(socket) ?: return, secret.toByteArray())) return
+        val deadline = System.nanoTime() + ANSWER_MS * 1_000_000L
+        if (!MessageDigest.isEqual(hear(socket, deadline) ?: return, secret.toByteArray())) return
+        // What the one launched brought, if anything. Only one who has the secret is listened to at all.
+        val brought = hearRequest(socket, deadline)
         val (way, going) = synchronized(guard) { forward to leaving }
         val said = when {
             going -> LEAVING
@@ -67,7 +81,13 @@ internal class SingleInstance private constructor(private val channel: FileChann
             else -> {
                 val done = CountDownLatch(1)
                 // Asked again while it was stuck, it comes forward once for each when it is no longer: the same place.
-                way.post { if (synchronized(guard) { !leaving }) way.raise(); done.countDown() }
+                way.post {
+                    if (synchronized(guard) { !leaving }) {
+                        brought?.let { target -> runCatching { onOpened(target) } }
+                        way.raise()
+                    }
+                    done.countDown()
+                }
                 if (done.await(WELL_MS, TimeUnit.MILLISECONDS)) (if (synchronized(guard) { leaving }) LEAVING else HERE) else STUCK
             }
         }
@@ -75,8 +95,7 @@ internal class SingleInstance private constructor(private val channel: FileChann
     }
 
     /** What was said, whole and within [ANSWER_MS] in all: a byte now and then does not draw it out. */
-    private fun hear(socket: Socket): ByteArray? {
-        val deadline = System.nanoTime() + ANSWER_MS * 1_000_000L
+    private fun hear(socket: Socket, deadline: Long): ByteArray? {
         val said = ByteArray(secret.length)
         var heard = 0
         while (heard < said.size) {
@@ -88,6 +107,30 @@ internal class SingleInstance private constructor(private val channel: FileChann
             heard += read
         }
         return said
+    }
+
+    /**
+     * A file the one launched asks to have played: `O`, then its address and a line end, within the same time and at most
+     * [MOST_REQUEST_BYTES]. Nothing at all (the launch only wants the window) is the usual case, and does not wait: the one
+     * launched says it has finished writing. A request that is too long, too slow or not a video's address is nothing.
+     */
+    private fun hearRequest(socket: Socket, deadline: Long): OpenTarget? {
+        val input = socket.getInputStream()
+        socket.soTimeout = REQUEST_WAIT_MS
+        val first = try { input.read() } catch (_: SocketTimeoutException) { return null }
+        if (first != 'O'.code) return null
+        val said = ByteArrayOutputStream()
+        while (said.size() <= MOST_REQUEST_BYTES) {
+            val left = (deadline - System.nanoTime()) / 1_000_000
+            if (left <= 0) return null
+            socket.soTimeout = left.toInt()
+            val read = input.read()
+            // A request is whole only with its line end; one that stops short is nothing.
+            if (read < 0) return null
+            if (read == '\n'.code) return OpenRequests.parse(said.toString(Charsets.UTF_8))
+            said.write(read)
+        }
+        return null
     }
 
     /** How this Reflux comes forward, once it has something to bring. Until then whoever is launched waits for it to. */
@@ -126,6 +169,12 @@ internal class SingleInstance private constructor(private val channel: FileChann
         /** How long the thread a window is on may take to answer before it counts as stuck. */
         private const val WELL_MS = 2_000L
         private const val MOST_AT_ONCE = 8
+
+        /** The longest address of a file taken from a second launch, in bytes (UTF-8). */
+        private const val MOST_REQUEST_BYTES = 4 * 4096
+
+        /** How long a launch that said only the secret is waited on for a request: it ends its writing, so this is a ceiling. */
+        private const val REQUEST_WAIT_MS = 100
         private const val ELSEWHERE_MS = 500L
         private const val HERE = 1
         private const val LEAVING = 2
@@ -139,6 +188,8 @@ internal class SingleInstance private constructor(private val channel: FileChann
             startingPatienceMs: Long = STARTING_PATIENCE_MS,
             here: Place = Place.here,
             allowForeground: (Long) -> Unit = ::letForward,
+            /** A video this launch was asked to open (SRC-08): given to the Reflux that is already there, if there is one. */
+            open: OpenTarget? = null,
         ): Launch {
             val channel = try {
                 Files.createDirectories(directory)
@@ -173,7 +224,7 @@ internal class SingleInstance private constructor(private val channel: FileChann
                 val note = Note.read(where)
                 // One on another computer, or in another session of this one, cannot come forward here, however well it is.
                 val elsewhere = note?.place?.elsewhere(here)
-                val said = note?.takeIf { elsewhere == null }?.let { ask(it, allowForeground) } ?: SILENT
+                val said = note?.takeIf { elsewhere == null }?.let { ask(it, allowForeground, open) } ?: SILENT
                 if (said == HERE) {
                     runCatching { channel.close() }
                     return Launch.Already
@@ -229,13 +280,23 @@ internal class SingleInstance private constructor(private val channel: FileChann
         }
 
         /** What the Reflux [note] names says of itself; [SILENT] where nothing was heard. */
-        private fun ask(note: Note, allowForeground: (Long) -> Unit): Int = try {
+        private fun ask(note: Note, allowForeground: (Long) -> Unit, open: OpenTarget?): Int = try {
             // Windows lets a process come forward only where the one in front, the one just launched, allows it.
             allowForeground(note.pid)
             Socket().use { socket ->
                 socket.connect(InetSocketAddress(InetAddress.getByName("127.0.0.1"), note.port), ANSWER_MS)
                 socket.soTimeout = (WELL_MS + ANSWER_MS).toInt()
-                socket.getOutputStream().apply { write(note.secret.toByteArray()); flush() }
+                socket.getOutputStream().apply {
+                    write(note.secret.toByteArray())
+                    when (open) {
+                        is OpenTarget.LocalFile -> write(("O" + open.path + "\n").toByteArray())
+                        is OpenTarget.ContentUri -> write(("O" + open.uri + "\n").toByteArray())
+                        null -> Unit
+                    }
+                    flush()
+                }
+                // Finished writing: the one listening need not wait to see whether more comes.
+                socket.shutdownOutput()
                 socket.getInputStream().read().coerceAtLeast(SILENT)
             }
         } catch (_: IOException) {

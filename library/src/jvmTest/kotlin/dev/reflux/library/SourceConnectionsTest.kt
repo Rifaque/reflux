@@ -337,4 +337,29 @@ class SourceConnectionsTest {
         connections.askForLostSignIns()
         assertFalse(library.source(id)!!.signInRequired, "a locked keyring has not lost it: it is there once the keyring answers")
     }
+
+    /** B-174, AC-LINUX-01-1: a keyring that answers after the start gives the sign-ins back without a restart. */
+    @Test
+    fun aKeyringThatAnswersLaterConnectsTheSourcesWithoutARestart() = runTest {
+        var locked = true
+        val seal = object : ConfigSeal {
+            override fun seal(id: SourceId, config: String) = "sealed:${id.value}"
+            private val unread = mutableSetOf<String>()
+            override fun open(id: SourceId, stored: String) = if (locked) "".also { unread += id.value } else "address=shelf://home\ntoken=t".also { unread -= id.value }
+            override fun sealed(stored: String) = stored.startsWith("sealed:")
+            override fun couldNotRead(id: SourceId) = id.value in unread
+        }
+        val shelfRegistry = SourceRegistry(mapOf("shelf" to { record -> seal.open(record.id, record.config).takeIf { it.isNotEmpty() }?.let { Shelf("home", "t") } }))
+        val connections = SourceConnections(library, shelfRegistry, listOf(ShelfConnector), report = { problem, _ -> reports += problem }, seal = seal)
+        val id = connections.signedIn()
+        seal.open(id, library.source(id)!!.config) // the start's own read, which the locked keyring did not answer
+        assertTrue(connections.hasUnread())
+        assertEquals(emptyList(), connections.reconnectUnread(), "still locked: nothing connects, nothing is lost")
+        assertTrue(connections.hasUnread())
+        locked = false
+        assertEquals(listOf(id), connections.reconnectUnread())
+        assertNotNull(shelfRegistry.resolve(id), "connected, with no restart")
+        assertFalse(connections.hasUnread())
+        assertFalse(library.source(id)!!.signInRequired)
+    }
 }

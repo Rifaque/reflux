@@ -372,6 +372,8 @@ fun RefluxTheme(app: AppState, modifier: Modifier = Modifier, content: @Composab
 @Composable
 private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable () -> Unit) {
     BoxWithConstraints(modifier.fillMaxSize()) {
+        // A file the system handed over (SRC-08) is answered once a profile's PIN allows: see AppState.answerOpening.
+        androidx.compose.runtime.LaunchedEffect(app.opening) { if (app.opening != null) app.answerOpening() }
         // The profile's poster size (PERS-01); a profile that chose nothing gets the layout itself, exactly.
         val presentation by androidx.compose.runtime.produceState(dev.reflux.library.LibraryPresentation(), app.activeProfile, app.revision) { value = app.presentationNow() }
         val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed)

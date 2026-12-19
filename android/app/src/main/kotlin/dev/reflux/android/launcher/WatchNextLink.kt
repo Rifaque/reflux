@@ -1,5 +1,6 @@
 package dev.reflux.android.launcher
 
+import dev.reflux.core.intake.Intake
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.ProfileId
 import java.net.URLDecoder
@@ -13,6 +14,7 @@ import java.net.URLEncoder
 object WatchNextLink {
     private const val LEGACY = "reflux://play/"
     private const val PREFIX = "reflux://watch/"
+    private const val MAX_LINK = 2048
 
     /** Where a link leads. */
     data class Target(val itemId: MediaId, val profile: ProfileId?)
@@ -21,8 +23,9 @@ object WatchNextLink {
         if (profile == null) LEGACY + encode(itemId.value) else PREFIX + encode(profile.value) + "/" + encode(itemId.value)
 
     /** Where a link leads, or null for anything that is not one of these links. */
-    fun target(link: String?): Target? {
-        if (link == null) return null
+    fun target(raw: String?): Target? {
+        // SEC-04: a link is read as hostile: bounded, free of control characters, and it names an item and nothing more.
+        val link = Intake.text(raw, MAX_LINK) ?: return null
         if (link.startsWith(LEGACY)) return part(link.removePrefix(LEGACY))?.let { Target(MediaId(it), null) }
         if (!link.startsWith(PREFIX)) return null
         val rest = link.removePrefix(PREFIX).split('/')
@@ -38,7 +41,7 @@ object WatchNextLink {
     private fun encode(value: String) = URLEncoder.encode(value, Charsets.UTF_8.name())
 
     private fun part(encoded: String): String? {
-        if (encoded.isEmpty() || '/' in encoded || '?' in encoded) return null
-        return runCatching { URLDecoder.decode(encoded, Charsets.UTF_8.name()) }.getOrNull()?.takeIf { it.isNotBlank() }
+        if (encoded.isEmpty() || '/' in encoded || '?' in encoded || '#' in encoded) return null
+        return runCatching { URLDecoder.decode(encoded, Charsets.UTF_8.name()) }.getOrNull()?.takeIf { '\uFFFD' !in it }?.let { Intake.text(it, Intake.MAX_PART) }
     }
 }

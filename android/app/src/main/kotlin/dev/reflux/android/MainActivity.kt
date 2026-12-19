@@ -278,9 +278,14 @@ class MainActivity : ComponentActivity() {
      * and plays it from where that viewer is (docs/product/WATCH_STATE.md, "Profiles").
      */
     private fun continueFromLauncher(intent: Intent?) {
+        openedFile(intent)?.let { return app.openFromOutside(it) }
         val target = WatchNextLink.target(intent?.dataString) ?: return
         app.continueFromOutside(target.itemId, target.profile)
     }
+
+    /** A video another app asked Reflux to play (SRC-08): read as hostile input, and nothing but a video's address is taken. */
+    private fun openedFile(intent: Intent?): dev.reflux.core.intake.OpenTarget? =
+        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.let { dev.reflux.core.intake.OpenRequests.parse(it.dataString, it.type) }
 
     /**
      * The launcher's row follows the user's state: whenever it may have changed (a playback stopped, a
@@ -332,7 +337,9 @@ class MainActivity : ComponentActivity() {
 
     /** A browser on [url], where the device has one. */
     private fun browse(url: String): Boolean = runCatching {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        // SEC-04: only a web link is opened, whatever a server or a feed said.
+        val link = dev.reflux.core.intake.WebAddress.link(url) ?: return@runCatching false
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE))
         true
     }.getOrDefault(false)
 

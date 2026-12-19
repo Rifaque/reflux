@@ -47,6 +47,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -174,12 +175,16 @@ class DesktopEnvironment(
         http,
     )
 
-    val prober = MpvProbe.createOrNull().also { StartTrace.mark("libmpv loaded") }
+    /**
+     * The probe of the playback engine's library, loaded when the first file is to be probed and not before (PERF-02): the
+     * load was about a seventh of the environment's start and nothing before the window needs it.
+     */
+    val prober: MpvProbe? by lazy { MpvProbe.createOrNull().also { StartTrace.mark("libmpv loaded") } }
 
     val pipeline = LibraryPipeline(
         library = library,
         registry = registry,
-        prober = prober?.let { probe -> dev.reflux.core.playback.MediaProber { target -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { probe.probe(target) } } },
+        laterProber = { prober?.let { probe -> dev.reflux.core.playback.MediaProber { target -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { probe.probe(target) } } } },
         metadata = metadata,
         language = language,
         prefetchArtwork = { locators -> artwork.prefetch(locators, registry::resolve) },
@@ -247,6 +252,30 @@ class DesktopEnvironment(
         if (offlineJob == null) offlineJob = offline.start(scope)
     }
 
+    /**
+     * B-174 (AC-LINUX-01-1): a keyring that answers after the start (unlocked by the person, or by the desktop's own login) gives
+     * the sign-ins back without a restart. Sources whose connection could not be read are asked for again, [waitsMs] apart (not
+     * often: a locked keyring may show its own question each time), then read; [onReconnected] is told which, on a background
+     * thread. Ends when nothing waits for the keyring any more, or the waits are used up. Once, for as long as Reflux runs.
+     */
+    @Synchronized
+    fun startKeyringWatch(scope: CoroutineScope, waitsMs: List<Long> = KEYRING_WAITS_MS, onReconnected: (List<SourceId>) -> Unit = {}) {
+        if (keyringJob != null || !connections.hasUnread()) return
+        keyringJob = scope.launch(Dispatchers.IO) {
+            for (wait in waitsMs) {
+                kotlinx.coroutines.delay(wait)
+                if (!connections.hasUnread()) return@launch
+                val back = connections.reconnectUnread()
+                if (back.isEmpty()) continue
+                diagnostics.record("The keyring answered after the start: ${back.size} source(s) connected without a restart")
+                library.sources().filter { it.id in back }.forEach { runCatching { pipeline.refresh(it.id) } }
+                onReconnected(back)
+            }
+        }
+    }
+
+    private var keyringJob: Job? = null
+
     /** Whether a playback engine is installed. Without one the library still works; only playback is unavailable. */
     val canPlay: Boolean get() = MpvPlayer.isAvailable
 
@@ -312,6 +341,9 @@ class DesktopEnvironment(
 
 /** How Reflux names itself to the servers it talks to, with the one product version (docs/release/VERSIONING.md). */
 private val USER_AGENT = "Reflux/${RefluxBuild.VERSION}"
+
+/** How long to wait between asking a keyring again for the connections it could not give at the start (B-174): about an hour in all. */
+internal val KEYRING_WAITS_MS: List<Long> = listOf(30_000L, 60_000L, 120_000L) + List(10) { 300_000L }
 
 /** The metadata provider's Client ID the build packed in, if it did. */
 private fun packedCredential(): String? = runCatching {

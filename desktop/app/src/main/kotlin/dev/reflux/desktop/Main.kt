@@ -93,7 +93,9 @@ fun main(args: Array<String>) {
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
     prepareToolkit()
     // Before the library is opened: a Reflux that is already open comes forward, and this one opens nothing (B-103).
-    val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data())
+    // SRC-08: a video named on the command line ("Open with"): read as hostile input, and handed to the Reflux that is already open.
+    val opening = dev.reflux.core.intake.OpenRequests.fromArguments(args)
+    val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data(), open = opening)
     if (launched !is SingleInstance.Launch.Opens) return
     StartTrace.mark("alone")
     // A scheduled check that is reading the library ends its pass and lets go, within five seconds (AC-BG-01-4).
@@ -114,7 +116,11 @@ fun main(args: Array<String>) {
     launched.why?.let(environment.diagnostics::record)
     runReflux(
         environment,
-        onStarted = { running -> launched.instance?.onAsked { bringForward(running.window) } },
+        onStarted = { running ->
+            launched.instance?.onOpened = { target -> running.app.openFromOutside(target) }
+            opening?.let(running.app::openFromOutside)
+            launched.instance?.onAsked { bringForward(running.window) }
+        },
         onLeaving = { launched.instance?.leaving() },
     )
 }
@@ -233,6 +239,8 @@ internal fun runReflux(
                 state.syncMonitoringSchedule()
                 // Copies are made for as long as Reflux runs, whatever screen is open.
                 environment.startOffline(scope)
+                // B-174: a keyring unlocked after the start gives the sign-ins back without a restart.
+                environment.startKeyringWatch(scope) { SwingUtilities.invokeLater { state.invalidate() } }
                 // What is observed of the display and decoding changes what Best Version says; pages read it again.
                 environment.capabilities.onChange = { SwingUtilities.invokeLater { state.invalidate() } }
                 scope.launch(Dispatchers.IO) {

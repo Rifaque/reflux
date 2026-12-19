@@ -41,13 +41,14 @@ Type=Application
 Name=Reflux
 GenericName=Media Player
 Comment=Play and organise your own films and shows
-Exec=$(quote "$here/bin/Reflux")
+Exec=$(quote "$here/bin/Reflux") %F
 Icon=$(plain "$here/lib/Reflux.png")
 Terminal=false
 StartupNotify=false
 StartupWMClass=reflux
 Categories=AudioVideo;Video;Player;
 Keywords=movies;films;shows;tv;player;jellyfin;plex;
+MimeType=video/x-matroska;video/mp4;video/quicktime;video/x-msvideo;video/webm;video/mpeg;video/x-m4v;video/x-ms-wmv;video/mp2t;video/ogg;video/3gpp;video/x-flv;
 X-Reflux-Managed=true
 EOF
 mv -f -- "$entry.tmp" "$entry"

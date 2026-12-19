@@ -1,5 +1,6 @@
 package dev.reflux.sources.jellyfin
 
+import dev.reflux.core.intake.WebAddress
 import dev.reflux.core.net.HttpFetcher
 import dev.reflux.core.profile.AccountDevices
 import dev.reflux.core.source.Connection
@@ -28,11 +29,12 @@ class JellyfinConnector(
     override val addressExample: String = "http://192.168.1.10:8096"
     override val anonymous: Boolean = false
 
-    override fun accepts(address: String): Boolean = address.isNotBlank()
+    /** SEC-04: a bounded web address of the form people type, nothing else (no other scheme, no credentials in it). */
+    override fun accepts(address: String): Boolean = WebAddress.parse(address) != null
 
     override suspend fun connect(request: ConnectionRequest): Connection {
         val url = JellyfinSource.normalizeUrl(request.address)
-        if (!address.matches(url)) return Connection.Failed(ConnectionProblem.INVALID_ADDRESS)
+        if (!address.matches(url) || WebAddress.parse(url, defaultScheme = null) == null) return Connection.Failed(ConnectionProblem.INVALID_ADDRESS)
         val username = request.username?.takeIf { it.isNotBlank() } ?: return Connection.Failed(ConnectionProblem.SIGN_IN_REQUIRED)
         val (credentials, serverName) = try {
             JellyfinSource.signIn(url, username, request.password.orEmpty(), http, AccountDevices.id(installation, type, url, username), deviceName)

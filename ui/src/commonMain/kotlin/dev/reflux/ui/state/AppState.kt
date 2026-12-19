@@ -2204,6 +2204,46 @@ class AppState(
         panelCloses.remove(close)
     }
 
+    // Open with Reflux (SRC-08) ------------------------------------------------------------------------------------
+
+    /** The file the system last asked Reflux to play, until it is taken: only the latest is kept, and it is never a library item. */
+    private var handedOver: dev.reflux.core.intake.OpenTarget? by mutableStateOf(null)
+
+    /**
+     * The file to play now, or null. A file handed over while a profile is locked (at start, or a profile with a PIN being
+     * opened) is held back: nothing plays before the PIN (AC-SRC-08, "Required behaviour"). Reading this follows the gate, so
+     * whoever plays it is asked again the moment the gate lifts.
+     */
+    val opening: dev.reflux.core.intake.OpenTarget?
+        get() = handedOver.takeIf { profileGate == null && activeProfile?.let { it.hasPin && !unlocked } != true }
+
+    /**
+     * Takes what the system handed over ([dev.reflux.core.intake.OpenRequests] has already read it as hostile input; nothing
+     * else is accepted here). It writes nothing to the library, and closes nothing: playing it is [opening]'s reader's.
+     */
+    fun openFromOutside(target: dev.reflux.core.intake.OpenTarget) {
+        handedOver = target
+    }
+
+    /** [opening] has been started, or given up: it is not offered again. */
+    fun openingTaken() {
+        handedOver = null
+    }
+
+    /**
+     * What Reflux does today with a file offered from outside: playing one that is not in the library is not built yet
+     * (SRC-08), so it says so plainly, once, and leads to where its folder can be added; it never does nothing. The shell calls
+     * this when [opening] is set, which is only once a profile's PIN has been given.
+     */
+    fun answerOpening() {
+        opening ?: return
+        openingTaken()
+        notify(
+            "Reflux can't play a file opened from outside yet. Add its folder in Sources to play it.",
+            NoticeAction("Sources") { go(Destination.Sources) },
+        )
+    }
+
     // Profiles (docs/product/WATCH_STATE.md, "Profiles") ----------------------------------------------------------
 
     /** The profiles of this installation, as last read; one of them is active. */
