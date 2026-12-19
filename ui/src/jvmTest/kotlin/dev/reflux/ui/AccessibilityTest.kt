@@ -641,8 +641,8 @@ class AccessibilityTest {
         val platform = FakePlatform().apply { accessibility = AccessibilityPreferences(textScale = 1.5f) }
         // The page's own heading, not the navigation's "Movies", which is there before the page is (hosted Windows
         // CI 43892966850 found no heading yet when the navigation's label had already satisfied a wait for the text).
-        // Since B-214 the heading is the selected library tab, named by its description.
-        val pageHeading = hasContentDescription("Movies") and SemanticsMatcher("a heading") { SemanticsProperties.Heading in it.config }
+        // The page's heading is its own text (D-83 removed B-214's selector).
+        val pageHeading = androidx.compose.ui.test.hasText("Movies") and SemanticsMatcher("a heading") { SemanticsProperties.Heading in it.config }
         var plain = 0f
         var plainHeading = 0f
         screen(populated(), FakePlatform()) { app ->
