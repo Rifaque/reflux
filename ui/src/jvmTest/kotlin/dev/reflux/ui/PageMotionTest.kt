@@ -248,8 +248,8 @@ class PageMotionTest {
         screen(populated()) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Movies) }
-            // The page's heading is its selected library tab (B-214), named by its description.
-            fun headings() = onAllNodes(hasContentDescription("Movies")).fetchSemanticsNodes().filter { it.config.contains(SemanticsProperties.Heading) }
+            // The page's heading is its own text again (D-83 removed B-214's selector).
+            fun headings() = onAllNodes(androidx.compose.ui.test.hasText("Movies")).fetchSemanticsNodes().filter { it.config.contains(SemanticsProperties.Heading) }
             await("movies") { headings().isNotEmpty() }
             waitForIdle()
             fun heading() = headings().map { it.boundsInRoot }.first().left
