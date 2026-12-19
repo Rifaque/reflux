@@ -646,9 +646,13 @@ private fun Hero(
     val beside = if (side < 0) before else if (side > 0) after else null
     // A remote reaches the arrow beside the buttons with one press (H13): the dots are not stops on the way.
     val directional = layout.formFactor == FormFactor.TV || layout.modality == dev.reflux.core.input.InputModality.DIRECTIONAL
-    // On a phone the dots sit under the words; in a low window they sit beside the buttons, unless the text is so large that the
-    // buttons need the width.
-    val dotsBelow = compact && (!low || LocalDensity.current.fontScale > 1.3f)
+    // A phone puts its place among the suggestions on the buttons' line, at its end, where it fits beside them, and
+    // under the words only where it does not ([ButtonsAndDots]); a tablet, a desktop and a television keep them bottom right. On a touch
+    // screen a phone shows no arrows: a swipe moves on, and each dot is a tap to its suggestion (the way that needs no drag, WCAG
+    // 2.5.7); the pause stays (2.2.2). A phone driven by keys or a controller keeps them.
+    val touch = layout.modality == dev.reflux.core.input.InputModality.TOUCH
+    val dotsWithButtons = compact
+    val arrows = !(compact && touch)
     val toNext = if (directional && !compact && carousel.count > 1) Modifier.focusProperties { right = next } else Modifier
     // At least this tall: a large text size makes it taller rather than running its words up under the navigation.
     Box(
@@ -698,8 +702,19 @@ private fun Hero(
                     ) { HeroWords(beside.suggestion, away, compact, low, beside.suggestion.card.entry.watchState?.inProgress == true) }
                 }
             }
-            if (dotsBelow && carousel.count > 1) HeroDots(carousel, titles, reduce, Modifier.padding(top = 2.dp).arrivingFromBelowGoesTo(main), next)
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
+            val many = dotsWithButtons && carousel.count > 1
+            val dots: (@Composable () -> Unit)? = if (many) {
+                { HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows) }
+            } else null
+            // Where the dots do not fit beside the buttons, a count ("3 / 10") does, on the same line: a tap on it moves on.
+            val counted: (@Composable () -> Unit)? = if (many) {
+                { HeroDots(carousel, titles, reduce, Modifier.arrivingFromBelowGoesTo(main), next, arrows, counter = true) }
+            } else null
+            val others = control * ((if (arrows) 2 else 0) + (if (reduce) 0 else 1))
+            val dotsLeast = DOT_LEAST * carousel.count + others
+            ButtonsAndDots(dots, dotsLeast, counted, COUNTER_LEAST + others, Modifier.padding(top = 8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Home starts on the hero's main action; where it cannot play now, on Details beside it (B-062): a disabled
                 // button cannot take focus, which left a television's focus in the navigation with nothing to its right.
                 val playable = !card.offline
@@ -719,10 +734,11 @@ private fun Hero(
                     Button("Sources", { sources.leaving(); app.navigator.open(Destination.Sources) }, sources.modifier.then(toNext), style = ButtonStyle.QUIET)
                 }
             }
+            }
         }
-        // Bottom right, level with the buttons; on a phone held upright, under the words (above), where the width is.
-        if (!dotsBelow && carousel.count > 1) {
-            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main), next)
+        // Bottom right, level with the buttons, wherever the hero is larger than a phone's.
+        if (!dotsWithButtons && carousel.count > 1) {
+            HeroDots(carousel, titles, reduce, Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = 10.dp).arrivingFromBelowGoesTo(main), next, arrows)
         }
     }
 }
@@ -746,7 +762,9 @@ private fun HeroWords(suggestion: HeroSuggestion, away: Boolean, compact: Boolea
             listOfNotNull(Formatting.remaining(card.entry.watchState))).distinct()
         if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
         if (!suggestion.overview.isNullOrBlank()) Text(suggestion.overview, Modifier.widthIn(max = 540.dp), color = RefluxColors.contentSecondary, maxLines = if (low) 1 else if (compact) 2 else 3)
-        if (away) Text("None of your sources is connected, so none of these can be played now.", Modifier.widthIn(max = 540.dp), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 2)
+        // A phone says it once, in the facts ("Not connected") and by its buttons (Details and Sources, no Play); a larger hero has
+        // the room to say it in words as well.
+        if (away && !compact) Text("None of your sources is connected, so none of these can be played now.", Modifier.widthIn(max = 540.dp), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 2)
     }
 }
 
@@ -758,20 +776,21 @@ private fun HeroWords(suggestion: HeroSuggestion, away: Boolean, compact: Boolea
  * that needs no gesture (WCAG 2.5.1, 2.5.7). [next] is the arrow a remote reaches from the buttons in one press (H13).
  */
 @Composable
-private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null) {
+private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boolean, modifier: Modifier = Modifier, next: FocusRequester? = null, arrows: Boolean = true, counter: Boolean = false) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
     // Ten suggestions are wider than a small phone: the dots stand closer then, and the controls after them keep their room.
-    val controls = if (reduce) 2 else 3
+    val controls = (if (arrows) 2 else 0) + (if (reduce) 0 else 1)
     // As wide as a compact IconButton is: a finger's target, or what it is drawn as.
     val layout = LocalLayout.current
     val touch = layout.modality == dev.reflux.core.input.InputModality.TOUCH
     val control = if (touch) maxOf(32f, layout.minTargetDp).dp else 32.dp
     val room = (maxWidth - control * controls) / carousel.count.coerceAtLeast(1)
     val gap = if (room >= 28.dp) 2.dp else 0.dp
-    val slot = (room - gap * 2).coerceIn(14.dp, 26.dp)
+    val slot = (room - gap * 2).coerceIn(DOT_LEAST, 26.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
-        for (index in 0 until carousel.count) {
+        if (arrows) IconButton(Icon.BACK, "Previous suggestion", { carousel.step(-1) }, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
+        if (counter) HeroCounter(carousel, titles, control)
+        if (!counter) for (index in 0 until carousel.count) {
             val on = index == carousel.current
             val width by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, Motion.heroMark.tween(), label = "dot")
             Pressable(
@@ -789,7 +808,7 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
                 }
             }
         }
-        IconButton(Icon.CHEVRON_RIGHT, "Next suggestion", { carousel.step(1) }, if (next != null) Modifier.focusRequester(next) else Modifier, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
+        if (arrows) IconButton(Icon.CHEVRON_RIGHT, "Next suggestion", { carousel.step(1) }, if (next != null) Modifier.focusRequester(next) else Modifier, size = 32.dp, iconSize = 14.dp, compact = true, drawn = 28.dp, tint = RefluxColors.contentSecondary)
         if (!reduce) {
             IconButton(
                 if (carousel.paused) Icon.PLAY else Icon.PAUSE,
@@ -799,6 +818,85 @@ private fun HeroDots(carousel: HeroCarousel, titles: List<String>, reduce: Boole
             )
         }
     }
+    }
+}
+
+/** The narrowest a dot's target is drawn, when many suggestions share the width. */
+private val DOT_LEAST = 14.dp
+
+/** Room a count of the suggestions needs beside the buttons: "10 / 10" at the text sizes a phone allows the hero, with its padding. */
+private val COUNTER_LEAST = 72.dp
+
+/**
+ * Where the hero is among its suggestions, as a count ("3 / 10"), for a phone whose dots would not fit beside the buttons. One
+ * target at least a finger's size; a tap moves on to the next, as a swipe does. A screen reader hears which suggestion is on show,
+ * and that a tap moves on.
+ */
+@Composable
+private fun HeroCounter(carousel: HeroCarousel, titles: List<String>, target: Dp) {
+    val at = carousel.current
+    Pressable(
+        { carousel.step(1) },
+        Modifier.heightIn(min = target).widthIn(min = target).semantics {
+            contentDescription = "Suggestion ${at + 1} of ${carousel.count}: ${titles.getOrElse(at) { "" }}"
+            selected = true
+        },
+        CircleShape,
+        lift = 0f,
+        actionLabel = "Next suggestion",
+    ) { _ ->
+        Box(Modifier.heightIn(min = target).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            Text("${at + 1} / ${carousel.count}", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1, figures = true)
+        }
+    }
+}
+
+/**
+ * The hero's buttons, and [dots] at the end of their line where the room left beside them is at least [dotsLeast]; where it is not
+ * (a large text size, many suggestions, a narrow phone), the dots take a line of their own above the buttons, under the words. The
+ * room is measured, not guessed from the window: the buttons' words decide it.
+ */
+@Composable
+private fun ButtonsAndDots(
+    dots: (@Composable () -> Unit)?,
+    dotsLeast: Dp,
+    counted: (@Composable () -> Unit)?,
+    countedLeast: Dp,
+    modifier: Modifier = Modifier,
+    buttons: @Composable () -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(
+        content = {
+            Box { buttons() }
+            if (dots != null) Box { dots() }
+            if (counted != null) Box { counted() }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val free = constraints.copy(minWidth = 0, minHeight = 0)
+        val shown = measurables[0].measure(free)
+        if (measurables.size < 2) return@Layout layout(shown.width, shown.height) { shown.place(0, 0) }
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else shown.width
+        val room = width - shown.width - 16.dp.roundToPx()
+        // The dots where they fit beside the buttons; else the count, which fits beside them at every size but the largest
+        // text; else the count on a line of its own. Only the one chosen is drawn.
+        val dotsFit = room >= dotsLeast.roundToPx()
+        val beside = if (dotsFit || measurables.size < 3) measurables[1] else measurables[2]
+        if (dotsFit || room >= countedLeast.roundToPx()) {
+            val strip = beside.measure(free.copy(maxWidth = room))
+            val height = maxOf(shown.height, strip.height)
+            layout(width, height) {
+                shown.place(0, (height - shown.height) / 2)
+                strip.place(width - strip.width, (height - strip.height) / 2)
+            }
+        } else {
+            val strip = beside.measure(free.copy(maxWidth = width))
+            val between = 6.dp.roundToPx()
+            layout(width, strip.height + between + shown.height) {
+                strip.place(0, 0)
+                shown.place(0, strip.height + between)
+            }
+        }
     }
 }
 

@@ -39,7 +39,18 @@ class HeroSwipeTest {
             node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()?.startsWith("Suggestion ") == true
         }).fetchSemanticsNodes().map { node -> node.config[SemanticsProperties.ContentDescription].first() to (node.config.getOrNull(SemanticsProperties.Selected) == true) }
 
-    private fun DesktopComposeUiTest.shown(): Int = dots().indexOfFirst { it.second }
+    /**
+     * Which suggestion is on show, of how many, and its title: from the dot that is lit, or, where a phone counts them instead
+     * ("3 / 10", HeroPhoneLayoutTest), from the count. Both say "Suggestion k of n: title".
+     */
+    private fun DesktopComposeUiTest.place(): Triple<Int, Int, String>? = dots().firstOrNull { it.second }?.first?.let { said ->
+        val (k, n) = Regex("""Suggestion (\d+) of (\d+)""").find(said)!!.destructured
+        Triple(k.toInt() - 1, n.toInt(), said.substringAfter(": "))
+    }
+
+    private fun DesktopComposeUiTest.shown(): Int = place()?.first ?: -1
+
+    private fun DesktopComposeUiTest.count(): Int = place()?.second ?: 0
 
     /** The hero's own title, as a screen reader finds it: the first heading on the page. */
     private fun DesktopComposeUiTest.heroTitle(): String =
@@ -48,7 +59,7 @@ class HeroSwipeTest {
 
     private fun phone(platform: FakePlatform = FakePlatform(), pause: Boolean = true, block: DesktopComposeUiTest.(AppState) -> Unit) = screen(populated(), platform, width = width, height = height) { app ->
         awaitText("Recently Added")
-        await("the hero's dots", state = { dots() }) { dots().size >= 3 }
+        await("the hero's place among its suggestions", state = { dots() }) { count() >= 3 }
         // A finger is what is used: the layout is the one a touch gives.
         runOnIdle { app.onSignal(InputSignal.Touch) }
         waitForIdle()
@@ -63,7 +74,7 @@ class HeroSwipeTest {
 
     @Test
     fun aSwipeLeftShowsTheNextAndARightTheOneBefore() = phone { _ ->
-        val count = dots().size
+        val count = count()
         assertEquals(0, shown())
         swipeSideways(width * 0.85f, width * 0.15f)
         await("the next suggestion", state = { shown() }) { shown() == 1 }
@@ -83,7 +94,7 @@ class HeroSwipeTest {
             waitForIdle()
             mainClock.advanceTimeBy(600)
             waitForIdle()
-            val named = dots()[shown()].first.substringAfter(": ")
+            val named = place()!!.third
             assertEquals(named, heroTitle(), "the words are of the work the mark says")
         }
     }
@@ -92,7 +103,7 @@ class HeroSwipeTest {
     fun aSwipeThatBeginsOnAButtonDoesNotPressIt() = phone { app ->
         val play = onNodeWithText("Play").fetchSemanticsNode().boundsInRoot
         val y = play.center.y
-        val count = dots().size
+        val count = count()
         swipeSideways(play.center.x, (play.center.x + width * 0.6f).coerceAtMost(width - 5f), y)
         await("the swipe took effect: the one before, round to the last", state = { shown() }) { shown() == count - 1 }
         assertNull(app.playback, "nothing started to play")
@@ -101,12 +112,13 @@ class HeroSwipeTest {
 
     @Test
     fun aMostlyVerticalDragIsThePagesAndChangesNothing() = phone { _ ->
-        val before = onNodeWithContentDescription("Next suggestion").fetchSemanticsNode().boundsInRoot.top
+        // The first dot is the landmark: a finger has no arrows on a phone (HeroPhoneLayoutTest).
+        val before = onNodeWithContentDescription("Suggestion 1 of", substring = true).fetchSemanticsNode().boundsInRoot.top
         onRoot().performTouchInput { swipe(Offset(width * 0.5f, height * 0.7f), Offset(width * 0.55f, height * 0.25f), 200) }
         waitForIdle()
         mainClock.advanceTimeBy(500)
         assertEquals(0, shown(), "the same suggestion is on show")
-        val after = onNodeWithContentDescription("Next suggestion").fetchSemanticsNode().boundsInRoot.top
+        val after = onNodeWithContentDescription("Suggestion 1 of", substring = true).fetchSemanticsNode().boundsInRoot.top
         assertTrue(after < before - 100f, "the page moved up under the finger: $before to $after")
     }
 
@@ -128,7 +140,7 @@ class HeroSwipeTest {
 
     @Test
     fun rapidSwipesEachCount() = phone { _ ->
-        val count = dots().size
+        val count = count()
         mainClock.autoAdvance = false
         repeat(5) {
             swipeSideways(width * 0.9f, width * 0.1f, millis = 60)
@@ -137,7 +149,7 @@ class HeroSwipeTest {
         mainClock.autoAdvance = true
         waitForIdle()
         await("every swipe taken", state = { shown() }) { shown() == 5 % count }
-        assertEquals(count, dots().size)
+        assertEquals(count, count())
     }
 
     @Test
@@ -162,7 +174,7 @@ class HeroSwipeTest {
     @Test
     fun aMouseIsNotMovedByIt() = screen(populated(), width = 1280, height = 800) { _ ->
         awaitText("Recently Added")
-        await("the hero's dots", state = { dots() }) { dots().size >= 3 }
+        await("the hero's place among its suggestions", state = { dots() }) { count() >= 3 }
         onNodeWithContentDescription("Stop moving through suggestions").performMouseInput { click() }
         onRoot().performMouseInput { moveTo(Offset(900f, 250f)); press(); moveTo(Offset(300f, 250f)); release() }
         waitForIdle()
