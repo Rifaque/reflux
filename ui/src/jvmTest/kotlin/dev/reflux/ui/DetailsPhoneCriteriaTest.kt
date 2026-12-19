@@ -29,6 +29,7 @@ import dev.reflux.core.offline.DownloadState
 import dev.reflux.library.downloads
 import dev.reflux.ui.screens.DETAILS_SHEET
 import dev.reflux.ui.state.Destination
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -79,6 +80,38 @@ class DetailsPhoneCriteriaTest {
      * AC-DETAIL-04-3: what is kept of an episode is read in its row (its words, a mark, a ring while it comes), and is changed
      * from the row's sheet, over the same list: the page is never left.
      */
+    /**
+     * FR-01: the page does not move under a finger when what can be kept of the season is read, after the page itself. Reads are
+     * slowed so the page's own arrives first, which is the order that moved the episodes 40 dp down mid-tap; the first
+     * episode's button is where it was first drawn once every read is in.
+     */
+    @Test
+    fun theEpisodesDoNotMoveWhenWhatCanBeKeptIsRead() {
+        val downloads = DownloadsWorld()
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+        val slow = java.util.concurrent.Executor { task -> pool.execute { Thread.sleep(40); task.run() } }.asCoroutineDispatcher()
+        try {
+            screen(downloads.world, downloads.platform, 360, 780, background = slow) { app ->
+                awaitText("Recently Added")
+                val more = hasContentDescription("More for ", substring = true)
+                fun first() = onAllNodes(more).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+                mainClock.autoAdvance = false
+                runOnIdle { app.navigator.open(Destination.Details(downloads.show)) }
+                // Frame by frame while the reads run off the main thread: at most ten seconds of the wall clock.
+                val until = System.currentTimeMillis() + 10_000
+                while (first() == null && System.currentTimeMillis() < until) { mainClock.advanceTimeByFrame(); Thread.sleep(5) }
+                val drawn = first() ?: throw AssertionError("no episode drawn")
+                mainClock.autoAdvance = true
+                // The season's read is in once its line says what can be kept.
+                await("the season's line") { onAllNodesWithText("Download season", substring = true).fetchSemanticsNodes().isNotEmpty() }
+                waitForIdle()
+                assertEquals(drawn, first(), "the first episode's button stays where it was first drawn")
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
     @Test
     fun downloadStateIsReadAndChangedWithoutLeavingTheList() {
         val downloads = DownloadsWorld()

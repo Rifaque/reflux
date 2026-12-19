@@ -78,6 +78,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.focusGroup
+import dev.reflux.ui.components.absorbsPointer
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import dev.reflux.design.Radius
@@ -181,6 +184,13 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
     // For a show: the season shown, and each of its episodes that can be or is kept.
     val seasonId = shown?.season?.id
     val seasonOffline by app.offlineState(seasonId, scope) { seasonId?.let { id -> app.platform.offline?.let { offlineStatus(id, it, scope) } } }
+    // Keeping the season is a line of its own above the episodes (on a phone), known from a read of its own. The page does not
+    // move under the viewer when that read comes in (FR-01: an episode's button went 40 dp down under a finger mid-tap): it
+    // appears once the line is known, and while another season's is read the last one keeps its place.
+    val lastSeasonOffline = remember(itemId) { arrayOfNulls<OfflineStatus>(1) }
+    val seasonOfflineHeld = seasonOffline ?: lastSeasonOffline[0]
+    if (seasonOffline != null) lastSeasonOffline[0] = seasonOffline
+    if (seasonId != null && app.platform.offline != null && seasonOfflineHeld == null) return
     val episodeMarks by app.offlineState(itemId, details.seasons.isNotEmpty()) {
         app.platform.offline?.takeIf { details.seasons.isNotEmpty() }?.let { episodeOffline(itemId, it) }
     }
@@ -336,20 +346,22 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                     }
                     // Keeping the whole season shown is at the end of its tabs' line, over the episodes' marks, so a
                     // remote goes straight up and down between them; beneath the choice on a phone.
-                    val keep = seasonOffline?.takeIf { it.offered }
+                    val keep = seasonOfflineHeld?.takeIf { it.offered }
+                    // Read for the season shown, or still the last season's while this one's is read: held in place, not shown.
+                    val keepShown = seasonOffline != null
                     val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }.padding(end = reserve)
                     when {
                         keep == null || seasonId == null -> Box(down.besideNavigation().padding(top = section, bottom = 10.dp)) { chooser() }
                         phone -> Column(down.besideNavigation().padding(top = section, bottom = 10.dp)) {
                             chooser()
-                            SeasonDownload(app, seasonId, keep, Modifier.padding(horizontal = layout.safeMarginDp.dp))
+                            HeldWhileRead(keepShown) { SeasonDownload(app, seasonId, keep, Modifier.padding(horizontal = layout.safeMarginDp.dp)) }
                         }
                         else -> Row(
                             down.besideNavigation().widthIn(max = rowWidth + layout.safeMarginDp.dp * 2).fillMaxWidth().padding(top = section, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.weight(1f)) { chooser() }
-                            SeasonDownload(app, seasonId, keep, Modifier.padding(start = if (television) 18.dp else 6.dp, end = layout.safeMarginDp.dp))
+                            HeldWhileRead(keepShown) { SeasonDownload(app, seasonId, keep, Modifier.padding(start = if (television) 18.dp else 6.dp, end = layout.safeMarginDp.dp)) }
                         }
                     }
                 }
@@ -640,3 +652,15 @@ private fun Modifier.linkedMark(strength: () -> Float): Modifier = this
         drawRoundRect(RefluxColors.focused.copy(alpha = 0.9f * shown), at, size, corner, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
     }
 
+/**
+ * [content] where it is [shown]; otherwise its room alone, kept so nothing below it moves while what it says is read again:
+ * not drawn, out of focus, out of a screen reader's reach, and not pressed by a finger.
+ */
+@Composable
+private fun HeldWhileRead(shown: Boolean, content: @Composable () -> Unit) {
+    if (shown) return content()
+    Box(Modifier.clearAndSetSemantics { }.focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()) {
+        Box(Modifier.graphicsLayer { alpha = 0f }) { content() }
+        Box(Modifier.matchParentSize().absorbsPointer())
+    }
+}
