@@ -215,7 +215,7 @@ class DownloadsPagesUiTest {
                 val plan = downloads.offline.planFor(listOf(downloads.ronin))
                 origins.forEach { version -> downloads.offline.enqueue(plan.copy(downloads = plan.downloads.map { it.copy(version = version) })) }
             }
-            await("both kept") { library.downloads().count { it.state == DownloadState.COMPLETED } == 2 }
+            await("both kept", { library.downloads().map { it.state to it.failure } }) { library.downloads().count { it.state == DownloadState.COMPLETED } == 2 }
             runOnIdle { app.go(Destination.Downloads) }
             await("one work, two versions") { shows("2 versions") }
             assertEquals(1, onAllNodesWithText("Ronin, 1998", substring = true).fetchSemanticsNodes().size, "named once")

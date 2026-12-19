@@ -475,9 +475,18 @@ class FakePlatform(
     override fun openLink(url: String): Boolean = canOpenLinks.also { if (it) linksOpened += url }
 }
 
-/** Downloads on a disk with plenty of room, whatever the disk of the machine running the tests has left. */
+/**
+ * Downloads on a disk with plenty of room, whatever the disk of the machine running the tests has left. Both questions are
+ * answered: a copy checks its room by its own path when it starts, and the real store would answer that from this machine's
+ * disk, so a test of copies the catalog says weigh gigabytes failed whenever the build had filled the disk (FR-02).
+ */
 class RoomyStore(store: DownloadStore) : DownloadStore by store {
-    override fun storage() = StorageSnapshot(freeBytes = 400_000_000_000, totalBytes = 500_000_000_000)
+    override fun storage() = ROOM
+    override fun storage(path: String) = ROOM
+
+    private companion object {
+        val ROOM = StorageSnapshot(freeBytes = 400_000_000_000, totalBytes = 500_000_000_000)
+    }
 }
 
 /** A playback engine that plays instantly and goes wherever the test tells it to. */
