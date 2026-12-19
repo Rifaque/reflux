@@ -22,6 +22,7 @@ import dev.reflux.library.PinList
 import dev.reflux.library.pinList
 import dev.reflux.library.setPinList
 import dev.reflux.library.pinnedPlaces
+import dev.reflux.library.libraryPresentation
 import dev.reflux.library.navigationChoices
 import dev.reflux.library.setBarChoice
 import dev.reflux.library.setCollectionsShown
@@ -1632,6 +1633,8 @@ class AppState(
 
     /** Reports raw input evidence (pointer travel, touches, controller use) from the shell or the UI. */
     fun onSignal(signal: InputSignal) {
+        // Any input, a controller's included, starts a PIN profile's idle time again (PROF-07).
+        noteActivity()
         val next = modality.onSignal(signal)
         // Every controller or remote signal, not only the one that changes the modality: a touch the tracker did not see
         // (one Reflux does not report) can have put the window back in touch mode.
@@ -2795,6 +2798,10 @@ class AppState(
     internal suspend fun artworkCandidatesOf(id: MediaId) = pipeline.artworkCandidates(id)
     internal suspend fun chooseArtworkOf(id: MediaId, candidate: dev.reflux.library.ArtworkCandidate, offered: Collection<dev.reflux.library.ArtworkCandidate>) = pipeline.chooseArtwork(id, candidate, offered)
     internal suspend fun resetArtworkOf(id: MediaId) = pipeline.resetArtwork(id)
+
+    /** The active profile's library presentation (PERS-01), read again when the profile or the library changes. */
+    internal suspend fun presentationNow(): dev.reflux.library.LibraryPresentation =
+        runCatching { read { libraryPresentation() } }.getOrDefault(dev.reflux.library.LibraryPresentation())
 
     /** Whether what the window shows must not be pictured by the system's list of recent applications: a profile with a PIN, open or asking. */
     val concealsContent: Boolean get() = activeProfile?.hasPin == true || profileGate != null

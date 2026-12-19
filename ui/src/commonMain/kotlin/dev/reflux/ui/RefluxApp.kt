@@ -157,7 +157,9 @@ import dev.reflux.ui.screens.ListingScreen
 import dev.reflux.ui.screens.ViewPanelForm
 import dev.reflux.ui.screens.ViewPanelOverlay
 import dev.reflux.ui.state.PrimaryDestinations
+import dev.reflux.ui.state.idleLockActivity
 import dev.reflux.ui.state.pinIcon
+import dev.reflux.ui.state.presented
 import dev.reflux.ui.state.destination
 import dev.reflux.ui.state.shownName
 import dev.reflux.ui.state.spokenName
@@ -370,7 +372,10 @@ fun RefluxTheme(app: AppState, modifier: Modifier = Modifier, content: @Composab
 @Composable
 private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable () -> Unit) {
     BoxWithConstraints(modifier.fillMaxSize()) {
+        // The profile's poster size (PERS-01); a profile that chose nothing gets the layout itself, exactly.
+        val presentation by androidx.compose.runtime.produceState(dev.reflux.library.LibraryPresentation(), app.activeProfile, app.revision) { value = app.presentationNow() }
         val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed)
+            .presented(presentation)
         val accessibility = app.accessibility
         val roles = if (accessibility.highContrast) ColorRoles.RefluxHighContrast else ColorRoles.Reflux
         // Internal, never a setting: what this device can draw, and what the viewer's system asks for.
@@ -726,7 +731,7 @@ fun RefluxApp(
             androidx.compose.ui.platform.LocalHapticFeedback provides toolkitHaptics,
         ) {
             GlassScene(
-                Modifier.fillMaxSize().background(RefluxColors.background).trackPointer(app).onFocusChanged { entry.hasFocus = it.hasFocus },
+                Modifier.fillMaxSize().background(RefluxColors.background).trackPointer(app).idleLockActivity(app).onFocusChanged { entry.hasFocus = it.hasFocus },
                 overlay = { Chrome(app, page, rail, navigationInert = behind, noticeInert = app.watching != null, keyboard = keyboard) },
             ) {
                 // Pages start beside a navigation that runs down the side, except a page that opens on artwork where
