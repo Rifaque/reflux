@@ -39,6 +39,25 @@ class LibraryDowngradeTest {
         assertEquals(5, Library(LibraryDatabase.open(file)) { 1 }.watchState(MediaId("m"))?.positionMs)
     }
 
+    /** Migration 10 (background monitoring) adds its tables to a format-10 library and changes nothing that was there. */
+    @Test
+    fun aLibraryOfFormatTenGainsMonitoringAndKeepsItsRows() {
+        Library(LibraryDatabase.open(file)) { 1 }.setSetting("kept", "yes")
+        DriverManager.getConnection("jdbc:sqlite:$file").use { connection ->
+            connection.createStatement().use { sql ->
+                shapeBeforeMonitoring { sql.execute(it) }
+                sql.execute("PRAGMA user_version = 10")
+            }
+        }
+        assertEquals("yes", Library(LibraryDatabase.open(file)) { 2 }.setting("kept"))
+        DriverManager.getConnection("jdbc:sqlite:$file").use { connection ->
+            val tables = connection.createStatement().executeQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'monitor_%'").use { rows ->
+                buildSet { while (rows.next()) add(rows.getString(1)) }
+            }
+            assertEquals(setOf("monitor_state", "monitor_known", "monitor_event", "monitor_event_key"), tables)
+        }
+    }
+
     @Test
     fun aNewerLibraryIsRefusedAndLeftExactlyAsItWas() {
         Library(LibraryDatabase.open(file)) { 1 }.setSetting("kept", "yes")

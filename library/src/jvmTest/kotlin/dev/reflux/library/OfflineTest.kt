@@ -1342,7 +1342,8 @@ class OfflineFoldersTest {
         val folder = theDrive()
         assertEquals(File(drive, "Reflux Downloads").canonicalPath, folder.folder)
         assertIs<FolderCheck.Refused>(store.prepareFolder(File(root, "nowhere").path))
-        assertEquals(folder, theDrive(), "choosing it again keeps it")
+        // The same folder; its free space is read live and moves with whatever else writes to the disk meanwhile.
+        assertEquals(folder.folder, theDrive().folder, "choosing it again keeps it")
         val (offline, films) = keptTwo()
         library.setDownloadsFolder(folder.folder)
         offline.enqueue(offline.planFor(listOf(films.first)))

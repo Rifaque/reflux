@@ -1,7 +1,13 @@
 package dev.reflux.library
 
+/** The shape before migration 10: nothing of background monitoring (BG-01, NOTIF-05). */
+fun shapeBeforeMonitoring(execute: (String) -> Unit) {
+    for (table in listOf("monitor_event_key", "monitor_event", "monitor_known", "monitor_state")) execute("DROP TABLE $table")
+}
+
 /** The shape before migration 9: no queue, keepers or rules of downloads, no hidden sources, no guest, no chosen artwork. */
 fun shapeBeforeDownloadRules(execute: (String) -> Unit) {
+    shapeBeforeMonitoring(execute)
     execute("DROP TABLE download_keeper")
     execute("DROP TABLE download_rule")
     execute("DROP TABLE source_hidden")
