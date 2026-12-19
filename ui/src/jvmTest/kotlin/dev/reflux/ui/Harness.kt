@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -171,4 +173,28 @@ internal fun DesktopComposeUiTest.save(name: String) {
     directory.mkdirs()
     val png = Image.makeFromBitmap(captureToImage().asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)
     File(directory, "$name.png").writeBytes(assertNotNull(png).bytes)
+}
+
+/**
+ * The first [text], scrolled clear of a phone's navigation bar. A scroll to a node brings it into the page's list, which runs on
+ * under the bar (the page is seen through it), and a finger there presses the bar: the page is scrolled on by what the bar covers.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun DesktopComposeUiTest.clearOfTheBar(text: String): androidx.compose.ui.test.SemanticsNodeInteraction {
+    val pageList = androidx.compose.ui.test.SemanticsMatcher("the page's list") {
+        androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange in it.config && androidx.compose.ui.semantics.SemanticsProperties.CollectionInfo in it.config
+    }
+    fun wanted() = onAllNodes(androidx.compose.ui.test.hasText(text))[0]
+    wanted().performScrollTo()
+    waitForIdle()
+    val list = onNode(pageList).fetchSemanticsNode()
+    val barTop = onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes()
+        .filter { node -> generateSequence(node) { it.parent }.none { it.id == list.id } && node.boundsInRoot.top > list.boundsInRoot.height * 0.8f }
+        .minOfOrNull { it.boundsInRoot.top } ?: return wanted()
+    val covered = wanted().fetchSemanticsNode().boundsInRoot.bottom - barTop
+    if (covered > 0f) {
+        onNode(pageList).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, covered + 16f) }
+        waitForIdle()
+    }
+    return wanted()
 }

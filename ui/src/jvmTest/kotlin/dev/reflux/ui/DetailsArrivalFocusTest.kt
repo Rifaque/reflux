@@ -8,6 +8,8 @@ import dev.reflux.core.input.GamepadButton
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performScrollToIndex
 import kotlin.test.Test
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlin.test.assertEquals
@@ -53,10 +55,12 @@ class DetailsArrivalFocusTest {
     /** B-211: down a details page and back up returns it to its true top, the header whole, as it was on arrival. */
     @Test
     fun upThroughADetailsPageComesBackToItsTop() {
-        for (television in listOf(true, false)) screen(populated(), FakePlatform(television = television), width = 960, height = 540) { app ->
-            runOnIdle { app.go(Destination.Movies) }
-            await("Movies") { app.navigator.current == Destination.Movies }
-            awaitText("Arrival")
+        // A page taller than the window, or there is nothing to come back up through: a show's (its seasons and episodes) on both,
+        // and on a television a film's as well. A phone's film page, with its picture above, fits 960 x 540 whole.
+        for ((television, place) in listOf(true to Destination.Movies, true to Destination.Shows, false to Destination.Shows)) screen(populated(), FakePlatform(television = television), width = 960, height = 540) { app ->
+            runOnIdle { app.go(place) }
+            await("the grid") { app.navigator.current == place }
+            awaitText(if (place == Destination.Movies) "Arrival" else "Breaking Bad")
             press(app, GamepadButton.DPAD_DOWN)
             press(app, GamepadButton.FACE_SOUTH)
             await("the details page") { app.navigator.current is Destination.Details }
@@ -64,16 +68,29 @@ class DetailsArrivalFocusTest {
             waitForIdle()
             val atArrival = headerTop()
             repeat(8) { press(app, GamepadButton.DPAD_DOWN) }
-            assertTrue(headerTop() < atArrival - 50f, "the page scrolled down (television $television)")
+            assertTrue(headerTop() < atArrival - 50f, "the page scrolled down (television $television, $place)")
             repeat(12) { press(app, GamepadButton.DPAD_UP) }
-            assertEquals(atArrival, headerTop(), 1f, "back at the top (television $television)")
+            val back = headerTop()
+            // The page's true top, whatever arrival left: a show's chosen season brings itself into view as the page opens, which on a
+            // short window can move the page a few pixels (a known detail of its own, B-232's note); coming back up must reach the top.
+            onNode(pageList).performScrollToIndex(0)
+            waitForIdle()
+            assertEquals(headerTop(), back, 1f, "back at the top (television $television, $place)")
+            assertTrue(atArrival <= back + 1f && back - atArrival <= 8f, "the top is where the page arrived, or within the few pixels arrival may move it: $atArrival, then $back (television $television, $place)")
         }
+    }
+
+    private val pageList = androidx.compose.ui.test.SemanticsMatcher("the page's list") {
+        it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange) != null &&
+            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.CollectionInfo) != null
     }
 
     /** Where the page's first element, its header, begins on screen. */
     private fun DesktopComposeUiTest.headerTop(): Float =
         onAllNodes(androidx.compose.ui.test.SemanticsMatcher("anything") { true }, useUnmergedTree = true).fetchSemanticsNodes()
-            .filter { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Heading) }.minOf { it.boundsInRoot.top }
+            .filter { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Heading) }.minOfOrNull { it.boundsInRoot.top }
+            // No heading left at all: a lazy page has let go of everything with one, far above.
+            ?: Float.NEGATIVE_INFINITY
 
     /**
      * B-209 on a tablet (physical Pad 7, 2026-12-16): the rail never widened, but its current item showed its focus ring for up to

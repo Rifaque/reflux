@@ -62,7 +62,7 @@ class VersionChoiceTest {
         app.navigator.open(Destination.Details(heat))
         awaitText("Versions")
         // The first version's, clear of the navigation along the bottom.
-        val choice = onAllNodesWithText("Always play this").onFirst().performScrollTo()
+        val choice = clearOfTheBar("Always play this")
         val bounds = choice.fetchSemanticsNode().boundsInRoot
         assertTrue(bounds.left >= 0f && bounds.right <= 412f, "within the screen: $bounds")
         save("versions-choice-phone")

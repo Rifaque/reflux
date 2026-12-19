@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -337,6 +338,11 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                     // the button that took focus (B-211): the page is at its true top whenever focus is in its header.
                     .onFocusChanged { if (it.hasFocus && layout.showsFocus && (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0)) scroller.launch { list.animateScrollToItem(0) } })
             }
+            // A phone's synopsis follows its header as a line of the page: below the fold on a short screen, it is scrolled to as
+            // anything else is, where the header's own rule would take the page back to its top (B-211).
+            if (layout.formFactor == FormFactor.PHONE && !art.posterBeside) {
+                item(key = "synopsis") { PhoneSynopsis(details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = 12.dp)) }
+            }
             if (hasVersions) {
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
             }
@@ -488,9 +494,12 @@ private fun Header(
     viewport: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val libraryScope = LocalLibraryScope.current
     val layout = LocalLayout.current
     val card = details.card
+    if (layout.formFactor == FormFactor.PHONE && !posterBeside) {
+        PhoneHeader(app, details, offline, cannotPlay, fill, poster, tone, viewport, modifier)
+        return
+    }
     Box(modifier.fillMaxWidth()) {
         // A television's screen is its whole canvas: the header leaves room for what follows it to show.
         val television = layout.formFactor == FormFactor.TV
@@ -538,102 +547,230 @@ private fun Header(
                     if (details.genres.isNotEmpty() && !short) Text(details.genres.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                     details.overview?.takeIf { it.isNotBlank() }?.let { Text(it, Modifier.widthIn(max = 680.dp).padding(top = 2.dp), color = RefluxColors.contentSecondary, maxLines = if (short) 2 else 5) }
                     credit(details.credits)?.takeUnless { short }?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
-                    // Whether it has been started, and how much is left, said once and quietly.
-                    val progress = Formatting.progress(card.entry.watchState)
-                    val remaining = Formatting.remaining(card.entry.watchState)
-                    if (progress != null && remaining != null) {
-                        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ProgressBar(progress, Modifier.width(200.dp))
-                            Text(remaining, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
-                        }
-                    }
-                    // On a narrow screen the lesser actions go to a second line rather than off the edge. On a
-                    // television the focused action grows and wears a ring, so its neighbours stand further off.
-                    val gap = if (LocalLayout.current.formFactor == FormFactor.TV) 22.dp else 10.dp
-                    // A phone keeps Resume, From the start, watched and favorite on one line: their words stay as they are.
-                    androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalButtonTextGrows provides (LocalLayout.current.formFactor != FormFactor.PHONE)) {
-                        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                            val playId = details.playId
-                            // With a controller or a remote, the page arrives on its main action, Play (or Resume, Play episode),
-                            // so Select again plays (B-053). If there is nothing to play here, on the first action beside it.
-                            val playable = playId != null && !card.offline
-                            // The main action says what it will do: where it picks up, or why it cannot be played at all.
-                            if (playable) {
-                                Button(listOfNotNull(details.playLabel, details.resumeAt).joinToString(" "), { playId?.let { app.play(it, scope = libraryScope) } }, Modifier.initialFocus(onArrival = true), icon = Icon.PLAY, style = ButtonStyle.PRIMARY)
-                            } else {
-                                CannotPlay(cannotPlay ?: Problems.NOTHING_TO_PLAY, Modifier.fillMaxWidth())
-                            }
-                            // Said where it picks up, the main action is long: on a phone "From the start" is an icon with its name, in the group beside it.
-                            val fromStart = details.resumes && playId != null && playable
-                            val phone = layout.formFactor == FormFactor.PHONE
-                            if (fromStart && !phone) Button("From the start", { app.play(playId!!, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
-                            // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
-                            // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere,
-                            // where focus is shown, it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to
-                            // H4: 150 %); a finger sees no ring and keeps the tighter gap, so four actions still fit a phone's line (B-147).
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(
-                                    when {
-                                        LocalLayout.current.formFactor == FormFactor.TV -> gap
-                                        LocalLayout.current.showsFocus -> 8.dp
-                                        else -> 6.dp
-                                    },
-                                ),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (fromStart && phone) IconButton(Icon.PREVIOUS, "From the start", { app.play(playId!!, resume = false, scope = libraryScope) }, glass = true)
-                                WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true))
-                                FavoriteButton(app, card)
-                                // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
-                                if (offline?.offered == true) {
-                                    // The sheet this opens, where there is a copy to look after, takes focus; when it closes, focus comes back here, not to Play.
-                                    val download = remember { FocusRequester() }
-                                    val entry = LocalFocusEntry.current
-                                    IconButton(
-                                        if (offline.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
-                                        when {
-                                            offline.downloaded -> "Downloaded"
-                                            offline.busy -> "Downloading"
-                                            offline.failed -> "Download didn't finish"
-                                            else -> "Download"
-                                        },
-                                        // One tap keeps it; what is kept or on its way opens the sheet, with what can be done about it.
-                                        { app.downloadOrManage(card.id, libraryScope) { entry?.afterPanel = download } },
-                                        Modifier.focusRequester(download),
-                                        glass = true,
-                                        selected = offline.downloaded,
-                                    )
-                                }
-                            }
-                            // Telling Reflux what this is, when it guessed wrong; offered more plainly below when it is unsure.
-                            // An episode is identified through its show, which its page leads back to.
-                            val showId = details.showId
-                            if (showId != null) {
-                                Button("All episodes", { app.navigator.open(Destination.Details(showId, libraryScope)) }, style = ButtonStyle.QUIET)
-                            } else if (app.canIdentify && !details.weak) {
-                                Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, style = ButtonStyle.QUIET)
-                            }
-                            CollectionButton(app, card, labelled = true)
-                        }
-                    }
-                    if (app.canIdentify && details.weak) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Reflux isn't sure what this is.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
-                            Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, icon = Icon.SEARCH)
-                        }
-                    }
-                    // Said once, quietly, like progress: that it is on this device, or on its way.
-                    offline?.label?.let { label ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            offline.progress?.let { ProgressBar(it, Modifier.width(120.dp)) }
-                            Text(label, style = LocalTypography.current.caption, color = if (offline.failed) RefluxColors.unavailable else RefluxColors.contentSecondary, maxLines = 1)
-                        }
-                    }
+                    HeaderActions(app, details, offline, cannotPlay)
                 }
             }
         }
     }
 }
+
+/**
+ * What a work's header offers beneath what it says: how far it was watched, Play (where the page arrives, B-053) and the actions
+ * beside it, and what is kept of it on this device. The same in every layout of the header.
+ */
+@Composable
+private fun HeaderActions(app: AppState, details: DetailsModel, offline: OfflineStatus?, cannotPlay: String?) {
+    val libraryScope = LocalLibraryScope.current
+    val layout = LocalLayout.current
+    val card = details.card
+    // Whether it has been started, and how much is left, said once and quietly.
+    val progress = Formatting.progress(card.entry.watchState)
+    val remaining = Formatting.remaining(card.entry.watchState)
+    if (progress != null && remaining != null) {
+        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ProgressBar(progress, Modifier.width(200.dp))
+            Text(remaining, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+        }
+    }
+    // On a narrow screen the lesser actions go to a second line rather than off the edge. On a
+    // television the focused action grows and wears a ring, so its neighbours stand further off.
+    val gap = if (LocalLayout.current.formFactor == FormFactor.TV) 22.dp else 10.dp
+    // A phone keeps Resume, From the start, watched and favorite on one line: their words stay as they are.
+    androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalButtonTextGrows provides (LocalLayout.current.formFactor != FormFactor.PHONE)) {
+        FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            val playId = details.playId
+            // With a controller or a remote, the page arrives on its main action, Play (or Resume, Play episode),
+            // so Select again plays (B-053). If there is nothing to play here, on the first action beside it.
+            val playable = playId != null && !card.offline
+            // The main action says what it will do: where it picks up, or why it cannot be played at all.
+            if (playable) {
+                Button(listOfNotNull(details.playLabel, details.resumeAt).joinToString(" "), { playId?.let { app.play(it, scope = libraryScope) } }, Modifier.initialFocus(onArrival = true), icon = Icon.PLAY, style = ButtonStyle.PRIMARY)
+            } else {
+                CannotPlay(cannotPlay ?: Problems.NOTHING_TO_PLAY, Modifier.fillMaxWidth())
+            }
+            // Said where it picks up, the main action is long: on a phone "From the start" is an icon with its name, in the group beside it.
+            val fromStart = details.resumes && playId != null && playable
+            val phone = layout.formFactor == FormFactor.PHONE
+            if (fromStart && !phone) Button("From the start", { app.play(playId!!, resume = false, scope = libraryScope) }, style = ButtonStyle.QUIET)
+            // The compact actions are one group, and wrap together: four actions must never leave one icon alone on a line, and
+            // the group's own gap is tighter than the line's (a television's stays wide: its focus ring needs the room). Elsewhere,
+            // where focus is shown, it is still the ring's reach and the lift, so a lit icon's ring stays clear of the next (H2 to
+            // H4: 150 %); a finger sees no ring and keeps the tighter gap, so four actions still fit a phone's line (B-147).
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(
+                    when {
+                        LocalLayout.current.formFactor == FormFactor.TV -> gap
+                        LocalLayout.current.showsFocus -> 8.dp
+                        else -> 6.dp
+                    },
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (fromStart && phone) IconButton(Icon.PREVIOUS, "From the start", { app.play(playId!!, resume = false, scope = libraryScope) }, glass = true)
+                WatchedButton(app, card, if (playable) Modifier else Modifier.initialFocus(onArrival = true))
+                FavoriteButton(app, card)
+                // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
+                if (offline?.offered == true) {
+                    // The sheet this opens, where there is a copy to look after, takes focus; when it closes, focus comes back here, not to Play.
+                    val download = remember { FocusRequester() }
+                    val entry = LocalFocusEntry.current
+                    IconButton(
+                        if (offline.downloaded) Icon.DOWNLOADED else Icon.DOWNLOAD,
+                        when {
+                            offline.downloaded -> "Downloaded"
+                            offline.busy -> "Downloading"
+                            offline.failed -> "Download didn't finish"
+                            else -> "Download"
+                        },
+                        // One tap keeps it; what is kept or on its way opens the sheet, with what can be done about it.
+                        { app.downloadOrManage(card.id, libraryScope) { entry?.afterPanel = download } },
+                        Modifier.focusRequester(download),
+                        glass = true,
+                        selected = offline.downloaded,
+                    )
+                }
+            }
+            // Telling Reflux what this is, when it guessed wrong; offered more plainly below when it is unsure.
+            // An episode is identified through its show, which its page leads back to.
+            val showId = details.showId
+            if (showId != null) {
+                Button("All episodes", { app.navigator.open(Destination.Details(showId, libraryScope)) }, style = ButtonStyle.QUIET)
+            } else if (app.canIdentify && !details.weak) {
+                Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, style = ButtonStyle.QUIET)
+            }
+            CollectionButton(app, card, labelled = true)
+        }
+    }
+    if (app.canIdentify && details.weak) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Reflux isn't sure what this is.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+            Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, icon = Icon.SEARCH)
+        }
+    }
+    // Said once, quietly, like progress: that it is on this device, or on its way.
+    offline?.label?.let { label ->
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            offline.progress?.let { ProgressBar(it, Modifier.width(120.dp)) }
+            Text(label, style = LocalTypography.current.caption, color = if (offline.failed) RefluxColors.unavailable else RefluxColors.contentSecondary, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * A work's header on a phone (DETAIL-01): its artwork alone across about a third of the screen, nothing over it but the title on
+ * its faded lower edge; then, on the page itself, one line of facts, Play and the actions beside it, and the synopsis in three lines
+ * that opens in place, with the genres and who made it. A phone on its side keeps the title and Play in the first view.
+ */
+@Composable
+private fun PhoneHeader(
+    app: AppState,
+    details: DetailsModel,
+    offline: OfflineStatus?,
+    cannotPlay: String?,
+    fill: ImageBitmap?,
+    poster: ImageBitmap?,
+    tone: () -> Color,
+    viewport: Dp,
+    modifier: Modifier,
+) {
+    val layout = LocalLayout.current
+    val card = details.card
+    // The artwork runs to the edges; words and controls keep clear of the navigation, a cut-out and the screen's edge, as the
+    // header beside it does.
+    val side = Modifier.besideNavigation().padding(start = LocalChromeInsets.current.contentStart).padding(horizontal = layout.safeMarginDp.dp)
+    val artHeight = (viewport * PHONE_ART_SHARE).coerceIn(minOf(PHONE_ART_LEAST, viewport * 0.3f), PHONE_ART_MOST)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(artHeight).arrivesFromCard(card.id)) {
+                ArtworkImage(fill, Modifier.matchParentSize(), alignment = Alignment.TopCenter) { TitleBackdrop(card.title, poster = poster) }
+                // The status bar and Back read over the top; the artwork dissolves into the page's own tone beneath the title.
+                Box(
+                    Modifier.matchParentSize().drawBehind {
+                        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to RefluxColors.background.copy(alpha = 0.45f), 0.22f to Color.Transparent))
+                        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0.45f to Color.Transparent, 1f to tone()))
+                    },
+                )
+            }
+            // On the artwork's faded edge: what the page is about is the first thing read.
+            Column(Modifier.padding(top = (artHeight - PHONE_TITLE_OVERLAP).coerceAtLeast(0.dp)).then(side), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                var titleStep by remember(card.title) { mutableIntStateOf(0) }
+                val typography = LocalTypography.current
+                Text(
+                    card.title,
+                    Modifier.heading(),
+                    style = listOf(typography.display, typography.headline, typography.title)[titleStep],
+                    // Smaller as it needs to be, and at the smallest never cut: the page's own name is read whole.
+                    maxLines = listOf(2, 4, Int.MAX_VALUE)[titleStep],
+                    onTextLayout = { if (it.hasVisualOverflow && titleStep < 2) titleStep++ },
+                )
+                details.originalTitle?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
+            }
+        }
+        Column(side, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (details.facts.isNotEmpty()) {
+                Text(details.facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 2)
+            }
+            details.quality?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
+            HeaderActions(app, details, offline, cannotPlay)
+        }
+    }
+}
+
+/** The artwork's share of a phone's screen, and the least and most it takes. */
+private const val PHONE_ART_SHARE = 0.38f
+private val PHONE_ART_LEAST = 160.dp
+private val PHONE_ART_MOST = 420.dp
+
+/** How far up the artwork's faded edge a phone's title starts. */
+private val PHONE_TITLE_OVERLAP = 64.dp
+
+/**
+ * What a work is about, on a phone: three lines, and touching them opens the rest in place, with its tagline, its genres and who
+ * made it. Where there is nothing more to open, what there is is simply shown.
+ */
+@Composable
+private fun PhoneSynopsis(details: DetailsModel, modifier: Modifier = Modifier) {
+    val overview = details.overview?.takeIf { it.isNotBlank() }
+    val more = listOfNotNull(
+        details.tagline?.takeIf { it.isNotBlank() },
+        details.genres.takeIf { it.isNotEmpty() }?.joinToString("  ·  "),
+        credit(details.credits),
+    )
+    if (overview == null) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            more.forEach { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
+        }
+        return
+    }
+    var open by rememberSaveable(details.card.id.value, "synopsis") { mutableStateOf(false) }
+    var cut by remember(overview) { mutableStateOf(false) }
+    val opens = cut || more.isNotEmpty()
+    Pressable(
+        { open = !open },
+        modifier.fillMaxWidth().semantics { if (opens) stateDescription = if (open) "Shown in full" else "Shortened" },
+        Shapes.small,
+        enabled = opens,
+        lift = 0f,
+        actionLabel = if (open) "Show less" else "Show more",
+    ) { _ ->
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                overview,
+                color = RefluxColors.contentSecondary,
+                maxLines = if (open) Int.MAX_VALUE else PHONE_SYNOPSIS_LINES,
+                onTextLayout = { if (!open) cut = it.hasVisualOverflow },
+            )
+            if (open) {
+                more.forEach { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+            } else if (opens) {
+                Text("More", style = LocalTypography.current.captionStrong, color = RefluxColors.contentPrimary, modifier = Modifier.clearAndSetSemantics { })
+            }
+        }
+    }
+}
+
+/** The lines of a phone's synopsis before it is opened. */
+private const val PHONE_SYNOPSIS_LINES = 3
 
 /** Where the main action would be, for a work that cannot be played: what stands in its way, as a line that is read like the rest. */
 @Composable

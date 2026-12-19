@@ -134,7 +134,7 @@ class EpisodeVersionsUiTest {
         save("episode-versions-phone")
         onNode(hasContentDescription("2 versions", substring = true)).performClick()
         awaitText("Versions")
-        onAllNodesWithText("Always play this").onFirst().performScrollTo().performClick()
+        clearOfTheBar("Always play this").performClick()
         await("the choice to be kept") { world.library.pinnedVersions(pilot).isNotEmpty() }
         save("episode-versions-pinned-phone")
     }
@@ -147,7 +147,7 @@ class EpisodeVersionsUiTest {
         await("the sheet") { onAllNodes(hasContentDescription("2 versions", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasContentDescription("2 versions", substring = true)).performClick()
         awaitText("Versions")
-        val button = onAllNodesWithText("Always play this").onFirst().performScrollTo()
+        val button = clearOfTheBar("Always play this")
         val before = button.fetchSemanticsNode().boundsInRoot
         button.performMouseInput { moveTo(center); press() }
         waitForIdle()
