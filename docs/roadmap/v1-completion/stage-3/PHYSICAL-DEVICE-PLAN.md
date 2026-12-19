@@ -41,7 +41,7 @@ Run one device at a time for walks that draw on screen; the whole suite may run 
 | # | What | Phone (2a) | Pad 7 | How | Criteria / issues |
 | --- | --- | --- | --- | --- | --- |
 | 1 | The automated on-device suite, all classes | yes | yes | `am instrument -w -r dev.rsxdevelops.reflux.debug.test/androidx.test.runner.AndroidJUnitRunner` (about 25 min) | regression; QA-03 |
-| 2 | **Navigation (D-83):** pin two libraries in Sources; the phone bar shows the first as a fifth tab; Settings > Navigation: give one a mark, hide one, choose None, then Collections; rotate the phone (the side rail follows); the tablet rail shows both pins with marks, hides the hidden one; Movies has its heading, no selector | yes | yes | By hand with the developer, or `NavigationOnDeviceTest` if present on the branch | D-83, B-218, AC-SRC-01 |
+| 2 | **Navigation (D-83):** pin two libraries in Sources; the phone bar shows the first as a fifth tab; Settings > Navigation: give one a mark, hide one, choose None, then Collections; rotate the phone (the side rail follows); the tablet rail shows both pins with marks, hides the hidden one; Movies has its heading, no selector | yes | yes | `NavigationOnDeviceTest` (on the branch since 2026-12-19: pins two folders of its own, checks the bar, marks, hiding and the fifth place, saves pictures under the app's `walks/`, and restores the profile's pins and bar) | D-83, B-218, AC-SRC-01 |
 | 3 | Profile button on Home and Movies: placement, size, the viewer's mark with two profiles | yes | (rail) | look | D-83 |
 | 4 | Motion: page change from the bar and rail, skeleton to posters on a cold Movies, a menu opening from Sort, Search opening, a checkmark (mark watched) | yes | yes | look; reduced motion on (Settings > Accessibility > Remove animations) once | D-84 |
 | 5 | Downloads with the screen off, and back in Reflux | yes | yes | `BackgroundDownloadsOnDeviceTest`, then a download of a film with the screen locked for 5 minutes | AC-DOWN-01 |
@@ -56,6 +56,10 @@ Fire TV Stick 4K Plus (network adb; its address is asked each time): the glow (B
 Episodes, the Home editor by remote (AC-HOME-03-4, AC-HOME-12-1), the hero by remote (AC-HOME-06-10), B-221's lag, the 50 ms
 sound measure on a release-style build (AC-UX-29-2), the rail's frame cost (AC-UX-30-8), PLAY-16-6, the D-83 rail with pins
 and Collections, and a whole walk by remote: `TelevisionOnDeviceTest`, `StickOnDeviceTest`, `ControllerNavigationOnDeviceTest`.
+
+## 2a. The build these run against
+
+Only a build from a commit on which Phase 3's consolidated run passed: its hash is written with every result. Phase 3's second run is on `77996d89`; a device session starts once that run is green, from that commit or a later one that changes no product code.
 
 ## 3. What is never done
 

@@ -2,6 +2,29 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
+## Beta 4 (`0.9.0-beta.4`, not released)
+
+**Draft, not released.** Written from CHANGELOG.md's 0.9.0-beta.4 section for the release check (gate D1); the date, the channels and the final known issues are filled in on the day.
+
+### Highlights
+
+- **Navigation by your own places.** Pin whole sources, libraries or folders, give each a mark, reorder, hide or remove them in Settings > Navigation. On a phone the bar keeps Home, Movies, Shows and Search and gives its fifth place to the pin you choose, to Collections, or to nothing.
+- **Downloads keep going** with Reflux out of sight, and "On this device" in a library's filter shows what you can watch without a connection.
+- **New in your library.** Turn notifications on and Reflux tells you, in your own profile, when new films and episodes arrive; quiet hours keep it silent when you want. It is off until you turn it on.
+- **Updates on the desktop.** Home and Settings say quietly when a new Reflux is out, and what changed.
+- **Motion that explains itself.** Menus grow from what opened them, pages arrive from where you went, and posters come in from their placeholders. With reduced motion on, nothing moves.
+
+### What else to try
+
+- A show's page at 1280 pixels and wider: the season and the show's facts stay beside the episodes as you scroll.
+- Identify > Choose artwork: pick a work's poster from what its sources and the catalog offer; it stays through refreshes.
+- Chapters: `[` and `]` jump between them on a keyboard.
+- A profile with a PIN can ask for it again after 15 minutes without use (or the time you choose), never while something plays; on Android 13 and later the recent apps' picture shows nothing of it.
+
+### Known issues
+
+- As in CHANGELOG.md, 0.9.0-beta.4, "Known issues".
+
 ## Beta 3 (`0.9.0-beta.3`, 2 December 2026)
 
 **Released on 2 December 2026**, through the same channels as Beta 2. Windows and Linux are on the website's Download page (a GitHub pre-release), Fire TV is on Amazon's Live App Test, and Android, Google TV and Android TV are on Google Play's closed test. Your version is under Settings → About Reflux.

@@ -170,6 +170,10 @@ Before the library's format changes, Reflux copies it beside itself (`LibraryBac
 | Format | Written by |
 | --- | --- |
 | 8 | `0.9.0-beta.1` to `0.9.0-beta.3` |
+| 9, 10 | Beta 4 development builds only (never published) |
+| 11 | `0.9.0-beta.4` |
+
+A Beta 3 library (format 8) is taken to 11 in one opening, through migrations 8, 9 and 10, with one copy of format 8 made first (`Beta3MigrationTest`, `LibraryDowngradeTest`).
 
 To go back to the former version on a desktop:
 
@@ -353,6 +357,16 @@ Questions for legal advice before builds go to people outside the project. None 
 **M10 qualification still owed to a release (2026-11-13):** (the predictive back gesture on hardware passed on the Phone 2a, Android 16) picture-in-picture on a second Android version, a held seek on a physical remote, the Windows corners at 100, 150, and 200%, and the hosted `check`.
 
 **Classification of what M10 leaves (2026-11-13).** Physically unqualified: the predictive back gesture (a human on a device), a second Android version for the picture-in-picture rule, a held seek on a physical remote, the Windows corners at 100, 150, and 200%, the 2560 x 1440 fullscreen chrome walk, TalkBack in the final pass, and hosted CI. Known intermittent: `AboutUiTest.aKeyboardGoesInAndComesBackToWhereItWas` (since M8). Deferred to V1.x: Linux media keys and corners.
+
+## Stopping a release that is out
+
+A published version is never edited and no store takes back a `versionCode`: the way back from a bad release is to stop its spread, then publish a fixed one with a higher number (VERSIONING.md).
+
+1. **Stop new downloads.** Google Play: halt the release on its track (testers keep what they installed). Amazon Appstore: what the console offers for a live version is to be read in the console when it is first needed and written here; nothing is assumed. GitHub (Windows and Linux): mark the release as a pre-release, or move it back to a draft. The desktop update check does not read GitHub: it reads the website's signed `releases.json`, which `tools/release/release_feed.py build` makes from every record in `release/published/`, and records are never edited. **There is no way yet to leave a stopped version out of the feed**; until there is, a desktop that has not updated keeps being offered it until the fixed version is published (recorded as a gap in Beta 4's Phase 4 readiness).
+2. **Tell testers** on the beta channel (docs/release/BETA.md) what to do: on a desktop, the steps above to go back to the former version with its copy; on Android, wait for the fixed version, since a store does not offer the former one.
+3. **Fix and publish** as a new version through the unified process; its notes say what the stopped version did wrong.
+
+The developer decides each step; none is taken by automation.
 
 ## Distribution (M11)
 
