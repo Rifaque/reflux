@@ -37,8 +37,12 @@ What changes for people using Reflux, version by version. The rules for versions
 - A mouse's click on a button just above a phone's bottom bar no longer goes astray: the page used to move the button out from under the pointer while it was pressed.
 - On Android, a controller's D-pad and stick work again after you have touched the screen, and the left stick moves one step for each push instead of two; holding it repeats at the pace of a computer's.
 - On a phone, Left or Right at the end of a row no longer drops the focus into the top or the bottom bar.
-- Pin a source, one of its libraries, or a folder, and it has its own place beside Movies and Shows: up to six for each profile, in the order you choose. On a phone they are a row across the top of Movies and Shows.
+- Pin a source, one of its libraries, or a folder, and it has its own place in the navigation beside Movies and Shows: up to six for each profile, in the order you choose. Each pin can have a mark of its own (a film, a star, a heart, kids and others), be hidden from the navigation without being unpinned, and be moved or removed from Settings, "Navigation". With the sidebar shrunk to its icons, pins are told apart by their marks.
 - On Windows, an arrow key works again after its release went to another window; it used to be ignored until it was pressed a second time.
+- On a phone, the bottom bar holds Home, Movies, Shows and Search, and a fifth place you choose: one of your pins, Collections, or nothing. The other pins are a row across the top of Movies and Shows.
+- Movies and Shows no longer have a Movies | TV Shows | Collections selector at the top: each page has its own heading. Collections is in the navigation once the profile has a collection, or when it is turned on in Settings, "Navigation".
+- Menus and sheets grow from the control that opened them, Search's field unfolds from its magnifier, and a choice turned on draws its check. With reduced motion, or on a television, they simply appear.
+- A button that cannot be used says why when the mouse rests on it, and a screen reader reads the reason with it.
 
 ### Search & Typing
 
@@ -80,7 +84,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - A show opened from one source says how many more episodes there are and where.
 - Files Reflux is unsure of (a phone's or a camera's recordings, files called "movie") say so on their source's page and can be identified from there; the page also says how many files were left out, and why.
 - A Jellyfin server's home videos and music videos are read.
-- Collections has a page of its own, down the side where there is room, and in the row above Movies and Shows on a phone and a television: your collections and the film series Reflux found, with artwork made of their titles, what kind each is and how many titles it holds. A collection opens in the same grid as Movies, with its own sort and filter.
+- Collections has a page of its own, in the navigation once a profile has a collection (or turns it on in Settings, "Navigation"), and on a phone as the bottom bar's fifth place if chosen: your collections and the film series Reflux found, with artwork made of their titles, what kind each is and how many titles it holds. A collection opens in the same grid as Movies, with its own sort and filter.
 - "Add to collection" is on a film's or show's page and in Quick View, with "New collection". A collection's titles can be arranged with Move up and Move down, no dragging, and taken out; deleting a collection asks, says nothing is deleted from your drive, and can be undone while the notice shows.
 - "Save as collection" appears on any filtered Movies, Shows or source page and keeps its filters and order. A smart collection says its rules in words, changes them when you change the order or filters on its page, and gains new films and shows that fit without being touched. Collections saved by an earlier version as a search still open.
 - A show's page opens at the season of the episode you watched last, whether or not the seasons before it are marked; the specials are never the first choice.
@@ -88,6 +92,9 @@ What changes for people using Reflux, version by version. The rules for versions
 - A link to a season or an episode (from a notification or another page) opens that season; one that no longer exists opens the show where it usually opens.
 - On a phone, an episode shows its number and title, its length and what is marked, with a button for download, watched and versions; its description is one line that opens in place.
 - A film's or show's page offers "More like this" from your own library, each with its reason (same series, same director or actors, shared genres); it is left out when fewer than three works fit.
+- "Choose artwork" on a film's or a show's page lists the posters its sources and the metadata provider offer, numbered and named by who offers them; the one you choose stays through refreshes and restarts, and "Use the automatic poster" takes it back.
+- At 1280 dp and wider, a show's page has room beside its episodes for the season shown: its year, how many episodes there are and how many you have seen, its overview, and the show's cast and creators.
+- While a library page loads, its posters' places shimmer softly, and the page appears in the same place without a jump.
 
 ### Offline
 
@@ -100,6 +107,10 @@ What changes for people using Reflux, version by version. The rules for versions
 - The Downloads icon in the navigation has a thin arc for how far everything has come, and a small mark after a copy did not finish, until you open Downloads. Both are named for a screen reader ("Downloads, downloading 40 percent, one did not finish").
 - The line of facts under a download is no longer cut short, and the page explains what being offline means.
 - On Android, downloads continue with Reflux closed or the screen off. A notification shows progress with Pause and Cancel download, and names no title when the profile has a PIN. If the system stops the work, the copy is paused with that said and continues from where it was. Downloads Reflux started by itself wait for an unmetered network and a battery that is not low, and stop for those if they change; one you ask for on mobile data asks first. A broken connection is tried again when the network returns and then at growing intervals, and a copy the source no longer has is not tried again.
+- On a computer, copies can be kept on another drive or a removable one. A copy on a drive that is unplugged is shown as away, and plays again when the drive is back; nothing is deleted. Moving copies to another folder never loses one, even when it is interrupted.
+- A newer version of a downloaded film or episode can be downloaded beside the copy you have; the old copy plays until the new one is finished, and stopping the new one leaves the old one as it was.
+- "On this device" in a library page's filters lists exactly the films and shows with a finished copy.
+- On a phone, an episode's row shows a ring while its copy is on the way, and its download is started and stopped from the row's sheet without leaving the list.
 
 ### Profiles & Privacy
 
@@ -117,6 +128,10 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux without a keyring that Reflux can reach (Secret Service through `secret-tool`), a server sign-in is kept only until Reflux closes and is never saved unprotected; the sign-in form says so and what to install. Sign-ins saved by an earlier version are left as they are.
 - The line that says what Reflux is doing no longer names a server or a download of another profile.
 - The diagnostics log leaves out the whole of a password with spaces in it, not only its first word.
+- A profile with a PIN can ask for it again after a time without use (15 minutes unless you choose another), never while something plays, and, if chosen, each time Reflux is left. On Android 13 and later, the picture of Reflux in the recent applications shows nothing of a profile with a PIN.
+- Each profile can choose its poster size, from its own settings, under "Library".
+- Notifications for new films and episodes, off until you turn them on: Reflux checks your sources hourly on Android and every half hour on a computer (a scheduled task on Windows, a timer on Linux), on unmetered networks unless you allow otherwise. Several episodes of a show are one message; each profile chooses for itself, sources can be muted, and quiet hours hold messages back. A profile with a PIN is never told outside Reflux. Everything found is listed in "New in your library", which is cleared with the profile's watch history.
+- Reflux can check for updates, off until you turn it on. The release information is signed and checked before anything in it is believed; checks send nothing that identifies you. An update is a quiet line in Settings and under Home's top, never a dialog; the download page opens in your browser. Builds from Google Play and the Amazon Appstore leave updates to their store. After an update, "What's new" shows this list once.
 
 ### Look & Feel
 
