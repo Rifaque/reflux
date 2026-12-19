@@ -112,6 +112,7 @@ import dev.reflux.library.seenByActiveProfile
 import dev.reflux.library.privateWords
 import dev.reflux.library.visibleSources
 import dev.reflux.library.currentTime
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.CancellationException
 import dev.reflux.core.metadata.ProviderAttribution
 import kotlinx.coroutines.CoroutineDispatcher
@@ -830,7 +831,14 @@ class AppState(
     fun setCollectionsShown(shown: Boolean): Job =
         attempt("That couldn't be changed. Try again.") { read { setCollectionsShown(shown) }; loadPins() }
 
-    private suspend fun changePins(change: (PinList) -> PinList) {
+    /**
+     * One change to the pins at a time: each reads the list, changes it and writes it whole, off the main thread, so two at once
+     * (a mark and a hide, pressed together) would each write over the other's (D-83). Reloading is inside, so what is shown
+     * follows the last change.
+     */
+    private val pinChanges = kotlinx.coroutines.sync.Mutex()
+
+    private suspend fun changePins(change: (PinList) -> PinList) = pinChanges.withLock {
         read { setPinList(change(pinList())) }
         loadPins()
     }

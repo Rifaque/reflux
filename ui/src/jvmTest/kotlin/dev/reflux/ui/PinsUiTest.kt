@@ -1,5 +1,7 @@
 package dev.reflux.ui
 
+import dev.reflux.library.PinIcon
+import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -265,6 +267,35 @@ class PinsUiTest {
             onNode(hasText("Show Collections in the navigation")).performScrollTo().performClick()
             await("Collections in the sidebar") { onAllNodes(destination("Collections")).fetchSemanticsNodes().isNotEmpty() }
             save("navigation-layout-desktop")
+        }
+    }
+
+    /**
+     * Two changes to the pins at once both hold (D-83; found on the Pad 7, where giving one pin a mark and hiding another in the same
+     * moment kept only one of them). Each change reads the list and writes it back on the background threads; two of them at once
+     * must not write over each other. The background here has two threads, each task starting a moment late, so the two overlap.
+     */
+    @Test
+    fun twoChangesToThePinsAtOnceBothHold() {
+        val world = world().also { it.pin(films, kids) }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+        val overlapping = java.util.concurrent.Executor { task -> pool.execute { Thread.sleep(20); task.run() } }.asCoroutineDispatcher()
+        try {
+            screen(world, platform(world), background = overlapping) { app ->
+                await("the pins") { app.pins.size == 2 }
+                repeat(3) { round ->
+                    val hide = round % 2 == 0
+                    val jobs = runOnIdle { listOf(app.setPinIcon(films, if (hide) PinIcon.STAR else null), app.setPinHidden(kids, hide)) }
+                    // Waited for through the harness, which keeps the UI going: the jobs finish on its dispatcher.
+                    await("round $round: both changes done") { jobs.all { it.isCompleted } }
+                    val kept = world.library.pinList().pins
+                    assertEquals(if (hide) "star" else null, kept.first { it.scope == films }.icon, "round $round: the mark")
+                    assertEquals(hide, kept.first { it.scope == kids }.hidden, "round $round: hidden")
+                    await("round $round shown") { app.pins.first { it.pin.scope == kids }.pin.hidden == hide && Destination.Pinned(kids) in app.navigationDestinations != hide }
+                }
+            }
+        } finally {
+            pool.shutdownNow()
         }
     }
 
