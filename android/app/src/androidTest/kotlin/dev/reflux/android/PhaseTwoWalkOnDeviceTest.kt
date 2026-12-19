@@ -198,16 +198,10 @@ class PhaseTwoWalkOnDeviceTest {
         assertTrue(says("Search your library"), "the short placeholder: ${nodes().filter { it.isEditable }.map { it.words() }}")
         // B-035: no "Try"; chips with a finger's target.
         assertFalse(nodes().any { it.isVisibleToUser && it.words() == "Try" }, "no Try label")
-        // B-057: the idle page's quick finds, each a finger's target, offered because this library has something for them.
-        // Search comes with the system keyboard up, and on a short screen (a 600 dp tablet) the index is under it.
+        // B-057's quick finds ("Start with", "Not seen yet") left Search with 2d270cf4 (2026-12-15): the idle page now suggests from
+        // what was finished and shows genres of three works or more, neither of which a library of one unseen film has. Their
+        // size is SearchDesignTest's now; here the page is shown as it is. A short screen (a 600 dp tablet) is a tablet under 700 dp.
         val short = !phone && context.resources.configuration.screenHeightDp < 700
-        if (short) keyboardAway()
-        until("the index") { says("Start with") }
-        // Recent searches listed above the index can put it under the system keyboard on any tablet (the Pad 7 on its side,
-        // 2026-12-07): then it is looked for with the keyboard away, as on a short screen.
-        if (withWords("Not seen yet") == null) keyboardAway()
-        val chip = assertNotNull(withWords("Not seen yet")?.let { var n: AccessibilityNodeInfo? = it; while (n != null && !n.isClickable) n = n.parent; n })
-        assertTrue(chip.bounds().height() >= (48 * density).toInt() - 1, "a quick find is at least 48 dp tall: ${chip.bounds().height() / density} dp")
         shot("p2-search-$model")
 
         // B-036: the system keyboard up; on a phone the bar steps aside while it is.
@@ -693,12 +687,11 @@ class PhaseTwoWalkOnDeviceTest {
             app.searchScope = dev.reflux.ui.state.SearchScope.ALL
             app.go(Destination.Search)
         }
-        until("the index") { says("Start with") }
-        Thread.sleep(800)
-        // A suggestion asks its question: the query is filled and the film is found. Search came with the system keyboard up;
-        // it is put away first, so the suggestion is where accessibility says it is (B-093, B-096).
+        until("the search line") { nodes().any { it.isEditable } }
+        // The question is asked as the system keyboard commits it: the "Not seen yet" suggestion this walk once tapped left Search
+        // with 2d270cf4 (2026-12-15). The keyboard is put away first, so what is found is where accessibility says it is (B-093, B-096).
         keyboardAway()
-        tap(assertNotNull(withWords("Not seen yet")?.let { var n: AccessibilityNodeInfo? = it; while (n != null && !n.isClickable) n = n.parent; n }))
+        instrumentation.runOnMainSync { app.searchQuery = "jungle" }
         until("asked") { app.searchQuery.isNotBlank() }
         until("found") { says("Jungle Walk") && says("result") }
         shot("p2-search-results-$model")

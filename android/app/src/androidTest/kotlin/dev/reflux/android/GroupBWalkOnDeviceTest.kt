@@ -241,14 +241,22 @@ class GroupBWalkOnDeviceTest {
         Thread.sleep(500)
         val failures = mutableListOf<String>()
         var chosen = 0
+        // What is pressed is Search's own Shows tab, under the field (the rail has a Shows too, beside it). The idle page's quick
+        // find "Not seen yet", which this walk pressed before, left Search with 2d270cf4 (2026-12-15); the tabs are what the idle
+        // page offers a finger now. Pressed, the search is narrowed to shows.
+        fun shows(fresh: Boolean): Rect? {
+            val field = nodes(fresh).firstOrNull { it.isEditable }?.let { Rect().also(it::getBoundsInScreen) } ?: return null
+            return nodes(fresh).filter { it.words() == "Shows" }.map { it.pressable() }.map { n -> Rect().also(n::getBoundsInScreen) }
+                .firstOrNull { it.left >= field.left && it.top >= field.bottom }
+        }
         repeat(6) { round ->
-            instrumentation.runOnMainSync { app.searchQuery = ""; app.go(Destination.Home) }
+            instrumentation.runOnMainSync { app.searchQuery = ""; app.searchScope = dev.reflux.ui.state.SearchScope.ALL; app.go(Destination.Home) }
             // The last round's keyboard goes with its page; until it has, it would be taken for this round's (once in ten on a phone).
             until("round $round: the last keyboard gone", 8_000) { !keyboardShown() }
             Thread.sleep(800)
             instrumentation.runOnMainSync { app.go(Destination.Search) }
             until("Search") { app.navigator.current == Destination.Search && nodes().any { it.isEditable } }
-            val before = nodes().firstOrNull { it.words() == "Not seen yet" }?.pressable()?.bounds()
+            val before = shows(fresh = true)
             if (!keyboardShown()) nodes().first { it.isEditable }.bounds().let { tap(it.exactCenterX(), it.exactCenterY()) }
             until("the keyboard", 8_000) { keyboardShown() }
             Thread.sleep(1_200)
@@ -265,7 +273,7 @@ class GroupBWalkOnDeviceTest {
                 }
                 Thread.sleep(1_200)
             }
-            fun at(fresh: Boolean) = nodes(fresh).firstOrNull { it.words() == "Not seen yet" }?.pressable()?.bounds()
+            fun at(fresh: Boolean) = shows(fresh)
             val told = at(fresh = false)
             val now = at(fresh = true)
             // The system's keyboard, as it is now; if it has gone, what is there instead is said.
@@ -286,8 +294,8 @@ class GroupBWalkOnDeviceTest {
             } else {
                 tap(now.exactCenterX(), now.exactCenterY())
                 val end = System.currentTimeMillis() + 3_000
-                while (app.searchQuery.isBlank() && System.currentTimeMillis() < end) Thread.sleep(50)
-                if (app.searchQuery.isBlank()) failures += "round $round: a finger at $now chose nothing" else chosen++
+                while (app.searchScope != dev.reflux.ui.state.SearchScope.SHOWS && System.currentTimeMillis() < end) Thread.sleep(50)
+                if (app.searchScope != dev.reflux.ui.state.SearchScope.SHOWS) failures += "round $round: a finger at $now chose nothing" else chosen++
             }
             if (told != now) android.util.Log.i("GROUPB", "b096 round $round: what had been told was not so")
         }

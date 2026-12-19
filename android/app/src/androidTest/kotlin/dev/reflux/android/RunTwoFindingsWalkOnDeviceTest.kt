@@ -209,11 +209,13 @@ class RunTwoFindingsWalkOnDeviceTest {
         // Movies and Shows are grids that scroll down; only Home's shelves scroll sideways.
         if (target == null && app.navigator.current != Destination.Home) return KeyEvent.KEYCODE_DPAD_DOWN
         if (target == null) {
-            // The card is in a row that scrolls sideways and is not in view yet (a phone shows two cards of a row). The test's
-            // own cards share a row: find it, go down to it, then along it. Without any of them in view, down the page.
+            // The card is in a row that scrolls sideways and is not in view yet (a phone shows two cards of a row). The films
+            // share a row, and the show has a row of its own beneath them ("TV Shows", seen on the Pad 7 2026-12-19): find the
+            // row of the kind looked for, go down to it, then along it. Without any of its cards in view, down the page.
+            val kind = if (title == SHOW) listOf(SHOW) else FILMS
             val own = nodes().filter {
                 it.isVisibleToUser && !it.isHeading && it.className == "android.view.View" && it.bounds().height() > 100 &&
-                    (FILMS + SHOW).any { t -> it.words().isCardOf(t) }
+                    kind.any { t -> it.words().isCardOf(t) }
             }.map { it.bounds() }
             val row = own.firstOrNull() ?: return KeyEvent.KEYCODE_DPAD_DOWN
             return when {
@@ -231,7 +233,7 @@ class RunTwoFindingsWalkOnDeviceTest {
     /** Puts focus on [title]'s card by direction keys alone, as a viewer with a keyboard or remote would. */
     private fun focusCard(title: String, rail: Rect) {
         // Along a row that scrolls sideways, the way is not known until the end of the row is met: then it turns round.
-        // The show is the first card of the row its films follow.
+        // The show is the first card of its row.
         var along = if (title == SHOW) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         var before: String? = null
         var last = 0
