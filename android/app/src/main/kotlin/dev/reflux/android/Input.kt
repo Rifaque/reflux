@@ -65,6 +65,8 @@ internal object Input {
             KeyEvent.KEYCODE_L -> Key.L
             KeyEvent.KEYCODE_PERIOD -> Key.PERIOD
             KeyEvent.KEYCODE_COMMA -> Key.COMMA
+            KeyEvent.KEYCODE_LEFT_BRACKET -> Key.BRACKET_LEFT
+            KeyEvent.KEYCODE_RIGHT_BRACKET -> Key.BRACKET_RIGHT
             KeyEvent.KEYCODE_PAGE_UP -> Key.PAGE_UP
             KeyEvent.KEYCODE_PAGE_DOWN -> Key.PAGE_DOWN
             KeyEvent.KEYCODE_MENU -> Key.MENU

@@ -19,6 +19,10 @@ enum class SemanticAction {
     SPEED_UP,
     SPEED_DOWN,
 
+    /** The next and the previous chapter of what is playing (PLAY-10); the next episode keeps NEXT. */
+    CHAPTER_NEXT,
+    CHAPTER_PREVIOUS,
+
     VOLUME_UP,
     VOLUME_DOWN,
     MUTE,
@@ -117,6 +121,9 @@ enum class Key {
     ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT,
     ENTER, SPACE, ESCAPE, BACKSPACE, TAB,
     F, M, K, J, L, O, I, PERIOD, COMMA,
+
+    /** `[` and `]`, the chapter steps (PLAY-10). */
+    BRACKET_LEFT, BRACKET_RIGHT,
     PAGE_UP, PAGE_DOWN,
     DPAD_CENTER, BACK, MENU,
     MEDIA_PLAY_PAUSE, MEDIA_PLAY, MEDIA_PAUSE, MEDIA_STOP, MEDIA_NEXT, MEDIA_PREVIOUS,

@@ -430,7 +430,7 @@ private fun menuIcon(menu: PlayerMenu): Icon = when (menu) {
     PlayerMenu.CHAPTERS -> Icon.CHAPTERS
     PlayerMenu.AUDIO -> Icon.AUDIO
     PlayerMenu.SUBTITLES -> Icon.SUBTITLES
-    PlayerMenu.SPEED, PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE -> error("not an icon in the bar")
+    PlayerMenu.SPEED, PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY -> error("not an icon in the bar")
 }
 
 /**
@@ -942,10 +942,10 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
         Modifier.width(if (menus.size > 4) 430.dp else 340.dp).glass(MaterialRole.MODAL, tint = playerTint.copy(alpha = 0.92f)).absorbsPointer()
             .pane(open.title) { session.closeMenu() }.traversal(Traversal.AFTER_PAGE).padding(8.dp).testTag(PLAYER_MENU),
     ) {
-        if (open == PlayerMenu.INFO || open == PlayerMenu.SUBTITLE_STYLE) {
+        if (open.parent != null) {
             // Not a tab: a page of its own behind Advanced (or Subtitles), with its way back.
             Row(Modifier.padding(horizontal = 2.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val back = if (open == PlayerMenu.INFO) "Back to Advanced" else "Back to Subtitles"
+                val back = "Back to ${open.parent?.title}"
                 IconButton(Icon.BACK, back, { session.backFromDetails() }, size = 36.dp, iconSize = 18.dp)
                 Text(open.title, Modifier.heading(), style = LocalTypography.current.bodyStrong, maxLines = 1)
             }
@@ -1044,7 +1044,7 @@ private val SUBTITLE_AIR = 8.dp
 private fun menuGroup(menu: PlayerMenu): Int = when (menu) {
     PlayerMenu.EPISODES, PlayerMenu.CHAPTERS -> 0
     PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.SPEED -> 1
-    PlayerMenu.ADVANCED, PlayerMenu.INFO -> 2
+    PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY -> 2
 }
 
 /**

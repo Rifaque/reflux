@@ -18,6 +18,12 @@ import dev.reflux.core.playback.MasterVolume
 import dev.reflux.core.playback.SystemVolume
 import dev.reflux.core.model.VersionId
 import dev.reflux.core.playback.AudioChoice
+import dev.reflux.core.playback.ChapterSteps
+import dev.reflux.core.playback.DynamicRange
+import dev.reflux.core.playback.PictureAbilities
+import dev.reflux.core.playback.PictureAdjust
+import dev.reflux.core.playback.PictureAspect
+import dev.reflux.core.playback.SubtitleDelay
 import dev.reflux.core.playback.CapabilityFacts
 import dev.reflux.core.playback.DeliveryMode
 import dev.reflux.core.playback.PlanPart
@@ -93,6 +99,26 @@ enum class PlayerMenu(val title: String) {
 
     /** How subtitles look (RC 1 Part 2, J), reached from the last line of [SUBTITLES]: not a tab of its own. */
     SUBTITLE_STYLE("Subtitle appearance"),
+
+    /** Aspect, zoom, deinterlacing and colour (PLAY-09), reached from [ADVANCED]. */
+    PICTURE("Picture"),
+
+    /** The picture track of a file that has more than one (PLAY-12), reached from [ADVANCED]. */
+    VIDEO_TRACK("Video track"),
+
+    /** How early or late subtitles show, for this title (SUB-03), reached from [ADVANCED]. */
+    SUBTITLE_DELAY("Subtitle timing"),
+    ;
+
+    /** The list this one is reached from, and goes back to: null for a list that is a tab. */
+    val parent: PlayerMenu? get() = when (this) {
+        INFO, PICTURE, VIDEO_TRACK, SUBTITLE_DELAY -> ADVANCED
+        SUBTITLE_STYLE -> SUBTITLES
+        else -> null
+    }
+
+    /** Whether its lines are settings stepped with left and right ([PlaybackSession.adjust]). */
+    val adjusting: Boolean get() = this == SUBTITLE_STYLE || this == PICTURE || this == SUBTITLE_DELAY
 }
 
 /**
@@ -449,6 +475,8 @@ class PlaybackSession internal constructor(
         if (this.itemId != itemId) {
             replanned = false
             chosenAudio = null
+            // What was for the last title is not for this one: its speed, its subtitle delay, the file's picture controls.
+            startTitleAfresh()
         }
         endScrub()
         if (current?.version?.version?.location != plan.version.version.location || previews == null) startPreviews(plan)
@@ -475,6 +503,8 @@ class PlaybackSession internal constructor(
             onSkip = { forward -> switchTo(if (forward) next else previous) },
             onSeekRefused = ::seekRefused,
         ).also { it.start(scope, plan.request) }
+        // A new load of the same title (another track, another version) keeps what the viewer set; the engine started afresh.
+        if (subtitleDelayTenths != 0) player.setSubtitleDelay(SubtitleDelay.seconds(subtitleDelayTenths))
         // The engine may already say what it said for the last load; the wait for this one starts now.
         watchWaiting(player.state.value.status)
         Problems.handoff(plan.resume)?.let(app::notify)
@@ -699,6 +729,7 @@ class PlaybackSession internal constructor(
             action == SemanticAction.BACK && inWindowFullscreen -> app.platform.requestFullscreen(false)
             action == SemanticAction.BACK -> if (!collapse()) close()
             action == SemanticAction.SEEK_FORWARD || action == SemanticAction.SEEK_BACKWARD -> seekKey(action, repeat = false)
+            action == SemanticAction.CHAPTER_NEXT || action == SemanticAction.CHAPTER_PREVIOUS -> stepChapter(forward = action == SemanticAction.CHAPTER_NEXT)
             action == SemanticAction.PLAY_PAUSE || action == SemanticAction.SELECT -> when {
                 prompt == null -> controller?.handle(SemanticAction.PLAY_PAUSE)
                 prompt.asks -> continueWatching()
@@ -734,13 +765,14 @@ class PlaybackSession internal constructor(
         // Inside a list's own second level, Back (and only Back) steps back to its first: the playback details to Advanced,
         // the seasons to the season's episodes. Left and right do not leave the details, which are not a tab.
         when {
-            open == PlayerMenu.INFO && action == SemanticAction.BACK -> return showMenu(PlayerMenu.ADVANCED)
+            open.parent == PlayerMenu.ADVANCED && action == SemanticAction.BACK -> return showMenu(PlayerMenu.ADVANCED)
             open == PlayerMenu.INFO && (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.NAVIGATE_RIGHT) -> return
+            open == PlayerMenu.VIDEO_TRACK && (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.NAVIGATE_RIGHT) -> return
             open == PlayerMenu.EPISODES && choosingSeason && action == SemanticAction.BACK -> return browseSeason(browsedSeason)
             // Subtitle appearance is a level below Subtitles: Back returns there, and left and right change the line's value.
             open == PlayerMenu.SUBTITLE_STYLE && action == SemanticAction.BACK -> return showMenu(PlayerMenu.SUBTITLES)
-            open == PlayerMenu.SUBTITLE_STYLE && action == SemanticAction.NAVIGATE_LEFT -> return adjust(highlighted, -1)
-            open == PlayerMenu.SUBTITLE_STYLE && action == SemanticAction.NAVIGATE_RIGHT -> return adjust(highlighted, +1)
+            open.adjusting && action == SemanticAction.NAVIGATE_LEFT -> return adjust(highlighted, -1)
+            open.adjusting && action == SemanticAction.NAVIGATE_RIGHT -> return adjust(highlighted, +1)
         }
         when (action) {
             SemanticAction.NAVIGATE_UP -> highlighted = (highlighted - 1).coerceAtLeast(0)
@@ -761,8 +793,7 @@ class PlaybackSession internal constructor(
     /** Back from the playback details to the list they were reached from (a pointer's or a finger's way). */
     fun backFromDetails() {
         touch()
-        if (menu == PlayerMenu.INFO) showMenu(PlayerMenu.ADVANCED)
-        if (menu == PlayerMenu.SUBTITLE_STYLE) showMenu(PlayerMenu.SUBTITLES)
+        menu?.parent?.let(::showMenu)
     }
 
     /** The intro, recap, or credits the position is in, which the player offers to skip. */
@@ -849,7 +880,8 @@ class PlaybackSession internal constructor(
     /** Whether [menu] can be open now: one of [menus], or the playback details reached from its last. */
     fun showable(menu: PlayerMenu, state: PlayerState = player.state.value): Boolean =
         menu in menus(state) || (menu == PlayerMenu.INFO && PlayerMenu.ADVANCED in menus(state)) ||
-            (menu == PlayerMenu.SUBTITLE_STYLE && PlayerMenu.SUBTITLES in menus(state))
+            (menu == PlayerMenu.SUBTITLE_STYLE && PlayerMenu.SUBTITLES in menus(state)) ||
+            (menu.parent == PlayerMenu.ADVANCED && menu != PlayerMenu.INFO && PlayerMenu.ADVANCED in menus(state) && menu in advancedTargets(state))
 
     private fun info(planned: dev.reflux.core.playback.PlannedPlayback, compared: PlaybackComparison) = PlaybackReport.summary(PlaybackReport.of(planned, compared, player.state.value))
 
@@ -929,7 +961,16 @@ class PlaybackSession internal constructor(
             )) + MenuOption(SUBTITLE_APPEARANCE, "Size, colour, place", opens = true)
         PlayerMenu.SUBTITLE_STYLE -> styleLines(state).map { it.second }
         PlayerMenu.INFO -> report(state).map { MenuOption(it.text, it.heading) } + capabilityLines(state)
-        PlayerMenu.ADVANCED -> listOf(MenuOption(PLAYBACK_DETAILS, "How this is playing", opens = true))
+        PlayerMenu.ADVANCED -> listOf(MenuOption(PLAYBACK_DETAILS, "How this is playing", opens = true)) + advancedTargets(state).drop(1).map { target ->
+            when (target) {
+                PlayerMenu.PICTURE -> MenuOption(target.title, PictureMenu.summary(picture) ?: "Aspect, zoom, colour", opens = true)
+                PlayerMenu.SUBTITLE_DELAY -> MenuOption(target.title, subtitleDelayTenths.takeIf { it != 0 }?.let(SubtitleDelay::label) ?: "Early or late", opens = true)
+                else -> MenuOption(target.title, "${state.videoTracks.size} pictures", opens = true)
+            }
+        }
+        PlayerMenu.PICTURE -> pictureLines().map { it.second }
+        PlayerMenu.SUBTITLE_DELAY -> SubtitleTimingMenu.lines(subtitleDelayTenths)
+        PlayerMenu.VIDEO_TRACK -> state.videoTracks.mapIndexed { index, track -> MenuOption(PictureMenu.videoTrackName(track, index), selected = track.id == state.selectedVideoId) }
         PlayerMenu.SPEED -> {
             val current = PlaybackController.SPEEDS.minBy { abs(it - state.speed) }
             PlaybackController.SPEEDS.map { MenuOption(if (it == 1.0) "Normal" else Formatting.speed(it), selected = it == current) }
@@ -1022,7 +1063,9 @@ class PlaybackSession internal constructor(
             PlayerMenu.SPEED -> PlaybackController.SPEEDS.getOrNull(index)?.let(::setSpeed)
             // Read, not chosen.
             PlayerMenu.INFO -> Unit
-            PlayerMenu.ADVANCED -> return showMenu(PlayerMenu.INFO)
+            PlayerMenu.ADVANCED -> return run { advancedTargets(state).getOrNull(index)?.let(::showMenu) }
+            PlayerMenu.VIDEO_TRACK -> state.videoTracks.getOrNull(index)?.let { touch(); player.selectVideo(it.id) }
+            PlayerMenu.PICTURE, PlayerMenu.SUBTITLE_DELAY -> return adjust(index, +1)
             // A setting's next value, and the list stays open to see it.
             PlayerMenu.SUBTITLE_STYLE -> return adjust(index, +1)
         }
@@ -1075,6 +1118,14 @@ class PlaybackSession internal constructor(
     fun adjust(index: Int, by: Int) {
         touch()
         stepped += by
+        when (menu) {
+            PlayerMenu.PICTURE -> return adjustPicture(index, by)
+            PlayerMenu.SUBTITLE_DELAY -> return adjustDelay(index, by)
+            else -> adjustStyle(index, by)
+        }
+    }
+
+    private fun adjustStyle(index: Int, by: Int) {
         val (line, _) = styleLines(player.state.value).getOrNull(index) ?: return
         val style = app.subtitleStyle
         fun <T> List<T>.step(current: T): T = this[((indexOf(current).coerceAtLeast(0) + by) % size + size) % size]
@@ -1097,6 +1148,79 @@ class PlaybackSession internal constructor(
 
     /** The profile's subtitle style, given to this session's engine (at its start, and whenever it changes). */
     internal fun applySubtitleStyle(style: SubtitleStyle) = player.setSubtitleStyle(style)
+
+    // Picture, video track and subtitle timing (PLAY-09, PLAY-12, SUB-03) ----------------------------------
+
+    /**
+     * The viewer's picture controls. Colour stays across this session's titles, where the screen is the cause; aspect, zoom and
+     * deinterlacing are put back with the next title, where the file is.
+     */
+    var picture by mutableStateOf(PictureAdjust.DEFAULT)
+        private set
+
+    /** How late (positive) or early subtitles show, in tenths of a second, for the title playing. */
+    var subtitleDelayTenths by mutableIntStateOf(0)
+        private set
+
+    /** What this session's engine can do of the picture controls. */
+    val pictureAbilities: PictureAbilities get() = player.pictureAbilities
+
+    /** The picture playing is HDR, which the colour controls do not mix with. */
+    val hdrPicture: Boolean get() = current?.version?.version?.stream?.video?.dynamicRange.let { it != null && it != DynamicRange.SDR }
+
+    /** The lists Advanced leads to beyond the playback details, with the first line (the details) first, for what is playing. */
+    private fun advancedTargets(state: PlayerState): List<PlayerMenu> = listOfNotNull(
+        PlayerMenu.INFO,
+        PlayerMenu.PICTURE.takeIf { player.pictureAbilities != PictureAbilities.NONE },
+        PlayerMenu.SUBTITLE_DELAY.takeIf { player.supportsSubtitleDelay && state.selectedSubtitleId != null },
+        PlayerMenu.VIDEO_TRACK.takeIf { state.videoTracks.size > 1 },
+    )
+
+    internal fun pictureLines() = PictureMenu.lines(picture, player.pictureAbilities, hdrPicture)
+
+    private fun adjustPicture(index: Int, by: Int) {
+        val (line, _) = pictureLines().getOrNull(index) ?: return
+        // A colour control cannot move for an HDR picture: the line says why, and stays where it is.
+        if (hdrPicture && line in COLOUR_LINES) return
+        picture = PictureMenu.step(picture, line, by, hdrPicture)
+        applyPicture()
+        highlighted = pictureLines().indexOfFirst { it.first == line }.coerceAtLeast(0)
+    }
+
+    /** Gives the engine the picture as chosen; for an HDR picture without the colour controls, which do not mix with it. */
+    private fun applyPicture() = player.setPicture(if (hdrPicture) picture.withoutColour() else picture)
+
+    private fun adjustDelay(index: Int, by: Int) {
+        subtitleDelayTenths = when (index) {
+            0 -> SubtitleDelay.step(subtitleDelayTenths, by)
+            else -> 0
+        }
+        player.setSubtitleDelay(SubtitleDelay.seconds(subtitleDelayTenths))
+        highlighted = index.coerceIn(0, 1)
+        app.notify("Subtitles " + SubtitleDelay.spoken(subtitleDelayTenths))
+    }
+
+    /** Puts what belongs to the title back for the next one: its speed, its subtitle delay, and the file's own picture controls. */
+    private fun startTitleAfresh() {
+        player.setSpeed(1.0)
+        subtitleDelayTenths = 0
+        picture = picture.copy(aspect = PictureAspect.ORIGINAL, zoom = 0, deinterlace = false)
+        applyPicture()
+    }
+
+    // Chapters (PLAY-10) ---------------------------------------------------------------------------
+
+    /** Goes to the next or the previous chapter, and says its name. Nothing happens where there is no chapter to go to. */
+    fun stepChapter(forward: Boolean) {
+        touch()
+        val state = player.state.value
+        val target = if (forward) ChapterSteps.next(state.chapters, state.positionMs)
+        else ChapterSteps.previous(state.chapters, state.positionMs) ?: state.chapters.minByOrNull { it.startMs }
+        if (target == null) return
+        if (state.seekable == false) return seekRefused(target.startMs)
+        player.seekTo(target.startMs)
+        app.notify(ChapterSteps.name(state.chapters, target))
+    }
 
     // Scene previews and the right stick (B-030, B-029) ------------------------------------------
 
@@ -1525,6 +1649,9 @@ const val PLAYBACK_DETAILS = "Playback details"
 
 /** The last line of the Subtitles list, which leads to how they look (RC 1 Part 2, J). */
 const val SUBTITLE_APPEARANCE = "Subtitle appearance"
+
+/** The picture lines that are colour controls. */
+private val COLOUR_LINES = setOf(PictureLine.BRIGHTNESS, PictureLine.CONTRAST, PictureLine.SATURATION, PictureLine.GAMMA)
 
 /** The text colours offered, and the backgrounds (none first). */
 private val TEXT_COLOURS = listOf(SubtitleColor.WHITE, SubtitleColor.YELLOW, SubtitleColor.CYAN, SubtitleColor.GREEN)

@@ -97,6 +97,8 @@ object InputMapping {
         Key.L -> if (context == InputContext.PLAYBACK) SemanticAction.SEEK_FORWARD else SemanticAction.FILTER_PAGE
         Key.PERIOD -> if (context == InputContext.PLAYBACK) SemanticAction.SPEED_UP else null
         Key.COMMA -> if (context == InputContext.PLAYBACK) SemanticAction.SPEED_DOWN else null
+        Key.BRACKET_LEFT -> SemanticAction.CHAPTER_PREVIOUS.takeIf { context == InputContext.PLAYBACK }
+        Key.BRACKET_RIGHT -> SemanticAction.CHAPTER_NEXT.takeIf { context == InputContext.PLAYBACK }
         Key.PAGE_UP -> if (context == InputContext.PLAYBACK) SemanticAction.PREVIOUS else SemanticAction.NAVIGATE_UP
         Key.PAGE_DOWN -> if (context == InputContext.PLAYBACK) SemanticAction.NEXT else SemanticAction.NAVIGATE_DOWN
         Key.MEDIA_PLAY_PAUSE, Key.MEDIA_PLAY, Key.MEDIA_PAUSE -> SemanticAction.PLAY_PAUSE

@@ -7,7 +7,11 @@ import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.playback.PlaybackFailure
 import dev.reflux.core.playback.PlaybackRequest
 import dev.reflux.core.playback.Player
+import dev.reflux.core.playback.AudioCodec
+import dev.reflux.core.playback.HdrOutputMode
 import dev.reflux.core.playback.OutputInUse
+import dev.reflux.core.playback.PictureAbilities
+import dev.reflux.core.playback.PictureAdjust
 import dev.reflux.core.playback.PlayerState
 import dev.reflux.core.playback.PlayerStatus
 import dev.reflux.core.playback.SubtitleAttachment
@@ -68,6 +72,8 @@ class MpvPlayer private constructor(
         mutableState.value = PlayerState(status = PlayerStatus.LOADING, volume = state.value.volume, muted = state.value.muted)
         // `start` and `sub-files` are per-load options; reset them on every load.
         setProperty("start", request.startPositionMs?.let { "+" + (it / 1000.0) } ?: "none")
+        // Each file starts with the subtitles on time; the viewer's delay was for the last title (SUB-03).
+        setProperty("sub-delay", "0.0")
         command("change-list", "sub-files", "clr", "")
         val (late, atOnce) = request.subtitles.partition { it.arrivesLate }
         atOnce.forEach { command("change-list", "sub-files", "append", mpvPath(it.target.uri)) }
@@ -111,7 +117,19 @@ class MpvPlayer private constructor(
      * Selects video track [trackId] again. libmpv turns video off when a render context is freed during playback; the Linux
      * integrated picture asks for it back after making the render context again in a new OpenGL context (LinuxGlVideo).
      */
-    fun selectVideo(trackId: String) = setProperty("vid", trackId)
+    override fun selectVideo(trackId: String) = setProperty("vid", trackId)
+
+    override val pictureAbilities: PictureAbilities = PictureAbilities(aspectAndZoom = true, deinterlace = true, colour = true)
+
+    override fun setPicture(adjust: PictureAdjust) = MpvPicture.properties(adjust).forEach { (name, value) -> setProperty(name, value) }
+
+    override val supportsSubtitleDelay: Boolean get() = true
+
+    override fun setSubtitleDelay(seconds: Double) = setProperty("sub-delay", seconds.toString())
+
+    override fun setAudioPassthrough(formats: Set<AudioCodec>) = setProperty("audio-spdif", MpvPicture.spdif(formats))
+
+    override fun setHdrOutput(mode: HdrOutputMode) = setProperty("target-colorspace-hint", MpvPicture.colourspaceHint(mode))
 
     /** One of the engine's properties as text (`hwdec-current`, `current-vo`, `frame-drop-count`...), for diagnostics; read only. */
     fun property(name: String): String? = if (closed) null else mpv.getString(handle, name)
@@ -270,6 +288,7 @@ class MpvPlayer private constructor(
                 Property.CHAPTERS -> state.copy(chapters = MpvTracks.chapters(data.getPointer(0)?.getString(0, "UTF-8")))
                 Property.AID -> state.copy(selectedAudioId = trackId(data.getPointer(0)?.getString(0, "UTF-8")))
                 Property.SID -> state.copy(selectedSubtitleId = trackId(data.getPointer(0)?.getString(0, "UTF-8")))
+                Property.VID -> state.copy(selectedVideoId = trackId(data.getPointer(0)?.getString(0, "UTF-8")))
                 Property.PAUSE, Property.PAUSED_FOR_CACHE, Property.SEEKING ->
                     if (state.status in RUNNING_STATES) state.copy(status = runningStatus()) else state
             }
@@ -299,6 +318,7 @@ class MpvPlayer private constructor(
         TRACK_LIST("track-list", LibMpv.FORMAT_STRING),
         CHAPTERS("chapter-list", LibMpv.FORMAT_STRING),
         AID("aid", LibMpv.FORMAT_STRING),
+        VID("vid", LibMpv.FORMAT_STRING),
         SID("sid", LibMpv.FORMAT_STRING),
     }
 

@@ -11,6 +11,9 @@ enum class PlayerStatus { IDLE, LOADING, BUFFERING, PLAYING, PAUSED, ENDED, ERRO
 
 enum class TrackType { VIDEO, AUDIO, SUBTITLE }
 
+/** What the engine does with an HDR picture (PLAY-03). */
+enum class HdrOutputMode { AUTOMATIC, SDR }
+
 /** A track as reported by a playback engine. [id] is engine-specific and opaque to product logic. */
 data class PlayerTrack(
     val id: String,
@@ -58,6 +61,8 @@ data class PlayerState(
     val tracks: List<PlayerTrack> = emptyList(),
     val selectedAudioId: String? = null,
     val selectedSubtitleId: String? = null,
+    /** The picture track in use: only a file with more than one has anything to choose (PLAY-12). */
+    val selectedVideoId: String? = null,
     val chapters: List<Chapter> = emptyList(),
     /** The codecs of audio tracks the engine found and cannot decode here. They are not in [tracks]. */
     val unsupportedAudioCodecs: List<String> = emptyList(),
@@ -78,6 +83,9 @@ data class PlayerState(
 ) {
     val audioTracks: List<PlayerTrack> get() = tracks.filter { it.type == TrackType.AUDIO }
     val subtitleTracks: List<PlayerTrack> get() = tracks.filter { it.type == TrackType.SUBTITLE }
+
+    /** The picture tracks the engine offers; cover art is not one. */
+    val videoTracks: List<PlayerTrack> get() = tracks.filter { it.type == TrackType.VIDEO }
 
     /**
      * The media has sound and none of it is playing: picture without audio, which no engine counts as a failure.
@@ -178,6 +186,36 @@ interface Player : AutoCloseable {
      * track as plain text (Media3's cues, drawn by Reflux on Android) does not, and there a [SubtitleStyle] applies to all of it.
      */
     val keepsStyledSubtitles: Boolean get() = true
+
+    /** Which picture controls this engine can honour (PLAY-09); what is not here is not offered. */
+    val pictureAbilities: PictureAbilities get() = PictureAbilities.NONE
+
+    /**
+     * Applies [adjust] to the picture (PLAY-09). Every control at its first value leaves the picture as the engine draws it
+     * with none of this; one the engine cannot honour ([pictureAbilities]) is ignored.
+     */
+    fun setPicture(adjust: PictureAdjust) {}
+
+    /** Selects a picture track of a file that has more than one (PLAY-12). */
+    fun selectVideo(trackId: String) {}
+
+    /**
+     * Shows subtitles [seconds] later (earlier when negative) than the file says, for the media loaded (SUB-03). An engine
+     * clears it with each load: the next title starts without one.
+     */
+    fun setSubtitleDelay(seconds: Double) {}
+
+    /** Whether [setSubtitleDelay] does anything here; where it does not the control is not offered. */
+    val supportsSubtitleDelay: Boolean get() = false
+
+    /**
+     * The formats to hand to the sound output as they are, for what plays now and next (PLAY-01, PLAY-02); empty decodes
+     * everything. An engine that cannot pass sound through ignores it. What really went out is [PlayerState.output], never this.
+     */
+    fun setAudioPassthrough(formats: Set<AudioCodec>) {}
+
+    /** Whether the picture may leave the engine as HDR to a display that shows it, or is always converted to SDR (PLAY-03). */
+    fun setHdrOutput(mode: HdrOutputMode) {}
 
     /** Stops playback and unloads the current media. The player can be reused. */
     fun stop()

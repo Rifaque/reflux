@@ -65,6 +65,8 @@ class PlaybackController(
             SemanticAction.VOLUME_DOWN -> player.setVolume((state.volume - VOLUME_STEP).coerceAtLeast(0))
             SemanticAction.MUTE -> player.setMuted(!state.muted)
             SemanticAction.STOP -> stop()
+            SemanticAction.CHAPTER_NEXT -> stepChapter(state, forward = true)
+            SemanticAction.CHAPTER_PREVIOUS -> stepChapter(state, forward = false)
             SemanticAction.NEXT -> return onSkip(true)
             SemanticAction.PREVIOUS -> {
                 // Like every media player: restart the current item unless already near its start.
@@ -158,6 +160,17 @@ class PlaybackController(
             SubtitleDirective.EngineChoice, null -> TrackSelector.selectSubtitle(state.tracks, audio, preferences)
         }
         if (subtitle?.id != state.selectedSubtitleId) player.selectSubtitle(subtitle?.id)
+    }
+
+    /**
+     * Goes to the next or previous chapter ([ChapterSteps]). In the last chapter "next" does nothing; "previous" before the first
+     * chapter's start goes to the start of the media. A seek like any other: an engine that cannot move says so.
+     */
+    private fun stepChapter(state: PlayerState, forward: Boolean) {
+        val target = if (forward) ChapterSteps.next(state.chapters, state.positionMs)?.startMs
+        else (ChapterSteps.previous(state.chapters, state.positionMs)?.startMs ?: 0L.takeIf { state.chapters.isNotEmpty() })
+        if (target == null) return
+        if (state.seekable == false) onSeekRefused(target) else player.seekTo(target)
     }
 
     private fun seekBy(state: PlayerState, deltaMs: Long) {
