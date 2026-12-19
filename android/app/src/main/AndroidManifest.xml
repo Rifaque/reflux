@@ -70,19 +70,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-            <!--
-                SRC-08: offered under "Open with" for a video, from a file manager or another app. Only content and file
-                addresses, and only video; MainActivity reads what arrives as hostile input (OpenRequests) and plays the file
-                without adding it to the library. Never the default unless the person chooses it.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="video/*" />
-                <data android:mimeType="application/x-matroska" />
-            </intent-filter>
         </activity>
 
         <!-- Says why the library could not be opened, when it could not; nothing of Reflux runs then. -->
