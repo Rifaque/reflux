@@ -27,6 +27,12 @@ import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.Text
 
+/** Whether Home has an update line to show ([UpdateNotice] or [UpdatedLine]): without one, Home gives it no place at all. */
+internal fun AppState.hasUpdateLine(): Boolean {
+    val available = updates.status as? UpdateStatus.Available
+    return available?.quiet == true || (updates.upgradedFrom != null && updates.whatsNew != null)
+}
+
 /**
  * The one quiet notice of a newer version (UPD-02, UPD-08, UPD-11): the version and what changed, in the words of its kind, with
  * Download, Later and Skip. Never a dialog and never over playback; shown where it is placed (Settings, and Home's top), only

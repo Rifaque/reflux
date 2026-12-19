@@ -225,13 +225,15 @@ internal fun HomeScreen(app: AppState) {
                 }
                 // A release to update to, or the one just updated to (UPD-02, UPD-10, UPD-11): a quiet standing line under the hero, never a
                 // dialog, and nothing at all while checks are off or nothing is new. It is not one of the rows the page places.
-                item(key = "updates") {
+                val updateLine = app.hasUpdateLine()
+                if (updateLine) item(key = "updates") {
                     androidx.compose.foundation.layout.Column(Modifier.besideNavigation().padding(end = contentStart), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         UpdateNotice(app)
                         UpdatedLine(app)
                     }
                 }
-                val first = if (home.featured == null) 0 else 1
+                // The rows are placed by their index in the list (a television scrolls to them): the hero and the update line come first.
+                val first = (if (featured == null) 0 else 1) + (if (updateLine) 1 else 0)
                 itemsIndexed(home.rows, key = { _, row -> row.id }) { index, row -> Box(place(first + index).besideNavigation()) { RowSection(app, row) } }
             }
         }
