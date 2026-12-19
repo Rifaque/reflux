@@ -201,7 +201,9 @@ def build(args) -> int:
     started = datetime.datetime.now(datetime.timezone.utc)
     print("building " + commit[:7] + " ...")
     run([gradle, "--no-configuration-cache", "releaseInfo", ":android:app:assembleRelease", ":android:app:bundleRelease",
-         ":desktop:app:packageDesktopArchive"] + ([":desktop:app:packageWindowsInstaller"] if WINDOWS else []), env=env)
+         ":desktop:app:packageDesktopArchive"] + ([":desktop:app:packageWindowsInstaller"] if WINDOWS else [])
+        # A rehearsal that goes to no one may carry the placeholder update keys; a release may not (core:verifyReleaseKeys).
+        + (["-Preflux.allowPlaceholderUpdateKey=true"] if getattr(args, "allow_placeholder_update_key", False) else []), env=env)
     info = json.loads((ROOT / "build/release/release-info.json").read_text(encoding="utf-8"))
     if info["commit"] != commit[:7]:
         sys.exit("release-info names commit %s, HEAD is %s" % (info["commit"], commit[:7]))
@@ -680,6 +682,7 @@ def main() -> int:
     b.add_argument("--out")
     b.add_argument("--add", action="append")
     b.add_argument("--allow-modified", action="store_true")
+    b.add_argument("--allow-placeholder-update-key", action="store_true", help="a rehearsal only: build with the placeholder update keys")
     b.add_argument("--tag")
     b.add_argument("--candidate", action="store_true")
     b.add_argument("--expect-signer-sha256")

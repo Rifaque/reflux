@@ -117,6 +117,9 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
 
     override val build: BuildIdentity = readBuildIdentity()
 
+    /** How this copy is updated, and the signed release information it reads when it is Reflux that tells (Phase 8, UPD-02 to UPD-04). */
+    override val updates: dev.reflux.ui.state.UpdateSupport by lazy { DesktopUpdates.support() }
+
     override val notices: NoticeTarget = NoticeTarget.DESKTOP
 
     override val steam: dev.reflux.ui.state.SteamLibrary? by lazy { dev.reflux.desktop.steam.DesktopSteamLibrary.forThisReflux() }

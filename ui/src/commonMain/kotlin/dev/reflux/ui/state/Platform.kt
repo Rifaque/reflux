@@ -204,6 +204,12 @@ interface Platform {
     /** Reflux in Steam's library (P3): a packaged desktop Reflux on a computer with Steam; null elsewhere. */
     val steam: SteamLibrary? get() = null
 
+    /**
+     * How this copy is updated and, where Reflux itself tells of new versions, how to ask the website (UPD-02 to UPD-06);
+     * null where nothing is updated (a development build, a test's).
+     */
+    val updates: UpdateSupport? get() = null
+
     /** Which build this is: the version, and the commit the shell's build recorded (About, diagnostics). */
     val build: BuildIdentity get() = BuildIdentity()
 

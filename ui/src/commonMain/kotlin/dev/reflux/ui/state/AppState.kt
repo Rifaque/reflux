@@ -459,6 +459,19 @@ class AppState(
         return attempt("That couldn't be saved. Try again.") { read { setProfileSetting(MEDIA_ATMOSPHERE, if (on) "on" else "off") } }
     }
 
+    // --- Updates (Phase 8: UPD-02, UPD-07, UPD-10, UPD-11). Everything is in UpdateController; this is only its place. ---
+    /** The check for new versions and what it found: off until the viewer turns it on, never asked of a store build. */
+    val updates: UpdateController by lazy {
+        UpdateController(
+            platform.updates, dev.reflux.core.update.ReleaseVersion.parse(platform.build.version),
+            object : UpdateStore {
+                override suspend fun get(key: String): String? = read { setting(key) }
+                override suspend fun set(key: String, value: String?) = read { setSetting(key, value) }
+            },
+            { library.currentTime() }, scope,
+        )
+    }
+
     /** Volume and mute carry over from one playback session to the next. */
     internal var volume = 100
     internal var muted = false
@@ -2827,6 +2840,7 @@ class AppState(
         scope.launch { runCatching { read { setting(NAVIGATION_COLLAPSED) } }.getOrNull()?.let { navigationCollapsed = it == "collapsed" } }
         // Who is watching is known, or asked, from the moment Reflux opens (docs/product/WATCH_STATE.md, "Profiles").
         scope.launch { askWhoIsWatchingAtStart() }
+        scope.launch { runCatching { updates.start() } } // Phase 8: reads what was kept, then checks only if the viewer turned it on
     }
 }
 
