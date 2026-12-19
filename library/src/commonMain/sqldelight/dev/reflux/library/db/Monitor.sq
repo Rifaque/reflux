@@ -1,0 +1,159 @@
+-- Background monitoring (BG-01, NOTIF-05, NOTIF-07). Its own file so that the library's schema file stays as it is; the tables are
+-- made by the migration 10.sqm and say whose they are as the others do.
+
+-- Owner: source.
+CREATE TABLE monitor_state (
+    source_id TEXT NOT NULL PRIMARY KEY,
+    baseline_at INTEGER,
+    -- Opaque, from the source's own change signal (BG-06); null when it has none.
+    watermark TEXT,
+    last_check_at INTEGER,
+    last_full_read_at INTEGER,
+    last_changed_at INTEGER,
+    failures INTEGER NOT NULL DEFAULT 0,
+    outage_started_at INTEGER,
+    outage_told INTEGER NOT NULL DEFAULT 0
+);
+
+-- What has been accounted for: a file version ("v:"), a file's size and time wherever it moved to ("s:") and a work held ("w:").
+-- Owner: source.
+CREATE TABLE monitor_known (
+    source_id TEXT NOT NULL,
+    key TEXT NOT NULL,
+    PRIMARY KEY (source_id, key)
+);
+
+CREATE INDEX monitor_known_key ON monitor_known(key);
+
+-- One profile's news; the outbox and the history are the same rows (delivery says where each stands).
+-- Owner: profile.
+CREATE TABLE monitor_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    group_key TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    season INTEGER,
+    first_number INTEGER,
+    last_number INTEGER,
+    count INTEGER NOT NULL DEFAULT 1,
+    item_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    delivery TEXT NOT NULL,
+    delivered_at INTEGER,
+    read_at INTEGER
+);
+
+CREATE INDEX monitor_event_profile ON monitor_event(profile_id, updated_at);
+CREATE INDEX monitor_event_group ON monitor_event(profile_id, group_key);
+
+-- Every key an event was made from, stored once for a profile: a retry, a second pass or two at once cannot tell it twice.
+-- Owner: profile.
+CREATE TABLE monitor_event_key (
+    profile_id TEXT NOT NULL,
+    dedupe_key TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    PRIMARY KEY (profile_id, dedupe_key)
+);
+
+stateOf:
+SELECT * FROM monitor_state WHERE source_id = ?;
+
+allStates:
+SELECT * FROM monitor_state;
+
+putState:
+INSERT OR REPLACE INTO monitor_state(source_id, baseline_at, watermark, last_check_at, last_full_read_at, last_changed_at, failures, outage_started_at, outage_told)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteStateOf:
+DELETE FROM monitor_state WHERE source_id = ?;
+
+deleteKnownOf:
+DELETE FROM monitor_known WHERE source_id = ?;
+
+knownOf:
+SELECT key FROM monitor_known WHERE source_id = ?;
+
+isKnown:
+SELECT COUNT(*) FROM monitor_known WHERE key = ?;
+
+addKnown:
+INSERT OR IGNORE INTO monitor_known(source_id, key) VALUES (?, ?);
+
+forgetKnownNotIn:
+DELETE FROM monitor_known WHERE source_id = ? AND key LIKE 'v:%' AND substr(key, 3) NOT IN (SELECT id FROM version WHERE source_id = ?);
+
+-- What a source holds now, each file version with the work it belongs to.
+versionFactsOfSource:
+SELECT version.id AS version_id, version.size_bytes, version.modified_at, item.id AS item_id, item.kind, item.title, item.title_key, item.year,
+       item.identity_key, item.season_number, item.episode_number, item.show_id,
+       show.title AS show_title, show.identity_key AS show_identity, show.title_key AS show_title_key
+FROM version JOIN item ON item.id = version.item_id LEFT JOIN item AS show ON show.id = item.show_id
+WHERE version.source_id = ? AND item.kind IN ('MOVIE', 'EPISODE');
+
+-- Whether a source can be seen by a profile: shared and not hidden by it, or its own; a guest sees what is for guests.
+profilesSeeing:
+SELECT profile.id FROM profile
+WHERE EXISTS (SELECT 1 FROM source WHERE source.id = :sourceId AND source.included = 1
+        AND (source.profile_id IS NULL OR source.profile_id = profile.id)
+        AND (profile.is_guest = 0 OR source.for_guests = 1))
+  AND NOT EXISTS (SELECT 1 FROM source_hidden WHERE source_hidden.source_id = :sourceId AND source_hidden.profile_id = profile.id);
+
+insertEventKey:
+INSERT OR IGNORE INTO monitor_event_key(profile_id, dedupe_key, event_id) VALUES (?, ?, ?);
+
+eventKeyCount:
+SELECT COUNT(*) FROM monitor_event_key WHERE profile_id = ? AND dedupe_key = ?;
+
+insertEvent:
+INSERT OR IGNORE INTO monitor_event(id, profile_id, kind, group_key, source_id, subject, detail, season, first_number, last_number, count, item_id, created_at, updated_at, delivery)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- The newest event of a group that is still open to growing: told or not, but not read, and not older than the window.
+growableEvent:
+SELECT * FROM monitor_event WHERE profile_id = ? AND group_key = ? AND updated_at >= ? AND read_at IS NULL ORDER BY updated_at DESC LIMIT 1;
+
+growEvent:
+UPDATE monitor_event SET count = ?, first_number = ?, last_number = ?, detail = ?, updated_at = ?, delivery = ?, kind = ?, item_id = ? WHERE id = ?;
+
+eventById:
+SELECT * FROM monitor_event WHERE id = ?;
+
+pendingEvents:
+SELECT * FROM monitor_event WHERE delivery = 'PENDING' ORDER BY updated_at, id;
+
+setDelivery:
+UPDATE monitor_event SET delivery = ?, delivered_at = ? WHERE id = ?;
+
+eventsOfProfile:
+SELECT * FROM monitor_event WHERE profile_id = ? ORDER BY updated_at DESC, id LIMIT ?;
+
+unreadCount:
+SELECT COUNT(*) FROM monitor_event WHERE profile_id = ? AND read_at IS NULL;
+
+markRead:
+UPDATE monitor_event SET read_at = ? WHERE profile_id = ? AND read_at IS NULL;
+
+markOneRead:
+UPDATE monitor_event SET read_at = ? WHERE profile_id = ? AND id = ? AND read_at IS NULL;
+
+clearEventsOf:
+DELETE FROM monitor_event WHERE profile_id = ?;
+
+clearEventKeysOf:
+DELETE FROM monitor_event_key WHERE profile_id = ?;
+
+-- Kept to a limit: older than the day given, and beyond the newest rows.
+trimEvents:
+DELETE FROM monitor_event WHERE profile_id = :profile AND (updated_at < :before OR id NOT IN (SELECT id FROM monitor_event WHERE profile_id = :profile ORDER BY updated_at DESC, id LIMIT :keep));
+
+trimEventKeys:
+DELETE FROM monitor_event_key WHERE profile_id = ? AND event_id NOT IN (SELECT id FROM monitor_event WHERE profile_id = ?);
+
+
+knownWithPrefix:
+SELECT COUNT(*) FROM monitor_known WHERE key LIKE :pattern ESCAPE '\';
