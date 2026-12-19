@@ -10,6 +10,8 @@
         The notification needs the notification permission from Android 13; without it the work still runs, shown only in the system's task manager.
     -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- SRC-10: Android 17 asks before an app that targets it reaches a server on the home network. Asked only when such a server is added or first needed (LocalNetworkAccess). -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
