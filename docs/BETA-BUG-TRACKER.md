@@ -4826,7 +4826,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** It suggests when asked. There is no rule per show and none for mobile data, battery, a limit or finished copies. Choosing a version, fitting it into the storage and resuming exist and are tested.
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** DOWN-01, DOWN-04, DOWN-08, DOWN-09, DOWN-10 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Beta 4 (2026-12-19):** the work is tracked criterion by criterion in the [criteria register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md) (AC-DOWN-01, 04, 08, 09, 10); state at the Phase 2 closure in [PHASE-2-CLOSURE.md](roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md).
+- **Fix:** in part (see the register) · **Status:** In Progress · **Last updated:** 2026-12-19
 
 ### B-187: Smart Offline: gaps
 
@@ -4835,7 +4836,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Copies play with the source away, share the progress and tell the server later. A start with no network at all has no test. A copy is not compared with its changed origin. Films and Shows cannot be limited to what is on the device.
 - **Not known:** What a start without a network does on each platform.
 - **Where it goes:** DOWN-06, DOWN-11, DOWN-12 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
-- **Fix:** not made · **Status:** Investigating · **Last updated:** 2026-12-13
+- **Beta 4 (2026-12-19):** the work is tracked criterion by criterion in the [criteria register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md) (AC-DOWN-06, 11, 12; "On this device" and the newer-copy check were built in Batch 2.3); state at the Phase 2 closure in [PHASE-2-CLOSURE.md](roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md).
+- **Fix:** in part (see the register) · **Status:** In Progress · **Last updated:** 2026-12-19
 
 ### B-188: Smart Search: gaps
 
@@ -4844,7 +4846,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Known:** Genres, years, quality, length and state are understood. A wrong letter, a surname alone and a title in another language are not. Works beyond the library are an open decision (D-52).
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** SEARCH-02, SEARCH-04, SEARCH-05, LIB-05, LIB-11 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
-- **Fix:** not made · **Status:** Not Started · **Last updated:** 2026-12-13
+- **Beta 4 (2026-12-19):** the work is tracked criterion by criterion in the [criteria register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md) (AC-SEARCH-02, 04, 05, AC-LIB-05, 11; SEARCH-05 waits for D-52); state at the Phase 2 closure in [PHASE-2-CLOSURE.md](roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md).
+- **Fix:** in part (see the register) · **Status:** In Progress · **Last updated:** 2026-12-19
 
 ### B-189: A refresh that reaches no source says nothing
 
@@ -5135,7 +5138,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Wanted:** The same rule for films and shows; shown when there is something valid, gone without a gap when not; nothing made up.
 - **Placed:** Run 3 (with HOME-10 recommendations); the investigation was time-boxed in Run 2.
 - **Decided (D-81, the developer, 2026-12-17):** More Like This keeps its similarity rule and never falls back to the profile's taste; with too few similar works it shows fewer, or none. The behaviour recorded under "Known" is what was wanted: no code change is owed for the rule. What remains is to confirm "the same rule for films and shows; gone without a gap" against `MoreLikeThisTest` and `DetailsSimilarUiTest` and close the issue.
-- **Status:** Open · **Last updated:** 2026-12-17
+- **Confirmed (2026-12-19, automated):** `MoreLikeThisTest.aShowIsJudgedByTheSameRuleAsAFilm`, `tooFewSimilarGivesFewerOrNoneAndNothingElseIsBroughtIn`, `withFewerThanThreeThereIsNoRow` and `DetailsSimilarUiTest.aFilmWithFewerThanThreeSimilarHasNoRow` hold the decided behaviour; they run again in Phase 3's consolidated run. Closing the issue is the developer's decision.
+- **Status:** Open (behaviour confirmed, no change owed) · **Last updated:** 2026-12-19
 
 ### B-217: The select (OK) sound is unpleasant
 
