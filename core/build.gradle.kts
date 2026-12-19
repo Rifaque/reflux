@@ -35,6 +35,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json) // reading the signed release information (SEC-03)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
