@@ -12,6 +12,9 @@ import dev.reflux.core.watch.ResumeBasis
 import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.desktop.engine.FolderAddition
 import dev.reflux.library.LibraryEntry
+import dev.reflux.library.activeProfile
+import dev.reflux.library.newsHistory
+import dev.reflux.library.notificationPrefs
 import dev.reflux.library.SyncingWatchReporter
 import dev.reflux.library.VersionInfo
 import dev.reflux.library.diagnostics
@@ -42,6 +45,7 @@ Usage: reflux <command> [arguments]
   info <query...>              Versions of the best match and which one would play here
   play <query...>              Play the best match in an mpv window (use --from-start to ignore resume)
   doctor                       Library health: weak identification, missing episodes, offline sources
+  monitor                      One background check: read what changed, record and show new media (what a schedule runs)
 
 Data lives in the platform data directory (override with REFLUX_HOME).
 Metadata needs a Trakt Client ID in REFLUX_TRAKT_CLIENT_ID."""
@@ -93,6 +97,7 @@ internal fun run(args: Array<String>, environment: () -> DesktopEnvironment = { 
             "library" -> library(env)
             "search" -> search(env, rest.joinToString(" "))
             "info" -> info(env, rest.joinToString(" "))
+            "monitor" -> monitor(env)
             "play" -> play(env, rest.filter { it != "--from-start" }.joinToString(" "), resume = "--from-start" !in rest)
             else -> doctor(env)
         }
@@ -101,7 +106,7 @@ internal fun run(args: Array<String>, environment: () -> DesktopEnvironment = { 
 }
 
 /** The commands that work on the library, as [USAGE] lists them. */
-internal val COMMANDS = setOf("add", "jellyfin", "webdav", "smb", "sources", "refresh", "library", "search", "info", "play", "doctor")
+internal val COMMANDS = setOf("add", "jellyfin", "webdav", "smb", "sources", "refresh", "library", "search", "info", "play", "doctor", "monitor")
 
 private suspend fun add(env: DesktopEnvironment, args: List<String>): Boolean {
     val folder = args.firstOrNull()?.let { Path.of(it) } ?: return usage("add <folder> [name]")
@@ -261,6 +266,15 @@ private suspend fun play(env: DesktopEnvironment, query: String, resume: Boolean
             controller.stop()
         }
     }
+    return true
+}
+
+/** One monitor pass (BG-01), as a schedule would run it: tells through this system's notifications, and prints what the history now holds. */
+private fun monitor(env: DesktopEnvironment): Boolean {
+    dev.reflux.desktop.engine.monitor.BackgroundCheck.run(env)
+    val profile = env.library.activeProfile()
+    println("Notifications for this profile: ${if (env.library.notificationPrefs(profile).enabled) "on" else "off (turn them on in Reflux's Settings)"}")
+    env.library.newsHistory(profile, 10).forEach { println("  ${dev.reflux.library.NewsText.of(it).let { text -> "${text.title}: ${text.line}" }} [${it.delivery.name.lowercase()}]") }
     return true
 }
 
