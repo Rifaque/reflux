@@ -165,7 +165,6 @@ class MonitorRunner(
             library.putMonitorState(state.copy(lastCheckAt = now))
             return Step(null, 0, 1, 0)
         }
-        val before = library.sourceVersionCount(record.id)
         val scan = try {
             library.scan(source)
         } catch (e: CancellationException) {
@@ -183,7 +182,7 @@ class MonitorRunner(
             record.id, facts, drafts,
             MonitorState(record.id.value, state?.baselineAt ?: now, watermark, now, now, if (drafts.isNotEmpty()) now else state?.lastChangedAt, state?.failures ?: 0, state?.outageStartedAt, state?.outageTold ?: false),
         )
-        return Step(ScanReport.Status.COMPLETED, 1, 0, drafts.size).also { check(before >= 0) }
+        return Step(ScanReport.Status.COMPLETED, 1, 0, drafts.size)
     }
 
     /** Away for several passes is told once, and its end once; every source away at once is the network, not the sources (NOTIF-04). */
@@ -272,5 +271,3 @@ class MonitorRunner(
 }
 
 internal fun Library.profilesSeeing(source: SourceId): List<ProfileId> = database.monitorQueries.profilesSeeing(source.value).executeAsList().map(::ProfileId)
-
-internal fun Library.sourceVersionCount(source: SourceId): Int = database.monitorQueries.versionFactsOfSource(source.value).executeAsList().size
