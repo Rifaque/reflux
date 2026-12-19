@@ -44,6 +44,26 @@ val generateBuildIdentity by tasks.registering {
         file.writeText(identity.get())
     }
 }
+// "What's new" (UPD-10, AC-UPD-10-2): this version's section of CHANGELOG.md, unchanged, built into the application so it is
+// there offline. No section (a version not yet written up) leaves no file, and the application shows nothing for it.
+val generateWhatsNew by tasks.registering {
+    val version = providers.gradleProperty("reflux.version")
+    val changelog = rootProject.layout.projectDirectory.file("CHANGELOG.md")
+    val output = layout.buildDirectory.dir("generated/whatsNew")
+    inputs.file(changelog)
+    inputs.property("version", version)
+    outputs.dir(output)
+    doLast {
+        val lines = changelog.asFile.readLines()
+        val v = version.get()
+        val file = output.get().file("dev/reflux/desktop/whats-new.md").asFile
+        file.parentFile.mkdirs()
+        val start = lines.indexOfFirst { it.startsWith("## ") && it.drop(3).trim().let { h -> h == v || (h.startsWith("$v ") && h.drop(v.length).trimStart().firstOrNull() in listOf('\u2014', '-')) } }
+        val end = if (start < 0) -1 else (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
+        val body = if (start < 0) "" else lines.subList(start + 1, end).joinToString("\n").trim()
+        if (body.isEmpty()) file.delete() else file.writeText(body, Charsets.UTF_8)
+    }
+}
 // The metadata provider's application identifier, Trakt's Client ID, when the build is given one
 // (-Preflux.trakt.clientId=<id> or REFLUX_TRAKT_CLIENT_ID, a GitHub Actions variable in a release; DECISIONS.md, "Trakt
 // is the metadata provider"). Not a secret, but not in the repository: development and production use different IDs.
@@ -65,7 +85,7 @@ val bundleSteamArtwork by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("generated/steam-artwork/steam"))
 }
 sourceSets.main {
-    resources.srcDir(generateBuildIdentity); resources.srcDir(generateProviderCredential)
+    resources.srcDir(generateBuildIdentity); resources.srcDir(generateProviderCredential); resources.srcDir(generateWhatsNew)
     resources.srcDir(bundleSteamArtwork.map { layout.buildDirectory.dir("generated/steam-artwork").get() })
 }
 
@@ -242,7 +262,7 @@ val windowsLauncher = tasks.register<WindowsLauncher>("windowsLauncher") {
 val packageDesktopArchive = tasks.register("packageDesktopArchive") {
     group = "release"
     description = "Packs the desktop distributable into build/release/reflux-<version>-<os>-x64.(zip|tar.gz)."
-    dependsOn("createDistributable")
+    dependsOn("createDistributable", ":core:verifyReleaseKeys")
     val windows = windows
     val image = layout.buildDirectory.dir("compose/binaries/main/app/Reflux")
     val name = "reflux-$refluxVersion-${if (windows) "windows" else "linux"}-x64"

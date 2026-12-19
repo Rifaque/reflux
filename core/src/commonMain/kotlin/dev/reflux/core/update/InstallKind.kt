@@ -16,8 +16,8 @@ enum class InstallKind(
     WINDOWS_ZIP("windows", "zip"),
     LINUX_DEB("linux", "deb"),
     LINUX_RPM("linux", "rpm"),
-    LINUX_ARCH("linux", "arch"),
-    LINUX_TARBALL("linux", "tarball"),
+    LINUX_ARCH("linux", "pacman"),
+    LINUX_TARBALL("linux", "tar.gz"),
     GOOGLE_PLAY("android", null, "Google Play"),
     AMAZON_APPSTORE("android", null, "the Amazon Appstore"),
 

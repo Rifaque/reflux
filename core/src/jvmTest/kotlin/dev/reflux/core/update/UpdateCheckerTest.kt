@@ -105,7 +105,7 @@ class UpdateCheckerTest {
     @Test
     fun eachLinuxFormatShowsItsOwnFileAndCommand() = runTest {
         val rpm = TestFeeds.file("rpm", "linux", "reflux-1.0.1.rpm")
-        val bytes = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.1", files = listOf(TestFeeds.file("deb", "linux", "reflux_1.0.1.deb"), rpm, TestFeeds.file("arch", "linux", "reflux-1.0.1.pkg.tar.zst"), TestFeeds.file("tarball", "linux", "reflux-1.0.1.tar.gz")))))
+        val bytes = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.1", files = listOf(TestFeeds.file("deb", "linux", "reflux_1.0.1.deb"), rpm, TestFeeds.file("pacman", "linux", "reflux-1.0.1.pkg.tar.zst"), TestFeeds.file("tar.gz", "linux", "reflux-1.0.1.tar.gz")))))
         val expected = mapOf(
             InstallKind.LINUX_DEB to ("reflux_1.0.1.deb" to "sudo apt install ./reflux_1.0.1.deb"),
             InstallKind.LINUX_RPM to ("reflux-1.0.1.rpm" to "sudo dnf install ./reflux-1.0.1.rpm"),
