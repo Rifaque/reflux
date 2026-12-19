@@ -255,7 +255,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DETAIL-03-2 | DETAIL-03 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `PortraitTest` |  |  |
 | AC-DETAIL-04-1 | DETAIL-04 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-04-2 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.atTwiceTheTextTheRowGrowsAndNothingOverlaps` |  |  |
-| AC-DETAIL-04-3 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.downloadStateIsReadAndChangedWithoutLeavingTheList` | FR-01: failed once in a combined run, not reproduced |  |
+| AC-DETAIL-04-3 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.downloadStateIsReadAndChangedWithoutLeavingTheList` | FR-01: cause found (a 40 dp layout shift under the finger) and fixed in `295147dd`, JVM evidence; the phone walk is owed |  |
 | AC-DETAIL-04-4 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: `anOpenDescriptionStaysOpenAfterARotation` resizes the window | An activity recreation on a phone |  |
 | AC-DETAIL-05-1 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
 | AC-DETAIL-05-2 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |

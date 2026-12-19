@@ -92,3 +92,11 @@ Phase 2 (implementation) is closed in the sense of [the completion plan](../BETA
 | FR-02 | `NotificationsUiTest.theSwitchIsOffAtFirstAsksForPermissionOnlyWhenTurnedOnAndSchedulesOnlyThen` | Once, in a combined run of 142 | No: 4/4 |
 
 Neither is called flaky: each is carried into Phase 3's failure register and watched in the consolidated run.
+
+### Phase 3 follow-up (2026-12-19)
+
+| ID | Test | Cause | Fix | Evidence |
+| --- | --- | --- | --- | --- |
+| FR-01 | as above | Product. On a phone the line to keep a season (40 dp) sits above the episodes and comes from a read of its own (`offlineState`), which could finish after the page was drawn: every episode moved 40 dp down mid-tap, the tap ended outside the button and was dropped (seen in a failing run: the button went from y 721–769 to 761–780 across the click, and took focus without being pressed). Order-dependent, about one run in two alone, on `9c7de449` as well; the earlier attribution to `3ec27e4a` rested on too few runs and is withdrawn | `295147dd`: the page appears once the line is known; on a change of season the last line keeps its place, not drawn and out of reach | `theEpisodesDoNotMoveWhenWhatCanBeKeptIsRead` fails on `9c7de449` (40 dp) and passes with the fix; the class 4 runs of 4; 53 season, episode, search, offline and television tests pass. Closed on JVM evidence; the phone walk is still owed |
+| FR-03 | `DownloadsUiTest.aRemoteRemovesACopyFromTheSheetWithoutLosingFocus` | Not found | — | Once in a run of four classes (44 tests); passed alone twice and after `DownloadsPagesUiTest` twice. Watched, not called flaky |
+| FR-04 | `DownloadsPagesUiTest.twoVersionsAreOneWorkAndOneGoesAlone` | Test fixture: `RoomyStore` answered `storage()` but not `storage(path)`, which a copy checks when it starts; that fell through to the machine's disk, where a 5 % reserve on a nearly full disk refused a 9 GB copy | `9c7de449` (its message calls this FR-02, a number already taken above) | Reproduced with the disk's real shape (60 GB free of 952 GB): `[(FAILED, INSUFFICIENT_STORAGE), (COMPLETED, null)]`; passes with the fix |
