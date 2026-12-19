@@ -1204,6 +1204,7 @@ class PlaybackSession internal constructor(
     private fun startTitleAfresh() {
         player.setSpeed(1.0)
         subtitleDelayTenths = 0
+        player.setSubtitleDelay(0.0)
         picture = picture.copy(aspect = PictureAspect.ORIGINAL, zoom = 0, deinterlace = false)
         applyPicture()
     }
