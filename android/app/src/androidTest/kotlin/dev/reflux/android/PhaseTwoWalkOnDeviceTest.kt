@@ -727,7 +727,7 @@ class PhaseTwoWalkOnDeviceTest {
         assertEquals(dev.reflux.ui.state.SearchScope.MOVIES, app.searchScope, "the scope is kept")
         // Clear: the idle page again.
         tap(assertNotNull(withWords("Clear search")?.let { var n: AccessibilityNodeInfo? = it; while (n != null && !n.isClickable) n = n.parent; n ?: it }, "the clear button"))
-        until("cleared") { app.searchQuery.isEmpty() && says("Start with") }
+        until("cleared") { app.searchQuery.isEmpty() && says("Search your whole library") }
         shot("p2-search-cleared-$model")
         instrumentation.runOnMainSync { app.searchScope = dev.reflux.ui.state.SearchScope.ALL }
     }
