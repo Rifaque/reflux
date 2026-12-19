@@ -61,6 +61,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -207,17 +208,34 @@ private class Share(private val wire: Wire, downloadable: Boolean = true) : File
 
 /** Downloads in a real directory, with as much room as the test says there is. */
 private class TestStore(val directory: File) : DownloadStore {
-    private val files = FileDownloadStore(directory)
+    private val files = FileDownloadStore(directory, folders = true)
     var room = StorageSnapshot(freeBytes = 64L * 1024 * 1024 * 1024, totalBytes = 128L * 1024 * 1024 * 1024)
     var away = false
 
+    /** A move of a copy is stopped, as by the viewer or a drive pulled, after it has begun; [failTransfers] makes it fail as a broken write does. */
+    var stopTransfers = false
+    var failTransfers = false
+
+    private fun chosen(path: String) = DownloadPaths.folderOf(path) != null
+
     override fun available() = !away && files.available()
+    override val offersFolders get() = true
+    override fun reachable(path: String) = if (chosen(path)) files.reachable(path) else available()
     override fun uri(path: String) = files.uri(path)
-    override fun length(path: String) = if (away) null else files.length(path)
+    override fun length(path: String) = if (away && !chosen(path)) null else files.length(path)
     override fun open(path: String, offset: Long) = files.open(path, offset)
     override fun move(from: String, to: String) = files.move(from, to)
     override fun delete(path: String) = files.delete(path)
     override fun storage() = room
+    override fun storage(path: String) = if (chosen(path)) files.storage(path) else room
+    override fun prepareFolder(parent: String) = files.prepareFolder(parent)
+    override fun transfer(from: String, to: String, cancelled: () -> Boolean): Boolean {
+        var polls = 0
+        return files.transfer(from, to) {
+            if (failTransfers && polls++ > 0) throw java.io.IOException("the drive was pulled")
+            cancelled() || (stopTransfers && polls++ > 0)
+        }
+    }
 }
 
 /**
@@ -1119,5 +1137,344 @@ class OfflineTest {
         offline.retryWaiting(networkReturned = true)
         runCurrent()
         assertEquals(tries, wire.fetched.size, "a permanent failure is never tried again by itself")
+    }
+}
+
+/**
+ * Where copies are kept, a newer copy that can be broken off, and "On this device" (DOWN-05, DOWN-11, DOWN-12), through the library as a
+ * shell uses it. The drive is a folder that is renamed away and back: what a removable drive does to the paths that lead into it.
+ */
+class OfflineFoldersTest {
+    private val root: File = Files.createTempDirectory("reflux-folders").toFile()
+    private var clock = 1_790_000_000_000L
+    private val library = Library(testDatabase()) { clock }
+    private val wire = Wire()
+    private val server = KeepingServer(wire)
+    private val store = TestStore(File(root, "downloads"))
+    private val drive = File(root, "drive").also { it.mkdirs() }
+    private val driveAway = File(root, "drive-away")
+    private val registered = HashMap<SourceId, MediaSource>()
+    private val sources = { id: SourceId -> if (id == server.descriptor.id) server else registered[id] }
+    private val device = DeviceCapabilities(
+        videoDecoders = listOf(VideoDecoderSupport(VideoCodec.H264, 3840, 2160, 8, hardware = true), VideoDecoderSupport(VideoCodec.HEVC, 3840, 2160, 10, hardware = true)),
+        audioDecoders = AudioCodec.entries.toSet(),
+        display = DisplayCapabilities(1920, 1080),
+        containers = Container.entries.toSet(),
+        subtitleFormats = SubtitleFormat.entries.toSet(),
+    )
+
+    init {
+        library.addSource(server, "https://home.example")
+    }
+
+    @AfterTest
+    fun cleanUp() {
+        root.deleteRecursively()
+    }
+
+    private fun TestScope.started(): Offline =
+        Offline(library, store, WireTransport(wire), sources, { device }, listOf("en"), { registered[it.descriptor.id] = it }, UnconfinedTestDispatcher(testScheduler)) { _, _ -> }
+            .also { it.start(backgroundScope) }
+
+    private fun movie(title: String): MediaId = library.movies().single { it.item.title == title }.item.id
+    private fun copyOf(item: MediaId): MediaVersion = library.versions(item).single { it.version.location.sourceId == DownloadsSource.ID }.version
+    private fun bytesOf(version: MediaVersion): ByteArray = File(java.net.URI(store.uri(version.location.path))).readBytes()
+    private fun theDrive(): FolderCheck.Usable = assertIs<FolderCheck.Usable>(store.prepareFolder(drive.path))
+    private fun unplug() = assertTrue(drive.renameTo(driveAway))
+    private fun plugIn() = assertTrue(driveAway.renameTo(drive))
+
+    /** What is in a folder besides Reflux's mark: the copies, and anything half-written. */
+    private fun filesIn(folder: String) = File(folder).listFiles().orEmpty().map { it.name }.filterNot { it.startsWith(".") }.sorted()
+
+    private suspend fun TestScope.keptTwo(): Pair<Offline, Pair<MediaId, MediaId>> {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        server.movie("Alien", 1979, "alien" to stream(117.0))
+        library.scan(server)
+        return started() to (movie("Heat") to movie("Alien"))
+    }
+
+    /** AC-DOWN-05-1: a copy made on another drive plays; unplugging the drive marks it away, and plugging it back restores it. */
+    @Test
+    fun aCopyOnAnotherDrivePlaysAndIsAwayOnlyWhileTheDriveIsNot() = runTest {
+        val (offline, films) = keptTwo()
+        val (heat, alien) = films
+        val folder = theDrive()
+        library.setDownloadsFolder(folder.folder)
+        assertEquals(folder.folder, offline.destination())
+
+        offline.enqueue(offline.planFor(listOf(heat)))
+        runCurrent()
+        val kept = library.downloads().single()
+        assertEquals(DownloadState.COMPLETED, kept.state)
+        assertEquals(folder.folder, kept.folder)
+        assertEquals(folder.folder, DownloadPaths.folderOf(kept.path))
+        val copy = copyOf(heat)
+        assertContentEquals(wire.files.getValue("server://items/heat"), bytesOf(copy), "byte for byte, on the other drive")
+        assertTrue(File(java.net.URI(store.uri(copy.location.path))).canonicalPath.startsWith(File(folder.folder).canonicalPath), "inside Reflux's folder on that drive")
+
+        // Plays with its source gone: it is the copy on the other drive that plays.
+        server.reachable = false
+        library.scan(server)
+        assertEquals(DownloadsSource.ID, assertNotNull(library.planPlayback(heat, device, sources)).version.version.location.sourceId)
+        server.reachable = true
+        library.scan(server)
+
+        // Another copy, on the device's own storage, is not touched by the drive.
+        library.setDownloadsFolder(null)
+        offline.enqueue(offline.planFor(listOf(alien)))
+        runCurrent()
+        assertEquals(null, library.downloads().single { it.itemId == alien }.folder)
+
+        // Unplugged: away, not deleted. The other one is as it was, and the page can say which drive it waits for.
+        unplug()
+        offline.storageChanged()
+        val away = library.downloads().single { it.itemId == heat }
+        assertEquals(DownloadState.UNAVAILABLE, away.state)
+        assertEquals(folder.folder, away.folder, "it remembers where it is")
+        assertTrue(library.versions(heat).none { it.version.location.sourceId == DownloadsSource.ID })
+        assertEquals(DownloadState.COMPLETED, library.downloads().single { it.itemId == alien }.state)
+        assertEquals(2, library.downloads().size, "nothing was removed")
+
+        // Plugged back in: it is a version again, and plays.
+        plugIn()
+        offline.storageChanged()
+        assertEquals(DownloadState.COMPLETED, library.downloads().single { it.itemId == heat }.state)
+        assertContentEquals(wire.files.getValue("server://items/heat"), bytesOf(copyOf(heat)))
+    }
+
+    /** AC-DOWN-05-1: with the chosen drive away, a new copy goes where Reflux keeps copies otherwise and says so, instead of failing. */
+    @Test
+    fun aNewCopyGoesToTheDevicesOwnStorageWhileTheChosenDriveIsAway() = runTest {
+        val (offline, films) = keptTwo()
+        library.setDownloadsFolder(theDrive().folder)
+        unplug()
+        assertEquals(null, offline.destination())
+        offline.enqueue(offline.planFor(listOf(films.first)))
+        runCurrent()
+        val kept = library.downloads().single()
+        assertEquals(null, kept.folder)
+        assertEquals(DownloadState.COMPLETED, kept.state)
+    }
+
+    /** AC-DOWN-05-2: a move that is stopped, or broken by a write that fails, loses no copy; one that is finished leaves each whole in its new place. */
+    @Test
+    fun anInterruptedMoveLosesNoCopy() = runTest {
+        val (offline, films) = keptTwo()
+        offline.enqueue(offline.planFor(listOf(films.first, films.second)))
+        runCurrent()
+        val folder = theDrive().folder
+        val before = library.downloads().associate { it.id to it.path }
+        val contents = films.toList().associateWith { bytesOf(copyOf(it)) }
+        fun assertAsItWas(because: String) {
+            assertEquals(before, library.downloads().associate { it.id to it.path }, because)
+            assertTrue(library.downloads().all { it.state == DownloadState.COMPLETED }, because)
+            contents.forEach { (film, bytes) -> assertContentEquals(bytes, bytesOf(copyOf(film)), because) }
+            assertEquals(emptyList(), filesIn(folder), "nothing half-written is left at the new place: $because")
+        }
+
+        store.stopTransfers = true
+        val stopped = offline.moveCopies(folder)
+        assertEquals(MoveStop.CANCELLED, stopped.stoppedFor)
+        assertEquals(0, stopped.moved)
+        assertAsItWas("stopped")
+
+        store.stopTransfers = false
+        store.failTransfers = true
+        val broken = offline.moveCopies(folder)
+        assertEquals(2, broken.failed)
+        assertEquals(0, broken.moved)
+        assertAsItWas("a write failed")
+
+        // What a crash left at the new place does not stand in the way of the move that follows.
+        store.failTransfers = false
+        File(folder, DownloadPaths.nameOf(before.getValue(library.downloads().first().id))).writeText("left by a crash")
+        val done = offline.moveCopies(folder)
+        assertEquals(2, done.moved)
+        assertEquals(null, done.stoppedFor)
+        assertTrue(library.downloads().all { it.folder == folder && DownloadPaths.folderOf(it.path) == folder && it.state == DownloadState.COMPLETED })
+        contents.forEach { (film, bytes) -> assertContentEquals(bytes, bytesOf(copyOf(film)), "whole in the new place") }
+        assertEquals(emptyList(), File(store.directory.path).listFiles().orEmpty().map { it.name }, "the old files went after the library knew the new place")
+
+        // And back to where Reflux keeps them, once more.
+        val back = offline.moveCopies(null)
+        assertEquals(2, back.moved)
+        assertTrue(library.downloads().all { it.folder == null })
+        contents.forEach { (film, bytes) -> assertContentEquals(bytes, bytesOf(copyOf(film))) }
+        assertEquals(emptyList(), filesIn(folder))
+    }
+
+    /** AC-DOWN-05-2: a copy whose drive is away is left where it is; a move without room for what it moves does not begin. */
+    @Test
+    fun aMoveLeavesWhatIsAwayAndNeverBeginsWithoutRoom() = runTest {
+        val (offline, films) = keptTwo()
+        val folder = theDrive().folder
+        library.setDownloadsFolder(folder)
+        offline.enqueue(offline.planFor(listOf(films.first)))
+        runCurrent()
+        library.setDownloadsFolder(null)
+        offline.enqueue(offline.planFor(listOf(films.second)))
+        runCurrent()
+
+        unplug()
+        offline.storageChanged()
+        val report = offline.moveCopies(null)
+        assertEquals(1, report.alreadyThere)
+        assertEquals(1, report.away)
+        assertEquals(0, report.moved)
+        assertEquals(DownloadState.UNAVAILABLE, library.downloads().single { it.itemId == films.first }.state)
+        plugIn()
+        offline.storageChanged()
+        assertEquals(DownloadState.COMPLETED, library.downloads().single { it.itemId == films.first }.state)
+
+        store.room = StorageSnapshot(freeBytes = 1_000, totalBytes = 2_000)
+        val crowded = offline.moveCopies(null)
+        assertEquals(MoveStop.NOT_ENOUGH_SPACE, crowded.stoppedFor)
+        assertEquals(DownloadPaths.folderOf(library.downloads().single { it.itemId == films.first }.path), folder)
+        unplug()
+        assertEquals(MoveStop.DESTINATION_AWAY, offline.moveCopies(folder).stoppedFor)
+        plugIn()
+    }
+
+    /** DOWN-05: a folder is checked for writing, gets one of Reflux's own, and never an existing folder's contents. */
+    @Test
+    fun aChosenFolderIsCheckedAndOnlyReflusOwnFilesAreEverRemovedFromIt() = runTest {
+        File(drive, "holiday.mkv").writeText("not Reflux's")
+        val folder = theDrive()
+        assertEquals(File(drive, "Reflux Downloads").canonicalPath, folder.folder)
+        assertIs<FolderCheck.Refused>(store.prepareFolder(File(root, "nowhere").path))
+        assertEquals(folder, theDrive(), "choosing it again keeps it")
+        val (offline, films) = keptTwo()
+        library.setDownloadsFolder(folder.folder)
+        offline.enqueue(offline.planFor(listOf(films.first)))
+        runCurrent()
+        offline.remove(library.downloads().single().id)
+        assertEquals("not Reflux's", File(drive, "holiday.mkv").readText())
+        assertEquals(emptyList(), filesIn(folder.folder))
+    }
+
+    /** DOWN-11 (AC-DOWN-11-1): what a newer origin changes is said by the copy; AC-DOWN-11-3: breaking off the new download leaves the old copy playable. */
+    @Test
+    fun breakingOffTheNewDownloadLeavesTheOldCopyPlayable() = runTest {
+        val (offline, films) = keptTwo()
+        val heat = films.first
+        offline.enqueue(offline.planFor(listOf(heat)))
+        runCurrent()
+        val id = library.downloads().single().id
+        val old = wire.files.getValue("server://items/heat")
+        assertEquals(ReplaceStart.NOTHING_NEWER, offline.replaceCopy(id), "an unchanged origin is no reason")
+
+        // The server's file is replaced by a larger one.
+        server.movie("Heat", 1995, "heat" to stream(170.0), bytes = 340 * KB)
+        library.scan(server)
+        val newer = wire.files.getValue("server://items/heat")
+        assertTrue(library.staleCopies(device).containsKey(id))
+
+        wire.hold = CompletableDeferred()
+        assertEquals(ReplaceStart.STARTED, offline.replaceCopy(id))
+        runCurrent()
+        assertTrue(wire.reached.isCompleted, "the new file is on its way")
+        assertEquals(ReplaceStart.ALREADY_UNDER_WAY, offline.replaceCopy(id))
+        assertNotNull(library.download(id)?.replacementPath)
+        assertContentEquals(old, bytesOf(copyOf(heat)), "the old copy is whole and playable while the new one is made")
+        assertEquals(DownloadState.COMPLETED, library.download(id)?.state)
+
+        offline.stopReplacing(id)
+        val after = assertNotNull(library.download(id))
+        assertNull(after.replacementPath)
+        assertEquals(DownloadState.COMPLETED, after.state)
+        assertContentEquals(old, bytesOf(copyOf(heat)), "broken off: the old copy is as it was")
+        assertEquals(listOf(DownloadPaths.nameOf(after.path)), filesIn(store.directory.path), "nothing of the new file is left")
+        assertTrue(offline.replacements.value.isEmpty())
+        assertTrue(library.staleCopies(device).containsKey(id), "it is still said to have a newer version")
+        server.reachable = false
+        library.scan(server)
+        assertEquals(DownloadsSource.ID, assertNotNull(library.planPlayback(heat, device, sources)).version.version.location.sourceId)
+        server.reachable = true
+        library.scan(server)
+
+        // A connection that breaks does the same, and says so.
+        wire.breakAfter = 32 * KB
+        assertEquals(ReplaceStart.STARTED, offline.replaceCopy(id))
+        runCurrent()
+        assertEquals(DownloadFailure.INTERRUPTED, offline.replacements.value.getValue(id).failed)
+        assertContentEquals(old, bytesOf(copyOf(heat)))
+        assertEquals(1, filesIn(store.directory.path).size)
+        assertNull(library.download(id)?.replacementPath)
+
+        // Finished, the new file is the copy, and the old one goes.
+        assertEquals(ReplaceStart.STARTED, offline.replaceCopy(id))
+        runCurrent()
+        val replaced = assertNotNull(library.download(id))
+        assertEquals(DownloadState.COMPLETED, replaced.state)
+        assertContentEquals(newer, bytesOf(copyOf(heat)))
+        assertEquals(340L * KB, replaced.totalBytes)
+        assertEquals(listOf(DownloadPaths.nameOf(replaced.path)), filesIn(store.directory.path))
+        assertTrue(library.staleCopies(device).isEmpty(), "what it was made from is what is there now")
+        assertEquals(2, library.versions(heat).size)
+    }
+
+    /** DOWN-11: the newer copy is made where the old one is, and a restart in the middle of it leaves the old copy as it was. */
+    @Test
+    fun aNewerCopyHalfMadeWhenReflusEndedIsForgottenAndTheOldCopyStays() = runTest {
+        val (offline, films) = keptTwo()
+        offline.enqueue(offline.planFor(listOf(films.first)))
+        runCurrent()
+        val id = library.downloads().single().id
+        val old = bytesOf(copyOf(films.first))
+        // As a run that ended leaves it: a path recorded and a half file beside the copy.
+        val stray = DownloadPaths.inFolder(null, "$id.r1.mkv")
+        library.startReplacing(id, stray)
+        File(store.directory, "$stray.part").writeText("half")
+        File(store.directory, stray).writeText("whole but not accepted")
+        val next = Offline(library, store, WireTransport(wire), sources, { device }, listOf("en"), { registered[it.descriptor.id] = it }, UnconfinedTestDispatcher(testScheduler)) { _, _ -> }
+        next.start(backgroundScope)
+        assertNull(library.download(id)?.replacementPath)
+        assertEquals(listOf(DownloadPaths.nameOf(library.download(id)!!.path)), filesIn(store.directory.path))
+        assertContentEquals(old, bytesOf(copyOf(films.first)))
+    }
+
+    /** AC-DOWN-12-2: "On this device" lists exactly the works with a finished copy. */
+    @Test
+    fun onThisDeviceListsExactlyTheWorksWithAFinishedCopy() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        server.movie("Alien", 1979, "alien" to stream(117.0))
+        for (number in 1..3) server.episode("Severance", 1, number)
+        library.scan(server)
+        val offline = started()
+        val episodes = assertNotNull(library.showDetail(library.shows().single().item.id)).seasons.single().episodes.map { it.item.id }
+        offline.enqueue(offline.planFor(listOf(movie("Heat"), episodes[0], episodes[1])))
+        runCurrent()
+        fun onDevice() = LibraryView(onDevice = true).of(library.libraryWorks()).works.map { it.item.title }.sorted()
+
+        assertEquals(listOf("Heat", "Severance"), onDevice())
+        assertEquals(3, LibraryView().of(library.libraryWorks()).works.size, "without the filter every work is there")
+        val severance = library.libraryWorks().single { it.entry.item.title == "Severance" }
+        assertEquals(2, severance.episodesOnDevice)
+        assertEquals(3, severance.episodes)
+        val listing = LibraryView(onDevice = true).of(library.libraryWorks())
+        assertTrue(listing.onDevice && listing.offersFilters)
+        assertEquals(1, listing.view.filterCount)
+
+        // Not finished is not on the device; a copy that is let go is gone from it; a copy whose storage is away is not there now.
+        wire.unreachable += "server://"
+        offline.enqueue(offline.planFor(listOf(movie("Alien"))))
+        runCurrent()
+        assertEquals(DownloadState.FAILED, library.downloads().single { it.itemId == movie("Alien") }.state)
+        assertEquals(listOf("Heat", "Severance"), onDevice())
+        offline.remove(library.downloads().single { it.itemId == movie("Heat") }.id)
+        assertEquals(listOf("Severance"), onDevice())
+        store.away = true
+        library.syncDownloads()
+        assertEquals(emptyList(), onDevice())
+        assertTrue(LibraryView(onDevice = true).of(library.libraryWorks()).onDevice, "chosen, it is still offered, so that it can be taken back")
+        store.away = false
+        library.syncDownloads()
+        assertEquals(listOf("Severance"), onDevice())
+
+        // It is kept with the page, and cleared with the rest.
+        val view = LibraryView(onDevice = true)
+        assertEquals(view, LibraryView.decode(view.encode()))
+        assertFalse(LibraryView().encode().contains("device"))
+        assertFalse(view.cleared().onDevice)
     }
 }

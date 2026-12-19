@@ -16,26 +16,47 @@ import java.net.URL
 
 /**
  * Downloads kept in a directory that belongs to Reflux alone (the application's private storage on
- * Android, its data directory on a desktop). Nothing outside it is ever touched, and a path that would
- * leave it is refused.
+ * Android, its data directory on a desktop), and, on a desktop, in a folder of Reflux's own on another drive that the viewer chose
+ * ([prepareFolder], [DownloadPaths]). Nothing outside those is ever touched, and a path that would leave one is refused.
  */
 /** Copies kept under [directory]. [room] says how much room there is; by default the disk's own, which tests replace. */
-class FileDownloadStore(directory: File, private val room: ((File) -> StorageSnapshot)? = null) : DownloadStore {
+class FileDownloadStore(directory: File, private val room: ((File) -> StorageSnapshot)? = null, private val folders: Boolean = false) : DownloadStore {
     private val root: File = directory.absoluteFile
 
+    /** The place a path is kept in, and its name there. */
+    private fun place(path: String): Pair<File, String> = DownloadPaths.folderOf(path)?.let { File(it).absoluteFile to DownloadPaths.nameOf(path) } ?: (root to path)
+
     private fun file(path: String): File {
-        val resolved = File(root, path).canonicalFile
-        require(resolved.path.startsWith(root.canonicalPath + File.separator)) { "path leaves the downloads directory: $path" }
+        val (base, name) = place(path)
+        val resolved = File(base, name).canonicalFile
+        require(resolved.path.startsWith(base.canonicalPath + File.separator)) { "path leaves the downloads directory: $path" }
         return resolved
     }
 
     override fun available(): Boolean = (root.isDirectory || root.mkdirs()) && root.canWrite()
 
+    override val offersFolders: Boolean get() = folders
+
+    /**
+     * A chosen folder is there when it is a folder with Reflux's mark in it. An unplugged drive leaves neither, and the mark keeps a
+     * mount point that came back empty (or as another drive) from being taken for the folder: nothing is made in its place.
+     */
+    override fun reachable(path: String): Boolean {
+        val folder = DownloadPaths.folderOf(path) ?: return available()
+        val directory = File(folder)
+        return try {
+            directory.isDirectory && File(directory, MARK).isFile && directory.canWrite()
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
     override fun uri(path: String): String = file(path).toURI().toString().replace("file:/", "file:///").replace("file:////", "file:///")
 
-    override fun length(path: String): Long? = file(path).takeIf { it.isFile }?.length()
+    override fun length(path: String): Long? = if (!reachable(path)) null else file(path).takeIf { it.isFile }?.length()
 
     override fun open(path: String, offset: Long): DownloadSink {
+        if (!reachable(path)) throw IOException("the folder for this copy is not there")
         val target = file(path)
         target.parentFile?.mkdirs()
         val access = RandomAccessFile(target, "rw")
@@ -54,6 +75,8 @@ class FileDownloadStore(directory: File, private val room: ((File) -> StorageSna
     }
 
     override fun delete(path: String) {
+        // A copy on a drive that is not connected is not touched: it is away, not gone.
+        if (!reachable(path)) return
         file(path).delete()
     }
 
@@ -61,6 +84,71 @@ class FileDownloadStore(directory: File, private val room: ((File) -> StorageSna
         root.mkdirs()
         room?.let { return it(root) }
         return StorageSnapshot(freeBytes = root.usableSpace, totalBytes = root.totalSpace.takeIf { it > 0 })
+    }
+
+    override fun storage(path: String): StorageSnapshot {
+        val folder = DownloadPaths.folderOf(path) ?: return storage()
+        if (!reachable(path)) return StorageSnapshot(freeBytes = 0, totalBytes = null)
+        val directory = File(folder)
+        return StorageSnapshot(freeBytes = directory.usableSpace, totalBytes = directory.totalSpace.takeIf { it > 0 })
+    }
+
+    override fun prepareFolder(parent: String): FolderCheck {
+        if (!folders) return FolderCheck.Unsupported
+        val chosen = File(parent).absoluteFile
+        if (!chosen.isDirectory) return FolderCheck.Refused("That folder isn't there. Connect the drive, or choose another folder.")
+        if (!chosen.canWrite()) return FolderCheck.Refused("Reflux can't write to that folder. Choose one you can save files in.")
+        // Choosing the folder Reflux made before keeps it; any other folder gets one of Reflux's own inside it, so that nothing of the viewer's is ever in the way.
+        val own = if (chosen.name == OWN_FOLDER && File(chosen, MARK).isFile) chosen else File(chosen, OWN_FOLDER)
+        return try {
+            if (!own.isDirectory && !own.mkdirs()) return FolderCheck.Refused("Reflux couldn't make its folder in there. Choose another folder.")
+            val mark = File(own, MARK)
+            if (!mark.isFile) mark.writeText("Reflux keeps downloaded copies in this folder. Remove the copies from Reflux, not from here.\n")
+            val probe = File(own, "$MARK-check").also { it.writeText("ok") }
+            val wrote = probe.isFile && probe.delete()
+            if (!wrote) return FolderCheck.Refused("Reflux can't write to that folder. Choose one you can save files in.")
+            FolderCheck.Usable(own.canonicalPath, StorageSnapshot(freeBytes = own.usableSpace, totalBytes = own.totalSpace.takeIf { it > 0 }))
+        } catch (_: IOException) {
+            FolderCheck.Refused("Reflux can't write to that folder. Choose one you can save files in.")
+        } catch (_: SecurityException) {
+            FolderCheck.Refused("Reflux isn't allowed to use that folder. Choose another one.")
+        }
+    }
+
+    override fun transfer(from: String, to: String, cancelled: () -> Boolean): Boolean {
+        if (!reachable(from)) throw IOException("the copy's folder is not there")
+        if (!reachable(to)) throw IOException("the folder for the copy is not there")
+        val source = file(from)
+        val target = file(to)
+        if (!source.isFile) throw FileNotFoundException(source.path)
+        val part = File(target.path + ".part")
+        try {
+            source.inputStream().use { input ->
+                part.outputStream().use { output ->
+                    val buffer = ByteArray(COPY_BUFFER_BYTES)
+                    while (true) {
+                        if (cancelled()) return false
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                    }
+                }
+            }
+            if (part.length() != source.length()) throw IOException("only ${part.length()} of ${source.length()} bytes arrived")
+            target.delete()
+            if (!part.renameTo(target)) throw IOException("could not finish the copy at $to")
+            return true
+        } finally {
+            // Stopped, or failed: what was written is not a copy and is not left behind. The copy it was made from is untouched.
+            if (part.exists()) part.delete()
+        }
+    }
+
+    private companion object {
+        /** In every folder Reflux keeps copies in: what makes it Reflux's, and what an unplugged drive does not have. */
+        const val MARK = ".reflux-downloads"
+        const val OWN_FOLDER = "Reflux Downloads"
+        const val COPY_BUFFER_BYTES = 1024 * 1024
     }
 }
 

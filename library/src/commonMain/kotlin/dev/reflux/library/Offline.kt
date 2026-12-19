@@ -16,6 +16,7 @@ import dev.reflux.core.offline.OfflinePlan
 import dev.reflux.core.offline.OfflinePlanner
 import dev.reflux.core.offline.OfflineReason
 import dev.reflux.core.offline.StoragePolicy
+import dev.reflux.core.source.PlaybackTarget
 import dev.reflux.core.offline.StorageSnapshot
 import dev.reflux.core.playback.Container
 import dev.reflux.core.playback.DeviceCapabilities
@@ -30,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +65,8 @@ class Offline(
     private val policy: StoragePolicy = StoragePolicy(),
     /** What the device says about the moment: a metered network, a low battery. Where a platform cannot say, nothing is asked. */
     private val conditions: () -> DeviceConditions = { DeviceConditions.UNRESTRICTED },
+    /** The drives and folders the device offers for copies, where the viewer may choose one (a desktop). */
+    private val suggestFolders: () -> List<FolderSuggestion> = { emptyList() },
     private val report: (String, Throwable?) -> Unit = { _, _ -> },
 ) {
     /** The copies, as the source they are played from. */
@@ -79,6 +83,13 @@ class Offline(
     private var running: Pair<String, Job>? = null
 
     private var scope: CoroutineScope? = null
+
+    private val mutableReplacements = MutableStateFlow<Map<String, ReplacementState>>(emptyMap())
+
+    /** The newer copies being made, or that stopped short, by the download they would take the place of (DOWN-11). */
+    val replacements: StateFlow<Map<String, ReplacementState>> = mutableReplacements.asStateFlow()
+
+    private val replacementJobs = MutableStateFlow<Map<String, Job>>(emptyMap())
 
     /** What the user did to the download under way, so that its end is recorded as that and not as a failure. */
     @Volatile
@@ -97,6 +108,7 @@ class Offline(
         for (download in library.downloads()) {
             if (download.state == DownloadState.PREPARING || download.state == DownloadState.DOWNLOADING) setState(download.id, DownloadState.QUEUED)
         }
+        abandonUnfinishedReplacements()
         retryWaiting()
         library.syncDownloads()
         this.scope = scope
@@ -124,11 +136,11 @@ class Offline(
      */
     private fun nextToMake(): Download? {
         val state = conditions()
-        val storage = store.storage()
-        val limit = WaitRules.limitBytes(library.automaticLimitBytes(), storage.freeBytes)
+        val limit = WaitRules.limitBytes(library.automaticLimitBytes(), store.storage().freeBytes)
         var next: Download? = null
         for (copy in library.inQueueOrder(library.downloads().filter { it.state == DownloadState.QUEUED })) {
-            val others = library.downloads().filter { it.id != copy.id && (it.active || it.state == DownloadState.PAUSED) }.sumOf { it.remainingBytes }
+            val storage = store.storage(copy.path)
+            val others = library.downloads().filter { it.id != copy.id && (it.active || it.state == DownloadState.PAUSED) && sameFolder(it, copy) }.sumOf { it.remainingBytes }
             val reason = WaitRules.waitingFor(
                 copy.automatic, state, copy.remainingBytes, library.automaticBytes(except = copy.id), limit,
                 // A copy asked for by hand that finds no room is tried and fails, and says so; only one Reflux asked for waits for room.
@@ -208,7 +220,20 @@ class Offline(
         OfflinePlanner.plan(works.map { (id, reason) -> library.offlineRequest(id, reason, sources, scope) }, device(), storage(), policy)
 
     /** The room there is, less what downloads already accepted will still write. */
-    fun storage(): StorageSnapshot = store.storage().copy(committedBytes = library.downloads().filter { it.active || it.state == DownloadState.PAUSED }.sumOf { it.remainingBytes })
+    fun storage(): StorageSnapshot {
+        val folder = destination()
+        return store.storage(DownloadPaths.inFolder(folder, "room")).copy(
+            committedBytes = library.downloads().filter { (it.active || it.state == DownloadState.PAUSED) && DownloadPaths.folderOf(it.path) == folder }.sumOf { it.remainingBytes },
+        )
+    }
+
+    /**
+     * The folder new copies go to: the one the viewer chose while it is there, otherwise where Reflux keeps copies otherwise (null).
+     * A drive that is not connected is not a reason to refuse a download; the copy is made on the device and the page says where.
+     */
+    fun destination(): String? = library.downloadsFolder()?.takeIf { store.reachable(DownloadPaths.inFolder(it, "room")) }
+
+    private fun sameFolder(a: Download, b: Download) = DownloadPaths.folderOf(a.path) == DownloadPaths.folderOf(b.path)
 
     /** What new downloads may still take: the room there is, less the reserve and what is already on its way. */
     fun usableBytes(): Long = policy.usableBytes(storage())
@@ -228,17 +253,20 @@ class Offline(
         if (library.source(DownloadsSource.ID) == null) library.addSource(source, "")
         register(source)
         val time = library.now()
+        val folder = destination()
         val queued = plan.downloads.mapNotNull { planned ->
             val version = planned.version
             val id = "d" + StableIds.hash(version.id.value)
             // Another profile's private copy of the same file is not joined, and not told of.
             if (library.privateToOthers(id)) return@mapNotNull null
             library.database.transaction {
+                val isNew = library.queries.downloadById(id).executeAsOneOrNull() == null
                 library.queries.insertDownload(
                     id, planned.itemId.value, version.id.value, version.location.sourceId.value, version.location.path,
-                    "$id.${extensionOf(version.stream.container, version.location.fileName)}", DownloadState.QUEUED.name,
+                    DownloadPaths.inFolder(folder, "$id.${extensionOf(version.stream.container, version.location.fileName)}"), DownloadState.QUEUED.name,
                     planned.bytes.takeIf { planned.sizeKnown }, time, time, version.location.sourceId.value,
                 )
+                if (isNew && folder != null) library.queries.setDownloadFolder(folder, id)
                 // What the origin is now, to see later that it changed; the profile that asked keeps the copy, with any that already do.
                 if (library.queries.downloadById(id).executeAsOneOrNull()?.origin_modified_at == null) {
                     library.queries.setDownloadOrigin(version.sizeBytes.takeIf { it > 0 }, version.modifiedAtEpochMs.takeIf { it > 0 }, if (automatic) 1L else 0L, id)
@@ -250,7 +278,7 @@ class Offline(
                     wanted.forEachIndexed { index, subtitle ->
                         val extension = subtitle.location.fileName.substringAfterLast('.', "").lowercase().takeIf { it.length in 2..4 } ?: extensionOf(subtitle.format)
                         library.queries.insertDownloadSubtitle(
-                            id, subtitle.location.sourceId.value, subtitle.location.path, "$id.$index.$extension", subtitle.format.name,
+                            id, subtitle.location.sourceId.value, subtitle.location.path, DownloadPaths.inFolder(folder, "$id.$index.$extension"), subtitle.format.name,
                             subtitle.language, if (subtitle.forced) 1 else 0, if (subtitle.hearingImpaired) 1 else 0,
                         )
                     }
@@ -380,6 +408,7 @@ class Offline(
      */
     suspend fun remove(id: String) {
         val download = library.download(id) ?: return
+        stopReplacing(id)
         stop(id, DownloadState.CANCELLED)
         val subtitles = library.queries.subtitlesOfDownload(id).executeAsList().map { it.path }
         library.database.transaction {
@@ -404,6 +433,249 @@ class Offline(
         job.cancelAndJoin()
     }
 
+
+    // Where copies are kept (DOWN-05) ---------------------------------------------------------------
+
+    /** Whether the viewer may choose where copies are kept: a desktop. */
+    val offersFolders: Boolean get() = store.offersFolders
+
+    /** The drives and folders on offer, to choose from without typing. */
+    fun folderSuggestions(): List<FolderSuggestion> = suggestFolders()
+
+    /** Whether [folder] (one a copy is kept in, or the one chosen) can be used right now. */
+    fun folderReachable(folder: String): Boolean = store.reachable(DownloadPaths.inFolder(folder, "room"))
+
+    /**
+     * Where new copies go from now on: the folder of Reflux's own made inside [parent], once it is checked for writing; or with null, where
+     * Reflux keeps copies otherwise. Copies already made stay where they are ([moveCopies] moves them). Says what came of the check.
+     */
+    fun useFolder(parent: String?): FolderCheck {
+        if (parent == null) {
+            library.setDownloadsFolder(null)
+            changed()
+            return FolderCheck.Usable("", store.storage())
+        }
+        val check = store.prepareFolder(parent)
+        if (check is FolderCheck.Usable) library.setDownloadsFolder(check.folder)
+        changed()
+        return check
+    }
+
+    private var foldersSeen: Set<String>? = null
+
+    /**
+     * Looks at which folders in use can be reached, and does [storageChanged] when that is not what it was the last time it looked. Cheap
+     * enough to ask every few seconds while the page that says where copies are is open. Returns whether anything changed.
+     */
+    fun checkStorage(): Boolean {
+        val reachable = library.downloadFolders().keys.filterTo(HashSet()) { folderReachable(it) }
+        val seen = foldersSeen
+        foldersSeen = reachable
+        if (seen == null || seen == reachable) return false
+        storageChanged()
+        return true
+    }
+
+    /**
+     * The storage was plugged in or taken out, or the viewer looked again: copies on a drive that is not there are marked away, those on one
+     * that came back play again, and what waited for a drive is tried again. Nothing is removed by any of it.
+     */
+    fun storageChanged() {
+        library.syncDownloads()
+        retryWaiting()
+        changed()
+    }
+
+    /**
+     * Moves every finished copy to [folder] (null: where Reflux keeps copies otherwise), one at a time. A copy is written beside its new
+     * place, checked, and only then is the library told; the old file goes after that. However it is interrupted (the viewer stops it,
+     * the drive goes, the application ends) every copy is whole in one place or the other, and none is lost. A copy whose drive is not
+     * connected is left where it is, away. [progress] is told how many of the copies to move are done.
+     */
+    suspend fun moveCopies(folder: String?, progress: (done: Int, of: Int) -> Unit = { _, _ -> }): MoveReport {
+        // A copy whose drive is away is one that is finished and not there now; it is counted, and left where it is.
+        val finished = library.downloads().filter { it.state == DownloadState.COMPLETED || it.state == DownloadState.UNAVAILABLE }
+        val alreadyThere = finished.count { DownloadPaths.folderOf(it.path) == folder }
+        val toMove = finished.filter { DownloadPaths.folderOf(it.path) != folder }
+        if (toMove.isEmpty()) return MoveReport(0, alreadyThere, 0, 0)
+        val probe = DownloadPaths.inFolder(folder, "room")
+        if (!store.reachable(probe)) return MoveReport(0, alreadyThere, 0, 0, MoveStop.DESTINATION_AWAY)
+        val here = toMove.filter { store.reachable(it.path) }
+        val away = toMove.size - here.size
+        val needed = here.sumOf { store.length(it.path) ?: 0L }
+        if (needed > policy.usableBytes(store.storage(probe))) return MoveReport(0, alreadyThere, away, 0, MoveStop.NOT_ENOUGH_SPACE)
+        val context = currentCoroutineContext()
+        var moved = 0
+        var failed = 0
+        var stopped: MoveStop? = null
+        for ((index, copy) in here.withIndex()) {
+            progress(index, here.size)
+            if (!context.isActive) { stopped = MoveStop.CANCELLED; break }
+            when (moveCopy(copy, folder) { !context.isActive }) {
+                Moved.YES -> moved++
+                Moved.NO -> failed++
+                Moved.STOPPED -> { stopped = MoveStop.CANCELLED; break }
+            }
+        }
+        progress(moved + failed, here.size)
+        library.syncDownloads()
+        changed()
+        return MoveReport(moved, alreadyThere, away, failed, stopped)
+    }
+
+    private enum class Moved { YES, NO, STOPPED }
+
+    private suspend fun moveCopy(copy: Download, folder: String?, cancelled: () -> Boolean): Moved {
+        val newPath = DownloadPaths.inFolder(folder, DownloadPaths.nameOf(copy.path))
+        val subtitles = library.queries.subtitlesOfDownload(copy.id).executeAsList().filter { it.fetched != 0L }
+        val newSubtitles = subtitles.associate { it.path to DownloadPaths.inFolder(folder, DownloadPaths.nameOf(it.path)) }
+        var committed = false
+        try {
+            val whole = withContext(dispatcher) {
+                if (!store.transfer(copy.path, newPath, cancelled)) return@withContext false
+                // A subtitle that is not there is not worth keeping a film in the wrong place for.
+                subtitles.forEach { if (store.length(it.path) != null && !store.transfer(it.path, newSubtitles.getValue(it.path), cancelled)) return@withContext false }
+                true
+            }
+            if (!whole) return Moved.STOPPED
+            library.database.transaction {
+                library.queries.setDownloadLocation(newPath, folder, copy.id)
+                subtitles.forEach { library.queries.setDownloadSubtitlePath(newSubtitles.getValue(it.path), copy.id, it.origin_path) }
+            }
+            committed = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            report("A copy could not be moved", e)
+            return Moved.NO
+        } finally {
+            // Until the library knows the new place, the old one is the copy: what was written at the new one is not.
+            if (!committed) withContext(kotlinx.coroutines.NonCancellable) {
+                runCatching { store.delete(newPath); newSubtitles.values.forEach(store::delete) }
+            }
+        }
+        runCatching { store.delete(copy.path); subtitles.forEach { store.delete(it.path) } }.onFailure { report("A moved copy left its old file behind", it) }
+        return Moved.YES
+    }
+
+    // A newer copy of what a copy was made from (DOWN-11) -----------------------------------------
+
+    /**
+     * Fetches the newer file of what the copy [id] was made from, beside it. The copy stays as it is, whole and playable, until the new
+     * file is complete and checked; then the copy is the new file and the old one goes. [stopReplacing], a failure, or the application
+     * ending before that leaves the old copy exactly as it was.
+     */
+    fun replaceCopy(id: String): ReplaceStart {
+        val scope = scope ?: return ReplaceStart.NOT_RUNNING
+        val download = library.download(id)?.takeIf { it.state == DownloadState.COMPLETED } ?: return ReplaceStart.NOT_FINISHED
+        if (mutableReplacements.value[id]?.running == true) return ReplaceStart.ALREADY_UNDER_WAY
+        val newer = library.replacementFor(download, device()) ?: return ReplaceStart.NOTHING_NEWER
+        mutableReplacements.update { it + (id to ReplacementState(total = newer.version.sizeBytes.takeIf { size -> size > 0 })) }
+        val job = scope.launch(dispatcher, start = kotlinx.coroutines.CoroutineStart.LAZY) { makeReplacement(download, newer) }
+        replacementJobs.update { it + (id to job) }
+        job.start()
+        changed()
+        return ReplaceStart.STARTED
+    }
+
+    /** Breaks off the newer copy of [id], or lets go of what it said of one that stopped short. The copy that is there is untouched. */
+    suspend fun stopReplacing(id: String) {
+        replacementJobs.value[id]?.cancelAndJoin()
+        if (mutableReplacements.value.containsKey(id)) mutableReplacements.update { it - id }
+        changed()
+    }
+
+    private suspend fun makeReplacement(download: Download, newer: VersionInfo) {
+        val folder = DownloadPaths.folderOf(download.path)
+        val extension = extensionOf(newer.version.stream.container, newer.version.location.fileName)
+        val path = DownloadPaths.inFolder(folder, "${download.id}.r${library.now()}.$extension")
+        val part = partOf(path)
+        library.startReplacing(download.id, path)
+        var finished = false
+        var failure: DownloadFailure? = null
+        try {
+            if (!store.reachable(path)) throw DownloadException(DownloadFailure.STORAGE_UNAVAILABLE)
+            val origin = sources(newer.version.location.sourceId) ?: throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE)
+            if (origin !is DownloadableSource || SourceCapability.DOWNLOAD !in origin.descriptor.capabilities) throw DownloadException(DownloadFailure.NOT_ALLOWED)
+            if (origin.availability() == Availability.UNAVAILABLE) throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE)
+            val expected = newer.version.sizeBytes.takeIf { it > 0 }
+            // The old copy stays while the new one is made, so the room for it is on top of what the old one takes.
+            val others = library.downloads().filter { it.id != download.id && (it.active || it.state == DownloadState.PAUSED) && DownloadPaths.folderOf(it.path) == folder }.sumOf { it.remainingBytes }
+            if (expected != null && expected > policy.usableBytes(store.storage(path).copy(committedBytes = others))) throw DownloadException(DownloadFailure.INSUFFICIENT_STORAGE)
+            val written = fetchWhole(origin.downloadTarget(newer.version.location.path), part, expected, download.id)
+            store.move(part, path)
+            library.database.transaction {
+                library.queries.swapDownloadFile(
+                    path, newer.version.id.value, newer.version.location.sourceId.value, newer.version.location.path, written, library.now(), download.id,
+                )
+                library.queries.setDownloadOrigin(newer.version.sizeBytes.takeIf { it > 0 }, newer.version.modifiedAtEpochMs.takeIf { it > 0 }, if (download.automatic) 1L else 0L, download.id)
+            }
+            finished = true
+            runCatching { store.delete(download.path) }.onFailure { report("A replaced copy left its old file behind", it) }
+            library.syncDownloads()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: DownloadException) {
+            failure = e.failure
+            report("A newer copy stopped: ${e.failure}", e)
+        } catch (e: Exception) {
+            failure = if (runCatching { policy.usableBytes(store.storage(path)) <= 0 }.getOrDefault(false)) DownloadFailure.INSUFFICIENT_STORAGE else DownloadFailure.INTERRUPTED
+            report("A newer copy stopped: $failure", e)
+        } finally {
+            withContext(kotlinx.coroutines.NonCancellable) {
+                if (!finished) {
+                    runCatching { store.delete(part); store.delete(path) }
+                    if (library.download(download.id) != null) library.abandonReplacing(download.id)
+                }
+                mutableReplacements.update { if (failure != null) it + (download.id to ReplacementState(failed = failure)) else it - download.id }
+                replacementJobs.update { it - download.id }
+                changed()
+            }
+        }
+    }
+
+    /** Fetches a whole file from the start into [part]; no part of an earlier try is trusted. Returns its size, which must be the one announced. */
+    private suspend fun fetchWhole(target: PlaybackTarget, part: String, expected: Long?, id: String): Long {
+        var sink: DownloadSink? = null
+        var written = 0L
+        var total = expected
+        var unsaved = 0L
+        try {
+            transport.fetch(target, 0, object : DownloadReceiver {
+                override suspend fun started(offset: Long, totalBytes: Long?) {
+                    sink = store.open(part, 0)
+                    written = 0
+                    total = totalBytes ?: total
+                }
+
+                override suspend fun bytes(chunk: ByteArray, length: Int) {
+                    currentCoroutineContext().ensureActive()
+                    (sink ?: store.open(part, 0).also { sink = it }).write(chunk, length)
+                    written += length
+                    unsaved += length
+                    if (unsaved >= PROGRESS_STEP_BYTES) {
+                        unsaved = 0
+                        mutableReplacements.update { it + (id to ReplacementState(written, total)) }
+                        changed()
+                    }
+                }
+            })
+        } finally {
+            runCatching { sink?.close() }
+        }
+        total?.let { if (written != it) throw DownloadException(DownloadFailure.INTERRUPTED, "got $written of $it bytes") }
+        return written
+    }
+
+    /** What a run that ended with a newer copy half made left: the files go and the old copy is as it was. */
+    private fun abandonUnfinishedReplacements() {
+        for (download in library.downloads().filter { it.replacementPath != null }) {
+            val path = download.replacementPath ?: continue
+            runCatching { store.delete(partOf(path)); store.delete(path) }
+            library.abandonReplacing(download.id)
+        }
+    }
+
     // The copy itself ----------------------------------------------------------------------------
 
     private suspend fun run(download: Download) {
@@ -423,7 +695,7 @@ class Offline(
             fail(download, e.failure, e)
         } catch (e: Exception) {
             // Running out of room surfaces as a failed write; say what it was.
-            val full = runCatching { policy.usableBytes(store.storage()) <= 0 }.getOrDefault(false)
+            val full = runCatching { policy.usableBytes(store.storage(download.path)) <= 0 }.getOrDefault(false)
             fail(download, if (full) DownloadFailure.INSUFFICIENT_STORAGE else DownloadFailure.INTERRUPTED, e)
         }
     }
@@ -436,7 +708,7 @@ class Offline(
     }
 
     private suspend fun copy(download: Download) {
-        if (!store.available()) throw DownloadException(DownloadFailure.STORAGE_UNAVAILABLE)
+        if (!store.reachable(download.path)) throw DownloadException(DownloadFailure.STORAGE_UNAVAILABLE)
         val origin = sources(download.origin.sourceId) ?: throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE)
         if (origin !is DownloadableSource || SourceCapability.DOWNLOAD !in origin.descriptor.capabilities) throw DownloadException(DownloadFailure.NOT_ALLOWED)
         if (origin.availability() == Availability.UNAVAILABLE) throw DownloadException(DownloadFailure.SOURCE_UNAVAILABLE)
@@ -445,8 +717,8 @@ class Offline(
         val had = store.length(part) ?: 0L
         val expected = download.totalBytes ?: library.version(download.originVersionId)?.version?.sizeBytes?.takeIf { it > 0 }
         // The room is checked when the copy starts, not only when it was planned: things change in between.
-        val others = library.downloads().filter { it.id != download.id && (it.active || it.state == DownloadState.PAUSED) }.sumOf { it.remainingBytes }
-        val usable = policy.usableBytes(store.storage().copy(committedBytes = others))
+        val others = library.downloads().filter { it.id != download.id && (it.active || it.state == DownloadState.PAUSED) && sameFolder(it, download) }.sumOf { it.remainingBytes }
+        val usable = policy.usableBytes(store.storage(download.path).copy(committedBytes = others))
         if (expected != null && expected - had > usable) throw DownloadException(DownloadFailure.INSUFFICIENT_STORAGE)
 
         val target = origin.downloadTarget(download.origin.path)

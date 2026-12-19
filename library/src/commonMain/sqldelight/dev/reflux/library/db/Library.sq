@@ -1468,6 +1468,19 @@ UPDATE download SET removal_due_at = :dueAt WHERE id = :id;
 setDownloadReplacement:
 UPDATE download SET replacement_path = :path WHERE id = :id;
 
+-- A copy now kept at another place (a desktop's choice of folder, DOWN-05): its path and folder change together, the file having arrived first.
+setDownloadLocation:
+UPDATE download SET path = :path, folder = :folder WHERE id = :id;
+
+setDownloadSubtitlePath:
+UPDATE download_subtitle SET path = :path WHERE download_id = :id AND origin_path = :originPath;
+
+-- A newer file of the origin has taken the copy's place (DOWN-11): what it is a copy of, and where it is, change together.
+swapDownloadFile:
+UPDATE download SET path = :path, origin_version_id = :originVersionId, origin_source_id = :originSourceId, origin_path = :originPath,
+    bytes_downloaded = :bytes, total_bytes = :bytes, replacement_path = NULL, updated_at = :now, completed_at = :now
+WHERE id = :id;
+
 -- The profiles that keep a copy.
 keepersOfDownload:
 SELECT profile_id FROM download_keeper WHERE download_id = ? ORDER BY added_at, profile_id;

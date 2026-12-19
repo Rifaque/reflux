@@ -53,6 +53,27 @@ interface DownloadStore {
 
     /** The room on the storage downloads are kept on. */
     fun storage(): StorageSnapshot
+
+    /** Whether the viewer may choose a folder for copies here (a desktop); on Android the folder stays the application's own. */
+    val offersFolders: Boolean get() = false
+
+    /**
+     * Whether the place the copy at [path] is kept in can be used right now. A copy kept in a folder the viewer chose (DOWN-05) is
+     * away while its drive is not connected, whatever the place Reflux keeps copies in otherwise is doing.
+     */
+    fun reachable(path: String): Boolean = available()
+
+    /** The room where the copy at [path] is kept; [storage] for a store with one place. */
+    fun storage(path: String): StorageSnapshot = storage()
+
+    /** Checks that [parent], a folder the viewer chose, can hold copies, and makes the folder of Reflux's own in it. A store with one place refuses. */
+    fun prepareFolder(parent: String): FolderCheck = FolderCheck.Unsupported
+
+    /**
+     * Copies the file at [from] to [to], whole or not at all: it is written beside its destination and takes its name only when
+     * every byte is there. [cancelled] is asked often; a copy that was stopped leaves nothing at [to]. [from] is not touched.
+     */
+    fun transfer(from: String, to: String, cancelled: () -> Boolean): Boolean = throw UnsupportedOperationException("this place keeps copies where they are")
 }
 
 interface DownloadSink {
