@@ -140,6 +140,7 @@ internal enum class SettingGroup(val title: String, val ofDevice: Boolean = fals
     NOTIFICATIONS("Notifications", ofDevice = true),
     LOOK("Appearance", ofDevice = true),
     FELT("Sound and touch", ofDevice = true),
+    PLAYBACK("Playback", ofDevice = true),
     UPDATES("Updates", ofDevice = true),
     ADVANCED("Advanced"),
     REFLUX("About Reflux");
@@ -290,6 +291,28 @@ internal fun settings(app: AppState): List<Setting> = buildList {
                 "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. Off until you turn it on.",
                 app.haptics.rumbleOn, modifier,
             ) { app.setControllerRumble(!app.haptics.rumbleOn) }
+        })
+    }
+    // What leaves for the receiver and the display (PLAY-01, PLAY-03): offered only where the engine can honour a choice (PERS-04-2).
+    if (app.platform.offersPassthroughChoice) {
+        dev.reflux.core.playback.PassthroughPolicy.OFFERED.forEach { format ->
+            val name = dev.reflux.ui.state.PictureMenu.formatName(format)
+            add(Setting("passthrough/${format.name}", "Pass $name to the receiver", "audio sound surround home theatre receiver amp hdmi spdif bitstream dolby dts atmos", SettingGroup.PLAYBACK) { modifier ->
+                SwitchRow(
+                    "Pass $name to the receiver",
+                    "Send $name sound on untouched, for a receiver to decode. Off until you turn it on; it falls back to decoding here when the output does not take it, or at a speed other than normal.",
+                    format in app.passthroughFormats, modifier,
+                ) { app.setPassthrough(format, format !in app.passthroughFormats) }
+            })
+        }
+    }
+    if (app.platform.offersHdrChoice) {
+        add(Setting("hdr-output", "HDR output", "picture hdr10 hlg dolby vision colour tone mapping sdr display tv", SettingGroup.PLAYBACK) { modifier ->
+            SwitchRow(
+                "HDR output",
+                "Send an HDR picture on to a display that shows HDR. Off, it is converted to SDR, which any display shows.",
+                app.hdrOutput == dev.reflux.core.playback.HdrOutputMode.AUTOMATIC, modifier,
+            ) { app.setHdrOutput(if (app.hdrOutput == dev.reflux.core.playback.HdrOutputMode.AUTOMATIC) dev.reflux.core.playback.HdrOutputMode.SDR else dev.reflux.core.playback.HdrOutputMode.AUTOMATIC) }
         })
     }
     // New versions (Phase 8: UPD-02, UPD-05 to UPD-07): where Reflux is the one that tells, a switch (off until turned on), the

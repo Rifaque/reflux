@@ -46,6 +46,8 @@ internal fun KeyEvent.toRefluxKey(): Key? {
         KeyEvent.VK_I -> Key.I
         KeyEvent.VK_PERIOD -> Key.PERIOD
         KeyEvent.VK_COMMA -> Key.COMMA
+        KeyEvent.VK_OPEN_BRACKET -> Key.BRACKET_LEFT
+        KeyEvent.VK_CLOSE_BRACKET -> Key.BRACKET_RIGHT
         KeyEvent.VK_PAGE_UP -> Key.PAGE_UP
         KeyEvent.VK_PAGE_DOWN -> Key.PAGE_DOWN
         KeyEvent.VK_CONTEXT_MENU -> Key.MENU

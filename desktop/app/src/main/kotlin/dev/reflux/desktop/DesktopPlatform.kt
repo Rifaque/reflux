@@ -65,6 +65,9 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
     /** As observed now: the display the window is on, and what the engine was seen to decode ([DisplayWatcher]). */
     override val device: DeviceCapabilities get() = environment.deviceCapabilities()
 
+    override val offersPassthroughChoice: Boolean get() = true
+    override val offersHdrChoice: Boolean get() = true
+
     override val preferredLanguages: List<String> =
         listOf(Locale.getDefault().language).filter { it.isNotBlank() }.ifEmpty { listOf("en") }
 

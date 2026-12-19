@@ -394,6 +394,8 @@ class FakePlatform(
 
     override val artwork: FakeArtwork = FakeArtwork(artwork, backdrops, posters, artworkFiles)
     override var device: DeviceCapabilities = testDevice
+    override var offersPassthroughChoice: Boolean = false
+    override var offersHdrChoice: Boolean = false
     override val preferredLanguages: List<String> = listOf("en")
     override var canPlay: Boolean = true
     override var accessibility: AccessibilityPreferences by mutableStateOf(AccessibilityPreferences())
@@ -547,6 +549,38 @@ class FakePlayer(override val capabilities: DeviceCapabilities) : Player {
     override fun setSubtitleStyle(style: dev.reflux.core.playback.SubtitleStyle) {
         appliedStyle = style
     }
+
+    // Playback depth (PLAY-09, PLAY-12, SUB-03): what the engine was asked, and what it says it can do.
+    var abilities = dev.reflux.core.playback.PictureAbilities(aspectAndZoom = true, deinterlace = true, colour = true)
+    override val pictureAbilities: dev.reflux.core.playback.PictureAbilities get() = abilities
+    var lastPicture = dev.reflux.core.playback.PictureAdjust.DEFAULT
+    val pictures = mutableListOf<dev.reflux.core.playback.PictureAdjust>()
+    override fun setPicture(adjust: dev.reflux.core.playback.PictureAdjust) {
+        lastPicture = adjust
+        pictures += adjust
+    }
+
+    var delayable = true
+    override val supportsSubtitleDelay: Boolean get() = delayable
+    var lastDelay = 0.0
+    override fun setSubtitleDelay(seconds: Double) {
+        lastDelay = seconds
+    }
+
+    override fun selectVideo(trackId: String) = mutable.update { it.copy(selectedVideoId = trackId) }
+
+    var hdr = dev.reflux.core.playback.HdrOutputMode.SDR
+    override fun setHdrOutput(mode: dev.reflux.core.playback.HdrOutputMode) {
+        hdr = mode
+    }
+
+    var passthrough: Set<dev.reflux.core.playback.AudioCodec> = emptySet()
+    override fun setAudioPassthrough(formats: Set<dev.reflux.core.playback.AudioCodec>) {
+        passthrough = formats
+    }
+
+    /** What the engine says its outputs were, once the playback has started. */
+    fun reportOutput(output: dev.reflux.core.playback.OutputInUse) = mutable.update { it.copy(output = output) }
 
     override fun stop() = mutable.update { it.copy(status = PlayerStatus.IDLE) }
 

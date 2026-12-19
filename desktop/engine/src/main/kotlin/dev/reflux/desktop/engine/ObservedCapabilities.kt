@@ -4,6 +4,7 @@ import com.sun.jna.Native
 import com.sun.jna.Pointer
 import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.playback.DisplayCapabilities
+import dev.reflux.core.playback.OutputInUse
 import dev.reflux.playback.mpv.DecodeEvidence
 import dev.reflux.playback.mpv.DecodeObservation
 import dev.reflux.playback.mpv.DesktopCapabilities
@@ -67,6 +68,8 @@ class ObservedCapabilities(
     @Volatile private var display: ObservedDisplay = ObservedDisplay.UNKNOWN
     @Volatile private var decode: DecodeEvidence = DecodeEvidence.UNKNOWN
     @Volatile private var audioOutput: ObservedAudioOutput? = null
+    @Volatile private var signalHdr: Boolean? = null
+    @Volatile private var passedThrough: Boolean? = null
     @Volatile private var snapshot: DeviceCapabilities = build()
 
     /** Told when [current] changed. */
@@ -109,6 +112,18 @@ class ObservedCapabilities(
         return true
     }
 
+    /** What a real playback's outputs were: whether its picture left as an HDR signal and its sound compressed (PLAY-14). */
+    @Synchronized
+    fun outputSeen(output: OutputInUse): Boolean {
+        if (output.hdrSignal == signalHdr && output.audioPassedThrough == passedThrough) return false
+        output.hdrSignal?.let { signalHdr = it }
+        output.audioPassedThrough?.let { passedThrough = it }
+        snapshot = build()
+        report("A playback showed its outputs: ${output.lines().joinToString("; ")}")
+        onChange?.invoke()
+        return true
+    }
+
     @Synchronized
     private fun update(nextDisplay: ObservedDisplay, nextDecode: DecodeEvidence, describe: () -> String): Boolean {
         if (nextDisplay == display && nextDecode == decode) return false
@@ -121,7 +136,7 @@ class ObservedCapabilities(
     }
 
     private fun build(): DeviceCapabilities =
-        DesktopCapabilities.of(display.capabilities, decode, displayShowsHdr = display.hdr == HdrState.ON, audioOutput = audioOutput)
+        DesktopCapabilities.of(display.capabilities, decode, displayShowsHdr = display.hdr == HdrState.ON, audioOutput = audioOutput, signalHdr = signalHdr, passedThrough = passedThrough)
 
     private fun describe(display: ObservedDisplay): String =
         (if (display.width != null) "${display.width}x${display.height}" else "size unknown") + ", HDR " + when (display.hdr) {

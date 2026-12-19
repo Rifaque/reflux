@@ -46,4 +46,36 @@ class SubtitlePlacementTest {
             assertEquals(withBar, player.clearance, "nor closing it")
         }
     }
+
+    /** SUB-04: the lists this programme adds (Picture, Subtitle timing, behind Advanced) are lists like the others: the subtitles stay where the bar put them. */
+    @Test
+    fun thePictureAndTimingListsLeaveTheSubtitlesWhereTheBarPutThem() {
+        val platform = FakePlatform()
+        screen(populated(), platform, width = 1440, height = 900) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.play(app.library.movies().first { it.item.title == "Heat" }.item.id) }
+            await("the player's bar") { saysAnywhere("Timeline") }
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+            val player = platform.players.last()
+            val withBar = player.clearance
+            runOnIdle { app.playback!!.selectSubtitle("1") }
+            for (target in listOf(PlayerMenu.PICTURE, PlayerMenu.SUBTITLE_DELAY)) {
+                runOnIdle {
+                    val session = app.playback!!
+                    session.toggleMenu(PlayerMenu.ADVANCED)
+                    session.choose(PlayerMenu.ADVANCED, session.options(PlayerMenu.ADVANCED).indexOfFirst { it.label == target.title })
+                }
+                await("the ${target.title} list") { saysAnywhere("Back to Advanced") }
+                mainClock.advanceTimeBy(600)
+                waitForIdle()
+                save("subtitles-" + target.name.lowercase())
+                assertEquals(withBar, player.clearance, "${target.title} opening does not move the subtitles")
+                runOnIdle { app.playback!!.closeMenu() }
+                mainClock.advanceTimeBy(600)
+                waitForIdle()
+                assertEquals(withBar, player.clearance, "nor closing it")
+            }
+        }
+    }
 }

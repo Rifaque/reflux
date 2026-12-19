@@ -52,7 +52,7 @@ object PlayerControls {
      * Never a button: Advanced is the last tab, and the playback details are reached only from it; subtitle appearance only from
      * the last line of Subtitles.
      */
-    private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE)
+    private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY)
 
     /** The narrowest the timeline may be beside the buttons, in dp; below it, it takes a row of its own (RC 1 Part 2, N). */
     const val MIN_TIMELINE_DP = 320f

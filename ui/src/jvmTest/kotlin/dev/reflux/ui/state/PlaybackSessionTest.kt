@@ -863,7 +863,8 @@ class PlaybackSessionTest {
         assertEquals(PlayerMenu.SPEED, session.menu)
         session.handle(SemanticAction.NAVIGATE_RIGHT)
         assertEquals(PlayerMenu.ADVANCED, session.menu, "Advanced is the last list")
-        assertEquals(listOf(PLAYBACK_DETAILS), session.options(PlayerMenu.ADVANCED).map { it.label })
+        // PLAY-09 and SUB-03 added Picture and Subtitle timing below the details, which stay first.
+        assertEquals(listOf(PLAYBACK_DETAILS, "Picture", "Subtitle timing"), session.options(PlayerMenu.ADVANCED).map { it.label })
         session.handle(SemanticAction.NAVIGATE_RIGHT)
         assertEquals(PlayerMenu.ADVANCED, session.menu, "there is no menu past the last")
         // One step further in: the playback details, which left and right do not leave and Back returns from.

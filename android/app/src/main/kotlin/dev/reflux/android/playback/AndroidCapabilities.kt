@@ -18,6 +18,8 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.exoplayer.audio.AudioCapabilities
 import dev.reflux.core.playback.AudioCodec
 import dev.reflux.core.playback.AudioDecoderLimit
+import dev.reflux.core.playback.CapabilityFact
+import dev.reflux.core.playback.CapabilityKind
 import dev.reflux.core.playback.Container
 import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.playback.DisplayCapabilities
@@ -209,7 +211,41 @@ object AndroidCapabilities {
             PlaybackFeature.AUDIO_PASSTHROUGH.takeIf { audio.passthrough.isNotEmpty() },
             PlaybackFeature.PICTURE_IN_PICTURE.takeIf { pictureInPicture },
         ),
+        facts = facts(decoders, display, audio),
     )
+
+    /**
+     * Where each answer comes from (PLAY-14). Everything here is what the platform lists or Media3 says it would do: none of it
+     * has been heard or seen by Reflux, so it is stated by the engine and never observed, and what the platform does not say is
+     * unknown.
+     */
+    internal fun facts(decoders: List<DecoderDescription>, display: DisplayCapabilities, audio: AudioOutputCapabilities): List<CapabilityFact> {
+        val video = decoders.filter { videoCodecs.containsKey(it.mimeType.lowercase()) }
+        return listOf(
+            when {
+                video.isEmpty() -> CapabilityFact.unknown(CapabilityKind.HARDWARE_DECODING, "the platform lists no video decoder")
+                else -> CapabilityFact.stated(CapabilityKind.HARDWARE_DECODING, video.any { it.hardware }, "the platform's codec list has " + if (video.any { it.hardware }) "a hardware video decoder" else "software video decoders only")
+            },
+            when {
+                audio.passthrough.isNotEmpty() -> CapabilityFact.stated(CapabilityKind.AUDIO_PASSTHROUGH, true, "Media3 says it passes through " + audio.passthrough.sorted().joinToString(", ") { it.name })
+                audio.passthroughKnown -> CapabilityFact.stated(CapabilityKind.AUDIO_PASSTHROUGH, false, "the output lists no compressed format and Media3 would pass none")
+                else -> CapabilityFact.unknown(CapabilityKind.AUDIO_PASSTHROUGH, "the output does not say which formats it takes")
+            },
+            when {
+                !display.dynamicRangesKnown -> CapabilityFact.unknown(CapabilityKind.HDR_OUTPUT, "the display could not be asked")
+                else -> {
+                    val hdr = display.dynamicRanges.any { it != DynamicRange.SDR }
+                    CapabilityFact.stated(CapabilityKind.HDR_OUTPUT, hdr, if (hdr) "the display reports " + display.dynamicRanges.filter { it != DynamicRange.SDR }.sorted().joinToString(", ") { it.name } else "the display reports no HDR type")
+                }
+            },
+            if (display.canToneMap) CapabilityFact.stated(CapabilityKind.TONE_MAPPING, true, "the playback stack converts HDR for this display")
+            else CapabilityFact.unknown(CapabilityKind.TONE_MAPPING, "the platform does not say how it converts HDR"),
+            when {
+                !audio.channelsKnown -> CapabilityFact.unknown(CapabilityKind.SURROUND_OUTPUT, "the output does not say how many channels it takes")
+                else -> CapabilityFact.stated(CapabilityKind.SURROUND_OUTPUT, audio.channels > 2, "the output reports ${audio.channels} channels")
+            },
+        )
+    }
 
     /** The most any decoder of each codec takes: several may serve one codec, and any of them will do. */
     private fun audioLimits(decoders: List<DecoderDescription>): Map<AudioCodec, AudioDecoderLimit> =

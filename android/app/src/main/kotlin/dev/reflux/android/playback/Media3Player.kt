@@ -43,6 +43,8 @@ import dev.reflux.core.playback.Player
 import dev.reflux.core.playback.PlayerState
 import dev.reflux.core.playback.PlayerStatus
 import dev.reflux.core.playback.PlayerTrack
+import dev.reflux.core.playback.PictureAbilities
+import dev.reflux.core.playback.PictureAdjust
 import dev.reflux.core.playback.TrackType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -100,6 +102,18 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
 
     /** The shape of the picture (width over height) once known. The surface is laid out to it; the engine fills whatever it is given. */
     val videoAspect: StateFlow<Float?> = mutableAspect.asStateFlow()
+
+    private val mutablePicture = MutableStateFlow(PictureAdjust.DEFAULT)
+
+    /** The viewer's aspect and zoom (PLAY-09), which the shell applies to the box and the surface it lays out. */
+    val pictureAdjust: StateFlow<PictureAdjust> = mutablePicture.asStateFlow()
+
+    /** Aspect and zoom only: the surface is the decoder's own, and colour is not something it can be asked for without a cost nobody has measured. */
+    override val pictureAbilities: PictureAbilities = PictureAbilities(aspectAndZoom = true)
+
+    override fun setPicture(adjust: PictureAdjust) {
+        mutablePicture.value = adjust.normalized().copy(brightness = 0, contrast = 0, saturation = 0, gamma = 0, deinterlace = false)
+    }
 
     private val mutableVideoSize = MutableStateFlow<Pair<Int, Int>?>(null)
 
@@ -320,6 +334,8 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
 
     override fun selectAudio(trackId: String) = onMain { select(trackId, C.TRACK_TYPE_AUDIO) }
 
+    override fun selectVideo(trackId: String) = onMain { select(trackId, C.TRACK_TYPE_VIDEO) }
+
     override fun selectNoAudio() = onMain {
         val player = engine ?: return@onMain
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -436,6 +452,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
                 videoDecoder = videoDecoder,
                 selectedAudioId = tracks.firstOrNull { it.second && it.first.type == TrackType.AUDIO }?.first?.id,
                 selectedSubtitleId = tracks.firstOrNull { it.second && it.first.type == TrackType.SUBTITLE }?.first?.id,
+                selectedVideoId = tracks.firstOrNull { it.second && it.first.type == TrackType.VIDEO }?.first?.id,
                 seekable = seekableOf(player),
                 chapters = chaptersOf(entriesOf(player.currentTracks)),
             )
@@ -459,6 +476,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         val type = when (group.type) {
             C.TRACK_TYPE_AUDIO -> TrackType.AUDIO
             C.TRACK_TYPE_TEXT -> TrackType.SUBTITLE
+            C.TRACK_TYPE_VIDEO -> TrackType.VIDEO
             else -> return emptyList()
         }
         // Counted before any is left out: a track's place in the file is the same whether this device can play it.
@@ -470,7 +488,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         return (0 until group.length).filter { group.isTrackSupported(it) || type == TrackType.SUBTITLE || group.isTrackSelected(it) }.map { trackIndex ->
             val format = group.getTrackFormat(trackIndex)
             PlayerTrack(
-                id = "${if (type == TrackType.AUDIO) "a" else "s"}:$groupIndex:$trackIndex",
+                id = "${when (type) { TrackType.AUDIO -> "a"; TrackType.VIDEO -> "v"; else -> "s" }}:$groupIndex:$trackIndex",
                 type = type,
                 language = format.language?.takeIf { it != "und" },
                 title = format.label,

@@ -103,6 +103,8 @@ data class DeviceCapabilities(
     val subtitles: SubtitleCapabilities = SubtitleCapabilities(),
     /** Where a container's seeking matters for planning. Not listed: unknown. */
     val containerSeek: Map<Container, Support> = emptyMap(),
+    /** Where the answers above come from, for the ones that matter (PLAY-14). A kind not listed is reported unknown. */
+    val facts: List<CapabilityFact> = emptyList(),
 ) {
     /** The best decoder for [codec]: known hardware first, then unknown, then software; then the largest supported frame. */
     fun decoderFor(codec: VideoCodec): VideoDecoderSupport? =

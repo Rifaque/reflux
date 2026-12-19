@@ -77,6 +77,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -730,7 +731,9 @@ private const val START_TAG = "RefluxStart"
 /** The video, letterboxed to its own shape, with subtitles drawn over it. */
 @Composable
 private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: androidx.compose.ui.unit.Dp, onPicture: (androidx.compose.ui.geometry.Rect) -> Unit) {
-    val aspect by player.videoAspect.collectAsState()
+    val fileAspect by player.videoAspect.collectAsState()
+    val picture by player.pictureAdjust.collectAsState()
+    val aspect = fileAspect?.let { dev.reflux.core.playback.PictureLayout.aspect(it, picture) }
     val size by player.videoSize.collectAsState()
     val cues by player.cues.collectAsState()
     val clearance by player.subtitleClearance.collectAsState()
@@ -752,6 +755,8 @@ private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: android
         val container = maxWidth / maxHeight
         val containerPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() to maxHeight.toPx() }
         val shape = aspect ?: container
+        // The viewer's fill and zoom (PLAY-09): the picture grows inside the window, which clips what overflows; subtitles stay put.
+        val grown = dev.reflux.core.playback.PictureLayout.scale(shape, container, picture)
         val textSize = (minOf(maxWidth, maxHeight).value / 19f).coerceIn(14f, 30f)
         // While the controls show, text stays above them: their share of the window, less the band below the picture.
         val picture = if (shape < container) maxHeight else maxWidth / shape
@@ -759,7 +764,7 @@ private fun VideoLayer(player: Media3Player, subtitles: Boolean, radius: android
         Box(Modifier.aspectRatio(shape, matchHeightConstraintsFirst = shape < container).onGloballyPositioned { onPicture(it.boundsInWindow()) }) {
             AndroidView(
                 factory = { context -> SurfaceView(context).also { surface -> view = surface } },
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = grown; scaleY = grown },
                 // The picture says nothing to a screen reader, and the view holding it must not count as something over the
                 // dock's picture box, which is the stop that speaks and acts: a node covered by another is left out of what
                 // can be reached (PlayerAccessibilityOnDeviceTest).

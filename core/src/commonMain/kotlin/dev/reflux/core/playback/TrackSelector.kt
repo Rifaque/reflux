@@ -17,7 +17,16 @@ data class TrackPreferences(
     val subtitleLanguages: List<String>? = null,
     /** Whether captions for the hard of hearing are preferred over plain subtitles where the file has both (PROF-04). */
     val preferCaptions: Boolean = false,
-)
+    /**
+     * The languages the sound is chosen by when they differ from [languages] (PLAY-11): a viewer's own choice of a show's
+     * language, which is not a statement of which languages they understand, so it never changes when subtitles show.
+     */
+    val audioLanguages: List<String>? = null,
+) {
+    /** The same, with a language the viewer chose for the sound taking first place for it. */
+    fun withAudio(preference: AudioPreference?): TrackPreferences =
+        if (preference == null) this else copy(audioLanguages = listOf(preference.language) + languages)
+}
 
 /**
  * Deterministic default track selection, identical across playback engines.
@@ -29,7 +38,7 @@ object TrackSelector {
     fun selectAudio(tracks: List<PlayerTrack>, preferences: TrackPreferences): PlayerTrack? {
         val audio = tracks.filter { it.type == TrackType.AUDIO }
         if (audio.isEmpty()) return null
-        for (language in preferences.languages) {
+        for (language in preferences.audioLanguages ?: preferences.languages) {
             val matches = audio.filter { sameLanguage(it.language, language) }
             if (matches.isNotEmpty()) return matches.firstOrNull { it.default } ?: matches.maxBy { it.channels ?: 0 }
         }
