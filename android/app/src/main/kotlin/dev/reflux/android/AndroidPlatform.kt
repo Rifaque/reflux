@@ -153,6 +153,15 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
 
     override val build: BuildIdentity get() = environment.build
 
+    /**
+     * A store updates this build (UPD-05, UPD-06): Google Play, or the Amazon Appstore on Fire OS. Reflux asks the network for
+     * nothing, downloads no APK, and uses no in-app update library (D-37).
+     */
+    override val updates: dev.reflux.ui.state.UpdateSupport by lazy {
+        val fire = environment.context.packageManager.hasSystemFeature("amazon.hardware.fire_tv") || Build.MANUFACTURER.equals("Amazon", ignoreCase = true)
+        dev.reflux.ui.state.UpdateSupport(if (fire) dev.reflux.core.update.InstallKind.AMAZON_APPSTORE else dev.reflux.core.update.InstallKind.GOOGLE_PLAY)
+    }
+
     override val notices: NoticeTarget get() = NoticeTarget.ANDROID
 
     override val publisherMark: ImageBitmap? by lazy {

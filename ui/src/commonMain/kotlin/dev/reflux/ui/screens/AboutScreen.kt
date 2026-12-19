@@ -76,6 +76,8 @@ internal fun AboutScreen(app: AppState) {
                 Text("Reflux", Modifier.semantics { heading() }, style = LocalTypography.current.headline)
                 Text("A media player built around your media, not your media server.", color = RefluxColors.contentSecondary)
                 Text("Version ${build.label}", Modifier.padding(top = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                // Who updates this copy, said plainly where it is a store or a package manager (UPD-05, UPD-06).
+                app.updates.updatedThrough?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
                 Notices.refluxCopyright?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
                 // The maker, beneath the product: RSX Develops' own wordmark where the shell has it.
                 app.platform.publisherMark?.let { mark ->
@@ -92,6 +94,8 @@ internal fun AboutScreen(app: AppState) {
                 }
             }
         }
+        // What changed in this version, built in so it reads offline, once after an upgrade and always here (UPD-10).
+        app.updates.whatsNew?.let { notes -> item(key = "whats-new") { WhatsNew(app, notes) } }
         attribution?.let { credit -> item(key = "credits") { Credit(credit) } }
         item(key = "privacy") {
             Column(Modifier.fillMaxWidth().readable().semantics(mergeDescendants = true) {}.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -316,6 +320,22 @@ internal fun NoticeScreen(app: AppState, name: String) {
             // Each paragraph is a stop for a remote, so a license longer than the screen is read by moving through it.
             Box(Modifier.fillMaxWidth().then(if (index == 0) Modifier.initialFocus() else Modifier).readable().semantics(mergeDescendants = true) {}.padding(vertical = 4.dp)) {
                 Text(paragraph, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+            }
+        }
+    }
+}
+
+/** This version's changelog section as headings and plain items: what a person notices, never a dialog (UPD-10, AC-UPD-10-2). */
+@Composable
+private fun WhatsNew(app: AppState, markdown: String) {
+    val blocks = remember(markdown) { dev.reflux.core.update.Changelog.blocks(markdown) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { app.updates.whatsNewSeen() }
+    Column(Modifier.fillMaxWidth().readable().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("What's new in ${app.platform.build.version}", Modifier.semantics { heading() }, style = LocalTypography.current.bodyStrong)
+        blocks.forEach { block ->
+            when (block) {
+                is dev.reflux.core.update.WhatsNewBlock.Heading -> Text(block.text, Modifier.padding(top = 6.dp).semantics { heading() }, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
+                is dev.reflux.core.update.WhatsNewBlock.Item -> Text("\u2022 ${block.text}", color = RefluxColors.contentSecondary)
             }
         }
     }

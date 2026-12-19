@@ -46,6 +46,9 @@ import dev.reflux.ui.components.Disclosure
 import dev.reflux.ui.components.DisclosureChevron
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.state.InputKind
+import dev.reflux.ui.state.UpdateStatus
+import dev.reflux.library.currentTime
+import dev.reflux.ui.state.sentence
 import dev.reflux.core.identify.TitleText
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.components.bringsAllIntoView
@@ -136,6 +139,7 @@ internal enum class SettingGroup(val title: String, val ofDevice: Boolean = fals
     LIBRARY("Library", ofDevice = true),
     LOOK("Appearance", ofDevice = true),
     FELT("Sound and touch", ofDevice = true),
+    UPDATES("Updates", ofDevice = true),
     ADVANCED("Advanced"),
     REFLUX("About Reflux");
 
@@ -285,6 +289,9 @@ internal fun settings(app: AppState): List<Setting> = buildList {
             ) { app.setControllerRumble(!app.haptics.rumbleOn) }
         })
     }
+    // New versions (Phase 8: UPD-02, UPD-05 to UPD-07): where Reflux is the one that tells, a switch (off until turned on), the
+    // channel, "Check now" with its status, and the notice; where a store updates it, one sentence saying so.
+    addUpdateSettings(app)
     // A computer with Steam (P3): Reflux in its library, with its artwork, for Big Picture and a Steam Deck.
     app.platform.steam?.let { steam ->
         add(Setting("steam", "Add Reflux to Steam", "big picture deck library remove games", SettingGroup.ADVANCED) { modifier -> Box(modifier) { SteamRow(steam) } })
@@ -406,6 +413,56 @@ private fun SteamRow(steam: dev.reflux.ui.state.SteamLibrary) {
                 said = change.message
                 present = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { steam.present() }
                 busy = false
+            }
+        }
+    }
+}
+
+/** The rows of the Updates group (UPD-02, UPD-05 to UPD-07, UPD-11). Nothing for a build nothing updates. */
+private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
+    val updates = app.updates
+    val words = "update upgrade version new release check beta channel store"
+    if (updates.upgradedFrom != null && updates.whatsNew != null) {
+        add(Setting("updated", "What's new", "$words changes changelog notes", SettingGroup.UPDATES) { modifier -> UpdatedLine(app, modifier) })
+    }
+    when (val status = updates.status) {
+        UpdateStatus.Unavailable -> return
+        is UpdateStatus.Store -> add(Setting("updates", "Updates", words, SettingGroup.UPDATES) { modifier ->
+            Text(
+                "Updated through ${status.through}. Reflux makes no request of its own to look for new versions.",
+                modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
+                style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
+            )
+        })
+        else -> {
+            add(Setting("updates", "Check for updates", words, SettingGroup.UPDATES) { modifier ->
+                SwitchRow(
+                    "Check for updates",
+                    "Ask Reflux's website once a day whether a newer version exists. The request carries no version, device, or identifier, and the answer must be signed. Off until you turn it on.",
+                    updates.enabled, modifier,
+                ) { updates.turn(!updates.enabled) }
+            })
+            if (updates.enabled) {
+                add(Setting("update-channel", "Update channel", "$words stable candidate rc", SettingGroup.UPDATES) { modifier ->
+                    val channels = dev.reflux.core.update.ReleaseChannel.entries
+                    val at = channels.indexOf(updates.channel)
+                    StepRow(
+                        "Update channel", updates.channel.label + ". " + updates.channel.sentence,
+                        when (updates.channel) { dev.reflux.core.update.ReleaseChannel.RC -> "Candidates"; else -> updates.channel.label },
+                        order = at,
+                        previous = channels.getOrNull(at - 1)?.let { { updates.choose(it) } },
+                        next = channels.getOrNull(at + 1)?.let { { updates.choose(it) } },
+                        modifier = modifier,
+                    )
+                })
+                add(Setting("update-check", "Check now", "$words now status", SettingGroup.UPDATES) { modifier ->
+                    val checking = status == UpdateStatus.Checking
+                    val back = rememberFocusReturn("settings/update-check")
+                    Option(Icon.REFRESH, "Check now", status.sentence(updates.lastCheckedMs, app.library.currentTime()), modifier.then(back.modifier).semantics { if (checking) stateDescription = "Working" }) {
+                        if (!checking) updates.checkNow()
+                    }
+                })
+                add(Setting("update-notice", "Available update", "$words available", SettingGroup.UPDATES) { modifier -> UpdateNotice(app, modifier, stays = true) })
             }
         }
     }
