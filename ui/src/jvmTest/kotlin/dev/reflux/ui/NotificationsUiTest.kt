@@ -41,7 +41,11 @@ class NotificationsUiTest {
             assertEquals(0, monitoring.asked)
             runOnIdle { app.go(Destination.Settings) }
             awaitText("Notify me of new media")
+            // Off, the row says what it does in one sentence; how often it checks is said once it is on (NOTIF-06).
+            assertTrue(saysAnywhere("Tells you when an episode or a film arrives, even while Reflux is closed."))
+            assertFalse(saysAnywhere("Checked about every hour."), "the platform's terms only once it is on")
             onNodeWithText("Notify me of new media").performScrollTo().performClick()
+            awaitText("Checked about every hour.")
             await("the choice is kept") { app.library.notificationPrefs(app.library.activeProfile()).enabled }
             await("the schedule is made") { monitoring.schedule == listOf(true) }
             assertEquals(1, monitoring.asked)

@@ -42,11 +42,15 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val on = prefs?.enabled == true
         Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-            SwitchRow(
-                "Notify me of new media",
-                "Reflux checks your sources now and then while it is closed and tells you when an episode or a film arrives. ${platform.promise} Off until you turn it on; nothing is sent anywhere.",
-                on, modifier,
-            ) { app.setNotificationsOn(!on) }
+            // One sentence on what it does (NOTIF-06); how often, and what the system may hold back, once it is on.
+            SwitchRow("Notify me of new media", "Tells you when an episode or a film arrives, even while Reflux is closed.", on, modifier) { app.setNotificationsOn(!on) }
+            if (on) {
+                Text(
+                    platform.promise,
+                    Modifier.fillMaxWidth().readable().semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp),
+                    style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
+                )
+            }
             if (on && !platform.notificationsAllowed()) {
                 Text(
                     "This device is not letting Reflux show notifications. What arrives still appears in New in your library.",
