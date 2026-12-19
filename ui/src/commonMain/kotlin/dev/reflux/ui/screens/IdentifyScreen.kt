@@ -68,6 +68,14 @@ internal fun IdentifyScreen(app: AppState, itemId: MediaId) {
                 "Search for what “${session.title}” really is. Reflux remembers your choice; your files aren't renamed or changed.",
             )
         }
+        // Its pictures are set right here as well: what its sources and the catalog offer (PERS-02). Kept off the details page's row of
+        // actions, which has no room for another on a television.
+        item(key = "artwork") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Wrong pictures?", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
+                ChooseArtworkButton(app, itemId)
+            }
+        }
         item(key = "search") {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
                 TextInput(

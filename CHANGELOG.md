@@ -92,7 +92,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - A link to a season or an episode (from a notification or another page) opens that season; one that no longer exists opens the show where it usually opens.
 - On a phone, an episode shows its number and title, its length and what is marked, with a button for download, watched and versions; its description is one line that opens in place.
 - A film's or show's page offers "More like this" from your own library, each with its reason (same series, same director or actors, shared genres); it is left out when fewer than three works fit.
-- "Choose artwork" on a film's or a show's page lists the posters its sources and the metadata provider offer, numbered and named by who offers them; the one you choose stays through refreshes and restarts, and "Use the automatic poster" takes it back.
+- "Choose artwork", on the Identify page of a film or a show, lists the posters its sources and the metadata provider offer, numbered and named by who offers them; the one you choose stays through refreshes and restarts, and "Use the automatic poster" takes it back.
 - At 1280 dp and wider, a show's page has room beside its episodes for the season shown: its year, how many episodes there are and how many you have seen, its overview, and the show's cast and creators.
 - While a library page loads, its posters' places shimmer softly, and the page appears in the same place without a jump.
 
