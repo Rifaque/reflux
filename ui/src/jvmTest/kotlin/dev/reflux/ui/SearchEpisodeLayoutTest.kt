@@ -81,11 +81,16 @@ class SearchEpisodeLayoutTest {
                 val width = size.width.toFloat() * size.density
                 val said = mutableSetOf<String>()
                 // What the window shows at once, read as a snapshot: inside the edges, none over another.
+                var shot = 0
                 fun snapshot() {
                     mainClock.advanceTimeBy(1_500)
                     waitForIdle()
+                    save("review-search-episodes-${size.name.lowercase()}-${++shot}")
                     val results = onAllNodes(hasClickAction() and hasContentDescription("rilled", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
-                        .filter { it.boundsInRoot.width > 0f && it.boundsInRoot.top >= 200f * size.density }.map { it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString() to it.boundsInRoot }
+                        // Cards placed in this frame, laid out whole. A list keeps the focused card composed after scrolling it away
+                        // without placing it; its last position is not on screen (seen in the renders), so it is not a place to overlap.
+                        .filter { it.layoutInfo.isPlaced && it.boundsInRoot.width > 0f && it.boundsInRoot.height > 0f }
+                        .map { it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString() to androidx.compose.ui.geometry.Rect(it.positionInRoot, androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
                     save("review-search-episodes-${size.name.lowercase()}")
                     for ((words, box) in results) assertTrue(box.left >= -0.5f && box.right <= width + 0.5f, "$words inside the window on ${size.name}: $box")
                     for (i in results.indices) for (j in i + 1 until results.size) {
