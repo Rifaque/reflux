@@ -40,3 +40,15 @@ Release readiness against [RELEASE-GATES.md](RELEASE-GATES.md), prepared while P
 ## Store assets
 
 `store-assets/` holds `release-0.9.0-beta.3` and `release-1.0.0-rc.1`; there is no `release-0.9.0-beta.4` yet. D-83 changed the navigation (pins with marks, the phone's fifth place, no selector), so Beta 3's phone and tablet screenshots no longer show the product. New captures, with LaunchFrame, are owed before the listings change.
+
+## Linux passphrase vault: review notes (LINUX-01, D-34)
+
+The vault (`desktop/engine/.../PassphraseVault.kt`) is **not wired into the app**: nothing constructs it outside its tests, so Beta 4 behaves as Beta 3 on a Linux desktop without Secret Service (it asks for the sign-in again after a restart; a keyring unlocked after start now connects). Enabling it is D-34's security review, which is the developer's. Read for that review, 2026-12-19:
+
+- **Sealing.** AES-256-GCM over the whole entry map, a fresh 96-bit random nonce on every write, the header (magic, version, iteration count, salt, nonce) bound as associated data, so a changed header fails like a wrong passphrase.
+- **Key derivation.** PBKDF2-HMAC-SHA256, at least 600,000 iterations (OWASP 2023), calibrated upwards on the machine, 16-byte random salt, a new salt on a passphrase change. D-34 names Argon2id, which the JDK lacks; the deviation is the review's to accept or not (an Argon2 library is a new dependency, D-26/D-31).
+- **Hostile files.** The iteration count is bounded both ways (a file can neither weaken the derivation nor make Reflux compute for minutes); the file size (1 MiB) and the entry count (10,000) are bounded; a damaged file is a stated error that keeps its cause.
+- **Storage.** Written to a sibling `.new` created `rw-------` where the file system is POSIX, then moved over the old file atomically; a crash leaves the old vault whole.
+- **Memory.** The derived key is held while the vault is open, as any unlocked store's is; a failed open zeroes it. Passphrases are `CharArray`, 10 to 256 characters.
+- **Open questions for the review:** where the vault file lives and who may read its folder; how long it stays unlocked; how many wrong passphrases are allowed before a wait; what forgetting the passphrase costs (the sign-ins are entered again, nothing else is lost); Argon2id or PBKDF2.
+
