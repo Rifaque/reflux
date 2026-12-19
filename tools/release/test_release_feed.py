@@ -116,6 +116,35 @@ class FeedTool(unittest.TestCase):
         self.assertIn("the file is not in canonical form", feed_tool.check(path, self.published))
 
     @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def withdraw(self, version, **stop):
+        (self.advisories / (version + ".json")).write_text(json.dumps({"version": version, "withdrawn": stop or {"at": "2026-12-20T10:00:00Z", "reason": "Library pages did not open"}}))
+
+    def test_a_withdrawn_version_is_left_out_and_the_one_before_is_offered_again(self):
+        self.withdraw("0.9.0-beta.5")
+        feed = self.build("0.9.0-beta.4", "0.9.0-beta.5")
+        self.assertEqual(["0.9.0-beta.4"], [r["version"] for r in feed["releases"]], "never offered again")
+        self.assertTrue((self.published / "0.9.0-beta.5.json").exists(), "its record is kept as it is")
+        # Its fix, published later with a higher number, is offered as any release is.
+        self.add("0.9.0-beta.6")
+        feed = feed_tool.build_feed(self.published, self.advisories, changelog("0.9.0-beta.4", "0.9.0-beta.5", "0.9.0-beta.6"), "2026-12-21T00:00:00Z", 120)
+        self.assertEqual(["0.9.0-beta.4", "0.9.0-beta.6"], [r["version"] for r in feed["releases"]])
+
+    def test_a_withdrawal_says_when_and_why(self):
+        self.withdraw("0.9.0-beta.5", at="yesterday", reason="x")
+        with self.assertRaises(SystemExit):
+            self.build("0.9.0-beta.5")
+        self.withdraw("0.9.0-beta.5", at="2026-12-20T10:00:00Z", reason=" ")
+        with self.assertRaises(SystemExit):
+            self.build("0.9.0-beta.5")
+
+    def test_check_refuses_a_feed_that_still_offers_a_withdrawn_version(self):
+        feed = self.build("0.9.0-beta.4", "0.9.0-beta.5")
+        path = self.tmp / "releases.json"
+        path.write_bytes(feed_tool.canonical(feed))
+        self.assertEqual([], feed_tool.check(path, self.published, self.advisories))
+        self.withdraw("0.9.0-beta.5")
+        self.assertEqual(["0.9.0-beta.5 was withdrawn and is still offered"], feed_tool.check(path, self.published, self.advisories))
+
     def test_signing_with_a_key_supplied_at_release_time_verifies_and_a_change_does_not(self):
         key = self.tmp / "test-key.pem"
         subprocess.run(["openssl", "genpkey", "-algorithm", "ED25519", "-out", str(key)], check=True, capture_output=True)
