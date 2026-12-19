@@ -104,6 +104,63 @@ object TestMedia {
         return output
     }
 
+    /** 6 s of H.264 and sound in three chapters of 2 s each, named "Opening", "Middle" and "End". */
+    fun threeChaptersMkv(directory: Path): Path {
+        val output = directory.resolve("Three chapters.mkv")
+        val chapters = directory.resolve("three.txt")
+        Files.writeString(
+            chapters,
+            ";FFMETADATA1\n" + listOf("Opening" to 0, "Middle" to 2000, "End" to 4000).joinToString("") { (name, start) ->
+                "[CHAPTER]\nTIMEBASE=1/1000\nSTART=$start\nEND=${start + 2000}\ntitle=$name\n"
+            },
+        )
+        run(
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "testsrc=duration=6:size=320x240:rate=24",
+            "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+            "-i", chapters.toString(),
+            "-map", "0:v", "-map", "1:a", "-map_chapters", "2",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+            output.toString(),
+        )
+        return output
+    }
+
+    /** 3 s with two picture tracks (the second smaller), and sound. */
+    fun twoPicturesMkv(directory: Path): Path {
+        val output = directory.resolve("Two pictures.mkv")
+        run(
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=24",
+            "-f", "lavfi", "-i", "testsrc2=duration=3:size=160x120:rate=24",
+            "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+            "-map", "0:v", "-map", "1:v", "-map", "2:a",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+            "-metadata:s:v:0", "title=Main", "-metadata:s:v:1", "title=Alternate",
+            output.toString(),
+        )
+        return output
+    }
+
+    /** [seconds] of a 440 Hz sine as 16-bit WAV: its length and its pitch are what a speed test measures. */
+    fun toneWav(directory: Path, seconds: Int = 4): Path {
+        val output = directory.resolve("tone.wav")
+        run("ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=$seconds", "-c:a", "pcm_s16le", output.toString())
+        return output
+    }
+
+    /** 3 s of interlaced (top field first) 640x480 H.264. */
+    fun interlacedMkv(directory: Path): Path {
+        val output = directory.resolve("Interlaced.mkv")
+        run(
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "testsrc=duration=3:size=640x480:rate=50",
+            "-vf", "interlace=scan=tff", "-flags", "+ildct+ilme", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-x264-params", "tff=1",
+            output.toString(),
+        )
+        return output
+    }
+
     private fun run(vararg command: String) {
         val process = ProcessBuilder(*command).redirectErrorStream(true).start()
         val output = process.inputStream.bufferedReader().readText()

@@ -12,9 +12,10 @@ import kotlin.math.ln
  * every one is made here from a step of a short list.
  */
 internal object MpvPicture {
+    // `no` is the file's own aspect (the engine reads it back as -2); -1 would be square pixels, which is not the default.
     /** What the engine draws with none of the controls touched: [properties] of [PictureAdjust.DEFAULT] is exactly this. */
     val ENGINE_DEFAULTS: List<Pair<String, String>> = listOf(
-        "video-aspect-override" to "-1",
+        "video-aspect-override" to "no",
         "panscan" to "0.0",
         "video-zoom" to "0.0",
         "brightness" to "0",
@@ -27,7 +28,7 @@ internal object MpvPicture {
     fun properties(adjust: PictureAdjust): List<Pair<String, String>> {
         val picture = adjust.normalized()
         return listOf(
-            "video-aspect-override" to (picture.aspect.ratio ?: "-1"),
+            "video-aspect-override" to (picture.aspect.ratio ?: "no"),
             "panscan" to if (picture.aspect == PictureAspect.FILL) "1.0" else "0.0",
             "video-zoom" to zoom(picture.zoom),
             "brightness" to picture.brightness.toString(),
