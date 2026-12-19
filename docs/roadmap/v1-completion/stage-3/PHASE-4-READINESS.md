@@ -9,7 +9,7 @@ Release readiness against [RELEASE-GATES.md](RELEASE-GATES.md), prepared while P
 | Gate | State | Evidence or what is owed |
 | --- | --- | --- |
 | D1 Version, changelog, notes, known issues | **Partly.** `reflux.version=0.9.0-beta.4`; versionCode 90034 (above Beta 3's 90033; `build.gradle.kts`, major × 1,000,000 + minor × 10,000 + patch × 100 + stage). CHANGELOG's 0.9.0-beta.4 section is current as of D-83 and the Phase 3 fixes, with a Known issues list | The section's date (2026-12-13) is a placeholder until the release day. BETA-NOTES.md has no Beta 4 section yet (a draft is owed; written from the changelog). The known issues need the release blockers below |
-| D2 Signed candidate run, checksums | **Not started** | Needs an approved push of `beta-4` and a tag; the upload key and `REFLUX_UPLOAD_*` secrets do not exist (RELEASE.md, Distribution). Developer |
+| D2 Signed candidate run, checksums | **Not started** | Needs an approved push of `beta-4` and a tag. The upload key and its `REFLUX_UPLOAD_*` secrets exist: Betas 1 to 3 were built by the release workflow and given to both stores (`release/published/0.9.0-beta.3.json`, builder `github-actions`). Developer |
 | D3 Versions above Beta 3 everywhere | **Holds in source.** Android 90034 > 90033; Windows `0.9.34` > `0.9.33` (from the same code); Linux `0.9.0~beta.4` sorts above `0.9.0~beta.3` | Checked on the signed candidate (UPD-12, blocked on the push) |
 | D4 Licences and notices | **Holds.** One new runtime dependency since Beta 3, AndroidX WorkManager 2.12.0 (Apache-2.0), credited in `legal/credits.txt` and THIRD-PARTY.md; Detekt and Kover are build tools only. No new desktop or website dependency | `checkThirdPartyNotices` (Android and desktop) runs in `check`, and passed in Phase 3's first run |
 | D5 Store forms match the build | **Owed (developer, consoles).** The Android manifest gains `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC` (downloads out of sight), `RUN_USER_INITIATED_JOBS`, `ACCESS_NETWORK_STATE`, `ACCESS_LOCAL_NETWORK`, two job services and a VIEW filter for video | Play: the foreground service declaration (data sync) with its video, Data safety unchanged in substance (PRIVACY.md lines 18, 19, 29 cover monitoring, schedules and the update check). Amazon: the privacy questionnaire against the same table |
@@ -26,7 +26,7 @@ Release readiness against [RELEASE-GATES.md](RELEASE-GATES.md), prepared while P
 ## Signing
 
 - Windows stays **unsigned by decision** (DECISIONS.md, 2026-11-08): SmartScreen warns once; Smart App Control blocks it. D-41 (sign, Microsoft Store, or unsigned) is open and decides AC-WIN-02. No certificate exists and none is assumed.
-- Android: Play App Signing is on; the upload key does not exist yet (the first upload sets it).
+- Android: Play App Signing is on; the upload key is the developer's, in GitHub's secrets and one offline copy (RELEASE.md, "Signing"), and signed Betas 1 to 3. Nothing about it changes for Beta 4.
 - The desktop update feed is signed with Ed25519 at release time (`release_feed.py sign`); the key is the developer's and is in no file here.
 
 ## Release blockers carried from Phase 2 and Phase 3
