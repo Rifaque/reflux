@@ -134,7 +134,9 @@ internal class LibraryPage(private val app: AppState, val key: String) {
             some(listing.decades, view.decades, FilterGroup.DECADE, { "${it}s" }) { view.copy(decades = it) } +
             some(listing.resolutions, view.resolutions, FilterGroup.RESOLUTION, { label(it) }) { view.copy(resolutions = it) } +
             (if (listing.hdr || view.hdr) listOf(FilterOption(FilterGroup.HDR, if (onlyShows) "Has HDR" else "HDR", view.hdr, view.copy(hdr = !view.hdr))) else emptyList()) +
-            some(listing.places.filter { it in model?.placeNames.orEmpty() }, view.places, FilterGroup.PLACE, { model?.placeNames?.get(it) ?: "A library that is gone" }) { view.copy(places = it) }
+            some(listing.places.filter { it in model?.placeNames.orEmpty() }, view.places, FilterGroup.PLACE, { model?.placeNames?.get(it) ?: "A library that is gone" }) { view.copy(places = it) } +
+            // Only where some work has a finished copy (AC-DOWN-12-2): a filter that could only empty the page is not offered.
+            (if (listing.onDevice || view.onDevice) listOf(FilterOption(FilterGroup.ON_DEVICE, "On this device", view.onDevice, view.copy(onDevice = !view.onDevice))) else emptyList())
     }
 
     /** Said where the picture is asked about and some copies have not been looked into (AC-LIB-05-2). */
@@ -185,6 +187,7 @@ internal enum class FilterGroup(val title: String, val single: Boolean = false) 
     RESOLUTION("Resolution"),
     HDR("HDR", single = true),
     PLACE("From"),
+    ON_DEVICE("On this device", single = true),
 }
 
 /** One choice: [toggled] is the page's view with it the other way. */

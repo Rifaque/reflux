@@ -38,6 +38,7 @@ import dev.reflux.library.DownloadTransport
 import dev.reflux.library.DownloadsSource
 import dev.reflux.library.FileDownloadStore
 import dev.reflux.library.Offline
+import dev.reflux.library.libraryView
 import dev.reflux.library.downloads
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -186,6 +187,28 @@ class OfflineUiTest {
     }
 
     /** AC-DOWN-03-2: with nothing downloaded the page says how to start and leads there, by pointer and by remote. */
+    /** AC-DOWN-12-2: "On this device" is offered once something has a finished copy, and narrows the page to exactly those works. */
+    @Test
+    fun onThisDeviceNarrowsMoviesToWhatHasAFinishedCopy() {
+        val offline = OfflineWorld()
+        screen(offline.world, offline.platform) { app ->
+            awaitText("Recently Added")
+            with(offline) { begin(app) }
+            val ronin = offline.movie("Ronin")
+            runOnIdle { app.download(ronin) }
+            await("the copy to be here") { app.library.downloads().singleOrNull()?.let { it.state.name == "COMPLETED" } == true }
+            runOnIdle { app.go(Destination.Movies) }
+            await("the page's controls") { app.pageControls != null }
+            runOnIdle { app.pageControls!!(dev.reflux.ui.state.ViewPanel.Kind.FILTER) }
+            awaitText("On this device")
+            onNodeWithText("On this device").performClick()
+            await("the view kept") { app.library.libraryView("movies").onDevice }
+            runOnIdle { app.closeViewPanel() }
+            fun card(title: String) = onAllNodesWithContentDescription(title, substring = true).fetchSemanticsNodes().isNotEmpty() || onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+            await("Ronin alone", { listOf("Ronin", "Sicario", "Heat").associateWith(::card) }) { card("Ronin") && !card("Sicario") && !card("Heat") }
+        }
+    }
+
     @Test
     fun anEmptyDownloadsPageSaysHowToStartAndLeadsThere() {
         val offline = OfflineWorld()

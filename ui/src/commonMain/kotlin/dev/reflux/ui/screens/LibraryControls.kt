@@ -355,7 +355,7 @@ private fun ColumnScope.Filters(app: AppState, page: LibraryPage, title: String)
         }
         FilterGroup.entries.filter { !it.single }.forEach { group ->
             val extra = when (group) {
-                FilterGroup.WATCHED -> groups[FilterGroup.FAVORITES]
+                FilterGroup.WATCHED -> groups[FilterGroup.FAVORITES].orEmpty() + groups[FilterGroup.ON_DEVICE].orEmpty()
                 FilterGroup.RESOLUTION -> groups[FilterGroup.HDR]
                 else -> null
             }.orEmpty()
