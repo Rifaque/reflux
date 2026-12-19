@@ -1,5 +1,6 @@
 package dev.reflux.sources.webdav
 
+import dev.reflux.core.intake.Intake
 import dev.reflux.core.net.HttpFetcher
 import dev.reflux.core.source.Connection
 import dev.reflux.core.source.ConnectionKind
@@ -49,7 +50,7 @@ class WebDavConnector(private val http: HttpFetcher) : SourceConnector {
 
         /** The address as `http(s)://host/path`, or null when it is not one. `dav:` and `davs:` are the same thing by another name. */
         fun normalize(address: String): String? {
-            val trimmed = address.trim()
+            val trimmed = Intake.text(address) ?: return null
             val scheme = trimmed.substringBefore("://", "").lowercase()
             val web = when (scheme) {
                 "http", "dav", "webdav" -> "http"

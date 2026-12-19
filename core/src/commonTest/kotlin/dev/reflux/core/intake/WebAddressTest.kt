@@ -47,6 +47,18 @@ class WebAddressTest {
     }
 
     @Test
+    fun aServersReferenceIsAPathOnThatServerOrNothing() {
+        assertEquals("videos/1/master.m3u8?MediaSourceId=a&api_key=k", WebAddress.serverPath("/videos/1/master.m3u8?MediaSourceId=a&api_key=k"))
+        assertEquals("Items/1/Images/Primary", WebAddress.serverPath("Items/1/Images/Primary"))
+        for (
+            reference in listOf(
+                null, "", "/", "http://evil.example/x", "https://evil.example", "//evil.example/x", "file:///etc/passwd", "javascript:x", "a:b/c", "../x", "a/../x", "a/%2e%2e/x", "a/%2E%2E%2Fx",
+                "a/./x", "a\\b", "a b", "a/\u0000", "a\nb", "a/%00", "x".repeat(Intake.MAX_TEXT + 1),
+            )
+        ) assertNull(WebAddress.serverPath(reference), reference?.take(40).orEmpty().replace("\u0000", "<NUL>"))
+    }
+
+    @Test
     fun anyTextAtAllIsAnsweredWithoutAFailureOrAWait() {
         val random = Random(8096)
         val pieces = listOf("http", "https", "file", "://", ":", "/", "\\", ".", "..", "%", "%2f", "%00", "@", "?", "#", "[", "]", "::1", "host", "192.168.0.1", "8096", "\u0000", " ", "ü", "😀", "<", ">", "\"", "a", "0")

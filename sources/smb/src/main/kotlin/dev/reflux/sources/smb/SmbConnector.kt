@@ -2,6 +2,7 @@ package dev.reflux.sources.smb
 
 import com.hierynomus.mserref.NtStatus
 import com.hierynomus.mssmb2.SMBApiException
+import dev.reflux.core.intake.Intake
 import dev.reflux.core.source.Connection
 import dev.reflux.core.source.ConnectionKind
 import dev.reflux.core.source.ConnectionProblem
@@ -52,7 +53,7 @@ class SmbConnector(private val streams: LocalStreamServer) : SourceConnector {
 
         /** Where an address leads: server, port, share, and folder. Null when it is not a share address. */
         fun parse(address: String): SmbShareConfig? {
-            var rest = address.trim()
+            var rest = Intake.text(address) ?: return null
             if (rest.contains("://")) {
                 if (!rest.startsWith("smb://", ignoreCase = true)) return null
                 rest = rest.substring("smb://".length)

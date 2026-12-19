@@ -1,5 +1,6 @@
 package dev.reflux.sources.jellyfin
 
+import dev.reflux.core.intake.WebAddress
 import dev.reflux.core.identify.ParsedKind
 import dev.reflux.core.identify.ParsedMedia
 import dev.reflux.core.model.ArtworkKind
@@ -480,7 +481,7 @@ class JellyfinSource(
 
     /** Where [answer]'s conversion is fetched. The URL carries the server's key: it is never logged unredacted. */
     fun transcodingTarget(answer: JellyfinPlaybackAnswer): PlaybackTarget? =
-        answer.transcodingUrl?.let { PlaybackTarget(api.url(it.trimStart('/')), mapOf("Authorization" to api.authorization)) }
+        answer.transcodingUrl?.let(WebAddress::serverPath)?.let { PlaybackTarget(api.url(it), mapOf("Authorization" to api.authorization)) }
 
     /** Ends a conversion this device started, so that no encode outlives its viewer. */
     suspend fun stopConversion(playSessionId: String) {

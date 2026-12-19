@@ -328,7 +328,9 @@ class MainActivity : ComponentActivity() {
 
     /** A browser on [url], where the device has one. */
     private fun browse(url: String): Boolean = runCatching {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        // SEC-04: only a web link is opened, whatever a server or a feed said.
+        val link = dev.reflux.core.intake.WebAddress.link(url) ?: return@runCatching false
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE))
         true
     }.getOrDefault(false)
 

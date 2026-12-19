@@ -169,9 +169,11 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         }
     }
 
+    /** SEC-04: only a web link is opened; a `file:` or other address would start whatever the system associates with it. */
     override fun openLink(url: String): Boolean = runCatching {
+        val link = dev.reflux.core.intake.WebAddress.link(url) ?: return false
         val desktop = java.awt.Desktop.getDesktop().takeIf { java.awt.Desktop.isDesktopSupported() && it.isSupported(java.awt.Desktop.Action.BROWSE) } ?: return false
-        desktop.browse(java.net.URI(url))
+        desktop.browse(java.net.URI(link))
         true
     }.getOrDefault(false)
 

@@ -49,6 +49,23 @@ class WebAddress private constructor(val scheme: String, val host: String, val p
         /** [url] when it is a link that may be opened in a browser, or null. */
         fun link(url: String?): String? = parse(url, defaultScheme = null, max = MAX_LINK)?.toString()
 
+        /**
+         * A reference a server sent for one of its own resources (a stream's path, an image's): a path on that server, which is
+         * appended to the address in use and never replaces it. Null for a reference that names another place (a scheme, `//host`,
+         * a backslash), climbs out with `..` (even encoded), or has a control character; one leading `/` is dropped.
+         */
+        fun serverPath(reference: String?, max: Int = Intake.MAX_TEXT): String? {
+            val whole = Intake.text(reference, max) ?: return null
+            if (whole.startsWith("//")) return null
+            val text = whole.trimStart('/')
+            if (text.isEmpty() || '\\' in text || ' ' in text) return null
+            val path = text.substringBefore('?').substringBefore('#')
+            if (':' in path || path.startsWith("/")) return null
+            val segments = path.split('/').map { OpenRequests.decode(it) }
+            if (segments.any { it == ".." || it == "." || '/' in it || '\\' in it || '\u0000' in it }) return null
+            return text
+        }
+
         private fun hostAndPort(authority: String): Pair<String, Int?>? {
             val ipv6 = authority.startsWith("[")
             val hostEnd = if (ipv6) authority.indexOf(']') + 1 else authority.indexOf(':').let { if (it < 0) authority.length else it }
