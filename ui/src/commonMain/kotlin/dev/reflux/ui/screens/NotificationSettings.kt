@@ -84,7 +84,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         val device by app.libraryState { deviceNotificationPrefs() }
         val current = device ?: DeviceNotificationPrefs()
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-            SwitchRow("Only on unmetered networks", "Check only on Wi-Fi or a wired network, never on mobile data.", current.unmeteredOnly) {
+            if (platform.supportsUnmeteredOnly) SwitchRow("Only on unmetered networks", "Check only on Wi-Fi or a wired network, never on mobile data.", current.unmeteredOnly) {
                 app.setDeviceNotifications(current.copy(unmeteredOnly = !current.unmeteredOnly))
             }
             val quiet = current.quietFromMinute != null

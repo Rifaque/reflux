@@ -188,6 +188,9 @@ class DesktopEnvironment(
 
     fun source(id: SourceId): MediaSource? = registry.resolve(id)
 
+    /** Whether the credential store that holds [id]'s sign-in cannot be asked now (a locked keyring); a background check leaves such a source alone (SEC-02). */
+    fun sourceLocked(id: SourceId): Boolean = seal.couldNotRead(id)
+
     /**
      * What this machine can show and decode, as observed (docs/decisions/DECISIONS.md, "Desktop capabilities are observed,
      * not declared"). Starts from the default screen and nothing known of hardware decoding; the shell tells it

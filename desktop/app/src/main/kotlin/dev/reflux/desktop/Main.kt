@@ -72,6 +72,7 @@ import java.awt.event.WindowEvent
 import java.awt.image.BufferedImage
 import javax.swing.SwingUtilities
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.reflux.ui.state.syncMonitoringSchedule
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -83,7 +84,9 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 
-fun main() {
+fun main(args: Array<String>) {
+    // A scheduled run (BG-03, BG-04): no window, no single-instance claim, and it ends when it has checked.
+    if (dev.reflux.desktop.engine.monitor.BACKGROUND_CHECK_ARGUMENT in args) kotlin.system.exitProcess(runBackgroundCheck())
     StartupTrace.begin()
     StartTrace.mark("main")
     // Before any window, thread, or engine: libmpv needs the numeric locale to be C (B-031; NumericLocale).
@@ -93,6 +96,8 @@ fun main() {
     val launched = SingleInstance.launch(dev.reflux.desktop.engine.AppDirectories.data())
     if (launched !is SingleInstance.Launch.Opens) return
     StartTrace.mark("alone")
+    // A scheduled check that is reading the library ends its pass and lets go, within five seconds (AC-BG-01-4).
+    runCatching { dev.reflux.library.FilePassLock(dev.reflux.desktop.engine.AppDirectories.data().toFile()).openApplication() }
     val environment = try {
         DesktopEnvironment().also { StartTrace.mark("environment") }
     } catch (e: dev.reflux.library.NewerLibraryException) {
@@ -112,6 +117,23 @@ fun main() {
         onStarted = { running -> launched.instance?.onAsked { bringForward(running.window) } },
         onLeaving = { launched.instance?.leaving() },
     )
+}
+
+/**
+ * What the schedule starts (BG-03, BG-04): the library's check of every source, with this system's notifications, over the same library as the
+ * application. A library it cannot open (a newer one, a copy that could not be made) is left as it is.
+ */
+internal fun runBackgroundCheck(): Int {
+    System.setProperty("java.awt.headless", "true")
+    dev.reflux.playback.mpv.NumericLocale.prepareProcess()
+    val environment = try {
+        DesktopEnvironment()
+    } catch (e: dev.reflux.library.NewerLibraryException) {
+        return 0
+    } catch (e: dev.reflux.library.LibraryBackupException) {
+        return 0
+    }
+    return dev.reflux.desktop.engine.monitor.BackgroundCheck.run(environment)
 }
 
 /**
@@ -207,6 +229,8 @@ internal fun runReflux(
         val app = remember {
             AppState(environment.library, environment.pipeline, environment.registry::resolve, platform, scope).also { state ->
                 state.start()
+                // The schedule for background checks says what the profiles want, also for a library set up before this build (NOTIF-06).
+                state.syncMonitoringSchedule()
                 // Copies are made for as long as Reflux runs, whatever screen is open.
                 environment.startOffline(scope)
                 // What is observed of the display and decoding changes what Best Version says; pages read it again.

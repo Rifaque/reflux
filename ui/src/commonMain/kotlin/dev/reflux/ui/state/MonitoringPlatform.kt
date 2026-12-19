@@ -10,6 +10,9 @@ interface MonitoringPlatform {
     /** One sentence, for Settings, of what this system promises: how often, and what it may delay. */
     val promise: String
 
+    /** Whether this system can tell a metered network, so that "only on unmetered networks" is a promise it can keep. */
+    val supportsUnmeteredOnly: Boolean get() = true
+
     /** Whether the system lets notifications be shown now; false is said in Settings, and the history still fills (AC-NOTIF-01-2). */
     fun notificationsAllowed(): Boolean = true
 
