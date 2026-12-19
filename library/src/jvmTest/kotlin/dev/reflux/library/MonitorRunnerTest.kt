@@ -411,6 +411,17 @@ class MonitorRunnerTest {
         assertEquals(HISTORY_LIMIT, library.newsHistory(profile).size)
     }
 
+    /** NOTIF-07: clearing a profile's watch history clears what Reflux found for it too. */
+    @Test
+    fun clearingTheWatchHistoryClearsTheNews() = runTest {
+        on()
+        runner.runOnce()
+        library.recordDownloadNews(profile, "d1", true, "Copy 1")
+        assertEquals(1, library.newsHistory(profile).size)
+        library.clearWatchHistory(profile)
+        assertEquals(0, library.newsHistory(profile).size)
+    }
+
     @Test
     fun turningItOffSchedulesNothing() = runTest {
         on()

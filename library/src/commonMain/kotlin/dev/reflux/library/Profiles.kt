@@ -147,6 +147,8 @@ fun Library.deleteProfile(id: ProfileId, pin: String?, key: PinKey?): ProfileDel
         activeProfileCache = ProfileId(next)
     }
     queries.deleteWatchStatesOfProfile(id.value)
+    // The history of what Reflux found is cleared with what was watched (NOTIF-07).
+    clearNews(id)
     queries.deleteWatchSyncOfProfile(id.value)
     queries.deleteFavoritesOfProfile(id.value)
     queries.deleteCollectionItemsOfProfile(id.value)
@@ -174,6 +176,8 @@ fun Library.resetProfile(id: ProfileId) = database.transaction {
     if (queries.profileById(id.value).executeAsOneOrNull() == null) return@transaction
     check(queries.sourcesOfProfile(id.value).executeAsList().isEmpty()) { "a profile's accounts are removed before it is reset" }
     queries.deleteWatchStatesOfProfile(id.value)
+    // The history of what Reflux found is cleared with what was watched (NOTIF-07).
+    clearNews(id)
     queries.deleteWatchSyncOfProfile(id.value)
     queries.deleteFavoritesOfProfile(id.value)
     queries.deleteCollectionItemsOfProfile(id.value)
@@ -213,6 +217,8 @@ fun Library.profileDownloadIds(id: ProfileId): List<String> =
  */
 fun Library.clearWatchHistory(id: ProfileId) = database.transaction {
     queries.deleteWatchStatesOfProfile(id.value)
+    // The history of what Reflux found is cleared with what was watched (NOTIF-07).
+    clearNews(id)
     queries.setHistoryCleared(now(), id.value)
 }
 

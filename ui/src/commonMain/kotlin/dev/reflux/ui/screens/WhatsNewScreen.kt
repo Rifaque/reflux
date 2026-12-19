@@ -47,7 +47,7 @@ internal fun dayHeading(updatedAt: Long, now: Long): String = when (val days = (
 }
 
 /**
- * What's new (NOTIF-07): the open profile's news from the weeks while Reflux was closed, newest first, in days, unread marked, each
+ * New in your library (NOTIF-07): the open profile's news from the weeks while Reflux was closed, newest first, in days, unread marked, each
  * opening its work. It is its own profile's only, and it is where the news is when the system showed none: a notification the system
  * blocked, a muted source, a profile with a PIN (D-29).
  */
@@ -61,7 +61,7 @@ internal fun WhatsNewScreen(app: AppState) {
     DisposableEffect(Unit) { onDispose { app.markNewsRead() } }
     val now = app.library.newsClock()
     Page {
-        item(key = "heading") { Heading("What's new", "What Reflux found in your sources, for this profile. Kept for ${dev.reflux.library.HISTORY_DAYS} days.") }
+        item(key = "heading") { Heading("New in your library", "What Reflux found in your sources, for this profile. Kept for ${dev.reflux.library.HISTORY_DAYS} days.") }
         if (events.isEmpty()) {
             item(key = "empty") { EmptyState("Nothing new yet", "When a new episode or film arrives in a source, it appears here, and as a notification if you turned them on in Settings.") }
             return@Page

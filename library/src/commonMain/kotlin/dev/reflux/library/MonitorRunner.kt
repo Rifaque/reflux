@@ -155,7 +155,8 @@ class MonitorRunner(
                 source.changeSignal(state.watermark)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (ignored: Exception) {
+                // A signal that could not be had is no signal: the source is read whole, which notices what changed anyway.
                 ChangeSignal.Unknown
             }
         } else {

@@ -6,7 +6,7 @@ What Reflux does about new media while it is closed (BG-01 to BG-06, NOTIF-01 to
 
 - **Off until a profile turns it on** (Settings, "Notify me of new media"). Nothing is scheduled, run or recorded before that, and nothing is sent anywhere: a check asks a source what a normal refresh asks it. Statistics stay off and are unrelated.
 - **Per profile and per device.** A profile chooses its kinds and its muted sources; the device chooses networks and quiet hours. Two profiles have separate choices and separate histories.
-- **A profile with a PIN is never told outside Reflux** (D-29). Its news is recorded and is in its What's new page, which is behind the PIN like the rest of the profile.
+- **A profile with a PIN is never told outside Reflux** (D-29). Its news is recorded and is in its New in your library page, which is behind the PIN like the rest of the profile.
 - **Every event is told once.** Each file, work, season and outage has a key; a key is stored once for a profile, so a retry, a second pass or two passes at once cannot tell it twice.
 
 ## One engine
@@ -43,7 +43,7 @@ News of a show or a batch of films grows one message for six hours while it is u
 
 An unidentified file is named as the library shows it: the check does not look anything up online, so a title may be the file's own until the application next enriches it.
 
-## What's new (NOTIF-07)
+## New in your library (NOTIF-07)
 
 A page of the open profile's events, newest first, in days, unread marked for the visit and marked read on leaving, each opening its work, the downloads or the sources. Every event is in it, whether it was told, blocked by the system (AC-NOTIF-01-2), muted (AC-NOTIF-06-2) or withheld for a PIN. Kept 90 days and 500 events; cleared with `clearNews`.
 
@@ -68,8 +68,8 @@ The check uses the sources and the credential store the application uses and wri
 | Platform | How | Promise |
 | --- | --- | --- |
 | Android phone, tablet | WorkManager periodic work, 60 minutes, `UNMETERED` unless allowed. No exact alarm, no service, no battery-exemption request. A notification channel "New media"; the permission is asked for when the viewer turns it on | "About every hour while Android allows it": Doze, Standby buckets, battery saver and the makers' limits (HyperOS, Nothing OS) may delay it. After a forced stop nothing runs until Reflux is next opened, which catches up (AC-BG-02-2) |
-| Android TV, Google TV | The same; a new episode also brings Watch Next up to date | Whether the television shows the notification is not known: recorded after a test on the emulator (AC-BG-05-2). What's new has everything |
-| Fire TV | The same check; no system notification (Fire OS shows none for an application it does not know); What's new has the news | Nothing promised outside Reflux |
+| Android TV, Google TV | The same; a new episode also brings Watch Next up to date | Whether the television shows the notification is not known: recorded after a test on the emulator (AC-BG-05-2). New in your library has everything |
+| Fire TV | The same check; no system notification (Fire OS shows none for an application it does not know); New in your library has the news | Nothing promised outside Reflux |
 | Windows | A task `Reflux\Background check` of the signed-in person, every 30 minutes, started with `Reflux.exe --background-check`; toasts through PowerShell under an application name Reflux writes in `HKCU` | While the person is signed in. Whether Windows shows the toast (Focus assist, settings) is a device check; the metered-network rule cannot be asked, so Windows has no such switch |
 | Linux | A systemd user timer (`reflux-background-check.timer`, service `Type=oneshot`), 5 minutes after sign-in and every 30 minutes; `notify-send` for the notification; NetworkManager's `Metered` for the network rule | Where user systemd and a notification service run. A locked keyring pauses server checks without calling any sign-in lost. Without `notify-send` (libnotify-bin) there is no notification, and Settings says so |
 
@@ -84,4 +84,4 @@ Without an installed Reflux (a build run from the source tree) nothing can be sc
   1. Phone and tablet, a day each: turn notifications on, close Reflux, add an episode on a test server, record the delay; repeat with the screen off overnight. Pad 7 (HyperOS): record whether battery rules ("Battery saver" for Reflux, autostart) delay the work, and which setting fixes it. Nothing Phone (2a): the same.
   2. Windows: the task is in Task Scheduler after turning it on and gone after turning it off and after uninstalling; a new file is notified within 30 minutes; the toast appears with the name "Reflux" (the identity key in `HKCU\Software\Classes\AppUserModelId`).
   3. Ubuntu VM: the timer is listed by `systemctl --user list-timers`; a new file is notified; with the keyring locked no source is marked signed out (AC-BG-04-2); no unit file after turning it off.
-  4. Google TV emulator: whether the notification shows, and the Watch Next row; Fire TV Stick: that no notification appears and What's new has the news.
+  4. Google TV emulator: whether the notification shows, and the Watch Next row; Fire TV Stick: that no notification appears and New in your library has the news.

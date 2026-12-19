@@ -123,6 +123,7 @@ fun Library.removeGuests(): Boolean = database.transactionWithResult {
     if (guests.isEmpty()) return@transactionWithResult false
     for (guest in guests) {
         queries.deleteWatchStatesOfProfile(guest.id)
+        clearNews(ProfileId(guest.id))
         queries.deleteWatchSyncOfProfile(guest.id)
         queries.deleteFavoritesOfProfile(guest.id)
         queries.deleteCollectionItemsOfProfile(guest.id)

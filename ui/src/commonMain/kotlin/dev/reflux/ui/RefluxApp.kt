@@ -945,6 +945,7 @@ private fun Screen(app: AppState, destination: Destination) {
         is Destination.Notice -> NoticeScreen(app, destination.name)
         Destination.HomeLayout -> dev.reflux.ui.screens.HomeLayoutScreen(app)
         Destination.NavigationLayout -> dev.reflux.ui.screens.NavigationLayoutScreen(app)
+        Destination.WhatsNew -> dev.reflux.ui.screens.WhatsNewScreen(app)
     }
 }
 
@@ -1881,6 +1882,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     is Destination.Notice -> destination.name
     Destination.HomeLayout -> "Home"
     Destination.NavigationLayout -> "Navigation"
+    Destination.WhatsNew -> "New in your library"
     is Destination.Details -> null
     is Destination.Identify -> "Identify"
 }

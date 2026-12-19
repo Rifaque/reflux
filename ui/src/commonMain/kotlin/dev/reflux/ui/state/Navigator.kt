@@ -110,6 +110,9 @@ sealed interface Destination {
      * and a phone bar's fifth destination. Reached from Settings, Sources and a phone's Profile.
      */
     data object NavigationLayout : Destination
+
+    /** The open profile's news from its sources, kept while Reflux was closed (NOTIF-07): "New in your library". */
+    data object WhatsNew : Destination
 }
 
 /** The primary destinations (docs/product/NAVIGATION.md, section 1): the library itself, in the navigation's order. */

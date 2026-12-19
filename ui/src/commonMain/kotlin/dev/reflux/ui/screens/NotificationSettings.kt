@@ -49,7 +49,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
             ) { app.setNotificationsOn(!on) }
             if (on && !platform.notificationsAllowed()) {
                 Text(
-                    "This device is not letting Reflux show notifications. What arrives still appears in What's new.",
+                    "This device is not letting Reflux show notifications. What arrives still appears in New in your library.",
                     Modifier.fillMaxWidth().readable().semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp),
                     style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
                 )
@@ -76,7 +76,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
             shown.forEach { source ->
                 val heard = source.id.value !in current.mutedSources
-                SwitchRow(source.displayName, "A source you mute gives no message; what arrives still appears in What's new.", heard) { app.setSourceMuted(source.id.value, heard) }
+                SwitchRow(source.displayName, "A source you mute gives no message; what arrives still appears in New in your library.", heard) { app.setSourceMuted(source.id.value, heard) }
             }
         }
     })
@@ -88,14 +88,14 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
                 app.setDeviceNotifications(current.copy(unmeteredOnly = !current.unmeteredOnly))
             }
             val quiet = current.quietFromMinute != null
-            SwitchRow("Quiet hours", "Nothing is shown from 22:00 to 07:00; it waits in What's new and is told after.", quiet) {
+            SwitchRow("Quiet hours", "Nothing is shown from 22:00 to 07:00; it waits in New in your library and is told after.", quiet) {
                 app.setDeviceNotifications(if (quiet) current.copy(quietFromMinute = null, quietToMinute = null) else current.copy(quietFromMinute = QUIET_FROM, quietToMinute = QUIET_TO))
             }
         }
     })
     app.whatsNewOpener?.let { open ->
-        add(Setting("whats-new", "What's new", "history notifications news unread", SettingGroup.NOTIFICATIONS) { modifier ->
-            Option(Icon.INFO, "What's new", "Everything Reflux found while it was closed, for this profile", modifier) { open() }
+        add(Setting("whats-new", "New in your library", "history notifications news unread", SettingGroup.NOTIFICATIONS) { modifier ->
+            Option(Icon.INFO, "New in your library", "Everything Reflux found while it was closed, for this profile", modifier) { open() }
         })
     }
 }

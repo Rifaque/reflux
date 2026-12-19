@@ -58,7 +58,7 @@ class NotificationsUiTest {
             awaitText("Recently Added")
             runOnIdle { app.library.enableNotifications(app.library.activeProfile()) }
             runOnIdle { app.go(Destination.Settings) }
-            awaitText("This device is not letting Reflux show notifications. What arrives still appears in What's new.")
+            awaitText("This device is not letting Reflux show notifications. What arrives still appears in New in your library.")
         }
     }
 
