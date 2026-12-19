@@ -63,6 +63,22 @@ class HomeRulesTest {
         assertEquals(listOf("a", "b"), rows.map { it.id }.take(2))
     }
 
+    /** AC-HOME-01-5 as reworded (B-210, D-82): a show in Latest stands for its new episodes and takes none of its own two rows. */
+    @Test
+    fun aShowInLatestDoesNotCountTowardsItsTwoRows() {
+        val inLatest = show("s").copy(newEpisodes = 3)
+        val rows = HomeRules.compose(
+            listOf(
+                RowCandidate("latest", "Latest", listOf(inLatest), "new episodes", keepsItsStart = true),
+                candidate("a", listOf(show("s"))),
+                candidate("b", listOf(show("s"))),
+                candidate("c", listOf(show("s"))),
+            ),
+            rowLimit = 20,
+        )
+        assertEquals(listOf("latest", "a", "b"), rows.map { it.id }, "Latest, then its two rows; a third is not given it")
+    }
+
     @Test
     fun noTwoRowsBeginWithTheSameFour() {
         val same = films(1..10)
