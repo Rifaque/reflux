@@ -118,11 +118,11 @@ internal fun ChooseArtworkButton(app: AppState, itemId: MediaId) {
     var open by remember(itemId) { mutableStateOf(false) }
     dev.reflux.ui.components.Button("Choose artwork", { open = true }, style = dev.reflux.ui.components.ButtonStyle.QUIET)
     val host = LocalSheetHost.current
-    if (open && host == null) DetailsSheet(app, "Choose artwork", { open = false }) { ArtworkPicker(app, itemId) { open = false } }
+    if (open && host == null) DetailsSheet(app, "Choose artwork", { open = false }, width = 560.dp, header = {}) { ArtworkPicker(app, itemId) { open = false } }
     if (host != null) {
         androidx.compose.runtime.DisposableEffect(open, host) {
             if (!open) return@DisposableEffect onDispose { }
-            val content: @Composable () -> Unit = { DetailsSheet(app, "Choose artwork", { open = false }) { ArtworkPicker(app, itemId) { open = false } } }
+            val content: @Composable () -> Unit = { DetailsSheet(app, "Choose artwork", { open = false }, width = 560.dp, header = {}) { ArtworkPicker(app, itemId) { open = false } } }
             host.content = content
             onDispose { if (host.content === content) host.content = null }
         }

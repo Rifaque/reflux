@@ -418,7 +418,7 @@ class MainActivity : ComponentActivity() {
 
         // Back, from the state alone. At most one of these is enabled, and none at the root: a callback that is always
         // enabled takes Back from the system, back-to-home animation and all. Android 16 sends Back only here.
-        PredictiveBackHandler(enabled = route == BackRoute.COLLAPSE && !reduceMotion) { progress ->
+        PredictiveBackHandler(enabled = (route == BackRoute.COLLAPSE || route == BackRoute.DISMISS) && !reduceMotion) { progress ->
             try {
                 progress.collect { event -> app.backPreview = event.progress }
                 app.backPreview = null
@@ -429,7 +429,7 @@ class MainActivity : ComponentActivity() {
                 throw cancelled
             }
         }
-        BackHandler(enabled = route == BackRoute.APP || route == BackRoute.SYSTEM_PRESENTATION || (route == BackRoute.COLLAPSE && reduceMotion)) {
+        BackHandler(enabled = route == BackRoute.APP || route == BackRoute.SYSTEM_PRESENTATION || ((route == BackRoute.COLLAPSE || route == BackRoute.DISMISS) && reduceMotion)) {
             if (!app.dispatch(SemanticAction.BACK)) moveTaskToBack(true)
         }
         // Before Android 12 there is no system animation to keep, and the root activity would otherwise be finished.

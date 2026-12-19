@@ -1070,6 +1070,26 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             app.viewPanel?.let { shown = it }
             shown?.let { panel -> ViewPanelOverlay(app, panel) { form -> Modifier.fromItsEdge(this, form) } }
         }
+        // What a page opens over itself (a show's seasons, an episode's actions, artwork): the same frame as sorting and filtering.
+        AnimatedVisibility(app.pageSheet != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
+            var shown by remember { mutableStateOf(app.pageSheet) }
+            app.pageSheet?.let { shown = it }
+            val sheet = shown
+            val locals = sheet?.locals
+            // What the page provides to what it draws, except what it floats over: the page is on the glass's near side, where there is
+            // nothing to blur, and a sheet given that would let the page show through it sharp.
+            val backdrop = dev.reflux.ui.theme.LocalGlassBackdrop.current
+            if (sheet != null && locals != null) {
+                androidx.compose.runtime.CompositionLocalProvider(locals) {
+                    androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.theme.LocalGlassBackdrop provides backdrop) {
+                        dev.reflux.ui.screens.ChoiceSheet(
+                            app, sheet.title, sheet.onClose, sheet.anchor, dev.reflux.ui.screens.DETAILS_SHEET, { form -> Modifier.fromItsEdge(this@AnimatedVisibility, form) },
+                            menuWidth = sheet.width, isOpen = { app.pageSheet === sheet && app.profileGate == null }, spacing = 10.dp,
+                        ) { sheet.content(this) }
+                    }
+                }
+            }
+        }
         // Choosing a folder takes the whole screen's attention: the page behind it steps back.
         AnimatedVisibility(app.folderPicker != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
             var shown by remember { mutableStateOf(app.folderPicker) }

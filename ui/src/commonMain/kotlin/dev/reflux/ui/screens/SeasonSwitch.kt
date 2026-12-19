@@ -48,6 +48,7 @@ import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.TitlePlaceholder
 import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.components.heading
 import dev.reflux.ui.state.SeasonModel
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -71,13 +72,27 @@ private fun SeasonModel.spoken(seen: Int): String = heading() + ", " + seasonCou
 
 /** A phone's way to change the season: one button with the season shown, how many episodes it has and how many were seen. */
 @Composable
-internal fun SeasonButton(season: SeasonModel, seen: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SeasonButton(season: SeasonModel, seen: Int, onClick: () -> Unit, modifier: Modifier = Modifier, onActions: (() -> Unit)? = null) {
+    if (onActions == null) {
+        SeasonChoice(season, seen, onClick, modifier)
+        return
+    }
+    // The season's own actions beside the choice of it, at a finger's size; a long touch on the choice opens them too.
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        SeasonChoice(season, seen, onClick, Modifier.weight(1f), onActions)
+        dev.reflux.ui.components.IconButton(dev.reflux.ui.components.Icon.MORE, "More for ${season.heading()}", onActions, size = 48.dp)
+    }
+}
+
+@Composable
+private fun SeasonChoice(season: SeasonModel, seen: Int, onClick: () -> Unit, modifier: Modifier, onActions: (() -> Unit)? = null) {
     Pressable(
         onClick,
         modifier.fillMaxWidth().semantics { contentDescription = season.spoken(seen) + ". Choose a season" },
         Shapes.medium,
         lift = 0.15f,
         actionLabel = "Choose a season",
+        onContext = onActions,
     ) { active ->
         Row(
             Modifier.fillMaxWidth().background(States.layer(if (active) 0.1f else StateLayers.SELECTED)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
@@ -106,6 +121,8 @@ internal fun SeasonTabs(
     onPreview: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onLeave: () -> Unit = {},
+    /** A season's own actions (a right-click, a long touch, a controller's X or a remote's Menu on its tab); null where it has none. */
+    onActions: ((Int) -> Unit)? = null,
 ) {
     val layout = LocalLayout.current
     val places = remember(seasons.size) { List(seasons.size) { FocusRequester() } }
@@ -128,6 +145,7 @@ internal fun SeasonTabs(
                 CircleShape,
                 lift = 0f,
                 role = Role.Tab,
+                onContext = onActions?.let { { it(index) } },
             ) { active ->
                 Row(
                     Modifier.background(States.layer(if (here) StateLayers.SELECTED else if (active) StateLayers.HOVER else 0f))
@@ -180,6 +198,46 @@ internal fun SeasonSheet(app: AppState, seasons: List<SeasonModel>, selected: In
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * What can be done about a whole season (DETAIL-01): mark every episode of it watched, or unwatched. A season partly seen offers
+ * both, each saying how many episodes it changes; the notice that follows can put each episode back as it was.
+ */
+@Composable
+internal fun SeasonActionsSheet(app: AppState, season: SeasonModel, onClose: () -> Unit) {
+    val total = season.episodes.size
+    val seen = app.seen(season)
+    DetailsSheet(app, season.heading(), onClose, width = 340.dp, header = { SeasonSheetHeader(season, seen) }) {
+        if (seen < total) {
+            SheetAction(dev.reflux.ui.components.Icon.WATCHED, "Mark season as watched", if (seen == 0) everyEpisode(total) else "The ${total - seen} not yet seen") {
+                onClose()
+                app.setWatched(season.season.id, true)
+            }
+        }
+        if (seen > 0) {
+            SheetAction(dev.reflux.ui.components.Icon.UNWATCHED, "Mark season as unwatched", if (seen == total) everyEpisode(total) else "The $seen already seen") {
+                onClose()
+                app.setWatched(season.season.id, false)
+            }
+        }
+    }
+}
+
+private fun everyEpisode(total: Int): String = if (total == 1) "Its 1 episode" else "All $total episodes"
+
+/** What heads a season's sheet: its picture, its name, and how far the viewer is in it. */
+@Composable
+private fun SeasonSheetHeader(season: SeasonModel, seen: Int) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp).heading().semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(48.dp).aspectRatio(2f / 3f).clip(Shapes.small)) {
+            ArtworkImage(season.poster, 48.dp, Modifier.fillMaxSize()) { TitlePlaceholder(season.season.title, null) }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(season.heading(), style = LocalTypography.current.title, maxLines = 2)
+            Text(seasonCount(season.episodes.size, seen), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
         }
     }
 }

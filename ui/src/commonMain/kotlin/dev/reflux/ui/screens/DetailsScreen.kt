@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.border
 import androidx.compose.runtime.mutableStateOf
@@ -205,6 +206,9 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
     var linkShown by rememberSaveable(itemId) { mutableStateOf(false) }
     var focusedEpisode by remember(seasonId) { mutableStateOf(episodeLink?.takeIf { link -> !linkShown && episodes.any { it.id == link } }) }
     var seasonSheet by rememberSaveable(itemId) { mutableStateOf(false) }
+    // The season whose own actions are open (mark it watched or unwatched), by its place among the seasons.
+    var seasonActions by rememberSaveable(itemId) { mutableStateOf<Int?>(null) }
+    val seasonTabs = remember { FocusRequester() }
     var arriving by remember { mutableStateOf<Int?>(null) }
     var previewed by remember { mutableStateOf<Int?>(null) }
     val entry = remember { FocusRequester() }
@@ -342,8 +346,20 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                         when {
                             shown == null -> Unit
                             // A phone: one button with the season, how many episodes it has and how many were seen; the others are in its sheet.
-                            phone -> SeasonButton(shown, app.seen(shown), { seasonSheet = true }, Modifier.padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp))
-                            else -> SeasonTabs(details.seasons, previewed ?: season, choose, { if (layout.modality == InputModality.DIRECTIONAL && it != season) previewed = it }, onLeave = { previewed = null })
+                            phone -> SeasonButton(shown, app.seen(shown), { seasonSheet = true }, Modifier.padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp), onActions = { seasonActions = season })
+                            // The chosen season's actions are also a button at the end of its tabs: a tab's own (its right-click,
+                            // long touch, X or Menu) is a shortcut, never the only way.
+                            // Focus coming into the row from above or below lands on the chosen season, never on its "more" button
+                            // beside the tabs, which is reached from the last tab; a controller and a remote open the same actions with
+                            // X or Menu on a tab, and the button is there for touch, which has only the long press otherwise.
+                            else -> Row(Modifier.focusProperties { enter = { seasonTabs } }.focusGroup(), verticalAlignment = Alignment.CenterVertically) {
+                                SeasonTabs(
+                                    details.seasons, previewed ?: season, choose, { if (layout.modality == InputModality.DIRECTIONAL && it != season) previewed = it },
+                                    Modifier.weight(1f, fill = false).focusRequester(seasonTabs),
+                                    onLeave = { previewed = null }, onActions = { seasonActions = it },
+                                )
+                                IconButton(Icon.MORE, "More for ${shown.heading()}", { seasonActions = season }, Modifier.testTag("season-actions"), size = 40.dp)
+                            }
                         }
                     }
                     // Keeping the whole season shown is at the end of its tabs' line, over the episodes' marks, so a
@@ -416,6 +432,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             SeasonSideRoom(shown, app.seen(shown), details, list, Modifier.besideNavigation().offset { IntOffset(at, sideRoomTop(list, bar, bottomEdge, lead)) })
         }
         if (seasonSheet) SeasonSheet(app, details.seasons, season, choose) { seasonSheet = false }
+        seasonActions?.let { at -> details.seasons.getOrNull(at)?.let { SeasonActionsSheet(app, it) { seasonActions = null } } }
         // An episode's sheet, over the page and not inside the row that opened it.
         LocalSheetHost.current?.content?.invoke()
     }

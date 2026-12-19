@@ -872,6 +872,9 @@ class AppState(
         viewPanel = null
     }
 
+    /** The sheet the page has open over itself, if any: drawn over everything, navigation included. */
+    internal var pageSheet: PageSheet? by mutableStateOf(null)
+
     /** The utility area this platform has (docs/product/NAVIGATION.md, section 1), in its order. */
     val utilityDestinations: List<Destination.Section> get() = UtilityDestinations.filter { it in destinations }
 
@@ -1924,7 +1927,8 @@ class AppState(
         private set
 
     /** Whether something over the page is what the viewer is in: who is watching, Quick View, choosing a folder, the sheet. */
-    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null || viewPanel != null || collectionDialog != null
+    internal val covered: Boolean get() = offlineOpen || folderPicker != null || profileGate != null || quickView != null || viewPanel != null || collectionDialog != null ||
+        pageSheet != null
 
     /** Closes what is open over the page, for something that goes over it all: nothing is left in front of it, or holding focus. */
     private fun closePanels() {
@@ -2195,7 +2199,9 @@ class AppState(
             if (keyboard != null) return BackRoute.APP
             profileGate?.let { return if (it.backLeaves()) BackRoute.SYSTEM else BackRoute.APP }
             // Quick View is in front: the system's Back (a gesture, a phone's button) closes it, as B does (F-P3).
-            if (quickView != null || viewPanel != null || collectionDialog != null) return BackRoute.APP
+            if (quickView != null || collectionDialog != null) return BackRoute.APP
+            // A sheet over the page: a gesture's progress shows it giving way.
+            if (viewPanel != null || pageSheet != null) return BackRoute.DISMISS
             val session = playback
             if (session?.presentation == PlayerPresentation.SYSTEM) return BackRoute.SYSTEM
             watching?.let { full ->

@@ -37,6 +37,9 @@ enum class BackRoute {
 
     /** What plays in the dock goes on in the system's own window. */
     SYSTEM_PRESENTATION,
+
+    /** A sheet over the page closes, as the semantic action `BACK`: a gesture's progress may preview it. */
+    DISMISS,
 }
 
 /**

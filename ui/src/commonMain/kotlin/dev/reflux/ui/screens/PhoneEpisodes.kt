@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.model.Episode
+import dev.reflux.ui.components.heading
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
@@ -109,6 +110,8 @@ internal fun PhoneEpisodeItem(
                 enabled = !episode.offline,
                 lift = 0.15f,
                 actionLabel = "Play",
+                // A long touch opens what the button at its end does: the episode's sheet.
+                onContext = { sheet = true },
             ) { active ->
                 Row(
                     Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(vertical = 4.dp),
@@ -192,7 +195,7 @@ internal val LocalSheetHost = staticCompositionLocalOf<SheetHost?> { null }
 @Composable
 private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watched: Boolean, versions: Int?, mark: EpisodeOffline?, onClose: () -> Unit) {
     val libraryScope = LocalLibraryScope.current
-    DetailsSheet(app, title, onClose) {
+    DetailsSheet(app, title, onClose, width = 380.dp, header = { EpisodeSheetHeader(episode, title, watched, mark) }) {
         if (mark != null) {
             val kept = phoneStateWords(false, mark).firstOrNull()
             SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {
@@ -215,9 +218,29 @@ private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watch
     }
 }
 
+/** What heads an episode's sheet: its picture, "3. Title", and where it is, how long it is and what is kept of it. */
+@Composable
+private fun EpisodeSheetHeader(episode: MediaCard, title: String, watched: Boolean, mark: EpisodeOffline?) {
+    val item = episode.entry.item as? Episode
+    val facts = listOfNotNull(
+        item?.let { listOfNotNull("S${it.seasonNumber}", it.episodeNumber?.let { number -> "E$number" }).joinToString(" ") }?.takeIf { it.isNotBlank() },
+        Formatting.remaining(episode.entry.watchState) ?: episode.entry.metadata?.runtimeMinutes?.takeIf { it > 0 }?.let(Formatting::runtime),
+    ) + phoneStateWords(watched, mark)
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp).heading().semantics(mergeDescendants = true) { }, horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        EpisodeThumbnail(episode, HEADER_PICTURE)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = LocalTypography.current.title, maxLines = 2)
+            if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2)
+        }
+    }
+}
+
+/** The picture heading an episode's sheet. */
+private val HEADER_PICTURE = 96.dp
+
 /** One thing a sheet offers: its icon, what it does, and a line more where there is something to say. */
 @Composable
-private fun SheetAction(icon: Icon, label: String, detail: String?, onClick: () -> Unit) {
+internal fun SheetAction(icon: Icon, label: String, detail: String?, onClick: () -> Unit) {
     Pressable(onClick, Modifier.fillMaxWidth().semantics { contentDescription = listOfNotNull(label, detail).joinToString(", ") }, Shapes.medium, lift = 0.15f) { active ->
         Row(
             Modifier.fillMaxWidth().background(States.layer(if (active) 0.1f else 0f)).defaultMinSize(minHeight = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp),

@@ -248,65 +248,29 @@ internal fun NothingMatches(page: LibraryPage) {
 
 private fun shownDescending(page: LibraryPage): Boolean = page.listing?.let { if (it.sort == page.view.sort) page.view.descending else it.sort.descendingFirst } ?: false
 
-/** Sorting and filtering, over the page (UX-26), in the form this window calls for. */
+/** Sorting and filtering, over the page (UX-26), in the form this window calls for: the one frame of choices over a page ([ChoiceSheet]). */
 @Composable
 internal fun ViewPanelOverlay(app: AppState, panel: ViewPanel, motion: @Composable (ViewPanelForm) -> Modifier) {
-    val layout = LocalLayout.current
-    val bars = LocalSystemBars.current
-    BoxWithConstraints(
-        // The page is seen to change behind it, so it is dimmed only where the panel takes part of a small screen.
-        Modifier.fillMaxSize().pointerInput(app) { detectTapGestures { app.closeViewPanel() } },
-    ) {
-        val form = ViewPanelForm.of(layout.formFactor, layout.navigation, wide = maxWidth > maxHeight)
-        if (form == ViewPanelForm.SHEET) Box(Modifier.fillMaxSize().background(RefluxColors.background.copy(alpha = 0.5f)))
-        val density = LocalDensity.current
-        val place = when (form) {
-            ViewPanelForm.SHEET -> Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = maxHeight * 0.78f)
-            ViewPanelForm.SIDE, ViewPanelForm.STEPS -> Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(minOf(if (form == ViewPanelForm.STEPS) 380.dp else 360.dp, maxWidth * 0.6f))
-            ViewPanelForm.MENU -> with(density) {
-                val at = panel.anchor
-                val width = if (panel.kind == ViewPanel.Kind.SORT) 300.dp else 440.dp
-                val top = (at?.bottom?.toDp() ?: 96.dp).coerceIn(0.dp, (maxHeight - 200.dp).coerceAtLeast(0.dp)) + 8.dp
-                Modifier.offset((at?.left?.toDp() ?: 0.dp).coerceIn(8.dp, (maxWidth - width - 16.dp).coerceAtLeast(8.dp)), top).width(width).heightIn(max = maxHeight - top - 16.dp)
+    val title = when (panel.kind) {
+        ViewPanel.Kind.SORT -> "Sort"
+        ViewPanel.Kind.FILTER -> "Filter"
+        ViewPanel.Kind.BOTH -> "Sort and filter"
+    }
+    val isOpen = { app.viewPanel === panel && app.profileGate == null }
+    ChoiceSheet(
+        app, title, { app.closeViewPanel() }, panel.anchor, VIEW_PANEL, motion,
+        menuWidth = if (panel.kind == ViewPanel.Kind.SORT) 300.dp else 440.dp, isOpen = isOpen,
+    ) { form ->
+        when {
+            form == ViewPanelForm.STEPS -> Steps(app, panel)
+            panel.kind == ViewPanel.Kind.SORT -> {
+                Text(title, Modifier.heading(), style = LocalTypography.current.title)
+                Orders(panel.page, Modifier.weight(1f, fill = false))
             }
+            else -> Filters(app, panel.page, title)
         }
-        val shape = when (form) {
-            ViewPanelForm.SHEET -> RoundedCornerShape(topStart = Radius.XLARGE.dp, topEnd = Radius.XLARGE.dp)
-            ViewPanelForm.SIDE, ViewPanelForm.STEPS -> RoundedCornerShape(topStart = Radius.XLARGE.dp, bottomStart = Radius.XLARGE.dp)
-            ViewPanelForm.MENU -> Shapes.large
-        }
-        val inner = when (form) {
-            ViewPanelForm.SHEET -> Modifier.padding(start = bars.start, end = bars.end, bottom = bars.bottom)
-            ViewPanelForm.SIDE -> Modifier.padding(top = bars.top, bottom = bars.bottom, end = bars.end)
-            ViewPanelForm.STEPS -> Modifier.padding(top = 20.dp, bottom = 20.dp, end = layout.safeMarginDp.dp / 2)
-            ViewPanelForm.MENU -> Modifier
-        }
-        val title = when (panel.kind) {
-            ViewPanel.Kind.SORT -> "Sort"
-            ViewPanel.Kind.FILTER -> "Filter"
-            ViewPanel.Kind.BOTH -> "Sort and filter"
-        }
-        val isOpen = { app.viewPanel === panel && app.profileGate == null }
-        // A menu grows from the button that opened it, and a sheet rises from beneath it; a side panel comes from its edge (UX-11).
-        val grows = if (form == ViewPanelForm.MENU || form == ViewPanelForm.SHEET) Modifier.growsFrom(panel.anchor, bottomAnchored = form == ViewPanelForm.SHEET) else Modifier
-        Column(
-            motion(form).then(place).then(grows).testTag(VIEW_PANEL).glass(MaterialRole.MODAL, shape).absorbsPointer()
-                .pane(title) { app.closeViewPanel() }
-                .focusPanel(isOpen).focusProperties { onExit = { if (isOpen()) cancelFocusChange() } }.focusGroup()
-                .then(inner).padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            when {
-                form == ViewPanelForm.STEPS -> Steps(app, panel)
-                panel.kind == ViewPanel.Kind.SORT -> {
-                    Text(title, Modifier.heading(), style = LocalTypography.current.title)
-                    Orders(panel.page, Modifier.weight(1f, fill = false))
-                }
-                else -> Filters(app, panel.page, title)
-            }
-            // The number the page has come to, said once for each change (UX-26).
-            Box(Modifier.announces(panel.page.count()))
-        }
+        // The number the page has come to, said once for each change (UX-26).
+        Box(Modifier.announces(panel.page.count()))
     }
 }
 

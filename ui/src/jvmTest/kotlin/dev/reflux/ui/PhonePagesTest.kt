@@ -230,7 +230,12 @@ class PhonePagesTest {
             .map { it.name }.toSortedSet()
         // Controls.kt makes the contextual action; Artwork.kt and SearchScreen.kt give it to cards and to Search's results, and
         // EpisodeCard.kt to New Episodes' wide cards (HOME-12): the same Quick View, whose every action a tap's Details page also has.
-        assertEquals(sortedSetOf("Artwork.kt", "Controls.kt", "EpisodeCard.kt", "SearchScreen.kt"), using, "a long press is somewhere new: it needs another way too")
+        // PhoneEpisodes.kt gives a phone's episode row the sheet its own "More" button opens; SeasonSwitch.kt gives a season's
+        // tab or button the season's sheet, which its "More for" button beside them opens too (SeasonMarksTest follows both).
+        assertEquals(
+            sortedSetOf("Artwork.kt", "Controls.kt", "EpisodeCard.kt", "PhoneEpisodes.kt", "SearchScreen.kt", "SeasonSwitch.kt"), using,
+            "a long press is somewhere new: it needs another way too",
+        )
         screen(populated(), width = 360, height = 780) { app ->
             awaitText("Play")
             runOnIdle { app.onSignal(InputSignal.Touch); app.go(Destination.Movies) }
