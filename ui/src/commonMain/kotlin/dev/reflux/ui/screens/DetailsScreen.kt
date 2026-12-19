@@ -567,7 +567,7 @@ private fun Header(
                                 FavoriteButton(app, card)
                                 // A film, an episode on its own page, or a show (its next few episodes); a season is kept from beside its tabs.
                                 if (offline?.offered == true) {
-                                    // The sheet this opens takes focus; when it closes, focus comes back here, not to Play.
+                                    // The sheet this opens, where there is a copy to look after, takes focus; when it closes, focus comes back here, not to Play.
                                     val download = remember { FocusRequester() }
                                     val entry = LocalFocusEntry.current
                                     IconButton(
@@ -578,11 +578,8 @@ private fun Header(
                                             offline.failed -> "Download didn't finish"
                                             else -> "Download"
                                         },
-                                        // What Reflux would keep, to confirm, and what of it is kept already, with what can be done about it.
-                                        {
-                                            entry?.afterPanel = download
-                                            app.reviewDownload(card.id, libraryScope)
-                                        },
+                                        // One tap keeps it; what is kept or on its way opens the sheet, with what can be done about it.
+                                        { app.downloadOrManage(card.id, libraryScope) { entry?.afterPanel = download } },
                                         Modifier.focusRequester(download),
                                         glass = true,
                                         selected = offline.downloaded,

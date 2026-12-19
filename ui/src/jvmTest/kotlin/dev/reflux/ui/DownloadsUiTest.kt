@@ -184,14 +184,9 @@ class DownloadsUiTest {
             await("a mark beside the episodes, and the season's action") { has("Download S1 · E1") && has("Download S1 · E2") && shows("Download season") }
             save("downloads-show-before")
 
-            // From the row: what would be kept, for this episode alone, and nothing until it is confirmed.
+            // From the row: one tap keeps this episode alone, with no sheet to confirm.
             onNodeWithContentDescription("Download S1 · E2", substring = true).performScrollTo().performClick()
-            awaitText("Watch offline")
-            await("the plan") { shows("Half Loop") && shows("from Living Room") && shows("Slow Horses  ·  S1 · E2") }
-            assertFalse(shows("Next episode"), "an episode the user chose is not called the next one")
-            assertTrue(app.library.downloads().isEmpty())
-            save("downloads-episode-review")
-            onNodeWithText("Download").performClick()
+            assertFalse(app.offlineOpen, "no sheet to confirm")
             await("the episode to be kept", { focused() }) { has("S1 · E2 · Half Loop is on this device") }
 
             // One episode is not the show.
@@ -206,8 +201,7 @@ class DownloadsUiTest {
             awaitText("All episodes")
             await("the action") { onAllNodesWithContentDescription("Download").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithContentDescription("Download").performClick()
-            await("the plan") { shows("In Perpetuity") && shows("from Living Room") }
-            onNodeWithText("Download").performClick()
+            assertFalse(app.offlineOpen, "one tap, no sheet")
             await("the copy to be here") { onAllNodesWithContentDescription("Downloaded").fetchSemanticsNodes().isNotEmpty() && shows("On this device") }
             save("downloads-episode-page")
 
@@ -237,14 +231,9 @@ class DownloadsUiTest {
             runOnIdle { app.navigator.open(Destination.Details(downloads.show)) }
             awaitText("Download season")
             await("the season's line") { shows("1 of 4 episodes on this device") }
+            // A season only partly kept: one tap fetches the rest, with no sheet.
             onNodeWithText("Download season").performScrollTo().performClick()
-            awaitText("Watch offline")
-            // The rest of the season, each episode by its own name, and the one that is here among the downloads.
-            await("the plan") { shows("Slow Horses  ·  Season 1") && shows("Download 3") }
-            assertTrue(shows("S1 · E2 · Half Loop") && shows("S1 · E3 · In Perpetuity") && shows("S1 · E4 · The You You Are"))
-            assertTrue(shows("3.5 GB needed"), "what it costs")
-            save("downloads-season-review")
-            onNodeWithText("Download 3").performClick()
+            assertFalse(app.offlineOpen, "no sheet to confirm")
             await("the season to be kept") { shows("Season on this device") }
             assertEquals(4, app.library.downloads().size, "nothing was downloaded twice")
 
@@ -257,8 +246,6 @@ class DownloadsUiTest {
             onNodeWithText("Season 2").performScrollTo().performClick()
             await("the second season") { shows("Download season") }
             onNodeWithText("Download season").performScrollTo().performClick()
-            await("the plan") { shows("Download 2") }
-            onNodeWithText("Download 2").performClick()
             await("the show to be kept") { shows("All 6 episodes on this device") && onAllNodesWithContentDescription("Downloaded").fetchSemanticsNodes().isNotEmpty() }
             save("downloads-show-kept")
 
@@ -401,15 +388,12 @@ class DownloadsUiTest {
             await("the episode's sheet") { onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
             val keep = onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Download")).fetchSemanticsNode().boundsInRoot
             assertTrue(keep.left >= 0f && keep.right <= 412f && keep.height >= 48f, "the download action within the screen: $keep")
-            // It opens what would be kept, which is left as it is.
+            // One tap on it keeps the episode, with no sheet over the page.
             onNode(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Download")).performSemanticsAction(SemanticsActions.OnClick)
-            await("the episode's plan") { shows("Not now") }
-            onNodeWithText("Not now").performClick()
-            await("the plan to close") { !shows("Not now") }
+            await("the episode to be kept") { app.library.downloads().any { it.state == DownloadState.COMPLETED } }
+            assertFalse(app.offlineOpen, "no sheet to confirm")
             save("downloads-phone-show")
             onNodeWithText("Download season").performScrollTo().performTouchInput { click() }
-            await("the plan") { shows("Download 4") }
-            onNodeWithText("Download 4").performTouchInput { click() }
             await("the season to be kept") { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
 
             // The page, from the top of a section: on a phone, through the utility area's one entry at the top right.
@@ -492,13 +476,10 @@ class DownloadsUiTest {
             assertTrue(mark.top >= row.top - 1f && mark.bottom <= row.bottom + 1f, "beside the row, not over another: $mark by $row")
             save("downloads-tv-mark")
 
-            // OK: the plan, with focus on its confirmation; OK again keeps it, and focus comes back to the mark.
+            // OK keeps it at once, with no sheet, and focus stays on the mark.
             downloads.server.holds["slow-horses-1-1"] = CompletableDeferred()
             remote(app, Key.DPAD_CENTER)
-            awaitText("Not now")
-            await("focus on Download in the sheet", { focused() }) { onAllNodes(isFocused() and hasText("Download")).fetchSemanticsNodes().isNotEmpty() }
-            save("downloads-tv-review")
-            remote(app, Key.DPAD_CENTER)
+            assertFalse(app.offlineOpen, "no sheet to confirm")
             await("focus back on the mark while it downloads", { focused() }) {
                 onAllNodes(isFocused() and hasContentDescription("Downloading S1 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty()
             }
@@ -522,17 +503,13 @@ class DownloadsUiTest {
             while (onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isEmpty() && steps++ < 4) remote(app, Key.ARROW_RIGHT)
             await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }
             save("downloads-tv-season")
+            // OK keeps the rest of the season at once; the action stays focused and says the season is kept.
             remote(app, Key.DPAD_CENTER)
-            await("the plan, with focus on it", { focused() }) { onAllNodes(isFocused() and hasText("Download 3")).fetchSemanticsNodes().isNotEmpty() }
-            // Back closes the sheet without keeping anything, and focus is where it was.
-            remote(app, Key.BACK)
-            await("the sheet to close") { !app.offlineOpen }
-            await("focus back on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }
-            assertEquals(1, app.library.downloads().size)
+            assertFalse(app.offlineOpen, "no sheet to confirm")
+            await("the season to be kept", { focused() }) { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
+            await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Season on this device")).fetchSemanticsNodes().isNotEmpty() }
 
             // The Downloads page starts on its first copy; its actions are a step to the right.
-            runBlocking { downloads.offline.enqueue(downloads.offline.planFor(listOf(downloads.episode(1, 2)))) }
-            await("a second copy") { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 2 }
             runOnIdle { app.navigator.open(Destination.Downloads) }
             await("focus on the copy", { focused() }) { onAllNodes(isFocused() and hasText("Good News About Hell", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.ARROW_RIGHT)
@@ -547,7 +524,7 @@ class DownloadsUiTest {
             remote(app, Key.ARROW_LEFT)
             await("focus on Remove", { focused() }) { onAllNodes(isFocused() and hasText("Remove")).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.DPAD_CENTER)
-            await("the copy to be gone") { app.library.downloads().size == 1 }
+            await("the copy to be gone") { app.library.downloads().size == 3 }
             // Focus goes to the copy after it, not off the page.
             await("focus on the next copy", { focused() }) { onAllNodes(isFocused() and hasText("Half Loop", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             // Downloads is a destination: Back goes to the navigation first, then Home.

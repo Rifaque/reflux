@@ -135,7 +135,7 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                     IconButton(
                         if (offline?.downloaded == true) Icon.DOWNLOADED else Icon.DOWNLOAD,
                         if (offline?.downloaded == true) "Downloaded" else "Download",
-                        { app.closeQuickView(); app.reviewDownload(card.id) },
+                        { app.closeQuickView(); app.downloadOrManage(card.id) },
                         glass = true,
                         selected = offline?.downloaded == true,
                     )

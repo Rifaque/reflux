@@ -136,6 +136,18 @@ internal fun Library.offlineStatus(itemId: MediaId, offline: Offline, scope: dev
     )
 }
 
+/**
+ * Whether there is a copy of [itemId] to look after rather than to start: one in progress, one that is complete or
+ * whose file is away, or, for a show or a season, every episode kept. A failed or paused copy is not: it is tried again.
+ */
+internal fun Library.managesCopy(itemId: MediaId, scope: dev.reflux.library.LibraryScope = dev.reflux.library.LibraryScope.Unified): Boolean {
+    val downloads = downloadsOf(itemId)
+    if (downloads.any { it.active }) return true
+    val item = item(itemId)
+    return if (item is Show || item is Season) offlineCoverage(itemId, scope).complete
+    else downloads.any { it.state == DownloadState.COMPLETED || it.state == DownloadState.UNAVAILABLE }
+}
+
 /** Where one episode stands with being kept, for the mark beside its row; [state] null when nothing of it is. */
 @Immutable
 data class EpisodeOffline(val state: DownloadState?, val progress: Float?)
