@@ -668,9 +668,17 @@ class MainActivity : ComponentActivity() {
         if (begun) platform.player?.wake()
     }
 
+    override fun onPause() {
+        // A profile with a PIN leaves nothing of its content in the system's list of recent applications (PROF-07).
+        if (begun && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!app.concealsContent)
+        super.onPause()
+    }
+
     override fun onStop() {
         super.onStop()
         if (!begun) return
+        // Leaving Reflux asks for the PIN on return, for a profile that chose so.
+        app.leftReflux()
         // Nothing keeps playing unseen: an activity in a floating window is not stopped, one that was
         // closed, covered, or left with the screen off is. Unseen, it holds no decoder either.
         platform.player?.let {

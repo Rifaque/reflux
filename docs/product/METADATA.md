@@ -140,7 +140,7 @@ How a provider entry was found is recorded (`MatchEvidence`, column `metadata.ma
 
 `core` `ArtworkPrecedence`: one picture of each kind, chosen by authority, then the source order:
 
-1. The user's choice (reserved: Reflux has no artwork picker yet).
+1. The user's choice, made in the artwork picker on a work's page: only a poster the provider offered, over https. It survives a refresh and can be reset.
 2. The sources' own: a server's images, a `poster.jpg` beside the media.
 3. Artwork embedded in files (reserved; not read yet).
 4. The provider's.

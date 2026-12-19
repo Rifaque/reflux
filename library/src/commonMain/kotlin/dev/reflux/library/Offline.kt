@@ -222,7 +222,7 @@ class Offline(
     /** The room there is, less what downloads already accepted will still write. */
     fun storage(): StorageSnapshot {
         val folder = destination()
-        return store.storage(DownloadPaths.inFolder(folder, "room")).copy(
+        return (if (folder == null) store.storage() else store.storage(DownloadPaths.inFolder(folder, "room"))).copy(
             committedBytes = library.downloads().filter { (it.active || it.state == DownloadState.PAUSED) && DownloadPaths.folderOf(it.path) == folder }.sumOf { it.remainingBytes },
         )
     }

@@ -115,7 +115,7 @@ class DesktopEnvironment(
     val streams by lazy { LocalStreamServer() }
 
     /** Where copies for offline are kept: Reflux's own data directory, never one of the user's folders. */
-    private val downloads = FileDownloadStore(dataDirectory.resolve("downloads").toFile(), room)
+    private val downloads = FileDownloadStore(dataDirectory.resolve("downloads").toFile(), room, folders = true)
 
     val registry = SourceRegistry(
         mapOf(
@@ -230,6 +230,8 @@ class DesktopEnvironment(
             preferredLanguages = listOf(Locale.getDefault().language).filter { it.isNotBlank() },
             register = registry::register,
             dispatcher = Dispatchers.IO,
+            // The drives that are there, to choose a folder on without typing it (DOWN-05).
+            suggestFolders = { java.io.File.listRoots().filter { it.canWrite() }.map { dev.reflux.library.FolderSuggestion(it.path, it.path) } },
             report = diagnostics::record,
         )
     }

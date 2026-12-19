@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import dev.reflux.core.model.ArtworkLocator
 import dev.reflux.library.LibraryEntry
 import kotlin.test.Test
@@ -11,6 +12,7 @@ import kotlin.test.assertTrue
  * screen is its artwork; each request must be an address the library already held for a work, unchanged: nothing of what
  * was watched added to it, and nothing asked for that the library did not already have.
  */
+@OptIn(ExperimentalTestApi::class)
 class HomeViewingStaysTest {
     /** Every address of artwork the library holds: films, shows, and each show's seasons and episodes. */
     private fun stored(world: TestWorld): Set<String> {
