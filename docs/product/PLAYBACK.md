@@ -297,12 +297,18 @@ No answer comes from a device name, brand, or system version.
 | Video decoders | `MediaCodecList`: per decoder, `profileLevels`, sizes, `getSupportedFrameRatesFor` at 1080p and 2160p, `isHardwareAccelerated` | `decoder-list` for software; `MpvDecodeProbe` and real first frames for hardware. A GPU being there proves nothing |
 | Dolby Vision | Decoders under `video/dolby-vision` | Not decoded: tone-mapped |
 | Audio decoders | `MediaCodecList`, with declared channels and sample rates | `decoder-list`, so a build without a decoder does not claim it |
-| Passthrough, Atmos | Media3's own `AudioCapabilities.isPassthroughPlaybackSupported`, the code that will do it | None: `audio-spdif` is not set |
+| Passthrough, Atmos | Media3's own `AudioCapabilities.isPassthroughPlaybackSupported`, the code that will do it | Beta 4: `audio-spdif` set to the formats chosen in Settings, "Playback" (off until chosen; never at a speed other than 1×). Reported "stated no" until a playback shows the output took the format (`MpvOutput`) |
 | Output channels | HDMI, ARC, and eARC outputs; stereo otherwise | Real playbacks: `audio-params` against `audio-out-params`. Unknown above what was used until one downmixes |
 | Subtitles | Written from Media3's parsers and `Media3Player`, unknown where nobody has seen it work | Written from libass and mpv's renderers |
 | Containers | Written from Media3's extractors, which ship with Reflux; FLV's lack of seeking read from its class | `Container.entries`: FFmpeg |
 | Display | `Display` modes and HDR types | The window's monitor; HDR not claimed (`ENGINE_OUTPUTS_HDR`) |
 | Freshness | Decoders once; outputs and display again after a change (`AndroidCapabilitySource`) | `ObservedCapabilities`, this launch only |
+
+### Where each fact comes from (PLAY-14, Beta 4)
+
+Every capability is reported as **observed** (a playback showed it), **stated** (the engine or the system says so, untried), or **unknown**, never claimed from the platform alone (`CapabilityFacts`). The player's Advanced, "Playback details", lists each fact with where it came from, and the outputs in use (`PlayerState.output`). On Android facts are stated or unknown. An output that did not take the chosen passthrough format is said once and playback goes on decoded. HDR output is off (converted to SDR) unless chosen; turning it on by default waits on a check with an HDR display. Passthrough and HDR were verified on no receiver or HDR display (equipment not available): they are limitations, not results.
+
+Beta 4 also adds, all under Advanced so the bar gains no button (PLAY-15): Picture (aspect, zoom, deinterlace; brightness, contrast, saturation, gamma, disabled with a reason on HDR pictures; one Reset), Subtitle timing (delay in tenths of a second; not offered on Android, where Media3 draws cues), a Video track list when a file has more than one picture, chapter steps (`[` and `]`), speed back to 1× for each title, and a show's chosen audio language kept for its next episode (direct play only).
 
 ### What the devices say
 
