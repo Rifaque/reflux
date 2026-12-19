@@ -174,12 +174,16 @@ class DesktopEnvironment(
         http,
     )
 
-    val prober = MpvProbe.createOrNull().also { StartTrace.mark("libmpv loaded") }
+    /**
+     * The probe of the playback engine's library, loaded when the first file is to be probed and not before (PERF-02): the
+     * load was about a seventh of the environment's start and nothing before the window needs it.
+     */
+    val prober: MpvProbe? by lazy { MpvProbe.createOrNull().also { StartTrace.mark("libmpv loaded") } }
 
     val pipeline = LibraryPipeline(
         library = library,
         registry = registry,
-        prober = prober?.let { probe -> dev.reflux.core.playback.MediaProber { target -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { probe.probe(target) } } },
+        laterProber = { prober?.let { probe -> dev.reflux.core.playback.MediaProber { target -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { probe.probe(target) } } } },
         metadata = metadata,
         language = language,
         prefetchArtwork = { locators -> artwork.prefetch(locators, registry::resolve) },

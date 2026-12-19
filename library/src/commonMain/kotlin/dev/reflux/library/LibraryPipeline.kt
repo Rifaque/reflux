@@ -67,6 +67,11 @@ class LibraryPipeline(
     private val prefetchArtwork: (suspend (List<ArtworkLocator>) -> Unit)? = null,
     /** Told of what failed where no one asked for it, for the diagnostics log. */
     private val report: (String, Throwable) -> Unit = { _, _ -> },
+    /**
+     * A prober that is made when the first probe is due, not when the pipeline is (PERF-02: loading the playback engine's
+     * library is work the window does not wait for). Used where [prober] is null; null from it is as no prober at all.
+     */
+    private val laterProber: (() -> MediaProber?)? = null,
 ) {
     /** The provider in the build, behind its gate (coalescing, spacing, backing off); null without one. */
     private val provider: ProviderGate? = metadata?.let { it as? ProviderGate ?: ProviderGate(it) }
@@ -189,7 +194,7 @@ class LibraryPipeline(
     }
 
     private suspend fun enrichWhole() {
-        prober?.let { prober ->
+        (prober ?: laterProber?.invoke())?.let { prober ->
             working { it.copy(step = PipelineActivity.Probing) }
             while (library.probePending(registry::resolve, prober, limit = BATCH) == BATCH) Unit
         }
