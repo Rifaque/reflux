@@ -190,6 +190,21 @@ class PlaybackDepthTest {
     }
 
     @Test
+    fun aKeptLanguageBecomesTheTracksOfAFileThatPlaysAsItIs() {
+        val file = listOf(AudioStream(AudioCodec.AAC, 2, "eng", default = true), AudioStream(AudioCodec.AAC, 6, "jpn"), AudioStream(AudioCodec.AAC, 2, "jpn"))
+        val planned = TrackDirective(AudioDirective.Track(0), SubtitleDirective.Off)
+        val japanese = AudioPreference("ja").applyTo(file, planned)!!
+        assertEquals(AudioDirective.Track(1), japanese.audio, "the Japanese track with the most channels")
+        assertEquals(SubtitleDirective.Off, japanese.subtitle, "what was planned for subtitles stays")
+        assertEquals(planned, AudioPreference("fr").applyTo(file, planned), "no French in this file: what was planned")
+        val chosen = TrackDirective(AudioDirective.Track(0, explicit = true), SubtitleDirective.EngineChoice)
+        assertEquals(chosen, AudioPreference("ja").applyTo(file, chosen), "a track the viewer chose just now stands")
+        val none = TrackDirective(AudioDirective.None, SubtitleDirective.EngineChoice)
+        assertEquals(none, AudioPreference("ja").applyTo(file, none), "a sound that cannot play is not replaced")
+        assertEquals(AudioDirective.Track(1), AudioPreference("ja").applyTo(file, null)?.audio)
+    }
+
+    @Test
     fun anAudioPreferenceRoundTripsAndForgetsWhatIsDamaged() {
         assertEquals(AudioPreference("ja"), AudioPreference.decode(AudioPreference("ja").encode()))
         assertNull(AudioPreference.decode(null))

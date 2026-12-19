@@ -18,6 +18,9 @@ import dev.reflux.core.playback.MasterVolume
 import dev.reflux.core.playback.SystemVolume
 import dev.reflux.core.model.VersionId
 import dev.reflux.core.playback.AudioChoice
+import dev.reflux.core.playback.AudioPreference
+import dev.reflux.core.playback.PlaybackRequest
+import dev.reflux.core.playback.applyTo
 import dev.reflux.core.playback.ChapterSteps
 import dev.reflux.core.playback.DynamicRange
 import dev.reflux.core.playback.PictureAbilities
@@ -59,6 +62,8 @@ import dev.reflux.library.SyncingWatchReporter
 import dev.reflux.library.activeProfile
 import dev.reflux.library.planPlayback
 import dev.reflux.library.rememberSubtitle
+import dev.reflux.library.profileSetting
+import dev.reflux.library.setProfileSetting
 import dev.reflux.library.LibraryScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -495,14 +500,16 @@ class PlaybackSession internal constructor(
             app.background,
         )
         this.reporter = reporter
+        // The language the viewer chose for this work's sound carries into this title, where the file has it (PLAY-11).
+        audioPreference = app.read { AudioPreference.decode(profileSetting(AudioPreference.key(audioWork(details.entry?.item, itemId).value))) }
         controller = PlaybackController(
             player = player,
             itemId = itemId,
             reporter = reporter,
-            preferences = app.viewer,
+            preferences = app.viewer.withAudio(audioPreference),
             onSkip = { forward -> switchTo(if (forward) next else previous) },
             onSeekRefused = ::seekRefused,
-        ).also { it.start(scope, plan.request) }
+        ).also { it.start(scope, withKeptAudio(plan)) }
         // A new load of the same title (another track, another version) keeps what the viewer set; the engine started afresh.
         if (subtitleDelayTenths != 0) player.setSubtitleDelay(SubtitleDelay.seconds(subtitleDelayTenths))
         // The engine may already say what it said for the last load; the wait for this one starts now.
@@ -1046,7 +1053,7 @@ class PlaybackSession internal constructor(
             PlayerMenu.CHAPTERS -> state.chapters.getOrNull(index)?.let { seekTo(it.startMs) }
             PlayerMenu.AUDIO -> {
                 val inFile = fileAudio()
-                if (inFile != null) inFile.getOrNull(index)?.let { chooseInFile(AudioChoice.Explicit(index), null) } else state.audioTracks.getOrNull(index)?.let { selectAudio(it.id) }
+                if (inFile != null) inFile.getOrNull(index)?.let { rememberAudio(it.language); chooseInFile(AudioChoice.Explicit(index), null) } else state.audioTracks.getOrNull(index)?.let { selectAudio(it.id) }
             }
             PlayerMenu.SUBTITLES -> {
                 val inFile = fileSubtitles()
@@ -1364,6 +1371,30 @@ class PlaybackSession internal constructor(
         val track = player.state.value.audioTracks.firstOrNull { it.id == trackId } ?: return app.notify(Problems.TRACK_GONE)
         chosenAudio = track.position
         player.selectAudio(trackId)
+        rememberAudio(track.language)
+    }
+
+    /** The language the viewer last chose for this work's sound, kept for the show: the next episode starts in it (PLAY-11). */
+    internal var audioPreference: AudioPreference? = null
+        private set
+
+    private fun audioWork(item: MediaItem?, fallback: MediaId): MediaId = (item as? Episode)?.showId ?: item?.id ?: fallback
+
+    /** Keeps [language] as the sound of this work, as the viewer's own choice and for them alone; nothing is kept for a track with none. */
+    private fun rememberAudio(language: String?) {
+        val item = itemId ?: return
+        val preference = language?.takeIf { it.length in 2..3 }?.let { AudioPreference(it.lowercase()) } ?: return
+        audioPreference = preference
+        val work = audioWork(entry?.item, item)
+        scope.launch { app.read { setProfileSetting(AudioPreference.key(work.value), preference.encode()) } }
+    }
+
+    /** [plan]'s request, with the sound the viewer kept for this work where the file plays as it is and has it. */
+    private fun withKeptAudio(plan: PlaybackPlan): PlaybackRequest {
+        val kept = audioPreference
+        if (kept == null || plan.planned?.delivery != DeliveryMode.DIRECT_PLAY) return plan.request
+        val directive = kept.applyTo(plan.version.version.stream.audio, plan.request.tracks) ?: return plan.request
+        return plan.request.copy(tracks = directive)
     }
 
     /** Selects a subtitle track, or turns subtitles off with null. */

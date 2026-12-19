@@ -1,7 +1,9 @@
 package dev.reflux.ui.state
 
 import dev.reflux.core.input.SemanticAction
+import dev.reflux.core.playback.AudioPreference
 import dev.reflux.core.playback.CapabilityFact
+import dev.reflux.library.profileSetting
 import dev.reflux.core.playback.CapabilityKind
 import dev.reflux.core.playback.OutputInUse
 import dev.reflux.core.playback.PictureAbilities
@@ -157,6 +159,31 @@ class PlaybackDepthSessionTest {
         assertFalse(session.picture.deinterlace)
         assertEquals(10, session.picture.brightness, "a screen's colour is not the next file's")
         assertEquals(10, playing.player.lastPicture.brightness)
+    }
+
+    // PLAY-11 ----------------------------------------------------------------------------------------
+
+    @Test
+    fun aSoundChosenInOneEpisodeHoldsInTheNextAndIsKeptForTheShow() = runTest {
+        val playing = playing()
+        val session = playing.session
+        assertEquals("1", playing.player.state.value.selectedAudioId, "the device's English to begin with")
+        session.selectAudio("2")
+        assertEquals(AudioPreference("fr"), session.audioPreference)
+        session.playNext()
+        runCurrent()
+        assertEquals("2", playing.player.state.value.selectedAudioId, "French, chosen in the first episode, plays in the second")
+        val stored = playing.app.read { profileSetting(AudioPreference.key(playing.world.episodes("Breaking Bad")[0].item.let { (it as dev.reflux.core.model.Episode).showId.value })) }
+        assertEquals(AudioPreference("fr").encode(), stored, "kept for the show, for this profile")
+    }
+
+    @Test
+    fun aShowThatWasNeverChosenForPlaysInTheProfilesLanguageAsBefore() = runTest {
+        val playing = playing()
+        playing.session.playNext()
+        runCurrent()
+        assertEquals("1", playing.player.state.value.selectedAudioId)
+        assertEquals(null, playing.session.audioPreference)
     }
 
     // PLAY-12 ----------------------------------------------------------------------------------------
