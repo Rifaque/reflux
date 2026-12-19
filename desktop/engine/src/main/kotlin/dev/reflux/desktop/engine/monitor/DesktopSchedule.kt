@@ -89,6 +89,7 @@ class SystemdUserTimer(private val runner: CommandRunner, private val launcher: 
         fun serviceUnit(launcher: String): String = """
             [Unit]
             Description=Reflux: check the media sources for new media
+            ConditionPathExists=$launcher
 
             [Service]
             Type=oneshot
