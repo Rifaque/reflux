@@ -41,7 +41,9 @@ class DetailsPhoneCriteriaTest {
     private val pageList = SemanticsMatcher("the page's list") { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null && it.config.getOrNull(SemanticsProperties.CollectionInfo) != null }
     private fun DesktopComposeUiTest.reach(matcher: SemanticsMatcher) {
         await("the page") { onAllNodes(pageList).fetchSemanticsNodes().isNotEmpty() }
-        onNode(pageList).performScrollToNode(matcher)
+        // The episodes come once the season's line is known (FR-01), after the head of the page: until then there is nothing
+        // to scroll to.
+        await("$matcher on the page") { runCatching { onNode(pageList).performScrollToNode(matcher) }.isSuccess }
         waitForIdle()
     }
     private fun DesktopComposeUiTest.has(description: String) = onAllNodes(hasContentDescription(description, substring = true)).fetchSemanticsNodes().isNotEmpty()

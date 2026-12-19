@@ -7,7 +7,9 @@ import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import androidx.compose.ui.test.hasText
 import kotlin.test.Test
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -109,4 +111,54 @@ class DetailsArrivalFocusTest {
 
     @Test
     fun andWithAControllerOnADesk() = choosingAFilmOpensItsPageWithFocusInIt(television = false)
+
+    /**
+     * B-209 with a show whose season is read slowly (FR-01 holds what follows the season's line until it is known): the head of
+     * the page does not wait for that read, so focus the platform put on the navigation is back in the page before the
+     * episodes come, and stays. Held whole, the page left it on the navigation for as long as that read took as well (a Pad 7
+     * walk, 2026-12-19). Every read is slowed, the page's own too: how long that takes is not what is measured.
+     */
+    @Test
+    fun aShowWhoseSeasonIsReadSlowlyStillTakesFocusAsItArrives() {
+        val downloads = DownloadsWorld()
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
+        val slow = java.util.concurrent.Executor { task -> pool.execute { Thread.sleep(150); task.run() } }.asCoroutineDispatcher()
+        try {
+            screen(downloads.world, downloads.tvPlatform(), width = 960, height = 540, background = slow) { app ->
+                await("Home") { app.navigator.current == Destination.Home }
+                press(app, GamepadButton.DPAD_DOWN)
+                mainClock.autoAdvance = false
+                runOnIdle {
+                    app.navigator.open(Destination.Details(downloads.show))
+                    app.focusNavigation?.invoke()
+                    app.onFocusPlacedByPlatform()
+                }
+                var at = 0L
+                var focusAt: Long? = null
+                var episodesAt: Long? = null
+                val outside = mutableListOf<Long>()
+                // The reads are slowed in real time and the frames go by on the test's clock: the frames are counted until the
+                // episodes come, and a few after, within a deadline of real time.
+                val deadline = System.currentTimeMillis() + 30_000
+                var after = 0
+                while (System.currentTimeMillis() < deadline && (episodesAt == null || after++ < 40)) {
+                    mainClock.advanceTimeByFrame()
+                    Thread.sleep(5)
+                    at += 16
+                    val inPage = app.navigator.current is Destination.Details && app.focusInPageForTest?.invoke() == true
+                    if (inPage && focusAt == null) focusAt = at
+                    if (!inPage && focusAt != null) outside += at
+                    if (episodesAt == null && onAllNodes(hasText("Good News About Hell", substring = true)).fetchSemanticsNodes().isNotEmpty()) episodesAt = at
+                }
+                mainClock.autoAdvance = true
+                waitForIdle()
+                assertTrue(app.navigator.current is Destination.Details, "the show's page stays open")
+                assertTrue(focusAt != null && episodesAt != null && focusAt!! < episodesAt!!, "focus in the page (at $focusAt ms) before the episodes come (at $episodesAt ms)")
+                assertTrue(outside.isEmpty(), "focus left the page again, at ms: $outside")
+                assertTrue(app.focusInPageForTest?.invoke() == true, "focus is in the show's page")
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
 }

@@ -185,12 +185,14 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
     val seasonId = shown?.season?.id
     val seasonOffline by app.offlineState(seasonId, scope) { seasonId?.let { id -> app.platform.offline?.let { offlineStatus(id, it, scope) } } }
     // Keeping the season is a line of its own above the episodes (on a phone), known from a read of its own. The page does not
-    // move under the viewer when that read comes in (FR-01: an episode's button went 40 dp down under a finger mid-tap): it
-    // appears once the line is known, and while another season's is read the last one keeps its place.
+    // move under the viewer when that read comes in (FR-01: an episode's button went 40 dp down under a finger mid-tap): what
+    // follows the line is held, unseen and out of reach, until the line is known, and while another season's is read the
+    // last one keeps its place. The head of the page (Play first) is there at once, so focus arriving with the page has its
+    // place (B-209: held whole, the page left a remote's focus to the navigation for a moment).
     val lastSeasonOffline = remember(itemId) { arrayOfNulls<OfflineStatus>(1) }
     val seasonOfflineHeld = seasonOffline ?: lastSeasonOffline[0]
     if (seasonOffline != null) lastSeasonOffline[0] = seasonOffline
-    if (seasonId != null && app.platform.offline != null && seasonOfflineHeld == null) return
+    val seasonKnown = !(seasonId != null && app.platform.offline != null && seasonOfflineHeld == null)
     val episodeMarks by app.offlineState(itemId, details.seasons.isNotEmpty()) {
         app.platform.offline?.takeIf { details.seasons.isNotEmpty() }?.let { episodeOffline(itemId, it) }
     }
@@ -335,7 +337,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }
             }
             if (details.seasons.isNotEmpty()) {
-                item(key = "seasons") {
+                item(key = "seasons") { HeldWhileRead(seasonKnown) {
                     val chooser: @Composable () -> Unit = {
                         when {
                             shown == null -> Unit
@@ -364,49 +366,49 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                             HeldWhileRead(keepShown) { SeasonDownload(app, seasonId, keep, Modifier.padding(start = if (television) 18.dp else 6.dp, end = layout.safeMarginDp.dp)) }
                         }
                     }
-                }
+                } }
                 details.elsewhere?.let { note ->
-                    item(key = "elsewhere") {
+                    item(key = "elsewhere") { HeldWhileRead(seasonKnown) {
                         Text(
                             note, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(end = reserve).padding(start = 8.dp, bottom = 12.dp),
                             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
                         )
-                    }
+                    } }
                 }
                 // What the season is, where it says more than its number: its name, when it aired, what it is about. With the room
                 // beside the episodes, it is said there.
                 if (shown != null && hasAbout) {
                     // Kept as an empty item there, so the page's indices do not depend on the window's width.
                     item(key = "season-about/${shown.season.id.value}") {
-                        if (!sideRoom) SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth))
+                        if (!sideRoom) HeldWhileRead(seasonKnown) { SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth)) }
                     }
                 }
                 items(episodes, key = { it.id.value }) { episode ->
                     val linked = episode.id == episodeLink
-                    EpisodeItem(
+                    HeldWhileRead(seasonKnown) { EpisodeItem(
                         app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
                         crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp).padding(end = reserve)
                             .then(if (linked) Modifier.linkedMark { linkMark.value } else Modifier),
                         entry = if (episode.id == target) entry else null,
                         onFocused = { focusedEpisode = episode.id },
-                    )
+                    ) }
                 }
                 // At the end of a season the next one is offered.
                 details.seasons.getOrNull(season + 1)?.let { next ->
-                    item(key = "next-season") {
+                    item(key = "next-season") { HeldWhileRead(seasonKnown) {
                         Box(Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 12.dp)) {
                             Button("Next: ${next.heading()}", { choose(season + 1) }, icon = Icon.CHEVRON_RIGHT, style = ButtonStyle.QUIET)
                         }
-                    }
+                    } }
                 }
             }
             val cast = details.credits.filter { it.role == CreditRole.ACTOR }.take(16)
             val similar = loaded?.similar.orEmpty()
-            if (similar.isNotEmpty()) item(key = "similar") { MoreLikeThisRow(app, similar, scope, Modifier.besideNavigation().padding(top = section)) }
+            if (similar.isNotEmpty()) item(key = "similar") { HeldWhileRead(seasonKnown) { MoreLikeThisRow(app, similar, scope, Modifier.besideNavigation().padding(top = section)) } }
             // An episode's own cast is its guests; the show's cast is on the show's page.
-            if (cast.isNotEmpty()) item(key = "cast") { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) }
+            if (cast.isNotEmpty()) item(key = "cast") { HeldWhileRead(seasonKnown) { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) } }
         }
-        if (sideRoom && shown != null) {
+        if (sideRoom && shown != null && seasonKnown) {
             val bar = with(density) { (LocalChromeInsets.current.top + 8.dp).roundToPx() }
             val bottomEdge = with(density) { maxHeight.roundToPx() }
             val lead = with(density) { section.roundToPx() }
