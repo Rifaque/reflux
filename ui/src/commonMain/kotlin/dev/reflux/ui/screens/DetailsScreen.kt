@@ -574,6 +574,7 @@ private fun Header(
                             } else if (app.canIdentify && !details.weak) {
                                 Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, style = ButtonStyle.QUIET)
                             }
+                            if (showId == null && app.canIdentify) ChooseArtworkButton(app, card.id)
                             CollectionButton(app, card, labelled = true)
                         }
                     }

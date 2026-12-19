@@ -50,7 +50,7 @@ class SettingsTest {
         val all = runOnIdle { settings(app) }
         assertEquals(
             setOf(
-                "profile/name", "profile/pin", "profile/home-layout", "profile/clear", "subtitles",
+                "profile/name", "profile/pin", "profile/home-layout", "profile/navigation", "profile/clear", "subtitles",
                 "online", "ui-scale", "atmosphere", "hints", "menu-sounds", "menu-sounds-volume", "controller-rumble", "steam", "about",
             ),
             all.map { it.key }.toSet() - setOf("support-report", "interface-haptics"),

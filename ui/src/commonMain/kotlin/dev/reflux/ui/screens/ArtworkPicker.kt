@@ -108,3 +108,23 @@ private fun Choice(index: Int, candidate: ArtworkCandidate, onChoose: () -> Unit
         }
     }
 }
+
+/**
+ * "Choose artwork" on a work's page (AC-PERS-02-1): a quiet button that opens [ArtworkPicker] in the page's sheet, over the page, the way an
+ * episode's sheet is opened. Offered to whoever may correct the library (the same role as Identify).
+ */
+@Composable
+internal fun ChooseArtworkButton(app: AppState, itemId: MediaId) {
+    var open by remember(itemId) { mutableStateOf(false) }
+    dev.reflux.ui.components.Button("Choose artwork", { open = true }, style = dev.reflux.ui.components.ButtonStyle.QUIET)
+    val host = LocalSheetHost.current
+    if (open && host == null) DetailsSheet(app, "Choose artwork", { open = false }) { ArtworkPicker(app, itemId) { open = false } }
+    if (host != null) {
+        androidx.compose.runtime.DisposableEffect(open, host) {
+            if (!open) return@DisposableEffect onDispose { }
+            val content: @Composable () -> Unit = { DetailsSheet(app, "Choose artwork", { open = false }) { ArtworkPicker(app, itemId) { open = false } } }
+            host.content = content
+            onDispose { if (host.content === content) host.content = null }
+        }
+    }
+}

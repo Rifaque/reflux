@@ -72,7 +72,8 @@ class UpdateChecker(
             fetcher.send(HttpRequest(baseUrl.trimEnd('/') + "/" + name))
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (ignored: Exception) {
+            // No answer at all (no network, refused, timed out): the caller says it is offline, which is all that is known.
             null
         }
 

@@ -31,7 +31,10 @@ object CanonicalJson {
             }
             is JsonArray -> {
                 append('[')
-                element.forEachIndexed { i, item -> if (i > 0) append(','); if (!put(item)) return false }
+                element.forEachIndexed { i, item ->
+                    if (i > 0) append(',')
+                    if (!put(item)) return false
+                }
                 append(']')
             }
             is JsonObject -> {

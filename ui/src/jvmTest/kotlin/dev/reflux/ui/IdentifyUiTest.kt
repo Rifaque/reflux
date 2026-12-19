@@ -37,6 +37,24 @@ class IdentifyUiTest {
 
     private fun dune(world: TestWorld) = world.movie("Dune").item.id
 
+    /** AC-PERS-02-1's way in: a film's page offers Choose artwork beside Identify, in a sheet over the page, and Done puts it away. */
+    @Test
+    fun chooseArtworkOpensOverTheFilmsPageAndDoneClosesIt() {
+        val world = populated()
+        screen(world, FakePlatform()) { app ->
+            val dune = dune(world)
+            app.navigator.open(Destination.Details(dune))
+            awaitText("Choose artwork")
+            onNodeWithText("Choose artwork").performScrollTo().performClick()
+            await("the picker") { onAllNodes(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
+            awaitText("Done")
+            save("choose-artwork-sheet")
+            assertTrue(app.navigator.current == Destination.Details(dune), "the page is not left")
+            onNodeWithText("Done").performClick()
+            await("put away") { onAllNodes(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.DETAILS_SHEET)).fetchSemanticsNodes().isEmpty() }
+        }
+    }
+
     @Test
     fun aWrongMatchIsSetRightFromItsDetailsPage() {
         val world = populated()
