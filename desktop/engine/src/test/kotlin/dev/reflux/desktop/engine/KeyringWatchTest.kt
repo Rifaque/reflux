@@ -8,6 +8,7 @@ import dev.reflux.sources.jellyfin.JellyfinCredentials
 import dev.reflux.sources.jellyfin.JellyfinSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -34,6 +35,8 @@ class KeyringWatchTest {
     @Test
     fun aKeyringUnlockedLaterConnectsTheSourceWithoutARestart() = runBlocking<Unit> {
         val data = Files.createTempDirectory("reflux-keyring")
+        // The watch and the refresh it starts end with the test, before its folder goes: nothing of it reaches a later test.
+        val watch = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
         try {
             val credentials = JellyfinCredentials("http://jf.local:8096", "srv1", "u1", "secret-token", "dev1", "alex")
             val store = Store()
@@ -48,13 +51,14 @@ class KeyringWatchTest {
             val id = environment.library.sources().single { it.type == JellyfinSource.TYPE }.id
             assertNull(environment.source(id), "locked: not connected")
             val told = CompletableDeferred<List<SourceId>>()
-            environment.startKeyringWatch(CoroutineScope(Dispatchers.IO), waitsMs = List(40) { 50L }) { told.complete(it) }
+            environment.startKeyringWatch(watch, waitsMs = List(40) { 50L }) { told.complete(it) }
             kotlinx.coroutines.delay(300)
             assertNull(environment.source(id), "still locked: nothing connects, and nothing is lost")
             store.locked = false
             assertEquals(listOf(id), withTimeout(10_000) { told.await() })
             assertNotNull(environment.source(id), "connected with no restart")
         } finally {
+            watch.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin()
             data.toFile().deleteRecursively()
         }
     }

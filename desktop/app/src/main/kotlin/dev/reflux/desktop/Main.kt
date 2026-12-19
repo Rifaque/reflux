@@ -134,9 +134,11 @@ internal fun runBackgroundCheck(): Int {
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
     val environment = try {
         DesktopEnvironment()
-    } catch (e: dev.reflux.library.NewerLibraryException) {
+    } catch (ignored: dev.reflux.library.NewerLibraryException) {
+        // A newer Reflux's library is left to it: a scheduled check that cannot read it has nothing to tell.
         return 0
-    } catch (e: dev.reflux.library.LibraryBackupException) {
+    } catch (ignored: dev.reflux.library.LibraryBackupException) {
+        // Its copy before a change could not be made, so nothing is changed: the next start of the application says why.
         return 0
     }
     return dev.reflux.desktop.engine.monitor.BackgroundCheck.run(environment)

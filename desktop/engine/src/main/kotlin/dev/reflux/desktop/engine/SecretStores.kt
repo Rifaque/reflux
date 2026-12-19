@@ -226,7 +226,7 @@ fun interface CommandRunner {
 }
 
 /** The credential store did not keep, give back or let go of a secret. Its message never carries the secret. */
-open class SecureStorageException(message: String) : IllegalStateException(message)
+open class SecureStorageException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
 /** The store gave back an entry Reflux wrote, but not whole: what it held is lost, and the source is signed in to again. */
 class DamagedSecretException : SecureStorageException("an entry Reflux wrote came back damaged")

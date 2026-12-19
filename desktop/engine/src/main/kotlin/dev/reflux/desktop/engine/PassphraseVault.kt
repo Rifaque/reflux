@@ -41,9 +41,9 @@ class PassphraseVault(private val file: Path, private val iterations: Int = DEFA
     private var entries: MutableMap<String, String> = LinkedHashMap()
 
     /** Why a vault was not opened. */
-    class WrongPassphrase : SecureStorageException("the passphrase does not open the vault")
+    class WrongPassphrase(cause: Throwable? = null) : SecureStorageException("the passphrase does not open the vault", cause)
 
-    class Damaged(why: String) : SecureStorageException("the vault is damaged: $why")
+    class Damaged(why: String, cause: Throwable? = null) : SecureStorageException("the vault is damaged: $why", cause)
 
     /** Whether a vault was made here. */
     fun exists(): Boolean = Files.isRegularFile(file)
@@ -69,7 +69,7 @@ class PassphraseVault(private val file: Path, private val iterations: Int = DEFA
             Files.size(file).takeIf { it in 1..MAX_FILE_BYTES } ?: throw Damaged("its size is not one a vault has")
             Files.readAllBytes(file)
         } catch (e: IOException) {
-            throw Damaged("it cannot be read")
+            throw Damaged("it cannot be read", e)
         }
         try {
             val header = Header.read(bytes)
@@ -189,7 +189,7 @@ class PassphraseVault(private val file: Path, private val iterations: Int = DEFA
     } catch (e: GeneralSecurityException) {
         // A wrong passphrase and a changed file are the same to GCM; the person is told the first, which is the likely one.
         derived.fill(0)
-        throw WrongPassphrase()
+        throw WrongPassphrase(e)
     }
 
     companion object {
@@ -247,7 +247,7 @@ class PassphraseVault(private val file: Path, private val iterations: Int = DEFA
                 repeat(size) { map[readText(input, plain.size)] = readText(input, plain.size) }
                 return map
             } catch (e: IOException) {
-                throw Damaged("an entry is cut short")
+                throw Damaged("an entry is cut short", e)
             }
         }
 
