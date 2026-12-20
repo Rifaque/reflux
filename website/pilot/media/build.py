@@ -43,6 +43,10 @@ for art in manifest['art']:
         low, high = art['cutout']
         image.putalpha(image.getchannel('R').point(lambda v: max(0, min(255, round((v - low) * 255 / (high - low))))))
         image.save(out, quality=88, method=6)
+    elif 'avif' in art:  # AVIF for every current browser, WebP for the rest
+        image.save(out, quality=72, method=6)
+        image.save(out.with_suffix('.avif'), quality=art['avif'], speed=3)
+        print(out.with_suffix('.avif').name, out.with_suffix('.avif').stat().st_size // 1024, 'KB')
     else:
         image.save(out, quality=90, optimize=True, subsampling=0)
     print(art['file'], image.size, out.stat().st_size // 1024, 'KB')

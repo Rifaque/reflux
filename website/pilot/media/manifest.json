@@ -412,6 +412,34 @@
         180
       ],
       "changes": "Cropped, scaled and cut out from the sky behind it"
+    },
+    {
+      "file": "sky-wide.webp",
+      "source": "official/6768.jpg",
+      "role": "The sky behind the whole page, wide screens",
+      "crop": [
+        10128,
+        0,
+        17744,
+        6731
+      ],
+      "width": 3600,
+      "avif": 58,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "sky-tall.webp",
+      "source": "official/6768.jpg",
+      "role": "The sky behind the whole page, upright screens",
+      "crop": [
+        10794,
+        0,
+        15554,
+        6664
+      ],
+      "width": 1800,
+      "avif": 58,
+      "changes": "Cropped and scaled"
     }
   ],
   "derived": [
@@ -453,6 +481,14 @@
         "poster-glass-half.jpg"
       ],
       "changes": "Parts cut from those screens by explode/build.py"
+    },
+    {
+      "files": "media/small/*",
+      "from": [
+        "shots/*",
+        "explode/*"
+      ],
+      "changes": "The same pictures at the sizes the page shows them, saved as AVIF by sky.py"
     }
   ]
 }
