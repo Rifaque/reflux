@@ -90,3 +90,16 @@ internal fun Player.await(what: String, timeoutMs: Long = 30_000, condition: (Pl
         throw AssertionError("Timed out waiting for $what. Player: ${state.value}", e)
     }
 }
+
+/**
+ * The system's Back. From Android 17 an accessibility action's Back no longer reaches the application in front while instrumentation is
+ * attached (Nothing Phone (2a), 2026-12-20: [android.app.UiAutomation.performGlobalAction] and `cmd accessibility` alike), where a Back
+ * key and an edge swipe do; there the key is sent.
+ */
+internal fun android.app.UiAutomation.systemBack() {
+    if (android.os.Build.VERSION.SDK_INT < 37) {
+        performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        return
+    }
+    android.os.ParcelFileDescriptor.AutoCloseInputStream(executeShellCommand("input keyevent 4")).use { it.readBytes() }
+}

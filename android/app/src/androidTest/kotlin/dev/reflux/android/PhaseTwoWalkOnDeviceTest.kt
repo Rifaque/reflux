@@ -178,7 +178,7 @@ class PhaseTwoWalkOnDeviceTest {
     }
 
     private fun back() {
-        instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        instrumentation.uiAutomation.systemBack()
         Thread.sleep(700)
     }
 

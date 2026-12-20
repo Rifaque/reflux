@@ -288,7 +288,7 @@ class GroupBWalkOnDeviceTest {
                 android.util.Log.i("GROUPB", "b096 round $round: under the keyboard, and not said to be in sight: $now")
                 if (now != null) failures += "round $round: said to be at $now, the keyboard at $keyboard"
                 // Put away, it is there.
-                instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                instrumentation.uiAutomation.systemBack()
                 until("the keyboard gone", 8_000) { !keyboardShown() }
                 until("round $round: what was under the keyboard, once it is away", 8_000) { at(fresh = true) != null }
             } else {

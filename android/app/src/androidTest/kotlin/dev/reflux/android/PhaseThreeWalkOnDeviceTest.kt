@@ -184,7 +184,7 @@ class PhaseThreeWalkOnDeviceTest {
         assertTrue(says("Play") || says("Resume") || (says("Details") && nodes().none { it.isVisibleToUser && it.paneTitle == null && it.words() == "Play" }), "its actions")
         assertEquals(Destination.Home, app.navigator.current, "opening it opened no page")
         assertNull(app.playback, "and played nothing")
-        if (television) remote(KeyEvent.KEYCODE_BACK) else instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        if (television) remote(KeyEvent.KEYCODE_BACK) else instrumentation.uiAutomation.systemBack()
         until("closed") { !quickViewShown() && app.quickView == null }
         assertEquals(Destination.Home, app.navigator.current, "Back closed it, and went nowhere else")
         if (television) {

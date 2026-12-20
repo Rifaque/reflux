@@ -155,7 +155,7 @@ class FreshInstallControllerOnDeviceTest {
         // The picker's own Back first goes up its folders; it is pressed until the picker gives up.
         var backs = 0
         while (foreground() != context.packageName && backs++ < 6) {
-            instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            instrumentation.uiAutomation.systemBack()
             Thread.sleep(1_200)
         }
         until("Reflux again after the picker ($picker)", 10_000) { foreground() == context.packageName }

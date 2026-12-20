@@ -141,7 +141,7 @@ class EpisodeListOnDeviceTest {
             tap(firstSeen)
             until("the sheet of $name, from a tap the moment it was there", 5_000) { nodes().any { it.isVisibleToUser && it.words() == "Download" } }
             shot("1-sheet-at-first-sight")
-            instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            instrumentation.uiAutomation.systemBack()
             until("the sheet away") { nodes().none { it.isVisibleToUser && it.words() == "Download" } }
             assertEquals(Destination.Details(show), app.navigator.current, "Back put the sheet away and stayed on the page")
             val moved = mutableListOf<Rect>()
@@ -166,7 +166,7 @@ class EpisodeListOnDeviceTest {
                 ?.let { tap(it.bounds()) }
             until("the copy of $episode", 60_000) { library.downloads().any { it.id !in kept && it.state == dev.reflux.core.offline.DownloadState.COMPLETED } }
             if (nodes().any { it.isVisibleToUser && it.words().startsWith("Download") && it.words() != "Download" }) {
-                instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                instrumentation.uiAutomation.systemBack()
             }
             until("the row to say it is kept") {
                 nodes().any { it.isVisibleToUser && it.words().contains(episode) && (it.stateDescription?.toString().orEmpty() + it.words()).contains("On this device") }
