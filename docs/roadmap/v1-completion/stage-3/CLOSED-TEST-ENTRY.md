@@ -23,6 +23,7 @@ Google asks a personal account for 12 testers opted in without a break for the 1
 | 9 | Play's forms match the build: the new `dataSync` foreground service (a description and a video), notifications, data safety | To prepare; entered by the developer |
 | 10 | Release notes, known limitations, instructions for testers, a way to send feedback | Feedback route exists; the rest to write |
 | 11 | The developer's approval to upload and to publish | Asked for when the rest holds |
+| 12 | The four conditions on the software sound decoders are met before any build that carries them reaches a tester, or the build is made without them ([decision of 2026-12-20](../../../decisions/DECISIONS.md)): patent review, licensing review, corresponding source, provenance | **Blocked:** none is met; the choice is the developer's. Without them a device with no decoder of its own for AC-3, E-AC-3, DTS or TrueHD plays such a copy without sound, and says so before it is downloaded; a server that converts is still preferred |
 
 ## Not part of this gate
 

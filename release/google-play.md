@@ -20,6 +20,32 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
 - **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
 
+## Beta 4 (`0.9.0-beta.4`, `versionCode` 90034): prepared 2026-12-20, nothing below has been done
+
+The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4`.
+
+**Read first:** Dashboard, production access (applied for on 2026-12-10) and the testers opted in; whether Managed publishing is still on.
+
+**New forms, because the build is the first with them:**
+
+- **App content, Foreground service permissions: Data sync.** What to say: "Reflux copies a film or episode to the device when the user taps Download, so that it can be watched offline. The copy goes on when the user leaves the app, with a notification that shows its progress and offers Pause and Cancel. The service runs only while a copy the user asked for is being made, on Android 13 and earlier and on televisions; from Android 14 a user-initiated data transfer job does the work." Effect of a delay or an interruption: "The copy would not be finished when the user goes offline, and would have to be started again by hand." To confirm on the screen: which use cases the form offers, and whether it accepts the job's route as it is.
+- **Its video** (a link the reviewer can open, about 30 seconds, an invented library, no real films): open a film, tap Download, leave Reflux, pull the notification down to show the progress, tap Pause and Resume, let it finish, open Downloads.
+- **Data safety:** what leaves the device is compared with [PRIVACY.md](../docs/release/PRIVACY.md) before it is confirmed. The update notice is the desktop's only; Play builds ask no one.
+
+**What's new, en-US** (the changelog's first items are small ones, so this is written by hand; the software sound decoders are named only if the build carries them, see gate 12; 344 of 500 characters):
+
+```
+• Pin your sources, libraries and folders to the navigation
+• Downloads go on while Reflux is in the background
+• Choose which rows Home shows, and their order
+• Optional notices of new films and episodes
+• Subtitles in the size, colour and place you like
+• Film and show pages made for the phone
+• Pages stay quick while a source is being read
+```
+
+**Screenshots:** the set of 2026-12-10 is of an earlier interface. The phone's Details page, Home and the sheets have changed; new captures come from the candidate.
+
 ## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
 
 > **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/roadmap/releases/rc-1/part-9/PART-9.md)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
