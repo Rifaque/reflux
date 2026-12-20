@@ -26,8 +26,12 @@ version, kept as they were.
 
 - `sky.py` writes `sky.html`, and the pictures at the sizes the page shows them (`media/small/`). Change it, not the page.
 - `sky.css`: every scene finished, without a script or where less motion is asked for. `sky.js` then follows the scroll:
-  the first screen's window rises, moves on to the next film, and becomes the television; Home comes apart in turn; one
+  the first screen's window rises and becomes the television with the same film on it; Home comes apart in turn; one
   painting (`media/art/sky-wide`, `sky-tall`) is looked across from the top of the page to the end.
+- Wing It! is the featured film on every screen; the other films are in the rows. One library, with Wing It! watched last:
+  `shots/first-desktop` (`WebsitePilotCaptureTest.wingItLatest`), `shots/first-phone` and `shots/tv-wing-it-*` (the
+  application on the phone and Google TV emulators), and the parts in `explode/wing-it/`. The same names without `first-`
+  or `wing-it`, and `explode/desktop` and `explode/phone`, belong to the earlier version, with Charge.
 - `check.mjs`: `weight`, `contrast`, `keys` and `motion`; what each does and its conditions are at the top of the file.
   On Windows: `PLAYWRIGHT=<main checkout>/website/package.json node check.mjs weight`.
 
@@ -35,15 +39,15 @@ Measured 2026-12-20, Windows 11 laptop, Chromium without a window:
 
 | | Result | Limit |
 | --- | --- | --- |
-| Phone, first load, empty cache, slow 4G, median of 5 | 248 KB | 450 KB |
+| Phone, first load, empty cache, slow 4G, median of 5 | 231 KB | 450 KB |
 | Phone, largest picture | 1.50 s | 2.5 s |
 | Layout shift, whole page scrolled | 0.000 | 0.05 |
-| Desktop, first load / whole page | 371 / 440 KB | |
+| Desktop, first load / whole page | 289 / 358 KB | |
 | Lowest text contrast, 8 sizes, every sixth of a window | 5.9 to 1 | 4.5 to 1 |
 | 1440 x 900, 95 % of frames under | 7.1 ms | 20 ms |
 | 390 x 844, processor slowed four times, 95 % under | 7.1 ms | 20 ms |
 
 The frame times are from a laptop with an RTX 5060, not from a phone. The closed exploded view against the real capture:
-2.7 % (desktop) and 3.8 % (phone) of pixels differ by more than 16 of 255, all of them outlines, from scaling the parts
-and the capture separately; the parts themselves, unscaled, differ by 0.01 % and 0.16 % (`explode/build.py`).
+2.8 % (desktop) and 4.1 % (phone) of pixels differ by more than 16 of 255, all of them outlines, from scaling the parts
+and the capture separately; the parts themselves, unscaled, differ by 0.01 % and 0.31 % (`explode/build.py`).
 Not checked: a real phone, Safari. Playwright's WebKit on Windows draws neither perspective nor font weights.

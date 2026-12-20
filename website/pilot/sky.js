@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drawn = y
     const s = y - m.story
     if (m.pin) {
-      // The window rises, Home moves on to the next film as it does in the application, and the window becomes a television.
+      // The window rises, rests with Home whole, and becomes a television with the same film on it.
       const up = clamp(s / m.rise), p = clamp((s - m.shape) / (m.tv - m.shape))
       const shape = ease(clamp((p - 0.25) / 0.45))
       set.classList.toggle('moving', p < 1); set.classList.toggle('past', s > m.change); stage.classList.toggle('told', p > 0.78)

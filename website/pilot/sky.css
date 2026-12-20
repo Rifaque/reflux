@@ -58,9 +58,10 @@ h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing
 /* The film is the one thing that stays: first the desktop's hero, then the whole frame, then the television's hero. */
 .inner .film { display: none; width: 112cqw; transform: translate3d(calc(15cqw * (1 - var(--a)) + 6.667cqw * var(--b)), 0, 0) scale(calc((85 + 27 * (var(--a) - var(--b)) + 8.333 * var(--b)) / 112)); }
 .desk, .start { position: absolute; inset: 0; display: none; }
-.inner .veil { width: 112cqw; transform: translate3d(calc(15cqw * (1 - var(--a))), 0, 0) scale(calc((85 + 27 * var(--a)) / 112)); opacity: calc(1 - 1.3 * var(--a)); } /* until the words on it have left */
+.inner .veil { width: 112cqw; transform: translate3d(calc(15cqw * (1 - var(--a))), 0, 0) scale(calc((85 + 27 * var(--a)) / 112)); opacity: calc(1 - 2 * var(--a)); }
 .inner .below { width: 100cqw; clip-path: inset(62.6% 0 0 15%); }
 .inner .d-nav { width: 15cqw; transform: translate3d(calc(-16cqw * var(--a)), 0, 0); }
+.inner .d-title, .inner .d-marks { opacity: calc(1 - 3.2 * var(--a)); } /* gone while the shading still holds them */
 .inner .d-title { left: 17.361cqw; top: 20.3125cqw; width: 38.889cqw; }
 .inner .d-resume { left: 17.778cqw; top: 35.694cqw; width: 8.819cqw; }
 .inner .d-details { left: 27.431cqw; top: 35.694cqw; width: 6.493cqw; }
@@ -68,7 +69,7 @@ h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing
 .floor { position: absolute; inset: 39.1cqw 0 0; background: var(--app); } /* the page under the rows, as wide as the window */
 /* They go down with the foot of the film's shading, so that the bare film never shows under a hard edge. */
 .floor, .below, .d-title, .d-resume, .d-details, .d-marks { transform: translate3d(0, calc((12.5 + 33.5 * var(--a) * var(--a) * var(--a)) * var(--a) * 1cqw), 0); }
-/* Home moves on to the next film in time, not with the scroll, so that two titles never stand half over each other. */
+/* The whole capture gives way to the same Home in its parts, ready to come away. */
 .start { transition: opacity .4s; }
 .past .start { opacity: 0; }
 .start img, .tv img { width: 100%; }

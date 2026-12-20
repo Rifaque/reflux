@@ -1,7 +1,7 @@
 """Makes the exploded view's parts from captures of one real Home, drawn three times: over the film, over plain black and
 over plain white (WebsitePilotCaptureTest; on a phone, the application itself).
 
-    python build.py <desktop|phone> <captures folder>
+    python build.py <desktop|phone> <captures folder> [film, by its name in media/art; wing-it]
 
 A cover that lets T of the picture through and adds C of its own shows T*film + C. Over black that is C; white minus black
 gives T. So text and marks get their true transparency, and the artwork is the film itself, which cannot hold a title or a
@@ -12,10 +12,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-here, (form, folder) = Path(__file__).parent, sys.argv[1:3]
+here, (form, folder, film_key) = Path(__file__).parent, (sys.argv[1:] + ['wing-it'])[:3]
 load = lambda n: np.asarray(Image.open(Path(folder) / f'{n}.png').convert('RGB')).astype(float)
-real, black, white = (load(f'home-{n}-{form}') for n in ('charge', 'black', 'white'))
-out = here / form
+real, black, white = (load(f'home-{n}-{form}') for n in (film_key, 'black', 'white'))
+out = here / form if film_key == 'charge' else here / film_key / form  # charge's parts are the first ones made
+out.mkdir(parents=True, exist_ok=True)
 # The hero's bounds, then each part: bounds in capture pixels, corner radius, and how it is cut.
 SPEC = {
     'desktop': dict(hero=(432, 0, 2880, 1130), page=(1790, 2800), parts=dict(
@@ -67,7 +68,7 @@ for name, (a, b, c, d, r, kind) in SPEC['parts'].items():  # a button's own plat
 T, C = smooth(through, known), np.stack([smooth(own[..., i], known) for i in range(3)], 2)
 
 # The film, scaled to cover the hero as the application does; where it sits is found, not assumed.
-source = Image.open(here.parent / 'media/art/backdrop-charge.jpg').convert('RGB')
+source = Image.open(here.parent / f'media/art/backdrop-{film_key}.jpg').convert('RGB')
 scale = max(w / source.width, h / source.height)
 film = np.asarray(source.resize((round(source.width * scale), round(source.height * scale)), Image.LANCZOS)).astype(float)
 seen, weight, best = (real[H] - own)[::6, ::6], (through * known)[::6, ::6, None], None

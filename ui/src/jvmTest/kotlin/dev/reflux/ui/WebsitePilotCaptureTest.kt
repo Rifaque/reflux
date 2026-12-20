@@ -92,7 +92,8 @@ class WebsitePilotCaptureTest {
     @org.junit.After
     fun deleteWorlds() = worlds.forEach { it.delete() }
 
-    private fun world() = TestWorld(catalog = catalog).also { world ->
+    /** The library, with [latest] the film watched last: Home opens on it, and Continue Watching begins with it. */
+    private fun world(latest: String = "Charge") = TestWorld(catalog = catalog).also { world ->
         worlds += world
         runBlocking {
             for (film in films) world.file("${film.title.replace(":", " -")} (${film.year})/${film.title.replace(":", " -")} (${film.year}) 1080p.mkv", 240_000_000)
@@ -100,7 +101,7 @@ class WebsitePilotCaptureTest {
             world.pipeline.refresh()
         }
         val id = { title: String -> world.movie(title).item.id }
-        for ((title, at) in listOf("Glass Half" to 70, "Hero" to 95, "Wing It!" to 150, "Charge" to 104)) {
+        for ((title, at) in listOf("Glass Half" to 70, "Hero" to 95, "Wing It!" to 150, "Charge" to 104).sortedBy { it.first == latest }) {
             val film = films.first { it.title == title }
             world.library.stopped(id(title), at * 1000L, film.seconds * 1000L)
             world.clock += 60_000
@@ -109,10 +110,10 @@ class WebsitePilotCaptureTest {
     }
 
     /** A device that can keep copies, as every shell can, so that the menu lists Downloads. */
-    private fun platform(world: TestWorld, television: Boolean, ground: String? = null) = FakePlatform(
+    private fun platform(world: TestWorld, television: Boolean, ground: String? = null, film: String = "charge") = FakePlatform(
         television = television,
         artworkFiles = File(dir, "art").listFiles().orEmpty().associateBy { "art://" + it.nameWithoutExtension }
-            .let { files -> ground?.let { files + ("art://backdrop-charge" to File(dir, "grounds/$it.png")) } ?: files },
+            .let { files -> ground?.let { files + ("art://backdrop-$film" to File(dir, "grounds/$it.png")) } ?: files },
         offline = Offline(
             world.library, RoomyStore(FileDownloadStore(Files.createTempDirectory("reflux-pilot").toFile().also { it.deleteOnExit() })),
             object : DownloadTransport {
@@ -175,6 +176,25 @@ class WebsitePilotCaptureTest {
 
     @Test
     fun overWhite() = overGround("white")
+
+    /** Wing It! watched last: the real Home, then over plain black and plain white. */
+    private fun wingIt(ground: String?) {
+        assumeTrue("showcase", dir != null)
+        val world = world(latest = "Wing It!")
+        screen(world, platform(world, television = false, ground, film = "wing-it"), width = 1440, height = 900, density = 2f) {
+            awaitText("Continue Watching")
+            shoot("home-${ground ?: "wing-it"}-desktop")
+        }
+    }
+
+    @Test
+    fun wingItLatest() = wingIt(null)
+
+    @Test
+    fun wingItOverBlack() = wingIt("black")
+
+    @Test
+    fun wingItOverWhite() = wingIt("white")
 
     @Test
     fun desktop() = home("desktop", 1440, 900, 2f, details = true)

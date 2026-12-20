@@ -2,7 +2,7 @@
 
     python sky.py [--pictures]
 
-The pictures come from shots/ and explode/, unchanged but for their size; browsers without AVIF get those files themselves.
+Wing It! is the featured film in all of them. They come from shots/ and explode/wing-it/, unchanged but for their size; browsers without AVIF get those files themselves.
 """
 import re, sys
 from pathlib import Path
@@ -19,7 +19,7 @@ def made(file, width, quality=62):
     source = here / file
     with Image.open(source) as image:
         width = min(width, image.width)
-        out = small / f"{Path(file).parent.name}-{Path(file).stem}-{width}.avif"
+        out = small / f"{'-'.join(Path(file).with_suffix('').parts[-3 if 'wing-it/' in file else -2:]).removeprefix('explode-')}-{width}.avif"
         if '--pictures' in sys.argv or not out.exists():
             small.mkdir(exist_ok=True)
             flat = image.convert('RGBA' if 'A' in image.getbands() else 'RGB')
@@ -45,13 +45,13 @@ def pic(file, widths, sizes, alt='', cls='', load='lazy', quality=62):
 
 # The first screen's window, twice: in the page, and at the start of the pinned scene, where it becomes the television.
 def first_window(cls, alt, load):
-    phone, wide = 'shots/home-wing-it-phone.webp', 'shots/home-wing-it-desktop.webp'
+    phone, wide = 'shots/first-phone.webp', 'shots/first-desktop.webp'
     return (f'<picture>{sources(phone, (640, 912), "78vw", PHONE)}<source media="{PHONE}" srcset="{phone}">'
             f'{sources(wide, (1440, 2160, 2880), "96vw")}{img(wide, alt, cls, load)}</picture>')
 
 
 def tv(name, alt='', cls=None, load='lazy'):
-    file = f'shots/{name}.webp'
+    file = f'shots/{name.replace("tv-", "tv-wing-it-")}.webp'
     return f'<picture>{sources(file, (1280,), "600px", PHONE)}{sources(file, (1280, 1920), "80vw")}{img(file, alt, cls or name, load)}</picture>'
 
 
@@ -60,10 +60,10 @@ def desk(cls, file, widths=(4000,), sizes='10vw'):
 
 
 def part(form, name, cls='', more='', widths=(4000,), sizes='10vw'):
-    return f'<div class="part {cls or name}">{pic(f"explode/{form}/{name}.webp", widths, sizes)}{more}</div>'
+    return f'<div class="part {cls or name}">{pic(f"explode/wing-it/{form}/{name}.webp", widths, sizes)}{more}</div>'
 
 
-D, P = 'explode/desktop', 'explode/phone'
+D, P = 'explode/wing-it/desktop', 'explode/wing-it/phone'
 big = (1224, 2448), '(min-width: 1101px) 56vw, 74vw'
 film_d = pic(f'{D}/film.webp', *big, cls='raw')
 film_p = pic(f'{P}/film.webp', (720,), '84vw', cls='raw')
@@ -117,16 +117,16 @@ page = f"""<!doctype html>
     <div class="set">
       <div class="shade"></div>
       <div class="screen"><div class="cut"><div class="inner">
-        <picture>{sources('shots/film-charge.webp', (1080,), '660px', PHONE, 55)}{sources('shots/film-charge.webp', (1280, 1920), '96vw', None, 55)}{img('shots/film-charge.webp', '', 'film')}</picture>
+        <picture>{sources('shots/film-wing-it.webp', (1080,), '660px', PHONE, 55)}{sources('shots/film-wing-it.webp', (1280, 1920), '96vw', None, 55)}{img('shots/film-wing-it.webp', '', 'film')}</picture>
         <div class="desk" aria-hidden="true">
           {desk('veil', f'{D}/art.webp', big[0], '80vw')}
-          <i class="floor"></i>{desk('below', 'shots/home-charge-desktop.webp', (1440, 2160, 2880), '96vw')}
+          <i class="floor"></i>{desk('below', 'shots/first-desktop.webp', (1440, 2160, 2880), '96vw')}
           {desk('d-nav', f'{D}/nav.webp')}{desk('d-title', f'{D}/title.webp')}{desk('d-marks', f'{D}/marks.webp')}{desk('d-resume', f'{D}/resume.webp')}{desk('d-details', f'{D}/details.webp')}
         </div>
         <div class="tv">
-          {tv('tv-home', 'Reflux on a television: Charge fills the screen, the menu is a strip of icons, and a bright ring is round Resume')}
+          {tv('tv-home', 'Reflux on a television: Wing It! fills the screen, the menu is a strip of icons, and a bright ring is round Resume')}
           {tv('tv-home', cls='piece p-words')}{tv('tv-home', cls='piece p-rail')}{tv('tv-home', cls='piece p-rows')}
-          {tv('tv-row', 'Down on the remote: the ring is round Charge in Continue Watching, with Highly Rated Unwatched below')}
+          {tv('tv-row', 'Down on the remote: the ring is round Wing It! in Continue Watching, with Highly Rated Unwatched below')}
           {tv('tv-menu', 'Left on the remote: the strip of icons has opened into the menu, with the ring round Home')}
         </div>
         <div class="start">{first_window('', '', 'fetchpriority="high"')}</div>
