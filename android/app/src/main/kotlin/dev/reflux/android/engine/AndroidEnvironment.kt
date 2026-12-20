@@ -10,7 +10,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
-import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import dev.reflux.android.playback.AndroidCapabilitySource
 import dev.reflux.android.playback.AndroidMediaProber
 import dev.reflux.android.storage.ContentDocumentTree
@@ -149,7 +148,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
                 beforeChangeTo(RefluxDatabase.Schema.version)?.let { report(it.toString()) }
             }
         }
-        Library(RefluxDatabase(AndroidSqliteDriver(RefluxDatabase.Schema, application, databaseName))) { System.currentTimeMillis() }
+        Library(RefluxDatabase(libraryDriver(application, databaseName))) { System.currentTimeMillis() }
     }.also { StartTrace.mark("library made") }
     // Provider pictures are fetched only while the viewer allows online lookups; what is kept is always shown.
     val artwork = ArtworkCache(dataDirectory.resolve(ARTWORK_DIRECTORY).also { it.mkdirs() }.toPath(), http, remoteAllowed = { library.onlineMetadata })

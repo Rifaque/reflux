@@ -20,6 +20,7 @@ import dev.reflux.core.source.SourceUserState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -191,6 +192,40 @@ class LibraryConcurrencyTest {
         library.setSetting("again", "written")
         assertEquals("written", library.setting("other"))
         assertEquals("written", library.setting("again"))
+    }
+
+    /**
+     * B-239: a scan works out what it will write before it keeps others from writing, and what another one wrote meanwhile
+     * counts: here a correction of the very film that is being planned.
+     */
+    @Test
+    fun aScanPlansWithoutKeepingOthersOutAndHeedsWhatTheyWroteMeanwhile() = runBlocking {
+        val library = Library(LibraryDatabase.open(file)) { 1L }
+        val server = ChangingServer("one")
+        library.addSource(server, "one")
+        var readings = 0
+        val planning = object : CatalogSource by server {
+            override fun catalog(): Flow<CatalogEntry> = server.catalog().map { entry ->
+                if (entry.identity.title != "Film 0") entry
+                else entry.copy(versions = object : AbstractList<CatalogVersion>() {
+                    override val size get() = entry.versions.size
+                    override fun get(index: Int) = entry.versions[index]
+                    override fun iterator(): Iterator<CatalogVersion> {
+                        // Read once as the listing is tidied, and then as it is planned.
+                        if (++readings == 2) executor.submit {
+                            library.queries.upsertOverride(server.descriptor.id.value, "items/0/sources/0", ParsedKind.MOVIE.name, "Corrected", 2001, null, null, 1L)
+                        }.get(3, TimeUnit.SECONDS)
+                        return entry.versions.iterator()
+                    }
+                })
+            }
+        }
+        library.scan(planning)
+        assertTrue(readings >= 2, "the film was planned")
+        val titles = library.movies().map { it.item.title }
+        assertEquals(ChangingServer.SHELF, titles.size)
+        assertTrue("Corrected" in titles && "Film 0" !in titles, "the correction counts: ${titles.take(3)}")
+        assertEquals("ok", integrity())
     }
 
     /** A scan that fails part way through writing leaves the library as it was. */

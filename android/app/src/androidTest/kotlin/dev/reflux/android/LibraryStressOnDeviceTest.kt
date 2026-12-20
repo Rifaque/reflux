@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import dev.reflux.android.engine.libraryDriver
 import dev.reflux.core.identify.ParsedKind
 import dev.reflux.core.identify.ParsedMedia
 import dev.reflux.core.model.Availability
@@ -105,7 +105,7 @@ class LibraryStressOnDeviceTest {
 
     private fun fresh(block: (File, Library, RefluxDatabase) -> Unit) {
         val name = "stress-${System.nanoTime()}.db"
-        val driver = AndroidSqliteDriver(RefluxDatabase.Schema, context, name)
+        val driver = libraryDriver(context, name)
         try {
             val database = RefluxDatabase(driver)
             val clock = AtomicInteger(1)
@@ -207,9 +207,9 @@ class LibraryStressOnDeviceTest {
     }
 
     /**
-     * The control, and why this device does not have the desktop's failure: the library here is not in WAL, where snapshots
-     * are, and has one connection, which its transactions wait for. A second connection that takes the lock late does fail
-     * here, or makes Reflux's write fail, and that is seen: the workload above would have counted it.
+     * The control, and why this device does not have the desktop's failure: the platform's driver takes the write lock as a
+     * transaction begins. A second connection that takes the lock late does fail here, or makes Reflux's write fail, and that
+     * is seen: the workload above would have counted it.
      */
     @Test
     fun aSecondConnectionThatTakesTheLockLateIsSeen() = fresh { file, library, _ ->
@@ -227,6 +227,24 @@ class LibraryStressOnDeviceTest {
         library.setSetting("other", "written")
         assertEquals("written", library.setting("before"))
         assertEquals("written", library.setting("other"), "and afterwards it writes")
+    }
+
+    /** B-239: a page reads while a scan writes, the library as it was before the write, and does not wait for its end. */
+    @Test
+    fun aReadIsAnsweredWhileAWriteIsUnderWay() = fresh { file, library, database ->
+        library.setSetting("before", "written")
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            database.transaction {
+                library.setSetting("before", "changed")
+                val read = executor.submit<String?> { library.setting("before") }
+                assertEquals("written", read.get(5, TimeUnit.SECONDS), "what was there before the write")
+            }
+            assertEquals("changed", executor.submit<String?> { library.setting("before") }.get(5, TimeUnit.SECONDS))
+        } finally {
+            executor.shutdown()
+        }
+        assertEquals("wal", ask(file, "PRAGMA journal_mode") { it.getString(0) })
     }
 
     /** A scan that fails part way through writing leaves the library as it was. */

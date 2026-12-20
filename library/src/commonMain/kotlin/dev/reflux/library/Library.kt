@@ -357,10 +357,10 @@ class Library(
         val (unread, files) = listing.partition { it.unreadableFolder }
         val hasVideo = files.any { ScanRules.roleOf(it.path.substringAfterLast('/')) == FileRole.VIDEO }
         if (!hasVideo && hasKnownVersions(id)) return keepEmpty(id)
+        val planned = planAhead(id) { plan(id, files, it.overrides, it.yearHints, it.sourceName) }
         return database.transactionWithResult {
             if (!registered(id)) return@transactionWithResult ScanReport(id, ScanReport.Status.REMOVED)
-            val plan = planner().plan(id, files, overrides(id), yearHints(id), sourceName(id))
-            val report = writer.apply(plan, unread.map { it.path })
+            val report = writer.apply(planned.asItIsNow(), unread.map { it.path })
             queries.markSourceScanned(now(), id.value)
             report
         }
@@ -375,9 +375,10 @@ class Library(
         val none = null to emptyList<PendingSourceUpdate>()
         if (listed.isEmpty() && hasKnownVersions(id)) return keepEmpty(id) to none
         val entries = ScanPlanner.listedOnce(listed)
+        val planned = planAhead(id) { planCatalog(id, entries, it.overrides, it.yearHints) }
         return database.transactionWithResult {
             val record = queries.sourceById(id.value).executeAsOneOrNull() ?: return@transactionWithResult ScanReport(id, ScanReport.Status.REMOVED) to none
-            val plan = planner().planCatalog(id, entries, overrides(id), yearHints(id))
+            val plan = planned.asItIsNow()
             val report = writer.apply(plan)
             val profile = record.sync_profile_id?.let(::ProfileId)?.takeIf { queries.profileById(it.value).executeAsOneOrNull() != null }
             val clearedAt = profile?.let { queries.profileById(it.value).executeAsOne().history_cleared_at }
@@ -560,7 +561,35 @@ class Library(
 
     private fun sourceName(id: SourceId): String = source(id)?.displayName.orEmpty()
 
-    private fun planner() = ScanPlanner(parser, queries.allAliases().executeAsList().associate { it.alias_key to it.canonical_key })
+    private fun planner() = ScanPlanner(parser, aliases())
+
+    private fun aliases() = queries.allAliases().executeAsList().associate { it.alias_key to it.canonical_key }
+
+    /** What of the library a plan is made from, besides what the source lists. */
+    private data class PlanBasis(
+        val aliases: Map<String, String>,
+        val overrides: Map<String, IdentityOverride>,
+        val yearHints: Map<Pair<ParsedKind, String>, Set<Int>>,
+        val sourceName: String,
+    )
+
+    private fun planBasis(id: SourceId) = PlanBasis(aliases(), overrides(id), yearHints(id), sourceName(id))
+
+    /**
+     * A plan made before the transaction that writes it, which nobody else can write during (B-239): planning a large catalog
+     * is seconds on a television. [asItIsNow], asked inside the transaction, is that plan while the library still says what
+     * it was made from, and otherwise one made again.
+     */
+    private inner class PlanAhead(private val id: SourceId, private val make: ScanPlanner.(PlanBasis) -> ScanPlan) {
+        private val basis = planBasis(id)
+        private val plan = planFrom(basis)
+
+        private fun planFrom(basis: PlanBasis) = ScanPlanner(parser, basis.aliases).make(basis)
+
+        fun asItIsNow(): ScanPlan = planBasis(id).let { if (it == basis) plan else planFrom(it) }
+    }
+
+    private fun planAhead(id: SourceId, make: ScanPlanner.(PlanBasis) -> ScanPlan) = PlanAhead(id, make)
 
     private fun overrides(sourceId: SourceId): Map<String, IdentityOverride> =
         queries.overridesOfSource(sourceId.value).executeAsList().mapNotNull { row ->
