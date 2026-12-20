@@ -19,7 +19,7 @@ A documentation commit with this block follows them.
 
 **Checks** ([VERIFICATION.md](../../verification/VERIFICATION.md#beta-4-completion-2026-12-20-the-full-interface-regression-and-the-four-commits)): the full interface suite on the combined work passed, 1,178 tests, 0 failed, 3 skipped by design. Each commit then passed targeted checks; the full suite was not run again on `667c1552` itself.
 
-**B-230:** implemented and tested; 8 of 8 device tests on the Nothing Phone (2a) and on the Pad 7, with a build from before the commit. Open: Fire TV, Google TV, DTS-HD MA, Atmos, servers end to end, audible sound and passthrough, the reported episode itself, and the four conditions before distribution in [DECISIONS.md](../../DECISIONS.md).
+**B-230:** implemented and tested; 8 of 8 device tests on the Nothing Phone (2a) and on the Pad 7, with a build from before the commit. Open: Fire TV, Google TV, DTS-HD MA, Atmos, servers end to end, audible sound and passthrough, the reported episode itself, and the four conditions before distribution in [DECISIONS.md](../../decisions/DECISIONS.md).
 
 **B-231:** not reproduced in 32 restarts of a Windows 11 VM; the launcher lead is not supported. No product change. Open for a next occurrence.
 

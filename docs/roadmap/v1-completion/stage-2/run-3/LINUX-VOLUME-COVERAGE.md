@@ -69,7 +69,7 @@ The claim holds at the protocol level: GNOME, KDE Plasma, Cinnamon, MATE, Xfce, 
 | Cinnamon, MATE, Xfce, LXQt, Budgie | PulseAudio protocol (K) | none |
 | Tiling WMs (i3, sway, Hyprland) | the user's keybinding: `pactl`, `wpctl`, `pamixer` or `amixer` | all reach the same server except `amixer`-on-ALSA keybindings on a PipeWire system, which act on the card under the server and may not move the sink Reflux reads |
 
-## 4. Packaging forms ([LINUX-PACKAGES.md](../../../release/LINUX-PACKAGES.md))
+## 4. Packaging forms ([LINUX-PACKAGES.md](../../../../release/LINUX-PACKAGES.md))
 
 | Form | Audio tools it depends on | Effect |
 | --- | --- | --- |
