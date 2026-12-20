@@ -81,7 +81,7 @@ class QuickViewTimingOnDeviceTest {
 
     /** Quick View's pane is drawn, whole, only once there is something to say. */
     private fun shown(): Boolean {
-        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        instrumentation.uiAutomation.forgetTree()
         fun walk(node: AccessibilityNodeInfo?): Boolean =
             node != null && (node.paneTitle?.toString() == "Quick view" || (0 until node.childCount).any { walk(node.getChild(it)) })
         return walk(instrumentation.uiAutomation.rootInActiveWindow)

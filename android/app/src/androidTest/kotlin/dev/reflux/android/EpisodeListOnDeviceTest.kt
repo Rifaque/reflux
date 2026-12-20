@@ -76,7 +76,7 @@ class EpisodeListOnDeviceTest {
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
         // The tree as it is, not as last told (B-095).
-        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        instrumentation.uiAutomation.forgetTree()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
         return out
     }
@@ -85,6 +85,16 @@ class EpisodeListOnDeviceTest {
     private fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
     private fun said() = nodes().map { it.words() }.filter { it.isNotEmpty() }.distinct().take(40).joinToString(" | ")
     private fun more(): List<AccessibilityNodeInfo> = nodes().filter { it.isVisibleToUser && it.words().startsWith("More for ") }
+
+    private fun AppState.sheetOpen(): Boolean {
+        var open = false
+        instrumentation.runOnMainSync { open = backRoute == dev.reflux.ui.state.BackRoute.DISMISS }
+        return open
+    }
+
+    /** The sheet's own Download, in the lower half of the window: the page's header has one for the whole show. */
+    private fun sheetsDownload(): AccessibilityNodeInfo? =
+        nodes().filter { it.isVisibleToUser && it.words() == "Download" && it.bounds().top > context.resources.displayMetrics.heightPixels / 2 }.maxByOrNull { it.bounds().top }
 
     private fun shot(name: String) {
         val bitmap: Bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
@@ -139,10 +149,10 @@ class EpisodeListOnDeviceTest {
             val firstSeen = first.bounds()
             val name = first.words()
             tap(firstSeen)
-            until("the sheet of $name, from a tap the moment it was there", 5_000) { nodes().any { it.isVisibleToUser && it.words() == "Download" } }
+            until("the sheet of $name, from a tap the moment it was there", 5_000) { app.sheetOpen() && sheetsDownload() != null }
             shot("1-sheet-at-first-sight")
             instrumentation.uiAutomation.systemBack()
-            until("the sheet away") { nodes().none { it.isVisibleToUser && it.words() == "Download" } }
+            until("the sheet away") { !app.sheetOpen() }
             assertEquals(Destination.Details(show), app.navigator.current, "Back put the sheet away and stayed on the page")
             val moved = mutableListOf<Rect>()
             val end = System.currentTimeMillis() + 2_000
@@ -158,14 +168,15 @@ class EpisodeListOnDeviceTest {
             val secondName = second.words()
             val episode = secondName.removePrefix("More for ")
             tap(second.bounds())
-            until("the sheet of $secondName") { nodes().any { it.isVisibleToUser && it.words() == "Download" } }
-            tap(nodes().first { it.isVisibleToUser && it.words() == "Download" }.bounds())
+            until("the sheet of $secondName") { app.sheetOpen() && sheetsDownload() != null }
+            Thread.sleep(600)
+            tap(sheetsDownload()!!.bounds())
             // A build that asks first ("Watch offline") is answered; one that keeps at once is not asked.
             Thread.sleep(800)
             nodes().firstOrNull { it.isVisibleToUser && it.text?.toString() == "Download" && nodes().any { n -> n.isVisibleToUser && n.words() == "Watch offline" } }
                 ?.let { tap(it.bounds()) }
             until("the copy of $episode", 60_000) { library.downloads().any { it.id !in kept && it.state == dev.reflux.core.offline.DownloadState.COMPLETED } }
-            if (nodes().any { it.isVisibleToUser && it.words().startsWith("Download") && it.words() != "Download" }) {
+            if (app.sheetOpen()) {
                 instrumentation.uiAutomation.systemBack()
             }
             until("the row to say it is kept") {

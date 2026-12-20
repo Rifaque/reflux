@@ -84,7 +84,7 @@ class RunTwoFindingsWalkOnDeviceTest {
             out += node
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
-        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        instrumentation.uiAutomation.forgetTree()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
         return out
     }

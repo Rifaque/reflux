@@ -51,7 +51,7 @@ class NavigationOnDeviceTest {
         }
         // The tree as it is: what was last read is kept until an event says it changed, and not every change sends one in time
         // (B-095). Without this the Pad 7 still listed a pin hidden 20 s before, while its screen showed it gone (2026-12-19).
-        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        instrumentation.uiAutomation.forgetTree()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
     }
 

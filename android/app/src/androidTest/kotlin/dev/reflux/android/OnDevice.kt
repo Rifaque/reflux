@@ -103,3 +103,12 @@ internal fun android.app.UiAutomation.systemBack() {
     }
     android.os.ParcelFileDescriptor.AutoCloseInputStream(executeShellCommand("input keyevent 4")).use { it.readBytes() }
 }
+
+/**
+ * Lets go of the accessibility tree kept on this side, so that the next read is of the screen as it is. Before Android 14, which has a
+ * call for it, setting the service's own description again does the same. Without it a walk on Android 11 went on reading focus on the
+ * navigation while focus was seen on the cards (Fire TV, 2026-12-20).
+ */
+internal fun android.app.UiAutomation.forgetTree() {
+    if (android.os.Build.VERSION.SDK_INT >= 34) clearCache() else serviceInfo?.let { serviceInfo = it }
+}

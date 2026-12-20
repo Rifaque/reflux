@@ -118,7 +118,7 @@ class PhaseTwoWalkOnDeviceTest {
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
         // The tree as it is: what was last read is kept until an event says it changed, and not every change sends one in time (B-095).
-        if (android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        instrumentation.uiAutomation.forgetTree()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
         return out
     }
@@ -225,9 +225,15 @@ class PhaseTwoWalkOnDeviceTest {
         if (short) assertTrue(says("Clear search") && says("Browse movies"), "the empty state's actions")
         if (phone) assertNotNull(withWords("Home"), "the bar is back once the keyboard is put away")
         assertEquals(Destination.Search, app.navigator.current, "putting the keyboard away is not leaving")
-        // The next Back goes back.
+        // On a phone the next Back clears the search and stays (SEARCH-06); the one after it goes back.
+        if (phone) {
+            back()
+            until("the search cleared") { app.searchQuery.isEmpty() }
+            assertEquals(Destination.Search, app.navigator.current, "clearing the search is not leaving")
+        }
         back()
         until("home") { app.navigator.current == Destination.Home }
+        if (phone) return
         // The query is kept.
         instrumentation.runOnMainSync { app.go(Destination.Search) }
         until("the query") { app.searchQuery == "zzqx" && says("No matches for") }

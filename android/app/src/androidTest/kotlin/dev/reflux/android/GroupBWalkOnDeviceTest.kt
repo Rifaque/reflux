@@ -103,7 +103,7 @@ class GroupBWalkOnDeviceTest {
             for (i in 0 until node.childCount) walk(node.getChild(i))
         }
         // The tree as it is, not as it was last read: where focus has gone is not always told of.
-        if (fresh && android.os.Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+        if (fresh) instrumentation.uiAutomation.forgetTree()
         walk(instrumentation.uiAutomation.rootInActiveWindow)
         return out
     }
@@ -336,7 +336,7 @@ class GroupBWalkOnDeviceTest {
                     out += node
                     for (i in 0 until node.childCount) walk(node.getChild(i))
                 }
-                if (fresh && android.os.Build.VERSION.SDK_INT >= 34) automation.clearCache()
+                if (fresh) automation.forgetTree()
                 walk(automation.windows.firstOrNull { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName == context.packageName }?.root ?: automation.rootInActiveWindow)
                 return out
             }
