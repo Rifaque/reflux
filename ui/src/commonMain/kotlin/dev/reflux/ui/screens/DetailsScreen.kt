@@ -217,7 +217,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
     val hasVersions = details.versions.isNotEmpty()
     val hasAbout = shown != null && (shown.name != null || shown.overview != null)
     // Where the episodes begin in the page's list: what comes before them.
-    val seasonsAt = 1 + (if (hasVersions) 1 else 0)
+    val seasonsAt = 1 + (if (layout.formFactor == FormFactor.PHONE) 1 else 0) + (if (hasVersions) 1 else 0)
     val episodesAt = seasonsAt + 1 + (if (details.elsewhere != null) 1 else 0) + (if (hasAbout) 1 else 0)
     fun firstUnseen(of: SeasonModel?): MediaId? = of?.episodes?.let { all -> (all.firstOrNull { !app.isWatched(it.id, it.watched) } ?: all.firstOrNull())?.id }
     val target = focusedEpisode ?: seasonId?.let { places[it.value] }?.episode?.let(::MediaId)?.takeIf { id -> episodes.any { it.id == id } } ?: firstUnseen(shown)
@@ -248,6 +248,8 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         season = index
         arriving = index
     }
+    // What the page's bar covers at the top of the page: an episode or the seasons brought to the top stand beneath it.
+    val covered = with(LocalDensity.current) { LocalChromeInsets.current.top.roundToPx() }
     LaunchedEffect(arriving) {
         val index = arriving ?: return@LaunchedEffect
         // Not cleared here: changing its key would cancel this very effect. The next season chosen is always another one.
@@ -258,7 +260,17 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             // With directions the seasons stay in view, where focus is; a step down goes to the episode.
             layout.showsFocus -> list.scrollToItem(seasonsAt)
             place != null -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id.value == place.episode }, place.offset.coerceAtLeast(0))
-            else -> firstUnseen(now)?.let { id -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id == id }.coerceAtLeast(0)) }
+            else -> {
+                val at = now.episodes.indexOfFirst { it.id == firstUnseen(now) }
+                // From its first episode, the season is read from its name: the page stays as it is where both are in view, and
+                // otherwise the seasons come to its top with the episodes beneath them.
+                val shownItems = list.layoutInfo.visibleItemsInfo
+                val seasonsInView = shownItems.any { it.key == "seasons" && it.offset >= covered }
+                val end = list.layoutInfo.viewportEndOffset - list.layoutInfo.afterContentPadding
+                val firstInView = shownItems.any { it.key == now.episodes.firstOrNull()?.id?.value && it.offset + it.size <= end }
+                if (at > 0) list.scrollToItem(episodesAt + at, -covered)
+                else if (!seasonsInView || !firstInView) list.scrollToItem(seasonsAt, -covered)
+            }
         }
     }
     // A link to an episode brings it into view, once, and marks it in the focus blue a moment so the eye finds it among the
@@ -269,7 +281,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         if (!linkShown && at >= 0) {
             linkShown = true
             androidx.compose.runtime.withFrameNanos { }
-            list.scrollToItem(episodesAt + at)
+            list.scrollToItem(episodesAt + at, -covered)
             linkMark.snapTo(1f)
             linkMark.animateTo(0f, dev.reflux.design.Motion.linkedMark.tween())
         }
@@ -340,8 +352,9 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             }
             // A phone's synopsis follows its header as a line of the page: below the fold on a short screen, it is scrolled to as
             // anything else is, where the header's own rule would take the page back to its top (B-211).
-            if (layout.formFactor == FormFactor.PHONE && !art.posterBeside) {
-                item(key = "synopsis") { PhoneSynopsis(details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = 12.dp)) }
+            if (layout.formFactor == FormFactor.PHONE) {
+                // Kept as an empty item beside a poster, so the page's indices do not depend on the artwork.
+                item(key = "synopsis") { if (!art.posterBeside) PhoneSynopsis(details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = 12.dp)) }
             }
             if (hasVersions) {
                 item(key = "versions") { Versions(app, details, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(top = section)) }

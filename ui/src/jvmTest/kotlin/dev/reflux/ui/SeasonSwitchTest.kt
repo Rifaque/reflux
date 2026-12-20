@@ -16,6 +16,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -120,6 +121,42 @@ class SeasonSwitchTest {
             await("the first season again") { onAllNodes(hasText(episode, substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
             waitForIdle()
             assertTrue(kotlin.math.abs(top() - before) < 2f, "the episode is where it was: $before, then ${top()}")
+        }
+    }
+
+    @Test
+    fun aSeasonChosenByTouchStaysInViewAndTheNextOneOpensAtItsSeasons() {
+        val world = longRunning()
+        for ((width, height) in listOf(1280 to 800, 960 to 600)) screen(world, FakePlatform(), width, height) { app ->
+            runOnIdle { app.onSignal(dev.reflux.core.input.InputSignal.Touch); app.navigator.open(Destination.Details(world.library.shows().single().item.id, season = 2)) }
+            await("the second season") { onAllNodes(selectedTab and hasText("Season 2")).fetchSemanticsNodes().isNotEmpty() }
+            fun top() = onNode(selectedTab).fetchSemanticsNode().boundsInRoot.top
+            // Thirty episodes: the page has room to go anywhere.
+            onNode(tab and hasText("Season 1")).performClick()
+            await("the first season, from its first episode") { onAllNodes(hasText("S1 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            waitForIdle()
+            assertTrue(top() >= 63f, "the chosen season stays in view at $width: ${top()}")
+            onNode(pageList).performScrollToNode(tab and hasText("Season 2"))
+            onNode(tab and hasText("Season 2")).performClick()
+            onNode(pageList).performScrollToNode(hasText("Next: Season 3"))
+            onNode(hasText("Next: Season 3") and hasClickAction()).performClick()
+            await("the third season") { onAllNodes(hasText("S3 · E1", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            waitForIdle()
+            assertTrue(top() >= 63f && top() < height - 64f, "the next season opens at its name at $width: ${top()}")
+        }
+    }
+
+    @Test
+    fun aPhonesLinkToAnEpisodeBringsThatEpisodeToTheTopBeneathTheBar() {
+        val world = longRunning()
+        screen(world, FakePlatform(), 360, 780) { app ->
+            val show = world.library.shows().single().item.id
+            val episode = assertNotNull(world.library.detailsModel(show, testDevice)).seasons.first().episodes[14]
+            runOnIdle { app.navigator.open(Destination.Details(show, episode = episode.id)) }
+            await("the linked episode") { onAllNodesWithContentDescription("More for Episode 15", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            waitForIdle()
+            val top = onNodeWithContentDescription("More for Episode 15", substring = true).fetchSemanticsNode().boundsInRoot.top
+            assertTrue(top in 63f..98f, "the linked episode is the first one beneath the bar: $top")
         }
     }
 

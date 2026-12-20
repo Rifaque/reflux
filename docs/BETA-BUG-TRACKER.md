@@ -5347,3 +5347,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `LibraryBackupOnDeviceTest.aWriteThatWasCutShortIsUndoneAndTheLibraryOpens` (Android's own SQLite): failed on the Fire TV without the fix with the same error, passes with it; the class 5 of 5.
 - **Verification:** physical, Fire TV Stick 4K Plus, 2026-12-20: the library that could not be opened since the day before opened, its journal emptied.
 - **Status:** Fixed · Verified (physical, Fire TV) · **Last updated:** 2026-12-20
+
+### B-234: Choosing a season by touch can put the seasons out of view
+
+- **Kind:** Found (Pad 7 walk, 2026-12-20) · **Platforms:** Touch and pointer, every size; the second part a phone · **Priority:** P2
+- **What:** a season chosen by touch brought its first unseen episode to the very top of the page, beneath the page's bar, also when that is its first episode: the chosen season was faded behind the Back button, where DETAIL-05 keeps it in view. On a phone the page was also one line out (a linked episode came to the top one place late).
+- **Seen:** Xiaomi Pad 7 (physical), a show of three seasons.
+- **Cause (confirmed):** `DetailsScreen` scrolled to the episode without leaving room for the bar, since `ec878766`; the phone's synopsis, a line of the page since `632e2d2b`, was not counted.
+- **Fix:** from its first episode a season is read from its name: the page stays where it is when both are in view, and otherwise the seasons come to the top beneath the bar. Any other episode, and a linked one, also stops beneath the bar. The synopsis is counted.
+- **Tests:** `SeasonSwitchTest.aSeasonChosenByTouchStaysInViewAndTheNextOneOpensAtItsSeasons`, `SeasonSwitchTest.aPhonesLinkToAnEpisodeBringsThatEpisodeToTheTopBeneathTheBar`; both failed without the fix.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-20
