@@ -43,7 +43,7 @@ assert not missing, missing
 <main class="credits">
 <h1>The films on screen</h1>
 <p class="lead">Reflux plays the films and shows you already have. It does not include, sell or distribute any. The ones on this site are open movies from the Blender Foundation and the people named below, shown to demonstrate the application.</p>
-<p>They are free to use, with credit, under Creative Commons licences. Reflux cropped or scaled each picture. Inside the application's screens, Reflux also shades them and sets its own text over them, as it does with any film. None of these people or organisations endorses Reflux. The films' logos are not used; titles are Reflux's own text.</p>
+<p>They are free to use, with credit, under Creative Commons licences. Reflux cropped, scaled or cut out each picture. Inside the application's screens, Reflux also shades them and sets its own text over them, as it does with any film. None of these people or organisations endorses Reflux. The films' logos are not used; titles are Reflux's own text.</p>
 {''.join(films)}
 </main>
 </body>

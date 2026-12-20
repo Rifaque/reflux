@@ -1,0 +1,51 @@
+/* The sky direction, over pilot.css. The page travels down one painting, Wing It!'s: open sky, the sea of clouds, then
+   the cloud bank. Only the surroundings change: nothing here touches a screen of Reflux or a film's picture. */
+:root { --navy: #141a4a; --navy-2: #2b3263; --bank: #a1b2ec; }
+body { background: #d9e4ff; }
+.first { --ground: #d9e4ff; }
+.first::before { height: 100%; mask: none; background-position: 0 0, 100% 8%; background-size: auto, max(114%, 1500px) auto; } /* the rocket, at the painting's left, stays out */
+.sofa, .apart { --ink: var(--navy); --ink-2: var(--navy-2); }
+
+/* The television stands in the open sky, with the nearest clouds drawn in front of its feet. */
+.sofa { background: url('media/art/ground-open.jpg') 50% 100% / cover; isolation: isolate; gap: 118px; padding-bottom: 64px; }
+.sofa::before { content: ''; position: absolute; inset: 0 0 auto; height: 22%; background: linear-gradient(#d9e4ff, rgb(217 228 255 / 0)); z-index: -1; }
+.sofa::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(rgb(230 237 255 / 0), rgb(230 237 255 / .88) 60%, #dfe8ff); z-index: -1; }
+.screen { box-shadow: 0 0 0 1px rgb(20 26 74 / .35), 0 0 0 calc(9px * var(--m)) #0d0f16, 0 0 0 calc(10px * var(--m)) rgb(255 255 255 / .5), 0 34px 70px rgb(24 36 110 / .42); }
+.set::before, .set::after { background: linear-gradient(#10131d, #2a3152); }
+/* In front of the feet and clear of the screen: no cloud may cover any of Reflux. */
+.cloud { position: absolute; top: calc(100% + 11px); width: 31vw; max-width: none; height: auto; pointer-events: none; z-index: 1; opacity: var(--m); }
+.cloud.left { left: calc(50% - 50vw); scale: -1 1; }
+.cloud.right { right: calc(50% - 50vw); }
+.sofa .talk { z-index: 2; }
+.remote label { background: rgb(255 255 255 / .72); color: var(--navy); box-shadow: 0 0 0 1px rgb(20 26 74 / .14); }
+.sofa:has(#r-home:checked) [for='r-home'], .sofa:has(#r-row:checked) [for='r-row'], .sofa:has(#r-menu:checked) [for='r-menu'] { background: var(--navy); color: #fff; }
+.sofa:has(#r-home:focus-visible) [for='r-home'], .sofa:has(#r-row:focus-visible) [for='r-row'], .sofa:has(#r-menu:focus-visible) [for='r-menu'] { outline-color: #1d4fd8; }
+
+/* The exploded view hangs in front of the cloud bank. */
+.apart { background: linear-gradient(#dfe8ff, rgb(223 232 255 / 0) 22%), linear-gradient(rgb(161 178 236 / 0) 82%, var(--bank)), url('media/art/ground-bank.jpg') 0 0 / cover; }
+.art, .nav, .card, .resume, .details, .bar-part { box-shadow: 0 0 0 calc(1px * var(--t)) rgb(255 255 255 / .34), 0 calc(34px * var(--t)) calc(50px * var(--t)) rgb(12 18 58 / calc(.42 * var(--t))); }
+.plate { box-shadow: 0 0 0 1px rgb(20 26 74 / .3), 0 46px 80px rgb(26 36 104 / .4); }
+/* A card's year and time are light grey, made for the window behind them, so each card brings that piece of it along. */
+.card::before { content: ''; position: absolute; inset: 0 0 calc(-52 * var(--u)); background: #0a0a0a; border-radius: inherit; z-index: -1; box-shadow: 0 calc(10px * var(--t)) calc(22px * var(--t)) rgb(12 18 58 / calc(.3 * var(--t))); }
+.card { box-shadow: none; transform-style: flat; }
+.names b { color: inherit; }
+@media (min-width: 1101px) {
+  .names li::before { background: currentcolor; }
+  .n-card { --lx: 41.2; --ly: 68.6; --lw: 34; }
+  .names .n-card::before { left: 0; top: -3em; width: 1px; height: 2.6em; }
+  .apart { padding-bottom: 104px; }
+  /* These stand on the window's dark plate. */
+  .names .n-title, .names .n-act, .names .n-head { color: #dfe7ff; }
+  .names .n-art, .names .n-nav, .names .n-card { color: var(--navy); }
+}
+@media (max-width: 1100px) { .names { color: var(--navy); padding-top: 28px; } }
+footer { background: var(--bank); color: var(--navy); }
+
+@media (max-width: 1100px) { .sofa { gap: 72px; } }
+@media (max-width: 700px) {
+  .first::before { background-size: auto, cover; background-position: 0 0, 70% 0; }
+  .first > .credit { background: #d9e4ff; border-radius: 0; }
+  .sofa { gap: 34px; background-position: 20% 100%; padding-bottom: 56px; }
+  .cloud { display: none; }
+  .card::before { bottom: calc(-112 * var(--u)); }
+}

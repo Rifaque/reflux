@@ -18,3 +18,7 @@ part of its build, and nothing in the rest of `website/` is changed by it.
 
 State: first screen, television, exploded view, phone and credits are ready for review as still compositions. Not started:
 movement. When it starts, the television's frame must change shape with transforms, not with width as it does now.
+
+## The sky direction
+
+`sky.html` is the same page with `sky.css` over `pilot.css`: surroundings from Wing It!'s painted banner, the same screens. `python sky.py` writes it again after `index.html` changes; `index.html` and `pilot.css` stay as they were.

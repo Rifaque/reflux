@@ -369,6 +369,49 @@
       ],
       "width": 1920,
       "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-open.jpg",
+      "source": "official/6768.jpg",
+      "role": "Behind the television, sky version",
+      "crop": [
+        8915,
+        48,
+        14056,
+        2939
+      ],
+      "width": 2400,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-bank.jpg",
+      "source": "official/6768.jpg",
+      "role": "Behind the exploded view, sky version",
+      "crop": [
+        12414,
+        700,
+        17743,
+        4791
+      ],
+      "width": 2200,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "cloud.webp",
+      "source": "official/6768.jpg",
+      "role": "In front of the television's feet, sky version; turned round on the left",
+      "crop": [
+        10293,
+        1303,
+        12657,
+        1970
+      ],
+      "width": 1300,
+      "cutout": [
+        156,
+        180
+      ],
+      "changes": "Cropped, scaled and cut out from the sky behind it"
     }
   ],
   "derived": [

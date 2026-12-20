@@ -2,7 +2,7 @@
 
     python build.py <folder with the downloaded sources>
 
-Only cropping and scaling: no picture is recoloured, retouched or combined with another. The sources are large and are
+Only cropping, scaling and, for the cloud, cutting out: no picture is recoloured or retouched. The sources are large and are
 not kept in the repository; each one's address and SHA-256 are in manifest.json, and a source that does not match stops
 the build.
 """
@@ -39,5 +39,10 @@ for art in manifest['art']:
         image = image.resize((art['width'], round(image.height * art['width'] / image.width)), Image.LANCZOS)
     out = here / 'art' / art['file']
     out.parent.mkdir(exist_ok=True)
-    image.save(out, quality=90, optimize=True, subsampling=0)
+    if 'cutout' in art:  # a cloud against blue sky: the sky has far less red in it
+        low, high = art['cutout']
+        image.putalpha(image.getchannel('R').point(lambda v: max(0, min(255, round((v - low) * 255 / (high - low))))))
+        image.save(out, quality=88, method=6)
+    else:
+        image.save(out, quality=90, optimize=True, subsampling=0)
     print(art['file'], image.size, out.stat().st_size // 1024, 'KB')
