@@ -2160,6 +2160,8 @@ The full suite was not run again on `667c1552` itself. The sheets, the phone's D
 
 **The library while a source is read (B-239), all physical:** `LibraryStressOnDeviceTest` 8 of 8 and `LibraryBackupOnDeviceTest` 5 of 5 on all three; on the Fire TV, the film's page that stayed empty for up to 9 s in 9 of 14 runs before came with Play focused in 6 of 6 after write-ahead logging. Windows, `:library:jvmTest`: 566 tests, 1 skipped, 0 failed; one run before it had failed on B-193.
 
+**Full regression, Windows 11, on `51a2bda4` (2026-12-20, 12:11 to 13:24):** detekt on every module, both third-party notice checks, and 2,425 tests: core 553, design 46, library 566, Android unit tests 76, UI 1,184. Skipped 4. **Failed 3, all in the UI:** `DetailsArrivalFocusTest` twice, which judged focus before the page had been read (corrected in the test), and `DownloadsUiTest.itFitsUnderAThumb` (B-240, not explained). All three passed when run again alone. Device walks and recordings ran on the same machine meanwhile. This is not the candidate's regression.
+
 **The picture against the sound (`SoundAndPictureOnDeviceTest`, physical, 2026-12-20).** A film of 1080p at 23.976 with E-AC-3 5.1, nine minutes of measuring in three parts; the frame on screen against the engine's clock, twice a second, in milliseconds (above zero, the picture is ahead).
 
 | Device | Part | First readings | Last readings | Furthest | Dropped, underruns |
