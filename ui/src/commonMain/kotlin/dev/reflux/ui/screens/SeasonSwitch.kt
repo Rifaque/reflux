@@ -3,28 +3,29 @@
 package dev.reflux.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,13 +33,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.reflux.design.FormFactor
 import dev.reflux.design.StateLayers
@@ -46,9 +49,9 @@ import dev.reflux.ui.components.ArtworkImage
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.TitlePlaceholder
+import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
-import dev.reflux.ui.components.heading
 import dev.reflux.ui.state.SeasonModel
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -56,6 +59,8 @@ import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.States
 import dev.reflux.ui.theme.Text
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 
 /** How many episodes of a season were seen, with what the viewer has just marked counted. */
 internal fun AppState.seen(season: SeasonModel): Int = season.episodes.count { isWatched(it.id, it.watched) }
@@ -126,22 +131,29 @@ internal fun SeasonTabs(
 ) {
     val layout = LocalLayout.current
     val places = remember(seasons.size) { List(seasons.size) { FocusRequester() } }
+    val scroll = rememberScrollState()
+    val margin = with(LocalDensity.current) { layout.safeMarginDp.dp.roundToPx() }
+    // Where each tab stands along the row, with the row's margin on both sides. The row is moved to the chosen one itself: a request to be brought into view is answered
+    // by the page as well, which then opened a few pixels below its top (B-232).
+    val spans = remember(seasons.size) { mutableStateMapOf<Int, IntRange>() }
+    LaunchedEffect(selected, spans) {
+        val (span, width) = snapshotFlow { spans[selected] to scroll.viewportSize }.first { (span, width) -> span != null && width > 0 }
+        if (span!!.first < scroll.value) scroll.animateScrollTo(span.first) else if (span.last > scroll.value + width) scroll.animateScrollTo(span.last - width)
+    }
     // Focus coming into the row from above or below lands on the season that is chosen, not on whichever is nearest: a
     // season resting under focus is followed by the page, so landing on a neighbour would change the season on the way down.
     Row(
         modifier.focusProperties { enter = { places.getOrNull(selected) ?: FocusRequester.Default } }
             // Focus passing on to something else, such as the season's action beside the row, leaves the season as it was.
             .onFocusChanged { if (!it.hasFocus) onLeave() }.focusGroup()
-            .horizontalScroll(rememberScrollState()).padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp).selectableGroup(),
+            .horizontalScroll(scroll).padding(horizontal = layout.safeMarginDp.dp, vertical = 6.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         seasons.forEachIndexed { index, season ->
             val here = index == selected
-            val requester = remember { BringIntoViewRequester() }
-            LaunchedEffect(here) { if (here) requester.bringIntoView() }
             Pressable(
                 { onChoose(index) },
-                Modifier.focusRequester(places[index]).bringIntoViewRequester(requester).onFocusChanged { if (it.isFocused) onPreview(index) },
+                Modifier.onPlaced { val x = it.positionInParent().x.roundToInt(); spans[index] = x..x + it.size.width + 2 * margin }.focusRequester(places[index]).onFocusChanged { if (it.isFocused) onPreview(index) },
                 CircleShape,
                 lift = 0f,
                 role = Role.Tab,

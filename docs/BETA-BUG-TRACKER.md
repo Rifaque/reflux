@@ -5332,10 +5332,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Found (by `DetailsArrivalFocusTest`, 2026-12-20) · **Platforms:** Television layout; the code is shared · **Priority:** Low, provisional
 - **What:** a show's page opens about 6 px below its top. Nothing is cut or unreachable, and coming back up reaches the top.
 - **Cause (read in the code, with the test's measurement):** the chosen season's tab asks to be brought into view as the page is composed (`SeasonTabs`, `bringIntoView()`). It is meant for the row of tabs, sideways; the page's own list answers as well and scrolls. It was there before the work of 2026-12-20.
-- **Fix, when taken:** keep the request inside the row of tabs. Not done: a change to how focus arrives on this page is B-209's and FR-01's ground.
-- **Tests:** `DetailsArrivalFocusTest` allows up to 8 px on arrival and requires the true top on the way back up.
-- **Verification:** JVM tests only; not looked at on a device.
-- **Status:** Open · **Last updated:** 2026-12-20
+- **Fix (2026-12-20):** the row of tabs moves itself, sideways only, to the chosen season; nothing asks the page any more (`SeasonTabs`).
+- **Tests:** `DetailsArrivalFocusTest.upThroughADetailsPageComesBackToItsTop` now requires the page to arrive at its true top (it allowed 8 px before); `SeasonSwitchTest.theChosenSeasonIsSaidAsSelectedWithItsCountAndKeptInView` keeps a late season in view. With `SeasonMarksTest`, `PageBarScrimTest` and `PhonePagesTest`, 21 of 21.
+- **Verification:** JVM tests; not yet looked at on a television.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-20
 
 ### B-233: Reflux never opens again on Android after it is ended in the middle of a write
 

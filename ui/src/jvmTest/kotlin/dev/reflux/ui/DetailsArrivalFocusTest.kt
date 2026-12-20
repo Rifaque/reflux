@@ -71,12 +71,10 @@ class DetailsArrivalFocusTest {
             assertTrue(headerTop() < atArrival - 50f, "the page scrolled down (television $television, $place)")
             repeat(12) { press(app, GamepadButton.DPAD_UP) }
             val back = headerTop()
-            // The page's true top, whatever arrival left: a show's chosen season brings itself into view as the page opens, which on a
-            // short window can move the page a few pixels (a known detail of its own, B-232's note); coming back up must reach the top.
             onNode(pageList).performScrollToIndex(0)
             waitForIdle()
             assertEquals(headerTop(), back, 1f, "back at the top (television $television, $place)")
-            assertTrue(atArrival <= back + 1f && back - atArrival <= 8f, "the top is where the page arrived, or within the few pixels arrival may move it: $atArrival, then $back (television $television, $place)")
+            assertEquals(back, atArrival, 1f, "the page arrived at its top (B-232; television $television, $place)")
         }
     }
 
