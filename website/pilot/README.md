@@ -16,8 +16,10 @@ part of its build, and nothing in the rest of `website/` is changed by it.
 - `review.js`: for review only. `?tv=0` to `1` and `?apart=0` to `1` set how far each transition is. Remove it when the
   page follows the scroll.
 
-State: first screen, television, exploded view, phone and credits are ready for review as still compositions. Not started:
-movement. When it starts, the television's frame must change shape with transforms, not with width as it does now.
+State, 2026-12-20: `sky.html` is accepted, after a check on a real phone (below), and is Home's showcase. It is not yet part
+of the site. Next: moving it into `website/src/`, and Features, Platforms, Sources, Roadmap, Beta and Download in the same
+direction. Where the whole project stands: `docs/roadmap/v1-completion/DECEMBER-26-RESUMPTION-HANDOFF.md` on
+`feat/b4-sheets`.
 
 ## The sky direction
 
