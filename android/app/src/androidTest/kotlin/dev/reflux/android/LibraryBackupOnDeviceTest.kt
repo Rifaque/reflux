@@ -1,6 +1,7 @@
 package dev.reflux.android
 
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteReadOnlyDatabaseException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.reflux.android.engine.AndroidEnvironment
@@ -62,6 +63,40 @@ class LibraryBackupOnDeviceTest {
             assertEquals("one copy and nothing beside it: $copied", 1, copied.size)
             assertEquals(before, tables.associateWith { count(File(file.parentFile, copied.single()), it) })
         } else assertTrue("$copied", copied.isEmpty())
+    }
+
+    /** B-233: Reflux ended in the middle of a write (the system does that to a television's apps) opens again, with what it had before. */
+    @Test
+    fun aWriteThatWasCutShortIsUndoneAndTheLibraryOpens() {
+        val tables = listOf("item", "version", "watch_state", "profile", "source")
+        val before = tables.associateWith { count(file, it) }
+        leaveAWriteUnfinished()
+        assertThrows("the library is in the state the fault needs", SQLiteReadOnlyDatabaseException::class.java) {
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { it.version }
+        }
+        val environment = AndroidEnvironment(context, directory, name)
+        assertEquals(listOf("Alex", "Sam"), environment.library.profiles().map { it.name })
+        assertEquals(before, tables.associateWith { count(file, it) })
+    }
+
+    /** The library as a process that was ended while writing leaves it: some of the write in the file, and the journal to undo it with. */
+    private fun leaveAWriteUnfinished() {
+        val writing = File(directory, "writing.db").also { file.copyTo(it, overwrite = true) }
+        val journal = File(writing.path + "-journal")
+        SQLiteDatabase.openDatabase(writing.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.rawQuery("PRAGMA journal_mode=DELETE", null).use { it.moveToFirst() }
+            db.rawQuery("PRAGMA cache_size=5", null).use { it.moveToFirst() }
+            db.beginTransaction()
+            try {
+                db.execSQL("DELETE FROM watch_state")
+                // More than the cache holds, so that the file itself is written before the end.
+                db.execSQL("CREATE TABLE filler AS WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 500) SELECT randomblob(2000) AS b FROM n")
+                writing.copyTo(file, overwrite = true)
+                journal.copyTo(File(file.path + "-journal"), overwrite = true)
+            } finally {
+                db.endTransaction()
+            }
+        }
     }
 
     @Test
