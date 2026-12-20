@@ -46,6 +46,59 @@ The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/C
 
 **Screenshots:** the set of 2026-12-10 is of an earlier interface. The phone's Details page, Home and the sheets have changed; new captures come from the candidate.
 
+### Internal testing first: the update from Beta 3 (prepared 2026-12-20; nothing here has been done)
+
+**Why:** the Beta 3 people have is signed by Google Play's key, so only a build that Play delivers can update it. Internal testing lets that be seen on our own devices before the closed test's people receive anything.
+
+**The console, read on 2026-12-20:** the Internal testing track has never been used (Inactive, no testers, no release). `90033` is on Closed testing - Alpha. Play adds its installer check to Reflux, so a copy of the Play-signed APK installed outside Play may refuse to open and is no substitute for this test.
+
+**Never with an account of the closed test.** Google: "A user who opts into your app's internal test is no longer eligible to receive an open or closed test" ([help](https://support.google.com/googleplay/android-developer/answer/9845334)), and a tester who leaves starts the 14 consecutive days again ([help](https://support.google.com/googleplay/android-developer/answer/14151465)). The closed test has 12 people opted in and needs 12. Use a Google account that is on no list of the closed test, and check it against the list "Reflux Beta" first.
+
+**What is uploaded:** `reflux-0.9.0-beta.4-android.aab` of run 50623524690, 13,838,023 bytes, SHA-256 `1dcb83a65fa36b2352ee1fc8314e8187ee5f52d39d7e4d2b65657571f9310673`, package `dev.rsxdevelops.reflux`, 90034, signed by the upload key (`288c3810…3b1370`). The file is over the browser tool's 10 MB, so it is dragged in by hand. An upload uses 90034 up for good: a correction after it is `0.9.0-beta.5`.
+
+**Before it, the developer's:** the account above; approval of the upload; whether the annotated tag comes before this test too, since VERSIONING.md asks for one on every version given to anyone outside CI, and the workflow takes it on `main`, where this commit is not yet; the Data sync declaration and its video, if the console asks for them at this point (Google's pages do not say whether an internal release needs them).
+
+**Steps**, each recorded with its time:
+
+1. Internal testing, Testers: a new list with that one account. Not the list of the closed test.
+2. Create new release, **Add from library: 90033** (Beta 3), name `90033 (0.9.0-beta.3)`; check that the closed test's release is unchanged; roll out to Internal testing. The account then has Beta 3 from this track. If the console does not offer 90033 here, stop: the help pages do not say that one bundle may be on two tracks.
+3. The track's first release is reviewed by Google before anyone gets it; later ones are not, as a rule. **Managed publishing does not hold Internal testing back** ([help](https://support.google.com/googleplay/android-developer/answer/9859654)): rolling out is publishing to that list.
+4. On the test device, open the opt-in link with that account alone, install Beta 3 from Play, and prepare it (below).
+5. Create new release: upload the AAB. The console must read 90034, `0.9.0-beta.4`, API 26 and up, target SDK 36. Note every warning; one about missing native debug symbols is known from Beta 3. Stop at any error, and at any form not answered here.
+6. Name `90034 (0.9.0-beta.4)`, the What's new above (not the run's `store-whats-new.txt`, which takes the changelog's first, small items). Preview, then roll out on the developer's word.
+7. Update from Play's page of Reflux, never by uninstalling.
+
+**The device:** one without Reflux from Play is best. Where Beta 3 is already installed, as on the phone and the Pad 7, the update replaces it with its real library, and Play does not go back to an older version. An emulator with the Play Store can rehearse the steps, and is recorded as an emulator.
+
+**Prepared on Beta 3, and compared after the update:**
+
+| | Before, on Beta 3 | After, on Beta 4 |
+| --- | --- | --- |
+| Version and signature | 90033, Play's certificate `4c6bf1c8…b3c1d6`, installer `com.android.vending` | 90034, the same certificate and installer, the first install's date unchanged |
+| Library | a folder and a server; the numbers of films and shows noted | the same sources, still signed in, the same numbers |
+| Profiles | two, one with a PIN | both there, the PIN still asked for |
+| What was watched | one film at a noted minute, one finished, a favorite, a collection | the same; Resume starts at that minute |
+| Settings | a few changed | kept |
+| Downloads | one finished copy | there, and plays with the network off |
+| First start | | opens without an error, no second setup |
+| Playback and sound | | a local film and one from the server, **heard**; seek, resume, mini-player; a file with AC-3 or E-AC-3 sound |
+| A new download | | the notification is asked for once; the copy goes on with Reflux out of sight; Pause, Resume and Cancel in the notification; it ends by itself |
+| New in Beta 4 | | pins, Home's rows, the sheets, Search with a typing error, subtitle looks |
+
+One device says nothing of the others: a pass on a phone does not stand for the tablet, for Android 13 and earlier (where the foreground service does the download, not the transfer job) or for a television.
+
+**Afterwards:** the account leaves the internal test. The closed test is a release of its own with an approval of its own.
+
+### For the closed test's people (draft, not sent)
+
+> **Reflux Beta 4 is ready to try.** Update Reflux from Google Play as usual. Please do not uninstall it: your library, your progress and your downloads should all still be there, and whether they are is the first thing we would like to know.
+>
+> If you have ten minutes: play something and come back to it later; download a film or an episode and leave Reflux while it copies; pin a library to the navigation; change which rows Home shows.
+>
+> Known: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD is silent on a device without a decoder for it; Reflux says so before you download it. On a tablet, the small player can cover part of Search while the keyboard is open.
+>
+> Tell us what you find, good or bad, at support@rsxdevelops.dev, with your device and the version under Settings, About Reflux. Please stay in the test: Google counts the days.
+
 ## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
 
 > **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/roadmap/releases/rc-1/part-9/PART-9.md)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
