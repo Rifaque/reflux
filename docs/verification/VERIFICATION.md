@@ -2135,3 +2135,42 @@ The full suite was not run again on `667c1552` itself. The sheets, the phone's D
 - **Asked whether the session may end** (`WM_QUERYENDSESSION`, five starts of each build, every top-level window): all 40 answers allow it, and Reflux has closed by itself within seconds. In an earlier round on the "newer library" message, 2 of 20 Beta 3 answers read FALSE and one gave none; in each the window no longer existed afterwards.
 - **What this does not show:** the reported occurrence; a restart during playback, with an update waiting or from the Start menu; a sign-out; a physical computer.
 - **Logs and scripts:** [b-231-windows-vm/](b-231-windows-vm/).
+
+## Beta 4 finalisation, 2026-12-20: the phone, the tablet and the Fire TV
+
+**Devices (all physical):** Nothing Phone (2a), Android 17; Xiaomi Pad 7, Android 16; Fire TV Stick 4K Plus, Fire OS on Android 11, on a television without a receiver. **Builds:** debug, `0.9.0-beta.4`, installed beside the store's, which was not touched. No build here is the release candidate. Sound was muted and nobody listened.
+
+**Instrumented walks** (the commit is the one the last run was made with; fixes found on the way are B-233 to B-236):
+
+| Walk | Nothing Phone (2a) | Pad 7 | Fire TV |
+| --- | --- | --- | --- |
+| `RunTwoFindingsWalk` (B-209, B-211, B-212) | 4 of 4 | 4 of 4 (`96f8ebd1`) | 4 of 4, by D-89's standard (3 of 4 before it and B-239) |
+| `PhaseTwoWalk` | 11 of 11 (`dc207db5`) | 11 of 11 (`96f8ebd1`) | its two failures were the test's assumptions about the library, corrected; both pass |
+| `EpisodeList` (FR-01) | 3 of 3 | not run on the last build | not run |
+| `Navigation` (D-83) | 1 of 1 | 1 of 1 | 1 of 1, after the test was corrected for a television |
+| `Playback` | 6 of 6 | 6 of 6 (`96f8ebd1`) | 6 of 6 |
+| `CodecMatrix` (sound counted at the output) | 2 of 2 | 2 of 2 | 2 of 2 |
+| `PhoneSearch` | 1 of 1 | | |
+| `GroupB` | | 7 of 7 | |
+| `VideoGeometry`, `Television`, `Pgs`, `ControllerNavigation`, `LibraryBackup`, `StoragePermission` | | | 5, 2, 1, 7, 5 and 1: all pass |
+
+**B-209 on the Fire TV, as measured:** after OK on a card, the page that arrives takes focus from the navigation, where the platform had put it. Accessibility's data had it there in 13 to 52 readings of 79 to 125. **No focus ring was drawn on the navigation in any of 265 frames**, and the rail did not open. Whether the readings fail the criterion is the open decision.
+
+**By hand on the Pad 7, with an invented library:** Details, season choice, the Sort and Filter side panels, dismissal by a tap outside and by Back, Quick View; Home's rows moved, hidden and added again, the order kept after a forced stop; the hero swiped both ways, held by its stop control, and played. At 200 % text, navigation and source names were cut before `75de0069` and are whole since.
+
+**The library while a source is read (B-239), all physical:** `LibraryStressOnDeviceTest` 8 of 8 and `LibraryBackupOnDeviceTest` 5 of 5 on all three; on the Fire TV, the film's page that stayed empty for up to 9 s in 9 of 14 runs before came with Play focused in 6 of 6 after write-ahead logging. Windows, `:library:jvmTest`: 566 tests, 1 skipped, 0 failed; one run before it had failed on B-193.
+
+**The picture against the sound (`SoundAndPictureOnDeviceTest`, physical, 2026-12-20).** A film of 1080p at 23.976 with E-AC-3 5.1, nine minutes of measuring in three parts; the frame on screen against the engine's clock, twice a second, in milliseconds (above zero, the picture is ahead).
+
+| Device | Part | First readings | Last readings | Furthest | Dropped, underruns |
+| --- | --- | --- | --- | --- | --- |
+| Nothing Phone (2a) | after a pause | 31.6 | 29.1 | 43.0 | 0, 0 |
+| | after a seek | 33.2 | 34.1 | 44.3 | |
+| Pad 7 | from the start | 18.1 | 33.3 | 40.9 | 3, 0 |
+| | after a pause | 37.1 | 36.5 | 56.2 | |
+| | after a seek | 5.5 | 12.6 | 28.7 | |
+| Fire TV Stick 4K Plus | from the start | 5.1 | 0.0 | 18.9 | 1, 0 |
+| | after a pause | 14.4 | 8.2 | 25.2 | |
+| | after a seek | 0.6 | 8.3 | 18.8 | |
+
+No growing offset was seen. The phone's first part passed the same check, but its figures had left the device's log. The Pad's first run was stopped: earphones with wear detection had paused it; the run above replaces it, on its own speaker. Not seen by this test: what Bluetooth or a television adds after the player. Each part is three minutes, so a drift that needs hours would not show. On the desktop nothing was measured with Beta 4; RC 1 Part 4 measured 30 minutes on Windows with no offset.
