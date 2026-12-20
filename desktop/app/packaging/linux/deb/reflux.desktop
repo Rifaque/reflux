@@ -3,12 +3,10 @@ Type=Application
 Name=Reflux
 GenericName=Media Player
 Comment=Play and organise your own films and shows
-Exec=/opt/reflux/bin/Reflux %F
+Exec=/opt/reflux/bin/Reflux
 Icon=reflux
 Terminal=false
 StartupNotify=false
 StartupWMClass=reflux
 Categories=AudioVideo;Video;Player;
 Keywords=movies;films;shows;tv;player;jellyfin;plex;
-# Offered under "Open with" for video files; never made the default (SRC-08).
-MimeType=video/x-matroska;video/mp4;video/quicktime;video/x-msvideo;video/webm;video/mpeg;video/x-m4v;video/x-ms-wmv;video/mp2t;video/ogg;video/3gpp;video/x-flv;
