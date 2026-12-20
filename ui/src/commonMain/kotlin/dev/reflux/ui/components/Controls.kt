@@ -828,7 +828,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? 
     Row(modifier.fillMaxWidth().defaultMinSize(minHeight = 44.dp), verticalAlignment = Alignment.CenterVertically) {
         // Why the row is there is read with the title (HOME-05) and not drawn under it (D-61).
         Column(Modifier.weight(1f)) {
-            Text(title, Modifier.heading().then(if (reason.isNullOrBlank()) Modifier else Modifier.semantics { stateDescription = reason }), style = LocalTypography.current.title, maxLines = 1)
+            Text(title, Modifier.heading().then(if (reason.isNullOrBlank()) Modifier else Modifier.semantics { stateDescription = reason }), style = LocalTypography.current.title, maxLines = 2)
         }
         if (action != null) Button(action, onAction, actionModifier, style = ButtonStyle.QUIET)
     }

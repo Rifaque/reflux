@@ -151,8 +151,8 @@ private fun BarOption(icon: Icon, title: String, body: String, chosen: Boolean, 
         ) {
             Icon(icon, size = 18.dp, tint = if (chosen) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 1)
-                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2)
+                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 2)
+                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
             // A filled mark for the one chosen; an empty ring for the others: told apart without colour.
             SwitchMark(chosen)

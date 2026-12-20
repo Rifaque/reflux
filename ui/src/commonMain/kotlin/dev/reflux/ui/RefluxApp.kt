@@ -87,6 +87,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -376,9 +377,11 @@ private fun ScaledTheme(app: AppState, modifier: Modifier, content: @Composable 
         androidx.compose.runtime.LaunchedEffect(app.opening) { if (app.opening != null) app.answerOpening() }
         // The profile's poster size (PERS-01); a profile that chose nothing gets the layout itself, exactly.
         val presentation by androidx.compose.runtime.produceState(dev.reflux.library.LibraryPresentation(), app.activeProfile, app.revision) { value = app.presentationNow() }
-        val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed)
-            .presented(presentation)
         val accessibility = app.accessibility
+        // The tablet's rail is as wide as its longest name is, at the text size the viewer has (the system's and the application's together).
+        val railName = railNameWidth(app, Density(LocalDensity.current.density, LocalDensity.current.fontScale * accessibility.textScale))
+        val target = AdaptiveLayout.profile(maxWidth.value, maxHeight.value, app.platform.television, app.input.modality, app.navigationCollapsed, railName)
+            .presented(presentation)
         val roles = if (accessibility.highContrast) ColorRoles.RefluxHighContrast else ColorRoles.Reflux
         // Internal, never a setting: what this device can draw, and what the viewer's system asks for.
         val tier = MaterialTiers.select(
@@ -1605,6 +1608,20 @@ private fun CompactProfileEntry(app: AppState, modifier: Modifier) {
 /** How wide a television's rail is while it has focus and shows its names. */
 private val TV_RAIL_OPEN = 216.dp
 
+/**
+ * How wide the longest of the navigation's names is, in dp, drawn beneath a tablet rail's icons at [density]'s text size. The rail
+ * is made as wide as that, so no name is cut by the room the layout gave it, whatever the viewer's text size and the places they pinned.
+ */
+@Composable
+private fun railNameWidth(app: AppState, density: Density): Float {
+    val measurer = rememberTextMeasurer()
+    val names = app.navigationDestinations.map { destination -> app.activeProfile?.takeIf { destination == Destination.Profiles && app.profilesShown }?.name ?: label(app, destination) }
+    val style = remember { Typography(1f, FormFactor.TABLET).navigationCompact }
+    return remember(names, density, style) {
+        names.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false, density = density).size.width / density.density } ?: 0f
+    }
+}
+
 /** Room between the column's edges and what stands in it, a focus ring's reach included: the hairline at its right is never touched. */
 private val RAIL_INSET = 12.dp
 
@@ -1694,6 +1711,7 @@ private fun NavigationItem(
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             ) {
                 Box { if (viewer != null) ProfileMark(viewer, 22.dp, lit = selected) else Icon(icon, size = 22.dp, tint = tint); if (busy) BusyDot() }
+                // The rail is as wide as its longest name at the viewer's text size (railNameWidth), so this is whole.
                 Text(label, style = LocalTypography.current.navigationCompact, color = tint, maxLines = 1)
             }
         }

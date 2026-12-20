@@ -140,6 +140,26 @@ class LayoutTest {
     }
 
     @Test
+    fun aTabletRailIsAsWideAsItsNamesAre() {
+        fun rail(width: Float, height: Float, name: Float) = AdaptiveLayout.profile(width, height, false, InputModality.TOUCH, railNameDp = name)
+        // Names that fit its own width leave it as it was, wherever the window is.
+        for ((w, h) in listOf(600f to 900f, 840f to 600f, 960f to 600f, 1024f to 768f)) assertEquals(NavigationStyle.RAIL.widthDp, rail(w, h, 0f).navigationWidthDp, "$w x $h")
+        assertEquals(NavigationStyle.RAIL.widthDp, rail(960f, 600f, 55f).navigationWidthDp)
+        // A longer name, as a larger text size makes of every one, is given the room beside the icon's column.
+        assertEquals(81f + NavigationStyle.RAIL_ROOM_DP, rail(960f, 600f, 81f).navigationWidthDp)
+        // Until the rail holds a third of the window, which the page needs more.
+        for ((w, h) in listOf(600f to 900f, 700f to 1000f, 840f to 600f, 1024f to 768f)) for (name in listOf(62f, 81f, 124f, 400f)) {
+            val layout = rail(w, h, name)
+            assertEquals(NavigationStyle.RAIL, layout.navigation, "$w x $h")
+            assertTrue(layout.navigationWidthDp <= maxOf(NavigationStyle.RAIL.widthDp, w / 3f), "the rail leaves the page its room at $w x $h for a name of $name")
+            assertTrue(layout.navigationWidthDp >= NavigationStyle.RAIL.widthDp)
+        }
+        // Only the rail is sized by its names; a sidebar, a phone's bar and a television's rail are as they were.
+        assertEquals(NavigationStyle.SIDEBAR.widthDp, AdaptiveLayout.profile(1440f, 900f, false, InputModality.POINTER, railNameDp = 200f).navigationWidthDp)
+        assertEquals(0f, AdaptiveLayout.profile(412f, 915f, false, InputModality.TOUCH, railNameDp = 200f).navigationWidthDp)
+    }
+
+    @Test
     fun everyWindowButATelevisionHasADockForWhatIsPlaying() {
         fun dock(width: Float, height: Float, television: Boolean = false) = AdaptiveLayout.profile(width, height, television, InputModality.TOUCH).dock
         // A phone has a row, upright and on its side: its screen is too short or too narrow for a picture above words.

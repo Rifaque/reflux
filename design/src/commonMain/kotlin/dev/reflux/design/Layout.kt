@@ -44,6 +44,17 @@ enum class NavigationStyle {
     companion object {
         /** A collapsed sidebar's width, in dp: its icons alone (F-P1). */
         const val COLLAPSED_SIDEBAR_DP = 76f
+
+        /**
+         * The tablet rail's width for the longest of its names, [nameDp] wide as drawn at the viewer's text size, in dp. Its names
+         * stand beneath the icons, so the rail is as wide as they are (and the room around them), never narrower than 88 dp and
+         * never more than a third of the window: a name too long for that is the viewer's own (a pinned place) and is cut.
+         */
+        fun railWidthDp(nameDp: Float, windowWidthDp: Float = Float.MAX_VALUE): Float =
+            minOf(maxOf(RAIL.widthDp, nameDp + RAIL_ROOM_DP), maxOf(RAIL.widthDp, windowWidthDp / 3f))
+
+        /** What the rail keeps around a name: the column's inset on each side (a focus ring's reach) and a little air. */
+        const val RAIL_ROOM_DP = 28f
     }
 }
 
@@ -143,7 +154,11 @@ object AdaptiveLayout {
     }
 
     /** @param navigationCollapsed the viewer's choice to shrink the sidebar to its icons (F-P1); only a sidebar can be. */
-    fun profile(widthDp: Float, heightDp: Float, television: Boolean, modality: InputModality, navigationCollapsed: Boolean = false): LayoutProfile {
+    fun profile(
+        widthDp: Float, heightDp: Float, television: Boolean, modality: InputModality, navigationCollapsed: Boolean = false,
+        /** How wide the longest name beneath a tablet rail's icon is, as drawn at the viewer's text size; 0 where it is not known. */
+        railNameDp: Float = 0f,
+    ): LayoutProfile {
         val formFactor = formFactor(widthDp, heightDp, television)
         val directional = modality == InputModality.DIRECTIONAL
         val basePoster = when (formFactor) {
@@ -175,7 +190,11 @@ object AdaptiveLayout {
             FormFactor.TABLET -> NavigationStyle.RAIL
             FormFactor.DESKTOP -> NavigationStyle.SIDEBAR
         }
-        val navigationWidth = if (navigationCollapsed && navigation.collapsible) NavigationStyle.COLLAPSED_SIDEBAR_DP else navigation.widthDp
+        val navigationWidth = when {
+            navigationCollapsed && navigation.collapsible -> NavigationStyle.COLLAPSED_SIDEBAR_DP
+            navigation == NavigationStyle.RAIL -> NavigationStyle.railWidthDp(railNameDp, widthDp)
+            else -> navigation.widthDp
+        }
         // Pages start to the right of a navigation that runs down the side.
         val usable = widthDp - navigationWidth - 2 * margin
         val columns = maxOf(2, ((usable + gutter) / (posterWidth + gutter)).toInt())
@@ -205,7 +224,7 @@ object AdaptiveLayout {
             showsButtonPrompts = directional,
             showsFocus = directional || modality == InputModality.KEYBOARD,
             navigation = navigation,
-            dock = dock(navigation, widthDp),
+            dock = dock(navigation, widthDp, navigationWidth),
             navigationWidthDp = navigationWidth,
         )
     }
@@ -217,11 +236,11 @@ object AdaptiveLayout {
      * tablet window too narrow for that (one of two side by side) has the row instead. A television has none: its
      * player is the whole screen, and leaving it pauses (DECISIONS.md, 2026-11-12).
      */
-    fun dock(navigation: NavigationStyle, widthDp: Float): MiniPlayerDock? = when (navigation) {
+    fun dock(navigation: NavigationStyle, widthDp: Float, navigationWidthDp: Float = navigation.widthDp): MiniPlayerDock? = when (navigation) {
         NavigationStyle.BOTTOM_BAR -> MiniPlayerDock(DockStyle.BAR, widthDp = 360f, videoWidthDp = 96f)
         NavigationStyle.COMPACT_RAIL -> MiniPlayerDock(DockStyle.BAR, widthDp = 328f, videoWidthDp = 96f)
         NavigationStyle.RAIL ->
-            if ((widthDp - navigation.widthDp) / 2 >= 288f) MiniPlayerDock(DockStyle.CARD, widthDp = 288f, videoWidthDp = 272f)
+            if ((widthDp - navigationWidthDp) / 2 >= 288f) MiniPlayerDock(DockStyle.CARD, widthDp = 288f, videoWidthDp = 272f)
             else MiniPlayerDock(DockStyle.BAR, widthDp = 328f, videoWidthDp = 96f)
         NavigationStyle.SIDEBAR -> MiniPlayerDock(DockStyle.CARD, widthDp = 336f, videoWidthDp = 320f)
         NavigationStyle.TV_RAIL -> null

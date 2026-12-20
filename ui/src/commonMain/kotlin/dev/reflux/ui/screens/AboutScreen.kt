@@ -207,8 +207,8 @@ private fun Link(title: String, body: String, modifier: Modifier = Modifier, onC
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 1)
-                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2)
+                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 2)
+                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
             }
             Icon(Icon.CHEVRON_RIGHT, size = 16.dp, tint = RefluxColors.contentTertiary)
         }

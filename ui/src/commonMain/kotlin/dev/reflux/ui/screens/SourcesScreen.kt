@@ -42,6 +42,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.source.ConnectionKind
@@ -282,7 +283,22 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
     // phones and televisions keep every action one step in (DECISIONS.md, 2026-11-16, "Sources: two actions inline").
     val inline = sourceActionsInline(LocalLayout.current.navigation)
     val refreshLabel = if (row.connected && !row.signInRequired) "Refresh" else "Try again"
+    // Down from either goes into the open card's first control, as from the card itself.
+    val intoCard = Modifier.focusProperties { if (expanded) down = firstAction }
+    // Far enough apart that the ring of either, lifted, stays clear of the other (H2 to H4): from the card's own
+    // header too, which a ring's reach crossed by a point at 4 dp.
+    val inlineActions: @Composable () -> Unit = {
+        Row(Modifier.padding(start = FocusRingReach, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            InlineSwitch("In your library", "In your library, ${row.name}", row.included, intoCard) { app.setSourceIncluded(row.id, !row.included, row.name) }
+            Button(refreshLabel, { app.checkSource(row.id) }, intoCard, icon = Icon.REFRESH, style = ButtonStyle.QUIET, enabled = !scanning, name = "$refreshLabel ${row.name}")
+        }
+    }
     Column(Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape)) {
+        // The two actions at the card's right need room of their own, which grows with the text size: where the card is narrower
+        // than that (a small tablet, a large text size) they sit beneath the name and not on top of it, which they took the room of.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val beside = inline && maxWidth >= INLINE_ACTIONS_BESIDE * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Pressable(
                 onToggle,
@@ -325,23 +341,17 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                     }
                 }
             }
-            if (inline) {
-                // Down from either goes into the open card's first control, as from the card itself.
-                val intoCard = Modifier.focusProperties { if (expanded) down = firstAction }
-                // Far enough apart that the ring of either, lifted, stays clear of the other (H2 to H4): from the card's own
-                // header too, which a ring's reach crossed by a point at 4 dp.
-                Row(Modifier.padding(start = FocusRingReach, end = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    InlineSwitch("In your library", "In your library, ${row.name}", row.included, intoCard) { app.setSourceIncluded(row.id, !row.included, row.name) }
-                    Button(refreshLabel, { app.checkSource(row.id) }, intoCard, icon = Icon.REFRESH, style = ButtonStyle.QUIET, enabled = !scanning, name = "$refreshLabel ${row.name}")
-                }
-            }
+            if (beside) inlineActions()
+        }
+        if (inline && !beside) Box(Modifier.padding(start = 16.dp, bottom = 8.dp)) { inlineActions() }
+        }
         }
         Disclosure(expanded, card) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val facts = listOfNotNull(row.address.takeIf { row.addresses.isEmpty() }, row.account?.let { "Signed in as $it" }, row.updated)
                 if (facts.isNotEmpty()) {
                     Column(Modifier.padding(start = 54.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        facts.forEach { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
+                        facts.forEach { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
                     }
                 }
                 // One server reached at several addresses (B-003): each, the one in use said, and any but the last removable.
@@ -467,6 +477,9 @@ private fun LibraryRow(app: AppState, row: SourceRow, library: SourceLibrary, do
         IconButton(Icon.CHEVRON_RIGHT, "Open ${library.name}", { back.leaving(); app.navigator.open(Destination.SourceLibrary(row.id, library.id)) }, back.modifier, tint = RefluxColors.contentSecondary)
     }
 }
+
+/** How wide a source's card is for its two actions to sit beside its name, at the default text size. */
+private val INLINE_ACTIONS_BESIDE = 560.dp
 
 /**
  * Whether a source card carries its two everyday actions (In your library, Refresh) on itself: beside a navigation down
