@@ -47,7 +47,36 @@ Measured 2026-12-20, Windows 11 laptop, Chromium without a window:
 | 1440 x 900, 95 % of frames under | 7.1 ms | 20 ms |
 | 390 x 844, processor slowed four times, 95 % under | 7.1 ms | 20 ms |
 
-The frame times are from a laptop with an RTX 5060, not from a phone. The closed exploded view against the real capture:
+Those frame times are from a laptop with an RTX 5060, not from a phone. The closed exploded view against the real capture:
 2.8 % (desktop) and 4.1 % (phone) of pixels differ by more than 16 of 255, all of them outlines, from scaling the parts
 and the capture separately; the parts themselves, unscaled, differ by 0.01 % and 0.31 % (`explode/build.py`).
-Not checked: a real phone, Safari. Playwright's WebKit on Windows draws neither perspective nor font weights.
+Not checked: Safari. Playwright's WebKit on Windows draws neither perspective nor font weights.
+
+### On a phone
+
+Nothing Phone (2a), model A142, Android 17, Chrome 159.0.8154.109, 1084 x 2412 at 120 Hz (Chrome gives a page 60 frames a
+second on it), page 413 px wide, on USB power, thermal status 0. 2026-12-20. Scrolls are Android's own `input swipe`, the whole
+page down and up, five runs each, "before" and "after" in turn; a run counts only if no finger touched the screen.
+
+| Moving frames | Before | After |
+| --- | --- | --- |
+| Over 20 ms, whole page | 9.0 % | 3.2 % |
+| Over 34 ms, whole page | 0.8 % | 0.3 % |
+| Over 20 ms, exploded view | 12.8 % | 2.3 % |
+| Over 34 ms, exploded view | 1.4 % | 0.4 % |
+
+| Load, median (measured before the fixes, which add no request) | Largest picture | Transferred |
+| --- | --- | --- |
+| Empty cache, slow 4G (5) | 2.12 s | 316 KB |
+| Empty cache, USB (5) | 0.28 s | 230 KB |
+| Warm cache, USB (5) | 0.23 s | 0 KB |
+
+Layout shift 0.000 in every load and scroll. "Before" takes away only the layers the shadows and sheets now have of their
+own; with them, a fade no longer draws its part and the blur again. Gestures sent through DevTools miss Android's touch boost
+and give far worse frames (over 20 ms: 78 % before, 19 to 33 % after, in the exploded view): use `input swipe`.
+
+To repeat it: `python -m http.server 8090`, `adb reverse tcp:8090 tcp:8090`, `adb forward tcp:9333
+localabstract:chrome_devtools_remote`, open `http://localhost:8090/sky.html` in Chrome, then `SERIAL=... node phone/load.mjs`
+and `SERIAL=... node phone/scroll.mjs 5 frames.json`. Only the page's own tab is attached to.
+
+Not checked on it: turning the phone (871 x 360 was laid out by emulation on it), battery power, a hot phone.

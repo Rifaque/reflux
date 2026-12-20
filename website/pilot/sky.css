@@ -36,7 +36,7 @@ h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing
 .act { margin-top: 16px; display: flex; gap: 18px; align-items: center; font-size: .9375rem; }
 .credit { margin-top: 12px; font-size: .8125rem; }
 .button { background: var(--ink); color: #fff; padding: 13px 24px; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.window { margin: clamp(28px, 4.4vh, 44px) calc(var(--gap) * -.55) 0; border-radius: 14px 14px 0 0; overflow: clip; box-shadow: 0 0 0 1px rgb(20 26 74 / .3), 0 50px 120px -20px rgb(24 32 92 / .45); }
+.window { margin: clamp(28px, 4.4vh, 44px) calc(var(--gap) * -.55) 0; border-radius: 14px 14px 0 0; overflow: clip; background: var(--app); box-shadow: 0 0 0 1px rgb(20 26 74 / .3), 0 50px 120px -20px rgb(24 32 92 / .45); }
 .window img { display: block; width: 100%; height: auto; }
 
 /* ---- The television. The frame is the television's, 16:9; a computer's window is taller, so .screen is too, and .cut
@@ -127,6 +127,8 @@ h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing
 .desktop .card::after { box-shadow: 0 0 0 1px rgb(255 255 255 / .3), 0 calc(12 * var(--u)) calc(26 * var(--u)) rgb(6 9 34 / .4); } /* a name stands under them */
 .plate::after, .marks::after, .rest::after { display: none; }
 .part.art .raw { position: absolute; inset: 0; opacity: var(--e); }
+/* These fade with every step of the scroll. Each on a layer of its own: otherwise its part, and the shadow's blur, is drawn anew each frame. */
+.live .part::before, .live .part::after, .live .part .raw { will-change: opacity; }
 .plate { --x: 0; --y: 0; --w: 1440; --r: 14; --z: -230; height: calc(900 * var(--u)); background: var(--app); box-shadow: 0 0 0 1px rgb(20 26 74 / .3), 0 46px 80px rgb(26 36 104 / .4); }
 /* The place each part left. */
 .slot { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); border: 1px dashed rgb(255 255 255 / .14); border-radius: calc(10 * var(--u)); opacity: var(--T); }
@@ -214,16 +216,17 @@ footer p { color: var(--ink); }
   .object.desktop { display: none; }
   .object.phone { display: block; --u: calc(100cqw / 1290); height: calc(3460 * var(--u)); }
   .phone .cam { left: calc(105 * var(--u)); top: calc(115 * var(--u)); width: calc(1080 * var(--u)); height: calc(2320 * var(--u)); perspective: calc(5200 * var(--u)); perspective-origin: calc(488 * var(--u)) calc(1269 * var(--u)); --cx: 540; --cy: 1160; --k: min(1, var(--T) / .46); --turn: translate3d(0, calc(480 * var(--k) * var(--k) * (3 - 2 * var(--k)) * var(--u)), 0) rotateX(calc(12deg * var(--T))) rotateY(calc(-17deg * var(--T))) rotateZ(calc(2deg * var(--T))); }
+  /* Downwards there is only one way to go: the lowest leave first, so that none runs into the one below it. */
   .phone .plate { --w: 1080; --r: 60; --z: -260; --dx: -60; height: calc(2320 * var(--u)); }
   .phone .art { --x: 0; --y: -80; --w: 1080; --z: 60; --dy: -420; --dx: 40; }
   .phone .profile { --x: 922; --y: 15; --w: 116; --r: 58; --z: 200; --dy: -440; --dx: 60; }
-  .phone .title { --x: 30; --y: 510; --w: 1040; --r: 40; --z: 240; --dy: 330; --dx: 30; --s: .15; --pad: calc(22 * var(--u)); }
-  .phone .marks { --x: 50; --y: 995; --w: 220; --z: 200; --dy: 345; --dx: 105; --s: .15; }
-  .phone .resume { --x: 42; --y: 1103; --w: 355; --r: 63; --z: 340; --dy: 400; --dx: 80; --s: .25; }
-  .phone .details { --x: 429; --y: 1103; --w: 261; --r: 63; --z: 340; --dy: 400; --dx: 130; --s: .28; }
-  .phone .rowhead { --x: 30; --y: 1330; --w: 670; --r: 28; --z: 190; --dy: 430; --dx: 60; --s: .35; --pad: calc(14 * var(--u)); }
-  .phone .card { --x: 42; --y: 1461; --w: 499; --r: 34; --z: 230; --dy: 490; --dx: 60; --s: .42; --cap: 299; --foot: calc(-112 * var(--u)); }
-  .phone .c1 { --x: 567; --dx: 120; --z: 290; --s: .48; }
+  .phone .title { --x: 30; --y: 510; --w: 1040; --r: 40; --z: 240; --dy: 330; --dx: 30; --s: .4; --pad: calc(22 * var(--u)); }
+  .phone .marks { --x: 50; --y: 995; --w: 220; --z: 200; --dy: 345; --dx: 105; --s: .34; }
+  .phone .resume { --x: 42; --y: 1103; --w: 355; --r: 63; --z: 340; --dy: 400; --dx: 80; --s: .26; }
+  .phone .details { --x: 429; --y: 1103; --w: 261; --r: 63; --z: 340; --dy: 400; --dx: 130; --s: .29; }
+  .phone .rowhead { --x: 30; --y: 1330; --w: 670; --r: 28; --z: 190; --dy: 430; --dx: 60; --s: .19; --pad: calc(14 * var(--u)); }
+  .phone .card { --x: 42; --y: 1461; --w: 499; --r: 34; --z: 230; --dy: 490; --dx: 60; --s: .1; --cap: 299; --foot: calc(-112 * var(--u)); }
+  .phone .c1 { --x: 567; --dx: 120; --z: 290; --s: .14; }
   .phone .rest { --x: 0; --y: 1980; --w: 1080; --z: -259; opacity: calc(1 - var(--T)); }
-  .part.bar { display: block; padding: 0; inset: auto; left: calc(172 * var(--u)); top: calc(2084 * var(--u)); z-index: auto; --w: 736; --r: 73; --x: 172; --y: 2084; --z: 340; --dy: 400; --dx: 40; --s: .5; }
+  .part.bar { display: block; padding: 0; inset: auto; left: calc(172 * var(--u)); top: calc(2084 * var(--u)); z-index: auto; --w: 736; --r: 73; --x: 172; --y: 2084; --z: 340; --dy: 400; --dx: 40; --s: .04; }
 }
