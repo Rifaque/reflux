@@ -4,7 +4,8 @@ keeping a file only when its SHA-256 is the one listed there (docs/engineering/C
     python3 -I tools/ci/fetch_libmpv_sources.py <sources.txt> <directory> [--attempts N] [--pause SECONDS]
 
 The listed digest is the only acceptance test: a file with any other digest is deleted and downloaded again from the
-same URL, at most N times in all, and the run fails if no attempt matches. A file already in the directory (a restored
+same URL, at most N times in all, then from the project's other official address where MIRRORS has one, under the same
+digest, and the run fails if no attempt matches. A file already in the directory (a restored
 cache) is checked the same way and replaced if it does not match. Nothing here changes what is built: tools/libmpv/build.sh
 finds each archive under the name it expects and verifies its digest again before unpacking it.
 
@@ -20,6 +21,13 @@ import subprocess
 import sys
 import time
 import urllib.parse
+
+# A second official address of an archive, tried when the listed one does not give the listed bytes: zlib.net has answered
+# GitHub's runners with a web page and status 200. It is here and not in sources.txt because that file is part of the pinned
+# source bundle (CI-PERFORMANCE-AUDIT.md, section 5). The digest stays the only acceptance test.
+MIRRORS = {
+    "https://zlib.net/fossils/zlib-1.3.1.tar.gz": "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz",
+}
 
 
 def entries(listing):
@@ -133,6 +141,16 @@ def fetch(name, sha, url, path, attempts, pause, log):
     return False
 
 
+def fetch_anywhere(name, sha, url, path, attempts, pause, log):
+    """fetch(), and then the archive's other official address, if it has one."""
+    if fetch(name, sha, url, path, attempts, pause, log):
+        return True
+    if url not in MIRRORS:
+        return False
+    log(f"{name}: trying its other official address")
+    return fetch(name, sha, MIRRORS[url], path, attempts, pause, log)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("listing")
@@ -145,7 +163,7 @@ def main(argv=None):
     os.makedirs(args.directory, exist_ok=True)
     log = lambda message: print(message, flush=True)  # noqa: E731
     failed = [name for name, _, sha, url, file in entries(args.listing)
-              if not fetch(name, sha, url, os.path.join(args.directory, file), args.attempts, args.pause, log)]
+              if not fetch_anywhere(name, sha, url, os.path.join(args.directory, file), args.attempts, args.pause, log)]
     leftovers = [f for f in os.listdir(args.directory) if f.endswith((".part", ".headers"))]
     for f in leftovers:
         os.remove(os.path.join(args.directory, f))

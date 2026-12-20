@@ -119,7 +119,9 @@ jobs:
           [ -n "${REFLUX_TRAKT_CLIENT_ID// /}" ] || { echo "::error::a release needs the repository variable REFLUX_TRAKT_CLIENT_ID (Trakt's production Client ID; docs/release/RELEASE.md, \"Metadata provider\")"; exit 1; }
       # The Ubuntu package (packageLinuxDeb) is the archive's contents made a .deb by dpkg-deb under fakeroot.
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fakeroot
-      - run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive :desktop:app:packageLinuxDeb -Preflux.android=false
+      # A rehearsal goes to no one, so it may carry the placeholder update keys; a release or a candidate never may
+      # (docs/release/UPDATES.md, "The key").
+      - run: ./gradlew --no-configuration-cache releaseInfo :desktop:app:packageDesktopArchive :desktop:app:packageLinuxDeb -Preflux.android=false ${{ inputs.tag == '' && !inputs.candidate && '-Preflux.allowPlaceholderUpdateKey=true' || '' }}
         env:
           REFLUX_TRAKT_CLIENT_ID: ${{ (inputs.tag != '' || inputs.candidate) && vars.REFLUX_TRAKT_CLIENT_ID || '' }}
       # The RPM and the Arch package (RC 1 Part 8, docs/release/LINUX-PACKAGES.md): made from that archive, unchanged, each

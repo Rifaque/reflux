@@ -116,6 +116,29 @@ class FetchTest(unittest.TestCase):
             self.assertIn(detail, log)
         self.assertIn("no attempt matched the listed SHA-256 for: zlib", log)
 
+    def mirrored(self, path, other):
+        self.addCleanup(fetcher.MIRRORS.pop, self.base + path, None)
+        fetcher.MIRRORS[self.base + path] = self.base + other
+
+    def test_the_other_official_address_is_tried_after_the_listed_one_fails(self):
+        self.mirrored("/html.tar.gz", "/good.tar.gz")
+        code, log = self.run_fetch("/html.tar.gz")
+        self.assertEqual(code, 0, log)
+        self.assertOnlyTheVerifiedArchive()
+        self.assertEqual(Handler.hits, {"/html.tar.gz": 3, "/good.tar.gz": 1})
+
+    def test_the_other_address_is_held_to_the_same_digest(self):
+        self.mirrored("/missing.tar.gz", "/html.tar.gz")
+        code, log = self.run_fetch("/missing.tar.gz", attempts=2)
+        self.assertEqual(code, 1)
+        self.assertNothingKept()
+        self.assertEqual(Handler.hits["/html.tar.gz"], 2)
+
+    def test_every_other_address_belongs_to_a_listed_archive(self):
+        listing = pathlib.Path(__file__).resolve().parents[2] / "tools" / "libmpv" / "sources.txt"
+        listed = {url for _, _, _, url, _ in fetcher.entries(listing)}
+        self.assertLessEqual(set(fetcher.MIRRORS), listed)
+
     def test_a_wrong_response_then_a_right_one_keeps_only_the_right_one(self):
         code, log = self.run_fetch("/flaky.tar.gz")
         self.assertEqual(code, 0, log)
