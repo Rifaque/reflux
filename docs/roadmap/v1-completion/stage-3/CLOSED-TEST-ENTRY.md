@@ -20,11 +20,11 @@ Google's help recommends updating the app during the test and does not say that 
 | # | What must hold | State on 2026-12-20 |
 | --- | --- | --- |
 | 1 | No open blocker or critical issue on Android | B-239 fixed and verified on the stick |
-| 2 | The phone, the Pad 7 and the Fire TV pass the instrumented walks on the candidate's code | All pass on their last builds; to repeat on the candidate |
+| 2 | The phone, the Pad 7 and the Fire TV pass the instrumented walks on the candidate's code | Phone (115 tests) and Pad 7 (115) on `0b220a00`: no failure of Reflux; one test could not be judged on the Pad ([VERIFICATION.md](../../../verification/VERIFICATION.md)). The Fire TV to repeat on the candidate |
 | 3 | Sound: codecs, fallback, seek and resume, heard | Counted at the output on all three; listening owed |
-| 4 | The sheets, the hero, Home's rows and the phone's Details looked at on the devices | Pad 7 done; phone and Fire TV in part |
-| 5 | The full regression on the candidate's commit | Not yet run |
-| 6 | An update over the installed Beta 3 keeps the library, on the phone and the tablet, with the signed build | Not yet run |
+| 4 | The sheets, the hero, Home's rows and the phone's Details looked at on the devices | Pad 7 done. Phone: Details and the Filter sheet; Home's rows in part. Fire TV in part |
+| 5 | The full regression on the candidate's commit | `0b220a00`: 3,028 tests, 0 failed, 63 skipped. Later commits so far change one test and documents |
+| 6 | An update over the installed Beta 3 keeps the library, on the phone and the tablet, with the signed build | Not yet run: it needs the build signed with the upload key |
 | 7 | Reflux no longer offers to open outside files ([D-86](../stage-1/DECISIONS.md#decisions)) | Merged 2026-12-20 (`27265e6e`) |
 | 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | Ready to run as an [Android-only candidate](../../../release/RELEASE.md#an-android-only-candidate) ([D-93](../stage-1/DECISIONS.md#decisions)), which needs no update key; never run on GitHub yet. It waits for row 5 and for the developer's approval to bring `beta-4` forward and push it. The upload key is the one the Release workflow holds since Beta 1 (its certificate matches `REFLUX_UPLOAD_CERT_SHA256`). Before testers get the files: an annotated tag on their commit, and the version is then used up for Windows and Linux too |
 | 9 | Play's forms match the build: the new `dataSync` foreground service (a description and a video), notifications, data safety | To prepare; entered by the developer |

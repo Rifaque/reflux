@@ -2182,3 +2182,22 @@ The full suite was not run again on `667c1552` itself. The sheets, the phone's D
 | | after a seek | 0.6 | 8.3 | 18.8 | |
 
 No growing offset was seen. The phone's first part passed the same check, but its figures had left the device's log. The Pad's first run was stopped: earphones with wear detection had paused it; the run above replaces it, on its own speaker. Not seen by this test: what Bluetooth or a television adds after the player. Each part is three minutes, so a drift that needs hours would not show. On the desktop nothing was measured with Beta 4; RC 1 Part 4 measured 30 minutes on Windows with no offset.
+
+**Full regression, Windows 11, on `0b220a00` (2026-12-20, 15:37 to 16:50, `check --continue --rerun-tasks`, nothing taken from a cache, libmpv supplied):** build successful. 3,028 tests, 0 failed, 63 skipped: Android unit tests 76, core 553, design 46, desktop app 235 (44 skipped), desktop engine 105 (12), library 566 (1), Trakt 23, mpv 84 (1), Jellyfin 81, local 6, Plex 27, SMB 12 (2), WebDAV 23, CLI 7, UI 1,184 (3). Skipped are the window tests and walks that take over the screen, what needs Linux or a POSIX shell, and what needs a live Plex, Jellyfin, SMB or WebDAV server. The run before it, on `b4109628` (14:20 to 15:34), had 3,028 tests, 1 failed (B-242) and 108 skipped, part of them because that working tree had no libmpv. B-242's corrected test came after `0b220a00`: `MiniPlayerTest` 21 of 21, three runs. B-240 did not appear in either run and stays open.
+
+**Workflows and history (2026-12-20):** actionlint 1.7.7, as CI runs it, finds nothing in the workflows of `0b220a00`, and names a fault put into a copy of `release.yml`. gitleaks 8.24.3 over every commit and tag found 7 lines, none a secret: six are the reviewed test values in the commits the release tags reach, one is the names of keyboard shortcuts. They are listed in `.gitleaksignore`.
+
+**Android packages of `0b220a00`, built as an Android-only candidate on Windows 11 with a throwaway key (a rehearsal: not built on GitHub, not signed with the upload key, not for testers):** APK 7,476,747 bytes, bundle 13,838,326 bytes; `dev.rsxdevelops.reflux`, 90034, `0.9.0-beta.4`, minimum SDK 26, target 36, not debuggable, the APK's v2 signature and the bundle's signature verify, aligned for 16 KB pages. The one native library is `libandroidx.graphics.path.so`; no class of the FFmpeg decoder. `release.py verify` without the mode's flag, and `stage-public`, refuse them.
+
+**The phone and the Pad 7 on `0b220a00` (both physical, 2026-12-20).** The release package cannot be installed beside the store's Beta 3 (the same application, another signature), so both ran the debug build of the same commit, `0.9.0-beta.4 (0b220a0)` in About, installed over the debug build before it. The store's Beta 3 was not touched. **An update from Beta 3 itself is not tested.**
+
+| | Nothing Phone (2a), model A142, Android 17 | Xiaomi Pad 7, model 2410CRP4CI, Android 16 |
+| --- | --- | --- |
+| Instrumented | 35 classes, 115 tests: 95 passed, 20 skipped, 0 failed | 35 classes, 115 tests in the last run of each: 96 passed, 17 skipped, 2 failed |
+| The failures | none | both from the invented clips in its library: `LibraryDepthOnDeviceTest` (they have no pictures from a server) and one walk of `ControllerNavigationOnDeviceTest`. With the clips' source out of the library: 7 of 7, and the depth test skips itself, so it is **not verified on the Pad**. On the phone it passes against a real library |
+| Cold start | 1.2 s | 1.05 s |
+| By touch, looked at | Home, Movies, Shows, Filter, a film's and a show's page, search with a typing error, Sources, adding and removing a folder, Downloads, Settings, About; playback, controls, skip, mini-player | the same without adding a folder, and Sort |
+| Playback | H.264 on the device's hardware decoder, AAC; a sound output open and started | the same |
+| Picture against sound | `SoundAndPictureOnDeviceTest` passes, 0 frames dropped, 0 underruns | the same |
+
+The media volume was 0: **nobody listened.** The phone's Jellyfin server could not be reached that afternoon, so no film was played from a server; Reflux said so on the film's page and on the cards. Skipped tests are a television's or a controller's on a phone, and those that need a server named. Findings: B-243 (the Pad only; the phone hides the mini-player under its keyboard) and B-244.
