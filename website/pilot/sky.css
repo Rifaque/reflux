@@ -126,6 +126,8 @@ h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing
 .part::after { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; opacity: var(--e); box-shadow: 0 0 0 1px rgb(255 255 255 / .3), 0 calc(30 * var(--u)) calc(46 * var(--u)) rgb(6 9 34 / .5); }
 .desktop .card::after { box-shadow: 0 0 0 1px rgb(255 255 255 / .3), 0 calc(12 * var(--u)) calc(26 * var(--u)) rgb(6 9 34 / .4); } /* a name stands under them */
 .plate::after, .marks::after, .rest::after { display: none; }
+/* Until its picture is here, a card or the bar is an empty one, in Reflux's own surface colour, not a hole. */
+.card > picture > img:not(.cap), .part.bar img { background: var(--app-raised); border-radius: calc(var(--r) * var(--u)); }
 .part.art .raw { position: absolute; inset: 0; opacity: var(--e); }
 /* These fade with every step of the scroll. Each on a layer of its own: otherwise its part, and the shadow's blur, is drawn anew each frame. */
 .live .part::before, .live .part::after, .live .part .raw { will-change: opacity; }

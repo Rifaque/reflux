@@ -80,3 +80,18 @@ localabstract:chrome_devtools_remote`, open `http://localhost:8090/sky.html` in 
 and `SERIAL=... node phone/scroll.mjs 5 frames.json`. Only the page's own tab is attached to.
 
 Not checked on it: turning the phone (871 x 360 was laid out by emulation on it), battery power, a hot phone.
+
+Final version, the same evening, five more runs (`phone/final.mjs`, 1,582 moving frames, 1,144 of them in the exploded view):
+
+| Moving frames | Whole page | Exploded view | Television |
+| --- | --- | --- | --- |
+| Missed a 60 Hz deadline (every one was also over 20 ms) | 3.5 % (55) | 2.4 % (27) | 6.7 % (24) |
+| Over 34 ms | 0.8 % (13) | 0.3 % (4) | 1.9 % (7) |
+| Worst | 58.2 ms | 58.2 ms | 50.1 ms |
+
+Frames come every 16.67 ms and their timestamps jitter by a few hundredths, so a bare "over 16.7 ms" counts 37.7 % of
+frames that were on time; nothing lies between 17.5 and 20 ms. The same places are slow in every run: the television's
+picture arriving (about 780 to 970 px down) and the first step of the exploded view (about 1,600 px).
+
+On slow 4G, flicked to the bottom at once, the second card and the bar arrive about 0.7 s late. They now wait as empty
+surfaces in Reflux's own colour, at their final size; no request was added and nothing shifts.
