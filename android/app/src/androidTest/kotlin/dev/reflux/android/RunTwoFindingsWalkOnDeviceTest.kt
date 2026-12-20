@@ -217,6 +217,10 @@ class RunTwoFindingsWalkOnDeviceTest {
                 it.isVisibleToUser && !it.isHeading && it.className == "android.view.View" && it.bounds().height() > 100 &&
                     kind.any { t -> it.words().isCardOf(t) }
             }.map { it.bounds() }
+            // In a library with shows of its own the one looked for may be well along its row, with none of its kind in view: the row
+            // is known by its heading, the nearest above focus, and is searched along (seen on the Nothing Phone (2a), 2026-12-20).
+            val heading = nodes().filter { it.isVisibleToUser && it.isHeading && it.bounds().bottom <= focus.top }.maxByOrNull { it.bounds().bottom }?.words()
+            if (title == SHOW && own.isEmpty() && heading == "TV Shows") return along
             val row = own.firstOrNull() ?: return KeyEvent.KEYCODE_DPAD_DOWN
             return when {
                 focus.centerY() < row.top -> KeyEvent.KEYCODE_DPAD_DOWN
