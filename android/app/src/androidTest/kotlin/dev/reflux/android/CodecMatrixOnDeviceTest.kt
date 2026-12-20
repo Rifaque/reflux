@@ -103,11 +103,11 @@ class CodecMatrixOnDeviceTest {
                 val moved = player.state.value.positionMs - from
 
                 // Into the middle, and on from there.
+                // Counted from the seek: an output that takes the sound undecoded may take seconds of it at once, and nothing for a while after.
+                val soundAtSeek = soundOut(player)
                 player.seekTo(6_000)
                 val sought = player.await("${kind.file} to play on from the seek") { it.status == PlayerStatus.PLAYING && it.positionMs in 6_500..9_000 }
-                val soundAfterSeek = soundOut(player)
-                Thread.sleep(500)
-                val soundOn = soundOut(player) - soundAfterSeek
+                val soundOn = soundOut(player) - soundAtSeek
                 val state = player.state.value
                 val decoder = state.audioDecoder
                 Log.i(

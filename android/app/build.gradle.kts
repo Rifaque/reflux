@@ -125,6 +125,7 @@ abstract class GenerateTestMedia : DefaultTask() {
         }
         // One short film per kind of sound, for the codec matrix (B-230): what a device decodes itself, what Reflux's FFmpeg renderer
         // decodes in software, and what nothing does. A tone over a moving picture, so that a position that moves is the sound's clock.
+        // Half a minute, so that a seek is into the middle of a film and not into its last seconds (B-237).
         // FFmpeg cannot write DTS-HD MA or Atmos: those are not here, and the matrix says so.
         for ((name, audio) in listOf(
             "sound-ac3.mkv" to listOf("-c:a", "ac3", "-b:a", "192k", "-ac", "2"),
@@ -146,7 +147,7 @@ abstract class GenerateTestMedia : DefaultTask() {
                     listOf(
                         "ffmpeg", "-loglevel", "error", "-y",
                         "-f", "lavfi", "-i", "testsrc=size=320x180:rate=10", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
-                        "-t", "12", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "38", "-pix_fmt", "yuv420p", "-g", "10", "-ar", "48000",
+                        "-t", "30", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "38", "-pix_fmt", "yuv420p", "-g", "10", "-ar", "48000",
                     ) + audio + listOf("-metadata:s:a:0", "language=eng", output.get().file(name).asFile.path),
                 )
             }
