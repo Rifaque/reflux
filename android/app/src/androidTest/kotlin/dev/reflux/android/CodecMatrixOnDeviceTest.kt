@@ -24,7 +24,8 @@ import kotlin.test.fail
  * decoder took it; a kind nothing decodes must say it plays without sound, never pass for normal playback. How much of one
  * processor core the app takes while each plays is measured and logged ("RefluxCodecMatrix" in logcat), with the decoder.
  *
- * A file that plays is not a sound that is heard: the engine's audio clock moving with the sound decoded is what is seen.
+ * A file that plays is not a sound that is heard. What is counted is the sound the engine handed to the output: a decoder that
+ * refuses every packet lets a film short enough to be read to its end play on in silence, its clock moving all the same (B-236).
  */
 @RunWith(AndroidJUnit4::class)
 class CodecMatrixOnDeviceTest {
@@ -46,12 +47,26 @@ class CodecMatrixOnDeviceTest {
         Kind("sound-eac3-51.mp4", AudioCodec.EAC3, 6),
         Kind("sound-dts.mkv", AudioCodec.DTS, 2),
         Kind("sound-truehd.mkv", AudioCodec.TRUEHD, 2),
+        Kind("sound-truehd-mono.mkv", AudioCodec.TRUEHD, 1),
+        Kind("sound-truehd-51.mkv", AudioCodec.TRUEHD, 6),
         Kind("sound-aac.mp4", AudioCodec.AAC, 2),
         Kind("sound-opus.mkv", AudioCodec.OPUS, 2),
         Kind("sound-flac.mkv", AudioCodec.FLAC, 2),
         Kind("sound-pcm.mkv", AudioCodec.PCM, 2),
         Kind("sound-mp3.mkv", AudioCodec.MP3, 2),
     )
+
+    /** Buffers of sound the engine has handed to the output since its sound decoder started. */
+    private fun soundOut(player: Media3Player): Int {
+        val engine = Media3Player::class.java.getDeclaredField("engine").apply { isAccessible = true }
+        var count = 0
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val counters = (engine.get(player) as androidx.media3.exoplayer.ExoPlayer).audioDecoderCounters
+            counters?.ensureUpdated()
+            count = counters?.renderedOutputBufferCount ?: 0
+        }
+        return count
+    }
 
     /** Processor time this process has used, in milliseconds (utime and stime, in clock ticks of 10 ms). */
     private fun cpuMs(): Long {
@@ -81,26 +96,32 @@ class CodecMatrixOnDeviceTest {
                 val cpuBefore = cpuMs()
                 val wallBefore = SystemClock.elapsedRealtime()
                 val from = player.state.value.positionMs
+                val soundBefore = soundOut(player)
                 Thread.sleep(4_000)
+                val sound = soundOut(player) - soundBefore
                 val cpu = 100.0 * (cpuMs() - cpuBefore) / (SystemClock.elapsedRealtime() - wallBefore)
                 val moved = player.state.value.positionMs - from
 
                 // Into the middle, and on from there.
                 player.seekTo(6_000)
                 val sought = player.await("${kind.file} to play on from the seek") { it.status == PlayerStatus.PLAYING && it.positionMs in 6_500..9_000 }
+                val soundAfterSeek = soundOut(player)
+                Thread.sleep(500)
+                val soundOn = soundOut(player) - soundAfterSeek
                 val state = player.state.value
                 val decoder = state.audioDecoder
                 Log.i(
                     TAG,
                     "${kind.file}: ${kind.codec} ${kind.channels} ch; sound ${if (state.audioUnavailable) "NONE" else "yes"}; " +
                         "decoder ${decoder?.name ?: "none"} (${when (decoder?.hardware) { true -> "hardware"; false -> "software"; null -> "unknown" }}); " +
-                        "cpu ${"%.1f".format(cpu)}% of a core; clock moved $moved ms in 4 s; after seek at ${sought.positionMs} ms; unsupported ${state.unsupportedAudioCodecs}",
+                        "cpu ${"%.1f".format(cpu)}% of a core; clock moved $moved ms in 4 s, with $sound buffers of sound; after seek at ${sought.positionMs} ms; unsupported ${state.unsupportedAudioCodecs}",
                 )
                 when {
                     decodes && state.audioUnavailable -> wrong += "${kind.file}: said to decode ${kind.codec}, played without sound (${state.unsupportedAudioCodecs})"
                     // Uncompressed sound goes to the output as it is: no decoder takes it, and none is named.
                     decodes && decoder == null && kind.codec != AudioCodec.PCM && kind.codec !in capabilities.audioPassthrough -> wrong += "${kind.file}: sound, but no decoder said it took it"
                     !decodes && !state.audioUnavailable -> wrong += "${kind.file}: nothing here decodes ${kind.codec}, and silence was not said"
+                    decodes && (sound <= 0 || soundOn <= 0) -> wrong += "${kind.file}: played, and no sound reached the output ($sound buffers in 4 s, $soundOn after the seek)"
                     moved !in 3_000..5_000 -> wrong += "${kind.file}: four seconds of playing moved the clock $moved ms"
                     // Hardware first: what the device decodes itself is never handed to the software decoder.
                     kind.codec !in capabilities.softwareAudioDecoders && decoder?.name?.startsWith("ffmpeg") == true ->

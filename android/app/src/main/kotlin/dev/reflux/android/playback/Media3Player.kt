@@ -639,6 +639,20 @@ private class SubtitleRenderers(context: Context) : androidx.media3.exoplayer.De
         setEnableDecoderFallback(true)
     }
 
+    override fun buildAudioRenderers(
+        context: Context,
+        extensionRendererMode: Int,
+        mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector,
+        enableDecoderFallback: Boolean,
+        audioSink: androidx.media3.exoplayer.audio.AudioSink,
+        eventHandler: android.os.Handler,
+        eventListener: androidx.media3.exoplayer.audio.AudioRendererEventListener,
+        out: ArrayList<androidx.media3.exoplayer.Renderer>,
+    ) {
+        super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, out)
+        out.replaceAll { if (it is androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer) TrueHdSound(it) else it }
+    }
+
     override fun buildTextRenderers(
         context: Context,
         output: androidx.media3.exoplayer.text.TextOutput,

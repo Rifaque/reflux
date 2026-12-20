@@ -133,6 +133,8 @@ abstract class GenerateTestMedia : DefaultTask() {
             "sound-eac3-51.mp4" to listOf("-c:a", "eac3", "-b:a", "384k", "-ac", "6"),
             "sound-dts.mkv" to listOf("-c:a", "dca", "-strict", "-2", "-ac", "2"),
             "sound-truehd.mkv" to listOf("-c:a", "truehd", "-strict", "-2", "-ac", "2"),
+            "sound-truehd-mono.mkv" to listOf("-c:a", "truehd", "-strict", "-2", "-ac", "1"),
+            "sound-truehd-51.mkv" to listOf("-c:a", "truehd", "-strict", "-2", "-ac", "6"),
             "sound-aac.mp4" to listOf("-c:a", "aac", "-b:a", "96k", "-ac", "2"),
             "sound-opus.mkv" to listOf("-c:a", "libopus", "-b:a", "64k", "-ac", "2"),
             "sound-flac.mkv" to listOf("-c:a", "flac", "-ac", "2"),
