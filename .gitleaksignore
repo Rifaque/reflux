@@ -24,3 +24,12 @@ c353c8dceb19a90ec66bb5e5f02c5cb556eb0070:tools/ci/share-test-servers.sh:curl-aut
 904c8dbd6a415b5a283b1f05a1ba4d0ab350379f:docs/verification/rc-1-part-7-release/apk-signature.txt:generic-api-key:9
 # An invented token in a test of the vault (reviewed 2026-12-20).
 192c3210c8950f4a63e4d5f36bd07e23398c2c4f:desktop/engine/src/test/kotlin/dev/reflux/desktop/engine/PassphraseVaultTest.kt:generic-api-key:21
+# The names of keyboard shortcuts in code, not a value (reviewed 2026-12-20).
+c1aa8854276341d1e63382bb63303795f211db98:core/src/commonMain/kotlin/dev/reflux/core/input/KeyBindings.kt:generic-api-key:157
+# The reviewed test values once more, in the commits the release tags reach; each line's text was compared (2026-12-20).
+2b86715b625023ae025a2e41eabe70e216634f63:core/src/commonTest/kotlin/dev/reflux/core/net/RedactionTest.kt:generic-api-key:37
+7d83b126a1d0a9334d7887625fe521f20613c8fa:core/src/commonTest/kotlin/dev/reflux/core/playback/PlaybackReportTest.kt:generic-api-key:112
+f0b9c8644c72b3cbea7d0a9dec6064a87249ba9c:playback/mpv/src/test/kotlin/dev/reflux/playback/mpv/MpvEngineTest.kt:generic-api-key:131
+5ea62fb89343240528203d097c2d1d5495b74beb:tools/ci/share-test-servers.sh:curl-auth-user:35
+6ce826d0dc962f652b7735fc713310004ec285e0:desktop/engine/src/test/kotlin/dev/reflux/desktop/engine/DesktopEnvironmentTest.kt:generic-api-key:121
+48521c6937f805a552e169517dd65b097b4806c6:ui/src/jvmTest/kotlin/dev/reflux/ui/SupportReportUiTest.kt:generic-api-key:28
