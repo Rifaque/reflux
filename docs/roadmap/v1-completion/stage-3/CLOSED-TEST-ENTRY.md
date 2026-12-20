@@ -6,7 +6,14 @@ The gate of the first of two tracks ([D-91](../stage-1/DECISIONS.md#decisions)):
 
 ## The clock
 
-Google asks a personal account for 12 testers opted in without a break for the 14 days before it applies for production access. The records here say that this was met and applied for already: the console showed both requirements met, production access was applied for on 2026-12-10, and it was still pending on 2026-12-11 ([PHASE-3-RESULTS.md](../../releases/rc-1/part-7/PHASE-3-RESULTS.md#3-google-play)). **What the console says today decides the schedule** and has not been read since. If access was granted, 1.0 does not wait for a new fourteen days. If Google asked for more testing, the fourteen days count while the testers stay opted in; Google's help names a tester's leaving as what breaks the count and says nothing of a new build doing so (read 2026-12-20).
+Read in the Play Console on 2026-12-20:
+
+- **Production access was not granted.** Google reviewed the application of 2026-12-10 on 12 December: "Your app requires more testing to access Google Play production". It names no reason.
+- **What it asks:** a closed test with at least 12 testers for 14 more days from that review. "12 testers have currently been opted in for 8 days continuously", so the fourteen days end about **26 December**, if nobody leaves. The track's one list has 13 people: there is almost no margin.
+- **Use is low:** 8 monthly active devices and 1 new device in 28 days. Google's help names too little engagement by testers as a reason for asking for more.
+- Closed testing - Alpha has `0.9.0-beta.3` (90033) since 2 December. No policy issue, no declaration waiting, nothing waiting to be published; managed publishing is on.
+
+Google's help recommends updating the app during the test and does not say that a build starts the fourteen days again (read 2026-12-20). The application asks how testers used the app, what they said and what was changed for it, so Beta 4 and what testers say of it belong before the next one. A review usually takes seven days or less.
 
 ## The gate
 
@@ -19,7 +26,7 @@ Google asks a personal account for 12 testers opted in without a break for the 1
 | 5 | The full regression on the candidate's commit | Not yet run |
 | 6 | An update over the installed Beta 3 keeps the library, on the phone and the tablet, with the signed build | Not yet run |
 | 7 | Reflux no longer offers to open outside files ([D-86](../stage-1/DECISIONS.md#decisions)) | Merged 2026-12-20 (`27265e6e`) |
-| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | **Blocked:** the developer's two public update keys are not made yet, and the workflow refuses placeholders (D-87). Bringing `beta-4` forward and pushing it is approved once the regression passes and the keys are in |
+| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | **Blocked:** the developer's two public update keys are not made yet, and the workflow refuses placeholders (D-87). Only the desktop app reads them; the Android packages do not, but the workflow builds both. The upload key is the one that signed Beta 1 to 3 (its certificate matches `REFLUX_UPLOAD_CERT_SHA256`). Bringing `beta-4` forward and pushing it is approved once the regression passes and the keys are in |
 | 9 | Play's forms match the build: the new `dataSync` foreground service (a description and a video), notifications, data safety | To prepare; entered by the developer |
 | 10 | Release notes, known limitations, instructions for testers, a way to send feedback | Feedback route exists; the rest to write |
 | 11 | The developer's approval to upload and to publish | Asked for when the rest holds |
