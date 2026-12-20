@@ -362,8 +362,16 @@ class PhaseTwoWalkOnDeviceTest {
      * A remote's key, injected by the system's input service as adb's `input keyevent` does: a device event through the
      * window manager to the focused window, like a remote's. (The instrumentation's own key sending was seen to differ.)
      */
+    /**
+     * Runs a system command to its end: a key's is over when the key was taken. On a television stick `input` can need longer to
+     * start than the pause after it, and a check made before the key arrived presses once too often.
+     */
+    private fun shell(command: String) {
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
+    }
+
     private fun remote(keyCode: Int) {
-        instrumentation.uiAutomation.executeShellCommand("input keyevent $keyCode").close()
+        shell("input keyevent $keyCode")
         Thread.sleep(700)
     }
 
@@ -384,7 +392,10 @@ class PhaseTwoWalkOnDeviceTest {
         shot("p2-tv-card-$model")
         remote(KeyEvent.KEYCODE_DPAD_CENTER)
         until("details") { app.navigator.current is Destination.Details }
-        Thread.sleep(1200)
+        val arrived = System.currentTimeMillis()
+        until("Play on the page") { nodes().any { it.isVisibleToUser && (it.words() == "Play" || it.words().startsWith("Resume")) } }
+        // B-239: how long the page was without its content, while the sources are read again after the start.
+        android.util.Log.i("PhaseTwoWalk", "Play was there ${System.currentTimeMillis() - arrived} ms after the page was chosen")
         shot("p2-tv-details-arrived-$model")
         try {
             // The focused node is Play: by its words, or (where the system leaves a merged button's words on its text alone, as
@@ -479,7 +490,7 @@ class PhaseTwoWalkOnDeviceTest {
 
     /** A controller's button, sent by the system's input service as a gamepad's (`input gamepad keyevent`), as a paired pad's arrive. */
     private fun pad(keyCode: Int) {
-        instrumentation.uiAutomation.executeShellCommand("input gamepad keyevent $keyCode").close()
+        shell("input gamepad keyevent $keyCode")
         Thread.sleep(700)
         // The accessibility tree catches up with a move after the move: a check read before it would press once too often.
         runCatching { instrumentation.uiAutomation.waitForIdle(300, 3_000) }
@@ -524,7 +535,7 @@ class PhaseTwoWalkOnDeviceTest {
         // Down to the film's card (found by where it is: Fire OS leaves a focused card's node without words), A: its page, on
         // Play; nothing plays; B back.
         repeat(8) { if (!focusIsOn("Jungle Walk")) pad(KeyEvent.KEYCODE_DPAD_DOWN) }
-        assertTrue(focusIsOn("Jungle Walk"), "on the film's card")
+        assertTrue(focusIsOn("Jungle Walk"), "on the film's card; focus at ${nodes().firstOrNull { it.isFocused }?.bounds()}")
         pad(KeyEvent.KEYCODE_BUTTON_A)
         until("details") { app.navigator.current is Destination.Details }
         until("Play focused", 8_000) {
@@ -539,6 +550,7 @@ class PhaseTwoWalkOnDeviceTest {
         // X on the focused film is its Quick View since Phase 3 (F-P3; this walk said "X does nothing" before it): B closes it
         // and the page is unchanged. Then Y to the sidebar and back.
         val before = app.navigator.current
+        until("the film's card with focus again", 5_000) { focusIsOn("Jungle Walk") }
         pad(KeyEvent.KEYCODE_BUTTON_X)
         until("Quick View by X") { app.quickView != null }
         pad(KeyEvent.KEYCODE_BUTTON_B)

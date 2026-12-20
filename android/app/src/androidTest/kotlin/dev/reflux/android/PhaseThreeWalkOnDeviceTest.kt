@@ -140,7 +140,7 @@ class PhaseThreeWalkOnDeviceTest {
     }
 
     private fun remote(keyCode: Int) {
-        instrumentation.uiAutomation.executeShellCommand("input keyevent $keyCode").close()
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent $keyCode")).use { it.readBytes() }
         Thread.sleep(700)
     }
 
