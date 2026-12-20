@@ -2201,3 +2201,14 @@ No growing offset was seen. The phone's first part passed the same check, but it
 | Picture against sound | `SoundAndPictureOnDeviceTest` passes, 0 frames dropped, 0 underruns | the same |
 
 The media volume was 0: **nobody listened.** The phone's Jellyfin server could not be reached that afternoon, so no film was played from a server; Reflux said so on the film's page and on the cards. Skipped tests are a television's or a controller's on a phone, and those that need a server named. Findings: B-243 (the Pad only; the phone hides the mini-player under its keyboard) and B-244.
+
+**The signed Android-only candidate, built on GitHub (2026-12-20, [run 50623524690](https://github.com/Rifaque/reflux/actions/runs/50623524690), `beta-4` at `afcc56ed`):** successful; the Windows and Linux jobs, the draft and the promotion were skipped. Not tagged, not released, not uploaded to a store, not installed on a device. Its artifact `android-only` is kept until 2027-01-03.
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `reflux-0.9.0-beta.4-android.apk` | 7,476,747 | `9147cf7d3aa01485db457fcecce68635898ebee574602c8d3d81363819092466` |
+| `reflux-0.9.0-beta.4-android.aab` | 13,838,023 | `1dcb83a65fa36b2352ee1fc8314e8187ee5f52d39d7e4d2b65657571f9310673` |
+
+Downloaded and checked again on Windows 11: both are signed by the upload key (certificate SHA-256 `288c3810…3b1370`, the one `REFLUX_UPLOAD_CERT_SHA256` names), the APK by scheme v2; GitHub's attestation names this repository, workflow and commit; `dev.rsxdevelops.reflux`, 90034, target SDK 36, not debuggable, aligned for 16 KB pages; the one native library is `libandroidx.graphics.path.so`, and no class of the FFmpeg decoder is in either. `SHA256SUMS` in the artifact is empty, since it lists the files of a public release and there is none; the hashes are in `manifest.json`.
+
+**The update from Beta 3 can only be tested through Google Play:** the Beta 3 on the phone and the Pad 7 is signed by Google Play's key (`4c6bf1c8…b3c1d6`), not the upload key, so Android refuses this APK over it. Play signs the bundle again when it delivers it.
