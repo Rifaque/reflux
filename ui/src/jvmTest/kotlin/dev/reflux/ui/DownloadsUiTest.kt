@@ -394,7 +394,7 @@ class DownloadsUiTest {
             assertFalse(app.offlineOpen, "no sheet to confirm")
             save("downloads-phone-show")
             onNodeWithText("Download season").performScrollTo().performTouchInput { click() }
-            await("the season to be kept") { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
+            await("the season to be kept", { "${app.library.downloads().map { it.state to it.failure }}, the sheet open ${app.offlineOpen}, at ${app.navigator.current}" }) { app.library.downloads().count { it.state == DownloadState.COMPLETED } == 4 }
 
             // The page, from the top of a section: on a phone, through the utility area's one entry at the top right.
             runOnIdle { app.navigator.show(Destination.Home) }

@@ -44,6 +44,8 @@ class DetailsArrivalFocusTest {
                 app.onFocusPlacedByPlatform()
             }
             await("the details page") { app.navigator.current is Destination.Details }
+            // The page is read from the library in real time, which a busy machine stretches; focus is judged once it is there.
+            await("the page's main action") { onAllNodes(androidx.compose.ui.test.hasText("Play") and androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
             waitForIdle()
             mainClock.advanceTimeBy(1_500)
             waitForIdle()
