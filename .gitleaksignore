@@ -15,3 +15,12 @@ b66ba7bae2ee145d6f8f7a7560d2f2c09540856a:core/src/commonTest/kotlin/dev/reflux/c
 e9cfc2162dd14c54c0deb6172e72af9495a9eb1d:playback/mpv/src/test/kotlin/dev/reflux/playback/mpv/MpvEngineTest.kt:generic-api-key:131
 # RC 1 Part 7 (2026-12-11): the upload certificate's public-key SHA-256 digest printed by apksigner in the candidate's evidence. A public fingerprint, not a secret; reviewed.
 feb34071c0522c3fbac89ff63c670bc07549d11a:docs/verification/rc-1-part-7-release/apk-signature.txt:generic-api-key:9
+# The same findings in the commits as rewritten on 2026-12-14; each line's text was compared with the reviewed one (2026-12-20).
+d350f549f3d97d9f7f966157f3a984408c064e74:core/src/commonTest/kotlin/dev/reflux/core/net/RedactionTest.kt:generic-api-key:37
+feb53cfd4ed8f676c3caee14d8b9b2288f7a7076:core/src/commonTest/kotlin/dev/reflux/core/playback/PlaybackReportTest.kt:generic-api-key:112
+eb7feebb4265198d5a25432287296b91cf5a5abb:playback/mpv/src/test/kotlin/dev/reflux/playback/mpv/MpvEngineTest.kt:generic-api-key:131
+c353c8dceb19a90ec66bb5e5f02c5cb556eb0070:tools/ci/share-test-servers.sh:curl-auth-user:35
+8ad7814b74691ba552b81df012d362f261b0b9fe:ui/src/jvmTest/kotlin/dev/reflux/ui/SupportReportUiTest.kt:generic-api-key:28
+904c8dbd6a415b5a283b1f05a1ba4d0ab350379f:docs/verification/rc-1-part-7-release/apk-signature.txt:generic-api-key:9
+# An invented token in a test of the vault (reviewed 2026-12-20).
+192c3210c8950f4a63e4d5f36bd07e23398c2c4f:desktop/engine/src/test/kotlin/dev/reflux/desktop/engine/PassphraseVaultTest.kt:generic-api-key:21

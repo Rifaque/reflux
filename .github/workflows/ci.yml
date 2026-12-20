@@ -320,7 +320,7 @@ jobs:
           fetch-depth: 0
       # Reviewed findings (fake values in tests) are listed in .gitleaksignore; anything else fails.
       - name: gitleaks over the whole history
-        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git /repo --redact --no-banner --gitleaks-ignore-path /repo/.gitleaksignore
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git /repo --redact --verbose --no-banner --gitleaks-ignore-path /repo/.gitleaksignore
 
   # Known vulnerabilities in what Reflux ships (A-10): the resolved runtime trees of the desktop app, the CLI and the
   # Android release, asked of OSV (tools/ci/dependency_audit.py). An advisory not accepted in tools/ci/dependency-allow.txt

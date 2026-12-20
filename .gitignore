@@ -68,3 +68,6 @@ VirtualBox VMs/
 
 # Store screenshots and graphics per release: generated media live in the release archive (store-assets/<release>/ARCHIVE.md), not in Git.
 store-assets/**/*.png
+
+# Python caches the tools leave
+__pycache__/

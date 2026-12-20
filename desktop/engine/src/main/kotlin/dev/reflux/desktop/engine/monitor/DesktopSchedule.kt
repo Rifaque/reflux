@@ -115,6 +115,6 @@ class SystemdUserTimer(private val runner: CommandRunner, private val launcher: 
 
 /** The installed Reflux's own executable, which a schedule starts; null while running from a build (the JVM's own `java`), where nothing can be scheduled. */
 fun installedLauncher(command: String? = ProcessHandle.current().info().command().orElse(null)): String? {
-    val name = command?.let { File(it).name.lowercase() } ?: return null
+    val name = command?.substringAfterLast('/')?.substringAfterLast('\\')?.lowercase() ?: return null
     return command.takeUnless { name.startsWith("java") || name.startsWith("gradle") }
 }
