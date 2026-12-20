@@ -348,7 +348,7 @@ class RunTwoFindingsWalkOnDeviceTest {
 
     // B-209 ------------------------------------------------------------------------------------------------------
 
-    /** OK on [title]'s card: Details of [show]/[title] is where it goes, the navigation never takes focus, Back returns to the card. */
+    /** OK on [title]'s card: Details of [show]/[title] is where it goes, the navigation never lights or opens, directions still work there, Back returns to the card. */
     private fun chooseAndReturn(label: String, title: String, show: Boolean, rail: Rect, origin: Destination) {
         focusCard(title, rail)
         assertTrue(focusHolds(title), "$label: focus is on $title's card, at ${focusBounds()}")
@@ -370,7 +370,10 @@ class RunTwoFindingsWalkOnDeviceTest {
         note("$label: ${rings.size} frames looked at (about ${rings.lastOrNull()?.first?.div(maxOf(1, rings.size))} ms apart); a focus ring on the navigation's ${item} (resting score $resting) in ${ringed.size}: ${ringed.take(8).map { "${it.first} ms" }}")
         // These two are kept and reported at the end, so that the walk goes on to the other cards and the rest of its checks.
         if (ringed.isNotEmpty()) findings += "$label: a focus ring was drawn on the navigation's current item in ${ringed.size} of ${rings.size} frames, from ${ringed.first().first} to ${ringed.last().first} ms"
-        if (railSamples > 0) findings += "$label: focus was in the navigation in $railSamples of ${samples.size} samples: ${samples.filter { it.inRail }.take(5).map { it.ms to it.focus }}"
+        // The standard is what the viewer sees (D-89): the system may put focus on the navigation for a moment as the card goes,
+        // which is noted above, but the navigation shows no ring and a side navigation stays closed.
+        val opened = samples.filter { it.inRail && !isBar(rail) && it.focus!!.right > rail.right + 8 }
+        if (opened.isNotEmpty()) findings += "$label: the side navigation opened in ${opened.size} of ${samples.size} samples: ${opened.take(5).map { it.ms to it.focus }}"
         // Details' first control holds focus: the page's main action (Play or Resume), not the Back button or the navigation.
         shot("$label-2b-details-settled"); dump("$label-details")
         val focus = focusNode()
@@ -381,6 +384,7 @@ class RunTwoFindingsWalkOnDeviceTest {
         note("$label: Details' focus is $focusRect holding $inside")
         assertTrue(inside.any { it.startsWith("Play") || it.startsWith("Resume") }, "$label: Details' first control (Play or Resume) holds focus, not $inside at $focusRect")
         shot("$label-3-details")
+        stillGoes(label, rail)
         key(KeyEvent.KEYCODE_BACK, 900)
         assertEquals(origin, app.navigator.current, "$label: Back returned to $origin")
         Thread.sleep(500)
@@ -391,6 +395,21 @@ class RunTwoFindingsWalkOnDeviceTest {
         note("$label: after Back focus is ${focusBounds()} holding $said")
         // Kept and reported at the end, like the two above, so that the walk goes on to the other pages.
         if (!focusHolds(title)) findings += "$label: after Back focus is not on $title's card: ${focusBounds()} holding $said"
+    }
+
+    /** Directions still move focus on the page that arrived, never losing it, and a side navigation is gone into and left again (D-89). */
+    private fun stillGoes(label: String, rail: Rect) {
+        for (direction in listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_UP)) {
+            key(direction, 500)
+            assertNotNull(focusBounds(), "$label: focus is somewhere after ${KeyEvent.keyCodeToString(direction)}")
+        }
+        if (isBar(rail)) return
+        focusRail(rail)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT, 700)
+        val back = focusBounds()
+        assertNotNull(back, "$label: focus is somewhere after leaving the navigation")
+        assertTrue(!inRail(rail, back), "$label: Right leaves the navigation for the page, focus at $back")
+        note("$label: into the navigation and back to the page, focus at $back")
     }
 
     @Test
@@ -408,7 +427,7 @@ class RunTwoFindingsWalkOnDeviceTest {
         keyModality()
         chooseAndReturn("b209-shows-show", SHOW, true, rail, Destination.Shows)
         findings.forEach { note("FINDING $it") }
-        assertTrue(findings.isEmpty(), "the walk found (the navigation took focus while a chosen card's page was arriving, or focus did not return to the card):\n" + findings.joinToString("\n"))
+        assertTrue(findings.isEmpty(), "the walk found (the navigation lit or opened while a chosen card's page was arriving, or focus did not return to the card):\n" + findings.joinToString("\n"))
     }
 
     // B-211 ------------------------------------------------------------------------------------------------------
