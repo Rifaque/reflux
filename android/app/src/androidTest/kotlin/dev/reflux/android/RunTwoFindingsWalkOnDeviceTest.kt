@@ -184,7 +184,9 @@ class RunTwoFindingsWalkOnDeviceTest {
     /** A bottom bar runs along a row (a phone held upright); a rail runs down a column (a tablet, a phone on its side). */
     private fun isBar(rail: Rect) = rail.width() > rail.height()
 
-    private fun inRail(rail: Rect, focus: Rect?) = focus != null && rail.contains(focus.centerX(), focus.centerY())
+    /** A television's rail opens over the page while it has focus: its items then begin where the closed rail does and end well beyond it. */
+    private fun inRail(rail: Rect, focus: Rect?) = focus != null &&
+        (rail.contains(focus.centerX(), focus.centerY()) || !isBar(rail) && focus.left in rail.left until rail.right && focus.centerY() in rail.top..rail.bottom)
 
     /** A film's card says its title and year; a show's, its title (and, on Home, how many episodes are new). */
     private fun String.isCardOf(title: String) = this == title || startsWith("$title,")
@@ -237,7 +239,7 @@ class RunTwoFindingsWalkOnDeviceTest {
     /** Puts focus on [title]'s card by direction keys alone, as a viewer with a keyboard or remote would. */
     private fun focusCard(title: String, rail: Rect) {
         // Along a row that scrolls sideways, the way is not known until the end of the row is met: then it turns round.
-        // The show is the first card of its row.
+        // The show is usually the first card of its row.
         var along = if (title == SHOW) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         var before: String? = null
         var last = 0
@@ -247,6 +249,8 @@ class RunTwoFindingsWalkOnDeviceTest {
             if (said != null && said == before && (last == KeyEvent.KEYCODE_DPAD_RIGHT || last == KeyEvent.KEYCODE_DPAD_LEFT)) {
                 along = if (last == KeyEvent.KEYCODE_DPAD_RIGHT) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
             }
+            // Left past the first card of a row beside a rail is the rail, not the end of the row: the rest of the row is to the right.
+            if (last == KeyEvent.KEYCODE_DPAD_LEFT && inRail(rail, here)) along = KeyEvent.KEYCODE_DPAD_RIGHT
             val next = movesToward(title, rail, along) ?: return
             if (step % 5 == 0) note("focusCard $title: step $step, key ${KeyEvent.keyCodeToString(next)}, focus $here, card ${card(title)}")
             before = said

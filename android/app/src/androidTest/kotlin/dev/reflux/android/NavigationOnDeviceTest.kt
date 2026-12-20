@@ -59,7 +59,8 @@ class NavigationOnDeviceTest {
 
     private fun said() = nodes().map { it.words() }.filter { it.isNotEmpty() }.distinct().take(40).joinToString(" | ")
 
-    private fun visible(words: String) = nodes().any { it.isVisibleToUser && it.words() == words }
+    /** A television's closed rail shows a pin's mark alone, and says its name and where it is: "Walk Films, folder of Navigation walk". */
+    private fun visible(words: String) = nodes().any { it.isVisibleToUser && (it.words() == words || it.words().startsWith("$words, folder of ")) }
 
     private fun shot(name: String) {
         Thread.sleep(600)
@@ -93,7 +94,8 @@ class NavigationOnDeviceTest {
             val app = MainActivity::class.java.getDeclaredField("app").apply { isAccessible = true }.get(started) as AppState
             instrumentation.runOnMainSync { app.onSignal(InputSignal.Touch); app.go(Destination.Home) }
             until("the pins") { app.pins.size == 2 }
-            val phone = context.resources.configuration.smallestScreenWidthDp < 600
+            // A television is 540 dp high, as narrow as a phone by that measure, and has a rail.
+            val phone = context.resources.configuration.smallestScreenWidthDp < 600 && !context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
             if (phone) {
                 until("the first pin in the bar") { app.barDestination == Destination.Pinned(films) }
                 until("drawn") { visible("Walk Films") }

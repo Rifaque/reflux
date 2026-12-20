@@ -84,7 +84,7 @@ class EpisodeListOnDeviceTest {
     private fun AccessibilityNodeInfo.words() = (contentDescription ?: text)?.toString().orEmpty()
     private fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
     private fun said() = nodes().map { it.words() }.filter { it.isNotEmpty() }.distinct().take(40).joinToString(" | ")
-    private fun more(): List<AccessibilityNodeInfo> = nodes().filter { it.isVisibleToUser && it.words().startsWith("More for ") }
+    private fun more(): List<AccessibilityNodeInfo> = nodes().filter { it.isVisibleToUser && it.words().startsWith("More for ") && !it.words().startsWith("More for Season ") }
 
     private fun AppState.sheetOpen(): Boolean {
         var open = false
@@ -128,6 +128,8 @@ class EpisodeListOnDeviceTest {
         }
         val share = WalkShare(directory)
         val kept = library.downloads().map { it.id }.toSet()
+        // The first copy asks whether Reflux may send notifications: the system's question, over the page. It is answered beforehand.
+        if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         var activity: Activity? = null
         try {
             library.addSource(share, directory.path)
@@ -180,7 +182,10 @@ class EpisodeListOnDeviceTest {
                 instrumentation.uiAutomation.systemBack()
             }
             until("the row to say it is kept") {
-                nodes().any { it.isVisibleToUser && it.words().contains(episode) && (it.stateDescription?.toString().orEmpty() + it.words()).contains("On this device") }
+                // The state is on the row, its title on a part of it: Android merges the one into the other only for what is spoken.
+                val all = nodes()
+                val titles = all.filter { it.isVisibleToUser && it.words() == episode }.map { it.bounds() }
+                all.any { row -> row.isVisibleToUser && row.stateDescription?.contains("On this device") == true && titles.any { row.bounds().contains(it) } }
             }
             shot("2-kept-in-the-list")
             assertEquals(Destination.Details(show), app.navigator.current, "the page stayed where it was")

@@ -242,7 +242,8 @@ class PhaseTwoWalkOnDeviceTest {
     @Test
     fun profilesHasNoButtonToItselfAndHomeHasOne() {
         start()
-        until("Home") { app.navigator.current == Destination.Home && says("Jungle Walk") }
+        // A television's own library may fill the first screen, with the walk's film in a row below it.
+        until("Home") { app.navigator.current == Destination.Home && (television || says("Jungle Walk")) }
         val phone = context.resources.configuration.smallestScreenWidthDp < 600 &&
             context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
         val profileButton = { nodes().any { it.isVisibleToUser && (it.words().startsWith("Profile and settings") || it.words().startsWith("Profile, ")) } }
@@ -492,6 +493,23 @@ class PhaseTwoWalkOnDeviceTest {
         return target.any { focused.bounds().contains(it.bounds().centerX(), it.bounds().centerY()) }
     }
 
+    /** Goes to [words]'s card in a grid by a controller's directions: down until its row is on screen, then to its row and along it. */
+    private fun walkGridTo(words: String) {
+        repeat(60) {
+            if (focusIsOn(words)) return
+            val focus = nodes().firstOrNull { it.isFocused }?.bounds() ?: return
+            val card = nodes().firstOrNull { it.isVisibleToUser && it.words().contains(words) }?.bounds()
+            pad(
+                when {
+                    card == null || card.top > focus.bottom -> KeyEvent.KEYCODE_DPAD_DOWN
+                    card.bottom < focus.top -> KeyEvent.KEYCODE_DPAD_UP
+                    card.centerX() > focus.centerX() -> KeyEvent.KEYCODE_DPAD_RIGHT
+                    else -> KeyEvent.KEYCODE_DPAD_LEFT
+                },
+            )
+        }
+    }
+
     private fun prompts(): String = nodes().firstNotNullOfOrNull { node -> node.viewIdResourceName?.takeIf { it.startsWith("prompts:") } }.orEmpty()
 
     @Test
@@ -589,7 +607,7 @@ class PhaseTwoWalkOnDeviceTest {
         until("Movies") { app.navigator.current == Destination.Movies }
         pad(KeyEvent.KEYCODE_DPAD_RIGHT)
         until("a film focused", 6_000) { nodes().any { it.isFocused } }
-        repeat(10) { if (!focusIsOn("Jungle Walk")) pad(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        walkGridTo("Jungle Walk")
         assertTrue(focusIsOn("Jungle Walk"), "on the walk's film: focus on '${focusedFilm()}'")
         val film: String? = "Jungle Walk"
         shot("p2-tvc-movies-$model")
