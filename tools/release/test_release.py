@@ -566,5 +566,26 @@ class PublishRecord(Verify):
         self.assertTrue(release.compare_release_assets(public, manifest, [dict(good[0], digest=None)] + good[1:]))
 
 
+class SoftwareDecodersTest(unittest.TestCase):
+    """No Android package that is given to anyone holds FFmpeg (DECISIONS.md, 2026-12-20)."""
+
+    def held(self, files):
+        with tempfile.TemporaryDirectory() as folder:
+            package = pathlib.Path(folder) / "app.aab"
+            with zipfile.ZipFile(package, "w") as z:
+                for name, data in files.items():
+                    z.writestr(name, data)
+            return release.software_decoders(package)
+
+    def test_a_package_without_it_passes(self):
+        # Media3's factory looks for the renderer by name: the text alone is not the renderer.
+        self.assertEqual([], self.held({"base/dex/classes.dex": b"androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer", "base/lib/arm64-v8a/libandroidx.graphics.path.so": b"\x7fELF"}))
+
+    def test_its_library_its_code_and_a_renamed_library_are_found(self):
+        self.assertEqual(1, len(self.held({"lib/arm64-v8a/libffmpegJNI.so": b"\x7fELF"})))
+        self.assertEqual(1, len(self.held({"classes2.dex": b"..Landroidx/media3/decoder/ffmpeg/FfmpegLibrary;.."})))
+        self.assertEqual(1, len(self.held({"lib/x86/libsound.so": b"\x7fELF..Lavc60.3.100"})))
+
+
 if __name__ == "__main__":
     unittest.main()

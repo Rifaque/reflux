@@ -18,12 +18,12 @@ Google asks a personal account for 12 testers opted in without a break for the 1
 | 4 | The sheets, the hero, Home's rows and the phone's Details looked at on the devices | Pad 7 done; phone and Fire TV in part |
 | 5 | The full regression on the candidate's commit | Not yet run |
 | 6 | An update over the installed Beta 3 keeps the library, on the phone and the tablet, with the signed build | Not yet run |
-| 7 | Reflux no longer offers to open outside files ([D-86](../stage-1/DECISIONS.md#decisions)) | On `fix/b4-open-with-off`; merge to approve |
-| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | Blocked: `beta-4` must be brought forward and pushed, and the workflow refuses placeholder update keys (D-87) |
+| 7 | Reflux no longer offers to open outside files ([D-86](../stage-1/DECISIONS.md#decisions)) | Merged 2026-12-20 (`27265e6e`) |
+| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | **Blocked:** the developer's two public update keys are not made yet, and the workflow refuses placeholders (D-87). Bringing `beta-4` forward and pushing it is approved once the regression passes and the keys are in |
 | 9 | Play's forms match the build: the new `dataSync` foreground service (a description and a video), notifications, data safety | To prepare; entered by the developer |
 | 10 | Release notes, known limitations, instructions for testers, a way to send feedback | Feedback route exists; the rest to write |
 | 11 | The developer's approval to upload and to publish | Asked for when the rest holds |
-| 12 | The four conditions on the software sound decoders are met before any build that carries them reaches a tester, or the build is made without them ([decision of 2026-12-20](../../../decisions/DECISIONS.md)): patent review, licensing review, corresponding source, provenance | **Blocked:** none is met; the choice is the developer's. Without them a device with no decoder of its own for AC-3, E-AC-3, DTS or TrueHD plays such a copy without sound, and says so before it is downloaded; a server that converts is still preferred |
+| 12 | The build has no software sound decoders ([D-92](../stage-1/DECISIONS.md#decisions)), checked in the packages themselves; their four reviews go on apart from this gate | Excluded by default; the release tool refuses a package that holds them. A device with no decoder of its own for AC-3, E-AC-3, DTS or TrueHD plays a downloaded or local copy without that sound, and says so before it is downloaded; a server that converts is preferred |
 
 ## Not part of this gate
 

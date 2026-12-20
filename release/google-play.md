@@ -32,7 +32,7 @@ The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/C
 - **Its video** (a link the reviewer can open, about 30 seconds, an invented library, no real films): open a film, tap Download, leave Reflux, pull the notification down to show the progress, tap Pause and Resume, let it finish, open Downloads.
 - **Data safety:** what leaves the device is compared with [PRIVACY.md](../docs/release/PRIVACY.md) before it is confirmed. The update notice is the desktop's only; Play builds ask no one.
 
-**What's new, en-US** (the changelog's first items are small ones, so this is written by hand; the software sound decoders are named only if the build carries them, see gate 12; 344 of 500 characters):
+**What's new, en-US** (the changelog's first items are small ones, so this is written by hand; 344 of 500 characters):
 
 ```
 • Pin your sources, libraries and folders to the navigation

@@ -22,7 +22,7 @@ The audit of every local branch, remote branch and worktree on 2026-12-19, what 
 | --- | --- | --- |
 | `feat/b4-notif-03` | `591dd497` | Finished, not merged: NOTIF-03, awaiting its merge decision |
 | `fix/b4-feed-withdrawal` | `19af1fef` | Finished, not merged |
-| `fix/b4-open-with-off` | `e0d786e4` | Finished, not merged (SRC-08) |
+| `fix/b4-open-with-off` | `e0d786e4` | Merged into `feat/b4-sheets` 2026-12-20 (`27265e6e`); the branch is kept |
 | `fix/b4-site-feed-check` | `4b7343ce` | Finished, not merged (includes `19af1fef`) |
 | `feat/b4-fit` and `backup/b4-fit-wip-2026-12-19` | `9c7de449`, `d891f8d8` | Unreviewed: the work in progress of the stopped `fit` agent, kept in a backup commit without touching its worktree |
 | `proto/run3-previews` | `14eb7a9c` | A prototype, "not for merge" |

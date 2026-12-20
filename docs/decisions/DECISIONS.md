@@ -1397,6 +1397,8 @@ M11 decided the open items of its plan (history/milestones/M11-DISTRIBUTION-PLAN
 
 ## 2026-12-20 — Android ships FFmpeg audio decoders, after the device's own (B-230)
 
+> **Amended the same day (D-92): no build has them by default.** The patent review cannot finish before the closed test, so Beta 4's closed test goes out without them. The code and the dependency stay, behind `-Preflux.softwareAudio=true`, for the project's own devices; with it there is no release build at all, the notices name FFmpeg on Android only then, and `tools/release/release.py` refuses an APK or bundle that holds any of FFmpeg. Nothing below is withdrawn: the four conditions stand, and no review has cleared anything.
+
 **Decided by the developer (2026-12-20): Reflux's Android packages carry FFmpeg's audio decoders**, as Media3's FFmpeg renderer, so that a file whose sound the device cannot decode plays with its sound. This replaces "No FFmpeg extension on Android for now" (2026-11-01) and "No new Android decoder" (2026-11-02), both left open to evidence. The evidence is B-230: the Nothing Phone (2a) has no AC-3, E-AC-3, DTS or TrueHD decoder (measured), and a download is the source's file byte for byte, which no server converts.
 
 - **What is shipped:** `org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1`, unmodified (AAR SHA-256 `dfc726c8bc9d9db02e15b160f886a03bdd6dd51e88ba2de89aa74caf5e8cd181`), on Media3 1.11.1. Inside it: Media3's `decoder_ffmpeg` Java and JNI code, and FFmpeg 6.0 (its native library names itself Lavc60.3.100) with audio decoders only: FLAC, ALAC, G.711, MP3, AAC, AC-3, E-AC-3, DTS (`dca`), MLP and TrueHD. Four ABIs, 1.4 to 1.55 MB each; the debug APK went from 24.2 to 29.0 MB.

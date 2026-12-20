@@ -172,7 +172,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Known issues
 
-- "Open with Reflux" is offered for video files on Windows, Linux and Android, but a file that is not in your library cannot be played yet: Reflux says so and leads you to Sources, where its folder can be added.
+- Android: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that has no decoder for it; Reflux says so before you download one. Streamed from Jellyfin or Plex, the server converts the sound.
 - Android: subtitle timing cannot be moved earlier or later yet; on the desktop it can.
 - Linux without a keyring service (Secret Service): Reflux still asks you to sign in to a server again after a restart. A source whose keyring is unlocked after Reflux starts now connects without a restart.
 - Windows: Reflux has closed once in the graphics library's native code (Skia, after Direct3D failed while the window was being resized, in a session that had run almost twelve hours). It has been seen once, and the cause is not confirmed; it is not fixed. If it happens, starting Reflux again is enough; the diagnostics log helps if you report it.

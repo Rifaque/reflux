@@ -5,6 +5,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+/**
+ * Whether FFmpeg's software sound decoders are built in (B-230): only with -Preflux.softwareAudio=true, for development on the
+ * project's own devices. No build with them may be distributed until the patent, licensing, source and provenance reviews are
+ * done (DECISIONS.md, 2026-12-20), so there is no release build with them at all (`beforeVariants` below).
+ */
+val softwareAudio = rootProject.extra["reflux.softwareAudio"] as Boolean
+
 android {
     namespace = "dev.reflux.android"
     compileSdk = 37
@@ -385,11 +392,13 @@ abstract class CheckPlatformApi : DefaultTask() {
 
 androidComponents {
     onVariants { variant ->
+        variant.sources.kotlin?.addStaticSourceDirectory("src/${if (softwareAudio) "softwareAudio" else "noSoftwareAudio"}/kotlin")
         variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(generateTestMedia, GenerateTestMedia::output)
         // The library the published Beta 3 wrote (QA-01), for Android's own SQLite to bring through.
         variant.androidTest?.sources?.assets?.addStaticSourceDirectory(rootProject.file("library/src/jvmTest/resources/beta-3").path)
         variant.sources.assets?.addGeneratedSourceDirectory(generateBuildIdentity, GenerateBuildIdentity::output)
     }
+    beforeVariants(selector().withBuildType("release")) { it.enable = !softwareAudio }
     onVariants(selector().withBuildType("debug")) { variant ->
         val sdk = sdkComponents.sdkDirectory
         val check = tasks.register<CheckPlatformApi>("check${variant.name.replaceFirstChar(Char::uppercase)}PlatformApi") {
@@ -435,7 +444,9 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls) // a server's converted stream; DefaultMediaSourceFactory finds it by itself
-    implementation(libs.media3.ffmpeg.decoder) // the sound the device's own decoders cannot play (B-230); DefaultRenderersFactory finds it by itself
+    // The sound the device's own decoders cannot play (B-230); DefaultRenderersFactory finds it by itself. Not in any build that
+    // is given to anyone: see `softwareAudio` above.
+    if (softwareAudio) implementation(libs.media3.ffmpeg.decoder)
     implementation(libs.media3.session)
     // The launcher's Watch Next row on Android TV and Google TV (DECISIONS.md, 2026-10-18).
     implementation(libs.androidx.tvprovider)

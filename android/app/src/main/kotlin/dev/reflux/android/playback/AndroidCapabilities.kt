@@ -190,7 +190,7 @@ object AndroidCapabilities {
             )
         }.distinct(),
         // Uncompressed audio needs no decoder.
-        // What the device decodes itself, and what Reflux's FFmpeg renderer decodes when it cannot (B-230).
+        // What the device decodes itself, and what this build's software decoders, if it has them, take when it cannot (B-230).
         audioDecoders = decoders.mapNotNull { audioCodecs[it.mimeType.lowercase()] }.toSet() + AudioCodec.PCM + software,
         softwareAudioDecoders = software - decoders.mapNotNull { audioCodecs[it.mimeType.lowercase()] }.toSet(),
         // A device's own speakers and most headphones are stereo; more is what a connected output reports.
@@ -299,14 +299,10 @@ object AndroidCapabilities {
     }
 
     /**
-     * The sound Reflux's FFmpeg renderer decodes on this device, asked of the library itself: what it was built with
-     * and, before that, whether its native code loads here at all (it is built for arm64-v8a, armeabi-v7a, x86 and x86_64).
+     * The sound this build's own software decoders take on this device ([SoftwareAudio]); none in a build without them.
      */
     val softwareAudio: Set<AudioCodec> by lazy {
-        runCatching {
-            if (!androidx.media3.decoder.ffmpeg.FfmpegLibrary.isAvailable()) emptySet()
-            else audioCodecs.filter { (mime, _) -> androidx.media3.decoder.ffmpeg.FfmpegLibrary.supportsFormat(mime) }.values.toSet()
-        }.getOrDefault(emptySet())
+        runCatching { audioCodecs.filter { (mime, _) -> SoftwareAudio.decodes(mime) }.values.toSet() }.getOrDefault(emptySet())
     }
 
     private fun outputs(context: Context): List<AudioOutputDescription> =

@@ -26,6 +26,10 @@ abstract class GenerateNotices : DefaultTask() {
     @get:Optional
     abstract val license: RegularFileProperty
 
+    /** Whether the Android build has the software sound decoders: their lines are Android's then, and nobody's otherwise. */
+    @get:Input
+    abstract val softwareAudio: Property<Boolean>
+
     @get:OutputDirectory
     abstract val output: DirectoryProperty
 
@@ -33,6 +37,10 @@ abstract class GenerateNotices : DefaultTask() {
     fun generate() {
         fun literal(text: String) = "\"" + text.replace("\r\n", "\n").replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$").replace("\n", "\\n") + "\""
         val lines = legal.file("components.txt").get().asFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split("|").map(String::trim) }
+            .mapNotNull { fields ->
+                val targets = fields[3].split(" ").mapNotNull { if (it != "android-software-audio") it else "android".takeIf { softwareAudio.get() } }
+                if (targets.isEmpty()) null else fields.take(3) + targets.joinToString(" ") + fields.drop(4)
+            }
         val texts = legal.dir("licenses").get().asFile.listFiles { file -> file.name.endsWith(".txt") }!!.sortedBy { it.name }
         val known = texts.map { it.name }.toSet()
         val components = lines.map { (name, spdx, files, targets, _, note) ->
@@ -85,6 +93,7 @@ val generateNotices by tasks.registering(GenerateNotices::class) {
     legal.set(rootProject.layout.projectDirectory.dir("legal"))
     notice.set(rootProject.layout.projectDirectory.file("NOTICE"))
     license.set(rootProject.layout.projectDirectory.file("LICENSE"))
+    softwareAudio.set(rootProject.extra["reflux.softwareAudio"] as Boolean)
     output.set(layout.buildDirectory.dir("generated/notices"))
 }
 

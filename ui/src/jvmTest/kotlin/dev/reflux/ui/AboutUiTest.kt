@@ -125,9 +125,8 @@ class AboutUiTest {
             runOnIdle { app.navigator.open(Destination.Notices) }
             awaitText("AndroidX Media3")
             assertTrue(shows("OkHttp and Okio") && shows("Bouncy Castle"))
-            // FFmpeg is in the Android build too, as the audio decoder inside Media3's FFmpeg renderer (B-230); mpv and Skia are not.
-            assertTrue(shows("Media3 FFmpeg decoder (Jellyfin build)") && shows("FFmpeg"))
-            assertFalse(shows("Skia") || shows("mpv (libmpv)"))
+            // FFmpeg's sound decoders are in no Android build that is given to anyone (B-230), so nothing says they are.
+            assertFalse(shows("FFmpeg", substring = true) || shows("Skia") || shows("mpv (libmpv)"))
         }
     }
 

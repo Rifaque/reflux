@@ -630,7 +630,7 @@ internal class SystemControls(
  * PGS extractor hands over ready-made are taken as they are in this mode too.
  *
  * Sound the device's own decoders refuse (AC-3, E-AC-3, DTS, TrueHD on most phones and tablets) is decoded by FFmpeg
- * in software (B-230). Its renderer comes after the platform's, so a hardware decoder, or passthrough to a receiver,
+ * in software where the build has it (B-230, [SoftwareAudio]). Its renderer comes after the platform's, so a hardware decoder, or passthrough to a receiver,
  * is still chosen whenever there is one; and a platform decoder that fails to start gives way to the next.
  */
 private class SubtitleRenderers(context: Context) : androidx.media3.exoplayer.DefaultRenderersFactory(context) {
@@ -650,7 +650,7 @@ private class SubtitleRenderers(context: Context) : androidx.media3.exoplayer.De
         out: ArrayList<androidx.media3.exoplayer.Renderer>,
     ) {
         super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, out)
-        out.replaceAll { if (it is androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer) TrueHdSound(it) else it }
+        out.replaceAll(SoftwareAudio::prepared)
     }
 
     override fun buildTextRenderers(

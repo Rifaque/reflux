@@ -79,6 +79,10 @@ extra["reflux.channel"] = refluxStage
 val refluxApplicationId: String = providers.gradleProperty("reflux.android.applicationId").get()
 extra["reflux.applicationId"] = refluxApplicationId
 
+// FFmpeg's software sound decoders on Android (B-230): off unless asked for, and never in a build given to anyone until the
+// reviews in DECISIONS.md (2026-12-20) are done. The Android app's build and the notices both read this.
+extra["reflux.softwareAudio"] = providers.gradleProperty("reflux.softwareAudio").orNull == "true"
+
 /**
  * The commit a build is made from and whether the tree had changes (docs/release/VERSIONING.md, "Build metadata"), as
  * `commit=<short hash>` and `modified=<true|false>` lines; empty where there is no Git checkout to ask. Read
@@ -123,6 +127,10 @@ abstract class CheckThirdPartyNotices : DefaultTask() {
     @get:Input
     abstract val target: Property<String>
 
+    /** Lines for `android-software-audio` count for Android only in a build that has those decoders. */
+    @get:Input
+    abstract val softwareAudio: Property<Boolean>
+
     @get:Input
     abstract val modules: SetProperty<String>
 
@@ -133,7 +141,8 @@ abstract class CheckThirdPartyNotices : DefaultTask() {
     fun check() {
         val lines = components.get().asFile.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split("|").map(String::trim) }
         fun pattern(glob: String) = Regex(glob.split("*").joinToString(".*") { Regex.escape(it) })
-        val mine = lines.filter { target.get() in it[3].split(" ") }.map { it[0] to it[4].split(" ").filter(String::isNotEmpty).map(::pattern) }
+        val targets = setOfNotNull(target.get(), "android-software-audio".takeIf { target.get() == "android" && softwareAudio.get() })
+        val mine = lines.filter { line -> line[3].split(" ").any { it in targets } }.map { it[0] to it[4].split(" ").filter(String::isNotEmpty).map(::pattern) }
         val present = modules.get()
         val uncovered = present.filter { module -> mine.none { (_, patterns) -> patterns.any { it.matches(module) } } }.sorted()
         val gone = mine.filter { (_, patterns) -> patterns.isNotEmpty() && present.none { module -> patterns.any { it.matches(module) } } }.map { it.first }
@@ -151,7 +160,9 @@ abstract class CheckThirdPartyNotices : DefaultTask() {
 }
 
 // Each shell's notices are checked against what that shell ships: its release runtime classpath.
-val noticeTargets = mapOf(":desktop:app" to ("desktop" to "runtimeClasspath"), ":android:app" to ("android" to "releaseRuntimeClasspath"))
+// A build with the software sound decoders has no release variant (android/app/build.gradle.kts).
+val androidClasspath = if (extra["reflux.softwareAudio"] as Boolean) "debugRuntimeClasspath" else "releaseRuntimeClasspath"
+val noticeTargets = mapOf(":desktop:app" to ("desktop" to "runtimeClasspath"), ":android:app" to ("android" to androidClasspath))
 subprojects {
     val (noticeTarget, classpath) = noticeTargets[path] ?: return@subprojects
     val checkNotices = tasks.register<CheckThirdPartyNotices>("checkThirdPartyNotices") {
@@ -159,6 +170,7 @@ subprojects {
         description = "Fails when legal/components.txt does not cover this shell's third-party modules."
         components.set(rootProject.layout.projectDirectory.file("legal/components.txt"))
         target.set(noticeTarget)
+        softwareAudio.set(rootProject.extra["reflux.softwareAudio"] as Boolean)
         modules.set(
             provider { configurations.getByName(classpath) }.flatMap { it.incoming.resolutionResult.rootComponent }.map { root ->
                 val visited = HashSet<org.gradle.api.artifacts.component.ComponentIdentifier>()

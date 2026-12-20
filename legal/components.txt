@@ -4,7 +4,8 @@
 #   name | license | texts | targets | modules | note
 #
 #   texts    the files in legal/licenses shown for it, in order, separated by spaces
-#   targets  where it is part of the build: android, desktop, or both
+#   targets  where it is part of the build: android, desktop, or both; android-software-audio is an Android build made with
+#            -Preflux.softwareAudio=true, which is never distributed (DECISIONS.md, 2026-12-20): elsewhere its lines are left out
 #   modules  Maven modules it covers, as group:name patterns where * matches anything; empty for software
 #            that is not a Maven module (native code)
 #   note     one sentence shown with it, or empty
@@ -22,8 +23,8 @@ Skia | BSD-3-Clause | skia.txt | desktop | org.jetbrains.skiko:skiko-awt-runtime
 ICU data | Unicode-3.0 | icu.txt | desktop | org.jetbrains.skiko:skiko-awt-runtime-* | Part of Skiko's native library.
 AndroidX libraries | Apache-2.0 | apache-2.0.txt | android desktop | androidx.*:* |
 AndroidX Media3 | Apache-2.0 | apache-2.0.txt | android | androidx.media3:* |
-Media3 FFmpeg decoder (Jellyfin build) | GPL-3.0-only | gpl-3.0.txt apache-2.0.txt | android | org.jellyfin.media3:media3-ffmpeg-decoder | Decodes the sound a device's own decoders cannot, such as AC-3, E-AC-3, DTS and TrueHD. Published by the Jellyfin project under GPL-3.0; its Java and native glue code is AndroidX Media3's, under Apache-2.0.
-FFmpeg | LGPL-2.1-or-later | lgpl-2.1.txt ffmpeg.txt | android | | FFmpeg 6.0, configured without GPL, version 3, or nonfree parts and with only audio decoders (FLAC, ALAC, G.711, MP3, AAC, AC-3, E-AC-3, DTS, MLP, TrueHD). Inside the Media3 FFmpeg decoder's native library.
+Media3 FFmpeg decoder (Jellyfin build) | GPL-3.0-only | gpl-3.0.txt apache-2.0.txt | android-software-audio | org.jellyfin.media3:media3-ffmpeg-decoder | Decodes the sound a device's own decoders cannot, such as AC-3, E-AC-3, DTS and TrueHD. Published by the Jellyfin project under GPL-3.0; its Java and native glue code is AndroidX Media3's, under Apache-2.0.
+FFmpeg | LGPL-2.1-or-later | lgpl-2.1.txt ffmpeg.txt | android-software-audio | | FFmpeg 6.0, configured without GPL, version 3, or nonfree parts and with only audio decoders (FLAC, ALAC, G.711, MP3, AAC, AC-3, E-AC-3, DTS, MLP, TrueHD). Inside the Media3 FFmpeg decoder's native library.
 SQLDelight | Apache-2.0 | apache-2.0.txt | android desktop | app.cash.sqldelight:* |
 SQLite JDBC | Apache-2.0 | apache-2.0.txt sqlite-jdbc-zentus.txt | desktop | org.xerial:sqlite-jdbc | Includes SQLite, which is in the public domain.
 smbj and ASN.1 | Apache-2.0 | apache-2.0.txt | android desktop | com.hierynomus:* |

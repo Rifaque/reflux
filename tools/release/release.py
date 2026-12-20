@@ -190,6 +190,24 @@ def metadata_provider(tag, environ) -> str:
     return "client id supplied" if supplied else "no client id"
 
 
+def software_decoders(package: pathlib.Path) -> list:
+    """What an APK or a bundle holds of FFmpeg, read from its bytes: no package that is given to anyone may hold any of it until the
+    reviews in DECISIONS.md (2026-12-20) are done. The classes are looked for by descriptor, which is how code names a class it
+    has or calls; Media3's own factory only holds the dotted name, as text, to look for the renderer with."""
+    marks = {"Landroidx/media3/decoder/ffmpeg/": ".dex", "Lavc": ".so", "Lavf": ".so", "FFmpeg version": ".so", "libavcodec": ".so"}
+    found = []
+    with zipfile.ZipFile(package) as z:
+        for name in z.namelist():
+            base = name.rsplit("/", 1)[-1].lower()
+            if base.endswith(".so") and re.search(r"ffmpeg|^libav|^libsw(resample|scale)", base):
+                found.append(name)
+                continue
+            kinds = [mark for mark, suffix in marks.items() if base.endswith(suffix)]
+            data = z.read(name) if kinds else b""
+            found += ["%s (%s)" % (name, mark) for mark in kinds if mark.encode() in data]
+    return found
+
+
 def build(args) -> int:
     provider = metadata_provider(args.tag or args.candidate, os.environ)
     status = run(["git", "status", "--porcelain"])
@@ -241,8 +259,13 @@ def build(args) -> int:
     bad = check_apk_identity(identity, expected, args.expect_signer_sha256 or os.environ.get("REFLUX_EXPECTED_SIGNER_SHA256"))
     if bad:
         sys.exit("the APK is not a release: " + "; ".join(bad))
+    bundle_path = ROOT / "android/app/build/outputs/bundle/release/app-release.aab"
+    for package in (apk, bundle_path):
+        held = software_decoders(package)
+        if held:
+            sys.exit("%s holds FFmpeg, which no distributed Android build may yet (DECISIONS.md, 2026-12-20): %s" % (package.name, "; ".join(held)))
     add(apk, "reflux-%s-android.apk" % version, "android", "universal", "apk", {"android": identity})
-    add(ROOT / "android/app/build/outputs/bundle/release/app-release.aab", "reflux-%s-android.aab" % version, "android", "universal", "aab",
+    add(bundle_path, "reflux-%s-android.aab" % version, "android", "universal", "aab",
         {"android": {"package": info["androidPackage"], "versionCode": info["versionCode"], "versionName": version}})
     desktop = "windows" if WINDOWS else "linux"
     archive = ROOT / "desktop/app/build/release" / ("reflux-%s-%s-x64.%s" % (version, desktop, "zip" if WINDOWS else "tar.gz"))
