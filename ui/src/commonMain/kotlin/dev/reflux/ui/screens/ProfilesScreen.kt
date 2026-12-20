@@ -39,6 +39,7 @@ import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.InputKind
+import dev.reflux.ui.components.LocalFocusScreen
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.TextInput
 import dev.reflux.ui.components.announces
@@ -380,10 +381,11 @@ internal fun Confirm(app: AppState, title: String, body: String, confirm: String
 @Composable
 internal fun ClosesOnBack(app: AppState, close: () -> Unit) {
     val current by rememberUpdatedState(close)
-    DisposableEffect(app) {
-        val closing: () -> Unit = { current() }
-        app.openPanel(closing)
-        onDispose { app.closedPanel(closing) }
+    val page = LocalFocusScreen.current
+    DisposableEffect(app, page) {
+        val panel = AppState.OpenPanel(page) { current() }
+        app.openPanel(panel)
+        onDispose { app.closedPanel(panel) }
     }
 }
 

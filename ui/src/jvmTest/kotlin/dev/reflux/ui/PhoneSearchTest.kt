@@ -129,6 +129,23 @@ class PhoneSearchTest {
         assertTrue(app.navigator.current != Destination.Search)
     }
 
+    /** Back while the results are still fading out behind the page opened from them returns to them as they were (AC-SEARCH-07-3). */
+    @Test
+    fun aQuickBackFromAResultReturnsToTheSearchAsItWas() = phone { app, _ ->
+        runOnIdle { app.go(Destination.Search) }
+        await("the field") { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        type(app, "star")
+        runOnIdle { keyboardUp = false; app.systemKeyboardShown = false }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        runOnUiThread { app.navigator.open(Destination.Details(app.library.movies().first().item.id)) }
+        repeat(3) { mainClock.advanceTimeByFrame() }
+        runOnUiThread { app.dispatch(SemanticAction.BACK) }
+        assertEquals(Destination.Search, app.navigator.current, "Back left the page it was pressed on")
+        assertEquals("star", app.searchQuery, "what was searched for is kept")
+        mainClock.autoAdvance = true
+    }
+
     /** A letter typed in the frame after clearing is there at once, and the picture of the old words is not (AC-UX-08-1). */
     @Test
     fun whatIsTypedRightAfterClearingIsThereAtOnce() = phone { app, _ ->

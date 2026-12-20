@@ -2029,7 +2029,7 @@ class AppState(
     private data class Surface(val depth: Int, val page: Destination, val collapsed: Boolean)
 
     private fun surface() = Surface(
-        navigator.path.size + (viewPanel?.let { if (it.step == null) 1 else 2 } ?: 0) + listOf(quickView != null, collectionDialog != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panelCloses.size,
+        navigator.path.size + (viewPanel?.let { if (it.step == null) 1 else 2 } ?: 0) + listOf(quickView != null, collectionDialog != null, offlineOpen, folderPicker != null, profileGate != null, keyboard != null).count { it } + panels.count(::isOpenHere),
         navigator.current,
         navigationCollapsed,
     )
@@ -2129,8 +2129,8 @@ class AppState(
                     offlineOpen = false
                     true
                 }
-                panelCloses.isNotEmpty() -> {
-                    panelCloses.last().invoke()
+                innermostPanel != null -> {
+                    innermostPanel?.close?.invoke()
                     true
                 }
                 // On a television a destination's own page gives Back to the navigation first: Back never
@@ -2225,7 +2225,7 @@ class AppState(
             return when {
                 textInputActive && !platform.television && input.modality != InputModality.TOUCH -> BackRoute.APP
                 folderPicker != null || offlineOpen -> BackRoute.APP
-                panelCloses.isNotEmpty() -> BackRoute.APP
+                innermostPanel != null -> BackRoute.APP
                 platform.television && navigator.current is Destination.Section -> BackRoute.APP
                 navigator.canGoBack -> BackRoute.APP
                 // Playing in the dock, and the system has a window for it: leaving is not stopping.
@@ -2242,16 +2242,24 @@ class AppState(
     /**
      * Panels open in place on the page (a confirmation, a rename, a PIN panel), innermost last. Back closes the innermost
      * before anything else on the page: before, a remote's Back or a controller's B went to the navigation or left the page
-     * with the panel still open (Phase 2's close, the Google TV walk, 2026-11-20).
+     * with the panel still open (Phase 2's close, the Google TV walk, 2026-11-20). One on a page that is leaving is drawn a
+     * moment longer and is passed over: a quick Back from the page arriving emptied the search behind it (B-235).
      */
-    private val panelCloses = mutableStateListOf<() -> Unit>()
+    private val panels = mutableStateListOf<OpenPanel>()
 
-    internal fun openPanel(close: () -> Unit) {
-        panelCloses += close
+    private val innermostPanel: OpenPanel? get() = panels.lastOrNull(::isOpenHere)
+
+    private fun isOpenHere(panel: OpenPanel) = panel.page == null || panel.page == navigator.current
+
+    /** Something Back closes: on [page], or on none where it is not part of a page. */
+    internal class OpenPanel(val page: Any?, val close: () -> Unit)
+
+    internal fun openPanel(panel: OpenPanel) {
+        panels += panel
     }
 
-    internal fun closedPanel(close: () -> Unit) {
-        panelCloses.remove(close)
+    internal fun closedPanel(panel: OpenPanel) {
+        panels.remove(panel)
     }
 
     // Open with Reflux (SRC-08) ------------------------------------------------------------------------------------

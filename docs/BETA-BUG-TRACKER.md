@@ -5357,3 +5357,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** from its first episode a season is read from its name: the page stays where it is when both are in view, and otherwise the seasons come to the top beneath the bar. Any other episode, and a linked one, also stops beneath the bar. The synopsis is counted.
 - **Tests:** `SeasonSwitchTest.aSeasonChosenByTouchStaysInViewAndTheNextOneOpensAtItsSeasons`, `SeasonSwitchTest.aPhonesLinkToAnEpisodeBringsThatEpisodeToTheTopBeneathTheBar`; both failed without the fix.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-20
+
+### B-235: A quick Back from a search result empties the search and stays on the result's page
+
+- **Kind:** Found (phone walk, 2026-12-20) · **Platforms:** Phone; in principle any page left with a panel of its own open · **Priority:** P1
+- **What:** Back pressed within a moment of opening a result cleared the search behind it and left the viewer on the page. AC-SEARCH-07-3 asks for the results as they were.
+- **Seen:** Nothing Phone (2a), `PhaseTwoWalkOnDeviceTest.searchOnAPhoneFindsNarrowsEditsAndKeepsItsQuery`.
+- **Cause (confirmed):** what Back closes on a page (since SEARCH-06, a phone's search) stayed registered while the page faded out, and Back went to it before the page now shown.
+- **Fix:** each names its page, and counts only while that page is the current one (`AppState.OpenPanel`).
+- **Tests:** `PhoneSearchTest.aQuickBackFromAResultReturnsToTheSearchAsItWas`, failed without the fix; 141 tests of search, profiles, settings and sheets pass with it.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-20
