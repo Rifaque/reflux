@@ -286,6 +286,102 @@ RPM = b"\xed\xab\xee\xdb\x03\x00\x00\x00" + b"rpm stand-in"
 PACMAN = b"\x28\xb5\x2f\xfd" + b"zstd stand-in"
 
 
+class AndroidOnly(Verify):
+    """A build of the two Android packages alone: accepted only where one is asked for, and never a public release."""
+
+    def setUp(self):
+        super().setUp()
+        for path in self.dir.iterdir():
+            path.unlink()
+        self.files = {"reflux-0.9.0-beta.1-android.apk": (b"apk stand-in", "android", "apk"),
+                      "reflux-0.9.0-beta.1-android.aab": (b"aab stand-in", "android", "aab")}
+        self.write()
+        self.scope("android-only")
+        identity = {"package": "dev.rsxdevelops.reflux", "versionCode": 90031, "versionName": "0.9.0-beta.1", "debuggable": False, "signerSha256": "ab"}
+        real, release.apk_identity = release.apk_identity, lambda apk: identity
+        self.addCleanup(setattr, release, "apk_identity", real)
+
+    def scope(self, value):
+        manifest = json.loads((self.dir / "manifest.json").read_text())
+        manifest["scope"] = value
+        for a in manifest["artifacts"]:
+            if a["kind"] == "apk":
+                a["android"] = {"package": "dev.rsxdevelops.reflux", "versionCode": 90031, "versionName": "0.9.0-beta.1"}
+        (self.dir / "manifest.json").write_text(json.dumps(manifest))
+
+    def check(self, signer=None, public=False):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = release.verify(type("Args", (), {"dir": str(self.dir), "public": public, "android_only": True, "expect_signer_sha256": signer})())
+        return code, out.getvalue()
+
+    def test_it_verifies_when_asked_for(self):
+        code, out = self.check()
+        self.assertEqual(0, code, out)
+        self.assertIn("verified 2 artifacts", out)
+        self.assertIn("Android only", out)
+        self.assertEqual("", (self.dir / "SHA256SUMS").read_text(), "nothing of it is for the public release")
+
+    def test_the_signer_is_still_checked(self):
+        self.assertEqual(0, self.check(signer="AB")[0])
+        code, out = self.check(signer="cd")
+        self.assertEqual(1, code)
+        self.assertIn("signed by certificate", out)
+
+    def test_it_is_refused_wherever_a_whole_release_is_expected(self):
+        for public in (False, True):
+            code, out = self.verify(public=public)
+            self.assertEqual(1, code)
+            self.assertIn("never a GitHub release", out)
+        self.assertEqual(1, self.check(public=True)[0])
+        target = pathlib.Path(tempfile.mkdtemp())
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(1, release.stage_public(type("Args", (), {"dir": str(self.dir), "out": str(target / "public")})()))
+            self.assertEqual(1, release.publish_record(type("Args", (), {"dir": str(self.dir), "out": str(target / "record"), "expect_commit": None, "github_release": None})()))
+        self.assertEqual([], list(target.iterdir()))
+
+    def test_a_whole_release_is_not_an_android_only_one(self):
+        self.scope(None)
+        self.assertIn("does not say it is Android only", self.check()[1])
+
+    def test_a_desktop_file_beside_or_in_it_is_refused(self):
+        stray = self.dir / "reflux-0.9.0-beta.1-windows-x64.zip"
+        stray.write_bytes(b"zip")
+        code, out = self.check()
+        self.assertEqual(1, code)
+        self.assertIn("windows-x64.zip: not part of an Android-only build", out)
+        stray.unlink()
+        self.files["reflux-0.9.0-beta.1-linux-x64.tar.gz"] = (b"tar.gz stand-in", "linux", "tar.gz")
+        self.write()
+        self.scope("android-only")
+        self.assertIn("one APK and one bundle", self.check()[1])
+
+    def test_it_needs_both_packages(self):
+        (self.dir / "reflux-0.9.0-beta.1-android.apk").unlink()
+        del self.files["reflux-0.9.0-beta.1-android.apk"]
+        self.write()
+        self.scope("android-only")
+        self.assertEqual(1, self.check()[0])
+
+    def test_gradle_is_asked_for_no_desktop_task_and_for_the_same_ones_as_before_otherwise(self):
+        android = ["releaseInfo", ":android:app:assembleRelease", ":android:app:bundleRelease"]
+        self.assertEqual(android, release.gradle_tasks(True, android_only=True))
+        self.assertEqual(android + [":desktop:app:packageDesktopArchive", ":desktop:app:packageWindowsInstaller"], release.gradle_tasks(True))
+        self.assertEqual(android + [":desktop:app:packageDesktopArchive"], release.gradle_tasks(False))
+
+    def test_it_takes_no_tag_no_desktop_file_and_no_placeholder_flag(self):
+        for given in ({"tag": "v1"}, {"add": ["x.tar.gz"]}, {"allow_placeholder_update_key": True}):
+            args = {"android_only": True, "candidate": True, "tag": None, "add": None, "allow_placeholder_update_key": False, **given}
+            with self.assertRaises(SystemExit) as refused:
+                release.build(type("Args", (), args)())
+            self.assertIn("--android-only is for the stores", str(refused.exception))
+
+
+# AndroidOnly uses Verify's helpers, not its tests, which are of a whole release.
+for _name in [n for n in vars(Verify) if n.startswith("test_")]:
+    setattr(AndroidOnly, _name, None)
+
+
 class LinuxPackages(unittest.TestCase):
     """The RPM and the Arch package (RC 1 Part 8): checked like the Ubuntu package, each by its own format and version rule.
     Verify's release folder and helpers, without its own tests."""

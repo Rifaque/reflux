@@ -15,6 +15,10 @@ name: Release
 # - Candidate, run by hand on beta-3 or main (on beta-4 for a beta's version only, and on rc-1 for a release candidate's) with `candidate`: the
 #   release build of that branch's head, signed with the upload key and attested, before any tag exists. Its files are kept as this run's artifacts and nowhere else: nothing
 #   is tagged, drafted or published.
+# - Android-only candidate, a candidate with `android_only` as well: the same job, key, checks and branches, for the Android
+#   APK and bundle alone, which reach the stores as this run's artifacts. Nothing for a desktop is built, so no update key
+#   is read (the Android application has none); a desktop build still refuses the placeholders. It cannot be tagged,
+#   drafted or promoted: `android_only` with a tag or a run fails, and its artifacts and its manifest say what they are.
 # - Promotion, run by hand with a tag and `candidate_run`: that candidate's own files, not a new build, once the tag is on
 #   the commit they were built from: every check again, then the same draft and independent verification as a release.
 on:
@@ -27,6 +31,10 @@ on:
         default: ""
       candidate:
         description: "Build this branch's head as a release candidate: signed and attested, not tagged, not drafted"
+        type: boolean
+        default: false
+      android_only:
+        description: "With candidate: build and sign the Android APK and bundle only, for the stores; nothing for Windows or Linux"
         type: boolean
         default: false
       candidate_run:
@@ -45,7 +53,7 @@ concurrency:
 jobs:
   libmpv:
     name: Windows libmpv from source
-    if: ${{ !inputs.candidate_run }}
+    if: ${{ !inputs.candidate_run && !inputs.android_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -92,7 +100,7 @@ jobs:
 
   linux:
     name: Linux archive and Ubuntu package
-    if: ${{ !inputs.candidate_run }}
+    if: ${{ !inputs.candidate_run && !inputs.android_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:
@@ -177,6 +185,8 @@ jobs:
   release:
     name: Android, Windows, and provenance
     needs: [libmpv, linux]
+    # As `needs` alone would have it, but for an Android-only candidate, which those two jobs have no part in.
+    if: ${{ !cancelled() && (inputs.android_only || (needs.libmpv.result == 'success' && needs.linux.result == 'success')) }}
     runs-on: windows-2025
     timeout-minutes: 60
     permissions:
@@ -184,6 +194,16 @@ jobs:
       id-token: write      # provenance signing
       attestations: write  # provenance storage
     steps:
+      - name: Android only is a candidate, never a release or a promotion
+        if: inputs.android_only
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.candidate_run }}
+        run: |
+          test "$CANDIDATE" = true || { echo "android_only goes with candidate"; exit 1; }
+          test -z "$TAG$RUN" || { echo "an Android-only candidate is never tagged, drafted or promoted"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag || github.sha }}
@@ -194,18 +214,20 @@ jobs:
           java-version: 21
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - if: inputs.tag != '' || inputs.candidate
+      - if: (inputs.tag != '' || inputs.candidate) && !inputs.android_only
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: linux
           path: build/linux
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: ${{ !inputs.android_only }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: libmpv
           path: build/libmpv
       # The Windows installer's compiler: the pinned Inno Setup, by SHA-256 and publisher (tools/release/inno_setup.py), never
       # the one an image may carry.
       - name: Inno Setup, pinned
+        if: ${{ !inputs.android_only }}
         shell: bash
         run: |
           python -I tools/release/inno_setup.py --dir "$RUNNER_TEMP/inno" | tee "$RUNNER_TEMP/inno.txt"
@@ -261,6 +283,7 @@ jobs:
           # The upload key's certificate SHA-256 (not a secret): the tool refuses an APK signed by any other key.
           REFLUX_EXPECTED_SIGNER_SHA256: ${{ vars.REFLUX_UPLOAD_CERT_SHA256 }}
           TAG: ${{ inputs.tag }}
+          ANDROID_ONLY: ${{ inputs.android_only }}
           UPLOAD_KEY: ${{ secrets.REFLUX_UPLOAD_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.REFLUX_UPLOAD_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.REFLUX_UPLOAD_KEY_ALIAS }}
@@ -271,7 +294,12 @@ jobs:
           printf 'REFLUX_SIGNING_STORE_FILE=%s\nREFLUX_SIGNING_STORE_PASSWORD=%s\nREFLUX_SIGNING_KEY_ALIAS=%s\nREFLUX_SIGNING_KEY_PASSWORD=%s\n' \
             "$key" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$RUNNER_TEMP/signing.env"
           if [ -n "$TAG" ]; then as=(--tag "$TAG"); else as=(--candidate); fi
-          python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}" --add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst
+          if [ "$ANDROID_ONLY" = true ]; then
+            as+=(--android-only)
+          else
+            as+=(--add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst)
+          fi
+          python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}"
           rm -f "$key" "$RUNNER_TEMP/signing.env"
       # A rehearsal: a throwaway key made here (tools/release/make-dry-run-key.py, its certificate "Reflux internal dry
       # run (not for distribution)"), never the upload key, and no secret of any kind.
@@ -283,16 +311,29 @@ jobs:
           python -I tools/release/release.py build --signing-env "$(python -I -c "import pathlib; print(pathlib.Path.home() / '.reflux-release' / 'dry-run.env')")" --out out --allow-placeholder-update-key
       - name: Verify the release locally
         shell: bash
-        run: python -I tools/release/release.py verify out
+        env:
+          REFLUX_EXPECTED_SIGNER_SHA256: ${{ inputs.android_only && vars.REFLUX_UPLOAD_CERT_SHA256 || '' }}
+        # An Android-only folder is accepted under this flag alone, and then holds the APK, the bundle and the records only.
+        run: python -I tools/release/release.py verify out ${{ inputs.android_only && '--android-only' || '' }}
       # B-026: the Windows archive runs as one Reflux process, which ends however it is asked to close, and leaves nothing
       # for Setup to find running.
       - name: Reflux closes as one process
+        if: ${{ !inputs.android_only }}
         shell: pwsh
         run: tools/release/check_windows_lifecycle.ps1 -Archive (Get-ChildItem out -Filter 'reflux-*-windows-x64.zip' | Select-Object -First 1).FullName
       # What the draft will carry: the public files only (never the APK or AAB), checked as a downloader would, and the
       # release notes and the store "What's new" from CHANGELOG.md. A release needs the version's own section; a
       # rehearsal (an unreleased version) uses Unreleased.
+      - name: The store text (Android only)
+        if: inputs.android_only
+        shell: bash
+        run: |
+          mkdir notes
+          python -I tools/release/release.py notes --version "$(sed -n 's/^reflux.version=//p' gradle.properties)" --out-store notes/store-whats-new.txt
+          { echo "### Store What's new"; echo '```'; cat notes/store-whats-new.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Android only: for the stores"; echo '```'; (cd out && sha256sum ./*.apk ./*.aab); echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: The public release's files, release notes, and store text
+        if: ${{ !inputs.android_only }}
         shell: bash
         env:
           ALLOW_UNRELEASED: ${{ inputs.tag == '' && !inputs.candidate && '--allow-unreleased' || '' }}
@@ -305,7 +346,15 @@ jobs:
           # shellcheck disable=SC2086 # the flag, or nothing
           python -I tools/release/release.py notes --version "$version" $ALLOW_UNRELEASED --out-notes notes/notes.md --out-store notes/store-whats-new.txt
           { echo "### Store What's new"; echo '```'; cat notes/store-whats-new.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Build provenance for the Android packages (Android only)
+        if: inputs.android_only
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            out/*.apk
+            out/*.aab
       - name: Build provenance for every artifact
+        if: ${{ !inputs.android_only }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
@@ -316,7 +365,7 @@ jobs:
             out/*.tar.xz
       # A release also carries the Linux archive and the Linux packages built in the job above.
       - name: Build provenance for the Linux archive and package (release)
-        if: inputs.tag != '' || inputs.candidate
+        if: (inputs.tag != '' || inputs.candidate) && !inputs.android_only
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
@@ -341,21 +390,22 @@ jobs:
       - if: inputs.tag != '' || inputs.candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release
+          # A promotion takes `release`: an Android-only candidate has none, so it cannot be promoted.
+          name: ${{ inputs.android_only && 'android-only' || 'release' }}
           path: out/
           retention-days: 14
           if-no-files-found: error
       - if: inputs.tag != '' || inputs.candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-notes
+          name: ${{ inputs.android_only && 'android-only-notes' || 'release-notes' }}
           path: notes/
           retention-days: 14
           if-no-files-found: error
 
   promote:
     name: Promote a candidate
-    if: inputs.tag != '' && inputs.candidate_run != '' && !inputs.candidate
+    if: inputs.tag != '' && inputs.candidate_run != '' && !inputs.candidate && !inputs.android_only
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -429,7 +479,7 @@ jobs:
 
   draft:
     name: Draft the GitHub release
-    if: ${{ !cancelled() && inputs.tag != '' && (needs.release.result == 'success' || needs.promote.result == 'success') }}
+    if: ${{ !cancelled() && inputs.tag != '' && !inputs.android_only && (needs.release.result == 'success' || needs.promote.result == 'success') }}
     needs: [release, promote]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -462,7 +512,7 @@ jobs:
 
   verify:
     name: Verify the draft independently
-    if: ${{ !cancelled() && inputs.tag != '' && needs.draft.result == 'success' }}
+    if: ${{ !cancelled() && inputs.tag != '' && !inputs.android_only && needs.draft.result == 'success' }}
     needs: draft
     runs-on: ubuntu-24.04
     timeout-minutes: 20

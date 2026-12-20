@@ -8,6 +8,9 @@ a candidate on beta-3 or main for any version, on beta-4 only for a beta (0.9.0-
 candidate (1.0.0-rc.N); a tag on main or its
 hotfix branch, and on rc-1 only for a release candidate; never a stable version's tag on rc-1.
 Skipped where bash or git is missing.
+
+Modes evaluates every job's and step's `if` for each way the workflow is started: which of them run for a push, a release, a
+candidate, a promotion, and an Android-only candidate, whose run must build, stage and draft nothing for a desktop.
 """
 import os
 import pathlib
@@ -36,7 +39,137 @@ def step_script(name: str) -> str:
     return "\n".join(body) + "\n"
 
 
+def evaluate(expression: str, inputs: dict, needs: dict) -> bool:
+    """A job's or step's `if`, for the operators this workflow uses: && || ! == !=, inputs, needs and cancelled()."""
+    text = expression.strip()
+    if text.startswith("${{"):
+        text = text[3:].removesuffix("}}")
+    values = {"cancelled()": "False"}
+    for name in re.findall(r"inputs\.(\w+)", text):
+        values["inputs." + name] = repr(inputs.get(name, ""))  # GitHub: an input that was not given equals ''
+    for name in re.findall(r"needs\.(\w+)\.result", text):
+        values["needs.%s.result" % name] = repr(needs[name])
+    for name in re.findall(r"steps\.[\w.-]+", text):
+        values[name] = "''"  # a step's output, as if it had given none
+    for name in sorted(values, key=len, reverse=True):
+        text = text.replace(name, values[name])
+    text = re.sub(r"!(?!=)", " not ", text).replace("&&", " and ").replace("||", " or ")
+    return bool(eval(text.strip(), {"__builtins__": {}}))
+
+
+def jobs() -> dict:
+    """Every job of the workflow: its `if`, its needs, and its steps as (name or action, if, text)."""
+    lines = WORKFLOW.read_text(encoding="utf-8").splitlines()
+    lines = lines[lines.index("jobs:") + 1:]
+    found, job, step = {}, None, None
+    for line in lines:
+        if re.fullmatch(r"  [a-z]+:", line):
+            job = found.setdefault(line.strip()[:-1], {"if": None, "needs": [], "steps": []})
+            step = None
+        elif line.startswith("    if: "):
+            job["if"] = line[8:]
+        elif line.startswith("    needs: "):
+            job["needs"] = re.findall(r"\w+", line[11:])
+        elif line.startswith("      - "):
+            step = {"name": line[8:].removeprefix("name: "), "if": None, "text": ""}
+            job["steps"].append(step)
+        if step is not None and not line.lstrip().startswith("#"):
+            step["text"] += line + "\n"
+            m = re.match(r"(?:      - |        )if: (.*)", line)
+            if m:
+                step["if"] = m.group(1)
+    return found
+
+
+def ran(inputs: dict) -> dict:
+    """The jobs that run when the workflow is started with `inputs`, each with the steps it runs, all of them succeeding."""
+    results, steps = {}, {}
+    for name, job in jobs().items():
+        needs = {n: results[n] for n in job["needs"]}
+        if job["if"] is None:
+            runs = all(r == "success" for r in needs.values())
+        else:
+            # A condition that names no status function is also held to its needs' success, as GitHub does.
+            runs = evaluate(job["if"], inputs, needs) and ("cancelled()" in job["if"] or all(r == "success" for r in needs.values()))
+        results[name] = "success" if runs else "skipped"
+        if runs:
+            steps[name] = [s for s in job["steps"] if s["if"] is None or evaluate(s["if"], inputs, needs)]
+    return steps
+
+
+class Modes(unittest.TestCase):
+    PUSH = {}
+    RELEASE = {"tag": "v1", "candidate": False, "android_only": False, "candidate_run": ""}
+    BUILT = {"tag": "", "candidate": True, "android_only": False, "candidate_run": ""}
+    PROMOTION = {"tag": "v1", "candidate": False, "android_only": False, "candidate_run": "1"}
+    ANDROID = {"tag": "", "candidate": True, "android_only": True, "candidate_run": ""}
+    GUARD = "Android only is a candidate, never a release or a promotion"
+
+    def names(self, inputs, job="release"):
+        return [s["name"] for s in ran(inputs)[job]]
+
+    def test_the_other_modes_run_the_jobs_they_always_did(self):
+        self.assertEqual(["libmpv", "linux", "release"], list(ran(self.PUSH)))
+        self.assertEqual(["libmpv", "linux", "release", "draft", "verify"], list(ran(self.RELEASE)))
+        self.assertEqual(["libmpv", "linux", "release"], list(ran(self.BUILT)))
+        self.assertEqual(["promote", "draft", "verify"], list(ran(self.PROMOTION)))
+
+    def test_the_other_modes_run_every_desktop_step_and_no_android_only_one(self):
+        for inputs in (self.PUSH, self.RELEASE, self.BUILT):
+            names = self.names(inputs)
+            for step in ("Inno Setup, pinned", "Reflux closes as one process", "The public release's files, release notes, and store text",
+                         "Build provenance for every artifact"):
+                self.assertIn(step, names)
+            self.assertEqual([], [n for n in names if "Android only" in n])
+
+    def test_an_android_only_candidate_is_one_job_with_no_desktop_step(self):
+        self.assertEqual(["release"], list(ran(self.ANDROID)))
+        steps = ran(self.ANDROID)["release"]
+        names = [s["name"] for s in steps]
+        # The same checks and the same signing step as any candidate, not copies of them.
+        for step in (self.GUARD, "The candidate is a version not yet released", "Build, sign, checksum, and describe (release)",
+                     "Verify the release locally", "Verify the provenance against this repository, workflow, and commit"):
+            self.assertIn(step, names)
+        for step in ("Inno Setup, pinned", "Reflux closes as one process", "Build provenance for every artifact",
+                     "Build provenance for the Linux archive and package (release)", "The public release's files, release notes, and store text",
+                     "Build, sign with a throwaway key, checksum, and describe (rehearsal)"):
+            self.assertNotIn(step, names)
+        self.assertFalse([s["name"] for s in steps if "actions/download-artifact" in s["text"]], "nothing built for a desktop is fetched")
+
+    def test_the_guard_is_first_and_android_only_never_reaches_a_draft(self):
+        self.assertEqual(self.GUARD, jobs()["release"]["steps"][0]["name"])
+        for tag in ("", "v1"):
+            for candidate in (False, True):
+                for run in ("", "1"):
+                    started = ran({"tag": tag, "candidate": candidate, "android_only": True, "candidate_run": run})
+                    self.assertEqual(["release"], list(started), (tag, candidate, run))
+                    self.assertEqual(self.GUARD, started["release"][0]["name"])
+
+    def test_only_the_draft_and_its_check_may_write_to_the_repository(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        parts = re.split(r"(?m)^  (\w+):$", text[text.index("\njobs:"):])
+        writers = [parts[i] for i in range(1, len(parts), 2) if "contents: write" in parts[i + 1]]
+        self.assertEqual(["draft", "verify"], writers)
+
+    def test_its_files_are_kept_under_a_name_a_promotion_does_not_take(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("name: ${{ inputs.android_only && 'android-only' || 'release' }}", text)
+        self.assertIn("name: ${{ inputs.android_only && 'android-only-notes' || 'release-notes' }}", text)
+        taken = [s["text"] for s in jobs()["promote"]["steps"] if "actions/download-artifact" in s["text"]]
+        self.assertEqual(2, len(taken))
+        self.assertFalse([t for t in taken if "android-only" in t])
+
+    def test_no_release_or_candidate_passes_the_placeholder_update_keys(self):
+        """Only a rehearsal's steps name the flag, and the Linux job's line gives it to a rehearsal alone."""
+        for inputs in (self.RELEASE, self.BUILT, self.ANDROID):
+            self.assertFalse([s["name"] for s in ran(inputs)["release"] if "placeholder-update-key" in s["text"]])
+        line = next(l for l in WORKFLOW.read_text(encoding="utf-8").splitlines() if "allowPlaceholderUpdateKey" in l)
+        self.assertIn("${{ inputs.tag == '' && !inputs.candidate && '-Preflux.allowPlaceholderUpdateKey=true' || '' }}", line)
+
+
 CANDIDATE = "The candidate is a version not yet released"
+ANDROID_ONLY = Modes.GUARD
+BUILD = "Build, sign, checksum, and describe (release)"
 RELEASE_TAG = "The tag is the version"
 PROMOTE_TAG = "The tag and the candidate are the same commit"
 
@@ -114,6 +247,30 @@ class Workflow(unittest.TestCase):
         done = self.sh(d, step_script(CANDIDATE), GITHUB_REF="refs/heads/rc-1", TAG="v1.0.0-rc.1", RUN="")
         self.assertIn("a candidate is built without a tag", done.stdout)
         self.assertNotEqual(done.returncode, 0)
+
+    def test_android_only_goes_with_candidate_and_with_nothing_else(self):
+        def guard(candidate, tag="", run=""):
+            return self.sh(None, step_script(ANDROID_ONLY), CANDIDATE=candidate, TAG=tag, RUN=run)
+        self.assertEqual(0, guard("true").returncode)
+        for refused in (guard("false"), guard("true", tag="v1.0.0"), guard("true", run="1"), guard("false", tag="v1.0.0", run="1")):
+            self.assertNotEqual(0, refused.returncode)
+
+    def test_the_signing_step_asks_for_android_alone_only_when_told_to(self):
+        """The step itself, with `python` and the key stubbed: what release.py is asked for, and that the key file is removed."""
+        for android, tag in (("true", ""), ("false", ""), ("false", "v1")):
+            tmp = tempfile.TemporaryDirectory()
+            self.addCleanup(tmp.cleanup)
+            d = pathlib.Path(tmp.name)
+            (d / "build/linux").mkdir(parents=True)
+            for name in ("a.tar.gz", "a.deb", "a.rpm", "a.pkg.tar.zst"):
+                (d / "build/linux" / name).write_text("x")
+            done = self.sh(tmp.name, 'python() { echo "ARGS $*"; }\n' + step_script(BUILD), RUNNER_TEMP=".", TAG=tag, ANDROID_ONLY=android,
+                           UPLOAD_KEY="eA==", STORE_PASSWORD="p", KEY_ALIAS="a", KEY_PASSWORD="p")
+            self.assertEqual(0, done.returncode, done.stderr)
+            self.assertEqual(android == "true", "--android-only" in done.stdout)
+            self.assertEqual(0 if android == "true" else 4, done.stdout.count("--add build/linux/"))
+            self.assertIn("--tag v1" if tag else "--candidate", done.stdout)
+            self.assertEqual([], [p.name for p in d.iterdir() if p.is_file()], "the key and the signing file are removed")
 
     def release_tag(self, version, on):
         d = self.repo(version, on=on)

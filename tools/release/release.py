@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reflux's release tool (docs/release/RELEASE.md, "Release system"): one clean commit in, named and checksummed artifacts out.
 
-    python -I tools/release/release.py build  [--signing-env FILE] [--out DIR] [--add FILE ...] [--allow-modified]
-    python -I tools/release/release.py verify DIR [--public] [--expect-signer-sha256 HEX]
+    python -I tools/release/release.py build  [--signing-env FILE] [--out DIR] [--add FILE ...] [--android-only] [--allow-modified]
+    python -I tools/release/release.py verify DIR [--public | --android-only] [--expect-signer-sha256 HEX]
     python -I tools/release/release.py stage-public DIR --out PUBLIC_DIR
     python -I tools/release/release.py notes --version V [--allow-unreleased] [--out-notes FILE] [--out-store FILE]
     python -I tools/release/release.py publish-record DIR [--out release/published] [--expect-commit SHA] [--github-release TAG]
@@ -30,6 +30,10 @@ build
 
     --add includes an artifact built elsewhere (the Linux archive, the Ubuntu package, the RPM and the Arch package from the
     release workflow's Linux job), checked against the same commit.
+    --android-only builds and signs the APK and the bundle alone, for the stores: the same checks, nothing for a desktop,
+    and a manifest that says so ("scope": "android-only"). It takes no tag and no --add, and what it makes is refused by
+    verify without --android-only, by stage-public and by publish-record, so it cannot become a GitHub release. The desktop's
+    update keys are not in an Android package; every desktop build goes on refusing placeholders (core:verifyReleaseKeys).
     --tag v<version> (the release workflow passes it) refuses a tag that is not v<version> or is not an annotated tag
     on this commit; --candidate (the workflow's, instead) is a release build before its tag exists. The APK must be exactly the permanent package (never a debug-suffixed one) and not debuggable;
     --expect-signer-sha256 (or REFLUX_EXPECTED_SIGNER_SHA256) also refuses an APK signed by any other certificate.
@@ -208,7 +212,19 @@ def software_decoders(package: pathlib.Path) -> list:
     return found
 
 
+def gradle_tasks(windows: bool, android_only: bool = False, allow_placeholder: bool = False) -> list:
+    """What a build asks Gradle for. Android only: the two packages and no desktop task."""
+    tasks = ["releaseInfo", ":android:app:assembleRelease", ":android:app:bundleRelease"]
+    if not android_only:
+        tasks += [":desktop:app:packageDesktopArchive"] + ([":desktop:app:packageWindowsInstaller"] if windows else [])
+    # A rehearsal that goes to no one may carry the placeholder update keys; a release may not (core:verifyReleaseKeys).
+    return tasks + (["-Preflux.allowPlaceholderUpdateKey=true"] if allow_placeholder else [])
+
+
 def build(args) -> int:
+    android_only = getattr(args, "android_only", False)
+    if android_only and (args.tag or args.add or args.allow_placeholder_update_key):
+        sys.exit("--android-only is for the stores: it takes no --tag, no --add and no --allow-placeholder-update-key")
     provider = metadata_provider(args.tag or args.candidate, os.environ)
     status = run(["git", "status", "--porcelain"])
     if status.strip() and not args.allow_modified:
@@ -218,10 +234,7 @@ def build(args) -> int:
     gradle = str(ROOT / ("gradlew.bat" if WINDOWS else "gradlew"))
     started = datetime.datetime.now(datetime.timezone.utc)
     print("building " + commit[:7] + " ...")
-    run([gradle, "--no-configuration-cache", "releaseInfo", ":android:app:assembleRelease", ":android:app:bundleRelease",
-         ":desktop:app:packageDesktopArchive"] + ([":desktop:app:packageWindowsInstaller"] if WINDOWS else [])
-        # A rehearsal that goes to no one may carry the placeholder update keys; a release may not (core:verifyReleaseKeys).
-        + (["-Preflux.allowPlaceholderUpdateKey=true"] if getattr(args, "allow_placeholder_update_key", False) else []), env=env)
+    run([gradle, "--no-configuration-cache"] + gradle_tasks(WINDOWS, android_only, getattr(args, "allow_placeholder_update_key", False)), env=env)
     info = json.loads((ROOT / "build/release/release-info.json").read_text(encoding="utf-8"))
     if info["commit"] != commit[:7]:
         sys.exit("release-info names commit %s, HEAD is %s" % (info["commit"], commit[:7]))
@@ -267,12 +280,13 @@ def build(args) -> int:
     add(apk, "reflux-%s-android.apk" % version, "android", "universal", "apk", {"android": identity})
     add(bundle_path, "reflux-%s-android.aab" % version, "android", "universal", "aab",
         {"android": {"package": info["androidPackage"], "versionCode": info["versionCode"], "versionName": version}})
-    desktop = "windows" if WINDOWS else "linux"
-    archive = ROOT / "desktop/app/build/release" / ("reflux-%s-%s-x64.%s" % (version, desktop, "zip" if WINDOWS else "tar.gz"))
-    add(archive, archive.name, desktop, "x64", archive.suffix.lstrip("."), {"signed": False} if WINDOWS else {})
+    if not android_only:
+        desktop = "windows" if WINDOWS else "linux"
+        archive = ROOT / "desktop/app/build/release" / ("reflux-%s-%s-x64.%s" % (version, desktop, "zip" if WINDOWS else "tar.gz"))
+        add(archive, archive.name, desktop, "x64", archive.suffix.lstrip("."), {"signed": False} if WINDOWS else {})
     pin = dict(line.split("=", 1) for line in (ROOT / "desktop/app/packaging/libmpv-windows.properties").read_text().splitlines() if "=" in line and not line.startswith("#"))
     pin = {k.strip(): v.strip() for k, v in pin.items()}
-    if WINDOWS:
+    if WINDOWS and not android_only:
         # The installer of the same application, from that archive (packageWindowsInstaller), unsigned as it is.
         installer = archive.with_name("reflux-%s-windows-x64-setup.exe" % version)
         add(installer, installer.name, "windows", "x64", "setup", {"signed": False})
@@ -312,6 +326,8 @@ def build(args) -> int:
         "builtAt": finished.strftime("%Y-%m-%dT%H:%M:%SZ"), "builder": "local" if not os.environ.get("GITHUB_ACTIONS") else "github-actions",
         "metadataProvider": {"name": "trakt", "clientId": provider}, "artifacts": artifacts,
     }
+    if android_only:
+        manifest["scope"] = ANDROID_ONLY
     # LF everywhere: `sha256sum -c` on Linux and macOS reads a CRLF SHA256SUMS as names ending in \r.
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     # SHA256SUMS lists exactly the public release's files, so `sha256sum -c SHA256SUMS` passes on the downloaded release.
@@ -326,9 +342,10 @@ def build(args) -> int:
                 "externalParameters": {"version": version, "channel": info["channel"]},
                 "resolvedDependencies": [
                     {"uri": "git+https://github.com/Rifaque/reflux@" + commit, "digest": {"gitCommit": commit}},
+                ] + ([] if android_only else [
                     {"uri": "git+https://github.com/Rifaque/reflux@%s#tools/libmpv" % commit, "digest": {"sha256": pin["dllSha256"]},
                      "annotations": {"use": "windows libmpv-2.dll, built by tools/libmpv", "mpv": pin["mpv"], "ffmpeg": pin["ffmpeg"], "sourceSha256": pin["sourceSha256"]}},
-                ],
+                ]),
             },
             "runDetails": {
                 "builder": {"id": manifest["builder"]},
@@ -414,7 +431,27 @@ def installer_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> li
     return problems
 
 
-def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = None):
+# The manifest's "scope" of a build that holds the two Android packages and nothing for a desktop.
+ANDROID_ONLY = "android-only"
+
+
+def scope_problems(folder: pathlib.Path, manifest: dict, public: bool, android_only: bool) -> list:
+    """An Android-only build is accepted only where one is asked for, never as a public release, and holds exactly the APK, the bundle and the records."""
+    scope = manifest.get("scope")
+    if not android_only:
+        return [] if scope is None else ["the manifest's scope is %r: not a release of every platform, and never a GitHub release" % scope]
+    problems = [] if scope == ANDROID_ONLY else ["the manifest does not say it is Android only"]
+    if public:
+        problems.append("an Android-only build has no public release")
+    kinds = sorted(a["kind"] for a in manifest["artifacts"])
+    if kinds != ["aab", "apk"]:
+        problems.append("an Android-only build is one APK and one bundle, not %s" % ", ".join(kinds))
+    expected = {a["name"] for a in manifest["artifacts"] if a["kind"] in STORE_KINDS} | set(RECORDS)
+    problems += [p.name + ": not part of an Android-only build" for p in sorted(folder.iterdir()) if p.name not in expected]
+    return problems
+
+
+def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = None, android_only: bool = False):
     """Everything wrong with a release folder, as (manifest, problems).
 
     A full build folder (public=False) must hold every artifact. A downloaded public release (public=True) must hold
@@ -425,7 +462,7 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
     for line in (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split(maxsplit=1)
         sums[name.lstrip("*")] = digest
-    problems = []
+    problems = scope_problems(folder, manifest, public, android_only)
     statement = folder / "provenance.intoto.json"
     dependencies = json.loads(statement.read_text(encoding="utf-8"))["predicate"]["buildDefinition"]["resolvedDependencies"] if statement.exists() else []
     libmpv_digest = next((d["digest"].get("sha256") for d in dependencies if "libmpv" in d.get("annotations", {}).get("use", "")), None)
@@ -522,11 +559,12 @@ def report(problems: list) -> int:
 
 def verify(args) -> int:
     public = getattr(args, "public", False)
-    manifest, problems = verify_problems(pathlib.Path(args.dir), public, getattr(args, "expect_signer_sha256", None) or os.environ.get("REFLUX_EXPECTED_SIGNER_SHA256"))
+    android_only = getattr(args, "android_only", False)
+    manifest, problems = verify_problems(pathlib.Path(args.dir), public, getattr(args, "expect_signer_sha256", None) or os.environ.get("REFLUX_EXPECTED_SIGNER_SHA256"), android_only)
     if problems:
         return report(problems)
     present = sum(1 for a in manifest["artifacts"] if not (public and distribution_of(a) == "store"))
-    print("verified %d artifacts of Reflux %s (%s)%s" % (present, manifest["version"], manifest["commit"][:7], ", public release" if public else ""))
+    print("verified %d artifacts of Reflux %s (%s)%s" % (present, manifest["version"], manifest["commit"][:7], ", public release" if public else ", Android only" if android_only else ""))
     return 0
 
 
@@ -708,10 +746,12 @@ def main() -> int:
     b.add_argument("--allow-placeholder-update-key", action="store_true", help="a rehearsal only: build with the placeholder update keys")
     b.add_argument("--tag")
     b.add_argument("--candidate", action="store_true")
+    b.add_argument("--android-only", action="store_true", help="the APK and the bundle alone, for the stores")
     b.add_argument("--expect-signer-sha256")
     v = sub.add_parser("verify")
     v.add_argument("dir")
     v.add_argument("--public", action="store_true")
+    v.add_argument("--android-only", action="store_true", help="the folder is an Android-only build, and must be")
     v.add_argument("--expect-signer-sha256")
     sp = sub.add_parser("stage-public")
     sp.add_argument("dir")

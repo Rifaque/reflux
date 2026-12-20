@@ -22,7 +22,7 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 
 ## Beta 4 (`0.9.0-beta.4`, `versionCode` 90034): prepared 2026-12-20, nothing below has been done
 
-The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4`.
+The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").
 
 **Read first:** Dashboard, production access (applied for on 2026-12-10) and the testers opted in; whether Managed publishing is still on.
 

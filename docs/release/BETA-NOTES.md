@@ -6,6 +6,8 @@ What's new in each beta, written for the people testing it. The complete list of
 
 **Draft, not released.** Written from CHANGELOG.md's 0.9.0-beta.4 section for the release check (gate D1); the date, the channels and the final known issues are filled in on the day.
 
+**Where Google Play stands (20 December 2026).** Google looked at Reflux's application for production on 12 December and did not grant it: the app needs more testing first. It asks for at least 12 testers for 14 more days; 12 are opted in, and 8 of the 14 days are done. Staying opted in, using Reflux and saying what you find is what moves this forward. The next application waits until Beta 4 has been tested and there is feedback, and changes made because of it, to report.
+
 ### Highlights
 
 - **Navigation by your own places.** Pin whole sources, libraries or folders, give each a mark, reorder, hide or remove them in Settings > Navigation. On a phone the bar keeps Home, Movies, Shows and Search and gives its fifth place to the pin you choose, to Collections, or to nothing.

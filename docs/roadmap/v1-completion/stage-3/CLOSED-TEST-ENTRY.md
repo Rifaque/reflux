@@ -13,7 +13,7 @@ Read in the Play Console on 2026-12-20:
 - **Use is low:** 8 monthly active devices and 1 new device in 28 days. Google's help names too little engagement by testers as a reason for asking for more.
 - Closed testing - Alpha has `0.9.0-beta.3` (90033) since 2 December. No policy issue, no declaration waiting, nothing waiting to be published; managed publishing is on.
 
-Google's help recommends updating the app during the test and does not say that a build starts the fourteen days again (read 2026-12-20). The application asks how testers used the app, what they said and what was changed for it, so Beta 4 and what testers say of it belong before the next one. A review usually takes seven days or less.
+Google's help recommends updating the app during the test and does not say that a build starts the fourteen days again (read 2026-12-20). The application asks how testers used the app, what they said and what was changed for it, so Beta 4 and what testers say of it belong before the next one: **no new application until Beta 4 has been tested and there is real feedback, and changes made for it, to report** (developer, 2026-12-20). A review usually takes seven days or less.
 
 ## The gate
 
@@ -26,7 +26,7 @@ Google's help recommends updating the app during the test and does not say that 
 | 5 | The full regression on the candidate's commit | Not yet run |
 | 6 | An update over the installed Beta 3 keeps the library, on the phone and the tablet, with the signed build | Not yet run |
 | 7 | Reflux no longer offers to open outside files ([D-86](../stage-1/DECISIONS.md#decisions)) | Merged 2026-12-20 (`27265e6e`) |
-| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | **Blocked:** the developer's two public update keys are not made yet, and the workflow refuses placeholders (D-87). Only the desktop app reads them; the Android packages do not, but the workflow builds both. The upload key is the one that signed Beta 1 to 3 (its certificate matches `REFLUX_UPLOAD_CERT_SHA256`). Bringing `beta-4` forward and pushing it is approved once the regression passes and the keys are in |
+| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | Ready to run as an [Android-only candidate](../../../release/RELEASE.md#an-android-only-candidate) ([D-93](../stage-1/DECISIONS.md#decisions)), which needs no update key; never run on GitHub yet. It waits for row 5 and for the developer's approval to bring `beta-4` forward and push it. The upload key is the one the Release workflow holds since Beta 1 (its certificate matches `REFLUX_UPLOAD_CERT_SHA256`). Before testers get the files: an annotated tag on their commit, and the version is then used up for Windows and Linux too |
 | 9 | Play's forms match the build: the new `dataSync` foreground service (a description and a video), notifications, data safety | To prepare; entered by the developer |
 | 10 | Release notes, known limitations, instructions for testers, a way to send feedback | Feedback route exists; the rest to write |
 | 11 | The developer's approval to upload and to publish | Asked for when the rest holds |

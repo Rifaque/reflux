@@ -40,7 +40,7 @@ They are Stage 1's proposal, made from the developer's requirements and the proj
 | Gate | Evidence |
 | --- | --- |
 | D1. Version `0.9.0-beta.4`, changelog, notes for testers and known issues are right | The release check |
-| D2. The candidate run on `beta-4` is signed and verified; its checksums are recorded | The run; the published record's form |
+| D2. The candidate run on `beta-4`, of every platform (an Android-only one does not pass this gate), is signed and verified; its checksums are recorded | The run; the published record's form |
 | D3. Versions and numbers are above Beta 3's on every platform | UPD-12 |
 | D4. Licences and notices match what is inside | `legal/` |
 | D5. The stores' forms match the build: data safety, foreground service, permissions | Checked by the developer in the consoles |

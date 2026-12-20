@@ -67,7 +67,7 @@ The kind of install is read from the files around the launcher (`DesktopUpdates`
 
 ## The key
 
-**No real key is in the repository, in CI, or on any machine of the project's yet.** `ReleaseKeys.CURRENT` and `NEXT` hold a placeholder; with it nothing is believed, so a build made now fails safe ("not signed by a key Reflux trusts"). `./gradlew :core:verifyReleaseKeys` fails while either holds the placeholder, and `packageDesktopArchive` (so every release build) depends on it; `-Preflux.allowPlaceholderUpdateKey=true` lets a rehearsal that goes to no one pass (`release.py build --allow-placeholder-update-key`; the dry-run job uses it).
+**No real key is in the repository, in CI, or on any machine of the project's yet.** `ReleaseKeys.CURRENT` and `NEXT` hold a placeholder; with it nothing is believed, so a build made now fails safe ("not signed by a key Reflux trusts"). `./gradlew :core:verifyReleaseKeys` fails while either holds the placeholder, and `packageDesktopArchive` (so every release build) depends on it; `-Preflux.allowPlaceholderUpdateKey=true` lets a rehearsal that goes to no one pass (`release.py build --allow-placeholder-update-key`; the dry-run job uses it). The Android application reads no feed and holds neither key, so an Android-only candidate ([RELEASE.md](RELEASE.md#an-android-only-candidate)) runs without this check; a desktop build never does.
 
 Proposed procedure (D-37's recommendation: a key kept offline, a second one built in), to be confirmed by the developer before the first use:
 
