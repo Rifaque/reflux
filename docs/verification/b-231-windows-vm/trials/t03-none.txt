@@ -1,0 +1,22 @@
+22:51:52.244Z  === trial t03-none: build beta3, mode none on Microsoft Windows 11 Home 10.0.26300 build 26300
+22:51:55.598Z  restarting: shutdown /r /t 0
+22:51:55.718Z  shutdown.exe returned 0
+22:53:23.865Z  === collect: trial began 22:51:52Z, this boot 22:51:46Z
+22:53:26.574Z  system 12 Microsoft-Windows-Wininit 22:51:54.657Z: LSASS.exe was started as a protected process with level: 4.
+22:53:26.580Z  system 1074 User32 22:51:55.708Z: The process C:\WINDOWS\system32\shutdown.exe (REFLUX-QA-WIN11) has initiated the restart of computer REFLUX-QA-WIN11 on behalf of user REFLUX-QA-WIN11\tester for the following reason: No title for this reason could be found
+22:53:26.586Z  system 6005 EventLog 22:51:56.749Z: The Event log service was started.
+22:53:26.589Z  system 7002 Microsoft-Windows-Winlogon 22:51:58.827Z: User Logoff Notification for Customer Experience Improvement Program
+22:53:26.596Z  system 6006 EventLog 22:51:59.729Z: The Event log service was stopped.
+22:53:26.599Z  system 109 Microsoft-Windows-Kernel-Power 22:52:00.455Z: The kernel power manager has initiated a shutdown transition.
+22:53:26.605Z  system 13 Microsoft-Windows-Kernel-General 22:52:02.168Z: The operating system is shutting down at system time ‎2026‎-‎12‎-‎19T22:52:02.168038900Z.
+22:53:26.614Z  system 12 Microsoft-Windows-Kernel-General 12:11:15.642Z: The operating system started at system time ‎2026‎-‎12‎-‎20T12:11:14.500000000Z.
+22:53:26.619Z  system 41 Microsoft-Windows-Kernel-Power 12:11:35.499Z: The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly.
+22:53:26.625Z  system 12 Microsoft-Windows-Wininit 12:11:42.777Z: LSASS.exe was started as a protected process with level: 4.
+22:53:26.964Z  performance log: No events were found that match the specified selection criteria.
+22:53:27.153Z  collected
+-- VirtualBox log, time since the VM started
+00:11:24.680183 VMMDev: Guest Log: 22:51:59.702141 main     Session 0 is about to close ...
+00:11:27.469235 xHCI: USB Suspended
+00:11:29.828886 xHCI: Hardware reset
+00:11:33.698650 xHCI: USB Suspended
+00:11:36.550983 xHCI: Hardware reset

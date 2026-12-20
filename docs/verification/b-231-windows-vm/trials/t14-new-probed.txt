@@ -1,0 +1,33 @@
+23:34:51.811Z  === trial t14-new-probed: build new, mode probed on Microsoft Windows 11 Home 10.0.26300 build 26300
+23:35:13.132Z  started pid 8116; a window after 11.9 s: True
+23:35:35.797Z  tree: pid 8116 parent 5060 Reflux.exe started 23:34:55.248Z path C:\RefluxNew\Reflux\Reflux.exe
+23:35:36.257Z  probe: process 8116 has 4 top-level windows
+23:35:36.280Z  probe: 0x402B2 class=SunAwtFrame title="Reflux" visible=True  ->  allows (returned 1) in 14 ms
+23:35:36.308Z  probe: 0x50172 class=SunAwtToolkit title="theAwtToolkitWindow" visible=False  ->  allows (returned 1) in 0 ms
+23:35:36.323Z  probe: 0x5024A class=MSCTFIME UI title="MSCTFIME UI" visible=False  ->  allows (returned 1) in 5 ms
+23:35:36.355Z  probe: 0x70022 class=IME title="Default IME" visible=False  ->  allows (returned 1) in 14 ms
+23:35:36.367Z  restarting: shutdown /r /t 0
+23:35:36.522Z  shutdown.exe returned 0
+23:36:34.749Z  === collect: trial began 23:34:51Z, this boot 23:35:02Z
+23:36:37.154Z  system 12 Microsoft-Windows-Kernel-General 23:35:02.675Z: The operating system started at system time ‎2026‎-‎12‎-‎19T23:35:02.500000000Z.
+23:36:37.163Z  system 12 Microsoft-Windows-Wininit 23:35:10.710Z: LSASS.exe was started as a protected process with level: 4.
+23:36:37.167Z  system 6005 EventLog 23:35:12.696Z: The Event log service was started.
+23:36:37.172Z  system 1074 User32 23:35:36.507Z: The process C:\WINDOWS\system32\shutdown.exe (REFLUX-QA-WIN11) has initiated the restart of computer REFLUX-QA-WIN11 on behalf of user REFLUX-QA-WIN11\tester for the following reason: No title for this reason could be found
+23:36:37.178Z  system 7002 Microsoft-Windows-Winlogon 23:35:39.244Z: User Logoff Notification for Customer Experience Improvement Program
+23:36:37.184Z  system 6006 EventLog 23:35:40.110Z: The Event log service was stopped.
+23:36:37.190Z  system 109 Microsoft-Windows-Kernel-Power 23:35:40.792Z: The kernel power manager has initiated a shutdown transition.
+23:36:37.196Z  system 13 Microsoft-Windows-Kernel-General 23:35:42.519Z: The operating system is shutting down at system time ‎2026‎-‎12‎-‎19T23:35:42.519307500Z.
+23:36:37.202Z  system 12 Microsoft-Windows-Kernel-General 12:11:15.642Z: The operating system started at system time ‎2026‎-‎12‎-‎20T12:11:14.500000000Z.
+23:36:37.205Z  system 41 Microsoft-Windows-Kernel-Power 12:11:35.499Z: The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly.
+23:36:37.212Z  system 12 Microsoft-Windows-Wininit 12:11:42.777Z: LSASS.exe was started as a protected process with level: 4.
+23:36:37.214Z  system 12 Microsoft-Windows-Kernel-General 12:36:07.939Z: The operating system started at system time ‎2026‎-‎12‎-‎20T12:36:07.500000000Z.
+23:36:37.220Z  system 41 Microsoft-Windows-Kernel-Power 12:36:10.802Z: The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly.
+23:36:37.226Z  system 12 Microsoft-Windows-Wininit 12:36:18.672Z: LSASS.exe was started as a protected process with level: 4.
+23:36:37.543Z  performance log: No events were found that match the specified selection criteria.
+23:36:37.718Z  collected
+-- VirtualBox log, time since the VM started
+00:31:06.847050 VMMDev: Guest Log: 23:35:40.103815 main     Session 0 is about to close ...
+00:31:09.586310 xHCI: USB Suspended
+00:31:16.502288 xHCI: Hardware reset
+00:31:20.399424 xHCI: USB Suspended
+00:31:22.981764 xHCI: Hardware reset

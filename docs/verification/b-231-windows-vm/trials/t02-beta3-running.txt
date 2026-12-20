@@ -1,0 +1,25 @@
+22:45:53.447Z  === trial t02-beta3-running: build beta3, mode running on Microsoft Windows 11 Home 10.0.26300 build 26300
+22:46:26.210Z  started pid 9500; a window after 19.5 s: True
+22:46:47.724Z  tree: pid 9500 parent 8932 Reflux.exe started 22:45:58.514Z path %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+22:46:47.727Z  tree: pid 6048 parent 9500 Reflux.exe started 22:45:58.603Z path %USERPROFILE%\AppData\Local\Programs\Reflux\Reflux.exe
+22:46:47.732Z  restarting: shutdown /r /t 0
+22:46:47.840Z  shutdown.exe returned 0
+22:51:35.446Z  === collect: trial began 22:45:53Z, this boot 22:50:22Z
+22:51:38.183Z  system 1074 User32 22:46:47.831Z: The process C:\WINDOWS\system32\shutdown.exe (REFLUX-QA-WIN11) has initiated the restart of computer REFLUX-QA-WIN11 on behalf of user REFLUX-QA-WIN11\tester for the following reason: No title for this reason could be found
+22:51:38.190Z  system 7002 Microsoft-Windows-Winlogon 22:46:49.651Z: User Logoff Notification for Customer Experience Improvement Program
+22:51:38.193Z  system 6006 EventLog 22:46:51.515Z: The Event log service was stopped.
+22:51:38.198Z  system 109 Microsoft-Windows-Kernel-Power 22:46:52.238Z: The kernel power manager has initiated a shutdown transition.
+22:51:38.201Z  system 13 Microsoft-Windows-Kernel-General 22:46:53.818Z: The operating system is shutting down at system time ‎2026‎-‎12‎-‎19T22:46:53.818396500Z.
+22:51:38.208Z  system 12 Microsoft-Windows-Kernel-General 22:50:22.689Z: The operating system started at system time ‎2026‎-‎12‎-‎19T22:50:22.500000000Z.
+22:51:38.214Z  system 12 Microsoft-Windows-Wininit 22:50:30.990Z: LSASS.exe was started as a protected process with level: 4.
+22:51:38.218Z  system 6005 EventLog 22:50:33.482Z: The Event log service was started.
+22:51:38.221Z  system 12 Microsoft-Windows-Kernel-General 12:11:15.642Z: The operating system started at system time ‎2026‎-‎12‎-‎20T12:11:14.500000000Z.
+22:51:38.224Z  system 41 Microsoft-Windows-Kernel-Power 12:11:35.499Z: The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly.
+22:51:38.230Z  system 12 Microsoft-Windows-Wininit 12:11:42.777Z: LSASS.exe was started as a protected process with level: 4.
+22:51:38.487Z  performance log: No events were found that match the specified selection criteria.
+22:51:38.687Z  collected
+-- VirtualBox log, time since the VM started
+00:05:58.786436 VMMDev: Guest Log: 22:46:51.498473 main     Session 0 is about to close ...
+00:06:01.396306 xHCI: USB Suspended
+00:06:03.740800 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 4 seconds ago
+FROZE: still frozen after 220 s; reset from the host

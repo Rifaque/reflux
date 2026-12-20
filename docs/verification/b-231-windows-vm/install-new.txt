@@ -1,0 +1,6 @@
+22:43:18.154Z  comparison archive sha256 B36CCB3F8E98B9ABCCE81C42358FAC352808F6F49D76B8C473A34EDF8550A20A
+22:43:27.022Z  unpacked: Reflux.exe True
+22:43:27.048Z  cfg: [Application]
+22:43:27.053Z  cfg: win.norestart=true
+22:43:27.058Z  cfg: app.classpath=$APPDIR\app-bb487e9b1abc89be18a6cc15c0a69dcb.jar
+22:43:27.074Z  launcher file version 0.9.34

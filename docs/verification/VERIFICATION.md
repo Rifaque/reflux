@@ -2079,3 +2079,59 @@ Fixtures: 12-second films made by FFmpeg at build time (`GenerateTestMedia`), a 
 - **Processor use** (the whole application, share of one core, one reading per film): the phone AC-3 57.5 % and 5.1 58.6 %, E-AC-3 49 % and 43 %, DTS 51 %, TrueHD 28 %, against AAC 58.5 % and Opus 60 % on its own decoders. The Pad 10 to 33 % for everything. No cost of software decoding shows above the spread; battery was not measured.
 - **What this does not show:** audible sound (muted, nobody listened); Fire TV (adb offline), Google TV; Jellyfin, Plex, SMB or WebDAV end to end; passthrough.
 - **To repeat:** `assembleDebug assembleDebugAndroidTest`, install both, `am instrument -w -e class dev.reflux.android.CodecMatrixOnDeviceTest` with the debug package's runner; the readings are under the log tag `RefluxCodecMatrix`.
+
+## Beta 4 completion, 2026-12-20: the full interface regression and the four commits
+
+**Computer:** the Windows 11 development machine (physical), JVM tests in the desktop toolkit. Nothing here is a device result.
+
+`gradle-locked.sh detekt :core:detektMetadataMain :library:detektMetadataMain :ui:detektMetadataMain :android:app:compileDebugKotlin :android:app:checkThirdPartyNotices :desktop:app:checkThirdPartyNotices :ui:jvmTest --continue`, on `de860a3d` with the uncommitted sheets, Details, Home rows and B-230 work:
+
+| Run | Tree | Time | Tests | Passed | Failed | Skipped |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `06bae9a9` | 01:10:40 to 02:20:54 | 1,178 | 1,173 | 2 | 3 |
+| 2 | `aac429dd` | 02:44:56 to 03:54:23, exit 0 | 1,178 | 1,175 | 0 | 3 |
+
+Detekt, the Android compilation and both notices checks passed in both. The three skips are gated by design (`ScreenEntryPerformanceTest`, `QuickViewTimingTest`, `WebsiteShowcaseTest`).
+
+- **Run 1's failures, both the tests' own:**
+  - `VersionChoiceTest.theChoiceIsOfferedBeneathAVersionOnAPhone`: the phone's new header is taller, so the choice stood under the navigation bar. The test now scrolls it clear of the bar, as a person would.
+  - `HomeRowsChosenUiTest.pressesInQuickSuccessionAreEachCounted`: it read the setting before the second press had been written. It now waits for two changes, which is stricter. With the other two classes it touches, five runs, five green.
+- **`CollectionsUiTest`** failed once in a full run on 2026-12-19 and passed alone and in both runs above: intermittent under load, cause not established. Not changed.
+
+**Commits.** Run 2's state was divided into four commits. The tree IDs above cover tracked files only; the new files (the sheet and its tests among them) were in the working copy during both runs. After it, one unused import in a test and one blank line at the end of a source file were removed. Each interface commit was checked out alone in a temporary worktree, and the last from a clean checkout:
+
+| Commit | What | Checked on that commit |
+| --- | --- | --- |
+| `e3008b6c` | One sheet for choices, season watched marks | Android compiles; ChoiceSheet, SeasonMarks, PhonePages, EpisodeVersions, VersionChoice: 22 of 22 |
+| `632e2d2b` | A phone's Details header | Android compiles; DetailsArrivalFocus, EpisodeVersions, VersionChoice, PhonePages, SeasonMarks: 22 of 22 |
+| `1111d263` | Home's rows in two lists | Android compiles; HomeChoices, HomeEditor, HomeRowsChosen: 13 of 13 |
+| `667c1552` | B-230 | core 553 of 553; library 565, 0 failed, 1 skipped; Android unit 76 of 76; About and Offline interface tests 19 of 19; detekt; notices; the device tests compile |
+
+The full suite was not run again on `667c1552` itself. The sheets, the phone's Details header and Home's rows have not been seen on a physical device.
+
+## B-231, 2026-12-20: restarting Windows with Reflux, in a VM
+
+**Environment:** a VirtualBox **VM**, Windows 11 Home 10.0.26300, 4 vCPU, 8 GB; a full clone of `Reflux-QA-Windows-11`, made for this. Not a physical-computer result. The everyday Windows was not restarted, and no probe ran on it.
+
+**Builds:** the published Beta 3 installer (sha256 `579f6abf9d5a…`; launcher 0.9.33, two processes) and a package of `667c1552` (archive sha256 `b36ccb3f8e98…`; launcher 0.9.34 with `win.norestart=true`, one process; placeholder update keys, for the VM only).
+
+**Method:** Reflux is started, left about 20 s, treated as the row says, and Windows is asked to restart with `shutdown /r /t 0`, without `/f`, so that an application holding it would show. Windows' settings for ending applications by itself were at their defaults. No video was playing.
+
+| Before the restart | Restarts | Completed | VM froze | Sign-out after the request |
+| --- | --- | --- | --- | --- |
+| No Reflux | 6 | 6 | 0 | 1.5 to 3.1 s |
+| Beta 3, main window open | 6 | 5 | 1 | 1.4 to 2.2 s |
+| `667c1552`, open | 3 | 3 | 0 | 1.9 to 2.3 s |
+| Beta 3, closed by its window | 2 | 1 | 1 | 2.0 s |
+| `667c1552`, closed by its window | 2 | 2 | 0 | 1.5 to 2.0 s |
+| Beta 3, every process asked to close: the launcher stays behind | 2 | 2 | 0 | 1.9 s |
+| `667c1552`, the same: nothing stays | 2 | 2 | 0 | 4.7 to 6.5 s |
+| `667c1552`, its windows asked first whether the session may end | 1 | 1 | 0 | 2.7 s |
+| Beta 3 showing only its "newer library" message | 8 | 7 | 1 | 1.2 to 5.1 s |
+
+- **No application held a restart:** no "preventing you from restarting" screen, no Application Hang or Error event.
+- **The last row is a fault of the method.** Both builds first shared a data folder, so from trial 7 Beta 3 refused the library the newer build had opened and showed a message instead of its window. Those eight count only for what they were (four open, two closed, two with the launcher left behind); trials 25 to 32 repeat them with a folder for each build.
+- **The three freezes** came after Windows had ended the session and begun its shutdown: VirtualBox lost the guest's heartbeat just after the USB controller was suspended. In two, Reflux had already closed. The VM also froze once on an idle desktop without Reflux, and three more attempts were lost to a VM that stopped answering before any restart was asked for; those were done again. All three freezes were in Beta 3 trials (of 18, against 14 others), which chance alone would give about one time in six; a link is neither shown nor excluded.
+- **Asked whether the session may end** (`WM_QUERYENDSESSION`, five starts of each build, every top-level window): all 40 answers allow it, and Reflux has closed by itself within seconds. In an earlier round on the "newer library" message, 2 of 20 Beta 3 answers read FALSE and one gave none; in each the window no longer existed afterwards.
+- **What this does not show:** the reported occurrence; a restart during playback, with an update waiting or from the Start menu; a sign-out; a physical computer.
+- **Logs and scripts:** [b-231-windows-vm/](b-231-windows-vm/).

@@ -1,0 +1,7 @@
+idle desktop, no Reflux, between trial 5 and 6
+2226:00:06:03.740800 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 4 seconds ago
+3517:00:24:30.063335 VMMDev: vmmDevHeartbeatFlatlinedTimer: Guest seems to be unresponsive. Last heartbeat received 453 seconds ago
+rip = 0xfffff8077fb3420c
+rip = 0xfffff807ed0b54e0
+rip = 0xfffff807ed0a950f
+rip = 0xfffff807ece71db3

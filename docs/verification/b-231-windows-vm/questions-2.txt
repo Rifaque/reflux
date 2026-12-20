@@ -1,0 +1,51 @@
+00:33:55.601Z  beta3 launch 1 round 1 pid 4192 0x501EE class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:33:55.614Z  beta3 launch 1 round 1 pid 4192 0x90018 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:33:55.622Z  beta3 launch 1 round 1 pid 4192 0x402C0 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:33:55.656Z  beta3 launch 1 round 1 pid 4192 0x402B0 class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:34:09.248Z  beta3 launch 1 closed; left: 0
+00:34:46.787Z  beta3 launch 2 round 1 pid 6604 0x90088 class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:34:46.793Z  beta3 launch 2 round 1 pid 6604 0x702B4 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:34:46.798Z  beta3 launch 2 round 1 pid 6604 0x50158 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:34:46.816Z  beta3 launch 2 round 1 pid 6604 0x80250 class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:35:00.380Z  beta3 launch 2 closed; left: 0
+00:35:37.933Z  beta3 launch 3 round 1 pid 2588 0x1102AE class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:35:37.938Z  beta3 launch 3 round 1 pid 2588 0x701F6 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:35:37.945Z  beta3 launch 3 round 1 pid 2588 0xE0018 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:35:37.967Z  beta3 launch 3 round 1 pid 2588 0x902B4 class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:35:51.513Z  beta3 launch 3 closed; left: 0
+00:36:29.063Z  beta3 launch 4 round 1 pid 1244 0xA02B4 class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:36:29.068Z  beta3 launch 4 round 1 pid 1244 0x3018A class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:36:29.076Z  beta3 launch 4 round 1 pid 1244 0xF0018 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:36:29.094Z  beta3 launch 4 round 1 pid 1244 0x90252 class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:36:42.630Z  beta3 launch 4 closed; left: 0
+00:37:20.169Z  beta3 launch 5 round 1 pid 5052 0x901F6 class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:37:20.174Z  beta3 launch 5 round 1 pid 5052 0xA0296 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:37:20.180Z  beta3 launch 5 round 1 pid 5052 0xB02B4 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:37:20.205Z  beta3 launch 5 round 1 pid 5052 0x4018A class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:37:33.761Z  beta3 launch 5 closed; left: 0
+00:38:11.309Z  new launch 1 round 1 pid 4952 0x5018A class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:38:11.314Z  new launch 1 round 1 pid 4952 0x4025C class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:38:11.321Z  new launch 1 round 1 pid 4952 0xC02B4 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:38:11.337Z  new launch 1 round 1 pid 4952 0x90242 class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:38:24.867Z  new launch 1 closed; left: 0
+00:39:02.394Z  new launch 2 round 1 pid 5500 0xC0296 class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:39:02.399Z  new launch 2 round 1 pid 5500 0xD02B0 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:39:02.411Z  new launch 2 round 1 pid 5500 0x6018A class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:39:02.473Z  new launch 2 round 1 pid 5500 0x5025C class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:39:16.013Z  new launch 2 closed; left: 0
+00:39:53.548Z  new launch 3 round 1 pid 2676 0xC01F6 class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:39:53.554Z  new launch 3 round 1 pid 2676 0x1002B4 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:39:53.557Z  new launch 3 round 1 pid 2676 0xB0242 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:39:53.581Z  new launch 3 round 1 pid 2676 0x202FE class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:40:07.121Z  new launch 3 closed; left: 0
+00:40:44.665Z  new launch 4 round 1 pid 5220 0x9025C class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:40:44.673Z  new launch 4 round 1 pid 5220 0x2030A class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:40:44.678Z  new launch 4 round 1 pid 5220 0x1102B4 class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:40:44.710Z  new launch 4 round 1 pid 5220 0x180018 class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:40:58.246Z  new launch 4 closed; left: 0
+00:41:35.775Z  new launch 5 round 1 pid 5300 0xF0296 class=[SunAwtFrame] answer=TRUE exists-after=True class-after=[SunAwtFrame]
+00:41:35.780Z  new launch 5 round 1 pid 5300 0x50318 class=[SunAwtToolkit] answer=TRUE exists-after=True class-after=[SunAwtToolkit]
+00:41:35.791Z  new launch 5 round 1 pid 5300 0xA025C class=[MSCTFIME UI] answer=TRUE exists-after=True class-after=[MSCTFIME UI]
+00:41:35.812Z  new launch 5 round 1 pid 5300 0x3030A class=[IME] answer=TRUE exists-after=True class-after=[IME]
+00:41:49.361Z  new launch 5 closed; left: 0
+00:41:49.364Z  finished

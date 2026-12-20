@@ -2,9 +2,44 @@
 
 **Updated 2026-12-19** (the autonomous completion session). Sections 1 to 6 below this block are the state of 2026-12-17, kept as written; this block is current and wins where they differ.
 
+## Current state, 2026-12-20
+
+This block is current and wins over everything below it. Beta 4 is **not** released and not ready for release.
+
+**Branch:** `feat/b4-sheets`, from `feat/b4-states` (`de860a3d`, which is on GitHub). Local only: not pushed, merged, tagged or published.
+
+| Commit | What |
+| --- | --- |
+| `e3008b6c` | feat(details): one sheet for choices, and season watched marks |
+| `632e2d2b` | feat(details): a phone's details page gets its own header |
+| `1111d263` | feat(home): Home's rows as "on Home" and "not on Home" |
+| `667c1552` | feat(android): AC-3, E-AC-3, DTS and TrueHD decoded in software (B-230) |
+
+A documentation commit with this block follows them.
+
+**Checks** ([VERIFICATION.md](../../verification/VERIFICATION.md#beta-4-completion-2026-12-20-the-full-interface-regression-and-the-four-commits)): the full interface suite on the combined work passed, 1,178 tests, 0 failed, 3 skipped by design. Each commit then passed targeted checks; the full suite was not run again on `667c1552` itself.
+
+**B-230:** implemented and tested; 8 of 8 device tests on the Nothing Phone (2a) and on the Pad 7, with a build from before the commit. Open: Fire TV, Google TV, DTS-HD MA, Atmos, servers end to end, audible sound and passthrough, the reported episode itself, and the four conditions before distribution in [DECISIONS.md](../../DECISIONS.md).
+
+**B-231:** not reproduced in 32 restarts of a Windows 11 VM; the launcher lead is not supported. No product change. Open for a next occurrence.
+
+**B-232:** entered, Low: a television show's page arrives about 6 px scrolled.
+
+**The Windows QA VM needs a repair.** `Reflux-QA-Windows-11` cannot start: its `Snapshots` folder, with the disk state after 2026-12-06, is missing from this computer. When and how it went is not known. The base disk ("clean, before Reflux") is intact and nothing of that VM was changed. B-231 used a full clone of the base disk, `Reflux-QA-Windows-11-B231` (about 25 GB, powered off, kept).
+
+**Worktrees:** most of those named below were removed on 2026-12-19 ([inventory](BETA-4-REPOSITORY-INVENTORY.md)).
+
+**Next, in order:**
+1. The new sheets, the phone's Details header, Home's rows and the hero on the phone and the Pad.
+2. The phone's failures on candidate 2 (RunTwoFindings 1 of 4, PhaseTwoWalk 2 of 11), and `EpisodeListOnDeviceTest` there (FR-01).
+3. Fire TV: candidate 2, the earlier `SQLITE_READONLY_ROLLBACK`, and B-230's formats.
+4. Decisions: B-209's device criterion, AC-UPD-03, D-41 (the update keys are still placeholders), D-34, NOTIF-03.
+5. Review `feat/b4-fit`; merge `feat/b4-notif-03`, `fix/b4-feed-withdrawal`, `fix/b4-open-with-off`, `fix/b4-site-feed-check` once approved. FR-03 and FR-04 are still not attributed.
+6. With approval: push `feat/b4-sheets`, and bring `beta-4` up to the line.
+
 ## Paused 2026-12-19, 20:00 IST: state to resume from
 
-This block is current and wins over everything below it. Raw evidence: `reflux-worktrees/tools/EVIDENCE-2026-12-19.md`; logs in the session scratchpad (`logs/pad*`, `logs/ph2-*`), which a reboot may clear.
+Superseded by the block above; kept as written then. Raw evidence: `reflux-worktrees/tools/EVIDENCE-2026-12-19.md`; logs in the session scratchpad (`logs/pad*`, `logs/ph2-*`), which a reboot may clear.
 
 **Branches.** Work is on `feat/b4-states` (main worktree), local only. Nothing pushed, tagged, published, or merged into `beta-4` or `main`. Its commits since `9c7de449`, oldest first:
 
