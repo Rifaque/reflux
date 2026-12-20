@@ -592,7 +592,8 @@ class MiniPlayerTest {
             val player = platform.players.single()
             runOnIdle { assertTrue(app.onGamepadButton(GamepadButton.TRIGGER_RIGHT, ControllerFamily.XBOX)) }
             await("closed") { app.playback == null && !exists(dock) }
-            assertTrue(player in platform.released, "playback stopped and the player released, not hidden")
+            // The session goes first and its engine is let go after, off this thread (B-113), as in B-120.
+            await("playback stopped and the player released, not hidden") { player in platform.released }
             assertEquals(page, app.navigator.current, "the page is unchanged")
             assertFalse(prompted("Close player"))
             // Again, and a held B this time; a short B before it was only Back.
