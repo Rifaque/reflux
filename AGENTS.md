@@ -264,6 +264,43 @@ Building and the developer tests are in [CONTRIBUTING.md](CONTRIBUTING.md). In a
 | Documents | `python -I tools/docs/check_links.py`; website: `npm test`, `npm run build`, `npm run check-dist`, `npm run check-links`, `node scripts/check-layout.mjs --screenshots` |
 | CI evidence | `gh run list --branch <branch>`, `gh run view <id> --json headSha,attempt,jobs` |
 
+## Development Environment and Storage Hygiene
+
+Virtual machines, emulators, WSL distributions and containers take tens of gigabytes each and outlive the work they were made for. The inventory, with each environment's purpose and cleanup condition, is [docs/engineering/ENVIRONMENTS.md](docs/engineering/ENVIRONMENTS.md).
+
+### Environment ownership
+
+- Every environment is in the inventory with its purpose and the project it belongs to. One that belongs to another project is left alone.
+- Look in the inventory and reuse what is there before creating anything.
+- A temporary environment has a stated purpose and a cleanup condition from the day it is made, and goes when that condition is met.
+- Keep one maintained Windows QA VM, and only the AVDs that the device matrix needs.
+
+### Before deletion
+
+1. Identify it by its name, its UUID or ID, and its path on disk.
+2. Check whether it is running, or referenced by a script, a document, a snapshot or another environment.
+3. Look for data that exists nowhere else: evidence, logs, sources, uncommitted work, signed-in state.
+4. Check what depends on it: shared system images, base images, parent disks, volumes.
+5. Copy out what must be kept, and check the copy.
+6. Confirm that what is retained does everything it was used for.
+7. Delete only it and the resources that belong to it alone.
+8. Start what is retained and check that it still works.
+
+Never delete an environment merely because its name looks old. If its ownership or contents are uncertain, leave it and report it.
+
+### Storage management
+
+- Measure the space actually allocated, not a virtual disk's maximum, before and after a cleanup, and record the difference.
+- Docker: list images, containers, volumes and build cache first, and remove what is named. Never run a broad prune (`docker system prune --all --volumes`), and never delete a named volume whose contents were not reviewed.
+- WSL: look inside a distribution before unregistering it. Never unregister Docker's own distributions or delete their virtual disks by hand.
+- Leave no orphaned disk, AVD folder or media registration behind.
+
+### Environment creation and cleanup
+
+- Each new environment gets a purpose, a clear name, a storage location, an owner and a cleanup condition in the inventory.
+- Consider first which environment it replaces, and remove that one, by the steps above, once the new one is verified.
+- Take VM snapshots powered off. Keep the baseline and what the current investigation needs.
+
 ## Documentation discipline
 
 Update documentation when code changes invalidate or extend architectural decisions.
