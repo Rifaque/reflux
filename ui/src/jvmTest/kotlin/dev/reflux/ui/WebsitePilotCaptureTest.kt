@@ -1,11 +1,14 @@
 package dev.reflux.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import dev.reflux.core.metadata.Credit
 import dev.reflux.core.metadata.CreditRole
 import dev.reflux.core.metadata.MetadataCandidate
@@ -71,7 +74,7 @@ class WebsitePilotCaptureTest {
         override suspend fun details(ref: ProviderRef, language: String): WorkMetadata? {
             val film = films.firstOrNull { ref(it) == ref } ?: return null
             return WorkMetadata(
-                ref = ref, title = film.title, overview = film.overview, genres = film.genres, runtimeMinutes = (film.seconds + 30) / 60,
+                ref = ref, title = film.title, overview = film.overview, genres = film.genres, runtimeMinutes = film.seconds / 60,
                 releaseDate = CalendarDate(film.year, 4, 10), contentRating = null,
                 credits = listOf(Credit(film.director, CreditRole.DIRECTOR)),
                 artwork = listOfNotNull(
@@ -106,9 +109,10 @@ class WebsitePilotCaptureTest {
     }
 
     /** A device that can keep copies, as every shell can, so that the menu lists Downloads. */
-    private fun platform(world: TestWorld, television: Boolean) = FakePlatform(
+    private fun platform(world: TestWorld, television: Boolean, ground: String? = null) = FakePlatform(
         television = television,
-        artworkFiles = File(dir, "art").listFiles().orEmpty().associateBy { "art://" + it.nameWithoutExtension },
+        artworkFiles = File(dir, "art").listFiles().orEmpty().associateBy { "art://" + it.nameWithoutExtension }
+            .let { files -> ground?.let { files + ("art://backdrop-charge" to File(dir, "grounds/$it.png")) } ?: files },
         offline = Offline(
             world.library, RoomyStore(FileDownloadStore(Files.createTempDirectory("reflux-pilot").toFile().also { it.deleteOnExit() })),
             object : DownloadTransport {
@@ -141,6 +145,7 @@ class WebsitePilotCaptureTest {
                     waitForIdle()
                 }
                 awaitText(film.overview)
+                onRoot().performMouseInput { moveTo(Offset(width * density * .6f, 60f)) } // off the arrow it pressed
                 shoot("home-$key-$name")
             }
             if (details) for (key in listOf("charge", "wing-it", "gran-dillama")) {
@@ -151,6 +156,25 @@ class WebsitePilotCaptureTest {
             }
         }
     }
+
+    /**
+     * The same Home with a plain black and a plain white picture in the film's place. Against the real one they give each
+     * part of the screen its own transparency, for the exploded view (website/pilot/explode/build.py).
+     */
+    private fun overGround(ground: String) {
+        assumeTrue("showcase", dir != null)
+        val world = world()
+        screen(world, platform(world, television = false, ground), width = 1440, height = 900, density = 2f) {
+            awaitText("Continue Watching")
+            shoot("home-$ground-desktop")
+        }
+    }
+
+    @Test
+    fun overBlack() = overGround("black")
+
+    @Test
+    fun overWhite() = overGround("white")
 
     @Test
     fun desktop() = home("desktop", 1440, 900, 2f, details = true)

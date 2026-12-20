@@ -119,7 +119,7 @@
       "page": "https://studio.blender.org/projects/api/assets/2362/?site_context=featured_artwork",
       "url": "https://studio.blender.org/download-source/files/fe/fe8c9ad1bc842403f24f46375709ead8b5fb154c/fe8c9ad1bc842403f24f46375709ead8b5fb154c.mp4",
       "creator": "Pablo Vazquez, Beorn Leonard, Francesco Siddi",
-      "rightsHolder": "Blender Foundation",
+      "rightsHolder": "Caminandes (www.caminandes.com)",
       "licence": "CC BY 3.0",
       "licenceEvidence": "End card at 1:28: \"Released under Creative Commons Attribution 3.0, Caminandes - www.caminandes.com\"",
       "sha256": "11231129a45ccacdb6f5c130e8783f5739d05ebdec246d004bc32970c28ea560"
@@ -369,6 +369,47 @@
       ],
       "width": 1920,
       "changes": "Cropped and scaled"
+    }
+  ],
+  "derived": [
+    {
+      "files": "shots/film-charge.webp",
+      "from": [
+        "backdrop-charge.jpg"
+      ],
+      "changes": "Scaled; shown behind the television and, blurred by the page, as the light round it"
+    },
+    {
+      "files": "shots/home-*, shots/details-*, shots/tv-*",
+      "from": [
+        "backdrop-charge.jpg",
+        "poster-charge.jpg",
+        "backdrop-wing-it.jpg",
+        "poster-wing-it.jpg",
+        "backdrop-hero.jpg",
+        "poster-hero.jpg",
+        "backdrop-gran-dillama.jpg",
+        "poster-gran-dillama.jpg",
+        "backdrop-llama-drama.jpg",
+        "poster-llama-drama.jpg",
+        "backdrop-glass-half.jpg",
+        "poster-glass-half.jpg"
+      ],
+      "changes": "Screens of Reflux, which crops and shades the pictures and sets its own text over them. The phone's status bar is cropped off"
+    },
+    {
+      "files": "explode/desktop/*, explode/phone/*",
+      "from": [
+        "backdrop-charge.jpg",
+        "backdrop-wing-it.jpg",
+        "backdrop-hero.jpg",
+        "backdrop-glass-half.jpg",
+        "poster-gran-dillama.jpg",
+        "poster-llama-drama.jpg",
+        "poster-charge.jpg",
+        "poster-glass-half.jpg"
+      ],
+      "changes": "Parts cut from those screens by explode/build.py"
     }
   ]
 }
