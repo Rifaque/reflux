@@ -229,6 +229,9 @@ private class TestStore(val directory: File) : DownloadStore {
     var room = StorageSnapshot(freeBytes = 64L * 1024 * 1024 * 1024, totalBytes = 128L * 1024 * 1024 * 1024)
     var away = false
 
+    /** The room on the drive a chosen folder is on, while it is there: not that of the machine the test runs on, which may be nearly full. */
+    var driveRoom = StorageSnapshot(freeBytes = 64L * 1024 * 1024 * 1024, totalBytes = 128L * 1024 * 1024 * 1024)
+
     /** A move of a copy is stopped, as by the viewer or a drive pulled, after it has begun; [failTransfers] makes it fail as a broken write does. */
     var stopTransfers = false
     var failTransfers = false
@@ -244,7 +247,7 @@ private class TestStore(val directory: File) : DownloadStore {
     override fun move(from: String, to: String) = files.move(from, to)
     override fun delete(path: String) = files.delete(path)
     override fun storage() = room
-    override fun storage(path: String) = if (chosen(path)) files.storage(path) else room
+    override fun storage(path: String) = if (!chosen(path)) room else if (files.reachable(path)) driveRoom else files.storage(path)
     override fun prepareFolder(parent: String) = files.prepareFolder(parent)
     override fun transfer(from: String, to: String, cancelled: () -> Boolean): Boolean {
         var polls = 0
