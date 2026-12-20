@@ -6,6 +6,8 @@ On 2026-12-13 two things were decided. Everything planned for 1.1 to 1.5 belongs
 
 The folder keeps its name, `v1-completion`, because it holds 1.0's scope and other documents link to it.
 
+**Paused until 2026-12-26:** [where to resume](DECEMBER-26-RESUMPTION-HANDOFF.md).
+
 ## The way to 1.0
 
 | Step | Version | State |
