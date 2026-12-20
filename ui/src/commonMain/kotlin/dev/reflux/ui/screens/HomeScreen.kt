@@ -922,6 +922,22 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
         val key = lastInRow?.takeIf { it in visible } ?: visible.firstOrNull { it in requesters }
         key?.let(requesters::get) ?: FocusRequester.Default
     }
+    // A row's order changes under the viewer: a film just played becomes the first of Continue Watching. The row keeps its place, so
+    // the card with focus, or the one to come back to, may no longer be in view: the row then goes to it (B-238).
+    var hasFocus by remember { mutableStateOf(false) }
+    val entry = dev.reflux.ui.components.LocalFocusEntry.current
+    val screen = dev.reflux.ui.components.LocalFocusScreen.current
+    val cameBackTo = remember(entry, screen) { entry?.left?.get(screen)?.takeIf { it.startsWith("${row.id}/") }?.removePrefix("${row.id}/") }
+    var arrived by remember { mutableStateOf(false) }
+    val order = row.cards.map { it.id.value }
+    LaunchedEffect(order) {
+        val wanted = if (hasFocus) lastInRow else cameBackTo.takeIf { !arrived }
+        arrived = true
+        val index = order.indexOf(wanted)
+        if (index < 0) return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        if (state.layoutInfo.visibleItemsInfo.none { it.key == wanted && it.offset + it.size > 0 && it.offset < state.layoutInfo.viewportEndOffset }) state.scrollToItem(index)
+    }
     Column {
         SectionHeader(
             row.title,
@@ -935,6 +951,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
             // Focus moving along the row keeps the next card in view instead of stopping at the window edge.
             FocusScrollInsets(start = margin, end = margin) {
                 LazyRow(
+                    Modifier.onFocusChanged { hasFocus = it.hasFocus },
                     state = state,
                     // Vertical padding leaves room for the focus lift and ring, which would otherwise reach the section's
                     // title above (B-009); the words under a lifted card step down with it.

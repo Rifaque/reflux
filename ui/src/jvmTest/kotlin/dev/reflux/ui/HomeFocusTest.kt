@@ -126,6 +126,33 @@ class HomeFocusTest {
         }
     }
 
+    /**
+     * B-238, seen on a Fire TV: a film far along Continue Watching is played and left. It is now the first of the row, which stayed
+     * where it was scrolled to: the film had focus out of sight, and nothing on the page showed any.
+     */
+    @Test
+    fun aFilmThatMovesToTheFrontOfItsRowIsStillSeenWithItsFocus() {
+        val world = populated()
+        world.library.movies().take(9).forEach { world.clock += 1_000; world.library.stopped(it.item.id, 600_000, 6_000_000) }
+        screen(world, width = 1280, height = 720) { app ->
+            awaitText("Continue Watching")
+            await("a card of the row") { press(app, GamepadButton.DPAD_DOWN); focusedName()?.contains("left") == true }
+            repeat(8) { press(app, GamepadButton.DPAD_RIGHT) }
+            val card = focusedName()!!
+            val title = card.substringBefore(',')
+            press(app, GamepadButton.FACE_SOUTH)
+            await("the player") { app.playback != null }
+            world.clock += 60_000
+            press(app, GamepadButton.FACE_EAST)
+            await("Home, with the film first") { world.library.continueWatching().first().item.title == title && app.navigator.current == Destination.Home }
+            mainClock.advanceTimeBy(3_000)
+            waitForIdle()
+            assertTrue(focusedName()?.startsWith(title) == true, "focus is still on $title: ${focusedName()}")
+            val place = focused()!!
+            assertTrue(place.left > sidebar && place.right <= 1280f, "and it is in view: $place")
+        }
+    }
+
     @Test
     fun comingBackUpToTheHeroShowsAllOfIt() {
         // B-013: after scrolling down Home, moving back up to the featured title shows its artwork and words, not only
