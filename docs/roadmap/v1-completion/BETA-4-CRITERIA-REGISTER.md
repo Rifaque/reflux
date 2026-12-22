@@ -38,10 +38,10 @@ The historical closures are not changed by this register. Where a later record m
 
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 221 |
+| Complete | 9, 10 | 223 |
 | Implemented, evidence owed | 7, 8 | 166 |
-| Implemented, not adequately tested | 5, 6 | 18 |
-| In progress / partial | 4 | 8 |
+| Implemented, not adequately tested | 5, 6 | 17 |
+| In progress / partial | 4 | 7 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
 | Blocked | 12 | 6 |
@@ -58,11 +58,11 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 1 | 40 | 2 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 2 | 21 | 9 | 0 | 0 | 0 | 0 | 32 |
+| Phase 5 | 3 | 21 | 8 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 16 | 1 | 0 | 0 | 17 | 4 | 39 |
-| Phase 7 | 0 | 8 | 1 | 2 | 0 | 19 | 0 | 30 |
+| Phase 7 | 1 | 7 | 1 | 2 | 0 | 19 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
-| Phase 9 | 0 | 6 | 0 | 2 | 0 | 6 | 0 | 14 |
+| Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
 | Phase 10 | 0 | 5 | 0 | 4 | 2 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
@@ -323,7 +323,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-BG-03-1 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Task Scheduler entry made and removed on opt-in/out; `MonitorScheduleTest` with a fake runner; uninstaller deletes the task | A Windows session: real schtasks, a toast, uninstall leaves nothing | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-03-2 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Task Scheduler entry made and removed on opt-in/out; `MonitorScheduleTest` with a fake runner; uninstaller deletes the task | A Windows session: real schtasks, a toast, uninstall leaves nothing | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | `.deb` of `d84ce3c4`, Ubuntu QA VM, 2026-12-22 (VERIFICATION.md): the notification is in GNOME's list with its icon |  | [D-28](stage-1/DECISIONS.md#pending-decisions) |
-| AC-BG-04-2 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: a locked store skips the source (SEC-02-1's test) | Ubuntu QA VM with the keyring locked | [D-28](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-04-2 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Eight scheduled checks with the keyring locked, Ubuntu VM: [VERIFICATION.md](../../verification/VERIFICATION.md), "A locked keyring", 2026-12-23 | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-3 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: turned off in Settings, no unit file and no timer remained; `MonitorScheduleTest` | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-05-1 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
 | AC-BG-05-2 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
@@ -452,7 +452,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-WIN-01-2 | WIN-01 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: B-192. The change of windows itself was not tried |  |  |
 | AC-WIN-02-1 | WIN-02 | Phase 8 | Not yet run | 12 Blocked | Blocked by an external dependency | build and verify | [D-41](stage-1/DECISIONS.md#pending-decisions) |
 | AC-WIN-02-2 | WIN-02 | Phase 8 | Not yet run | 12 Blocked | Blocked by an external dependency | build and verify | [D-41](stage-1/DECISIONS.md#pending-decisions) |
-| AC-LINUX-01-1 | LINUX-01 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: B-174 fixed; `KeyringWatchTest`, `SourceConnectionsTest` | Ubuntu QA VM | [D-34](stage-1/DECISIONS.md#pending-decisions) |
+| AC-LINUX-01-1 | LINUX-01 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | `KeyringWatchTest`; the share back without a restart, Ubuntu VM: [VERIFICATION.md](../../verification/VERIFICATION.md), "A locked keyring", 2026-12-23 | — | [D-34](stage-1/DECISIONS.md#pending-decisions) |
 | AC-LINUX-01-2 | LINUX-01 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `PassphraseVaultTest` searches the data folder for the secrets | The vault is off until reviewed | [D-34](stage-1/DECISIONS.md#pending-decisions) |
 | AC-LINUX-01-3 | LINUX-01 | Phase 7 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: review drafted, docs/product/LINUX-SIGN-INS.md (F-1 to F-9) | Not built (was level 4); after Beta 4. The developer's acceptance; F-3 (PBKDF2, not Argon2id) open | D-86; D-34 |
 | AC-LINUX-02-1 | LINUX-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: LINUX-PACKAGES.md |  |  |
@@ -530,7 +530,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-WEB-04-3 | WEB-04 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): reduced-motion screenshot read; check-layout runs with reduced motion | No-script screenshot | Place and length, [D-42](stage-1/DECISIONS.md#pending-decisions) |
 | AC-WEB-05-1 | WEB-05 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): `make-showcase.py` then `make-layers.py` | Not built (was level 4); after Beta 4. One command; run against a candidate | D-86 |
 | AC-WEB-06-1 | WEB-06 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): removed from Home and the new topic pages | Not built (was level 4); after Beta 4. Still on Features, Platforms, Screens (TV), the roadmap reel: new captures | D-86; [D-42](stage-1/DECISIONS.md#pending-decisions) |
-| AC-WEB-07-1 | WEB-07 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): five feature pages from docs/product (`src/topics.js`) | **Kept for Beta 4 (D-86): gate D6.** Each claim cross-checked against a recorded acceptance | [D-42](stage-1/DECISIONS.md#pending-decisions) |
+| AC-WEB-07-1 | WEB-07 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | Every section traced to its feature and evidence, 2026-12-23 ([table](stage-2/WEBSITE-OVERHAUL.md)); one claim corrected (Forgot PIN) | the features marked owed in that table; the pages again when they speak of Beta 4 | [D-42](stage-1/DECISIONS.md#pending-decisions) |
 | AC-WEB-08-1 | WEB-08 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `site.test.mjs`; passed in CI 51114077699 on `b20f2f06`, Website |  |  |
 | AC-WEB-09-1 | WEB-09 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): only folders, Jellyfin, Plex, SMB, WebDAV; `site.test.mjs` fails on an Emby or DLNA route |  |  |
 | AC-WEB-10-1 | WEB-10 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): release-data tests and check-dist pass; 0.9.0-beta.4 not shown as downloadable |  |  |

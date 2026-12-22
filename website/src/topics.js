@@ -65,7 +65,7 @@ export const FEATURES = [
     sections: [
       { h: 'What a profile keeps', p: ['Its own watch history, favourites, collections, chosen versions, preferences, and its own Jellyfin and Plex accounts. Folders and shares are shared by everyone on the device.'] },
       { h: 'Who is watching', p: ['With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has Switch profile and Log out.'] },
-      { h: 'A PIN', p: ['A profile can have a four-digit PIN, asked before it opens, and wrong entries make it wait, longer each time. It keeps a profile private from the others sharing the device; it is not encryption, and a forgotten PIN cannot be recovered.'] },
+      { h: 'A PIN', p: ['A profile can have a four-digit PIN, asked before it opens, and wrong entries make it wait, longer each time. It keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be read back: Forgot PIN resets the profile on this device, and on an Android phone or tablet your screen lock can remove the PIN instead.'] },
       { h: 'Moving between devices', p: ['Profiles live on the device they were made on. Moving a profile between devices is a direction for 2.0, not a feature today.'] },
     ],
     links: [['/docs/profiles', 'Profiles, in the documentation'], ['/privacy', 'Privacy']],

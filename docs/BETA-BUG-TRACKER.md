@@ -5653,9 +5653,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** a keyring that says it is locked is not looked into. Only the application has it asked for, as a step of its own (B-265).
 - **Tests (automated):** `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`.
 - **Verified (Linux VM), 2026-12-22:** the `.deb` of `55ddb907`, the same steps: no question, the share passed over and shown as not available, the folder's new film told.
-- **Changed since, 2026-12-22:** how it is found out that the keyring is locked (B-269). The package that was verified had the first way, so this waits for the same steps with one that has the second.
-- **Outstanding:** that; KWallet has not been looked at.
-- **Status:** Fixed in source · **Last updated:** 2026-12-22
+- **Verified (Linux VM), 2026-12-23:** again with the `.deb` of `2679a001`, which finds out differently that the keyring is locked (B-269, B-270): eight scheduled checks in a row, no question, the share not marked signed out, the folder's new film told. KWallet has not been looked at.
+- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-23
 
 ### B-265: With a locked keyring Reflux asks again after every Cancel, and its window waits
 
@@ -5665,8 +5664,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** reading never asks. Once the window is up the keyring is asked for once, with two minutes to answer; after that Reflux only looks whether it has been opened. Try again on a source asks once more.
 - **Tests (automated):** `KeyringWatchTest` (not asked at the start, asked once after it, connected when opened), `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`.
 - **In the VM, 2026-12-22:** with the `.deb` of `a0d1f479` the window came about four seconds after the start, there was one question, and Cancel was the end of it. How a locked keyring is recognised has changed since (B-269), and a Flatpak needed a rule of its own (B-268).
-- **Outstanding:** the same steps with a package that has both; KWallet has not been looked at.
-- **Status:** Fixed in source · **Last updated:** 2026-12-22
+- **Verified (Linux VM), 2026-12-23:** the `.deb` of `2679a001`: eight starts with a locked keyring, one question each, after the start had gone on. Cancel was the end of it; Try again asked once, and its answer brought the share back. KWallet has not been looked at.
+- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-23
 
 ### B-266: Tab stops at the last control of a panel
 
@@ -5692,8 +5691,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** a sandbox reaches the keyring through the desktop's portal only, which has the person unlock it before it answers. Reflux's check gave up after ten seconds, with the question on the screen. GNOME Keyring 50 marks its portal cancelled when a request is given up and never clears the mark (`gkd-secret-portal.c`), so every later request in that session was refused.
 - **Fix:** in a Flatpak the question is left open to be answered. The window comes after three seconds at most, the sources wait as with any locked keyring (B-265), and connect once it is answered. A refusal is not asked again until the person asks (Try again).
 - **Tests (automated):** `SecretServiceStoreTest.aSandboxesQuestionIsLeftToBeAnsweredAndAskedAgainOnlyOnRequest`, `aCommandLeftOpenRunsOnToItsAnswer`.
-- **Outstanding:** the same steps in the VM with a Flatpak that has the fix.
-- **Status:** Fixed in source · **Last updated:** 2026-12-22
+- **Verified (Linux VM), 2026-12-23:** the Flatpak of `2679a001`: a question left for more than ten seconds and then answered, and the keyring answered five more requests; at the next locked start one question, Cancel respected, and Try again, answered, brought the share back.
+- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-23
 
 ### B-269: Asking whether the keyring is locked can end GNOME Keyring
 
@@ -5702,7 +5701,18 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the first fix of B-264 read the keyring's `Locked` property with `busctl`. GNOME Keyring 50 fails an assertion when a property is read by a program that is gone at once (`invoke_get_property_in_idle_cb`). In the VM, 150 such reads ended it six times.
 - **Fix:** Reflux searches for its own entries instead; the answer lists the open and the locked ones apart, and asks for no password. 510 searches in the same session, some at once and some cut off, ended it no time. The property is read only from a store that hides what is locked, which GNOME Keyring does not.
 - **Tests (automated):** `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`, `anEntryThatIsNotThereIsMissingAndAStoreThatHidesWhatIsLockedIsAsked`.
-- **Outstanding:** B-264 and B-265 again in the VM with a package that has the fix.
-- **Status:** Fixed in source · **Last updated:** 2026-12-22
+- **Verified (Linux VM), 2026-12-23:** the packages of `2679a001`, some twenty starts and checks with the keyring locked: the daemon did not end once.
+- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-23
 
-The next free ID is B-270.
+### B-270: A keyring that fails to answer is taken for an open one
+
+- **Kind:** Bug, Linux, in no published version · **Platforms:** Linux desktops with GNOME Keyring · **Priority:** High
+- **Reported or found:** 2026-12-23, in the Ubuntu VM with the `.deb` of `dc64ce50`: two of the first four starts with a locked keyring asked for its password twice. The same day CI's Secret Service round trip failed for a keyring without a password.
+- **Cause:** two. GNOME Keyring 50 answers about one search in ten, at random, that `SearchItems` is not implemented (56 of 575 in the VM; never more than three in a row). Reflux took that for "not locked" and went on to the lookup that asks. And a keyring without a password also counts as locked at each login, until it is first looked into, which asks nobody: Reflux left its sources waiting.
+- **Fix:** a search that fails is asked again, up to eight times, a tenth of a second apart. A locked keyring whose file is plain text, which one with a password is not, is looked into.
+- **Tests (automated):** `SecretServiceStoreTest.aSearchThatFailsAtRandomIsAskedAgainAndNeverTakenForAnOpenKeyring`, `aKeyringWithoutAPasswordIsLookedIntoThoughItSaysItIsLocked`; `SecretServiceLiveTest` in CI, with a real keyring of each kind.
+- **In the VM, 2026-12-23:** the `.deb` of `2679a001`: eight locked starts, one question each, three of them with a search that failed.
+- **Outstanding:** CI's round trip with the fix.
+- **Status:** Fixed in source · **Last updated:** 2026-12-23
+
+The next free ID is B-271.

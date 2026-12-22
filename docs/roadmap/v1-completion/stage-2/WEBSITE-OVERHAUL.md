@@ -31,6 +31,34 @@ Branch `feat/b4-website`. Implements [WEBSITE-REDESIGN-PLAN.md](../stage-1/WEBSI
 | AC-WEB-13 production check and launch | Not done (deployment is the developer's) | |
 | AC-WEB-14-1 roadmap | Not touched (`roadmap.js`, route description and ROADMAP.md still describe 1.1 to 1.5 as in the plan's decision 7; the lead decides with the scope change) | |
 
+## Where each claim leads (WEB-07-1), 2026-12-23
+
+Every section of the five feature pages, with the feature behind it and where that is accepted. The pages speak of the published build, Beta 3. "Owed" is a criterion of Beta 4 whose last evidence is still to come; the behaviour the page names was in Beta 3.
+
+| Page | Section | Rests on | Accepted in |
+| --- | --- | --- | --- |
+| Library | Recognised from ordinary file names | LIB-12, METADATA.md | Register: complete |
+| Library | Versions, explained | LIB-11, PLAYBACK.md section 7 | Register: complete |
+| Library | When a title is wrong | Identify, METADATA.md | VERIFICATION.md, Phase 1 and Phase 3 of Beta 2 |
+| Library | You decide what is in it | LIB-01, LIB-02 | Register: complete |
+| Playback | The original, whenever it can be | PLAY-14, PLAYBACK.md sections 3 to 7 | VERIFICATION.md, Beta 3; PLAY-14 owed |
+| Playback | While you watch | PLAY-10, PLAY-11, SUB-03 | VERIFICATION.md, Beta 3; all three owed |
+| Playback | Browse while it plays | PLAYBACK.md section 18 | VERIFICATION.md, Phase 3 of Beta 2 |
+| Playback | HDR and sound | PLAYBACK.md, "HDR" | VERIFICATION.md, Beta 3; Beta 4's HDR switch (PLAY-03) is not on the page |
+| Input | Laid out for what is in your hand | INPUT_MODEL.md | VERIFICATION.md, Phase 2 of Beta 2 |
+| Input | Its own keyboard | KEYBOARD.md | VERIFICATION.md, Phase 2 of Beta 2 |
+| Input | Read aloud, or larger | UX-20, UX-21 | VERIFICATION.md, Phase 3 of Beta 2; UX-21-2's walks owed |
+| Offline | One action, where the thing is | DOWN-04, OFFLINE.md | Register: complete but for DOWN-04-1, owed |
+| Offline | The right version for this device | DOWN-11, OFFLINE.md | Register: DOWN-11-3 owed |
+| Offline | A copy is a version | DOWN-06, OFFLINE.md | Register: DOWN-06-2 owed |
+| Offline | What can be kept | OFFLINE.md, "What can be downloaded" | VERIFICATION.md, Beta 3 |
+| Profiles | What a profile keeps | PROF-02, PROF-04, PROF-09 | Register: PROF-04-1 and PROF-09-2 owed |
+| Profiles | Who is watching | PROF-06 | Register: PROF-06-1 owed |
+| Profiles | A PIN | PROF-07, WATCH_STATE.md | VERIFICATION.md, Beta 2. **Corrected:** the page said a forgotten PIN was the end of it, and did not name Forgot PIN |
+| Profiles | Moving between devices | A thing the page says Reflux does not do | — |
+
+The platform and source pages take their facts from `platforms.js` and `sources.js`, which a test compares with the compatibility table (WEB-08-1).
+
 ## What remains
 
 Recaptured, film-safe pictures (a player, a Quick View, a details page with two versions, a movies grid) from the Beta 4 build, which the new topic pages lack (only Library, Windows, Android and Fire TV show a capture; the others are text on purpose); `/features/personalisation`; the roadmap rewrite; an NVDA/TalkBack walk and Lighthouse; small-caps acronyms (Manrope's feature list was not checked). Done since the first report: no left borders on `.callout` and `.review` (tinted blocks), no chevron on `.more`, `hyphens: auto` on narrow text, `line-clamp` on docs search snippets and topic index lines (the release notes have no summaries to clamp). The Home steps mention pinned sources only by omission: the new navigation is not in the capture yet, so `home-tablet.webp` and `make-layers.py` need renewing when the lead's screenshots arrive.

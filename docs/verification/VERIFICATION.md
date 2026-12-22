@@ -2278,3 +2278,18 @@ The Linux packages built later the same day, in the same VM (each built locally 
 **CI on `491c302c`** ([run 51098574998](https://github.com/Rifaque/reflux/actions/runs/51098574998)): **red.** Passed: Check on Ubuntu and on Windows, Android, window tests on Ubuntu, Website, dependency audit, secret scan, workflow lint, release tools and documentation links. Failed: interface groups 3, 6 and 7 on Ubuntu (system packages not downloaded in ten minutes; no test ran; corrected, `ef42f3c0`) and group 4 on Windows (B-257, one test, not reproduced in 83 runs). Group 4 on Ubuntu was cancelled by a push.
 
 **CI on `b20f2f06`** ([run 51114077699](https://github.com/Rifaque/reflux/actions/runs/51114077699)): **red, by one bookkeeping check.** Every job that runs tests passed: all sixteen interface groups (eight on Ubuntu, eight on Windows), Check on both, Android, window tests on Ubuntu, Website, audits, lint, release tools. "UI tests, every one once" failed: the plan did not name the four pictures of `WebsitePilotCaptureTest`, which are made on request and skip themselves otherwise. The release rehearsal of the same commit passed ([run 51114077696](https://github.com/Rifaque/reflux/actions/runs/51114077696)).
+
+### A locked keyring, with the packages of `2679a001` (Ubuntu VM, 2026-12-23)
+
+Environment: `Reflux-QA-Ubuntu-26.04`, a **VM**; GNOME Keyring 50; a WebDAV share on the VM itself. `.deb` sha256 `44ab5d2a…1138`, Flatpak `e0f1f87e…c9a2`.
+
+| Step | `.deb` | Flatpak |
+| --- | --- | --- |
+| Start with the keyring locked | 8 starts, one question each | 2 starts, one question each |
+| Cancel | No second question in 14 s | No second question in 15 s |
+| Try again, answered | The share is back, no restart | The share is back, no restart |
+| Answered at the start (AC-LINUX-01-1) | Share connected without a restart, with `dc64ce50` | Keyring reachable after an answer that took more than 10 s |
+| Scheduled check, locked (AC-BG-04-2) | 8 runs: no question, not marked signed out, only the new films told | The Flatpak has no scheduled check (B-260) |
+| `gnome-keyring-daemon` ended | Never | Never |
+
+`dc64ce50` itself failed the first row twice in four starts (B-270), and CI's Check on Ubuntu (run 51139968415).
