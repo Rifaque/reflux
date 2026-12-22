@@ -98,6 +98,7 @@ class MiniPlayerBackingWindowTest {
             ImageIO.write(poster, "jpg", folder.resolve("poster.jpg").toFile())
         }
         val environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         environment.addLocalFolder(media)
         runBlocking { environment.pipeline.refresh() }
         shell = Shell(environment)

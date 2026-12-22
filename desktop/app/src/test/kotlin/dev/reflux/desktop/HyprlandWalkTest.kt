@@ -81,6 +81,7 @@ if mine and mine[0]['workspace']['id'] in shown:
             "-f", "lavfi", "-i", "sine=frequency=220:duration=60", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", night.toString())
             .inheritIO().start().waitFor()
         val environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         environment.addLocalFolder(media)
         runBlocking { environment.pipeline.refresh() }
         val shell = Shell(environment)

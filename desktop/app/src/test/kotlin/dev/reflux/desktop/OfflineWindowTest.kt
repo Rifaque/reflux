@@ -72,7 +72,7 @@ class OfflineWindowTest {
         try {
             Shell(environment).use { shell ->
                 val app = shell.app
-                shell.awaitShown("Recently Added")
+                shell.awaitShown("Shows")
 
                 // The show's page: a mark beside each episode and the season's action.
                 shell.click("Shows")

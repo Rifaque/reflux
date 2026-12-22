@@ -31,6 +31,7 @@ import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
@@ -355,6 +356,16 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
         clickAt(located.surface, located.bounds.center.x, located.bounds.center.y)
     }
 
+    /**
+     * Opens a film's page from Movies, by its card [name]. For a library of one film: Home has no Recently Added for it, since that
+     * row is shown only where the dates added differ (HomeRules.spread).
+     */
+    fun openFilm(name: String) {
+        click("Movies")
+        click(name)
+        awaitShown("Version")
+    }
+
     /** Clicks a point of the frontmost surface given as fractions of its size: the video, or the page. */
     fun clickSurface(fractionX: Float, fractionY: Float, times: Int = 1) = repeat(times) {
         // B-092: the picture is read where it is and clicked there in the same pass of the UI thread, as a person clicks what is
@@ -434,6 +445,19 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
     override fun close() {
         if (!exited) runCatching { ui { running.exit() } }
         thread.join(15_000)
+    }
+}
+
+/**
+ * Gives the films and shows under this folder (its direct children) times two hours apart, the first by name the newest, as in a
+ * library that grew: made all at once they have one date, and Home then rightly has no Recently Added (AC-HOME-02-5).
+ */
+internal fun Path.addedOneAfterAnother() {
+    val now = System.currentTimeMillis()
+    val works = Files.list(this).use { it.sorted().toList() }
+    works.forEachIndexed { index, work ->
+        val time = FileTime.fromMillis(now - (index + 1) * 2 * 60 * 60_000L)
+        Files.walk(work).use { files -> files.filter { Files.isRegularFile(it) }.toList() }.forEach { Files.setLastModifiedTime(it, time) }
     }
 }
 

@@ -8,6 +8,7 @@ import dev.reflux.desktop.SampleMedia
 import dev.reflux.desktop.Shell
 import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.desktop.engine.FolderAddition
+import dev.reflux.desktop.addedOneAfterAnother
 import dev.reflux.desktop.windowTestsRequested
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.runBlocking
@@ -52,6 +53,7 @@ class PhysicalControllerTest {
         val playable = SampleMedia.available
         if (playable) SampleMedia.video(media.resolve("Night Drive (2021)/Night.Drive.2021.720p.mkv"), seconds = 90)
         val environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         val added = environment.addLocalFolder(media) as FolderAddition.Added
         runBlocking { if (playable) environment.pipeline.refresh() else environment.library.scan(added.source) }
 

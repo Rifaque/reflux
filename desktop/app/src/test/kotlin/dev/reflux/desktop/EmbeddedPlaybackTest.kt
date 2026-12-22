@@ -55,6 +55,7 @@ class EmbeddedPlaybackTest {
         Files.copy(episodeFiles[0], episodeFiles[1])
 
         environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         environment.addLocalFolder(media)
         runBlocking { environment.pipeline.refresh() }
         val movie = environment.library.movies().single().item.id

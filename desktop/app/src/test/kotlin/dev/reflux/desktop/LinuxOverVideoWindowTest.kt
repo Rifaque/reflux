@@ -76,6 +76,7 @@ class LinuxOverVideoWindowTest {
         val bars = "color=c=black:size=1280x720:rate=10:duration=60,geq=lum='if(mod(floor(X/64),2),235,16)':cb=128:cr=128"
         film(root.resolve("Media/Bars (2020)/Bars.2020.mkv"), bars)
         film(root.resolve("Media/Smear (2021)/Smear.2021.mkv"), "$bars,gblur=sigma=5")
+        root.resolve("Media").addedOneAfterAnother()
         val environment = DesktopEnvironment(root.resolve("data"))
         environment.addLocalFolder(root.resolve("Media"))
         runBlocking { environment.pipeline.refresh() }
@@ -138,9 +139,7 @@ class LinuxOverVideoWindowTest {
         runBlocking { environment.pipeline.refresh() }
         val shell = Shell(environment)
         try {
-            shell.awaitShown("Recently Added")
-            shell.click("One Colour, 2020")
-            shell.awaitShown("Version")
+            shell.openFilm("One Colour, 2020")
             shell.click("Play")
             shell.await("playback") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true }
             val scale = shell.ui { shell.window.graphicsConfiguration.defaultTransform.scaleX }

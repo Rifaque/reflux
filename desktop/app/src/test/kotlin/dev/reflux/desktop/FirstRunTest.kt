@@ -46,6 +46,7 @@ class FirstRunTest {
         file("Night Drive (2021)/Night.Drive.2021.1080p.mkv")
         file("The.Long.Road.1998.720p.BluRay.x264-GROUP.mkv")
         for (episode in 1..3) file("Harbour Lights/Season 1/Harbour.Lights.S01E0$episode.mkv")
+        media.addedOneAfterAnother()
 
         try {
             firstLaunch()
