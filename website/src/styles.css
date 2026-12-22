@@ -684,3 +684,4 @@ html:has(.sky-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .sky-home + .site-footer, main:has(.sky-home) + .site-footer { max-width: none; background: var(--bg); padding-left: max(var(--gutter), (100% - var(--page)) / 2); padding-right: max(var(--gutter), (100% - var(--page)) / 2); position: relative; z-index: 1; }
 .file .code pre { white-space: pre-wrap; padding-right: 5.5rem; }
 .file .code code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.doc-layout .page-head::before { display: none; }

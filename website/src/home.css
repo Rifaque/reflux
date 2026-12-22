@@ -226,3 +226,15 @@
   .sky-home .phone .rest { --x: 0; --y: 1980; --w: 1080; --z: -259; opacity: calc(1 - var(--T)); }
   .sky-home .part.bar { display: block; padding: 0; inset: auto; left: calc(172 * var(--u)); top: calc(2084 * var(--u)); z-index: auto; --w: 736; --r: 73; --x: 172; --y: 2084; --z: 340; --dy: 400; --dx: 40; --s: .04; }
 }
+
+/* The site's own rules for pictures, buttons and focus do not reach the showcase. */
+.sky-home :where(img, svg) { max-width: none; }
+.sky-home .button { display: inline-block; min-height: 0; border: 0; line-height: inherit; transition: none; }
+.sky-home .button:hover { background: var(--ink); color: #fff; }
+.sky-home .button:active { transform: none; }
+
+/* The painting is behind the page (z-index -1): without a stacking context of its own, this background would cover it. */
+.sky-home { position: relative; z-index: 0; }
+
+/* Links in the showcase are underlined in the ink of their words, as the pilot's are. */
+.sky-home a { text-decoration-color: currentColor; text-decoration-thickness: auto; text-underline-offset: auto; }

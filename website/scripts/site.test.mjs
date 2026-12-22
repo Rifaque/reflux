@@ -121,3 +121,8 @@ test('Home is the showcase: only the pictures it names are made, and the exclude
   const manifest = JSON.parse(read('pilot', 'media', 'manifest.json'))
   for (const art of manifest.art) assert.ok(manifest.sources[art.source].licence, `${art.file} has a licence`)
 })
+
+// The painting sits behind the page (z-index -1). Without a stacking context the showcase's own background hides it.
+test('the showcase keeps its painting in front of its own background', () => {
+  assert.match(read('src', 'home.css'), /\.sky-home \{ position: relative; z-index: 0; \}/)
+})
