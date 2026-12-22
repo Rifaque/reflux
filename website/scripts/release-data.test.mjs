@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,13 +21,63 @@ const record = (version, over = {}) => ({
   ],
   ...over,
 })
-const run = (records) => {
+const run = (records, { feed = null, advisories = {} } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'reflux-published-'))
   for (const [file, r] of Object.entries(records)) writeFileSync(join(dir, file), JSON.stringify(r))
   const out = join(dir, 'out', 'release.json')
-  const result = spawnSync(process.execPath, [join(here, 'release-data.mjs')], { env: { ...process.env, RELEASE_PUBLISHED_DIR: dir, RELEASE_DATA_OUT: out }, encoding: 'utf8' })
-  return { ...result, data: result.status === 0 ? JSON.parse(readFileSync(out, 'utf8')) : null }
+  // An update feed, when given, in a folder of its own; and the advisories, which may withdraw a version.
+  const feedDir = join(dir, 'feed')
+  const advisoriesDir = join(dir, 'advisories')
+  mkdirSync(feedDir)
+  mkdirSync(advisoriesDir)
+  if (feed) for (const [name, text] of Object.entries(feed)) writeFileSync(join(feedDir, name), text)
+  for (const [version, a] of Object.entries(advisories)) writeFileSync(join(advisoriesDir, `${version}.json`), JSON.stringify({ version, ...a }))
+  const env = { ...process.env, RELEASE_PUBLISHED_DIR: dir, RELEASE_DATA_OUT: out, RELEASE_FEED_DIR: feedDir, RELEASE_FEED_OUT: join(dir, 'served'), RELEASE_ADVISORIES_DIR: advisoriesDir }
+  const result = spawnSync(process.execPath, [join(here, 'release-data.mjs')], { env, encoding: 'utf8' })
+  return { ...result, served: join(dir, 'served'), data: result.status === 0 ? JSON.parse(readFileSync(out, 'utf8')) : null }
 }
+
+// A feed as release_feed.py writes it: canonical JSON (sorted keys, no space), naming the record's desktop file.
+const feedOf = (version, sha256 = '3'.repeat(64)) => {
+  const canonical = (v) => Array.isArray(v) ? `[${v.map(canonical).join(',')}]`
+    : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v)
+  const file = { arch: 'x64', kind: 'zip', name: `reflux-${version}-windows-x64.zip`, platform: 'windows', sha256, size: 94371840, url: 'https://example.invalid/x' }
+  return canonical({ generatedAt: '2027-01-02T00:00:00Z', releases: [{ channel: 'beta', files: [file], notes: '', notesUrl: 'https://example.invalid', publishedAt: '2027-01-01T00:00:00Z', urgency: 'normal', version }], schema: 1, validUntil: '2027-05-01T00:00:00Z' })
+}
+
+test('without an update feed none is served', () => {
+  const r = run({ [`${released}.json`]: record(released) })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(existsSync(join(r.served, 'releases.json')), false)
+})
+test('a feed that agrees with the records is served with its signature, byte for byte (AC-UPD-01-2)', () => {
+  const text = feedOf(released)
+  const r = run({ [`${released}.json`]: record(released) }, { feed: { 'releases.json': text, 'releases.json.sig': 'ed25519 00000000 AAAA\n' } })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(readFileSync(join(r.served, 'releases.json'), 'utf8'), text)
+  assert.ok(existsSync(join(r.served, 'releases.json.sig')))
+})
+test('a feed naming a version without a published record stops the build (AC-UPD-01-2)', () => {
+  const r = run({ [`${released}.json`]: record(released) }, { feed: { 'releases.json': feedOf('9.9.9'), 'releases.json.sig': 'x' } })
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /9\.9\.9 has no published record/)
+})
+test('a feed whose file differs from the record, or that still offers a withdrawn version, stops the build', () => {
+  const changed = run({ [`${released}.json`]: record(released) }, { feed: { 'releases.json': feedOf(released, '4'.repeat(64)), 'releases.json.sig': 'x' } })
+  assert.notEqual(changed.status, 0)
+  assert.match(changed.stderr, /is not as the record has it/)
+  const withdrawn = run({ [`${released}.json`]: record(released) }, {
+    feed: { 'releases.json': feedOf(released), 'releases.json.sig': 'x' },
+    advisories: { [released]: { withdrawn: { at: '2027-01-03T00:00:00Z', reason: 'Library pages did not open' } } },
+  })
+  assert.notEqual(withdrawn.status, 0)
+  assert.match(withdrawn.stderr, /was withdrawn and is still offered/)
+})
+test('a feed without its signature stops the build', () => {
+  const r = run({ [`${released}.json`]: record(released) }, { feed: { 'releases.json': feedOf(released) } })
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /no releases.json.sig/)
+})
 
 test('a good fixture record becomes the latest release, with no address for the Android package', () => {
   const r = run({ [`${released}.json`]: record(released) })

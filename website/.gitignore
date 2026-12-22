@@ -6,3 +6,4 @@ public/license.txt
 .vercel/
 dist-server/
 test-results/
+public/releases/
