@@ -154,7 +154,8 @@ class PhaseOneWalkOnDeviceTest {
                 }
                 Thread.sleep(100)
             }
-            runBlocking { update.join() }
+            // What is left of it looks every invented title up on the network, one at a time: nothing of that is on the screen.
+            runBlocking { update.cancel(); update.join() }
             seen += "${destination::class.simpleName}: ${if (checked) "sign seen and clear" else "no sign shown"}"
         }
         println("B-005 walk on ${android.os.Build.MODEL}: $seen")
