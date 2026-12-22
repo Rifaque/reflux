@@ -5619,4 +5619,12 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Outstanding:** a look at Settings in a Flatpak that has the fix.
 - **Status:** Fixed in source · **Last updated:** 2026-12-22
 
-The next free ID is B-261.
+### B-261: A press on the notifications switch before it is read turns it on
+
+- **Kind:** Bug, settings · **Platforms:** all, seen on a slow machine · **Priority:** Low
+- **Reported or found:** 2026-12-22, in the Ubuntu VM: notifications were on, Settings had just opened, and a press meant to turn them off left them on. The switch is drawn off until the choice is read, and a press wrote the opposite of what was drawn. The device's network and quiet-hour switches could write defaults the same way.
+- **Fix:** a press writes nothing until the choice has been read.
+- **Tests:** `NotificationsUiTest` passes unchanged; the moment before the read has no test of its own.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+The next free ID is B-262.

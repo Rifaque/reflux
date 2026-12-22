@@ -43,7 +43,10 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         val on = prefs?.enabled == true
         Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
             // One sentence on what it does (NOTIF-06); how often, and what the system may hold back, once it is on.
-            SwitchRow("Notify me of new media", "Tells you when an episode or a film arrives, even while Reflux is closed.", on, modifier) { app.setNotificationsOn(!on) }
+            SwitchRow("Notify me of new media", "Tells you when an episode or a film arrives, even while Reflux is closed.", on, modifier) {
+                // Until the choice is read the switch only looks off: a press then would turn on what the viewer means to turn off.
+                prefs?.let { app.setNotificationsOn(!it.enabled) }
+            }
             if (on) {
                 Text(
                     platform.promise,
@@ -87,13 +90,15 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
     add(Setting("notifications-network", "Only on unmetered networks", "$words wifi data mobile", SettingGroup.NOTIFICATIONS) { modifier ->
         val device by app.libraryState { deviceNotificationPrefs() }
         val current = device ?: DeviceNotificationPrefs()
+        // Nothing is written from the defaults drawn before the device's own choices are read.
+        fun change(next: DeviceNotificationPrefs) { if (device != null) app.setDeviceNotifications(next) }
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
             if (platform.supportsUnmeteredOnly) SwitchRow("Only on unmetered networks", "Check only on Wi-Fi or a wired network, never on mobile data.", current.unmeteredOnly) {
-                app.setDeviceNotifications(current.copy(unmeteredOnly = !current.unmeteredOnly))
+                change(current.copy(unmeteredOnly = !current.unmeteredOnly))
             }
             val quiet = current.quietFromMinute != null
             SwitchRow("Quiet hours", "Nothing is shown from 22:00 to 07:00; it waits in New in your library and is told after.", quiet) {
-                app.setDeviceNotifications(if (quiet) current.copy(quietFromMinute = null, quietToMinute = null) else current.copy(quietFromMinute = QUIET_FROM, quietToMinute = QUIET_TO))
+                change(if (quiet) current.copy(quietFromMinute = null, quietToMinute = null) else current.copy(quietFromMinute = QUIET_FROM, quietToMinute = QUIET_TO))
             }
         }
     })
