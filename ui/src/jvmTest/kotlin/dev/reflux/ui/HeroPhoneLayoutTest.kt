@@ -115,14 +115,27 @@ class HeroPhoneLayoutTest {
         assertTrue(all.none { overlaps(it, play) }, "nothing over the buttons")
     }
 
-    /** A larger text size (130%) still keeps the place on the buttons' line. */
+    /**
+     * A larger text size (130%) still keeps the place on the buttons' line where the platform's font leaves room for the count
+     * beside them, and gives it a line above only where the words are too wide for that (`ButtonsAndDots`).
+     */
     @Test
     fun aLargerTextKeepsThePlaceOnTheButtonsLine() = phone(fontScale = 1.3f) { _ ->
         val play = textBounds("Play")!!
         val pause = assertNotNullBounds("Stop moving through suggestions")
-        for (it in dots() + pause) {
-            assertTrue(it.center.y in play.top..play.bottom && it.left >= play.right && it.right <= 412f, "on the buttons' line, after them: $it against $play")
+        val strip = dots() + pause
+        val details = textBounds("Details")!!
+        // The page's margin, the least gap after the buttons, and the count (72) with the pause (48), as the hero counts them.
+        val fits = 412f - 16f - details.right - 16f >= 72f + 48f
+        for (it in strip) {
+            assertTrue(it.right <= 412f, "inside the window: $it")
+            if (fits) {
+                assertTrue(it.center.y in play.top..play.bottom && it.left >= details.right, "on the buttons' line, after them: $it against $details")
+            } else {
+                assertTrue(it.bottom <= play.top, "above the buttons, not over them: $it against $play")
+            }
         }
+        if (System.getProperty("os.name").startsWith("Windows")) assertTrue(fits, "Windows' own font leaves the room: $details")
         save("hero-phone-text-130")
     }
 

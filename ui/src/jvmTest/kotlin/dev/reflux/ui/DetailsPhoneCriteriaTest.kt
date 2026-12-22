@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.reflux.core.offline.DownloadState
 import dev.reflux.library.downloads
 import dev.reflux.ui.screens.DETAILS_SHEET
+import dev.reflux.ui.state.AccessibilityPreferences
 import dev.reflux.ui.state.Destination
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlin.test.Test
@@ -93,6 +94,8 @@ class DetailsPhoneCriteriaTest {
         val downloads = DownloadsWorld()
         val pool = java.util.concurrent.Executors.newFixedThreadPool(2)
         val slow = java.util.concurrent.Executor { task -> pool.execute { Thread.sleep(40); task.run() } }.asCoroutineDispatcher()
+        // The page is simply there, not growing into place: a row caught on the way would differ by the page's own movement.
+        downloads.platform.accessibility = AccessibilityPreferences(reduceMotion = true)
         try {
             screen(downloads.world, downloads.platform, 360, 780, background = slow) { app ->
                 awaitText("Recently Added")

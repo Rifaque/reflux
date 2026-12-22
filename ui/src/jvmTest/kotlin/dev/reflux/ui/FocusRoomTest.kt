@@ -95,13 +95,17 @@ class FocusRoomTest {
         "Film details" to { app -> app.navigator.open(Destination.Details(app.library.movies().first { it.item.title == "Heat" }.item.id)) },
     )
 
-    private val way = List(8) { GamepadButton.DPAD_DOWN } + List(9) { GamepadButton.DPAD_RIGHT } + List(9) { GamepadButton.DPAD_LEFT } +
-        List(26) { GamepadButton.DPAD_UP } + List(3) { GamepadButton.DPAD_RIGHT } + List(3) { GamepadButton.DPAD_LEFT } +
-        List(30) { GamepadButton.DPAD_DOWN } + List(5) { GamepadButton.DPAD_RIGHT }
+    /** Down the page, along a row and back, and up to the top again. */
+    private val downAndUp = List(8) { GamepadButton.DPAD_DOWN } + List(9) { GamepadButton.DPAD_RIGHT } + List(9) { GamepadButton.DPAD_LEFT } + List(26) { GamepadButton.DPAD_UP }
+
+    /** From the top: along what is there, and down to the page's end. */
+    private val toTheEnd = List(3) { GamepadButton.DPAD_RIGHT } + List(3) { GamepadButton.DPAD_LEFT } + List(30) { GamepadButton.DPAD_DOWN } + List(5) { GamepadButton.DPAD_RIGHT }
 
     private fun audit(size: ReviewSize) {
         val problems = sortedSetOf<String>()
-        for ((name, page) in pages) walkPage(size, name, page, way, problems)
+        // A television's frames take the longest to draw, and one screen has the harness's five minutes: its two ways are two screens.
+        val ways = if (size.television) listOf(downAndUp, toTheEnd) else listOf(downAndUp + toTheEnd)
+        for ((name, page) in pages) for (way in ways) walkPage(size, name, page, way, problems)
         problems.forEach { println("ROOM $it") }
         assertTrue(problems.isEmpty(), "${problems.size} places where the focus treatment is cut off:\n" + problems.joinToString("\n"))
     }

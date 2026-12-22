@@ -74,18 +74,32 @@ class ProfileWalkTest {
             listOfNotNull(node.config.getOrNull(SemanticsProperties.StateDescription), node.config.getOrNull(SemanticsProperties.EditableText)?.text)
     }
 
-    private fun walk(size: ReviewSize) {
+    /** Which of the pages a walk goes through: a television's take the longest to draw, and a test body has five minutes (ui/build.gradle.kts). */
+    private enum class Part(val meets: List<String>) {
+        ALL(listOf("Ronin", "Sicario", "Living Room", "Rainy evenings", "slow burning thrillers")),
+        SECTIONS(ALL.meets),
+        TITLES_AND_LISTS(listOf("Ronin", "Sicario")),
+    }
+
+    private fun walk(size: ReviewSize, part: Part = Part.ALL) {
         val world = world()
         val ronin = world.movie("Ronin").item.id
         val dune = world.movie("Dune").item.id
         val rainy = world.library.userCollections().first { it.name == "Rainy evenings" }.id
         val platform = FakePlatform(television = size.television, connections = SourceConnections(world.library, world.registry, listOf(accounts, HomeNetwork.share)))
         screen(world, platform, width = (size.width * size.density).toInt(), height = (size.height * size.density).toInt(), density = size.density) { app ->
-            val pages = listOf(
+            val sections = listOf(
                 Destination.Home, Destination.Movies, Destination.Shows, Destination.Collections, Destination.Collection(rainy), Destination.Search, Destination.Downloads, Destination.Sources, Destination.Settings, Destination.Profiles,
+            )
+            val titlesAndLists = listOf(
                 Destination.Details(dune), Destination.Details(ronin), Destination.Identify(ronin), Destination.Pinned(films), Destination.Pinned(LibraryScope.OfSource(server.descriptor.id)),
                 Destination.Listing("Crime", "crime films"),
             )
+            val pages: List<Destination> = when (part) {
+                Part.ALL -> sections + titlesAndLists
+                Part.SECTIONS -> sections
+                Part.TITLES_AND_LISTS -> titlesAndLists
+            }
             val met = mutableMapOf<String, List<String>>()
             fun visit(): Map<String, List<String>> = pages.associate { page ->
                 runOnIdle { if (page is Destination.Section) app.go(page) else app.navigator.open(page) }
@@ -100,13 +114,14 @@ class ProfileWalkTest {
             visit().forEach { (page, words) -> met[page] = private.filter { secret -> words.any { secret.lowercase() in it.lowercase() } } }
             // The walk can only show an absence if it sees these words where they belong.
             // The others are in a form, or below what a small screen composes.
-            assertEquals(emptyList(), listOf("Ronin", "Sicario", "Living Room", "Rainy evenings", "slow burning thrillers") - met.values.flatten().toSet(), "$size: the first profile meets its own")
+            assertEquals(emptyList(), part.meets - met.values.flatten().toSet(), "$size: the first profile meets its own")
 
             runOnIdle { app.chooseProfile(world.library.profiles().first { it.name == "Sam" }) }
             await("Sam") { app.activeProfile?.name == "Sam" }
             val seen = visit()
             val leaked = seen.mapValues { (_, words) -> words.filter { line -> private.any { it.lowercase() in line.lowercase() } } }.filterValues { it.isNotEmpty() }
             assertEquals(emptyMap(), leaked, "$size: nothing of the first profile's on any of Sam's pages")
+            if (part == Part.TITLES_AND_LISTS) return@screen
             assertTrue(seen.getValue(Destination.Home.toString()).none { "Continue Watching" in it }, "$size: nor its place in a film both have")
             assertTrue(seen.getValue(Destination.Movies.toString()).any { "Dune" in it }, "$size: what both share is there")
         }
@@ -122,5 +137,8 @@ class ProfileWalkTest {
     fun onATabletNoPageShowsAnythingOfAnotherProfile() = walk(ReviewSize.SMALL_TABLET)
 
     @Test
-    fun onATelevisionNoPageShowsAnythingOfAnotherProfile() = walk(ReviewSize.TELEVISION)
+    fun onATelevisionNoSectionShowsAnythingOfAnotherProfile() = walk(ReviewSize.TELEVISION, Part.SECTIONS)
+
+    @Test
+    fun onATelevisionNoTitleOrListShowsAnythingOfAnotherProfile() = walk(ReviewSize.TELEVISION, Part.TITLES_AND_LISTS)
 }

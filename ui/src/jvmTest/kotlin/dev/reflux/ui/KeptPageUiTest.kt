@@ -72,7 +72,9 @@ class KeptPageUiTest {
             content()
             shell.value?.let { shown = it.pageStateAfter("waits", ready) { reads.incrementAndGet() } }
         }) { app ->
-            runOnIdle { shell.value = app }
+            // The wait is counted on the test's clock, which goes on by itself while a page settles: held, it is only what the test gives it.
+            mainClock.autoAdvance = false
+            runOnUiThread { shell.value = app }
             test(app) { shown?.value }
         }
     }
@@ -83,9 +85,11 @@ class KeptPageUiTest {
         val reads = AtomicInteger()
         waiting({ ready.value }, reads) { _, shown ->
             mainClock.advanceTimeBy(1_000)
-            waitForIdle()
+            // A read would be made off the interface's thread: give it the moment it needs.
+            Thread.sleep(100)
             assertEquals(0, reads.get(), "no read while it waits")
             assertEquals(null, shown())
+            mainClock.autoAdvance = true
             runOnIdle { ready.value = true }
             await("the read") { shown() != null }
             assertEquals(1, reads.get())
@@ -96,6 +100,7 @@ class KeptPageUiTest {
     fun aPageThatWaitsForWhatNeverComesReadsAnyway() {
         val reads = AtomicInteger()
         waiting({ false }, reads) { _, shown ->
+            mainClock.autoAdvance = true
             await("the read, after the wait") { shown() != null }
             assertEquals(1, reads.get())
         }

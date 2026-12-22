@@ -43,9 +43,12 @@ class ResponsiveLabelsTest {
             }?.layoutInput?.text?.text
         }
 
+    /** What stands between a work's facts ("2022  ·  50m  ·  TV-MA"). */
+    private val FACTS = "  ·  "
+
     /** What is the viewer's own or the library's: a work's title, its facts and its description are content, cut by design. */
     private fun isContent(text: String, titles: Set<String>): Boolean =
-        titles.any { it in text } || text.length > 60 || text.length == 1 || text.matches(Regex("\\d{4}"))
+        titles.any { it in text } || text.length > 60 || text.length == 1 || text.matches(Regex("\\d{4}")) || FACTS in text
 
     private fun DesktopComposeUiTest.wholeCards(window: Window): List<Int> =
         onAllNodesWithTag(CARD_CAPTION).fetchSemanticsNodes().map { it.boundsInRoot }
