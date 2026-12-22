@@ -180,6 +180,22 @@ main > section, .page, .site-footer, .doc-layout { max-width: var(--page); margi
 .aside { margin: 1.5rem 0 0; max-width: 26rem; color: var(--text-2); }
 @media (min-width: 62rem) { .sources { display: grid; grid-template-columns: 4fr 8fr; gap: 4rem; align-items: start; } .sources .chapter-head { position: sticky; top: 6.5rem; margin: 0; } }
 
+/* The player: the picture fills the window, as it does. */
+.cinema { width: 100vw; margin-left: calc(50% - 50vw); background: #000; }
+.cinema .shot { border-radius: 0; box-shadow: none; max-height: none; margin: 0 auto; }
+@media (min-width: 120rem) { .cinema { width: min(100vw, 140rem); margin-left: calc(50% - min(50vw, 70rem)); } .cinema .shot { border-radius: var(--r-xl); } }
+.facts { display: grid; gap: 2rem 4rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+.facts h3 { font-size: var(--h2); letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 0.8rem; }
+.facts p { color: var(--text-2); max-width: 32rem; }
+.facts dl, .two dl { margin: 0; border-top: 1px solid var(--line-strong); }
+.facts dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+dt { font-weight: 700; }
+dd { margin: 0; color: var(--text-2); }
+@media (min-width: 62rem) { .facts { grid-template-columns: 5fr 6fr; } }
+@media (max-width: 30rem) { .facts dl > div { grid-template-columns: 1fr; gap: 0.1rem; } }
+
+
+
 /* A table that becomes a list where it would not fit. */
 .matrix { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-strong); }
 .matrix th, .matrix td { text-align: left; vertical-align: top; padding: 1.05rem 1.5rem 1.05rem 0; border-bottom: 1px solid var(--line); font-size: 1rem; line-height: 1.45; }
@@ -666,3 +682,5 @@ html:has(.sky-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .credits-film li { min-width: 0; overflow-wrap: anywhere; color: var(--text-2); }
 .credits-film li p { margin-bottom: 0.25rem; }
 .sky-home + .site-footer, main:has(.sky-home) + .site-footer { max-width: none; background: var(--bg); padding-left: max(var(--gutter), (100% - var(--page)) / 2); padding-right: max(var(--gutter), (100% - var(--page)) / 2); position: relative; z-index: 1; }
+.file .code pre { white-space: pre-wrap; padding-right: 5.5rem; }
+.file .code code { overflow-wrap: anywhere; white-space: pre-wrap; }

@@ -40,20 +40,6 @@
   .rail[data-at='4'] .rail-lit { transform: translateY(13rem); }
 }
 
-/* The player: the picture fills the window, as it does. */
-.cinema { width: 100vw; margin-left: calc(50% - 50vw); background: #000; }
-.cinema .shot { border-radius: 0; box-shadow: none; max-height: none; margin: 0 auto; }
-@media (min-width: 120rem) { .cinema { width: min(100vw, 140rem); margin-left: calc(50% - min(50vw, 70rem)); } .cinema .shot { border-radius: var(--r-xl); } }
-.facts { display: grid; gap: 2rem 4rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
-.facts h3 { font-size: var(--h2); letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 0.8rem; }
-.facts p { color: var(--text-2); max-width: 32rem; }
-.facts dl, .two dl { margin: 0; border-top: 1px solid var(--line-strong); }
-.facts dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-dt { font-weight: 700; }
-dd { margin: 0; color: var(--text-2); }
-@media (min-width: 62rem) { .facts { grid-template-columns: 5fr 6fr; } }
-@media (max-width: 30rem) { .facts dl > div { grid-template-columns: 1fr; gap: 0.1rem; } }
-
 /* Finding something */
 .find-shots { display: grid; gap: 2rem 2.5rem; grid-template-columns: 1fr; align-items: end; }
 .find-tall .shot { border-radius: 26px; }
