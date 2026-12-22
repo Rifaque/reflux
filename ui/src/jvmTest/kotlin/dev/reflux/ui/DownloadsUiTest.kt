@@ -125,7 +125,7 @@ internal class ShowServer(private val secondFilm: Boolean = false) : CatalogSour
 internal class DownloadsWorld(twoFilmVersions: Boolean = false) {
     val world = populated()
     val server = ShowServer(twoFilmVersions)
-    private val directory = Files.createTempDirectory("reflux-ui-downloads").toFile().also { it.deleteOnExit() }
+    val directory: java.io.File = Files.createTempDirectory("reflux-ui-downloads").toFile().also { it.deleteOnExit() }
     val offline = Offline(
         world.library, RoomyStore(FileDownloadStore(directory)), server.transport, world.registry::resolve, { testDevice }, listOf("en"),
         world.registry::register, Dispatchers.Default,
