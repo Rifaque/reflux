@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PageHead } from '../components.jsx'
+import { Choice } from '../show/Choice.jsx'
 import { MarkMotion } from '../motion.jsx'
 import release from '../generated/release.json'
 import { EXPLORATION, NOT_A_FOCUS, RELEASES, STAGES, STATUS, disclaimer, today } from '../roadmap.js'
@@ -19,28 +20,34 @@ const Where = ({ item }) => (
   </>
 )
 
-function Version({ entry }) {
+/** One release: what it is for, what it stands on, and each part of it to open. */
+function Version({ entry, next, go }) {
   const current = entry.status === 'foundation' && release.latest
   return (
-    <section id={entry.id} className="road-stage" aria-labelledby={`${entry.id}-title`}>
+    <section className="road-stage" aria-labelledby={`${entry.id}-title`}>
       <div className="road-head">
-        <h2 id={`${entry.id}-title`}><span className="road-version">{entry.version}</span> {entry.identity}</h2>
+        <p className="road-version" aria-hidden="true">{entry.version}</p>
+        <h2 id={`${entry.id}-title`}><span className="visually-hidden">{entry.version}: </span>{entry.identity}</h2>
         <p><Chip status={entry.status} /></p>
-      </div>
-      <div className="road-body">
         <p>{entry.summary}</p>
         {current && <p className="small">The current release is <Link to="/patch-notes" viewTransition>{shortName(release.latest.version)}</Link>. What each release brought is in the patch notes.</p>}
+        {entry.standsOn && <p className="road-link"><strong>How it connects</strong> {entry.standsOn}</p>}
         {entry.platforms?.length > 0 && <p className="muted small">Screens: {entry.platforms.join(', ')}</p>}
+      </div>
+      <div className="road-body">
+        <h3>{entry.status === 'foundation' ? 'What it is made of' : 'What it could bring'}</h3>
+        <div className="road-parts">
+          {entry.features.map((f) => (
+            <details key={f.title}>
+              <summary><span>{f.title}</span> {f.status !== 'foundation' && <Chip status={f.status} />}<span className="road-sum">{f.summary}</span></summary>
+              {f.details?.length > 0 && <List items={f.details} />}
+              <Where item={f} />
+            </details>
+          ))}
+        </div>
         {entry.principles && <details><summary>The principles it keeps to</summary><List items={entry.principles} /></details>}
-        {entry.features.map((f) => (
-          <details key={f.title}>
-            <summary><span>{f.title}</span> <Chip status={f.status} /></summary>
-            <p>{f.summary}</p>
-            {f.details?.length > 0 && <List items={f.details} />}
-            <Where item={f} />
-          </details>
-        ))}
         {entry.notInScope?.length > 0 && <details><summary>What it leaves out</summary><List items={entry.notInScope} /></details>}
+        {go && next && <button type="button" className="button ghost road-next" onClick={go}>Next: {next}</button>}
       </div>
     </section>
   )
@@ -172,26 +179,33 @@ function Reel({ open, onClose }) {
   )
 }
 
+const ROAD = [...RELEASES, { id: 'future-exploration', version: 'Future exploration', short: 'Ideas with no release', status: 'exploring', ideas: true }]
+
 export default function Roadmap() {
   const [ready, setReady] = useState(false)
   const [reel, setReel] = useState(false)
   useEffect(() => setReady(true), [])
-  const jumps = [...RELEASES.map((r) => [r.id, r.version]), ...EXPLORATION.map((e) => [e.id, e.title]), ['not-a-focus', 'Not a focus']]
   return (
     <article className="page roadmap-page">
       <PageHead kicker="Roadmap" title="Where Reflux is going.">
         <p>What 1.0 is meant to be, what could follow it, and ideas with no release yet. What has already changed is in the <Link to="/patch-notes" viewTransition>patch notes</Link>.</p>
       </PageHead>
       <p className="notice">{disclaimer}</p>
-      <nav className="jump" aria-label="Roadmap sections">{jumps.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+      <Choice label="The road ahead" className="road" linked items={ROAD} tab={(r) => <><span className="road-dot" data-status={r.status} aria-hidden="true" /><span className="road-tab">{r.version}</span><span className="road-says">{r.short}</span></>}>
+        {(r, on, choose) => r.ideas
+          ? (
+            <div className="road-future">
+              <h2 className="road-version">{r.version}</h2>
+              <p className="lead">Ideas with no release. They are here because they are being thought about, not because they are coming.</p>
+              {EXPLORATION.map((idea) => <Idea key={idea.id} idea={idea} />)}
+            </div>
+          )
+          : <Version entry={r} next={ROAD[ROAD.indexOf(r) + 1]?.version} go={ready ? () => choose(ROAD.indexOf(r) + 1) : null} />}
+      </Choice>
+
       <ul className="legend" aria-label="What the labels mean">
         {Object.entries(STATUS).map(([k, s]) => <li key={k}><Chip status={k} /> <span className="muted small">{s.note}</span></li>)}
       </ul>
-
-      {RELEASES.map((entry) => <Version key={entry.id} entry={entry} />)}
-
-      <p className="kicker road-divide" id="future-exploration">Future exploration</p>
-      {EXPLORATION.map((idea) => <Idea key={idea.id} idea={idea} />)}
 
       <section id="not-a-focus" className="road-stage-after" aria-labelledby="not-a-focus-title">
         <div className="road-head"><h2 id="not-a-focus-title">Not a focus</h2></div>
