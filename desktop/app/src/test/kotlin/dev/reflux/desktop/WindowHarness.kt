@@ -412,6 +412,14 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
         }
     }
 
+    /** Types [text] as a keyboard does, a character at a time, into what has the keyboard. */
+    fun type(text: String) = text.forEach { char ->
+        ui {
+            val target = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner?.takeIf { SwingUtilities.getWindowAncestor(it) === window } ?: window
+            target.dispatchEvent(KeyEvent(target, KeyEvent.KEY_TYPED, System.currentTimeMillis(), 0, KeyEvent.VK_UNDEFINED, char))
+        }
+    }
+
     /** Asks the window to close, as its close button does. */
     fun requestClose() = SwingUtilities.invokeLater { window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING)) }
 

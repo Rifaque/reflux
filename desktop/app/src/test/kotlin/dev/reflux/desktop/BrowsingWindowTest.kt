@@ -101,14 +101,15 @@ class BrowsingWindowTest {
                 shell.key(KeyEvent.VK_ESCAPE)
                 shell.awaitShown("1 title")
 
-                // Search: a suggestion, results, and clearing. Since Phase 2's Search (B-034 to B-037) the idle page
-                // lists its suggestions under "Start with", by title.
+                // Search: a question in words, results, and clearing.
                 shell.click("Search")
-                shell.click("Favorites")
+                shell.awaitShown("Search your whole library")
+                shell.await("the search field to take the keyboard", state = { "Focused: ${shell.focused()}" }) { shell.ui { app.textInputActive } }
+                shell.type("favorites")
                 shell.awaitShown("Paper Moon, 1973, in your favorites")
                 assertFalse(shell.shows("Heat, 1995"))
                 shell.click("Clear search")
-                shell.awaitShown("Start with")
+                shell.awaitShown("Search your whole library")
                 assertEquals("", shell.ui { app.searchQuery })
 
                 // Sources is a destination of the sidebar, with pages of its own stacked on it.
