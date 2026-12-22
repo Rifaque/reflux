@@ -38,9 +38,9 @@ The historical closures are not changed by this register. Where a later record m
 
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 218 |
-| Implemented, evidence owed | 7, 8 | 146 |
-| Implemented, not adequately tested | 5, 6 | 36 |
+| Complete | 9, 10 | 219 |
+| Implemented, evidence owed | 7, 8 | 151 |
+| Implemented, not adequately tested | 5, 6 | 30 |
 | In progress / partial | 4 | 13 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
@@ -54,11 +54,11 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 0 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 26 |
 | Phase 1 | 71 | 1 | 0 | 0 | 0 | 0 | 0 | 72 |
 | Phase 2 | 44 | 4 | 0 | 0 | 0 | 0 | 0 | 48 |
-| Phase 3 | 53 | 17 | 7 | 0 | 0 | 1 | 0 | 78 |
+| Phase 3 | 53 | 19 | 5 | 0 | 0 | 1 | 0 | 78 |
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| Phase 4 | 29 | 15 | 6 | 0 | 0 | 4 | 0 | 54 |
-| Run 3 (added) | 1 | 39 | 3 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 0 | 20 | 12 | 0 | 0 | 0 | 0 | 32 |
+| Phase 4 | 29 | 16 | 5 | 0 | 0 | 4 | 0 | 54 |
+| Run 3 (added) | 1 | 40 | 2 | 0 | 0 | 1 | 0 | 44 |
+| Phase 5 | 1 | 21 | 10 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 0 | 16 | 2 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 0 | 7 | 2 | 2 | 0 | 19 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
@@ -163,7 +163,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-02-1 | HOME-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-02-2 | HOME-02 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not named in a test | a test naming the criterion |  |
 | AC-HOME-02-3 | HOME-02 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | no server walk |  |
-| AC-HOME-02-4 | HOME-02 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not named in a test | a test naming the criterion |  |
+| AC-HOME-02-4 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `RecentlyAddedWindowTest`: CI run 51098574998, 2026-12-22, `491c302c`, passed on Windows and Ubuntu | — |  |
 | AC-HOME-02-5 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `RecentlyAddedWindowTest` 5 of 5 (5 failed before the fix); B-224 (`59050108`, `8a06926a`) |  |  |
 | AC-HOME-02-6 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `RecentlyAddedWindowTest` 5 of 5 (5 failed before the fix); B-224 (`59050108`, `8a06926a`) |  |  |
 | AC-HOME-03-1 | HOME-03 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `HomeRowsChosenTest` |  |  |
@@ -203,7 +203,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-10-4 | HOME-10 | Run 3 (added) | Run 3 | 7 Targeted tests passed | H3 (2f486834): TasteTest, HomeTasteTest, DiscoveryOverlapTest, HeroTasteTest; 19 Home/Hero/Search classes pass | full interface suite on 2f486834 (running 2026-12-17) | D-77 to D-80 (approved) |
 | AC-HOME-10-5 | HOME-10 | Run 3 (added) | Run 3 | 7 Targeted tests passed | H3 (2f486834): TasteTest, HomeTasteTest, DiscoveryOverlapTest, HeroTasteTest; 19 Home/Hero/Search classes pass | full interface suite on 2f486834 (running 2026-12-17) | D-77 to D-80 (approved) |
 | AC-HOME-10-6 | HOME-10 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `HomeFixedRowsTest` (fixture fixed, 2/2), `HomeViewingStaysTest` |  |  |
-| AC-HOME-10-7 | HOME-10 | Run 3 (added) | Run 3 | 6 Compiled, not adequately tested | Unchanged by H3; behaviour present; no test names the criterion | a test naming it |  |
+| AC-HOME-10-7 | HOME-10 | Run 3 (added) | Run 3 | 7 Targeted tests passed | `HomeFixedRowsTest`; without any rating the row still claimed one (B-258), corrected 2026-12-22 | a CI run with B-258 |  |
 | AC-HOME-11-1 | HOME-11 | Phase 3 | Run 2 | 7 Targeted tests passed | Phone met with a release-compiled build (physical) | tablet and Fire TV |  |
 | AC-HOME-11-2 | HOME-11 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | phone only |  |
 | AC-HOME-11-3 | HOME-11 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
@@ -223,7 +223,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SEARCH-01-4 | SEARCH-01 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aPageIsRenewedNoMoreOftenThanItSays` |  |  |
 | AC-SEARCH-02-1 | SEARCH-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-SEARCH-02-2 | SEARCH-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
-| AC-SEARCH-02-3 | SEARCH-02 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not named in a test | a test naming the criterion |  |
+| AC-SEARCH-02-3 | SEARCH-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `SearchOfferNewProfileTest`: CI run 51098574998, 2026-12-22, `491c302c`, passed on Windows and Ubuntu | — |  |
 | AC-SEARCH-02-4 | SEARCH-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-SEARCH-03-1 | SEARCH-03 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `PhoneSearchTest.theFieldStaysInReachAndAScrollPutsTheKeyboardAway` |  |  |
 | AC-SEARCH-03-2 | SEARCH-03 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: the same test; E: `PhoneSearchOnDeviceTest` |  |  |
@@ -322,9 +322,9 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-BG-02-2 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: WorkManager hourly work built; `MonitoringTest` 2/2 (Android unit) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-03-1 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Task Scheduler entry made and removed on opt-in/out; `MonitorScheduleTest` with a fake runner; uninstaller deletes the task | A Windows session: real schtasks, a toast, uninstall leaves nothing | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-03-2 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Task Scheduler entry made and removed on opt-in/out; `MonitorScheduleTest` with a fake runner; uninstaller deletes the task | A Windows session: real schtasks, a toast, uninstall leaves nothing | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
-| AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: systemd user timer made and removed; `MonitorScheduleTest` checks no unit file remains (fake runner) | Ubuntu QA VM run | [D-28](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: with Reflux closed the check found a new film and sent the notification, which GNOME did not keep (B-259, fixed in source) | Ubuntu QA VM with a package that has B-259 | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-2 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: a locked store skips the source (SEC-02-1's test) | Ubuntu QA VM with the keyring locked | [D-28](stage-1/DECISIONS.md#pending-decisions) |
-| AC-BG-04-3 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: systemd user timer made and removed; `MonitorScheduleTest` checks no unit file remains (fake runner) | Ubuntu QA VM run | [D-28](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-04-3 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: turned off in Settings, no unit file and no timer remained; `MonitorScheduleTest` | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-05-1 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
 | AC-BG-05-2 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
 | AC-BG-06-1 | BG-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aPassWithoutChangesAsksOnlyTheSignal`, `aServerThatNeverMovesItsCounterIsStillNoticedAtTheSlowerPace`, `aSourceWithNoSignalIsReadWholeAtTheSlowerPace` (fixture) | No real source implements `ChangeSignalSource` yet: Jellyfin, Plex, SMB, WebDAV are read whole every 2 h |  |
@@ -376,7 +376,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DOWN-11-3 | DOWN-11 | Phase 4 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `OfflineFoldersTest.breakingOffTheNewDownloadLeavesTheOldCopyPlayable` |  |  |
 | AC-DOWN-12-1 | DOWN-12 | Phase 4 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | Run 1's only |  |
 | AC-DOWN-12-2 | DOWN-12 | Phase 4 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `OfflineFoldersTest.onThisDeviceListsExactlyTheWorksWithAFinishedCopy`, `OfflineUiTest.onThisDeviceNarrowsMoviesToWhatHasAFinishedCopy` |  |  |
-| AC-DOWN-12-3 | DOWN-12 | Phase 4 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested | a test naming the criterion |  |
+| AC-DOWN-12-3 | DOWN-12 | Phase 4 | Run 2 | 8 Consolidated automated passed | `WatchHandoffTest`: CI run 51098574998, 2026-12-22, `491c302c`, passed on Windows and Ubuntu | — |  |
 | AC-PROF-01-1 | PROF-01 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `oneFunctionRemovesAGuestWhollyAndNoRowOfAnyTableNamesItAfterwards`, `theNextStartRemovesA |  |  |
 | AC-PROF-01-2 | PROF-01 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `oneFunctionRemovesAGuestWhollyAndNoRowOfAnyTableNamesItAfterwards`, `theNextStartRemovesA |  |  |
 | AC-PROF-01-3 | PROF-01 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `oneFunctionRemovesAGuestWhollyAndNoRowOfAnyTableNamesItAfterwards`, `theNextStartRemovesA |  |  |

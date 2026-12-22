@@ -2247,3 +2247,19 @@ Nothing here is a run of the release candidate. The device results are of debug 
 **Google TV emulator (`Reflux_TV`, Android 16; an emulator, not a device), debug build:** 67 of 136 tests ended before the run was stopped: 44 passed, 21 skipped, 2 failed. One failure was a phone's test on a television (corrected, `ed8d390d`). The other is open: the emulator's decoder took H.264 in 10 bits and gave neither a picture nor an error. The run stood at a test that waited for some 1,800 invented titles to be looked up (corrected, `3e760a15`).
 
 **Google TV emulator, the whole suite (`Reflux_TV`, Android 16; an emulator, not a device), debug build of `491c302c`, from cleared data:** 136 tests: 88 passed, 47 skipped (a phone's or a touch screen's), 1 failed (B-256). The two outside expectations of the first run are gone: Search's phone test no longer runs here, and no invented library was left behind.
+
+**The `.deb` in the Ubuntu 26.04 VM (`Reflux-QA-Ubuntu-26.04`, GNOME Shell 50.1 on Wayland, libmpv 0.41; a VM, software decoding), file built locally from `491c302c`:**
+
+| What | Result |
+| --- | --- |
+| Clean install, menu entry, start, a folder chosen in GNOME's dialog, a library of nine films | Passed; the library also came through a hard reset of the VM |
+| H.264 + AAC, HEVC + E-AC-3, MPEG-2 + DTS, MPEG-4 + AC-3, VP9 + Vorbis, AV1 + Opus | Picture shown and a sound stream running, at normal speed. Nobody listened |
+| H.264 + TrueHD | Plays, but at a quarter of its speed with the VM's own clock (`hpet`, about 75 µs a reading; the guest marks its TSC unstable). The same libmpv without Reflux does the same (0.20 to 0.31), and both run at full speed (1.00) once the guest uses a cheap clock; the Windows machine plays the file at 1.00 with no such change. The VM's clock is the cause, not Reflux |
+| A file whose picture nothing decodes; one whose sound nothing decodes | The first says so and stops; the second plays and says there is no sound |
+| Removal, then installing again | `/opt/reflux` and the menu entry go; the library is unchanged, byte for byte; a check left scheduled does nothing while Reflux is absent |
+| "Notify me of new media" on, Reflux closed, a new film in the folder | The systemd timer is made; the check, started through its unit, found the film and sent the notification. **GNOME did not keep it on screen: B-259**, corrected after this build |
+| "Notify me of new media" off | No unit file and no timer remains (AC-BG-04-3) |
+
+Not run: a server source in the VM, and the check with the keyring locked (AC-BG-04-2).
+
+**CI on `491c302c`** ([run 51098574998](https://github.com/Rifaque/reflux/actions/runs/51098574998)): **red.** Passed: Check on Ubuntu and on Windows, Android, window tests on Ubuntu, Website, dependency audit, secret scan, workflow lint, release tools and documentation links. Failed: interface groups 3, 6 and 7 on Ubuntu (system packages not downloaded in ten minutes; no test ran; corrected, `ef42f3c0`) and group 4 on Windows (B-257, one test, not reproduced in 83 runs).
