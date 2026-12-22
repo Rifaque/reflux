@@ -2,7 +2,7 @@
 
 What changes for people using Reflux, version by version. The rules for versions and for this file are in [docs/release/VERSIONING.md](docs/release/VERSIONING.md). `0.9.0-beta.1` is the first build given to people outside the project (a beta, from 17 November 2026). Each release groups its changes under the same categories, in the same order (docs/release/VERSIONING.md, "Tags, changelog, and promotion").
 
-## 0.9.0-beta.4 — 2026-12-13
+## 0.9.0-beta.4 — 2026-12-22
 
 ### Playback & Media
 
@@ -18,6 +18,11 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux with KDE Plasma, full screen fills the whole screen; the picture and the player's controls used to keep the window's size, leaving a strip at the right and bottom edges.
 - On Linux, a film paused and then moved to another point no longer leaves the picture black until it plays on.
 - Linux with Intel graphics: black dashes and coloured specks no longer appear in the picture. They came in about half of all plays, in films and episodes alike, and stayed for the whole play. Frames in the layout Intel's hardware decoding gives were drawn wrongly on Intel's graphics. Reflux now rearranges those frames, losslessly, before drawing them. Hardware decoding stays on.
+- On Windows and Linux, the volume slider is now a volume button that changes the computer's own volume; where that cannot be reached, it says it is Reflux's own. Changing the volume no longer brings up all the controls.
+- A Picture list sets aspect and zoom; on Windows and Linux also deinterlacing and colour. A file with several video tracks lets you choose.
+- On Windows and Linux, subtitles can be shown earlier or later, and `[` and `]` jump between chapters.
+- The sound chosen for a show holds in its next episode.
+- On Windows and Linux, Dolby and DTS passthrough to a receiver and HDR output can be turned on in Settings. Both are off until then and have not been tested with that equipment.
 
 ### Navigation & Controllers
 
@@ -40,9 +45,12 @@ What changes for people using Reflux, version by version. The rules for versions
 - Pin a source, one of its libraries, or a folder, and it has its own place in the navigation beside Movies and Shows: up to six for each profile, in the order you choose. Each pin can have a mark of its own (a film, a star, a heart, kids and others), be hidden from the navigation without being unpinned, and be moved or removed from Settings, "Navigation". With the sidebar shrunk to its icons, pins are told apart by their marks.
 - On Windows, an arrow key works again after its release went to another window; it used to be ignored until it was pressed a second time.
 - On a phone, the bottom bar holds Home, Movies, Shows and Search, and a fifth place you choose: one of your pins, Collections, or nothing. The other pins are a row across the top of Movies and Shows.
-- Movies and Shows no longer have a Movies | TV Shows | Collections selector at the top: each page has its own heading. Collections is in the navigation once the profile has a collection, or when it is turned on in Settings, "Navigation".
 - Menus and sheets grow from the control that opened them, Search's field unfolds from its magnifier, and a choice turned on draws its check. With reduced motion, or on a television, they simply appear.
 - A button that cannot be used says why when the mouse rests on it, and a screen reader reads the reason with it.
+- The navigation is a solid column at the edge of the screen.
+- Back in a computer's full screen only leaves full screen.
+- A softer sound for selecting, and a volume setting for menu sounds.
+- A fast run of Down presses keeps the column in a grid, and going back from a title on a phone keeps the grid and your place.
 
 ### Search & Typing
 
@@ -65,13 +73,15 @@ What changes for people using Reflux, version by version. The rules for versions
 - Home's top shows works you can play now first. Works whose source is not connected stay out of it while anything else can be played; when nothing can, it says so and offers Sources instead of Play.
 - Each suggestion says why it is there above its title: "Continue watching", "New episode", "Added this week", "High rated, not seen yet", or "One of your favorites".
 - Home's suggestions are the same all day and for each profile, instead of a new order at every start.
-- Each row on Home says in a line under its title why it is there, and no work is in more than two rows or at the head of two.
-- New rows on Home: new episodes of shows you have started, recently watched, because you watched a film, favorites you have not watched, and hidden gems. Genres you watch come before the library's own.
-- Recently Added is hidden until the library holds works that were added at different times; a library just built showed one in the order of the alphabet.
+- Rows of suggestions repeat one another less: no work is in more than two rows or at the head of two. A screen reader reads why each row is there.
+- New rows on Home: Latest, New Episodes, Recently Watched, Because You Watched, Favorites Not Yet Watched and Hidden Gems. "Ready to Watch" is now "Highly Rated Unwatched". Genres follow what the profile has watched, worked out on the device, and nothing finished is suggested.
+- Recently Added holds only what was added in the last seven days.
 - On a phone, Home's top takes about half of the screen so the first row is in view; on a phone held sideways it keeps one line of description. A remote reaches "Next suggestion" from the hero's buttons in one press.
 - Home opens faster on a large library: its rows no longer read every film and show again for each of them. A show with many episodes opens its page faster too.
 - Home and the library pages come back as you left them, at once, instead of being read again.
 - Home can have rows of your own: a collection, a smart collection (a saved view of films or shows) or a library you pinned, each moved, hidden or taken off like the rest. Single genres can be switched on or off, each row can have poster or wide cards, and Reset Home says what it puts back.
+- Latest and New Episodes show a series once, with a count of its new episodes.
+- Home says when your sources are switched off instead of saying nothing was found.
 
 ### Library & Metadata
 
@@ -95,6 +105,9 @@ What changes for people using Reflux, version by version. The rules for versions
 - "Choose artwork", on the Identify page of a film or a show, lists the posters its sources and the metadata provider offer, numbered and named by who offers them; the one you choose stays through refreshes and restarts, and "Use the automatic poster" takes it back.
 - At 1280 dp and wider, a show's page has room beside its episodes for the season shown: its year, how many episodes there are and how many you have seen, its overview, and the show's cast and creators.
 - While a library page loads, its posters' places shimmer softly, and the page appears in the same place without a jump.
+- A whole season can be marked watched or unwatched.
+- A phone's title page has a new header, and choices open in a sheet or panel.
+- One tap on Download starts the download.
 
 ### Offline
 
@@ -111,6 +124,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - A newer version of a downloaded film or episode can be downloaded beside the copy you have; the old copy plays until the new one is finished, and stopping the new one leaves the old one as it was.
 - "On this device" in a library page's filters lists exactly the films and shows with a finished copy.
 - On a phone, an episode's row shows a ring while its copy is on the way, and its download is started and stopped from the row's sheet without leaving the list.
+- On Android, a download that finishes or fails while Reflux is in the background is notified.
 
 ### Profiles & Privacy
 
@@ -160,28 +174,36 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Android, Reflux opens its library without holding up the screen, and starts faster with a large library.
 - A saved folder or server that Reflux cannot open at start no longer keeps the whole library from opening: it is listed on the Sources page as not connected, with its movies and shows kept, and Try again or Remove.
 - On Windows, opening the library again right after Reflux was ended by force no longer fails now and then with a disk error; Reflux waits a moment and tries again.
+- On Linux, a source whose keyring is unlocked after Reflux starts now connects without a restart.
+- Addresses, links and file lists that come from outside are read more carefully.
 
 ### Platforms & Installation
 
 - On Windows, Reflux's first window fits a small screen's work area instead of starting with its title bar above the top edge.
 - On Windows, when Setup finds a newer Reflux already installed, its warning has Cancel as the default button; installing the older version over it needs a deliberate choice.
 - On a computer, `REFLUX_PLAYBACK_TIMING` in the environment adds how playback keeps time to the diagnostics log, every ten seconds, without file names or addresses, for reporting playback that slows down or goes out of sync.
-- An Ubuntu package (`.deb`) for Ubuntu 26.04, beside the Linux archive: it installs Reflux in the menu and dock with its icon, needs `libmpv2` from Ubuntu, and keeps your library when removed.
+- Linux packages beside the archive: a `.deb` (Ubuntu 24.04 or later, Debian 13), an RPM (Fedora; Rocky and AlmaLinux 10 with EPEL) and an Arch package. They need the distribution's libmpv and keep your library when removed.
 - Linux, KDE Plasma on Wayland: maximising Reflux, restoring it, or resizing it with the window manager now resizes what Reflux shows with it. Before, the content kept its old size and the rest of the window stayed black.
 - On Windows and Linux, Settings can add Reflux to your Steam library with its cover, banner, logo and icon, for Big Picture mode and a Steam Deck, and take it out again. Close Steam first; your other games and shortcuts are kept as they were, and Steam's file is backed up before it changes.
+- AppImage and Flatpak packages for Linux. [VERIFY: not merged yet; remove this line if they are not published.]
 
 ### Known issues
 
-- Android: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that has no decoder for it; Reflux says so before you download one. Streamed from Jellyfin or Plex, the server converts the sound.
+- Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that has no decoder for it; Reflux says so when the download starts. Streamed from Jellyfin or Plex, the server converts the sound.
 - Android: subtitle timing cannot be moved earlier or later yet; on the desktop it can.
-- Linux without a keyring service (Secret Service): Reflux still asks you to sign in to a server again after a restart. A source whose keyring is unlocked after Reflux starts now connects without a restart.
+- Linux without a keyring service (Secret Service): Reflux still asks you to sign in to a server again after a restart.
 - Windows: Reflux has closed once in the graphics library's native code (Skia, after Direct3D failed while the window was being resized, in a session that had run almost twelve hours). It has been seen once, and the cause is not confirmed; it is not fixed. If it happens, starting Reflux again is enough; the diagnostics log helps if you report it.
 - Windows: the installer and the zip are not publisher-signed, so Windows (SmartScreen) may warn before you run them. Each file's SHA-256 and its build provenance are published with the release.
-- Linux: the Ubuntu package (`.deb`) is for Ubuntu 26.04 only. On other distributions use the Linux archive (`.tar.gz`), which needs your distribution's libmpv.
+- Linux: the `.deb` needs Ubuntu 24.04 or later, or Debian 13. Ubuntu 22.04 and Debian 12 use the archive (`.tar.gz`). Which formats play depends on the distribution's FFmpeg.
 - Linux, full screen on a 4K HDMI screen: on one laptop, where the screen is driven by a different graphics chip from the one that draws Reflux, about one frame in 90 was dropped; it has not been measured on other hardware.
 - Linux: in a virtual machine (CachyOS in VirtualBox) the sound broke up while Reflux played, most on its first film after signing in. On a physical Ubuntu laptop it did not: the sound was continuous in every play measured, apart from one single 21-millisecond gap in one play. The virtual machine's cause is not known.
 - A film at 60 frames a second on a 60 Hz display (59.95 Hz in practice) drops a few frames a minute, which the difference between the two rates requires; on a display faster than the film nothing drops.
 - PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
+- Sound passthrough and HDR output have not been tested with a receiver or an HDR display.
+- Fire TV: movement and page changes can lag, most when a direction is held; with some stereo E-AC-3 sound, a jump into the last seconds of a film can end it.
+- Linux: one tester reported playback slowing and the sound running ahead during a film; it has not been reproduced.
+- Windows: above 100 % display scaling, the window can be dragged smaller than intended.
+- Reflux does not open video files from outside its library.
 
 ## 0.9.0-beta.3 — 2026-12-02
 
