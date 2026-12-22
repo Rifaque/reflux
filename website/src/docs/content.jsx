@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { desktopFile, installerFile, packageFile } from '../availability.js'
 import { Code, Note, Tabs } from './blocks.jsx'
-import { beta3Out } from '../released.js'
+import { beta3Out, beta4Out } from '../released.js'
 
 const latest = release.latest
 const version = latest?.version ?? release.version
@@ -17,6 +17,10 @@ const debFile = packageFile(latest)
 const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
+// How a desktop hears of a newer build: by the Releases page, and from Beta 4 by its own check when turned on.
+const updates = beta4Out
+  ? 'Reflux does not install updates itself. It can check for them if you turn that on in Settings; then, or when a new build is announced on'
+  : 'Reflux does not update itself. When a new build is announced on'
 const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`
 const playOptIn = release.stores.googlePlay?.testing?.url
 const ExternalLink = ({ href, children }) => <a href={href} rel="noopener noreferrer">{children}</a>
@@ -90,7 +94,7 @@ export const DOC_BODIES = {
         <p>Keep SmartScreen and your other Windows protections on. Where Smart App Control is on, Windows does not run unsigned apps it does not know, and this build will not open there; Reflux will never ask you to turn it off. Signed builds are planned.</p>
       </Note>
       <h2>Update</h2>
-      <p>Reflux does not update itself. When a new build is announced on <Link to="/releases">Releases</Link>, {setupFile ? 'run its installer; or, with the zip, ' : ''}extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
+      <p>{updates} <Link to="/releases">Releases</Link>, {setupFile ? 'run its installer; or, with the zip, ' : ''}extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
       <h2>Remove</h2>
       <p>{setupFile ? 'Uninstall Reflux in Windows Settings, under Installed apps; with the zip, delete the folder.' : 'Delete the folder.'} To remove your library too, delete <code>%LOCALAPPDATA%\Reflux</code>, and in Windows Credential Manager the entries named “Reflux” (your server sign-ins).</p>
       <h2>If something is wrong</h2>
@@ -108,8 +112,8 @@ export const DOC_BODIES = {
         <li>A 64-bit x86 (x86-64) computer with a graphical desktop. Reflux runs on X11, and on Wayland desktops through XWayland.</li>
         <li>Your distribution's libmpv, the playback engine (below). Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
         {debFile
-          ? <li>On Ubuntu 26.04, a .deb package that brings libmpv with it. On every other distribution, a tar.gz with its own Java runtime. There is no AppImage or Flatpak.</li>
-          : <li>Reflux itself is a tar.gz with its own Java runtime: there is no AppImage, Flatpak, or distribution package of it yet.</li>}
+          ? <li>On Ubuntu 26.04, a .deb package that brings libmpv with it. On every other distribution, a tar.gz with its own Java runtime.</li>
+          : <li>Reflux itself is a tar.gz with its own Java runtime.</li>}
       </ul>
       {debFile && <h2>Ubuntu 26.04: the package</h2>}
       {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}
@@ -181,7 +185,7 @@ export const DOC_BODIES = {
       {beta3Out && <h2>In your applications menu</h2>}
       {beta3Out && <p>Reflux adds itself to your applications menu, with its icon, when it starts; an entry you have made or changed is left alone, and one you remove is not put back. <code>bin/install-desktop-entry</code> in its folder adds it by hand, and takes it away with <code>--remove</code>.</p>}
       <h2>Update</h2>
-      <p>Reflux does not update itself. Extract the newer archive next to the old one, run it, then delete the old folder. Your library is kept in <code>~/.local/share/reflux</code>.</p>
+      <p>{beta4Out ? 'Reflux does not install updates itself; it can check for them if you turn that on in Settings.' : 'Reflux does not update itself.'} Extract the newer archive next to the old one, run it, then delete the old folder. Your library is kept in <code>~/.local/share/reflux</code>.</p>
       <h2>Remove</h2>
       <Code>{`rm -rf ~/Applications/${linuxFolder}
 rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
@@ -300,7 +304,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>Resuming</h2>
       <p>Progress belongs to the title, not the file: resume on any copy of the same cut, on any device that shares the source. A different cut (an extended edition) starts at the right place for it, and Reflux says so. <strong>From the start</strong> keeps your place until the new playback is under way.</p>
       <h2>Offline</h2>
-      <p>Keep a film, an episode, or a season for watching without its source from its page. <strong>Downloads</strong> lists everything kept, on its way, or unfinished. Downloads continue while Reflux is open.</p>
+      <p>Keep a film, an episode, or a season for watching without its source from its page. <strong>Downloads</strong> lists everything kept, on its way, or unfinished. {beta4Out ? 'On Android, downloads continue with Reflux closed; on a computer, while Reflux is open.' : 'Downloads continue while Reflux is open.'}</p>
     </>
   ),
 
@@ -328,11 +332,17 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has <strong>Switch profile</strong> and <strong>Log out</strong> (logging out keeps everything the profile has and asks for its PIN again).</p>
       <h2>A PIN</h2>
       <p>A profile can have a four-digit PIN, asked before it opens. Wrong entries make it wait, longer each time. A PIN keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be recovered: <strong>Forgot PIN</strong> lets you keep the profile without its PIN or start it over (erasing what it kept on this device); on Android your device’s own screen lock can remove it.</p>
+      {beta4Out && <h2>Guests and shared devices</h2>}
+      {beta4Out && <p>A profile that manages the device can turn on a Guest. A guest sees only the sources marked for guests, keeps nothing, and tells no server anything. A shared source can also be hidden from a profile.</p>}
     </>
   ),
 
   troubleshooting: (
     <>
+      <h2>Does Reflux come with films or channels?</h2>
+      <p>No. Reflux plays the films and shows you already have, from your folders, your servers, and your shares. It sells nothing and streams nothing of its own.</p>
+      <h2>Will it rename or move my files?</h2>
+      <p>Never. Reflux’s library is its own. Your files are read, and corrections and choices stay in Reflux.</p>
       <h2>Is Reflux free? Is it open source? Does it need an account?</h2>
       <p>Reflux is free of charge, with no subscription, paid tier, or ads, and no payment or donation unlocks anything. It is free and open-source software under the GNU GPL, version 3 or later: you may read, change, and share its source, at <ExternalLink href="https://github.com/Rifaque/reflux">github.com/Rifaque/reflux</ExternalLink>, under that license (see <Link to="/license">License</Link>). It has no account of its own; you sign in only to your own Jellyfin or Plex server, if you use one.</p>
       <h2>A title plays without sound</h2>

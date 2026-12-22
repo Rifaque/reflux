@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { PageHead, Shot } from '../components.jsx'
 import { TopicIndex } from './Topic.jsx'
 import { Inputs } from '../inputs.jsx'
-import { beta3Out } from '../released.js'
+import { beta3Out, beta4Out } from '../released.js'
 
 /** One idea: its words beside its heading, its real screens as large as the page allows beneath. */
 function Feature({ id, kicker, title, children, figure, shots = [] }) {
@@ -24,6 +24,20 @@ function Feature({ id, kicker, title, children, figure, shots = [] }) {
     </section>
   )
 }
+
+/** What Beta 4 brings (CHANGELOG.md, 0.9.0-beta.4): on the page once its record is published. */
+const beta4 = [
+  ['Your own places', 'Pin a source, one of its libraries, or a folder, and it has its own place in the navigation: up to six for each profile.'],
+  ['Sort and filter', 'Movies, Shows, and each source’s page sort by title, year, date added, rating, or running time, and filter by genre, years, watched, favourites, picture, and where it is.'],
+  ['Collections', 'Put films and shows together yourself, or save a filtered page as a collection that gains new titles that fit.'],
+  ['Home, your way', 'Up to ten suggestions in turn, and rows you can hide, reorder, or add from your own collections and pins.'],
+  ['Search that forgives', 'One mistake in a word of five letters or more still finds the title, after everything that matches as typed.'],
+  ['Subtitles your way', 'Size, height, colour, background, outline, and shadow, kept for each profile.'],
+  ['Households', 'A guest who keeps nothing, sources hidden from a profile, and a PIN that can be asked again after a time away.'],
+  ['New in your library', 'Notifications for new films and episodes, off until you turn them on, with quiet hours.'],
+  ['Updates on a computer', 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
+  ['Steam', 'On Windows and Linux, Settings can add Reflux to your Steam library, for Big Picture mode and a Steam Deck.'],
+]
 
 const contents = [
   ['library', 'One library'],
@@ -114,12 +128,13 @@ export default function Features() {
       <section id="also" className="also" aria-labelledby="also-title">
         <h2 id="also-title" data-reveal>And also.</h2>
         <dl className="highlights" data-reveal>
-          <div><dt>Offline</dt><dd>Keep a film, an episode, or a whole season for watching without its source, on Android, Windows, and Linux. Copies are versions of the same film, so your place carries over.</dd></div>
+          <div><dt>Offline</dt><dd>Keep a film, an episode, or a whole season for watching without its source, on Android, Windows, and Linux. Copies are versions of the same film, so your place carries over.{beta4Out ? ' On Android they carry on with Reflux closed.' : ''}</dd></div>
+          {beta4Out && beta4.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
           <div><dt>Profiles</dt><dd>Everyone who watches on a device can have their own history, favourites, and server accounts, with an optional PIN. One profile never sees another’s.</dd></div>
           <div><dt>Private</dt><dd>No Reflux account, no analytics, no ads. Your library stays on your device; to recognise titles Reflux can ask Trakt with the title alone, and you can turn that off. <Link to="/privacy">Privacy</Link>.</dd></div>
           <div><dt>Everywhere</dt><dd>Android phones and tablets, Android TV and Google TV, Fire TV, Windows, and Linux, laid out for each. <Link to="/platforms">Platforms</Link>.</dd></div>
         </dl>
-        <p className="after">Separate libraries, sorting and filters, more playback depth, and more sources are planned after 1.0. <Link to="/roadmap" className="more" viewTransition>See the roadmap</Link></p>
+        <p className="after">{beta4Out ? 'What comes next is on the roadmap.' : 'Sorting and filters, collections, pinned places, and more for households are in progress for Beta 4, and are not in a build you can download yet.'} <Link to="/roadmap" className="more" viewTransition>See the roadmap</Link></p>
       </section>
       <TopicIndex parent="/features" title="Each part, in detail" />
     </article>

@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import showcase from '../showcase.json'
 import { Out, PageHead, Publisher } from '../components.jsx'
+import { beta4Out } from '../released.js'
 
 const Review = () => (
-  <p className="muted review">This page describes Reflux as it is built today. Its wording has not yet had legal review, which is due before Reflux 1.0 (Reflux is in beta: given to testers since 17 November 2026).</p>
+  <p className="muted review">This page describes Reflux as it is built today. Its wording has not yet had legal review, which is due before Reflux 1.0 (Reflux is in beta).</p>
 )
 
 /**
@@ -17,7 +18,7 @@ export function Privacy() {
       <PageHead title="Privacy" />
       <Review />
       <h2>In short</h2>
-      <p>Reflux has no account, no analytics, no advertising, and no tracking. It sends nothing to RSX Develops, its maker, which runs no server for it. What it knows about your media stays on your device, apart from what is listed below: the requests to the servers and shares you add, and, while "Online metadata & artwork" is on (as it is unless you turn it off), the titles of your films and shows, looked up on Trakt.</p>
+      <p>Reflux has no account, no analytics, no advertising, and no tracking. {beta4Out ? 'It sends RSX Develops, its maker, nothing about you or your media.' : 'It sends nothing to RSX Develops, its maker, which runs no server for it.'} What it knows about your media stays on your device, apart from what is listed below: the requests to the servers and shares you add, and, while "Online metadata & artwork" is on (as it is unless you turn it off), the titles of your films and shows, looked up on Trakt.</p>
 
       <h2>What Reflux keeps on your device</h2>
       <ul>
@@ -34,6 +35,8 @@ export function Privacy() {
         <li><strong>Your own servers and shares</strong> (Jellyfin, Plex, SMB, WebDAV): when you add one, your user name and password, to sign in (Jellyfin and Plex passwords are used once and not kept; for a share, they are kept as described above). With a Jellyfin or Plex server, Reflux also names itself the way media apps do: "Reflux on" followed by your device's make and model (on a computer, its name on your network), an identifier Reflux makes for that account on this device, and Reflux's version. Then the requests needed to list and play your media, and where you stopped and what you have watched, to keep it in step with the server. They see what you play from them, as with any client. These connections are only as private as the address you give: an address that begins with "http" rather than "https" is not encrypted.</li>
         <li><strong>Plex</strong>: when you sign in with a Plex account, your e-mail address or user name and password go to plex.tv, Plex's service, with the same device name and identifier, to sign in and find your servers. Plex handles them under its own <Out href="https://www.plex.tv/about/privacy-legal/">privacy policy</Out>.</li>
         <li><strong>Trakt</strong> (trakt.tv), a third-party metadata service, not part of Reflux: to recognise a film or show and fetch its description and artwork, your device asks Trakt directly, over an encrypted connection. It sends the title Reflux read from the file's name or your server (or a catalog ID it already has, such as an IMDb or TMDB number), your language when it is not English, and Reflux's application identifier (its Trakt Client ID, which identifies the app, not you); Trakt sees your IP address, as any website does. Reflux then downloads the pictures Trakt names and keeps them on your device. Trakt handles these requests under its own <Out href="https://trakt.tv/privacy">privacy policy</Out>. It never sends the file's location, your servers' addresses, your sign-ins or tokens, your profiles or PINs, or anything else about your library or you, and it uses no Trakt account. Turn it off in Settings, "Online metadata & artwork": Reflux then sends Trakt nothing and fetches no new pictures from it, and uses your servers, your files, and what it already has.</li>
+        {beta4Out && <li><strong>Update checks</strong> (Windows and Linux, off until you turn them on): Reflux asks this website for the signed list of releases. The request sends nothing that identifies you; the website’s host sees your IP address, as for any page. Builds from Google Play and the Amazon Appstore leave updates to their store.</li>}
+        {beta4Out && <li><strong>New in your library</strong> notifications (off until you turn them on): Reflux checks your own sources from time to time. Nothing goes anywhere else.</li>}
         <li>Nothing else. Reflux contains no analytics, crash reporting, or advertising service.</li>
       </ul>
 

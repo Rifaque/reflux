@@ -89,7 +89,7 @@ const ALL = [
       'Your server’s own libraries, sorting, filters and collections',
       'A Home that settles in place, and search that answers as you type',
       'New pages for films, episodes and seasons, and a layout made for phones',
-      'More sources, and downloads that carry on in the background',
+      'Downloads that carry on in the background on Android',
       'Profiles for a household, and updates that copy your library first',
     ],
   },
