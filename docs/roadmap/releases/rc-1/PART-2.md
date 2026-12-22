@@ -98,7 +98,7 @@ Two pieces of work share this section and the keyboard's code, and are kept apar
 
 ### C2. The keyboard and PIN pad (B2-013, B2-014)
 
-**Work.** Measure the keyboard ([B2-013](../../../history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013)) and the PIN pad ([B2-014](../../../history/beta-3/PERSONAL-BUG-REGISTER.md#b2-014)) against each requirement their entries record, on desk, tablet, phone and television layouts and by every input; fix the gaps that are objective; leave what only the developer can say (OD-4: what is incomplete, a reference picture, whether Done is the required Enter) as open questions. B-085 and B-086 are implementations, not acceptance. No other company's artwork is copied, and no real profile's PIN is used.
+**Work.** Measure the keyboard ([B2-013](../../../history/BETA-3.md#b2-013)) and the PIN pad ([B2-014](../../../history/BETA-3.md#b2-014)) against each requirement their entries record, on desk, tablet, phone and television layouts and by every input; fix the gaps that are objective; leave what only the developer can say (OD-4: what is incomplete, a reference picture, whether Done is the required Enter) as open questions. B-085 and B-086 are implementations, not acceptance. No other company's artwork is copied, and no real profile's PIN is used.
 
 **Exit.** Each requirement measured with evidence; objective gaps fixed with tests; the open questions written down; neither issue marked accepted.
 
@@ -106,7 +106,7 @@ Two pieces of work share this section and the keyboard's code, and are kept apar
 
 ## D. Windows installer
 
-**Today.** An Inno Setup installer since Beta 3: per user, no administrator, update in place, downgrade refused, uninstall keeps the library ([RELEASE.md](../../../release/RELEASE.md#the-windows-installer)). Tested at Beta 3: fresh install, update, downgrade, cancel and kill midway, a locked file, a running Reflux, refused folders, uninstall ([PHASE-4-REPORT.md](../../../history/beta-3/PHASE-4-REPORT.md)); the compiler is pinned and self-tested (`tools/release/test_inno_setup.py`). The developer accepted the installer on 2026-12-02.
+**Today.** An Inno Setup installer since Beta 3: per user, no administrator, update in place, downgrade refused, uninstall keeps the library ([RELEASE.md](../../../release/RELEASE.md#the-windows-installer)). Tested at Beta 3: fresh install, update, downgrade, cancel and kill midway, a locked file, a running Reflux, refused folders, uninstall ([BETA-3.md](../../../history/BETA-3.md#the-programme)); the compiler is pinned and self-tested (`tools/release/test_inno_setup.py`). The developer accepted the installer on 2026-12-02.
 
 **Work.** A lifecycle and quality audit: install, upgrade from Beta 3, repair by reinstall, uninstall, silent switches and exit codes, scaling at 150–200 %, accessibility and high contrast, what remains after uninstall, SmartScreen's presentation. Compare with what Beta 3 tested and what was explored then. Fix only shortcomings the audit substantiates.
 

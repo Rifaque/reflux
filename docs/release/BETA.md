@@ -10,7 +10,7 @@ Written in Phase 4 (2026-11-21). It replaces [BETA-2.md](../history/BETA-2.md#th
 | --- | --- | --- |
 | `0.9.0-beta.1` (`versionCode` 90031, tag `v0.9.0-beta.1`, 2026-11-16) | M8 to M11: profiles, the navigation's final structure, Player 2.0, the mini-player, distribution | **Superseded** by Beta 2 (2026-11-22) and Beta 3 (2026-12-02) on Play and Amazon; its GitHub **pre-release** (Windows zip, Linux tarball) remains |
 | `0.9.0-beta.2` (`versionCode` 90032, tag `v0.9.0-beta.2` on `ff98a0d`, 2026-11-22) | Beta 2's three phases (below) and the release fixes B-076, B-078, B-079 | **Released 2026-11-22**: GitHub **pre-release** (desktop); Amazon Live App Test 1 (**Test in-progress**); Google Play closed testing: **upload pending (the owner)**, corrected 2026-12-02: the console showed 90032 live on Closed testing - Alpha, last published 2026-11-22 (release/google-play.md). Superseded on both stores' tracks by Beta 3 (2026-12-02). See [Beta 2 testing](../history/BETA-2.md#testing) |
-| `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)); physical follow-up optional; open issues tracked |
+| `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([BETA-3.md](../history/BETA-3.md#the-programme)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/BETA-3.md#release). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/BETA-3.md#qualification-decision)); physical follow-up optional; open issues tracked |
 | `0.9.0-beta.4` | Everything made since Beta 3 in RC 1's Parts 1 to 8.10, and the [Beta 4 Completion Programme](../roadmap/v1-completion/README.md) | **Planned**: Stage 1 (planning) complete, implementation not started; no build made |
 | `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after Beta 4, as [a programme of its own](../roadmap/releases/rc-1/README.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
 
@@ -20,7 +20,7 @@ Every open issue and its state is the [tracker's current status](../BETA-BUG-TRA
 
 ## Beta 2 records
 
-Beta 2's frozen scope, its gate, the held release attempt of 2026-11-21, the release of 2026-11-22 and its testing are kept, with the same headings, in [BETA-2.md](../history/BETA-2.md#release). Beta 3's programme and qualification are in [history/beta-3/](../history/beta-3/MASTER-PLAN.md).
+Beta 2's frozen scope, its gate, the held release attempt of 2026-11-21, the release of 2026-11-22 and its testing are kept, with the same headings, in [BETA-2.md](../history/BETA-2.md#release). Beta 3's programme and qualification are in [history/beta-3/](../history/BETA-3.md#the-programme).
 
 ## From Beta 3 to 1.0
 
@@ -35,7 +35,7 @@ What the beta still has to prove for the [V1.0 criteria](../roadmap/releases/V1.
 
 **Exit:** no open blocker or critical report, the V1.0 criteria hold, and the last beta ran a week without a new critical report.
 
-This is the exit from the beta to 1.0, judged at the release candidate. It is not the gate of a single beta: Beta 3 was qualified for beta distribution on the developer's decision ([BETA-3-QUALIFICATION-DECISION.md](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)).
+This is the exit from the beta to 1.0, judged at the release candidate. It is not the gate of a single beta: Beta 3 was qualified for beta distribution on the developer's decision ([BETA-3.md](../history/BETA-3.md#qualification-decision)).
 
 ## Beta operations
 

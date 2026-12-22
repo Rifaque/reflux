@@ -85,7 +85,7 @@ V1.0 criteria 7 and 12 (physical hardware on every target) remain 1.0's criteria
 
 - **Hosted CI on every commit:** both Check jobs, Android, the UI shards and "every one once", desktop window tests, website, release tools, secret scan, workflow lint. Green on the candidate.
 - **Release rehearsal on every push.** Candidate and promotion runs as for Beta 3, with no rebuild at promotion.
-- **Upgrade regression** 90033 → RC 1: the emulator procedure of the [Beta 3 observation register](../../../history/beta-3/BETA-3-OBSERVATION-REGISTER.md) (sections 7 and 7A), with a disposable loopback server only, plus the physical checks above.
+- **Upgrade regression** 90033 → RC 1: the emulator procedure of the [Beta 3 observation register](../../../history/BETA-3.md#verification-matrix) (sections 7 and 7A), with a disposable loopback server only, plus the physical checks above.
 - **Linux package:** install, start, remove, purge and upgrade in containers (a scripted check like the tarball's).
 - **New UI tests** from Part 2, section G, run in the existing CI shards.
 - Known intermittents re-run and recorded, never weakened ([CLAUDE.md](../../../../CLAUDE.md)).
@@ -181,7 +181,7 @@ Labels: **Decided** (the policy is approved); **Pending qualification** (decided
 **Decision: the eligibility check is run during RC 1**, and its evidence recorded (entity, country and account; signing options available to the developer, rechecking the facts of 2026-11-13; Microsoft Store requirements, fees, packaging and certification, never researched so far). **The route is not chosen yet:** it stays among (a), (b) and (c), chosen by the developer once the check's evidence exists. The repository holds no evidence that would favour one of them.
 
 **The two halves.**
-- **Installer half: provisionally satisfied.** The original gate chose an installer only if signing made it worth it; the Inno Setup installer was instead decided separately and shipped in Beta 3 (DECISIONS.md, 2026-12-02, "Beta 3 Phase 4"), tested ([PHASE-4-REPORT.md](../../../history/beta-3/PHASE-4-REPORT.md)) and accepted by the developer the same day. "Provisionally" because that evidence is to be confirmed against the requirement by [Part 2, section D](PART-2.md#d-windows-installer)'s audit.
+- **Installer half: provisionally satisfied.** The original gate chose an installer only if signing made it worth it; the Inno Setup installer was instead decided separately and shipped in Beta 3 (DECISIONS.md, 2026-12-02, "Beta 3 Phase 4"), tested ([BETA-3.md](../../../history/BETA-3.md#the-programme)) and accepted by the developer the same day. "Provisionally" because that evidence is to be confirmed against the requirement by [Part 2, section D](PART-2.md#d-windows-installer)'s audit.
 - **Signing and distribution half: not satisfied.**
 - **G-WIN overall: open.** Running the eligibility check does not complete it; it is complete when the route is chosen, recorded in DECISIONS.md and applied (for (a) or (b), built through the release chain and checked: signature verification, and what SmartScreen and Smart App Control show on a clean Windows account; for (c), the reason and the download page's wording).
 
@@ -207,7 +207,7 @@ Labels: **Decided** (the policy is approved); **Pending qualification** (decided
 
 ## Related documents
 
-[PART-1.md](PART-1.md) · [PART-2.md](PART-2.md) · [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md) ([results](RC1-PART-3-RESULTS.md)) · [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md) ([results](RC1-PART-4-RESULTS.md)) · [Part 5](part-5/README.md) · [Part 6](part-6/PART-6.md) · [Part 7](part-7/PART-7-CLOSEOUT.md) · [Part 8](part-8/PART-8.md) · [Part 9](part-9/PART-9.md) · [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) · [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md) · [BUG-AUDIT.md](BUG-AUDIT.md) · [UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md) · [PERFORMANCE-AUDIT.md](PERFORMANCE-AUDIT.md) · [PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md) · [B-061-UPSTREAM-REPORT-DRAFT.md](B-061-UPSTREAM-REPORT-DRAFT.md) · [V1.0.md](../V1.0.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA.md](../../../release/BETA.md) · [RELEASE.md](../../../release/RELEASE.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)
+[PART-1.md](PART-1.md) · [PART-2.md](PART-2.md) · [Part 3](RC1-PART-3-LINUX-QUALIFICATION.md) ([results](RC1-PART-3-RESULTS.md)) · [Part 4](RC1-PART-4-WINDOWS-QUALIFICATION.md) ([results](RC1-PART-4-RESULTS.md)) · [Part 5](part-5/README.md) · [Part 6](part-6/PART-6.md) · [Part 7](part-7/PART-7-CLOSEOUT.md) · [Part 8](part-8/PART-8.md) · [Part 9](part-9/PART-9.md) · [PHASE-ONE-RESULT.md](PHASE-ONE-RESULT.md) · [PHASE-TWO-RESULT.md](PHASE-TWO-RESULT.md) · [BUG-AUDIT.md](BUG-AUDIT.md) · [UI-COVERAGE-MAP.md](UI-COVERAGE-MAP.md) · [PERFORMANCE-AUDIT.md](PERFORMANCE-AUDIT.md) · [PLAYBACK-SYNC-INVESTIGATION.md](PLAYBACK-SYNC-INVESTIGATION.md) · [B-061-UPSTREAM-REPORT-DRAFT.md](B-061-UPSTREAM-REPORT-DRAFT.md) · [V1.0.md](../V1.0.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA.md](../../../release/BETA.md) · [RELEASE.md](../../../release/RELEASE.md) · [BETA-3.md](../../../history/BETA-3.md#qualification-decision)
 
 ## After Beta 4
 

@@ -8,7 +8,7 @@ Execute the approved release: freeze, build `1.0.0-rc.1` once from the approved 
 
 ## Scope
 
-The steps of [RELEASE.md, "Releasing a version"](../../../../release/RELEASE.md#releasing-a-version-the-unified-process-phase-4) for `1.0.0-rc.1`, following the procedure Beta 3 used ([BETA-3-RELEASE-RUNBOOK.md](../../../../history/beta-3/BETA-3-RELEASE-RUNBOOK.md)): a candidate run, then promotion of that candidate without a rebuild.
+The steps of [RELEASE.md, "Releasing a version"](../../../../release/RELEASE.md#releasing-a-version-the-unified-process-phase-4) for `1.0.0-rc.1`, following the procedure Beta 3 used ([BETA-3.md](../../../../history/BETA-3.md#release)): a candidate run, then promotion of that candidate without a rebuild.
 
 ## Non-goals
 

@@ -714,11 +714,11 @@ On the owner's CachyOS laptop (Hyprland 0.57.2 with Noctalia's shell, eDP-1 2560
 | Hosted CI | `gh run list --commit` | `406382b`: CI 45585080925 and Release 45585081047, success; `5de9fae`: **no run** (`[skip ci]`) |
 | Documentation links | `python -I tools/docs/check_links.py` (Windows 11), after this audit's edits | **PASS**: 585 relative links, 0 broken |
 
-No result above is a Linux, Android or playback result. The Ubuntu validation that follows is [UBUNTU-TRANSITION.md](../history/linux/UBUNTU-TRANSITION.md), section 4.
+No result above is a Linux, Android or playback result. The Ubuntu validation that follows is [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu), section 4.
 
 ## Ubuntu validation (2026-11-26)
 
-The owner's laptop after its move from CachyOS: **physical**, Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Arrow Lake (Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop (595.99.02 open), libmpv 0.41.0, OpenJDK 21.0.13.1. Branch `cachyos-final-audit` at `5de9fae` (code `406382b`); no production code changed. Full record, with the environment, research, commands and evidence: [UBUNTU-VALIDATION-REPORT.md](../history/verification/UBUNTU-VALIDATION-REPORT.md).
+The owner's laptop after its move from CachyOS: **physical**, Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Arrow Lake (Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop (595.99.02 open), libmpv 0.41.0, OpenJDK 21.0.13.1. Branch `cachyos-final-audit` at `5de9fae` (code `406382b`); no production code changed. Full record, with the environment, research, commands and evidence: [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -738,7 +738,7 @@ A covered XWayland window is presented at about one frame a second on GNOME: rea
 
 ## Beta 3 integration (2026-11-26)
 
-`cachyos-final-audit`'s Ubuntu validation (`76b526a`) merged into `beta-3` (`8eaf79c`), and the Windows CI failure of run 45785524870 diagnosed and fixed in the test (B-105, `cbd28ca`). Full record: [BETA-3-INTEGRATION-AUDIT.md](../history/verification/BETA-3-INTEGRATION-AUDIT.md). Production code unchanged (that of `406382b`). Not pushed when these local runs were made; pushed afterwards with the owner's approval (`54c21a4`), hosted CI below.
+`cachyos-final-audit`'s Ubuntu validation (`76b526a`) merged into `beta-3` (`8eaf79c`), and the Windows CI failure of run 45785524870 diagnosed and fixed in the test (B-105, `cbd28ca`). Full record: [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu). Production code unchanged (that of `406382b`). Not pushed when these local runs were made; pushed afterwards with the owner's approval (`54c21a4`), hosted CI below.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -788,7 +788,7 @@ The owner's overnight instruction: finish the Windows fix, clean up branches and
 
 ## Beta 3 Phase 1 (2026-11-29)
 
-Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../history/beta-3/PERSONAL-BUG-REGISTER.md)'s work records; the exit gate: [PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md).
+Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../history/BETA-3.md#personal-issues)'s work records; the exit gate: [BETA-3.md](../history/BETA-3.md#the-programme).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -898,7 +898,7 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 
 ## Beta 3 Phase 3 and Phase 4 (2026-12-01 to 2026-12-02)
 
-What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](../history/beta-3/PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md); the running record: [the checkpoint](../history/beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md).
+What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [BETA-3.md](../history/BETA-3.md#the-programme); the running record: [the checkpoint](../history/BETA-3.md#the-programme).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -936,7 +936,7 @@ What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's 
 
 ## Beta 3 release (2026-12-02)
 
-On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3-RELEASE-RUNBOOK.md](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02); the running record: [the checkpoint](../history/beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md). No build, test suite or device walk was run again.
+On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3.md](../history/BETA-3.md#release); the running record: [the checkpoint](../history/BETA-3.md#the-programme). No build, test suite or device walk was run again.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -955,7 +955,7 @@ On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its re
 
 ## Beta 3 final audit (2026-12-02)
 
-The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-12-02.md](../history/beta-3/BETA-3-FINAL-AUDIT-2026-12-02.md). No build, test suite or device walk was run; what was run:
+The owner's final mandate of the session. The report: [BETA-3.md](../history/BETA-3.md#final-audit). No build, test suite or device walk was run; what was run:
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -970,7 +970,7 @@ The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-1
 
 ## Beta 3 observation period, day 0 (2026-12-02)
 
-Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3-OBSERVATION-REGISTER.md](../history/beta-3/BETA-3-OBSERVATION-REGISTER.md).
+Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3.md](../history/BETA-3.md#verification-matrix).
 
 | Check | Environment, kind | Result |
 | --- | --- | --- |

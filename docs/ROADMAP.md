@@ -12,7 +12,7 @@ Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-abs
 
 ## Where Reflux is
 
-Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. It was qualified for beta distribution on 2026-12-02 ([the decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)), which is not 1.0's gate.
+Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. It was qualified for beta distribution on 2026-12-02 ([the decision](history/BETA-3.md#qualification-decision)), which is not 1.0's gate.
 
 **The next release is Beta 4, `0.9.0-beta.4`.** It is being built; nothing of it is published:
 
@@ -70,7 +70,7 @@ What the code does today is described with a separate vocabulary (implemented an
 | Alpha (`0.9.0-alpha.1`, `.2`; October 2026) | The engine and one experience layer on five targets | **Completed** |
 | Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (superseded by Beta 3) |
-| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)) |
+| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/BETA-3.md#qualification-decision)) |
 | **[Beta 4](roadmap/v1-completion/README.md)** (`0.9.0-beta.4`) | The complete product: everything once planned for 1.1 to 1.5, and the requirements added on 2026-12-13 | **Current**: Stage 1 (planning) complete; Stage 2 in progress; Stage 3 not started |
 | [Release candidates](roadmap/releases/rc-1/README.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 4 |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |

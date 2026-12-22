@@ -8,7 +8,7 @@ Establish, from evidence, what genuinely remains to be fixed before [V1.0](../V1
 
 ## Scope
 
-1. **Reconcile the record.** Every entry of [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) (B-001 onward, F-001 onward, F-P1 to F-P4), the personal issues B2-001 to B2-019 (detail in the [archived register](../../../history/beta-3/PERSONAL-BUG-REGISTER.md)), and the findings of the Beta 3 audits, observation register and review dispositions under [history/beta-3/](../../../history/beta-3/MASTER-PLAN.md), with the open decisions carried from Beta 3 (OD-4 to OD-19 in the tracker).
+1. **Reconcile the record.** Every entry of [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) (B-001 onward, F-001 onward, F-P1 to F-P4), the personal issues B2-001 to B2-019 (detail in the [archived register](../../../history/BETA-3.md#personal-issues)), and the findings of the Beta 3 audits, observation register and review dispositions under [history/beta-3/](../../../history/BETA-3.md#the-programme), with the open decisions carried from Beta 3 (OD-4 to OD-19 in the tracker).
 2. **Check fixes against the current implementation.** For each issue marked Fixed or Verified that bears on a V1.0 criterion, confirm the fix is still in the code and its test still holds; note where verification was emulator-only or automated-only (AGENTS.md, "Evidence and status").
 3. **Find duplicates, regressions and gaps.** Reports of the same defect under different IDs; regressions of earlier fixes; findings in audits or registers that never became tracker entries.
 4. **The developer's additional findings.** The developer will report a few smaller bugs when Part 1 begins. They are not known today and are not listed here; each is entered with the tracker's next free ID when it is reported.
@@ -66,7 +66,7 @@ OD-4 to OD-19 as the tracker lists them (OD-16 is settled by B-061's decision); 
 
 ## Related documents
 
-[README.md](README.md) (RC 1) · [PART-2.md](PART-2.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [PERSONAL-BUG-REGISTER.md](../../../history/beta-3/PERSONAL-BUG-REGISTER.md) · [BETA-3-QUALIFICATION-DECISION.md](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md) · [VERIFICATION.md](../../../verification/VERIFICATION.md)
+[README.md](README.md) (RC 1) · [PART-2.md](PART-2.md) · [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) · [BETA-3.md](../../../history/BETA-3.md#personal-issues) · [BETA-3.md](../../../history/BETA-3.md#qualification-decision) · [VERIFICATION.md](../../../verification/VERIFICATION.md)
 
 ## Result (2026-12-04)
 

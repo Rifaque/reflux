@@ -67,7 +67,7 @@ All results come from the **Windows 11 development machine (physical)**, run in 
 - **Specifications:** NAVIGATION.md, WATCH_STATE.md, PLAYBACK.md, INPUT_MODEL.md.
 - **Plans:** PART-2.md ("Phases"; results under A, B, C, G; C split into C1 and C2), the RC 1 README (status, R2a and R2b, open decisions), ROADMAP.md ("Where Reflux is" and the RC 1 rows).
 - **Decisions:** DECISIONS.md, 2026-12-04, "RC 1 Part 2, Phase One".
-- **Tracker:** new [B-132](../../../BETA-BUG-TRACKER.md#b-132), [B-133](../../../BETA-BUG-TRACKER.md#b-133), [B-134](../../../BETA-BUG-TRACKER.md#b-134), all fixed in source with automated evidence, and [B-135](../../../BETA-BUG-TRACKER.md#b-135), a test-timing intermittent seen once; B2-013, B2-014 and OD-4 rows updated, still open; the next free ID is **B-136**. Work records added under B2-013 and B2-014 in the [register](../../../history/beta-3/PERSONAL-BUG-REGISTER.md#b2-013).
+- **Tracker:** new [B-132](../../../BETA-BUG-TRACKER.md#b-132), [B-133](../../../BETA-BUG-TRACKER.md#b-133), [B-134](../../../BETA-BUG-TRACKER.md#b-134), all fixed in source with automated evidence, and [B-135](../../../BETA-BUG-TRACKER.md#b-135), a test-timing intermittent seen once; B2-013, B2-014 and OD-4 rows updated, still open; the next free ID is **B-136**. Work records added under B2-013 and B2-014 in the [register](../../../history/BETA-3.md#b2-013).
 - **CHANGELOG.md**, Unreleased.
 - **VERIFICATION.md**, "RC 1 Part 2, Phase One".
 

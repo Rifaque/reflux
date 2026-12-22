@@ -206,7 +206,7 @@ Columns: the issue; where it came from; its class; the cause as recorded; the fi
 
 ## Personal issues (B2-001 to B2-019)
 
-Their current state is the [tracker's index](../../../BETA-BUG-TRACKER.md#personal-issues-b2-001-to-b2-019); the reports are in the [archived register](../../../history/beta-3/PERSONAL-BUG-REGISTER.md).
+Their current state is the [tracker's index](../../../BETA-BUG-TRACKER.md#personal-issues-b2-001-to-b2-019); the reports are in the [archived register](../../../history/BETA-3.md#personal-issues).
 
 | ID | Description | Class | Evidence | Remaining |
 | --- | --- | --- | --- | --- |

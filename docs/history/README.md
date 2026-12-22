@@ -37,24 +37,24 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 
 | File | What it was | Current record |
 | --- | --- | --- |
-| [linux/CACHYOS-FINAL-HANDOVER.md](linux/CACHYOS-FINAL-HANDOVER.md) | The CachyOS laptop's environment as read before its wipe, the Linux player as it stood, how the window tests were reproduced. The machine no longer exists; its values are evidence, not setup instructions | The audit: [CACHYOS-FINAL-AUDIT-LEDGER.md](../verification/CACHYOS-FINAL-AUDIT-LEDGER.md) |
-| [linux/UBUNTU-TRANSITION.md](linux/UBUNTU-TRANSITION.md) | The procedure for the move to Ubuntu: what to keep, the development setup, the CI-identical display, and the Linux playback acceptance checklist (section 4). Carried out on 2026-11-26 | [UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md); its checklist is now [LINUX-PLAYBACK-ACCEPTANCE.md](../verification/LINUX-PLAYBACK-ACCEPTANCE.md) |
+| [BETA-3.md](BETA-3.md#linux-cachyos-and-ubuntu) | The CachyOS laptop's environment as read before its wipe, the Linux player as it stood, how the window tests were reproduced. The machine no longer exists; its values are evidence, not setup instructions | The audit: [CACHYOS-FINAL-AUDIT-LEDGER.md](../verification/CACHYOS-FINAL-AUDIT-LEDGER.md) |
+| [BETA-3.md](BETA-3.md#linux-cachyos-and-ubuntu) | The procedure for the move to Ubuntu: what to keep, the development setup, the CI-identical display, and the Linux playback acceptance checklist (section 4). Carried out on 2026-11-26 | [BETA-3.md](BETA-3.md#linux-cachyos-and-ubuntu); its checklist is now [LINUX-PLAYBACK-ACCEPTANCE.md](../verification/LINUX-PLAYBACK-ACCEPTANCE.md) |
 
 ## Beta 3's programme (2026-11-29 to 2026-12-02)
 
-[beta-3/](beta-3/MASTER-PLAN.md) holds the programme that produced `0.9.0-beta.3`, moved from `docs/release/beta-3-execution/` on 2026-12-03. Each file begins with a note saying so.
+[beta-3/](BETA-3.md#the-programme) holds the programme that produced `0.9.0-beta.3`, moved from `docs/release/beta-3-execution/` on 2026-12-03. Each file begins with a note saying so.
 
 | Files | What they were |
 | --- | --- |
-| [MASTER-PLAN.md](beta-3/MASTER-PLAN.md), [PHASE-STATUS.md](beta-3/PHASE-STATUS.md), [REPOSITORY-ISSUE-CROSS-REFERENCE.md](beta-3/REPOSITORY-ISSUE-CROSS-REFERENCE.md), [ACCEPTANCE-TEST-MATRIX.md](beta-3/ACCEPTANCE-TEST-MATRIX.md) | The programme's plan, its live status (with the decisions OD-1 to OD-21; the open ones are carried in the [tracker](../BETA-BUG-TRACKER.md#open-decisions-carried-from-beta-3)), the issue map and the acceptance matrix |
-| [PERSONAL-BUG-REGISTER.md](beta-3/PERSONAL-BUG-REGISTER.md) | **The detail of B2-001 to B2-019** (reports, investigations, work records). Their current state is the [tracker's index](../BETA-BUG-TRACKER.md#personal-issues-b2-001-to-b2-019). Code comments cite these IDs |
-| [CLAUDE-EXECUTION-PROTOCOL.md](beta-3/CLAUDE-EXECUTION-PROTOCOL.md) | How each phase was carried out; its standing rules on evidence and commands are now in [AGENTS.md](../../AGENTS.md#evidence-and-status) |
-| [GROUP-A-PLAN.md](beta-3/GROUP-A-PLAN.md), [GROUP-B-PLAN.md](beta-3/GROUP-B-PLAN.md), [GROUP-C-PLAN.md](beta-3/GROUP-C-PLAN.md); [PHASE-1-EXECUTION-SPEC.md](beta-3/PHASE-1-EXECUTION-SPEC.md) to [PHASE-4-EXECUTION-SPEC.md](beta-3/PHASE-4-EXECUTION-SPEC.md); [PHASE-4-RELEASE-PLAN.md](beta-3/PHASE-4-RELEASE-PLAN.md) | Each phase's plan and specification |
-| [PHASE-1-INDEPENDENT-REVIEW.md](beta-3/PHASE-1-INDEPENDENT-REVIEW.md), [PHASE-1-REVIEW-PACKAGE.md](beta-3/PHASE-1-REVIEW-PACKAGE.md), [PHASE-1-REVIEW-DISPOSITION.md](beta-3/PHASE-1-REVIEW-DISPOSITION.md), [PHASE-2-INDEPENDENT-REVIEW.md](beta-3/PHASE-2-INDEPENDENT-REVIEW.md), [PHASE-2-REVIEW-DISPOSITION.md](beta-3/PHASE-2-REVIEW-DISPOSITION.md), [PHASE-3-REVIEW-DISPOSITION.md](beta-3/PHASE-3-REVIEW-DISPOSITION.md) | The independent reviews and the answers to them |
-| [PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](beta-3/PHASE-2-CLOSEOUT-AND-REPOSITORY-HANDOVER.md), [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](beta-3/PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md), [PHASE-3-4-CHECKPOINT-2026-12-02.md](beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md), [PHASE-4-REPORT.md](beta-3/PHASE-4-REPORT.md) | Phase records and the checkpoint of 2026-12-02 |
-| [BETA-3-RELEASE-RUNBOOK.md](beta-3/BETA-3-RELEASE-RUNBOOK.md) | The release procedure and what happened on 2026-12-02 |
-| [BETA-3-FINAL-AUDIT-2026-12-02.md](beta-3/BETA-3-FINAL-AUDIT-2026-12-02.md), [BETA-3-OBSERVATION-REGISTER.md](beta-3/BETA-3-OBSERVATION-REGISTER.md), [BETA-3-QUALIFICATION-CHECKLISTS.md](beta-3/BETA-3-QUALIFICATION-CHECKLISTS.md), [BETA-3-QUALIFICATION-DECISION.md](beta-3/BETA-3-QUALIFICATION-DECISION.md) | The audit after the release, the observation period, the optional device checklists, and **the qualification decision** (2026-12-02) |
-| [SESSION-HANDOVER-2026-12-02.md](beta-3/SESSION-HANDOVER-2026-12-02.md) | A handover written at the end of 2026-12-02; superseded by the documents above |
+| [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme) | The programme's plan, its live status (with the decisions OD-1 to OD-21; the open ones are carried in the [tracker](../BETA-BUG-TRACKER.md#open-decisions-carried-from-beta-3)), the issue map and the acceptance matrix |
+| [BETA-3.md](BETA-3.md#personal-issues) | **The detail of B2-001 to B2-019** (reports, investigations, work records). Their current state is the [tracker's index](../BETA-BUG-TRACKER.md#personal-issues-b2-001-to-b2-019). Code comments cite these IDs |
+| [BETA-3.md](BETA-3.md#the-programme) | How each phase was carried out; its standing rules on evidence and commands are now in [AGENTS.md](../../AGENTS.md#evidence-and-status) |
+| [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme); [BETA-3.md](BETA-3.md#the-programme) to [BETA-3.md](BETA-3.md#the-programme); [BETA-3.md](BETA-3.md#the-programme) | Each phase's plan and specification |
+| [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme) | The independent reviews and the answers to them |
+| [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme), [BETA-3.md](BETA-3.md#the-programme) | Phase records and the checkpoint of 2026-12-02 |
+| [BETA-3.md](BETA-3.md#release) | The release procedure and what happened on 2026-12-02 |
+| [BETA-3.md](BETA-3.md#final-audit), [BETA-3.md](BETA-3.md#verification-matrix), [BETA-3.md](BETA-3.md#follow-up-and-checklists), [BETA-3.md](BETA-3.md#qualification-decision) | The audit after the release, the observation period, the optional device checklists, and **the qualification decision** (2026-12-02) |
+| [BETA-3.md](BETA-3.md#the-programme) | A handover written at the end of 2026-12-02; superseded by the documents above |
 | [phase1-evidence/](beta-3/phase1-evidence/) | Phase 1's measurements and the scripts that made them |
 
 ## Releases
@@ -63,7 +63,7 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 | --- | --- |
 | [BETA-1.md](BETA-1.md#beta-1-entry-checklist) | RELEASE.md's entry checklist for `0.9.0-beta.1`, as it stood |
 | [BETA-2.md](BETA-2.md#release) | BETA.md's Beta 2 sections: scope, gate, the issues carried to Beta 3, the held attempt, the release of 2026-11-22, and its testing |
-| [release/BETA-3-TESTING.md](release/BETA-3-TESTING.md) | The testing handoff of 2026-11-27 (its freeze lifted 2026-11-29) |
+| [BETA-3.md](BETA-3.md#follow-up-and-checklists) | The testing handoff of 2026-11-27 (its freeze lifted 2026-11-29) |
 
 ## Verification
 
@@ -72,8 +72,8 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 | [verification/VERIFICATION-ALPHA-TO-BETA-1.md](verification/VERIFICATION-ALPHA-TO-BETA-1.md) | Every verification section from the first desktop slice (2026-10-08) to the Beta Season's start (2026-11-17): M0 to M11, the release rehearsals, Beta 1's cut. Test counts are the counts of their day |
 | [verification/COMMIT-MAP-2026-11-27.md](verification/COMMIT-MAP-2026-11-27.md) | Old and new hashes of every commit rewritten on 2026-11-27 to remove AI attribution trailers: find a commit the documents cite by its old hash |
 | [verification/COMMIT-MAP-2026-12-03.md](verification/COMMIT-MAP-2026-12-03.md) | Old and new hashes of the 14 `beta-3` commits after `main` whose messages (seven of them) were reworded on 2026-12-03; trees, authors and dates unchanged |
-| [verification/UBUNTU-VALIDATION-REPORT.md](verification/UBUNTU-VALIDATION-REPORT.md) | The Linux player's first validation on Ubuntu 26.04.1 (2026-11-26) |
-| [verification/BETA-3-INTEGRATION-AUDIT.md](verification/BETA-3-INTEGRATION-AUDIT.md) | The Beta 3 integration of 2026-11-26 and the Windows CI diagnosis (B-105) |
+| [BETA-3.md](BETA-3.md#linux-cachyos-and-ubuntu) | The Linux player's first validation on Ubuntu 26.04.1 (2026-11-26) |
+| [BETA-3.md](BETA-3.md#linux-cachyos-and-ubuntu) | The Beta 3 integration of 2026-11-26 and the Windows CI diagnosis (B-105) |
 | [verification/DOCUMENTATION-REORGANIZATION-REPORT.md](verification/DOCUMENTATION-REORGANIZATION-REPORT.md) | The documentation reorganisation of 2026-11-26: what moved where, what was folded or removed, and why |
 
 ## What was not archived, and why

@@ -33,6 +33,21 @@ One process for every platform, from an approved scope to publication. Steps mar
 
 **Where users get each:** the website's Download page (from the publication record and `release/stores.json`, never typed), which routes Android and TV to the stores and desktop to the GitHub release with checksums.
 
+**Publishing a built candidate: the commands** (used for Beta 3 on 2026-12-02). Nothing is built again. `<run>` is the candidate's Release run, `<version>` its version; every step that publishes needs the developer's word. A candidate's artifacts are kept for 14 days.
+
+```bash
+tools/release/release-preflight.sh <version> <run>          # reads only; stop unless it ends PREFLIGHT PASSED
+SHA=$(gh api repos/Rifaque/reflux/actions/runs/<run> --jq .head_sha)
+git push origin "$SHA:main"                                  # a fast-forward; a release candidate (rc.N) does not move main
+git tag -a v<version> "$SHA" -m "Reflux <version>" && git push origin v<version>
+gh workflow run release.yml --ref main -f tag=v<version> -f candidate_run=<run>   # promote, draft, verify
+gh release edit v<version> --draft=false --prerelease        # after the run is green; publishes the pre-release
+gh run download <promotion run> -n published-record -D <folder>   # copy <version>.json into release/published/, commit
+(cd website && npm ci && npm run build && npm run check-dist)     # before pushing the record, which deploys the site
+```
+
+Then the stores ([google-play.md](../../release/google-play.md), [amazon-appstore.md](../../release/amazon-appstore.md)): submitting an Amazon Live App Test makes the build available to its testers once processed, with no hold. A published version is never replaced: halt store rollouts, revert the record commit and ship the next version.
+
 **Phase 4's rehearsal of this process** (the build, verification and staging steps locally, with the throwaway dry-run key; nothing published): history/BETA-2.md, "Phase 4: release preparation".
 
 ## Beta entry checklist (`0.9.0-beta.1`)
