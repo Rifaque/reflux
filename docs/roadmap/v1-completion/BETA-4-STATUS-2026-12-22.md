@@ -10,12 +10,33 @@ An audit, not a plan of record: nothing was built, merged, pushed, deployed, sub
 
 | Measure | Value |
 | --- | --- |
-| Criteria complete, of 421 in scope (473 less 52 deferred) | 218, **52 %** |
-| Weighted by evidence (section 12) | **76 %** |
-| In the code in some tested or untested form | 395, 94 % (not a measure of readiness) |
+| **Proven complete**, of 421 criteria in scope (473 less 52 deferred) | **218, 52 %** |
+| **Implemented, not verified** as its criterion asks | **177, 42 %** |
+| **Open**: partial 15, not started 2, blocked 9 | **26, 6 %** |
+| Release gates closed on a final build | **0 of 24** |
 | Remaining work | **165 engineering hours** (82 to 305), and 10 of the developer's |
 | Android closed test | Submit 28 December: possible, tight |
 | Everything qualified and distributed | Expected 2 January; 12 January on the cautious reading |
+
+### Since this audit was written (22 December, evening)
+
+The rest of this document is the morning's audit. Where it differs from this table, this table holds.
+
+| Item | State | Commit or run |
+| --- | --- | --- |
+| Push of `integrate/beta-4`, with its private preview | **Approved and done**; read back from GitHub | `9e52de12` |
+| Linux packages (G1) | **Merged.** The Release rehearsal built the Linux files on GitHub | `3d2c98e5`; run 51090398757 |
+| Gate B6's week | Belongs to 1.0 | D-94 |
+| Fire TV | Qualified on Amazon's virtual Fire TV; the stick before 1.0. **Waits for the developer to accept Amazon's terms** | D-95 |
+| CI on `9e52de12` | **Red.** Passed: Website, Android, Check on Windows, audits. Failed: Check on Linux, window tests, interface group 6 on Linux | run 51090399045 |
+| Linux Check: menu entry; a picture libmpv 0.37 cannot decode | Product defects, fixed; pass under WSL (VM). CI owed | `60b27b0a` (B-255), `fd269b4f` (B-249) |
+| Window tests: focus gone after a quick Back; "What's new" unreadable without a pointer | Product defects, fixed; pass under WSL (VM). CI owed | `8d4a86b5` (B-254), `3acda83a` (B-253) |
+| Window tests: a favorite's name, Search's old idle page | Outdated expectations, corrected against the decided design | `0504addb`, `ec2a45a5` |
+| Interface group 6 on Linux | Infrastructure: the system packages did not download in ten minutes. No test ran | repeat |
+| Fire TV: paused playback (B-251) | **Open.** Losing the sound to another application gives the same state (Google TV emulator); that this is the stick's cause is not proven. Playback now logs who paused it | `0ea7e3e0` |
+| Fire TV: Search's mini-player | Outdated condition: a phone's test ran on a television | `ed8d390d` |
+| Website checks (W1) | **Done:** all seven sizes, unit, page, link, roadmap and accessibility checks, no problem | on `9e52de12` |
+| Update keys (D-87) | Both public keys match the source; no key in the history. Owed: the first feed signature, by the developer, after publication | Checked |
 
 ### What the brief said, and what is so now
 
@@ -304,19 +325,15 @@ push approved ─► G1 packages merged ─► G2 CI green ─┐
 - **Amazon's App Setup** blocks only a public listing.
 - **At the same time:** C1, C2, C3, R4 and the VM sessions beside CI and device runs. **Not at the same time:** two Gradle builds.
 
-## 12. How the percentage is made
+## 12. The three measures
 
-| Level | Criteria | Weight | Points |
+| Measure | Register levels | Criteria | Of 421 |
 | --- | --- | --- | --- |
-| Complete | 218 | 1 | 218 |
-| 8, passed in a consolidated run | 26 | 0.8 | 20.8 |
-| 7, passed on its own | 115 | 0.6 | 69 |
-| 6, built, no check names it | 36 | 0.3 | 10.8 |
-| 4, partial | 15 | 0.2 | 3 |
-| 1 and 12, not started or blocked | 11 | 0 | 0 |
-| **In scope** | **421** | | **321.6 = 76 %** |
+| Proven complete | 9, 10 | 218 | 52 % |
+| Implemented, not verified | 8 (26), 7 (115), 6 (36) | 177 | 42 % |
+| Open | 4 (15), 1 (2), 12 (9) | 26 | 6 % |
 
-The weights are this report's choice. Documents, commits and tooling count for nothing. 52 % is the figure for "proven"; 76 % for "how far along".
+No figure is weighted. A criterion counts as complete only when the evidence it asks for exists. The morning's weighted figure (76 %) is withdrawn.
 
 ## 13. The five largest risks
 
@@ -328,8 +345,8 @@ The weights are this report's choice. Documents, commits and tooling count for n
 
 ## 14. What only the developer can do
 
-1. Say whether `integrate/beta-4` may be pushed, with the private Vercel preview it makes. **This is the first blocker.**
-2. Say whether gate B6's week applies to Beta 4 or, as D-91 reads, to 1.0.
+1. Accept, or not, the agreement Amazon shows before its virtual Fire TV opens. **This is the first blocker** of Fire TV's qualification.
+2. Settled on 22 December: the push, and gate B6 (D-94).
 3. Name a Google account and device outside the closed test; make the data-sync declaration; drag in the bundle.
 4. Decide whether the Flatpak ships in Beta 4 as a file once its review is done, and do that review.
 5. Confirm that Windows stays unsigned for Beta 4 (D-41).
