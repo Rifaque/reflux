@@ -167,8 +167,13 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     private var volume = 100
     private var muted = false
 
+    /** The picture decoders that failed with what is loaded ([giveUpOnDecoder]); the engine is not offered them again until the next load. */
+    private val refusedDecoders = java.util.concurrent.CopyOnWriteArraySet<String>()
+    private val pictureWatch = PictureWatch()
+
     private val ticker = object : Runnable {
         override fun run() {
+            watchPicture()
             publish()
             main.postDelayed(this, POSITION_INTERVAL_MS)
         }
@@ -232,6 +237,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         override fun onRenderedFirstFrame() = publish()
 
         override fun onPlayerError(error: PlaybackException) {
+            if (pictureDecoderFailed(error) && giveUpOnDecoder(error.errorCodeName)) return
             mutableState.update {
                 // An engine's message can quote the address it failed on, and a server's stream has its key in it.
                 val failure = failureOf(error.cause, error.errorCode)
@@ -259,6 +265,8 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         started = false
         videoDecoder = null
         audioDecoder = null
+        refusedDecoders.clear()
+        pictureWatch.reset()
         // What the last plan turned off is not this one's.
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_AUDIO).setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false).build()
@@ -407,7 +415,37 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         mutableCues.value = emptyList()
     }
 
-    private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application))
+    /**
+     * A decoder can take a film and then give back no picture and no error, and the engine would wait on it for minutes
+     * (B-274: H.264 in ten bits on a decoder made for eight). With the film there to be decoded, that is a decoder that failed.
+     */
+    private fun watchPicture() {
+        val player = engine ?: return
+        val counters = player.videoDecoderCounters?.also { it.ensureUpdated() }
+        val waiting = !closed && !standingBy && !outOfSight && videoDecoder != null && counters != null &&
+            player.playbackState == EnginePlayer.STATE_BUFFERING && player.playWhenReady &&
+            (player.totalBufferedDuration >= DECODABLE_MS || !player.isLoading)
+        val pictures = counters?.run { renderedOutputBufferCount + skippedOutputBufferCount + droppedBufferCount } ?: 0
+        if (pictureWatch.stuck(waiting, pictures, android.os.SystemClock.elapsedRealtime())) giveUpOnDecoder("no picture")
+    }
+
+    /**
+     * Leaves out the picture decoder in use and lets the engine take the next one that can, a software one last, from the same place.
+     * With none left the picture's track is one nothing decodes, and that is said as for any other ([undecodableVideo]).
+     */
+    private fun giveUpOnDecoder(why: String): Boolean {
+        val player = engine ?: return false
+        val name = videoDecoder?.name ?: return false
+        if (closed || !refusedDecoders.add(name)) return false
+        android.util.Log.w(TAG, "the picture decoder $name failed ($why): trying another")
+        videoDecoder = null
+        pictureWatch.reset()
+        player.stop()
+        player.prepare()
+        return true
+    }
+
+    private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application, refusedDecoders))
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         .setHandleAudioBecomingNoisy(true)
         .setSeekBackIncrementMs(10_000)
@@ -566,6 +604,18 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             .map { Chapter(it.title?.value?.takeIf { title -> title.isNotBlank() }, it.startTimeMs) }
 
         private const val POSITION_INTERVAL_MS = 500L
+
+        /** This much of the film read and waiting is enough for a decoder to give a picture from. */
+        private const val DECODABLE_MS = 2_000L
+
+        /** The picture's decoder failed on what it was given; not one the system took back for another application. */
+        private fun pictureDecoderFailed(error: PlaybackException): Boolean =
+            (error as? ExoPlaybackException)?.rendererFormat?.sampleMimeType?.let(MimeTypes::isVideo) == true && decoderFailed(error.errorCode)
+
+        internal fun decoderFailed(errorCode: Int): Boolean = errorCode in setOf(
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES, PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+        )
         private const val TAG = "RefluxPlayer"
 
         internal fun pauseReason(reason: Int): String = when (reason) {
@@ -638,6 +688,31 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     }
 }
 
+/** Says when a decoder has had what it needs for [PATIENCE_MS] and given back nothing: slow decoding gives pictures, if few. */
+internal class PictureWatch {
+    private var since: Long? = null
+    private var pictures = 0
+
+    fun reset() {
+        since = null
+    }
+
+    /** [waiting]: the film is there, and the engine waits for its picture. [pictures]: how many the decoder has given, drawn or not. */
+    fun stuck(waiting: Boolean, pictures: Int, now: Long): Boolean {
+        val start = since
+        if (!waiting || start == null || pictures != this.pictures) {
+            since = if (waiting) now else null
+            this.pictures = pictures
+            return false
+        }
+        return now - start >= PATIENCE_MS
+    }
+
+    companion object {
+        const val PATIENCE_MS = 10_000L
+    }
+}
+
 /**
  * The engine as the system's controls see it (headset and Bluetooth buttons, a remote's media keys, a
  * picture-in-picture window): everything is the engine's, except moving between works, which goes to
@@ -687,8 +762,11 @@ internal class SystemControls(
  * in software where the build has it (B-230, [SoftwareAudio]). Its renderer comes after the platform's, so a hardware decoder, or passthrough to a receiver,
  * is still chosen whenever there is one; and a platform decoder that fails to start gives way to the next.
  */
-private class SubtitleRenderers(context: Context) : androidx.media3.exoplayer.DefaultRenderersFactory(context) {
+private class SubtitleRenderers(context: Context, refused: Set<String>) : androidx.media3.exoplayer.DefaultRenderersFactory(context) {
     init {
+        setMediaCodecSelector { mimeType, secure, tunneling ->
+            androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling).filter { it.name !in refused }
+        }
         setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON)
         setEnableDecoderFallback(true)
     }
