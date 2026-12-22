@@ -285,6 +285,8 @@ jobs:
       # Every route at 320 px: no sideways scroll, one h1, the skip link first, a visible outline on every focused element,
       # nothing hidden with reduced motion (AC-WEB-12-1, with the budget above and check-dist's inline-style check).
       - run: node scripts/check-a11y-basics.mjs
+      # The keyboard alone, at every width, with script and without it: the bar, and from it every page (AC-WEB-02-1).
+      - run: node scripts/check-keyboard.mjs
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

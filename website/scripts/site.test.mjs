@@ -180,3 +180,40 @@ test('the published betas have their notes, and each note has something to say',
   for (const file of readdirSync(join(site, '..', 'release', 'published')).filter((f) => f.endsWith('.json'))) assert.ok(notes.some((n) => `${n.version}.json` === file), `no patch notes for ${file}`)
   for (const n of notes) assert.ok(['added', 'changed', 'fixed'].some((key) => n[key]?.length), n.slug)
 })
+
+// AC-WEB-08-1: what the site says a device plays is what docs/product/PLAYBACK.md, section 17, has as verified on it.
+test('the compatibility table claims nothing PLAYBACK.md has not verified', () => {
+  const text = readFileSync(join(site, '..', 'docs', 'product', 'PLAYBACK.md'), 'utf8')
+  const lines = text.split(/\r?\n/)
+  const head = lines.findIndex((l) => l.startsWith('| Capability | Windows | Fire TV | Pad 7 | Phone 2a | Google TV emulator |'))
+  assert.ok(head > 0, 'the table is there')
+  const verified = {}
+  for (const l of lines.slice(head + 2)) { if (!l.startsWith('|')) break; const c = l.split('|').slice(1, -1).map((x) => x.trim()); verified[c[0]] = c.slice(1) }
+  const from = {
+    'H.264 and HEVC (8-bit) to 1080p': ['H.264 8-bit, HEVC Main and Main 10 to 1080p'], 'HEVC 10-bit to 1080p': ['H.264 8-bit, HEVC Main and Main 10 to 1080p'],
+    'HEVC 10-bit 4K': ['HEVC Main 10 4K'], 'H.264 10-bit': ['H.264 High 10'], AV1: ['AV1 1080p, 8 and 10-bit'], VP9: ['VP9 Profile 0'],
+    'AAC, AC-3, E-AC-3': ['AAC to 7.1, AC-3, E-AC-3, Atmos bed'], 'DTS and TrueHD': ['DTS', 'TrueHD'], Opus: ['Opus'],
+    'Text subtitles (SRT, ASS)': ['SRT, ASS in the file'], 'Image subtitles (PGS, VobSub)': ['PGS in the file', 'VobSub in the file'],
+  }
+  const seen = (cell) => /verified/i.test(cell)
+  for (const [format, windows, fire, android, google] of formatRows) {
+    assert.ok(from[format], `${format} is tied to a row of PLAYBACK.md`)
+    for (const source of from[format]) {
+      const v = verified[source]
+      assert.ok(v, `PLAYBACK.md has "${source}"`)
+      const [win, stick, pad, phone, emulator] = v
+      if (windows.startsWith('Yes')) assert.ok(seen(win), `${format}, Windows: ${win}`)
+      if (fire.startsWith('Yes')) assert.ok(seen(stick), `${format}, Fire TV: ${stick}`)
+      if (/^(AAC y|Y)es|^To 1080p/.test(google) && !google.startsWith('AAC')) assert.ok(seen(emulator), `${format}, Google TV: ${emulator}`)
+      if (android === 'Yes') assert.ok(seen(pad) && seen(phone), `${format}, both Android devices: ${pad}; ${phone}`)
+      if (/Yes on the Pad 7|on the Pad 7; not tested/.test(android)) assert.ok(seen(pad), `${format}, Pad 7: ${pad}`)
+      if (/Yes on the Phone 2a/.test(android)) assert.ok(seen(phone), `${format}, Phone 2a: ${phone}`)
+    }
+  }
+})
+
+test('the oldest Android the platform pages name is the one the app is built for', () => {
+  const gradle = readFileSync(join(site, '..', 'android', 'app', 'build.gradle.kts'), 'utf8')
+  assert.match(gradle, /minSdk = 26\b/, 'Android 8.0 is API 26')
+  for (const id of ['android', 'android-tv']) assert.match(platformList(null).find((p) => p.id === id).needs, /Android 8\.0/)
+})
