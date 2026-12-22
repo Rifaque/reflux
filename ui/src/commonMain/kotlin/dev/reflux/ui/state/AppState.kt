@@ -3018,12 +3018,12 @@ fun <T> AppState.pageState(page: String, vararg keys: Any?, changes: () -> Any =
     readState(listOf(page, *keys), keys, changes, block, atMostEveryMs)
 
 /**
- * [pageState] whose first read waits until [ready], or at most [READY_WAIT_MS] (HOME-11): Android reads the library through one
+ * [pageState] whose first read waits until [ready], or at most [atMostMs] (HOME-11): Android reads the library through one
  * connection, so a read started beside the kept Home's makes both slow, and the kept Home then comes after the read it was to stand in for.
  */
 @Composable
-internal fun <T> AppState.pageStateAfter(page: String, ready: () -> Boolean, block: Library.() -> T): State<T?> =
-    readState(listOf(page), emptyArray(), { revision }, block, ready = ready)
+internal fun <T> AppState.pageStateAfter(page: String, ready: () -> Boolean, atMostMs: Long = READY_WAIT_MS, block: Library.() -> T): State<T?> =
+    readState(listOf(page), emptyArray(), { revision }, block, ready = ready, readyWaitMs = atMostMs)
 
 /**
  * One read at a time (HOME-07, PERF-05). A change during a read does not stop it, since a library read cannot be stopped and its
@@ -3039,12 +3039,13 @@ private fun <T> AppState.readState(
     block: Library.() -> T,
     atMostEveryMs: Long = 0,
     ready: () -> Boolean = { true },
+    readyWaitMs: Long = READY_WAIT_MS,
 ): State<T?> {
     val held = remember(*keys) { mutableStateOf(page?.let { keptPages[it] }) }
     val latest = rememberUpdatedState(block)
     val isReady = rememberUpdatedState(ready)
     LaunchedEffect(*keys) {
-        if (held.value == null) withTimeoutOrNull(READY_WAIT_MS) { snapshotFlow { isReady.value() }.first { it } }
+        if (held.value == null) withTimeoutOrNull(readyWaitMs) { snapshotFlow { isReady.value() }.first { it } }
         snapshotFlow(changes).collect {
             val began = TimeSource.Monotonic.markNow()
             try {

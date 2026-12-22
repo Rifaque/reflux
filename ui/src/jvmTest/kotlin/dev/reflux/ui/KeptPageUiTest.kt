@@ -65,14 +65,13 @@ class KeptPageUiTest {
     }
 
     /** A page whose first read waits for something ([pageStateAfter]): it reads once that is so, and reads anyway when it never is. */
-    private fun waiting(ready: () -> Boolean, reads: AtomicInteger, test: androidx.compose.ui.test.DesktopComposeUiTest.(AppState, () -> Int?) -> Unit) {
+    private fun waiting(ready: () -> Boolean, reads: AtomicInteger, atMostMs: Long? = null, test: androidx.compose.ui.test.DesktopComposeUiTest.(AppState, () -> Int?) -> Unit) {
         val shell = mutableStateOf<AppState?>(null)
         var shown: State<Int?>? = null
         screen(populated(), around = { content ->
             content()
-            shell.value?.let { shown = it.pageStateAfter("waits", ready) { reads.incrementAndGet() } }
+            shell.value?.let { shown = if (atMostMs == null) it.pageStateAfter("waits", ready) { reads.incrementAndGet() } else it.pageStateAfter("waits", ready, atMostMs) { reads.incrementAndGet() } }
         }) { app ->
-            // The wait is counted on the test's clock, which goes on by itself while a page settles: held, it is only what the test gives it.
             mainClock.autoAdvance = false
             runOnUiThread { shell.value = app }
             test(app) { shown?.value }
@@ -83,7 +82,8 @@ class KeptPageUiTest {
     fun aPageThatWaitsReadsOnlyOnceWhatItWaitsForIsSo() {
         val ready = mutableStateOf(false)
         val reads = AtomicInteger()
-        waiting({ ready.value }, reads) { _, shown ->
+        // The wait is counted on the machine's own clock, whatever the test's does: longer here than a slow one takes to draw a second.
+        waiting({ ready.value }, reads, atMostMs = 60_000) { _, shown ->
             mainClock.advanceTimeBy(1_000)
             // A read would be made off the interface's thread: give it the moment it needs.
             Thread.sleep(100)
