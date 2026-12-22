@@ -130,6 +130,30 @@ class FeedVerifierTest {
     }
 
     @Test
+    fun aCutOrGarbledSignatureLineIsRefused() {
+        val line = key.signatureFile(bytes).decodeToString().trimEnd()
+        // Every cut that loses part of the signature itself (the last characters are only base64 padding).
+        for (length in 0..line.length - 4) {
+            assertEquals(FeedRefusal.BAD_SIGNATURE_FILE, refusal(bytes, line.take(length).encodeToByteArray()), "cut to $length")
+        }
+        listOf("$line\n$line", "\uFEFF$line", line.replace("ed25519", "ED25519"), line.dropLast(10) + "!!!!!!!!!!")
+            .forEach { assertEquals(FeedRefusal.BAD_SIGNATURE_FILE, refusal(bytes, it.encodeToByteArray()), it) }
+        // A line ending a Windows editor adds changes nothing.
+        assertIs<FeedResult.Believed>(verifier.verify(bytes, "$line\r\n".encodeToByteArray(), NOW, null))
+    }
+
+    @Test
+    fun aKindThisBuildDoesNotKnowIsReadAndNeverChosen() {
+        val added = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.0", files = listOf(TestFeeds.file("snap", "linux"), TestFeeds.file("flatpak", "linux"), TestFeeds.file("appimage", "linux")))))
+        val read = (verifier.verify(added, key.signatureFile(added), NOW, null) as FeedResult.Believed).feed
+        val current = ReleaseVersion.parse("0.9.0-beta.4")!!
+        fun chosen(install: InstallKind) = UpdateDecision.offer(read, current, ReleaseChannel.STABLE, install)?.file?.kind
+        assertEquals("appimage", chosen(InstallKind.LINUX_APPIMAGE))
+        assertEquals("flatpak", chosen(InstallKind.LINUX_FLATPAK))
+        assertEquals(null, chosen(InstallKind.LINUX_DEB))
+    }
+
+    @Test
     fun canonicalFormIsTheSameAsTheReleaseToolsWrites() {
         // The same literal is asserted by tools/release/test_release_feed.py.
         val value = CanonicalJson.parse("""{"b":[1,"a\u0001\n\"é"],"a":{"z":true,"y":null,"x":-5}}""")!!

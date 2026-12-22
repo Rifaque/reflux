@@ -259,4 +259,23 @@ class UpdateControllerTest {
         runCurrent(); c.choose(ReleaseChannel.BETA); c.turn(true); runCurrent()
         assertTrue((c.status as UpdateStatus.Available).offer.kindSentence().startsWith("A pre-release"))
     }
+    @Test
+    fun aBuildWithoutTheUpdateKeysOffersNothingAndAsksNothing() = runTest {
+        val site = UpdateFixtures.Site(offered, UpdateFixtures::sign)
+        // Checks were turned on by a build that could check, on the same library.
+        val store = MapStore(mutableMapOf(UpdateController.ENABLED to "on"))
+        val c = UpdateController(
+            UpdateSupport(InstallKind.WINDOWS_SETUP, site, "https://example.test/releases", TrustedKeys(emptyList()), Ed25519Verifier),
+            ReleaseVersion.parse("0.9.0-beta.4"), store, { base }, this,
+        )
+        backgroundScope.launch { c.start() }
+        runCurrent(); c.turn(true); c.checkNow(); runCurrent()
+        assertEquals(UpdateStatus.NoKey, c.status)
+        assertEquals(false, c.canCheck)
+        assertEquals(false, c.enabled)
+        assertEquals("on", store.values[UpdateController.ENABLED], "the choice is kept for a build that can")
+        assertEquals(0, site.requests)
+        assertTrue(c.status.sentence(null, base).startsWith("This build can't check for updates"))
+    }
+
 }

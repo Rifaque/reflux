@@ -49,7 +49,10 @@ data class SecurityAdvisory(val summary: String)
 data class ReleaseFile(
     val platform: String,
     val arch: String,
-    /** `setup`, `zip`, `deb`, `rpm`, `pacman`, `tar.gz`, as the published record names them. */
+    /**
+     * `setup`, `zip`, `deb`, `rpm`, `pacman`, `tar.gz`, `appimage`, `flatpak`, as the published record names them. A kind
+     * this build does not know is read and never chosen, so a later release may add one.
+     */
     val kind: String,
     val name: String,
     val url: String,

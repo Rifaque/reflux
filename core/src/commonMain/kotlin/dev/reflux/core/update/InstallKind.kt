@@ -18,6 +18,8 @@ enum class InstallKind(
     LINUX_RPM("linux", "rpm"),
     LINUX_ARCH("linux", "pacman"),
     LINUX_TARBALL("linux", "tar.gz"),
+    LINUX_APPIMAGE("linux", "appimage"),
+    LINUX_FLATPAK("linux", "flatpak"),
     GOOGLE_PLAY("android", null, "Google Play"),
     AMAZON_APPSTORE("android", null, "the Amazon Appstore"),
 
@@ -34,6 +36,7 @@ enum class InstallKind(
             this == LINUX_DEB -> "Installed from a .deb package: your package manager updates it."
             this == LINUX_RPM -> "Installed from an .rpm package: your package manager updates it."
             this == LINUX_ARCH -> "Installed from an Arch package: pacman updates it."
+            this == LINUX_FLATPAK -> "Installed as a Flatpak: from a repository, Flatpak updates it; from a bundle file, a newer bundle does."
             else -> null
         }
 
@@ -54,10 +57,21 @@ enum class InstallKind(
         WINDOWS_ZIP -> "Extract $fileName beside the old folder, close Reflux, and start the new one."
         LINUX_DEB, LINUX_RPM, LINUX_ARCH -> "Install $fileName with your package manager: ${command(fileName)}"
         LINUX_TARBALL -> "Extract $fileName to a new folder, close Reflux, and start the new one."
+        LINUX_APPIMAGE -> "Download $fileName, make it executable (chmod +x $fileName), close Reflux, and run the new file in place of the old one."
+        // A sandboxed Reflux cannot tell whether it came from a repository or a bundle file, so both are said.
+        LINUX_FLATPAK -> "$FROM_REPOSITORY If you installed a bundle file instead, download $fileName and run: " +
+            "flatpak install --reinstall $fileName (add --user if you installed it that way)."
         else -> ""
     }
 
+    /** What to do where the release lists no file for this install; null where there is nothing to do without one. */
+    val withoutFile: String? get() = if (this == LINUX_FLATPAK) FROM_REPOSITORY else null
+
     companion object {
+        /** The Flatpak's application ID. */
+        const val FLATPAK_ID = "dev.rsxdevelops.reflux"
+        private const val FROM_REPOSITORY = "If you installed Reflux from a Flatpak repository, run: flatpak update $FLATPAK_ID."
+
         /**
          * The Linux install, from what was found: whether a package put it there (`lib/installed-by-package`) and the text of
          * `/etc/os-release`. A package of an unknown family is treated as a .deb, the one Reflux ships first.
