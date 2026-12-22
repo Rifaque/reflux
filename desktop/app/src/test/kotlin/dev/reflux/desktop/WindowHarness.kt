@@ -341,13 +341,16 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
         bringIntoView(text, exact)
         val deadline = System.currentTimeMillis() + 10_000
         var previous: Located? = null
+        val seen = ArrayDeque<Rect?>()
         while (System.currentTimeMillis() < deadline) {
             val current = ui { locate(text, exact, clickable = true) }
             if (current != null && previous != null && current.surface === previous.surface && current.bounds == previous.bounds) return current
             previous = current
+            seen += current?.bounds
+            if (seen.size > 8) seen.removeFirst()
             Thread.sleep(120)
         }
-        error("\"$text\" never came to rest")
+        error("\"$text\" never came to rest. Last seen at ${seen.joinToString()}. ${ui { matches(text, exact) }}")
     }
 
     /** Clicks the control or text named [text], once it is on screen and at rest. */

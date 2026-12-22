@@ -44,6 +44,8 @@ class AboutWindowTest {
                 shell.click("About Reflux")
                 // The build this window is: the version and the commit its build recorded.
                 shell.awaitShown("Version ${readBuildIdentity().label}")
+                // Beside the version, so read before the page goes down past what is new in it.
+                shell.awaitShown("Copyright © 2026 RSX Develops")
                 shell.capture("about")
 
                 // The keyboard reads the page a stop at a time and goes on to the notices. An arrow pressed while the
@@ -63,7 +65,6 @@ class AboutWindowTest {
                 }
                 shell.awaitShown("Privacy")
                 assertEquals("Privacy", before, "Privacy is the stop just before Reflux's own terms")
-                shell.awaitShown("Copyright © 2026 RSX Develops")
                 shell.awaitShown("Free software · GPL-3.0-or-later")
                 // Reflux's own notice, read and left with the keyboard, which comes back to the row it left.
                 shell.key(KeyEvent.VK_ENTER)

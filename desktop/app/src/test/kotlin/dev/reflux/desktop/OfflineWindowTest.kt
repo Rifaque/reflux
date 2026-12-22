@@ -80,10 +80,8 @@ class OfflineWindowTest {
                 shell.awaitShown("Download season")
                 assertTrue(shell.shows("Download S1 · E1", exact = false))
                 shell.capture("window-offline-show")
+                // One press keeps the season; nothing is asked (docs/product/OFFLINE.md).
                 shell.click("Download season")
-                shell.awaitShown("Download 2")
-                shell.capture("window-offline-review")
-                shell.click("Download 2")
                 shell.awaitShown("Season on this device")
                 assertTrue(environment.library.downloads().all { it.state == DownloadState.COMPLETED })
                 // Every episode of the show is kept, so the show is; the show's own status catches up with the season's.
