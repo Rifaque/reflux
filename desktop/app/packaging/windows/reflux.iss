@@ -118,6 +118,11 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 Name: "{autoprograms}\{#Name}"; Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; Comment: "Your media, played well"; Tasks: startmenu
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; Comment: "Your media, played well"; Tasks: desktopicon
 
+[Registry]
+; The name Reflux's notifications are shown under, which the app writes when it first posts one (DesktopNotifications.kt,
+; WindowsToasts). Setup neither makes nor changes it; uninstalling removes it with the rest.
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\Reflux.Reflux"; Flags: dontcreatekey uninsdeletekey
+
 [UninstallRun]
 ; The task a person's notifications made (BG-03): nothing of Reflux remains scheduled once it is uninstalled (AC-BG-03-2). Ending in an error where there is none is harmless.
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""Reflux\Background check"" /F"; Flags: runhidden; RunOnceId: "RemoveBackgroundCheck"
