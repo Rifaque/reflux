@@ -39,7 +39,7 @@ function useProgress() {
 function Stage({ stage, index }) {
   const status = STATUS[stage.status]
   return (
-    <li id={stage.id} className={`stage stage-${stage.status}`} data-reveal>
+    <li id={stage.id} className={`road-stage stage-${stage.status}`} data-reveal>
       <span className="stage-node" aria-hidden="true" />
       <p className="stage-version">{stage.version}</p>
       <div className="stage-card">

@@ -1,0 +1,228 @@
+
+/* One painting, Wing It!'s sky, stands behind the whole page. Nothing here recolours a screen of Reflux or a film.
+   Without a script, or where less motion is asked for, every scene stands finished in the page. sky.js adds:
+   .live  scenes follow the scroll;  .pin  there is room to hold the television's scene still while it does;
+   .hold  the same for the exploded view. */
+.sky-home { --ink: #141a4a; --ink-2: #1b2256; --gap: clamp(20px, 5vw, 72px); --app: #0a0a0b; --app-surface: #141416; --app-raised: #1d1d20; --app-line: rgb(255 255 255 / .14); }
+.sky-home :where(*) { box-sizing: border-box; margin: 0; }
+.sky-home { background: #b9cdf8; color: var(--ink); font: 450 1.0625rem/1.55 'Manrope Variable', system-ui, sans-serif; overflow-x: clip; }
+.sky-home a { color: inherit; }
+.sky-home p { text-wrap: pretty; color: var(--ink-2); }
+.sky-home picture { display: contents; }
+.sky-home :focus-visible { outline: 3px solid #141a4a; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; border-radius: 6px; }
+.sky-home .skip { position: absolute; left: 12px; top: -80px; z-index: 5; background: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 700; }
+.sky-home .skip:focus { top: 12px; }
+.sky-home h1, .sky-home h2 { font-weight: 700; text-wrap: balance; }
+.sky-home h2 { font-size: clamp(2.25rem, 4.3vw, 4rem); line-height: 1; letter-spacing: -.04em; }
+.sky-home .anchor { position: absolute; top: 0; }
+
+/* The painting, larger than the window. --sx and --sy say where in it the page looks. */
+.sky-home .sky { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -1; overflow: clip; --sx: .1; --sy: .12; --wide: max(162vw, 215vh); --tall: .8838; }
+.sky-home .sky img { display: block; width: var(--wide); height: calc(var(--wide) * var(--tall)); transform: translate3d(calc((100vw - var(--wide)) * var(--sx)), calc((100vh - var(--wide) * var(--tall)) * var(--sy)), 0); }
+@media (max-aspect-ratio: 1/1) { .sky-home .sky { --wide: max(150vw, 161vh); --tall: 1.4; } }
+.live .sky-home .sky img { will-change: transform; }
+
+/* ---- The first screen. */
+.sky-home .story { position: relative; }
+.sky-home .first { position: relative; max-height: max(100svh, 600px); padding: clamp(96px, 13vh, 128px) var(--gap) 0; display: flex; flex-direction: column; overflow: clip; }
+.sky-home .words { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.sky-home h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing: -.045em; max-width: 6.6em; }
+.sky-home .say { max-width: 29rem; justify-self: end; }
+.sky-home .act { margin-top: 16px; display: flex; gap: 18px; align-items: center; font-size: .9375rem; }
+.sky-home .credit { margin-top: 12px; font-size: .8125rem; }
+.sky-home .button { background: var(--ink); color: #fff; padding: 13px 24px; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.sky-home .window { margin: clamp(28px, 4.4vh, 44px) calc(var(--gap) * -.55) 0; border-radius: 14px 14px 0 0; overflow: clip; background: var(--app); box-shadow: 0 0 0 1px rgb(20 26 74 / .3), 0 50px 120px -20px rgb(24 32 92 / .45); }
+.sky-home .window img { display: block; width: 100%; height: auto; }
+
+/* ---- The television. The frame is the television's, 16:9; a computer's window is taller, so .screen is too, and .cut
+   takes the rest off its foot by sliding: nothing changes size, so nothing is laid out again while it moves.
+   --a: the desktop's parts leave the film. --m: the window becomes a television. --b: the television's parts arrive. */
+.sky-home .sofa { position: relative; }
+.sky-home .sofa .stage { padding: clamp(56px, 9vh, 96px) var(--gap) 64px; }
+.sky-home .set { --a: 1; --m: 1; --b: 1; position: relative; width: min(100%, 1100px, 110svh); margin: 0 auto; container-type: inline-size; aspect-ratio: 16 / 9; }
+.sky-home .screen { position: absolute; inset: 0 0 auto; height: 62.5cqw; border-radius: 12px; overflow: clip; }
+.sky-home .cut, .sky-home .inner { position: absolute; inset: 0; --off: calc(6.25cqw * min(1, var(--m) / .75)); }
+.sky-home .cut { border-radius: 12px; overflow: clip; background: var(--app); transform: translate3d(0, calc(-1 * var(--off)), 0); }
+.sky-home .inner { transform: translate3d(0, var(--off), 0); }
+.sky-home .shade { position: absolute; inset: 0; border-radius: 12px; box-shadow: 0 34px 70px rgb(24 36 110 / .42); transform-origin: 0 0; transform: scaleY(calc(1 + .1111 * (1 - min(1, var(--m) / .75)))); }
+.sky-home .bezel { position: absolute; inset: -9px; border: 9px solid #0d0f16; border-radius: 21px; box-shadow: 0 0 0 1px rgb(255 255 255 / .5); pointer-events: none; opacity: clamp(0, (var(--m) - .75) * 4, 1); }
+.sky-home .bezel::before, .sky-home .bezel::after { content: ''; position: absolute; top: calc(100% + 9px); width: 7.5%; height: 20px; background: linear-gradient(#10131d, #2a3152); clip-path: polygon(38% 0, 62% 0, 100% 100%, 88% 100%, 50% 30%, 12% 100%, 0 100%); }
+.sky-home .bezel::before { left: 14%; }
+.sky-home .bezel::after { right: 14%; }
+.sky-home .inner img { position: absolute; left: 0; top: 0; display: block; height: auto; transform-origin: 0 0; }
+/* The film is the one thing that stays: first the desktop's hero, then the whole frame, then the television's hero. */
+.sky-home .inner .film { display: none; width: 112cqw; transform: translate3d(calc(15cqw * (1 - var(--a)) + 6.667cqw * var(--b)), 0, 0) scale(calc((85 + 27 * (var(--a) - var(--b)) + 8.333 * var(--b)) / 112)); }
+.sky-home .desk, .sky-home .start { position: absolute; inset: 0; display: none; }
+.sky-home .inner .veil { width: 112cqw; transform: translate3d(calc(15cqw * (1 - var(--a))), 0, 0) scale(calc((85 + 27 * var(--a)) / 112)); opacity: calc(1 - 2 * var(--a)); }
+.sky-home .inner .below { width: 100cqw; clip-path: inset(62.6% 0 0 15%); }
+.sky-home .inner .d-nav { width: 15cqw; transform: translate3d(calc(-16cqw * var(--a)), 0, 0); }
+.sky-home .inner .d-title, .sky-home .inner .d-marks { opacity: calc(1 - 3.2 * var(--a)); } /* gone while the shading still holds them */
+.sky-home .inner .d-title { left: 17.361cqw; top: 20.3125cqw; width: 38.889cqw; }
+.sky-home .inner .d-resume { left: 17.778cqw; top: 35.694cqw; width: 8.819cqw; }
+.sky-home .inner .d-details { left: 27.431cqw; top: 35.694cqw; width: 6.493cqw; }
+.sky-home .inner .d-marks { left: 78.819cqw; top: 35.59cqw; width: 18.403cqw; }
+.sky-home .floor { position: absolute; inset: 39.1cqw 0 0; background: var(--app); } /* the page under the rows, as wide as the window */
+/* They go down with the foot of the film's shading, so that the bare film never shows under a hard edge. */
+.sky-home .floor, .sky-home .below, .sky-home .d-title, .sky-home .d-resume, .sky-home .d-details, .sky-home .d-marks { transform: translate3d(0, calc((12.5 + 33.5 * var(--a) * var(--a) * var(--a)) * var(--a) * 1cqw), 0); }
+/* The whole capture gives way to the same Home in its parts, ready to come away. */
+.sky-home .start { transition: opacity .4s; }
+.sky-home .past .start { opacity: 0; }
+.sky-home .start img, .sky-home .tv img { width: 100%; }
+.sky-home .tv { position: absolute; inset: 0 0 auto; height: 56.25cqw; }
+/* While it arrives, the same capture three times, each showing one piece: rail and rows from their edges, then the words. */
+.sky-home .tv .piece, .sky-home .tv .tv-row, .sky-home .tv .tv-menu { display: none; }
+.sky-home .tv .p-words { opacity: 0; transition: opacity .4s; clip-path: inset(0 0 34.5% 6.667%); }
+.sky-home .tv .p-rail { clip-path: inset(0 93.333% 0 0); transform: translate3d(calc(-7cqw * max(0, 1 - var(--b) / .3)), 0, 0); }
+.sky-home .tv .p-rows { clip-path: inset(65.5% 0 0 6.667%); transform: translate3d(0, calc(28cqw * clamp(0, (.7 - var(--b)) / .45, 1)), 0); }
+.sky-home .moving.spoken .tv .p-words { opacity: 1; }
+.sky-home .moving .inner .film, .sky-home .moving .tv .piece, .sky-home .moving .desk { display: block; }
+.sky-home .moving .tv .tv-home { display: none; }
+.sky-home .sofa:has(#r-row:checked) .set:not(.moving) .tv-row, .sky-home .sofa:has(#r-menu:checked) .set:not(.moving) .tv-menu { display: block; }
+.sky-home .remote input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.sky-home .sofa .talk { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: end; margin-top: 96px; }
+.sky-home .talk p { max-width: 31rem; }
+.sky-home .remote { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; font-size: .9375rem; }
+.sky-home .remote span { margin-right: 6px; white-space: nowrap; }
+.sky-home .remote label { position: relative; padding: 9px 16px; border-radius: 999px; background: #eef3ff; color: var(--ink); box-shadow: 0 0 0 1px rgb(20 26 74 / .16); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.sky-home .remote b { font-size: .7em; margin-right: 4px; }
+.sky-home .remote label:has(:checked) { background: var(--ink); color: #fff; }
+.sky-home .remote label:has(:focus-visible) { outline: 3px solid #141a4a; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+
+/* Held still while the page scrolls past: the first screen's window is the same one that becomes the television. */
+.pin .sky-home .first { position: absolute; inset: 0 0 auto; max-height: none; overflow: visible; z-index: 1; }
+.pin .sky-home .window { display: none; }
+.pin .sky-home .sofa { height: 100%; }
+.pin .sky-home .sofa .stage { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; }
+.pin .sky-home .set { position: absolute; left: 50%; top: 0; width: min(100vw - var(--gap) * .9, 1880px); translate: -50% 0; transform-origin: 50% 0; }
+.pin .sky-home .set, .sky-home .moving .film, .sky-home .moving .desk img, .sky-home .moving .piece, .pin .sky-home .cut, .pin .sky-home .inner, .live .sky-home .part { will-change: transform; }
+.pin .sky-home .start { display: block; }
+
+.pin .sky-home .sofa .talk { position: absolute; inset: auto var(--gap) var(--foot, 40px); margin: 0; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.pin .sky-home .sofa .stage:not(.told) .talk { transform: translate3d(0, calc(100% + var(--foot, 40px) + 20px), 0); transition-duration: .25s; }
+
+/* ---- The exploded view. --T runs from 0, the real screen, to 1, taken apart; each part leaves in its turn, at --s.
+   Every part is cut from one real Home (explode/build.py); --u is one unit of that screen. */
+.sky-home .apart { position: relative; }
+.sky-home .apart .stage { position: relative; padding: clamp(64px, 11vh, 110px) var(--gap) 56px; overflow: clip; }
+.sky-home .apart .talk { position: relative; z-index: 1; max-width: 33rem; }
+.sky-home .apart .talk p { margin-top: 18px; max-width: 22rem; }
+.sky-home .bench { position: relative; container-type: inline-size; margin-top: calc(-60px - 4vw); }
+.sky-home .object { --T: 1; --u: calc(100cqw / 1660); position: relative; height: calc(1180 * var(--u)); }
+.sky-home .object.phone { display: none; }
+.sky-home .cam { position: absolute; left: calc(250 * var(--u)); top: calc(150 * var(--u)); width: calc(1440 * var(--u)); height: calc(900 * var(--u)); perspective: calc(3400 * var(--u)); perspective-origin: calc(514 * var(--u)) calc(322 * var(--u)); --cx: 720; --cy: 450;
+  /* The whole stack turns as one, but each part carries the turn itself: no engine then has to nest one depth in another. */
+  --turn: translate3d(calc((170 - 65 * var(--T)) * var(--u)), calc((40 - 22 * var(--T)) * var(--u)), 0) scale(calc(.66 + .08 * var(--T))) rotateX(calc(14deg * var(--T))) rotateY(calc(-24deg * var(--T))) rotateZ(calc(3deg * var(--T))); }
+.sky-home .part { --t: clamp(0, (var(--T) - var(--s, 0)) / .46, 1); --e: calc(var(--t) * var(--t) * (3 - 2 * var(--t))); --lift: min(1, var(--T) * 4); /* all rise off the window first, so none slides through another */
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); border-radius: calc(var(--r, 0) * var(--u));
+  transform-origin: calc((var(--cx) - var(--x)) * var(--u)) calc((var(--cy) - var(--y)) * var(--u));
+  transform: var(--turn) translate3d(calc(var(--dx, 0) * var(--e) * var(--u)), calc(var(--dy, 0) * var(--e) * var(--u)), calc(var(--z, 0) * var(--lift) * var(--u))); }
+.sky-home .part img { display: block; width: 100%; height: auto; border-radius: inherit; }
+/* A part's shadow and edge come with its height above the window; at rest there are none, so the closed view is the real screen. */
+.sky-home .part::after { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; opacity: var(--e); box-shadow: 0 0 0 1px rgb(255 255 255 / .3), 0 calc(30 * var(--u)) calc(46 * var(--u)) rgb(6 9 34 / .5); }
+.sky-home .desktop .card::after { box-shadow: 0 0 0 1px rgb(255 255 255 / .3), 0 calc(12 * var(--u)) calc(26 * var(--u)) rgb(6 9 34 / .4); } /* a name stands under them */
+.sky-home .plate::after, .sky-home .marks::after, .sky-home .rest::after { display: none; }
+/* Until its picture is here, a card or the bar is an empty one, in Reflux's own surface colour, not a hole. */
+.sky-home .card > picture > img:not(.cap), .sky-home .part.bar img { background: var(--app-raised); border-radius: calc(var(--r) * var(--u)); }
+.sky-home .part.art .raw { position: absolute; inset: 0; opacity: var(--e); }
+/* These fade with every step of the scroll. Each on a layer of its own: otherwise its part, and the shadow's blur, is drawn anew each frame. */
+.live .sky-home .part::before, .live .sky-home .part::after, .live .sky-home .part .raw { will-change: opacity; }
+.sky-home .plate { --x: 0; --y: 0; --w: 1440; --r: 14; --z: -230; height: calc(900 * var(--u)); background: var(--app); box-shadow: 0 0 0 1px rgb(20 26 74 / .3), 0 46px 80px rgb(26 36 104 / .4); }
+/* The place each part left. */
+.sky-home .slot { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); border: 1px dashed rgb(255 255 255 / .14); border-radius: calc(10 * var(--u)); opacity: var(--T); }
+.sky-home .s-nav { --x: 8; --y: 8; --w: 200; --h: 884; }
+.sky-home .s-art { --x: 224; --y: 8; --w: 1208; --h: 549; }
+.sky-home .s-title { --x: 244; --y: 286; --w: 572; --h: 214; }
+.sky-home .s-act { --x: 250; --y: 508; --w: 246; --h: 46; }
+.sky-home .s-head { --x: 250; --y: 597; --w: 250; --h: 42; }
+.sky-home .s-c0, .sky-home .s-c1, .sky-home .s-c2 { --x: 256; --y: 652; --w: 319; --h: 232; }
+.sky-home .s-c1 { --x: 591; }
+.sky-home .s-c2 { --x: 926; }
+/* Words are light, made for the application's dark page. Lifted off it they keep a sheet of it: Reflux's own surface colour,
+   easing into its page colour, with its own hairline. */
+.sky-home .sheet::before { content: ''; position: absolute; inset: calc(-1 * var(--pad, 0px)) calc(-1 * var(--pad, 0px)) var(--foot, calc(-1 * var(--pad, 0px))); z-index: -1; border-radius: inherit; opacity: var(--lift); background: linear-gradient(var(--app-raised), var(--app-surface) 55%, var(--app)); box-shadow: inset 0 0 0 1px var(--app-line); }
+.sky-home .sheet::after { inset: calc(-1 * var(--pad, 0px)) calc(-1 * var(--pad, 0px)) var(--foot, calc(-1 * var(--pad, 0px))); }
+.sky-home .part .cap { position: absolute; left: 0; top: calc(var(--cap) * var(--u)); border-radius: 0; }
+.sky-home .desktop .art { --x: 216; --y: 0; --w: 1224; --z: 70; --dx: 60; --dy: -236; }
+.sky-home .desktop .marks { --x: 1135; --y: 512.5; --w: 265; --z: 72; --dx: 60; --dy: -236; }
+.sky-home .desktop .nav { --x: 0; --y: 0; --w: 216; --z: 90; --dx: -250; --dy: 130; --s: .1; }
+.sky-home .desktop .title { --x: 250; --y: 292.5; --w: 560; --r: 14; --z: 250; --dx: 14; --dy: 36; --s: .2; --pad: calc(12 * var(--u)); }
+.sky-home .desktop .resume { --x: 256; --y: 514; --w: 127; --r: 20; --z: 330; --dx: 26; --dy: 92; --s: .3; }
+.sky-home .desktop .details { --x: 395; --y: 514; --w: 93.5; --r: 20; --z: 330; --dx: 62; --dy: 92; --s: .34; }
+.sky-home .desktop .rowhead { --x: 250; --y: 597.5; --w: 250; --r: 10; --z: 210; --dx: 22; --dy: 120; --s: .4; --pad: calc(6 * var(--u)); }
+.sky-home .desktop .card { --x: 256; --w: 319; --y: 652; --r: 12; --z: 240; --dx: 30; --dy: 172; --s: .44; --cap: 183; --foot: calc(-58 * var(--u)); }
+.sky-home .desktop .c1 { --x: 591; --z: 270; --dx: 80; --s: .48; }
+.sky-home .desktop .c2 { --x: 926; --z: 300; --dx: 130; --s: .52; }
+.sky-home .desktop .c3 { --x: 1261; --w: 179; --z: 330; --dx: 180; --s: .54; } /* the window cuts this one off */
+.sky-home .names { list-style: none; padding: 0; font-size: .9375rem; line-height: 1.35; }
+.sky-home .names b { display: block; font-size: 1.0625rem; }
+.sky-home .names li { text-wrap: balance; }
+@media (min-width: 1101px) {
+  /* Each name stands beside its part, with a line to it. The light ones stand on the window's dark plate. */
+  .sky-home .names { --v: calc(100cqw / 1660); position: absolute; inset: 0; pointer-events: none; font-size: max(.875rem, 19.2 * var(--v)); }
+  .sky-home .names b { font-size: 1.13em; }
+  .sky-home .names li { position: absolute; left: calc(var(--lx) * var(--v)); top: calc(var(--ly) * var(--v)); width: 20em; }
+  .sky-home .names li::before { content: ''; position: absolute; top: .75em; right: calc(100% + 10px); width: calc(var(--line, 40) * var(--v)); height: 1px; background: currentcolor; }
+  .sky-home .names .n-nav { text-align: right; translate: -100% 0; }
+  .sky-home .names .n-nav::before { right: auto; left: calc(100% + 10px); }
+  .sky-home .names .n-art { width: calc(180 * var(--v)); }
+  .sky-home .names .n-title { width: calc(280 * var(--v)); }
+  .sky-home .names .n-art::before, .sky-home .names .n-card::before { left: 0; right: auto; top: calc(-30 * var(--v)); width: 1px; height: calc(26 * var(--v)); }
+  .sky-home .names .n-art, .sky-home .names .n-title, .sky-home .names .n-act, .sky-home .names .n-head { color: #e6ecff; }
+  .sky-home .n-art { --lx: 1432; --ly: 542; }
+  .sky-home .n-nav { --lx: 334; --ly: 640; }
+  .sky-home .n-title { --lx: 1136; --ly: 560; }
+  .sky-home .n-act { --lx: 930; --ly: 685; }
+  .sky-home .n-head { --lx: 940; --ly: 775; }
+  .sky-home .n-card { --lx: 694; --ly: 1092; }
+  .hold .sky-home .names li { transition: opacity .2s; }
+  .hold .sky-home .names li:not(.on) { opacity: 0; }
+}
+@media (max-width: 1100px) {
+  .sky-home .words { grid-template-columns: 1fr; gap: 18px; }
+  .sky-home .say { justify-self: start; max-width: 36rem; }
+  .sky-home .remote span { flex-basis: 100%; }
+  .sky-home .bench { margin-top: 0; }
+  .sky-home .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 18px 28px; margin-top: 24px; }
+}
+.hold .sky-home .apart { height: calc(100svh + var(--run, 0px)); }
+.hold .sky-home .apart .stage { position: sticky; top: 0; height: 100svh; padding: 0 var(--gap); }
+.hold .sky-home .apart .talk { position: absolute; left: var(--gap); top: clamp(48px, 10svh, 100px); }
+.hold .sky-home .bench { position: absolute; left: 50%; top: 50%; width: min(100vw - 2 * var(--gap), 140svh); translate: -50% -50%; margin: 0; }
+
+.sky-home .demo { position: relative; padding: 28px var(--gap) 40px; font-size: .875rem; }
+.sky-home .demo p { color: var(--ink); }
+
+@media (max-width: 700px) {
+  
+  .sky-home .first { padding: 92px 20px 0; max-height: none; }
+  .sky-home h1 { font-size: clamp(3rem, 15.2vw, 4rem); }
+  .sky-home .say { font-size: 1rem; line-height: 1.5; }
+  .sky-home .window { width: 78%; margin: 28px auto 0; aspect-ratio: 1080 / 2320; border-radius: 34px; flex: none; box-shadow: 0 0 0 7px #0b0c0f, 0 0 0 8px rgb(20 26 74 / .2), 0 40px 80px -10px rgb(24 32 92 / .45); }
+
+  /* The television keeps its size and runs off the edge: shrunk to fit, its words could not be read. sky.js slides it past. */
+  .sky-home .sofa .stage { padding: 72px 20px 40px; overflow: clip; }
+  .sky-home .set { width: 600px; margin: 0; }
+  .sky-home .moving .desk, .sky-home .bezel::before, .sky-home .bezel::after { display: none; }
+  .sky-home .sofa .talk { grid-template-columns: 1fr; gap: 16px; margin-top: 36px; }
+  .sky-home .remote label { padding: 11px 16px; }
+
+  /* The phone's own Home, taken apart downwards. Units are the pixels of a 1080-wide screen, less its status bar. */
+  .sky-home .apart .talk { max-width: none; }
+  .sky-home .apart .stage { padding: 72px 20px 48px; }
+  .sky-home .object.desktop { display: none; }
+  .sky-home .object.phone { display: block; --u: calc(100cqw / 1290); height: calc(3460 * var(--u)); }
+  .sky-home .phone .cam { left: calc(105 * var(--u)); top: calc(115 * var(--u)); width: calc(1080 * var(--u)); height: calc(2320 * var(--u)); perspective: calc(5200 * var(--u)); perspective-origin: calc(488 * var(--u)) calc(1269 * var(--u)); --cx: 540; --cy: 1160; --k: min(1, var(--T) / .46); --turn: translate3d(0, calc(480 * var(--k) * var(--k) * (3 - 2 * var(--k)) * var(--u)), 0) rotateX(calc(12deg * var(--T))) rotateY(calc(-17deg * var(--T))) rotateZ(calc(2deg * var(--T))); }
+  /* Downwards there is only one way to go: the lowest leave first, so that none runs into the one below it. */
+  .sky-home .phone .plate { --w: 1080; --r: 60; --z: -260; --dx: -60; height: calc(2320 * var(--u)); }
+  .sky-home .phone .art { --x: 0; --y: -80; --w: 1080; --z: 60; --dy: -420; --dx: 40; }
+  .sky-home .phone .profile { --x: 922; --y: 15; --w: 116; --r: 58; --z: 200; --dy: -440; --dx: 60; }
+  .sky-home .phone .title { --x: 30; --y: 510; --w: 1040; --r: 40; --z: 240; --dy: 330; --dx: 30; --s: .4; --pad: calc(22 * var(--u)); }
+  .sky-home .phone .marks { --x: 50; --y: 995; --w: 220; --z: 200; --dy: 345; --dx: 105; --s: .34; }
+  .sky-home .phone .resume { --x: 42; --y: 1103; --w: 355; --r: 63; --z: 340; --dy: 400; --dx: 80; --s: .26; }
+  .sky-home .phone .details { --x: 429; --y: 1103; --w: 261; --r: 63; --z: 340; --dy: 400; --dx: 130; --s: .29; }
+  .sky-home .phone .rowhead { --x: 30; --y: 1330; --w: 670; --r: 28; --z: 190; --dy: 430; --dx: 60; --s: .19; --pad: calc(14 * var(--u)); }
+  .sky-home .phone .card { --x: 42; --y: 1461; --w: 499; --r: 34; --z: 230; --dy: 490; --dx: 60; --s: .1; --cap: 299; --foot: calc(-112 * var(--u)); }
+  .sky-home .phone .c1 { --x: 567; --dx: 120; --z: 290; --s: .14; }
+  .sky-home .phone .rest { --x: 0; --y: 1980; --w: 1080; --z: -259; opacity: calc(1 - var(--T)); }
+  .sky-home .part.bar { display: block; padding: 0; inset: auto; left: calc(172 * var(--u)); top: calc(2084 * var(--u)); z-index: auto; --w: 736; --r: 73; --x: 172; --y: 2084; --z: 340; --dy: 400; --dx: 40; --s: .04; }
+}

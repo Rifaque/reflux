@@ -2,6 +2,7 @@
 // pieces of one capture and stay within budget, and nothing in the source breaks the content security policy.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -61,10 +62,10 @@ test('no source file sets an inline style or loosens the content security policy
 })
 
 test('only motion-safe properties move in the exploded view, and reduced motion leaves the finished picture', () => {
-  const css = read('src', 'styles.css')
+  const css = read('src', 'story.css')
   const block = css.slice(css.indexOf('Home: the opening, and the exploded view'))
   assert.ok(!/@keyframes (explode|tilt|ghost|ring|step)[^{]*\{[^]*?(width|height|top|left|filter|box-shadow)\s*:/.test(block.slice(block.indexOf('@keyframes stage-rise'), block.indexOf('@media (forced-colors'))))
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important/)
+  assert.match(read('src', 'styles.css'), /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important/)
   assert.ok(block.includes('(prefers-reduced-motion: no-preference)'))
 })
 
@@ -107,4 +108,16 @@ test('the chevron on every text link, and the coloured left border, are gone', (
   const css = read('src', 'styles.css')
   assert.ok(!/\.more::after/.test(css))
   assert.ok(!/border-left:\s*[23]px/.test(css))
+})
+
+test('Home is the showcase: only the pictures it names are made, and the excluded film is nowhere in it', () => {
+  execFileSync(process.execPath, [join(site, 'scripts', 'make-home.mjs')], { stdio: 'ignore' })
+  const home = read('src', 'generated', 'home.html')
+  const named = new Set([...home.matchAll(/\/home\/([\w.-]+)/g)].map((m) => m[1]))
+  assert.deepEqual(readdirSync(join(site, 'public', 'home')).sort(), [...named].sort())
+  assert.doesNotMatch(home, /agent|327/i)
+  assert.match(home, /href="\/download"/)
+  assert.match(home, /href="\/credits"/)
+  const manifest = JSON.parse(read('pilot', 'media', 'manifest.json'))
+  for (const art of manifest.art) assert.ok(manifest.sources[art.source].licence, `${art.file} has a licence`)
 })

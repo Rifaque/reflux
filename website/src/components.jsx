@@ -83,8 +83,8 @@ export function Header() {
   }, [])
   const link = ([to, label]) => <NavLink key={to} to={to} viewTransition>{label}</NavLink>
   return (
-    <header className="site-header">
-      <div className="bar">
+    <header className={`site-header${pathname === '/' ? ' over-sky' : ''}`}>
+      <div className="site-bar">
         <Link to="/" className="home-link" aria-label="Reflux home" viewTransition><Lockup /></Link>
         <nav className="nav-wide" aria-label="Main">
           {PRIMARY.map(link)}
@@ -129,7 +129,7 @@ export function Footer() {
       <p className="footer-fine muted small">
         Copyright © 2026 RSX Develops. Reflux is free and open-source software under the <Link to="/license">GNU GPL, version 3 or later</Link>; the
         components it is built with keep their own licenses. Film artwork shown on this site is from the Blender Foundation's open films, used
-        under Creative Commons licenses (<Link to="/legal/third-party#artwork">credits</Link>).
+        under Creative Commons licenses (<Link to="/credits">film credits</Link>, <Link to="/legal/third-party#artwork">other artwork</Link>).
       </p>
     </footer>
   )

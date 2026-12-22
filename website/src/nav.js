@@ -25,7 +25,7 @@ export function secondary(version) {
 export const FOOTER = [
   ['Product', [['/features', 'Features'], ['/platforms', 'Platforms'], ['/sources', 'Sources'], ['/download', 'Download'], ['/releases', 'Releases'], ['/roadmap', 'Roadmap']]],
   ['Help', [['/docs', 'Documentation'], ['/docs/troubleshooting', 'FAQ'], ['/support', 'Support'], ['/testing', 'Testing'], ['/security', 'Security']]],
-  ['Legal', [['/privacy', 'Privacy'], ['/license', 'License'], ['/legal/third-party', 'Third-party notices']]],
+  ['Legal', [['/privacy', 'Privacy'], ['/license', 'License'], ['/legal/third-party', 'Third-party notices'], ['/credits', 'Film credits']]],
 ]
 
 /** Every path the navigation reaches: the bar, the disclosure, the footer, the action, and the lockup. */

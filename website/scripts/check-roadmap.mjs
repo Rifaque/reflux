@@ -27,7 +27,7 @@ try {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto(url)
-    check(await page.locator('.stage').count() === STAGES.length, 'without script: every stage is on the page')
+    check(await page.locator('.road-stage').count() === STAGES.length, 'without script: every stage is on the page')
     check(!(await page.locator('.egg').isVisible()), 'without script: the egg is hidden')
     await context.close()
   }

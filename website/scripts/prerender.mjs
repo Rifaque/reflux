@@ -2,7 +2,7 @@
 // side for each route in src/routes.js, with that page's title, description, canonical address, sharing card, and
 // structured data, plus 404.html, sitemap.xml (with each page's last change, where git can say), and robots.txt.
 // The browser's script then takes the page over. Run after both Vite builds (npm run build).
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -38,7 +38,10 @@ function page(route, url) {
     `<meta name="twitter:card" content="summary_large_image" />`,
     indexed ? `<script type="application/ld+json">${structuredData(route, routes)}</script>` : '',
   ].filter(Boolean).join('\n    ')
-  return template.replace('<!--head-->', head).replace('<!--app-->', render(url))
+  // Home is finished as it is written: its movement is sky.js and its menus are the browser's own, so a first visit
+  // loads no application script. Every other page is taken over by it, and reaches Home from there as any page.
+  const shell = route.path === '/' ? template.replace(/\s*<script type="module"[^>]*><\/script>/, '') : template
+  return shell.replace('<!--head-->', head).replace('<!--app-->', render(url))
 }
 
 /**
@@ -46,9 +49,9 @@ function page(route, url) {
  * and the release data it shows). Null where git cannot say (a shallow or missing history), and then the sitemap
  * leaves the date out rather than guess one.
  */
-const shared = ['src/components.jsx', 'src/styles.css', 'src/App.jsx', 'src/routes.js']
+const shared = ['public/sky.js', 'src/components.jsx', 'src/styles.css', 'src/App.jsx', 'src/routes.js']
 const sources = {
-  '/': ['src/pages/Home.jsx'], '/platforms': ['src/pages/Platforms.jsx'], '/sources': ['src/pages/Sources.jsx'],
+  '/': ['src/pages/Home.jsx', 'src/home.css', 'pilot/sky.py'], '/credits': ['src/pages/Credits.jsx', 'pilot/media/manifest.json'], '/platforms': ['src/pages/Platforms.jsx'], '/sources': ['src/pages/Sources.jsx'],
   '/download': ['src/pages/Download.jsx', '../release'], '/testing': ['src/pages/Testing.jsx'], '/releases': ['src/pages/Releases.jsx', '../CHANGELOG.md'],
   '/support': ['src/pages/Support.jsx'], '/privacy': ['src/pages/Legal.jsx'], '/license': ['src/pages/Legal.jsx', '../NOTICE', '../LICENSE'],
   '/legal/third-party': ['src/pages/Legal.jsx', '../legal'], '/security': ['src/pages/Legal.jsx'],
@@ -80,3 +83,10 @@ const entries = routes.map((r) => {
 })
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`)
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)
+
+// public/showcase holds more pictures than any one build shows; only those a page or a stylesheet names are shipped.
+const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p] })
+const named = walk(dist).filter((f) => /\.(html|css)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n')
+for (const file of walk(join(dist, 'showcase'))) {
+  if (!named.includes(file.slice(dist.length).replaceAll('\\', '/'))) rmSync(file)
+}

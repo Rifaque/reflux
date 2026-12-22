@@ -3,6 +3,7 @@
 // where they were cut are the capture itself. Scroll takes them apart (CSS scroll-driven animation, no script) and puts
 // them back; script only adds a small pointer parallax. Without scroll timelines, with reduced motion, or without
 // script, the whole section is the assembled picture and the steps in writing, each with its part of the capture.
+import './story.css'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import manifest from './layers.json'

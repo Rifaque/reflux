@@ -13,6 +13,7 @@ import Releases from './pages/Releases.jsx'
 import Features from './pages/Features.jsx'
 import Roadmap from './pages/Roadmap.jsx'
 import Support from './pages/Support.jsx'
+import Credits from './pages/Credits.jsx'
 import { License, Notices, Privacy, Security } from './pages/Legal.jsx'
 import Topic from './pages/Topic.jsx'
 import { TOPICS } from './topics.js'
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/license" element={<License />} />
           <Route path="/legal/third-party" element={<Notices />} />
           <Route path="/security" element={<Security />} />
+          <Route path="/credits" element={<Credits />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
