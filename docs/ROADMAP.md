@@ -109,6 +109,8 @@ The [seventeen criteria](roadmap/releases/V1.0.md#criteria) are unchanged. Beta 
 
 Encrypted profile export and import; local-network transfer; watch-state and preference synchronisation; playback handoff; an external integration interface; optional intelligent search and recommendations; themes; further platforms by evaluation. Local first: no mandatory Reflux account or cloud backend.
 
+Proposals for releases after 1.0, including a different aim for 2.0 (a web client), are in [AFTER-1.0.md](roadmap/AFTER-1.0.md). None is approved, and its 1.1 to 1.5 are not the plans 1.0 absorbed.
+
 ## Research candidates
 
 Unassigned, each needing research and the developer's decision before any placement ([CANDIDATES.md](roadmap/research/CANDIDATES.md)): controller remapping (F-005); video-synchronised haptics (F-003, deferred by the developer on 2026-11-20 and not on the public roadmap until its research is reviewed); whether controller rumble adds enough to keep; automatic intro detection (separate from refining chapter-based skips); server-assisted playback negotiation; a TV mini-player (unassigned by the developer's decision, to be reconsidered when the television experience and playback workflows are planned); further source protocols.
