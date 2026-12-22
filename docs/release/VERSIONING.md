@@ -71,6 +71,7 @@ S = 99         for a release
 | `1.1.0-beta.1` | 1010031 |
 
 - It increases with every version, which Google Play and the Amazon Appstore both require, and both stores receive the same `versionCode` for the same version.
+- **A second Android package of one version** (a candidate that was signed and not published, then changed) gets the next number through `reflux.android.versionCodeStep` in `gradle.properties`, 0 to 9, added to the formula's. A number once given to a signed package is used up, also when no store saw it. The desktop's numbers do not move. The step stays for the following versions of the same line, so that they stay higher, and goes back to 0 where the formula's number is higher by itself (`1.0.0-rc.1`). `0.9.0-beta.4` has 90035: 90034 was a candidate of 2026-12-20 that went to no store.
 - N above 29 is not allowed; a stage that needs more builds than that is a sign to move to the next stage or the next PATCH.
 - MINOR and PATCH stay below 100.
 - `versionName` is `reflux.version` exactly.

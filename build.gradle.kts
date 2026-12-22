@@ -65,13 +65,17 @@ val refluxVersionCode: Int = run {
     val s = when (stage) { "alpha" -> n!!; "beta" -> 30 + n!!; "rc" -> 60 + n!!; else -> 99 }
     major * 1_000_000 + minor * 10_000 + patch * 100 + s
 }
+// A second Android package of the same version needs a number of its own; only Android's, so the desktop's stays the version's.
+val refluxAndroidVersionCode: Int = refluxVersionCode + providers.gradleProperty("reflux.android.versionCodeStep").getOrElse("0").let { step ->
+    step.toIntOrNull()?.takeIf { it in 0..9 } ?: throw GradleException("reflux.android.versionCodeStep '$step' is not 0 to 9 (docs/release/VERSIONING.md)")
+}
 // Windows needs MAJOR.MINOR.(PATCH * 100 + S); Linux packages sort a stage with `~` (docs/release/VERSIONING.md,
 // "Desktop package versions"). The channel names who a build is for, from its stage.
 val refluxStage: String = Regex("""-(alpha|beta|rc)\.""").find(refluxVersion)?.groupValues?.get(1) ?: "stable"
 val refluxWindowsVersion: String = refluxVersionCode.let { "${it / 1_000_000}.${it / 10_000 % 100}.${it % 10_000}" }
 val refluxLinuxVersion: String = refluxVersion.replaceFirst("-", "~")
 extra["reflux.version"] = refluxVersion
-extra["reflux.versionCode"] = refluxVersionCode
+extra["reflux.versionCode"] = refluxAndroidVersionCode
 extra["reflux.windowsVersion"] = refluxWindowsVersion
 extra["reflux.linuxVersion"] = refluxLinuxVersion
 extra["reflux.channel"] = refluxStage
@@ -201,7 +205,7 @@ val releaseInfo by tasks.registering {
     val identity = project.extra["reflux.gitIdentity"] as Provider<String>
     val output = layout.buildDirectory.file("release/release-info.json")
     val fields = mapOf(
-        "product" to "Reflux", "version" to refluxVersion, "versionCode" to refluxVersionCode.toString(),
+        "product" to "Reflux", "version" to refluxVersion, "versionCode" to refluxAndroidVersionCode.toString(),
         "windowsVersion" to refluxWindowsVersion, "linuxVersion" to refluxLinuxVersion, "channel" to refluxStage,
         "androidPackage" to refluxApplicationId,
     )
@@ -223,7 +227,7 @@ val printVersion by tasks.registering {
     group = "help"
     description = "Prints the product version and the Android versionCode derived from it."
     val version = refluxVersion
-    val code = refluxVersionCode
+    val code = refluxAndroidVersionCode
     doLast { println("$version ($code)") }
 }
 
