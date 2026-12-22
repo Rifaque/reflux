@@ -113,8 +113,26 @@ class SystemdUserTimer(private val runner: CommandRunner, private val launcher: 
     }
 }
 
-/** The installed Reflux's own executable, which a schedule starts; null while running from a build (the JVM's own `java`), where nothing can be scheduled. */
-fun installedLauncher(command: String? = ProcessHandle.current().info().command().orElse(null)): String? {
+/**
+ * The installed Reflux's own executable, which a schedule starts; null while running from a build (the JVM's own `java`),
+ * where nothing can be scheduled. From an AppImage it is the AppImage file itself ([appImageFile]).
+ */
+fun installedLauncher(
+    command: String? = ProcessHandle.current().info().command().orElse(null),
+    environment: Map<String, String> = System.getenv(),
+): String? {
+    appImageFile(command, environment)?.let { return it }
     val name = command?.substringAfterLast('/')?.substringAfterLast('\\')?.lowercase() ?: return null
     return command.takeUnless { name.startsWith("java") || name.startsWith("gradle") }
+}
+
+/**
+ * The AppImage file Reflux was started from, when [command] runs from inside its mounted (or extracted) folder; null
+ * otherwise. The command's own path is gone once the AppImage exits, so anything kept for later (a menu entry, a timer, a
+ * Steam shortcut) names this instead. `APPIMAGE` alone is not enough: a program started by another AppImage inherits it.
+ */
+fun appImageFile(command: String?, environment: Map<String, String> = System.getenv()): String? {
+    val file = environment["APPIMAGE"]?.takeIf { it.isNotBlank() } ?: return null
+    val folder = environment["APPDIR"]?.trimEnd('/')?.takeIf { it.isNotBlank() } ?: return null
+    return file.takeIf { command?.startsWith("$folder/") == true }
 }

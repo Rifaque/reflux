@@ -140,6 +140,20 @@ class LinuxDesktopEntryTest {
         assertEquals(own, Files.readString(target))
     }
 
+    /** An AppImage's folder is a mount that goes when it exits: the entry starts the file and shows a copy of the icon. */
+    @Test
+    fun anAppImagesEntryNamesTheFileNotItsMount() {
+        val home = Files.createTempDirectory("reflux-home")
+        val refluxData = Files.createTempDirectory("reflux-own")
+        val mounted = extracted("reflux").canonicalFile.toPath()
+        LinuxDesktopEntry.keep(mounted.resolve("bin/Reflux"), home, refluxData, os = "Linux", appImage = "/home/me/Apps/reflux.AppImage")
+        val entry = Files.readString(home.resolve("applications/reflux.desktop"))
+        assertTrue("Exec=\"/home/me/Apps/reflux.AppImage\"" in entry, entry)
+        assertFalse(mounted.toString().replace('\\', '/') in entry, entry)
+        assertTrue(Files.isRegularFile(refluxData.resolve("desktop-icon.png")))
+        assertFalse(Files.exists(mounted.resolve("Reflux.desktop")))
+    }
+
     @Test
     fun aFolderAMenuCannotStartFromGetsNoEntry() {
         assertEquals(null, LinuxDesktopEntry.entry(java.nio.file.Path.of("/opt/Reflux 100%")))
