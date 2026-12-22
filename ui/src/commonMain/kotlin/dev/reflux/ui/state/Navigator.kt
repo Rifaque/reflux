@@ -93,6 +93,9 @@ sealed interface Destination {
     /** Reflux itself: its version and build, what it sends where, and its credits. Reached from the media sources. */
     data object About : Destination
 
+    /** What changed in this version, from the changelog built in (UPD-10). Reached from About and from the line after an upgrade. */
+    data object ReleaseNotes : Destination
+
     /** The third-party software in this build, each with its license. */
     data object Notices : Destination
 
@@ -139,7 +142,7 @@ val Destinations: List<Destination.Section> = PrimaryDestinations + UtilityDesti
  */
 val Destination.aboutSources: Boolean
     get() = this is Destination.Sources || this is Destination.AddSource || this is Destination.Connect || this is Destination.SourceLibrary ||
-        this is Destination.About || this is Destination.Notices || this is Destination.Credits || this is Destination.Notice
+        this is Destination.About || this is Destination.ReleaseNotes || this is Destination.Notices || this is Destination.Credits || this is Destination.Notice
 
 /**
  * Back-stack navigation (docs/product/NAVIGATION.md, section 2). Home is always the root: another section replaces

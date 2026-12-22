@@ -945,6 +945,7 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.Settings -> SettingsScreen(app)
         Destination.Profiles -> ProfilesScreen(app)
         Destination.About -> AboutScreen(app)
+        Destination.ReleaseNotes -> dev.reflux.ui.screens.ReleaseNotesScreen(app)
         Destination.Notices -> NoticesScreen(app)
         Destination.Credits -> CreditsScreen(app)
         is Destination.Notice -> NoticeScreen(app, destination.name)
@@ -1917,6 +1918,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     is Destination.SourceLibrary -> null
     is Destination.Pinned -> null
     Destination.About -> "About Reflux"
+    Destination.ReleaseNotes -> "What's new"
     Destination.Notices -> "Third-party software"
     Destination.Credits -> "Credits and technology"
     is Destination.Notice -> destination.name

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.metadata.ProviderAttribution
 import dev.reflux.core.metadata.ProviderLogo
+import dev.reflux.core.update.Changelog
+import dev.reflux.core.update.WhatsNewBlock
 import dev.reflux.design.MaterialRole
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.Pressable
@@ -97,8 +100,17 @@ internal fun AboutScreen(app: AppState) {
                 }
             }
         }
-        // What changed in this version, built in so it reads offline, once after an upgrade and always here (UPD-10).
-        app.updates.whatsNew?.let { notes -> item(key = "whats-new") { WhatsNew(app, notes) } }
+        // What changed in this version, built in so it reads offline, once after an upgrade and always from here (UPD-10). A page of
+        // its own: the notes of a version run to many screens, and all of them here stood between a remote and everything below.
+        if (app.updates.whatsNew != null) {
+            item(key = "whats-new") {
+                val back = rememberFocusReturn("about/whats-new")
+                Link("What's new in ${build.version}", "Everything that changed in this version", back.modifier) {
+                    back.leaving()
+                    app.navigator.open(Destination.ReleaseNotes)
+                }
+            }
+        }
         attribution?.let { credit -> item(key = "credits") { Credit(credit) } }
         item(key = "privacy") {
             Column(Modifier.fillMaxWidth().readable().semantics(mergeDescendants = true) {}.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -330,17 +342,25 @@ internal fun NoticeScreen(app: AppState, name: String) {
     }
 }
 
-/** This version's changelog section as headings and plain items: what a person notices, never a dialog (UPD-10, AC-UPD-10-2). */
+/**
+ * What changed in this version (UPD-10): the changelog's own section, its headings and one stop for each change, so that a keyboard
+ * or a remote reads all of it by moving through it.
+ */
 @Composable
-private fun WhatsNew(app: AppState, markdown: String) {
-    val blocks = remember(markdown) { dev.reflux.core.update.Changelog.blocks(markdown) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { app.updates.whatsNewSeen() }
-    Column(Modifier.fillMaxWidth().readable().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("What's new in ${app.platform.build.version}", Modifier.semantics { heading() }, style = LocalTypography.current.bodyStrong)
-        blocks.forEach { block ->
+internal fun ReleaseNotesScreen(app: AppState) {
+    val notes = app.updates.whatsNew ?: return
+    val blocks = remember(notes) { Changelog.blocks(notes) }
+    val first = blocks.indexOfFirst { it is WhatsNewBlock.Item }
+    LaunchedEffect(Unit) { app.updates.whatsNewSeen() }
+    Page {
+        item(key = "heading") { Heading("What's new in ${app.platform.build.version}", null) }
+        itemsIndexed(blocks) { index, block ->
             when (block) {
-                is dev.reflux.core.update.WhatsNewBlock.Heading -> Text(block.text, Modifier.padding(top = 6.dp).semantics { heading() }, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
-                is dev.reflux.core.update.WhatsNewBlock.Item -> Text("\u2022 ${block.text}", color = RefluxColors.contentSecondary)
+                is WhatsNewBlock.Heading -> Text(block.text, Modifier.padding(top = 6.dp).semantics { heading() }, style = LocalTypography.current.bodyStrong)
+                is WhatsNewBlock.Item -> Text(
+                    "\u2022 ${block.text}", Modifier.fillMaxWidth().then(if (index == first) Modifier.initialFocus() else Modifier).readable(),
+                    color = RefluxColors.contentSecondary,
+                )
             }
         }
     }
