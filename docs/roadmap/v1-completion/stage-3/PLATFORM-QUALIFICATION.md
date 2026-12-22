@@ -84,6 +84,47 @@ Conditions: the debug build stands beside the store's and never replaces it; the
 | Screen reader | Narrator | Orca, as far as the toolkit allows; stated | VoiceView | TalkBack |
 | Safe area, focus always visible | — | — | ● | ● |
 
+## Results so far (2026-12-23)
+
+None of this is the signed candidate: every result is of a debug build or a package built locally, and is said in [VERIFICATION.md](../../../verification/VERIFICATION.md) with its commit. **Passed** is a row whose evidence is there; **in part** names what is missing; **owed** has none on this target. The candidate repeats the rows marked ↻.
+
+### Phone and tablet
+
+The phone and the Pad were last attached on 22 December.
+
+| Area | Phone (2a), physical | Pad 7, physical | Owed |
+| --- | --- | --- | --- |
+| Start and connection | In part: cold starts | In part: cold starts | After waking, each server off in turn |
+| Home; search; details; grids, sorting and filtering | Passed ↻ | Passed ↻ | — |
+| Episodes and seasons | Passed ↻ | In part | 200 % text on the last build. Turning the device: emulators |
+| Pins | In part | In part | A library that is gone |
+| Notifications; in the background | Owed | Owed | All of it: AC-NOTIF-01-1, AC-BG-02-1 and -2 |
+| Downloads | In part: a real download | In part | 5 GB with the screen off, mobile data, full storage |
+| Offline | In part | In part | A start without any network |
+| Layouts; split screen | In part | In part | The system's larger display size |
+| Keyboard and mouse | — | In part | Wheel and context menu |
+| Playback | Passed ↻, not listened to | Passed ↻, not listened to | A call, headphones taken out, a film from a server. B-252 is open on the phone |
+| Movement | In part | In part | Frame times on the last build |
+| Accessibility | Emulator only | Emulator only | TalkBack on a device |
+| Upgrade from the store's Beta 3 | Owed | Owed | Only possible through Google Play |
+
+### The other platforms
+
+| Area | Windows | Linux (Ubuntu VM) | Google TV (emulator) |
+| --- | --- | --- | --- |
+| Install, update from Beta 3, remove | Passed in the VM ↻. On the computer: owed | Passed for `.deb` and Flatpak; AppImage: update passed ↻ | Installs; update owed |
+| Start | Measured (AC-PERF-02-1) | Passed | Passed |
+| Every page with every input | Automated; keyboard in the VM | In part, by keyboard | Passed, by the suite |
+| Playback matrix | Passed: engine on the computer, package in the VM ↻ | Passed, in software | Passed, in software. H.264 in ten bits is not decoded and says so |
+| Passthrough, HDR | No equipment: unproven, and said so | Not offered | — |
+| Notifications and monitoring | Passed in the VM | Passed, GNOME | Checks run; the television shows nothing, and Settings says so |
+| Downloads and a start offline | Automated | Automated | Automated |
+| Sign-ins after a restart | Automated | Passed, with and without a keyring | Owed |
+| Update notice and hand-over | Automated, with throwaway keys. The real feed: after publication | The same | — |
+| Screen reader | NVDA and JAWS are given every control (VM); Narrator cannot read Reflux | Owed: Orca | TalkBack on the tablet emulator only |
+
+**Fire TV qualification: NOT TESTED.**
+
 ## When something cannot be checked
 
 | Case | What happens |

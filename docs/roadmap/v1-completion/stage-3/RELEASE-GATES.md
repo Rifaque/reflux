@@ -48,6 +48,37 @@ They are Stage 1's proposal, made from the developer's requirements and the proj
 | D7. The way back is written: how to stop the distribution, and what testers do | RELEASE.md |
 | D8. **The developer approves the publication.** Merge to `main`, tag, stores and website are separate steps, each with its own word | The decision log |
 
+## Where each gate stands (2026-12-23)
+
+A gate is **closed** only on the final build. **Ready** has all of its evidence and only waits for that build. **Open** says what is missing.
+
+| Gate | State | Missing |
+| --- | --- | --- |
+| A1 | Open | 13 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
+| A2 | Ready | — |
+| A3 | Ready | The walk is repeated on the candidate |
+| A4 | Ready | — |
+| B1 | Open | B-251, a blocker until explained; it was seen on Fire TV |
+| B2 | Open | The final commit's own run. `a402954a` is green |
+| B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done, and are repeated |
+| B4 | Ready | — |
+| B5 | Open | D-39's target is missed after a restart in the Windows VM: accept or improve |
+| B6 | Not Beta 4's | — |
+| C1 | Open | The phone and the Pad 7, attached, with the candidate |
+| C2 | Open | NOT TESTED |
+| C3 | Open | The candidate's setup on the computer |
+| C4 | Ready | Repeated with the candidate's packages |
+| C5 | Ready | Repeated with the candidate |
+| C6 | Open | The gaps in [the matrix](PLATFORM-QUALIFICATION.md#results-so-far-2026-12-23), accepted by the developer |
+| D1 | Ready | — |
+| D2 | Open | The candidate run |
+| D3 | Ready | 90035 is above every number used |
+| D4 | Ready | Read again in the candidate's packages |
+| D5 | Open | The consoles, by the developer |
+| D6 | Open | The website is ready; WEB-13's check of the deployed site |
+| D7 | Ready | — |
+| D8 | Given on 2026-12-23, on the condition that the gates are met | — |
+
 ## The seventeen criteria of 1.0
 
 They stay as written in [V1.0.md](../../releases/V1.0.md#criteria). Beta 4 is measured against each; two cannot be fulfilled with the equipment there is.
