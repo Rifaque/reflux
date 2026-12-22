@@ -79,6 +79,7 @@ class IntegratedPlayerPerfTest {
             title to f.name
         }
         val environment = DesktopEnvironment(root.resolve("data"))
+        library.addedOneAfterAnother()
         environment.addLocalFolder(library)
         runBlocking { environment.pipeline.refresh() }
         val report = StringBuilder("${System.getProperty("os.name")}; Linux renderer requested (unused elsewhere): ${if (System.getenv("REFLUX_NATIVE_VIDEO_WINDOW") != null) LinuxGlVideo.FALLBACK else LinuxGlVideo.RENDERER}\n")

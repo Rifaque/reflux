@@ -42,6 +42,7 @@ class BrowsingWindowTest {
         movies.forEach { file("$it/$it.mkv") }
         for (episode in 1..3) file("Harbour Lights/Season 1/Harbour.Lights.S01E0$episode.mkv")
         return DesktopEnvironment(root.resolve("data")).also { environment ->
+            media.addedOneAfterAnother()
             val added = environment.addLocalFolder(media) as FolderAddition.Added
             runBlocking { environment.library.scan(added.source) }
         }

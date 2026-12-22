@@ -1,6 +1,6 @@
 # Sources and distribution: research for 1.0 completion
 
-**Date:** 2026-12-13 · **Status:** research, no implementation · **Scope:** the items [V1.3](../../releases/V1.3.md) planned, now in 1.0's scope. Scope is not evidence that anything exists: this document separates what the code and the official documentation show from inference.
+**Date:** 2026-12-13 · **Status:** research, no implementation · **Scope:** the items [V1.3](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) planned, now in 1.0's scope. Scope is not evidence that anything exists: this document separates what the code and the official documentation show from inference.
 
 Evidence labels: **[R]** repository, **[O]** official external documentation (accessed 2026-12-13), **[T]** third-party product research, **[I]** engineering inference. Confidence is high, medium or low. "Not found" and "could not open" are results.
 

@@ -7,7 +7,7 @@ Beta 4 changes most pages, the library's format, the order of connecting and the
 | Evidence | Where | Worth for Beta 4 |
 | --- | --- | --- |
 | RC 1, Parts 1 to 8.10 (2026-12-03 to 2026-12-12) | [Baseline](../stage-1/RC1-BASELINE.md), [VERIFICATION.md](../../../verification/VERIFICATION.md) | **History and starting point.** It shows how the code behaved on the commits it names. It is never quoted as a result of Beta 4 |
-| Beta 3's qualification | [Decision](../../../history/beta-3/BETA-3-QUALIFICATION-DECISION.md) | What testers have today, and the starting point of the upgrade test |
+| Beta 3's qualification | [Decision](../../../history/BETA-3.md#qualification-decision) | What testers have today, and the starting point of the upgrade test |
 | Stage 1's runs and measurements (2026-12-13) | VERIFICATION.md | The state before the first change |
 | Automated tests | The tests themselves | Run again with every commit: their last run is what counts |
 

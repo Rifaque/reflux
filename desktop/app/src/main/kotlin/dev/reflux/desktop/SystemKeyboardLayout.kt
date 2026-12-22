@@ -10,7 +10,7 @@ import dev.reflux.ui.state.SystemKeymap
 
 /**
  * Reads the system's keyboard layout for the Reflux keyboard's desk picture (F-P4, owner's decision D3; planning/
- * F-P4-ADAPTIVE-KEYBOARD.md §5.1): what each physical key types, plain and with Shift, so the picture shows what typing
+ * product/KEYBOARD.md §5.1): what each physical key types, plain and with Shift, so the picture shows what typing
  * there gives (AZERTY, QWERTZ, …). Read-only: the process's keyboard state is never changed. Null where it cannot be
  * read reliably: an input-method layout (Chinese, Japanese, Korean), a key giving nothing printable, no display; the
  * caller then shows US with a note.

@@ -394,4 +394,4 @@ Events for a PIN profile follow the privacy rule above. "Sign-in required" (the 
 - Desktop Notifications specification: https://specifications.freedesktop.org/notification-spec/latest/protocol.html [O]
 - OEM background limits (Xiaomi): https://dontkillmyapp.com/xiaomi [T]
 
-Repository documents: [OFFLINE.md](../../../product/OFFLINE.md), [PRIVACY.md](../../../release/PRIVACY.md), [VERSIONING.md](../../../release/VERSIONING.md), [RELEASE.md](../../../release/RELEASE.md), [DECISIONS.md](../../../decisions/DECISIONS.md), [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md), [V1.3 plan](../../releases/V1.3.md).
+Repository documents: [OFFLINE.md](../../../product/OFFLINE.md), [PRIVACY.md](../../../release/PRIVACY.md), [VERSIONING.md](../../../release/VERSIONING.md), [RELEASE.md](../../../release/RELEASE.md), [DECISIONS.md](../../../decisions/DECISIONS.md), [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md), [V1.3 plan](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15).

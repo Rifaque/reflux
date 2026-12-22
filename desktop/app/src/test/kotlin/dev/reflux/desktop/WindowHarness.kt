@@ -31,6 +31,7 @@ import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
@@ -340,19 +341,32 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
         bringIntoView(text, exact)
         val deadline = System.currentTimeMillis() + 10_000
         var previous: Located? = null
+        val seen = ArrayDeque<Rect?>()
         while (System.currentTimeMillis() < deadline) {
             val current = ui { locate(text, exact, clickable = true) }
             if (current != null && previous != null && current.surface === previous.surface && current.bounds == previous.bounds) return current
             previous = current
+            seen += current?.bounds
+            if (seen.size > 8) seen.removeFirst()
             Thread.sleep(120)
         }
-        error("\"$text\" never came to rest")
+        error("\"$text\" never came to rest. Last seen at ${seen.joinToString()}. ${ui { matches(text, exact) }}")
     }
 
     /** Clicks the control or text named [text], once it is on screen and at rest. */
     fun click(text: String, exact: Boolean = true) {
         val located = settled(text, exact)
         clickAt(located.surface, located.bounds.center.x, located.bounds.center.y)
+    }
+
+    /**
+     * Opens a film's page from Movies, by its card [name]. For a library of one film: Home has no Recently Added for it, since that
+     * row is shown only where the dates added differ (HomeRules.spread).
+     */
+    fun openFilm(name: String) {
+        click("Movies")
+        click(name)
+        awaitShown("Version")
     }
 
     /** Clicks a point of the frontmost surface given as fractions of its size: the video, or the page. */
@@ -434,6 +448,19 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
     override fun close() {
         if (!exited) runCatching { ui { running.exit() } }
         thread.join(15_000)
+    }
+}
+
+/**
+ * Gives the films and shows under this folder (its direct children) times two hours apart, the first by name the newest, as in a
+ * library that grew: made all at once they have one date, and Home then rightly has no Recently Added (AC-HOME-02-5).
+ */
+internal fun Path.addedOneAfterAnother() {
+    val now = System.currentTimeMillis()
+    val works = Files.list(this).use { it.sorted().toList() }
+    works.forEachIndexed { index, work ->
+        val time = FileTime.fromMillis(now - (index + 1) * 2 * 60 * 60_000L)
+        Files.walk(work).use { files -> files.filter { Files.isRegularFile(it) }.toList() }.forEach { Files.setLastModifiedTime(it, time) }
     }
 }
 

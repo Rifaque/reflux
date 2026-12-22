@@ -7,12 +7,14 @@
 //   release/stores.json        store listings and their state (schema: release-lib.mjs)
 //   legal/components.txt       third-party components, for the notices page
 //   NOTICE, LICENSE            Reflux's notice (copyright, GPL-3.0-or-later, source) and the GNU GPL text, for the license page
+//   release/feed/              the signed update feed for desktops (releases.json and releases.json.sig), when one is published
 //
 // Writes src/generated/release.json. Fails the build if a source is missing or malformed, rather than publishing a
 // page that says something untrue.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
 import { presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -52,6 +54,28 @@ const publishedProblems = validatePublished(entries, { version, changelogVersion
 if (publishedProblems.length) throw new Error(`published releases:\n  ${publishedProblems.join('\n  ')}`)
 // The download address is the GitHub release asset, and only for what GitHub distributes; a store's package gets none.
 const published = presentPublished(entries)
+
+// The desktop update feed (docs/release/UPDATES.md): signed on an offline computer and placed in release/feed/ at release
+// time, then served as /releases/. It is checked against the records and the advisories first (AC-UPD-01-2): a feed that
+// names a version without a published record, a file the record does not have, or a version withdrawn since, stops the
+// build. No feed there, none is published, and the application finds nothing newer. RELEASE_FEED_DIR is for the tests.
+const feedDir = process.env.RELEASE_FEED_DIR ?? join(root, 'release', 'feed')
+const feedOut = process.env.RELEASE_FEED_OUT ?? join(here, '..', 'public', 'releases')
+const feedFile = join(feedDir, 'releases.json')
+let feed = false
+// What an earlier build put there is never served again unchecked.
+rmSync(feedOut, { recursive: true, force: true })
+if (existsSync(feedFile)) {
+  if (!existsSync(feedFile + '.sig')) throw new Error('release/feed/releases.json has no releases.json.sig beside it')
+  const python = process.env.RELEASE_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
+  const check = spawnSync(python, ['-I', join(root, 'tools', 'release', 'release_feed.py'), 'check', feedFile,
+    '--published', publishedDir, '--advisories', process.env.RELEASE_ADVISORIES_DIR ?? join(root, 'release', 'advisories')], { encoding: 'utf8' })
+  if (check.error) throw new Error(`the update feed could not be checked: ${check.error.message}`)
+  if (check.status !== 0) throw new Error(`release/feed/releases.json:\n  ${(check.stderr || check.stdout).trim().split(/\r?\n/).join('\n  ')}`)
+  mkdirSync(feedOut, { recursive: true })
+  for (const name of ['releases.json', 'releases.json.sig']) writeFileSync(join(feedOut, name), readFileSync(join(feedDir, name)))
+  feed = true
+}
 
 const stores = JSON.parse(read('release/stores.json'))
 // The store listings are for the one Android identity the build declares (DECISIONS.md, "The permanent Android identity").
@@ -107,4 +131,4 @@ const data = { version, androidPackage, changelog: presentChangelog(changelog, p
 const out = process.env.RELEASE_DATA_OUT ?? join(here, '..', 'src', 'generated', 'release.json')
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(out, JSON.stringify(data, null, 2) + '\n')
-console.log(`release data: Reflux ${version}, ${published.length} published, ${changelog.length} changelog sections, ${components.length} components`)
+console.log(`release data: Reflux ${version}, ${published.length} published, ${feed ? 'update feed checked' : 'no update feed'}, ${changelog.length} changelog sections, ${components.length} components`)

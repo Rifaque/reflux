@@ -422,6 +422,62 @@ class MonitorRunnerTest {
         assertEquals(0, library.newsHistory(profile).size)
     }
 
+    /** NOTIF-03: a download's end is told at once, without a source read, and once. */
+    @Test
+    fun aFinishedDownloadIsToldOnceWithoutAPass() = runTest {
+        on()
+        library.recordDownloadNews(profile, "d1", completed = true, subject = "Heat", itemId = "movie:heat")
+        assertEquals(1, runner.tellPending())
+        library.recordDownloadNews(profile, "d1", completed = true, subject = "Heat", itemId = "movie:heat")
+        assertEquals(0, runner.tellPending(), "the same download is not told again")
+        assertEquals(0, source.listings, "no source was read")
+        assertEquals(1, sink.posts)
+        val event = library.newsHistory(profile).single()
+        assertEquals(NewsKind.DOWNLOAD_COMPLETED, event.kind)
+        assertEquals("movie:heat", event.itemId)
+        assertEquals(NewsText("Download finished", "Heat"), sink.shown[event.id])
+    }
+
+    @Test
+    fun aFailedDownloadNamesItsReason() = runTest {
+        on()
+        library.recordDownloadNews(profile, "d2", completed = false, subject = "Heat", reason = "there isn't room on this device", itemId = "movie:heat")
+        assertEquals(1, runner.tellPending())
+        val event = library.newsHistory(profile).single()
+        assertEquals(NewsKind.DOWNLOAD_FAILED, event.kind)
+        assertEquals("dl:d2:DOWNLOAD_FAILED", event.groupKey, "the notification reads the download to try again from this")
+        assertEquals(NewsText("Download failed", "Heat - there isn't room on this device"), sink.shown[event.id])
+    }
+
+    @Test
+    fun aProfileWithAPinGetsNoDownloadTitleOutsideReflux() = runTest {
+        val pinned = library.createProfile("Private")
+        library.setPin(pinned, "1234", Beta3Library.Key)
+        library.enableNotifications(pinned)
+        library.recordDownloadNews(pinned, "d3", completed = true, subject = "Heat", itemId = "movie:heat")
+        assertEquals(0, runner.tellPending())
+        assertEquals(0, sink.posts)
+        assertEquals(Delivery.WITHHELD, library.newsHistory(pinned).single().delivery)
+    }
+
+    @Test
+    fun withoutThePermissionADownloadIsInTheHistoryOnly() = runTest {
+        on()
+        sink.blocked = "notifications are off for Reflux"
+        library.recordDownloadNews(profile, "d4", completed = true, subject = "Heat", itemId = "movie:heat")
+        assertEquals(0, runner.tellPending())
+        assertEquals(Delivery.BLOCKED, library.newsHistory(profile).single().delivery)
+    }
+
+    @Test
+    fun aViewerWhoTurnedDownloadsOffHearsNothing() = runTest {
+        on()
+        library.setNotificationPrefs(profile, library.notificationPrefs(profile).let { it.copy(kinds = it.kinds - NewsKind.DOWNLOAD_COMPLETED) })
+        library.recordDownloadNews(profile, "d5", completed = true, subject = "Heat")
+        assertEquals(0, runner.tellPending())
+        assertEquals(emptyList(), library.newsHistory(profile))
+    }
+
     @Test
     fun turningItOffSchedulesNothing() = runTest {
         on()

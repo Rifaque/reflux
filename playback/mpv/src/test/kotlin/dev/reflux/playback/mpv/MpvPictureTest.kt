@@ -40,6 +40,14 @@ class MpvPictureTest {
     }
 
     @Test
+    fun theFilesOwnShapeIsAskedForInTheEnginesOwnWord() {
+        val older = MpvPicture.properties(PictureAdjust.DEFAULT, ownAspect = "-1.000000").toMap()
+        assertEquals("-1.000000", older["video-aspect-override"])
+        assertEquals("16:9", MpvPicture.properties(PictureAdjust(aspect = PictureAspect.WIDE), ownAspect = "-1.000000").toMap()["video-aspect-override"])
+        assertEquals(props(PictureAdjust.DEFAULT) - "video-aspect-override", older - "video-aspect-override")
+    }
+
+    @Test
     fun zoomIsTheLogarithmMpvWantsAndZeroIsExactlyZero() {
         assertEquals("0.0", MpvPicture.zoom(0))
         assertEquals("1.0000", MpvPicture.zoom(100))

@@ -1,6 +1,6 @@
 # Linux packages
 
-How Reflux is packaged for Linux, how to install each package, what each needs, how to build and verify one, and what is not done yet. It was written in RC 1 Part 8 ([closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md)), and its design is [Phase 8.1's architecture](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-ARCHITECTURE.md). The support level of each distribution is in the [closeout's support matrix](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md#4-distribution-support-matrix). This page describes the packages. It does not promise support for a distribution.
+How Reflux is packaged for Linux, how to install each package, what each needs, how to build and verify one, and what is not done yet. It was written in RC 1 Part 8 ([record](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)); the design is [LINUX-PACKAGE-ARCHITECTURE.md](LINUX-PACKAGE-ARCHITECTURE.md). The evidence-based level of each distribution is under [Distribution support levels](#distribution-support-levels). This page describes the packages. It does not promise support for a distribution.
 
 **Nothing on this page is published yet.** The packages are built and tested by the release workflow, and reach users only when a release is published. The AppImage and the Flatpak are Beta 4's additions.
 
@@ -50,9 +50,18 @@ Reflux depends only on each distribution's **own** repositories (EPEL on EL 10).
 
 Reflux plays through the distribution's libmpv, which decodes with the distribution's FFmpeg. What plays therefore depends on the distribution:
 
-- **Fedora** ships `ffmpeg-free`, which leaves out several patented decoders. The codec results in the [Phase 8.3 results](../roadmap/releases/rc-1/part-8/phase-3/PHASE-3-RESULTS.md#4-codecs) show which. Fedora documents [how to add them from RPM Fusion](https://docs.fedoraproject.org/en-US/quick-docs/installing-plugins-for-playing-movies-and-music/). That is the user's decision, because it adds a third-party repository. Reflux does not require it.
+- **Fedora** ships `ffmpeg-free`, which leaves out several patented decoders. The codec results in the [Phase 8.3 results](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) show which. Fedora documents [how to add them from RPM Fusion](https://docs.fedoraproject.org/en-US/quick-docs/installing-plugins-for-playing-movies-and-music/). That is the user's decision, because it adds a third-party repository. Reflux does not require it.
 - **EL 10**: EPEL's mpv links EPEL's FFmpeg, with Fedora's omissions. It also installs `noopenh264`, a stub, so **H.264 does not decode** unless the user installs Cisco's OpenH264 themselves.
 - **Debian, Ubuntu and Arch** ship a full FFmpeg.
+
+What the bundled decode probe found in containers (every decode in software, 2026-12-11):
+
+| Distribution | Samples decoded | Decoders the engine has |
+| --- | --- | --- |
+| Ubuntu, Debian, Arch (for comparison) | H.264 8/10-bit, HEVC 8/10-bit, AV1 8/10-bit, VP9 8/10-bit | H264 HEVC AV1 VP9 VP8 MPEG2 MPEG4_PART2 VC1 |
+| **Fedora 44, 45** (`ffmpeg-free`) | H.264 **8-bit only**, AV1 8/10-bit, VP9 8/10-bit | H264 AV1 VP9 VP8 MPEG2 MPEG4_PART2: **no HEVC, no VC-1** |
+| **Rocky, Alma 10** (EPEL) | **no H.264**, AV1 8/10-bit, VP9 8/10-bit | the same as Fedora |
+| openSUSE Tumbleweed (archive, Phase 8.6) | as Fedora | as Fedora |
 
 ## Desktop integration
 
@@ -184,7 +193,7 @@ REFLUX_FLATPAK_INSTALL_DEPS=1 tools/packaging/linux/build-flatpak.sh OUT/reflux-
 
 The AppImage is byte-for-byte reproducible from the same archive. The Flatpak's commit is (the same commit from two builds in empty work folders), but `flatpak build-bundle` does not pack it into the same bytes each time, so the `.flatpak` file's checksum differs from build to build. The runtime is pinned by branch, not by commit.
 
-All three package managers' versions sort a pre-release before its release; tested with `dpkg --compare-versions`, `rpm.vercmp` and `vercmp` ([Phase 8.1](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-ARCHITECTURE.md#3-versions-per-format)).
+All three package managers' versions sort a pre-release before its release; tested with `dpkg --compare-versions`, `rpm.vercmp` and `vercmp` ([Phase 8.1](LINUX-PACKAGE-ARCHITECTURE.md#3-versions-per-format)).
 
 ## Qualification
 
@@ -229,11 +238,45 @@ A downloader can check a package with `sha256sum -c SHA256SUMS --ignore-missing`
 - **ARM64**: not built.
 - **Repositories** (apt, dnf, the AUR, Copr): none. Each is a publication that needs its own approval.
 
+## Distribution support levels
+
+These levels date from 2026-12-11 (RC 1 Part 8) and describe evidence, not a promise of any release. B-171 and B-172 were fixed and verified in VMs afterwards (2026-12-12, [history](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)); the levels were not re-set. They are set conservatively:
+
+- a container lifecycle shows packaging compatibility only;
+- a VM desktop run is not physical verification;
+- nothing is claimed for a GPU, hardware decoding, audible sound, KWallet or physical hardware;
+- a derivative gets no level from its base's tests.
+
+**No row is "Supported"**: Phase 8.0 reserves that word for a desktop VM or physical run that passes, and B-171 fails every keyring-backed sign-in after a restart. The levels below are what the evidence reaches. What the release promises is set at Part 9.
+
+| Distribution | Format | Evidence (Part 8) | Level |
+| --- | --- | --- | --- |
+| Ubuntu 26.04 LTS | `.deb` | Container lifecycle PASS; **desktop VM** (GNOME, Wayland): lifecycle, menu, local and Jellyfin playback PASS; B-171, B-172 | **Desktop-VM-tested, limited** (B-171). Physical: Part 6 ran Reflux's own build, not this package |
+| Ubuntu 24.04 LTS | `.deb` | Container lifecycle PASS; CI on every push | Packaging-tested |
+| Debian 13 | `.deb` | Container lifecycle PASS | Packaging-tested |
+| Linux Mint 22, Pop!_OS 24.04, Zorin | `.deb` | None of their own | Unverified (expected to work: Ubuntu 24.04 base) |
+| Ubuntu 22.04, Debian 12 | archive | Container PASS (archive); `.deb` refused | Best effort (archive) |
+| Fedora 45 | RPM | Container lifecycle PASS; CI; **desktop VM** (GNOME, Wayland, SELinux enforcing): lifecycle, menu, local playback PASS; sign-in refused under automatic login (B-172) | **Desktop-VM-tested, limited**: Fedora's codecs (no HEVC, no 10-bit H.264), B-171, B-172 |
+| Fedora 44 | RPM | Container lifecycle PASS | Packaging-tested, Fedora's codecs |
+| Rocky Linux 10, AlmaLinux 10 (RHEL 10) | RPM | Container lifecycle PASS with EPEL and CRB; no H.264 | Experimental |
+| EL 9 | archive | None | Not supported (EPEL 9's mpv 0.35 untested) |
+| Arch | Arch package | Container lifecycle PASS (after B-170); CI; **desktop VM** (GNOME, Wayland): lifecycle, menu, local and Jellyfin (HEVC Main10) playback PASS; B-171 | **Desktop-VM-tested, limited** (B-171) |
+| CachyOS | Arch package | Container lifecycle PASS. Part 5's VM ran Reflux's archive, not this package | Packaging-tested |
+| EndeavourOS | Arch package | None (no image) | Unverified |
+| Manjaro | Arch package | Container lifecycle PASS; packages lag Arch | Experimental |
+| openSUSE Tumbleweed | archive | Container PASS; fewer codecs | Best effort |
+| openSUSE Leap 16 | — | None; no official mpv | Not supported |
+| Bazzite, Silverblue, Kinoite | Flatpak | None on these distributions | Unverified |
+| Any other glibc x86_64 distribution | archive | — | Best effort |
+| ARM64, any distribution | — | No build | Not supported (decision 10) |
+
+A desktop-VM-tested row could become Supported once B-171 is fixed and its own desktop run passes again. RPM distributions do not share one codec set: Fedora's and EL's are measured and documented (this page, "Codecs"), and no other RPM distribution is claimed.
+
 ## Publishing later
 
 These steps belong to Part 9, and each one needs the developer's approval:
 
-1. **GitHub release.** The release workflow already builds, attests and verifies the RPM and the Arch package with the rest. Publishing the draft publishes them, and the AppImage and Flatpak with them (the Flatpak after the review above). Whether they go out at all is the [decision recorded in Phase 8.1](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-RESULTS.md#4-decisions-that-remain-the-developers).
+1. **GitHub release.** The release workflow already builds, attests and verifies the RPM and the Arch package with the rest. Publishing the draft publishes them, and the AppImage and Flatpak with them (the Flatpak after the review above). Whether they go out at all is the [decision recorded in Phase 8.1](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
 2. **AUR** (`reflux-bin`). An AUR maintainer account with an SSH key does the following:
    1. Clone `ssh://aur@aur.archlinux.org/reflux-bin.git`.
    2. Make the PKGBUILD from `desktop/app/packaging/linux/arch/PKGBUILD`. Name it `reflux-bin` with `provides=('reflux')` and `conflicts=('reflux')`, and make its `source` the release's archive URL and `reflux.desktop`.

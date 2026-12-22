@@ -57,11 +57,12 @@ class UpdateChecker(
 
     /**
      * Decides again from a file and signature kept from an earlier check, with no request: a channel changed, or Reflux
-     * started. It is believed afresh each time, so a kept file that was changed on the disk gives nothing (null).
+     * started. It is believed afresh each time, so a kept file that was changed on the disk, or swapped for an older one,
+     * gives nothing (null).
      */
-    fun recall(feed: ByteArray, signature: ByteArray, channel: ReleaseChannel, nowMs: Long): CheckOutcome? {
+    fun recall(feed: ByteArray, signature: ByteArray, channel: ReleaseChannel, nowMs: Long, lastGeneratedAt: String?): CheckOutcome? {
         if (!install.checks) return null
-        val result = verifier.verify(feed, signature, isoUtc(nowMs), null) as? FeedResult.Believed ?: return null
+        val result = verifier.verify(feed, signature, isoUtc(nowMs), lastGeneratedAt) as? FeedResult.Believed ?: return null
         return decide(result.feed, channel)
     }
 

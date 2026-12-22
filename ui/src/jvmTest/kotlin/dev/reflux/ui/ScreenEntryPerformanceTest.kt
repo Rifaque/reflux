@@ -18,7 +18,7 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * The RC 1 performance audit's screen measurements (docs/roadmap/releases/rc-1/PERFORMANCE-AUDIT.md): how long each screen takes
+ * The RC 1 performance audit's screen measurements (docs/engineering/PERFORMANCE-AUDIT.md): how long each screen takes
  * from being asked for until its content is there, on B-006's large library (1,000 films, 200 shows of 50 episodes: 11,000
  * files), the first time (cold) and again (warm). Only with `-Preflux.perf=true`; numbers go to the console and to
  * `build/perf/screens.txt`. Rendered offscreen in software, so the numbers compare screens with each other and builds with

@@ -189,7 +189,7 @@ class AppState(
     /**
      * How far a back gesture has gone (0 to 1) toward collapsing the full player into the mini-player, while one is in
      * progress. Only what is drawn follows it: the session changes when the gesture completes, so cancelling it leaves
-     * nothing to restore (docs/history/milestones/M10-PLAYER-SPEC.md, section 4.4).
+     * nothing to restore (docs/engineering/PLAYER-SPEC.md, section 4.4).
      */
     var backPreview: Float? by mutableStateOf(null)
 
@@ -211,7 +211,7 @@ class AppState(
             docked == null -> VideoFrame.Full
             pageCovered -> VideoFrame.Hidden
             // It gives way to the keyboard, its slot with it: without this the picture took the whole window (B-169).
-            typingOnPhone -> VideoFrame.Hidden
+            dockGivesWay -> VideoFrame.Hidden
             // A dead picture is not left showing in the dock: the dock says what happened.
             docked?.error != null -> VideoFrame.Hidden
             else -> dockSlot?.let { VideoFrame.Docked(it) } ?: VideoFrame.Full
@@ -222,6 +222,12 @@ class AppState(
      * The destinations and the mini-player step aside, playing on, until it is put away.
      */
     internal val typingOnPhone: Boolean get() = !layoutHasSidebar && textInputActive && systemKeyboardShown
+
+    /**
+     * The mini-player steps aside for the system's keyboard on every screen that has one, a tablet's too: pushed up by the keyboard it lay over
+     * the search field and what was found (B-243). A tablet keeps its sidebar, which has room.
+     */
+    internal val dockGivesWay: Boolean get() = textInputActive && systemKeyboardShown
 
     private var offlineShown by mutableStateOf(false)
 
@@ -2199,7 +2205,7 @@ class AppState(
     }
 
     /**
-     * Who handles Back now, from the state alone (docs/history/milestones/M10-PLAYER-SPEC.md, section 4). The platform shell enables
+     * Who handles Back now, from the state alone (docs/engineering/PLAYER-SPEC.md, section 4). The platform shell enables
      * exactly one handler for it, so that where Reflux has nothing to do with Back the system's own runs, back-to-home
      * animation and all. It agrees with `dispatch(BACK)` by construction: [BackRoute.SYSTEM] is exactly where that
      * returns false.

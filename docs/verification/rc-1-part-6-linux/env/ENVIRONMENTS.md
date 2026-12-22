@@ -1,6 +1,6 @@
 # RC 1 Part 6: the environments built on the laptop
 
-The physical laptop is inventoried in [inventory-physical.txt](inventory-physical.txt). The QA VMs could not be run in Part 6 ([baseline, section 2.2](../../../roadmap/releases/rc-1/part-6/PART-6-BASELINE.md#22-the-qa-vms)). In their place, the following ran as the developer's ordinary user. Each stayed private to the test processes, and each was stopped at the end of Part 6. `<scratch>` is a temporary folder of the session; `~/.cache/reflux-part6` held the downloaded and generated files.
+The physical laptop is inventoried in [inventory-physical.txt](inventory-physical.txt). The QA VMs could not be run in Part 6 ([baseline, section 2.2](../../../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation)). In their place, the following ran as the developer's ordinary user. Each stayed private to the test processes, and each was stopped at the end of Part 6. `<scratch>` is a temporary folder of the session; `~/.cache/reflux-part6` held the downloaded and generated files.
 
 ## Nested GNOME (off-screen, the physical Intel GPU)
 

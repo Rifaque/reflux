@@ -39,31 +39,32 @@ class AboutWindowTest {
                 // About is reached from Settings since M8 (docs/product/NAVIGATION.md, section 1).
                 shell.awaitShown("Settings")
                 shell.click("Settings")
-                shell.awaitGone("Recently Added")
+                shell.await("the settings") { shell.app.navigator.current == Destination.Settings }
                 shell.scrollTo("About Reflux")
                 shell.click("About Reflux")
                 // The build this window is: the version and the commit its build recorded.
                 shell.awaitShown("Version ${readBuildIdentity().label}")
-                shell.awaitShown("Privacy")
+                // Beside the version, so read before the page goes down past what is new in it.
+                shell.awaitShown("Copyright © 2026 RSX Develops")
                 shell.capture("about")
 
                 // The keyboard reads the page a stop at a time and goes on to the notices. An arrow pressed while the
                 // page is still arriving finds nothing to focus yet (slow under software rendering), so the first
                 // arrow is pressed again while nothing has focus; whichever one lands must land on the first stop.
                 shell.await("focus on the build", state = { "focused: ${shell.focused()}" }) { arrowUntilFocused(shell, "Reflux") }
-                // Down a stop at a time (B-045): the provider's credits where there are any, then Privacy, then Reflux's
+                // Down a stop at a time (B-045): what is new in this version, the provider's credits where there are any, then Privacy, then Reflux's
                 // own terms. Each press is waited for, so one still being handled is not followed by the next.
                 var before: String? = null
                 var steps = 0
                 while (shell.focused() != "Copyright and license") {
-                    check(steps++ < 3) { "Reflux's own terms not reached within three stops (focused: ${shell.focused()})" }
+                    check(steps++ < 4) { "Reflux's own terms not reached within four stops (focused: ${shell.focused()})" }
                     val from = shell.focused()
                     if (from != "Reflux") before = from
                     shell.key(KeyEvent.VK_DOWN)
                     shell.await("focus to move on from $from", state = { "focused: ${shell.focused()}" }) { shell.focused() != from }
                 }
+                shell.awaitShown("Privacy")
                 assertEquals("Privacy", before, "Privacy is the stop just before Reflux's own terms")
-                shell.awaitShown("Copyright © 2026 RSX Develops")
                 shell.awaitShown("Free software · GPL-3.0-or-later")
                 // Reflux's own notice, read and left with the keyboard, which comes back to the row it left.
                 shell.key(KeyEvent.VK_ENTER)

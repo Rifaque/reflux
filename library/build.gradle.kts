@@ -16,10 +16,13 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
+            // Only to compile against: Android takes this module without the driver, and the driver brings it on the desktop.
+            compileOnly(libs.sqlite.jdbc)
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.sqlite.jdbc)
             implementation(project(":sources:local"))
         }
     }

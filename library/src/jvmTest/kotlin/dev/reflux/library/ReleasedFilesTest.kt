@@ -1,6 +1,8 @@
 package dev.reflux.library
 
 import java.sql.SQLException
+import org.sqlite.SQLiteErrorCode
+import org.sqlite.SQLiteException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -8,7 +10,16 @@ import kotlin.test.assertTrue
 
 /** B-193: opening the library right after a process that was ended by force can meet files that are not released yet. */
 class ReleasedFilesTest {
-    private fun truncate() = SQLException("I/O error in the VFS layer while trying to truncate a file", null, 1546)
+    /** The driver's own error, as it throws it: a [SQLException] made by hand carried a code the driver never reports. */
+    private fun truncate() = failure(SQLiteErrorCode.SQLITE_IOERR_TRUNCATE)
+
+    private fun failure(code: SQLiteErrorCode) = SQLiteException("[$code] ${code.message}", code)
+
+    @Test
+    fun theDriverReportsOnlyThePrimaryCodeSoTheKindIsReadFromItsOwnError() {
+        assertEquals(10, truncate().errorCode)
+        assertEquals(1546, truncate().resultCode.code)
+    }
 
     @Test
     fun anOpeningThatCouldNotCutAFileToSizeIsTriedAgainShortly() {
@@ -36,9 +47,11 @@ class ReleasedFilesTest {
     @Test
     fun noOtherErrorIsTriedAgain() {
         var calls = 0
-        assertFailsWith<SQLException> { whileFilesAreReleased(pause = { }) { calls++; throw SQLException("busy", null, 5) } }
+        assertFailsWith<SQLException> { whileFilesAreReleased(pause = { }) { calls++; throw failure(SQLiteErrorCode.SQLITE_BUSY) } }
+        assertFailsWith<SQLException> { whileFilesAreReleased(pause = { }) { calls++; throw failure(SQLiteErrorCode.SQLITE_IOERR_WRITE) } }
+        assertFailsWith<SQLException> { whileFilesAreReleased(pause = { }) { calls++; throw SQLException("not the driver's", null, 1546) } }
         assertFailsWith<IllegalStateException> { whileFilesAreReleased(pause = { }) { calls++; error("other") } }
-        assertEquals(2, calls)
+        assertEquals(4, calls)
     }
 
     @Test

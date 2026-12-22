@@ -1,6 +1,6 @@
 # Platform capability research: playback
 
-Research for the playback-depth items formerly planned as [V1.2](../../releases/V1.2.md), now V1.0 scope. Read-only: nothing here is implemented, and nothing was run on a device or display. Date of research and of every external access: 2026-12-13.
+Research for the playback-depth items formerly planned as [V1.2](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15), now V1.0 scope. Read-only: nothing here is implemented, and nothing was run on a device or display. Date of research and of every external access: 2026-12-13.
 
 Evidence labels: **[R]** repository, **[O]** official documentation, **[T]** third-party product research, **[I]** engineering inference. Confidence is high, medium or low. Status words follow the project vocabulary (Implemented and verified; Implemented, needs refinement; Partially implemented; Missing; Research required; Blocked by an external dependency; Not applicable). Platform cells: **F** feasible, **FH** feasible, needs hardware to verify, **N** not feasible, **U** unknown (what would settle it is stated).
 

@@ -1,6 +1,6 @@
 # Household and personalisation: research for 1.0 completion
 
-**Date:** 2026-12-13 · **Status:** research, no implementation · **Scope:** what [V1.4](../../releases/V1.4.md) and [V1.5](../../releases/V1.5.md) planned, now in 1.0's scope. The two plans are partly stale: Home row reorder and hiding per profile, the per-profile subtitle style, the collapsible sidebar and the interface size setting already exist in code (below). Trust the code.
+**Date:** 2026-12-13 · **Status:** research, no implementation · **Scope:** what [V1.4](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) and [V1.5](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) planned, now in 1.0's scope. The two plans are partly stale: Home row reorder and hiding per profile, the per-profile subtitle style, the collapsible sidebar and the interface size setting already exist in code (below). Trust the code.
 
 Evidence labels: **[R]** repository, **[O]** official external documentation (accessed 2026-12-13), **[T]** third-party research, **[I]** engineering inference. Confidence is high unless stated. Nothing was run: tests are named, not executed.
 

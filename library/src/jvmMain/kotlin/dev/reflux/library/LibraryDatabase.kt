@@ -14,6 +14,8 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
 import java.util.Properties
+import org.sqlite.SQLiteErrorCode
+import org.sqlite.SQLiteException
 
 /**
  * The library at [file] was written by a newer Reflux than this one ([found] is its schema, [supported] the newest
@@ -106,7 +108,7 @@ internal fun <T> whileFilesAreReleased(
         try {
             return block()
         } catch (e: SQLException) {
-            if (e.errorCode != SQLITE_IOERR_TRUNCATE || attempt >= attempts) throw e
+            if (!e.isCutShort() || attempt >= attempts) throw e
             report("The library's files were not yet released after the process that had them ended; trying again ($attempt of ${attempts - 1})")
             pause(pauseMs * attempt)
             attempt++
@@ -114,8 +116,12 @@ internal fun <T> whileFilesAreReleased(
     }
 }
 
-/** SQLite's extended result code for a file that could not be cut to a smaller size. */
-private const val SQLITE_IOERR_TRUNCATE = 1546
+/**
+ * SQLite could not cut a file to a smaller size. The driver's [SQLException.getErrorCode] is the primary code alone (10, any
+ * input or output error), so the kind is read from its own exception: compared with the extended code, 1546, it never matched.
+ */
+private fun SQLException.isCutShort(): Boolean = this is SQLiteException && resultCode == SQLiteErrorCode.SQLITE_IOERR_TRUNCATE
+
 private const val RELEASE_ATTEMPTS = 6
 private const val RELEASE_PAUSE_MS = 100L
 

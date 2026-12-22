@@ -94,7 +94,7 @@ git filter-repo --force --mailmap "$TMP/mailmap"
 1. Stop the workstreams; commit or save each tree's work (its `wip/…` branch is rewritten with the rest).
 2. A new local bundle of all refs beside `before-history-cleanup.bundle` (local only; never pushed).
 3. In the repository's root, with a clean tree: the two commands above. Then, in each tree under `../reflux-worktrees/`, `git status`: the files must be exactly as before (the trees are the same; only commit metadata changes).
-4. Verify: `git log --all --format='%ae %ce' | grep -c anthropic` gives 0 apart from `refs/backup/*`; trees of every branch unchanged; the privacy checks in [NEXT-AGENT-STARTUP.md](NEXT-AGENT-STARTUP.md#before-any-push).
+4. Verify: `git log --all --format='%ae %ce' | grep -c anthropic` gives 0 apart from `refs/backup/*`; trees of every branch unchanged; the privacy checks under [Before any push](#before-any-push).
 5. Write the commit map to `docs/history/verification/COMMIT-MAP-<date>.md`.
 6. Force-push the branches by name with `--force-with-lease`. **Requires the developer's explicit word.**
 7. Tags: the developer decides whether `v0.9.0-beta.1`, `-beta.2` and `-beta.3` on GitHub are moved to the rewritten commits. Moving them leaves the published releases attached to commits with the same trees; leaving them keeps the old commits (with the `claude` identity and the trailers) visible on GitHub under those tags. Either way the contributor list is not affected.
@@ -104,3 +104,16 @@ git filter-repo --force --mailmap "$TMP/mailmap"
 
 - The correction is not applied locally and nothing is pushed: pushing needs the developer's word, and four workstreams are committing in their trees today.
 - The contributor list will show `claude` until the corrected `main` is pushed. No cache will remove it, because the metadata on GitHub still names that account.
+
+## Before any push
+
+A push needs the developer's word. Before it, from the repository's root (the branch compared is `beta-4`):
+
+```
+E=$(git config user.email)
+git log -p --format=%B beta-4..HEAD | grep -cF "$E"                       # 0
+git log --name-only --format= beta-4..HEAD | grep -c clean_history.py     # 0
+git branch --contains cfdafc8; git branch --contains 71e69ae              # nothing
+```
+
+Push one branch by name, never all: the `wip/*` branches are local.

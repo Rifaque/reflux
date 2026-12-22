@@ -55,6 +55,7 @@ class EmbeddedPlaybackTest {
         Files.copy(episodeFiles[0], episodeFiles[1])
 
         environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         environment.addLocalFolder(media)
         runBlocking { environment.pipeline.refresh() }
         val movie = environment.library.movies().single().item.id
@@ -160,10 +161,13 @@ class EmbeddedPlaybackTest {
 
         shell.wheel("Minimize player", 1)
         awaitPlayer("the wheel to turn the volume down") { it.volume == 95 }
+        // The mute is in the volume's own panel (D-59).
+        shell.click("Volume, 95 percent")
         shell.click("Mute")
         awaitPlayer("mute") { it.muted }
         shell.click("Unmute")
         awaitPlayer("unmute") { !it.muted }
+        shell.click("Volume, 95 percent")
 
         shell.click("Play")
         awaitPlayer("playback to resume") { it.status == PlayerStatus.PLAYING }

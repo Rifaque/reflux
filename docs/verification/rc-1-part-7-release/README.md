@@ -1,6 +1,6 @@
 # RC 1 Part 7: the candidate's evidence
 
-Records of the `1.0.0-rc.1` candidate (run 48641121371, commit `77f4aac`) and its checks. Narrative: [PHASE-2-RESULTS.md](../../roadmap/releases/rc-1/part-7/PHASE-2-RESULTS.md). The candidate's files themselves are not in the repository.
+Records of the `1.0.0-rc.1` candidate (run 48641121371, commit `77f4aac`) and its checks. Narrative: [RC1-REHEARSAL.md](../../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline). The candidate's files themselves are not in the repository.
 
 | File | What |
 | --- | --- |

@@ -5,25 +5,29 @@
                                                    [--changelog CHANGELOG.md] [--generated-at TIME] [--valid-days N]
     python -I tools/release/release_feed.py sign   FEED --key PRIVATE_KEY_PEM [--out SIGNATURE]
     python -I tools/release/release_feed.py public --key PRIVATE_KEY_PEM
-    python -I tools/release/release_feed.py check  FEED [--published release/published] [--signature SIG --public BASE64]
+    python -I tools/release/release_feed.py check  FEED [--published release/published] [--signature SIG [--public BASE64]]
 
 build   Makes DIR/releases.json from the published records (`release/published/*.json`), the advisories
         (`release/advisories/<version>.json`: urgency, a security summary, the library format, the publication time) and
-        the changelog, in the one canonical form the application checks (sorted keys, no space; see CanonicalJson.kt).
+        the changelog, in the one canonical form the application checks (sorted keys, no space; see CanonicalJson.kt). A
+        version whose advisory says `"withdrawn": {"at": TIME, "reason": TEXT}` is left out: stopped, it is never offered again.
         Only desktop files named by a record are listed, with their size and SHA-256 and the record's own address. It
         refuses a patch whose library format differs from the release before it (UPD-08).
 sign    Signs the file's own bytes with an Ed25519 key, `ed25519 <key id> <base64>` into releases.json.sig. The key file
         is named on the command line at the moment of release and read only by OpenSSL; it is never copied, printed, or
-        kept by this tool, and none is in the repository or in CI.
+        kept by this tool, and none is in the repository or in CI. A passphrase is asked for here and passed to OpenSSL on
+        its standard input, never on a command line or in the environment.
 public  Prints the key's id and the base64 of its raw public key: what goes into ReleaseKeys.kt.
 check   Refuses a feed that names a version without a published record or a file the record does not have (the website
-        build runs this, AC-UPD-01-2); with --signature and --public it also verifies the signature.
+        build runs this, AC-UPD-01-2), or a version its advisory says was withdrawn; with --signature it also verifies
+        the signature, against --public or, without it, against the keys built into the application (ReleaseKeys.kt).
 
 Needs OpenSSL 3 (Ed25519) on the machine that signs. Nothing here publishes anything.
 """
 import argparse
 import base64
 import datetime
+import getpass
 import hashlib
 import importlib.util
 import json
@@ -44,7 +48,7 @@ _spec.loader.exec_module(release)
 SCHEMA = 1
 KEEP = 10
 NOTES_LIMIT = 2000
-KINDS = {"setup", "zip", "deb", "rpm", "pacman", "tar.gz"}
+KINDS = {"setup", "zip", "deb", "rpm", "pacman", "tar.gz", "appimage", "flatpak"}
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?")
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 STAGES = {"alpha": 0, "beta": 1, "rc": 2, None: 3}
@@ -107,6 +111,8 @@ def build_feed(published: pathlib.Path, advisories: pathlib.Path, changelog: str
             advisory = json.loads((advisories / (version + ".json")).read_text(encoding="utf-8"))
             if advisory.get("version") != version:
                 die("%s: the advisory names version %r" % (version, advisory.get("version")))
+        if withdrawn(advisory, version):
+            continue  # stopped after it was published: never offered again, its record kept as it is
         files = []
         for a in record["artifacts"]:
             if a.get("distribution") != "github-release" or a["platform"] not in ("windows", "linux") or a["kind"] not in KINDS:
@@ -135,6 +141,18 @@ def build_feed(published: pathlib.Path, advisories: pathlib.Path, changelog: str
     return {"schema": SCHEMA, "generatedAt": generated_at, "validUntil": until.strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": releases[-KEEP:]}
 
 
+def withdrawn(advisory: dict, version: str) -> bool:
+    """Whether the advisory stops the version (`"withdrawn": {"at": "<UTC time>", "reason": "<why>"}`): the published record is never
+    edited, so the advisory is where a version that should no longer be offered is said to be stopped (RELEASE.md, "Stopping a
+    release that is out")."""
+    stop = advisory.get("withdrawn")
+    if stop is None:
+        return False
+    if not isinstance(stop, dict) or not TIME.fullmatch(str(stop.get("at", ""))) or not str(stop.get("reason", "")).strip():
+        die("%s: withdrawn needs its UTC time ('at') and its reason" % version)
+    return True
+
+
 def refuse_patch_with_new_format(releases: list) -> None:
     """A patch changes no stored data (VERSIONING.md, UPD-08, AC-UPD-08-1): its library format is the release before it."""
     for before, now in zip(releases, releases[1:]):
@@ -152,8 +170,20 @@ def openssl() -> str:
     return found
 
 
-def public_raw(key: pathlib.Path) -> bytes:
-    der = subprocess.run([openssl(), "pkey", "-in", str(key), "-pubout", "-outform", "DER"], capture_output=True)
+def passphrase_of(key: pathlib.Path):
+    """(OpenSSL arguments, standard input) for [key]: nothing unless the file is encrypted."""
+    try:
+        encrypted = b"ENCRYPTED" in key.read_bytes()
+    except OSError:
+        die("the key file cannot be read")
+    if not encrypted:
+        return [], None
+    return ["-passin", "stdin"], (getpass.getpass("Passphrase of %s: " % key.name) + "\n").encode()
+
+
+def public_raw(key: pathlib.Path, passphrase=None) -> bytes:
+    args, given = passphrase or passphrase_of(key)
+    der = subprocess.run([openssl(), "pkey", "-in", str(key), *args, "-pubout", "-outform", "DER"], input=given, capture_output=True)
     if der.returncode != 0 or len(der.stdout) != len(SPKI_HEAD) + 32 or not der.stdout.startswith(SPKI_HEAD):
         die("the key file is not an Ed25519 private key")
     return der.stdout[len(SPKI_HEAD):]
@@ -164,10 +194,11 @@ def key_id(raw: bytes) -> str:
 
 
 def sign(feed: pathlib.Path, key: pathlib.Path) -> str:
-    raw = public_raw(key)
+    passphrase = passphrase_of(key)
+    raw = public_raw(key, passphrase)
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "sig"
-        done = subprocess.run([openssl(), "pkeyutl", "-sign", "-inkey", str(key), "-rawin", "-in", str(feed), "-out", str(out)], capture_output=True)
+        done = subprocess.run([openssl(), "pkeyutl", "-sign", "-inkey", str(key), *passphrase[0], "-rawin", "-in", str(feed), "-out", str(out)], input=passphrase[1], capture_output=True)
         if done.returncode != 0 or out.stat().st_size != 64:
             die("signing failed: " + done.stderr.decode(errors="replace").strip())
         signature = out.read_bytes()
@@ -178,17 +209,38 @@ def verify(feed: pathlib.Path, signature_text: str, public_b64: str) -> bool:
     parts = signature_text.split()
     if len(parts) != 3 or parts[0] != "ed25519":
         return False
-    raw = base64.b64decode(public_b64)
+    try:
+        raw = base64.b64decode(public_b64, validate=True)
+        signature = base64.b64decode(parts[2], validate=True)
+    except ValueError:
+        return False
+    if len(raw) != 32 or len(signature) != 64:
+        return False
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         (tmp / "pub.der").write_bytes(SPKI_HEAD + raw)
-        (tmp / "sig").write_bytes(base64.b64decode(parts[2]))
+        (tmp / "sig").write_bytes(signature)
         done = subprocess.run([openssl(), "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(tmp / "pub.der"), "-rawin", "-in", str(feed), "-sigfile", str(tmp / "sig")], capture_output=True)
     return done.returncode == 0
 
 
-def check(feed_path: pathlib.Path, published: pathlib.Path) -> list:
-    """What is wrong with the feed against the published records; empty when nothing."""
+def built_in_keys(source: pathlib.Path = ROOT / "core/src/commonMain/kotlin/dev/reflux/core/update/ReleaseKeys.kt") -> list:
+    """The public keys the application holds; none while they are placeholders."""
+    return re.findall(r'const val (?:CURRENT|NEXT) = "([^"]+)"', source.read_text(encoding="utf-8"))
+
+
+def check_signature(feed: pathlib.Path, signature: pathlib.Path, public) -> list:
+    if not signature.is_file():
+        return ["there is no signature file " + signature.name]
+    keys = [public] if public else built_in_keys()
+    if not keys:
+        return ["ReleaseKeys.kt holds no key to verify the signature with"]
+    text = signature.read_text(encoding="ascii", errors="replace")
+    return [] if any(verify(feed, text, k) for k in keys) else ["the signature does not verify"]
+
+
+def check(feed_path: pathlib.Path, published: pathlib.Path, advisories: pathlib.Path = None) -> list:
+    """What is wrong with the feed against the published records and the advisories; empty when nothing."""
     text = feed_path.read_bytes()
     feed = json.loads(text)
     problems = []
@@ -199,6 +251,9 @@ def check(feed_path: pathlib.Path, published: pathlib.Path) -> list:
         if not record_path.exists():
             problems.append("%s has no published record" % r["version"])
             continue
+        advisory_path = advisories / (r["version"] + ".json") if advisories is not None else None
+        if advisory_path is not None and advisory_path.exists() and withdrawn(json.loads(advisory_path.read_text(encoding="utf-8")), r["version"]):
+            problems.append("%s was withdrawn and is still offered" % r["version"])
         record = json.loads(record_path.read_text(encoding="utf-8"))
         have = {a["name"]: a for a in record["artifacts"]}
         for f in r["files"]:
@@ -227,6 +282,7 @@ def main(argv=None) -> int:
     c = sub.add_parser("check")
     c.add_argument("feed")
     c.add_argument("--published", default=str(ROOT / "release/published"))
+    c.add_argument("--advisories", default=str(ROOT / "release/advisories"))
     c.add_argument("--signature")
     c.add_argument("--public")
     args = p.parse_args(argv)
@@ -245,10 +301,9 @@ def main(argv=None) -> int:
         raw = public_raw(pathlib.Path(args.key))
         print("id %s\npublic %s" % (key_id(raw), base64.b64encode(raw).decode()))
     else:
-        problems = check(pathlib.Path(args.feed), pathlib.Path(args.published))
+        problems = check(pathlib.Path(args.feed), pathlib.Path(args.published), pathlib.Path(args.advisories))
         if args.signature:
-            if not args.public or not verify(pathlib.Path(args.feed), pathlib.Path(args.signature).read_text(), args.public):
-                problems.append("the signature does not verify")
+            problems += check_signature(pathlib.Path(args.feed), pathlib.Path(args.signature), args.public)
         if problems:
             print("\n".join(problems), file=sys.stderr)
             return 1

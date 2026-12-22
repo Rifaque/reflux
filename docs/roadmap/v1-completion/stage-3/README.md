@@ -2,7 +2,7 @@
 
 **Status: planned, not started (2026-12-13).** It opens when [Stage 2 is finished](../stage-2/COMPLETION-CRITERIA.md#the-stage) and the developer says so.
 
-Stage 3 takes one build of `0.9.0-beta.4` and finds out whether it is good enough for testers. It adds no feature. It is **not** the qualification of `1.0.0-rc.1`: the release candidates are a later programme with a freeze, a regression and gates of their own ([After Beta 4](../../releases/rc-1/README.md#after-beta-4)).
+Stage 3 takes one build of `0.9.0-beta.4` and finds out whether it is good enough for testers. It adds no feature. It is **not** the qualification of `1.0.0-rc.1`: the release candidates are a later programme with a freeze, a regression and gates of their own ([After Beta 4](../../../history/RC1-REHEARSAL.md#after-beta-4)).
 
 | Document | Answers |
 | --- | --- |

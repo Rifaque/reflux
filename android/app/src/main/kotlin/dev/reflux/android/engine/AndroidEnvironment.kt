@@ -24,7 +24,12 @@ import dev.reflux.core.playback.DeviceCapabilities
 import dev.reflux.core.source.MediaSource
 import dev.reflux.library.ArtworkCache
 import dev.reflux.android.download.AndroidConditions
+import dev.reflux.android.RefluxApplication
 import dev.reflux.android.download.BackgroundDownloads
+import dev.reflux.android.download.DownloadNews
+import dev.reflux.android.monitor.AndroidNewsNotifications
+import dev.reflux.android.monitor.MonitorWorker
+import dev.reflux.library.MonitorRunner
 import dev.reflux.library.DownloadsSource
 import dev.reflux.library.migrateHomeLayouts
 import dev.reflux.library.FileDownloadStore
@@ -255,6 +260,13 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     /** Keeps downloads going when Reflux is out of sight: the system's transfer job, or a foreground service (DOWN-01). */
     val backgroundDownloads: BackgroundDownloads by lazy { BackgroundDownloads(application, offline, library, backgroundScope, ::report) }
 
+    /** Tells a download's end while Reflux is out of sight, once (NOTIF-03). */
+    val downloadNews: DownloadNews by lazy {
+        val sink = AndroidNewsNotifications(application, televisionWithoutNotifications = MonitorWorker.withoutNotifications(application))
+        val runner = MonitorRunner(library, registry, sink, report = { problem, cause -> report(problem, cause) })
+        DownloadNews(library, offline, runner, backgroundScope, { (application as RefluxApplication).visible.inFront }, ::report)
+    }
+
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private var offlineJob: Job? = null
@@ -264,6 +276,7 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     fun startOffline(scope: CoroutineScope) {
         if (offlineJob == null) offlineJob = offline.start(scope)
         backgroundDownloads.start()
+        downloadNews.start()
     }
 
     fun source(id: SourceId): MediaSource? = registry.resolve(id)

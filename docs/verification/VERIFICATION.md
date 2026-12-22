@@ -1,6 +1,6 @@
 # Reflux Verification Log
 
-What was run, on what, and with what result. This is history, not plan: the current product status and plan are [ROADMAP.md](../ROADMAP.md#where-reflux-is) and each release's page under [roadmap/](../roadmap/README.md); what a release still needs is [RELEASE.md](../release/RELEASE.md). Sections written before 2026-11-21 name milestones (M0 to M13) of a plan that is now archived ([ROADMAP-M0-M13.md](../history/roadmaps/ROADMAP-M0-M13.md), historical only).
+What was run, on what, and with what result. This is history, not plan: the current product status and plan are [ROADMAP.md](../ROADMAP.md#where-reflux-is) and each release's page under [roadmap/](../roadmap/README.md); what a release still needs is [RELEASE.md](../release/RELEASE.md). Sections written before 2026-11-21 name milestones (M0 to M13) of a plan that is now archived ([BETA-1.md](../history/BETA-1.md#milestones), historical only).
 
 Rules for adding to it:
 
@@ -9,7 +9,7 @@ Rules for adding to it:
 - A result from an emulator, a container, or a fixture is never recorded as a physical-device, live-service, or real-hardware result.
 - Linux desktop acceptance takes place in the Ubuntu QA VM (`Reflux-QA-Ubuntu-26.04`; DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"): a pass there is recorded as **Verified (Linux VM)** and closes an issue's Linux acceptance; it is never called physical, and a container result never stands for it.
 - Do not edit an old section to make it current; add a new one. Test counts in old sections are counts at that time.
-- Milestone labels are those of the day a section was written. Before 2026-11-02, "M2" means release engineering (now M6) and "M3" real-world validation (now M7); the archived [ROADMAP-M0-M13.md, "Earlier numbering"](../history/roadmaps/ROADMAP-M0-M13.md#earlier-numbering) maps every one.
+- Milestone labels are those of the day a section was written. Before 2026-11-02, "M2" means release engineering (now M6) and "M3" real-world validation (now M7); the archived [ROADMAP-M0-M13.md, "Earlier numbering"](../history/BETA-1.md#earlier-numbering) maps every one.
 
 - Sections before Beta 2 (2026-10-08 to 2026-11-17: M0 to M11, Beta 1) are in [history/verification/VERIFICATION-ALPHA-TO-BETA-1.md](../history/verification/VERIFICATION-ALPHA-TO-BETA-1.md), with their names unchanged.
 
@@ -714,11 +714,11 @@ On the owner's CachyOS laptop (Hyprland 0.57.2 with Noctalia's shell, eDP-1 2560
 | Hosted CI | `gh run list --commit` | `406382b`: CI 45585080925 and Release 45585081047, success; `5de9fae`: **no run** (`[skip ci]`) |
 | Documentation links | `python -I tools/docs/check_links.py` (Windows 11), after this audit's edits | **PASS**: 585 relative links, 0 broken |
 
-No result above is a Linux, Android or playback result. The Ubuntu validation that follows is [UBUNTU-TRANSITION.md](../history/linux/UBUNTU-TRANSITION.md), section 4.
+No result above is a Linux, Android or playback result. The Ubuntu validation that follows is [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu), section 4.
 
 ## Ubuntu validation (2026-11-26)
 
-The owner's laptop after its move from CachyOS: **physical**, Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Arrow Lake (Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop (595.99.02 open), libmpv 0.41.0, OpenJDK 21.0.13.1. Branch `cachyos-final-audit` at `5de9fae` (code `406382b`); no production code changed. Full record, with the environment, research, commands and evidence: [UBUNTU-VALIDATION-REPORT.md](../history/verification/UBUNTU-VALIDATION-REPORT.md).
+The owner's laptop after its move from CachyOS: **physical**, Ubuntu 26.04.1 LTS, kernel 7.0.0-44, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Arrow Lake (Mesa 26.0.8, iHD 26.1.2) and NVIDIA RTX 5060 Laptop (595.99.02 open), libmpv 0.41.0, OpenJDK 21.0.13.1. Branch `cachyos-final-audit` at `5de9fae` (code `406382b`); no production code changed. Full record, with the environment, research, commands and evidence: [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -738,7 +738,7 @@ A covered XWayland window is presented at about one frame a second on GNOME: rea
 
 ## Beta 3 integration (2026-11-26)
 
-`cachyos-final-audit`'s Ubuntu validation (`76b526a`) merged into `beta-3` (`8eaf79c`), and the Windows CI failure of run 45785524870 diagnosed and fixed in the test (B-105, `cbd28ca`). Full record: [BETA-3-INTEGRATION-AUDIT.md](../history/verification/BETA-3-INTEGRATION-AUDIT.md). Production code unchanged (that of `406382b`). Not pushed when these local runs were made; pushed afterwards with the owner's approval (`54c21a4`), hosted CI below.
+`cachyos-final-audit`'s Ubuntu validation (`76b526a`) merged into `beta-3` (`8eaf79c`), and the Windows CI failure of run 45785524870 diagnosed and fixed in the test (B-105, `cbd28ca`). Full record: [BETA-3.md](../history/BETA-3.md#linux-cachyos-and-ubuntu). Production code unchanged (that of `406382b`). Not pushed when these local runs were made; pushed afterwards with the owner's approval (`54c21a4`), hosted CI below.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -788,7 +788,7 @@ The owner's overnight instruction: finish the Windows fix, clean up branches and
 
 ## Beta 3 Phase 1 (2026-11-29)
 
-Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../history/beta-3/PERSONAL-BUG-REGISTER.md)'s work records; the exit gate: [PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md).
+Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [register](../history/BETA-3.md#personal-issues)'s work records; the exit gate: [BETA-3.md](../history/BETA-3.md#the-programme).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -898,7 +898,7 @@ Group A of the Beta 3 programme. Issue by issue, with causes and limits: the [re
 
 ## Beta 3 Phase 3 and Phase 4 (2026-12-01 to 2026-12-02)
 
-What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md](../history/beta-3/PHASE-3-CLOSEOUT-AND-REPOSITORY-HANDOVER.md); the running record: [the checkpoint](../history/beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md).
+What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's account: [BETA-3.md](../history/BETA-3.md#the-programme); the running record: [the checkpoint](../history/BETA-3.md#the-programme).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -936,7 +936,7 @@ What Phases 3 and 4 ran, in order of kind. The issues: the tracker. The phase's 
 
 ## Beta 3 release (2026-12-02)
 
-On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3-RELEASE-RUNBOOK.md](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02); the running record: [the checkpoint](../history/beta-3/PHASE-3-4-CHECKPOINT-2026-12-02.md). No build, test suite or device walk was run again.
+On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its record: [BETA-3.md](../history/BETA-3.md#release); the running record: [the checkpoint](../history/BETA-3.md#the-programme). No build, test suite or device walk was run again.
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -955,7 +955,7 @@ On the owner's word, "GO AHEAD: RELEASE REFLUX BETA 3." The procedure and its re
 
 ## Beta 3 final audit (2026-12-02)
 
-The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-12-02.md](../history/beta-3/BETA-3-FINAL-AUDIT-2026-12-02.md). No build, test suite or device walk was run; what was run:
+The owner's final mandate of the session. The report: [BETA-3.md](../history/BETA-3.md#final-audit). No build, test suite or device walk was run; what was run:
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -970,7 +970,7 @@ The owner's final mandate of the session. The report: [BETA-3-FINAL-AUDIT-2026-1
 
 ## Beta 3 observation period, day 0 (2026-12-02)
 
-Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3-OBSERVATION-REGISTER.md](../history/beta-3/BETA-3-OBSERVATION-REGISTER.md).
+Read-only checks by the post-release observation session; nothing built, installed, run on a device, or changed in CI or a console. Register: [BETA-3.md](../history/BETA-3.md#verification-matrix).
 
 | Check | Environment, kind | Result |
 | --- | --- | --- |
@@ -1043,7 +1043,7 @@ The VM's idle-delay and screen-lock settings were changed for the walk and resto
 
 ## RC 1 Part 2, Phase One (2026-12-04)
 
-On `rc-1`, from `11a182a` to the commits in [PHASE-ONE-RESULT.md](../roadmap/releases/rc-1/PHASE-ONE-RESULT.md#1-commits). Sections A, B and C of [PART-2.md](../roadmap/releases/rc-1/PART-2.md). **Every result below is automated, on the Windows 11 development machine (physical)**, in the Compose desktop harness with simulated touch, pointer, keyboard, controller and remote input. No emulator, VM or device was used, and nothing here is a device result. No real profile's PIN was used; the harness's test profiles were.
+On `rc-1`, from `11a182a` to the commits in [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life). Sections A, B and C of [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life). **Every result below is automated, on the Windows 11 development machine (physical)**, in the Compose desktop harness with simulated touch, pointer, keyboard, controller and remote input. No emulator, VM or device was used, and nothing here is a device result. No real profile's PIN was used; the harness's test profiles were.
 
 **Section A (settings and profiles).**
 - `./gradlew :ui:jvmTest --tests "*UtilityNavigationTest*" --tests "*PanelFocusTest*" --tests "*ProfileSecurityTest*" --tests "*AboutUiTest*" --tests "*InteractionContractTest*" --tests "*ProfilesUiTest*" --rerun`: the first run failed 8 tests that still looked for profile rows in Settings, or waited for a television's Profile items below the screen; those tests were rewritten to the single home, asserting the same behaviour (rename, log out, clear history, switch). Then UtilityNavigationTest 8, PanelFocusTest 3, ProfilesUiTest 16, ProfileSecurityTest 4, AboutUiTest 12, InteractionContractTest 7: all pass.
@@ -1067,7 +1067,7 @@ On `rc-1`, from `11a182a` to the commits in [PHASE-ONE-RESULT.md](../roadmap/rel
 
 ## RC 1 Part 2, Phase Two (2026-12-05)
 
-On `rc-1`, from `5506d14` to the commits in [PHASE-TWO-RESULT.md](../roadmap/releases/rc-1/PHASE-TWO-RESULT.md#a-commits). Unless named otherwise, **every result below is automated, on the Windows 11 development machine (physical)**, in the Compose desktop harness with simulated pointer, keyboard, controller and remote input; nothing here is a device result. The Linux results are from **containers** and the **Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`), named as such; **no physical Linux machine was used.**
+On `rc-1`, from `5506d14` to the commits in [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life). Unless named otherwise, **every result below is automated, on the Windows 11 development machine (physical)**, in the Compose desktop harness with simulated pointer, keyboard, controller and remote input; nothing here is a device result. The Linux results are from **containers** and the **Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`), named as such; **no physical Linux machine was used.**
 
 **Stage 0.** CI run 47351630063 on `5506d14`: only the dependency audit failed (Maven Central HTTP 429); the failed job's rerun passed.
 
@@ -1107,7 +1107,7 @@ On `rc-1`, from `5506d14` to the commits in [PHASE-TWO-RESULT.md](../roadmap/rel
 
 **B-140, Downloads.** `DownloadsUiTest` 8: pass, including `aPageThatCannotBeReadSaysSoAndTriesAgain`; with the old page put back that test fails (the storage failure escaped the page's read unhandled).
 
-**B-139, the playback timing log.** `PlaybackTimingLogTest` (real libmpv 0.42, Windows 11): pass, not skipped. The playback measurements (Ubuntu QA VM: **VM**; Windows: **physical**) are in [PLAYBACK-SYNC-INVESTIGATION.md](../roadmap/releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md#7-measurements): no drift and no progressive loss reproduced in 30 minutes on either; not run on Android, Android TV or Fire TV.
+**B-139, the playback timing log.** `PlaybackTimingLogTest` (real libmpv 0.42, Windows 11): pass, not skipped. The playback measurements (Ubuntu QA VM: **VM**; Windows: **physical**) are in [PLAYBACK-SYNC-INVESTIGATION.md](../engineering/PLAYBACK-SYNC-INVESTIGATION.md#7-measurements): no drift and no progressive loss reproduced in 30 minutes on either; not run on Android, Android TV or Fire TV.
 
 **E, the `.deb` in the Ubuntu QA VM** (`Reflux-QA-Ubuntu-26.04`, **VM, not physical**; Ubuntu 26.04, GNOME on Wayland, libmpv 0.41). The package built in the `reflux-linux-check` container from `601508d` and again with the timing log's fix (`188f240`), installed with `apt-get install` (the developer's password given for the session, passed on standard input, written nowhere):
 - `dpkg -s reflux`: `install ok installed`, version `0.9.0~beta.3`; `/usr/share/applications/reflux.desktop` with `Exec=/opt/reflux/bin/Reflux`, `Icon=reflux`, `StartupWMClass=reflux`; 5 icons in hicolor.
@@ -1122,19 +1122,19 @@ On `rc-1`, from `5506d14` to the commits in [PHASE-TWO-RESULT.md](../roadmap/rel
 
 ## RC 1 completion (2026-12-05)
 
-On `rc-1`, from `d6f8ce8` to `503115b` and the documentation commit after it ([PHASE-TWO-RESULT.md, section K](../roadmap/releases/rc-1/PHASE-TWO-RESULT.md#k-rc-1-completion-pass-2026-12-05)). Unless named otherwise, **every result below is automated, on the Windows 11 development machine (physical)**, in the Compose desktop harness with simulated pointer, keyboard, controller and remote input. `adb devices` listed nothing: **no Android phone, tablet or Fire TV, and no emulator run in this pass.** No physical Linux machine; the Ubuntu QA VM was not used in this pass.
+On `rc-1`, from `d6f8ce8` to `503115b` and the documentation commit after it ([PHASE-TWO-RESULT.md, section K](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life)). Unless named otherwise, **every result below is automated, on the Windows 11 development machine (physical)**, in the Compose desktop harness with simulated pointer, keyboard, controller and remote input. `adb devices` listed nothing: **no Android phone, tablet or Fire TV, and no emulator run in this pass.** No physical Linux machine; the Ubuntu QA VM was not used in this pass.
 
 **P3, Steam (B-070).** `SteamShortcutsTest` 9 (Steam's binary format read and written back byte for byte; the non-Steam app id; adding keeps every other shortcut and places the artwork; adding twice keeps the one shortcut and its play time; removing takes out only Reflux and its images; nothing changed while Steam runs; every account; nothing touched without Steam; a file not in Steam's format refused, not rewritten) and `SteamSettingsTest` 2: pass. (The desktop suite's count is the full run's, below.) A read-only probe of this machine's real `shortcuts.vdf` (370 bytes, one shortcut, Steam not running): read and written back byte for byte identical. Reflux was **not** added to that library, and nothing was seen in a Steam client (Big Picture, a Steam Deck): pending.
 
 **I3, an 8BitDo on Linux (B-142).** `GamepadTest` 25: pass, with two new cases (the layout, and the reader against a sysfs fixture: capabilities `7fff00000000 0 0 0 0`, vendor `2dc8`). Negative control: with the reader's old standard numbering put back, both fail ("button 1 as on Windows expected:<FACE_SOUTH> but was:<FACE_WEST>"; "expected:<[FACE_WEST]> but was:<[FACE_NORTH]>"). **No physical 8BitDo on Linux.**
 
-**Performance (B-141, B-143).** `ScreenEntryPerformanceTest` (`-Preflux.perf=true`), B-006's 11,000-file library, the figures and method in [PERFORMANCE-AUDIT.md](../roadmap/releases/rc-1/PERFORMANCE-AUDIT.md). Seven runs; the machine's load was not controlled (the library's scan took 13 to 23 s), so before and after are paired runs one after the other with only the fixes taken out. Paired: a 50-episode show's page 832 / 767 to 633 / 545 ms (cold / warm), its model 580 to 222 ms, `identificationStatus` 359 to 12 ms; Home 807 / 708 to 554 / 507 ms, its model 515 to 347 ms. The player is the slowest screen after, about 1.08 s cold and 0.75 s warm, unchanged. `IdentifyTest` 4 (a show's corrected state added): pass; the `library` tests: 298 pass.
+**Performance (B-141, B-143).** `ScreenEntryPerformanceTest` (`-Preflux.perf=true`), B-006's 11,000-file library, the figures and method in [PERFORMANCE-AUDIT.md](../engineering/PERFORMANCE-AUDIT.md). Seven runs; the machine's load was not controlled (the library's scan took 13 to 23 s), so before and after are paired runs one after the other with only the fixes taken out. Paired: a 50-episode show's page 832 / 767 to 633 / 545 ms (cold / warm), its model 580 to 222 ms, `identificationStatus` 359 to 12 ms; Home 807 / 708 to 554 / 507 ms, its model 515 to 347 ms. The player is the slowest screen after, about 1.08 s cold and 0.75 s warm, unchanged. `IdentifyTest` 4 (a show's corrected state added): pass; the `library` tests: 298 pass.
 
 **H2 to H4, the focus audit (B-144).** `CollisionAuditTest` (a desk at 100 % and 150 %) and `CollisionAuditDevicesTest` (a television by remote, a tablet and a phone by controller), with every focus ring drawn in a probe colour (`FocusRingProbe`) and read from the frame. The first runs found, and the marked renders showed, the seven kinds in B-144; each fix was rerun until the audit passed. Two earlier versions of the detector were discarded because their findings were wrong: diffing against the frame before a move counted a scroll's moved text and an earlier ring's pixels as a ring, and a lifted control's bounds were taken before its lift. Both classes fail on any finding; in both full UI runs of 2026-12-06 (on `6015e17`) they passed on every layout with no findings, about 3 min 15 s each. Controls that show focus by their own fill or glow rather than a ring are listed in the matrix (`ui/build/collision/matrix.txt`), not counted as findings; the matrix is appended to by each run, so its totals are not one run's.
 
 **G, the largest text (B-145).** `AccessibilityTest.everyOtherPageSurvivesTheLargestTextSize` (Shows, Identify, Sources, Profiles, Settings, About at a font scale of 2, 360 × 780 and 1440 × 900): pass; its renders looked at. Negative control: with the old rows put back it fails ("settings: "Online metadata & artwork" is cut short … 1 lines at most"). A first version of the check (`isLineEllipsized`) passed on the old rows too: Skia's text does not report it, so the check reads `didOverflowHeight`.
 
-**B-139.** Continued, not reproduced: no tester log, no physical Linux machine with VA-API, no device; no change to video synchronisation, the audio backend or hardware decoding ([the investigation, section 9](../roadmap/releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md#9-rc-1-completion-pass-2026-12-05)).
+**B-139.** Continued, not reproduced: no tester log, no physical Linux machine with VA-API, no device; no change to video synchronisation, the audio backend or hardware decoding ([the investigation, section 9](../engineering/PLAYBACK-SYNC-INVESTIGATION.md#9-rc-1-completion-pass-2026-12-05)).
 
 **D, the Windows installer:** not run, for the reasons in Phase Two (it would change the installed Reflux; no Windows Sandbox on Windows 11 Home). **E's physical laptop check:** not done.
 
@@ -1198,7 +1198,7 @@ Also seen: opened from the wizard's last page, Home was blank with "Scanning" fo
 
 **Full local suite on `85b335a`** (Windows development machine, physical): `./gradlew check :ui:jvmTest --continue`, BUILD SUCCESSFUL in 55 min 47 s; 1,986 tests, 45 skipped, 0 failed (ui 735, core 401, library 298, desktop/app 158, sources/jellyfin 77, playback/mpv 64, desktop/engine 61, android/app 58, design 43, sources/plex 25, metadata/trakt 23, sources/webdav 20, sources/smb 10, tools/cli 7, sources/local 6). The VM's snapshot was saving at the same time, so it is not a timing measurement.
 
-**Performance re-run (Windows development machine, physical, idle: the VM powered off, about 6 % CPU before the runs; `c31175c`).** `ScreenEntryPerformanceTest -Preflux.perf=true`, two runs, both passed; B-006's 11,000-file library scanned and read in 8.9 s and 7.4 s (13 to 23 s in the audit, under load). Cold / warm (median of 3) ms, run 1 then run 2, beside the audit's "after" ([PERFORMANCE-AUDIT.md](../roadmap/releases/rc-1/PERFORMANCE-AUDIT.md)):
+**Performance re-run (Windows development machine, physical, idle: the VM powered off, about 6 % CPU before the runs; `c31175c`).** `ScreenEntryPerformanceTest -Preflux.perf=true`, two runs, both passed; B-006's 11,000-file library scanned and read in 8.9 s and 7.4 s (13 to 23 s in the audit, under load). Cold / warm (median of 3) ms, run 1 then run 2, beside the audit's "after" ([PERFORMANCE-AUDIT.md](../engineering/PERFORMANCE-AUDIT.md)):
 
 | Screen | Run 1 | Run 2 | Audit, after |
 | --- | --- | --- | --- |
@@ -1400,7 +1400,7 @@ B-149 was not seen in either run.
 
 ## RC 1 Part 3, first session: physical Linux (2026-12-08)
 
-**Environment: physical Linux.** The developer's laptop: Ubuntu 26.04.1 LTS (kernel 7.0.0-44) on an external SSD, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Core Ultra 7 255HX, 30 GiB; Intel Arrow Lake (`i915`, Mesa 26.0.8, iHD 26.1.2, `renderD129`, the internal panel) and NVIDIA RTX 5060 Laptop (595.99.02, `renderD128`, the external display); PipeWire 1.6.2; libmpv2 0.41.0. Not a VM. The `.deb` built on the laptop from `b338c38`, then `5e2b2a2`. The record of every check, its result and its evidence is [RC1-PART-3-RESULTS.md](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md); the evidence is in [rc-1-part-3-linux/](rc-1-part-3-linux/).
+**Environment: physical Linux.** The developer's laptop: Ubuntu 26.04.1 LTS (kernel 7.0.0-44) on an external SSD, GNOME 50.1 on Wayland (Reflux through XWayland), Intel Core Ultra 7 255HX, 30 GiB; Intel Arrow Lake (`i915`, Mesa 26.0.8, iHD 26.1.2, `renderD129`, the internal panel) and NVIDIA RTX 5060 Laptop (595.99.02, `renderD128`, the external display); PipeWire 1.6.2; libmpv2 0.41.0. Not a VM. The `.deb` built on the laptop from `b338c38`, then `5e2b2a2`. The record of every check, its result and its evidence is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification); the evidence is in [rc-1-part-3-linux/](rc-1-part-3-linux/).
 
 | What | Result |
 | --- | --- |
@@ -1417,7 +1417,7 @@ Not run in this session (the results' section 12 lists them): A8, B5 (full scree
 
 ## RC 1 Part 3, second session: the bounded closeout, physical Linux (2026-12-08)
 
-**Environment: physical Linux**, the same laptop and session as the first. "Automated" means a script or the window harness run on that laptop (not a VM, not a container). The final `.deb` and tarball from `94b14f4` (clean). The full reconciliation and every deferral with its reason: [RC1-PART-3-RESULTS.md, section 13](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#13-second-session-the-bounded-closeout-2026-12-08).
+**Environment: physical Linux**, the same laptop and session as the first. "Automated" means a script or the window harness run on that laptop (not a VM, not a container). The final `.deb` and tarball from `94b14f4` (clean). The full reconciliation and every deferral with its reason: [RC1-PART-3-RESULTS.md, section 13](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification).
 
 | What | Result |
 | --- | --- |
@@ -1449,11 +1449,11 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 | Reading | B-161 follows the HDMI screen, not `opengl-pbo`: a correlation, cause not established (Open, Medium) |
 | B-160 triage (no new runs) | `PlayerChromeResizeTest`: a test limitation of the window manager. `ChooserKeysWindowTest`: a possible product issue on GNOME, unverified (Open, Low) |
 
-**Part 3 closed administratively** with B-159 (High), B-161 (Medium), B-160 (Low) and B-139 open and the deferred and blocked checks unchanged ([section 14](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover)).
+**Part 3 closed administratively** with B-159 (High), B-161 (Medium), B-160 (Low) and B-139 open and the deferred and blocked checks unchanged ([section 14](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification)).
 
 ## RC 1 Part 4: Windows qualification (2026-12-09)
 
-**Environments, each named:** the Windows 11 development machine (**physical**; NVIDIA GeForce RTX 5060 Laptop GPU driving a 2560 × 1440 display at 59.951 Hz); the clean Windows 11 Home VM `Reflux-QA-Windows-11` (**VM**, VirtualBox, restored to "clean, before Reflux" before and after); hosted CI. The commit under test is `b185284` (version `0.9.0-beta.3`; a `1.0.0-rc.1` installer built from it in a separate worktree for upgrade and downgrade only, not published). Full results: [RC1-PART-4-RESULTS.md](../roadmap/releases/rc-1/RC1-PART-4-RESULTS.md); evidence: [rc-1-part-4-windows/](rc-1-part-4-windows/).
+**Environments, each named:** the Windows 11 development machine (**physical**; NVIDIA GeForce RTX 5060 Laptop GPU driving a 2560 × 1440 display at 59.951 Hz); the clean Windows 11 Home VM `Reflux-QA-Windows-11` (**VM**, VirtualBox, restored to "clean, before Reflux" before and after); hosted CI. The commit under test is `b185284` (version `0.9.0-beta.3`; a `1.0.0-rc.1` installer built from it in a separate worktree for upgrade and downgrade only, not published). Full results: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-4-windows-qualification); evidence: [rc-1-part-4-windows/](rc-1-part-4-windows/).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1470,7 +1470,7 @@ Deferred with their reasons (not passed): B6 (no X11 GNOME session on 26.04), C3
 
 ### RC 1 Part 4 closeout (2026-12-09)
 
-The developer's session and B-164's comparison, on `b185284`'s isolated copy (its own data folder) on the **physical** development machine; the display on the NVIDIA GPU. [Results](../roadmap/releases/rc-1/RC1-PART-4-RESULTS.md); evidence in [rc-1-part-4-windows/b164/](rc-1-part-4-windows/b164/).
+The developer's session and B-164's comparison, on `b185284`'s isolated copy (its own data folder) on the **physical** development machine; the display on the NVIDIA GPU. [Results](../history/RC1-REHEARSAL.md#part-4-windows-qualification); evidence in [rc-1-part-4-windows/b164/](rc-1-part-4-windows/b164/).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1488,7 +1488,7 @@ The developer's session and B-164's comparison, on `b185284`'s isolated copy (it
 
 ## RC 1 Part 5, Phase 0: documentation baseline (2026-12-09)
 
-Documentation only, on `rc-1` at `2ddf263` (clean, equal to `origin/rc-1` after `git fetch`); plan: [part-5/PHASE-0-DOCUMENTATION.md](../roadmap/releases/rc-1/part-5/PHASE-0-DOCUMENTATION.md). Nothing was built, installed, tested on a device or VM, or published.
+Documentation only, on `rc-1` at `2ddf263` (clean, equal to `origin/rc-1` after `git fetch`); plan: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness). Nothing was built, installed, tested on a device or VM, or published.
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1500,7 +1500,7 @@ Documentation only, on `rc-1` at `2ddf263` (clean, equal to `origin/rc-1` after 
 
 ## RC 1 Part 5, Phase 1: Linux qualification in VMs (2026-12-09 to 2026-12-10)
 
-Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, VirtualBox 7.2 through Hyper-V; no physical Linux) or the CI **container**, never physical. Windows rows are the **physical** development machine. The build is `rc-1` at `1b421f5` with Phase 1's working-tree changes, which were committed with this record. The `1.0.0-rc.1` packages are qualification-only builds; the project's version stays `0.9.0-beta.3`. Results and dispositions: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-5/PHASE-1-RESULTS.md). Evidence: [rc-1-part-5-linux/](rc-1-part-5-linux/).
+Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, VirtualBox 7.2 through Hyper-V; no physical Linux) or the CI **container**, never physical. Windows rows are the **physical** development machine. The build is `rc-1` at `1b421f5` with Phase 1's working-tree changes, which were committed with this record. The `1.0.0-rc.1` packages are qualification-only builds; the project's version stays `0.9.0-beta.3`. Results and dispositions: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness). Evidence: [rc-1-part-5-linux/](rc-1-part-5-linux/).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1523,7 +1523,7 @@ Every Linux row is a **VM** (`Reflux-QA-Ubuntu-26.04` and `Reflux-QA-CachyOS`, V
 
 ## RC 1 Part 5, Phases 2 and 3: readiness and the local rehearsal (2026-12-10)
 
-Nothing deployed to production, tagged, uploaded, submitted or published. Results: [PHASE-2-RESULTS.md](../roadmap/releases/rc-1/part-5/PHASE-2-RESULTS.md), [PHASE-3-RESULTS.md](../roadmap/releases/rc-1/part-5/PHASE-3-RESULTS.md).
+Nothing deployed to production, tagged, uploaded, submitted or published. Results: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness), [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1534,16 +1534,16 @@ Nothing deployed to production, tagged, uploaded, submitted or published. Result
 | Local rehearsal of `1.0.0-rc.1` (throwaway key; local branch, not pushed) | Physical Windows 11 | `release.py build` and `verify`: 5 artifacts verified; versionCode 1000061; notes from the `1.0.0-rc.1` section, store text 452 of 500 |
 | Hosted CI on `9b89dad` and `dd2a4ae` | CI 48484406959, 48486998192; Release 48484406999, 48486998240 | All success: 19 and 6 jobs each |
 | Hosted CI on `6ce23c5`, `5a45703`, `3830bc0` | CI 48490924559, 48500504706, 48506892625; Release 48490924493, 48500504701, 48506892636 | All success: 19 and 6 jobs each |
-| Website preview, mobile LCP re-measured | Physical Windows 11; Lighthouse 12.8.2 against the production build, no compression | Simulated throttling 5,808 to 5,832 ms (render delay 90 %); devtools throttling 2,558 to 2,584 ms; blocking time 0 to 2 ms. Above 2.5 s; not addressed ([review addendum](../roadmap/releases/rc-1/part-5/FINAL-RC1-READINESS-REVIEW.md#addendum-release-preparation-2026-12-10-later)) |
+| Website preview, mobile LCP re-measured | Physical Windows 11; Lighthouse 12.8.2 against the production build, no compression | Simulated throttling 5,808 to 5,832 ms (render delay 90 %); devtools throttling 2,558 to 2,584 ms; blocking time 0 to 2 ms. Above 2.5 s; not addressed ([review addendum](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness)) |
 | Store consoles read | The developer's browser | Play: closed track on Beta 3; production access **applied for by the developer, 2026-12-10, under review** (dashboard). Amazon: Live App Test 1 on Beta 3, unchanged |
 
 ## RC 1 Part 5 closed (2026-12-10)
 
-Part 5 closed as preparation and review ([closeout](../roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md)). No new test was run for the closeout, and no result above changes. The Linux issues go to RC 1 Part 6, and the release to Part 7. No tag, release, upload, submission or deployment.
+Part 5 closed as preparation and review ([closeout](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness)). No new test was run for the closeout, and no result above changes. The Linux issues go to RC 1 Part 6, and the release to Part 7. No tag, release, upload, submission or deployment.
 
 ## RC 1 Part 6: Linux qualification and stabilisation, physical Linux (2026-12-10)
 
-Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel Arrow Lake drawing, Mesa 26.0.8; libmpv 0.41.0). **No VM ran.** Rows marked *off-screen* ran in a nested GNOME or KWin on the real GPU, with sound to a private PipeWire graph: physical hardware, but not the display path or a sound card. Rows marked *on screen* ran on the developer's real session, authorised by them for the B-159 incident. The build is `rc-1` at `692cb9f` with Part 6's changes, committed with this record; the `1.0.0-rc.1` package is a qualification-only build, and the project's version stays `0.9.0-beta.3`. Verdict: [qualification report](../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md); runs: [PART-6-RESULTS.md](../roadmap/releases/rc-1/part-6/PART-6-RESULTS.md); evidence: [rc-1-part-6-linux/](rc-1-part-6-linux/README.md).
+Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel Arrow Lake drawing, Mesa 26.0.8; libmpv 0.41.0). **No VM ran.** Rows marked *off-screen* ran in a nested GNOME or KWin on the real GPU, with sound to a private PipeWire graph: physical hardware, but not the display path or a sound card. Rows marked *on screen* ran on the developer's real session, authorised by them for the B-159 incident. The build is `rc-1` at `692cb9f` with Part 6's changes, committed with this record; the `1.0.0-rc.1` package is a qualification-only build, and the project's version stays `0.9.0-beta.3`. Verdict: [qualification report](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation); runs: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation); evidence: [rc-1-part-6-linux/](rc-1-part-6-linux/README.md).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1569,7 +1569,7 @@ Every row is the **physical** laptop (Ubuntu 26.04.1 on its external SSD; Intel 
 
 ## RC 1 Part 7, Phase 7.0: Windows baseline (2026-12-11)
 
-The Windows 11 development machine (physical; the laptop Part 6 used under Ubuntu) as Part 7's control environment. No build, test suite or playback ran; nothing was published. Record: [PHASE-0-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-0-RESULTS.md).
+The Windows 11 development machine (physical; the laptop Part 6 used under Ubuntu) as Part 7's control environment. No build, test suite or playback ran; nothing was published. Record: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline).
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1582,7 +1582,7 @@ The Windows 11 development machine (physical; the laptop Part 6 used under Ubunt
 
 ## RC 1 Part 7, Phases 7.1 to 7.4: the candidate (2026-12-11)
 
-The `1.0.0-rc.1` candidate and its checks. Records: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md) to [PHASE-4-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-4-RESULTS.md); evidence: [rc-1-part-7-release/](rc-1-part-7-release/README.md). Nothing was published.
+The `1.0.0-rc.1` candidate and its checks. Records: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline) to [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline); evidence: [rc-1-part-7-release/](rc-1-part-7-release/README.md). Nothing was published.
 
 | What | Environment | Result |
 | --- | --- | --- |
@@ -1601,11 +1601,11 @@ The `1.0.0-rc.1` candidate and its checks. Records: [PHASE-1-RESULTS.md](../road
 
 ## RC 1 Part 7 closeout (2026-12-11)
 
-Documentation only: no build, test run or workflow was started. Part 7 closed with the release postponed; Parts 8 and 9 were added ([closeout](../roadmap/releases/rc-1/part-7/PART-7-CLOSEOUT.md)). The Part 7 results above stay as recorded and are historical for release purposes: they are evidence for Part 9, not approval of any release.
+Documentation only: no build, test run or workflow was started. Part 7 closed with the release postponed; Parts 8 and 9 were added ([closeout](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline)). The Part 7 results above stay as recorded and are historical for release purposes: they are evidence for Part 9, not approval of any release.
 
 ## RC 1 Part 8: Linux packages (2026-12-11)
 
-Records: [Part 8's closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run in the first table is a container** on the Windows 11 development machine (Docker Desktop). The second table's runs are **VMs**: disposable VirtualBox guests made from official cloud images and deleted afterwards. None is physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits went to `origin/rc-1` by fast-forward (`e924366`, `bab2975`, and the completion commits).
+Records: [Part 8's closeout](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) and its phase results. Evidence: [rc-1-part-8-linux/](rc-1-part-8-linux/README.md). **Every run in the first table is a container** on the Windows 11 development machine (Docker Desktop). The second table's runs are **VMs**: disposable VirtualBox guests made from official cloud images and deleted afterwards. None is physical hardware. The packages were local builds from `ff92770` plus the uncommitted Part 8 work. Nothing was published. The commits went to `origin/rc-1` by fast-forward (`e924366`, `bab2975`, and the completion commits).
 
 | Check | Environment | Result |
 | --- | --- | --- |
@@ -1640,7 +1640,7 @@ Desktop qualification, 2026-12-11, in three disposable VMs (VirtualBox 7.2.22, 4
 
 ## RC 1 Part 8.10: Linux sign-ins in the keyring (2026-12-12)
 
-Record: [QUALIFICATION.md](../roadmap/releases/rc-1/part-8/phase-10/QUALIFICATION.md), with each distribution's scenarios and what the runs do not show. Evidence: [rc-1-part-8-10-keyring/](rc-1-part-8-10-keyring/). The desktops are **disposable VMs** (VirtualBox 7.2, GNOME on Wayland); no physical Linux.
+Record: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring), with each distribution's scenarios and what the runs do not show. Evidence: [rc-1-part-8-10-keyring/](rc-1-part-8-10-keyring/). The desktops are **disposable VMs** (VirtualBox 7.2, GNOME on Wayland); no physical Linux.
 
 | Check | Environment | Result |
 | --- | --- | --- |

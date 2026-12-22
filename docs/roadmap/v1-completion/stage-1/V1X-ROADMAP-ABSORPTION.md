@@ -6,7 +6,7 @@ Status is the record's, on the starting commit: V verified, R needs refinement, 
 
 ## 1.1: your library, your way
 
-| Item in [V1.1.md](../../releases/V1.1.md) | Was | Records | Status today | Note |
+| Item in [RC1-REHEARSAL.md](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) | Was | Records | Status today | Note |
 | --- | --- | --- | --- | --- |
 | Multi-library membership and browsing (B-027) | P1 | LIB-01, LIB-02, SRC-01 to SRC-04 | P, P, M/R/P | Joined with the new requirement for pinned sources |
 | Movies: sorting and filtering (B-038) | P1 | LIB-03, LIB-05, LIB-07, LIB-11 | M, P, M, R | "Date added" is the scan's time today |
@@ -18,7 +18,7 @@ Status is the record's, on the starting commit: V verified, R needs refinement, 
 
 ## 1.2: playback depth
 
-| Item in [V1.2.md](../../releases/V1.2.md) | Was | Records | Status today | Note |
+| Item in [RC1-REHEARSAL.md](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) | Was | Records | Status today | Note |
 | --- | --- | --- | --- | --- |
 | Audio passthrough | P1 | PLAY-01, PLAY-02, PLAY-14 | M, P, P | Needs a receiver |
 | HDR output on the desktop | P2 | PLAY-03, PLAY-14 | ?, P | Windows may already do it; nobody has looked. Linux: not reachable with the present window |
@@ -34,7 +34,7 @@ Status is the record's, on the starting commit: V verified, R needs refinement, 
 
 ## 1.3: more sources, easier installs
 
-| Item in [V1.3.md](../../releases/V1.3.md) | Was | Records | Status today | Note |
+| Item in [RC1-REHEARSAL.md](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) | Was | Records | Status today | Note |
 | --- | --- | --- | --- | --- |
 | Emby | P1 | SRC-05 | M | Terms first ([D-31](DECISIONS.md#pending-decisions)) |
 | DLNA | P1 | SRC-06 | M | |
@@ -47,7 +47,7 @@ Status is the record's, on the starting commit: V verified, R needs refinement, 
 
 ## 1.4: personalisation and power-user customisation
 
-| Item in [V1.4.md](../../releases/V1.4.md) | Was | Records | Status today | Note |
+| Item in [RC1-REHEARSAL.md](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) | Was | Records | Status today | Note |
 | --- | --- | --- | --- | --- |
 | Customisable Home sections | Candidate | HOME-03 | P | Hiding and ordering exist since RC 1 Part 2; the plan says they do not |
 | Profile-specific Home layouts | Candidate | HOME-04 | R | The same |
@@ -59,7 +59,7 @@ Status is the record's, on the starting commit: V verified, R needs refinement, 
 
 ## 1.5: the household
 
-| Item in [V1.5.md](../../releases/V1.5.md) | Was | Records | Status today | Note |
+| Item in [RC1-REHEARSAL.md](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) | Was | Records | Status today | Note |
 | --- | --- | --- | --- | --- |
 | Guest mode | Candidate | PROF-01 | M | Removed from 1.0 in November; back by D-06 |
 | Per-profile source visibility | Candidate | PROF-02 | P | |

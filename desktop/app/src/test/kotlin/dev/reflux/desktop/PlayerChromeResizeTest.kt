@@ -137,9 +137,7 @@ class PlayerChromeResizeTest {
         runBlocking { environment.pipeline.refresh() }
         shell = Shell(environment)
         try {
-            shell.awaitShown("Recently Added")
-            shell.click("Night Drive, 2021")
-            shell.awaitShown("Version")
+            shell.openFilm("Night Drive, 2021")
             shell.click("Play")
             shell.await("playback to start", state = { "${shell.app.playback?.state?.value}" }) {
                 shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true

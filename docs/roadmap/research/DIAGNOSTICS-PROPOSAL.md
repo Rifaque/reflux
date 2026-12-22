@@ -2,7 +2,7 @@
 
 **State:** research proposal, written 2026-12-06. Nothing here is implemented or scheduled; it moves into a release only by the developer's decision ([CANDIDATES.md, rules](CANDIDATES.md#rules)). RC 1 adds no diagnostics or telemetry capability.
 
-**Why now.** B-139 (playback slowing, the sound running ahead) stayed open through RC 1 Part 2 because the one piece of evidence that would settle it, an instrumented log and the system details from the tester's machine, could not be obtained ([PLAYBACK-SYNC-INVESTIGATION.md, section 8](../releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md#8-status)). Asking a tester to set an environment variable, reproduce, find a log file and describe their GPU is several steps too many.
+**Why now.** B-139 (playback slowing, the sound running ahead) stayed open through RC 1 Part 2 because the one piece of evidence that would settle it, an instrumented log and the system details from the tester's machine, could not be obtained ([PLAYBACK-SYNC-INVESTIGATION.md, section 8](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#8-status)). Asking a tester to set an environment variable, reproduce, find a log file and describe their GPU is several steps too many.
 
 ## 1. What exists today
 
@@ -76,7 +76,7 @@ If the developer wants population-level signals (crash-free sessions, how often 
 
 1. Plan the **diagnostics report** (section 3) for a release after V1.0, starting with a per-session playback capture and system and GPU details on desktop, where B-139 was reported.
 2. Keep **analytics** (section 4) a research candidate; revisit only if reports prove insufficient.
-3. Until then, B-139's request to a tester stays the documented procedure: `REFLUX_PLAYBACK_TIMING=1`, then "Save a support report" ([PLAYBACK-SYNC-INVESTIGATION.md, section 8](../releases/rc-1/PLAYBACK-SYNC-INVESTIGATION.md#8-status)).
+3. Until then, B-139's request to a tester stays the documented procedure: `REFLUX_PLAYBACK_TIMING=1`, then "Save a support report" ([PLAYBACK-SYNC-INVESTIGATION.md, section 8](../../engineering/PLAYBACK-SYNC-INVESTIGATION.md#8-status)).
 
 ## 6. Open questions for the developer
 

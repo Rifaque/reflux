@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.reflux.core.input.SemanticAction
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.VideoFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -91,6 +93,28 @@ class PhoneSearchTest {
                 runOnIdle { keyboardUp = false; app.systemKeyboardShown = false }
                 await("the dock again") { onNodeWithTag(VIDEO_SURFACE).fetchSemanticsNode().positionInRoot.x >= 0f }
             }
+        }
+    }
+
+    /** On a tablet too: held up by the keyboard, the mini-player lay over the field and the results (B-243). */
+    @Test
+    fun onATabletTheMiniPlayerStepsAsideForTheKeyboard() {
+        val platform = FakePlatform(docksVideo = true)
+        val room = Modifier.composed { padding(bottom = if (keyboardUp) KEYBOARD.dp else 0.dp) }
+        screen(library(), platform, width = 1280, height = 800, keyboard = room) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.play(app.library.movies().first().item.id) }
+            await("the film") { platform.players.isNotEmpty() && app.playback != null }
+            runOnIdle { assertTrue(app.playback!!.collapse()) }
+            await("the mini-player") { app.docked != null && app.videoFrame is VideoFrame.Docked }
+            runOnIdle { app.go(Destination.Search) }
+            await("the field") { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            type(app, "star")
+            save("tablet-search-typing-playing")
+            await("the picture to step aside") { app.videoFrame == VideoFrame.Hidden }
+            onAllNodes(SemanticsMatcher("Stop playing") { it.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull() == "Stop playing" }).assertCountEquals(0)
+            runOnIdle { keyboardUp = false; app.systemKeyboardShown = false }
+            await("the dock again") { app.videoFrame is VideoFrame.Docked }
         }
     }
 

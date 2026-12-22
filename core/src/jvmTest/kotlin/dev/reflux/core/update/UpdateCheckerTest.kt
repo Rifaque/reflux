@@ -151,4 +151,33 @@ class UpdateCheckerTest {
         assertEquals(skip, Dismissal.decode(skip.encode()))
         assertNull(Dismissal.decode("junk"))
     }
+    @Test
+    fun aMissingSignatureFileIsAFailureAndNothingIsKept() = runTest {
+        var kept = false
+        val outcome = checker(site(TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.0"))), signature = null))
+            .check(ReleaseChannel.STABLE, 0, null) { _, _ -> kept = true }
+        assertEquals(FeedRefusal.NO_SIGNATURE, (outcome as CheckOutcome.Failed).refusal)
+        assertEquals(false, kept)
+    }
+
+    @Test
+    fun aKeptFileOlderThanTheNewestSeenIsNotUsedAgain() {
+        val older = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.0"), generatedAt = "2026-12-01T00:00:00Z", validUntil = null))
+        val checker = checker(site(older))
+        assertTrue(checker.recall(older, key.signatureFile(older), ReleaseChannel.STABLE, 0, "2026-12-01T00:00:00Z") is CheckOutcome.Available)
+        assertEquals(null, checker.recall(older, key.signatureFile(older), ReleaseChannel.STABLE, 0, "2026-12-19T00:00:00Z"))
+    }
+
+    @Test
+    fun appImageAndFlatpakSayHowEachIsUpdated() {
+        val appImage = InstallKind.LINUX_APPIMAGE.howTo("Reflux.AppImage")
+        assertTrue("chmod +x Reflux.AppImage" in appImage && "flatpak" !in appImage, appImage)
+        val flatpak = InstallKind.LINUX_FLATPAK.howTo("reflux.flatpak")
+        assertTrue("repository, run: flatpak update dev.rsxdevelops.reflux" in flatpak, flatpak)
+        assertTrue("bundle file instead, download reflux.flatpak" in flatpak && "flatpak install --reinstall reflux.flatpak" in flatpak, flatpak)
+        assertEquals(null, InstallKind.LINUX_FLATPAK.command("reflux.flatpak"))
+        assertEquals(null, InstallKind.LINUX_APPIMAGE.withoutFile)
+        assertTrue("flatpak update" in InstallKind.LINUX_FLATPAK.withoutFile!!)
+    }
+
 }

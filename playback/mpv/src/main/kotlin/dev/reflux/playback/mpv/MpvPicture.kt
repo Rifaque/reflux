@@ -12,10 +12,9 @@ import kotlin.math.ln
  * every one is made here from a step of a short list.
  */
 internal object MpvPicture {
-    // `no` is the file's own aspect (the engine reads it back as -2); -1 would be square pixels, which is not the default.
     /** What the engine draws with none of the controls touched: [properties] of [PictureAdjust.DEFAULT] is exactly this. */
     val ENGINE_DEFAULTS: List<Pair<String, String>> = listOf(
-        "video-aspect-override" to "no",
+        "video-aspect-override" to OWN_ASPECT,
         "panscan" to "0.0",
         "video-zoom" to "0.0",
         "brightness" to "0",
@@ -25,10 +24,20 @@ internal object MpvPicture {
         "deinterlace" to "no",
     )
 
-    fun properties(adjust: PictureAdjust): List<Pair<String, String>> {
+    /** Where the engine says which value of `video-aspect-override` is the file's own shape: its default. */
+    const val OWN_ASPECT_PROPERTY = "option-info/video-aspect-override/default-value"
+
+    /** The file's own shape where the engine does not say: today's libmpv (0.42, which Windows builds carry). */
+    const val OWN_ASPECT = "no"
+
+    /**
+     * [ownAspect] is the engine's value for the file's own shape ([OWN_ASPECT_PROPERTY]). It changed between versions: in
+     * libmpv 0.37 (Ubuntu 24.04) it is `-1` and `no` means square pixels, which squeezes a picture whose pixels are not.
+     */
+    fun properties(adjust: PictureAdjust, ownAspect: String = OWN_ASPECT): List<Pair<String, String>> {
         val picture = adjust.normalized()
         return listOf(
-            "video-aspect-override" to (picture.aspect.ratio ?: "no"),
+            "video-aspect-override" to (picture.aspect.ratio ?: ownAspect),
             "panscan" to if (picture.aspect == PictureAspect.FILL) "1.0" else "0.0",
             "video-zoom" to zoom(picture.zoom),
             "brightness" to picture.brightness.toString(),

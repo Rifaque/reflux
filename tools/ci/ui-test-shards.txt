@@ -5,7 +5,7 @@
 #
 # One shard here: ./gradlew :ui:jvmTest -Preflux.uiTestShard=2
 
-shards 4
+shards 8
 
 # The tests that skip themselves on hosted Linux; any other skip fails.
 skip dev.reflux.ui.AboutUiTest/aKeyboardGoesInAndComesBackToWhereItWas    # headless Linux (VERIFICATION.md, M7)
@@ -53,4 +53,57 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 3 dev.reflux.ui.TypingWalkTest
 3 dev.reflux.ui.VisualSystemTest
 
-# Shard 4: every other class, 384 s; ScreensTest from 3 (2026-12-09)
+# The last shard had grown to 57 minutes on Windows and past its limit on Linux, where it was stopped after 71 with a quarter of
+# its tests done (CI 50660123139, 2026-12-20). Shared out again by what each class took there on Windows; FocusRoomTest is 582 s
+# of it, 2,300 s on Linux
+4 dev.reflux.ui.ControllerGlyphTest
+4 dev.reflux.ui.DownloadsModelSnapshotTest
+4 dev.reflux.ui.FocusRoomTest
+4 dev.reflux.ui.PinsUiTest
+4 dev.reflux.ui.PlainPagesTest
+4 dev.reflux.ui.ShellSurfaceTest
+4 dev.reflux.ui.VolumeRendersTest
+
+5 dev.reflux.ui.DetailsArrivalFocusTest
+5 dev.reflux.ui.FocusGlowRendersTest
+5 dev.reflux.ui.HeroHoldTest
+5 dev.reflux.ui.HeroSwipeTest
+5 dev.reflux.ui.KeyboardPlacementTest
+5 dev.reflux.ui.LibraryPagesUiTest
+5 dev.reflux.ui.MarksAndUndoTest
+5 dev.reflux.ui.PageStatesTest
+5 dev.reflux.ui.RefreshSignsUiTest
+5 dev.reflux.ui.ReviewRendersTest
+5 dev.reflux.ui.ScreensTest
+5 dev.reflux.ui.SearchEpisodeLayoutTest
+5 dev.reflux.ui.TypographyRulesTest
+
+6 dev.reflux.ui.ChoiceSheetTest
+6 dev.reflux.ui.CollectionsRenderTest
+6 dev.reflux.ui.ControllerFeelTest
+6 dev.reflux.ui.DetailsPageTest
+6 dev.reflux.ui.DownloadsUiTest
+6 dev.reflux.ui.GalleryTest
+6 dev.reflux.ui.HomeChoicesTest
+6 dev.reflux.ui.KeptPageUiTest
+6 dev.reflux.ui.NavigationTest
+6 dev.reflux.ui.ProfilesUiTest
+6 dev.reflux.ui.ResponsiveLabelsTest
+6 dev.reflux.ui.SidebarRendersTest
+6 dev.reflux.ui.VolumeUiTest
+
+7 dev.reflux.ui.CardLayoutTest
+7 dev.reflux.ui.CollectionsUiTest
+7 dev.reflux.ui.DetailsRenderTest
+7 dev.reflux.ui.DownloadsPagesUiTest
+7 dev.reflux.ui.HomeFocusTest
+7 dev.reflux.ui.KeyboardRendersTest
+7 dev.reflux.ui.OfflineUiTest
+7 dev.reflux.ui.OneTapDownloadTest
+7 dev.reflux.ui.PhonePagesTest
+7 dev.reflux.ui.ProfileWalkTest
+7 dev.reflux.ui.SeasonSideRoomTest
+7 dev.reflux.ui.SidebarCollapseTest
+7 dev.reflux.ui.SidebarLayoutTest
+
+# Shard 8: every other class, about 420 s that were not timed and 588 s of short ones

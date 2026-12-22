@@ -30,7 +30,7 @@ STAGE = alpha | beta | rc        N = 1..29
 | 1.0 | `1.0.0` | Everyone | Built from the final `rc.N` commit with **only** `reflux.version` changed. Any code change after the final release candidate means a new `rc.N+1` |
 | After 1.0 | `1.MINOR.PATCH` | Everyone | See below |
 
-The alpha and beta builds share one line (`0.9.0`), and the release candidates are pre-releases of the version they lead to (`1.0.0-rc.N`, decided 2026-12-09), so every build from the first alpha to 1.0 orders correctly in both stores, in Windows Setup and in package managers: `0.9.0-beta.3` (90033) < `0.9.0-beta.4` (90034) < `1.0.0-rc.1` (1000061) < `1.0.0` (1000099).
+The alpha and beta builds share one line (`0.9.0`), and the release candidates are pre-releases of the version they lead to (`1.0.0-rc.N`, decided 2026-12-09), so every build from the first alpha to 1.0 orders correctly in both stores, in Windows Setup and in package managers: `0.9.0-beta.3` (90033) < `0.9.0-beta.4` (90035; 90034 was a signed candidate that was not published) < `1.0.0-rc.1` (1000061) < `1.0.0` (1000099).
 
 **The version in development is `0.9.0-beta.4`** (decided and ordered 2026-12-13; not released). The source declared `1.0.0-rc.1` from 2026-12-11 until then, but that version was never tagged or given to anyone outside the project, so it was not used up. Going back to the beta line is therefore not a reuse or a published downgrade. Two consequences: a private test install of `1.0.0-rc.1` must be removed before a Beta 4 build is installed over it, because its number is higher; and the changelog's `1.0.0-rc.1` section, never released, became Beta 4's. Until Beta 4 is tagged, what is made for it goes into that section, and the date in its heading is set again on the day it is released.
 
@@ -71,6 +71,7 @@ S = 99         for a release
 | `1.1.0-beta.1` | 1010031 |
 
 - It increases with every version, which Google Play and the Amazon Appstore both require, and both stores receive the same `versionCode` for the same version.
+- **A second Android package of one version** (a candidate that was signed and not published, then changed) gets the next number through `reflux.android.versionCodeStep` in `gradle.properties`, 0 to 9, added to the formula's. A number once given to a signed package is used up, also when no store saw it. The desktop's numbers do not move. The step stays for the following versions of the same line, so that they stay higher, and goes back to 0 where the formula's number is higher by itself (`1.0.0-rc.1`). `0.9.0-beta.4` has 90035: 90034 was a candidate of 2026-12-20 that went to no store.
 - N above 29 is not allowed; a stage that needs more builds than that is a sign to move to the next stage or the next PATCH.
 - MINOR and PATCH stay below 100.
 - `versionName` is `reflux.version` exactly.
@@ -98,7 +99,7 @@ Windows installers need a numeric `MAJOR.MINOR.BUILD` that increases for upgrade
 
 ## The distribution chain (M11)
 
-A version is one chain, never retyped: `reflux.version` → the `release: <version>` commit → the annotated tag `v<version>` → `release-info.json` → the artifacts → `SHA256SUMS`, `manifest.json`, `provenance.intoto.json` → the GitHub release → `release/published/<version>.json` and the website → the store listings. No link may carry an independently typed version, `versionCode`, or checksum; M11 turns the two hand-copied links (the published record, the store record) into checked steps (history/milestones/M11-DISTRIBUTION-PLAN.md, M11.1). The package identity is part of the chain: the permanent Android package is `dev.rsxdevelops.reflux`, carried only by release builds; debug builds are `dev.rsxdevelops.reflux.debug` and never collide with it (2026-11-15). A dry-run-signed or older debug-signed install of the permanent ID must still be uninstalled before a store-delivered build is installed. The published record is written by `release.py publish-record` and the store "What's new" by `release.py notes`, both from the chain (RELEASE.md, "Distribution (M11)").
+A version is one chain, never retyped: `reflux.version` → the `release: <version>` commit → the annotated tag `v<version>` → `release-info.json` → the artifacts → `SHA256SUMS`, `manifest.json`, `provenance.intoto.json` → the GitHub release → `release/published/<version>.json` and the website → the store listings. No link may carry an independently typed version, `versionCode`, or checksum; M11 turns the two hand-copied links (the published record, the store record) into checked steps (history/BETA-1.md, "Milestones", M11). The package identity is part of the chain: the permanent Android package is `dev.rsxdevelops.reflux`, carried only by release builds; debug builds are `dev.rsxdevelops.reflux.debug` and never collide with it (2026-11-15). A dry-run-signed or older debug-signed install of the permanent ID must still be uninstalled before a store-delivered build is installed. The published record is written by `release.py publish-record` and the store "What's new" by `release.py notes`, both from the chain (RELEASE.md, "Distribution (M11)").
 
 ## Rules for AI agents
 

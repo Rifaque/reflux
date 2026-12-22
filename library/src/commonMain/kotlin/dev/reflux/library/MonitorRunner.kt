@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** What the system did with a notification. */
 sealed interface PostResult {
@@ -125,6 +126,13 @@ class MonitorRunner(
             running.unlock()
         }
     }
+
+    /**
+     * Tells what is pending without reading any source: for an event that the application itself wrote (a download that finished or
+     * stopped, NOTIF-03), which should not wait for the next hourly check. The same rules as a pass: a PIN, the profile's kinds, muted
+     * sources and quiet hours. Returns how many were handed to the system.
+     */
+    suspend fun tellPending(conditions: RunConditions = RunConditions()): Int = running.withLock { deliver(conditions) }
 
     private suspend fun pass(conditions: RunConditions): PassResult {
         var result = PassResult()
