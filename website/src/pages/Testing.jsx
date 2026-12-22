@@ -3,6 +3,8 @@ import release from '../generated/release.json'
 import { Out, PageHead, Row, Timeline } from '../components.jsx'
 import { desktopFile, installerFile, packageFile } from '../availability.js'
 import { beta3Out, beta4Out } from '../released.js'
+import NOTES from '../generated/patch-notes.json'
+import { noteStatus, shortName } from '../patchNotes.js'
 import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SUPPORT, V1_WINDOW } from '../beta.js'
 
 const latest = release.latest
@@ -57,6 +59,9 @@ export default function Testing() {
       </PageHead>
 
       <Row id="what" title="What the beta is">
+        <p>What each build changed is in its patch notes:{' '}
+          {NOTES.filter((n) => noteStatus(n.version, release.published) !== 'earlier').map((n, i) => <span key={n.slug}>{i > 0 && ', '}<Link to={`/patch-notes/${n.slug}`} viewTransition>{shortName(n.version)}{noteStatus(n.version, release.published) === 'upcoming' ? ' (not released yet)' : ''}</Link></span>)}.
+        </p>
         <p>
           A beta is Reflux as we intend to release it, before it has been tried on as many devices, libraries, and networks as it will meet.
           You may find bugs. Your library, progress, and settings are meant to carry over into each newer beta and into 1.0; if a build ever
