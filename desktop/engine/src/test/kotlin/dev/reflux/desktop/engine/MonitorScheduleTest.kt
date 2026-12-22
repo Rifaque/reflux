@@ -128,6 +128,18 @@ class MonitorScheduleTest {
         }
     }
 
+    /** An AppImage's icon is in no theme (B-259): the file its menu entry uses is named instead, where there is one. */
+    @Test
+    fun theIconIsTheMenuEntrysOwnFileWhereNoneIsInstalled() = runTest {
+        val folder = Files.createTempDirectory("reflux-ids")
+        val runner = Recording { CommandRunner.Result(0, "42\n", "") }
+        LinuxNotifications(runner, folder.resolve("ids").toFile(), "GNOME").post(event, text)
+        val own = Files.write(folder.resolve("desktop-icon.png"), byteArrayOf(1)).toFile()
+        LinuxNotifications(runner, folder.resolve("ids").toFile(), "GNOME").post(event, text)
+        assertTrue("--icon=reflux" in runner.commands[0])
+        assertTrue("--icon=${own.absolutePath}" in runner.commands[1])
+    }
+
     @Test
     fun withoutNotifySendTheHistoryIsAllThereIs() = runTest {
         val missing = object : CommandRunner {

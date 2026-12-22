@@ -5607,8 +5607,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause (proven):** Reflux named its menu entry (`desktop-entry`) in the notification. GNOME closes a named application's notification when the sender leaves the bus, and `notify-send` leaves at once: `NotificationClosed` came straight after. The same message without that name stayed in GNOME's list, with Reflux's name and icon.
 - **Fix:** the entry is named only on KDE, which files notifications by it. The packages now also recommend `notify-send` (`libnotify-bin` on Debian and Ubuntu), which nothing asked for before.
 - **Tests (automated):** `MonitorScheduleTest.theMenuEntryIsNamedOnlyWhereItKeepsTheNotification`.
-- **Outstanding:** a run in the VM with a package that has the fix; KDE has not been looked at.
-- **Status:** Fixed in source · **Last updated:** 2026-12-22
+- **Verified (Linux VM), 2026-12-22:** with the `.deb` of `d84ce3c4` the message is shown as a banner and stays in the list. From an AppImage it came with a "missing image" sign, as no installed icon is called `reflux`: it now uses the icon file kept for the menu entry (`theIconIsTheMenuEntrysOwnFileWhereNoneIsInstalled`).
+- **Outstanding:** the AppImage's icon in the VM; KDE has not been looked at.
+- **Status:** Verified (Linux VM), the AppImage's icon fixed in source · **Last updated:** 2026-12-22
 
 ### B-260: A Flatpak offers background checks it cannot make
 
@@ -5627,4 +5628,12 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `NotificationsUiTest` passes unchanged; the moment before the read has no test of its own.
 - **Status:** Fixed in source · **Last updated:** 2026-12-22
 
-The next free ID is B-262.
+### B-262: The playback details cut their sentences short
+
+- **Kind:** Bug, player · **Platforms:** all · **Priority:** Low
+- **Reported or found:** 2026-12-22, in the Ubuntu VM: "HDR, shown as SDR on this scre…", "The original, decoded in softwa…". The page exists to be read, and drew its lines as one-line choices.
+- **Fix:** each line has its heading above and all of its text below.
+- **Tests (automated):** `PlayerMenusTest.theDetailsAreNotCutShort`.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+The next free ID is B-263.

@@ -119,6 +119,26 @@ class PlayerMenusTest {
         }
     }
 
+    /** B-262: the details are sentences; each is there whole, however many lines it takes. */
+    @Test
+    fun theDetailsAreNotCutShort() {
+        val platform = FakePlatform()
+        screen(populated(), platform, fontScale = 2f) { app ->
+            playShow(app, platform)
+            runOnIdle { app.playback!!.toggleMenu(PlayerMenu.INFO) }
+            awaitDetails(app)
+            save("playback-details")
+            val lines = onAllNodes(androidx.compose.ui.test.hasAnyAncestor(hasTestTag(PLAYER_MENU)) and androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text), useUnmergedTree = true)
+                .fetchSemanticsNodes().mapNotNull { node ->
+                    val found = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                    node.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(found)
+                    found.firstOrNull()
+                }
+            assertTrue(lines.any { it.lineCount > 1 }, "a sentence longer than the panel is wide goes on below")
+            assertEquals(emptyList(), lines.filter { it.isLineEllipsized(it.lineCount - 1) }.map { it.layoutInput.text.text })
+        }
+    }
+
     @Test
     fun aRemoteReachesTheDetailsWithDownTheDPadAndOk() = television(platform = FakePlatform(television = true)) { app ->
         val platform = app.platform as FakePlatform

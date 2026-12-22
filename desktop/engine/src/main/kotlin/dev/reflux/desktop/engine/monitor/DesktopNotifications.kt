@@ -61,6 +61,8 @@ class LinuxNotifications(
     private val runner: CommandRunner,
     private val ids: File,
     private val desktop: String = System.getenv("XDG_CURRENT_DESKTOP").orEmpty(),
+    /** The icon an AppImage or an unpacked archive keeps beside the library for its menu entry: no installed icon is called "reflux" there. */
+    private val ownIcon: File = File(ids.absoluteFile.parentFile, "desktop-icon.png"),
 ) : NotificationSink {
     /**
      * Naming the application's menu entry lets KDE keep the notification under Reflux, in its history. GNOME takes a named
@@ -72,7 +74,7 @@ class LinuxNotifications(
     override suspend fun post(event: NewsEvent, text: NewsText): PostResult {
         val known = read()
         val command = buildList {
-            addAll(listOf("notify-send", "--app-name=Reflux", "--icon=reflux", "--print-id"))
+            addAll(listOf("notify-send", "--app-name=Reflux", "--icon=${if (ownIcon.isFile) ownIcon.path else "reflux"}", "--print-id"))
             addAll(entry)
             known[event.id]?.let { add("--replace-id=$it") }
             add(text.title)

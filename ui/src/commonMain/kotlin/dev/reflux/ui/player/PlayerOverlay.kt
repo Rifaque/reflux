@@ -983,6 +983,17 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
                     lift = 0f,
                     role = if (chosen) Role.RadioButton else Role.Button,
                 ) { active ->
+                    // The playback details are sentences to read, not choices: what each is about, and then all of it (B-262).
+                    if (open == PlayerMenu.INFO) {
+                        Column(
+                            Modifier.fillMaxWidth().background(States.layer(if (active || (showsHighlight && index == session.highlighted)) 0.12f else 0f)).padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            option.detail?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+                            Text(option.label, style = LocalTypography.current.body, color = RefluxColors.contentPrimary)
+                        }
+                        return@Pressable
+                    }
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = if (touch) 48.dp else 0.dp)
                             .background(States.layer(if (active || (showsHighlight && index == session.highlighted)) 0.12f else 0f))

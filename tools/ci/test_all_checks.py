@@ -69,7 +69,14 @@ class AllChecksTest(unittest.TestCase):
         # The packages normally install in under a minute; on 2026-12-08 a slow mirror took 51 to 75 minutes of the UI shards' 75.
         for job in ("check", "ui-tests", "window-tests"):
             step = re.search(r"- name: Install libmpv, FFmpeg, and a virtual desktop\n(?:        .*\n)*", self.jobs[job]).group(0)
-            self.assertIn("        timeout-minutes: 10\n", step, job)
+            limit = int(re.search(r"^        timeout-minutes: (\d+)$", step, re.M).group(1))
+            self.assertLessEqual(limit, 15, job)
+            self.assertIn("        run: bash tools/ci/install-linux-packages.sh\n", step, job)
+        # Two mirrors that stand still are given up within the step's limit, which leaves time to ask again.
+        script = (WORKFLOW.parents[2] / "tools/ci/install-linux-packages.sh").read_text(encoding="utf-8")
+        attempt = int(re.search(r"timeout --kill-after=\d+ (\d+) apt-get", script).group(1))
+        self.assertLess(2 * attempt, limit * 60)
+        self.assertRegex(script, r"for attempt in 1 2 3;")
 
     def test_the_ui_tests_are_left_out_only_where_the_shards_run_them(self):
         self.assertEqual(1, self.text.count("-x :ui:jvmTest"))
