@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.rsxdevelops.reflux</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Reflux</name>
+  <summary>Play your own films and shows</summary>
+  <developer id="dev.rsxdevelops">
+    <name>RSX Develops</name>
+  </developer>
+  <description>
+    <p>Reflux finds the films and shows in your folders and on your servers, identifies them, and plays them with mpv.</p>
+    <p>It is built for a mouse, a keyboard, a controller and a television remote alike.</p>
+  </description>
+  <launchable type="desktop-id">dev.rsxdevelops.reflux.desktop</launchable>
+  <url type="homepage">https://reflux.rsxdevelops.dev</url>
+  <url type="bugtracker">https://github.com/Rifaque/reflux/issues</url>
+  <url type="vcs-browser">https://github.com/Rifaque/reflux</url>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>Reflux</binary>
+  </provides>
+  <releases>
+    <release version="@VERSION@" date="@DATE@" type="@TYPE@"/>
+  </releases>
+</component>
