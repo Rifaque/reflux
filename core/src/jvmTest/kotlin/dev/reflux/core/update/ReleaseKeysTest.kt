@@ -7,14 +7,24 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The built-in keys: placeholders trust nothing, and a made key is read as the release will write it. */
+/** The built-in keys: the two of a release, believing nobody else; placeholders trust nothing. */
 class ReleaseKeysTest {
     @Test
+    fun theBuiltInPairIsReadyForAReleaseAndBelievesNoOtherKey() {
+        assertEquals(2, ReleaseKeys.trusted().keys.size)
+        assertEquals(emptyList(), ReleaseKeysCheck.problems(ReleaseKeys.CURRENT, ReleaseKeys.NEXT, allowPlaceholders = false))
+        val stranger = TestKey()
+        val bytes = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.0")))
+        assertIs<FeedResult.Refused>(FeedVerifier(ReleaseKeys.trusted(), Ed25519Verifier).verify(bytes, stranger.signatureFile(bytes), TestFeeds.NOW, null))
+    }
+
+    @Test
     fun thePlaceholdersTrustNothing() {
-        assertTrue(ReleaseKeys.trusted().keys.isEmpty())
+        val placeholders = ReleaseKeys.trusted(ReleaseKeys.PLACEHOLDER, ReleaseKeys.PLACEHOLDER)
+        assertTrue(placeholders.keys.isEmpty())
         val key = TestKey()
         val bytes = TestFeeds.bytes(TestFeeds.feed(TestFeeds.release("1.0.0")))
-        val result = FeedVerifier(ReleaseKeys.trusted(), Ed25519Verifier).verify(bytes, key.signatureFile(bytes), TestFeeds.NOW, null)
+        val result = FeedVerifier(placeholders, Ed25519Verifier).verify(bytes, key.signatureFile(bytes), TestFeeds.NOW, null)
         assertEquals(FeedRefusal.SIGNATURE_DOES_NOT_MATCH, (result as FeedResult.Refused).why)
     }
 

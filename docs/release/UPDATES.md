@@ -9,7 +9,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Format, canonical form, signature check, version order, channels, decision | Implemented and tested with keys made inside the tests (`core`, `dev.reflux.core.update`) |
 | Check, notice, Settings, About, "What's new" | Implemented (`ui`, `UpdateController`); desktop only checks, stores never do |
 | `tools/release/release_feed.py` (build, sign, check), `check_update_keys.py` | Implemented and tested with keys made in temporary folders |
-| The update keys | **Not made** (D-87: the developer makes and holds them). The built-in keys are placeholders; a desktop release cannot be packaged, and a package made anyway says it cannot check |
+| The update keys | Made by the developer on 2026-12-22, who holds the private halves (D-87). The two public keys are in `ReleaseKeys.kt` and pass `:core:verifyReleaseKeys`. **No feed has been signed with them yet** |
 | The file on the website | Designed below, **not published** |
 | Windows signing | Not decided (D-41, WIN-02); nothing here depends on it |
 | Hand-over to the Windows installer | Not built: link first (D-37); see "What remains" |
@@ -22,7 +22,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Mechanism | Ed25519, a detached signature over the file's bytes, verified with the JDK | `Ed25519Verifier.kt`; `release_feed.py`, `sign` |
 | Platforms | Windows and Linux, every install kind. Android builds read no feed and are given no key | `DesktopUpdates.kt`; `AndroidPlatform.kt` (`UpdateSupport`) |
 | One identity or several | One feed and one pair of keys, `CURRENT` and `NEXT`, for all desktop platforms; either one is believed | `ReleaseKeys.kt`; `TrustedKeys` in `FeedVerifier.kt` |
-| Do they exist | No. Both constants are the placeholder | `ReleaseKeys.kt`, `CURRENT`, `NEXT` |
+| Do they exist | Yes, since 2026-12-22. Only their public halves are in the repository | `ReleaseKeys.kt`, `CURRENT`, `NEXT` |
 | Is the public key embedded | Yes, compiled in from `ReleaseKeys`; it is never downloaded or configured at run time | `ReleaseKeys.trusted` |
 | Is the private key needed to build or run | Neither. Only to sign a finished `releases.json`, on an offline computer | `release_feed.py sign --key` |
 | Rotation | Yes, to the second built-in key; limits below ("Changing and losing keys") | `FeedVerifierTest.aChangeOfKeyWorksWithBothKeysBuiltIn` |
@@ -33,8 +33,8 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 
 | Build | Keys | Updates |
 | --- | --- | --- |
-| Run from sources or a test | Placeholders | A development build: nothing shown, nothing asked |
-| Local QA or rehearsal package, `-Preflux.allowPlaceholderUpdateKey=true` | Placeholders | Settings and About say the build cannot check; no switch, no request, even where an earlier build had checks on |
+| Run from sources or a test | The built-in pair, not used | A development build: nothing shown, nothing asked |
+| A package with the placeholders in place of the keys, `-Preflux.allowPlaceholderUpdateKey=true` | Placeholders | Settings and About say the build cannot check; no switch, no request, even where an earlier build had checks on |
 | Release or candidate | Two real, different public keys, or packaging fails | Off until the viewer turns checks on |
 
 `:core:verifyReleaseKeys` (`ReleaseKeysCheck.kt`) is the gate, and `packageDesktopArchive` depends on it, as do the installer and `.deb` tasks through it. It refuses placeholders, one key beside one placeholder, the same key twice, text that is not base64 of 32 bytes, a private key or PEM text, a point that is no usable Ed25519 key, and the RFC 8032 test vectors. The rehearsal property lets only the two placeholders through. No check can tell a 32-byte private seed from a public key in every case, so take the lines from `check_update_keys.py`, fed from the public key files.
@@ -128,7 +128,7 @@ PowerShell, with the OpenSSL that Git for Windows brings and Python 3. Steps 1 t
 
 ## What remains
 
-- The keys (steps 1 to 5) and the first signed file.
+- The first signed file (steps 6 and 7), once the release is published and recorded. Until then a check finds no file and says so.
 - Publishing the file: the signed pair is put in `release/feed/` (`releases.json`, `releases.json.sig`) at release time; the website build (`scripts/release-data.mjs`) runs `release_feed.py check` against the records and the advisories and stops on any problem, then serves the pair as `/releases/` (AC-UPD-01-2, `release-data.test.mjs`). Without a feed there, none is served.
 - Windows hand-over (UPD-03): download to the data folder, compare size and SHA-256 with the signed file, delete on one changed byte, close, run Setup visibly, restart. Not built, because it runs a downloaded program and needs the library backup path, Setup's exit codes and a Windows VM to be proven; the signed file already carries the size and digest it needs.
 - Windows signing (WIN-02, D-41, D-87).
