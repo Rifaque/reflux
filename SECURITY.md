@@ -26,4 +26,4 @@ Reflux is in beta: there is no stable release yet. Beta builds have been publish
 - Logs (the diagnostics log, the Android system log, libmpv's verbose log when enabled) pass through redaction of credentials in addresses, parameters, headers (including Jellyfin's and Plex's token headers), and quoted tokens.
 - No analytics, crash reporting, or telemetry: Reflux sends nothing to its makers (docs/release/PRIVACY.md).
 
-The full M6 audit is in docs/verification/VERIFICATION.md, "M6: Release engineering, security, legal".
+The review of Beta 4, with each finding and what became of it, is in [docs/release/SECURITY-REVIEW-BETA-4.md](docs/release/SECURITY-REVIEW-BETA-4.md). The full M6 audit is in docs/verification/VERIFICATION.md, "M6: Release engineering, security, legal".
