@@ -5517,9 +5517,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug, playback · **Platforms:** All · **Priority:** High
 - **Reported or found:** 2026-12-22, while checking formats no engine or device was known to decode.
 - **Cause:** both engines go on with the sound when no decoder takes the video track, and nothing told the viewer.
-- **Fix (`fb13ea3c`, `6177ec44`):** playback ends with a plain reason that names the format, on libmpv and on Media3, also when the track cannot even be read. A film with no video track still plays as sound.
+- **Fix (`fb13ea3c`, `6177ec44`):** playback ends with a plain reason that names the format, on libmpv and on Media3, also when the track cannot even be read. A film with no video track still plays as sound. libmpv 0.37 (Ubuntu 24.04) ends such a file at once with an error that gives no reason, which read as an unknown failure; it is now the same plain reason, without the format's name, since the tracks are gone by then (`fd269b4f`).
 - **Tests:** `MpvEngineTest`, `ProblemsTest`, `Media3FailureTest`, `CodecMatrixOnDeviceTest`.
-- **Verification:** the engine tests on Windows 11 (physical); the codec class on the Nothing Phone (2a) and the Xiaomi Pad 7 (physical), 29 tests each without a failure. In a Linux package: outstanding.
+- **Verification:** the engine tests on Windows 11 (physical); the codec class on the Nothing Phone (2a) and the Xiaomi Pad 7 (physical), 29 tests each without a failure; `MpvEngineTest` with libmpv 0.37 in WSL (VM), 26 of 26. In a Linux package: outstanding.
 - **Status:** Fixed (automated, physical phone and tablet); CI outstanding · **Last updated:** 2026-12-22
 
 ### B-250: Uninstalling on Windows leaves the name Reflux's notifications are shown under
@@ -5536,6 +5536,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug, playback · **Platforms:** Fire TV Stick 4K Plus; others not known · **Priority:** High, release blocker until explained
 - **Reported or found:** 2026-12-22, by the instrumented suite on the stick (physical, debug build), twice: `CodecMatrixOnDeviceTest` (AC-3 at 0 ms, later E-AC-3 after a seek and DTS), `PlaybackOnDeviceTest.theEnginePlaysSeeksAndEnds` (paused at 178.6 of 180 s), `SeekabilityOnDeviceTest`, and `PhoneSearchOnDeviceTest`, whose mini-player never came.
 - **What is known:** the player's state is paused, with no failure, where the test had asked it to play. `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` failed in the same runs with focus on another card after Back.
+- **Explained:** `PhoneSearchOnDeviceTest` walks a phone's navigation and ran because a television at 1080p is under 600 dp wide; it now leaves televisions out (`0ea7e3e0`, `ed8d390d`).
+- **What gives the same state:** another application taking the sound for good. Shown on the Google TV emulator by `aFilmPausesWhenAnotherTakesTheSoundAndPlayTakesItBack`: playback pauses with no failure, and Play takes the sound back. The engine's tests on the stick ran with nothing of Reflux in front, where another application may do so. That it did is not proven.
+- **Next:** playback now writes who paused it to the system log when nobody asked (`0ea7e3e0`), and the tests' messages carry it, so the next run on Fire OS answers this.
 - **Cause:** under investigation.
 - **Status:** Investigating · **Last updated:** 2026-12-22
 
@@ -5545,3 +5548,32 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-22, by the instrumented suite (physical, debug build): `SoundAndPictureOnDeviceTest.thePictureKeepsToTheSound` read up to 87 ms where 80 ms is the limit for all but one reading in twenty, and `TelevisionOnDeviceTest.aFolderChosenByItsPathBecomesALibraryThatPlaysAndSurvivesItsStorage` waited 15 s in vain. Both passed or were skipped on 2026-12-20.
 - **Cause:** under investigation.
 - **Status:** Investigating · **Last updated:** 2026-12-22
+
+### B-253: The notes of a version cannot be read to the end without a pointer, and About loses its place
+
+- **Kind:** Bug, navigation · **Platforms:** All · **Priority:** Medium
+- **Reported or found:** 2026-12-22, by `AboutWindowTest` in CI (Ubuntu 24.04).
+- **Cause:** "What's new" stood on About as one block taller than the window. Focus could not move inside it.
+- **Fix (`3acda83a`):** the notes have a page of their own, one stop to each item, opened from a row on About and from the line shown after an update.
+- **Tests:** `ReturnPlaceTest.aVersionsNotesAreReadToTheEndWithoutAPointerAndLeftToTheirRow`.
+- **Status:** Fixed (automated); CI outstanding · **Last updated:** 2026-12-22
+
+### B-254: A quick Back returns to a page with nothing focused
+
+- **Kind:** Bug, navigation · **Platforms:** All, by keyboard, controller or remote · **Priority:** High
+- **Reported or found:** 2026-12-22, by `AboutWindowTest` in CI and in WSL (VM).
+- **Cause:** Back pressed while the page left was still fading out. That page let go of focus as it began to leave, and was then shown again without being made anew, so no item on it found itself the one to come back to.
+- **Fix (`8d4a86b5`):** a page returned to before it had gone gives focus back to the item it was left from.
+- **Tests:** `ReturnPlaceTest.backBeforeThePageHasGoneComesBackToTheRowToo`, which failed before the fix.
+- **Status:** Fixed (automated); CI outstanding · **Last updated:** 2026-12-22
+
+### B-255: The Linux menu entry changes a backslash in a folder's name
+
+- **Kind:** Bug, installer · **Platforms:** Linux · **Priority:** Low
+- **Reported or found:** 2026-12-22, by `LinuxDesktopEntryTest` in CI (Ubuntu 24.04); not in a released version.
+- **Cause:** every backslash in the path was made a slash, though on Linux it may be part of a name.
+- **Fix (`60b27b0a`):** only the system's own separator is changed.
+- **Tests:** `LinuxDesktopEntryTest`, 9 of 9 in WSL (VM).
+- **Status:** Fixed (automated, VM) · **Last updated:** 2026-12-22
+
+The next free ID is B-256.
