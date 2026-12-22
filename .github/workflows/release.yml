@@ -99,10 +99,10 @@ jobs:
           retention-days: 1
 
   linux:
-    name: Linux archive and Ubuntu package
+    name: Linux archive and packages
     if: ${{ !inputs.candidate_run && !inputs.android_only }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 120
     permissions:
       contents: read
       id-token: write      # provenance signing (rehearsal)
@@ -150,12 +150,28 @@ jobs:
           mkdir -p "$RUNNER_TEMP/qualify"
           cp desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb "$RUNNER_TEMP/qualify/"
           bash tools/packaging/linux/qualify.sh "$RUNNER_TEMP/qualify" "ubuntu-24.04 fedora-45 arch"
+      # The AppImage and the Flatpak (docs/release/LINUX-PACKAGES.md): from that same archive, so neither skips a check the
+      # desktop build makes. The AppImage's runtime is pinned by SHA-256 in its script; the Flatpak's sources in its
+      # manifest, its runtime by branch (26.08). Each is then started, and the Flatpak installed and removed.
+      - run: sudo apt-get install -y -qq squashfs-tools flatpak flatpak-builder xvfb xauth dbus-x11 libmpv2
+      - name: The AppImage, from the archive
+        run: |
+          release=desktop/app/build/release
+          bash tools/packaging/linux/build-appimage.sh "$(ls "$release"/*.tar.gz)" "$release"
+          bash tools/packaging/linux/smoke-portable.sh appimage "$release"/*.AppImage
+      - name: The Flatpak, from the archive
+        run: |
+          release=desktop/app/build/release
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          REFLUX_FLATPAK_INSTALL_DEPS=1 bash tools/packaging/linux/build-flatpak.sh "$(ls "$release"/*.tar.gz)" "$release"
+          bash tools/packaging/linux/smoke-portable.sh flatpak "$release"/*.flatpak
       - run: |
           mkdir out
-          for f in desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb desktop/app/build/release/*.rpm desktop/app/build/release/*.pkg.tar.zst; do
+          for f in desktop/app/build/release/*.tar.gz desktop/app/build/release/*.deb desktop/app/build/release/*.rpm desktop/app/build/release/*.pkg.tar.zst \
+                   desktop/app/build/release/*.AppImage desktop/app/build/release/*.flatpak desktop/app/build/release/*-flatpak-libmpv-source.tar.xz; do
             cp "$f" out/; cp build/release/release-info.json "out/$(basename "$f").release-info.json"
           done
-          (cd out && sha256sum ./*.tar.gz ./*.deb ./*.rpm ./*.pkg.tar.zst | tee SHA256SUMS)
+          (cd out && sha256sum ./*.tar.gz ./*.deb ./*.rpm ./*.pkg.tar.zst ./*.AppImage ./*.flatpak ./*.tar.xz | tee SHA256SUMS)
       # A rehearsal attests the archive where it was built and checks the attestation here; a release attests it with
       # the rest of the release.
       - name: Build provenance (rehearsal)
@@ -167,12 +183,15 @@ jobs:
             out/*.deb
             out/*.rpm
             out/*.pkg.tar.zst
+            out/*.AppImage
+            out/*.flatpak
+            out/*.tar.xz
       - name: Verify the provenance (rehearsal)
         if: inputs.tag == '' && !inputs.candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for f in out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst; do
+          for f in out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst out/*.AppImage out/*.flatpak out/*.tar.xz; do
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$GITHUB_SHA"
           done
@@ -297,7 +316,8 @@ jobs:
           if [ "$ANDROID_ONLY" = true ]; then
             as+=(--android-only)
           else
-            as+=(--add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst)
+            as+=(--add build/linux/*.tar.gz --add build/linux/*.deb --add build/linux/*.rpm --add build/linux/*.pkg.tar.zst \
+              --add build/linux/*.AppImage --add build/linux/*.flatpak --add build/linux/*-flatpak-libmpv-source.tar.xz)
           fi
           python -I tools/release/release.py build --signing-env "$RUNNER_TEMP/signing.env" --out out "${as[@]}"
           rm -f "$key" "$RUNNER_TEMP/signing.env"
@@ -373,13 +393,15 @@ jobs:
             out/*.deb
             out/*.rpm
             out/*.pkg.tar.zst
+            out/*.AppImage
+            out/*.flatpak
       - name: Verify the provenance against this repository, workflow, and commit
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse HEAD)
-          for f in out/*.apk out/*.aab out/*.zip out/*.exe out/*.tar.xz out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst; do
+          for f in out/*.apk out/*.aab out/*.zip out/*.exe out/*.tar.xz out/*.tar.gz out/*.deb out/*.rpm out/*.pkg.tar.zst out/*.AppImage out/*.flatpak; do
             [ -e "$f" ] || continue
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$sha"
@@ -538,7 +560,7 @@ jobs:
           names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           if echo "$names" | grep -qE '\.(apk|aab)$'; then echo "an Android package is a release asset"; exit 1; fi
           (cd dl && sha256sum -c SHA256SUMS)
-          for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.rpm dl/*.pkg.tar.zst dl/*.tar.xz; do
+          for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.rpm dl/*.pkg.tar.zst dl/*.AppImage dl/*.flatpak dl/*.tar.xz; do
             [ -e "$f" ] || continue   # what must be there, release.py checks below
             gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
           done
@@ -568,7 +590,7 @@ jobs:
           state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isImmutable --jq '"\(.isDraft) \(.isImmutable)"')
           if [ "$state" = "false true" ]; then
             gh release verify "$TAG" --repo "$GITHUB_REPOSITORY"
-            for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.rpm dl/*.pkg.tar.zst dl/*.tar.xz dl/SHA256SUMS dl/manifest.json dl/provenance.intoto.json; do
+            for f in dl/*.zip dl/*.exe dl/*.tar.gz dl/*.deb dl/*.rpm dl/*.pkg.tar.zst dl/*.AppImage dl/*.flatpak dl/*.tar.xz dl/SHA256SUMS dl/manifest.json dl/provenance.intoto.json; do
               [ -e "$f" ] || continue
               gh release verify-asset "$TAG" "$f" --repo "$GITHUB_REPOSITORY"
             done

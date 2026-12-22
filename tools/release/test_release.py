@@ -284,6 +284,8 @@ class Verify(unittest.TestCase):
 # The first bytes of a real RPM (its lead) and of a Zstandard-compressed Arch package.
 RPM = b"\xed\xab\xee\xdb\x03\x00\x00\x00" + b"rpm stand-in"
 PACMAN = b"\x28\xb5\x2f\xfd" + b"zstd stand-in"
+APPIMAGE = b"\x7fELF\x02\x01\x01\x00AI\x02\x00" + b"runtime and squashfs stand-in"
+FLATPAK = b"flatpak\x00" + b"bundle stand-in"
 
 
 class AndroidOnly(Verify):
@@ -450,6 +452,63 @@ class LinuxPackages(unittest.TestCase):
         self.assertTrue((public / "reflux-0.9.0-beta.1-linux-x86_64.pkg.tar.zst").exists())
         code, out = self.verify(public, public=True)
         self.assertEqual(0, code, out)
+
+class PortablePackages(unittest.TestCase):
+    """The AppImage and the Flatpak: files of the public release, made from the archive, the Flatpak with its libraries' source."""
+    verify = Verify.verify
+    public_dir = Verify.public_dir
+    write = LinuxPackages.write
+    APPIMAGE_NAME = "reflux-0.9.0-beta.1-linux-x86_64.AppImage"
+    FLATPAK_NAME = "reflux-0.9.0-beta.1-linux-x86_64.flatpak"
+    SOURCE_NAME = "reflux-0.9.0-beta.1-flatpak-libmpv-source.tar.xz"
+
+    def setUp(self):
+        Verify.setUp(self)
+        self.files[self.APPIMAGE_NAME] = (APPIMAGE, "linux", "appimage")
+        self.files[self.FLATPAK_NAME] = (FLATPAK, "linux", "flatpak")
+        self.files[self.SOURCE_NAME] = (b"sources stand-in", "source", "source")
+        self.package_extra = {
+            "appimage": {"package": "reflux", "packageVersion": "0.9.0-beta.1", "depends": "libmpv.so.2"},
+            "flatpak": {"package": "dev.rsxdevelops.reflux", "packageVersion": "0.9.0-beta.1", "depends": "org.freedesktop.Platform//26.08"},
+        }
+        self.write()
+
+    def refused(self, text):
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code, out)
+        self.assertIn(text, out)
+
+    def test_both_verify_and_are_on_the_public_release(self):
+        code, out = self.verify()
+        self.assertEqual(0, code, out)
+        public = self.public_dir()
+        for name in (self.APPIMAGE_NAME, self.FLATPAK_NAME, self.SOURCE_NAME):
+            self.assertTrue((public / name).exists(), name)
+            self.assertIn(name, (public / "SHA256SUMS").read_text())
+
+    def test_a_plain_program_is_not_an_appimage(self):
+        self.files[self.APPIMAGE_NAME] = (b"\x7fELF\x02\x01\x01\x00\x00\x00\x00 program", "linux", "appimage")
+        self.refused("not a type 2 AppImage")
+
+    def test_another_file_is_not_a_flatpak_bundle(self):
+        self.files[self.FLATPAK_NAME] = (b"<html>not found</html>", "linux", "flatpak")
+        self.refused("not a Flatpak bundle")
+
+    def test_a_flatpak_without_its_libraries_source_is_refused(self):
+        del self.files[self.SOURCE_NAME]
+        (self.dir / self.SOURCE_NAME).unlink()
+        self.refused("the source of its libraries is not published beside it")
+
+    def test_the_flatpaks_source_does_not_stand_for_the_windows_libmpv_source(self):
+        del self.files["reflux-0.9.0-beta.1-libmpv-source.tar.xz"]
+        (self.dir / "reflux-0.9.0-beta.1-libmpv-source.tar.xz").unlink()
+        self.refused("libmpv's source bundle is not published beside it")
+
+    def test_another_package_identity_is_refused(self):
+        self.package_extra["flatpak"]["package"] = "reflux"
+        self.refused("package 'dev.rsxdevelops.reflux'")
+
 
 class PackageIdentity(unittest.TestCase):
     GOOD = {"package": "dev.rsxdevelops.reflux", "versionCode": 7, "versionName": "1.0.0", "debuggable": False, "signerSha256": "ab" * 32}

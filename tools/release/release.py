@@ -21,6 +21,9 @@ build
       reflux-<version>-linux-amd64.deb     with --add, the Ubuntu package with the Linux archive's contents (kind "deb")
       reflux-<version>-linux-x86_64.rpm    with --add, the RPM made from the Linux archive (kind "rpm")
       reflux-<version>-linux-x86_64.pkg.tar.zst  with --add, the Arch package made from it (kind "pacman")
+      reflux-<version>-linux-x86_64.AppImage     with --add, the AppImage made from it (kind "appimage")
+      reflux-<version>-linux-x86_64.flatpak      with --add, the Flatpak bundle made from it (kind "flatpak"), and
+      reflux-<version>-flatpak-libmpv-source.tar.xz  beside it, the source of the libraries the Flatpak compiles
       SHA256SUMS                           sha256sum format; lists only the files of the public GitHub release
       manifest.json                        release identity and every artifact (platform, arch, size, SHA-256,
                                            and "distribution": "github-release" or "store")
@@ -28,8 +31,8 @@ build
 
     On Windows it needs the pinned Inno Setup compiler for the installer: REFLUX_ISCC (tools/release/inno_setup.py).
 
-    --add includes an artifact built elsewhere (the Linux archive, the Ubuntu package, the RPM and the Arch package from the
-    release workflow's Linux job), checked against the same commit.
+    --add includes an artifact built elsewhere (the Linux archive, the Ubuntu package, the RPM, the Arch package, the
+    AppImage, the Flatpak and its source from the release workflow's Linux jobs), checked against the same commit.
     --android-only builds and signs the APK and the bundle alone, for the stores: the same checks, nothing for a desktop,
     and a manifest that says so ("scope": "android-only"). It takes no tag and no --add, and what it makes is refused by
     verify without --android-only, by stage-public and by publish-record, so it cannot become a GitHub release. The desktop's
@@ -297,24 +300,22 @@ def build(args) -> int:
         add(bundle, "reflux-%s-libmpv-source.tar.xz" % version, "source", "any", "source", {"of": "libmpv-2.dll in the Windows archive"})
     for extra in args.add or []:
         path = pathlib.Path(extra)
+        if path.name == flatpak_source_name(version):
+            require_same_commit(path, commit)
+            add(path, path.name, "source", "any", "source", {"of": "the libraries compiled into the Flatpak"})
+            continue
         m = (re.match(r"reflux-(.+)-(linux|windows)-x64\.(tar\.gz|zip)$", path.name) or re.match(r"reflux-(.+)-(linux)-amd64\.(deb)$", path.name)
-             or re.match(r"reflux-(.+)-(linux)-x86_64\.(rpm|pkg\.tar\.zst)$", path.name))
+             or re.match(r"reflux-(.+)-(linux)-x86_64\.(rpm|pkg\.tar\.zst|AppImage|flatpak)$", path.name))
         if not m or m.group(1) != version:
             sys.exit("--add %s is not a desktop archive or package of %s" % (path.name, version))
-        # An archive built elsewhere (tools/ci/linux-check.sh package) says which commit it is from; it must be this one.
-        built = path.with_name(path.name + ".release-info.json")
-        if not built.exists():
-            sys.exit("--add %s has no %s beside it: its commit is unknown" % (path.name, built.name))
-        other = json.loads(built.read_text(encoding="utf-8"))
-        if other.get("commit") != commit[:7] or other.get("modified") is not False:
-            sys.exit("--add %s was built from %s%s, not %s" % (path.name, other.get("commit"), " (modified)" if other.get("modified") else "", commit[:7]))
+        require_same_commit(path, commit)
         extra_fields = {"signed": False} if m.group(2) == "windows" else {}
         kind = m.group(3)
         if kind == "deb":
             extra_fields = {"package": DEB_PACKAGE, "packageVersion": info["linuxVersion"], "depends": "libmpv2"}
         if kind in LINUX_PACKAGES:
             kind = LINUX_PACKAGES[kind]["kind"]
-            extra_fields = {"package": DEB_PACKAGE, "packageVersion": LINUX_PACKAGES[m.group(3)]["version"](version),
+            extra_fields = {"package": LINUX_PACKAGES[m.group(3)]["package"], "packageVersion": LINUX_PACKAGES[m.group(3)]["version"](version),
                             "depends": LINUX_PACKAGES[m.group(3)]["depends"]}
         add(path, path.name, m.group(2), "x64", kind, extra_fields)
 
@@ -363,6 +364,20 @@ def build(args) -> int:
 DEB_PACKAGE = "reflux"
 
 
+def require_same_commit(path: pathlib.Path, commit: str) -> None:
+    """An artifact built elsewhere (the workflow's Linux jobs) says which commit it is from; it must be this one."""
+    built = path.with_name(path.name + ".release-info.json")
+    if not built.exists():
+        sys.exit("--add %s has no %s beside it: its commit is unknown" % (path.name, built.name))
+    other = json.loads(built.read_text(encoding="utf-8"))
+    if other.get("commit") != commit[:7] or other.get("modified") is not False:
+        sys.exit("--add %s was built from %s%s, not %s" % (path.name, other.get("commit"), " (modified)" if other.get("modified") else "", commit[:7]))
+
+
+def flatpak_source_name(version: str) -> str:
+    return "reflux-%s-flatpak-libmpv-source.tar.xz" % version
+
+
 def deb_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
     """Problems with the Ubuntu package: its name, a Debian package (an ar archive whose first member says 2.0), the package and
     version the manifest names, and the Linux archive beside it (the package holds that archive's contents)."""
@@ -382,31 +397,39 @@ def deb_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
     return problems
 
 
-# The RPM and the Arch package (RC 1 Part 8; docs/release/LINUX-PACKAGES.md): both made from the Linux archive by
-# tools/packaging/linux, versioned by each format's own rule from the release's version.
+# The packages made from the Linux archive by tools/packaging/linux (docs/release/LINUX-PACKAGES.md), each versioned by its
+# format's own rule from the release's version and known by the bytes at "offset".
 LINUX_PACKAGES = {
-    "rpm": {"kind": "rpm", "extension": "rpm", "magic": b"\xed\xab\xee\xdb", "what": "an RPM package",
+    "rpm": {"kind": "rpm", "extension": "rpm", "offset": 0, "magic": b"\xed\xab\xee\xdb", "what": "an RPM package", "package": DEB_PACKAGE,
             "version": lambda v: v.replace("-", "~", 1) + "-1", "depends": "libmpv.so.2()(64bit)"},
-    "pkg.tar.zst": {"kind": "pacman", "extension": "pkg.tar.zst", "magic": b"\x28\xb5\x2f\xfd", "what": "a Zstandard-compressed Arch package",
+    "pkg.tar.zst": {"kind": "pacman", "extension": "pkg.tar.zst", "offset": 0, "magic": b"\x28\xb5\x2f\xfd",
+                    "what": "a Zstandard-compressed Arch package", "package": DEB_PACKAGE,
                     "version": lambda v: v.replace("-", "", 1) + "-1", "depends": "libmpv.so=2-64"},
+    "AppImage": {"kind": "appimage", "extension": "AppImage", "offset": 8, "magic": b"AI\x02", "what": "a type 2 AppImage",
+                 "package": DEB_PACKAGE, "version": lambda v: v, "depends": "libmpv.so.2"},
+    "flatpak": {"kind": "flatpak", "extension": "flatpak", "offset": 0, "magic": b"flatpak\x00", "what": "a Flatpak bundle",
+                "package": PERMANENT_PACKAGE, "version": lambda v: v, "depends": "org.freedesktop.Platform//26.08"},
 }
 LINUX_PACKAGE_KINDS = {spec["kind"]: spec for spec in LINUX_PACKAGES.values()}
 
 
 def linux_package_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
-    """Problems with the RPM or the Arch package: its name, its format, the package and version the manifest names (derived
+    """Problems with the RPM, the Arch package, the AppImage or the Flatpak: its name, its format, the package and version the manifest names (derived
     from the release's version by that format's rule), and the Linux archive it was made from beside it."""
     spec = LINUX_PACKAGE_KINDS[artifact["kind"]]
     name, version, problems = artifact["name"], manifest.get("version", ""), []
     if name != "reflux-%s-linux-x86_64.%s" % (version, spec["extension"]):
         problems.append(name + ": not the name of the release's " + artifact["kind"] + " package")
-    if artifact.get("platform") != "linux" or artifact.get("package") != DEB_PACKAGE:
-        problems.append(name + ": a Linux package is for Linux, package %r" % DEB_PACKAGE)
+    if artifact.get("platform") != "linux" or artifact.get("arch") != "x64" or artifact.get("package") != spec["package"]:
+        problems.append(name + ": a Linux package is for Linux x64, package %r" % spec["package"])
     if artifact.get("packageVersion") != spec["version"](version):
         problems.append("%s: package version %r, the release's is %r" % (name, artifact.get("packageVersion"), spec["version"](version)))
     with open(path, "rb") as f:
-        if f.read(4) != spec["magic"]:
-            problems.append("%s: not %s" % (name, spec["what"]))
+        head = f.read(spec["offset"] + len(spec["magic"]))
+    if head[spec["offset"]:] != spec["magic"] or (artifact["kind"] == "appimage" and head[:4] != b"\x7fELF"):
+        problems.append("%s: not %s" % (name, spec["what"]))
+    if artifact["kind"] == "flatpak" and not any(a["name"] == flatpak_source_name(version) for a in manifest["artifacts"]):
+        problems.append(name + ": the source of its libraries is not published beside it")
     if not any(a["kind"] == "tar.gz" and a["platform"] == "linux" for a in manifest["artifacts"]):
         problems.append(name + ": a Linux package without the Linux archive")
     return problems
@@ -506,7 +529,7 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
             problems += installer_problems(artifact, path, manifest)
         if artifact["kind"] == "deb" or name.lower().endswith(".deb"):
             problems += deb_problems(artifact, path, manifest)
-        if artifact["kind"] in LINUX_PACKAGE_KINDS or name.lower().endswith((".rpm", ".pkg.tar.zst")):
+        if artifact["kind"] in LINUX_PACKAGE_KINDS or name.lower().endswith((".rpm", ".pkg.tar.zst", ".appimage", ".flatpak")):
             if artifact["kind"] in LINUX_PACKAGE_KINDS:
                 problems += linux_package_problems(artifact, path, manifest)
             else:
@@ -522,7 +545,7 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
                     problems.append(name + ": not exactly one libmpv-2.dll inside")
                 elif inside != libmpv_digest:
                     problems.append("%s: its libmpv-2.dll is %s, not the source-built %s" % (name, inside, libmpv_digest))
-                if not any(a["kind"] == "source" for a in manifest["artifacts"]):
+                if not any(a["name"] == "reflux-%s-libmpv-source.tar.xz" % version for a in manifest["artifacts"]):
                     problems.append(name + ": libmpv's source bundle is not published beside it")
     # SHA256SUMS names exactly the public release's files, so that `sha256sum -c SHA256SUMS` passes on a downloaded release.
     public_names = {a["name"] for a in manifest["artifacts"] if distribution_of(a) == "github-release"}
@@ -657,6 +680,7 @@ def release_notes(version: str, body: str, unreleased: bool = False) -> str:
         "## Install", "",
         "- Windows: download and run `reflux-%s-windows-x64-setup.exe`, or extract the zip and run Reflux.exe; both are the same app." % version,
         "- Linux: on Ubuntu 26.04, download `reflux-%s-linux-amd64.deb` and run `sudo apt install ./reflux-%s-linux-amd64.deb`; on other distributions, download the archive and follow %s/docs/getting-started (all downloads: %s/download)." % (version, version, SITE, SITE),
+        "- Linux, any distribution: `chmod +x reflux-%s-linux-x86_64.AppImage && ./reflux-%s-linux-x86_64.AppImage` (uses your distribution's libmpv), or `flatpak install --user ./reflux-%s-linux-x86_64.flatpak`." % (version, version, version),
         "- Android, Google TV, and Fire TV: from Google Play and the Amazon Appstore; this release has no Android file. See %s/download." % SITE,
         "- The Windows installer and archive are not code-signed, so Windows may warn before they run. `reflux-%s-libmpv-source.tar.xz` is the complete source of the libmpv inside it." % version, "",
         "## Verify what you downloaded", "",
