@@ -177,6 +177,9 @@ class BackgroundDownloads(
         const val JOB_ID = 4101
         const val RETRY_JOB_ID = 4102
 
+        fun newsOf(context: Context): DownloadNews =
+            (context.applicationContext as dev.reflux.android.RefluxApplication).environment.downloadNews
+
         fun of(context: Context): BackgroundDownloads =
             (context.applicationContext as dev.reflux.android.RefluxApplication).environment.backgroundDownloads
     }
