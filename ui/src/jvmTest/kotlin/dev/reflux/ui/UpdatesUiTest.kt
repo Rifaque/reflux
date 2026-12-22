@@ -67,4 +67,16 @@ class UpdatesUiTest {
             await("the notice is put away") { !shows("Skip this version") }
         }
     }
+    @Test
+    fun aBuildWithoutTheUpdateKeysSaysItCannotCheckAndHasNoSwitch() =
+        screen(populated(), FakePlatform(updates = UpdateSupport(InstallKind.WINDOWS_SETUP)), height = 2400) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.go(Destination.Settings) }
+            await("the reason") { shows("This build can't check for updates", substring = true) }
+            assertFalse(shows("Check for updates") || shows("Check now"))
+            runOnIdle { app.navigator.open(Destination.About) }
+            awaitText("Privacy")
+            assertTrue(shows("This build can't check for updates", substring = true))
+        }
+
 }

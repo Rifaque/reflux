@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
@@ -160,6 +161,57 @@ class FeedTool(unittest.TestCase):
         subprocess.run(["openssl", "genpkey", "-algorithm", "ED25519", "-out", str(other)], check=True, capture_output=True)
         feed.write_bytes(feed_tool.canonical(self.build("1.0.0")))
         self.assertFalse(feed_tool.verify(feed, signature, base64.b64encode(feed_tool.public_raw(other)).decode()))
+
+    def test_appimage_and_flatpak_files_are_listed(self):
+        extra = record("1.0.0")
+        for kind in ("appimage", "flatpak", "snap"):
+            extra["artifacts"].append({"name": "reflux-1.0.0-linux-x86_64." + kind, "platform": "linux", "arch": "x64", "kind": kind,
+                                       "size": 7, "sha256": "e" * 64, "distribution": "github-release"})
+        (self.published / "1.0.0.json").write_text(json.dumps(extra))
+        feed = feed_tool.build_feed(self.published, self.advisories, changelog("1.0.0"), "2026-12-19T00:00:00Z", 120)
+        self.assertEqual(["appimage", "flatpak", "setup"], sorted(f["kind"] for f in feed["releases"][0]["files"]))
+
+    def openssl_key(self, name, *extra, **kw):
+        path = self.tmp / name
+        subprocess.run(["openssl", "genpkey", "-algorithm", "ED25519", "-out", str(path), *extra], check=True, capture_output=True, **kw)
+        return path
+
+    @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def test_a_wrong_missing_or_garbled_signature_is_refused(self):
+        key, other = self.openssl_key("test-key.pem"), self.openssl_key("other.pem")
+        feed = self.tmp / "releases.json"
+        feed.write_bytes(feed_tool.canonical(self.build("1.0.0")))
+        public = base64.b64encode(feed_tool.public_raw(key)).decode()
+        sig = self.tmp / "releases.json.sig"
+        self.assertEqual(["there is no signature file releases.json.sig"], feed_tool.check_signature(feed, sig, public))
+        good = feed_tool.sign(feed, key)
+        for bad in (feed_tool.sign(feed, other), good[:40], good.replace("ed25519", "rsa"), "ed25519 00000000 !!!!\n", ""):
+            sig.write_text(bad)
+            self.assertEqual(["the signature does not verify"], feed_tool.check_signature(feed, sig, public), bad)
+        sig.write_text(good)
+        self.assertEqual([], feed_tool.check_signature(feed, sig, public))
+        self.assertFalse(feed_tool.verify(feed, good, "not base64"))
+
+    @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def test_the_built_in_keys_are_used_when_none_is_named(self):
+        source = self.tmp / "ReleaseKeys.kt"
+        source.write_text('    const val CURRENT = PLACEHOLDER\n    const val NEXT = PLACEHOLDER\n')
+        self.assertEqual([], feed_tool.built_in_keys(source))
+        source.write_text('    const val CURRENT = "AAA="\n    const val NEXT = "BBB="\n')
+        self.assertEqual(["AAA=", "BBB="], feed_tool.built_in_keys(source))
+
+    @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
+    def test_an_encrypted_key_signs_with_its_passphrase_asked_for(self):
+        phrase = "test-fixture-passphrase"  # protects a key made and deleted by this test
+        key = self.openssl_key("locked.pem", "-aes-256-cbc", "-pass", "pass:" + phrase)
+        feed = self.tmp / "releases.json"
+        feed.write_bytes(feed_tool.canonical(self.build("1.0.0")))
+        with unittest.mock.patch.object(feed_tool.getpass, "getpass", return_value=phrase):
+            signature = feed_tool.sign(feed, key)
+            self.assertTrue(feed_tool.verify(feed, signature, base64.b64encode(feed_tool.public_raw(key)).decode()))
+        with unittest.mock.patch.object(feed_tool.getpass, "getpass", return_value="wrong"):
+            with self.assertRaises(SystemExit):
+                feed_tool.sign(feed, key)
 
     @unittest.skipUnless(HAVE_OPENSSL, "needs OpenSSL 3 with Ed25519")
     def test_a_file_that_is_not_an_ed25519_key_is_refused(self):

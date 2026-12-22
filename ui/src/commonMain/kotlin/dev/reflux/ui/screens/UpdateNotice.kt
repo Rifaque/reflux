@@ -64,7 +64,8 @@ internal fun UpdateNotice(app: AppState, modifier: Modifier = Modifier, stays: B
                 Text(install.howTo(file.name), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
                 install.command(file.name)?.let { command -> SelectionContainer { Text(command, style = LocalTypography.current.caption) } }
             } else if (file == null) {
-                Text("There is no file for this kind of installation in this release; its page lists them.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                install?.withoutFile?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary) }
+                    ?: Text("There is no file for this kind of installation in this release; its page lists them.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
             }
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (target != null) Button(

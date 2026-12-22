@@ -3,6 +3,7 @@ package dev.reflux.desktop
 import dev.reflux.core.update.Ed25519Verifier
 import dev.reflux.core.update.InstallKind
 import dev.reflux.core.update.ReleaseKeys
+import dev.reflux.core.update.TrustedKeys
 import dev.reflux.library.net.JdkHttpFetcher
 import dev.reflux.ui.state.UpdateSupport
 import java.nio.file.Files
@@ -10,9 +11,11 @@ import java.nio.file.Path
 
 /**
  * How this desktop Reflux was installed, and with it who updates it (UPD-03, UPD-04): the Windows installer's own folder, a
- * Windows archive, a Linux package (a marker in `lib`, with the family read from `/etc/os-release`), or a Linux archive. A build
+ * Windows archive, a Flatpak (its sandbox), an AppImage (`APPIMAGE`), a Linux package (a marker in `lib`, with the family read
+ * from `/etc/os-release`), or a Linux archive. A build
  * run from Gradle or a test is a development build and asks nothing. Reflux reads the website's signed release information
- * and tells; it runs no installer and no package manager (UPD-04, D-37: link first).
+ * and tells; it runs no installer and no package manager (UPD-04, D-37: link first). A build made without the update keys is
+ * given no way to the website at all, and says it cannot check.
  */
 internal object DesktopUpdates {
     /** Files the Windows installer leaves in its folder: Inno Setup's own uninstaller and the installer's list of files. */
@@ -22,6 +25,7 @@ internal object DesktopUpdates {
         os: String,
         launcher: Path?,
         osRelease: String?,
+        env: (String) -> String? = System::getenv,
         exists: (Path) -> Boolean = { Files.exists(it) },
     ): InstallKind {
         launcher ?: return InstallKind.DEVELOPMENT
@@ -29,12 +33,24 @@ internal object DesktopUpdates {
         return when {
             os.startsWith("Windows") -> if (SETUP_FILES.any { exists(folder.resolve(it)) }) InstallKind.WINDOWS_SETUP else InstallKind.WINDOWS_ZIP
             os.startsWith("Linux") -> {
+                if (!env("FLATPAK_ID").isNullOrBlank() || exists(Path.of("/.flatpak-info"))) return InstallKind.LINUX_FLATPAK
+                if (isAppImage(folder, env)) return InstallKind.LINUX_APPIMAGE
                 // The launcher is `<image>/bin/Reflux`; a package puts its marker in `<image>/lib`.
                 val packaged = folder.parent?.let { exists(it.resolve("lib/${LinuxDesktopEntry.PACKAGED_MARK}")) } == true
                 InstallKind.linux(packaged, osRelease)
             }
             else -> InstallKind.DEVELOPMENT
         }
+    }
+
+    /**
+     * The AppImage runtime sets `APPIMAGE` (the file) and `APPDIR` (where it is mounted). Every child inherits both, so a
+     * Reflux installed another way and started from some other AppImage is told apart by not running from inside `APPDIR`.
+     */
+    private fun isAppImage(folder: Path, env: (String) -> String?): Boolean {
+        if (env("APPIMAGE").isNullOrBlank()) return false
+        val mounted = env("APPDIR")?.takeIf { it.isNotBlank() } ?: return true
+        return folder.startsWith(Path.of(mounted).toAbsolutePath())
     }
 
     fun support(): UpdateSupport {
@@ -44,13 +60,17 @@ internal object DesktopUpdates {
         val kind = install(os, launcher, osRelease)
         // This version's changelog section, built in (generateWhatsNew), so it reads offline.
         val whatsNew = DesktopUpdates::class.java.getResource("/dev/reflux/desktop/whats-new.md")?.readText(Charsets.UTF_8)
-        if (!kind.checks) return UpdateSupport(kind, whatsNew = whatsNew)
+        return support(kind, ReleaseKeys.trusted(), whatsNew)
+    }
+
+    fun support(kind: InstallKind, keys: TrustedKeys, whatsNew: String?): UpdateSupport {
+        if (!kind.checks || keys.keys.isEmpty()) return UpdateSupport(kind, whatsNew = whatsNew)
         return UpdateSupport(
             kind,
             // A fixed name and nothing else about this Reflux or this computer: the request is the same for everyone (UPD-02).
             fetcher = JdkHttpFetcher(userAgent = "Reflux-update-check"),
             baseUrl = ReleaseKeys.FEED_BASE_URL,
-            keys = ReleaseKeys.trusted(),
+            keys = keys,
             signatures = Ed25519Verifier,
             whatsNew = whatsNew,
         )

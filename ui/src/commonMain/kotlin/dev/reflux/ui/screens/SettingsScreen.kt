@@ -453,6 +453,13 @@ private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
     }
     when (val status = updates.status) {
         UpdateStatus.Unavailable -> return
+        UpdateStatus.NoKey -> add(Setting("updates", "Updates", words, SettingGroup.UPDATES) { modifier ->
+            Text(
+                "${dev.reflux.ui.state.NO_KEY_SENTENCE} New versions are listed at reflux.rsxdevelops.dev.",
+                modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
+                style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
+            )
+        })
         is UpdateStatus.Store -> add(Setting("updates", "Updates", words, SettingGroup.UPDATES) { modifier ->
             Text(
                 "Updated through ${status.through}. Reflux makes no request of its own to look for new versions.",

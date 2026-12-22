@@ -44,22 +44,16 @@ kotlin {
     }
 }
 
-// A packaged release must not carry the placeholder update keys (SEC-03, D-37): no real key is in the repository, so a
-// release replaces them first (docs/release/UPDATES.md). Development and tests are not asked; a rehearsal that is not
-// going to anyone passes -Preflux.allowPlaceholderUpdateKey=true. `desktop:app`'s release packaging depends on this.
-val verifyReleaseKeys by tasks.registering {
+// A packaged release must carry two real, different public update keys (SEC-03, D-37): no key is in the repository until
+// the developer puts them there (docs/release/UPDATES.md). Development and tests are not asked; a rehearsal that goes to no
+// one passes -Preflux.allowPlaceholderUpdateKey=true, which lets the two placeholders through and nothing else that is
+// wrong. The rules are ReleaseKeysCheck's, run on the compiled constants. `desktop:app`'s release packaging depends on this.
+val verifyReleaseKeys by tasks.registering(JavaExec::class) {
     group = "verification"
-    description = "Fails while ReleaseKeys.kt still holds the placeholder update keys."
-    val source = layout.projectDirectory.file("src/commonMain/kotlin/dev/reflux/core/update/ReleaseKeys.kt")
-    val allowed = providers.gradleProperty("reflux.allowPlaceholderUpdateKey").map { it == "true" }.orElse(false)
-    inputs.file(source)
-    inputs.property("allowed", allowed)
-    doLast {
-        val held = source.asFile.readLines().count { it.trimStart().startsWith("const val CURRENT") || it.trimStart().startsWith("const val NEXT") }
-        val placeholders = source.asFile.readLines().count { (it.trimStart().startsWith("const val CURRENT") || it.trimStart().startsWith("const val NEXT")) && "PLACEHOLDER" in it }
-        check(held == 2) { "ReleaseKeys.kt no longer declares CURRENT and NEXT as expected; update verifyReleaseKeys" }
-        if (placeholders > 0 && !allowed.get()) {
-            throw GradleException("ReleaseKeys.kt still holds the placeholder update keys ($placeholders of 2). Put the release's public keys in it (docs/release/UPDATES.md), or pass -Preflux.allowPlaceholderUpdateKey=true for a rehearsal that goes to no one.")
-        }
-    }
+    description = "Fails unless ReleaseKeys.kt holds two usable public update keys."
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath(main.output.allOutputs, main.runtimeDependencyFiles)
+    mainClass.set("dev.reflux.core.update.ReleaseKeysCheck")
+    args(providers.gradleProperty("reflux.allowPlaceholderUpdateKey").getOrElse("false"))
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
 }

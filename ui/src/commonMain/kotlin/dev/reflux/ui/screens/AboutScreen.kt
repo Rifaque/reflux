@@ -78,6 +78,9 @@ internal fun AboutScreen(app: AppState) {
                 Text("Version ${build.label}", Modifier.padding(top = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
                 // Who updates this copy, said plainly where it is a store or a package manager (UPD-05, UPD-06).
                 app.updates.updatedThrough?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+                if (app.updates.status == dev.reflux.ui.state.UpdateStatus.NoKey) {
+                    Text(dev.reflux.ui.state.NO_KEY_SENTENCE, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                }
                 Notices.refluxCopyright?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
                 // The maker, beneath the product: RSX Develops' own wordmark where the shell has it.
                 app.platform.publisherMark?.let { mark ->

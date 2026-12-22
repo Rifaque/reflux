@@ -41,6 +41,9 @@ sealed interface UpdateStatus {
     /** A store updates this build (UPD-05, UPD-06). */
     data class Store(val through: String) : UpdateStatus
 
+    /** Reflux would be the one to tell, but this build holds no key to believe the answer with: nothing is ever asked. */
+    data object NoKey : UpdateStatus
+
     /** Checks are off, which they are until the viewer turns them on. */
     data object Off : UpdateStatus
 
@@ -58,6 +61,9 @@ sealed interface UpdateStatus {
 
     data object Offline : UpdateStatus
 }
+
+/** What Settings and About say in a build made without the update keys. */
+const val NO_KEY_SENTENCE = "This build can't check for updates: it was made without the key that update information is signed with."
 
 /** Where the controller keeps what it remembers for this device: the app's settings table, or a map in a test. */
 interface UpdateStore {
@@ -77,7 +83,7 @@ class UpdateController(
     private val clock: () -> Long,
     private val scope: CoroutineScope,
 ) {
-    private val checker: UpdateChecker? = if (support != null && current != null && support.install.checks && support.fetcher != null && support.signatures != null) {
+    private val checker: UpdateChecker? = if (support != null && current != null && support.install.checks && support.keys.keys.isNotEmpty() && support.fetcher != null && support.signatures != null) {
         UpdateChecker(support.fetcher, FeedVerifier(support.keys, support.signatures), support.baseUrl, current, support.install)
     } else null
 
@@ -112,6 +118,7 @@ class UpdateController(
     private fun initial(): UpdateStatus = when {
         support == null || support.install == InstallKind.DEVELOPMENT -> UpdateStatus.Unavailable
         support.install.store != null -> UpdateStatus.Store(support.install.store!!)
+        support.install.checks && support.keys.keys.isEmpty() -> UpdateStatus.NoKey
         checker == null -> UpdateStatus.Unavailable
         else -> UpdateStatus.Off
     }
@@ -135,7 +142,7 @@ class UpdateController(
     }
 
     internal suspend fun load() {
-        enabled = store.get(ENABLED) == "on"
+        enabled = checker != null && store.get(ENABLED) == "on" // a choice kept by another build asks nothing here
         ReleaseChannel.of(store.get(CHANNEL))?.let { channel = it }
         lastCheckedMs = store.get(LAST_CHECKED)?.toLongOrNull()
         lastGenerated = store.get(GENERATED)
@@ -208,7 +215,7 @@ class UpdateController(
         val checker = checker ?: return
         val feed = store.get(FEED)?.encodeToByteArray()
         val signature = store.get(SIGNATURE)?.encodeToByteArray()
-        val outcome = if (feed != null && signature != null) checker.recall(feed, signature, channel, clock()) else null
+        val outcome = if (feed != null && signature != null) checker.recall(feed, signature, channel, clock(), lastGenerated) else null
         if (outcome != null) apply(outcome) else if (status !is UpdateStatus.Checking) status = UpdateStatus.Idle
     }
 
@@ -281,6 +288,7 @@ fun lastCheckedText(lastMs: Long?, nowMs: Long): String {
 /** The status in one sentence, for Settings' row (UPD-02: checking, up to date, update available, failed with a reason, offline). */
 fun UpdateStatus.sentence(lastMs: Long?, nowMs: Long): String = when (this) {
     UpdateStatus.Unavailable -> "This build is not updated by Reflux."
+    UpdateStatus.NoKey -> NO_KEY_SENTENCE
     is UpdateStatus.Store -> "Updated through $through."
     UpdateStatus.Off -> "Checks are off. Nothing is sent until you turn them on."
     UpdateStatus.Idle -> "Not checked yet. ${lastCheckedText(lastMs, nowMs)}".trim()
