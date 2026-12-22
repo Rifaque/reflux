@@ -186,8 +186,11 @@ class PinsUiTest {
         for ((width, height) in listOf(1440 to 600, 1164 to 600)) screen(world, platform(world), width = width, height = height) { app ->
             await("the pins") { has("Dune (2021), folder of Media") }
             save("pins-$width")
-            onNodeWithContentDescription("Dune (2021), folder of Media").performScrollTo().performClick()
-            await("its page") { app.navigator.current is Destination.Pinned }
+            val pin = onNodeWithContentDescription("Dune (2021), folder of Media").performScrollTo()
+            val pressed = pin.fetchSemanticsNode().boundsInRoot
+            pin.performClick()
+            // Failed once on hosted Windows (B-257): the message says where the press went.
+            await("its page", { "at $width: ${app.navigator.current}, gate ${app.profileGate}, pressed at $pressed, now at ${runCatching { pin.fetchSemanticsNode().boundsInRoot }.getOrNull()}" }) { app.navigator.current is Destination.Pinned }
         }
         for ((width, height) in listOf(412 to 915, 360 to 640, 915 to 412)) screen(world, platform(world), width = width, height = height) { app ->
             await("the pins") { app.pins.size == 6 }

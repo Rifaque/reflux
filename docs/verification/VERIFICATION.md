@@ -2245,3 +2245,5 @@ Nothing here is a run of the release candidate. The device results are of debug 
 **Website, on `9e52de12` (Windows 11, physical):** layout at all seven sizes, 46 pages each, no problem; 99 unit tests; the built pages, links, roadmap and accessibility checks, no problem.
 
 **Google TV emulator (`Reflux_TV`, Android 16; an emulator, not a device), debug build:** 67 of 136 tests ended before the run was stopped: 44 passed, 21 skipped, 2 failed. One failure was a phone's test on a television (corrected, `ed8d390d`). The other is open: the emulator's decoder took H.264 in 10 bits and gave neither a picture nor an error. The run stood at a test that waited for some 1,800 invented titles to be looked up (corrected, `3e760a15`).
+
+**Google TV emulator, the whole suite (`Reflux_TV`, Android 16; an emulator, not a device), debug build of `491c302c`, from cleared data:** 136 tests: 88 passed, 47 skipped (a phone's or a touch screen's), 1 failed (B-256). The two outside expectations of the first run are gone: Search's phone test no longer runs here, and no invented library was left behind.

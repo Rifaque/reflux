@@ -5583,4 +5583,12 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What is known:** the phone, the Pad 7 and the Fire TV Stick (physical) pass the same test. Media3 ends such a wait by itself only after a long time. A shorter limit would also end a slow server's playback, so it needs a condition of its own: enough read ahead, and not one picture.
 - **Status:** Open, for a later release · **Last updated:** 2026-12-22
 
-The next free ID is B-257.
+### B-257: A press on a pinned place in a short window once did nothing
+
+- **Kind:** Bug or test, not known · **Platforms:** hosted Windows only · **Priority:** Low until seen again
+- **Reported or found:** 2026-12-22, [CI run 51098574998](https://github.com/Rifaque/reflux/actions/runs/51098574998), interface group 4 on Windows: `PinsUiTest.aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop` scrolled to the sixth pin and pressed it, and its page had not opened after 30 seconds.
+- **What is known:** the same test passed in the run before (51090399045). On the development machine the test passed 3 of 3, and its press alone 80 of 80, 40 of them in a new library each, with every processor busy. The cause is not found.
+- **Done:** the test now says where the press went and which page is open. It is no less strict, and is not on the list of known intermittents.
+- **Status:** Open, investigating · **Last updated:** 2026-12-22
+
+The next free ID is B-258.
