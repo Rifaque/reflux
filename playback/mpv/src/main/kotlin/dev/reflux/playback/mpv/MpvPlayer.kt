@@ -62,6 +62,12 @@ class MpvPlayer private constructor(
     private var outputReported = false
     private val eventThread = Thread(::eventLoop, "mpv-events").apply { isDaemon = true }
 
+    /** Read once, here: [setPicture] is called where nothing may wait for the engine. */
+    private val ownAspect = mpv.getString(handle, MpvPicture.OWN_ASPECT_PROPERTY) ?: MpvPicture.OWN_ASPECT
+
+    /** What the engine is asked for with [adjust]. */
+    internal fun pictureProperties(adjust: PictureAdjust): List<Pair<String, String>> = MpvPicture.properties(adjust, ownAspect)
+
     init {
         Property.entries.forEach { mpv.mpv_observe_property(handle, it.ordinal.toLong(), it.mpvName, it.format) }
         eventThread.start()
@@ -121,7 +127,7 @@ class MpvPlayer private constructor(
 
     override val pictureAbilities: PictureAbilities = PictureAbilities(aspectAndZoom = true, deinterlace = true, colour = true)
 
-    override fun setPicture(adjust: PictureAdjust) = MpvPicture.properties(adjust).forEach { (name, value) -> setProperty(name, value) }
+    override fun setPicture(adjust: PictureAdjust) = pictureProperties(adjust).forEach { (name, value) -> setProperty(name, value) }
 
     override val supportsSubtitleDelay: Boolean get() = true
 

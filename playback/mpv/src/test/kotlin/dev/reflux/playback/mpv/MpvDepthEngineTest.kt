@@ -101,7 +101,7 @@ class MpvDepthEngineTest {
             // The engine reads an aspect back as a number, not as the "16:9" it was given.
             fun number(text: String) = if (text == "no") -2.0 else text.toDoubleOrNull() ?: text.split(':').takeIf { it.size == 2 }?.let { (w, h) -> w.toDouble() / h.toDouble() }
             fun same(read: String?, expected: String) = read != null && (read == expected || (number(read) != null && number(expected) != null && abs(number(read)!! - number(expected)!!) < 1e-3))
-            fun settle(adjust: PictureAdjust) = MpvPicture.properties(adjust).forEach { (name, expected) ->
+            fun settle(adjust: PictureAdjust) = player.pictureProperties(adjust).forEach { (name, expected) ->
                 val arrived = runBlocking { kotlinx.coroutines.withTimeoutOrNull(5_000) { while (!same(player.property(name), expected)) kotlinx.coroutines.delay(20); true } }
                 assertTrue(arrived == true, "$name never became $expected; the engine says ${player.property(name)}")
             }
@@ -115,6 +115,25 @@ class MpvDepthEngineTest {
             settle(PictureAdjust.DEFAULT)
             assertEquals("no", player.property("deinterlace"))
             assertEquals(0.0, player.property("brightness")?.toDouble())
+        }
+    }
+
+    /** A picture whose pixels are not square (a DVD's 720 x 576, shown 768 wide) keeps its shape in every libmpv (B-245). */
+    @Test
+    fun aPictureWhosePixelsAreNotSquareKeepsItsOwnShape() {
+        headless().use { player ->
+            player.open(TestMedia.anamorphicMkv(directory))
+            player.await { it.status == PlayerStatus.PLAYING }
+            fun settle(size: String) {
+                fun read() = "${player.property("video-params/dw")}x${player.property("video-params/dh")}"
+                val arrived = runBlocking { kotlinx.coroutines.withTimeoutOrNull(5_000) { while (read() != size) kotlinx.coroutines.delay(20); true } }
+                assertTrue(arrived == true, "never shown $size; the engine says ${read()}")
+            }
+            settle("768x576")
+            player.setPicture(PictureAdjust(aspect = PictureAspect.WIDE))
+            settle("1024x576")
+            player.setPicture(PictureAdjust.DEFAULT)
+            settle("768x576")
         }
     }
 

@@ -161,6 +161,18 @@ object TestMedia {
         return output
     }
 
+    /** 5 s of 720x576 H.264 whose pixels are 16:15, as a DVD's: shown 768 wide. */
+    fun anamorphicMkv(directory: Path): Path {
+        val output = directory.resolve("Anamorphic.mkv")
+        run(
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i", "testsrc=duration=5:size=720x576:rate=25",
+            "-vf", "setsar=16/15", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            output.toString(),
+        )
+        return output
+    }
+
     private fun run(vararg command: String) {
         val process = ProcessBuilder(*command).redirectErrorStream(true).start()
         val output = process.inputStream.bufferedReader().readText()
