@@ -5,7 +5,7 @@
                                                    [--changelog CHANGELOG.md] [--generated-at TIME] [--valid-days N]
     python -I tools/release/release_feed.py sign   FEED --key PRIVATE_KEY_PEM [--out SIGNATURE]
     python -I tools/release/release_feed.py public --key PRIVATE_KEY_PEM
-    python -I tools/release/release_feed.py check  FEED [--published release/published] [--signature SIG --public BASE64]
+    python -I tools/release/release_feed.py check  FEED [--published release/published] [--signature SIG [--public BASE64]]
 
 build   Makes DIR/releases.json from the published records (`release/published/*.json`), the advisories
         (`release/advisories/<version>.json`: urgency, a security summary, the library format, the publication time) and
@@ -14,16 +14,19 @@ build   Makes DIR/releases.json from the published records (`release/published/*
         refuses a patch whose library format differs from the release before it (UPD-08).
 sign    Signs the file's own bytes with an Ed25519 key, `ed25519 <key id> <base64>` into releases.json.sig. The key file
         is named on the command line at the moment of release and read only by OpenSSL; it is never copied, printed, or
-        kept by this tool, and none is in the repository or in CI.
+        kept by this tool, and none is in the repository or in CI. A passphrase is asked for here and passed to OpenSSL on
+        its standard input, never on a command line or in the environment.
 public  Prints the key's id and the base64 of its raw public key: what goes into ReleaseKeys.kt.
 check   Refuses a feed that names a version without a published record or a file the record does not have (the website
-        build runs this, AC-UPD-01-2); with --signature and --public it also verifies the signature.
+        build runs this, AC-UPD-01-2); with --signature it also verifies the signature, against --public or, without it,
+        against the keys built into the application (ReleaseKeys.kt).
 
 Needs OpenSSL 3 (Ed25519) on the machine that signs. Nothing here publishes anything.
 """
 import argparse
 import base64
 import datetime
+import getpass
 import hashlib
 import importlib.util
 import json
@@ -44,7 +47,7 @@ _spec.loader.exec_module(release)
 SCHEMA = 1
 KEEP = 10
 NOTES_LIMIT = 2000
-KINDS = {"setup", "zip", "deb", "rpm", "pacman", "tar.gz"}
+KINDS = {"setup", "zip", "deb", "rpm", "pacman", "tar.gz", "appimage", "flatpak"}
 VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?")
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 STAGES = {"alpha": 0, "beta": 1, "rc": 2, None: 3}
@@ -152,8 +155,20 @@ def openssl() -> str:
     return found
 
 
-def public_raw(key: pathlib.Path) -> bytes:
-    der = subprocess.run([openssl(), "pkey", "-in", str(key), "-pubout", "-outform", "DER"], capture_output=True)
+def passphrase_of(key: pathlib.Path):
+    """(OpenSSL arguments, standard input) for [key]: nothing unless the file is encrypted."""
+    try:
+        encrypted = b"ENCRYPTED" in key.read_bytes()
+    except OSError:
+        die("the key file cannot be read")
+    if not encrypted:
+        return [], None
+    return ["-passin", "stdin"], (getpass.getpass("Passphrase of %s: " % key.name) + "\n").encode()
+
+
+def public_raw(key: pathlib.Path, passphrase=None) -> bytes:
+    args, given = passphrase or passphrase_of(key)
+    der = subprocess.run([openssl(), "pkey", "-in", str(key), *args, "-pubout", "-outform", "DER"], input=given, capture_output=True)
     if der.returncode != 0 or len(der.stdout) != len(SPKI_HEAD) + 32 or not der.stdout.startswith(SPKI_HEAD):
         die("the key file is not an Ed25519 private key")
     return der.stdout[len(SPKI_HEAD):]
@@ -164,10 +179,11 @@ def key_id(raw: bytes) -> str:
 
 
 def sign(feed: pathlib.Path, key: pathlib.Path) -> str:
-    raw = public_raw(key)
+    passphrase = passphrase_of(key)
+    raw = public_raw(key, passphrase)
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "sig"
-        done = subprocess.run([openssl(), "pkeyutl", "-sign", "-inkey", str(key), "-rawin", "-in", str(feed), "-out", str(out)], capture_output=True)
+        done = subprocess.run([openssl(), "pkeyutl", "-sign", "-inkey", str(key), *passphrase[0], "-rawin", "-in", str(feed), "-out", str(out)], input=passphrase[1], capture_output=True)
         if done.returncode != 0 or out.stat().st_size != 64:
             die("signing failed: " + done.stderr.decode(errors="replace").strip())
         signature = out.read_bytes()
@@ -178,13 +194,34 @@ def verify(feed: pathlib.Path, signature_text: str, public_b64: str) -> bool:
     parts = signature_text.split()
     if len(parts) != 3 or parts[0] != "ed25519":
         return False
-    raw = base64.b64decode(public_b64)
+    try:
+        raw = base64.b64decode(public_b64, validate=True)
+        signature = base64.b64decode(parts[2], validate=True)
+    except ValueError:
+        return False
+    if len(raw) != 32 or len(signature) != 64:
+        return False
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         (tmp / "pub.der").write_bytes(SPKI_HEAD + raw)
-        (tmp / "sig").write_bytes(base64.b64decode(parts[2]))
+        (tmp / "sig").write_bytes(signature)
         done = subprocess.run([openssl(), "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-inkey", str(tmp / "pub.der"), "-rawin", "-in", str(feed), "-sigfile", str(tmp / "sig")], capture_output=True)
     return done.returncode == 0
+
+
+def built_in_keys(source: pathlib.Path = ROOT / "core/src/commonMain/kotlin/dev/reflux/core/update/ReleaseKeys.kt") -> list:
+    """The public keys the application holds; none while they are placeholders."""
+    return re.findall(r'const val (?:CURRENT|NEXT) = "([^"]+)"', source.read_text(encoding="utf-8"))
+
+
+def check_signature(feed: pathlib.Path, signature: pathlib.Path, public) -> list:
+    if not signature.is_file():
+        return ["there is no signature file " + signature.name]
+    keys = [public] if public else built_in_keys()
+    if not keys:
+        return ["ReleaseKeys.kt holds no key to verify the signature with"]
+    text = signature.read_text(encoding="ascii", errors="replace")
+    return [] if any(verify(feed, text, k) for k in keys) else ["the signature does not verify"]
 
 
 def check(feed_path: pathlib.Path, published: pathlib.Path) -> list:
@@ -247,8 +284,7 @@ def main(argv=None) -> int:
     else:
         problems = check(pathlib.Path(args.feed), pathlib.Path(args.published))
         if args.signature:
-            if not args.public or not verify(pathlib.Path(args.feed), pathlib.Path(args.signature).read_text(), args.public):
-                problems.append("the signature does not verify")
+            problems += check_signature(pathlib.Path(args.feed), pathlib.Path(args.signature), args.public)
         if problems:
             print("\n".join(problems), file=sys.stderr)
             return 1
