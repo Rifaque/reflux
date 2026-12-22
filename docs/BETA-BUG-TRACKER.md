@@ -5446,6 +5446,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
   - `MpvDepthEngineTest`: a defect of the application, B-245. `DetailActionsLayoutTest`: a defect of the application, B-246. `LibraryBackupTest`: B-193.
   - Shard 4 did not hang. It had grown to 57 minutes on Windows and well past 75 on Linux. The interface's tests now run in eight shards, and the check that every test ran once is unchanged.
   - GitHub's run 50974679277 left four window tests, three of them behind the application as well: a season is kept with one press and no review, the mute is in the volume's panel (D-59), and the copyright line is read before the page moves down past What's new. The fourth, `BrowsingWindowTest.theMouseBrowsesTheRealWindow`, found a card that "never came to rest" after Back; the harness now says where it was last seen. Its cause is open.
+  - Of the same run's interface shards, all that ended on Windows passed. On Linux: the television's walk through every page (`ProfileWalkTest`) needed more than the five minutes a test has, 2 minutes on Windows, and is now two walks over the same pages; `DetailsPhoneCriteriaTest.theEpisodesDoNotMoveWhenWhatCanBeKeptIsRead` measured a row while the page was still growing into place, and now runs with motion reduced; `HeroPhoneLayoutTest` at 130 % text held the count to the buttons' line where Linux's wider font leaves it no room, and now asks for what the room allows. Two were the application's: B-247 and B-248.
 - **Status:** Fixed in source; GitHub's run to confirm · **Last updated:** 2026-12-22
 
 ### B-242: `MiniPlayerTest.withAControllerBMinimisesAndRtOrAHeldBClosesForGood` expects the player let go the moment the dock goes (test race)
@@ -5492,3 +5493,21 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** by touch, on a phone, the line keeps the icons' own 6 dp. With a controller or a keyboard the wider gap stays, for the focus ring.
 - **Tests:** `DetailActionsLayoutTest`.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-22
+
+### B-247: In a clock on Linux, two 1s stand closer together than other digits
+
+- **Kind:** Bug, appearance · **Platforms:** Linux with Liberation Sans, and wherever Arial is the font · **Priority:** Low
+- **Reported or found:** 2026-12-22, by `FiguresAndMiddleTest` on GitHub's Linux.
+- **Cause:** a number that changes in place asks for tabular figures. This font's figures are of one width already, but it kerns two 1s, which tabular figures do not stop, so 11:11 was narrower than 10:10 and moved what is beside it.
+- **Fix:** such a number asks for no kerning as well.
+- **Tests:** `FiguresAndMiddleTest.figuresAskForTabularDigitsAndTheDefaultFontKeepsThemOneWidth`, with the platform's font and with Arial.
+- **Status:** Fixed; its tests pass on Windows (2026-12-22), Linux in CI outstanding · **Last updated:** 2026-12-22
+
+### B-248: On Linux a tag beside a line of text makes the line a pixel taller
+
+- **Kind:** Bug, appearance · **Platforms:** Linux with Liberation Sans · **Priority:** Low
+- **Reported or found:** 2026-12-22, by `TypographyRulesTest.ty09_aTagBesideBodyTextAddsNoHeightToItsLine` on GitHub's Linux: 18 against 17.
+- **Cause:** the tag took room for its outline and its padding, and in a font with tight lines that is more than the line of text has.
+- **Fix:** a tag's outline is drawn around the room it takes, one dp above and below, on every platform. It looks the same.
+- **Tests:** `TypographyRulesTest`.
+- **Status:** Fixed; its tests pass on Windows (2026-12-22), Linux in CI outstanding · **Last updated:** 2026-12-22
