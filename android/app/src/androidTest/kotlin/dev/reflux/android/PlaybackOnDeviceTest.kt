@@ -53,6 +53,31 @@ class PlaybackOnDeviceTest {
         worlds.forEach(DeviceWorld::close)
     }
 
+    /** The system pauses a film when another application takes the sound for good; the player says so, and Play takes it back (B-251). */
+    @Test
+    fun aFilmPausesWhenAnotherTakesTheSoundAndPlayTakesItBack() {
+        val world = world("focus")
+        val player = player(world)
+        player.load(PlaybackRequest(PlaybackTarget(world.tree.open(world.clip("clip.mp4").path)), "Clip"))
+        player.await("playback to start") { it.status == PlayerStatus.PLAYING && it.positionMs > 300 }
+
+        val audio = context.getSystemService(android.media.AudioManager::class.java)
+        val other = android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).build())
+            .setOnAudioFocusChangeListener({ }, android.os.Handler(android.os.Looper.getMainLooper())).build()
+        try {
+            assertEquals(android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audio.requestAudioFocus(other))
+            val paused = player.await("the pause") { it.status == PlayerStatus.PAUSED }
+            assertEquals("audio focus lost", player.pausedBy)
+            assertEquals(null, paused.failure, "a pause, not a failure")
+            player.play()
+            player.await("playback to go on from there") { it.status == PlayerStatus.PLAYING && it.positionMs > paused.positionMs + 500 }
+            assertEquals(null, player.pausedBy)
+        } finally {
+            audio.abandonAudioFocusRequest(other)
+        }
+    }
+
     @Test
     fun theEnginePlaysSeeksAndEnds() {
         val world = world("engine")

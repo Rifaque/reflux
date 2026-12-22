@@ -141,6 +141,11 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     var framesDropped = 0L
         private set
 
+    /** Why playback is paused, while it is: asked for, or the system's doing (another application took the sound, the output went). */
+    @Volatile
+    var pausedBy: String? = null
+        private set
+
     init {
         open.incrementAndGet()
     }
@@ -177,7 +182,13 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             publish()
         }
 
-        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = publish()
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            pausedBy = if (playWhenReady) null else pauseReason(reason)
+            // Nobody pressed Pause: the device's log says who did, since the state alone looks like a viewer's pause.
+            if (!playWhenReady && reason != EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) android.util.Log.i(TAG, "paused by the system: $pausedBy")
+            publish()
+        }
+
         override fun onIsPlayingChanged(isPlaying: Boolean) = publish()
         override fun onTracksChanged(tracks: Tracks) {
             val undecodable = undecodableVideo(tracks)
@@ -555,6 +566,17 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             .map { Chapter(it.title?.value?.takeIf { title -> title.isNotBlank() }, it.startTimeMs) }
 
         private const val POSITION_INTERVAL_MS = 500L
+        private const val TAG = "RefluxPlayer"
+
+        internal fun pauseReason(reason: Int): String = when (reason) {
+            EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST -> "asked"
+            EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> "audio focus lost"
+            EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> "audio output removed"
+            EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_REMOTE -> "another device"
+            EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM -> "end of the item"
+            EnginePlayer.PLAY_WHEN_READY_CHANGE_REASON_SUPPRESSED_TOO_LONG -> "held back too long"
+            else -> "reason $reason"
+        }
 
         /**
          * Media3's own answer. While it prepares, its window is a stand-in that says not seekable about media it has

@@ -87,7 +87,7 @@ internal fun Player.await(what: String, timeoutMs: Long = 30_000, condition: (Pl
     try {
         withTimeout(timeoutMs) { state.first(condition) }
     } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-        throw AssertionError("Timed out waiting for $what. Player: ${state.value}", e)
+        throw AssertionError("Timed out waiting for $what. Paused by: ${(this@await as? dev.reflux.android.playback.Media3Player)?.pausedBy}. Player: ${state.value}", e)
     }
 }
 
