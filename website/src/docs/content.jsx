@@ -14,6 +14,8 @@ const linuxFile = desktopFile(latest, 'linux')
 const setupFile = installerFile(latest)
 // The Ubuntu package: described only once a published release carries it.
 const debFile = packageFile(latest)
+const appImageFile = packageFile(latest, 'appimage')
+const flatpakFile = packageFile(latest, 'flatpak')
 const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
@@ -21,6 +23,10 @@ const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
 const updates = beta4Out
   ? 'Reflux does not install updates itself. It can check for them if you turn that on in Settings; then, or when a new build is announced on'
   : 'Reflux does not update itself. When a new build is announced on'
+// What a Linux desktop without a keyring does with a sign-in: Beta 4 no longer writes it to disk.
+const withoutKeyring = beta4Out
+  ? 'Without it a sign-in lasts until Reflux closes, and is never written to disk.'
+  : 'Without it Reflux keeps them in its own files, and its log says so.'
 const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`
 const playOptIn = release.stores.googlePlay?.testing?.url
 const ExternalLink = ({ href, children }) => <a href={href} rel="noopener noreferrer">{children}</a>
@@ -96,10 +102,10 @@ export const DOC_BODIES = {
       <h2>Update</h2>
       <p>{updates} <Link to="/patch-notes">What’s New</Link>, {setupFile ? 'run its installer; or, with the zip, ' : ''}extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
       <h2>Remove</h2>
-      <p>{setupFile ? 'Uninstall Reflux in Windows Settings, under Installed apps; with the zip, delete the folder.' : 'Delete the folder.'} To remove your library too, delete <code>%LOCALAPPDATA%\Reflux</code>, and in Windows Credential Manager the entries named “Reflux” (your server sign-ins).</p>
+      <p>{setupFile ? 'Uninstall Reflux in Windows Settings, under Installed apps; with the zip, delete the folder.' : 'Delete the folder.'}{beta4Out && ' With the zip, turn off Notify me of new media in Settings first, if you turned it on: that takes away the check Reflux scheduled.'} To remove your library too, delete <code>%LOCALAPPDATA%\Reflux</code>, and in Windows Credential Manager the entries named “Reflux” (your server sign-ins).</p>
       <h2>If something is wrong</h2>
       <ul className="plain">
-        <li><strong>Two “Reflux” entries in Task Manager</strong> while Reflux runs are expected: a small launcher and Reflux itself. Both end within a second of closing the window. If one stays after closing, please tell <Link to="/support">Support</Link> whether something was playing.</li>
+        {!beta4Out && <li><strong>Two “Reflux” entries in Task Manager</strong> while Reflux runs are expected: a small launcher and Reflux itself. Both end within a second of closing the window. If one stays after closing, please tell <Link to="/support">Support</Link> whether something was playing.</li>}
         <li><strong>Problems are written to</strong> <code>%LOCALAPPDATA%\Reflux\reflux.log</code>; a support report (Settings → About Reflux) gathers what is useful, with your private details removed.</li>
       </ul>
     </>
@@ -118,8 +124,18 @@ export const DOC_BODIES = {
       {debFile && <h2>Ubuntu and Debian: the package</h2>}
       {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}
       {debFile && <Code>{`sudo apt install ./${debFile.name}`}</Code>}
-      {debFile && <p>A newer package installs over it the same way. <code>sudo apt remove reflux</code> takes Reflux away; your library in <code>~/.local/share/reflux</code> stays, with <code>remove</code> and with <code>purge</code> alike. The package is made for Ubuntu 26.04; on other distributions, use the tar.gz below.</p>}
-      {debFile && <h2>Other distributions: the tar.gz</h2>}
+      {debFile && <p>A newer package installs over it the same way. <code>sudo apt remove reflux</code> takes Reflux away; your library in <code>~/.local/share/reflux</code> stays, with <code>remove</code> and with <code>purge</code> alike. It is made for Ubuntu 24.04 and later and Debian 13; on other distributions, use one of the files below.</p>}
+      {flatpakFile && <h2>Flatpak</h2>}
+      {flatpakFile && <p>Download <code>{flatpakFile.name}</code> ({megabytes(flatpakFile.size)}). It carries its own playback engine, so nothing else is installed on your system; Flatpak may fetch the runtime it needs from Flathub.</p>}
+      {flatpakFile && <Code>{`flatpak install --user ./${flatpakFile.name}
+flatpak run dev.rsxdevelops.reflux`}</Code>}
+      {flatpakFile && <p>A newer bundle installs over it with the same command. <code>flatpak uninstall --user dev.rsxdevelops.reflux</code> removes it and keeps your library, in <code>~/.var/app/dev.rsxdevelops.reflux</code>. The Flatpak does not check for new media while Reflux is closed.</p>}
+      {appImageFile && <h2>AppImage</h2>}
+      {appImageFile && <p>Install the playback engine for your distribution (below), download <code>{appImageFile.name}</code> ({megabytes(appImageFile.size)}), make it executable, and run it:</p>}
+      {appImageFile && <Code>{`chmod +x ${appImageFile.name}
+./${appImageFile.name}`}</Code>}
+      {appImageFile && <p>To update, download the newer file and delete the old one. To remove it, delete the file, and its entry in your menu: <code>~/.local/share/applications/reflux.desktop</code>. Your library in <code>~/.local/share/reflux</code> stays.</p>}
+      {(debFile || flatpakFile || appImageFile) && <h2>Any distribution: the tar.gz</h2>}
       <h2>Choose your distribution</h2>
       <Tabs
         label="Linux distribution"
@@ -133,7 +149,7 @@ export const DOC_BODIES = {
                   <Code>sudo apt install libmpv1</Code>
                 </Engine>
                 {linuxReflux}
-                <p className="small muted">To keep server sign-ins in your desktop's keyring, install <code>libsecret-tools</code> (it provides <code>secret-tool</code>). Without it Reflux keeps them in its own files, and its log says so.</p>
+                <p className="small muted">To keep server sign-ins in your desktop's keyring, install <code>libsecret-tools</code> (it provides <code>secret-tool</code>). {withoutKeyring}</p>
               </>
             ),
           },
@@ -187,7 +203,10 @@ export const DOC_BODIES = {
       <h2>Update</h2>
       <p>{beta4Out ? 'Reflux does not install updates itself; it can check for them if you turn that on in Settings.' : 'Reflux does not update itself.'} Extract the newer archive next to the old one, run it, then delete the old folder. Your library is kept in <code>~/.local/share/reflux</code>.</p>
       <h2>Remove</h2>
-      <Code>{`rm -rf ~/Applications/${linuxFolder}
+      {beta4Out && <p>If you turned on <strong>Notify me of new media</strong>, turn it off in Settings first: that takes away the check Reflux scheduled.</p>}
+      {beta3Out && <p>Take the entry out of your applications menu, then delete the folder:</p>}
+      <Code>{`${beta3Out ? `~/Applications/${linuxFolder}/bin/install-desktop-entry --remove
+` : ''}rm -rf ~/Applications/${linuxFolder}
 rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p className="small muted">Server sign-ins kept in your keyring are removed with your desktop's passwords app. The playback engine is a normal package of your distribution; remove it with your package manager if nothing else uses it.</p>
       <h2>If something is wrong</h2>

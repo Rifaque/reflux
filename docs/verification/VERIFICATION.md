@@ -2310,3 +2310,36 @@ The first capture of MPEG-2 + DTS stood still: the keys had gone to Home's film 
 The tarball and the AppImage of `2679a001` start on an empty library of their own. Their formats were not run again: they use the system's libmpv, as the `.deb` does.
 
 **CI on `dc64ce50`** ([run 51139968415](https://github.com/Rifaque/reflux/actions/runs/51139968415)): **red**, by two failures. Check on Ubuntu: the Secret Service round trip (B-270, a defect). Interface group 6 on Ubuntu: `KeptPageUiTest.aPageThatWaitsReadsOnlyOnceWhatItWaitsForIsSo`, a fault of the test: it took a wait of two seconds to be counted on the test's clock, and it is counted on the machine's. Held for 2.5 s it failed on Windows too; the test now gives a wait that cannot run out, and its sibling keeps the real limit. The other fifteen interface groups, the window tests, Android, Website and the audits passed. The Release rehearsal ([51139968862](https://github.com/Rifaque/reflux/actions/runs/51139968862)) passed.
+
+**CI on `b8b624c6`** ([run 51152503312](https://github.com/Rifaque/reflux/actions/runs/51152503312)): **green, all 27 jobs**, on the first attempt: Check and the interface groups on Ubuntu and Windows, "UI tests, every one once", Android, window tests, Website, audits, lint and release tools. The release rehearsal of the same commit ([run 51152505232](https://github.com/Rifaque/reflux/actions/runs/51152505232)) passed too. In `dc64ce50`'s run "UI tests, every one once" had also failed, because the plan did not name eight pictures that are made on request; it names them now.
+
+### The Windows installer, playback and background check (Windows 11 VM, 2026-12-22 and 23)
+
+Environment: `Reflux-QA-Windows-11-Final`, a **VM** (Windows 11 Home 26300, Defender on, no 3D, so nothing here says anything about hardware decoding). Setup of `5102548c`, 0.9.0-beta.4, unsigned, sha256 `2b564aa2…173e`; the published Beta 3's setup, `579f6abf…d61c`. Sound is the level Windows measures on Reflux's own session; nobody listened.
+
+| Step | Result |
+| --- | --- |
+| Setup while Beta 3 is open | Stops with code 7 and says to close Reflux. Nothing changed |
+| Beta 3 with a library of nine films, then setup | 20 s. The library is untouched by setup; Beta 4's first start copies it (format 8), then changes its format. Titles and the watched mark are kept |
+| H.264 + TrueHD, AV1 + Opus, HEVC + E-AC-3, MPEG-2 + DTS, MPEG-4 + AC-3, VP9 + Vorbis; HDR10 | All play. Sound measured on each of the first six |
+| Sound that nothing decodes; a picture that nothing decodes | The first plays silent; the second says "This device can't decode this file's video." |
+| "Notify me of new media" on; Reflux closed; a film added; the scheduled task run by hand | The task ends in 11 s with code 0, and Windows shows "Movie added". Its own half-hour trigger was not waited for |
+| "Notify me of new media" off | The scheduled task is gone. A task left behind when the VM was switched off in the middle was gone after the next start |
+| Uninstall while Reflux is open | Refused, code 1, nothing removed |
+| Uninstall with notifications on | Program, folder, Start menu entry, scheduled task and the notifications' registry key are gone (AC-BG-03-2, B-250). The library is the same, byte for byte |
+| Setup's own windows: folder, Start menu, desktop shortcut, progress, last page | As designed, by keyboard. Cancelled at 80 %: no file, folder or entry left |
+| Clean install, opened from the last page | First-run page; the shortcuts chosen are there |
+| Installed again over the kept library | Titles and watched marks are back, and so is the scheduled task |
+
+The guest froze once and was switched off and on; the step under way was run again.
+
+### Starts of Beta 3 and Beta 4 on Windows (physical computer, 2026-12-23)
+
+Environment: the Windows 11 development machine (**physical**), Defender on, not in use; the published Beta 3's program and the zip of `5102548c`, each with an empty library in a folder of its own. Forty starts each in batches of ten, in the order 3, 4, 3, 4, 4, 3, 3, 4, timed from outside until the window is there. The computer grew slower during the hour, for both; a website test ran for a few seconds during Beta 4's third batch.
+
+| | Medians of the four batches | Mean of those | All forty: median, 90th percentile, slowest |
+| --- | --- | --- | --- |
+| Beta 3 | 2,415; 2,545; 3,044; 3,076 ms | 2,770 ms | 2,918; 3,097; 3,761 ms |
+| Beta 4 | 2,462; 2,623; 2,733; 3,195 ms | 2,753 ms | 2,672; 3,308; 5,071 ms |
+
+A start with its files already in the system's cache is no slower than Beta 3's (AC-PERF-02-2), and within D-39's targets (5 s, 7 s). The very first start of each program's files took 3.8 s (Beta 3) and 4.6 s (Beta 4). A start straight after the computer is switched on was not measured on this machine.

@@ -5528,8 +5528,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-22, by reading what the application writes against what the uninstaller removes.
 - **Cause:** the application writes `HKCU\Software\Classes\AppUserModelId\Reflux.Reflux` with its first notification; the installer did not know of it.
 - **Fix (`cc1512d8`):** the uninstaller removes the key. Setup neither makes nor changes it.
-- **Tests:** `test_inno_setup.py`. An uninstall on a clean Windows: outstanding.
-- **Status:** Fixed (automated); Windows VM check owed · **Last updated:** 2026-12-22
+- **Tests:** `test_inno_setup.py`. An uninstall in the Windows VM with the setup of `5102548c`: the key was there before and is gone after.
+- **Status:** Verified (Windows VM) · **Last updated:** 2026-12-23
 
 ### B-251: On the Fire TV, playback can stay paused after a start, a seek or near the end
 
