@@ -80,6 +80,7 @@ internal interface LibMpv : Library {
         const val ERROR_NOTHING_TO_PLAY = -16
         const val ERROR_UNKNOWN_FORMAT = -17
         const val ERROR_UNSUPPORTED = -18
+        const val ERROR_GENERIC = -20
     }
 }
 

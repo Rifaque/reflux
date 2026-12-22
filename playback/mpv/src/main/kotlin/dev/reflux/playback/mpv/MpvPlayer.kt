@@ -62,6 +62,9 @@ class MpvPlayer private constructor(
     /** Whether the current file's audio output has been reported (once per file, once it is known). */
     private var outputReported = false
     private var pictureChecked = false
+
+    /** Whether the current file was opened and its tracks chosen, whatever became of them. */
+    private var opened = false
     private val eventThread = Thread(::eventLoop, "mpv-events").apply { isDaemon = true }
 
     /** Read once, here: [setPicture] is called where nothing may wait for the engine. */
@@ -185,12 +188,14 @@ class MpvPlayer private constructor(
                     decodeReported = false
                     outputReported = false
                     pictureChecked = false
+                    opened = false
                     mutableState.update { it.copy(status = PlayerStatus.LOADING, failure = null, error = null, unsupportedVideoCodecs = emptyList()) }
                 }
                 // Read tracks synchronously so external subtitles and status become visible together, and with
                 // them the tracks mpv chose on opening the file (its default subtitle, say): a selection
                 // published later would let a decision made from the tracks be taken against no selection.
                 LibMpv.EVENT_FILE_LOADED -> {
+                    opened = true
                     val tracks = MpvTracks.playerTracks(mpv.getString(handle, "track-list"))
                     val audio = trackId(mpv.getString(handle, "aid"))
                     val subtitle = trackId(mpv.getString(handle, "sid"))
@@ -280,7 +285,7 @@ class MpvPlayer private constructor(
                     it.copy(status = PlayerStatus.ENDED, positionMs = it.durationMs ?: it.positionMs)
                 }
                 LibMpv.END_FILE_REASON_ERROR ->
-                    failureOf(end.error).let { failure ->
+                    failureOf(end.error, opened).let { failure ->
                         val codecs = if (failure == PlaybackFailure.UNSUPPORTED) codecsOf(it) else emptyList()
                         it.copy(status = PlayerStatus.ERROR, failure = failure, error = mpv.mpv_error_string(end.error), unsupportedVideoCodecs = codecs)
                     }
@@ -460,7 +465,13 @@ class MpvPlayer private constructor(
         internal fun endedEarly(state: PlayerState): Boolean =
             state.durationMs.let { it != null && state.positionMs < it - END_TOLERANCE_MS }
 
-        internal fun failureOf(error: Int): PlaybackFailure = when (error) {
+        internal fun failureOf(error: Int, opened: Boolean = false): PlaybackFailure = when {
+            // mpv 0.37 ends a file whose picture it cannot decode at once, its sound too, and gives no reason: opened, and nothing of it played.
+            error == LibMpv.ERROR_GENERIC && opened -> PlaybackFailure.UNSUPPORTED
+            else -> failureOf(error)
+        }
+
+        private fun failureOf(error: Int): PlaybackFailure = when (error) {
             LibMpv.ERROR_LOADING_FAILED -> PlaybackFailure.UNREACHABLE
             LibMpv.ERROR_UNKNOWN_FORMAT, LibMpv.ERROR_NOTHING_TO_PLAY, LibMpv.ERROR_UNSUPPORTED -> PlaybackFailure.UNSUPPORTED
             LibMpv.ERROR_AO_INIT_FAILED, LibMpv.ERROR_VO_INIT_FAILED -> PlaybackFailure.OUTPUT
