@@ -577,7 +577,11 @@ fun RefluxApp(
                 } else {
                     // A grid of posters moves by rows itself (B-222); anywhere else, and from its edges, the toolkit's search.
                     (direction == FocusDirection.Down || direction == FocusDirection.Up) && entry.verticalMoves[entry.screen]?.invoke(direction == FocusDirection.Down) == true ||
-                        focus.moveFocus(direction)
+                        // Down from the bar over the page's top is into the page, on its start; the toolkit finds nothing there, or on a
+                        // phone the bar along the bottom, past the whole page. Right too, after what else the top bar has (B-278).
+                        entry.inTopBar && direction == FocusDirection.Down && (entry.start() || into()) ||
+                        focus.moveFocus(direction) ||
+                        entry.inTopBar && direction == FocusDirection.Right && (entry.start() || into())
                 }
             }
             app.focusInPageForTest = { entry.hasFocus && !entry.inChrome }
@@ -1298,6 +1302,7 @@ private fun BoxScope.CompactNavigation(app: AppState) {
         Modifier.align(Alignment.TopStart).fillMaxWidth().padding(top = 12.dp).traversal(Traversal.BEFORE_PAGE)
             // Above the page, gone into by Up; never sideways from the page below it (B-156).
             .focusProperties { onEnter = { if (requestedFocusDirection == FocusDirection.Left || requestedFocusDirection == FocusDirection.Right) cancelFocusChange() } }
+            .onFocusChanged { entry?.inTopBar = it.hasFocus }
             .focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1757,9 +1762,11 @@ private fun downloading(app: AppState): Boolean = LocalDownloadSign.current.show
 private fun PageBar(app: AppState, modifier: Modifier = Modifier) {
     val navigator = app.navigator
     val layout = LocalLayout.current
+    val entry = LocalFocusEntry.current
     val activity by app.activity.collectAsState()
     Row(
-        modifier.fillMaxWidth().height(PageBarHeight).padding(horizontal = layout.safeMarginDp.dp.coerceAtMost(24.dp)),
+        modifier.fillMaxWidth().height(PageBarHeight).padding(horizontal = layout.safeMarginDp.dp.coerceAtMost(24.dp))
+            .onFocusChanged { entry?.inTopBar = it.hasFocus }.focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (navigator.stacked && layout.formFactor != FormFactor.TV) {

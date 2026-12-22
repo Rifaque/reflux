@@ -138,6 +138,12 @@ class FocusEntry {
     /** Whether focus is on the navigation rather than in the page. */
     internal val inChrome: Boolean get() = chrome != null
 
+    /**
+     * Whether focus is in the bar across the page's top, on Back or beside it (B-278). It floats over the page, which begins at the
+     * same edge, so the toolkit's search never takes the page to be below it or beside it.
+     */
+    internal var inTopBar = false
+
     /** A panel that floats over the page, while it is composed: [open] is whether it still is, for one that goes a moment later. */
     internal class Panel(val requester: FocusRequester, val open: () -> Boolean) {
         var hasFocus = false

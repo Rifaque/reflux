@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performKeyInput
@@ -194,6 +195,31 @@ class KeyboardTasksTest {
             await("the offer to undo it") { app.notice != null }
             key(app, Key.UNDO)
             await("21: back") { titles() == listOf("Dune", "Arrival", "Heat") }
+        }
+    }
+
+    /** Making a collection from a film's page, adding a second film to it and taking that out again (AC-LIB-09-1). */
+    @Test
+    fun makingAndFillingACollection() {
+        val world = populated()
+        fun titles() = world.library.userCollections().singleOrNull()?.let { mine -> world.library.collectionEntries(mine).map { it.item.title } }
+        started(world) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.movie("Dune").item.id)) }
+            awaitText("Add to collection")
+            press(app, "Add to collection")
+            press(app, "New collection")
+            await("the name's field", { focused() }) { onAllNodes(isFocused() and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            type("Slow nights")
+            press(app, "Make it and add")
+            await("made, with Dune in it") { titles() == listOf("Dune") }
+            runOnIdle { app.navigator.open(Destination.Details(world.movie("Heat").item.id)) }
+            await("Heat's page") { app.navigator.current == Destination.Details(world.movie("Heat").item.id) }
+            waitForIdle()
+            press(app, "Add to collection")
+            press(app, "Slow nights")
+            await("added") { titles() == listOf("Dune", "Heat") }
+            press(app, "Slow nights")
+            await("taken out") { titles() == listOf("Dune") }
         }
     }
 

@@ -237,10 +237,8 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
                 androidx.compose.foundation.layout.Row(
                     Modifier.fillMaxWidth().focusProperties {
                         onEnter = {
-                            if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up) {
-                                cancelFocusChange()
-                                controls.requestFocus()
-                            }
+                            // Asked for, not cancelled first: a cancelled change is looked on from, to the Back button above (B-277).
+                            if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Up) controls.requestFocus()
                         }
                     }.focusGroup(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom,
