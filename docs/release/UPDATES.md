@@ -9,6 +9,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 | Format, canonical form, signature check, version order, channels, decision | Implemented and tested with keys made inside the tests (`core`, `dev.reflux.core.update`) |
 | Check, notice, Settings, About, "What's new" | Implemented (`ui`, `UpdateController`); desktop only checks, stores never do |
 | `tools/release/release_feed.py` (build, sign, check), `check_update_keys.py` | Implemented and tested with keys made in temporary folders |
+| The parts together: feed built from records, signed, served, checked by the application, offered, refused, withdrawn | Tested as one flow with keys made in a temporary folder and a local web server (`UpdateFlowTest`). This says nothing about the real keys |
 | The update keys | Made by the developer on 2026-12-22, who holds the private halves (D-87). The two public keys are in `ReleaseKeys.kt` and pass `:core:verifyReleaseKeys`. **No feed has been signed with them yet** |
 | The file on the website | Designed below, **not published** |
 | Windows signing | Not decided (D-41, WIN-02); nothing here depends on it |
