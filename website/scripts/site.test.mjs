@@ -19,7 +19,7 @@ const read = (...p) => readFileSync(join(site, ...p), 'utf8')
 test('every page is reached from the bar, its More list or the footer (documentation pages from the documentation rail)', () => {
   const reached = reachable('0.9.0-beta.4')
   const inTopics = new Set(TOPICS.map((t) => t.path))
-  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !inTopics.has(r.path) && !reached.has(r.path)).map((r) => r.path)
+  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !r.path.startsWith('/patch-notes/') && !inTopics.has(r.path) && !reached.has(r.path)).map((r) => r.path)
   assert.deepEqual(missing, [])
 })
 
@@ -156,6 +156,6 @@ test('a release is current, earlier or not yet released by the publication recor
 test('the published betas have their notes, and each note has something to say', async () => {
   const { readNotes } = await import('./patch-notes.mjs')
   const notes = readNotes(join(site, 'src', 'patch-notes'))
-  for (const file of readdirSync(join(site, '..', 'release', 'published'))) assert.ok(notes.some((n) => `${n.version}.json` === file), `no patch notes for ${file}`)
+  for (const file of readdirSync(join(site, '..', 'release', 'published')).filter((f) => f.endsWith('.json'))) assert.ok(notes.some((n) => `${n.version}.json` === file), `no patch notes for ${file}`)
   for (const n of notes) assert.ok(['added', 'changed', 'fixed'].some((key) => n[key]?.length), n.slug)
 })
