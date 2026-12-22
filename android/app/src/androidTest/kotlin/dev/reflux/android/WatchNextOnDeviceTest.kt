@@ -12,6 +12,10 @@ import dev.reflux.android.launcher.WatchNextLink
 import dev.reflux.android.launcher.WatchNextPublisher
 import dev.reflux.core.model.ArtworkKind
 import dev.reflux.library.ArtworkCache
+import dev.reflux.library.MonitorRunner
+import dev.reflux.library.PostResult
+import dev.reflux.library.activeProfile
+import dev.reflux.library.enableNotifications
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -146,6 +150,33 @@ class WatchNextOnDeviceTest {
         library.stopped(episodes[1], 2 * MINUTE + 25_000, 2 * MINUTE + 30_000)
         publisher.publish()
         assertTrue(rows().isEmpty(), "the show is finished")
+    }
+
+    /** AC-BG-05-1: the show was watched to its end; the check that runs while Reflux is closed finds the next episode, and the row has it. */
+    @Test
+    fun anEpisodeTheBackgroundCheckFindsReachesTheRow() = runBlocking {
+        assumeTrue("Fire OS: Reflux keeps no programs there", !fireOs)
+        world.stub("Caminandes/Season 1/Caminandes.S01E01.mkv")
+        val library = world.environment.library
+        library.scan(world.folder)
+        val first = library.showDetail(library.shows().single().item.id)!!.seasons.single().episodes.single().item.id
+        library.stopped(first, 2 * MINUTE + 25_000, 2 * MINUTE + 30_000)
+        library.enableNotifications(library.activeProfile())
+        publisher.publish()
+        assertTrue(rows().isEmpty(), "nothing is left to watch")
+
+        // Another size than the first: the same size and time would be the same file, moved.
+        world.stub("Caminandes/Season 1/Caminandes.S01E02.mkv").appendBytes(ByteArray(8))
+        val told = mutableListOf<String>()
+        val result = MonitorRunner(library, world.environment.registry, { _, text -> told += text.title; PostResult.Posted }).runOnce()
+        assertEquals(1, result.events)
+        assertEquals(1, told.size)
+        // As MonitorWorker does once something arrived.
+        publisher.publish()
+        val next = rows().single()
+        assertEquals("Caminandes", next.title)
+        assertEquals("2", next.episode)
+        assertEquals(WatchNextPrograms.WATCH_NEXT_TYPE_NEXT, next.watchNextType)
     }
 
     @Test
