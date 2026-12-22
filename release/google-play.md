@@ -20,7 +20,7 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
 - **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
 
-## Beta 4 (`0.9.0-beta.4`, `versionCode` 90034): prepared 2026-12-20, nothing below has been done
+## Beta 4 (`0.9.0-beta.4`, `versionCode` 90035): prepared 2026-12-20, nothing below has been done
 
 The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").
 
@@ -54,7 +54,7 @@ The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/C
 
 **Never with an account of the closed test.** Google: "A user who opts into your app's internal test is no longer eligible to receive an open or closed test" ([help](https://support.google.com/googleplay/android-developer/answer/9845334)), and a tester who leaves starts the 14 consecutive days again ([help](https://support.google.com/googleplay/android-developer/answer/14151465)). The closed test has 12 people opted in and needs 12. Use a Google account that is on no list of the closed test, and check it against the list "Reflux Beta" first.
 
-**What is uploaded:** `reflux-0.9.0-beta.4-android.aab` of run 50623524690, 13,838,023 bytes, SHA-256 `1dcb83a65fa36b2352ee1fc8314e8187ee5f52d39d7e4d2b65657571f9310673`, package `dev.rsxdevelops.reflux`, 90034, signed by the upload key (`288c3810…3b1370`). The file is over the browser tool's 10 MB, so it is dragged in by hand. An upload uses 90034 up for good: a correction after it is `0.9.0-beta.5`.
+**What is uploaded:** the AAB of the next signed candidate, 90035; its run, size and SHA-256 are entered here when it exists. **Not** the earlier one, kept here so that it is recognised: `reflux-0.9.0-beta.4-android.aab` of run 50623524690, 13,838,023 bytes, SHA-256 `1dcb83a65fa36b2352ee1fc8314e8187ee5f52d39d7e4d2b65657571f9310673`, package `dev.rsxdevelops.reflux`, 90034, signed by the upload key (`288c3810…3b1370`). The file is over the browser tool's 10 MB, so it is dragged in by hand. An upload uses 90035 up for good: a correction after it takes the next number.
 
 **Before it, the developer's:** the account above; approval of the upload; whether the annotated tag comes before this test too, since VERSIONING.md asks for one on every version given to anyone outside CI, and the workflow takes it on `main`, where this commit is not yet; the Data sync declaration and its video, if the console asks for them at this point (Google's pages do not say whether an internal release needs them).
 
@@ -64,8 +64,8 @@ The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/C
 2. Create new release, **Add from library: 90033** (Beta 3), name `90033 (0.9.0-beta.3)`; check that the closed test's release is unchanged; roll out to Internal testing. The account then has Beta 3 from this track. If the console does not offer 90033 here, stop: the help pages do not say that one bundle may be on two tracks.
 3. The track's first release is reviewed by Google before anyone gets it; later ones are not, as a rule. **Managed publishing does not hold Internal testing back** ([help](https://support.google.com/googleplay/android-developer/answer/9859654)): rolling out is publishing to that list.
 4. On the test device, open the opt-in link with that account alone, install Beta 3 from Play, and prepare it (below).
-5. Create new release: upload the AAB. The console must read 90034, `0.9.0-beta.4`, API 26 and up, target SDK 36. Note every warning; one about missing native debug symbols is known from Beta 3. Stop at any error, and at any form not answered here.
-6. Name `90034 (0.9.0-beta.4)`, the What's new above (not the run's `store-whats-new.txt`, which takes the changelog's first, small items). Preview, then roll out on the developer's word.
+5. Create new release: upload the AAB. The console must read 90035, `0.9.0-beta.4`, API 26 and up, target SDK 36. Note every warning; one about missing native debug symbols is known from Beta 3. Stop at any error, and at any form not answered here.
+6. Name `90035 (0.9.0-beta.4)`, the What's new above (not the run's `store-whats-new.txt`, which takes the changelog's first, small items). Preview, then roll out on the developer's word.
 7. Update from Play's page of Reflux, never by uninstalling.
 
 **The device:** one without Reflux from Play is best. Where Beta 3 is already installed, as on the phone and the Pad 7, the update replaces it with its real library, and Play does not go back to an older version. An emulator with the Play Store can rehearse the steps, and is recorded as an emulator.
@@ -74,7 +74,7 @@ The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/C
 
 | | Before, on Beta 3 | After, on Beta 4 |
 | --- | --- | --- |
-| Version and signature | 90033, Play's certificate `4c6bf1c8…b3c1d6`, installer `com.android.vending` | 90034, the same certificate and installer, the first install's date unchanged |
+| Version and signature | 90033, Play's certificate `4c6bf1c8…b3c1d6`, installer `com.android.vending` | 90035, the same certificate and installer, the first install's date unchanged |
 | Library | a folder and a server; the numbers of films and shows noted | the same sources, still signed in, the same numbers |
 | Profiles | two, one with a PIN | both there, the PIN still asked for |
 | What was watched | one film at a noted minute, one finished, a favorite, a collection | the same; Resume starts at that minute |

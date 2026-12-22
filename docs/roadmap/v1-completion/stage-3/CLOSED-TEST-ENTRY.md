@@ -2,7 +2,7 @@
 
 The gate of the first of two tracks ([D-91](../stage-1/DECISIONS.md#decisions)): what must hold before `0.9.0-beta.4` goes to Google Play's closed test. It takes from [RELEASE-GATES.md](RELEASE-GATES.md) what concerns Android; the rest of that list stays required for the other track.
 
-**Target:** 24 December 2026; fallback 28 December. Both are targets, not promises.
+**Target:** 28 December 2026. It is a target, not a promise.
 
 ## The clock
 
@@ -20,13 +20,13 @@ Google's help recommends updating the app during the test and does not say that 
 | # | What must hold | State on 2026-12-20 |
 | --- | --- | --- |
 | 1 | No open blocker or critical issue on Android | B-239 fixed and verified on the stick |
-| 2 | The phone, the Pad 7 and the Fire TV pass the instrumented walks on the candidate's code | Phone (115 tests) and Pad 7 (115) on `0b220a00`: no failure of Reflux; one test could not be judged on the Pad ([VERIFICATION.md](../../../verification/VERIFICATION.md)). The Fire TV to repeat on the candidate |
+| 2 | The phone, the Pad 7 and the Fire TV pass the instrumented walks on the candidate's code | Phone (115 tests) and Pad 7 (115) on `0b220a00`: no failure of Reflux; one test could not be judged on the Pad ([VERIFICATION.md](../../../verification/VERIFICATION.md)). To repeat on the candidate. The Fire TV's walks run on Amazon's virtual Fire TV instead of the stick, and are recorded as virtual ([D-95](../stage-1/DECISIONS.md#decisions)); the stick's failures of 22 December are B-251 |
 | 3 | Sound: codecs, fallback, seek and resume, heard | Counted at the output on all three; listening owed |
 | 4 | The sheets, the hero, Home's rows and the phone's Details looked at on the devices | Pad 7 done. Phone: Details and the Filter sheet; Home's rows in part. Fire TV in part |
 | 5 | The full regression on the candidate's commit | `0b220a00`: 3,028 tests, 0 failed, 63 skipped. Later commits so far change one test and documents |
 | 6 | An update over the installed Beta 3 keeps the library, on the phone and the tablet, with the signed build | Not yet run. The installed Beta 3 carries Google Play's signature, so only a build delivered by Play can update it: this waits for an upload to a testing track |
 | 7 | Reflux no longer offers to open outside files ([D-86](../stage-1/DECISIONS.md#decisions)) | Merged 2026-12-20 (`27265e6e`) |
-| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90034 | Built on 2026-12-20 from `afcc56ed` (run 50623524690) and checked ([VERIFICATION.md](../../../verification/VERIFICATION.md)), as an [Android-only candidate](../../../release/RELEASE.md#an-android-only-candidate) ([D-93](../stage-1/DECISIONS.md#decisions)), which needs no update key. The upload key is the one the Release workflow holds since Beta 1 (its certificate matches `REFLUX_UPLOAD_CERT_SHA256`). Before testers get the files: an annotated tag on their commit, and the version is then used up for Windows and Linux too |
+| 8 | A signed candidate from the Release workflow on `beta-4`; `versionCode` 90035 | Owed. The earlier candidate, 90034, is not used further: the code has changed since. It was built on 2026-12-20 from `afcc56ed` (run 50623524690) and checked ([VERIFICATION.md](../../../verification/VERIFICATION.md)), as an [Android-only candidate](../../../release/RELEASE.md#an-android-only-candidate) ([D-93](../stage-1/DECISIONS.md#decisions)), which needs no update key. The upload key is the one the Release workflow holds since Beta 1 (its certificate matches `REFLUX_UPLOAD_CERT_SHA256`). Before testers get the files: an annotated tag on their commit, and the version is then used up for Windows and Linux too |
 | 9 | Play's forms match the build: the new `dataSync` foreground service (a description and a video), notifications, data safety | To prepare; entered by the developer |
 | 10 | Release notes, known limitations, instructions for testers, a way to send feedback | Feedback route exists; the rest to write |
 | 11 | The developer's approval to upload and to publish | Asked for when the rest holds |
