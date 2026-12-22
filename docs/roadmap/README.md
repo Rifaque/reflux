@@ -11,9 +11,10 @@ docs/
       stage-1/            research, scope, features, criteria, decisions
       stage-2/            implementation
       stage-3/            qualification and gates
+    AFTER-1.0.md          proposals for after 1.0, none approved
     releases/
       V1.0.md             the first stable release and its criteria
-      V2.0.md             long-term vision
+      V2.0.md             long-term vision (see AFTER-1.0.md)
     research/
       CANDIDATES.md       unassigned research candidates
       V1.1-LIBRARY-RESEARCH.md
@@ -27,6 +28,7 @@ RC 1 and the former V1.1 to V1.5 plans are history: [RC1-REHEARSAL.md](../histor
 | --- | --- | --- |
 | Product status and release sequence | [ROADMAP.md](../ROADMAP.md) | The only statement of status; everything else links to it |
 | Beta 4: scope, features, criteria, phases, gates | `v1-completion/` | The folder keeps its first name so that links hold |
+| Proposals after 1.0 | [AFTER-1.0.md](AFTER-1.0.md) | One document; nothing in it is approved |
 | A release's scope, boundaries, dependencies, acceptance, open decisions | `releases/` | One file (or folder) per release; detailed specifications stay in the product documents and are linked, not copied |
 | Research for a release or a candidate | `research/` | Research is not a decision; nothing in it is scheduled until the developer places it |
 | Decisions | [decisions/DECISIONS.md](../decisions/DECISIONS.md) | The decision log; roadmap decisions are recorded there, not in a separate folder |
