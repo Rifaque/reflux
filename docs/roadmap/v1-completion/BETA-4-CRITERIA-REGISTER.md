@@ -34,33 +34,35 @@ The historical closures are not changed by this register. Where a later record m
 
 **Updated 2026-12-20** ([D-86](stage-1/DECISIONS.md#decisions)): of the 69 criteria not yet built, 50 are deferred to after Beta 4 and count as neither met nor complete; 14 stay because a [release gate](stage-3/RELEASE-GATES.md) needs them; 5 are written on branches whose merge is not approved yet.
 
+**Updated 2026-12-22** (the first CI run with everything merged): five rows moved. AC-SEARCH-04-1 and AC-QA-01-1 waited for CI, AC-UPD-12-1 for an approved push, and AC-UPD-01-2 and AC-WEB-12-1 for a merge that has happened. The tables below are counted from the rows.
+
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 218 |
-| Implemented, evidence owed | 7, 8 | 139 |
+| Implemented, evidence owed | 7, 8 | 146 |
 | Implemented, not adequately tested | 5, 6 | 36 |
-| In progress / partial | 4 | 17 |
+| In progress / partial | 4 | 13 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
-| Blocked | 12 | 9 |
+| Blocked | 12 | 6 |
 | **All** | | **473** |
 
 ### By where the criterion came from
 
 | Origin | Complete | Implemented, evidence owed | Implemented, not adequately tested | In progress / partial | Not started | Deferred / superseded | Blocked | All |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Phase 0 | 20 | 4 | 0 | 0 | 0 | 0 | 2 | 26 |
+| Phase 0 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 26 |
 | Phase 1 | 71 | 1 | 0 | 0 | 0 | 0 | 0 | 72 |
 | Phase 2 | 44 | 4 | 0 | 0 | 0 | 0 | 0 | 48 |
-| Phase 3 | 53 | 16 | 7 | 0 | 0 | 1 | 1 | 78 |
+| Phase 3 | 53 | 17 | 7 | 0 | 0 | 1 | 0 | 78 |
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 15 | 6 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 1 | 39 | 3 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 0 | 18 | 12 | 2 | 0 | 0 | 0 | 32 |
+| Phase 5 | 0 | 20 | 12 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 0 | 16 | 2 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 0 | 7 | 2 | 2 | 0 | 19 | 0 | 30 |
-| Phase 8 | 0 | 13 | 2 | 1 | 0 | 3 | 2 | 21 |
-| Phase 9 | 0 | 3 | 2 | 3 | 0 | 6 | 0 | 14 |
+| Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
+| Phase 9 | 0 | 4 | 2 | 2 | 0 | 6 | 0 | 14 |
 | Phase 10 | 0 | 0 | 0 | 9 | 2 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
@@ -226,7 +228,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SEARCH-03-1 | SEARCH-03 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `PhoneSearchTest.theFieldStaysInReachAndAScrollPutsTheKeyboardAway` |  |  |
 | AC-SEARCH-03-2 | SEARCH-03 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: the same test; E: `PhoneSearchOnDeviceTest` |  |  |
 | AC-SEARCH-03-3 | SEARCH-03 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `SearchDesignTest.downFromTheFieldIsTheFirstResultByKeyboardAndController` |  |  |
-| AC-SEARCH-04-1 | SEARCH-04 | Phase 3 | Run 2 | 12 Blocked | Runs locally | CI, after an approved push | push approval |
+| AC-SEARCH-04-1 | SEARCH-04 | Phase 3 | Run 2 | 8 Consolidated automated passed | The list runs in CI: [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12`, passed on Windows and Ubuntu | — |  |
 | AC-SEARCH-04-2 | SEARCH-04 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-SEARCH-04-3 | SEARCH-04 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-SEARCH-04-4 | SEARCH-04 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
@@ -409,7 +411,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-PERS-06-2 | PERS-06 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: the same test |  |  |
 | AC-PERS-06-3 | PERS-06 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aRemoteReachesEveryRow` |  |  |
 | AC-UPD-01-1 | UPD-01 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `FeedVerifierTest`, `UpdateCheckerTest` |  | Key custody and the place of urgency, [D-37](DECISIONS.md#pe |
-| AC-UPD-01-2 | UPD-01 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: `release_feed.py check` (tested) | **Kept for Beta 4 (D-86): on `fix/b4-site-feed-check`, merge not yet approved.** Not wired into the website build | Key custody and the place of urgency, [D-37](DECISIONS.md#pe |
+| AC-UPD-01-2 | UPD-01 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `release-data.mjs` runs `release_feed.py check` and stops the build; `release-data.test.mjs` passed in [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12` | — |  |
 | AC-UPD-02-1 | UPD-02 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.withChecksOffNoRequestEverLeaves`, `UpdatesUiTest.checksAreOffUntilTurnedOn...` | A recorded run on a platform | Asked once or only in Settings, [D-37](DECISIONS.md#pending- |
 | AC-UPD-02-2 | UPD-02 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ReleaseVersionTest.theVersioningPolicysOrderHolds` |  | Asked once or only in Settings, [D-37](DECISIONS.md#pending- |
 | AC-UPD-03-1 | UPD-03 | Phase 8 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: link first (D-37); install kind detected (`DesktopUpdatesTest`) | Not built (was level 4); after Beta 4. Installer hand-over not built: download, hash, Setup exit codes, Windows VM | D-86; D-41 signing and key custody |
@@ -429,7 +431,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UPD-10-2 | UPD-10 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ChangelogTest` (desktop resource from CHANGELOG.md) | No test compares the generated resource with the changelog; Android has no What's new text |  |
 | AC-UPD-11-1 | UPD-11 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.laterAndSkipPutTheLineAwayAndSecurityComesBackInAWeek`, `UpdateCheckerTest.noticesComeBackAsTheRulesSay`; standing line under Home's hero |  |  |
 | AC-UPD-11-2 | UPD-11 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `UpdateControllerTest.laterAndSkipPutTheLineAwayAndSecurityComesBackInAWeek`, `UpdateCheckerTest.noticesComeBackAsTheRulesSay`; standing line under Home's hero |  |  |
-| AC-UPD-12-1 | UPD-12 | Phase 0 | Run 1 | 12 Blocked | Run 1: Open. The workflow is ready and its tests pass. No candidate was run: nothing is pushed | CI or a signed candidate, after an approved push | push approval |
+| AC-UPD-12-1 | UPD-12 | Phase 0 | Run 1 | 7 Targeted tests passed | The workflow and its tests pass; an Android-only candidate was signed and verified on 2026-12-20 (run 50623524690) and published nothing. The Release rehearsal with every package passed on 2026-12-22 (run 51090398757) | The signed candidate with every platform, 90035 |  |
 | AC-UPD-12-2 | UPD-12 | Phase 0 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. The number is above Beta 3's (A). VM: [the published Beta 3's library opened by Beta 4](../../../verification/VERIFICATI | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-UPD-12-3 | UPD-12 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: `tools/release/test_release_workflow.py` |  |  |
 | AC-PERF-01-1 | PERF-01 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: P: ten starts each of the published Beta 3 and Beta 4 on the  |  |  |
@@ -533,7 +535,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-WEB-09-1 | WEB-09 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): only folders, Jellyfin, Plex, SMB, WebDAV; `site.test.mjs` fails on an Emby or DLNA route |  |  |
 | AC-WEB-10-1 | WEB-10 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): release-data tests and check-dist pass; 0.9.0-beta.4 not shown as downloadable |  |  |
 | AC-WEB-11-1 | WEB-11 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: the guides exist; not followed against a candidate (WEBSITE-OVERHAUL.md) | **Kept for Beta 4 (D-86): gate criteria 15 and 16.** The guides followed once against the candidate |  |
-| AC-WEB-12-1 | WEB-12 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): check-dist fails on inline style; tests fail on a loosened CSP and an oversize layer | **Kept for Beta 4 (D-86): on `fix/b4-site-feed-check`, merge not yet approved.** CI wiring of the accessibility check |  |
+| AC-WEB-12-1 | WEB-12 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | The Website job checks the budget, inline style and accessibility on every page, and passed in [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12` | — |  |
 | AC-WEB-13-1 | WEB-13 | Phase 10 | Not yet run | 1 Not started | Before the programme: Missing | **Kept for Beta 4 (D-86): gate D6.** build and verify |  |
 | AC-WEB-13-2 | WEB-13 | Phase 10 | Not yet run | 1 Not started | Before the programme: Missing | **Kept for Beta 4 (D-86): gate D6.** build and verify |  |
 | AC-WEB-14-1 | WEB-14 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: the website's tests and its link check |  |  |
@@ -545,7 +547,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SEC-04-1 | SEC-04 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `IntakeTest`, `WebAddressTest`, `OpenRequestsTest`, `XmlGuardTest` (fuzz), Jellyfin/Plex/SMB/WebDAV hostile tests, `WatchNextLinkTest` |  |  |
 | AC-SEC-05-1 | SEC-05 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate B4.** build and verify |  |
 | AC-SEC-05-2 | SEC-05 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate B4, D5.** build and verify |  |
-| AC-QA-01-1 | QA-01 | Phase 0 | Run 1 | 12 Blocked | Run 1: Partly met. A: `Beta3MigrationTest` on Windows 11. It has not run in CI, because nothing is pushed | CI or a signed candidate, after an approved push | push approval |
+| AC-QA-01-1 | QA-01 | Phase 0 | Run 1 | 8 Consolidated automated passed | `Beta3MigrationTest` ran in CI: [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12`, passed on Windows and Ubuntu | Android, on the signed candidate |  |
 | AC-QA-02-1 | QA-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: VERIFICATION.md |  |  |
 | AC-QA-02-2 | QA-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: Tests whose wording or place changed on purpose were brought up to date; none was loosened to pass o |  |  |
 | AC-QA-03-1 | QA-03 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Partially implemented | **Kept for Beta 4 (D-86): gate C1 to C6.** build and verify | [D-38](stage-1/DECISIONS.md#pending-decisions) |

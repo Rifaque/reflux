@@ -11,8 +11,8 @@ An audit, not a plan of record: nothing was built, merged, pushed, deployed, sub
 | Measure | Value |
 | --- | --- |
 | **Proven complete**, of 421 criteria in scope (473 less 52 deferred) | **218, 52 %** |
-| **Implemented, not verified** as its criterion asks | **177, 42 %** |
-| **Open**: partial 15, not started 2, blocked 9 | **26, 6 %** |
+| **Implemented, not verified** as its criterion asks | **182, 43 %** |
+| **Open**: partial 13, not started 2, blocked 6 | **21, 5 %** |
 | Release gates closed on a final build | **0 of 24** |
 | Remaining work | **165 engineering hours** (82 to 305), and 10 of the developer's |
 | Android closed test | Submit 28 December: possible, tight |
@@ -25,7 +25,7 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Item | State | Commit or run |
 | --- | --- | --- |
 | Push of `integrate/beta-4`, with its private preview | **Approved and done**; read back from GitHub | `9e52de12` |
-| Linux packages (G1) | **Merged.** The Release rehearsal built the Linux files on GitHub | `3d2c98e5`; run 51090398757 |
+| Linux packages (G1) | **Merged.** The Release rehearsal passed on GitHub with every package: Windows, Linux, AppImage, Flatpak, Android | `3d2c98e5`; run 51090398757 |
 | Gate B6's week | Belongs to 1.0 | D-94 |
 | Fire TV | Qualified on Amazon's virtual Fire TV; the stick before 1.0. **Waits for the developer to accept Amazon's terms** | D-95 |
 | CI on `9e52de12` | **Red.** Passed: Website, Android, Check on Windows, audits. Failed: Check on Linux, window tests, interface group 6 on Linux | run 51090399045 |
@@ -36,7 +36,7 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Fire TV: paused playback (B-251) | **Open.** Losing the sound to another application gives the same state (Google TV emulator); that this is the stick's cause is not proven. Playback now logs who paused it | `0ea7e3e0` |
 | Fire TV: Search's mini-player | Outdated condition: a phone's test ran on a television | `ed8d390d` |
 | Website checks (W1) | **Done:** all seven sizes, unit, page, link, roadmap and accessibility checks, no problem | on `9e52de12` |
-| Update keys (D-87) | Both public keys match the source; no key in the history. Owed: the first feed signature, by the developer, after publication | Checked |
+| Update keys (D-87) | Both public keys match the source and pass the gate; the whole flow passes with throwaway keys (`UpdateFlowTest`); no key in the history. Owed: the first feed signature, by the developer, after publication | Checked |
 
 ### What the brief said, and what is so now
 
@@ -330,8 +330,8 @@ push approved ─► G1 packages merged ─► G2 CI green ─┐
 | Measure | Register levels | Criteria | Of 421 |
 | --- | --- | --- | --- |
 | Proven complete | 9, 10 | 218 | 52 % |
-| Implemented, not verified | 8 (26), 7 (115), 6 (36) | 177 | 42 % |
-| Open | 4 (15), 1 (2), 12 (9) | 26 | 6 % |
+| Implemented, not verified | 8 (30), 7 (116), 6 (36) | 182 | 43 % |
+| Open | 4 (13), 1 (2), 12 (6) | 21 | 5 % |
 
 No figure is weighted. A criterion counts as complete only when the evidence it asks for exists. The morning's weighted figure (76 %) is withdrawn.
 
