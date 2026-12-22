@@ -5576,4 +5576,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `LinuxDesktopEntryTest`, 9 of 9 in WSL (VM).
 - **Status:** Fixed (automated, VM) · **Last updated:** 2026-12-22
 
-The next free ID is B-256.
+### B-256: A decoder that accepts a film and gives nothing leaves the player loading
+
+- **Kind:** Bug, playback · **Platforms:** Google TV emulator; no device known · **Priority:** Low
+- **Reported or found:** 2026-12-22, by `CodecMatrixOnDeviceTest` on the emulator (`Reflux_TV`, Android 16): `c2.goldfish.h264.decoder` takes H.264 in 10 bits, and playback stays at 0 with no picture and no error.
+- **What is known:** the phone, the Pad 7 and the Fire TV Stick (physical) pass the same test. Media3 ends such a wait by itself only after a long time. A shorter limit would also end a slow server's playback, so it needs a condition of its own: enough read ahead, and not one picture.
+- **Status:** Open, for a later release · **Last updated:** 2026-12-22
+
+The next free ID is B-257.
