@@ -69,6 +69,7 @@ class MiniPlayerWindowTest {
         Files.copy(first, second)
 
         environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         environment.addLocalFolder(media)
         runBlocking { environment.pipeline.refresh() }
         val movies = environment.library.movies().associate { it.item.title to it.item.id }

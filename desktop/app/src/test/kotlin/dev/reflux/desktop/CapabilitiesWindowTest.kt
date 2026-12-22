@@ -58,7 +58,7 @@ class CapabilitiesWindowTest {
 
         val shell = Shell(environment)
         try {
-            shell.awaitShown("Recently Added")
+            shell.awaitShown("Movies")
 
             // The display: the one the window is on, read for the window, not the primary one at start.
             val expected = assertNotNull(DisplayReader.forThisSystem().read(shell.window), "this machine's display can be read")
@@ -83,6 +83,7 @@ class CapabilitiesWindowTest {
             val avc = probed.hardware[DecodeKey(VideoCodec.H264, 10)]
             val hevc = probed.hardware[DecodeKey(VideoCodec.HEVC, 10)]
 
+            shell.click("Movies")
             shell.click("Night Drive, 2021")
             shell.awaitShown("Versions")
             val selection = shell.ui { environment.library.selectVersion(film, shell.app.platform.device) }

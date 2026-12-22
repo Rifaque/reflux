@@ -30,9 +30,7 @@ class IntegratedContextReplacementTest {
         runBlocking { environment.pipeline.refresh() }
         val shell = Shell(environment)
         try {
-            shell.awaitShown("Recently Added")
-            shell.click("Test Card, 2020")
-            shell.awaitShown("Version")
+            shell.openFilm("Test Card, 2020")
             shell.click("Play")
             shell.await("playing") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_500 } == true }
             assumeTrue("the integrated picture is not in use here (no OpenGL): nothing to replace", shell.integratedFrames != null)

@@ -49,6 +49,7 @@ class AudioWalkTest {
             "Tone $title"
         }
         val environment = DesktopEnvironment(root.resolve("data"))
+        media.addedOneAfterAnother()
         environment.addLocalFolder(media)
         runBlocking { environment.pipeline.refresh() }
         val shell = Shell(environment)

@@ -66,13 +66,11 @@ class IntegratedPlayerLifecycleTest {
         val kinds = mutableListOf<Map<String, Long>>()
         val log = File(out, "diagnostics.log")
         try {
-            shell.awaitShown("Recently Added")
+            shell.awaitShown("Movies")
             val home = currentWorkspace()
             repeat(ROUNDS) { round ->
                 shell.click("Home")
-                shell.awaitShown("Recently Added")
-                shell.click("Test Card, 2020")
-                shell.awaitShown("Version")
+                shell.openFilm("Test Card, 2020")
                 shell.click("Play")
                 shell.await("round $round playing") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true }
                 shell.key(KeyEvent.VK_SPACE)

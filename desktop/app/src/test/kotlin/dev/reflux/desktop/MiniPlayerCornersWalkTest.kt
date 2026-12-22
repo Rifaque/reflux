@@ -52,9 +52,7 @@ class MiniPlayerCornersWalkTest {
             File(out, "$name.txt").writeText("placed=$placed frame=$frame scale=$scale window=${shell.ui { shell.window.width }}x${shell.ui { shell.window.height }}\n")
         }
         try {
-            shell.awaitShown("Recently Added")
-            shell.click("Test Card, 2020")
-            shell.awaitShown("Version")
+            shell.openFilm("Test Card, 2020")
             shell.click("Play")
             shell.await("playback") { shell.app.playback?.state?.value?.let { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 } == true }
             runCatching { shell.await("the controls to fade", timeoutMs = 15_000) { !shell.shows("Timeline", exact = false) } }
