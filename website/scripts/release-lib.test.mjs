@@ -1,9 +1,10 @@
 // Tests for the release data's rules (node --test; `npm test`). A record that disagrees must fail, and a good one pass.
 import { test } from 'node:test'
+import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { compareVersions, distributionOf, presentChangelog, presentPublished, LINUX_PACKAGES, validatePublished, validateStores } from './release-lib.mjs'
 import { STATES, availability, desktopFile, desktopStateOf, installerFile, packageFile, storeState } from '../src/availability.js'
-import { stagesFor } from '../src/roadmap.js'
+import { EXPLORATION, NOT_A_FOCUS, RELEASES, STATUS, disclaimer, today } from '../src/roadmap.js'
 
 const PKG = 'dev.rsxdevelops.reflux'
 const store = (over = {}) => ({ package: PKG, state: 'not listed', url: null, testing: null, ...over })
@@ -209,30 +210,36 @@ test('release notes newer than the newest published build are not shown', () => 
   assert.deepEqual(presentChangelog(notes, [{ version: '0.9.0-beta.3' }]).map((c) => c.version), ['0.9.0-beta.3', '0.9.0-beta.2', '0.9.0-beta.1'])
   assert.deepEqual(presentChangelog(notes, []), notes)
 })
-test('a roadmap stage waits for its record, and the one before it is then released', () => {
-  const before = stagesFor([{ version: '0.9.0-beta.2' }]), after = stagesFor([{ version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }])
-  assert.ok(!before.some((s) => s.id === 'beta-3'))
-  assert.equal(before.find((s) => s.id === 'beta-2').status, 'current')
-  assert.equal(after.find((s) => s.id === 'beta-3').status, 'current')
-  assert.equal(after.find((s) => s.id === 'beta-2').status, 'done')
-  const beta4 = stagesFor([{ version: '0.9.0-beta.4' }, { version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }])
-  assert.equal(after.find((s) => s.id === 'beta-4').status, 'planned', 'Beta 4 is a plan until its record exists')
-  assert.equal(beta4.find((s) => s.id === 'beta-4').status, 'current')
-  assert.equal(beta4.find((s) => s.id === 'beta-3').status, 'done')
-  for (const stages of [before, after, beta4]) assert.equal(stages.filter((s) => s.status === 'current').length, 1)
+test('what the roadmap says a beta adds is not said as done before its record exists', () => {
+  const before = [{ version: '0.9.0-beta.3' }], after = [{ version: '0.9.0-beta.4' }, ...before]
+  assert.equal(today('Beta 4 adds a page.', before), 'Beta 4, not released yet, adds a page.')
+  assert.equal(today('Beta 4 adds a page.', after), 'Beta 4 adds a page.')
+  for (const item of [...RELEASES.flatMap((r) => r.features), ...EXPLORATION]) {
+    // Every sentence that names a beta is one the rule above can qualify.
+    if (item.today) assert.doesNotMatch(today(item.today, before), /Beta 4(?!, not released yet,)/, item.today)
+  }
 })
-test('the public roadmap shows no issue IDs, nothing ahead released, and the stages in order', () => {
-  const stages = stagesFor([{ version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }])
-  const text = stages.flatMap((s) => [s.version, s.theme, s.summary, s.summaryDone ?? '', ...s.items]).join('\n')
-  assert.doesNotMatch(text, /\b(?:B2?|F|OD|CACHY)-P?\d+\b/, 'an internal issue or decision ID')
-  const ahead = stages.slice(stages.findIndex((s) => s.id === 'beta-4'))
-  assert.deepEqual(ahead.map((s) => s.id), ['beta-4', 'rc-1', 'v1-0', 'v2-0'])
-  for (const s of ahead) assert.ok(!['done', 'current'].includes(s.status), s.id)
-  for (const s of stages) assert.ok(s.items.length >= 3 && s.items.length <= 5, `${s.id}: three to five items`)
-  const status = Object.fromEntries(stages.map((s) => [s.id, s.status]))
-  assert.deepEqual([status['beta-4'], status['rc-1'], status['v1-0'], status['v2-0']], ['planned', 'planned', 'committed', 'exploring'])
-  assert.doesNotMatch(text, /\b1\.[1-5]\b/, 'the releases 1.0 absorbed are not stages')
-  assert.doesNotMatch(text, /mini-player on (?:the )?TV|TV mini-player/i, 'the TV mini-player has no release')
+test('the public roadmap: every release after the betas in order, a known status for each thing, and no internal IDs or dates', () => {
+  assert.deepEqual(RELEASES.map((r) => r.version), ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '2.0'])
+  assert.deepEqual(EXPLORATION.map((e) => e.id), ['music', 'mini-media-server'])
+  assert.ok(disclaimer.length > 40)
+  for (const item of [...RELEASES, ...RELEASES.flatMap((r) => r.features), ...EXPLORATION]) assert.ok(STATUS[item.status], item.title ?? item.version)
+  const text = JSON.stringify([disclaimer, STATUS, RELEASES, EXPLORATION, NOT_A_FOCUS])
+  assert.doesNotMatch(text, /\b(?:B|B2|F|D|OD|AC|CACHY)-[A-Z]*-?\d+\b/, 'an internal issue or decision ID')
+  assert.doesNotMatch(text, /\b20\d\d-\d\d-\d\d\b|\b(January|February|March|April|June|July|August|September|October|November|December) 20\d\d\b/, 'a date')
+  assert.ok(!RELEASES.slice(1).some((r) => r.status === 'foundation'))
+})
+
+// docs/roadmap/AFTER-1.0.md is the repository's source for what follows 1.0. ROADMAP_DOC names a copy for a tree
+// that does not have it yet.
+const afterDoc = process.env.ROADMAP_DOC ?? new URL('../../docs/roadmap/AFTER-1.0.md', import.meta.url)
+test('the roadmap follows docs/roadmap/AFTER-1.0.md', { skip: !existsSync(afterDoc) && 'AFTER-1.0.md is not in this tree' }, () => {
+  const doc = readFileSync(afterDoc, 'utf8')
+  const rows = [...doc.matchAll(/^\| \[(\d\.\d)\]\([^)]*\) \| ([^|]+?) \|/gm)].map((m) => [m[1], m[2].replace(/\.$/, '')])
+  assert.deepEqual(rows.map(([v]) => v), RELEASES.slice(1).map((r) => r.version))
+  // 1.1 to 1.5 carry the document's own proposed identity (the site says "during" where its table says "in").
+  for (const [version, identity] of rows.filter(([v]) => v.startsWith('1.'))) assert.equal(RELEASES.find((r) => r.version === version).identity.replace(/\.$/, '').replace(' during everyday use', ' in everyday use'), identity, version)
+  for (const idea of EXPLORATION) assert.match(doc, new RegExp(`^## ${idea.title}$`, 'm'))
 })
 
 test('every Linux package has one kind and one name, comes beside the archive, and is offered only from a record', () => {

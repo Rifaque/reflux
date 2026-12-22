@@ -52,7 +52,7 @@ function page(route, url) {
 const shared = ['public/sky.js', 'src/components.jsx', 'src/styles.css', 'src/App.jsx', 'src/routes.js']
 const sources = {
   '/': ['src/pages/Home.jsx', 'src/home.css', 'pilot/sky.py'], '/credits': ['src/pages/Credits.jsx', 'pilot/media/manifest.json'], '/platforms': ['src/pages/Platforms.jsx'], '/sources': ['src/pages/Sources.jsx'],
-  '/download': ['src/pages/Download.jsx', '../release'], '/testing': ['src/pages/Testing.jsx'], '/patch-notes': ['src/pages/PatchNotes.jsx', 'src/patch-notes'],
+  '/download': ['src/pages/Download.jsx', '../release'], '/testing': ['src/pages/Testing.jsx'], '/roadmap': ['src/pages/Roadmap.jsx', 'src/roadmap.json'], '/patch-notes': ['src/pages/PatchNotes.jsx', 'src/patch-notes'],
   '/support': ['src/pages/Support.jsx'], '/privacy': ['src/pages/Legal.jsx'], '/license': ['src/pages/Legal.jsx', '../NOTICE', '../LICENSE'],
   '/legal/third-party': ['src/pages/Legal.jsx', '../legal'], '/security': ['src/pages/Legal.jsx'],
 }

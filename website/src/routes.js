@@ -21,7 +21,7 @@ export const routes = [
   { path: '/testing', title: 'The Reflux beta', description: 'Join the Reflux beta: how to install it on each platform, known issues, reporting a problem, and the road to 1.0.' },
   { path: '/docs', title: 'Documentation', description: 'How to install Reflux on Windows, Linux, Android, Android TV, and Fire TV, add your sources, and get the most from playback.' },
   ...DOC_PAGES.map((p) => ({ path: p.path, title: p.title, description: p.summary })),
-  { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: what is released, the beta being built, the release candidate, 1.0, and the directions explored for 2.0.' },
+  { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: 1.0, the proposals for 1.1 to 1.5, a web client for 2.0, and ideas still being explored.' },
   { path: '/patch-notes', title: 'Patch notes', description: 'What changed in each release of Reflux, newest first: what was added, changed and fixed, and what is still open.' },
   ...NOTES.map((n) => ({ path: `/patch-notes/${n.slug}`, title: `${n.name} patch notes`, description: describe(n) })),
   { path: '/support', title: 'Support', description: 'Get help with Reflux, report a problem, and send feedback.' },

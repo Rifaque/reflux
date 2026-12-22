@@ -120,7 +120,7 @@ export default function Testing() {
               <li>Extract it (<code>tar -xzf</code>) and run <code>bin/Reflux</code> inside it. No root access is needed.</li>
               <li>To update, extract the newer archive to a new folder and delete the old one. Your library is kept.</li>
             </ol>
-            {linux && <p className="small muted">{linux.name}.{packageFile(latest) ? ' Ubuntu 26.04 also has a .deb package on the Download page.' : ''}</p>}
+            {linux && <p className="small muted">{linux.name}.{packageFile(latest) ? ' Ubuntu 24.04 or later and Debian 13 also have a .deb package on the Download page.' : ''}</p>}
           </Platform>
         </div>
       </section>

@@ -112,10 +112,10 @@ export const DOC_BODIES = {
         <li>A 64-bit x86 (x86-64) computer with a graphical desktop. Reflux runs on X11, and on Wayland desktops through XWayland.</li>
         <li>Your distribution's libmpv, the playback engine (below). Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
         {debFile
-          ? <li>On Ubuntu 26.04, a .deb package that brings libmpv with it. On every other distribution, a tar.gz with its own Java runtime.</li>
+          ? <li>On Ubuntu 24.04 or later and Debian 13, a .deb package that brings libmpv with it. On every other distribution, a tar.gz with its own Java runtime.</li>
           : <li>Reflux itself is a tar.gz with its own Java runtime.</li>}
       </ul>
-      {debFile && <h2>Ubuntu 26.04: the package</h2>}
+      {debFile && <h2>Ubuntu and Debian: the package</h2>}
       {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}
       {debFile && <Code>{`sudo apt install ./${debFile.name}`}</Code>}
       {debFile && <p>A newer package installs over it the same way. <code>sudo apt remove reflux</code> takes Reflux away; your library in <code>~/.local/share/reflux</code> stays, with <code>remove</code> and with <code>purge</code> alike. The package is made for Ubuntu 26.04; on other distributions, use the tar.gz below.</p>}

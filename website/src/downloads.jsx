@@ -37,9 +37,9 @@ const linuxPackage = (kind, entry) => {
   return file && { file, ...entry(file.name) }
 }
 const linuxFiles = [
-  linuxPackage('deb', (n) => ({ name: 'Ubuntu package (.deb)', label: 'Download the .deb', needs: 'Ubuntu 26.04. apt brings libmpv with it.', command: `sudo apt install ./${n}` })),
-  linuxPackage('appimage', (n) => ({ name: 'AppImage', label: 'Download the AppImage', how: 'Make the file executable, then run it.', command: `chmod +x ${n} && ./${n}` })),
-  linuxPackage('flatpak', (n) => ({ name: 'Flatpak bundle', label: 'Download the Flatpak bundle', needs: 'A computer with Flatpak set up.', command: `flatpak install --user ./${n}` })),
+  linuxPackage('deb', (n) => ({ name: 'Ubuntu package (.deb)', label: 'Download the .deb', needs: 'Ubuntu 24.04 or later, or Debian 13. apt brings libmpv with it.', command: `sudo apt install ./${n}` })),
+  linuxPackage('appimage', (n) => ({ name: 'AppImage', label: 'Download the AppImage', needs: 'Your distribution’s libmpv, as for the archive. The Linux guide has the command.', how: 'Make the file executable, then run it.', command: `chmod +x ${n} && ./${n}`, update: 'Download the newer AppImage, make it executable, and delete the old file.', remove: 'Delete the file. Your library is kept.' })),
+  linuxPackage('flatpak', (n) => ({ name: 'Flatpak bundle', label: 'Download the Flatpak bundle', needs: 'Flatpak set up on your computer. libmpv comes inside; Flatpak may fetch the runtime it needs.', command: `flatpak install --user ./${n}`, update: 'Download the newer bundle and install it with the same command.', remove: 'flatpak uninstall --user dev.rsxdevelops.reflux removes it and keeps your library.' })),
   linuxPackage('rpm', (n) => ({ name: 'RPM package', label: 'Download the .rpm', needs: 'Fedora. dnf brings libmpv with it.', command: `sudo dnf install ./${n}` })),
   linuxPackage('pacman', (n) => ({ name: 'Arch package', label: 'Download the Arch package', needs: 'Arch Linux. pacman brings libmpv with it.', command: `sudo pacman -U ./${n}` })),
   linuxArchive && {
@@ -92,7 +92,7 @@ function StoreAction({ platform }) {
 }
 
 /** A GitHub-delivered file, straight from the release (never through this site), with its size, hash and steps. */
-function File({ file, name, label, needs, how, command, first }) {
+function File({ file, name, label, needs, how, command, update, remove, first }) {
   return (
     <li className="file">
       <div className="file-head">
@@ -103,6 +103,8 @@ function File({ file, name, label, needs, how, command, first }) {
       {needs && <p>{needs}</p>}
       {how && <p>{how}</p>}
       {command && <Code>{command}</Code>}
+      {update && <p className="small"><strong>Update:</strong> {update}</p>}
+      {remove && <p className="small"><strong>Remove:</strong> {remove}</p>}
       <p className="checksum muted small">SHA-256 <code>{file.sha256}</code></p>
     </li>
   )
