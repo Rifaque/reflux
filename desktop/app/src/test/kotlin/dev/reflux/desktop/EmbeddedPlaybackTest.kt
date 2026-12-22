@@ -221,7 +221,7 @@ class EmbeddedPlaybackTest {
         shell.capture("window-after")
 
         // The details page now offers to resume, and resuming starts where the user left.
-        shell.click("Resume")
+        shell.click("Resume at", exact = false)
         awaitPlayer("playback to resume near where it stopped") { it.status == PlayerStatus.PLAYING && it.positionMs >= left - 3_000 }
         assertTrue(position < left + 15_000)
         // Escape steps the player aside into the dock (the desktop has one) and the playback goes on; it does not end it.
@@ -301,9 +301,9 @@ class EmbeddedPlaybackTest {
 
     private fun aMissingFileIsExplained(movie: MediaId) {
         shell.ui { shell.app.navigator.open(Destination.Details(movie)) }
-        shell.awaitShown("Resume")
+        shell.awaitShown("Resume at", exact = false)
         Files.delete(movieFile)
-        shell.click("Resume")
+        shell.click("Resume at", exact = false)
         shell.awaitShown("Playback stopped")
         assertTrue(shell.shows("moved or deleted", exact = false), "the failure is explained in the user's terms")
         assertTrue(shell.shows("Details:", exact = false), "with the engine's own words for diagnostics")
