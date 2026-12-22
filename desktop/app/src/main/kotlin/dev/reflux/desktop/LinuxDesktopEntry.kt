@@ -1,6 +1,7 @@
 package dev.reflux.desktop
 
 import dev.reflux.desktop.engine.monitor.appImageFile
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -90,7 +91,8 @@ internal object LinuxDesktopEntry {
 
     /** The entry that starts [program] and shows [icon]; null where a menu could not start it. */
     private fun entry(program: Path, icon: Path): String? {
-        val path = program.toString().replace('\\', '/')
+        // Only the separator becomes a slash: on Linux a backslash is a character of the name.
+        val path = program.toString().replace(File.separatorChar, '/')
         if ('%' in path || '\n' in path || '\r' in path) return null
         return """
             [Desktop Entry]
@@ -99,7 +101,7 @@ internal object LinuxDesktopEntry {
             GenericName=Media Player
             Comment=Play and organise your own films and shows
             Exec=${quote(path)}
-            Icon=${plain(icon.toString().replace('\\', '/'))}
+            Icon=${plain(icon.toString().replace(File.separatorChar, '/'))}
             Terminal=false
             StartupNotify=false
             StartupWMClass=$LINUX_WINDOW_CLASS
