@@ -25,13 +25,25 @@ private class FakeKeyring(var firstLineOnly: Boolean = false) : CommandRunner {
     /** Locked the way Fedora's oo7 is: entries are hidden without a word, and only the keyring's own property says why. */
     var locked = false
 
+    /** Whether it says nothing of what is locked, as oo7 does; GNOME Keyring tells which entries are. */
+    var hidesLocked = false
+
     /** What a command answers instead, when set: a keyring that is locked, not set up, or not answering. */
     var failing: ((List<String>) -> CommandRunner.Result?)? = null
 
     override fun run(command: List<String>, input: String?): CommandRunner.Result {
         calls += command to input
         failing?.invoke(command)?.let { return it }
-        if (command[0] == "busctl") return CommandRunner.Result(0, "b $locked\n", "")
+        if (command[0] == "busctl") return when {
+            "SearchItems" in command -> {
+                val entry = command.indexOf("entry").takeIf { it >= 0 }?.let { command[it + 1] }
+                val found = if (hidesLocked && locked) 0 else items.keys.count { entry == null || it == entry }
+                val paths = (1..found).joinToString("") { " \"/org/freedesktop/secrets/collection/Default_5fkeyring/$it\"" }
+                CommandRunner.Result(0, if (locked) "aoao 0 $found$paths\n" else "aoao $found$paths 0\n", "")
+            }
+            "status" in command -> CommandRunner.Result(0, if (hidesLocked) "PID=1\nComm=oo7-daemon\n" else "PID=1\nComm=gnome-keyring-d\nCommandLine=/usr/bin/gnome-keyring-daemon\n", "")
+            else -> CommandRunner.Result(0, "b $locked\n", "")
+        }
         if (locked) return CommandRunner.Result(1, "", "")
         val name = command.last()
         return when (command[1]) {
@@ -163,8 +175,65 @@ class SecretServiceStoreTest {
         // B-172: GNOME Keyring asks for a new keyring's password while `secret-tool store` waits; 10 s was not enough to answer.
         assertEquals(STORE_DEADLINE_MS, deadline(listOf("secret-tool", "store", "--label=x", "application", "reflux")))
         assertTrue(STORE_DEADLINE_MS >= 60_000)
-        assertEquals(ProcessRunner.DEADLINE_MS, deadline(listOf("secret-tool", "lookup", "application", "reflux")))
+        assertEquals(STORE_DEADLINE_MS, deadline(listOf("secret-tool", "lookup", "application", "reflux")), "unlocking")
+        assertEquals(ProcessRunner.DEADLINE_MS, deadline(listOf("secret-tool", "lookup", "application", "reflux", "entry", "x")))
         assertEquals(ProcessRunner.DEADLINE_MS, deadline(listOf("secret-tool", "clear", "application", "reflux")))
+    }
+
+    @Test
+    fun aSandboxesQuestionIsLeftToBeAnsweredAndAskedAgainOnlyOnRequest() {
+        // B-268: given up while the desktop asks for the keyring's password, GNOME Keyring serves a Flatpak nothing more that session.
+        assertTrue(leftOpen(listOf("secret-tool", "lookup", "application", "reflux"), flatpak = true))
+        assertFalse(leftOpen(listOf("secret-tool", "lookup", "application", "reflux"), flatpak = false))
+        assertFalse(leftOpen(listOf("secret-tool", "store", "--label=x"), flatpak = true))
+
+        var open = false
+        var refuses = false
+        val asked = mutableListOf<String>()
+        val portal = object : CommandRunner {
+            override var refused = false
+            override fun run(command: List<String>, input: String?): CommandRunner.Result {
+                if (command.first() != "secret-tool") return CommandRunner.Result(1, "", "no such name in a sandbox")
+                asked += command[1]
+                open = true
+                return CommandRunner.Result(ProcessRunner.TIMED_OUT, "", "timed out")
+            }
+            override fun waiting(upToMs: Long): Boolean {
+                if (open && upToMs > 0) { open = false; refused = refuses }
+                return open
+            }
+        }
+        val store = SecretServiceStore(portal)
+        assertTrue(store.available(), "a question on the screen is a keyring that answers")
+        assertTrue(store.locked())
+        assertFailsWith<SecureStorageException> { store.read("entry") }
+        assertEquals(1, asked.size, "one question, and nothing more is asked for while it is open: $asked")
+
+        refuses = true
+        assertFalse(store.askToUnlock(), "refused")
+        assertTrue(store.locked())
+        assertFailsWith<SecureStorageException> { store.read("entry") }
+        assertEquals(1, asked.size, "a refusal is not answered with the question again: $asked")
+
+        refuses = false
+        assertTrue(store.askToUnlock(), "asked again by the person, and answered")
+        assertEquals(2, asked.size)
+        assertFalse(store.locked())
+    }
+
+    @Test
+    fun aCommandLeftOpenRunsOnToItsAnswer() {
+        val java = java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString()
+        val runner = ProcessRunner(leaveOpen = { true }) { 1 }
+        assertEquals(ProcessRunner.TIMED_OUT, runner.run(listOf(java, "-version"), null).exitCode)
+        assertFalse(runner.waiting(60_000), "it ended by itself")
+        assertFalse(runner.refused)
+        runner.run(listOf(java, "-no-such-option"), null)
+        assertFalse(runner.waiting(60_000))
+        assertTrue(runner.refused, "it ended with an error")
+        runner.run(listOf(java, "-version"), null)
+        assertFalse(runner.waiting(60_000))
+        assertFalse(runner.refused)
     }
 
     @Test
@@ -210,12 +279,30 @@ class SecretServiceStoreTest {
         assertEquals("", seal.open(id, reference))
         assertTrue(seal.couldNotRead(id), "locked, not lost")
         assertTrue(keyring.calls.none { (command, _) -> command[0] == "secret-tool" }, "${keyring.calls.map { it.first }}")
+        // B-269: reading a property of GNOME Keyring's can end it.
+        assertTrue(keyring.calls.none { (command, _) -> "get-property" in command }, "${keyring.calls.map { it.first }}")
 
         assertFalse(seal.askToUnlock(), "asked, and not answered")
         assertEquals(1, keyring.calls.count { (command, _) -> command[0] == "secret-tool" }, "one question")
-        keyring.failing = { command -> if (command.getOrNull(1) == "search") { keyring.locked = false; null } else null }
+        keyring.failing = { command -> if (command.getOrNull(1) == "lookup" && "entry" !in command) { keyring.locked = false; null } else null }
         assertTrue(seal.askToUnlock(), "asked, and answered")
         assertEquals(connections.getValue("jellyfin"), seal.open(id, reference))
+    }
+
+    @Test
+    fun anEntryThatIsNotThereIsMissingAndAStoreThatHidesWhatIsLockedIsAsked() {
+        val keyring = FakeKeyring()
+        val store = SecretServiceStore(keyring)
+        store.write("there", "a")
+        assertFalse(store.locked())
+        assertNull(store.read("nothing"))
+        assertTrue(keyring.calls.none { (command, _) -> "get-property" in command }, "GNOME Keyring has said it all")
+
+        keyring.hidesLocked = true
+        assertNull(store.read("nothing"), "open: missing")
+        keyring.locked = true
+        assertTrue(store.locked())
+        assertFailsWith<SecureStorageException> { store.read("there") }
     }
 
     @Test

@@ -14,12 +14,14 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
+import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 /** A place the operating system keeps secrets for the signed-in user. Every call may throw. */
@@ -233,6 +235,12 @@ fun interface CommandRunner {
     data class Result(val exitCode: Int, val output: String, val error: String)
 
     fun run(command: List<String>, input: String?): Result
+
+    /** Whether a command left running past its deadline still is, after waiting up to [upToMs] for it to end. */
+    fun waiting(upToMs: Long): Boolean = false
+
+    /** Whether the last command that may be left running ended without an answer: the person, or the desktop, refused it. */
+    val refused: Boolean get() = false
 }
 
 /** The credential store did not keep, give back or let go of a secret. Its message never carries the secret. */
@@ -254,8 +262,12 @@ class DamagedSecretException : SecureStorageException("an entry Reflux wrote cam
  *
  * A keyring that says it is locked is not looked into: `secret-tool` answers a locked entry by having the desktop ask for the
  * keyring's password, each time, and whoever reads waits for the answer (B-264, B-265). It is asked for by [askToUnlock] alone.
+ *
+ * In a Flatpak nothing can be asked but the desktop's portal, which has the person unlock the keyring before it answers at all, and
+ * GNOME Keyring's serves nothing more in that session once a request was given up (B-268). So [ProcessRunner] leaves a question
+ * that is still open to be answered, and until it is the keyring is [locked].
  */
-class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::deadline)) : SecretStore {
+class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(leaveOpen = ::leftOpen, deadlineMs = ::deadline)) : SecretStore {
     private fun attributes(name: String) = listOf("application", "reflux", "entry", name)
 
     override fun write(name: String, secret: String) {
@@ -281,7 +293,7 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
         if (result.exitCode != 0 && result.error.isNotBlank()) {
             throw SecureStorageException("secret-tool clear failed (${result.exitCode}): ${result.error.trim()}")
         }
-        if (result.exitCode != 0 && locked()) throw SecureStorageException("the keyring is locked")
+        if (result.exitCode != 0 && locked(attributes(name))) throw SecureStorageException("the keyring is locked")
     }
 
     private fun store(name: String, value: String) {
@@ -291,7 +303,7 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
 
     /** What the store holds under [name], as it holds it. */
     private fun lookup(name: String): String? {
-        if (locked()) throw SecureStorageException("the keyring is locked")
+        if (locked(attributes(name))) throw SecureStorageException("the keyring is locked")
         val result = runner.run(listOf("secret-tool", "lookup") + attributes(name), null)
         return when {
             result.exitCode == 0 -> result.output
@@ -301,16 +313,38 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
         }
     }
 
-    /**
-     * Whether the default keyring, where Reflux's entries are, says it is locked. `secret-tool` cannot ask; systemd's `busctl`
-     * can, without unlocking anything or showing a prompt. False when that cannot be found out.
-     */
-    override fun locked(): Boolean = runCatching { runner.run(LOCKED, null) }
-        .getOrNull()?.let { it.exitCode == 0 && it.output.trim() == "b true" } ?: false
+    /** Whether anything Reflux keeps is in a keyring that is locked. False when that cannot be found out. */
+    override fun locked(): Boolean = locked(OURS)
 
-    /** `secret-tool` unlocks what it searches, which has the desktop ask; what it finds is not looked at. */
+    /**
+     * Whether what has [attributes] is in a locked keyring. `secret-tool` cannot ask; systemd's `busctl` can, without unlocking
+     * anything or showing a prompt, by a search, whose answer is the entries that are open and then those that are locked.
+     *
+     * Not by reading whether the keyring is locked: GNOME Keyring 50 ends itself now and then when a property of its is read by a
+     * program that is gone again at once (B-269), and comes back locked. Only a store that hides what is locked (oo7) is asked that.
+     */
+    private fun locked(attributes: List<String>): Boolean {
+        if (runner.waiting(0) || runner.refused) return true
+        val found = ask(SEARCH + "${attributes.size / 2}" + attributes) ?: return false
+        val counts = found.substringAfter("aoao ", "").split(' ').filter { it.toIntOrNull() != null }.map(String::toInt)
+        if (counts.any { it > 0 }) return counts.last() > 0
+        if (ask(SERVICE)?.contains("gnome-keyring") != false) return false
+        return ask(LOCKED) == "b true"
+    }
+
+    private fun ask(command: List<String>): String? =
+        runCatching { runner.run(command, null) }.getOrNull()?.takeIf { it.exitCode == 0 }?.output?.trim()
+
+    /** `secret-tool` unlocks what it looks up, which has the desktop ask; what it finds is not looked at. */
     override fun askToUnlock(): Boolean {
-        if (locked()) runCatching { runner.run(listOf("secret-tool", "search", "--unlock", "application", "reflux"), null) }
+        // Asked already: the desktop's question is on the screen, and its answer is what is waited for. One that was refused is
+        // asked again only from the next call.
+        if (runner.waiting(0)) return !runner.waiting(STORE_DEADLINE_MS) && !runner.refused
+        if (runner.refused) {
+            runner.run(PROBE, null)
+            return !runner.waiting(STORE_DEADLINE_MS) && !runner.refused
+        }
+        if (locked()) runCatching { runner.run(listOf("secret-tool", "lookup") + OURS, null) }
         return !locked()
     }
 
@@ -322,11 +356,18 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
 
     /** Whether `secret-tool` is installed and a Secret Service answers it in this session. */
     fun available(): Boolean = runCatching {
-        val probe = runner.run(listOf("secret-tool", "lookup") + attributes("reflux-probe"), null)
-        probe.exitCode == 0 || (probe.exitCode == 1 && probe.error.isBlank())
+        val probe = runner.run(PROBE, null)
+        probe.exitCode == 0 || (probe.exitCode == 1 && probe.error.isBlank()) || runner.waiting(0)
     }.getOrDefault(false)
 
     private companion object {
+        val OURS = listOf("application", "reflux")
+        val SEARCH = listOf(
+            "busctl", "--user", "call", "org.freedesktop.secrets", "/org/freedesktop/secrets", "org.freedesktop.Secret.Service",
+            "SearchItems", "a{ss}",
+        )
+        val SERVICE = listOf("busctl", "--user", "status", "org.freedesktop.secrets")
+        val PROBE = listOf("secret-tool", "lookup", "application", "reflux", "entry", "reflux-probe")
         val LOCKED = listOf(
             "busctl", "--user", "get-property", "org.freedesktop.secrets", "/org/freedesktop/secrets/aliases/default",
             "org.freedesktop.Secret.Collection", "Locked",
@@ -356,9 +397,22 @@ private fun decode(stored: String): String {
 
 /**
  * How long each `secret-tool` command is given. Storing may wait for the person: a keyring asks for a password when it
- * is created or is locked (B-172), and unlocking waits for nothing else, so they are given minutes, not the seconds a lookup is.
+ * is created or is locked (B-172), and unlocking (a lookup of no entry in particular) waits for nothing else, so they are given
+ * minutes, not the seconds a lookup is.
  */
-internal fun deadline(command: List<String>): Long = if (command.getOrNull(1) in setOf("store", "search")) STORE_DEADLINE_MS else ProcessRunner.DEADLINE_MS
+internal fun deadline(command: List<String>): Long = when {
+    command.getOrNull(1) == "store" || command.getOrNull(1) == "lookup" && "entry" !in command -> STORE_DEADLINE_MS
+    leftOpen(command) -> SANDBOX_LOOKUP_MS
+    else -> ProcessRunner.DEADLINE_MS
+}
+
+/** A lookup in a Flatpak is left with the person's answer, not ended (B-268); nothing it finds late is used. */
+internal fun leftOpen(command: List<String>, flatpak: Boolean = FLATPAK): Boolean = flatpak && command.getOrNull(1) == "lookup"
+
+private val FLATPAK: Boolean by lazy { System.getenv("FLATPAK_ID") != null || Files.exists(Path.of("/.flatpak-info")) }
+
+/** How long the window waits for a sandbox's keyring before it opens without: an unlocked one answers in well under a second. */
+private const val SANDBOX_LOOKUP_MS: Long = 3_000
 
 /** Long enough to answer a keyring's password prompt; a sign-in waits for it. */
 internal const val STORE_DEADLINE_MS: Long = 120_000
@@ -370,7 +424,20 @@ internal const val STORE_DEADLINE_MS: Long = 120_000
  * process to block, or even deadlock"). A command that cannot be started throws; one past its deadline is ended and
  * reported as exit code [TIMED_OUT].
  */
-class ProcessRunner(private val deadlineMs: (List<String>) -> Long = { DEADLINE_MS }) : CommandRunner {
+class ProcessRunner(
+    /** Whether a command past its deadline is left to end by itself ([waiting]) instead of being ended. */
+    private val leaveOpen: (List<String>) -> Boolean = { false },
+    private val deadlineMs: (List<String>) -> Long = { DEADLINE_MS },
+) : CommandRunner {
+    override fun waiting(upToMs: Long): Boolean {
+        val open = left.get() ?: return false
+        if (!open.process.waitFor(upToMs, TimeUnit.MILLISECONDS)) return true
+        if (left.compareAndSet(open, null)) refusal = open.process.exitValue() != 0 && text(open.error).isNotBlank()
+        return false
+    }
+
+    override val refused: Boolean get() = refusal
+
     override fun run(command: List<String>, input: String?): CommandRunner.Result {
         val process = ProcessBuilder(command).start()
         val output = background { process.inputStream.readBytes() }
@@ -383,11 +450,16 @@ class ProcessRunner(private val deadlineMs: (List<String>) -> Long = { DEADLINE_
             }
         }
         if (!process.waitFor(deadlineMs(command), TimeUnit.MILLISECONDS)) {
+            if (leaveOpen(command)) {
+                left.set(Left(process, error))
+                return CommandRunner.Result(TIMED_OUT, "", "timed out")
+            }
             process.destroyForcibly()
             process.waitFor(AFTER_MS, TimeUnit.MILLISECONDS)
             return CommandRunner.Result(TIMED_OUT, "", "timed out")
         }
         return CommandRunner.Result(process.exitValue(), text(output), text(error))
+            .also { if (leaveOpen(command)) refusal = it.exitCode != 0 && it.error.isNotBlank() }
     }
 
     private fun text(read: CompletableFuture<ByteArray>): String =
@@ -403,9 +475,17 @@ class ProcessRunner(private val deadlineMs: (List<String>) -> Long = { DEADLINE_
         }
     }
 
+    private class Left(val process: Process, val error: CompletableFuture<ByteArray>)
+
     companion object {
         /** What a lookup, a removal or the probe is given. */
         const val DEADLINE_MS: Long = 10_000
+
+        /** The one question a keyring has open: the desktop shows one at a time, whoever asks. Its process ends with the answer. */
+        private val left = AtomicReference<Left?>()
+
+        @Volatile
+        private var refusal = false
 
         /** The exit code reported for a command that was ended at its deadline. */
         const val TIMED_OUT = -1
