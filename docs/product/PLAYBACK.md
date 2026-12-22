@@ -136,7 +136,7 @@ Columns: Desktop is libmpv 0.41-dev on Windows (Linux headless only, as noted). 
 | Format | Desktop | Pad 7 | Fire TV |
 | --- | --- | --- | --- |
 | H.264 8-bit | Played; hardware | Listed; hardware | Played |
-| H.264 High 10 | Software (Direct3D path); hardware through NVDEC is unusable by this output | **No decoder** (no High 10 declared) | **No decoder** (no High 10 declared) |
+| H.264 High 10 | Software (Direct3D path); hardware through NVDEC is unusable by this output | **No decoder** (no High 10 declared) | No High 10 declared, but a generated 6-second file **played** on the stick on 2026-12-22 (Fire OS 8, `picture-h264-10bit.mkv`); a real film was not tried |
 | HEVC 8-bit | Probed hardware | Listed; hardware | Played (720p/1080p test media) |
 | HEVC Main 10 | **Played** to 1080p; probed hardware to 4K | Listed; hardware | **Played** 4K60, `OMX.MTK.VIDEO.DECODER.HEVC` |
 | VP8 | Software | Software only | Listed; hardware |
@@ -684,7 +684,7 @@ Each field says planned or observed; a mismatch is the most useful line in it. U
 
 - **Version:** Reflux is on Media3 **1.11.1**, already past 1.11.0. No upgrade needed.
 - **Hardware:** `isHardwareAccelerated` on API 29+, a name rule below that; adequate. Size, rate, level, and DV are the gaps (defects 6, 7).
-- **Superseded 2026-12-20 (B-230):** Media3's FFmpeg renderer is in the Android app, after the platform's decoders, for AC-3, E-AC-3, DTS and TrueHD above all (DECISIONS.md, 2026-12-20, with the conditions before distribution). `setEnableDecoderFallback` is on. The next two points are the earlier finding, kept as written.
+- **Superseded 2026-12-20 (B-230, D-92):** Media3's FFmpeg renderer is in the source, after the platform's decoders, for AC-3, E-AC-3, DTS and TrueHD above all, and is built only with `-Preflux.softwareAudio=true`. **No build that is distributed has it**, Beta 4 included, until the reviews of DECISIONS.md (2026-12-20) are done: there the device's own decoders decide, and a sound none of them reads is said to the viewer. `setEnableDecoderFallback` is on. The next two points are the earlier finding, kept as written.
 - **Do not add an FFmpeg extension yet.** The only proven gap is DTS and TrueHD, which neither the Pad 7 nor the Fire TV can decode. On Jellyfin, audio conversion solves it with no new code in the APK. It remains for **local, SMB, and WebDAV** files on devices without those decoders: 4 of about 1,280 audio tracks in the real library, and the track is silent rather than unplayable.
 - **If evidence later justifies it:** `org.jellyfin.media3:media3-ffmpeg-decoder` declares GPL-3.0; while Reflux was proprietary that ruled it out, and since 2026-11-19 Reflux is GPL-3.0-or-later (DECISIONS.md), so its license is no longer the obstacle, though Android's Media3 stack is not changed by that decision and its other questions below remain. The older ExoPlayer documentation says the official module is built from source, with FFmpeg and the NDK; that needs confirming for 1.11. The likely shape is an audio-only LGPL FFmpeg (`dca`, `truehd`, `mlp`), dynamically linked, per ABI (`arm64-v8a`, `armeabi-v7a` for the Fire TV), with a source offer. NextLib exists; its license was not established. Size, battery, and patent position are unmeasured, and legal review (RELEASE.md) comes first.
 - **Software video:** the platform already ships `c2.android.*`; Media3's fallback (`setEnableDecoderFallback`) is off and worth a test. No video extension is justified: the only software-only real case is one Hi10P file, which server transcoding covers.

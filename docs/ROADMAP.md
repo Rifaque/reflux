@@ -18,10 +18,10 @@ Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Go
 
 - **Baseline, done.** Everything made since Beta 3 under the RC 1 programme, Parts 1 to 8.10: fixes, the player's lists, subtitle appearance, the Linux packages, sign-ins in the Linux keyring, test infrastructure ([what Beta 4 inherits](roadmap/v1-completion/stage-1/RC1-BASELINE.md)). None of it has been published.
 - **Stage 1, planning: complete** on 2026-12-13 ([closure](roadmap/v1-completion/stage-1/STAGE-1-CLOSURE.md)).
-- **Stage 2, implementation: in progress** since 2026-12-13. Phases 0 to 4 are built on a feature branch (`feat/beta-4-foundations`) and partially verified. Run 1 (Phases 0 to 2) closed on 2026-12-15 ([closure](roadmap/v1-completion/stage-2/RUN-1-CLOSURE.md)); Run 2 (Phases 3 and 4: Home, collections, details, search, downloads, profiles) closed on 2026-12-16 with 84 of 132 criteria met ([closure](roadmap/v1-completion/stage-2/RUN-2-CLOSURE.md)). Owed from both: CI and a signed candidate, an update over the installed Beta 3 on Windows and Android, checks on the phone and tablet, B-200 on the Fire TV Stick, and B-203 listened to. Run 3 (Phases 5 to 8) is researched and not started (where to start (removed; in Git at `37ce4450`)).
-- **Stage 3, qualification: not started.**
+- **Stage 2, implementation: built, being integrated.** All its phases are on `integrate/beta-4`. On 2026-12-22, of the 421 criteria in scope, 218 are proven complete, 182 are implemented and still owe the evidence their criterion asks for, and 21 are open ([register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md)).
+- **Stage 3, qualification: started, no gate closed.** The state, what remains and an estimate: [BETA-4-STATUS-2026-12-22.md](roadmap/v1-completion/BETA-4-STATUS-2026-12-22.md); the gates: [RELEASE-GATES.md](roadmap/v1-completion/stage-3/RELEASE-GATES.md).
 
-Work is on the branch `beta-4`. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play production access was applied for on 2026-12-10 and was still pending on 2026-12-11. Open issues: the [tracker](BETA-BUG-TRACKER.md#beta-4-planning-findings-2026-12-13). Reflux is free and open source under GPL-3.0-or-later.
+Work is on the branch `integrate/beta-4`, which goes to `beta-4` and `main` once it is qualified. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play refused production access on its first request; it is asked for again after Beta 4's closed test ([google-play.md](../release/google-play.md)). Open issues: the [tracker](BETA-BUG-TRACKER.md). Reflux is free and open source under GPL-3.0-or-later.
 
 What Reflux does today, everywhere it runs unless a platform is named (details: ARCHITECTURE.md and the topic documents):
 
@@ -35,7 +35,7 @@ What Reflux does today, everywhere it runs unless a platform is named (details: 
 - **Profiles.** Each viewer's history, favourites, versions, and server accounts are their own, with optional PINs.
 - **Privacy.** Nothing is sent to the people who make Reflux; statistics are off and cannot be sent.
 
-**Foundations without their full experience yet:** collections (franchise, manual and smart collections exist in the engine, with no screen) and library membership (an item belongs to one library only, and libraries are not in the main navigation). Both are in Beta 4.
+**Foundations without their full experience in the published Beta 3:** collections (franchise, manual and smart collections exist in the engine, with no screen) and library membership (an item belongs to one library only, and libraries are not in the main navigation). Beta 4 has both.
 
 ## Platforms
 
@@ -71,7 +71,7 @@ What the code does today is described with a separate vocabulary (implemented an
 | Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (superseded by Beta 3) |
 | Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/BETA-3.md#qualification-decision)) |
-| **[Beta 4](roadmap/v1-completion/README.md)** (`0.9.0-beta.4`) | The complete product: everything once planned for 1.1 to 1.5, and the requirements added on 2026-12-13 | **Current**: Stage 1 (planning) complete; Stage 2 in progress; Stage 3 not started |
+| **[Beta 4](roadmap/v1-completion/README.md)** (`0.9.0-beta.4`) | The complete product: everything once planned for 1.1 to 1.5, and the requirements added on 2026-12-13 | **Current**: Stage 1 (planning) complete; Stage 2 built, being integrated; Stage 3 started |
 | [Release candidates](history/RC1-REHEARSAL.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 4 |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |
 | Releases after 1.0 | To be planned when the time comes | Not planned. [1.1](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) to [1.5](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) were absorbed into 1.0 on 2026-12-13 |
