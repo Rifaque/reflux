@@ -2212,3 +2212,36 @@ The media volume was 0: **nobody listened.** The phone's Jellyfin server could n
 Downloaded and checked again on Windows 11: both are signed by the upload key (certificate SHA-256 `288c3810…3b1370`, the one `REFLUX_UPLOAD_CERT_SHA256` names), the APK by scheme v2; GitHub's attestation names this repository, workflow and commit; `dev.rsxdevelops.reflux`, 90034, target SDK 36, not debuggable, aligned for 16 KB pages; the one native library is `libandroidx.graphics.path.so`, and no class of the FFmpeg decoder is in either. `SHA256SUMS` in the artifact is empty, since it lists the files of a public release and there is none; the hashes are in `manifest.json`.
 
 **The update from Beta 3 can only be tested through Google Play:** the Beta 3 on the phone and the Pad 7 is signed by Google Play's key (`4c6bf1c8…b3c1d6`), not the upload key, so Android refuses this APK over it. Play signs the bundle again when it delivers it.
+
+## Beta 4, 2026-12-22: devices, packages, website and the first CI run with the Linux packages
+
+Nothing here is a run of the release candidate. The device results are of debug builds and are repeated on the signed one.
+
+**The instrumented suites (physical, debug builds of the morning's code, before the last playback changes).** "Skipped" is a test whose condition the device does not meet.
+
+| Device | Run | Failed | Skipped | Which |
+| --- | --- | --- | --- | --- |
+| Nothing Phone (2a) | 134 | 2 | 34 | `SoundAndPictureOnDeviceTest.thePictureKeepsToTheSound`, `TelevisionOnDeviceTest.aFolderChosenByItsPathBecomesALibraryThatPlaysAndSurvivesItsStorage` (B-252, open) |
+| Xiaomi Pad 7 | 134 | 2 | 31 | `afterATouchTheDpadTakesFocusAndMovesItAndAChooses`, `theInstalledLibraryIsDescribedAndPictured`: both from the invented clips in its library, as on 20 December |
+| Fire TV Stick 4K Plus | Not whole: the application was ended at the storage-permission test, which passed when run alone; the rest, 30 tests, passed | 7, of which 5 again when repeated | 46 | The five are B-251 (open). One, Search's mini-player, was a phone's test (corrected, `ed8d390d`) |
+
+**Codecs (`CodecMatrixOnDeviceTest` and its neighbours, physical, debug build of `6177ec44`):** phone and Pad 29 run, 0 failed, 10 skipped; Fire TV 29 run, 1 failed (E-AC-3 left paused after a seek, B-251), 9 skipped. A picture nothing decodes ends with its reason on phone and Pad (B-249). H.264 in 10 bits plays on the stick.
+
+**Linux packages (clean Ubuntu 26.04 VM, files built locally from `93040955`):** the AppImage says what to install when libmpv is missing, and plays AV1 in software with it; the Flatpak starts, reads a folder chosen through the portal, and plays H.264 with AAC, picture and sound, in software. Upgrade, removal and other formats: not run.
+
+**CI on `9e52de12`** ([run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045)): **red.** Passed: Website, Android, Check on Windows, workflow lint, dependency audit, secret scan, release tools and documentation links. Failed: Check on Ubuntu (`LinuxDesktopEntryTest`, B-255; `MpvEngineTest` with libmpv 0.37, B-249), window tests on Ubuntu (B-253, B-254, and two outdated expectations), interface group 6 on Ubuntu (system packages not downloaded in ten minutes; no test ran). The Release rehearsal's Linux job, with the AppImage and the Flatpak, passed ([run 51090398757](https://github.com/Rifaque/reflux/actions/runs/51090398757)); it publishes nothing.
+
+**The corrections, before the next CI run:**
+
+| What | Environment | Result |
+| --- | --- | --- |
+| `MpvEngineTest`, `LinuxDesktopEntryTest` | WSL2 Ubuntu 24.04, libmpv 0.37 (VM) | 26 and 9, 0 failed |
+| `AboutWindowTest`, `BrowsingWindowTest` | WSL2, Xvfb (VM) | 0 failed |
+| `ReturnPlaceTest` | Windows 11 (physical) | 5, 0 failed; its B-254 test failed before the correction |
+| `UpdateFlowTest`: a feed built, signed with throwaway keys, served, offered, refused, withdrawn | WSL2 (VM) | 1, 0 failed |
+| `:core:verifyReleaseKeys`, with the real public keys | WSL2 (VM) | Passed |
+| `tools/release` tests | Windows 11 (physical) | 143, 0 failed |
+
+**Website, on `9e52de12` (Windows 11, physical):** layout at all seven sizes, 46 pages each, no problem; 99 unit tests; the built pages, links, roadmap and accessibility checks, no problem.
+
+**Google TV emulator (`Reflux_TV`, Android 16; an emulator, not a device), debug build:** 67 of 136 tests ended before the run was stopped: 44 passed, 21 skipped, 2 failed. One failure was a phone's test on a television (corrected, `ed8d390d`). The other is open: the emulator's decoder took H.264 in 10 bits and gave neither a picture nor an error. The run stood at a test that waited for some 1,800 invented titles to be looked up (corrected, `3e760a15`).
