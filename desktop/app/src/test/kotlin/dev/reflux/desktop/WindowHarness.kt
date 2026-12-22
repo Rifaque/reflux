@@ -350,7 +350,8 @@ internal class Shell(environment: DesktopEnvironment, gamepads: GamepadReader? =
             if (seen.size > 8) seen.removeFirst()
             Thread.sleep(120)
         }
-        error("\"$text\" never came to rest. Last seen at ${seen.joinToString()}. ${ui { matches(text, exact) }}")
+        if (screenshots != null) runCatching { capture("never-at-rest") }
+        error("\"$text\" never came to rest. Last seen at ${seen.joinToString()}. ${ui { matches(text, exact) }} On screen: ${ui { texts() }.take(60)}")
     }
 
     /** Clicks the control or text named [text], once it is on screen and at rest. */

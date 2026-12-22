@@ -80,7 +80,7 @@ class BrowsingWindowTest {
                 shell.key(KeyEvent.VK_ESCAPE)
                 shell.awaitShown("12 titles")
                 assertEquals(Destination.Movies, shell.ui { app.navigator.current })
-                shell.click("Paper Moon, 1973")
+                shell.click("Paper Moon, 1973, in your favorites")
                 shell.awaitShown("Version")
                 shell.click("Back")
                 shell.awaitShown("12 titles")
@@ -105,7 +105,7 @@ class BrowsingWindowTest {
                 // lists its suggestions under "Start with", by title.
                 shell.click("Search")
                 shell.click("Favorites")
-                shell.awaitShown("Paper Moon, 1973")
+                shell.awaitShown("Paper Moon, 1973, in your favorites")
                 assertFalse(shell.shows("Heat, 1995"))
                 shell.click("Clear search")
                 shell.awaitShown("Start with")
