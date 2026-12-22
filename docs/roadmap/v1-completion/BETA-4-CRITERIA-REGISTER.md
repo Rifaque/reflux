@@ -38,9 +38,9 @@ The historical closures are not changed by this register. Where a later record m
 
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 223 |
+| Complete | 9, 10 | 227 |
 | Implemented, evidence owed | 7, 8 | 166 |
-| Implemented, not adequately tested | 5, 6 | 17 |
+| Implemented, not adequately tested | 5, 6 | 13 |
 | In progress / partial | 4 | 7 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
@@ -58,9 +58,9 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 1 | 40 | 2 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 3 | 21 | 8 | 0 | 0 | 0 | 0 | 32 |
+| Phase 5 | 6 | 21 | 5 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 16 | 1 | 0 | 0 | 17 | 4 | 39 |
-| Phase 7 | 1 | 7 | 1 | 2 | 0 | 19 | 0 | 30 |
+| Phase 7 | 2 | 7 | 0 | 2 | 0 | 19 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
 | Phase 10 | 0 | 5 | 0 | 4 | 2 | 1 | 0 | 12 |
@@ -325,7 +325,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | `.deb` of `d84ce3c4`, Ubuntu QA VM, 2026-12-22 (VERIFICATION.md): the notification is in GNOME's list with its icon |  | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-2 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Eight scheduled checks with the keyring locked, Ubuntu VM: [VERIFICATION.md](../../verification/VERIFICATION.md), "A locked keyring", 2026-12-23 | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-3 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: turned off in Settings, no unit file and no timer remained; `MonitorScheduleTest` | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
-| AC-BG-05-1 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
+| AC-BG-05-1 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Google TV emulator: `WatchNextOnDeviceTest.anEpisodeTheBackgroundCheckFindsReachesTheRow`, 2026-12-23 | — |  |
 | AC-BG-05-2 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
 | AC-BG-06-1 | BG-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aPassWithoutChangesAsksOnlyTheSignal`, `aServerThatNeverMovesItsCounterIsStillNoticedAtTheSlowerPace`, `aSourceWithNoSignalIsReadWholeAtTheSlowerPace` (fixture) | No real source implements `ChangeSignalSource` yet: Jellyfin, Plex, SMB, WebDAV are read whole every 2 h |  |
 | AC-BG-06-2 | BG-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aPassWithoutChangesAsksOnlyTheSignal`, `aServerThatNeverMovesItsCounterIsStillNoticedAtTheSlowerPace`, `aSourceWithNoSignalIsReadWholeAtTheSlowerPace` (fixture) | No real source implements `ChangeSignalSource` yet: Jellyfin, Plex, SMB, WebDAV are read whole every 2 h |  |
@@ -338,7 +338,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-NOTIF-04-1 | NOTIF-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aSourceAwayForHoursIsToldOnceAndItsReturnOnce`, `leavingTheNetworkIsNotOneMessagePerSource` |  |  |
 | AC-NOTIF-04-2 | NOTIF-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aSourceAwayForHoursIsToldOnceAndItsReturnOnce`, `leavingTheNetworkIsNotOneMessagePerSource` |  |  |
 | AC-NOTIF-05-1 | NOTIF-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aDayWithoutOpeningRefluxMakesGroupedMessages` |  |  |
-| AC-NOTIF-05-2 | NOTIF-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: re-posted under the same event id | Replacement seen on a device |  |
+| AC-NOTIF-05-2 | NOTIF-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Google TV emulator (Android 16): the second episode an hour later changed the same notification: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — |  |
 | AC-NOTIF-06-1 | NOTIF-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `nothingRunsBeforeTheViewerTurnsItOn`, `turningItOffSchedulesNothing`, `aMutedSourceGivesNoMessageAndStillAppearsInTheHistory`, `twoProfilesHaveTheirOwnChoicesAndHistories`; `NotificationsUiTest` 4/4 | Quiet hours are fixed at 22:00 to 07:00 (no picker) | [D-29](stage-1/DECISIONS.md#pending-decisions), [D-30](DECISIONS.md# |
 | AC-NOTIF-06-2 | NOTIF-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `nothingRunsBeforeTheViewerTurnsItOn`, `turningItOffSchedulesNothing`, `aMutedSourceGivesNoMessageAndStillAppearsInTheHistory`, `twoProfilesHaveTheirOwnChoicesAndHistories`; `NotificationsUiTest` 4/4 | Quiet hours are fixed at 22:00 to 07:00 (no picker) | [D-29](stage-1/DECISIONS.md#pending-decisions), [D-30](DECISIONS.md# |
 | AC-NOTIF-06-3 | NOTIF-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `nothingRunsBeforeTheViewerTurnsItOn`, `turningItOffSchedulesNothing`, `aMutedSourceGivesNoMessageAndStillAppearsInTheHistory`, `twoProfilesHaveTheirOwnChoicesAndHistories`; `NotificationsUiTest` 4/4 | Quiet hours are fixed at 22:00 to 07:00 (no picker) | [D-29](stage-1/DECISIONS.md#pending-decisions), [D-30](DECISIONS.md# |

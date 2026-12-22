@@ -2343,3 +2343,19 @@ Environment: the Windows 11 development machine (**physical**), Defender on, not
 | Beta 4 | 2,462; 2,623; 2,733; 3,195 ms | 2,753 ms | 2,672; 3,308; 5,071 ms |
 
 A start with its files already in the system's cache is no slower than Beta 3's (AC-PERF-02-2), and within D-39's targets (5 s, 7 s). The very first start of each program's files took 3.8 s (Beta 3) and 4.6 s (Beta 4). A start straight after the computer is switched on was not measured on this machine.
+
+### New media on Google TV (emulator, 2026-12-23)
+
+Environment: the AVD `Reflux_TV`, Google TV on Android 16, an **emulator**; the debug build of `f05231c1`, a folder on the device. The television's clock was moved on by an hour for each check, because the system does not run hourly work early; the check itself was the system's own job, with Reflux closed.
+
+| Step | Result |
+| --- | --- |
+| "Notify me of new media" turned on | An hourly job is scheduled. Settings says "A television may show no notification at all; What's new in Reflux has everything." |
+| A followed show gets an episode | Found; the notification is "Episode added: Lantern Bay - Episode 3 added for Season 1" |
+| Another an hour later | The same notification changes to "Episodes added: Lantern Bay - 2 new episodes for Season 1". There is no second one (AC-NOTIF-05-2) |
+| What Google TV shows of it (AC-BG-05-2) | Nothing: no banner over the launcher, and no list in its quick settings. The system holds it |
+| Its launcher's "Continue watching" | Only applications Google has approved appear there, so a build installed by hand does not. Reflux's entry is written to the system's Watch Next all the same (`WatchNextOnDeviceTest`) |
+
+With the build that has B-274's fix, in the same emulator: `WatchNextOnDeviceTest` 5 of 5, among them a new episode found by the background check that reaches the system's Watch Next row (AC-BG-05-1); `CodecMatrixOnDeviceTest` and `SeekabilityOnDeviceTest`, 3 of 3 each. Before the fix the first of these failed at H.264 in ten bits, which loaded without end. AC-3, E-AC-3, DTS and TrueHD play without sound there and Reflux says so; MPEG-2, MPEG-4 and H.264 in eight bits show a picture; ProRes and FFV1 end with "no decoder".
+
+An episode with exactly the size and the time of another file in the folder is taken for that file, moved, and is not told. The first test file was such a copy.

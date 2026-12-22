@@ -19,6 +19,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - On Linux, a film paused and then moved to another point no longer leaves the picture black until it plays on.
 - Linux with Intel graphics: black dashes and coloured specks no longer appear in the picture. They came in about half of all plays, in films and episodes alike, and stayed for the whole play. Frames in the layout Intel's hardware decoding gives were drawn wrongly on Intel's graphics. Reflux now rearranges those frames, losslessly, before drawing them. Hardware decoding stays on.
 - On Windows and Linux, the volume slider is now a volume button that changes the computer's own volume; where that cannot be reached, it says it is Reflux's own. Changing the volume no longer brings up all the controls.
+- On Android, a film whose hardware decoder fails, or gives no picture for ten seconds, goes on with another decoder from the same place; with none left Reflux says the video can't be decoded, instead of loading without end.
 - A Picture list sets aspect and zoom; on Windows and Linux also deinterlacing and colour. A file with several video tracks lets you choose.
 - On Windows and Linux, subtitles can be shown earlier or later, and `[` and `]` jump between chapters.
 - The sound chosen for a show holds in its next episode.
@@ -167,6 +168,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Stability & Sources
 
+- On Windows, screen readers that read Java applications, such as NVDA and JAWS, can read Reflux. Narrator cannot.
 - On Windows, Reflux runs as one process that ends however it is closed, so nothing is left running in Task Manager and the installer finds nothing in its way.
 - Sources are asked side by side, each with a time limit, so one that does not answer no longer holds up the others. One that misses a single answer is "Checking…"; it is called away only after a second miss.
 - A refresh shows one sign and ends with its result in words; what could not be reached is named, with Try again.

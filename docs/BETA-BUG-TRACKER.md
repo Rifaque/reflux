@@ -5732,4 +5732,23 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `MarksAndUndoTest.theHeartStandsClearOfTheWatchedMark`.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
-The next free ID is B-273.
+### B-273: On Windows no screen reader can read Reflux
+
+- **Kind:** Bug, accessibility · **Platforms:** Windows · **Priority:** Medium
+- **Reported or found:** 2026-12-23, in the contents of the packaged Windows build.
+- **Cause:** a Java application is read on Windows through Java's Access Bridge, and the runtime packed with Reflux left its module (`jdk.accessibility`) out. The labels of every control were there, with no way out of the application.
+- **Fix:** the Windows runtime has the module. NVDA and JAWS read Java applications through it. Narrator does not use it, and cannot read Reflux; that is the toolkit's limit.
+- **Tests:** outstanding, in the packaged build: what the bridge hands to a client.
+- **Status:** Fixed in source · **Last updated:** 2026-12-23
+
+### B-274: On Android a decoder that gives no picture leaves the film loading without end
+
+- **Kind:** Bug, playback · **Platforms:** Android, Google TV, Fire TV · **Priority:** Medium
+- **Reported or found:** 2026-12-23, on the Google TV emulator (`CodecMatrixOnDeviceTest`): H.264 in ten bits. The emulator's hardware decoder says it takes the film, then gives back neither a picture nor an error.
+- **Cause:** the engine moves to another decoder only when one refuses to start. One that fails later ended playback, and one that says nothing was waited for.
+- **Fix:** a picture decoder that fails on a film, or gives no picture for ten seconds with the film there to be decoded, is left out for that film. The next one takes over from the same place, a software one last. With none left Reflux says that the device can't decode the video, or asks the server to convert it, as for any other such film. A slow decoder, a slow network and a decoder the system took back are left alone.
+- **Tests:** `PictureWatchTest`; `CodecMatrixOnDeviceTest.aPictureNothingDecodesIsSaidAndNeverPlaysAsSoundAlone`.
+- **Verified (emulator), 2026-12-23:** the hardware decoder is given up after ten seconds, the software one fails at once, and the film ends with "no decoder". The rest of the codec matrix is as before. On the physical phone and tablet: outstanding.
+- **Status:** Verified (emulator) · **Last updated:** 2026-12-23
+
+The next free ID is B-275.
