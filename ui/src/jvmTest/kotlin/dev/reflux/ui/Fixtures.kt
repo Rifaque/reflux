@@ -401,6 +401,9 @@ class FakePlatform(
     override var accessibility: AccessibilityPreferences by mutableStateOf(AccessibilityPreferences())
 
     val players = mutableListOf<FakePlayer>()
+
+    /** What a test gives each player before it is asked to play: its tracks, chapters and length. */
+    var preparePlayer: (FakePlayer) -> Unit = {}
     val released = mutableListOf<Player>()
     val removed = mutableListOf<SourceId>()
     val reports = mutableListOf<String>()
@@ -420,6 +423,7 @@ class FakePlatform(
         it.starts = starts
         it.seekable = seekable
         engineTracks?.let { tracks -> it.tracks = tracks }
+        preparePlayer(it)
         players += it
     }
 

@@ -66,6 +66,8 @@ internal fun screen(
     background: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.Default,
     /** A flat colour for the stand-in video, where a render wants a known bright or dark frame; null is the usual gradient. */
     frame: Color? = null,
+    /** What the stand-in video shows, where a render wants a film's picture behind the player; null is [frame] or the gradient. */
+    picture: androidx.compose.ui.graphics.ImageBitmap? = null,
     block: DesktopComposeUiTest.(AppState) -> Unit,
 ) = runDesktopComposeUiTest((width * density).toInt(), (height * density).toInt()) {
     var app: AppState? = null
@@ -86,7 +88,9 @@ internal fun screen(
                         // player's controls over it only while it is the whole window.
                         val placement = rememberVideoPlacement(state)
                         VideoStage(placement, Modifier.fillMaxSize()) {
-                            Box(Modifier.fillMaxSize().background(Brush.linearGradient(if (frame != null) listOf(frame, frame) else listOf(Color(0xFF5A3E2B), Color(0xFF0E1A2B)))).testTag(VIDEO_SURFACE))
+                            Box(Modifier.fillMaxSize().background(Brush.linearGradient(if (picture != null) listOf(Color.Black, Color.Black) else if (frame != null) listOf(frame, frame) else listOf(Color(0xFF5A3E2B), Color(0xFF0E1A2B)))).testTag(VIDEO_SURFACE)) {
+                                picture?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                            }
                         }
                         if (session.presentation == PlayerPresentation.FULL && placement.full) PlayerOverlay(state, session)
                     }
