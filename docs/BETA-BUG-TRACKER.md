@@ -4904,7 +4904,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** `4485bb7`. On the computer, opening the library tries again after this one error only, up to five more times within 1.5 seconds, writes that to the log, and then gives the error as it was. No test was loosened.
 - **Tests:** `ReleasedFilesTest` (tries again, gives up, leaves every other error alone).
 - **Seen again (2026-12-20, Windows 11):** `LibraryBackupTest.aProcessThatEndsInTheMiddleLeavesWhatThereWas` ended with the same error after all six attempts, in 2 of 7 runs, both while builds and disk scans were also running. A probe of the same steps (60 kills alone, then 180 in three lanes at once) did not show it, so what holds the file is still not known, and neither is how long it can last. The 1.5 seconds are therefore not always enough.
-- **Status:** Open again (the wait is sometimes too short) · **Last updated:** 2026-12-20
+- **Cause of the failure after the first fix (2026-12-22):** the second try never happened. `SQLException.errorCode` holds SQLite's primary code (10, an input or output error); the fix looked there for the extended one (1546, `SQLITE_IOERR_TRUNCATE`), which only the driver's own `SQLiteException.resultCode` has. The unit tests had made their errors by hand with 1546 in the first place, so they agreed with the mistake. "All six attempts" above was therefore wrong: it was one.
+- **Fix (2026-12-22):** `c4c876d1`. The kind is read from the driver's error. Still only this error, up to five more times within 1.5 seconds; opening is the only thing repeated, and what is repeated writes nothing that was not rolled back.
+- **Tests:** `ReleasedFilesTest` makes its errors as the driver does, and shows which code each field holds; a busy database, a failed write and any other error are tried once. The library's whole suite: 567 of 567, Windows 11. What holds the file on Windows is still not shown.
+- **Status:** Fixed (automated); GitHub's Windows run to confirm · **Last updated:** 2026-12-22
 
 ### B-194: Focus is lost when a notice with Undo goes by itself
 
@@ -5438,7 +5441,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
   - `DetailActionsLayoutTest.withAFingerAllFourActionsStillSitOnOneLine`: Resume is 216 dp wide there and the line breaks on a page 412 dp wide. On Windows it fits.
   - `LibraryBackupTest.aProcessThatEndsInTheMiddleLeavesWhatThereWas` on Windows: B-193.
   - The UI tests' shard 4 reaches its time limit on both systems, so its tests do not all run there.
-- **Status:** Open · **Last updated:** 2026-12-20
+- **Causes found and fixed (2026-12-22, `fix/b4-ci`):**
+  - The window tests waited for "Recently Added", which since B-224 is shown only where the dates added differ. Their films were all made in one second, so Home was right and the tests were stale. Their libraries now have films added one after another; a library of one film is entered from Movies. `AboutWindowTest` also counted one stop too few, now that What's new stands before Privacy.
+  - `MpvDepthEngineTest`: a defect of the application, B-245. `DetailActionsLayoutTest`: a defect of the application, B-246. `LibraryBackupTest`: B-193.
+  - Shard 4 did not hang. It had grown to 57 minutes on Windows and well past 75 on Linux. The interface's tests now run in eight shards, and the check that every test ran once is unchanged.
+- **Status:** Fixed in source; GitHub's run to confirm · **Last updated:** 2026-12-22
 
 ### B-242: `MiniPlayerTest.withAControllerBMinimisesAndRtOrAHeldBClosesForGood` expects the player let go the moment the dock goes (test race)
 
@@ -5461,3 +5468,21 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-20, the Pad 7 with the debug build of `0b220a00`: "In your library" turned off for the only source, which holds 6 films and a show.
 - **Seen:** Home says "No movies or shows were found in RefluxQA. Add another folder, or add media to this one and it shows up by itself." The media is there; the source is off, and turning it on is what helps.
 - **Status:** Open · **Last updated:** 2026-12-20
+
+### B-245: With libmpv 0.37 a picture whose pixels are not square is squeezed
+
+- **Kind:** Bug, playback · **Platforms:** Linux with an older libmpv (0.37, Ubuntu 24.04); not Windows, whose package carries 0.42 · **Priority:** P1
+- **Reported or found:** 2026-12-20, by `MpvDepthEngineTest` on GitHub; the cause on 2026-12-22.
+- **Cause:** Reflux sent `video-aspect-override=no` for "the film's own shape". That is what it means to libmpv 0.42. To 0.37 it means square pixels, and `-1` is the film's own shape. A DVD's picture of 720 x 576 was shown 720 wide and not 768. Shown with libmpv 0.37 in Ubuntu 24.04 (WSL).
+- **Fix:** `8287b905`. The engine is asked for its own default (`option-info/video-aspect-override/default-value`) and is given that.
+- **Tests:** `MpvDepthEngineTest.aPictureWhosePixelsAreNotSquareKeepsItsOwnShape` (its own shape, 16:9, and back), with libmpv 0.42 on Windows; `MpvPictureTest`. GitHub's Ubuntu run gives the same test 0.37.
+- **Status:** Fixed (automated, Windows); Linux to confirm · **Last updated:** 2026-12-22
+
+### B-246: On a phone the details page's four actions can break onto a second line
+
+- **Kind:** Bug, layout · **Platforms:** phones by touch, where the font makes "Resume at 1 h 2 min" 216 dp wide or more · **Priority:** P3
+- **Reported or found:** 2026-12-20, by `DetailActionsLayoutTest.withAFingerAllFourActionsStillSitOnOneLine` on GitHub's Linux.
+- **Cause:** the line needed 382 dp of the 380 a phone of 412 dp gives it. The icons keep 6 dp between them by touch, but the line kept 10.
+- **Fix:** by touch, on a phone, the line keeps the icons' own 6 dp. With a controller or a keyboard the wider gap stays, for the focus ring.
+- **Tests:** `DetailActionsLayoutTest`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-22
