@@ -1,0 +1,205 @@
+{
+  "slug": "beta-3",
+  "name": "Reflux Beta 3",
+  "version": "0.9.0-beta.3",
+  "versionCode": 90033,
+  "releaseDate": "2026-12-02",
+  "summary": "A Windows installer, a rebuilt Linux player, a console-style on-screen keyboard and many fixes to controller navigation and server connections.",
+  "overview": [
+    "Beta 3 concentrates on fixing problems found in Beta 2: the Linux player, controller and keyboard navigation, and connecting to media servers.",
+    "Windows gets an installer alongside the zip."
+  ],
+  "highlights": [
+    "A Windows installer that needs no administrator",
+    "Linux: picture and controls in one window",
+    "Continue on another device with up to date Jellyfin progress",
+    "A console-style keyboard and a compact PIN pad",
+    "More reliable server connections"
+  ],
+  "added": [
+    {
+      "title": "Installation",
+      "items": [
+        "A Windows installer that needs no administrator, adds Reflux to the Start menu and updates it in place without touching your library.",
+        "Linux: a script in the download adds Reflux and its icon to your applications menu."
+      ]
+    },
+    {
+      "title": "Navigation and feel",
+      "items": [
+        "Motion between pages that shows where you are going. It is off when your system asks for reduced motion.",
+        "Soft menu sounds when you move with a controller, remote or arrow keys. They never play over playback and can be turned off.",
+        "Shrink the sidebar to icons with Start on a controller, or by choosing the Reflux name. Reflux remembers your choice."
+      ]
+    },
+    {
+      "title": "Typing",
+      "items": [
+        "Press the left stick for capitals and LT for numbers and symbols."
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "title": "Linux player",
+      "items": [
+        "The picture is drawn in Reflux's own window, with the controls, title and timeline over the moving picture. The player is now one window that stays together on any desktop."
+      ]
+    },
+    {
+      "title": "Keyboard and PIN",
+      "items": [
+        "A smaller, console-style on-screen keyboard with button hints on its keys, so search results stay in view.",
+        "The PIN pad is a compact number pad.",
+        "With large system text, the keyboard and PIN pad grow so every key can be read."
+      ]
+    },
+    {
+      "title": "Controllers",
+      "items": [
+        "Controller rumble is off until you turn it on. If you had it on, turn it on once more.",
+        "Start shrinks the sidebar where there is one. On layouts without a sidebar it still opens Sources."
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "title": "Playback",
+      "items": [
+        "When a film ends or you close the player, the page responds at once.",
+        "The mini-player's picture no longer covers Quick View.",
+        "Android: a film recorded turned keeps its shape when you choose audio or subtitles.",
+        "Linux: rounded mini-player corners, and button labels above the picture, on systems without OpenGL drawing.",
+        "Linux laptops with two graphics chips: video is decoded by the one that draws Reflux."
+      ]
+    },
+    {
+      "title": "Navigation",
+      "items": [
+        "Quick View opened with the mouse now takes your controller or keyboard input.",
+        "TV: Back from Quick View returns you to the title you opened it on.",
+        "Home can be entered from the sidebar while a large library loads, and returns you to what you left.",
+        "A card you move to is shown whole, with its title and details.",
+        "Quick View opens at once on shows with many seasons.",
+        "With reduced motion on, pages and the on-screen keyboard no longer move.",
+        "Linux: typing in the basic folder chooser no longer triggers Reflux shortcuts."
+      ]
+    },
+    {
+      "title": "Library and servers",
+      "items": [
+        "A server you have just connected is read even while the library is updating.",
+        "Windows and Linux: refreshing no longer fails when something else is being saved.",
+        "A server that answers is no longer shown as not connected at start, and one that comes back is noticed within seconds. One slow source no longer holds up the others.",
+        "Jellyfin: progress from another device is picked up while Reflux runs and when you press Play.",
+        "Opening Reflux again works even if the running copy is stuck."
+      ]
+    }
+  ],
+  "platformChanges": [
+    {
+      "platform": "Android phones",
+      "items": [
+        "Films recorded turned keep their shape."
+      ]
+    },
+    {
+      "platform": "Android tablets",
+      "items": [
+        "Films recorded turned keep their shape."
+      ]
+    },
+    {
+      "platform": "Android TV and Google TV",
+      "items": [
+        "Back from Quick View returns to the title."
+      ]
+    },
+    {
+      "platform": "Windows",
+      "items": [
+        "New installer. The zip is still available."
+      ]
+    },
+    {
+      "platform": "Linux",
+      "items": [
+        "Integrated one-window player. The earlier video window is kept only as a fallback.",
+        "Docks and task bars can show Reflux's icon and group its window."
+      ]
+    }
+  ],
+  "knownIssues": [
+    {
+      "text": "Linux: a film started while the sound server is not running may not start.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Some 8BitDo controllers show PlayStation symbols, with X and Y swapped.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Windows: a part of Reflux can be left running after it is closed by Windows or Task Manager.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Windows: if an older installer finds a newer Reflux, its warning selects installing anyway by default.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Android: a film can sometimes play in a small box with black on every side. It has not been reproduced.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: on a few machines Reflux can crash after the graphics driver fails to start Direct3D.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows starts Reflux more slowly than Android does.",
+      "kind": "release"
+    },
+    {
+      "text": "A short blank frame can appear when the mini-player closes.",
+      "kind": "release"
+    },
+    {
+      "text": "Linux: on KDE with \"Scaled by the system\", or with monitors at different scales, Reflux may look too large.",
+      "kind": "platform"
+    },
+    {
+      "text": "Fire TV and Android TV: the interface can look large. This is Reflux's sizing for viewing from across a room.",
+      "kind": "platform"
+    },
+    {
+      "text": "Android: downloads continue only while Reflux is open.",
+      "kind": "unsupported",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Windows and Linux: Reflux does not tell you when a new version is out.",
+      "kind": "unsupported",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Windows builds, including the installer, are not signed by a publisher, so Windows may warn or, with Smart App Control on, refuse to open them.",
+      "kind": "platform"
+    },
+    {
+      "text": "Dolby Vision is not claimed, Windows shows HDR converted to standard range, and sending Dolby or DTS untouched to a receiver is not verified.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "Scene previews need your server to have made them. Local files have none.",
+      "kind": "unsupported"
+    }
+  ],
+  "compatibility": [
+    "You can install over Beta 2 and keep your library.",
+    "Windows: the installer and the zip are the same app. The installer warns before an older version replaces a newer one.",
+    "Linux needs your distribution's libmpv (libmpv1 on Ubuntu 22.04) and runs on X11 or through XWayland."
+  ]
+}

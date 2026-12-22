@@ -51,7 +51,10 @@ export function PatchNotes() {
   )
 }
 
-const KINDS = { issue: 'Known issues', limitation: 'Limitations of this release', platform: 'Platform restrictions', unsupported: 'Not supported yet' }
+const KINDS = { release: 'Known issues', platform: 'Platform restrictions', unsupported: 'Not supported yet' }
+
+/** A fix that is made but not yet published is said as that, never as done. */
+const coming = (issue) => issue.fixedIn ? <> <span className="muted">Fixed in the next {issue.fixedIn.includes('-beta.') ? 'beta' : 'release'}.</span></> : null
 
 /** Still open, by what it is; and apart from them, what a later published release has fixed. */
 function KnownIssues({ issues }) {
@@ -60,7 +63,7 @@ function KnownIssues({ issues }) {
   const kinds = [...new Set(open.map((i) => i.kind))]
   return (
     <>
-      {kinds.map((kind) => <div key={kind}><h3>{KINDS[kind] ?? 'Good to know'}</h3><List items={open.filter((i) => i.kind === kind).map((i) => i.text)} /></div>)}
+      {kinds.map((kind) => <div key={kind}><h3>{KINDS[kind] ?? 'Good to know'}</h3><ul className="changes">{open.filter((i) => i.kind === kind).map((i) => <li key={i.text}>{i.text}{coming(i)}</li>)}</ul></div>)}
       {fixed.length > 0 && <div><h3>Fixed since this release</h3><ul className="changes">{fixed.map((i) => <li key={i.text}>{i.text} <span className="muted">Fixed in {shortName(i.fixedIn)}.</span></li>)}</ul></div>}
     </>
   )

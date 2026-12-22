@@ -4,5 +4,6 @@ current, earlier, or not yet released comes from `release/published/`, never fro
 
 Fields: `slug` (the file's name), `name`, `version`, `summary`, and where they apply `versionCode`, `releaseDate`
 (YYYY-MM-DD), `overview[]`, `highlights[]`, `added[]`, `changed[]`, `fixed[]` (each `{ "title", "items": [] }`),
-`removed[]`, `platformChanges[]` (`{ "platform", "items": [] }`), `knownIssues[]` (`{ "text", "kind", "fixedIn"? }`),
+`removed[]`, `platformChanges[]` (`{ "platform", "items": [] }`), `knownIssues[]` (`{ "text", "kind", "fixedIn"? }`; kind `release`, `platform` or `unsupported`; `fixedIn` reads as fixed only once
+that version has its publication record),
 `compatibility[]`, `credits[]`.

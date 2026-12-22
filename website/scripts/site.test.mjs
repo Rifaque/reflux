@@ -152,3 +152,10 @@ test('a release is current, earlier or not yet released by the publication recor
   assert.equal(shortName('0.9.0-beta.4'), 'Beta 4')
   for (const summary of ['Short.', 'long words '.repeat(30)]) { const d = clip({ ...fixture(3), summary }); assert.ok(d.length >= 40 && d.length <= 170, d) }
 })
+
+test('the published betas have their notes, and each note has something to say', async () => {
+  const { readNotes } = await import('./patch-notes.mjs')
+  const notes = readNotes(join(site, 'src', 'patch-notes'))
+  for (const file of readdirSync(join(site, '..', 'release', 'published'))) assert.ok(notes.some((n) => `${n.version}.json` === file), `no patch notes for ${file}`)
+  for (const n of notes) assert.ok(['added', 'changed', 'fixed'].some((key) => n[key]?.length), n.slug)
+})
