@@ -1,6 +1,6 @@
 # RC 1 performance audit: screen entry on a large library
 
-How long each of Reflux's screens takes to open on a large library, which one is slowest, why, and what changed (2026-12-05, `rc-1`). It found and fixed two issues: [B-141](../../../BETA-BUG-TRACKER.md#b-141) (a long show's page) and [B-143](../../../BETA-BUG-TRACKER.md#b-143) (Home). Home's [B-138](../../../BETA-BUG-TRACKER.md#b-138) is kept below as the earlier example of the same kind of problem.
+How long each of Reflux's screens takes to open on a large library, which one is slowest, why, and what changed (2026-12-05, `rc-1`). It found and fixed two issues: [B-141](../BETA-BUG-TRACKER.md#b-141) (a long show's page) and [B-143](../BETA-BUG-TRACKER.md#b-143) (Home). Home's [B-138](../BETA-BUG-TRACKER.md#b-138) is kept below as the earlier example of the same kind of problem.
 
 ## Method
 
@@ -55,11 +55,11 @@ Before the fixes, a 50-episode show's page was the slowest screen to open, cold 
 | Its seasons and episodes (`showDetail`) | 58 ms | 62 ms |
 | Its cast, its episodes' version counts | 4 ms, 4 ms | 7 ms, 5 ms |
 
-**The cause** ([B-141](../../../BETA-BUG-TRACKER.md#b-141)). To know whether the show was identified with low confidence or by the user, `identificationStatus` read each episode's versions one at a time, with their tracks and subtitles, and kept only each file's location and confidence. That is 50 full reads for two fields of each.
+**The cause** ([B-141](../BETA-BUG-TRACKER.md#b-141)). To know whether the show was identified with low confidence or by the user, `identificationStatus` read each episode's versions one at a time, with their tracks and subtitles, and kept only each file's location and confidence. That is 50 full reads for two fields of each.
 
 **The fix.** One query for the work: `identifiedFilesOfShow` for a show, `identifiedFilesOfItem` for a film. They return the same files of the unified library, in the same order, with those two fields only. The film page also asks this, so it gains too, by less. The page shows the same thing; the tests that cover Identify's states (`IdentifyTest`, including a show's corrected state, added) and the 298 `library` tests pass.
 
-## Home ([B-143](../../../BETA-BUG-TRACKER.md#b-143))
+## Home ([B-143](../BETA-BUG-TRACKER.md#b-143))
 
 With the show page fixed, Home was the next: about 1.0 to 1.2 s on the busier runs, with or without B-141's fix, and its model read alone 967 ms on one of them. Broken down in one process: Home's feed (`home`) 561 ms, of which the "Stunning in 4K HDR" row's smart search was 318 ms. Every film (45 ms) and show (144 ms) list was read twice: once by Home and again by the smart search. In a library with metadata, Home asks four more smart searches (its genre rows), each of which read both lists again too.
 

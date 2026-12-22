@@ -35,7 +35,7 @@ What the table does not say:
 - Every number is from one machine, an **empty library**, and a "first run" that was cold only in the sense of being first. No run followed a reboot or a controlled cache flush.
 - "Start to window" was taken from outside (the process's window appearing), so it includes the launcher.
 - [R] B-022's own outstanding list: a profile of `DesktopEnvironment`'s construction, and a large-library run. Both are still open; B-022 is carried to the V1.0 performance check (reconciliation 2026-12-04).
-- [R] [PERFORMANCE-AUDIT.md](../../releases/rc-1/PERFORMANCE-AUDIT.md), "Not covered": "Startup (B-022): measured with a breakdown in Phase 3; not repeated here." That audit measured screen entry on an 11,000-file library in a JVM harness, not application start.
+- [R] [PERFORMANCE-AUDIT.md](../../../engineering/PERFORMANCE-AUDIT.md), "Not covered": "Startup (B-022): measured with a breakdown in Phase 3; not repeated here." That audit measured screen entry on an 11,000-file library in a JVM harness, not application start.
 
 ### A.2 The start sequence and its checkpoints
 
@@ -219,7 +219,7 @@ The renderer choice is not exposed: [R] Reflux sets no `skiko.renderApi` (grep f
 2. **Recomposition counts.** Compose compiler metrics (`reportsDestination` / `metricsDestination`) show whether composables are skippable and stable [O] https://developer.android.com/develop/ui/compose/performance/stability/diagnose (not opened in this pass: verify the desktop equivalent); at run time, a `SideEffect` counter in a test wrapper around `ScaledTheme` and `PosterCard`. There is no Layout Inspector for desktop Compose [I]: counters in the JVM UI harness are the portable substitute.
 3. **JFR.** `-XX:StartFlightRecording` on a packaged build during a scripted drag (execution samples on the AWT thread, allocation, GC pauses) [O] JDK 21 `java` man page.
 4. **A scripted resize** in the real window: the window tests already create real windows (`-Preflux.windowTests=true`); a resize is `setSize` in steps of 8 px from 900 x 600 to 1600 x 1000 and back at a fixed cadence (about 60 steps per second). This is an automated resize, not a hand drag, so it excludes the OS's modal sizing loop (R8); a hand drag on a test machine is the second, manual measure. Run only with the guard in C.6 (never on the developer's desktop while in use).
-5. **Harness measure.** The JVM UI harness (offscreen, software) can count recompositions across a series of constraint changes; it measures work, not frame time ([PERFORMANCE-AUDIT.md](../../releases/rc-1/PERFORMANCE-AUDIT.md), "What the numbers are").
+5. **Harness measure.** The JVM UI harness (offscreen, software) can count recompositions across a series of constraint changes; it measures work, not frame time ([PERFORMANCE-AUDIT.md](../../../engineering/PERFORMANCE-AUDIT.md), "What the numbers are").
 6. **Fixtures.** Library of 11,000 items (B-006), Movies grid, Home, a long show page, the player (paused) and the mini-player; interface size 100 and 150; one and two displays at different scales.
 
 ### B.4 Proposed acceptance numbers
@@ -335,7 +335,7 @@ The same dispatcher runs. Differences [R]: X11 auto-repeat is a release and a pr
 
 ### D.1 Keyboard navigation
 
-- Keyboard and focus coverage that exists [R]: JVM UI harness tests by name include `CardFocusTest`, `DetailsFocusTest`, `FocusEntryTest`, `FocusPatienceTest`, `HeroFocusTest`, `HomeFocusTest`, `PanelFocusTest`, `QuickViewFocusTest`, `NavigationTest`, `UtilityNavigationTest`, `PointerKeyboardTest`, `KeyboardWalkTest`, `TypingWalkTest`, `CollisionAuditTest`, `HandheldControllerAuditTest`; and the Android `ControllerNavigationOnDeviceTest`. The application-wide screen-by-input map is [UI-COVERAGE-MAP.md](../../releases/rc-1/UI-COVERAGE-MAP.md) (made 2026-12-05); its counts are tests that open a screen, not physical walks.
+- Keyboard and focus coverage that exists [R]: JVM UI harness tests by name include `CardFocusTest`, `DetailsFocusTest`, `FocusEntryTest`, `FocusPatienceTest`, `HeroFocusTest`, `HomeFocusTest`, `PanelFocusTest`, `QuickViewFocusTest`, `NavigationTest`, `UtilityNavigationTest`, `PointerKeyboardTest`, `KeyboardWalkTest`, `TypingWalkTest`, `CollisionAuditTest`, `HandheldControllerAuditTest`; and the Android `ControllerNavigationOnDeviceTest`. The application-wide screen-by-input map is [UI-COVERAGE-MAP.md](../../../engineering/UI-COVERAGE-MAP.md) (made 2026-12-05); its counts are tests that open a screen, not physical walks.
 - Rules fixed by code: every text field goes through `Modifier.textEntry`; a physical keyboard never presses, lights or moves a key of the Reflux keyboard (F-P4); X and Menu open Quick View, Y toggles the sidebar, Start collapses it ([CLAUDE.md](../../../../CLAUDE.md), "Input and haptics rules").
 - Gaps this research found: no test for a lost key release; no test for the repeat path with no hold (C.3); no test that focus loss clears held-key state.
 - The keyboard behaviour of the new V1.0 features (background monitoring, notifications, downloads management, updates) is an addition to the audit: each new screen needs a focus-order, Escape/Back and arrow-key test in the existing harness, and an entry in the coverage map.
@@ -362,4 +362,4 @@ The same dispatcher runs. Differences [R]: X11 auto-repeat is a release and a pr
 - **Skiko's render API property** was not found in the pages read; **Microsoft's RAMMap page** and the **Compose stability diagnostics page** were not opened; the **`java` launcher's `-splash`** option and the `-Xlog` tag names `startuptime` and `cds` were not confirmed.
 - The developer's 7 to 10 s cold figure is not reproduced in the repository's measurements (5 s); the cause of the gap is unknown.
 - Whether libmpv's load is a material part of start (H3) and whether K2 happens in the reported scenario are unknown; each has a named measurement above.
-- Related: [AGENTS.md](../../../../AGENTS.md) (evidence rules), [B-022 and B-041 in the tracker](../../../BETA-BUG-TRACKER.md), [PERFORMANCE-AUDIT.md](../../releases/rc-1/PERFORMANCE-AUDIT.md).
+- Related: [AGENTS.md](../../../../AGENTS.md) (evidence rules), [B-022 and B-041 in the tracker](../../../BETA-BUG-TRACKER.md), [PERFORMANCE-AUDIT.md](../../../engineering/PERFORMANCE-AUDIT.md).

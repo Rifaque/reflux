@@ -227,7 +227,7 @@ As read on 2026-12-02: Play's 12-tester and 14-day criteria shown met and produc
 
 ## Follow-up and checklists
 
-Optional, never Beta 3 blockers, when devices are free: the Nothing Phone and Pad 7 store upgrades; Fire TV through Beta Hub; a physical Linux desktop; a controller walk; Play's 90033 statistics; B-061's upstream report ([draft](../roadmap/releases/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md), not submitted without approval). Each device check is an install or upgrade keeping data, then playback, resume, navigation with that device's input and the About page's version.
+Optional, never Beta 3 blockers, when devices are free: the Nothing Phone and Pad 7 store upgrades; Fire TV through Beta Hub; a physical Linux desktop; a controller walk; Play's 90033 statistics; B-061's upstream report ([draft](../engineering/B-061-UPSTREAM-REPORT-DRAFT.md), not submitted without approval). Each device check is an install or upgrade keeping data, then playback, resume, navigation with that device's input and the About page's version.
 
 **Testing during the freeze** (2026-11-27 to 11-29): findings were entered in the tracker with device, build and reproduction; nothing was fixed until the freeze was lifted.
 

@@ -101,7 +101,7 @@ One device says nothing of the others: a pass on a phone does not stand for the 
 
 ## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
 
-> **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/roadmap/releases/rc-1/part-9/PART-9.md)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
+> **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/history/RC1-REHEARSAL.md#part-9-never-started)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
 
 
 Nothing here is claimed as done. Each state (uploaded, sent for review, approved, available) is recorded separately with its time when it happens, as for Beta 3. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10); the console state is the developer's to read.
@@ -116,7 +116,7 @@ Nothing here is claimed as done. Each state (uploaded, sent for review, approved
 
 **Decide (the developer):** the track. Open testing only if production access is shown and the developer approves it; otherwise Closed testing - Alpha. Applying for production access is not part of RC 1 unless the developer decides it.
 
-**Steps, after the candidate and its promotion exist (docs/roadmap/releases/rc-1/part-5/PHASE-3-RC1-RELEASE.md, D):**
+**Steps, after the candidate and its promotion exist (docs/history/RC1-REHEARSAL.md, "The release procedure as prepared"):**
 
 1. Take `reflux-1.0.0-rc.1-android.aab` from the promotion run's `release` artifact (14 days); check its SHA-256 against its `manifest.json` entry (the AAB is not in `SHA256SUMS`, which lists public files only; `release.py verify` has checked it, signer included). Never build or upload a local AAB.
 2. Testing, the chosen track, Create new release (or edit the draft): upload the AAB; release name `1000061 (1.0.0-rc.1)`; en-US notes from `store-whats-new.txt` (`release.py notes`, at most 500 characters); the next `versionCode` is 1000061, higher than 90033.

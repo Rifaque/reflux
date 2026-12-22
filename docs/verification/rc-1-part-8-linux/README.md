@@ -1,6 +1,6 @@
 # RC 1 Part 8: Linux package evidence (2026-12-11)
 
-The logs behind [RC 1 Part 8](../../roadmap/releases/rc-1/part-8/PART-8.md)'s results. The `lifecycle/` logs and `archive-to-package-ubuntu-24.04.log` come from **containers** on the Windows 11 development machine (Docker Desktop, WSL2 backend). The three `desktop-*` folders come from **disposable VMs** (VirtualBox 7.2.22 on the same machine), each made from the distribution's official cloud image, given a GNOME session, and deleted after its run. Nothing here is physical hardware.
+The logs behind [RC 1 Part 8](../../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)'s results. The `lifecycle/` logs and `archive-to-package-ubuntu-24.04.log` come from **containers** on the Windows 11 development machine (Docker Desktop, WSL2 backend). The three `desktop-*` folders come from **disposable VMs** (VirtualBox 7.2.22 on the same machine), each made from the distribution's official cloud image, given a GNOME session, and deleted after its run. Nothing here is physical hardware.
 
 | Folder | Environment (VM) | Package |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Reflux Website
 
-reflux.rsxdevelops.dev: Reflux's public home (history/BETA-1.md for where it began, ROADMAP.md for when each is due). This document is how it is built, checked, and deployed. The Beta 3 redesign (Phase 4, 2026-12-02) replaced M7's presentation; the foundation's routing, prerendering, release data, and security model are kept. A further redesign for RC 1 ([Part 5, Phase 2](../roadmap/releases/rc-1/part-5/PHASE-2-WEBSITE-AND-READINESS.md); audit, direction and results in `docs/verification/rc-1-part-5-website/`) rescaled the type and spacing and made the channel wording follow the release data (below); it is on `rc-1`, awaiting the developer's review, and is deployed only with the release.
+reflux.rsxdevelops.dev: Reflux's public home (history/BETA-1.md for where it began, ROADMAP.md for when each is due). This document is how it is built, checked, and deployed. The Beta 3 redesign (Phase 4, 2026-12-02) replaced M7's presentation; the foundation's routing, prerendering, release data, and security model are kept. A further redesign for RC 1 ([Part 5, Phase 2](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness); audit, direction and results in `docs/verification/rc-1-part-5-website/`) rescaled the type and spacing and made the channel wording follow the release data (below); it is on `rc-1`, awaiting the developer's review, and is deployed only with the release.
 
 ## Architecture
 

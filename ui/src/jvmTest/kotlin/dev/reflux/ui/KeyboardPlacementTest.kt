@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
  * [KeyboardPlacement.BELOW_FIELD], reachable only from tests). The same keys, focus and buttons in both: only where the
  * panel is differs. Each case says what stays in sight; the table is written to `ui/build/keyboard-placement.md`, and
  * `-Preflux.screenshots=<dir>` saves each render as `placement-<case>-<placement>.png`. The placement stays docked; the
- * choice between them is the developer's (PART-2.md, C).
+ * choice between them is the developer's (docs/history/RC1-REHEARSAL.md, "Part 2").
  */
 @OptIn(ExperimentalTestApi::class)
 class KeyboardPlacementTest {

@@ -4,7 +4,7 @@ Stage 1 research for the 1.0 completion. Scope: the application's design system 
 
 Evidence labels: **[R]** repository (path:line, read on 2026-12-13 at `97617b7` plus this branch), **[O]** official documentation (URL, accessed 2026-12-13), **[I]** engineering inference. Confidence is stated where it is not high. Status vocabulary: Implemented and verified / Implemented, needs refinement / Partially implemented / Missing / Research required / Not applicable. Paths are under `ui/src/commonMain/kotlin/dev/reflux/ui/` unless they start with `design/`.
 
-Sources read: [MOTION.md](../../../product/MOTION.md), [DESIGN.md](../../../product/DESIGN.md), [SOUND.md](../../../product/SOUND.md), the table of [UI-COVERAGE-MAP.md](../../releases/rc-1/UI-COVERAGE-MAP.md), and in [DECISIONS.md](../../../decisions/DECISIONS.md) "Visual reset" (2026-10-14, line 478), "Visual System 2.0" (2026-11-07, line 1032), "The Reflux motion language" (2026-11-09, line 1181), and the F-008 authorisation (2026-11-30). Rendered images looked at: `docs/verification/rc-1-part-2-windows-vm/10-settings.png` and `09-sources.png` (Windows VM, 1024 x 768, 0.9.0-beta.3).
+Sources read: [MOTION.md](../../../product/MOTION.md), [DESIGN.md](../../../product/DESIGN.md), [SOUND.md](../../../product/SOUND.md), the table of [UI-COVERAGE-MAP.md](../../../engineering/UI-COVERAGE-MAP.md), and in [DECISIONS.md](../../../decisions/DECISIONS.md) "Visual reset" (2026-10-14, line 478), "Visual System 2.0" (2026-11-07, line 1032), "The Reflux motion language" (2026-11-09, line 1181), and the F-008 authorisation (2026-11-30). Rendered images looked at: `docs/verification/rc-1-part-2-windows-vm/10-settings.png` and `09-sources.png` (Windows VM, 1024 x 768, 0.9.0-beta.3).
 
 ## 1. Summary of what matters
 

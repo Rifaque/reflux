@@ -1,4 +1,4 @@
-# Reflux's Arch Linux package (RC 1 Part 8, docs/roadmap/releases/rc-1/part-8/phase-1/PHASE-1-ARCHITECTURE.md): the
+# Reflux's Arch Linux package (RC 1 Part 8, docs/release/LINUX-PACKAGE-ARCHITECTURE.md): the
 # Linux archive's contents, unchanged, in /opt/reflux, with the menu entry and icon owned by the package. Built by
 # tools/packaging/linux/build-arch.sh, which fills in the version and the archive's checksum. It is not published to the
 # AUR; that is a separate, approved step (docs/release/LINUX-PACKAGES.md, "Publishing later").

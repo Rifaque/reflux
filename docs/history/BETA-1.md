@@ -63,7 +63,7 @@ Test counts are those of the day. Environments are kept apart: physical, emulato
 | M10 Player 2.0 | One session in three presentations (full, mini, system picture-in-picture); the chrome model | 2026-11-13 (`43f8f5b`, `dbb4840`) | Phone 2a, Pad 7, Fire TV (physical), emulators. The design is now [PLAYER-SPEC.md](../engineering/PLAYER-SPEC.md) |
 | M11 Distribution and release surfaces | One release identity to GitHub, both stores and the website | 2026-11-17 | 1,428 tests; release run 43920389594 |
 | M12 Qualification and beta | Phase A began 2026-11-16; Phase B's channels submitted 2026-11-17 | Continued in [Beta 2](BETA-2.md) | |
-| M13 Release candidate and 1.0 | Never started. Superseded by the later plans ([RC 1 rehearsal](../roadmap/releases/rc-1/README.md), [ROADMAP.md](../ROADMAP.md)) | | |
+| M13 Release candidate and 1.0 | Never started. Superseded by the later plans ([RC 1 rehearsal](RC1-REHEARSAL.md), [ROADMAP.md](../ROADMAP.md)) | | |
 
 Release engineering was placed at M6 deliberately: what is signed and submitted should be the product as it will ship. Security work was not deferred for it.
 

@@ -19,7 +19,7 @@ The planning branch starts from `rc-1`, not `main`, because `rc-1` holds the cur
 
 ## Release context
 
-RC 1 has nine parts. Parts 1 to 8 (and 8.10) are closed, several with recorded limitations; Part 9, final readiness and publication, is planned and not started, and is outside this programme's first stage ([RC 1](../../releases/rc-1/README.md), [Part 9](../../releases/rc-1/part-9/PART-9.md)). Their results, evidence and verdicts stand as written.
+RC 1 has nine parts. Parts 1 to 8 (and 8.10) are closed, several with recorded limitations; Part 9, final readiness and publication, is planned and not started, and is outside this programme's first stage ([RC 1](../../../history/RC1-REHEARSAL.md), [Part 9](../../../history/RC1-REHEARSAL.md#part-9-never-started)). Their results, evidence and verdicts stand as written.
 
 How the expanded scope and RC 1 fit together was open when this was written. It was decided later the same day: the scope is Beta 4's, on the branch `beta-4`, and RC 1 becomes a later programme ([D-43 to D-47](DECISIONS.md#decisions)).
 
@@ -56,7 +56,7 @@ The authority of each document is the table in the repository's [README](../../.
 | --- | --- |
 | [ROADMAP.md](../../../ROADMAP.md) | Still the one statement of product status |
 | [V1.0.md](../../releases/V1.0.md) | The seventeen criteria, kept as written and extended by this programme |
-| [V1.1](../../releases/V1.1.md) to [V1.5](../../releases/V1.5.md) | Their scope moves to 1.0; the files stay as the record of what was planned ([absorption](V1X-ROADMAP-ABSORPTION.md)) |
+| [V1.1](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) to [V1.5](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) | Their scope moves to 1.0; the files stay as the record of what was planned ([absorption](V1X-ROADMAP-ABSORPTION.md)) |
 | [DECISIONS.md](../../../decisions/DECISIONS.md) | The decision log; the scope decision is recorded there |
 | [BETA-BUG-TRACKER.md](../../../BETA-BUG-TRACKER.md) | Every issue's state; its IDs are kept |
 | [VERIFICATION.md](../../../verification/VERIFICATION.md) | What was run |

@@ -75,7 +75,7 @@ Which document holds what, and which one wins when two seem to disagree. Each fa
 | Area | Document | Authoritative for |
 | --- | --- | --- |
 | Status and issues | [docs/ROADMAP.md](docs/ROADMAP.md) | **The one statement of product status**, the release sequence, the public roadmap's source |
-| | [roadmap/](docs/roadmap/README.md) | The current plan, the [Beta 4 Completion Programme](docs/roadmap/v1-completion/README.md); the [V1.0 criteria](docs/roadmap/releases/V1.0.md#criteria); V2.0; as records, [RC 1](docs/roadmap/releases/rc-1/README.md) and the absorbed V1.1 to V1.5; research and the unassigned candidates |
+| | [roadmap/](docs/roadmap/README.md) | The current plan, the [Beta 4 Completion Programme](docs/roadmap/v1-completion/README.md); the [V1.0 criteria](docs/roadmap/releases/V1.0.md#criteria); V2.0; as records, [RC 1](docs/history/RC1-REHEARSAL.md) and the absorbed V1.1 to V1.5; research and the unassigned candidates |
 | | [docs/BETA-BUG-TRACKER.md](docs/BETA-BUG-TRACKER.md) | **Every issue's status** and evidence (B-001 onward, F-001 onward); the index of the personal issues B2-001 to B2-019 and the open decisions carried from Beta 3 |
 | Product | [product/PRODUCT.md](docs/product/PRODUCT.md) | Positioning, pillars, the default-experience requirement |
 | | [product/PLAYBACK.md](docs/product/PLAYBACK.md) | Capabilities, the planner, execution, diagnostics, Trickplay |

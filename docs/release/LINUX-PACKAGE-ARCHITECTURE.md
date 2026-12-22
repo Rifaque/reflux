@@ -1,6 +1,6 @@
-# RC 1 Part 8, Phase 8.1: packaging architecture
+# Linux packaging architecture
 
-**Status: the design Phases 8.2 to 8.8 implement (2026-12-11).** It narrows [Phase 8.0's recommendation](../phase-0/PHASE-0-ARCHITECTURE-DECISION.md) (option C, a shared payload with a backend per format) after re-reading each format's official rules and checking the existing implementation. Which formats are *supported* is not decided here: that is the [support matrix](../phase-9/PART-8-CLOSEOUT.md#4-distribution-support-matrix), and its support levels await the developer's approval. Results and the decision reconciliation: [PHASE-1-RESULTS.md](PHASE-1-RESULTS.md).
+**Status: the design Phases 8.2 to 8.8 implement (2026-12-11).** It narrows [Phase 8.0's recommendation](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) (option C, a shared payload with a backend per format) after re-reading each format's official rules and checking the existing implementation. Which formats are *supported* is not decided here: that is the [support matrix](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers), and its support levels await the developer's approval. Results and the decision reconciliation: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
 
 ## 1. The shared payload
 
@@ -43,7 +43,7 @@ The release version is `reflux.version` (`1.0.0-rc.1` on `rc-1`; decision 17 kee
 
 | Format | Rule | `1.0.0-rc.1` becomes | Source of the rule |
 | --- | --- | --- | --- |
-| Debian | first `-` → `~` (`reflux.linuxVersion`), plus jpackage's revision | `1.0.0~rc.1` | [VERSIONING.md](../../../../../release/VERSIONING.md) (existing) |
+| Debian | first `-` → `~` (`reflux.linuxVersion`), plus jpackage's revision | `1.0.0~rc.1` | [VERSIONING.md](VERSIONING.md) (existing) |
 | RPM | `Version:` first `-` → `~`; `Release: 1` | `1.0.0~rc.1-1` | Fedora Versioning Guidelines ("the two release candidates should use `0.5.0~rc1`…"); rpm-version(7): "The tilde operator causes a segment to sort older, and is used for pre-release versions" |
 | Arch | `pkgver` = the version with its first `-` removed; `pkgrel=1` | `1.0.0rc.1-1` | PKGBUILD(5): pkgver "is not allowed to contain colons, forward slashes, hyphens or whitespace"; vercmp(8): `1.0rc < 1.0` |
 | Flatpak | AppStream `<release version="1.0.0-rc.1">` (not a sort key for the package manager) | — | — |
@@ -104,7 +104,7 @@ All three agree with the release order. No `epoch` is used anywhere.
 
 ## 6. Formats not built in Part 8
 
-- **Flatpak.** Flathub's requirements (read 2026-12-11) say "Flathub manifests must not contain AI-generated or AI-assisted content", and "Disclosure does not exempt manifests from this restriction". The same Generative AI policy forbids AI tools to "open or automate Flathub submission pull requests". So a manifest written in these sessions could never go to Flathub, and a developer-written Flathub manifest should not be derived from one. A self-hosted bundle (decision 7) is not covered by that rule. It does need three decisions that change what Reflux is or ships: the runtime's `codecs-extra` (decision 15), the FileChooser portal, which is an application change under the freeze (decision 16), and building libmpv inside the manifest. **Phase 8.5 therefore specifies what a Flatpak needs and does not write a manifest** ([PHASE-5-RESULTS.md](../phase-5/PHASE-5-RESULTS.md)).
+- **Flatpak.** Flathub's requirements (read 2026-12-11) say "Flathub manifests must not contain AI-generated or AI-assisted content", and "Disclosure does not exempt manifests from this restriction". The same Generative AI policy forbids AI tools to "open or automate Flathub submission pull requests". So a manifest written in these sessions could never go to Flathub, and a developer-written Flathub manifest should not be derived from one. A self-hosted bundle (decision 7) is not covered by that rule. It does need three decisions that change what Reflux is or ships: the runtime's `codecs-extra` (decision 15), the FileChooser portal, which is an application change under the freeze (decision 16), and building libmpv inside the manifest. **Phase 8.5 therefore specifies what a Flatpak needs and does not write a manifest** ([RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)).
 - **AppImage.** Decision 9 recommends against it. Phase 8.0 found little gain over the archive without bundling libmpv and FFmpeg. The Part 8 brief allows it only when the existing scope or a recorded decision approves it, and neither does. Not built.
 - **openSUSE RPM.** Decision 4: exploratory only. Leap 16 has no official mpv, so the Fedora RPM is not claimed for openSUSE.
 
@@ -117,7 +117,7 @@ All three agree with the release order. No `epoch` is used anywhere.
 | `release.py` | `--add` accepts the two names, each with its `release-info.json`. The manifest records `package`, `packageVersion` and `depends` for each, as for the `.deb`. `verify` checks each name, the package version derived from the release's, and the file's format (RPM lead magic `ed ab ee db`; Zstandard magic `28 b5 2f fd`), and that the Linux archive they were made from is in the release |
 | `tools/packaging/linux/qualify.sh` | The whole matrix, run locally with Docker |
 
-No new workflow is added, and no job gains a publishing path. The rehearsal still keeps nothing, and a draft still needs a tag ([trigger map](../../part-7/RELEASE-TRIGGER-MAP.md)). **Whether the two new files go on the public GitHub release at Part 9** is the developer's decision (decision A in [PHASE-1-RESULTS.md](PHASE-1-RESULTS.md#4-decisions-that-remain-the-developers)). They are classified `github-release` like the `.deb`, so publication is decided by publishing the draft, as today.
+No new workflow is added, and no job gains a publishing path. The rehearsal still keeps nothing, and a draft still needs a tag ([trigger map](RELEASE-TRIGGER-MAP.md)). **Whether the two new files go on the public GitHub release at Part 9** is the developer's decision (decision A in [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)). They are classified `github-release` like the `.deb`, so publication is decided by publishing the draft, as today.
 
 ## 8. Qualification matrix
 
@@ -129,4 +129,4 @@ No new workflow is added, and no job gains a publishing path. The rehearsal stil
 | 4. Desktop | QA VMs (`Reflux-QA-Ubuntu-26.04`, `Reflux-QA-CachyOS`) | Needs root in the VM (decision 12); see Phase 8.7 |
 | 5. Physical | None in Part 8 | GPU, hardware decoding and sound are never claimed from a container or VM |
 
-The support level a distribution may reach from this evidence is set in the [closeout's matrix](../phase-9/PART-8-CLOSEOUT.md#4-distribution-support-matrix).
+The support level a distribution may reach from this evidence is set in the [closeout's matrix](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).

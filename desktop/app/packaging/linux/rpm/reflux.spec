@@ -1,4 +1,4 @@
-# Reflux's RPM (RC 1 Part 8, docs/roadmap/releases/rc-1/part-8/phase-1/PHASE-1-ARCHITECTURE.md): the Linux archive's
+# Reflux's RPM (RC 1 Part 8, docs/release/LINUX-PACKAGE-ARCHITECTURE.md): the Linux archive's
 # contents, unchanged, in /opt/reflux, with the menu entry and icon owned by the package. Built by
 # tools/packaging/linux/build-rpm.sh, which passes the version and the archive; never by hand from a modified tree.
 #

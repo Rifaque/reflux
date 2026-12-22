@@ -1,6 +1,6 @@
 # Playback slowing down and sound running ahead (B-139): investigation
 
-RC 1 Part 2, Phase Two. The issue is [B-139](../../../BETA-BUG-TRACKER.md#b-139); this is its working record: what was reported, what was read, how Reflux plays on each platform, the media and the method, the measurements, and what they do and do not show. Every result names the environment it ran in; nothing from a VM, a container or an emulator is a physical result.
+RC 1 Part 2, Phase Two. The issue is [B-139](../BETA-BUG-TRACKER.md#b-139); this is its working record: what was reported, what was read, how Reflux plays on each platform, the media and the method, the measurements, and what they do and do not show. Every result names the environment it ran in; nothing from a VM, a container or an emulator is a physical result.
 
 ## 1. The report
 

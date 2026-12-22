@@ -1,6 +1,6 @@
 # RC 1 Part 6: Linux evidence
 
-The evidence behind [PART-6-RESULTS.md](../../roadmap/releases/rc-1/part-6/PART-6-RESULTS.md) and the [qualification report](../../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md).
+The evidence behind [RC1-REHEARSAL.md](../../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation) and the [qualification report](../../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation).
 
 **Where it ran:** the developer's physical laptop.
 - **Until the B-159 incident, off-screen:** a nested GNOME or KWin on its Intel GPU, with sound to a private PipeWire graph ([environments](env/ENVIRONMENTS.md)).

@@ -1463,24 +1463,24 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-12 — Linux secure storage keeps connections as one line; a lost sign-in asks for a new one (RC 1 Part 8.10)
 
-**Context.** The bridge phase between Parts 8 and 9 ([Part 8.10](../roadmap/releases/rc-1/part-8/phase-10/README.md)), run under the developer's brief of 2026-12-12 for B-171 and B-172. Part 8 stays closed, and its verdict is unchanged. This entry **adds to** "2026-10-14 — Desktop source connections live in the system's credential store" and to A-09 (2026-12-04); both stand.
+**Context.** The bridge phase between Parts 8 and 9 ([Part 8.10](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)), run under the developer's brief of 2026-12-12 for B-171 and B-172. Part 8 stays closed, and its verdict is unchanged. This entry **adds to** "2026-10-14 — Desktop source connections live in the system's credential store" and to A-09 (2026-12-04); both stand.
 
-- **Cause (B-171).** GNOME Keyring's unencrypted keyring, the one made when its prompt is given an empty password (the usual setup with automatic login), keeps only the first line of a secret, whichever client stores it ([root cause](../roadmap/releases/rc-1/part-8/phase-10/ROOT-CAUSE.md)). Reflux's connections are several lines with the token after the address, so the token was lost. `secret-tool` and `ProcessRunner` were not at fault; Part 8's attribution to `secret-tool store` is corrected in the tracker.
-- **Decided: one line in the Linux store.** `SecretServiceStore` writes `reflux-b64:v1:` and the Base64 of the connection's UTF-8 bytes. It reads that strictly and reads an unprefixed entry (an earlier version's) as it is. It reads every store back and compares it with what was given: a mismatch fails the sign-in and puts back what was there. `ConfigSeal`, the database, the `keychain:v1:` reference, entry names, Windows and Android are unchanged ([design](../roadmap/releases/rc-1/part-8/phase-10/DESIGN.md)).
+- **Cause (B-171).** GNOME Keyring's unencrypted keyring, the one made when its prompt is given an empty password (the usual setup with automatic login), keeps only the first line of a secret, whichever client stores it ([root cause](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)). Reflux's connections are several lines with the token after the address, so the token was lost. `secret-tool` and `ProcessRunner` were not at fault; Part 8's attribution to `secret-tool store` is corrected in the tracker.
+- **Decided: one line in the Linux store.** `SecretServiceStore` writes `reflux-b64:v1:` and the Base64 of the connection's UTF-8 bytes. It reads that strictly and reads an unprefixed entry (an earlier version's) as it is. It reads every store back and compares it with what was given: a mismatch fails the sign-in and puts back what was there. `ConfigSeal`, the database, the `keychain:v1:` reference, entry names, Windows and Android are unchanged ([design](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)).
 - **Decided: a connection that cannot be opened whole asks to be signed in to again.** At start, a sealed connection that opens as nothing or as something its connector cannot use marks its source "Sign in again"; Play says so. The source, its library, its history and its entry are kept; nothing is deleted or rebuilt. A keyring that could not be read (locked, not answering) is not taken for a lost connection: a lookup that finds nothing is checked against the keyring's `Locked` property through `busctl`, since Fedora's oo7 hides locked entries. And the profile PIN key is never replaced while it cannot be read.
 - **Decided (B-172): a store may wait for the keyring's prompt** (120 s instead of 10 s; lookups keep 10 s). A refused store is reported as a secure-storage problem, with what to do, not as a generic failure. **No fallback** to plaintext or to a session-only sign-in while a Secret Service answers and refuses, and no change to PAM, the display manager or the keyring's configuration.
 - **Rejected.** A D-Bus or libsecret binding instead of `secret-tool`: the keyring loses the lines through libsecret's own API too, so it would fix nothing and add a dependency. Reflux's own unlock flow: fragile, and the desktop's job.
 - **Base64 is not encryption.** An unencrypted keyring stays a plain file protected by its permissions. The documentation recommends an encrypted keyring. The JVM gives no guarantee that a secret in memory is cleared, and none is claimed.
-- **Evidence and tests:** `SecretServiceStoreTest`, `ProcessRunnerTest`, `CredentialStorageTest`, `SourceConnectionsTest`, and `SecretServiceLiveTest` (a real GNOME Keyring, encrypted and unencrypted, across a daemon restart; in CI through `tools/ci/secret-service-check.sh`). Container reproductions on five distributions, and VM qualification ([qualification](../roadmap/releases/rc-1/part-8/phase-10/QUALIFICATION.md)).
+- **Evidence and tests:** `SecretServiceStoreTest`, `ProcessRunnerTest`, `CredentialStorageTest`, `SourceConnectionsTest`, and `SecretServiceLiveTest` (a real GNOME Keyring, encrypted and unencrypted, across a daemon restart; in CI through `tools/ci/secret-service-check.sh`). Container reproductions on five distributions, and VM qualification ([qualification](../history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)).
 - **Not decided here:** B-171's and B-172's priorities as release blockers, and every publication. Those are Part 9's and the developer's.
 
 ## 2026-12-11 — RC 1 Part 8 completed under delegated decisions A to G
 
-**Delegated by the developer (2026-12-11)**, in the directive to complete Part 8: decisions A to G of [the closeout, §7](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md#7-decisions) were delegated within the limits below, and the closeout may be recorded as the delegated technical closeout. Record: [the closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md).
+**Delegated by the developer (2026-12-11)**, in the directive to complete Part 8: decisions A to G of [the closeout, §7](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) were delegated within the limits below, and the closeout may be recorded as the delegated technical closeout. Record: [the closeout](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
 
 - **A, the asset set:** the RPM and the Arch package stay in the Linux assets planned for Part 9, with the codec limits documented and no claim that every RPM distribution has the same multimedia support. Nothing published.
-- **B, support levels:** set conservatively from the evidence ([closeout, §4](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md#4-distribution-support-matrix)). A container lifecycle is packaging compatibility only; a virtual-display start is not a desktop result; a VM is never physical; a derivative gets no level from its base.
-- **C, Flatpak:** Flathub's policy was read again and verified the same day; it forbids AI-assisted manifests and AI-driven submissions. No manifest was written. Flatpak stays a documented limitation, with [Phase 8.5's specification](../roadmap/releases/rc-1/part-8/phase-5/PHASE-5-RESULTS.md) as the input for a manifest the developer writes and submits personally.
+- **B, support levels:** set conservatively from the evidence ([closeout, §4](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)). A container lifecycle is packaging compatibility only; a virtual-display start is not a desktop result; a VM is never physical; a derivative gets no level from its base.
+- **C, Flatpak:** Flathub's policy was read again and verified the same day; it forbids AI-assisted manifests and AI-driven submissions. No manifest was written. Flatpak stays a documented limitation, with [Phase 8.5's specification](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers) as the input for a manifest the developer writes and submits personally.
 - **D, desktop runs:** new disposable VMs, made from official cloud images and deleted afterwards (`tools/qa/rc-1-part-8-desktop/`). The existing QA VMs were not touched.
 - **E, AUR:** the upstream PKGBUILD stays in the repository; no AUR submission.
 - **F, pushes:** focused commits, fast-forward pushes to `origin/rc-1` only.
@@ -1489,22 +1489,22 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-11 — RC 1 Part 8, Phases 8.1 to 8.9 carried out as one programme
 
-**Decided by the developer (2026-12-11)**, in the brief for Part 8's continuous execution. Record: [the closeout](../roadmap/releases/rc-1/part-8/phase-9/PART-8-CLOSEOUT.md).
+**Decided by the developer (2026-12-11)**, in the brief for Part 8's continuous execution. Record: [the closeout](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
 
 - **Authorised:** implementing the packaging architecture and the approved formats; packaging scripts, manifests, build configuration, CI workflows and documentation; package lifecycle tests in disposable environments; narrowly scoped packaging fixes; preparing the release-chain changes without publishing.
 - **Not authorised:** merging to `main`, force-pushing or rewriting history, tags, GitHub releases or drafts, publication to Flathub, the AUR or any repository, production deployment, store uploads, application features or refactors. Each push needs its own approval.
-- **Defaults applied, each reversible and recorded in [Phase 8.1's reconciliation](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-RESULTS.md#3-the-19-decisions-reconciled)** (none is a decision of the developer's beyond this brief):
+- **Defaults applied, each reversible and recorded in [Phase 8.1's reconciliation](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)** (none is a decision of the developer's beyond this brief):
   - an upstream PKGBUILD in the repository, with no AUR (6);
   - no AppImage (9) and no ARM64 (10);
   - lifecycles in containers only (12);
   - libmpv from each distribution's own repositories, RPM Fusion never required (14);
   - `1.0.0-rc.1` kept (17);
   - `secret-tool` as a weak dependency in every format (19).
-- **Left to the developer:** support levels, the Flatpak (author and channel), VMs and root in them, AUR publication, whether the RPM and Arch package go on the public release, and pushing Part 8's commits ([the list](../roadmap/releases/rc-1/part-8/phase-1/PHASE-1-RESULTS.md#4-decisions-that-remain-the-developers)).
+- **Left to the developer:** support levels, the Flatpak (author and channel), VMs and root in them, AUR publication, whether the RPM and Arch package go on the public release, and pushing Part 8's commits ([the list](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)).
 
 ## 2026-12-11 — RC 1 Part 8, Phase 8.0 started as research and planning only
 
-**Decided by the developer (2026-12-11)**, in the Phase 8.0 brief. Record: [part-8/phase-0/PHASE-0-RESULTS.md](../roadmap/releases/rc-1/part-8/phase-0/PHASE-0-RESULTS.md).
+**Decided by the developer (2026-12-11)**, in the Phase 8.0 brief. Record: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers).
 
 - **Phase 8.0 is research, repository investigation and planning only:** no RPM, PKGBUILD, Flatpak or AppImage implementation; no application, dependency, Gradle, Kotlin, version, CI or release-chain change; no candidate, tag, release, upload, deployment, publication or change to `main`. Documentation on `rc-1` only.
 - **Its outputs are proposals.** The support matrix, the packaging architecture (a shared Linux payload with per-format backends) and the answers in its decision register are recommendations; none is adopted until the developer decides it, and this entry decides none of them.
@@ -1512,7 +1512,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-11 — RC 1 Part 7 closed; release postponed; Parts 8 and 9 added
 
-**Decided by the developer (2026-12-11)**, after Part 7's Phases 7.0 to 7.4. Closeout: [part-7/PART-7-CLOSEOUT.md](../roadmap/releases/rc-1/part-7/PART-7-CLOSEOUT.md). Plans: [Part 8](../roadmap/releases/rc-1/part-8/PART-8.md), [Part 9](../roadmap/releases/rc-1/part-9/PART-9.md).
+**Decided by the developer (2026-12-11)**, after Part 7's Phases 7.0 to 7.4. Closeout: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline). Plans: [Part 8](../history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers), [Part 9](../history/RC1-REHEARSAL.md#part-9-never-started).
 
 **Decision:** public release execution is postponed until after Part 8 and the fresh release-readiness process of Part 9.
 
@@ -1520,7 +1520,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 **Consequences:**
 - **Part 7 is closed** as RC1 Qualification & Release Preparation Baseline: completed with limitations, release publication postponed. It did not fail; it produced a verified candidate and a readiness baseline. Its phases stay as recorded: 7.0 baseline, 7.1 qualification, 7.2 candidate build and verification, 7.3 distribution readiness assessment, 7.4 conditional go/no-go, 7.5 release execution handoff **prepared and not executed**.
-- **Part 7's CONDITIONAL GO is historical,** not current approval. [PHASE-5-HANDOFF.md](../roadmap/releases/rc-1/part-7/PHASE-5-HANDOFF.md) is superseded for execution; following it authorises nothing.
+- **Part 7's CONDITIONAL GO is historical,** not current approval. [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline) is superseded for execution; following it authorises nothing.
 - **Part 8 (Linux Distribution Compatibility & Installer Expansion)** will implement and qualify support beyond Debian: Fedora and RPM-based, Arch-based, immutable and atomic distributions (Flatpak), and portable formats, with a support matrix from evidence. It **supersedes, for the next release, two earlier exclusions:** "no `.rpm` in RC 1 and none planned" (2026-12-04) and "Flatpak, AppImage and Snap left to V1.3's evaluation" (RC 1 plan); what moves out of V1.3 is Part 8, Phase 8.0's question. Packaging, installer, build-chain and installer-documentation work is Part 8's approved scope; the application's fix-only freeze otherwise holds.
 - **Part 9 (Final Release Readiness, Documentation Consolidation & Publication)** is the authoritative release milestone: it consolidates the documentation, reassesses every issue and limitation, qualifies the final Linux matrix and requalifies Windows, Android and (if included) Fire TV, builds a fresh candidate, verifies it, and produces a new risk register and go/no-go before the developer's explicit approval and separately authorised publication.
 - **No existing candidate is automatically promoted or reused.** Run 48641121371 (`77f4aac`, `1.0.0-rc.1`) is evidence; its files were kept until 2026-12-24T20:47:54Z and nothing depends on them. A fresh candidate is required if application or packaging source changes (it will).
@@ -1530,7 +1530,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-11 — RC 1 Part 7, Phases 7.1 to 7.4 run overnight: the candidate is built, the verdict is CONDITIONAL GO, nothing is published
 
-**Made under the developer's overnight brief of 2026-12-11** (execute 7.1 to 7.4 autonomously; prepare 7.5; publish nothing). It does not delegate the release. Evidence: [PHASE-1-RESULTS.md](../roadmap/releases/rc-1/part-7/PHASE-1-RESULTS.md) to [PHASE-5-HANDOFF.md](../roadmap/releases/rc-1/part-7/PHASE-5-HANDOFF.md).
+**Made under the developer's overnight brief of 2026-12-11** (execute 7.1 to 7.4 autonomously; prepare 7.5; publish nothing). It does not delegate the release. Evidence: [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline) to [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline).
 
 - **The candidate was dispatched once** (`release.yml`, `candidate: true`, no tag) on `rc-1` at `77f4aac`: run 48641121371, its `release` files kept until 2026-12-24T20:47:54Z. The promotion commit `release: 1.0.0-rc.1` (`1b7d871`) and three small commits (a changelog known issue, a website test, the release notes naming the `.deb`) were pushed to `rc-1` to make it. No application code changed.
 - **Verdict: CONDITIONAL GO.** No release blocker is known; the conditions are the `.deb`'s `dpkg` lifecycle (blocked: no root, and a throwaway root environment was refused by the session's permission check and not worked around), physical acceptance and the upgrade from Beta 3 on the developer's devices, Fire TV captures, Google Play production access (pending), and the developer's decisions.
@@ -1539,7 +1539,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-11 — RC 1 Part 7 in six phases, each outward step on the developer's word
 
-**Decided by the developer (2026-12-11)**, in the RC 1 Part 7 brief. The plan is [part-7/PART-7.md](../roadmap/releases/rc-1/part-7/PART-7.md).
+**Decided by the developer (2026-12-11)**, in the RC 1 Part 7 brief. The plan is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-7-qualification-and-release-preparation-baseline).
 
 - **Part 7 has six phases:** 7.0 the Windows environment and release baseline; 7.1 final qualification and release blockers; 7.2 the candidate build and artifact verification; 7.3 distribution and store readiness; 7.4 the final go/no-go review (GO, CONDITIONAL GO or NO-GO); 7.5 release execution. Each phase starts only when the developer starts it.
 - **Windows is Part 7's control environment.** The QA VMs on it may be used for Linux qualification. A VM result qualifies packaging and desktop behaviour in that guest, never a physical GPU, display path or sound card, and cannot establish B-161's condition.
@@ -1548,7 +1548,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-10 — RC 1 Part 6: Linux qualified with documented limitations; B-159 fixed by drawing three-plane frames on Intel; B-168 fixed in Java's toolkit
 
-**Made in RC 1 Part 6 under the developer's delegation for that phase (2026-12-10).** Part 6's brief delegates its technical decisions and its verdict. It does not delegate the release, or a decision to ship with or without Linux. Evidence: the [qualification report](../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md) and [results](../roadmap/releases/rc-1/part-6/PART-6-RESULTS.md).
+**Made in RC 1 Part 6 under the developer's delegation for that phase (2026-12-10).** Part 6's brief delegates its technical decisions and its verdict. It does not delegate the release, or a decision to ship with or without Linux. Evidence: the [qualification report](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation) and [results](../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation).
 
 - **Verdict: PASS WITH DOCUMENTED LIMITATIONS** for the scope the report states (Ubuntu 26.04, GNOME on Wayland, Intel Arrow Lake rendering, physical; KWin nested on the same machine). The limitations it lists are not release blockers; none hides a known serious defect.
   - **The first verdict, FAIL, is superseded.** It was written the same day, before the developer's own test, because B-159 was demonstrated, not reproduced off-screen and not fixed. The developer then reproduced it on screen; Part 6 reproduced it under capture, found where it is and fixed it. The rule that gave FAIL ("a demonstrated serious playback defect fails qualification") is unchanged; B-159 no longer meets it.
@@ -1576,7 +1576,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 **Decided by the developer (2026-12-10)**, in the Part 5 closeout brief.
 
-- **Part 5 is complete** as preparation and review ([closeout](../roadmap/releases/rc-1/part-5/PART-5-CLOSEOUT.md)). Its completion does not mean every platform is qualified.
+- **Part 5 is complete** as preparation and review ([closeout](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness)). Its completion does not mean every platform is qualified.
 - **RC 1 gains two parts.** **Part 6: Linux Qualification and Stabilisation** takes the Linux issues Part 5 handed over (B-159, B-161, B-165, B-168 and the limitations in the closeout). **Part 7: Release Candidate 1 Execution and Publication** takes Part 5 Phase 3's execution: the promotion commit, the candidate run, the tag, the GitHub pre-release, the store tracks, the website, and physical acceptance. **Part 6 must be complete before Part 7 begins.** Part 6 is planned separately.
 - **RC 1 is a genuine candidate.** It is a build expected to become `1.0.0` if nothing significant is found. It is not published with a known major or release-blocking defect. A significant problem found after RC 1 is published is evaluated and may lead to `1.0.0-rc.2`. This does not permit carrying known blockers into RC 1. Path A and Path B (2026-12-09) stand.
 - **The final readiness review's conditional GO** (2026-12-10) is an assessment of preparation, not approval to publish. Whether a Linux issue blocks RC 1 is decided after Part 6.
@@ -1584,7 +1584,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-09 — RC 1 gains Part 5: Linux risks, website, release readiness and the release of `1.0.0-rc.1`
 
-**Decided by the developer (2026-12-09)**, in the RC 1 Part 5 brief. This is the explicit decision RC 1's plan requires before a part is added ("Further parts only by an explicit decision of the developer"). The plan is [part-5/README.md](../roadmap/releases/rc-1/part-5/README.md).
+**Decided by the developer (2026-12-09)**, in the RC 1 Part 5 brief. This is the explicit decision RC 1's plan requires before a part is added ("Further parts only by an explicit decision of the developer"). The plan is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness).
 
 - **RC 1 has a Part 5**, the last major programme before the candidate: Phase 0 (documentation, current), **Phase 1** (Linux qualification and fixes: B-159, B-160, B-161 and a Linux regression pass), **Phase 2** (the website's redesign and the preparation of every release channel and asset), **Phase 3** (the release of `1.0.0-rc.1` and its verification). Parts 3 and 4 stay closed and are not reopened.
 - **Versions.** The official version stays `0.9.0-beta.3` until Phase 3's `release: 1.0.0-rc.1` commit; the candidate is `1.0.0-rc.1` (as decided earlier today) and its tag `v1.0.0-rc.1`. RC 1 does not become stable by itself: after its testing the developer chooses **Path A** (no release-blocking defect: a separate stable `1.0.0` process, from RC 1's commit with only the version changed) or **Path B** (release-blocking defects: fixed with regression tests, then `1.0.0-rc.2`). A published candidate is never replaced, rebuilt or retagged.
@@ -1593,11 +1593,11 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 - **The website redesign is Part 5's approved scope** (Phase 2). The fix-only freeze continues to govern the application: no feature or redesign of the application. Production deployment of the website (a merge to `main`) waits for Phase 3.
 - **Store tracks.** This amends RC 1's exclusion "Production access on Play, Open testing, and production releases: 1.0's" in one respect: **RC 1 may go to Play's Open testing if, and only if, the account already has production access** (Google makes Open testing available only then) and the developer approves the track at Phase 2's exit; otherwise RC 1 goes to Closed testing as the betas did. Applying for production access and production releases stay excluded. Amazon's route for RC 1 (a Live App Test version, as RC 1's acceptance names, or a submission for a public listing) is decided at Phase 2's exit. Nothing is submitted before Phase 3.
 - **Not authorised in Part 5 without a further decision:** Vega OS builds or claims; stable `1.0.0`; tester recruitment or announcements; Windows signing or a Store package (G-WIN's route stays open; its eligibility check is done in Phase 2).
-- **Open for the developer**, with where they fall: listed in [Part 5, "Open decisions"](../roadmap/releases/rc-1/part-5/README.md#open-decisions).
+- **Open for the developer**, with where they fall: listed in [Part 5, "Open decisions"](../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness).
 
 ## 2026-12-09 — RC 1 Part 4 closed; the DualSense checks carried, C4 judged on a display at least as fast as the film
 
-**Decided by the developer (2026-12-09)**, at Part 4's closeout ([results](../roadmap/releases/rc-1/RC1-PART-4-RESULTS.md)).
+**Decided by the developer (2026-12-09)**, at Part 4's closeout ([results](../history/RC1-REHEARSAL.md#part-4-windows-qualification)).
 
 - **Part 4 is closed.** Every check has a result; what was not passed is named as such.
 - **The DualSense checks are blocked, not passed:** no DualSense is available, so they cannot be done physically. They are carried as a known gap; the evidence for PlayStation controllers stays the simulated controller tests and `ControllerGlyphTest`'s measured marks (the triangle among them). Not to be reported as verified.
@@ -1609,22 +1609,22 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 - **The release candidates for 1.0 are `1.0.0-rc.N`, starting with `1.0.0-rc.1`; never `0.9.0-rc.N`.** This replaces "then release candidates `0.9.0-rc.N`" in the 2026-10-17 rebaseline and VERSIONING.md's stage table, which now says so. The order is unchanged (beta, then rc, then release) and every number still increases: `1.0.0-rc.1` is `versionCode` 1000061 and Windows 1.0.61, above Beta 3's 90033 and 0.9.33, and `1.0.0` (1000099, 1.0.99) is built from the final `1.0.0-rc.N` with only the version changed. It is the number Part 2's local qualification build already carried (2026-12-06).
 - **The official version stays `0.9.0-beta.3` throughout Part 4.** Cutting `1.0.0-rc.1` (the version change, tag, release, stores) is release preparation, after Part 4, and only when the developer asks.
-- **Part 4 (Windows) starts from `a0ff9a5`**, the commit that closed Part 3 administratively on 2026-12-08 ([its handover](../roadmap/releases/rc-1/RC1-PART-3-RESULTS.md#14-final-disposition-and-part-4-handover)). Part 3 stays closed: Linux findings made during Part 4 are recorded for a separately authorised task, not worked on.
+- **Part 4 (Windows) starts from `a0ff9a5`**, the commit that closed Part 3 administratively on 2026-12-08 ([its handover](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification)). Part 3 stays closed: Linux findings made during Part 4 are recorded for a separately authorised task, not worked on.
 
 ## 2026-12-07 — RC 1 Part 2 complete; OD-4, B2-013 and B2-014 resolved
 
 **Decided by the developer (2026-12-07)**, after checking the keyboard, the PIN pad and a controller by hand on the Pad 7, the Phone (2a) and the Fire TV.
 
 - **OD-4 is resolved.** The keyboard and PIN pad are accepted as implemented under the 2026-11-30 decision in code (above, "The controller's keyboard"): an Xbox keyboard's order with its buttons on its keys, in Reflux's own look; Enter is the word on the key that was Done, and the PIN pad keeps Done. No reference picture was needed. **B2-013** (the Xbox-style keyboard) and **B2-014** (the compact PIN pad) are resolved: implemented and checked by hand.
-- **C1, the Search keyboard's placement: it stays docked at the foot**, as the Phase One comparison recommended ([PHASE-ONE-RESULT.md, section 5](../roadmap/releases/rc-1/PHASE-ONE-RESULT.md#5-c1-keyboard-placement)). The prototype under the field stays test-only.
+- **C1, the Search keyboard's placement: it stays docked at the foot**, as the Phase One comparison recommended ([PHASE-ONE-RESULT.md, section 5](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life)). The prototype under the field stays test-only.
 - **The controller after a touch (I1, I2; B-153, B-155, B-156)** is accepted on the developer's own check with the GameSir G7 Pro on all three devices ([VERIFICATION.md](../verification/VERIFICATION.md#rc-1-part-2-the-developers-controller-check-and-the-closing-evidence-2026-12-07)).
-- **RC 1 Part 2 is complete** on `3c4a875` and its record ([PHASE-TWO-RESULT.md, section M](../roadmap/releases/rc-1/PHASE-TWO-RESULT.md#m-part-2-complete-2026-12-07)). The fix-only freeze begins, as decided on 2026-12-04. Part 3 (physical Linux) is next; Part 4 (Windows) follows it.
+- **RC 1 Part 2 is complete** on `3c4a875` and its record ([PHASE-TWO-RESULT.md, section M](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life)). The fix-only freeze begins, as decided on 2026-12-04. Part 3 (physical Linux) is next; Part 4 (Windows) follows it.
 
 ## 2026-12-06 — RC 1 gains Part 3 (physical Linux) and Part 4 (back to Windows); trakt.tv out of the link check; diagnostics a future proposal
 
 **Decided by the developer (2026-12-06)**, in the RC 1 Part 2 final completion brief. This is the explicit decision RC 1's plan required before a part could be added ("No Part 3 is planned … extended only by an explicit decision").
 
-- **RC 1 has four parts, then release preparation.** Part 1 (consolidation) and Part 2 (UX, installers, quality of life, and the Windows-side qualification it can do) as before. **Part 3: physical Linux qualification** on the developer's Ubuntu laptop: the `.deb`, GPU and drivers, hardware decoding, playback and audio (with B-139), desktop integration, performance, and every historical Linux issue ([its plan](../roadmap/releases/rc-1/RC1-PART-3-LINUX-QUALIFICATION.md)). **Part 4: back to Windows**: synchronise, the full suite, the installer in the clean VM, Steam, controllers, and the cross-platform regression of Part 3's changes ([its plan](../roadmap/releases/rc-1/RC1-PART-4-WINDOWS-QUALIFICATION.md)). Release preparation (version, tag, notes, stores) comes after all four and is not part of any of them.
+- **RC 1 has four parts, then release preparation.** Part 1 (consolidation) and Part 2 (UX, installers, quality of life, and the Windows-side qualification it can do) as before. **Part 3: physical Linux qualification** on the developer's Ubuntu laptop: the `.deb`, GPU and drivers, hardware decoding, playback and audio (with B-139), desktop integration, performance, and every historical Linux issue ([its plan](../history/RC1-REHEARSAL.md#part-3-physical-linux-qualification)). **Part 4: back to Windows**: synchronise, the full suite, the installer in the clean VM, Steam, controllers, and the cross-platform regression of Part 3's changes ([its plan](../history/RC1-REHEARSAL.md#part-4-windows-qualification)). Release preparation (version, tag, notes, stores) comes after all four and is not part of any of them.
 - **The fix-only freeze** begins when Part 2 is complete, as decided on 2026-12-04; Parts 3 and 4 are qualification and fixes within it.
 - **Windows installer qualification (D) uses a clean Windows 11 VM** (VirtualBox on the development machine, from a Microsoft ISO), recorded as a VM, never as physical.
 - **trakt.tv is not asked by the website's link check** (`website/scripts/check-links.mjs`): it answers 403 to automated requests from GitHub's runners and from the development machine, while the pages are up for a person; the same treatment as gnu.org (B-098). The links stay on the site.
@@ -1632,7 +1632,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-05 — RC 1 Part 2, Phase Two: the Ubuntu package, subtitle appearance, Home's hero suggestions and rows, the interface size
 
-**Context.** RC 1 Part 2's Phase Two mandate (sections D to R; [PART-2.md](../roadmap/releases/rc-1/PART-2.md)). What was done and what is outstanding is [PHASE-TWO-RESULT.md](../roadmap/releases/rc-1/PHASE-TWO-RESULT.md).
+**Context.** RC 1 Part 2's Phase Two mandate (sections D to R; [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life)). What was done and what is outstanding is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life).
 
 - **The Ubuntu package (E).** A jpackage `.deb` (`reflux`, `/opt/reflux`, `Depends: libmpv2` beside the runtime's own dependencies) built in the release's Linux job beside the tarball. Its maintainer scripts install the desktop entry (`StartupWMClass=reflux`) and the hicolor icons and remove them on `apt remove`; the data folder stays through remove and purge. A packaged Reflux writes no per-user entry and removes an archive's one (`lib/installed-by-package`). The dependency names are the t64 ones, so Debian 12 cannot install it; it is not a supported target. Ubuntu 26.04 stays the one target, supported only after the physical laptop check (outstanding).
 - **Subtitle appearance is the profile's (J).** Size, position, text colour, background and its opacity, outline and shadow, and a reset, kept per profile (`subtitles.style`), reached from the last line of the player's Subtitles list. Picture subtitles are never recoloured; styled (ASS) subtitles keep their own look and take only size and place, as mpv's `sub-ass-override=scale`. Where an engine cannot keep ASS styles (Media3), they are treated as plain text. Subtitles are lifted by the bar only (not by an open list), so they no longer jump (B-137).
@@ -1644,7 +1644,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-04 — RC 1 Part 2, Phase One: one home for each setting, Profile's pages stacked on a phone, the playback details behind Advanced
 
-**Context.** RC 1 Part 2's sections A to C, within the scope approved for Part 2 ([PART-2.md](../roadmap/releases/rc-1/PART-2.md)). The direction for the player's Info was decided earlier the same day ("RC 1's fix-only freeze, V1.5 exploring, the TV mini-player, and the player's Info"); the route was left to a prototype. The result is [PHASE-ONE-RESULT.md](../roadmap/releases/rc-1/PHASE-ONE-RESULT.md).
+**Context.** RC 1 Part 2's sections A to C, within the scope approved for Part 2 ([RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life)). The direction for the player's Info was decided earlier the same day ("RC 1's fix-only freeze, V1.5 exploring, the TV mini-player, and the player's Info"); the route was left to a prototype. The result is [RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md#part-2-ux-linux-installer-and-quality-of-life).
 
 - **One home for each setting.** The open profile's own settings (name, PIN, clearing its watch history) are on its Profile page with switching and logging out; Settings is the device's and Reflux's. The duplicates go: Settings' Switch profile and Log out, and the open profile's own Manage menu (NAVIGATION.md, section 1).
 - **What a phone's Profile opens is stacked above it.** Downloads, Sources and Settings chosen on a phone's Profile page open above it, and Back returns to it with its place and focus; chosen from the navigation, utility destinations stay sections. This amends NAVIGATION.md's rule that Back from a section goes Home, for that one case.
@@ -1674,7 +1674,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 ## 2026-12-04 — RC 1 release-gate decisions: B-061, Ubuntu, .rpm, G-WIN and physical hardware
 
-**Decided by the developer (2026-12-04)**, on the evidence and recommendations in [RC 1, "Release-gate decisions"](../roadmap/releases/rc-1/README.md#release-gate-decisions). This settles the five questions the entry below left open; that entry is not changed.
+**Decided by the developer (2026-12-04)**, on the evidence and recommendations in [RC 1, "Release-gate decisions"](../history/RC1-REHEARSAL.md#release-gate-decisions). This settles the five questions the entry below left open; that entry is not changed.
 
 - **B-061: option A.**
   - *Decision:* not a V1.0 blocker on the available evidence; RC 1's release notes list it as a known issue, worded cautiously. This settles OD-16.
@@ -1702,17 +1702,17 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
 
 **Decided by the developer (2026-12-04).** These settle questions the entry below left open.
 
-- **RC 1's scope lifecycle** ([RC 1](../roadmap/releases/rc-1/README.md#scope-lifecycle-and-the-fix-only-freeze)). Before and during Part 1: consolidation, evidence and approved corrections. During Part 2: its approved UX, installer, quality-of-life and testing scope. **After Part 2 is complete, a fix-only freeze** until the candidate is cut: no new features, UX redesigns or scope expansion; only bug fixes, regressions, stability work and release-blocking corrections; any exception by the developer's explicit approval. Cutting the candidate still depends on RC 1's exit criteria and acceptance. This replaces the 2026-12-02 proposal's feature freeze.
+- **RC 1's scope lifecycle** ([RC 1](../history/RC1-REHEARSAL.md#scope-lifecycle-and-the-fix-only-freeze)). Before and during Part 1: consolidation, evidence and approved corrections. During Part 2: its approved UX, installer, quality-of-life and testing scope. **After Part 2 is complete, a fix-only freeze** until the candidate is cut: no new features, UX redesigns or scope expansion; only bug fixes, regressions, stability work and release-blocking corrections; any exception by the developer's explicit approval. Cutting the candidate still depends on RC 1's exit criteria and acceptance. This replaces the 2026-12-02 proposal's feature freeze.
 - **The TV mini-player is an unassigned research candidate.** No release; to be reconsidered when the television experience and playback workflows are planned.
 - **V1.4 is Planned** (personalisation and power-user customisation; customisable Home sections belong to it; its other items stay candidates). **V1.5 is Exploring** (the household and profiles direction is approved; its detailed scope is not established, and none of its candidates is committed). The public roadmap shows the same.
 - **The player's Info.** The technical Info list is not an ordinary item of the player's menus. It stays reachable through a deliberate advanced shortcut or secondary route that needs no setting turned on. The support report may include or link to it but must not be the only way in. The exact route is an implementation detail of RC 1 Part 2, section B, chosen by prototype with every input.
-- **Not decided here, and still the developer's:** B-061's disposition, the supported Ubuntu versions, an `.rpm`, G-WIN, and the physical-hardware criteria at the 1.0 gate. Their evidence and recommendations (not decisions) are in [RC 1, "Release-gate questions"](../roadmap/releases/rc-1/README.md#release-gate-decisions).
+- **Not decided here, and still the developer's:** B-061's disposition, the supported Ubuntu versions, an `.rpm`, G-WIN, and the physical-hardware criteria at the 1.0 gate. Their evidence and recommendations (not decisions) are in [RC 1, "Release-gate questions"](../history/RC1-REHEARSAL.md#release-gate-decisions).
 
 ## 2026-12-04 — RC 1 in two parts, V1.4 and V1.5 themes, and the roadmap under docs/roadmap
 
 **Decided by the developer (2026-12-04).**
 
-- **RC 1 has two parts**, workstreams of one release candidate, not separate versions ([RC 1](../roadmap/releases/rc-1/README.md)):
+- **RC 1 has two parts**, workstreams of one release candidate, not separate versions ([RC 1](../history/RC1-REHEARSAL.md)):
   - **Part 1, bug and finding consolidation:** reconcile the tracker, B2-001 to B2-019, audits and earlier fixes against the current code; produce dispositions on evidence and the V1.0 blocker list. The developer adds smaller findings when Part 1 begins; they are not recorded before then.
   - **Part 2, UX, Linux installer and quality of life:** settings and profile structure, the player's menus and an episode browser, the search keyboard's placement (by prototype comparison), the Windows installer audit, the Ubuntu `.deb`, a full UI walk on every form factor, and automated UI coverage.
   - **No Part 3** is planned; RC 1 is extended only by a further explicit decision.
@@ -1745,7 +1745,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
   - B-061 stays an investigation, its mechanism a hypothesis, the upstream report unsent;
   - BETA.md's exit to 1.0 and the V1.0 criteria are not weakened; they are judged at RC 1 and 1.0.
 - **Not authorised:** a stable release, 1.0, Beta 4 or RC 1's implementation.
-- **RC 1:** planning only ([RC-1-PLAN.md](../roadmap/releases/rc-1/README.md)).
+- **RC 1:** planning only ([RC1-REHEARSAL.md](../history/RC1-REHEARSAL.md)).
   - The developer requires a proper Linux installation on Ubuntu for RC 1: a native package with menu and dock integration and clean uninstall. This moves the earlier "distribution packages are V1.x" (the M11 scope, below) into RC 1 once RC 1 is authorised.
   - The plan recommends a `.deb` built by jpackage. Its decisions are listed there.
   - Implementation begins only on the developer's word.
@@ -1770,7 +1770,7 @@ The developer opened Stage 2 with Run 1 (Phases 0 to 2) and answered the questio
   - Release integrity, CI and the absence of a known critical defect hold.
   - Physical, store-delivered and tester evidence does not exist yet.
   - This is the final audit's "FAIL (exit not yet justified)" in the new vocabulary, not a new finding.
-- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../roadmap/releases/rc-1/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
+- **B-061:** an upstream report is drafted for the owner ([B-061-UPSTREAM-REPORT-DRAFT.md](../engineering/B-061-UPSTREAM-REPORT-DRAFT.md)) and **not submitted** (an external communication).
 
 ## 2026-12-02 — Beta 3 qualification: the owner's standing operating mandate
 

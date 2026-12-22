@@ -1,6 +1,6 @@
 # B-159: the incident on the developer's screen, and the fix (RC 1 Part 6, 2026-12-10)
 
-The evidence for [B-159](../../../BETA-BUG-TRACKER.md#b-159)'s reproduction, diagnosis, fix and verification. It is summarised in the [qualification report, section 9](../../../roadmap/releases/rc-1/part-6/PART-6-QUALIFICATION-REPORT.md#9-physical-playback-evidence).
+The evidence for [B-159](../../../BETA-BUG-TRACKER.md#b-159)'s reproduction, diagnosis, fix and verification. It is summarised in the [qualification report, section 9](../../../history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation).
 
 **Where it ran:** the developer's laptop, on their real session (`:0`, GNOME 50 on Wayland, Reflux through XWayland). Reflux's window was on the HDMI screen (4096 × 2304 at 143.85 Hz, driven by NVIDIA), and Intel Arrow Lake drew it (Mesa 26.0.8). This was authorised by the developer for the incident. **Physical, on screen.** Sound went to the private PipeWire graph ([environments](../env/ENVIRONMENTS.md)).
 
