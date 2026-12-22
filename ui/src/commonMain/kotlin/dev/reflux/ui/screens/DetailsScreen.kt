@@ -587,7 +587,12 @@ private fun HeaderActions(app: AppState, details: DetailsModel, offline: Offline
     }
     // On a narrow screen the lesser actions go to a second line rather than off the edge. On a
     // television the focused action grows and wears a ring, so its neighbours stand further off.
-    val gap = if (LocalLayout.current.formFactor == FormFactor.TV) 22.dp else 10.dp
+    val gap = when {
+        LocalLayout.current.formFactor == FormFactor.TV -> 22.dp
+        // A finger sees no ring: a phone's line keeps the icons' own gap, or "Resume at 1 h 2 min" and three icons are 2 dp too wide (B-246).
+        LocalLayout.current.formFactor == FormFactor.PHONE && !LocalLayout.current.showsFocus -> 6.dp
+        else -> 10.dp
+    }
     // A phone keeps Resume, From the start, watched and favorite on one line: their words stay as they are.
     androidx.compose.runtime.CompositionLocalProvider(dev.reflux.ui.components.LocalButtonTextGrows provides (LocalLayout.current.formFactor != FormFactor.PHONE)) {
         FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
