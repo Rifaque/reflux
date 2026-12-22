@@ -1,4 +1,4 @@
-> **Historical (archived 2026-11-21, Phase 4).** Kept unchanged as a record; not a current plan. Current documents: [docs/README.md](../../../README.md#documentation); this archive: [history/README.md](../README.md).
+> **Design of record** for Back, the mini-player, system picture-in-picture and the player's chrome model, which code comments cite by section. Written and implemented on 2026-11-13 (M10, [Beta 1](../history/BETA-1.md#milestones)). The sections keep their original numbers; statements about "today" are as of that date. Current playback behavior is [PLAYBACK.md](../product/PLAYBACK.md).
 
 # M10 — Player & Playback Experience 2.0: implementation specification
 

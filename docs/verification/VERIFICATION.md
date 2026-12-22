@@ -1,6 +1,6 @@
 # Reflux Verification Log
 
-What was run, on what, and with what result. This is history, not plan: the current product status and plan are [ROADMAP.md](../ROADMAP.md#where-reflux-is) and each release's page under [roadmap/](../roadmap/README.md); what a release still needs is [RELEASE.md](../release/RELEASE.md). Sections written before 2026-11-21 name milestones (M0 to M13) of a plan that is now archived ([ROADMAP-M0-M13.md](../history/roadmaps/ROADMAP-M0-M13.md), historical only).
+What was run, on what, and with what result. This is history, not plan: the current product status and plan are [ROADMAP.md](../ROADMAP.md#where-reflux-is) and each release's page under [roadmap/](../roadmap/README.md); what a release still needs is [RELEASE.md](../release/RELEASE.md). Sections written before 2026-11-21 name milestones (M0 to M13) of a plan that is now archived ([BETA-1.md](../history/BETA-1.md#milestones), historical only).
 
 Rules for adding to it:
 
@@ -9,7 +9,7 @@ Rules for adding to it:
 - A result from an emulator, a container, or a fixture is never recorded as a physical-device, live-service, or real-hardware result.
 - Linux desktop acceptance takes place in the Ubuntu QA VM (`Reflux-QA-Ubuntu-26.04`; DECISIONS.md, 2026-12-04, "RC 1 Part 1: how it is accepted"): a pass there is recorded as **Verified (Linux VM)** and closes an issue's Linux acceptance; it is never called physical, and a container result never stands for it.
 - Do not edit an old section to make it current; add a new one. Test counts in old sections are counts at that time.
-- Milestone labels are those of the day a section was written. Before 2026-11-02, "M2" means release engineering (now M6) and "M3" real-world validation (now M7); the archived [ROADMAP-M0-M13.md, "Earlier numbering"](../history/roadmaps/ROADMAP-M0-M13.md#earlier-numbering) maps every one.
+- Milestone labels are those of the day a section was written. Before 2026-11-02, "M2" means release engineering (now M6) and "M3" real-world validation (now M7); the archived [ROADMAP-M0-M13.md, "Earlier numbering"](../history/BETA-1.md#earlier-numbering) maps every one.
 
 - Sections before Beta 2 (2026-10-08 to 2026-11-17: M0 to M11, Beta 1) are in [history/verification/VERIFICATION-ALPHA-TO-BETA-1.md](../history/verification/VERIFICATION-ALPHA-TO-BETA-1.md), with their names unchanged.
 

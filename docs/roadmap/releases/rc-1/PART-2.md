@@ -74,7 +74,7 @@ Phase Two depends on Phase One for F (the walk covers the new settings, player l
 
 **Out of scope.** New playback capabilities ([V1.2](../V1.2.md)); subtitle styling; picture controls.
 
-**Specification.** [PLAYBACK.md](../../../product/PLAYBACK.md) (the player, sections on chrome and lists), [history/milestones/M10-PLAYER-SPEC.md](../../../history/milestones/M10-PLAYER-SPEC.md) (the chrome model, as cited by the code), [INPUT_MODEL.md](../../../product/INPUT_MODEL.md) (buttons and hints). The documents change with the code.
+**Specification.** [PLAYBACK.md](../../../product/PLAYBACK.md) (the player, sections on chrome and lists), [PLAYER-SPEC.md](../../../engineering/PLAYER-SPEC.md) (the chrome model, as cited by the code), [INPUT_MODEL.md](../../../product/INPUT_MODEL.md) (buttons and hints). The documents change with the code.
 
 **Exit.** The new menu structure documented; the episode browser and speed selector built and tested; Info absent from the ordinary lists and reachable by the chosen advanced route with every input; walked on phone, tablet, desktop and television.
 

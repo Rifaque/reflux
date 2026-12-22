@@ -176,7 +176,7 @@ Labels: **Decided** (the policy is approved); **Pending qualification** (decided
 
 ### G-WIN
 
-**Definition** (DECISIONS.md, 2026-11-13; [M11-DISTRIBUTION-PLAN.md](../../../history/milestones/M11-DISTRIBUTION-PLAN.md), section M11.5). Before broad 1.0 public distribution, the developer chooses between (a) trusted direct signing of Reflux's Windows executables and libraries, (b) Microsoft Store distribution (a Store-signed package), or (c) knowingly staying unsigned for 1.0, recorded with the reason. It gates **V1.0 criterion 17** ("G-WIN (Windows signing and installer) decided and applied").
+**Definition** (DECISIONS.md, 2026-11-13; [BETA-1.md](../../../history/BETA-1.md#release), section M11.5). Before broad 1.0 public distribution, the developer chooses between (a) trusted direct signing of Reflux's Windows executables and libraries, (b) Microsoft Store distribution (a Store-signed package), or (c) knowingly staying unsigned for 1.0, recorded with the reason. It gates **V1.0 criterion 17** ("G-WIN (Windows signing and installer) decided and applied").
 
 **Decision: the eligibility check is run during RC 1**, and its evidence recorded (entity, country and account; signing options available to the developer, rechecking the facts of 2026-11-13; Microsoft Store requirements, fees, packaging and certification, never researched so far). **The route is not chosen yet:** it stays among (a), (b) and (c), chosen by the developer once the check's evidence exists. The repository holds no evidence that would favour one of them.
 

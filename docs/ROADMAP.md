@@ -5,7 +5,7 @@ The product roadmap: where Reflux is, what the next release contains, and the wa
 - **The current plan:** [Reflux Beta 4 Completion Programme](roadmap/v1-completion/README.md).
 - **Each release's plan:** [roadmap/releases/](roadmap/README.md). Research and unassigned candidates: [roadmap/research/](roadmap/research/CANDIDATES.md).
 - **The beta** (its builds, gates and operations): [BETA.md](release/BETA.md). Each issue's detail is the [tracker](BETA-BUG-TRACKER.md).
-- **Earlier roadmaps:** [the roadmap of 2026-12-12](history/roadmaps/ROADMAP-2026-12-12.md), before Beta 4, and [the milestones M0 to M13](history/roadmaps/ROADMAP-M0-M13.md).
+- **Earlier roadmaps:** [the roadmap of 2026-12-12](history/roadmaps/ROADMAP-2026-12-12.md), before Beta 4, and [the milestones M0 to M13](history/BETA-1.md#milestones).
 - What was run to verify work: [VERIFICATION.md](verification/VERIFICATION.md). Release mechanics: [RELEASE.md](release/RELEASE.md). Decisions: [DECISIONS.md](decisions/DECISIONS.md).
 
 Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-absorbs-11-to-15-the-completion-programme), [the release order](decisions/DECISIONS.md#2026-12-13--beta-4-is-the-next-release-rc-1-becomes-a-later-programme-of-its-own)). **No date is promised.** Versions are numbered by [VERSIONING.md](release/VERSIONING.md) and cut only when the developer asks.

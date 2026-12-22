@@ -39,7 +39,7 @@ This is the exit from the beta to 1.0, judged at the release candidate. It is no
 
 ## Beta operations
 
-Carried from M12's preparation ([history/milestones/LAUNCH.md](../history/milestones/LAUNCH.md), "Beta operations", which keeps the full texts).
+Carried from M12's preparation ([BETA-1.md](../history/BETA-1.md#plans-and-research-from-the-period)). The texts and trackers are under "Tester texts and trackers" below.
 
 - **Channels:** Play closed testing (testers' Google accounts; the opt-in link appears on the website only once `release/stores.json` records it); Amazon Live App Testing (testers' Amazon e-mails; installed through Appstore Beta Hub, `release/amazon-appstore.md`); Windows and Linux from the website's Download page, from the verified release record only.
 - **Feedback:** one route, support@rsxdevelops.dev, with the device, the build (Settings → About Reflux) and the support report; GitHub issues stay open but are public and secondary.
@@ -48,3 +48,31 @@ Carried from M12's preparation ([history/milestones/LAUNCH.md](../history/milest
 - **Release notes per build:** the version's CHANGELOG.md section through `release.py notes` (both stores' "What's new" and the GitHub draft); BETA-NOTES.md adds highlights, known issues, and what to test.
 - **A new beta** is cut only when permitted fixes justify one (a blocker, a crash or data loss, security or privacy, a critical playback failure, a serious compatibility defect), never for a cosmetic issue. Beta 4 is the exception, by the developer's decision of 2026-12-13: it carries the larger scope of 1.0.
 
+### Tester texts and trackers
+
+Prepared on 2026-11-16 for `0.9.0-beta.1`; change the version and links for a later beta.
+
+**Tester invitation** (for the developer to send to accepted testers, once their channel is live; plain text):
+
+> Thanks for testing Reflux 0.9.0-beta.1. Android phone, tablet, Google TV, or Android TV: open https://play.google.com/apps/testing/dev.rsxdevelops.reflux while signed in to the Google account you gave us, tap "Become a tester", then install Reflux from Google Play, and please stay opted in for at least 14 days. Fire TV: Amazon e-mails your Amazon account an invitation; install Amazon Appstore Beta Hub (Amazon Appstore Testers) on the Fire TV, accept the invitation, and install Reflux from it. Report problems to support@rsxdevelops.dev with your device, the build (Settings, About Reflux), and what happened, and attach Settings' diagnostics export if you can. Reflux sends nothing to its makers: https://reflux.rsxdevelops.dev/privacy.
+
+**14-day tracker** (Play; filled from the console only):
+
+| Day | Date | Opted-in testers (console) | Approved build on the track | Notes |
+| --- | --- | --- | --- | --- |
+| 0 | (the first day with 12 or more opted in on an approved track) | | | |
+
+The clock restarts if opt-ins fall below 12.
+
+**Desktop testers** need no invitation: on 2026-11-17 the developer authorised publishing the `0.9.0-beta.1` GitHub release as a **pre-release** (not "Latest"), and the Download page offers its Windows zip and Linux tar.gz from the published record. The website's Beta page (/testing, also reached at /beta) holds every platform's instructions, the report template, and the known issues; the one feedback route is support@rsxdevelops.dev (GitHub issues stay open but are public and secondary).
+
+**Recruitment text** (for the developer to post; plain text):
+
+> Reflux is looking for about 15 to 20 beta testers. Reflux is a media player for the films and shows you already have: folders, Jellyfin, Plex, and network shares, on Android phones and tablets, Google TV and Android TV, Fire TV, Windows, and Linux. We are choosing testers to cover devices and sources, not first come first served. Tell us: your devices (model and OS), your media sources (folders, Jellyfin, Plex, SMB, WebDAV), whether you use a game controller, and the e-mail address of your Google account (Android) or Amazon account (Fire TV). Android testers must stay opted in to the test for at least 14 days. Reflux sends nothing to its makers; see reflux.rsxdevelops.dev/privacy. Contact: support@rsxdevelops.dev.
+
+**Coverage tracker** (one row per accepted tester; filled from replies only, never invented):
+
+| Tester (initials) | Channel (Play / Amazon LAT / desktop) | Devices | Sources | Controller | Opted in (console date) | Active this build |
+| --- | --- | --- | --- | --- | --- | --- |
+
+The coverage target is about 15 to 20 testers chosen for coverage: phones and tablets, at least three Google TV or Android TV devices, at least three Fire TV devices, Windows and Linux desktops, folders, Jellyfin and SMB, and at least two using controllers; a gap stays a gap until a real tester fills it.

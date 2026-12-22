@@ -8,7 +8,7 @@ Archived in Phase 4 (2026-11-21), in the documentation reorganisation of 2026-11
 
 | File | What it was | Replaced by |
 | --- | --- | --- |
-| [roadmaps/ROADMAP-M0-M13.md](roadmaps/ROADMAP-M0-M13.md) | The milestone roadmap (2026-10-17, rebaselined 2026-11-02 and 2026-11-11): M0 to M13, every item and limit, the V1 acceptance criteria, V1.x, "Earlier numbering" | [ROADMAP.md](../ROADMAP.md) (product roadmap) and [BETA.md](../release/BETA.md) (the beta) |
+| [BETA-1.md](BETA-1.md#milestones) | The milestone roadmap (2026-10-17, rebaselined 2026-11-02 and 2026-11-11): M0 to M13, every item and limit, the V1 acceptance criteria, V1.x, "Earlier numbering" | [ROADMAP.md](../ROADMAP.md) (product roadmap) and [BETA.md](../release/BETA.md) (the beta) |
 | [roadmaps/ROADMAP-2026-12-12.md](roadmaps/ROADMAP-2026-12-12.md) | The product roadmap with RC 1 as the next release and V1.1 to V1.5 after 1.0 | [ROADMAP.md](../ROADMAP.md), 2026-12-13 |
 
 The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; the M0–M13 roadmap's "Earlier numbering" maps it.
@@ -17,10 +17,10 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 
 | File | What it was |
 | --- | --- |
-| [milestones/M8-M13-REBASELINE.md](milestones/M8-M13-REBASELINE.md) | The 2026-11-11 rebaseline's research, critique and milestone plan for M8 to M13, including the 1.0 boundary and V2's transfer and sync research |
-| [milestones/M10-PLAYER-SPEC.md](milestones/M10-PLAYER-SPEC.md) | Player & Playback Experience 2.0's implementation specification (Back, the mini-player, picture-in-picture, the chrome model). Code comments cite it as the design of record for those parts |
-| [milestones/M11-DISTRIBUTION-PLAN.md](milestones/M11-DISTRIBUTION-PLAN.md) | Distribution & Release Surfaces' plan and research; its living parts are now [RELEASE.md](../release/RELEASE.md) |
-| [milestones/LAUNCH.md](milestones/LAUNCH.md) | The launch plan: the website's stages and visual direction, the demo video, the beta programme and its operations texts, store tracks. Living parts moved to [BETA.md](../release/BETA.md) (beta operations), [WEBSITE.md](../release/WEBSITE.md) and [RELEASE.md](../release/RELEASE.md) |
+| [BETA-1.md](BETA-1.md#decisions) | The 2026-11-11 rebaseline's research, critique and milestone plan for M8 to M13, including the 1.0 boundary and V2's transfer and sync research |
+| [PLAYER-SPEC.md](../engineering/PLAYER-SPEC.md) | Player & Playback Experience 2.0's implementation specification (Back, the mini-player, picture-in-picture, the chrome model). Code comments cite it as the design of record for those parts |
+| [BETA-1.md](BETA-1.md#release) | Distribution & Release Surfaces' plan and research; its living parts are now [RELEASE.md](../release/RELEASE.md) |
+| [BETA-1.md](BETA-1.md#plans-and-research-from-the-period) | The launch plan: the website's stages and visual direction, the demo video, the beta programme and its operations texts, store tracks. Living parts moved to [BETA.md](../release/BETA.md) (beta operations), [WEBSITE.md](../release/WEBSITE.md) and [RELEASE.md](../release/RELEASE.md) |
 
 ## Beta 2's phases
 
@@ -61,7 +61,7 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 
 | File | What it was |
 | --- | --- |
-| [release/BETA-1-ENTRY-CHECKLIST.md](release/BETA-1-ENTRY-CHECKLIST.md) | RELEASE.md's entry checklist for `0.9.0-beta.1`, as it stood |
+| [BETA-1.md](BETA-1.md#beta-1-entry-checklist) | RELEASE.md's entry checklist for `0.9.0-beta.1`, as it stood |
 | [release/BETA-2-RELEASE.md](release/BETA-2-RELEASE.md) | BETA.md's Beta 2 sections: scope, gate, the issues carried to Beta 3, the held attempt, the release of 2026-11-22, and its testing |
 | [release/BETA-3-TESTING.md](release/BETA-3-TESTING.md) | The testing handoff of 2026-11-27 (its freeze lifted 2026-11-29) |
 

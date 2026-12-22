@@ -1,6 +1,6 @@
 # Reflux Release Readiness
 
-What stands between the source tree and builds that can be handed to testers and the public: the release process, the platform matrix, and the checklists each stage must pass. The product plan is [ROADMAP.md](../ROADMAP.md) and the beta's gate [BETA.md](BETA.md); the milestones that built the release system (M6, M7, M11) are archived in [history/roadmaps/ROADMAP-M0-M13.md](../history/roadmaps/ROADMAP-M0-M13.md). The sections after the checklists keep their original names, which code comments cite.
+What stands between the source tree and builds that can be handed to testers and the public: the release process, the platform matrix, and the checklists each stage must pass. The product plan is [ROADMAP.md](../ROADMAP.md) and the beta's gate [BETA.md](BETA.md); the milestones that built the release system (M6, M7, M11) are archived in [BETA-1.md](../history/BETA-1.md#milestones). The sections after the checklists keep their original names, which code comments cite.
 
 ## Releasing a version (the unified process, Phase 4)
 
@@ -37,7 +37,7 @@ One process for every platform, from an approved scope to publication. Steps mar
 
 ## Beta entry checklist (`0.9.0-beta.1`)
 
-Archived with its state of 2026-11-16 in [history/release/BETA-1-ENTRY-CHECKLIST.md](../history/release/BETA-1-ENTRY-CHECKLIST.md).
+Archived with its state of 2026-11-16 in [BETA-1.md](../history/BETA-1.md#beta-1-entry-checklist).
 
 ## Beta Season (17 November to 15 December 2026)
 
@@ -357,7 +357,7 @@ The About page lists the third-party software in each build, with its license te
 ## Project
 
 - Reflux is free and open-source software under GPL-3.0-or-later (DECISIONS.md, 2026-11-19, superseding the proprietary notice of 2026-10-19). `LICENSE` is the GPL's text, unmodified; `NOTICE` is Reflux's notice and section 7 terms (no right to the name or the logo; modified versions marked as changed). The About page shows `NOTICE` then the license; the desktop archives carry both. Third-party components keep their own licenses.
-- Reflux is free: no price, subscription, Pro tier, feature gating, or in-app purchase, so store listings declare none (DECISIONS.md, 2026-10-19). Donations, once the website has a destination for them (history/milestones/LAUNCH.md), are voluntary and unlock nothing.
+- Reflux is free: no price, subscription, Pro tier, feature gating, or in-app purchase, so store listings declare none (DECISIONS.md, 2026-10-19). Donations, once the website has a destination for them (history/BETA-1.md), are voluntary and unlock nothing.
 
 ## Store and listing actions for the license (2026-11-19; owner's, none done)
 
@@ -391,11 +391,11 @@ The developer decides each step; none is taken by automation.
 
 ## Distribution (M11)
 
-Specified in [history/milestones/M11-DISTRIBUTION-PLAN.md](../history/milestones/M11-DISTRIBUTION-PLAN.md); decided in DECISIONS.md, 2026-11-13 and 2026-11-15; evidence in VERIFICATION.md, "M11".
+Planned in M11 ([BETA-1.md](../history/BETA-1.md#milestones)); decided in DECISIONS.md, 2026-11-13 and 2026-11-15; evidence in VERIFICATION.md, "M11".
 
 - **The release contract.** One chain, with no hand-typed seam: `reflux.version` → the `release: <version>` commit → the annotated tag `v<version>` (on `main` or `hotfix/<version>`, or, for a release candidate `1.0.0-rc.N` only, on `rc-1`; the workflow refuses anything else) → `release-info.json` → the artifacts → `SHA256SUMS`, `manifest.json`, `provenance.intoto.json` → the draft GitHub release (verified on another OS) → `release/published/<version>.json` (written by `release.py publish-record`, committed by a person, **never edited**) → the website → the store listings, whose "What's new" is `release.py notes`' text from the same `CHANGELOG.md` section. `release/stores.json` is the one hand-kept record (a console's state), checked by the website build.
 - **Channels.** Android phones, tablets, Android TV, Google TV: Google Play (the AAB). Fire TV on Fire OS: the Amazon Appstore (the APK). Windows and Linux: the GitHub release, linked from the website. **No Android file is a GitHub release asset** (D1); the AAB and APK are taken from the workflow's `release` artifact within its 14 days.
-- **Windows** is an installer and a ZIP with the same files (the installer since Beta 3, Phase 4), unsigned by decision; gate G-WIN (plan, M11.5) decides signing or the Microsoft Store before broad 1.0 distribution. **Linux** stays a tarball that needs the distribution's libmpv (`libmpv2`; Ubuntu 22.04 does not ship it).
+- **Windows** is an installer and a ZIP with the same files (the installer since Beta 3, Phase 4), unsigned by decision; gate G-WIN (M11.5) decides signing or the Microsoft Store before broad 1.0 distribution. **Linux** stays a tarball that needs the distribution's libmpv (`libmpv2`; Ubuntu 22.04 does not ship it).
 - **Owner runbooks:** `release/google-play.md`, `release/amazon-appstore.md`.
 - **Done in the console session (2026-11-15):** Play account read (personal, so the 12-tester / 14-day closed test applies); the Play app and the Amazon app entry exist; `dev.rsxdevelops.reflux` is registered for developer verification; Play App Signing is on (no upload key yet: the first upload sets it, so only the workflow's upload-key AAB is ever uploaded); the store listings and the forms that need no owner decision saved as drafts; immutable releases on; the pre-M11 copies of the permanent ID removed from the Fire TV Stick and the Phone 2a; store screenshots regenerated.
 - **Owner-pending, by name:** the upload key, the four `REFLUX_UPLOAD_*` secrets, and the `REFLUX_UPLOAD_CERT_SHA256` variable (none exist); entering the support e-mail (support@rsxdevelops.dev, decided 2026-11-16) in both consoles; the reviewer test source; Play's App access, IARC rating, target audience, Data safety, Android TV opt-in, Android XR (on by console default), uploading the new device screenshots (the second phone screenshot included); Amazon's category, support contact, target audience, privacy answer; Trakt's Client IDs (development, then production as the `REFLUX_TRAKT_CLIENT_ID` variable); the Windows signing eligibility check. D5 is decided: Trakt. Full table: VERIFICATION.md, "M11 console session".
