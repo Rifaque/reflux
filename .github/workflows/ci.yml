@@ -50,8 +50,8 @@ jobs:
       # and are skipped elsewhere. The X server, window manager, and compositor are for the window tests below.
       - name: Install libmpv, FFmpeg, and a virtual desktop
         if: runner.os == 'Linux'
-        timeout-minutes: 10
-        run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
+        timeout-minutes: 15
+        run: bash tools/ci/install-linux-packages.sh
 
       # The runner image and the installed system packages (libmpv, Mesa, fonts) as one value the test tasks declare as
       # an input (build.gradle.kts), so a test result is never reused from the build cache after either changes.
@@ -119,8 +119,8 @@ jobs:
           gradle-home-cache-strict-match: true
       - name: Install libmpv, FFmpeg, and a virtual desktop
         if: runner.os == 'Linux'
-        timeout-minutes: 10
-        run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
+        timeout-minutes: 15
+        run: bash tools/ci/install-linux-packages.sh
       - name: Fingerprint the test environment
         shell: bash
         run: |
@@ -209,8 +209,8 @@ jobs:
           cache-read-only: ${{ github.event_name != 'push' }}
           gradle-home-cache-strict-match: true
       - name: Install libmpv, FFmpeg, and a virtual desktop
-        timeout-minutes: 10
-        run: sudo apt-get update && xargs -a tools/ci/linux-packages.txt sudo apt-get install -y --no-install-recommends
+        timeout-minutes: 15
+        run: bash tools/ci/install-linux-packages.sh
       - name: Fingerprint the test environment
         shell: bash
         run: |
