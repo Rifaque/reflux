@@ -60,6 +60,9 @@ class StoragePermissionOnDeviceTest {
     fun deniedRefluxSaysWhatItNeedsAndAllowedItsFoldersOpen() {
         assumeTrue(television)
         val ours = context.packageName
+        // Taking a granted permission away ends the app, and this test with it: an installation that was allowed before is first
+        // told otherwise from outside (adb shell pm revoke).
+        assumeTrue("the permission is granted already", context.checkSelfPermission(permission) == PackageManager.PERMISSION_DENIED)
         // As on a first use: not yet allowed, and asking is still possible.
         runCatching { instrumentation.uiAutomation.revokeRuntimePermission(ours, permission) }
         runCatching { instrumentation.uiAutomation.executeShellCommand("pm clear-permission-flags $ours $permission user-set user-fixed").close() }
