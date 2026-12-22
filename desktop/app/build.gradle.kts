@@ -141,6 +141,9 @@ val refluxCopyright = "Copyright (c) 2026 RSX Develops. Free software under the 
  */
 val linuxWindowClassOpens = if (System.getProperty("os.name").startsWith("Linux")) listOf("--add-opens", "java.desktop/sun.awt.X11=ALL-UNNAMED") else emptyList()
 
+/** Windows' screen readers that read Java applications (NVDA, JAWS) do so through its Access Bridge (B-273). Other systems have none. */
+val screenReaderModules = if (windows) arrayOf("jdk.accessibility") else emptyArray()
+
 compose.desktop {
     application {
         mainClass = "dev.reflux.desktop.MainKt"
@@ -161,6 +164,7 @@ compose.desktop {
             copyright = refluxCopyright
             // The JDK modules the application reaches (suggestRuntimeModules), in the runtime packed with it.
             modules("java.instrument", "java.naming", "java.net.http", "java.security.jgss", "java.sql", "jdk.unsupported")
+            modules(*screenReaderModules)
             appResourcesRootDir.set(layout.buildDirectory.dir("packaging/resources"))
             windows {
                 packageVersion = rootProject.extra["reflux.windowsVersion"] as String
