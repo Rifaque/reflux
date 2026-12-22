@@ -151,4 +151,4 @@ B-061 (Skia crash after a Direct3D failure on Windows), B-074 and B-044 (tests),
 - A version once tagged is never rebuilt with other contents.
 - Parallel UI test JVMs were less reliable than a longer limit (later replaced by sharding).
 - Every release is verified from the published files, not from the build folder.
-- Owner-walk findings come from real hardware: keep a controller walk in every interaction phase.
+- Findings from walking the app by hand come from real hardware: keep a controller walk in every interaction phase.
