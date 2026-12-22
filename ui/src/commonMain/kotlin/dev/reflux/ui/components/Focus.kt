@@ -3,6 +3,7 @@ package dev.reflux.ui.components
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.key
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -42,11 +43,19 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Dp
@@ -213,7 +222,8 @@ val LocalFocusEntry = staticCompositionLocalOf<FocusEntry?> { null }
 
 /**
  * Marks a panel that floats over the page and keeps focus while it is open. Focus inside it is not focus
- * in the page: when the panel closes, the page gets it back where it belongs instead of losing it.
+ * in the page: when the panel closes, the page gets it back where it belongs instead of losing it. A direction stops at the
+ * panel's edge; Tab goes round, from its last control to its first and back with Shift, so that everything in it is reached.
  *
  * @param open whether it still is, for one that is drawn a moment longer than it is there: focus leaves it at once.
  */
@@ -225,8 +235,23 @@ fun Modifier.focusPanel(open: () -> Boolean = { true }): Modifier {
     val isOpen = open()
     SideEffect { if (isOpen) entry.panel = panel }
     DisposableEffect(entry) { onDispose { if (entry.panel === panel) entry.panel = null } }
-    return onFocusChanged { panel.hasFocus = it.hasFocus }.focusRequester(panel.requester)
+    val focus = LocalFocusManager.current
+    return onFocusChanged { panel.hasFocus = it.hasFocus }.onKeyEvent { event ->
+        if (event.key != Key.Tab || !open()) return@onKeyEvent false
+        if (event.type == KeyEventType.KeyDown) {
+            if (event.isShiftPressed) {
+                // Before the first is the last: as far on as there is anything.
+                if (!focus.moveFocus(FocusDirection.Previous)) repeat(PANEL_STOPS) { if (!focus.moveFocus(FocusDirection.Next)) return@onKeyEvent true }
+            } else if (!focus.moveFocus(FocusDirection.Next)) {
+                runCatching { panel.requester.requestFocus(FocusDirection.Enter) }
+            }
+        }
+        true
+    }.focusRequester(panel.requester).focusProperties { onExit = { if (open()) cancelFocusChange() } }.focusGroup()
 }
+
+/** More controls than any panel has: where looking for its last one ends. */
+private const val PANEL_STOPS = 500
 
 /** The page a control belongs to, for [FocusEntry]; null outside the paged part of the application. */
 val LocalFocusScreen = staticCompositionLocalOf<Any?> { null }

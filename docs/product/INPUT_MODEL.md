@@ -100,9 +100,10 @@ These keys have stated exceptions:
 - **Escape** (or a controller's cancel) in a focused field lets go of the field. The next press is Back. This is not so on a television, whose Back has already put the on-screen keyboard away, nor for touch.
 - On a **touchscreen**, the system keyboard takes the first Back. The next Back navigates, rather than letting go of a field the viewer cannot see has focus (B-036).
 - **Phone, in Search:** Back puts the keyboard away (the system's), then clears the search, then leaves. Moving the results by hand puts the keyboard away too and keeps what was typed. Settings' search is cleared by Back before the page is left.
-- **Undo:** while a notice offers Undo (a favourite removed, an entry unpinned), a controller's X and a remote's or keyboard's Menu take it back, for as long as it is offered. They do what they did before when nothing is on offer. A controller's Start never undoes.
+- **Undo:** while a notice offers Undo (a favourite removed, an entry unpinned), a controller's X, a remote's or keyboard's Menu and Ctrl+Z (Command+Z on a Mac) take it back; in a text field Ctrl+Z is the field's, for as long as it is offered. They do what they did before when nothing is on offer. A controller's Start never undoes.
 - **Up and Down** leave a one-line field.
 - **Ctrl+1 to 6** stay global while typing.
+- **Tab in a panel** goes round: from the last control to the first, and back with Shift. A direction stops at its edge.
 - **Media keys** always reach what plays.
 
 ## Text entry by input (B-023)
@@ -193,7 +194,7 @@ A remote has a D-pad, OK, Back, and sometimes play/pause, rewind, and fast-forwa
 - While browsing, navigation actions move toolkit focus and Back unwinds navigation; while playing, the same keys are playback actions. With what is playing in the mini-player the viewer is browsing: the keys are the page's, and only what a page has no use for (media keys, mute, the volume keys, `I`) still reaches the session. While a text field has focus, only Escape and Down are taken, so typing is never read as shortcuts.
 - The player is operated by its keys: on a desktop its controls are in a window that never takes keyboard focus (that is what keeps keys working over the video surface), so its buttons are not Tab stops, and every one of them has a key. Tab does nothing while playing, or it would walk the page behind the video. An open list takes the arrows, Enter, and Escape.
 - Tab walks a page in the order it is built, the page before the sidebar drawn beside it; an open panel holds Tab until it closes, and hands focus back to what opened it at once.
-- Keys with Ctrl, Alt, or Meta held are left to the system, but for Reflux's destination shortcuts (Ctrl or Command with `1` to `6`). `F11` is fullscreen alongside `F`.
+- Keys with Ctrl, Alt, or Meta held are left to the system, but for Reflux's destination shortcuts (Ctrl or Command with `1` to `6`) and Undo (with `Z`). `F11` is fullscreen alongside `F`.
 - The pointer: hover and focus are one "active" state; rows page with arrows that appear under the pointer; the wheel scrolls pages and is the volume in the player; a click on the video pauses and a double click toggles fullscreen; on Windows the mouse's back button is Back. An icon the pointer rests on says what it is, and in the player which key does the same ("Pause · Space"); the label goes once the icon is pressed, and is never shown for touch, a remote, or a controller.
 - Controllers are read by the shell and enter the same semantic path as keys (decision log, "Desktop controllers through platform APIs"):
   - Windows: XInput (Xbox family) and the joystick API (PlayStation, Switch Pro, generic HID pads).

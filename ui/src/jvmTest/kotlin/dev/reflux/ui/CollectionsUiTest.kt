@@ -48,6 +48,8 @@ class CollectionsUiTest {
 
     private fun DesktopComposeUiTest.click(description: String) = onNodeWithContentDescription(description).performClick()
 
+    private fun DesktopComposeUiTest.top(description: String) = onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot.top
+
     private fun DesktopComposeUiTest.press(description: String) = onAllNodes(hasContentDescription(description) or hasText(description))[0].performClick()
 
     private fun DesktopComposeUiTest.type(text: String) {
@@ -123,6 +125,9 @@ class CollectionsUiTest {
             await("moved") { world.titles(world.mine("Friday picks")) == listOf("Dune", "Arrival", "Heat") }
             click("Move Dune down")
             await("moved again") { world.titles(world.mine("Friday picks")) == listOf("Arrival", "Dune", "Heat") }
+            // The library has it before the page does: the row is pressed where it has come to stand.
+            await("Dune is drawn below Arrival") { top("Remove Dune from Friday picks") > top("Remove Arrival from Friday picks") }
+            waitForIdle()
             click("Remove Dune from Friday picks")
             await("removed") { world.titles(world.mine("Friday picks")) == listOf("Arrival", "Heat") }
             // Undo puts it back where it was.

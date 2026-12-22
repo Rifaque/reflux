@@ -132,5 +132,8 @@ enum class Key {
 
     /** A destination shortcut: Ctrl (Command on a Mac) with a number key, normalized by the shell. */
     SHORTCUT_1, SHORTCUT_2, SHORTCUT_3, SHORTCUT_4, SHORTCUT_5, SHORTCUT_6,
+
+    /** Take back what was just done: Ctrl (Command on a Mac) with Z, normalized by the shell. */
+    UNDO,
     OTHER,
 }

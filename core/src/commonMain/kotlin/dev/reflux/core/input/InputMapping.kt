@@ -116,7 +116,7 @@ object InputMapping {
         Key.SHORTCUT_4 -> SemanticAction.GO_SEARCH.takeIf { context == InputContext.BROWSE }
         Key.SHORTCUT_5 -> SemanticAction.GO_DOWNLOADS.takeIf { context == InputContext.BROWSE }
         Key.SHORTCUT_6 -> SemanticAction.GO_SOURCES.takeIf { context == InputContext.BROWSE }
-        Key.TAB, Key.OTHER -> null
+        Key.TAB, Key.UNDO, Key.OTHER -> null
     }
 
     /**

@@ -112,7 +112,7 @@ class KeyBindings private constructor(private val changed: Map<Command, Set<Key>
         )
 
         /** What a shortcut can be made of: the keys that are not reserved, Tab (which moves among the controls) and the unknown. */
-        val bindable: Set<Key> = Key.entries.toSet() - reserved - setOf(Key.TAB, Key.OTHER)
+        val bindable: Set<Key> = Key.entries.toSet() - reserved - setOf(Key.TAB, Key.UNDO, Key.OTHER)
 
         val none: KeyBindings = KeyBindings(emptyMap())
 

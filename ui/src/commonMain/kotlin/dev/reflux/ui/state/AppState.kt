@@ -683,10 +683,7 @@ class AppState(
         notify(result.message, NoticeAction("Try again", again).takeIf { result.canRetry })
     }
 
-    fun refresh(sourceId: SourceId? = null): Job = refresh {
-        if (sourceId != null) platform.unlockSignIns()
-        pipeline.refresh(sourceId, it)
-    }
+    fun refresh(sourceId: SourceId? = null): Job = refresh { pipeline.refresh(sourceId, it) }
 
     private fun refresh(onRead: suspend (List<ScanReport>) -> Unit = {}, ask: suspend (suspend (List<ScanReport>) -> Unit) -> Unit): Job = scope.launch {
         val here = currentCoroutineContext()
@@ -735,7 +732,10 @@ class AppState(
                     checking = checking - id
                     say(reports) { checkSource(id) }
                 },
-            ) { pipeline.refresh(id, it) }.join()
+            ) {
+                platform.unlockSignIns()
+                pipeline.refresh(id, it)
+            }.join()
         } finally {
             checking = checking - id
         }
@@ -1791,6 +1791,8 @@ class AppState(
             return if (platform.television) InputMapping.map(key, InputContext.TEXT_ENTRY)?.let(::dispatch) ?: false
             else physicalKeyOnKeyboard(session, key)
         }
+        // In a field it is the field's own; anywhere else it is a notice's Undo, for as long as it is offered.
+        if (key == Key.UNDO) return !textInputActive && undo()
         // With what is playing in the mini-player, the viewer is browsing: keys are the page's.
         val browsing = watching == null
         // The player is operated by its keys. Tab would only walk the page behind the video, which nobody can see.
@@ -1805,7 +1807,10 @@ class AppState(
         }
         // A panel that has not got focus yet takes a key's move or press as it takes a controller's (B-109): left to the toolkit,
         // it would be for what is behind.
-        if (browsing && panelWaits() && key == Key.TAB) return true
+        if (browsing && panelWaits() && key == Key.TAB) {
+            dispatch(SemanticAction.NAVIGATE_DOWN)
+            return true
+        }
         val action = InputMapping.map(key, context) ?: return false
         if (browsing && panelWaits() && (action in MOVES || action == SemanticAction.SELECT)) {
             dispatch(action)

@@ -8,7 +8,7 @@ import java.awt.event.MouseEvent
  * Normalizes an AWT key press into a Reflux [Key], or null for keys Reflux has no meaning for.
  *
  * Presses with Ctrl, Alt, or Meta held are left alone so system and toolkit shortcuts keep working, except Reflux's own
- * destination shortcuts (Ctrl or Command with 1 to 6).
+ * destination shortcuts (Ctrl or Command with 1 to 6) and Undo (with Z).
  */
 internal fun KeyEvent.toRefluxKey(): Key? {
     // Ctrl (Command on a Mac) with 1 to 6: the global destinations, as tabs are reached in a browser.
@@ -20,6 +20,7 @@ internal fun KeyEvent.toRefluxKey(): Key? {
             KeyEvent.VK_4, KeyEvent.VK_NUMPAD4 -> Key.SHORTCUT_4
             KeyEvent.VK_5, KeyEvent.VK_NUMPAD5 -> Key.SHORTCUT_5
             KeyEvent.VK_6, KeyEvent.VK_NUMPAD6 -> Key.SHORTCUT_6
+            KeyEvent.VK_Z -> Key.UNDO
             else -> null
         }
     }

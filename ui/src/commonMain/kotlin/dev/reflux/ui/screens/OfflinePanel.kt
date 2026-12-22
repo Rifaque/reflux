@@ -1,6 +1,5 @@
 package dev.reflux.ui.screens
 
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import dev.reflux.core.offline.DownloadState
@@ -81,7 +79,7 @@ internal fun OfflinePanel(app: AppState) {
     Column(
         Modifier.widthIn(max = 420.dp).fillMaxWidth().glass(MaterialRole.MODAL).absorbsPointer()
             .pane("Watch offline") { app.offlineOpen = false }
-            .focusPanel().focusProperties { onExit = { cancelFocusChange() } }.focusGroup()
+            .focusPanel()
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

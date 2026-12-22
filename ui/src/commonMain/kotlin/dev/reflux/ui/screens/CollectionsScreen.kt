@@ -2,7 +2,6 @@ package dev.reflux.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -393,7 +391,7 @@ internal fun CollectionDialogOverlay(app: AppState, dialog: CollectionDialog, pa
                 .absorbsPointer()
                 .glass(MaterialRole.ELEVATED, if (phone) RoundedCornerShape(topStart = Radius.XLARGE.dp, topEnd = Radius.XLARGE.dp) else Shapes.large, tint = androidx.compose.ui.graphics.lerp(RefluxColors.surface, RefluxColors.background, 0.35f).copy(alpha = 0.9f), blurScale = 0.4f)
                 .pane(title)
-                .focusPanel { app.collectionDialog != null && app.profileGate == null }.focusProperties { onExit = { if (app.collectionDialog != null && app.profileGate == null) cancelFocusChange() } }.focusGroup()
+                .focusPanel { app.collectionDialog != null && app.profileGate == null }
                 .then(if (phone) Modifier.padding(start = bars.start, end = bars.end, bottom = bars.bottom) else Modifier)
                 .heightIn(max = 640.dp)
                 .verticalScroll(rememberScrollState())

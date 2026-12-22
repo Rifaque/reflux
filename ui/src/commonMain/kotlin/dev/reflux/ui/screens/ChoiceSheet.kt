@@ -2,7 +2,6 @@ package dev.reflux.ui.screens
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
@@ -30,7 +29,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
@@ -129,7 +127,7 @@ internal fun ChoiceSheet(
         Column(
             motion(form).then(place).then(pull?.follows(app) ?: Modifier).then(pull?.drags() ?: Modifier).then(grows).testTag(tag).glass(MaterialRole.MODAL, shape).absorbsPointer()
                 .pane(title, onClose)
-                .focusPanel(isOpen).focusProperties { onExit = { if (isOpen()) cancelFocusChange() } }.focusGroup()
+                .focusPanel(isOpen)
                 .then(inner).padding(horizontal = 18.dp, vertical = if (pull != null) 0.dp else 16.dp).then(if (pull != null) Modifier.padding(bottom = 16.dp) else Modifier),
             verticalArrangement = Arrangement.spacedBy(spacing),
         ) {

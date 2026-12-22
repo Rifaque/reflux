@@ -237,6 +237,20 @@ class SourcesUiTest {
         }
     }
 
+    /** B-265: a locked keyring is asked for by the person's own Try again, and never by the readings Reflux starts itself. */
+    @Test
+    fun onlyAskingForOneSourceAgainAsksForTheKeyring() {
+        val (world, platform) = world()
+        screen(world, platform) { app ->
+            awaitText("Recently Added")
+            runOnIdle { app.refresh() }
+            await("read") { app.checking.isEmpty() }
+            assertEquals(0, platform.unlocks.get())
+            runOnIdle { app.checkSource(world.library.sources().first().id) }
+            await("asked") { platform.unlocks.get() == 1 }
+        }
+    }
+
     @Test
     fun aShareThatIsNotThereIsSaidSoInWords() {
         val (world, platform) = world()

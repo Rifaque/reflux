@@ -1,7 +1,6 @@
 package dev.reflux.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
@@ -94,7 +92,7 @@ internal fun QuickViewOverlay(app: AppState, itemId: MediaId, panel: Modifier = 
                 .glass(MaterialRole.ELEVATED, if (phone) RoundedCornerShape(topStart = Radius.XLARGE.dp, topEnd = Radius.XLARGE.dp) else Shapes.large, tint = androidx.compose.ui.graphics.lerp(RefluxColors.surface, RefluxColors.background, 0.35f).copy(alpha = 0.9f), blurScale = 0.4f)
                 .pane("Quick view")
                 // What is behind is not gone to, by any direction; Back, X or a click outside is the way out (B-109).
-                .focusPanel { app.quickView != null && app.profileGate == null }.focusProperties { onExit = { if (app.quickView != null && app.profileGate == null) cancelFocusChange() } }.focusGroup()
+                .focusPanel { app.quickView != null && app.profileGate == null }
                 .then(if (phone) Modifier.padding(start = bars.start, end = bars.end, bottom = bars.bottom) else Modifier)
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp),
