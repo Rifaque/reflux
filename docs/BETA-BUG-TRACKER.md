@@ -5636,4 +5636,23 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests (automated):** `PlayerMenusTest.theDetailsAreNotCutShort`.
 - **Status:** Fixed in source · **Last updated:** 2026-12-22
 
-The next free ID is B-263.
+### B-263: A film that arrives in a row on Home is off its left edge
+
+- **Kind:** Bug, Home · **Platforms:** all · **Priority:** Medium
+- **Reported or found:** 2026-12-22, in the Ubuntu VM: after new films were found, Recently Added rested one card along, with the newest film out of sight.
+- **Cause:** a list keeps the card that was first where it was, so a card put before it is off the edge.
+- **Fix:** a row that rests at its start, without focus in it, stays at its start when its cards change. A row someone is moving along is left as it was (B-238).
+- **Tests (automated):** `HomeFocusTest.aFilmThatArrivesIsInSightAtTheStartOfItsRow`, which fails without the change.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+### B-264: A background check asks for the keyring's password
+
+- **Kind:** Bug, Linux · **Platforms:** Linux desktops with a locked keyring · **Priority:** High
+- **Reported or found:** 2026-12-22, in the Ubuntu VM: with the `.deb` of `d84ce3c4`, a signed-in WebDAV share and the login keyring locked, the scheduled check brought up GNOME's "Authentication required" with no Reflux window open.
+- **Cause:** `secret-tool` answers a lookup of a locked entry by having the desktop ask for the password. The check itself did the right thing: the share was passed over as locked, was not marked signed out, and the folder's new films were told.
+- **Fix:** a background check asks the keyring whether it is locked first, and does not look into a locked one. The application still asks, as somebody is there to answer.
+- **Tests (automated):** `SecretServiceStoreTest.aRunNobodyIsLookingAtNeverAsksForTheKeyringsPassword`.
+- **Outstanding:** the same steps in the VM with a package that has the fix; KWallet has not been looked at.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+The next free ID is B-265.

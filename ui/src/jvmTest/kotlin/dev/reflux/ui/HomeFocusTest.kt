@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
@@ -123,6 +124,29 @@ class HomeFocusTest {
             waitForIdle()
             val back = focused()
             assertTrue(place != null && back != null && kotlin.math.abs(place.top - back.top) <= 2f && kotlin.math.abs(place.left - back.left) <= 2f, "in the same place: $place, then $back")
+        }
+    }
+
+    /** B-263: the row was at its start; a film that arrives is its first card, and is in sight. */
+    @Test
+    fun aFilmThatArrivesIsInSightAtTheStartOfItsRow() {
+        val world = populated()
+        world.library.movies().take(9).forEach { world.clock += 1_000; world.library.stopped(it.item.id, 600_000, 6_000_000) }
+        val arriving = world.library.movies()[9].item
+        screen(world, width = 1280, height = 1400) { app ->
+            awaitText("Continue Watching")
+            waitForIdle()
+            world.clock += 60_000
+            world.library.stopped(arriving.id, 600_000, 6_000_000)
+            runOnIdle { app.invalidate() }
+            await("the film first in its row") { world.library.continueWatching().first().item.id == arriving.id }
+            mainClock.advanceTimeBy(3_000)
+            waitForIdle()
+            val card = onAllNodes(androidx.compose.ui.test.hasContentDescription(arriving.title, substring = true) and androidx.compose.ui.test.hasContentDescription("left", substring = true))
+                .fetchSemanticsNodes().map { it.boundsInRoot }
+            val row = onNodeWithText("Continue Watching").fetchSemanticsNode().boundsInRoot.bottom
+            val inRow = card.filter { it.top > row && it.top < row + 60f }
+            assertTrue(inRow.any { it.left > sidebar && it.width > 100f }, "${arriving.title} is in view in its row: $card, under $row")
         }
     }
 

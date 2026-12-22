@@ -134,8 +134,8 @@ class CredentialStorageTest {
         assertTrue(input.startsWith("reflux-b64:v1:") && '\n' !in input, input)
         assertEquals("the-connection", store.read("entry"), "an entry written before encoding is read as it is")
         // No keyring running in the session: not available, and the desktop says so instead of pretending.
-        assertFalse(SecretServiceStore { _, _ -> CommandRunner.Result(1, "", "Cannot autolaunch D-Bus without X11") }.available())
-        assertFalse(SecretServiceStore { _, _ -> throw java.io.IOException("secret-tool: not found") }.available())
+        assertFalse(SecretServiceStore({ _, _ -> CommandRunner.Result(1, "", "Cannot autolaunch D-Bus without X11") }).available())
+        assertFalse(SecretServiceStore({ _, _ -> throw java.io.IOException("secret-tool: not found") }).available())
     }
 
     @Test
@@ -200,10 +200,10 @@ class CredentialStorageTest {
 
     @Test
     fun aMissingSecretToolIsToldApartFromOneThatRuns() {
-        val missing = SecretServiceStore { _, _ -> throw java.io.IOException("Cannot run program \"secret-tool\"") }
+        val missing = SecretServiceStore({ _, _ -> throw java.io.IOException("Cannot run program \"secret-tool\"") })
         assertFalse(missing.installed())
         assertFalse(missing.available())
-        val present = SecretServiceStore { _, _ -> CommandRunner.Result(2, "", "usage: secret-tool ...") }
+        val present = SecretServiceStore({ _, _ -> CommandRunner.Result(2, "", "usage: secret-tool ...") })
         assertTrue(present.installed())
     }
 

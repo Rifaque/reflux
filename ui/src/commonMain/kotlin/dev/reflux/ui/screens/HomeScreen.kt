@@ -930,6 +930,12 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
     val cameBackTo = remember(entry, screen) { entry?.left?.get(screen)?.takeIf { it.startsWith("${row.id}/") }?.removePrefix("${row.id}/") }
     var arrived by remember { mutableStateOf(false) }
     val order = row.cards.map { it.id.value }
+    // A row at its start stays there: a film that has just arrived is its first card, in sight. Left to itself the list keeps the card
+    // that was first, and the new one is off the edge (B-263). Not under a viewer who is moving along the row.
+    remember(order) {
+        if (!hasFocus && cameBackTo.let { arrived || it == null } && state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) state.requestScrollToItem(0)
+        order
+    }
     LaunchedEffect(order) {
         val wanted = if (hasFocus) lastInRow else cameBackTo.takeIf { !arrived }
         arrived = true

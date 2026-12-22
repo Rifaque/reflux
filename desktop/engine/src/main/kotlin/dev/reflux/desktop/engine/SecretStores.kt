@@ -241,8 +241,14 @@ class DamagedSecretException : SecureStorageException("an entry Reflux wrote cam
  * each secret as a `secret=` line, and keeps only the first line of a value that has several: a connection's token was
  * lost that way. What is read back is compared with what was written, so a store that changes a secret fails the
  * sign-in instead of keeping something else. Entries written before (the connection as it is) are read as they are.
+ *
+ * Where the viewer may not be asked ([mayAsk] false: a check made with no window open), a locked keyring is not looked into at all:
+ * `secret-tool` answers a locked entry by having the desktop ask for the keyring's password (B-264).
  */
-class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::deadline)) : SecretStore {
+class SecretServiceStore(
+    private val runner: CommandRunner = ProcessRunner(::deadline),
+    private val mayAsk: Boolean = true,
+) : SecretStore {
     private fun attributes(name: String) = listOf("application", "reflux", "entry", name)
 
     override fun write(name: String, secret: String) {
@@ -278,6 +284,7 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::dea
 
     /** What the store holds under [name], as it holds it. */
     private fun lookup(name: String): String? {
+        if (!mayAsk && locked()) throw SecureStorageException("the keyring is locked")
         val result = runner.run(listOf("secret-tool", "lookup") + attributes(name), null)
         return when {
             result.exitCode == 0 -> result.output
@@ -402,11 +409,13 @@ object DesktopSecrets {
         dataDirectory: Path,
         os: String = System.getProperty("os.name"),
         report: (String) -> Unit = {},
+        /** False for a run nobody is looking at: the keyring's password is never asked for. */
+        mayAsk: Boolean = true,
         secretService: () -> Boolean = { SecretServiceStore().available() },
         secretTool: () -> Boolean = { SecretServiceStore().installed() },
     ): ConfigSeal = when {
         os.startsWith("Windows") -> KeychainSeal(WindowsCredentials(), dataDirectory)
-        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(), dataDirectory, report)
+        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(mayAsk = mayAsk), dataDirectory, report)
         os.startsWith("Linux") -> {
             // A-09: no new token or password is written into the database as it is.
             val why = if (secretTool()) "no Secret Service (a keyring such as GNOME Keyring or KWallet) answers in this session"
