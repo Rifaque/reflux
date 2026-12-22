@@ -1030,8 +1030,11 @@ internal fun EmptyLibrary(app: AppState, sources: List<SourceRecord>) {
                 working != null -> "Building your library" to "$working…"
                 offline -> "Your media isn't connected" to
                     "Reflux can't reach ${sources.joinToString { it.displayName }} right now. Reconnect it and your library appears here."
+                // Read, and kept out of the library by the viewer: nothing says it is empty (B-244).
+                sources.none { it.included } -> "Your sources are switched off" to
+                    "${sources.joinToString { it.displayName }}: not in your library. Turn on \"In your library\" in Sources and its movies and shows appear here."
                 else -> "Nothing to watch here yet" to
-                    "No movies or shows were found in ${sources.joinToString { it.displayName }}. Add another folder, or add media to this one and it shows up by itself."
+                    "No movies or shows were found in ${sources.filter { it.included }.joinToString { it.displayName }}. Add another folder, or add media to this one and it shows up by itself."
             }
             // The brand's motion where it means something: the mark drawing itself to welcome a first run, and flowing
             // while a library is genuinely being built.

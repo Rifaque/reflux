@@ -226,6 +226,20 @@ class NavigationTest {
         }
     }
 
+    /** B-244: what is switched off was read and holds something; Home says so and where to turn it on, not that nothing was found. */
+    @Test
+    fun homeSaysASourceIsSwitchedOffAndNotThatItIsEmpty() {
+        val world = populated().also { current = it }
+        screen(world, FakePlatform()) { app ->
+            awaitText("Recently Added")
+            runBlocking { world.library.setSourceIncluded(world.source.descriptor.id, false) }
+            runOnIdle { app.invalidate() }
+            awaitText("Your sources are switched off")
+            assertTrue(has(hasText("Turn on \"In your library\" in Sources", substring = true)), "it says what helps")
+            assertFalse(has(hasText("No movies or shows were found", substring = true)), "nothing says the source is empty")
+        }
+    }
+
     @Test
     fun aSourceOutOfTheLibraryIsStillOpenedAndPlayedFromSources() {
         val world = populated().also { current = it }
