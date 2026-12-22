@@ -5,7 +5,7 @@
    .hold  the same for the exploded view. */
 .sky-home { --ink: #141a4a; --ink-2: #1b2256; --gap: clamp(20px, 5vw, 72px); --app: #0a0a0b; --app-surface: #141416; --app-raised: #1d1d20; --app-line: rgb(255 255 255 / .14); }
 .sky-home :where(*) { box-sizing: border-box; margin: 0; }
-.sky-home { background: #b9cdf8; color: var(--ink); font: 450 1.0625rem/1.55 'Manrope Variable', system-ui, sans-serif; overflow-x: clip; }
+.sky-home { background: #b9cdf8; color: var(--ink); font: 450 1.0625rem/1.55 var(--font); overflow-x: clip; }
 .sky-home a { color: inherit; }
 .sky-home p { text-wrap: pretty; color: var(--ink-2); }
 .sky-home picture { display: contents; }

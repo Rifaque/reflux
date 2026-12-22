@@ -14,16 +14,15 @@ const { routes, notFound, SITE, titleOf } = await import(pathToFileURL(join(site
 const { structuredData } = await import(pathToFileURL(join(site, 'src', 'seo.js')).href)
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-// Manrope's Latin file, preloaded so the page is drawn once in it (src/styles.css: the face is `font-display: optional`).
+// Manrope's Latin file is preloaded by index.html; the name it has in the built site has to be the one the stylesheet asks for.
 const font = readdirSync(join(dist, 'assets')).find((f) => /^manrope-latin-wght-normal-[\w-]+\.woff2$/.test(f))
-if (!font) throw new Error("Manrope's Latin font is not in dist/assets")
+if (!font || !template.includes(`href="/assets/${font}"`)) throw new Error("index.html does not preload Manrope's Latin file from dist/assets")
 
 function page(route, url) {
   const title = titleOf(route)
   const address = `${SITE}${route.path === '/' ? '/' : route.path}`
   const indexed = route !== notFound
   const head = [
-    `<link rel="preload" href="/assets/${font}" as="font" type="font/woff2" crossorigin />`,
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(route.description)}" />`,
     indexed ? `<link rel="canonical" href="${address}" />` : '',
