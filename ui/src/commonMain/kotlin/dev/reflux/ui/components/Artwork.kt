@@ -294,7 +294,7 @@ fun TitlePlaceholder(title: String, caption: String?, modifier: Modifier = Modif
         contentAlignment = Alignment.BottomStart,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = LocalTypography.current.bodyStrong, maxLines = 4)
+            Text(title, style = LocalTypography.current.bodyStrong, maxLines = 4, wholeWords = true)
             if (caption != null) Text(caption, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 1)
         }
     }

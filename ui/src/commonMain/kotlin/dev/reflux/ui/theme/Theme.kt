@@ -232,8 +232,16 @@ fun Text(
     shortenInMiddle: Boolean = false,
     /** A number that changes in place: every digit takes the same width, so it does not move what is beside it (TA-01). */
     figures: Boolean = false,
+    /** A title in large letters: where one of its words is wider than the line, the text is set smaller, rather than the word broken in two (B-275). */
+    wholeWords: Boolean = false,
 ) {
-    val styled = style.copy(
+    val layout = LocalLayout.current
+    var fitted by remember(text, style, layout, wholeWords) { mutableStateOf(1f) }
+    val sized = if (fitted == 1f) style else style.copy(fontSize = style.fontSize * fitted, lineHeight = style.lineHeight * fitted)
+    val measured: ((TextLayoutResult) -> Unit)? = if (!wholeWords) onTextLayout else { result ->
+        if (fitted > WHOLE_WORDS_LEAST && breaksAWord(text, (0 until result.lineCount - 1).map(result::getLineEnd))) fitted -= WHOLE_WORDS_STEP else onTextLayout?.invoke(result)
+    }
+    val styled = sized.copy(
         color = color,
         textAlign = align ?: TextAlign.Unspecified,
         fontFeatureSettings = if (figures) TABULAR_FIGURES else style.fontFeatureSettings,
@@ -248,10 +256,23 @@ fun Text(
             BasicText(shown, Modifier.semantics { this.text = AnnotatedString(text) }, style = styled, onTextLayout = onTextLayout, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     } else {
-        BasicText(text = text, modifier = modifier, style = styled, onTextLayout = onTextLayout, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        BasicText(text = text, modifier = modifier, style = styled, onTextLayout = measured, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }
 
+/** How much smaller a title is set at a time until its longest word fits, and the least it comes to. */
+private const val WHOLE_WORDS_STEP = 0.08f
+private const val WHOLE_WORDS_LEAST = 0.5f
+
+/**
+ * Whether [text], with lines that end before each of [ends], has a word cut in two. Only for scripts that put spaces between words:
+ * Thai, Chinese and Japanese break where they like, and that is right.
+ */
+internal fun breaksAWord(text: String, ends: List<Int>): Boolean = ends.any { end ->
+    end in 1 until text.length && listOf(text[end - 1], text[end]).all { it.isLetterOrDigit() && it.code < FIRST_WITHOUT_SPACES }
+}
+
+private const val FIRST_WITHOUT_SPACES = 0x0E00
 
 /**
  * [text] with its middle replaced by an ellipsis so that it is no wider than [room] pixels by [widthOf], the end kept longer than the

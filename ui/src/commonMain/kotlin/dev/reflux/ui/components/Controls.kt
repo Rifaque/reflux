@@ -488,8 +488,8 @@ fun Button(
                 if (fits == null) base else base.copy(fontSize = fits.sp, lineHeight = base.lineHeight * (fits / base.fontSize.value))
             }
             Row(
-                // At least this tall, so a large text size grows the button rather than cutting its words.
-                Modifier.then(surface).heightIn(min = height).padding(horizontal = padding),
+                // At least this tall, so a large text size grows the button rather than cutting its words or touching its edge (B-275).
+                Modifier.then(surface).heightIn(min = height).padding(horizontal = padding, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

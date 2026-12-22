@@ -757,7 +757,7 @@ private fun HeroWords(suggestion: HeroSuggestion, away: Boolean, compact: Boolea
         // The title speaks for itself; why it is here is said above it, quietly (HOME-05).
         val reason = suggestion.reason ?: "Continue watching".takeIf { inProgress }
         if (reason != null) Text(reason, style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
-        Text(card.title, Modifier.heading(), style = LocalTypography.current.display, maxLines = if (low) 1 else 2)
+        Text(card.title, Modifier.heading(), style = LocalTypography.current.display, maxLines = if (low) 1 else 2, wholeWords = true)
         val facts = (listOfNotNull("Not connected".takeIf { card.offline }, card.caption.takeIf { card.detailsId != card.id }) + Formatting.facts(card.entry) +
             listOfNotNull(Formatting.remaining(card.entry.watchState))).distinct()
         if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)

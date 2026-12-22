@@ -39,6 +39,21 @@ class HeroRendersTest {
     @Test
     fun normal() = states("normal", build = { populated() })
 
+    /** The sizes AC-HOME-08-1 names beside the six: a tablet upright, and a computer's narrowest and widest windows. */
+    @Test
+    fun aTabletUprightAndTheOtherDesktopWidths() {
+        for ((name, width, height) in listOf(Triple("tablet_upright", 800, 1280), Triple("desktop_narrow", 1100, 720), Triple("desktop_wide", 1920, 1080))) {
+            screen(populated(), FakePlatform(), width = width, height = height) { _: AppState ->
+                waitUntil(timeoutMillis = 30_000) { onAllNodesWithText("Recently Added").fetchSemanticsNodes().isNotEmpty() }
+                waitForIdle()
+                mainClock.advanceTimeBy(900)
+                save("home-normal-$name")
+                val top = onAllNodesWithText("Recently Added").fetchSemanticsNodes().minOf { it.boundsInRoot.top }
+                assertTrue(top < height - 20f, "$name: the first row's title is not in view ($top)")
+            }
+        }
+    }
+
     @Test
     fun largestText() = states("text200", text = 2f, build = { populated() }, check = false)
 

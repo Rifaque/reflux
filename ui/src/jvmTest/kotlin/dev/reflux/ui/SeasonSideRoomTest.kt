@@ -59,6 +59,21 @@ class SeasonSideRoomTest {
         }
     }
 
+    /** B-276: in a window wider than the episodes and the room need, a long line of seasons ends before the room, not beneath it. */
+    @Test
+    fun aLongLineOfSeasonsEndsBeforeTheRoom() {
+        val world = longWorld()
+        val show = world.library.shows().single().item.id
+        for ((width, height) in listOf(1920 to 1080, 2560 to 1300)) screen(world, FakePlatform(), width, height) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(show, season = 18)) }
+            await("the room at $width") { rooms().isNotEmpty() }
+            waitForIdle()
+            save("review-details-room-wide-$width")
+            val more = onNode(hasTestTag("season-actions")).fetchSemanticsNode().boundsInRoot
+            assertTrue(more.right <= rooms().single().boundsInRoot.left, "the seasons' line ends at ${more.right}, the room begins at ${rooms().single().boundsInRoot.left}")
+        }
+    }
+
     /** AC-DETAIL-06-3: below that width the room is not there, and nothing runs past the window's edge. */
     @Test
     fun belowThatWidthThereIsNoRoomAndNothingOverflows() {

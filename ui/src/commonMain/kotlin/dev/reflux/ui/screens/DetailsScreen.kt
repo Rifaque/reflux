@@ -388,7 +388,11 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                     val keepShown = seasonOffline != null
                     val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }.padding(end = reserve)
                     when {
-                        keep == null || seasonId == null -> Box(down.besideNavigation().padding(top = section, bottom = 10.dp)) { chooser() }
+                        // With the room beside the episodes the tabs end where the episodes do: in a window wider than both need, the
+                        // room is not at the window's edge, and the tabs would run on beneath it (B-276).
+                        keep == null || seasonId == null -> Box(
+                            down.besideNavigation().then(if (sideRoom) Modifier.widthIn(max = rowWidth + margin) else Modifier).padding(top = section, bottom = 10.dp),
+                        ) { chooser() }
                         phone -> Column(down.besideNavigation().padding(top = section, bottom = 10.dp)) {
                             chooser()
                             HeldWhileRead(keepShown) { SeasonDownload(app, seasonId, keep, Modifier.padding(horizontal = layout.safeMarginDp.dp)) }
@@ -546,6 +550,7 @@ private fun Header(
                         style = listOf(typography.display, typography.headline, typography.title)[titleStep],
                         maxLines = listOf(2, 5, 8)[titleStep],
                         onTextLayout = { if (it.hasVisualOverflow && titleStep < 2) titleStep++ },
+                        wholeWords = true,
                     )
                     // The name it has in its own language, quietly, where it differs ("Le Fabuleux Destin d'Amélie Poulain").
                     details.originalTitle?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
@@ -720,6 +725,7 @@ private fun PhoneHeader(
                     // Smaller as it needs to be, and at the smallest never cut: the page's own name is read whole.
                     maxLines = listOf(2, 4, Int.MAX_VALUE)[titleStep],
                     onTextLayout = { if (it.hasVisualOverflow && titleStep < 2) titleStep++ },
+                    wholeWords = true,
                 )
                 details.originalTitle?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
             }
