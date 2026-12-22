@@ -116,9 +116,9 @@ export const DOC_BODIES = {
       <h2>What you need</h2>
       <ul className="plain">
         <li>A 64-bit x86 (x86-64) computer with a graphical desktop. Reflux runs on X11, and on Wayland desktops through XWayland.</li>
-        <li>Your distribution's libmpv, the playback engine (below). Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
+        <li>Your distribution's libmpv, the playback engine (below){flatpakFile && '; the Flatpak carries its own'}. Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
         {debFile
-          ? <li>On Ubuntu 24.04 or later and Debian 13, a .deb package that brings libmpv with it. On every other distribution, a tar.gz with its own Java runtime.</li>
+          ? <li>On Ubuntu 24.04 or later and Debian 13, a .deb package that brings libmpv with it. On every other distribution, {flatpakFile || appImageFile ? 'one of the files below, each with its own Java runtime' : 'a tar.gz with its own Java runtime'}.</li>
           : <li>Reflux itself is a tar.gz with its own Java runtime.</li>}
       </ul>
       {debFile && <h2>Ubuntu and Debian: the package</h2>}
