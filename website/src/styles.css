@@ -119,7 +119,7 @@ a.status:hover { color: var(--text); text-decoration: underline; text-decoration
 .nav-wide a:hover { color: var(--text); }
 .nav-wide a.active { color: var(--text); background: var(--lit); }
 .nav-wide a:active, .more-menu summary:active { transform: scale(0.97); }
-.nav-cta { margin-left: 0.5rem; }
+.button.small.nav-cta { margin-left: 0.5rem; min-height: 2.75rem; white-space: nowrap; }
 .nav-menu { margin-left: auto; }
 .nav-menu summary { list-style: none; cursor: pointer; width: 2.75rem; height: 2.75rem; margin-right: -0.7rem; display: grid; place-items: center; border-radius: 999px; }
 .nav-menu summary::-webkit-details-marker { display: none; }
@@ -143,7 +143,7 @@ a.status:hover { color: var(--text); text-decoration: underline; text-decoration
 .more-list { position: absolute; right: 0; top: calc(100% + 0.5rem); min-width: 13rem; display: grid; gap: 0.1rem; padding: 0.4rem; border-radius: var(--r-l); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 4px rgba(4, 6, 12, 0.4), 0 18px 40px -8px rgba(4, 6, 12, 0.7); }
 .more-list a { min-height: 40px; border-radius: var(--r-m); }
 .sheet-cta { margin-top: 1.25rem; width: 100%; color: var(--bg) !important; border-bottom: 1px solid var(--text) !important; font-size: 1.1875rem !important; }
-@media (max-width: 62rem) { .nav-cta { margin-left: auto; } .nav-menu { margin-left: 0; } }
+@media (max-width: 62rem) { .button.small.nav-cta { margin-left: auto; } .nav-menu { margin-left: 0; } }
 @media (min-width: 62.01rem) { .nav-wide { display: flex; } .nav-menu { display: none; } }
 
 /* Buttons: one filled, as Play and Resume are; the other a hairline. */
@@ -453,6 +453,12 @@ dd { margin: 0; color: var(--text-2); }
 .road-body summary .chip { margin-left: auto; }
 .road-body summary .chip + * , .road-body summary:has(.chip)::after { margin-left: 0; }
 .road-body details[open] > summary::after { content: '−'; }
+/* On a phone the label sits under its title, so the + never drops to a line of its own. */
+@media (max-width: 40rem) {
+  .road-body summary:has(.chip) { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; }
+  .road-body summary .chip { grid-column: 1; justify-self: start; margin-left: 0; }
+  .road-body summary:has(.chip)::after { grid-column: 2; grid-row: 1 / span 2; }
+}
 .road-body details > :last-child { margin-bottom: 1.25rem; }
 .road-body h3 { margin: 1.75rem 0 0.5rem; }
 .road-body h4 { margin: 0 0 0.5rem; font-size: 1rem; }
