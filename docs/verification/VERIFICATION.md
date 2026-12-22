@@ -2344,6 +2344,16 @@ Environment: the Windows 11 development machine (**physical**), Defender on, not
 
 A start with its files already in the system's cache is no slower than Beta 3's (AC-PERF-02-2), and within D-39's targets (5 s, 7 s). The very first start of each program's files took 3.8 s (Beta 3) and 4.6 s (Beta 4). A start straight after the computer is switched on was not measured on this machine.
 
+### Home and the details page looked at, every size (renders, 2026-12-23)
+
+Environment: the toolkit's own drawing on the Windows 11 computer, with invented films; **not** a device. `HeroRendersTest`, `SeasonSideRoomTest` and `DetailsRenderTest` with `-Preflux.screenshots`.
+
+| What | Sizes | Result |
+| --- | --- | --- |
+| Home: usual, 200 % text, a long title, some sources away, all away, empty library | Phone (both directions), small and large tablet, desktop, television | Every picture looked at. Two faults at 200 % text, corrected (B-275) |
+| Home, usual | A tablet upright; desktops 1100, 1440 and 1920 wide | No fault (AC-HOME-08-1) |
+| A show with twenty seasons and long titles, at 100 % and 200 % text | The six sizes, and 1920 and 2560 wide | Every picture looked at. One fault in wide windows, corrected (B-276); the rest as designed (AC-DETAIL-06-5) |
+
 ### New media on Google TV (emulator, 2026-12-23)
 
 Environment: the AVD `Reflux_TV`, Google TV on Android 16, an **emulator**; the debug build of `f05231c1`, a folder on the device. The television's clock was moved on by an hour for each check, because the system does not run hourly work early; the check itself was the system's own job, with Reflux closed.

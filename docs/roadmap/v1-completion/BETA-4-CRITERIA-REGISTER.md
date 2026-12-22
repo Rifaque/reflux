@@ -38,9 +38,9 @@ The historical closures are not changed by this register. Where a later record m
 
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 227 |
+| Complete | 9, 10 | 229 |
 | Implemented, evidence owed | 7, 8 | 166 |
-| Implemented, not adequately tested | 5, 6 | 13 |
+| Implemented, not adequately tested | 5, 6 | 11 |
 | In progress / partial | 4 | 7 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
@@ -54,10 +54,10 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 0 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 26 |
 | Phase 1 | 71 | 1 | 0 | 0 | 0 | 0 | 0 | 72 |
 | Phase 2 | 44 | 4 | 0 | 0 | 0 | 0 | 0 | 48 |
-| Phase 3 | 53 | 21 | 3 | 0 | 0 | 1 | 0 | 78 |
+| Phase 3 | 54 | 21 | 2 | 0 | 0 | 1 | 0 | 78 |
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
-| Run 3 (added) | 1 | 40 | 2 | 0 | 0 | 1 | 0 | 44 |
+| Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
 | Phase 5 | 6 | 21 | 5 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 16 | 1 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 7 | 0 | 2 | 0 | 19 | 0 | 30 |
@@ -190,7 +190,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-07-4 | HOME-07 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `noWorkIsThereTwiceAfterAHundredChanges` |  |  |
 | AC-HOME-07-5 | HOME-07 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aThousandChangesAreReadOneAtATimeAndTheLastIsShown` |  |  |
 | AC-HOME-07-6 | HOME-07 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `anotherProfileNeverSeesTheKeptPages` |  |  |
-| AC-HOME-08-1 | HOME-08 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly | review sheets at six sizes (the developer's eyes) |  |
+| AC-HOME-08-1 | HOME-08 | Phase 3 | Run 2 | 10 Complete | `HeroRendersTest`, every picture reviewed: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — |  |
 | AC-HOME-08-2 | HOME-08 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-09-1 | HOME-09 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-09-2 | HOME-09 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
@@ -270,7 +270,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DETAIL-06-2 | DETAIL-06 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aWideWindowHasTheRoomBesideTheEpisodesAndTheFirstOneInView`, `theRoomStaysBesideTheEpisodesWhileThePageScrolls` |  |  |
 | AC-DETAIL-06-3 | DETAIL-06 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `belowThatWidthThereIsNoRoomAndNothingOverflows` |  |  |
 | AC-DETAIL-06-4 | DETAIL-06 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `nothingInTheRoomTakesFocus` | A remote walk |  |
-| AC-DETAIL-06-5 | DETAIL-06 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: `twentySeasonsLongTitlesAtEverySize` renders the six sizes at 100 % and 200 % | Two of the renders reviewed; the rest are owed a review |  |
+| AC-DETAIL-06-5 | DETAIL-06 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 10 Complete | `DetailsRenderTest.twentySeasonsLongTitlesAtEverySize`, `SeasonSideRoomTest`, every picture reviewed: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — |  |
 | AC-PLAY-01-1 | PLAY-01 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 12 Blocked | 2026-12-19: settings and engine options built (passthrough per format, HDR output), off until chosen | Equipment: a named receiver, an HDR display, the Fire TV with a receiver | Hardware, [D-38](stage-1/DECISIONS.md#pending-decisions) |
 | AC-PLAY-01-2 | PLAY-01 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `anOutputThatDidNotTakeTheChosenFormatIsSaidOnceAndPlaybackGoesOn` | On a real refusing output | Hardware, [D-38](stage-1/DECISIONS.md#pending-decisions) |
 | AC-PLAY-01-3 | PLAY-01 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `CapabilityFactsTest`: passthrough is "stated no" until a playback shows it |  | Hardware, [D-38](stage-1/DECISIONS.md#pending-decisions) |

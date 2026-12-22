@@ -5751,4 +5751,22 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Verified (emulator), 2026-12-23:** the hardware decoder is given up after ten seconds, the software one fails at once, and the film ends with "no decoder". The rest of the codec matrix is as before. On the physical phone and tablet: outstanding.
 - **Status:** Verified (emulator) · **Last updated:** 2026-12-23
 
-The next free ID is B-275.
+### B-275: At the largest text size a title breaks inside a word, and a button's words touch its edge
+
+- **Kind:** Bug, appearance, accessibility · **Platforms:** All · **Priority:** Low
+- **Reported or found:** 2026-12-23, in the review of Home's and the details page's renders at 200 % text: "Severanc / e" on a phone, "Extraordi / narily" on a poster without a picture, and "Play" on the lower edge of its button.
+- **Cause:** a word wider than its line is broken wherever the line ends. A button had a least height and no room above and below its words.
+- **Fix:** Home's top, a page's title and a poster's title are set smaller until their longest word fits, to half their size at most; scripts without spaces between words are left alone. A button grows with its words.
+- **Tests:** `WholeWordsTest`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-23
+
+### B-276: In a wide window the seasons run on beneath the panel beside them
+
+- **Kind:** Bug, layout · **Platforms:** Windows, Linux, wide tablets · **Priority:** Medium
+- **Reported or found:** 2026-12-23, in the same review: a show with twenty seasons in a window 1920 wide.
+- **Cause:** the panel stands where the episodes end, and the line of seasons ended where the panel would stand at the window's edge. Only where the season cannot be downloaded, which gives that line its own width.
+- **Fix:** the line ends where the episodes do.
+- **Tests:** `SeasonSideRoomTest.aLongLineOfSeasonsEndsBeforeTheRoom`, at 1920 and 2560.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-23
+
+The next free ID is B-277.
