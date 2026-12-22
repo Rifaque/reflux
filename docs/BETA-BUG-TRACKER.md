@@ -5712,7 +5712,24 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** a search that fails is asked again, up to eight times, a tenth of a second apart. A locked keyring whose file is plain text, which one with a password is not, is looked into.
 - **Tests (automated):** `SecretServiceStoreTest.aSearchThatFailsAtRandomIsAskedAgainAndNeverTakenForAnOpenKeyring`, `aKeyringWithoutAPasswordIsLookedIntoThoughItSaysItIsLocked`; `SecretServiceLiveTest` in CI, with a real keyring of each kind.
 - **In the VM, 2026-12-23:** the `.deb` of `2679a001`: eight locked starts, one question each, three of them with a search that failed.
-- **Outstanding:** CI's round trip with the fix.
-- **Status:** Fixed in source · **Last updated:** 2026-12-23
+- **CI, 2026-12-23:** the round trip with a real keyring of each kind passes with the fix ([run 51152503312](https://github.com/Rifaque/reflux/actions/runs/51152503312), Ubuntu 24.04).
+- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-23
 
-The next free ID is B-271.
+### B-271: After a click, Enter goes to a place in the navigation that shows no focus
+
+- **Kind:** Bug, navigation · **Platforms:** Windows seen; every desktop likely · **Priority:** Low
+- **Reported or found:** 2026-12-23, in the Windows 11 VM with the installer of `5102548c`: a film's page opened by a click has nothing focused, as decided (a pointer is never handed focus), yet Enter opened Home, and Tab continued from the navigation.
+- **Cause:** a click on a card does not move the focus, so it stays, unseen, on the item of the navigation that last had it. B-109's rule, that a key is never for something the viewer cannot see, is not kept there.
+- **Workaround:** the pointer works throughout; an arrow key shows where the focus is.
+- **Status:** Not Started · **Last updated:** 2026-12-23
+
+### B-272: The heart covers the watched mark on a card under the pointer
+
+- **Kind:** Bug, appearance · **Platforms:** Windows, Linux, and Android with a pointer · **Priority:** Low
+- **Reported or found:** 2026-12-23, in the Windows 11 VM: the pointer resting on a watched film's poster.
+- **Cause:** the heart offered to a pointer and the mark of a watched film, or the count of new episodes, were given the same corner.
+- **Fix:** where the corner is taken, the heart stands beneath the mark.
+- **Tests:** `MarksAndUndoTest.theHeartStandsClearOfTheWatchedMark`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-23
+
+The next free ID is B-273.
