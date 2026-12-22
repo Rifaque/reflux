@@ -4,7 +4,8 @@
 // performance budget (layout shift, largest paint, and bytes). It serves dist/ as Vercel does (scripts/serve.mjs's
 // rules), drives Chromium through Playwright, and writes a screenshot of every page at every size to
 // test-results/layout/ for review, the set M11 and M12 compare the final content against. Run after npm run build:
-// node scripts/check-layout.mjs [--screenshots]
+// node scripts/check-layout.mjs [--screenshots] [--sizes=phone,tablet]
+// Every size is checked unless some are named; naming them lets the sizes be run beside each other.
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'
 import { join, extname, dirname } from 'node:path'
@@ -27,6 +28,11 @@ export const SIZES = [
   { name: 'phone-landscape', width: 844, height: 390, touch: true },
 ]
 
+const named = process.argv.find((a) => a.startsWith('--sizes='))?.slice(8).split(',')
+const unknown = named?.filter((n) => !SIZES.some((s) => s.name === n)) ?? []
+if (unknown.length > 0) { console.error(`no such size: ${unknown.join(', ')}`); process.exit(2) }
+const sizes = named ? SIZES.filter((s) => named.includes(s.name)) : SIZES
+
 /** The budget every page keeps (lab numbers: a new site has no field data yet). */
 const BUDGET = { layoutShift: 0.05, largestPaintMs: 2500, bytes: 1_600_000 }
 
@@ -48,7 +54,7 @@ const base = `http://127.0.0.1:${server.address().port}`
 const browser = await chromium.launch()
 const problems = []
 if (screenshots) mkdirSync(shots, { recursive: true })
-for (const size of SIZES) {
+for (const size of sizes) {
   const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.touch, isMobile: !!size.touch && size.width < 900, reducedMotion: 'reduce' })
   for (const route of routes) {
     const page = await context.newPage()
@@ -97,6 +103,6 @@ for (const size of SIZES) {
 }
 await browser.close()
 server.close()
-console.log(`${routes.length} pages at ${SIZES.length} sizes checked, ${problems.length} problems`)
+console.log(`${routes.length} pages at ${sizes.length} sizes checked, ${problems.length} problems`)
 problems.forEach((p) => console.log('  ' + p))
 process.exit(problems.length ? 1 : 0)
