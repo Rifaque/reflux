@@ -1,7 +1,8 @@
 # Website pilot
 
-A first screen, an exploded view and a television transition, built apart from the production website: nothing here is
-part of its build, and nothing in the rest of `website/` is changed by it.
+The sources of Home's sky showcase: a first screen, an exploded view and a television transition. The production build takes the
+page and its pictures from here (`scripts/make-home.mjs`); the stylesheet and the motion it serves are `src/home.css` and
+`public/sky.js`, derived from `sky.css` and `sky.js` (docs/release/WEBSITE.md, "Home").
 
 - `media/manifest.json`: every picture, with its official source, creator, licence, licence evidence, SHA-256 and what
   was changed. `media/build.py <sources>` makes `media/art/` from those sources.
