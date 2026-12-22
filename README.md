@@ -58,9 +58,7 @@ Pre-release, in a beta since 17 November 2026: published betas go to Google Play
 
 ## Documentation
 
-Which document holds what, and which one wins when two seem to disagree. Each fact has one home; other documents link to it rather than repeat it. Agents start with [AGENTS.md](AGENTS.md) (and Claude Code with [CLAUDE.md](CLAUDE.md)).
-
-`docs/` holds two live documents at its root, [the roadmap](docs/ROADMAP.md) and [the bug tracker](docs/BETA-BUG-TRACKER.md), and six folders: `roadmap/` (each release's plan and the research behind it), `product/` (what Reflux is and how it behaves), `engineering/` (how it is built), `release/` (the beta, releasing, versions, legal, the website), `decisions/` (the decision log), and `verification/` (what was run, and the Linux acceptance procedure). `history/` is the past: completed plans, the Beta 3 programme, release records, dated reports and handovers, never current.
+The [documentation index](docs/README.md) says which document is authoritative for what. [ROADMAP.md](docs/ROADMAP.md) is the one statement of product status. Agents start with [AGENTS.md](AGENTS.md) (and Claude Code with [CLAUDE.md](CLAUDE.md)).
 
 ### Start here
 
@@ -69,51 +67,6 @@ Which document holds what, and which one wins when two seem to disagree. Each fa
 3. [ROADMAP.md](docs/ROADMAP.md): where Reflux is, Beta 4, and the way to 1.0.
 4. [release/BETA.md](docs/release/BETA.md): the beta in progress, its gate, and its known issues.
 5. [engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md): the layers and their boundaries.
-
-### The documents
-
-| Area | Document | Authoritative for |
-| --- | --- | --- |
-| Status and issues | [docs/ROADMAP.md](docs/ROADMAP.md) | **The one statement of product status**, the release sequence, the public roadmap's source |
-| | [roadmap/](docs/roadmap/README.md) | The current plan, the [Beta 4 Completion Programme](docs/roadmap/v1-completion/README.md); the [V1.0 criteria](docs/roadmap/releases/V1.0.md#criteria); V2.0; as records, [RC 1](docs/history/RC1-REHEARSAL.md) and the absorbed V1.1 to V1.5; research and the unassigned candidates |
-| | [docs/BETA-BUG-TRACKER.md](docs/BETA-BUG-TRACKER.md) | **Every issue's status** and evidence (B-001 onward, F-001 onward); the index of the personal issues B2-001 to B2-019 and the open decisions carried from Beta 3 |
-| Product | [product/PRODUCT.md](docs/product/PRODUCT.md) | Positioning, pillars, the default-experience requirement |
-| | [product/PLAYBACK.md](docs/product/PLAYBACK.md) | Capabilities, the planner, execution, diagnostics, Trickplay |
-| | [product/INPUT_MODEL.md](docs/product/INPUT_MODEL.md) | Semantic actions, controller mapping, text entry, haptics |
-| | [product/NAVIGATION.md](docs/product/NAVIGATION.md) | Destinations, back stack, source libraries, the player's presentations |
-| | [product/METADATA.md](docs/product/METADATA.md) | Identification, providers, artwork |
-| | [product/WATCH_STATE.md](docs/product/WATCH_STATE.md) | Watch state, versions, handoff, profiles |
-| | [product/OFFLINE.md](docs/product/OFFLINE.md) | Smart Offline |
-| | [product/DESIGN.md](docs/product/DESIGN.md) | The visual system and motion |
-| | [product/MOTION.md](docs/product/MOTION.md) | Motion between pages: the audit and the matrix |
-| | [product/SOUND.md](docs/product/SOUND.md) | The menu sounds |
-| Engineering | [engineering/ARCHITECTURE.md](docs/engineering/ARCHITECTURE.md) | Layers, Media Core, local-first state, sources, the module layout |
-| | [engineering/CI-PERFORMANCE-AUDIT.md](docs/engineering/CI-PERFORMANCE-AUDIT.md) | The CI workflows' performance baseline, bottleneck analysis and optimisation record: what was measured, changed and deferred, and why |
-| | [engineering/QUALITY-TOOLS.md](docs/engineering/QUALITY-TOOLS.md) | Static analysis (detekt), the dependency audit (OSV), coverage (Kover) and the CLI's tests: what each covers, how to run it, its limits |
-| Beta and release | [release/BETA.md](docs/release/BETA.md) | The beta programme: builds, where the known issues are, what the beta must still prove for 1.0, beta operations (Beta 2's scope and gate are archived) |
-| | [release/BETA-NOTES.md](docs/release/BETA-NOTES.md) | What testers read about each beta |
-| | [release/RELEASE.md](docs/release/RELEASE.md) | The release process, platform matrix, signing, artifacts, checklists |
-| | [release/VERSIONING.md](docs/release/VERSIONING.md) | Version numbers, tags, the changelog (mandatory before any version change) |
-| | [release/PRIVACY.md](docs/release/PRIVACY.md) | What is kept and sent; store disclosures |
-| | [release/THIRD-PARTY.md](docs/release/THIRD-PARTY.md) | What each artifact ships and under which licence |
-| | [release/WEBSITE.md](docs/release/WEBSITE.md) | How the site is built, checked and deployed |
-| | [release/](release/README.md) (repository root) | Store runbooks, store listing text, publication records |
-| | [CHANGELOG.md](CHANGELOG.md) | User-visible changes per version: the release notes' source |
-| | [SECURITY.md](SECURITY.md) | Reporting vulnerabilities |
-| | [store-assets/](store-assets/release-0.9.0-beta.3/README.md) | Store screenshots and listing graphics per release, with provenance |
-| Decisions | [decisions/DECISIONS.md](docs/decisions/DECISIONS.md) | Durable product and architecture decisions (append-only; superseded entries say so in place) |
-| Verification | [verification/VERIFICATION.md](docs/verification/VERIFICATION.md) | **The verification log**: what was run, on what, with what result (Beta 2 onward) |
-| | [verification/LINUX-PLAYBACK-ACCEPTANCE.md](docs/verification/LINUX-PLAYBACK-ACCEPTANCE.md) | **The Linux playback acceptance procedure**: the checks every Linux desktop must pass, and what depends on the distribution, desktop and GPU |
-| | [verification/CACHYOS-FINAL-AUDIT-LEDGER.md](docs/verification/CACHYOS-FINAL-AUDIT-LEDGER.md) | Historical: the CachyOS audit of 2026-11-24 and 25 (kept at this path because code cites it) |
-| History | [history/](docs/history/README.md) | Archived plans, milestone and phase records, **the Beta 3 programme** (its plans, reviews, the B2 register's detail, the qualification decision), Beta 1 and 2 release records, dated validation reports, handovers, older verification, the commit maps (historical, never current) |
-
-### When documents disagree
-
-The more specific record wins: an issue's status is the tracker's; a run's result is VERIFICATION.md's (a report's detail is the report's); a decision is DECISIONS.md's latest entry on it; product status is ROADMAP.md's; anything under `docs/history/` is the past. Fix the other document rather than live with the disagreement.
-
-### Checking the documentation
-
-`python -I tools/docs/check_links.py` checks every relative link and `#anchor` in the repository's Markdown (CI runs it). The website has its own link check (WEBSITE.md, "Checks").
 
 ## Development
 
