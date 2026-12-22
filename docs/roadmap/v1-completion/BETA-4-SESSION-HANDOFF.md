@@ -1,5 +1,7 @@
 # Beta 4 completion programme: session handoff
 
+**Paused from 2026-12-20 to 2026-12-26. Start from [DECEMBER-26-RESUMPTION-HANDOFF.md](DECEMBER-26-RESUMPTION-HANDOFF.md)**, which is newer than everything below.
+
 **Updated 2026-12-19** (the autonomous completion session). Sections 1 to 6 below this block are the state of 2026-12-17, kept as written; this block is current and wins where they differ.
 
 ## Current state, 2026-12-20
