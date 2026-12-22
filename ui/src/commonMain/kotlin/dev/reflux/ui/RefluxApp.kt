@@ -789,7 +789,14 @@ fun RefluxApp(
                             // Focus that is in a page on its way out is let go of as it begins: a key pressed on the first frame of the change
                             // is for the page that arrives, not for one that takes it with it when it goes (AC-UX-24-2).
                             val holdsFocus = remember { BooleanArray(1) }
-                            if (leaving) LaunchedEffect(Unit) { if (holdsFocus[0]) focus.clearFocus() }
+                            val wentAway = remember { BooleanArray(1) }
+                            val showsFocus by androidx.compose.runtime.rememberUpdatedState(LocalLayout.current.showsFocus)
+                            LaunchedEffect(leaving) {
+                                if (leaving && holdsFocus[0]) focus.clearFocus()
+                                // Come back to before it had gone (B-254).
+                                if (!leaving && wentAway[0] && showsFocus && !holdsFocus[0]) entry.comeBack()
+                                wentAway[0] = leaving
+                            }
                             val named = accessibleTitle(destination)
                             val own = insetsOf(destination, depth)
                             val overArtwork = own.contentStart > 0.dp

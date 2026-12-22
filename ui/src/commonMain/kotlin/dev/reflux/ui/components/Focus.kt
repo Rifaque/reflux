@@ -104,6 +104,22 @@ class FocusEntry {
      */
     internal val left = HashMap<Any?, String>()
 
+    /** That item itself, by page, for a page that is come back to before it had gone ([comeBack]). */
+    private val leftAt = HashMap<Any?, FocusRequester>()
+
+    internal fun leave(screen: Any?, key: String, item: FocusRequester) {
+        left[screen] = key
+        leftAt[screen] = item
+    }
+
+    /**
+     * Back to the item the viewer went into, on a page that never went: Back came while it was still on its way out (B-254).
+     * It is not composed anew, so none of its items finds itself the one come back to, and focus left it as it began to go.
+     */
+    internal fun comeBack() {
+        if (!inChrome || unchosen) if (focus(leftAt[screen])) unchosen = false
+    }
+
     /**
      * While focus is on the navigation rather than in the page: the direction that leads back to the page
      * (down from a bar along the top, up from one along the bottom).
@@ -160,6 +176,7 @@ class FocusEntry {
     internal fun withdraw(requester: FocusRequester) {
         initial.entries.removeAll { it.value === requester }
         returning.entries.removeAll { it.value === requester }
+        leftAt.entries.removeAll { it.value === requester }
     }
 
     /**
@@ -320,8 +337,8 @@ fun rememberFocusReturn(key: String): FocusReturn {
     // shortcut, and not only by opening an item, finds it again on return, instead of the page's first control.
     return remember(entry, key, screen) {
         FocusReturn(
-            Modifier.focusRequester(requester).onFocusChanged { if (it.isFocused && entry?.screen == screen) entry?.left?.set(screen, key) },
-        ) { entry?.left?.set(screen, key) }
+            Modifier.focusRequester(requester).onFocusChanged { if (it.isFocused && entry?.screen == screen) entry?.leave(screen, key, requester) },
+        ) { entry?.leave(screen, key, requester) }
     }
 }
 

@@ -88,6 +88,25 @@ class ReturnPlaceTest {
         }
     }
 
+    /** B-254: Back pressed before the page left has gone: that page is the one come back to, never made again, and has its row's focus back. */
+    @Test
+    fun backBeforeThePageHasGoneComesBackToTheRowToo() = screen(populated(), FakePlatform(), width = 1280, height = 720) { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.onSignal(InputSignal.KeyPress(Key.ARROW_DOWN)); app.navigator.open(Destination.About) }
+        awaitText("Copyright and license")
+        waitForIdle()
+        var presses = 0
+        while (focusedText() != "Copyright and license" && presses++ < 8) { runOnIdle { app.onKey(Key.ARROW_DOWN) }; waitForIdle() }
+        assertEquals("Copyright and license", focusedText())
+        mainClock.autoAdvance = false
+        onNode(isFocused()).performKeyInput { pressKey(androidx.compose.ui.input.key.Key.Enter) }
+        mainClock.advanceTimeBy(80)
+        runOnUiThread { assertEquals(true, app.navigator.current is Destination.Notice); app.onKey(Key.ESCAPE) }
+        mainClock.advanceTimeBy(80)
+        mainClock.autoAdvance = true
+        await("focus back on the row", state = { "focused: ${focusedText()}" }) { app.navigator.current == Destination.About && focusedText() == "Copyright and license" }
+    }
+
     /** By mouse: the last film of a list taller than the window, made a favorite on its page, and back. */
     @Test
     fun aLibraryComesBackToTheFilmItWasLeftFor() = comesBack { it.navigator.back() }
