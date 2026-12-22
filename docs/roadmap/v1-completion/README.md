@@ -43,6 +43,21 @@ The folder keeps its name, `v1-completion`, because it holds 1.0's scope and oth
 
 **Pending:** nineteen questions (D-24 to D-31, D-33 to D-39, D-41, D-42, D-52, D-54), each with a recommendation. D-11, D-22, D-23, D-32, D-40, D-51 and D-53 were taken on 2026-12-13, when Stage 2 opened, with D-55 and D-56.
 
+## Which documents are current
+
+While Beta 4 is in progress it keeps several focused documents. These are the authoritative ones:
+
+| Matter | Document |
+| --- | --- |
+| Status of every criterion | [BETA-4-CRITERIA-REGISTER.md](BETA-4-CRITERIA-REGISTER.md) |
+| Decisions | [stage-1/DECISIONS.md](stage-1/DECISIONS.md) |
+| Scope, features, criteria | `stage-1/` ([index](stage-1/README.md)) |
+| Order of the remaining work | [BETA-4-COMPLETION-PLAN.md](BETA-4-COMPLETION-PLAN.md) |
+| Where to resume | [DECEMBER-26-RESUMPTION-HANDOFF.md](DECEMBER-26-RESUMPTION-HANDOFF.md), then [BETA-4-SESSION-HANDOFF.md](BETA-4-SESSION-HANDOFF.md) |
+| Qualification and gates | `stage-3/` ([index](stage-3/README.md)) |
+
+**Superseded, kept as records until Beta 4 closes and they are folded into its one historical document:** the run closures, [RUN-2-REMEDIATION.md](stage-2/RUN-2-REMEDIATION.md), [RUN-3-CHECKPOINT.md](stage-2/RUN-3-CHECKPOINT.md), [RUN-3-SESSION-HANDOFF.md](stage-2/RUN-3-SESSION-HANDOFF.md), the Run 3 research, plan, audit and triage, and [BETA-4-REPOSITORY-INVENTORY.md](BETA-4-REPOSITORY-INVENTORY.md) (a dated audit of branches and worktrees). None of them states current status.
+
 ## Relation to RC 1
 
 RC 1's Parts 1 to 8.10 are done and their results stand as history. They are the code Beta 4 starts from ([baseline](stage-1/RC1-BASELINE.md)). Part 9 never started; its outline is for the later candidates. `rc-1` is kept unchanged; work continues on `beta-4`. The source declares `0.9.0-beta.4` since 2026-12-13 (D-55).

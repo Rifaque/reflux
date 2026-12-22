@@ -46,7 +46,7 @@ The verdicts are in [the criteria](#criteria); the counts are produced from them
 | **`check --continue` without the interface** | `678d963c` | **BUILD SUCCESSFUL.** 1,522 run, 0 failed, 52 skipped: core 445, library 454 (1 skipped), design 45, desktop/app 188 (36), desktop/engine 85 (12), android/app 72, playback/mpv 64 (1), sources 139 (2), metadata/trakt 23, tools/cli 7; detekt and lint pass |
 | Reruns of the failing interface classes | `678d963c` | `PageMotionTest` 15, `CollisionAuditTest` 12, `CollisionAuditDevicesTest` 18, `DirectionalInputTest` 10, `TelevisionTest` 5, `AccessibilityTest` 41, `VisualSystemTest` 10, `MiniPlayerTest` 21, `CollectionsUiTest` 5, `CardLayoutTest` 5, `DownloadsRendersTest` 2, `ProfileWalkTest` 4, `ScreensTest` 23, `ShellSurfaceTest` 7, `SourceLeftOutUiTest` 1, `TypographyRulesTest` 16, with `NavigationTest` 14, `LibraryPagesUiTest` 10, `HandheldLayoutTest` 8, `PinsUiTest` 9, `SearchDesignTest` 12: all pass |
 
-The whole run is the same as Run 1's: four interface shards, then `check` of every other module (`tools/fullrun.sh`). Its interface part was not repeated whole after the fixes: the classes that failed, and those the fixes touch, were run again (the tiered rule; [OVERNIGHT-EXECUTION-STATE.md](OVERNIGHT-EXECUTION-STATE.md)).
+The whole run is the same as Run 1's: four interface shards, then `check` of every other module (`tools/fullrun.sh`). Its interface part was not repeated whole after the fixes: the classes that failed, and those the fixes touch, were run again (the tiered rule; OVERNIGHT-EXECUTION-STATE (removed; in Git at `37ce4450`)).
 
 **What the whole run found (19 interface failures, 2 in `check`):**
 

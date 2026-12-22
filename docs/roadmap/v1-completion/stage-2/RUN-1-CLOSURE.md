@@ -85,7 +85,7 @@ Taken on 2026-12-13: D-11, D-22, D-23, D-32, D-40, D-51, D-53, D-55, D-56; on 20
 
 ## H. What remains
 
-Run 1's engineering is finished; these are verifications it owes, carried into Run 2 ([execution state](OVERNIGHT-EXECUTION-STATE.md)) and done no later than Stage 3. None is claimed as passed.
+Run 1's engineering is finished; these are verifications it owes, carried into Run 2 (execution state (removed; in Git at `37ce4450`)) and done no later than Stage 3. None is claimed as passed.
 
 **Needs a push or a signed build:** CI for every record and the fixture's migration in CI (QA-01); a signed candidate built from `beta-4` (UPD-12).
 
@@ -111,7 +111,7 @@ Run 1's engineering is finished; these are verifications it owes, carried into R
 
 ## J. Handover to Run 2
 
-Run 2 (Phases 3 and 4) began on 2026-12-14 and goes on with the obligations of section H carried into it; its state is in [OVERNIGHT-EXECUTION-STATE.md](OVERNIGHT-EXECUTION-STATE.md).
+Run 2 (Phases 3 and 4) began on 2026-12-14 and goes on with the obligations of section H carried into it; its state is in OVERNIGHT-EXECUTION-STATE (removed; in Git at `37ce4450`).
 
 - **Ready to build on:** works in several libraries and their dates (HOME-02, LIB-08), the view model (LIB-10), kept pages (HOME-01 to 08), undo, sheets and motion for every new page, the isolation test for every new query and table.
 - **Rules that tests now enforce:** no timing outside `Motion`; no icon swapped without `IconSwap`; every table says whose it is; every query is bound to the active profile; every control on a phone has room and 48 dp.
