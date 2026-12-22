@@ -39,9 +39,9 @@ The historical closures are not changed by this register. Where a later record m
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 167 |
+| Implemented, evidence owed | 7, 8 | 168 |
 | Implemented, not adequately tested | 5, 6 | 10 |
-| In progress / partial | 4 | 5 |
+| In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 53 |
 | Blocked | 12 | 6 |
@@ -63,7 +63,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 7 | 2 | 7 | 0 | 1 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
-| Phase 10 | 0 | 5 | 1 | 3 | 2 | 1 | 0 | 12 |
+| Phase 10 | 0 | 6 | 1 | 2 | 2 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
 
@@ -551,7 +551,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-QA-02-1 | QA-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: VERIFICATION.md |  |  |
 | AC-QA-02-2 | QA-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: Tests whose wording or place changed on purpose were brought up to date; none was loosened to pass o |  |  |
 | AC-QA-03-1 | QA-03 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Partially implemented | **Kept for Beta 4 (D-86): gate C1 to C6.** build and verify | [D-38](stage-1/DECISIONS.md#pending-decisions) |
-| AC-QA-03-2 | QA-03 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Partially implemented | **Kept for Beta 4 (D-86): gate C1 to C6.** build and verify | [D-38](stage-1/DECISIONS.md#pending-decisions) |
+| AC-QA-03-2 | QA-03 | Phase 10 | Not yet run | 8 Consolidated automated | 2026-12-23: every one of the 33 sections of VERIFICATION.md from this programme names its environment, and none calls an emulator, a VM or a container physical; the same for the tracker from B-193 on | Looked at once more when the final build's results are in | [D-38](stage-1/DECISIONS.md#pending-decisions) |
 | AC-QA-04-1 | QA-04 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Partially implemented | **Kept for Beta 4 (D-86): gate the seventeen criteria.** build and verify |  |
 | AC-QA-05-1 | QA-05 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: P: the sessions of 2026-12-13 and 14 |  |  |
 | AC-QA-05-2 | QA-05 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: section D below |  |  |

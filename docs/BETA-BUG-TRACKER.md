@@ -5428,6 +5428,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Seen:** `DownloadsUiTest.itFitsUnderAThumb` waited 30 seconds for "Download season" to keep a season's three other episodes after one was kept. Whether the press was lost or a copy stopped is not known: the message did not say.
 - **Investigated:** the class alone passed; the test alone passed 6 of 6 with the processor kept busy.
 - **Changed:** the message now names each copy's state and reason, and whether a sheet was open.
+- **Not shown to be its cause:** [B-279](#b-279-a-download-paused-or-removed-as-its-turn-comes-is-made-all-the-same), a race in the same queue, corrected 2026-12-23. It needs a pause or a removal, and this test has neither.
 - **Status:** Open (cause not known) · **Last updated:** 2026-12-20
 
 ### B-241: Checks that fail on GitHub and not on the development machine
@@ -5581,7 +5582,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug, playback · **Platforms:** Google TV emulator; no device known · **Priority:** Low
 - **Reported or found:** 2026-12-22, by `CodecMatrixOnDeviceTest` on the emulator (`Reflux_TV`, Android 16): `c2.goldfish.h264.decoder` takes H.264 in 10 bits, and playback stays at 0 with no picture and no error.
 - **What is known:** the phone, the Pad 7 and the Fire TV Stick (physical) pass the same test. Media3 ends such a wait by itself only after a long time. A shorter limit would also end a slow server's playback, so it needs a condition of its own: enough read ahead, and not one picture.
-- **Status:** Open, for a later release · **Last updated:** 2026-12-22
+- **Fix:** with [B-274](#b-274-on-android-a-decoder-that-gives-no-picture-leaves-the-film-loading-without-end), which is the same fault: ten seconds with the film there to be decoded and not one picture.
+- **Status:** Verified (emulator), with B-274 · **Last updated:** 2026-12-23
 
 ### B-257: A press on a pinned place in a short window once did nothing
 
