@@ -237,8 +237,12 @@ test('the roadmap follows docs/roadmap/AFTER-1.0.md', { skip: !existsSync(afterD
   const doc = readFileSync(afterDoc, 'utf8')
   const rows = [...doc.matchAll(/^\| \[(\d\.\d)\]\([^)]*\) \| ([^|]+?) \|/gm)].map((m) => [m[1], m[2].replace(/\.$/, '')])
   assert.deepEqual(rows.map(([v]) => v), RELEASES.slice(1).map((r) => r.version))
-  // 1.1 to 1.5 carry the document's own proposed identity (the site says "during" where its table says "in").
-  for (const [version, identity] of rows.filter(([v]) => v.startsWith('1.'))) assert.equal(RELEASES.find((r) => r.version === version).identity.replace(/\.$/, '').replace(' during everyday use', ' in everyday use'), identity, version)
+  // 1.1 to 1.5 open with the document's own proposed identity; the site may say it at more length ("output
+  // capabilities" for "output"), and says "during everyday use" where the table says "in".
+  for (const [version, identity] of rows.filter(([v]) => v.startsWith('1.'))) {
+    const said = RELEASES.find((r) => r.version === version).identity.replace(' during everyday use', ' in everyday use')
+    assert.ok(said.toLowerCase().includes(identity.toLowerCase()), `${version}: "${said}" is not the document's "${identity}"`)
+  }
   for (const idea of EXPLORATION) assert.match(doc, new RegExp(`^## ${idea.title}$`, 'm'))
 })
 
