@@ -5738,8 +5738,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-23, in the contents of the packaged Windows build.
 - **Cause:** a Java application is read on Windows through Java's Access Bridge, and the runtime packed with Reflux left its module (`jdk.accessibility`) out. The labels of every control were there, with no way out of the application.
 - **Fix:** the Windows runtime has the module. NVDA and JAWS read Java applications through it. Narrator does not use it, and cannot read Reflux; that is the toolkit's limit.
-- **Tests:** outstanding, in the packaged build: what the bridge hands to a client.
-- **Status:** Fixed in source · **Last updated:** 2026-12-23
+- **Verified (VM), 2026-12-23:** the installed package of `a402954a` in the Windows 11 VM, with the bridge turned on for the user as NVDA does: it hands over Home's 20 named elements with their kinds, the chosen tab and what is watched. NVDA and JAWS themselves were not run.
+- **Tests:** none automated; it is in the package, not in the code.
+- **Status:** Verified (VM) · **Last updated:** 2026-12-23
 
 ### B-274: On Android a decoder that gives no picture leaves the film loading without end
 

@@ -2391,3 +2391,12 @@ Environment of what follows: the toolkit's tests on the Windows 11 computer.
 | From Back into the page, on the layouts of a desktop, a tablet and a phone (`TopBarFocusTest`) | Pass |
 | The other suites that depend on focus, 26 classes | Pass |
 | `OfflineTest.aCopyPausedOrRemovedAsItsTurnComesIsNotMade` | Fails without B-279's correction, passes with it |
+
+### Windows and screen readers, the installed package (VM, 2026-12-23)
+
+Environment: the Windows 11 virtual machine, a **VM**; `reflux-0.9.0-beta.4-windows-x64-setup.exe` built from `a402954a` (not the candidate), installed over an earlier Beta 4 build. The Java Access Bridge was turned on for the user by its settings file, which is what NVDA writes when it is set up. The window was read through the bridge by a small client, not by a screen reader.
+
+| Reader's way in | What it is given |
+| --- | --- |
+| Java Access Bridge (NVDA, JAWS) | 58 elements of Home, 20 with a name: every control, its kind (button, tab, label), the chosen tab, "watched" on a poster (B-273) |
+| UI Automation (Narrator) | One unnamed pane. Narrator cannot read Reflux |

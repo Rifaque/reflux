@@ -40,10 +40,10 @@ The historical closures are not changed by this register. Where a later record m
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
 | Implemented, evidence owed | 7, 8 | 167 |
-| Implemented, not adequately tested | 5, 6 | 9 |
-| In progress / partial | 4 | 7 |
+| Implemented, not adequately tested | 5, 6 | 10 |
+| In progress / partial | 4 | 5 |
 | Not started | 1, 2 | 2 |
-| Deferred / superseded | 11 | 52 |
+| Deferred / superseded | 11 | 53 |
 | Blocked | 12 | 6 |
 | **All** | | **473** |
 
@@ -60,10 +60,10 @@ The historical closures are not changed by this register. Where a later record m
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
 | Phase 5 | 7 | 21 | 4 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 16 | 1 | 0 | 0 | 17 | 4 | 39 |
-| Phase 7 | 2 | 7 | 0 | 2 | 0 | 19 | 0 | 30 |
+| Phase 7 | 2 | 7 | 0 | 1 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
-| Phase 10 | 0 | 5 | 0 | 4 | 2 | 1 | 0 | 12 |
+| Phase 10 | 0 | 5 | 1 | 3 | 2 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
 
@@ -143,7 +143,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SRC-06-3 | SRC-06 | Phase 7 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Missing; researched in Run 3 (run-3/) | Not built (was level 2); after Beta 4. build and verify | D-86; Own implementation recommended over a UPnP library (T-07) |
 | AC-SRC-07-1 | SRC-07 | Phase 7 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Missing; researched in Run 3 (run-3/) | Not built (was level 2); after Beta 4. build and verify | D-86; Accepting undocumented endpoints, [D-31](DECISIONS.md#pendin |
 | AC-SRC-07-2 | SRC-07 | Phase 7 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Missing; researched in Run 3 (run-3/) | Not built (was level 2); after Beta 4. build and verify | D-86; Accepting undocumented endpoints, [D-31](DECISIONS.md#pendin |
-| AC-SRC-08-1 | SRC-08 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: files reach Reflux (command line, instance socket, Android VIEW); `SingleInstanceTest`, `OpenWithPackagingTest`, `LinuxDesktopEntryTest`, `OpenFromOutsideTest` | **Kept for Beta 4 (D-86): Beta 4 does not offer to open outside files: the registrations are gone (D-86), merged 2026-12-20 (`27265e6e`).** Playing a file outside the library is not built: Reflux answers in words. Removed, so no longer a release blocker; the criterion itself is not met |  |
+| AC-SRC-08-1 | SRC-08 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 11 Deferred / superseded with approval | D-86 (2026-12-20): Beta 4 does not offer to open files from outside the library; the registrations are gone (`27265e6e`), and playing such files comes later | After Beta 4. Not met |  |
 | AC-SRC-08-2 | SRC-08 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `OpenFromOutsideTest.aFileIsHeldAndTheLibraryIsUntouched` |  |  |
 | AC-SRC-08-3 | SRC-08 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `OpenRequestsTest` (hostile strings), `IntakeTest` |  |  |
 | AC-SRC-09-1 | SRC-09 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: D-32, casting is not built |  |  |
@@ -486,7 +486,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UX-20-1 | UX-20 | Phase 10 | Not yet run | 7 Targeted tests passed | `KeyboardTasksTest`: 27 tasks by key presses alone; passed (Windows 11, 2026-12-22). It found B-266 and B-267, fixed | a CI run with it |  |
 | AC-UX-20-2 | UX-20 | Phase 10 | Not yet run | 7 Targeted tests passed | `KeyboardTasksTest.noPageHoldsTheKeyboard`, ten pages; passed (Windows 11, 2026-12-22) | a CI run with it |  |
 | AC-UX-21-1 | UX-21 | Phase 10 | Not yet run | 7 Targeted tests passed | `MovementFocusTest` reads focus and name in the first frame of each movement a press sets off; pages: `PageMotionTest`; a title's page: `DetailsArrivalFocusTest`; passed (Windows 11, 2026-12-22) | a CI run with it |  |
-| AC-UX-21-2 | UX-21 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate criterion 9.** build and verify |  |
+| AC-UX-21-2 | UX-21 | Phase 10 | Not yet run | 6 Compiled, not adequately tested | 2026-12-23: Windows: Narrator finds one unnamed pane and cannot read Reflux (the toolkit); the installed package gives NVDA and JAWS every control through the Java Access Bridge (B-273). TalkBack: walked in earlier releases, not on Beta 4 | A TalkBack walk of the main tasks on Beta 4; Narrator stays a recorded limit |  |
 | AC-UX-22-1 | UX-22 | Phase 0 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. D: REVIEW-SHEET.md has sheets for Settings and Search on a phone. The other changed pages have pictures and no sheet | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-UX-23-1 | UX-23 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `RefreshSignsUiTest` |  |  |
 | AC-UX-23-2 | UX-23 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aPullHasOneSignAndEndsWithItsResult` |  |  |
