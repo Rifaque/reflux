@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(site, 'dist')
 const config = JSON.parse(readFileSync(join(site, 'vercel.json'), 'utf8'))
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' }
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' }
 const matches = (source, path) => new RegExp('^' + source.replace(/\(\.\*\)/g, '(.*)') + '$').test(path)
 
 createServer((req, res) => {

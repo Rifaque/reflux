@@ -14,3 +14,6 @@ const rows = [
 ]
 
 export const Inputs = () => <Matrix label="What each action is on a remote, a controller, a keyboard and mouse, and a touchscreen" columns={columns} rows={rows} />
+
+/** The same actions for one thing you might be holding: `column` counts the table's columns after the first. */
+export const actionsFor = (column) => rows.filter((r) => !r[column].startsWith('A TV')).map((r) => [r[0], r[column]])

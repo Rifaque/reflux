@@ -4,6 +4,7 @@
 // reached without a load, and returns how to stop it.
 ;(() => {
 const root = document.documentElement
+root.classList.add('js') // on every page: what only the script can open is folded away from the first paint
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 700px)')
 const room = matchMedia('(min-width: 701px) and (min-height: 560px)'), bench = matchMedia('(min-width: 1101px) and (min-height: 600px)')
 const modes = () => {

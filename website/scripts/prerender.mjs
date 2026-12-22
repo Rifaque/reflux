@@ -89,9 +89,9 @@ const entries = routes.map((r) => {
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`)
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)
 
-// public/showcase holds more pictures than any one build shows; only those a page or a stylesheet names are shipped.
+// public/screens holds more pictures than any one build shows; only those a page or a stylesheet names are shipped.
 const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p] })
 const named = walk(dist).filter((f) => /\.(html|css)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n')
-for (const file of walk(join(dist, 'showcase'))) {
+for (const file of walk(join(dist, 'screens'))) {
   if (!named.includes(file.slice(dist.length).replaceAll('\\', '/'))) rmSync(file)
 }

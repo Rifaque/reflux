@@ -1,0 +1,605 @@
+{
+ "version": "0.9.0-beta.4",
+ "commit": "6177ec44",
+ "how": {
+  "windows": "Reflux's desktop interface drawn at 1440 by 900 by its own tests, over a library of the six films",
+  "phone": "Reflux for Android running on an emulator, with a Jellyfin server holding the six films",
+  "tablet": "Reflux for Android running on a tablet emulator, with a Jellyfin server holding the six films",
+  "tv": "Reflux for Android running on a Google TV emulator, with a Jellyfin server holding the six films",
+  "linux": "Reflux's Flatpak running on Ubuntu 26.04 in a virtual machine, with a folder of the six films"
+ },
+ "images": {
+  "desktop-home": {
+   "form": "windows",
+   "alt": "Home on a computer: Wing It! ready to resume in the hero, and Continue Watching below it.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "wing-it",
+    "charge",
+    "hero",
+    "glass-half"
+   ]
+  },
+  "desktop-movies": {
+   "form": "windows",
+   "alt": "Movies on a computer: six films as posters, with Sort and Filter above them.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "desktop-filter": {
+   "form": "windows",
+   "alt": "The Filter panel over Movies: watched, favorites, genre, years, picture, and which source.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "desktop-sort": {
+   "form": "windows",
+   "alt": "The Sort panel over Movies: title, year, date added, running time, and recently watched.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "desktop-search": {
+   "form": "windows",
+   "alt": "Search results for “caminandes”: two films.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama"
+   ]
+  },
+  "desktop-quick-view": {
+   "form": "windows",
+   "alt": "Quick view of Hero, opened over the library: what it is, and Resume, without leaving the page.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "desktop-collections": {
+   "form": "windows",
+   "alt": "Collections: Llama night and Friday shorts, each made by hand.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "gran-dillama",
+    "wing-it"
+   ]
+  },
+  "desktop-collection": {
+   "form": "windows",
+   "alt": "A collection called Friday shorts, holding Charge, Hero, and Wing It!.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "charge",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "desktop-details": {
+   "form": "windows",
+   "alt": "The page of Wing It!, with its poster, its description, and Resume at 3 minutes.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "desktop-versions": {
+   "form": "windows",
+   "alt": "The page of Charge, with two versions: 4K HDR10 from a server, recommended for this display, and 1080p from a folder.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "charge"
+   ]
+  },
+  "desktop-player": {
+   "form": "windows",
+   "alt": "Wing It! playing, with the player's controls along the bottom.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "desktop-player-subtitles": {
+   "form": "windows",
+   "alt": "The player's Subtitles panel: Off, English, Spanish, German, and Subtitle appearance.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "desktop-player-chapters": {
+   "form": "windows",
+   "alt": "The player's Chapters panel, with the chapter playing now marked.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600,
+    2400
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "desktop-sources": {
+   "form": "windows",
+   "alt": "Sources: a Jellyfin server called Living Room and a folder called Media, four movies on each.",
+   "width": 1024,
+   "height": 561,
+   "widths": [
+    640,
+    1024
+   ],
+   "films": []
+  },
+  "desktop-add": {
+   "form": "windows",
+   "alt": "Add media: a folder on this device, Jellyfin, Plex, or a network share.",
+   "width": 1024,
+   "height": 729,
+   "widths": [
+    640,
+    1024
+   ],
+   "films": []
+  },
+  "desktop-downloads": {
+   "form": "windows",
+   "alt": "Downloads: Caminandes: Gran Dillama on its way and Glass Half kept on this device.",
+   "width": 1024,
+   "height": 828,
+   "widths": [
+    640,
+    1024
+   ],
+   "films": [
+    "gran-dillama",
+    "glass-half"
+   ]
+  },
+  "desktop-profiles": {
+   "form": "windows",
+   "alt": "Who's watching: three profiles, Main, Sam, and Robin.",
+   "width": 1024,
+   "height": 828,
+   "widths": [
+    640,
+    1024
+   ],
+   "films": []
+  },
+  "desktop-home-layout": {
+   "form": "windows",
+   "alt": "Choosing which rows Home shows, and in what order.",
+   "width": 1024,
+   "height": 715,
+   "widths": [
+    640,
+    1024
+   ],
+   "films": []
+  },
+  "linux-home": {
+   "form": "linux",
+   "alt": "Home in a GNOME window on Ubuntu: Hero in the hero, and six posters below it.",
+   "width": 1600,
+   "height": 1009,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "linux-details": {
+   "form": "linux",
+   "alt": "The page of Wing It! in a GNOME window on Ubuntu.",
+   "width": 1600,
+   "height": 1009,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "linux-player": {
+   "form": "linux",
+   "alt": "Wing It! playing in a GNOME window on Ubuntu.",
+   "width": 1600,
+   "height": 1009,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "tablet-home": {
+   "form": "tablet",
+   "alt": "Home on an Android tablet, with the sidebar beside it.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "hero",
+    "glass-half"
+   ]
+  },
+  "tablet-movies": {
+   "form": "tablet",
+   "alt": "Movies on an Android tablet.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "tablet-details": {
+   "form": "tablet",
+   "alt": "The page of Charge on an Android tablet, with its versions below.",
+   "width": 1600,
+   "height": 1000,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "charge"
+   ]
+  },
+  "phone-home": {
+   "form": "phone",
+   "alt": "Home on an Android phone: a film to pick up, and Continue Watching.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "phone-movies": {
+   "form": "phone",
+   "alt": "Movies on an Android phone.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "phone-details": {
+   "form": "phone",
+   "alt": "The page of Charge on an Android phone.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": [
+    "charge"
+   ]
+  },
+  "phone-versions": {
+   "form": "phone",
+   "alt": "The two versions of Charge on an Android phone: 1080p, recommended for this device, and 4K HDR10.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": []
+  },
+  "phone-quick-view": {
+   "form": "phone",
+   "alt": "Quick view of Hero on an Android phone, opened by holding its poster.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "phone-search": {
+   "form": "phone",
+   "alt": "Searching for “cam” on an Android phone.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama"
+   ]
+  },
+  "phone-filter": {
+   "form": "phone",
+   "alt": "The Filter sheet on an Android phone.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": []
+  },
+  "phone-player": {
+   "form": "phone",
+   "alt": "Wing It! playing on an Android phone held upright.",
+   "width": 810,
+   "height": 1800,
+   "widths": [
+    320,
+    540,
+    810
+   ],
+   "films": [
+    "wing-it"
+   ]
+  },
+  "tv-home": {
+   "form": "tv",
+   "alt": "Home on a television, with Resume in focus.",
+   "width": 1600,
+   "height": 900,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "charge",
+    "hero",
+    "glass-half"
+   ]
+  },
+  "tv-rail": {
+   "form": "tv",
+   "alt": "The menu open on a television: Home, Movies, Shows, Search, Downloads, Sources, Settings, and Profiles.",
+   "width": 1600,
+   "height": 900,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "charge",
+    "hero",
+    "glass-half"
+   ]
+  },
+  "tv-movies": {
+   "form": "tv",
+   "alt": "Movies on a television, with one poster in focus.",
+   "width": 1600,
+   "height": 900,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "gran-dillama",
+    "llama-drama",
+    "charge",
+    "glass-half",
+    "hero",
+    "wing-it"
+   ]
+  },
+  "tv-quick-view": {
+   "form": "tv",
+   "alt": "Quick view of Caminandes: Llama Drama on a television, opened with the remote's Menu button.",
+   "width": 1600,
+   "height": 900,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "llama-drama"
+   ]
+  },
+  "tv-details": {
+   "form": "tv",
+   "alt": "The page of Charge on a television, with Resume in focus.",
+   "width": 1600,
+   "height": 900,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "charge"
+   ]
+  },
+  "tv-player": {
+   "form": "tv",
+   "alt": "Charge paused on a television, with its place on the timeline.",
+   "width": 1600,
+   "height": 900,
+   "widths": [
+    640,
+    1024,
+    1600
+   ],
+   "films": [
+    "charge"
+   ]
+  }
+ }
+}

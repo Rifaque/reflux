@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { routes } from '../src/routes.js'
 import { TOPICS, FEATURES, topicsOf } from '../src/topics.js'
 import { SOURCES } from '../src/sources.js'
-import { platformList, playsOn, rows as formatRows, columns as formatColumns } from '../src/platforms.js'
+import { platformList, SHOWN, playsOn, rows as formatRows, columns as formatColumns } from '../src/platforms.js'
 import { PRIMARY, FOOTER, reachable, secondary } from '../src/nav.js'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -40,11 +40,11 @@ test('exploded view: layers are cut from the capture, placed by generated CSS, a
   const m = JSON.parse(read('src', 'layers.json'))
   const css = read('src', 'layers.css')
   assert.ok(m.layers.length >= 6, 'at least six components')
-  assert.ok(existsSync(join(site, 'public', 'showcase', `${m.source}.webp`)))
+  assert.ok(existsSync(join(site, 'archive', 'showcase', `${m.source}.webp`)))
   for (const l of m.layers) {
     const [a, b, c, d] = l.box
     assert.ok(a >= 0 && b >= 0 && c <= m.width && d <= m.height && c > a && d > b, `${l.id} lies inside the capture`)
-    assert.ok(existsSync(join(site, 'public', 'showcase', 'layers', `${l.id}.webp`)), `${l.id} file`)
+    assert.ok(existsSync(join(site, 'archive', 'showcase', 'layers', `${l.id}.webp`)), `${l.id} file`)
     assert.ok(css.includes(`.layer-${l.id} {`), `${l.id} has a position`)
     assert.ok(l.bytes <= 90 * 1024, `${l.id} is at most 90 KB`)
     const left = Number(new RegExp(`\\.layer-${l.id.replace('-', '\\-')} \\{ left: ([\\d.]+)%`).exec(css)[1])
@@ -95,14 +95,35 @@ test('source and platform pages say what the index pages say, from the same data
   }
 })
 
-test('no page for a source or a feature the product does not have (Emby, DLNA), and no capture of the three excluded films on a new page', () => {
+test('no page for a source or a feature the product does not have (Emby, DLNA)', () => {
   assert.ok(!routes.some((r) => /emby|dlna/i.test(r.path)))
-  const excluded = /sintel|elephants|bunny|movies-|quickview|player-tv|miniplayer|details-desktop|details-phone|focus-tv|keyboard-tv/
-  const used = [...FEATURES.map((f) => f.capture?.name), ...platformList(null).map((p) => p.capture?.name)].filter(Boolean)
-  for (const name of used) {
-    assert.ok(!excluded.test(name), `${name} shows an excluded film`)
-    assert.ok(existsSync(join(site, 'public', 'showcase', `${name}.webp`)), `${name} exists`)
+})
+
+// The inventory of screens (src/screens.json) is the only way a picture of Reflux reaches a page.
+test('every screen is listed with its form, its version and its films, and every film on one is approved and licensed', () => {
+  const { version, how, images } = JSON.parse(read('src', 'screens.json'))
+  const manifest = JSON.parse(read('pilot', 'media', 'manifest.json'))
+  const approved = manifest.films.map((f) => f.key)
+  assert.equal(version, '0.9.0-beta.4')
+  assert.deepEqual([...approved].sort(), ['charge', 'glass-half', 'gran-dillama', 'hero', 'llama-drama', 'wing-it'])
+  for (const [name, s] of Object.entries(images)) {
+    assert.ok(how[s.form], `${name} says how it was taken`)
+    assert.ok(s.alt.length > 20, `${name} is described`)
+    for (const film of s.films) assert.ok(approved.includes(film), `${name} shows ${film}`)
+    for (const w of s.widths) assert.ok(existsSync(join(site, 'public', 'screens', `${name}-${w}.avif`)), `${name} at ${w}`)
+    assert.ok(existsSync(join(site, 'public', 'screens', `${name}-${s.width}.webp`)), `${name} without AVIF`)
   }
+  for (const f of FEATURES) for (const name of f.shots) assert.ok(images[name], `${f.slug}: ${name}`)
+  for (const s of Object.values(SHOWN)) for (const name of s.shots) assert.ok(images[name], name)
+})
+
+test('no page, component or stylesheet names a film the site does not use, or a retired picture', () => {
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])
+  // The exploded view is kept, on no page (archive/README.md).
+  const kept = /[\\/](story\.(jsx|css)|layers\.(json|css))$|[\\/]generated[\\/]/
+  const pages = walk(join(site, 'src')).filter((f) => !kept.test(f)).map((f) => [f, readFileSync(f, 'utf8')])
+  for (const [f, text] of pages) assert.doesNotMatch(text, /sintel|elephant|bunny|coffee run|sprite fright|cosmos laundromat|tears of steel|agent 327|\/showcase\//i, f)
+  for (const f of walk(join(site, 'public'))) assert.doesNotMatch(f, /sintel|elephant|bunny|coffee|sprite|showcase/i)
 })
 
 test('the chevron on every text link, and the coloured left border, are gone', () => {

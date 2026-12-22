@@ -1,0 +1,238 @@
+/* How the site shows Reflux (docs/release/WEBSITE.md, "Showing the application"): a screen in its frame, a stage for one or
+   two of them, a scene that says what they are for, and a choice between several. Motion gives way to reduced motion. */
+
+/* A screen: its own proportions, a hairline, and the corners of what it is on. */
+.shot { display: block; min-width: 0; width: 100%; overflow: hidden; border-radius: clamp(6px, 0.9vw, 12px); background: #0a0a0b; box-shadow: 0 0 0 1px rgba(185, 205, 248, 0.2), 0 24px 48px -20px rgba(3, 5, 16, 0.75); }
+.shot img { width: 100%; height: auto; }
+.shot-phone { border-radius: clamp(12px, 2.1vw, 28px); box-shadow: 0 0 0 clamp(2px, 0.4vw, 5px) #04050d, 0 0 0 calc(clamp(2px, 0.4vw, 5px) + 1px) rgba(185, 205, 248, 0.34), 0 24px 48px -16px rgba(3, 5, 16, 0.85); }
+.shot-tablet { border-radius: clamp(8px, 1.3vw, 18px); box-shadow: 0 0 0 clamp(2px, 0.4vw, 5px) #04050d, 0 0 0 calc(clamp(2px, 0.4vw, 5px) + 1px) rgba(185, 205, 248, 0.3), 0 24px 48px -20px rgba(3, 5, 16, 0.75); }
+
+/* The surface screens stand on: the evening of Home's sky, low behind them. */
+.stage { position: relative; margin: 0; padding: clamp(0.85rem, 3vw, 3rem); border-radius: var(--r-xl); background: radial-gradient(120% 90% at 50% 0%, #26306a 0%, #171e47 48%, #10163a 100%); box-shadow: inset 0 0 0 1px var(--line); }
+.stage-dark { background: radial-gradient(120% 100% at 50% 100%, #1a2148 0%, #0b0e22 60%, #080a18 100%); }
+.stage figcaption, .screens-note { font-size: 0.94rem; color: var(--text-2); }
+.stage figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: clamp(0.85rem, 2vw, 1.5rem); max-width: 46rem; }
+.stage-duo { display: grid; grid-template-columns: minmax(0, 1fr) 22%; gap: clamp(0.6rem, 2vw, 2rem); align-items: center; }
+.stage-duo > figcaption, .stage-duo > .feeds { grid-column: 1 / -1; }
+.stage-stack { display: grid; }
+.stage-stack .shot:first-of-type { grid-area: 1 / 1; margin-bottom: 14%; width: 92%; }
+.stage-stack .shot:nth-of-type(2) { grid-area: 1 / 1; align-self: end; justify-self: end; width: 56%; box-shadow: 0 0 0 1px rgba(185, 205, 248, 0.34), 0 -8px 40px -4px rgba(3, 5, 16, 0.8), 0 24px 48px -12px rgba(3, 5, 16, 0.9); }
+.stage-stack figcaption { grid-row: 2; }
+.screens-note { margin: 0 0 clamp(2rem, 4vw, 3rem); max-width: 52rem; color: var(--text-3); }
+.stage + .screens-note { margin-top: 1rem; }
+.topic-stage { margin-bottom: 0; }
+.chip-coming { color: var(--text); box-shadow: none; border: 1px dashed var(--sky); }
+.tagged { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+
+/* Where a library comes from, above the library. */
+.feeds { list-style: none; margin: 0 0 0.25rem; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.feeds li { position: relative; padding: 0.35rem 0.95rem; border-radius: 999px; background: rgba(185, 205, 248, 0.12); font-size: 0.92rem; font-weight: 600; }
+@media (min-width: 48rem) { .feeds { gap: 1.25rem; margin-bottom: 1.1rem; } .feeds li::after { content: ''; position: absolute; left: 50%; top: 100%; height: 1.5rem; width: 1px; background: linear-gradient(var(--sky), transparent); } }
+
+/* A scene: the idea, and what shows it. */
+.scene { padding: clamp(3rem, 5.5vw, 5rem) 0; scroll-margin-top: 2rem; }
+.scene + .scene { border-top: 1px solid var(--line); }
+.scene-inner { padding-top: 0; }
+.scene-copy { display: grid; gap: 0.25rem 4rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.scene-copy .kicker { margin-bottom: 0.4rem; }
+.scene-copy h2 { font-size: clamp(1.75rem, 3.4vw, 2.75rem); letter-spacing: -0.035em; line-height: 1.08; }
+.scene-text { color: var(--text-2); max-width: var(--measure); font-size: var(--lead); line-height: 1.55; margin-top: 0.75rem; }
+.scene-text > :last-child { margin-bottom: 0; }
+.scene-text .small { font-size: 0.94rem; }
+@media (min-width: 62rem) {
+  .scene:not(.scene-side) .scene-copy { grid-template-columns: 1fr 1fr; align-items: end; }
+  .scene:not(.scene-side) .scene-copy .kicker { grid-column: 1 / -1; }
+  .scene:not(.scene-side) .scene-text { margin-top: 0; }
+  .scene-side { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+  .scene-side .scene-copy { margin: 0; }
+  .scene-flip { grid-template-columns: 7fr 4fr; }
+  .scene-flip .scene-copy { order: 2; }
+}
+
+/* A button does not take its typeface or its spacing from the text around it by itself. */
+button, input { font-family: inherit; letter-spacing: inherit; }
+
+/* A choice: tabs as a row of pills, and one panel at a time once the script can change it. */
+.choice-tabs { display: none; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: 0 -4px clamp(0.85rem, 2vw, 1.25rem); overscroll-behavior-x: contain; }
+.choice-tabs::-webkit-scrollbar { display: none; }
+html.js .choice-tabs { display: flex; }
+.choice-tabs button { flex: none; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0 1.15rem; border: 0; border-radius: 999px; background: rgba(185, 205, 248, 0.09); color: var(--text-2); font: inherit; font-size: 0.95rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background var(--t-feedback), color var(--t-feedback), transform var(--t-feedback); }
+.choice-tabs button:hover { color: var(--text); background: rgba(185, 205, 248, 0.17); }
+.choice-tabs button:active { transform: scale(0.97); }
+.choice-tabs button[aria-selected='true'] { background: var(--text); color: var(--bg); }
+.choice-panel + .choice-panel { margin-top: 2.5rem; }
+.choice-panel { scroll-margin-top: 10rem; min-width: 0; }
+html.js .choice-panel { margin-top: 0; }
+html.js .choice-panel:not(.is-on) { display: none; }
+/* Pictures of one kind lie on each other, so that changing between them moves nothing below. */
+html.js .swap .choice-panels, html.js .parts .choice-panels { display: grid; }
+html.js .swap .choice-panel, html.js .parts .choice-panel { grid-area: 1 / 1; }
+html.js .swap .choice-panel:not(.is-on), html.js .parts .choice-panel:not(.is-on) { display: block; visibility: hidden; }
+.swap .choice-panel > div, .swap .stage { height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .choice-panel.is-on { animation: panel-in 280ms var(--ease-flow); }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* The parts of a version, pressed one at a time. */
+.stage-tight { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
+.parts .choice-tabs { flex-wrap: wrap; margin-bottom: 0.75rem; }
+.parts .choice-tabs button { min-height: 2.75rem; padding: 0 0.95rem; border-radius: var(--r-m); font-size: 0.92rem; }
+.parts .choice-panel p { margin: 0; color: var(--text-2); max-width: 38rem; }
+
+/* What each control does, beside the screen it moves. */
+.hand { margin: 0; }
+.hand > div { display: grid; grid-template-columns: minmax(6.5rem, 9.5rem) 1fr; gap: 0.25rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); font-size: 0.98rem; }
+.hand > div:first-child { border-top: 0; }
+.hand dt { font-weight: 600; color: var(--text-2); }
+.hand dd { color: var(--text); font-weight: 600; }
+.hand-short > div { padding: 0.5rem 0; }
+.stage-hand { display: grid; gap: 1.5rem 2.5rem; align-items: center; }
+@media (min-width: 62rem) { .stage-hand { grid-template-columns: 5fr 3fr; } .stage-hand-tall .shot { width: 15rem; justify-self: center; } }
+@media (max-width: 61.99rem) { .stage-hand-tall .shot { width: min(60%, 15rem); justify-self: center; } }
+
+/* A tick for what is there. */
+.ticks { list-style: none; margin: 0 0 1rem; padding: 0; color: var(--text-2); }
+.ticks li { position: relative; margin: 0.6rem 0; padding-left: 1.6rem; }
+.ticks li::before { content: ''; position: absolute; left: 0.2rem; top: 0.42em; width: 0.36em; height: 0.68em; border: solid var(--sky); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.ticks .chip { margin-left: 0.35rem; }
+
+/* Sources: five places, and the library they make. */
+.map { display: grid; gap: 1.25rem; padding: clamp(1rem, 3vw, 2.75rem); border-radius: var(--r-xl); background: radial-gradient(90% 120% at 100% 50%, #26306a 0%, #171e47 45%, #10163a 100%); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: clamp(3.5rem, 7vw, 6rem); }
+.map-places { display: grid; gap: 0.5rem; align-content: space-around; }
+.map-place { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0.6rem 1.1rem; border: 0; border-radius: var(--r-l); background: rgba(185, 205, 248, 0.13); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background var(--t-travel), color var(--t-travel), box-shadow var(--t-travel), transform var(--t-feedback); }
+.map-place strong, .map-where { display: block; }
+.map-where { font-size: 0.88rem; color: var(--text-2); }
+.map-state { font-size: 0.85rem; font-weight: 600; }
+.map-state::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.45rem; border-radius: 50%; background: var(--sky); }
+.map-place:hover { background: rgba(185, 205, 248, 0.2); }
+.map-place:active { transform: scale(0.985); }
+.map-place.is-near { box-shadow: inset 0 0 0 1.5px var(--sky); }
+.map-place[aria-pressed='false'] { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); }
+.map-place[aria-pressed='false'] .map-state::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.map-lines { display: none; }
+.map-title { font-weight: 700; margin: 0 0 0.75rem; }
+.map-library ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.75rem, 1.5vw, 1.25rem); }
+.map-library li { min-width: 0; transition: opacity var(--t-travel); }
+.map-library img { width: 100%; border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line); transition: filter 400ms var(--ease-flow), opacity 400ms var(--ease-flow); }
+.map-library li.is-away img { opacity: 0.42; filter: saturate(0.5); }
+.map-film { display: block; margin-top: 0.5rem; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+.map-copies { font-size: 0.85rem; color: var(--text-2); }
+.map-said { margin: 0; font-size: var(--lead); font-weight: 600; min-height: 3.2em; }
+.demo-note { margin: 0; font-size: 0.9rem; color: var(--text-2); }
+@media (min-width: 62rem) {
+  .map { grid-template-columns: 19rem minmax(6rem, 1fr) minmax(0, 36rem); gap: 0; }
+  .map-lines { display: block; width: 100%; height: 100%; }
+  .map-lines path { fill: none; stroke: var(--sky); stroke-width: 1.75; opacity: 0.8; transition: opacity 400ms var(--ease-flow); }
+  .map-lines path.is-away { stroke-dasharray: 3 7; opacity: 0.3; }
+  .map-said, .demo-note { grid-column: 1 / -1; }
+  .map-said { margin-top: 2rem; min-height: 1.6em; }
+  .demo-note { margin-top: 0.35rem; }
+}
+.kind { display: grid; gap: 1.5rem 4rem; padding-top: 0.75rem; }
+.kind h3 { font-size: var(--h2); letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 0.6rem; }
+.kind-facts { margin: 0; display: grid; gap: 1.4rem 2.5rem; }
+.kind-facts dd { margin-top: 0.2rem; }
+@media (min-width: 48rem) { .kind-facts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 62rem) { .kind { grid-template-columns: 4fr 8fr; } }
+
+/* Platforms: one at a time, as large as it deserves. */
+.glyph { width: 1.35rem; height: 1.35rem; flex: none; }
+.plats > .choice-tabs button { min-height: 3rem; }
+.plats { margin-bottom: 1.5rem; }
+.plats-not { margin-bottom: clamp(3rem, 6vw, 5rem); }
+.plat { display: grid; gap: clamp(1.75rem, 3vw, 3rem) clamp(2rem, 4vw, 4rem); }
+.plat-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; font-weight: 600; color: var(--text-2); }
+.plat-say :is(h1, h2) { font-size: clamp(1.9rem, 3.2vw, 2.75rem); letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 1rem; }
+.plat-say .actions { align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
+.plat-facts { display: grid; gap: 2rem clamp(2rem, 4vw, 4rem); padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--line-strong); color: var(--text-2); }
+.plat-facts :is(h2, h3) { font-size: var(--h3); letter-spacing: -0.01em; line-height: 1.3; color: var(--text); margin-bottom: 0.5rem; }
+@media (min-width: 62rem) { .plat { grid-template-columns: 4fr 8fr; align-items: center; } .plat-say { order: -1; } .plat-facts { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); } }
+.topic-page .plat { margin-bottom: 1rem; }
+
+/* Download: the same choice, and what to do next. */
+.get-card { display: grid; gap: 1.5rem 4rem; padding: clamp(1.25rem, 3vw, 2.75rem); border-radius: var(--r-xl); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.get-card .get-name h2 { font-size: var(--h2); }
+.get-card .get-name p { margin: 0.75rem 0 0; }
+.get-card .get-body > :last-child { margin-bottom: 0; }
+.get-card .files { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+@media (min-width: 62rem) { .get-card { grid-template-columns: 4fr 8fr; } }
+
+/* What's New: a release to a chapter. */
+.releases { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
+.rel { display: grid; gap: 1.75rem clamp(2rem, 4vw, 4rem); padding: clamp(1.4rem, 3.5vw, 3rem); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1px var(--line); }
+.rel.is-current { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.rel.is-upcoming { background: radial-gradient(120% 100% at 100% 0%, #26306a 0%, #171e47 50%, #10163a 100%); }
+.rel h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); letter-spacing: -0.045em; line-height: 1; margin: 1rem 0 0.75rem; }
+.rel.is-earlier h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.rel h2 a { text-decoration: none; }
+.rel .lead { max-width: 40rem; }
+.rel .note-facts { margin: 0; }
+.rel-shots { padding: 0; background: none; box-shadow: none; align-self: center; }
+.rel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin: 1.5rem 0 0; }
+.note-size { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0; padding: 0; color: var(--text-2); font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+.note-size strong { font-size: 1.1rem; }
+.note-page .note-size { margin: 0.75rem 0 1.25rem; }
+.by-platform .choice-tabs { flex-wrap: wrap; }
+@media (min-width: 62rem) { .rel.has-shots { grid-template-columns: 5fr 7fr; } .rel:not(.has-shots) .ticks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2.5rem; } }
+.note-high { list-style: none; counter-reset: h; margin: 0; padding: 0; }
+.note-high li { counter-increment: h; display: grid; grid-template-columns: 2.5rem 1fr; padding: 0.8rem 0; border-top: 1px solid var(--line); font-size: 1.1rem; font-weight: 600; color: var(--text); }
+.note-high li:first-child { border-top: 0; padding-top: 0; }
+.note-high li::before { content: counter(h); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.groups { position: relative; }
+.groups-all { display: block; min-height: 2.75rem; margin: -0.6rem 0 0.25rem auto; padding: 0 0.25rem; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.groups-all:hover { color: var(--text); }
+.groups details { border-top: 1px solid var(--line); }
+.groups summary { display: flex; align-items: baseline; gap: 1rem; min-height: 3.25rem; padding: 0.85rem 0; list-style: none; cursor: pointer; }
+.groups summary::-webkit-details-marker { display: none; }
+.note-page .row-body .groups summary h3 { margin: 0; color: var(--text); }
+.groups-count { margin-left: auto; font-size: 0.9rem; color: var(--text-3); white-space: nowrap; }
+.groups summary::after { content: ''; flex: none; width: 0.45rem; height: 0.45rem; border-right: 1.75px solid var(--text-2); border-bottom: 1.75px solid var(--text-2); transform: translateY(-0.2rem) rotate(45deg); transition: transform var(--t-travel) var(--ease-flow); }
+.groups details[open] summary::after { transform: translateY(0.05rem) rotate(-135deg); }
+.groups details > .changes { margin-bottom: 1.4rem; }
+.by-platform h3 { color: var(--text); margin-top: 1.25rem; }
+
+/* The roadmap: a line of releases, and the one you are standing at. */
+.road { margin: clamp(2rem, 4vw, 3rem) 0; }
+.road > .choice-tabs { gap: 0; padding: 0.5rem 4px 0.25rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.road > .choice-tabs button { position: relative; flex: 1 0 auto; display: grid; justify-items: start; gap: 0.1rem; min-width: 7.5rem; padding: 1.9rem 1.25rem 0.6rem 0; background: none; border-radius: 0; color: var(--text-2); text-align: left; }
+.road > .choice-tabs button::before { content: ''; position: absolute; left: 0; right: 0; top: 0.72rem; height: 1px; background: var(--line-strong); }
+.road > .choice-tabs button:last-child::before { background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 9px); }
+.road-dot { position: absolute; left: 0; top: 0.35rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--text-3); transition: transform var(--t-travel) var(--ease-flow), background var(--t-travel), box-shadow var(--t-travel); }
+.road-dot[data-status='foundation'] { background: var(--sky); box-shadow: none; }
+.road-tab { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+.road-says { font-size: 0.86rem; font-weight: 550; color: var(--text-3); }
+.road > .choice-tabs button[aria-selected='true'] { background: none; color: var(--text); }
+.road > .choice-tabs button[aria-selected='true'] .road-dot { transform: scale(1.35); background: var(--text); box-shadow: 0 0 0 4px var(--lit); }
+.road > .choice-tabs button[aria-selected='true'] .road-says { color: var(--text-2); }
+.road .road-stage:not(.road-idea) { padding: clamp(1.4rem, 3.5vw, 3rem); border: 0; border-radius: var(--r-xl); background: radial-gradient(120% 110% at 0% 0%, #26306a 0%, #171e47 45%, #10163a 100%); box-shadow: inset 0 0 0 1px var(--line); }
+.road .road-version { display: block; margin: 0 0 0.75rem; font-size: clamp(4rem, 10vw, 8rem); font-weight: 750; letter-spacing: -0.06em; line-height: 0.85; color: var(--sky); }
+.road .road-future > .road-version { font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1; }
+.road .road-head h2 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); letter-spacing: -0.025em; line-height: 1.2; }
+.road .road-head p { color: var(--text-2); }
+.road .road-idea .road-head h2 { font-size: var(--h2); }
+.road-link { padding: 0.85rem 1.1rem; border-radius: var(--r-m); background: rgba(185, 205, 248, 0.1); }
+.road-link strong { display: block; font-size: 0.9rem; }
+.road .road-body { max-width: none; min-width: 0; }
+.road .road-body > h3:first-child { margin-top: 0; }
+.road-parts summary .chip { align-self: start; }
+.road-parts .road-sum { flex-basis: 100%; order: 3; font-weight: 450; color: var(--text-2); max-width: 40rem; }
+.road-parts summary { padding: 1rem 0; }
+@media (max-width: 40rem) { .road-parts .road-sum { grid-column: 1; } .road-parts summary:has(.chip)::after { grid-row: 1; } }
+.road-next { margin-top: 1.75rem; }
+
+/* Get Reflux: the button a visitor presses becomes the place it leads to. Fast, and only a crossfade with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .nav-cta { view-transition-name: get-reflux; }
+  html:has(.download-page) .nav-cta { view-transition-name: none; }
+  .download-page .get-choice { view-transition-name: get-reflux; }
+  ::view-transition-group(get-reflux) { animation-duration: 340ms; animation-timing-function: var(--ease-flow); }
+  ::view-transition-old(get-reflux) { animation: vt-out 110ms linear both; height: 100%; object-fit: none; }
+  ::view-transition-new(get-reflux) { animation: vt-in 300ms 40ms var(--ease-flow) both; height: 100%; object-fit: cover; object-position: top; }
+}
+
+.road-stage-after .road-body { max-width: none; }
+@media (min-width: 48rem) { .road-stage-after .road-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 3rem; } .road-stage-after .road-body > div + div { margin-top: 0; } }
+/* What is in your hand has pictures of two shapes: on a narrow page each keeps its own height. */
+@media (max-width: 61.99rem) { html.js .holding .choice-panel:not(.is-on) { display: none; } }

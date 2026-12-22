@@ -1,7 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
 import release from './generated/release.json'
-import showcase from './showcase.json'
 import { TIMELINE } from './beta.js'
 import { channelOf } from './availability.js'
 import { FOOTER, PRIMARY, secondary } from './nav.js'
@@ -23,25 +22,6 @@ export function Lockup({ className = 'lockup' }) {
     <svg className={className} viewBox={viewBox} role="img" aria-label="Reflux" focusable="false">
       <path fill="currentColor" fillRule="evenodd" d={d} />
     </svg>
-  )
-}
-
-/** A real Reflux screen, rendered from the app (docs/release/WEBSITE.md, "Product images"). */
-export function Shot({ name, alt, className = '', eager = false, small = false }) {
-  const [width, height] = showcase.images[name]
-  return (
-    <img
-      className={`shot ${className}`}
-      src={`/showcase/${name}.webp`}
-      srcSet={small ? `/showcase/${name}-1000.webp 1000w, /showcase/${name}.webp ${width}w` : undefined}
-      sizes={small ? '(max-width: 40rem) 132vw, (max-width: 90rem) 85vw, 1200px' : undefined}
-      width={width}
-      height={height}
-      alt={alt}
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-      fetchPriority={eager ? 'high' : undefined}
-    />
   )
 }
 
@@ -131,7 +111,7 @@ export function Footer() {
       <p className="footer-fine muted small">
         Copyright © 2026 RSX Develops. Reflux is free and open-source software under the <Link to="/license">GNU GPL, version 3 or later</Link>; the
         components it is built with keep their own licenses. Film artwork shown on this site is from the Blender Foundation's open films, used
-        under Creative Commons licenses (<Link to="/credits">film credits</Link>, <Link to="/legal/third-party#artwork">other artwork</Link>).
+        under Creative Commons licenses (<Link to="/credits">film credits</Link>).
       </p>
     </footer>
   )

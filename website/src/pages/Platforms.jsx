@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import { Matrix, PageHead, Row, Shot } from '../components.jsx'
+import { Matrix, PageHead, Row } from '../components.jsx'
+import { Choice } from '../show/Choice.jsx'
+import { Glyph } from '../show/Glyph.jsx'
+import { PlatformPanel } from '../show/PlatformPanel.jsx'
+import { ScreensNote } from '../show/Shot.jsx'
 import { TopicIndex } from './Topic.jsx'
-import { channelOf } from '../availability.js'
 import { columns, platformList, rows } from '../platforms.js'
-import { PLATFORMS, State } from '../downloads.jsx'
+import { State } from '../downloads.jsx'
 
 const platforms = platformList(release.latest)
 
@@ -12,29 +15,18 @@ export default function Platforms() {
   return (
     <article className="page">
       <PageHead kicker="Platforms and compatibility" title="Where Reflux runs, and what it plays.">
-        <p>One Reflux on every platform below, laid out for each and sharing one idea of your library. What follows is what has been seen working on real devices, and nothing more.</p>
+        <p>One Reflux, laid out for the screen it is on. Choose yours.</p>
       </PageHead>
 
-      <figure className="page-shots">
-        <Shot name="home-firetv" eager alt="Reflux on Fire TV: Home, with the remote’s focus on Resume for Coffee Run." />
-        <Shot name="home-phone" eager alt="Reflux on an Android phone: Home, with Coffee Run to resume." />
-        <Shot name="details-tablet" eager alt="Reflux on an Android tablet: Sprite Fright’s page, part-watched." />
-      </figure>
-
-      <section className="platforms" aria-labelledby="where">
-        <h2 id="where" className="visually-hidden">Platforms</h2>
-        <ul className="get">
-          {platforms.map((p) => (
-            <li key={p.name} className="get-row">
-              <div className="get-name"><h3><Link to={`/platforms/${p.id}`} viewTransition>{p.name}</Link></h3><p><State state={PLATFORMS.find((x) => x.id === p.id).state} /></p></div>
-              <div className="get-facts"><p>{p.needs}</p><p className="muted">{p.from}</p></div>
-              <div className="get-note"><p>{p.notes}</p></div>
-            </li>
-          ))}
-        </ul>
-        <p className="after"><State state="Unsupported" /> iOS, iPadOS, macOS, and Fire TV devices on Vega OS.</p>
-        <p className="muted small">{release.latest ? `The current ${channelOf(release.latest.version)} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
-      </section>
+      <Choice label="Platforms" className="plats" linked items={platforms} tab={(p) => <><Glyph id={p.id} /><span>{p.name}</span></>}>
+        {(p) => (
+          <PlatformPanel platform={p} eager={p.id === 'windows'} links={(
+            <><Link to={`/download#${p.id}`} className="button" viewTransition>Get it<span className="visually-hidden"> for {p.name}</span></Link><Link to={`/platforms/${p.id}`} className="more" viewTransition>More<span className="visually-hidden"> about Reflux on {p.name}</span></Link></>
+          )} />
+        )}
+      </Choice>
+      <ScreensNote />
+      <p className="muted small plats-not"><State state="Unsupported" /> iOS, iPadOS, macOS, and Fire TV devices on Vega OS.</p>
 
       <section className="wide" aria-labelledby="plays">
         <div className="wide-head">

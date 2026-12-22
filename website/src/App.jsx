@@ -18,6 +18,7 @@ import { License, Notices, Privacy, Security } from './pages/Legal.jsx'
 import Topic from './pages/Topic.jsx'
 import { TOPICS } from './topics.js'
 import NotFound from './pages/NotFound.jsx'
+import './show/show.css'
 
 export default function App() {
   const { pathname, hash } = useLocation()

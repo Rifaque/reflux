@@ -162,9 +162,6 @@ a.status:hover { color: var(--text); text-decoration: underline; text-decoration
 .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .actions.center { justify-content: center; }
 
-/* A real Reflux screen: no device around it, a hairline and its own corners. */
-.shot { width: 100%; border-radius: var(--r-l); background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 4px rgba(4, 6, 12, 0.35), 0 12px 24px -6px rgba(4, 6, 12, 0.5), 0 40px 70px -24px rgba(4, 6, 12, 0.7); }
-
 /* The page's grid */
 main { min-height: 60vh; overflow-x: clip; }
 main > section, .page, .site-footer, .doc-layout { max-width: var(--page); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
@@ -186,18 +183,8 @@ main > section, .page, .site-footer, .doc-layout { max-width: var(--page); margi
 @media (min-width: 62rem) { .sources { display: grid; grid-template-columns: 4fr 8fr; gap: 4rem; align-items: start; } .sources .chapter-head { position: sticky; top: 6.5rem; margin: 0; } }
 
 /* The player: the picture fills the window, as it does. */
-.cinema { width: 100vw; margin-left: calc(50% - 50vw); background: #000; }
-.cinema .shot { border-radius: 0; box-shadow: none; max-height: none; margin: 0 auto; }
-@media (min-width: 120rem) { .cinema { width: min(100vw, 140rem); margin-left: calc(50% - min(50vw, 70rem)); } .cinema .shot { border-radius: var(--r-xl); } }
-.facts { display: grid; gap: 2rem 4rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
-.facts h3 { font-size: var(--h2); letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 0.8rem; }
-.facts p { color: var(--text-2); max-width: 32rem; }
-.facts dl, .two dl { margin: 0; border-top: 1px solid var(--line-strong); }
-.facts dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 dt { font-weight: 700; }
 dd { margin: 0; color: var(--text-2); }
-@media (min-width: 62rem) { .facts { grid-template-columns: 5fr 6fr; } }
-@media (max-width: 30rem) { .facts dl > div { grid-template-columns: 1fr; gap: 0.1rem; } }
 
 
 
@@ -217,7 +204,6 @@ dd { margin: 0; color: var(--text-2); }
   .matrix td { display: grid; grid-template-columns: minmax(7.5rem, 10rem) 1fr; gap: 1rem; padding: 0.2rem 0; width: auto; }
   .matrix td::before { content: attr(data-label); color: var(--text-2); font-size: 0.9rem; }
 }
-.input-shot { margin: clamp(2.5rem, 5vw, 4.5rem) auto 0; max-width: 64rem; }
 
 .highlights { margin: 0; display: grid; gap: 0 3rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .highlights > div { padding: 1.35rem 0 1.6rem; border-top: 1px solid var(--line-strong); }
@@ -261,10 +247,6 @@ dd { margin: 0; color: var(--text-2); }
 .wide-head { display: grid; gap: 1.25rem 4rem; margin-bottom: 2.25rem; }
 .wide-head p { color: var(--text-2); margin: 0; max-width: var(--measure); }
 @media (min-width: 62rem) { .wide-head { grid-template-columns: 5fr 8fr; } }
-@media (max-width: 40rem) { .page .page-shots { grid-template-columns: 100fr 28fr; } .page-shots .shot:last-child { display: none; } }
-.platforms { margin-bottom: clamp(3rem, 6vw, 5rem); }
-.page-shots { display: grid; grid-template-columns: 46fr 13fr 46fr; gap: clamp(0.6rem, 1.6vw, 1.5rem); align-items: center; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
-.page-shots .shot { border-radius: clamp(6px, 1.2vw, 16px); }
 
 .plain { padding-left: 1.15rem; margin: 0 0 1rem; color: var(--text-2); }
 .plain li { margin: 0.5rem 0; padding-left: 0.2rem; }
@@ -272,12 +254,6 @@ dd { margin: 0; color: var(--text-2); }
 .numbered { list-style: decimal; }
 
 /* Sources */
-.source { display: grid; gap: 1rem 4rem; padding: clamp(2rem, 4vw, 3.75rem) 0; border-top: 1px solid var(--line-strong); }
-.source h2 { font-size: var(--h2); }
-.source-what { font-size: var(--lead); line-height: 1.5; max-width: var(--measure); }
-.source dl { margin: 1.5rem 0 0; display: grid; gap: 1.25rem 2.5rem; }
-.source dd { margin-top: 0.25rem; }
-@media (min-width: 62rem) { .source { grid-template-columns: 5fr 8fr; } .source dl { grid-template-columns: 1fr 1fr; } }
 
 /* Beta: joining, reporting, the way to 1.0 */
 .join-grid { display: grid; border-top: 1px solid var(--line); }
@@ -305,21 +281,7 @@ dd { margin: 0; color: var(--text-2); }
 .jump a:hover, .release-groups a:hover { color: var(--text); background: rgba(255, 255, 255, 0.12); }
 
 /* Features */
-.feature { padding: clamp(3.5rem, 8vw, 7.5rem) 0 0; }
-.feature + .feature, .also { margin-top: clamp(3.5rem, 8vw, 7.5rem); border-top: 1px solid var(--line); }
-.feature:first-of-type { padding-top: 0; }
-.feature-copy { display: grid; gap: 1.5rem 4rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
-.feature-copy h2 { font-size: var(--h2); }
-.feature-text { color: var(--text-2); max-width: var(--measure); align-self: end; }
-.feature-text > p:first-child { font-size: 1.1rem; }
-.feature-text > :last-child { margin-bottom: 0; }
-@media (min-width: 62rem) { .feature-copy { grid-template-columns: 1fr 1fr; } }
-.feature-shots { display: grid; gap: clamp(1rem, 2.5vw, 2.5rem); align-items: center; }
 .feature-matrix { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
-.shots-wide-tall { grid-template-columns: minmax(0, 1fr) 27%; align-items: end; }
-.shots-wide-tall .shot:last-child { border-radius: clamp(8px, 2vw, 28px); }
-.shots-wide .shot { max-width: 100%; }
-@media (min-width: 48rem) { .shots-wide-tall { grid-template-columns: minmax(0, 1fr) 24%; } }
 .also { padding-top: clamp(3rem, 6vw, 5rem); }
 .also h2 { margin-bottom: 1.75rem; font-size: var(--h2); }
 
@@ -615,14 +577,10 @@ dd { margin: 0; color: var(--text-2); }
 
 /* Pages beneath Features, Platforms and Sources. */
 .siblings { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
-.topic-shot { max-width: 60rem; margin: 0 0 clamp(2rem, 4vw, 3.5rem); }
-.topic-shot-narrow { max-width: 44rem; }
 .topic-link { display: inline-block; margin-right: 2rem; }
 .topic-page .after { margin-top: clamp(2rem, 4vw, 3rem); }
 .get-name h3 a { text-decoration: none; }
 .get-name h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-.source h2 a { text-decoration: none; }
-.source h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 
 /* ---------------------------------------------------------------------------------------------------------------
    The sky direction. Every page but Home stands on dark surfaces taken from Wing It!'s sky, and opens under the same
@@ -687,12 +645,6 @@ html:has(.sky-home) { scroll-behavior: auto; scroll-padding-top: 0; }
 .doc-layout .page-head::before { display: none; }
 
 /* Patch notes: one release to a row, its name to one side, what it brought to the other. */
-.note-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
-.note-entry { display: grid; gap: 0.75rem 3rem; padding: clamp(1.75rem, 4vw, 2.75rem) 0; border-bottom: 1px solid var(--line); }
-.note-entry h2 a { text-decoration: none; }
-.note-entry.is-current { background: var(--surface); margin-inline: -1.25rem; padding-inline: 1.25rem; border-radius: var(--r-l, 16px); }
-.note-entry p, .note-overview p { max-width: 42rem; }
-@media (min-width: 62rem) { .note-entry { grid-template-columns: 4fr 8fr; } }
 .note-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.75rem 0 0; color: var(--text-2); font-size: 0.94rem; }
 .note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin: 1.5rem 0 2rem; }
 .note-facts + .notice { margin-top: 1.25rem; }

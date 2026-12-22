@@ -1,7 +1,6 @@
 // Who made the films on Home, from pilot/media/manifest.json, the record of every picture's source and licence.
 import manifest from '../../pilot/media/manifest.json'
 import { Out, PageHead } from '../components.jsx'
-import { Link } from 'react-router-dom'
 
 const licence = (name) => <Out href={manifest.terms.licences[name]}>{name.replace('CC BY', 'Creative Commons Attribution')}</Out>
 const time = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
@@ -31,7 +30,6 @@ export default function Credits() {
           </ul>
         </section>
       ))}
-      <p className="after">The other pictures of Reflux on this site show more open films; their credits are on <Link to="/legal/third-party#artwork">Third-party notices</Link>.</p>
     </article>
   )
 }

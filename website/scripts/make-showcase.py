@@ -1,10 +1,10 @@
-"""Makes the website's product images (public/showcase/*.webp) from the LaunchFrame source captures of a release
+"""Makes the website's product images (archive/showcase/*.webp) from the LaunchFrame source captures of a release
 (docs/release/WEBSITE.md, "Product images"): real captures only, system bars cropped off, scaled uniformly, never edited.
 
     python -I website/scripts/make-showcase.py store-assets/release-0.9.0-beta.2/source-screenshots
 
-Writes the images and their sizes into src/showcase.json ("images"), keeping its "artwork" credits. It also makes the
-site's light (public/showcase/light-*.webp): a piece of a capture's own artwork, blurred until only its colour is left,
+Writes the images and their sizes into archive/showcase.json ("images"), keeping its "artwork" credits. It also makes the
+site's light (archive/showcase/light-*.webp): a piece of a capture's own artwork, blurred until only its colour is left,
 as Reflux's Media Atmosphere does in the application. The source PNGs are in the release archive, not in Git.
 """
 import json
@@ -42,8 +42,8 @@ LIGHTS = {
 
 def main():
     sources = pathlib.Path(sys.argv[1])
-    out = SITE / "public" / "showcase"
-    data_path = SITE / "src" / "showcase.json"
+    out = SITE / "archive" / "showcase"
+    data_path = SITE / "archive" / "showcase.json"
     data = json.loads(data_path.read_text(encoding="utf-8"))
     for name, (file, box, width) in IMAGES.items():
         im = Image.open(sources / file).convert("RGB")

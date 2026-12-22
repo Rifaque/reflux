@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
-import showcase from '../showcase.json'
 import { Out, PageHead, Publisher } from '../components.jsx'
 import { beta4Out } from '../released.js'
 
@@ -111,11 +110,7 @@ export function Notices() {
       <h2 id="media-servers">Media servers Reflux works with</h2>
       <p>Reflux connects to Jellyfin and Plex servers that you run or have access to. It is an independent client: it is not an official Jellyfin or Plex app, and it is not affiliated with, endorsed by, or certified by the Jellyfin project or Plex, Inc. Their names are used only to say that Reflux works with them, and Reflux uses neither one's logo. Jellyfin is the Jellyfin project's name. Plex and Plex Media Server are trademarks of Plex and used under a license.</p>
       <h2 id="artwork">Artwork on this site</h2>
-      <p>The films in the pictures of Reflux on this site are the Blender Foundation's open films; their posters and stills are used under their Creative Commons licenses (one is dedicated to the public domain), unchanged apart from being scaled and shown inside Reflux. The titles' descriptions are Reflux's own words. The films' titles and the logos on some posters belong to their owners and are not licensed by these Creative Commons licenses.</p>
-      <table>
-        <thead><tr><th scope="col">Artwork</th><th scope="col">By</th><th scope="col">License</th></tr></thead>
-        <tbody>{showcase.artwork.map((a) => <tr key={a.file}><td><Out href={a.source}>{a.file}</Out></td><td>{a.author}</td><td><Out href={a.licenseUrl}>{a.license}</Out></td></tr>)}</tbody>
-      </table>
+      <p>The films in the pictures on this site are open movies: Charge, Wing It!, Hero, Glass Half, Caminandes: Gran Dillama, and Caminandes: Llama Drama. Their pictures are used under their Creative Commons licenses, cropped, scaled and shown inside Reflux. Who made each picture, its license, its source and what was changed are on <Link to="/credits">Film credits</Link>. The titles’ descriptions are Reflux’s own words. The films’ titles belong to their owners and are not licensed by these licenses.</p>
     </article>
   )
 }

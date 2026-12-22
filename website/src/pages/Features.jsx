@@ -1,140 +1,171 @@
 import { Link } from 'react-router-dom'
-import { PageHead, Shot } from '../components.jsx'
+import { PageHead } from '../components.jsx'
+import { Beta4, ScreensNote, Shot } from '../show/Shot.jsx'
+import { Choice } from '../show/Choice.jsx'
 import { TopicIndex } from './Topic.jsx'
-import { Inputs } from '../inputs.jsx'
-import { beta3Out, beta4Out } from '../released.js'
+import { actionsFor } from '../inputs.jsx'
+import { beta4Out } from '../released.js'
 
-/** One idea: its words beside its heading, its real screens as large as the page allows beneath. */
-function Feature({ id, kicker, title, children, figure, shots = [] }) {
+const HALF = '(max-width: 62rem) 92vw, 48rem'
+const WIDE = '(max-width: 48rem) 92vw, (max-width: 90rem) 78vw, 68rem'
+
+/** One idea: what it does for the person watching, and the real screens that show it. */
+function Feature({ id, kicker, title, children, side = false, flip = false, figure }) {
   return (
-    <section id={id} className="feature" aria-labelledby={`${id}-title`}>
-      <div className="feature-copy" data-reveal>
-        <div>
-          <p className="kicker">{kicker}</p>
-          <h2 id={`${id}-title`}>{title}</h2>
-        </div>
-        <div className="feature-text">{children}</div>
+    <section id={id} className={`scene${side ? ' scene-side' : ''}${flip ? ' scene-flip' : ''}`} aria-labelledby={`${id}-title`}>
+      <div className="scene-copy" data-reveal>
+        <p className="kicker">{kicker}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <div className="scene-text">{children}</div>
       </div>
-      {figure}
-      {shots.length > 0 && (
-        <div className={`feature-shots shots-${shots.map((s) => s.kind).join('-')}`} data-reveal>
-          {shots.map(({ name, alt }) => <Shot key={name} name={name} alt={alt} />)}
-        </div>
-      )}
+      <div className="scene-figure" data-reveal>{figure}</div>
     </section>
   )
 }
 
-/** What Beta 4 brings (CHANGELOG.md, 0.9.0-beta.4): on the page once its record is published. */
+/** The parts of one version's line, as Reflux writes it on a film's page. */
+const PARTS = [
+  { id: 'picture', label: '4K · HDR10', says: 'How sharp the picture is, and whether it is HDR. It is the version’s name, because it is what you choose by.' },
+  { id: 'why', label: 'Recommended', says: 'The copy Reflux will play when you press Play, with the reason beneath it. On another device it can be another copy.' },
+  { id: 'where', label: 'Living Room', says: 'Where the copy lives: here a Jellyfin server. The other one is in a folder. Your place in the film is the same in both.' },
+  { id: 'made', label: 'HEVC · AAC Stereo', says: 'How the picture and sound are made. Reflux checks these against what your device can decode, so that you need not.' },
+  { id: 'always', label: 'Always play this', says: 'Pin a copy, and Reflux plays that one from then on. The choice is yours, and is kept for your profile.' },
+]
+
+const FIND = [
+  { id: 'quick', label: 'Quick View', shot: 'desktop-quick-view', says: 'Hold a poster, right-click it, press X on a controller or Menu on a remote. What it is, and Resume, without leaving the page.' },
+  { id: 'search', label: 'Search', shot: 'desktop-search', says: 'Results as you type, from everything in the library, wherever it lives.' },
+  { id: 'filter', label: 'Filter', shot: 'desktop-filter', next: true, says: 'By genre, years, watched or not, picture, and which source it is on.' },
+  { id: 'sort', label: 'Sort', shot: 'desktop-sort', next: true, says: 'By title, year, date added, running time, or what you watched last.' },
+  { id: 'collections', label: 'Collections', shot: 'desktop-collection', next: true, says: 'Put films together yourself, or save a filtered page as a collection that gains the titles that fit.' },
+]
+
+const PLAYER = [
+  { id: 'playing', label: 'Playing', shot: 'desktop-player', says: 'A title, the way out, and one row of controls. Stop moving and they leave you with the film.' },
+  { id: 'subtitles', label: 'Subtitles', shot: 'desktop-player-subtitles', says: 'Choose a track once; Reflux remembers it for each profile.' },
+  { id: 'chapters', label: 'Chapters', shot: 'desktop-player-chapters', says: 'Every chapter the film names, with the one you are in marked.' },
+  { id: 'tv', label: 'On a television', shot: 'tv-player', says: 'The same player from the sofa: OK pauses, Left and Right move through the film.' },
+]
+
+const HOLDING = [
+  { id: 'remote', label: 'TV remote', shot: 'tv-rail', column: 1 },
+  { id: 'controller', label: 'Controller', shot: 'tv-quick-view', column: 2 },
+  { id: 'keyboard', label: 'Keyboard and mouse', shot: 'desktop-quick-view', column: 3 },
+  { id: 'touch', label: 'Touch', shot: 'phone-quick-view', column: 4 },
+]
+
+/** What Beta 4 brings besides (CHANGELOG.md, 0.9.0-beta.4): on the page once its record is published. */
 const beta4 = [
   ['Your own places', 'Pin a source, one of its libraries, or a folder, and it has its own place in the navigation: up to six for each profile.'],
-  ['Sort and filter', 'Movies, Shows, and each source’s page sort by title, year, date added, rating, or running time, and filter by genre, years, watched, favourites, picture, and where it is.'],
-  ['Collections', 'Put films and shows together yourself, or save a filtered page as a collection that gains new titles that fit.'],
-  ['Home, your way', 'Up to ten suggestions in turn, and rows you can hide, reorder, or add from your own collections and pins.'],
-  ['Search that forgives', 'One mistake in a word of five letters or more still finds the title, after everything that matches as typed.'],
   ['Subtitles your way', 'Size, height, colour, background, outline, and shadow, kept for each profile.'],
-  ['Households', 'A guest who keeps nothing, sources hidden from a profile, and a PIN that can be asked again after a time away.'],
+  ['Search that forgives', 'One mistake in a word of five letters or more still finds the title, after everything that matches as typed.'],
   ['New in your library', 'Notifications for new films and episodes, off until you turn them on, with quiet hours.'],
   ['Updates on a computer', 'Windows and Linux can check for a newer Reflux, off until you turn it on. You download and install it yourself.'],
   ['Steam', 'On Windows and Linux, Settings can add Reflux to your Steam library, for Big Picture mode and a Steam Deck.'],
 ]
 
-const contents = [
-  ['library', 'One library'],
-  ['versions', 'Versions'],
-  ['quick-view', 'Quick View'],
-  ['player', 'The player'],
-  ['remote', 'Remote and controller'],
-  ['also', 'And also'],
-]
+const contents = [['library', 'One library'], ['versions', 'Versions'], ['find', 'Finding things'], ['home', 'Home'], ['player', 'The player'], ['remote', 'In your hand'], ['offline', 'Offline'], ['profiles', 'Profiles']]
 
 export default function Features() {
   return (
     <article className="page features-page">
       <PageHead kicker="Features" title="What Reflux does.">
-        <p>
-          It plays the films and shows you already have, and makes them easy to find, understand, and enjoy on every
-          screen in the house. Everything here works without a Reflux account, and nothing about what you watch is sent
-          to the people who make it.
-        </p>
+        <p>It plays the films and shows you already have, and makes them easy to find and enjoy on every screen in the house. No Reflux account, and nothing about what you watch is sent to the people who make it.</p>
       </PageHead>
       <nav className="jump" aria-label="On this page">{contents.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+      <ScreensNote />
 
-      <Feature
-        id="library"
-        kicker="One library"
-        title="Every source, one library."
-        shots={[{ name: 'movies-tablet', kind: 'wide', alt: 'Reflux on a 10-inch Android tablet: the Movies grid, with the sidebar.' }]}
-      >
-        <p>Folders on your devices, Jellyfin and Plex servers, Windows and NAS shares (SMB), and web shares (WebDAV) become one library. Reflux recognises films, shows, seasons, and episodes from ordinary file names, brings every copy of the same work together, and keeps the library useful while a source is away.</p>
-        <p><Link to="/sources" className="more" viewTransition>About each source</Link></p>
+      <Feature id="library" kicker="One library" title="Stop remembering where you put it."
+        figure={(
+          <div className="stage stage-duo">
+            <ul className="feeds" aria-label="Where a library can come from">{['Folders', 'Jellyfin', 'Plex', 'SMB', 'WebDAV'].map((n) => <li key={n}>{n}</li>)}</ul>
+            <Shot name="desktop-movies" sizes={WIDE} eager />
+            <Shot name="phone-movies" sizes="(max-width: 48rem) 28vw, 15rem" />
+          </div>
+        )}>
+        <p>Films in a folder, on a media server and on a NAS stand side by side. The same film in two places is one poster, not two. When a place is switched off, its titles stay.</p>
+        <p><Link to="/sources" className="more" viewTransition>See how sources come together</Link></p>
       </Feature>
 
-      <Feature
-        id="versions"
-        kicker="Versions"
-        title="Know what you are about to play."
-       
-        shots={[
-          { name: 'details-desktop', kind: 'wide', alt: 'Sintel’s page in Reflux on Windows: two versions, the 1080p copy on this laptop recommended, and the 4K HDR10 copy on a Jellyfin server.' },
-          { name: 'details-phone', kind: 'tall', alt: 'Sintel’s page in Reflux on a phone, with its 4K HDR10 version from a home server.' },
-        ]}
-      >
-        <p>A film’s page shows each of its versions with its resolution, HDR, codecs, sound, and where it lives. Play chooses the one this device plays best and can say why; you can pin another. Resume works from any copy of the same cut.</p>
+      <Feature id="versions" side kicker="Versions" title="Two copies? Press Play."
+        figure={(
+          <div className="stage stage-tight">
+            <Shot name="desktop-versions" sizes={HALF} />
+            <Choice label="The parts of a version" className="parts" items={PARTS}>{(x) => <p>{x.says}</p>}</Choice>
+          </div>
+        )}>
+        <p>Reflux plays the copy that suits the screen in front of you, and says why. On a phone that may be the small one; on the television, the one in 4K.</p>
+        <p>The film’s page shows every copy in plain words. Press the parts of the line to see what each one tells you.</p>
         <p><Link to="/docs/playback" className="more" viewTransition>How playback works</Link></p>
       </Feature>
 
-      <Feature
-        id="quick-view"
-        kicker="Quick View"
-        title="A closer look without leaving the row."
-        shots={[
-          { name: 'quickview-tv', kind: 'wide', alt: 'Reflux on a TV: a quick view of Sintel over the Movies grid, opened with the remote’s Menu button.' },
-          { name: 'quickview-phone', kind: 'tall', alt: 'Reflux on a phone: a quick view of Sintel over the Movies grid, with Play, Favorite, Download, and Details.' },
-        ]}
-      >
-        <p>Long-press a film or show, right-click it, press X on a controller, or Menu on a TV remote: Reflux shows what it is, with Play or Resume, Favorite, Download, and Details. Back closes it.</p>
+      <Feature id="find" kicker="Finding things" title="From “something funny” to the film."
+        figure={(
+          <Choice label="Ways to find something" className="swap" items={FIND}>
+            {(x) => (
+              <figure className="stage">
+                <Shot name={x.shot} sizes={WIDE} />
+                <figcaption>{x.next && <Beta4 />}<span>{x.says}</span></figcaption>
+              </figure>
+            )}
+          </Choice>
+        )}>
+        <p>Look closer without losing your place, search as you type, or narrow the whole library down to what fits tonight.</p>
       </Feature>
 
-      <Feature
-        id="player"
-        kicker="The player"
-        title="The picture comes first."
-       
-        figure={<figure className="cinema"><Shot name="player-tv" alt="Reflux’s player on a TV: Elephants Dream playing, with its title and timeline." /></figure>}
-      >
-        <p>The controls are a title, the way out, and one row with the timeline, and they step aside while you watch. Back puts what you are watching in a mini-player while you browse; on Android phones and tablets it continues in picture-in-picture when you leave Reflux.</p>
-        <ul className="plain">
-          <li>Chapters, skip intro and credits, the next episode</li>
-          <li>Audio and subtitle tracks, with your subtitle choice remembered for each profile</li>
-          <li>Scene previews on the timeline from Jellyfin and Plex</li>
-        </ul>
+      <Feature id="home" side flip kicker="Home" title="Carry on where you stopped."
+        figure={<div className="stage stage-stack"><Shot name="desktop-home" sizes={HALF} /><Shot name="desktop-home-layout" sizes="(max-width: 62rem) 60vw, 26rem" /></div>}>
+        <p>What you are in the middle of comes first, on every device that can see the same server. Below it, rows made from your own library: what is new, what you loved, what you have not got to yet.</p>
+        <p className="tagged"><Beta4 /> Choose which rows Home shows, and in what order.</p>
       </Feature>
 
-      <Feature
-        id="remote"
-        kicker="Remote and controller"
-        title="Made for the couch, too."
-       
-        figure={<div className="feature-matrix" data-reveal><Inputs /></div>}
-        shots={[beta3Out
-          ? { name: 'movies-tv', kind: 'wide', alt: 'Reflux on a TV: the navigation rail opened with Left over the Movies grid.' }
-          : { name: 'keyboard-tv', kind: 'wide', alt: 'Reflux’s own on-screen keyboard on a TV, with “si” typed and the title Sintel suggested.' }]}
-      >
-        <p>TV remotes and Xbox and PlayStation controllers reach everything, with one consistent layout: Y goes to the navigation and back, the bumpers move between sections, LT hides the button hints, and the right stick moves through scenes in the player. Reflux has its own keyboard for remotes and controllers, which suggests titles from your library as you type.</p>
-        {beta3Out && <p>Soft menu sounds go with you as you move, never while something plays, and pages move the way you are going. Both can be muted: the sounds in Settings, the motion by your system’s reduced-motion setting.</p>}
+      <Feature id="player" kicker="The player" title="The picture comes first."
+        figure={(
+          <Choice label="The player" className="swap" items={PLAYER}>
+            {(x) => <figure className="stage stage-dark"><Shot name={x.shot} sizes={WIDE} /><figcaption><span>{x.says}</span></figcaption></figure>}
+          </Choice>
+        )}>
+        <p>Everything steps aside while you watch. Go back, and the film carries on in a small player while you browse; on Android it can follow you out of Reflux in picture-in-picture.</p>
+        <p className="muted small">The buttons above each picture are this page’s. The controls inside it are Reflux’s, as captured.</p>
+      </Feature>
+
+      <Feature id="remote" kicker="In your hand" title="Made for the sofa, the desk and the train."
+        figure={(
+          <Choice label="What you are holding" className="swap holding" items={HOLDING}>
+            {(x) => (
+              <div className={`stage stage-hand${x.id === 'touch' ? ' stage-hand-tall' : ''}`}>
+                <Shot name={x.shot} sizes={x.id === 'touch' ? '16rem' : HALF} />
+                <dl className="hand">{actionsFor(x.column).map(([to, how]) => <div key={to}><dt>{to}</dt><dd>{how}</dd></div>)}</dl>
+              </div>
+            )}
+          </Choice>
+        )}>
+        <p>Pick up a controller and Reflux is laid out for it at the first press. Nothing needs a mouse, and nothing is a phone app stretched over a television.</p>
+        <p><Link to="/features/input" className="more" viewTransition>Every control, compared</Link></p>
+      </Feature>
+
+      <Feature id="offline" side kicker="Offline" title="Take it with you."
+        figure={<div className="stage"><Shot name="desktop-downloads" sizes={HALF} /></div>}>
+        <p>Keep a film, an episode or a season on the device and watch it with no network and no server. Reflux picks the copy that suits the device and the room on it, and your place carries over when you are back.</p>
+        <p>On Android, Windows, and Linux.{beta4Out ? ' On Android, downloads carry on with Reflux closed.' : ''}</p>
+        <p><Link to="/features/downloads" className="more" viewTransition>How downloads work</Link></p>
+      </Feature>
+
+      <Feature id="profiles" side flip kicker="Profiles" title="Your history. Not theirs."
+        figure={<div className="stage"><Shot name="desktop-profiles" sizes={HALF} /></div>}>
+        <p>Everyone who watches on a device can have their own history, favourites, and server accounts, with a PIN if they want one. One profile never sees another’s.</p>
+        <p><Link to="/features/profiles" className="more" viewTransition>More about profiles</Link></p>
       </Feature>
 
       <section id="also" className="also" aria-labelledby="also-title">
         <h2 id="also-title" data-reveal>And also.</h2>
         <dl className="highlights" data-reveal>
-          <div><dt>Offline</dt><dd>Keep a film, an episode, or a whole season for watching without its source, on Android, Windows, and Linux. Copies are versions of the same film, so your place carries over.{beta4Out ? ' On Android they carry on with Reflux closed.' : ''}</dd></div>
           {beta4Out && beta4.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
-          <div><dt>Profiles</dt><dd>Everyone who watches on a device can have their own history, favourites, and server accounts, with an optional PIN. One profile never sees another’s.</dd></div>
-          <div><dt>Private</dt><dd>No Reflux account, no analytics, no ads. Your library stays on your device; to recognise titles Reflux can ask Trakt with the title alone, and you can turn that off. <Link to="/privacy">Privacy</Link>.</dd></div>
+          <div><dt>Private</dt><dd>No Reflux account, no analytics, no ads. To recognise titles Reflux can ask Trakt with the title alone, and you can turn that off. <Link to="/privacy">Privacy</Link>.</dd></div>
           <div><dt>Everywhere</dt><dd>Android phones and tablets, Android TV and Google TV, Fire TV, Windows, and Linux, laid out for each. <Link to="/platforms">Platforms</Link>.</dd></div>
+          <div><dt>Open source</dt><dd>Free software under the GNU GPL. Read it, build it, change it. <Link to="/license">License</Link>.</dd></div>
         </dl>
-        <p className="after">{beta4Out ? 'What comes next is on the roadmap.' : 'Sorting and filters, collections, pinned places, and more for households are in progress for Beta 4, and are not in a build you can download yet.'} <Link to="/roadmap" className="more" viewTransition>See the roadmap</Link></p>
+        <p className="after">{beta4Out ? 'What comes next is on the roadmap.' : 'What is marked as coming in Beta 4 is not in a build you can download yet.'} <Link to="/roadmap" className="more" viewTransition>See the roadmap</Link></p>
       </section>
       <TopicIndex parent="/features" title="Each part, in detail" />
     </article>

@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Matrix, PageHead, Row, Shot } from '../components.jsx'
+import { Matrix, PageHead, Row } from '../components.jsx'
+import { PlatformPanel } from '../show/PlatformPanel.jsx'
+import { ScreensNote, Shot } from '../show/Shot.jsx'
 import { Inputs } from '../inputs.jsx'
 import release from '../generated/release.json'
 import { platformList, playsOn } from '../platforms.js'
 import { TOPICS, topicsOf } from '../topics.js'
-import { PLATFORMS, State } from '../downloads.jsx'
 
 /** The pages beside this one, under the same index. */
 function Siblings({ topic }) {
@@ -34,7 +35,10 @@ function FeatureBody({ topic }) {
   return (
     <>
       <PageHead kicker="Features" title={topic.title}><p>{topic.lead}</p></PageHead>
-      {topic.capture && <figure className="topic-shot" data-reveal><Shot name={topic.capture.name} alt={topic.capture.alt} eager /></figure>}
+      <figure className={`stage topic-stage${topic.shots.some((n) => n.startsWith('phone')) ? ' stage-duo' : ''}`}>
+        {topic.shots.map((name, i) => <Shot key={name} name={name} eager={i === 0} sizes={name.startsWith('phone') ? '(max-width: 48rem) 28vw, 15rem' : '(max-width: 62rem) 92vw, 60rem'} />)}
+      </figure>
+      <ScreensNote />
       {topic.sections.map((s, i) => (
         <Row key={s.h} id={`t${i}`} title={s.h}>
           {s.p?.map((text) => <p key={text}>{text}</p>)}
@@ -52,9 +56,8 @@ function PlatformBody({ topic }) {
   const plays = playsOn(p)
   return (
     <>
-      <PageHead kicker="Platforms" title={p.name}><p><State state={PLATFORMS.find((x) => x.id === p.id).state} /></p><p>{p.needs}. {p.from}.</p></PageHead>
-      {p.capture && <figure className="topic-shot topic-shot-narrow" data-reveal><Shot name={p.capture.name} alt={p.capture.alt} eager /></figure>}
-      <Row id="needs" title="What it needs"><p>{p.needs}.</p><p className="muted">{p.from}.</p></Row>
+      <PlatformPanel platform={p} head="h1" eager links={<><Link to={`/download#${p.id}`} className="button" viewTransition>Get it</Link><Link to={p.guide} className="more" viewTransition>Installation guide</Link></>} />
+      <ScreensNote />
       <Row id="notes" title="Good to know"><p>{p.notes}</p></Row>
       <Row id="plays" title="What it plays">
         {plays
@@ -75,7 +78,10 @@ function SourceBody({ topic }) {
   return (
     <>
       <PageHead kicker="Sources" title={s.name}><p>{s.what}</p></PageHead>
+      <figure className="stage topic-stage"><Shot name="desktop-add" eager sizes="(max-width: 62rem) 92vw, 60rem" /></figure>
+      <ScreensNote />
       <Row id="adding" title="Adding it"><p>{s.how}</p></Row>
+      <Row id="reads" title="What Reflux reads"><p>{s.reads}</p><p>{s.keeps}</p></Row>
       <Row id="know" title="Good to know"><p>{s.limits}</p></Row>
       <Row id="library" title="In your library"><p>Its titles join your one library: the same film here and on another source is one film, with every copy a version. Left out of your library, it stays under Sources, and what you watched is kept. Reflux never renames, moves, or changes your files.</p></Row>
       <p className="after">

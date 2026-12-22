@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react'
 import release from './generated/release.json'
 import { Out } from './components.jsx'
 import { Code } from './docs/blocks.jsx'
+import { Choice } from './show/Choice.jsx'
+import { Glyph } from './show/Glyph.jsx'
 import { STATES, desktopFile, desktopStateOf, installerFile, packageFile, storeState } from './availability.js'
 
 const latest = release.latest
@@ -120,20 +122,22 @@ function useHere() {
   return here
 }
 
-/** Every platform, one under another: where it stands, what it needs, and what to do next. */
+/** Every platform to choose from, the one this browser is on first in view: where it stands, what it needs, what to do. */
 export function PlatformList() {
   const here = useHere()
   return (
-    <>
-      {PLATFORMS.map((p) => (
-        <section key={p.id} className="get-row" aria-labelledby={p.id}>
+    <Choice label="Platforms" className="plats get-choice" linked start={Math.max(0, PLATFORMS.findIndex((p) => p.id === here))} items={PLATFORMS} tab={(p) => <><Glyph id={p.id} /><span>{p.name}</span></>}>
+      {(p) => (
+        <div className="get-card">
           <div className="get-name">
-            <h2 id={p.id}>{p.name}</h2>
+            <h2>{p.name}</h2>
             <p><State state={p.state} />{here === p.id && <span className="muted small"> This device</span>}</p>
-          </div>
-          <div className="get-body">
             <p>{p.needs}</p>
             {p.facts?.map((f) => <p key={f} className="muted">{f}</p>)}
+            <p><Link to={p.guide} className="more" viewTransition>Installation guide<span className="visually-hidden"> for {p.name}</span></Link></p>
+            <p><Link to={`/platforms/${p.id}`} className="more" viewTransition>What it is like there<span className="visually-hidden">, on {p.name}</span></Link></p>
+          </div>
+          <div className="get-body">
             {p.files && p.files.length === 0 && <p className="muted">No public build yet.</p>}
             {p.files && p.files.length > 0 && <ul className="files">{p.files.map((f, i) => <File key={f.file.name} {...f} first={i === 0} />)}</ul>}
             {p.unsigned && (
@@ -143,10 +147,9 @@ export function PlatformList() {
             )}
             {p.id === 'linux' && p.files.length === 1 && <p className="muted">Reflux {latest.version} for Linux comes as this archive only.</p>}
             {!p.files && <div className="get-action"><StoreAction platform={p} /></div>}
-            <p><Link to={p.guide} className="more" viewTransition>Installation guide<span className="visually-hidden"> for {p.name}</span></Link></p>
           </div>
-        </section>
-      ))}
-    </>
+        </div>
+      )}
+    </Choice>
   )
 }

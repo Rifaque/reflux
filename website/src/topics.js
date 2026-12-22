@@ -1,5 +1,5 @@
 // The pages beneath Features: one topic each, said from the product's documents (docs/product/*.md) and the claims the Features
-// page already makes, with no capture where none of a build exists. A topic is here only for a feature the published build has.
+// page already makes, each with its screens (src/screens.json). A topic is here only for a feature the published build has.
 // Platform and source pages are built from platforms.js and sources.js, so every fact is stated once.
 import { SOURCES } from './sources.js'
 import { platformList } from './platforms.js'
@@ -10,7 +10,7 @@ export const FEATURES = [
     slug: 'library', title: 'One library from every source', short: 'One library',
     description: 'How Reflux makes one library from folders, Jellyfin, Plex, SMB, and WebDAV: recognised titles, versions it explains, and Identify.',
     lead: 'Folders on your devices, Jellyfin and Plex servers, Windows and NAS shares, and web shares become one library. The same film on two of them is one film.',
-    capture: { name: 'details-tablet', alt: 'Reflux on a 10-inch Android tablet: Sprite Fright’s page, part-watched, with Resume and From the start, and its version listed beneath.' },
+    shots: ['desktop-movies', 'phone-movies'],
     sections: [
       { h: 'Recognised from ordinary file names', p: ['Reflux recognises films, shows, seasons, and episodes from the names your files already have, brings every copy of the same work together, and keeps the library useful while a source is away: its titles stay until it comes back.'] },
       { h: 'Versions, explained', p: ['A film’s page shows each of its versions with its resolution, HDR, codecs, sound, and where it lives. Play chooses the one this device plays best and can say why; you can pin another. Resume works from any copy of the same cut.'] },
@@ -23,7 +23,7 @@ export const FEATURES = [
     slug: 'playback', title: 'A player that puts the picture first', short: 'Playback',
     description: 'How the Reflux player works: the original whenever the device can play it, conversion of only what is needed, subtitles, HDR, and a mini-player.',
     lead: 'The controls are a title, the way out, and one row with the timeline, and they step aside while you watch.',
-    capture: null,
+    shots: ['desktop-player'],
     sections: [
       { h: 'The original, whenever it can be', p: ['Reflux knows what this device decodes and plays your file as it is. When it cannot, and the file is on Jellyfin, it asks the server to change only the part that needs it: the sound, not the picture, if the sound is the problem. Plex and local files are played by the device alone, and what it cannot play is said.'] },
       { h: 'While you watch', list: ['Chapters, skip intro and credits, the next episode', 'Audio and subtitle tracks, with your subtitle choice remembered for each profile', 'Scene previews on the timeline from Jellyfin and Plex servers that have made them', 'Info lists what is being played, and why'] },
@@ -36,7 +36,7 @@ export const FEATURES = [
     slug: 'input', title: 'Remote, controller, keyboard, and touch', short: 'Input',
     description: 'How Reflux is used with a TV remote, an Xbox or PlayStation controller, a keyboard and mouse, or a touchscreen, and its own on-screen keyboard.',
     lead: 'Nothing in Reflux needs a mouse, and nothing is a phone app stretched over a television.',
-    capture: null, matrix: 'inputs',
+    shots: ['tv-rail'], matrix: 'inputs',
     sections: [
       { h: 'Laid out for what is in your hand', p: ['Pick up a controller and the interface is laid out for it at the first press, with that controller’s own symbols. TV remotes and Xbox and PlayStation controllers reach everything, with one consistent layout: Y goes to the navigation and back, the bumpers move between sections, LT hides the button hints, and the right stick moves through scenes in the player.'] },
       { h: 'Its own keyboard', p: ['Reflux has its own on-screen keyboard for remotes and controllers, which suggests titles from your library as you type.'] },
@@ -48,7 +48,7 @@ export const FEATURES = [
     slug: 'downloads', title: 'Offline: keep the right copy', short: 'Offline',
     description: 'How Reflux keeps a film, an episode, or a season on the device so it plays without its source: on Android, Windows, and Linux.',
     lead: 'Reflux can keep the right copy of something on the device, so that it plays without its source. It is not a download manager: you say that you want it, and Reflux works out which version.',
-    capture: null,
+    shots: ['desktop-downloads'],
     sections: [
       { h: 'One action, where the thing is', p: ['Download sits beside a film’s or an episode’s page, on each episode of a show, and on a season. A sheet shows what Reflux would keep and why; Download confirms it, Not now does nothing.'] },
       { h: 'The right version for this device', p: ['Reflux ranks versions as Play does, and among those that play equally well keeps the smallest. If the first choice does not fit the room on the device, it keeps the best version of the same cut that does, and says so. A version you pinned is downloaded or nothing is.'] },
@@ -61,7 +61,7 @@ export const FEATURES = [
     slug: 'profiles', title: 'A profile for each person', short: 'Profiles',
     description: 'How Reflux profiles keep each person’s history, favourites, and server accounts apart, with an optional PIN on each.',
     lead: 'Everyone who watches on a device can have their own history, favourites, and server accounts. One profile never sees another’s.',
-    capture: null,
+    shots: ['desktop-profiles'],
     sections: [
       { h: 'What a profile keeps', p: ['Its own watch history, favourites, collections, chosen versions, preferences, and its own Jellyfin and Plex accounts. Folders and shares are shared by everyone on the device.'] },
       { h: 'Who is watching', p: ['With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has Switch profile and Log out.'] },
