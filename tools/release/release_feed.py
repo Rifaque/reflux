@@ -9,7 +9,8 @@
 
 build   Makes DIR/releases.json from the published records (`release/published/*.json`), the advisories
         (`release/advisories/<version>.json`: urgency, a security summary, the library format, the publication time) and
-        the changelog, in the one canonical form the application checks (sorted keys, no space; see CanonicalJson.kt).
+        the changelog, in the one canonical form the application checks (sorted keys, no space; see CanonicalJson.kt). A
+        version whose advisory says `"withdrawn": {"at": TIME, "reason": TEXT}` is left out: stopped, it is never offered again.
         Only desktop files named by a record are listed, with their size and SHA-256 and the record's own address. It
         refuses a patch whose library format differs from the release before it (UPD-08).
 sign    Signs the file's own bytes with an Ed25519 key, `ed25519 <key id> <base64>` into releases.json.sig. The key file
@@ -17,7 +18,8 @@ sign    Signs the file's own bytes with an Ed25519 key, `ed25519 <key id> <base6
         kept by this tool, and none is in the repository or in CI.
 public  Prints the key's id and the base64 of its raw public key: what goes into ReleaseKeys.kt.
 check   Refuses a feed that names a version without a published record or a file the record does not have (the website
-        build runs this, AC-UPD-01-2); with --signature and --public it also verifies the signature.
+        build runs this, AC-UPD-01-2), or a version its advisory says was withdrawn; with --signature and --public it also
+        verifies the signature.
 
 Needs OpenSSL 3 (Ed25519) on the machine that signs. Nothing here publishes anything.
 """
@@ -107,6 +109,8 @@ def build_feed(published: pathlib.Path, advisories: pathlib.Path, changelog: str
             advisory = json.loads((advisories / (version + ".json")).read_text(encoding="utf-8"))
             if advisory.get("version") != version:
                 die("%s: the advisory names version %r" % (version, advisory.get("version")))
+        if withdrawn(advisory, version):
+            continue  # stopped after it was published: never offered again, its record kept as it is
         files = []
         for a in record["artifacts"]:
             if a.get("distribution") != "github-release" or a["platform"] not in ("windows", "linux") or a["kind"] not in KINDS:
@@ -133,6 +137,18 @@ def build_feed(published: pathlib.Path, advisories: pathlib.Path, changelog: str
     refuse_patch_with_new_format(releases)
     until = datetime.datetime.fromisoformat(generated_at.replace("Z", "+00:00")) + datetime.timedelta(days=valid_days)
     return {"schema": SCHEMA, "generatedAt": generated_at, "validUntil": until.strftime("%Y-%m-%dT%H:%M:%SZ"), "releases": releases[-KEEP:]}
+
+
+def withdrawn(advisory: dict, version: str) -> bool:
+    """Whether the advisory stops the version (`"withdrawn": {"at": "<UTC time>", "reason": "<why>"}`): the published record is never
+    edited, so the advisory is where a version that should no longer be offered is said to be stopped (RELEASE.md, "Stopping a
+    release that is out")."""
+    stop = advisory.get("withdrawn")
+    if stop is None:
+        return False
+    if not isinstance(stop, dict) or not TIME.fullmatch(str(stop.get("at", ""))) or not str(stop.get("reason", "")).strip():
+        die("%s: withdrawn needs its UTC time ('at') and its reason" % version)
+    return True
 
 
 def refuse_patch_with_new_format(releases: list) -> None:
@@ -187,8 +203,8 @@ def verify(feed: pathlib.Path, signature_text: str, public_b64: str) -> bool:
     return done.returncode == 0
 
 
-def check(feed_path: pathlib.Path, published: pathlib.Path) -> list:
-    """What is wrong with the feed against the published records; empty when nothing."""
+def check(feed_path: pathlib.Path, published: pathlib.Path, advisories: pathlib.Path = None) -> list:
+    """What is wrong with the feed against the published records and the advisories; empty when nothing."""
     text = feed_path.read_bytes()
     feed = json.loads(text)
     problems = []
@@ -199,6 +215,9 @@ def check(feed_path: pathlib.Path, published: pathlib.Path) -> list:
         if not record_path.exists():
             problems.append("%s has no published record" % r["version"])
             continue
+        advisory_path = advisories / (r["version"] + ".json") if advisories is not None else None
+        if advisory_path is not None and advisory_path.exists() and withdrawn(json.loads(advisory_path.read_text(encoding="utf-8")), r["version"]):
+            problems.append("%s was withdrawn and is still offered" % r["version"])
         record = json.loads(record_path.read_text(encoding="utf-8"))
         have = {a["name"]: a for a in record["artifacts"]}
         for f in r["files"]:
@@ -227,6 +246,7 @@ def main(argv=None) -> int:
     c = sub.add_parser("check")
     c.add_argument("feed")
     c.add_argument("--published", default=str(ROOT / "release/published"))
+    c.add_argument("--advisories", default=str(ROOT / "release/advisories"))
     c.add_argument("--signature")
     c.add_argument("--public")
     args = p.parse_args(argv)
@@ -245,7 +265,7 @@ def main(argv=None) -> int:
         raw = public_raw(pathlib.Path(args.key))
         print("id %s\npublic %s" % (key_id(raw), base64.b64encode(raw).decode()))
     else:
-        problems = check(pathlib.Path(args.feed), pathlib.Path(args.published))
+        problems = check(pathlib.Path(args.feed), pathlib.Path(args.published), pathlib.Path(args.advisories))
         if args.signature:
             if not args.public or not verify(pathlib.Path(args.feed), pathlib.Path(args.signature).read_text(), args.public):
                 problems.append("the signature does not verify")

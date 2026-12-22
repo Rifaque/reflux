@@ -24,6 +24,7 @@ How Reflux learns that a newer version exists, how it knows the answer is the pr
 
 - Only desktop files with a record (`setup`, `zip`, `deb`, `rpm`, `pacman`, `tar.gz`); no Android file (the stores carry those) and no alpha. At most the last ten versions.
 - `urgency` is `normal` or `security`; a security fix carries `securitySummary`, one paragraph. This is the advisory (UPD-11): it lives in `release/advisories/<version>.json` (`{"version", "urgency", "summary", "libraryFormat", "publishedAt"}`), apart from the records, which are never edited.
+- A version stopped after it was published is withdrawn by its advisory, `"withdrawn": {"at": "<UTC time>", "reason": "<why>"}`: `build` leaves it out of the feed and `check` refuses a feed that still offers it. Its record stays as it is. A desktop drops the offer at its next check that reaches the site: it keeps the last feed it believed only to decide again offline, and takes any newer one in its place. The version before it is offered again until a fix with a higher number is published (RELEASE.md, "Stopping a release that is out").
 - `libraryFormat` is optional. `build` refuses a patch whose format differs from the release before it (UPD-08, AC-UPD-08-1); where either side does not say, nothing can be checked.
 - `validUntil` (120 days after `generatedAt` by default) makes a withheld file stop being believed; `generatedAt` may never go backwards on a device.
 
@@ -80,7 +81,7 @@ Proposed procedure (D-37's recommendation: a key kept offline, a second one buil
 ## What remains
 
 - The release key: its making, custody and the first signed file (the developer's, D-37), and the real values in `ReleaseKeys.kt`.
-- Publishing the file: the website build copying the signed pair to `/releases/`, and running `release_feed.py check` (AC-UPD-01-2). `website/` was outside this batch.
+- Publishing the file: the signed pair is put in `release/feed/` (`releases.json`, `releases.json.sig`) at release time; the website build (`scripts/release-data.mjs`) runs `release_feed.py check` against the records and the advisories and stops on any problem, then serves the pair as `/releases/` (AC-UPD-01-2, `release-data.test.mjs`). Without a feed there, none is served.
 - Windows hand-over (UPD-03): download to the data folder, compare size and SHA-256 with the signed file, delete on one changed byte, close, run Setup visibly, restart. Not built, because it runs a downloaded program and needs the library backup path, Setup's exit codes and a Windows VM to be proven; the signed file already carries the size and digest it needs.
 - Windows signing (WIN-02, D-41).
 - Android's "What's new" text (the desktop build reads its changelog section in; an Android build step is not done) and device runs on every platform.
