@@ -290,7 +290,12 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
             minimum = HomeRules.DISCOVERY_MINIMUM, keepsItsStart = true,
         )
     }
-    add(HomeSection.READY, "unwatched", HomeSection.READY.title, unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 }, "Films you have not watched, the better rated tending to come first", "movies I haven't watched", minimum = 4)
+    // Where no rating is known (no provider asked, or nothing matched), nothing here is highly rated, and the row does not say so.
+    val ratingsKnown = unwatchedMovies.any { it.metadata?.rating != null }
+    add(
+        HomeSection.READY, "unwatched", if (ratingsKnown) HomeSection.READY.title else "Unwatched Movies", unwatchedMovies.sortedByDescending { it.metadata?.rating ?: 0.0 },
+        if (ratingsKnown) "Films you have not watched, the better rated tending to come first" else "Films you have not watched", "movies I haven't watched", minimum = 4,
+    )
     add(
         HomeSection.GEMS, "gems", "Hidden Gems", HomeRules.hiddenGems(works, addedAt, time, seed),
         "Rated ${HomeRules.GEM_RATING} or higher, never played, and in your library for over ${HomeRules.GEM_DAYS} days, the better rated tending to come first", minimum = HomeRules.DISCOVERY_MINIMUM,

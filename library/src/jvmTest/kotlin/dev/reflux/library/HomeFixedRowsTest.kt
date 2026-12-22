@@ -103,4 +103,14 @@ class HomeFixedRowsTest {
     }
 
     private fun assertNotNullRow(id: String): HomeRow = kotlin.test.assertNotNull(row(id), "the row $id is on Home: ${library.home().rows.map { it.id }}")
+
+    /** AC-HOME-10-7 where no rating is known: the row is there, and neither its name nor its reason speaks of ratings. */
+    @Test
+    fun withoutAnyRatingTheRowDoesNotCallItsFilmsHighlyRated() = runTest {
+        repeat(6) { index -> root.resolve("Film $index (${2000 + index}).mkv").writeBytes(ByteArray(8)) }
+        library.scan(source)
+        val row = assertNotNullRow("unwatched")
+        assertEquals("Unwatched Movies", row.title)
+        assertEquals("Films you have not watched", row.reason)
+    }
 }

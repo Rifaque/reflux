@@ -5591,4 +5591,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Done:** the test now says where the press went and which page is open. It is no less strict, and is not on the list of known intermittents.
 - **Status:** Open, investigating · **Last updated:** 2026-12-22
 
-The next free ID is B-258.
+### B-258: Home calls films highly rated when no rating is known
+
+- **Kind:** Bug, Home · **Platforms:** all · **Priority:** Medium
+- **Reported or found:** 2026-12-22, in the Ubuntu VM with the `.deb`: a folder of films no provider was asked about had the row "Highly Rated Unwatched".
+- **Cause:** the row is every unwatched film, sorted by rating, and a film without one counts as 0. Its name (D-68) is fixed, so it was there with no rating at all. AC-HOME-10-7 asks that the row makes its reason true.
+- **Fix:** where no unwatched film has a rating the row is "Unwatched Movies", and its reason says only that. With ratings nothing changes.
+- **Tests (automated):** `HomeFixedRowsTest.withoutAnyRatingTheRowDoesNotCallItsFilmsHighlyRated`.
+- **Status:** Fixed, CI outstanding · **Last updated:** 2026-12-22
+
+The next free ID is B-259.
