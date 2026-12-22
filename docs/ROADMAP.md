@@ -5,20 +5,20 @@ The product roadmap: where Reflux is, what the next release contains, and the wa
 - **The current plan:** [Reflux Beta 4 Completion Programme](roadmap/v1-completion/README.md).
 - **Each release's plan:** [roadmap/releases/](roadmap/README.md). Research and unassigned candidates: [roadmap/research/](roadmap/research/CANDIDATES.md).
 - **The beta** (its builds, gates and operations): [BETA.md](release/BETA.md). Each issue's detail is the [tracker](BETA-BUG-TRACKER.md).
-- **Earlier roadmaps:** [the roadmap of 2026-12-12](history/roadmaps/ROADMAP-2026-12-12.md), before Beta 4, and [the milestones M0 to M13](history/roadmaps/ROADMAP-M0-M13.md).
+- **Earlier roadmaps:** [the roadmap of 2026-12-12](history/roadmaps/ROADMAP-2026-12-12.md), before Beta 4, and [the milestones M0 to M13](history/BETA-1.md#milestones).
 - What was run to verify work: [VERIFICATION.md](verification/VERIFICATION.md). Release mechanics: [RELEASE.md](release/RELEASE.md). Decisions: [DECISIONS.md](decisions/DECISIONS.md).
 
 Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-absorbs-11-to-15-the-completion-programme), [the release order](decisions/DECISIONS.md#2026-12-13--beta-4-is-the-next-release-rc-1-becomes-a-later-programme-of-its-own)). **No date is promised.** Versions are numbered by [VERSIONING.md](release/VERSIONING.md) and cut only when the developer asks.
 
 ## Where Reflux is
 
-Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. It was qualified for beta distribution on 2026-12-02 ([the decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)), which is not 1.0's gate.
+Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. It was qualified for beta distribution on 2026-12-02 ([the decision](history/BETA-3.md#qualification-decision)), which is not 1.0's gate.
 
 **The next release is Beta 4, `0.9.0-beta.4`.** It is being built; nothing of it is published:
 
 - **Baseline, done.** Everything made since Beta 3 under the RC 1 programme, Parts 1 to 8.10: fixes, the player's lists, subtitle appearance, the Linux packages, sign-ins in the Linux keyring, test infrastructure ([what Beta 4 inherits](roadmap/v1-completion/stage-1/RC1-BASELINE.md)). None of it has been published.
 - **Stage 1, planning: complete** on 2026-12-13 ([closure](roadmap/v1-completion/stage-1/STAGE-1-CLOSURE.md)).
-- **Stage 2, implementation: in progress** since 2026-12-13. Phases 0 to 4 are built on a feature branch (`feat/beta-4-foundations`) and partially verified. Run 1 (Phases 0 to 2) closed on 2026-12-15 ([closure](roadmap/v1-completion/stage-2/RUN-1-CLOSURE.md)); Run 2 (Phases 3 and 4: Home, collections, details, search, downloads, profiles) closed on 2026-12-16 with 84 of 132 criteria met ([closure](roadmap/v1-completion/stage-2/RUN-2-CLOSURE.md)). Owed from both: CI and a signed candidate, an update over the installed Beta 3 on Windows and Android, checks on the phone and tablet, B-200 on the Fire TV Stick, and B-203 listened to. Run 3 (Phases 5 to 8) is researched and not started ([where to start](roadmap/v1-completion/stage-2/RUN-3-STARTUP-HANDOFF.md)).
+- **Stage 2, implementation: in progress** since 2026-12-13. Phases 0 to 4 are built on a feature branch (`feat/beta-4-foundations`) and partially verified. Run 1 (Phases 0 to 2) closed on 2026-12-15 ([closure](roadmap/v1-completion/stage-2/RUN-1-CLOSURE.md)); Run 2 (Phases 3 and 4: Home, collections, details, search, downloads, profiles) closed on 2026-12-16 with 84 of 132 criteria met ([closure](roadmap/v1-completion/stage-2/RUN-2-CLOSURE.md)). Owed from both: CI and a signed candidate, an update over the installed Beta 3 on Windows and Android, checks on the phone and tablet, B-200 on the Fire TV Stick, and B-203 listened to. Run 3 (Phases 5 to 8) is researched and not started (where to start (removed; in Git at `37ce4450`)).
 - **Stage 3, qualification: not started.**
 
 Work is on the branch `beta-4`. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play production access was applied for on 2026-12-10 and was still pending on 2026-12-11. Open issues: the [tracker](BETA-BUG-TRACKER.md#beta-4-planning-findings-2026-12-13). Reflux is free and open source under GPL-3.0-or-later.
@@ -70,11 +70,11 @@ What the code does today is described with a separate vocabulary (implemented an
 | Alpha (`0.9.0-alpha.1`, `.2`; October 2026) | The engine and one experience layer on five targets | **Completed** |
 | Beta 1 (`0.9.0-beta.1`, 2026-11-16) | First build for people outside the project; distribution rehearsed end to end | **Completed** (superseded by Beta 2) |
 | Beta 2 (`0.9.0-beta.2`, 2026-11-22) | Reliability, controller and input, media experience (Phases 1–3) | **Completed** (superseded by Beta 3) |
-| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/beta-3/BETA-3-QUALIFICATION-DECISION.md)) |
+| Beta 3 (`0.9.0-beta.3`, 2026-12-02) | The developer's personal issues B2-001 to B2-019; reliability, input, visual quality; the Windows installer | **Completed**: released 2026-12-02; qualified for beta distribution ([decision](history/BETA-3.md#qualification-decision)) |
 | **[Beta 4](roadmap/v1-completion/README.md)** (`0.9.0-beta.4`) | The complete product: everything once planned for 1.1 to 1.5, and the requirements added on 2026-12-13 | **Current**: Stage 1 (planning) complete; Stage 2 in progress; Stage 3 not started |
-| [Release candidates](roadmap/releases/rc-1/README.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 4 |
+| [Release candidates](history/RC1-REHEARSAL.md#after-beta-4) (`1.0.0-rc.1` onward) | Freeze, full regression, stores, publication | **Planned**, a programme of its own after Beta 4 |
 | [V1.0](roadmap/releases/V1.0.md) (`1.0.0`) | The first stable release | **Committed** |
-| Releases after 1.0 | To be planned when the time comes | Not planned. [1.1](roadmap/releases/V1.1.md) to [1.5](roadmap/releases/V1.5.md) were absorbed into 1.0 on 2026-12-13 |
+| Releases after 1.0 | To be planned when the time comes | Not planned. [1.1](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) to [1.5](history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) were absorbed into 1.0 on 2026-12-13 |
 | [V2.0](roadmap/releases/V2.0.md) | Across your devices | **Long-term vision** |
 
 **Why this order.** A release candidate means that the features are complete, and they are not: the developer moved five later releases into 1.0 and added to them. The features come first, as a beta; the candidate then changes nothing but faults.
@@ -93,9 +93,9 @@ In short: sorting, filtering, library membership and collections; pinned sources
 
 ## Release candidates
 
-**Status:** Planned; not started. The programme called RC 1 ran from 2026-12-04 to 2026-12-12 in Parts 1 to 8.10, and published nothing. Its [record](roadmap/releases/rc-1/README.md) stands with its original names, dates and results; its work is Beta 4's baseline. A signed candidate was built on 2026-12-11 and is not release material.
+**Status:** Planned; not started. The programme called RC 1 ran from 2026-12-04 to 2026-12-12 in Parts 1 to 8.10, and published nothing. Its [record](history/RC1-REHEARSAL.md) stands with its original names, dates and results; its work is Beta 4's baseline. A signed candidate was built on 2026-12-11 and is not release material.
 
-The future `1.0.0-rc.1` is a separate programme. It starts when Beta 4 has met its [completion criteria](roadmap/v1-completion/stage-3/COMPLETION-CRITERIA.md), and needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Part 9](roadmap/releases/rc-1/part-9/PART-9.md) is the outline it starts from.
+The future `1.0.0-rc.1` is a separate programme. It starts when Beta 4 has met its [completion criteria](roadmap/v1-completion/stage-3/COMPLETION-CRITERIA.md), and needs its own freeze, full regression, upgrade and store qualification, and publication gates. [Part 9](history/RC1-REHEARSAL.md#part-9-never-started) is the outline it starts from.
 
 ## V1.0: stable
 

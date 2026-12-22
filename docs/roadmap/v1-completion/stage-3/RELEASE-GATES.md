@@ -74,4 +74,4 @@ They stay as written in [V1.0.md](../../releases/V1.0.md#criteria). Beta 4 is me
 
 ## After Beta 4
 
-Passing these gates allows one thing: giving Beta 4 to testers. The release candidates begin when the developer opens their programme. It has to bring a freeze of the scope, its own qualification on all platforms, the whole regression, a review of security and speed, installation and upgrade, the readiness of stores and distribution, a rule for faults from candidate to candidate, and the gates of publication ([outline](../../releases/rc-1/README.md#after-beta-4)). January was named as possible; there is no commitment to a date.
+Passing these gates allows one thing: giving Beta 4 to testers. The release candidates begin when the developer opens their programme. It has to bring a freeze of the scope, its own qualification on all platforms, the whole regression, a review of security and speed, installation and upgrade, the readiness of stores and distribution, a rule for faults from candidate to candidate, and the gates of publication ([outline](../../../history/RC1-REHEARSAL.md#after-beta-4)). January was named as possible; there is no commitment to a date.

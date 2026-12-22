@@ -1,6 +1,6 @@
 # Library organisation, source pinning, Home discovery and Downloads: research
 
-Stage 1 research for the 1.0 completion scope, read against the code at `rc-1` (97617b7), 2026-12-13. It covers what exists, what is missing and the design for it. Nothing here is implemented or decided. The earlier plan is in [V1.1](../../releases/V1.1.md) and [its research](../../research/V1.1-LIBRARY-RESEARCH.md); where they differ from the code, the code is taken as right and the difference is listed under "Contradictions".
+Stage 1 research for the 1.0 completion scope, read against the code at `rc-1` (97617b7), 2026-12-13. It covers what exists, what is missing and the design for it. Nothing here is implemented or decided. The earlier plan is in [V1.1](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) and [its research](../../research/V1.1-LIBRARY-RESEARCH.md); where they differ from the code, the code is taken as right and the difference is listed under "Contradictions".
 
 Evidence labels: **[R]** repository (path, symbol), **[O]** official external documentation, **[T]** third-party product page, **[I]** engineering inference. Confidence is high unless stated. Paths are relative to the repository root and are not links.
 
@@ -323,8 +323,8 @@ Could not establish: whether Jellyfin itself returns one id for an item under tw
 
 ## 13. Contradictions between documents and code
 
-- [V1.4](../../releases/V1.4.md) says Home's rows are fixed; `HomeLayout` and `HomeLayoutScreen` already reorder and hide them.
-- [V1.5](../../releases/V1.5.md) says every profile sees every download; `visibleDownloads` hides copies of another profile's accounts and shows copies from shared sources to everyone.
+- [V1.4](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) says Home's rows are fixed; `HomeLayout` and `HomeLayoutScreen` already reorder and hide them.
+- [V1.5](../../../history/RC1-REHEARSAL.md#plans-once-written-for-releases-after-10-v11-to-v15) says every profile sees every download; `visibleDownloads` hides copies of another profile's accounts and shows copies from shared sources to everyone.
 - `OFFLINE.md` item 6 and the code comment say the navigation mark is "a small dot"; the code draws a bright arrow badge (B-047).
 - `Library.home()` documents that rows never repeat their whole content; no code enforces it.
 - V1.1 says "date added" is a ready sort field; `item.added_at` is the scan time.

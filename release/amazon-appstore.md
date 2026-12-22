@@ -12,7 +12,7 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 
 **State on 2026-11-22** (docs/release/BETA.md, "Beta 2 release"): Live App Test 1's upcoming version `0.9.0-beta.2` (90032) submitted; it then read "Test in-progress".
 
-**State on 2026-12-02** (docs/history/beta-3/BETA-3-RELEASE-RUNBOOK.md, "What happened (2026-12-02)"); only what was done, times IST:
+**State on 2026-12-02** (docs/history/BETA-3.md, "Release"); only what was done, times IST:
 - **The console has a new layout:** the app's page opens on "Release Tracks" (production releases, "No releases created!"); the beta route is the left-hand "Live App Testing", where Test 1 listed `0.9.0-beta.2`, FOS, "Sun Nov 22 2026", "Test in-progress". Nothing was created under Release Tracks.
 - **Upcoming version added:** "Add upcoming version", release name `0.9.0-beta.3`, data copied from "Recent existing test: Test 1".
 - **APK uploaded:** `reflux-0.9.0-beta.3-android.apk` from candidate run 46826961179 (6,815,593 bytes, SHA-256 `d79c76a5…6fa6f8f`), dragged in by the owner (the browser tool reads only folders shared with it). Amazon read APK3, Version Code **90033**.
@@ -24,7 +24,7 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 
 ## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)
 
-> **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/roadmap/releases/rc-1/part-9/PART-9.md)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
+> **Postponed (2026-12-11).** Release publication was postponed until after Parts 8 and 9 ([decision](../docs/decisions/DECISIONS.md#2026-12-11--rc-1-part-7-closed-release-postponed-parts-8-and-9-added), [Part 9](../docs/history/RC1-REHEARSAL.md#part-9-never-started)). This runbook is not current authorisation: the candidate it names (run 48641121371, 2026-12-10) is not automatically the eventual candidate, and its steps are revalidated in Part 9. Nothing in it has been done.
 
 
 Nothing here is claimed as done. Uploaded, submitted, approved and published are different states, each recorded with its time. Policy facts and their sources: [STORE-AND-SIGNING-RESEARCH.md](../docs/verification/rc-1-part-5-release/STORE-AND-SIGNING-RESEARCH.md) (read 2026-12-10). Fire OS only; no Vega OS release or claim.
@@ -38,7 +38,7 @@ Nothing here is claimed as done. Uploaded, submitted, approved and published are
 
 **Decide (the developer):** RC 1 as a new Live App Test version ("Add upcoming version", as Beta 3), or a submission for public listing. RC 1's acceptance names the Live App Test; a public listing is 1.0's unless decided otherwise.
 
-**Steps, after the candidate and its promotion exist (docs/roadmap/releases/rc-1/part-5/PHASE-3-RC1-RELEASE.md, E):**
+**Steps, after the candidate and its promotion exist (docs/history/RC1-REHEARSAL.md, "The release procedure as prepared"):**
 
 1. Take `reflux-1.0.0-rc.1-android.apk` from the promotion run's `release` artifact (14 days); `release.py verify` has checked its package (`dev.rsxdevelops.reflux`, not debuggable), `versionCode` 1000061 and signer. Amazon removes the upload signature and re-signs.
 2. Release Tracks, Fire OS track, the Live App Test: "Add upcoming version", release name `1.0.0-rc.1`, data copied from the previous test version; upload the APK; targeting Fire TV only (clear tablets, Automotive and anything Vega).

@@ -1,6 +1,6 @@
 # Run 3: research
 
-**Written 2026-12-16, at Run 2's closure, against `feat/beta-4-foundations`.** What Run 3 is, how the code it touches works today, what each piece of work needs, in what order, and what the developer has still to decide. Nothing here is built. The plan that follows from it is [RUN-3-IMPLEMENTATION-PLAN.md](RUN-3-IMPLEMENTATION-PLAN.md); the first thing to read in a new working session is [RUN-3-STARTUP-HANDOFF.md](RUN-3-STARTUP-HANDOFF.md).
+**Written 2026-12-16, at Run 2's closure, against `feat/beta-4-foundations`.** What Run 3 is, how the code it touches works today, what each piece of work needs, in what order, and what the developer has still to decide. Nothing here is built. The plan that follows from it is [RUN-3-IMPLEMENTATION-PLAN.md](RUN-3-IMPLEMENTATION-PLAN.md); the first thing to read in a new working session is RUN-3-STARTUP-HANDOFF (removed; in Git at `37ce4450`).
 
 The detail is in six maps under [run-3/](run-3/), each with files, symbols and line numbers read from the code at Run 2's close. **Line numbers drift: check each against HEAD before editing.** Every map ends with the facts it could not verify; they are not repeated here.
 

@@ -1,6 +1,6 @@
 # Version audit for RC 1 (Part 5, Phase 2, G)
 
-Run 2026-12-10 on `rc-1` over the working tree, with `git grep -n -I` (history excluded where noted). It repeats [Phase 0's audit](../../roadmap/releases/rc-1/part-5/PHASE-0-DOCUMENTATION.md#version-audit). Version policy: `reflux.version` stays `0.9.0-beta.3` until the promotion commit; the candidate is `1.0.0-rc.1` (tag `v1.0.0-rc.1`); `0.9.0-rc.N` is never used; stable is `1.0.0`.
+Run 2026-12-10 on `rc-1` over the working tree, with `git grep -n -I` (history excluded where noted). It repeats [Phase 0's audit](../../history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness). Version policy: `reflux.version` stays `0.9.0-beta.3` until the promotion commit; the candidate is `1.0.0-rc.1` (tag `v1.0.0-rc.1`); `0.9.0-rc.N` is never used; stable is `1.0.0`.
 
 ## Result
 
