@@ -431,9 +431,11 @@ fun PosterCard(card: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifi
         // Over the poster, not inside it (a control within a control is two targets in one): a pointer's alone, so it is
         // no stop for focus, and kept while the pointer is on it.
         if (favorite != null && LocalLayout.current.hoverShows && hovered) {
+            // Beneath the state mark where that corner has one, so that neither covers the other (B-272).
+            val taken = card.watched || (card.entry.newEpisodes ?: 0) > 0
             MarkButton(
                 Mark.FAVORITE, card.entry.favorite, { favorite(card.entry) },
-                Modifier.align(Alignment.TopEnd).padding(4.dp).focusProperties { canFocus = false }.hoverable(interaction),
+                Modifier.align(Alignment.TopEnd).padding(top = if (taken) STATE_MARK_INSET + STATE_MARK_SIZE else 0.dp).padding(4.dp).focusProperties { canFocus = false }.hoverable(interaction),
                 size = 36.dp, iconSize = 16.dp, compact = true, drawn = 30.dp,
             )
         }

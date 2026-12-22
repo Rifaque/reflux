@@ -6,6 +6,7 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.SemanticsMatcher
@@ -140,6 +141,29 @@ class MarksAndUndoTest {
             onNodeWithContentDescription("Remove from favorites").performClick()
             await("the tenth kept") { !world.movie("Arrival").favorite }
             assertTrue(there("Add to favorites"))
+        }
+    }
+
+    /** The heart a pointer is offered shares a card's corner with the mark of a watched film, and covers none of it (B-272). */
+    @Test
+    fun theHeartStandsClearOfTheWatchedMark() {
+        val world = populated()
+        world.library.setWatched(world.movie("Heat").item.id, true)
+        screen(world) { app ->
+            runOnIdle { app.navigator.open(Destination.Movies) }
+            fun poster(title: String) = onAllNodes(SemanticsMatcher("$title's card") { node ->
+                node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith(title) } == true && node.config.getOrNull(SemanticsActions.OnClick) != null
+            }).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+            await("the films") { poster("Heat") != null && poster("Arrival") != null }
+            fun heartUnder(title: String): Float {
+                onRoot().performMouseInput { moveTo(poster(title)!!.center) }
+                waitForIdle()
+                return onNodeWithContentDescription("Add to favorites").fetchSemanticsNode().boundsInRoot.top - poster(title)!!.top
+            }
+            val free = heartUnder("Arrival")
+            val beneath = heartUnder("Heat")
+            save("heart-on-a-watched-card")
+            assertTrue(beneath - free >= 28f, "the heart $beneath from the top of a watched card, $free on another")
         }
     }
 
