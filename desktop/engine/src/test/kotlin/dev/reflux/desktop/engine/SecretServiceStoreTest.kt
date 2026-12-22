@@ -306,6 +306,43 @@ class SecretServiceStoreTest {
     }
 
     @Test
+    fun aSearchThatFailsAtRandomIsAskedAgainAndNeverTakenForAnOpenKeyring() {
+        val keyring = FakeKeyring()
+        val store = SecretServiceStore(keyring, data, pause = {})
+        store.write("there", "a")
+        keyring.locked = true
+        // GNOME Keyring 50, one time in ten (B-269).
+        var failures = 3
+        keyring.failing = { command ->
+            CommandRunner.Result(1, "", "Call failed: Method SearchItems is not implemented on interface org.freedesktop.Secret.Service\n")
+                .takeIf { "SearchItems" in command && failures-- > 0 }
+        }
+        keyring.calls.clear()
+        assertFailsWith<SecureStorageException> { store.read("there") }
+        assertTrue(keyring.calls.none { (command, _) -> command[0] == "secret-tool" }, "nothing that has the desktop ask: ${keyring.calls}")
+        assertEquals(4, keyring.calls.size)
+    }
+
+    @Test
+    fun aKeyringWithoutAPasswordIsLookedIntoThoughItSaysItIsLocked() {
+        val keyring = FakeKeyring()
+        val keyrings = Files.createDirectories(data.resolve("keyrings"))
+        val store = SecretServiceStore(keyring, keyrings, pause = {})
+        store.write("there", "a")
+        keyring.locked = true
+        // As after a login: locked until it is first looked into, which asks nobody anything.
+        keyring.failing = { command ->
+            if ("lookup" in command) keyring.locked = false
+            null
+        }
+        Files.writeString(keyrings.resolve("Default_keyring.keyring"), "GnomeKeyring\n\r\u0000\n")
+        assertTrue(store.locked(), "one with a password is asked for")
+        Files.writeString(keyrings.resolve("Default_keyring.keyring"), "[keyring]\ndisplay-name=Default keyring\n")
+        assertFalse(store.locked())
+        assertEquals("a", store.read("there"))
+    }
+
+    @Test
     fun withoutAWayToAskWhetherItIsLockedAMissingEntryIsMissing() {
         val noBusctl = CommandRunner { command, _ ->
             if (command[0] == "busctl") throw java.io.IOException("busctl: not found") else CommandRunner.Result(1, "", "")

@@ -267,7 +267,12 @@ class DamagedSecretException : SecureStorageException("an entry Reflux wrote cam
  * GNOME Keyring's serves nothing more in that session once a request was given up (B-268). So [ProcessRunner] leaves a question
  * that is still open to be answered, and until it is the keyring is [locked].
  */
-class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(leaveOpen = ::leftOpen, deadlineMs = ::deadline)) : SecretStore {
+class SecretServiceStore(
+    private val runner: CommandRunner = ProcessRunner(leaveOpen = ::leftOpen, deadlineMs = ::deadline),
+    /** Where GNOME Keyring keeps its keyrings, one file each. */
+    private val keyrings: Path = keyringDirectory(),
+    private val pause: (Long) -> Unit = Thread::sleep,
+) : SecretStore {
     private fun attributes(name: String) = listOf("application", "reflux", "entry", name)
 
     override fun write(name: String, secret: String) {
@@ -325,12 +330,36 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(leave
      */
     private fun locked(attributes: List<String>): Boolean {
         if (runner.waiting(0) || runner.refused) return true
-        val found = ask(SEARCH + "${attributes.size / 2}" + attributes) ?: return false
-        val counts = found.substringAfter("aoao ", "").split(' ').filter { it.toIntOrNull() != null }.map(String::toInt)
-        if (counts.any { it > 0 }) return counts.last() > 0
+        val found = search(attributes) ?: return false
+        val words = found.substringAfter("aoao ", "").split(' ')
+        val counts = words.mapNotNull(String::toIntOrNull)
+        if (counts.any { it > 0 }) return words.takeLast(counts.last()).any { !opensUnasked(it.trim('"')) }
         if (ask(SERVICE)?.contains("gnome-keyring") != false) return false
         return ask(LOCKED) == "b true"
     }
+
+    /**
+     * What a search answers. GNOME Keyring 50 answers one in ten or so, at random, that it has no such method (B-269), and the
+     * next one as it should: so a search that failed is tried again, [SEARCHES] times in all.
+     */
+    private fun search(attributes: List<String>): String? {
+        repeat(SEARCHES) { tried ->
+            if (tried > 0) pause(SEARCH_PAUSE_MS)
+            val result = runCatching { runner.run(SEARCH + "${attributes.size / 2}" + attributes, null) }.getOrNull() ?: return null
+            if (result.exitCode == 0) return result.output.trim()
+            if (result.exitCode == ProcessRunner.TIMED_OUT) return null
+        }
+        return null
+    }
+
+    /**
+     * Whether the locked [entry] is in a keyring without a password. It too is locked until something first looks into it, at each
+     * login, and that opens it with no question to anybody. Such a keyring's file is plain text; one with a password is not.
+     */
+    private fun opensUnasked(entry: String): Boolean = runCatching {
+        val name = Regex("_([0-9a-f]{2})").replace(entry.substringBeforeLast('/').substringAfterLast('/')) { it.groupValues[1].toInt(16).toChar().toString() }
+        Files.newInputStream(keyrings.resolve("$name.keyring")).use { String(it.readNBytes(PLAIN.length), StandardCharsets.UTF_8) } == PLAIN
+    }.getOrDefault(false)
 
     private fun ask(command: List<String>): String? =
         runCatching { runner.run(command, null) }.getOrNull()?.takeIf { it.exitCode == 0 }?.output?.trim()
@@ -361,6 +390,9 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(leave
     }.getOrDefault(false)
 
     private companion object {
+        const val SEARCHES = 8
+        const val SEARCH_PAUSE_MS = 100L
+        const val PLAIN = "[keyring]"
         val OURS = listOf("application", "reflux")
         val SEARCH = listOf(
             "busctl", "--user", "call", "org.freedesktop.secrets", "/org/freedesktop/secrets", "org.freedesktop.Secret.Service",
@@ -374,6 +406,10 @@ class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(leave
         )
     }
 }
+
+private fun keyringDirectory(): Path =
+    (System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }?.let { Path.of(it) } ?: Path.of(System.getProperty("user.home"), ".local", "share"))
+        .resolve("keyrings")
 
 /** What [SecretServiceStore] writes before a secret's Base64: one line, never the start of a connection. */
 private const val ENCODED = "reflux-b64:v1:"
