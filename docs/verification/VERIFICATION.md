@@ -2313,6 +2313,8 @@ The tarball and the AppImage of `2679a001` start on an empty library of their ow
 
 **CI on `b8b624c6`** ([run 51152503312](https://github.com/Rifaque/reflux/actions/runs/51152503312)): **green, all 27 jobs**, on the first attempt: Check and the interface groups on Ubuntu and Windows, "UI tests, every one once", Android, window tests, Website, audits, lint and release tools. The release rehearsal of the same commit ([run 51152505232](https://github.com/Rifaque/reflux/actions/runs/51152505232)) passed too. In `dc64ce50`'s run "UI tests, every one once" had also failed, because the plan did not name eight pictures that are made on request; it names them now.
 
+**CI on `8f26b995`** ([run 51163355041](https://github.com/Rifaque/reflux/actions/runs/51163355041)): **green, every job**, on the first attempt.
+
 ### The Windows installer, playback and background check (Windows 11 VM, 2026-12-22 and 23)
 
 Environment: `Reflux-QA-Windows-11-Final`, a **VM** (Windows 11 Home 26300, Defender on, no 3D, so nothing here says anything about hardware decoding). Setup of `5102548c`, 0.9.0-beta.4, unsigned, sha256 `2b564aa2…173e`; the published Beta 3's setup, `579f6abf…d61c`. Sound is the level Windows measures on Reflux's own session; nobody listened.
@@ -2323,15 +2325,16 @@ Environment: `Reflux-QA-Windows-11-Final`, a **VM** (Windows 11 Home 26300, Defe
 | Beta 3 with a library of nine films, then setup | 20 s. The library is untouched by setup; Beta 4's first start copies it (format 8), then changes its format. Titles and the watched mark are kept |
 | H.264 + TrueHD, AV1 + Opus, HEVC + E-AC-3, MPEG-2 + DTS, MPEG-4 + AC-3, VP9 + Vorbis; HDR10 | All play. Sound measured on each of the first six |
 | Sound that nothing decodes; a picture that nothing decodes | The first plays silent; the second says "This device can't decode this file's video." |
-| "Notify me of new media" on; Reflux closed; a film added; the scheduled task run by hand | The task ends in 11 s with code 0, and Windows shows "Movie added". Its own half-hour trigger was not waited for |
+| "Notify me of new media" on; Reflux closed; a film added; the scheduled task run by hand | The task ends in 11 s with code 0, and Windows shows "Movie added". Its own half-hour trigger: last row |
 | "Notify me of new media" off | The scheduled task is gone. A task left behind when the VM was switched off in the middle was gone after the next start |
 | Uninstall while Reflux is open | Refused, code 1, nothing removed |
 | Uninstall with notifications on | Program, folder, Start menu entry, scheduled task and the notifications' registry key are gone (AC-BG-03-2, B-250). The library is the same, byte for byte |
 | Setup's own windows: folder, Start menu, desktop shortcut, progress, last page | As designed, by keyboard. Cancelled at 80 %: no file, folder or entry left |
 | Clean install, opened from the last page | First-run page; the shortcuts chosen are there |
 | Installed again over the kept library | Titles and watched marks are back, and so is the scheduled task |
+| Its own half-hour trigger, Reflux closed (AC-BG-03-1) | Started by itself at 13:59:02 by the guest's clock, five minutes after the film was added; done 13 s later, one film found and told. Windows' notification list has one entry, "Movies added: Night Ferry, Lantern Road" |
 
-The guest froze once and was switched off and on; the step under way was run again.
+The guest froze once and was switched off and on; the step under way was run again. The trigger's first run, half an hour earlier, told nothing: the file put there was a copy with the size and time of films already known, which counts as the same file.
 
 ### Starts of Beta 3 and Beta 4 on Windows (physical computer, 2026-12-23)
 
