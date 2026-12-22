@@ -235,7 +235,7 @@ fun Text(
     /** A title in large letters: where one of its words is wider than the line, the text is set smaller, rather than the word broken in two (B-275). */
     wholeWords: Boolean = false,
 ) {
-    val layout = LocalLayout.current
+    val layout = if (wholeWords) LocalLayout.current else null
     var fitted by remember(text, style, layout, wholeWords) { mutableStateOf(1f) }
     val sized = if (fitted == 1f) style else style.copy(fontSize = style.fontSize * fitted, lineHeight = style.lineHeight * fitted)
     val measured: ((TextLayoutResult) -> Unit)? = if (!wholeWords) onTextLayout else { result ->
