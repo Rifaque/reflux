@@ -211,7 +211,7 @@ class AppState(
             docked == null -> VideoFrame.Full
             pageCovered -> VideoFrame.Hidden
             // It gives way to the keyboard, its slot with it: without this the picture took the whole window (B-169).
-            typingOnPhone -> VideoFrame.Hidden
+            dockGivesWay -> VideoFrame.Hidden
             // A dead picture is not left showing in the dock: the dock says what happened.
             docked?.error != null -> VideoFrame.Hidden
             else -> dockSlot?.let { VideoFrame.Docked(it) } ?: VideoFrame.Full
@@ -222,6 +222,12 @@ class AppState(
      * The destinations and the mini-player step aside, playing on, until it is put away.
      */
     internal val typingOnPhone: Boolean get() = !layoutHasSidebar && textInputActive && systemKeyboardShown
+
+    /**
+     * The mini-player steps aside for the system's keyboard on every screen that has one, a tablet's too: pushed up by the keyboard it lay over
+     * the search field and what was found (B-243). A tablet keeps its sidebar, which has room.
+     */
+    internal val dockGivesWay: Boolean get() = textInputActive && systemKeyboardShown
 
     private var offlineShown by mutableStateOf(false)
 

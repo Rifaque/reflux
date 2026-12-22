@@ -656,7 +656,7 @@ fun RefluxApp(
         val navigationTravel: () -> Float = remember(navigationWidth) { { navigationWidth.value - settledWidth.value } }
         val artworkPage = tier.artworkUnderNavigation && opensOnArtwork(app.navigator.current)
         val typing = app.typingOnPhone
-        val dock = layout.dock?.takeIf { app.docked != null && !typing }
+        val dock = layout.dock?.takeIf { app.docked != null && !app.dockGivesWay }
         val topPrompts = app.namesButtons && !app.hintsHidden && app.keyboard == null
         val insets = chromeInsets(layout.navigation, !app.navigator.stacked, app.namesButtons, bars, artworkPage, dock, layout.navigationWidthDp, topPrompts, typing)
         // A television is only ever operated through focus, so something always has it: when a screen
@@ -1039,7 +1039,7 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
                 // It arrives and leaves in place: the picture travels to and from it, and words that slid would
                 // move the box the picture is heading for.
                 AnimatedVisibility(
-                    app.docked != null && app.folderPicker == null && !app.typingOnPhone,
+                    app.docked != null && app.folderPicker == null && !app.dockGivesWay,
                     Modifier.traversal(Traversal.AFTER_PAGE),
                     enter = fadeIn(Motion.playerDock.tween()),
                     exit = fadeOut(Motion.controlsHide.tween()),
