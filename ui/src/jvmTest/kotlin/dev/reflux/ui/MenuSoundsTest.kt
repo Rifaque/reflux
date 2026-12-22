@@ -250,6 +250,8 @@ class MenuSoundsTest {
             runOnIdle { app.go(Destination.Movies) }
             await("movies") { app.navigator.current == Destination.Movies }
             waitForIdle()
+            // The films are read off the UI thread, so an idle page may not have its grid yet.
+            await("the films") { onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty() }
             onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(45)
             waitForIdle()
             press(app, GamepadButton.DPAD_DOWN)
