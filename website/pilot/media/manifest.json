@@ -1,0 +1,494 @@
+{
+  "checked": "2026-12-20",
+  "terms": {
+    "commercialUse": "Allowed by CC BY 3.0 and 4.0",
+    "changes": "Cropping, scaling and combining are allowed; changes must be stated",
+    "attribution": "Name the creator, link the source and the licence, say what was changed, imply no endorsement",
+    "excluded": "Logos and trademarks, the Blender logo and the films' title logos among them (Blender Studio terms; the licensing pages of Glass Half and Wing It!). None is used: titles are Reflux's own text.",
+    "licences": {
+      "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+      "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "siteTerms": "https://studio.blender.org/terms-and-conditions/"
+  },
+  "films": [
+    {
+      "key": "charge",
+      "title": "Charge",
+      "year": 2022,
+      "page": "https://studio.blender.org/projects/charge/",
+      "attribution": "Charge (CC) Blender Foundation | studio.blender.org"
+    },
+    {
+      "key": "wing-it",
+      "title": "Wing It!",
+      "year": 2023,
+      "page": "https://studio.blender.org/projects/wing-it/",
+      "attribution": "Wing It! (CC) Blender Foundation | studio.blender.org"
+    },
+    {
+      "key": "hero",
+      "title": "Hero",
+      "year": 2018,
+      "page": "https://studio.blender.org/projects/hero/",
+      "attribution": "Hero (CC) Blender Foundation, Daniel Martinez Lara | studio.blender.org"
+    },
+    {
+      "key": "gran-dillama",
+      "title": "Caminandes: Gran Dillama",
+      "year": 2013,
+      "page": "https://studio.blender.org/projects/caminandes-2/",
+      "attribution": "Caminandes: Gran Dillama (CC) Blender Foundation | www.caminandes.org"
+    },
+    {
+      "key": "llama-drama",
+      "title": "Caminandes: Llama Drama",
+      "year": 2013,
+      "page": "https://studio.blender.org/projects/caminandes-2/",
+      "attribution": "Caminandes: Llama Drama (CC) Caminandes | www.caminandes.com"
+    },
+    {
+      "key": "glass-half",
+      "title": "Glass Half",
+      "year": 2015,
+      "page": "https://studio.blender.org/projects/glass-half/",
+      "attribution": "Glass Half (CC) Blender Foundation | studio.blender.org"
+    }
+  ],
+  "notUsed": [
+    {
+      "title": "Agent 327: Operation Barbershop",
+      "reason": "Every official picture checked is marked CC-BY-ND: no cropped or combined version may be shared, and Reflux crops and shades artwork. The producer asked that the film not be used with advertising or changed. The character is also the work of Martin Lodewijk. It needs written permission.",
+      "evidence": [
+        "https://studio.blender.org/blog/agent-327-film-file-released-as-cc-by-nd/",
+        "https://studio.blender.org/projects/api/assets/3220/?site_context=featured_artwork",
+        "https://studio.blender.org/projects/api/assets/2814/?site_context=featured_artwork",
+        "https://studio.blender.org/projects/api/assets/2947/?site_context=featured_artwork",
+        "https://studio.blender.org/projects/api/assets/3230/?site_context=featured_artwork"
+      ]
+    }
+  ],
+  "sources": {
+    "films/charge.mp4": {
+      "title": "Charge, the film",
+      "film": "charge",
+      "page": "https://video.blender.org/w/1AKMruUNPJQQQ4bvtHYVZQ",
+      "url": "https://video.blender.org/download/web-videos/04da454b-9893-4184-98f3-248d00625efe-1608.mp4",
+      "creator": "Hjalti Hjálmarsson and the Blender Studio team",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "End card at 4:12: \"Licensed as Creative Commons Attribution 4.0, © Blender Foundation\"",
+      "sha256": "4288be5a6737379b1c16b95b56708bd288c72097665797b2beff1c40ec5ba3e2"
+    },
+    "films/wi.mp4": {
+      "title": "Wing It!, the film",
+      "film": "wing-it",
+      "page": "https://video.blender.org/w/pkDDcE7HiLU3UTGmRV1nJG",
+      "url": "https://video.blender.org/download/web-videos/bd0084a5-1d26-4816-ab5e-1bad9e2fb990-1080.mp4",
+      "creator": "Rik Schutte, Vivien Lulkowski and the Blender Studio team",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "End card at 3:54, and https://studio.blender.org/projects/wing-it/pages/licensing/",
+      "sha256": "b1cd9cb7da9a6474ed9151a8afd5bd15afbfb05915ac11be7b022e59b3ee2ea1"
+    },
+    "films/hero.webm": {
+      "title": "Hero, the film",
+      "film": "hero",
+      "page": "https://commons.wikimedia.org/wiki/File:HERO_-_Blender_Open_Movie-full_movie.webm",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/HERO%20-%20Blender%20Open%20Movie-full%20movie.webm",
+      "creator": "Daniel Martinez Lara and team",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "End card at 3:49: \"Creative Commons Attribution 4.0 (CC-BY) 2018 - Blender Foundation, Daniel Martinez Lara\"",
+      "sha256": "986d84723580760cb1dfa73fbca602a0715c491aee9b6f203523514dcf2c9ce3"
+    },
+    "films/dillama.mp4": {
+      "title": "Caminandes: Gran Dillama, the film",
+      "film": "gran-dillama",
+      "page": "https://video.blender.org/w/x3QKwgFXGZQ7yvCTD2wHJA",
+      "url": "https://video.blender.org/download/web-videos/fb70d459-48d2-4db5-adba-813c84f9200a-1080.mp4",
+      "creator": "Pablo Vazquez and team",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 3.0",
+      "licenceEvidence": "End card at 2:23: \"Released under Creative Commons Attribution 3.0, Blender Foundation\"",
+      "sha256": "7c0f22495d7e6d33576068af668aa887e4dfbe38690c8f6b75ae953c9df80aea"
+    },
+    "films/llamadrama.mp4": {
+      "title": "Caminandes: Llama Drama, the film",
+      "film": "llama-drama",
+      "page": "https://studio.blender.org/projects/api/assets/2362/?site_context=featured_artwork",
+      "url": "https://studio.blender.org/download-source/files/fe/fe8c9ad1bc842403f24f46375709ead8b5fb154c/fe8c9ad1bc842403f24f46375709ead8b5fb154c.mp4",
+      "creator": "Pablo Vazquez, Beorn Leonard, Francesco Siddi",
+      "rightsHolder": "Caminandes (www.caminandes.com)",
+      "licence": "CC BY 3.0",
+      "licenceEvidence": "End card at 1:28: \"Released under Creative Commons Attribution 3.0, Caminandes - www.caminandes.com\"",
+      "sha256": "11231129a45ccacdb6f5c130e8783f5739d05ebdec246d004bc32970c28ea560"
+    },
+    "films/glass.mp4": {
+      "title": "Glass Half, the film",
+      "film": "glass-half",
+      "page": "https://video.blender.org/w/dnayqfMS4PAE9pSZ3kyVUb",
+      "url": "https://video.blender.org/download/web-videos/64222c8a-c4c7-4b3b-9850-7fb2078edcf6-1080.mp4",
+      "creator": "Beorn Leonard, Sarah Laufer and team",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "End card at 3:09: \"Licensed as Creative Commons Attribution 4.0\". The licensing page says 3.0 for the project: https://studio.blender.org/projects/glass-half/pages/licensing/",
+      "sha256": "c3c75677c9346576c540c777d160b6f5cb37dbf9290dba843d3c41382fdc3146"
+    },
+    "official/6234.png": {
+      "title": "Charge, official movie poster",
+      "film": "charge",
+      "page": "https://studio.blender.org/projects/api/assets/6234/?site_context=featured_artwork",
+      "url": "https://studio.blender.org/download-source/files/34/34b00ffed48256e3a873c31c574e8f08/34b00ffed48256e3a873c31c574e8f08.png",
+      "creator": "Andy Goralczyk",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "Marked CC-BY on its Blender Studio page; the site's terms make that 4.0",
+      "sha256": "7da27fd4503e5110376ec07827a90b7f03c64d117e9e1684f01eb5f59cde65ef"
+    },
+    "official/1123.png": {
+      "title": "HERO_01",
+      "film": "hero",
+      "page": "https://studio.blender.org/projects/api/assets/1123/?site_context=featured_artwork",
+      "url": "https://studio.blender.org/download-source/files/0c/0c81bc9c367f4520bad3930d0de08539/0c81bc9c367f4520bad3930d0de08539.png",
+      "creator": "Daniel Martinez Lara",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "Marked CC-BY on its Blender Studio page; the site's terms make that 4.0",
+      "sha256": "202a7113d7fb342e707d08bffdb623ce8bc35d4fb856e969793b42333b16e412"
+    },
+    "official/6768.jpg": {
+      "title": "Annecy banner artwork",
+      "film": "wing-it",
+      "page": "https://studio.blender.org/projects/api/assets/6768/?site_context=featured_artwork",
+      "url": "https://studio.blender.org/download-source/files/33/33adc79b8c284dc8c071df38e179b5cd/33adc79b8c284dc8c071df38e179b5cd.jpg",
+      "creator": "Vivien Lulkowski",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 4.0",
+      "licenceEvidence": "Marked CC-BY on its Blender Studio page, and the project's licensing page",
+      "sha256": "774af67af891d491963d82402d3ea4356e7afbf27b1399237d9763b654ded993"
+    },
+    "poster/caminandes_poster_clean.png": {
+      "title": "Caminandes poster, the version without lettering (in the downloaded archive)",
+      "film": "gran-dillama",
+      "page": "https://studio.blender.org/projects/api/assets/2351/?site_context=featured_artwork",
+      "url": "https://studio.blender.org/download-source/files/e5/e58372aa0af5e669325a4913a46b12561e7d60a8/e58372aa0af5e669325a4913a46b12561e7d60a8.zip",
+      "creator": "Pablo Vazquez and team",
+      "rightsHolder": "Blender Foundation",
+      "licence": "CC BY 3.0",
+      "licenceEvidence": "Marked CC-BY on its Blender Studio page, with the film's version",
+      "sha256": "02685a1ee5f9b7934cc94b650b3932c279ca4d17a4cdb197e3e4838d1e30fc35"
+    }
+  },
+  "art": [
+    {
+      "file": "backdrop-charge.jpg",
+      "source": "films/charge.mp4",
+      "role": "Opening picture on Home; TV; details",
+      "at": 81.5,
+      "crop": [
+        300,
+        0,
+        3159,
+        1608
+      ],
+      "width": 2560,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "poster-charge.jpg",
+      "source": "official/6234.png",
+      "role": "Poster",
+      "crop": [
+        880,
+        150,
+        3880,
+        4650
+      ],
+      "width": 1000,
+      "changes": "Cropped and scaled",
+      "excluded": "The title lettering, the credits and the Blender and Creative Commons logos are outside the crop"
+    },
+    {
+      "file": "backdrop-wing-it.jpg",
+      "source": "films/wi.mp4",
+      "role": "Second picture on Home; details",
+      "at": 159.5,
+      "width": 1920,
+      "changes": "Scaled"
+    },
+    {
+      "file": "poster-wing-it.jpg",
+      "source": "films/wi.mp4",
+      "role": "Poster",
+      "at": 154,
+      "crop": [
+        380,
+        0,
+        1100,
+        1080
+      ],
+      "width": 720,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "backdrop-hero.jpg",
+      "source": "films/hero.webm",
+      "role": "Continue Watching",
+      "at": 59.5,
+      "crop": [
+        523,
+        0,
+        2048,
+        858
+      ],
+      "width": 1525,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "poster-hero.jpg",
+      "source": "official/1123.png",
+      "role": "Poster",
+      "crop": [
+        130,
+        0,
+        730,
+        900
+      ],
+      "width": 600,
+      "changes": "Cropped and scaled",
+      "excluded": "The title lettering is outside the crop"
+    },
+    {
+      "file": "backdrop-gran-dillama.jpg",
+      "source": "films/dillama.mp4",
+      "role": "Details; Favourites",
+      "at": 49,
+      "width": 1920,
+      "changes": "Scaled"
+    },
+    {
+      "file": "poster-gran-dillama.jpg",
+      "source": "poster/caminandes_poster_clean.png",
+      "role": "Poster; phone",
+      "crop": [
+        258,
+        0,
+        4525,
+        6400
+      ],
+      "width": 1000,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "backdrop-llama-drama.jpg",
+      "source": "films/llamadrama.mp4",
+      "role": "Media rows",
+      "at": 73,
+      "width": 1920,
+      "changes": "Scaled"
+    },
+    {
+      "file": "poster-llama-drama.jpg",
+      "source": "films/llamadrama.mp4",
+      "role": "Poster",
+      "at": 24.5,
+      "crop": [
+        420,
+        0,
+        1140,
+        1080
+      ],
+      "width": 720,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "backdrop-glass-half.jpg",
+      "source": "films/glass.mp4",
+      "role": "Continue Watching",
+      "at": 135,
+      "crop": [
+        190,
+        110,
+        1730,
+        976
+      ],
+      "width": 1920,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "poster-glass-half.jpg",
+      "source": "films/glass.mp4",
+      "role": "Poster",
+      "at": 117,
+      "crop": [
+        1478,
+        312,
+        1878,
+        912
+      ],
+      "width": 440,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-charge.jpg",
+      "source": "films/charge.mp4",
+      "role": "Behind the headline, opening picture",
+      "at": 84,
+      "crop": [
+        2200,
+        60,
+        3840,
+        1085
+      ],
+      "width": 1640,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-wing-it.jpg",
+      "source": "official/6768.jpg",
+      "role": "Behind the headline, second picture",
+      "crop": [
+        10000,
+        0,
+        17744,
+        4840
+      ],
+      "width": 1920,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-gran-dillama.jpg",
+      "source": "poster/caminandes_poster_clean.png",
+      "role": "Behind the headline, third picture",
+      "crop": [
+        0,
+        0,
+        4525,
+        1030
+      ],
+      "width": 1920,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-open.jpg",
+      "source": "official/6768.jpg",
+      "role": "Behind the television, sky version",
+      "crop": [
+        8915,
+        48,
+        14056,
+        2939
+      ],
+      "width": 2400,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "ground-bank.jpg",
+      "source": "official/6768.jpg",
+      "role": "Behind the exploded view, sky version",
+      "crop": [
+        12414,
+        700,
+        17743,
+        4791
+      ],
+      "width": 2200,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "cloud.webp",
+      "source": "official/6768.jpg",
+      "role": "In front of the television's feet, sky version; turned round on the left",
+      "crop": [
+        10293,
+        1303,
+        12657,
+        1970
+      ],
+      "width": 1300,
+      "cutout": [
+        156,
+        180
+      ],
+      "changes": "Cropped, scaled and cut out from the sky behind it"
+    },
+    {
+      "file": "sky-wide.webp",
+      "source": "official/6768.jpg",
+      "role": "The sky behind the whole page, wide screens",
+      "crop": [
+        10128,
+        0,
+        17744,
+        6731
+      ],
+      "width": 3600,
+      "avif": 58,
+      "changes": "Cropped and scaled"
+    },
+    {
+      "file": "sky-tall.webp",
+      "source": "official/6768.jpg",
+      "role": "The sky behind the whole page, upright screens",
+      "crop": [
+        10794,
+        0,
+        15554,
+        6664
+      ],
+      "width": 1800,
+      "avif": 58,
+      "changes": "Cropped and scaled"
+    }
+  ],
+  "derived": [
+    {
+      "files": "shots/film-charge.webp",
+      "from": [
+        "backdrop-charge.jpg"
+      ],
+      "changes": "Scaled; shown behind the television and, blurred by the page, as the light round it"
+    },
+    {
+      "files": "shots/home-*, shots/details-*, shots/tv-*",
+      "from": [
+        "backdrop-charge.jpg",
+        "poster-charge.jpg",
+        "backdrop-wing-it.jpg",
+        "poster-wing-it.jpg",
+        "backdrop-hero.jpg",
+        "poster-hero.jpg",
+        "backdrop-gran-dillama.jpg",
+        "poster-gran-dillama.jpg",
+        "backdrop-llama-drama.jpg",
+        "poster-llama-drama.jpg",
+        "backdrop-glass-half.jpg",
+        "poster-glass-half.jpg"
+      ],
+      "changes": "Screens of Reflux, which crops and shades the pictures and sets its own text over them. The phone's status bar is cropped off"
+    },
+    {
+      "files": "explode/desktop/*, explode/phone/*",
+      "from": [
+        "backdrop-charge.jpg",
+        "backdrop-wing-it.jpg",
+        "backdrop-hero.jpg",
+        "backdrop-glass-half.jpg",
+        "poster-gran-dillama.jpg",
+        "poster-llama-drama.jpg",
+        "poster-charge.jpg",
+        "poster-glass-half.jpg"
+      ],
+      "changes": "Parts cut from those screens by explode/build.py"
+    },
+    {
+      "files": "media/small/*",
+      "from": [
+        "shots/*",
+        "explode/*"
+      ],
+      "changes": "The same pictures at the sizes the page shows them, saved as AVIF by sky.py"
+    }
+  ]
+}

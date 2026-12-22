@@ -1,0 +1,202 @@
+{
+  "slug": "beta-1",
+  "name": "Reflux Beta 1",
+  "version": "0.9.0-beta.1",
+  "versionCode": 90031,
+  "releaseDate": "2026-11-17",
+  "summary": "The first public beta: one media player for Android phones, tablets and TVs, Fire TV, Windows and Linux, playing your own files and your Jellyfin or Plex libraries.",
+  "overview": [
+    "Beta 1 is the first build of Reflux given to people outside the project. This page describes what it offered, including features that had been built in earlier test builds.",
+    "Windows and Linux downloads were published on GitHub. Android, Google TV and Fire TV builds went out through invited testing on Google Play and the Amazon Appstore."
+  ],
+  "highlights": [
+    "One library from folders, network shares, Jellyfin and Plex",
+    "Profiles with their own history, favorites and server accounts",
+    "Watch offline by downloading films, episodes and seasons",
+    "A mini-player so you can keep browsing while something plays"
+  ],
+  "added": [
+    {
+      "title": "Sources",
+      "items": [
+        "Add local folders and network shares (Windows shares and WebDAV).",
+        "Add Jellyfin and Plex servers, with watch progress kept in step with the server.",
+        "Open any source on its own page, and take a source or a server library out of your main library without disconnecting it."
+      ]
+    },
+    {
+      "title": "Library",
+      "items": [
+        "Films, shows, seasons and episodes recognized from ordinary file names, with subtitle files and artwork beside your videos.",
+        "Descriptions, ratings, cast and artwork from your server, and from Trakt online. You can turn online lookups off.",
+        "Identify a title Reflux got wrong, and refresh its details.",
+        "Choose which copy or version of a film or episode plays."
+      ]
+    },
+    {
+      "title": "Playback",
+      "items": [
+        "Plays the original file where your device can. A Jellyfin server converts only what the device cannot play.",
+        "Audio and subtitle choice, chapters, skip intro, next episode, and subtitle memory for each film or show.",
+        "An Info list that shows how something is playing and why.",
+        "A mini-player on phones, tablets, Windows and Linux, and a floating picture-in-picture window on Android."
+      ]
+    },
+    {
+      "title": "Offline",
+      "items": [
+        "Keep films, episodes and seasons on the device and watch them without the source, with a Downloads page to pause, retry and remove."
+      ]
+    },
+    {
+      "title": "Profiles and privacy",
+      "items": [
+        "Profiles for everyone who watches, each with its own history, Continue Watching, favorites, collections and server accounts.",
+        "An optional 4-digit PIN for a profile, with a reset if it is forgotten.",
+        "Clear a profile's watch history on this device."
+      ]
+    },
+    {
+      "title": "Controls and accessibility",
+      "items": [
+        "Works with touch, mouse, keyboard, TV remotes and game controllers.",
+        "Screen reader support, reduced motion, system text size and high contrast."
+      ]
+    },
+    {
+      "title": "Look and support",
+      "items": [
+        "Media Atmosphere, an optional tint taken from a title's artwork.",
+        "Save a support report to attach to a bug report. Passwords, addresses, file paths and titles are removed, and nothing is sent for you."
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "title": "Compared with earlier test builds",
+      "items": [
+        "A new navigation on every device: Home, Movies, Shows, Search, Downloads, Sources, Settings and your profile.",
+        "A lighter player, with larger controls on big screens and layouts suited to phones, tablets and TVs.",
+        "A refreshed look, with an opening animation and a loading mark."
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "title": "Fixed since earlier test builds",
+      "items": [
+        "Changing audio or subtitles on a converted stream carries on from where you were.",
+        "Subtitles that a server has to prepare no longer hold up the picture.",
+        "A video whose sound cannot be played now says so instead of playing in silence.",
+        "Android: changing the text size no longer lets playback carry on unseen and lose your place.",
+        "Windows and Linux: quitting right after leaving the player no longer risks a crash."
+      ]
+    }
+  ],
+  "removed": [
+    "TMDB as the source of online film and show information. Trakt replaced it.",
+    "The volume slider in the tablet player. Use the tablet's volume keys.",
+    "The Back arrow in the TV navigation. Use the remote's Back button."
+  ],
+  "platformChanges": [
+    {
+      "platform": "Android phones",
+      "items": [
+        "Mini-player with back gesture support and a floating picture-in-picture window."
+      ]
+    },
+    {
+      "platform": "Android tablets",
+      "items": [
+        "Play and skip buttons in the middle of the picture."
+      ]
+    },
+    {
+      "platform": "Android TV and Google TV",
+      "items": [
+        "The home screen's Watch Next row offers what you are watching and your next episodes, for the profile in use.",
+        "A side rail navigation made for a remote."
+      ]
+    },
+    {
+      "platform": "Fire TV",
+      "items": [
+        "Remote control layout, with its own build in the Amazon Appstore test."
+      ]
+    },
+    {
+      "platform": "Windows",
+      "items": [
+        "A zip that needs no installation, with the playback engine inside.",
+        "Keyboard media keys control playback while Reflux is in front.",
+        "Server sign-ins are kept in the system's credential store."
+      ]
+    },
+    {
+      "platform": "Linux",
+      "items": [
+        "A tar.gz archive that uses your distribution's libmpv for playback."
+      ]
+    }
+  ],
+  "knownIssues": [
+    {
+      "text": "Linux: on systems with common number formats, including en_US.UTF-8, playback could refuse to start.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.2"
+    },
+    {
+      "text": "Linux on Wayland: the player's controls could be hidden behind the picture.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.2"
+    },
+    {
+      "text": "Android: starting another film right after one could leave the old picture frozen while the new sound played.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.2"
+    },
+    {
+      "text": "A profile protected by a PIN could be deleted without entering it.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.2"
+    },
+    {
+      "text": "Windows: switching a controller off and on could close Reflux.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.2"
+    },
+    {
+      "text": "Adding the same Jellyfin server at a second address replaced the first.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.2"
+    },
+    {
+      "text": "Android: downloads continue only while Reflux is open.",
+      "kind": "unsupported",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Windows builds are not signed by a publisher. Windows may warn before opening them, and will not open them where Smart App Control is on.",
+      "kind": "platform"
+    },
+    {
+      "text": "Dolby Vision is not claimed on any device, and Windows shows HDR video converted to standard range.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "Passing Dolby or DTS sound untouched to a receiver has not been verified.",
+      "kind": "unsupported"
+    }
+  ],
+  "compatibility": [
+    "Android 8.0 or later for phones, tablets, Android TV and Google TV.",
+    "Fire OS 7 or later. Devices running Vega OS are not supported.",
+    "Windows 10 or 11, 64-bit.",
+    "Linux 64-bit on X11 or XWayland, with libmpv2 installed. Ubuntu 22.04 does not package libmpv2.",
+    "If you had a development build of the Android app, uninstall it. Beta 1 installs as a separate app.",
+    "Reflux is not open source in this release. It became GPL licensed in Beta 2."
+  ],
+  "credits": [
+    "Online film and show information and artwork from Trakt."
+  ]
+}

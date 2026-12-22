@@ -1,0 +1,179 @@
+/* The earlier Home: its sections, its screen picker and its exploded view (story.jsx, screens.jsx). The build does not
+   include them: Home is the sky showcase (home.css). */
+@import './layers.css';
+
+/* Home: chapters. Each says one thing and shows it. */
+.chapter { padding-top: var(--chapter); }
+.chapter-head { max-width: 44rem; margin-bottom: clamp(1.75rem, 3.4vw, 3rem); }
+.chapter-head .lead { margin: 1rem 0 0; max-width: 38rem; }
+
+.library-shot { max-width: 68rem; }
+
+/* Screens: Reflux's own rail, choosing which screen is shown. */
+.screens { display: grid; gap: 1.75rem; }
+.rail { position: relative; display: flex; gap: 0.15rem; padding: 0.45rem; border-radius: var(--r-xl); background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px var(--line); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.rail::-webkit-scrollbar { display: none; }
+.rail button { position: relative; flex: none; display: flex; align-items: center; gap: 0.7rem; min-height: 3rem; padding: 0 1.1rem; border: 0; border-radius: var(--r-l); background: none; color: var(--text-2); font: inherit; font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; white-space: nowrap; scroll-snap-align: center; transition: color var(--t-feedback); }
+.rail button svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rail button:hover, .rail button[aria-selected='true'] { color: var(--text); }
+.rail button[aria-selected='true'] { background: var(--lit); }
+.rail button:focus-visible { outline-offset: -2px; border-radius: var(--r-l); }
+.rail-lit { display: none; }
+.screen[hidden] { display: none; }
+.screen:focus-visible { outline-offset: 10px; }
+.screen-shots { display: flex; justify-content: center; align-items: center; gap: clamp(0.6rem, 2vw, 1.75rem); aspect-ratio: 1680 / 1027; }
+.screen-shots .shot { max-height: 100%; width: auto; max-width: 100%; min-width: 0; border-radius: clamp(8px, 1.2vw, 18px); }
+.screen-phone .shot { max-width: calc(33.33% - 1.2rem); border-radius: clamp(10px, 2vw, 28px); }
+.screen-copy { display: grid; gap: 0.4rem 2rem; margin-top: 1.5rem; }
+.screen-copy p { margin: 0; color: var(--text-2); max-width: 38rem; }
+@media (min-width: 48rem) { .screen-copy { grid-template-columns: 5fr 7fr; } }
+@media (min-width: 72rem) {
+  .screens { grid-template-columns: 15.5rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .rail { flex-direction: column; overflow: visible; position: sticky; top: 6.5rem; border-radius: var(--r-xl); padding: 0.6rem; }
+  .rail button { min-height: 3.1rem; padding: 0 1rem; }
+  .rail button[aria-selected='true'] { background: none; }
+  .rail-lit { display: block; position: absolute; left: 0.6rem; right: 0.6rem; top: 0.6rem; height: 3.1rem; border-radius: var(--r-l); background: var(--lit); transition: transform var(--t-travel) var(--ease-flow); }
+  .rail-lit::before { content: ''; position: absolute; left: -1px; top: 28%; bottom: 28%; width: 3px; border-radius: 3px; background: var(--text); }
+  .rail[data-at='1'] .rail-lit { transform: translateY(3.25rem); }
+  .rail[data-at='2'] .rail-lit { transform: translateY(6.5rem); }
+  .rail[data-at='3'] .rail-lit { transform: translateY(9.75rem); }
+  .rail[data-at='4'] .rail-lit { transform: translateY(13rem); }
+}
+
+/* Finding something */
+.find-shots { display: grid; gap: 2rem 2.5rem; grid-template-columns: 1fr; align-items: end; }
+.find-tall .shot { border-radius: 26px; }
+@media (min-width: 48rem) { .find-shots { grid-template-columns: minmax(0, 1fr) 22.5%; } .find-wide { margin-left: calc(-1 * var(--gutter)); } .find-wide .shot { border-top-left-radius: 0; border-bottom-left-radius: 0; } .find-wide .caption { margin-left: var(--gutter); } }
+@media (min-width: 90rem) { .find-wide { margin-left: calc((100vw - var(--page)) / -2 - var(--gutter)); margin-left: calc(max((100vw - var(--page)) / 2, 0px) * -1 - var(--gutter)); } .find-wide .caption { margin-left: calc(max((100vw - var(--page)) / 2, 0px) + var(--gutter)); } }
+@media (max-width: 47.99rem) { .find-wide { margin: 0 calc(-1 * var(--gutter)); } .find-wide .shot { border-radius: 0; } .find-wide .caption { padding: 0 var(--gutter); } .find-tall { max-width: 15rem; margin: 0 auto; } }
+
+/* What follows you */
+.two { display: grid; gap: 3rem 4rem; }
+.two h3 { font-size: var(--h3); margin-bottom: 1rem; }
+.two > :last-child h3 { color: var(--text-3); }
+.two dl > div { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.two dd { margin-top: 0.25rem; max-width: 34rem; }
+@media (min-width: 56rem) { .two { grid-template-columns: 1fr 1fr; } }
+
+/* Privacy: three facts, said at the size they matter. */
+.private { padding-top: var(--chapter); }
+.private h2 { font-size: var(--h1); line-height: 1.12; letter-spacing: -0.03em; }
+.private h2 span { display: block; }
+.private-copy { margin-top: 1.25rem; }
+.private-copy .lead { max-width: 38rem; }
+
+
+/* Questions */
+.answers { border-top: 1px solid var(--line-strong); }
+.answers details { border-bottom: 1px solid var(--line); }
+.answers summary { display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 4.25rem; padding: 0.75rem 0; cursor: pointer; list-style: none; }
+.answers summary::-webkit-details-marker { display: none; }
+.answers summary h3 { font-size: 1.0625rem; letter-spacing: -0.01em; }
+.answers summary::after { content: ''; flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.4rem; border-right: 1.75px solid var(--text-2); border-bottom: 1.75px solid var(--text-2); transform: translateY(-25%) rotate(45deg); transition: transform 200ms var(--ease-flow); }
+.answers details[open] summary::after { transform: translateY(15%) rotate(-135deg); }
+.answers details p { max-width: var(--measure); color: var(--text-2); padding-bottom: 1rem; }
+@media (min-width: 72rem) { .faq { display: grid; grid-template-columns: 5fr 7fr; gap: 4rem; } }
+
+.closing { padding-top: calc(var(--chapter) * 1.1); padding-bottom: calc(var(--chapter) * 0.95); text-align: center; }
+.closing-mark { width: clamp(3.5rem, 6vw, 5rem); margin: 0 auto 1.5rem; color: var(--text); }
+.closing h2 { font-size: var(--h1); letter-spacing: -0.03em; }
+.closing .lead { margin: 1rem auto 1.75rem; color: var(--text); opacity: 0.9; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Home: the opening, and the exploded view (src/story.jsx; WEBSITE-REDESIGN-PLAN.md, section 5).
+   Layers are the pieces of one capture, placed by src/layers.css (generated); only transform, translate and opacity move.
+   --------------------------------------------------------------------------------------------------------------- */
+.hero { padding-top: clamp(2.5rem, 5vw, 4.5rem); position: relative; }
+.hero h1 { font-size: var(--display); line-height: 1.04; letter-spacing: -0.04em; max-width: 14ch; }
+.hero-row { display: grid; gap: 1.5rem; margin-top: 1.25rem; justify-items: start; }
+.hero-row .lead { max-width: 36rem; margin: 0; color: var(--text); }
+.platform-line { margin: 0.9rem 0 0; font-size: 0.9375rem; color: var(--text-2); }
+@media (min-width: 62rem) { .hero-row { grid-template-columns: minmax(0, 36rem) auto; gap: 3rem; align-items: end; justify-content: space-between; } .platform-line { text-align: left; } }
+
+.story { padding-top: clamp(2.5rem, 4vw, 3.5rem); }
+.story-intro { max-width: 44rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+@media (min-width: 62rem) and (min-height: 38rem) { .story-intro { margin-bottom: 0; } }
+.story-intro .lead { margin: 0.9rem 0 0; }
+.story-stage { display: grid; gap: 2.5rem; }
+.story-phone { display: none; }
+.stack-box { container-type: inline-size; max-width: 78rem; margin: 0 auto; }
+.stack-3d { position: relative; aspect-ratio: 2000 / 1150; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.layer { position: absolute; display: block; translate: calc(var(--px, 0) * var(--dz, 0) * -0.14cqw) calc(var(--py, 0) * var(--dz, 0) * -0.14cqw); transition: translate 260ms var(--ease-flow); }
+.layer img { display: block; width: 100%; height: 100%; }
+.layer-screen { inset: 0; width: 100%; height: 100%; border-radius: clamp(8px, 1.6cqw, 22px); box-shadow: 0 0 0 1px var(--line-strong), 0 2px 4px rgba(4, 6, 12, 0.35), 0 14px 28px -8px rgba(4, 6, 12, 0.5), 0 50px 90px -30px rgba(4, 6, 12, 0.75); }
+.layer-nav { --dz: 6; --dx: -6; --dy: 0.5; }
+.layer-art { --dz: 2; --dx: 3; --dy: -5; }
+.layer-title { --dz: 14; --dx: -2; --dy: -6; }
+.layer-meta { --dz: 18; --dx: -2.5; --dy: -0.5; }
+.layer-actions { --dz: 22; --dx: -2; --dy: 6; }
+.layer-row { --dz: 10; --dx: -3; --dy: 8; }
+.layer-card-1 { --dz: 14; --dx: -3.5; --dy: 11; }
+.layer-card-2 { --dz: 18; --dx: 0; --dy: 13; }
+.layer-card-3 { --dz: 22; --dx: 3.5; --dy: 15; }
+.layer:not(.layer-screen) { border-radius: clamp(4px, 0.9cqw, 12px); overflow: visible; }
+.layer:not(.layer-screen) img { border-radius: inherit; }
+.layer.layer-nav img { border-radius: clamp(8px, 1.6cqw, 22px); }
+.tag, .layer::after { display: none; }
+.story-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+.step { display: grid; grid-template-columns: 1fr; gap: 1.25rem 2rem; align-items: start; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+.step-picture { width: 100%; max-width: 24rem; border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--line-strong); }
+.step h3 { font-size: 1.25rem; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+.step p { margin: 0; color: var(--text-2); max-width: 40rem; }
+.story-after { margin-top: 1.75rem; }
+@media (min-width: 36rem) { .step:has(.step-picture) { grid-template-columns: minmax(0, 12rem) 1fr; } }
+@media (min-width: 48rem) { .step:has(.step-picture) { grid-template-columns: minmax(0, 11rem) 1fr; } }
+@media (min-width: 62rem) { .story-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; } .step-whole, .step-together { grid-column: 1 / -1; } }
+@media (max-width: 47.99rem) {
+  .story-stack { display: none; }
+  .story-phone { display: block; max-width: 17rem; margin: 0 auto; }
+  .story-phone .shot { border-radius: 26px; }
+  .story-stage { gap: 2rem; }
+}
+
+/* The stack comes apart with the scroll where scroll-driven animation exists, the screen is big enough to hold it, and
+   motion is wanted. Anywhere else the section above is the whole of it: the capture, then the steps in writing. */
+@media (prefers-reduced-motion: no-preference) {
+  html.motion .story-stage { animation: stage-rise var(--t-reveal) var(--ease-flow) both; }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 62rem) and (min-height: 38rem) {
+      .story-track { view-timeline: --story block; height: 520vh; position: relative; }
+      .story-stage { position: sticky; top: 4.25rem; height: calc(100dvh - 4.25rem); grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 3rem; align-items: center; animation: none; }
+      .story-stack { grid-column: 2; grid-row: 1; min-width: 0; }
+      .stack-box { width: 100%; perspective: 1800px; }
+      .stack-3d { animation: tilt linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }
+      .layer-screen { animation: ghost linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }
+      .layer:not(.layer-screen) { translate: none; animation: explode linear both; animation-timeline: --story; animation-range: contain 0% contain 100%; }
+      .layer:not(.layer-screen)::after { content: ''; display: block; position: absolute; inset: -2px; border: 2px solid var(--text); border-radius: inherit; opacity: 0; animation: ring linear both; animation-timeline: --story; animation-range: contain var(--a) contain var(--b); pointer-events: none; }
+      .layer .tag { display: block; position: absolute; left: 0; bottom: calc(100% + 0.5rem); white-space: nowrap; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.8125rem; font-weight: 650; opacity: 0; animation: ring linear both; animation-timeline: --story; animation-range: contain var(--a) contain var(--b); }
+      .owner-nav { --a: 16%; --b: 34%; } .owner-art { --a: 34%; --b: 50%; } .owner-details { --a: 50%; --b: 66%; } .owner-cards { --a: 66%; --b: 82%; }
+      .story-steps { grid-column: 1; grid-row: 1; position: relative; display: block; border: 0; height: 18rem; }
+      .step { position: absolute; inset: 0 0 auto 0; display: block; padding: 0; border: 0; opacity: 0; visibility: hidden; animation: step linear both; animation-timeline: --story; animation-range: contain var(--a) contain var(--b); }
+      .step-picture { display: none; }
+      .step h3 { font-size: var(--h2); line-height: 1.12; letter-spacing: -0.025em; margin-bottom: 0.9rem; }
+      .step p { font-size: var(--lead); line-height: 1.55; }
+      .step-whole { --a: 0%; --b: 14%; animation-name: step-first; }
+      .step-nav { --a: 14%; --b: 34%; } .step-art { --a: 32%; --b: 50%; } .step-details { --a: 48%; --b: 66%; } .step-cards { --a: 64%; --b: 84%; }
+      .step-together { --a: 84%; --b: 100%; animation-name: step-last; }
+      .story-after { margin-top: 0; }
+    }
+  }
+}
+@keyframes stage-rise { from { opacity: 0; transform: translateY(28px) scale(0.985); } }
+@keyframes tilt {
+  0%, 10% { transform: rotateX(0) rotateY(0); }
+  24%, 84% { transform: rotateX(9deg) rotateY(-17deg); }
+  96%, 100% { transform: rotateX(0) rotateY(0); }
+}
+@keyframes ghost { 0%, 10% { opacity: 1; } 24%, 84% { opacity: 0.12; } 96%, 100% { opacity: 1; } }
+@keyframes explode {
+  0%, 10% { transform: translate3d(0, 0, 0); }
+  24%, 84% { transform: translate3d(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqw), calc(var(--dz) * 1cqw)); }
+  96%, 100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes ring { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes step { 0% { opacity: 0; visibility: hidden; transform: translateY(18px); } 1% { visibility: visible; } 14%, 86% { opacity: 1; visibility: visible; transform: none; } 99% { visibility: visible; } 100% { opacity: 0; visibility: hidden; transform: translateY(-18px); } }
+@keyframes step-first { 0%, 86% { opacity: 1; visibility: visible; transform: none; } 99% { visibility: visible; } 100% { opacity: 0; visibility: hidden; transform: translateY(-18px); } }
+@keyframes step-last { 0% { opacity: 0; visibility: hidden; transform: translateY(18px); } 1% { visibility: visible; } 14%, 100% { opacity: 1; visibility: visible; transform: none; } }
+@media (forced-colors: active) { .layer-screen, .layer img { outline: 1px solid CanvasText; } }
+@media print { .story-track { height: auto !important; } .story-stage { position: static !important; } }
+

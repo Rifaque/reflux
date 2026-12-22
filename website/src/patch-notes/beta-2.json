@@ -1,0 +1,232 @@
+{
+  "slug": "beta-2",
+  "name": "Reflux Beta 2",
+  "version": "0.9.0-beta.2",
+  "versionCode": 90032,
+  "releaseDate": "2026-11-22",
+  "summary": "Scene previews while seeking, one consistent set of controller buttons, a redesigned Search with its own on-screen keyboard, and many reliability fixes.",
+  "overview": [
+    "Beta 2 improves what Beta 1 offered, with most of the work on controllers, typing, search and reliability.",
+    "It is also the first release of Reflux as free and open-source software under the GNU GPL."
+  ],
+  "highlights": [
+    "See the scene you are seeking to, on Jellyfin and Plex",
+    "The same controller buttons on every screen",
+    "Redesigned Search with an on-screen keyboard for controllers and remotes",
+    "Quick View of any film or show",
+    "Now open source under the GPL"
+  ],
+  "added": [
+    {
+      "title": "Playback",
+      "items": [
+        "Scene previews when you move along the timeline, drag it or hold a seek key, where a Jellyfin (10.9 or later) or Plex server has made them.",
+        "With a controller, the right stick moves through scenes. Press A to jump there or B to stay."
+      ]
+    },
+    {
+      "title": "Navigation and controllers",
+      "items": [
+        "Quick View on a film or show: Play or Resume, Favorite, Download and Details. Open it with X, right-click, long press or a remote's Menu button.",
+        "Close the mini-player with RT or by holding B."
+      ]
+    },
+    {
+      "title": "Search",
+      "items": [
+        "Search suggestions from your own library, filters, and results grouped in sections.",
+        "An on-screen keyboard for controllers and remotes. On Windows and Linux it becomes a full keyboard in your own layout when you use the mouse.",
+        "Matching titles are offered while you type."
+      ]
+    },
+    {
+      "title": "Home and library",
+      "items": [
+        "Pull down on Home, Movies or Shows on a phone or tablet to look for new media."
+      ]
+    },
+    {
+      "title": "Profiles",
+      "items": [
+        "Switch profile and Log out in Settings when there is more than one profile.",
+        "Forgot PIN can keep the profile or reset it. On Android, your screen lock can remove the PIN."
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "title": "Controllers",
+      "items": [
+        "One consistent set of buttons across the app. Y goes to the navigation and back, the bumpers change section, and Start opens Sources.",
+        "Button hints show your controller's own symbols, and LT hides them.",
+        "A film or show page opens on Play.",
+        "Controller rumble is on where the controller supports it, and can be turned off. Touch vibration on phones and tablets is off until you turn it on."
+      ]
+    },
+    {
+      "title": "Home and profiles",
+      "items": [
+        "Home features what you are in the middle of, or a highly rated title you have not watched, and changes from day to day.",
+        "Reflux opens the profile you used last, on every device including TVs.",
+        "Deleting a profile that has a PIN asks for that PIN."
+      ]
+    },
+    {
+      "title": "Performance and look",
+      "items": [
+        "Search is much faster in large libraries.",
+        "Media Atmosphere, when on, is now clearly visible around the artwork."
+      ]
+    },
+    {
+      "title": "Licence",
+      "items": [
+        "Reflux is free and open-source software under the GNU GPL, version 3 or later. The full licence is in About Reflux."
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "title": "Playback",
+      "items": [
+        "Android: starting another film right after one no longer leaves the old picture frozen on screen.",
+        "Linux: playback now starts whatever your system's number format.",
+        "Linux on Wayland: the player's controls are no longer hidden behind the picture.",
+        "Windows: the player's controls stay in place when you move the window to another monitor.",
+        "A version's details no longer show a resolution or HDR guessed from the file name beside the measured one."
+      ]
+    },
+    {
+      "title": "Navigation and typing",
+      "items": [
+        "Returning Home, See all and moving between rows no longer leave focus stuck or skip items.",
+        "Confirmations and PIN panels take focus, and Back closes them first.",
+        "A resting mouse pointer no longer lifts a second poster while you use a controller.",
+        "Backspace in a text field never takes you to another page.",
+        "Phones and tablets: the system keyboard no longer pushes the navigation out of place in Search."
+      ]
+    },
+    {
+      "title": "Library and sources",
+      "items": [
+        "The same Jellyfin server added at a second address keeps both, and Reflux uses whichever answers.",
+        "A favorite whose source was removed can be removed from Favorites.",
+        "Windows: switching a controller off and on no longer closes Reflux.",
+        "Linux without libmpv: Reflux shows the exact command to install it for your distribution.",
+        "The scanning sign, poster badges and focus outlines no longer cover headings, search or titles."
+      ]
+    }
+  ],
+  "platformChanges": [
+    {
+      "platform": "Android phones",
+      "items": [
+        "Pull to refresh, and a shorter search box.",
+        "The frozen picture when changing films is fixed."
+      ]
+    },
+    {
+      "platform": "Android tablets",
+      "items": [
+        "Pull to refresh."
+      ]
+    },
+    {
+      "platform": "Android TV and Google TV",
+      "items": [
+        "Home starts on the featured title's buttons even when it cannot be played right now."
+      ]
+    },
+    {
+      "platform": "Fire TV",
+      "items": [
+        "A remote's Menu button opens Quick View."
+      ]
+    },
+    {
+      "platform": "Windows",
+      "items": [
+        "Controller reconnect crash and multi-monitor player controls fixed."
+      ]
+    },
+    {
+      "platform": "Linux",
+      "items": [
+        "Fixes for playback start and Wayland controls, and a clearer libmpv message."
+      ]
+    }
+  ],
+  "knownIssues": [
+    {
+      "text": "Linux tiling desktops such as Hyprland: the player's controls are a separate window, so the picture can look soft or be covered by a dark panel.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.3"
+    },
+    {
+      "text": "A server that answers can be shown as not connected when Reflux starts.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.3"
+    },
+    {
+      "text": "Refreshing the library on Windows and Linux can now and then fail while something else is being saved.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.3"
+    },
+    {
+      "text": "Progress from another device may not appear on a Jellyfin library until Reflux is restarted.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.3"
+    },
+    {
+      "text": "Quick View can take several seconds on shows with many seasons.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.3"
+    },
+    {
+      "text": "Android: a film recorded turned can lose its shape when you choose audio or subtitles.",
+      "kind": "release",
+      "fixedIn": "0.9.0-beta.3"
+    },
+    {
+      "text": "Android: a film can sometimes play in a small box with black on every side. It has not been reproduced.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: on a few machines Reflux can crash after the graphics driver fails to start Direct3D.",
+      "kind": "release"
+    },
+    {
+      "text": "A short blank frame can appear when the mini-player closes.",
+      "kind": "release"
+    },
+    {
+      "text": "Linux: on KDE with \"Scaled by the system\", or with monitors at different scales, Reflux may look too large.",
+      "kind": "platform"
+    },
+    {
+      "text": "Fire TV and Android TV: the interface can look large. This is Reflux's sizing for viewing from across a room.",
+      "kind": "platform"
+    },
+    {
+      "text": "Android: downloads continue only while Reflux is open.",
+      "kind": "unsupported",
+      "fixedIn": "0.9.0-beta.4"
+    },
+    {
+      "text": "Windows builds are not signed by a publisher, so Windows may warn or, with Smart App Control on, refuse to open them.",
+      "kind": "platform"
+    },
+    {
+      "text": "Dolby Vision is not claimed, Windows shows HDR converted to standard range, and sending Dolby or DTS untouched to a receiver is not verified.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "Scene previews need your server to have made them. Local files have none.",
+      "kind": "unsupported"
+    }
+  ],
+  "compatibility": [
+    "Linux needs your distribution's libmpv. Reflux runs on X11 or through XWayland.",
+    "Windows and Linux do not update themselves. Download the new version."
+  ]
+}

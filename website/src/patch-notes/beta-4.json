@@ -1,0 +1,372 @@
+{
+  "slug": "beta-4",
+  "name": "Reflux Beta 4",
+  "version": "0.9.0-beta.4",
+  "versionCode": 90035,
+  "releaseDate": null,
+  "summary": "Pin your own places, browse with sorting and collections, arrange Home, and keep downloads going in the background.",
+  "overview": [
+    "Beta 4 is the largest update so far. Home, Search, the library, title pages, downloads and profiles have all changed.",
+    "You can pin sources and folders to the navigation, sort and filter your library, make collections and get told when new episodes arrive. Notifications and update checks stay off until you turn them on."
+  ],
+  "highlights": [
+    "Pin your own sources, libraries and folders to the navigation.",
+    "A new Collections page, plus sorting and filtering on every library page.",
+    "A Home that opens with what it showed last time, with more rows that you can arrange.",
+    "Downloads keep going on Android after you leave Reflux, with a clearer Downloads page.",
+    "Optional notifications for new films and episodes, and a Guest for shared devices."
+  ],
+  "added": [
+    {
+      "title": "Playback",
+      "items": [
+        "The Episodes list in the player shows the whole season, marks what is playing and lets you change season.",
+        "Change how subtitles look: size, height, colour, background, outline and shadow. Each profile keeps its own.",
+        "A Picture list to set aspect and zoom. On Windows and Linux it also has deinterlacing and colour controls.",
+        "Choose the video track when a file has more than one.",
+        "On Windows and Linux, subtitles can be shown earlier or later.",
+        "Jump between chapters with the [ and ] keys.",
+        "The sound you choose for a show carries into its next episode.",
+        "On Windows and Linux, new settings to pass Dolby and DTS sound to a receiver and to send HDR to an HDR display. Both are off until you turn them on and have not been tested with that equipment."
+      ]
+    },
+    {
+      "title": "Navigation",
+      "items": [
+        "Pin a source, a library or a folder to the navigation: up to six for each profile, in your order, each with its own mark.",
+        "On a phone, choose what the fifth place in the bottom bar holds: a pin, Collections or nothing.",
+        "Undo appears for a few seconds after you remove a favorite or unpin something.",
+        "A button that cannot be used says why."
+      ]
+    },
+    {
+      "title": "Home",
+      "items": [
+        "New rows: Latest, New Episodes, Recently Watched, Because You Watched, Favorites Not Yet Watched and Hidden Gems.",
+        "Show, hide and reorder rows for each profile, add rows for collections, smart collections and pinned libraries, switch genres on or off, and choose poster or wide cards.",
+        "The top of Home turns through up to ten suggestions, each saying why it is there. It has controls and a pause, and you can swipe it on a phone or tablet.",
+        "On a computer, a heart on a poster under the mouse adds or removes a favorite."
+      ]
+    },
+    {
+      "title": "Search",
+      "items": [
+        "Suggestions based on what you have finished, and genres with pictures.",
+        "Search forgives one mistake in a longer word, finds original titles, and finds films by the surname of someone in them."
+      ]
+    },
+    {
+      "title": "Library",
+      "items": [
+        "Sort and filter Movies, Shows and source pages. Each page remembers your choice.",
+        "Source, library and folder pages are full library pages with their own search, and folders open as pages.",
+        "A Collections page with your collections and the film series Reflux finds.",
+        "Add to collection from a title page or Quick View, arrange a collection, or save a filtered page as a collection that keeps itself up to date.",
+        "More like this on film and show pages, picked from your own library.",
+        "Choose a different poster for a film or show from its Identify page.",
+        "Home videos and music videos on a Jellyfin server are now shown.",
+        "Mark a whole season watched or unwatched."
+      ]
+    },
+    {
+      "title": "Downloads and offline",
+      "items": [
+        "Keep the next episodes of a show ready, choose what happens to watched copies and set how much room Reflux may use. All of this waits for you to turn it on or choose it.",
+        "A queue you can reorder, pause, resume and retry, saying what each copy is waiting for.",
+        "On computers, keep downloads on another drive, including a removable one.",
+        "Get a newer version of a downloaded title while the old copy still plays.",
+        "An On this device filter shows what has a finished copy.",
+        "With several profiles, share a copy, make it private and see who else keeps it."
+      ]
+    },
+    {
+      "title": "Profiles and privacy",
+      "items": [
+        "A Guest for visitors, who sees only the sources you allow and leaves nothing behind.",
+        "Hide a shared source from a profile, and choose which profiles can manage the device.",
+        "Each profile has its own audio and subtitle languages, captions setting, contrast, motion and poster size.",
+        "A profile with a PIN can ask for it again after a time without use. On Android 13 and later, the recent apps view shows nothing of it.",
+        "A search box in Settings."
+      ]
+    },
+    {
+      "title": "Notifications and updates",
+      "items": [
+        "Notifications for new films and episodes, off until you turn them on, with quiet hours and a New in your library list.",
+        "On Android, a finished or failed download can notify you when Reflux is in the background.",
+        "On Windows and Linux, an optional check for new versions, off until you turn it on, and a What's new page after updating."
+      ]
+    },
+    {
+      "title": "Installation",
+      "items": [
+        "New Linux packages: .deb, .rpm and an Arch package, besides the archive.",
+        "AppImage and Flatpak packages for Linux.",
+        "On Windows and Linux, add Reflux to your Steam library with its artwork, and remove it again."
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "title": "Player",
+      "items": [
+        "Technical playback details moved to Advanced, the last tab, as Playback details.",
+        "On phones and tablets, speeds are a compact grid and the lists are grouped more clearly.",
+        "When there is little room, the timeline gets its own row above the buttons.",
+        "More chapter names now offer Skip intro or Skip credits.",
+        "On Windows and Linux, the volume slider is now a volume button, and it changes your computer's own volume.",
+        "Changing the volume no longer brings up all the player controls; a small indicator shows the level."
+      ]
+    },
+    {
+      "title": "Navigation and controllers",
+      "items": [
+        "With a controller on a computer, Up takes Skip intro and Down opens the player lists. X takes Skip intro while it is shown.",
+        "A wheel over the volume button changes the volume.",
+        "The navigation is a solid column at the edge of the screen.",
+        "With the sidebar shrunk, resting the mouse on an icon names it.",
+        "A new, softer sound for selecting, and a volume setting for menu sounds.",
+        "Back in full screen on a computer now only leaves full screen."
+      ]
+    },
+    {
+      "title": "Home",
+      "items": [
+        "Home appears at once at start and returns as you left it.",
+        "Suggestions follow your own viewing, worked out on your device, stay the same all day and leave out what you finished.",
+        "Recently Added now holds only what was added in the last seven days, using the date your server or file gives.",
+        "Ready to Watch is now called Highly Rated Unwatched.",
+        "Latest and New Episodes show a series once, with a count of its new episodes.",
+        "Rows of suggestions repeat one another less."
+      ]
+    },
+    {
+      "title": "Title and season pages",
+      "items": [
+        "A show opens at the season you watched last.",
+        "A new way to change seasons on every device, and a clearer episode list on phones.",
+        "Phones have a new title page header, and choices open in a sheet or panel.",
+        "An episode found in Search opens its season and is marked for a moment.",
+        "One tap on Download now starts the download.",
+        "Cast pictures are no longer cut into circles.",
+        "Wide screens show season and cast details beside the episodes."
+      ]
+    },
+    {
+      "title": "Search",
+      "items": [
+        "Recent searches and suggestions appear as soon as Search opens, and the field stays at the top.",
+        "On phones, results are a compact list and Back clears the search first."
+      ]
+    },
+    {
+      "title": "Downloads",
+      "items": [
+        "On Android, downloads continue with Reflux closed or the screen off, and automatic ones wait for a suitable network and battery.",
+        "Episodes are grouped under their show and season, and two versions of a film are one entry."
+      ]
+    },
+    {
+      "title": "Look and settings",
+      "items": [
+        "Settings is grouped by purpose, and profile settings moved to the Profile page.",
+        "A new interface size setting, from 90% to 150%.",
+        "Smoother movement between pages, menus and sheets. It is calmer on televisions, and off where your system asks for reduced motion.",
+        "Cleaner backgrounds, shimmering placeholders while pages load and clearer empty and error screens.",
+        "Better layouts for phones and for large text."
+      ]
+    },
+    {
+      "title": "Sources",
+      "items": [
+        "Sources are checked side by side, so one that does not answer no longer holds up the rest.",
+        "A refresh ends by saying what happened, with Try again.",
+        "Your library is backed up before an update changes how it is stored.",
+        "Reflux takes more care with addresses, links and file lists that come from outside."
+      ]
+    }
+  ],
+  "fixed": [
+    {
+      "title": "Playback",
+      "items": [
+        "Linux with Intel graphics: black dashes and coloured specks no longer appear in the picture.",
+        "Linux: the screen no longer dims or locks during a film.",
+        "Linux: a film no longer fails to start when the sound system is not running; it plays without sound.",
+        "Linux: moving while paused no longer leaves a black picture.",
+        "Linux with KDE Plasma: full screen and maximised windows are now filled.",
+        "Subtitles no longer jump when the player's controls or lists open."
+      ]
+    },
+    {
+      "title": "Controllers, keyboard and focus",
+      "items": [
+        "Android: a controller works again after touching the screen, and the left stick moves one step at a time.",
+        "Some 8BitDo and other wireless controllers now show the right button letters, and X and Y do what they say.",
+        "PlayStation symbols and on-screen keyboard letters are sized and centred properly.",
+        "Focus outlines are no longer cut off or hidden.",
+        "Holding B to close the mini-player now shows its progress.",
+        "Windows: an arrow key no longer gets stuck after switching windows.",
+        "Phones: moving past the end of a row no longer jumps to another bar, and a mouse click near the bottom bar lands where aimed.",
+        "Fire TV and other remotes: pressing Down quickly in a grid keeps your column.",
+        "Phones: going back from a title keeps the grid and your place.",
+        "The PIN pad no longer covers the PIN field."
+      ]
+    },
+    {
+      "title": "Search and library",
+      "items": [
+        "Phones: typing in Search with the mini-player open now shows the results.",
+        "A film in two server libraries appears in both.",
+        "The Downloads page no longer stays blank.",
+        "A show page with many episodes and Home on a large library open faster.",
+        "One folder or server that cannot be opened no longer stops the whole library from opening.",
+        "Home now says when your sources are switched off instead of saying nothing was found."
+      ]
+    },
+    {
+      "title": "Accounts and sign-in",
+      "items": [
+        "Linux: server and share sign-ins are no longer lost after a restart, and a source connects once the keyring is unlocked.",
+        "Linux without a keyring: sign-ins are kept only until Reflux closes and are no longer saved unprotected.",
+        "The diagnostics log now hides a whole password, including one with spaces.",
+        "The status line no longer names another profile's server or download."
+      ]
+    },
+    {
+      "title": "Windows and Linux",
+      "items": [
+        "Windows: closing Reflux no longer leaves it running in the background.",
+        "Windows: the first window now fits small screens.",
+        "Windows: installing an older version over a newer one now defaults to Cancel.",
+        "Linux (GNOME): bringing Reflux to the front returns typing to the field you were in."
+      ]
+    }
+  ],
+  "removed": [
+    "The \"Start with\" list in Search. Suggestions based on your viewing replace it.",
+    "The volume slider on the desktop player bar. A volume button replaces it.",
+    "The separate technical details list in the player. It is now under Advanced.",
+    "The pale light behind the top of Downloads, Settings, Profiles, Sources and About."
+  ],
+  "platformChanges": [
+    {
+      "platform": "Android phones",
+      "items": [
+        "A new title page header, a fifth place you choose in the bottom bar, swipe on Home, and Quick View from the bottom.",
+        "Downloads continue in the background, with a progress notification."
+      ]
+    },
+    {
+      "platform": "Android tablets",
+      "items": [
+        "Swipe the top of Home, season rows with episode counts, and downloads that continue in the background."
+      ]
+    },
+    {
+      "platform": "Android TV and Google TV",
+      "items": [
+        "Change season with Left and Right, with controls sized for the screen.",
+        "Notifications are offered, but whether your television shows them has not been checked. The New in your library list has everything."
+      ]
+    },
+    {
+      "platform": "Fire TV",
+      "items": [
+        "New films and episodes appear in New in your library. Fire TV shows no system notification.",
+        "Quick View now opens only from a card with the Menu button, not from the navigation."
+      ]
+    },
+    {
+      "platform": "Windows",
+      "items": [
+        "The volume button follows Windows volume.",
+        "Receiver passthrough, HDR output, picture controls and subtitle timing.",
+        "Optional background check for new media, run by a scheduled task."
+      ]
+    },
+    {
+      "platform": "Linux",
+      "items": [
+        "New .deb, .rpm and Arch packages.",
+        "The volume button follows the system volume where Reflux can reach it, and says so when it cannot.",
+        "Optional background check for new media, run by a user timer."
+      ]
+    }
+  ],
+  "knownIssues": [
+    {
+      "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.",
+      "kind": "release"
+    },
+    {
+      "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.",
+      "kind": "release"
+    },
+    {
+      "text": "Fire TV: movement and page changes can lag, most when a direction is held.",
+      "kind": "release"
+    },
+    {
+      "text": "Fire TV: with some stereo Dolby Digital Plus sound, jumping into the last few seconds of a film can end it.",
+      "kind": "release"
+    },
+    {
+      "text": "Linux: a tester reported playback slowing and sound running ahead during a film. We have not been able to reproduce it.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: Reflux has crashed once while its window was being resized after a very long session. The cause is not confirmed.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: above 100% display scaling, the window can be dragged smaller than intended. Pages scroll.",
+      "kind": "release"
+    },
+    {
+      "text": "Windows: the installer and zip are not publisher-signed, so Windows may warn you.",
+      "kind": "platform"
+    },
+    {
+      "text": "Linux: on one laptop with a 4K HDMI screen and two graphics chips, full screen dropped about one frame in 90.",
+      "kind": "platform"
+    },
+    {
+      "text": "Linux: sound broke up in one virtual machine setup. A physical Ubuntu laptop did not show this.",
+      "kind": "platform"
+    },
+    {
+      "text": "A 60 frames per second film on a 60 Hz display can drop a few frames a minute.",
+      "kind": "platform"
+    },
+    {
+      "text": "Linux: which video formats play depends on your distribution. Some, including Fedora, leave out HEVC and other formats.",
+      "kind": "platform"
+    },
+    {
+      "text": "Android may delay background checks and notifications to save battery.",
+      "kind": "platform"
+    },
+    {
+      "text": "PlayStation DualSense controllers have not been tested on real hardware.",
+      "kind": "platform"
+    },
+    {
+      "text": "Subtitle timing cannot be adjusted on Android or Fire TV.",
+      "kind": "unsupported"
+    },
+    {
+      "text": "Reflux does not open video files from outside its library, such as through Open with.",
+      "kind": "unsupported"
+    }
+  ],
+  "compatibility": [
+    "Updating from Beta 3 keeps your library. Reflux makes a copy of it before changing how it is stored.",
+    "Once updated, an older version of Reflux cannot open the library.",
+    "Android 8.0 or later.",
+    "Collections saved as a search in an earlier version still open.",
+    "Controller rumble, touch haptics and statistics stay off unless you turn them on. No statistics are sent.",
+    "Builds from Google Play and the Amazon Appstore are updated by their store.",
+    "Linux packages need your distribution's libmpv. The .deb is for Ubuntu 24.04 or later and Debian 13; Ubuntu 22.04 and Debian 12 use the archive."
+  ]
+}

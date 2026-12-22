@@ -1,0 +1,18 @@
+import { page, wait, adb, serial, hands, front } from './lib.mjs'; import { spawn } from 'node:child_process'; import { writeFileSync } from 'node:fs'
+const [runs, out] = process.argv.slice(2), p = await page(), H = hands()
+export const clear = async () => { const s = adb('shell', "dumpsys window | grep mCurrentFocus; dumpsys input_method 2>/dev/null | grep mInputShown").toString(); if (!s.includes('com.android.chrome') || s.includes('mInputShown=true') || !(await p.eval(() => document.visibilityState === 'visible' && document.hasFocus())) || H.n) { console.log('STOP: phone in use', s, H.n); process.exit(1) } }
+const swipe = async (a, b) => { await clear(); await new Promise((r) => spawn('adb', ['-s', serial, 'shell', `input swipe 540 ${a} 540 ${b} 220; sleep 0.2`]).on('exit', r)) }, at = () => p.eval(() => scrollY)
+await clear(); const l = p.once('Page.loadEventFired'); await p.send('Page.reload', { ignoreCache: true }); await l; await wait(1500)
+const g = await p.eval(() => { const t = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY); return { max: Math.round(document.documentElement.scrollHeight - innerHeight), vh: innerHeight, tv: t('.sofa .set'), object: t('.object.phone') } }), R = []
+for (let i = 0; i < +runs; i++) { await p.eval(() => scrollTo(0, 0)); await wait(500)
+  await p.eval(() => { window.F = { f: [], loaf: [], shift: 0, ev: [] }; F.o = [['long-animation-frame', (e) => F.loaf.push([Math.round(scrollY), Math.round(e.duration), Math.round(e.blockingDuration)])], ['layout-shift', (e) => { F.shift += e.value }], ['event', (e) => F.ev.push([e.name, e.duration])]].map(([type, f]) => { const o = new PerformanceObserver((l) => l.getEntries().forEach(f)); o.observe({ type, durationThreshold: 16 }); return o }); window.on = true; requestAnimationFrame(function s(t) { F.f.push([t, scrollY]); if (on) requestAnimationFrame(s) }) })
+  for (let k = 0; k < 8 && await at() < g.max - 5; k++) await swipe(1850, 950)
+  for (let k = 0; k < 8 && await at() > 900; k++) await swipe(950, 1850)
+  const F = await p.eval(() => { on = false; F.o.forEach((o) => o.disconnect()); return { f: F.f, loaf: F.loaf, shift: F.shift, ev: F.ev } })
+  F.m = F.f.map((v, j) => j > 1 && F.f[j - 1][1] !== v[1] && F.f[j - 2][1] !== F.f[j - 1][1] ? [v[0] - F.f[j - 1][0], v[1]] : 0).filter(Boolean); R.push(F) }
+await p.eval(() => scrollTo(0, 0)); writeFileSync(out, JSON.stringify({ g, R }))
+const s = (d) => { const o = (x) => { const k = d.filter((v) => v > x).length; return `${k} (${(100 * k / d.length).toFixed(1)} %)` }; return `frames ${d.length} | >16.7 raw ${o(16.7)} | missed the 16.7 deadline (>17.5) ${o(17.5)} | >20 ${o(20)} | >34 ${o(34)} | worst ${Math.max(...d).toFixed(1)}` }
+const ex = (v) => v[1] >= g.tv + 60 && v[1] < g.object + 900
+console.log(JSON.stringify(g)); R.forEach((x, i) => { console.log(`run ${i + 1} page: ${s(x.m.map((v) => v[0]))}\n      expl: ${s(x.m.filter(ex).map((v) => v[0]))}\n      shift ${x.shift} loaf ${JSON.stringify(x.loaf)} slowest event ${Math.max(0, ...x.ev.map((e) => e[1]))} pointerdown ${x.ev.filter((e) => /down|start/.test(e[0])).map((e) => e[1])}  slow at ${x.m.filter((v) => v[0] > 20).map((v) => `${Math.round(v[0])}@${Math.round(v[1])}`).join(' ')}`) })
+console.log('ALL page:', s(R.flatMap((x) => x.m.map((v) => v[0])))); console.log('ALL expl:', s(R.flatMap((x) => x.m.filter(ex).map((v) => v[0])))); console.log('ALL tv:  ', s(R.flatMap((x) => x.m.filter((v) => v[1] >= g.tv - g.vh && v[1] < g.tv + 60).map((v) => v[0]))))
+console.log(H.n ? 'INVALID' : 'no finger touched the screen'); H.stop(); p.close()

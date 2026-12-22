@@ -1,0 +1,190 @@
+@font-face { font-family: 'Manrope Variable'; font-weight: 200 800; font-display: optional; src: url('fonts/manrope-latin-wght-normal.woff2') format('woff2-variations'); }
+
+/* The page takes its colour from the film on screen; the application inside the window is never touched. */
+:root { --ground: #06201f; --ink: #f1f7f5; --ink-2: #dbe9e6; --button: #f1f7f5; --on-button: #06201f; --edge: rgb(255 255 255 / .14); --shade: rgb(0 10 10 / .6); --art: url('media/art/ground-charge.jpg'); --at: 50% 20%; --veil: linear-gradient(rgb(6 32 31 / .58), rgb(6 32 31 / .5)); }
+[data-film='wing-it'] { --ground: #b3c2f0; --ink: #141a4a; --ink-2: #2b3263; --button: #141a4a; --on-button: #fff; --edge: rgb(20 26 74 / .2); --shade: rgb(24 32 92 / .45); --art: url('media/art/ground-wing-it.jpg'); --at: 60% 30%; --veil: linear-gradient(transparent, transparent); }
+[data-film='gran-dillama'] { --ground: #e9c9ae; --ink: #43200f; --ink-2: #5d3520; --button: #43200f; --on-button: #fff6ee; --edge: rgb(67 32 15 / .2); --shade: rgb(70 35 15 / .4); --art: url('media/art/ground-gran-dillama.jpg'); --at: 50% 100%; --veil: linear-gradient(transparent, transparent); }
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 450 1.0625rem/1.55 'Manrope Variable', system-ui, sans-serif; overflow-x: clip; }
+a { color: inherit; }
+p { text-wrap: pretty; }
+.bar { position: absolute; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 22px clamp(20px, 5vw, 72px); }
+.lockup svg { height: 26px; width: auto; display: block; }
+nav { display: flex; gap: 30px; align-items: center; font-weight: 600; font-size: .9375rem; }
+nav a { text-decoration: none; }
+
+.first { position: relative; max-height: max(100svh, 600px); padding: clamp(96px, 13vh, 128px) clamp(20px, 5vw, 72px) 0; display: flex; flex-direction: column; overflow: clip; }
+.first::before { content: ''; position: absolute; inset: 0 0 auto; height: 78%; background: var(--veil), var(--art) var(--at) / cover; mask: linear-gradient(#000 55%, transparent); }
+.first > * { position: relative; }
+.words { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+h1 { font-size: clamp(2.75rem, 6.1vw, 5.75rem); line-height: .98; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; max-width: 6.6em; }
+.say { max-width: 29rem; justify-self: end; color: var(--ink-2); }
+.act { margin-top: 18px; display: flex; gap: 18px; align-items: center; font-size: .9375rem; }
+.button { background: var(--button); color: var(--on-button); padding: 13px 24px; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+/* Wider than the words above it, and running off the bottom: the product is the picture. */
+.window { margin: clamp(32px, 5.2vh, 52px) calc(clamp(20px, 5vw, 72px) * -.55) 0; border-radius: 18px 18px 0 0; overflow: clip; box-shadow: 0 0 0 1px var(--edge), 0 50px 120px -20px var(--shade); }
+.window img { display: block; width: 100%; height: auto; }
+.credit { position: absolute; right: clamp(20px, 5vw, 72px); bottom: 14px; font-size: .8125rem; color: #d5d8de; background: rgb(8 9 12 / .82); padding: 6px 12px; border-radius: 8px; }
+
+/* ---- The television. --p runs from 0, the desktop window, to 1, the television; without a script it is finished.
+   The film is the one thing that stays: the desktop's parts leave it, the frame changes shape, the television's arrive. */
+.sofa, .apart { --ink: #eef5f3; --ink-2: #b3c9c5; color: var(--ink); }
+h2 { font-size: clamp(2.25rem, 4.3vw, 4rem); line-height: 1; letter-spacing: -.04em; font-weight: 700; text-wrap: balance; }
+.sofa { --p: 1; --a: clamp(0, var(--p) / .4, 1); --m: clamp(0, (var(--p) - .25) / .45, 1); --b: clamp(0, (var(--p) - .65) / .35, 1);
+  position: relative; background: #050b0c; min-height: 100svh; padding: clamp(40px, 7vh, 72px) clamp(20px, 5vw, 72px) 44px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-between; gap: 48px; overflow: clip; }
+.set { --w: calc(min(100%, max(1320px, 132svh)) * (1 - .17 * var(--m))); position: relative; width: var(--w); margin: 0 auto; }
+.screen { position: relative; container-type: inline-size; aspect-ratio: calc(1.6 + .17778 * var(--m)); border-radius: calc(18px - 12px * var(--m)); overflow: clip; background: #0a0a0a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 0 0 calc(9px * var(--m)) #0b0d0e, 0 0 0 calc(10px * var(--m)) rgb(255 255 255 / .16), 0 40px 90px rgb(0 0 0 / .6); }
+.glow { position: absolute; inset: -9% -8%; background: url('shots/film-charge.webp') 50% 50% / cover; filter: blur(64px) saturate(1.15); opacity: calc(.62 * var(--m)); }
+.screen img { position: absolute; display: block; height: auto; }
+/* Two feet, once it is a television. */
+.set::before, .set::after { content: ''; position: absolute; top: calc(100% + 9px); width: 7.5%; height: 20px; background: linear-gradient(#4a5658, #262e30); opacity: var(--m); }
+.set::before { left: 14%; clip-path: polygon(38% 0, 62% 0, 100% 100%, 88% 100%, 50% 30%, 12% 100%, 0 100%); }
+.set::after { right: 14%; clip-path: polygon(38% 0, 62% 0, 100% 100%, 88% 100%, 50% 30%, 12% 100%, 0 100%); }
+/* Where the film sits: the desktop's hero, then the whole frame, then the television's hero. */
+.film { --mid: calc(var(--a) - var(--b)); left: calc(15cqw * (1 - var(--a)) + 6.667cqw * var(--b)); width: calc(85cqw + 27cqw * var(--mid) + 8.333cqw * var(--b)); top: 0; }
+.desk { position: absolute; inset: 0; display: none; }
+.desk img { width: auto; }
+.desk .veil { left: calc(15cqw * (1 - var(--a))); width: calc(85cqw + 27cqw * var(--a)); opacity: calc(1 - 2.5 * var(--a)); } /* lies on the film wherever the film goes */
+.desk .below { width: 100cqw; clip-path: inset(62.6% 0 0 15%); translate: 0 calc(46cqw * var(--a)); }
+.desk .d-nav { left: 0; top: 0; width: 15cqw; translate: calc(-16cqw * var(--a)) 0; }
+.desk .d-title { left: 17.361cqw; top: 20.3125cqw; width: 38.889cqw; translate: 0 calc(46cqw * var(--a)); }
+.desk .d-resume { left: 17.778cqw; top: 35.694cqw; width: 8.819cqw; translate: 0 calc(46cqw * var(--a)); }
+.desk .d-details { left: 27.431cqw; top: 35.694cqw; width: 6.493cqw; translate: 0 calc(46cqw * var(--a)); }
+.desk .d-marks { left: 78.819cqw; top: 35.59cqw; width: 18.403cqw; translate: 0 calc(46cqw * var(--a)); }
+.sofa.moving .desk { display: block; }
+.sofa.arrived .desk { display: none; }
+.tv { position: absolute; inset: 0; }
+.tv img { inset: 0; width: 100%; opacity: 0; }
+.tv .tv-home { opacity: 1; }
+/* The television's own rail and rows come in from their edges first; then its words and veil settle over the film between them.
+   The same capture three times over, each showing one piece. */
+.tv .piece { display: none; --out: clamp(0, 1 - var(--b) / .6, 1); }
+.moving:not(.arrived) .tv-home { display: none; }
+.moving:not(.arrived) .piece { display: block; }
+.tv .p-words { opacity: clamp(0, (var(--b) - .55) / .45, 1); clip-path: inset(0 0 34.5% 6.667%); }
+.tv .p-rail { opacity: 1; clip-path: inset(0 93.333% 0 0); translate: calc(-7cqw * var(--out)) 0; }
+.tv .p-rows { opacity: 1; clip-path: inset(65.5% 0 0 6.667%); translate: 0 calc(28cqw * var(--out)); }
+.sofa input { position: absolute; opacity: 0; pointer-events: none; }
+#r-row:checked ~ .tv .tv-row, #r-menu:checked ~ .tv .tv-menu { opacity: 1; }
+.sofa .talk, .apart > .talk { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+.talk p { color: var(--ink-2); max-width: 31rem; }
+.remote { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; font-size: .9375rem; }
+.remote span { margin-right: 6px; white-space: nowrap; }
+.remote label { padding: 9px 16px; border-radius: 999px; background: #16201f; color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.remote b { font-size: .7em; margin-right: 4px; }
+.sofa:has(#r-home:checked) [for='r-home'], .sofa:has(#r-row:checked) [for='r-row'], .sofa:has(#r-menu:checked) [for='r-menu'] { background: #eef5f3; color: #0a1413; }
+.sofa:has(#r-home:focus-visible) [for='r-home'], .sofa:has(#r-row:focus-visible) [for='r-row'], .sofa:has(#r-menu:focus-visible) [for='r-menu'] { outline: 3px solid #8fd3c8; outline-offset: 3px; }
+
+/* ---- The exploded view. --t runs from 0, the real screen, to 1, taken apart. Every part is cut from one real Home
+   (explode/build.py); --u is one unit of that screen. */
+.apart { position: relative; background: linear-gradient(#050b0c, #0c2c2d 30%, #123a3a); padding: clamp(64px, 11vh, 110px) clamp(20px, 5vw, 72px) 56px; overflow: clip; }
+.bench { position: relative; container-type: inline-size; margin-top: calc(-60px - 4vw); }
+.apart > .talk { display: block; max-width: 33rem; }
+.apart > .talk p { margin-top: 18px; max-width: 22rem; }
+.object { --t: 1; --u: calc(100cqw / 1660); position: relative; height: calc(1120 * var(--u)); perspective: calc(3400 * var(--u)); perspective-origin: 46% 40%; }
+.object.phone { display: none; }
+.cam { position: absolute; left: calc(250 * var(--u)); top: calc((215 - 40 * var(--t)) * var(--u)); width: calc(1440 * var(--u)); height: calc(900 * var(--u)); transform-style: preserve-3d;
+  transform: translateX(calc((-140 + 235 * var(--t)) * var(--u))) scale(calc(1 - .16 * var(--t))) rotateX(calc(14deg * var(--t))) rotateY(calc(-24deg * var(--t))) rotateZ(calc(3deg * var(--t))); }
+.part { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); border-radius: calc(var(--r, 0) * var(--u));
+  transform: translate3d(calc(var(--dx, 0) * var(--t) * var(--u)), calc(var(--dy, 0) * var(--t) * var(--u)), calc(var(--z, 0) * var(--t) * var(--u))); }
+.part img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.art, .nav, .card, .resume, .details, .bar-part { box-shadow: 0 0 0 calc(1px * var(--t)) rgb(255 255 255 / .2), 0 calc(34px * var(--t)) calc(50px * var(--t)) rgb(0 12 12 / calc(.55 * var(--t))); }
+.art .raw { position: absolute; inset: 0; opacity: var(--t); }
+.plate { --x: 0; --y: 0; --w: 1440; --r: calc(16 * var(--t)); --z: -230; height: calc(900 * var(--u)); background: #0a0a0a; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 50px 90px rgb(0 10 10 / .5); }
+.desktop .art { --x: 216; --y: 0; --w: 1224; --z: 40; --dx: 40; --dy: -262; }
+.desktop .nav { --x: 0; --y: 0; --w: 216; --z: 70; --dx: -235; --dy: 40; }
+.desktop .marks { --x: 1135; --y: 512.5; --w: 265; --z: 130; --dx: 70; --dy: 46; }
+.desktop .title { --x: 250; --y: 292.5; --w: 560; --z: 170; --dx: 62; --dy: 44; }
+.desktop .resume { --x: 256; --y: 514; --w: 127; --r: 20; --z: 260; --dx: 100; --dy: 62; }
+.desktop .details { --x: 395; --y: 514; --w: 93.5; --r: 20; --z: 260; --dx: 124; --dy: 62; }
+.desktop .rowhead { --x: 250; --y: 597.5; --w: 250; --z: 130; --dx: 50; --dy: 92; }
+.desktop .card, .desktop .cap { --x: 256; --w: 319; --y: 652; --r: 12; --z: 180; --dx: 66; --dy: 124; }
+.desktop .cap { --y: 835; --r: 0; }
+.desktop .c1 { --x: 591; --z: 220; --dx: 104; }
+.desktop .c2 { --x: 926; --z: 260; --dx: 142; }
+.desktop .c3 { --x: 1261; --w: 179; --z: 300; --dx: 180; }
+.desktop .card.c3 { border-radius: calc(12 * var(--u)) 0 0 calc(12 * var(--u)); }
+.names { list-style: none; padding: 0; font-size: max(.8125rem, .95cqw); line-height: 1.35; color: var(--ink-2); }
+.names b { display: block; color: var(--ink); font-size: 1.12em; }
+.whole .names { opacity: 0; }
+@media (min-width: 1101px) {
+  /* Each name stands beside its part, with a line to it. */
+  .names li { position: absolute; left: calc(var(--lx) * 1cqw); top: calc(var(--ly) * 1cqw); width: calc(var(--lw, 17) * 1cqw); }
+  .names li::before { content: ''; position: absolute; top: .72em; left: calc(-1cqw - var(--line, 2.4) * 1cqw); width: calc(var(--line, 2.4) * 1cqw); height: 1px; background: #8fd3c8; }
+  .names .n-art, .names .n-nav { text-align: right; }
+  .names .n-art::before, .names .n-nav::before { left: calc(100% + 1cqw); }
+  .n-art { --lx: 25; --ly: 10; --lw: 14.5; }
+  .n-nav { --lx: 2; --ly: 28; --lw: 16; }
+  .n-title { --lx: 76; --ly: 33.5; --line: 5; }
+  .n-act { --lx: 59; --ly: 41.6; --line: 3.5; }
+  .n-head { --lx: 55; --ly: 48.6; --line: 3.5; }
+  .n-card { --lx: 66.4; --ly: 64; --lw: 11; --line: 3.2; }
+}
+@media (max-width: 1100px) {
+  .words { grid-template-columns: 1fr; gap: 20px; }
+  .say { justify-self: start; max-width: 36rem; }
+  .sofa { min-height: 0; padding-top: 56px; padding-bottom: 56px; }
+  .bench { margin-top: 0; }
+  .remote span { flex-basis: 100%; }
+  .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 18px 28px; margin-top: 28px; font-size: .9375rem; }
+}
+
+footer { background: #123a3a; color: #b3c9c5; padding: 28px clamp(20px, 5vw, 72px) 40px; font-size: .875rem; }
+
+/* ---- The credits. */
+.plain { background: #0c1a1a; color: #eef5f3; }
+.credits { max-width: 62rem; margin: 0 auto; padding: 130px 24px 80px; }
+.credits h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 24px; }
+.credits h1 { max-width: none; }
+.credits li, .credits p { overflow-wrap: anywhere; }
+.credits p { max-width: 44rem; color: #bccfcc; }
+.credits .lead { font-size: 1.25rem; color: #eef5f3; margin-bottom: 14px; }
+.credits h2 { font-size: 1.75rem; letter-spacing: -.02em; margin-top: 56px; }
+.credits h2 small { font-weight: 450; font-size: 1rem; letter-spacing: 0; color: #bccfcc; }
+.credits ul { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 20px; }
+.credits li { display: grid; grid-template-columns: clamp(92px, 16vw, 168px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.credits li img { width: 100%; max-height: 190px; object-fit: contain; object-position: 0 0; }
+.credits b { color: #eef5f3; }
+
+@media (max-width: 700px) {
+  .bar { padding: 18px 20px; }
+  nav a:not(.get) { display: none; }
+  .first { padding: 92px 20px 0; min-height: 0; }
+  .words { grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  h1 { font-size: clamp(3rem, 15.2vw, 4rem); }
+  .say { justify-self: start; font-size: 1rem; line-height: 1.5; }
+  .act { margin-top: 16px; }
+  .window { width: 78%; margin: 30px auto 0; aspect-ratio: 1080 / 1905; min-height: 0; border-radius: 34px 34px 0 0; box-shadow: 0 0 0 7px #0b0c0f, 0 0 0 8px var(--edge), 0 40px 80px -10px var(--shade); }
+  .first { max-height: none; }
+  .first > .credit { position: relative; inset: auto; z-index: 1; background: none; color: var(--ink-2); padding: 16px 20px; margin: 0 -20px; text-align: center; background: var(--ground); box-shadow: 0 -1px 0 var(--edge); }
+
+  /* The television keeps its size and runs off the edge: shrunk to fit, its words could not be read. */
+  .sofa { min-height: 0; gap: 30px; padding-top: 56px; }
+  .set { --w: calc(590px + 40px * var(--m)); margin: 0; }
+  .set::before, .set::after { display: none; }
+  .sofa .talk { grid-template-columns: 1fr; gap: 16px; }
+  .remote label { padding: 11px 16px; }
+
+  /* The phone's own Home, taken apart downwards. Units are the pixels of a 1080-wide screen, less its status bar. */
+  .bench { margin-top: 8px; }
+  .apart > .talk { max-width: none; }
+  .object.desktop { display: none; }
+  .object.phone { display: block; --u: calc(100cqw / 1290); height: calc(3230 * var(--u)); perspective: calc(5200 * var(--u)); }
+  .phone .cam { left: calc(105 * var(--u)); top: calc((455 - 340 * (1 - var(--t))) * var(--u)); width: calc(1080 * var(--u)); height: calc(2320 * var(--u)); transform: rotateX(calc(12deg * var(--t))) rotateY(calc(-17deg * var(--t))) rotateZ(calc(2deg * var(--t))); }
+  .phone .plate { --w: 1080; --r: calc(60 * var(--t)); --z: -260; --dx: -60; height: calc(2320 * var(--u)); }
+  .phone .art { --x: 0; --y: -80; --w: 1080; --z: 60; --dy: -420; --dx: 40; }
+  .phone .profile { --x: 922; --y: 15; --w: 116; --r: 58; --z: 200; --dy: -440; --dx: 60; }
+  .phone .title { --x: 30; --y: 510; --w: 1040; --z: 200; --dy: 345; --dx: 105; }
+  .phone .marks { --x: 50; --y: 995; --w: 220; --z: 200; --dy: 345; --dx: 105; }
+  .phone .resume { --x: 42; --y: 1103; --w: 355; --r: 63; --z: 340; --dy: 370; --dx: 165; }
+  .phone .details { --x: 429; --y: 1103; --w: 261; --r: 63; --z: 340; --dy: 370; --dx: 190; }
+  .phone .rowhead { --x: 30; --y: 1330; --w: 670; --z: 150; --dy: 420; --dx: 90; }
+  .phone .card, .phone .cap { --x: 42; --y: 1461; --w: 499; --r: 34; --z: 230; --dy: 450; --dx: 112; }
+  .phone .cap { --y: 1760; --r: 0; }
+  .phone .c1 { --x: 567; --dx: 150; --z: 290; }
+  .phone .rest { --x: 0; --y: 1980; --w: 1080; --z: -259; opacity: calc(1 - var(--t)); }
+  .phone .bar { position: absolute; display: block; padding: 0; inset: auto; left: calc(172 * var(--u)); top: calc(2084 * var(--u)); z-index: auto; --w: 736; --r: 73; --z: 340; --dy: 340; --dx: 40; }
+}

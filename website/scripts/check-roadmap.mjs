@@ -4,15 +4,12 @@
 // returns; with reduced motion it works the same; the page logs no error and no CSP violation.
 //   node scripts/check-roadmap.mjs          (after npm run build)
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
-const { stagesFor } = await import(pathToFileURL(join(site, 'src', 'roadmap.js')).href)
-// The stages the build was made with: the publication records decide which are shown (src/roadmap.js).
-const STAGES = stagesFor(JSON.parse(readFileSync(join(site, 'src', 'generated', 'release.json'), 'utf8')).published)
+const { STAGES, RELEASES } = await import(pathToFileURL(join(site, 'src', 'roadmap.js')).href)
 const port = 4199
 const server = spawn(process.execPath, [join(site, 'scripts', 'serve.mjs'), String(port)], { stdio: ['ignore', 'pipe', 'inherit'] })
 await new Promise((ready) => server.stdout.once('data', ready))
@@ -27,7 +24,13 @@ try {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto(url)
-    check(await page.locator('.stage').count() === STAGES.length, 'without script: every stage is on the page')
+    check(await page.locator('.road-stage:not(.road-idea)').count() === RELEASES.length, 'without script: every release is on the page')
+    check(await page.locator('#mini-media-server h3').count() >= 2, 'without script: the Mini Media Server has its own section')
+    // A feature opens by the keyboard, with no script.
+    const feature = page.locator('#v1-1 details').first()
+    await feature.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    check(await feature.evaluate((d) => d.open), 'without script: Enter opens a feature')
     check(!(await page.locator('.egg').isVisible()), 'without script: the egg is hidden')
     await context.close()
   }
@@ -45,7 +48,7 @@ try {
     await page.keyboard.press('Enter')
     const reel = page.locator('dialog.reel')
     check(await reel.evaluate((d) => d.open), `${reducedMotion}: Enter on the egg opens the reel`)
-    const current = STAGES.findIndex((s) => s.status === 'current')
+    const current = 0 // the reel begins at the foundation
     const slider = page.locator('.reel-track')
     check(await slider.getAttribute('aria-valuenow') === String(current + 1), `${reducedMotion}: the reel starts at the current stage`)
     await slider.focus()

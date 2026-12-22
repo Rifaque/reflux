@@ -4,6 +4,7 @@ import { Inputs } from '../inputs.jsx'
 import release from '../generated/release.json'
 import { platformList, playsOn } from '../platforms.js'
 import { TOPICS, topicsOf } from '../topics.js'
+import { PLATFORMS, State } from '../downloads.jsx'
 
 /** The pages beside this one, under the same index. */
 function Siblings({ topic }) {
@@ -51,7 +52,7 @@ function PlatformBody({ topic }) {
   const plays = playsOn(p)
   return (
     <>
-      <PageHead kicker="Platforms" title={p.name}><p>{p.needs}. {p.from}.</p></PageHead>
+      <PageHead kicker="Platforms" title={p.name}><p><State state={PLATFORMS.find((x) => x.id === p.id).state} /></p><p>{p.needs}. {p.from}.</p></PageHead>
       {p.capture && <figure className="topic-shot topic-shot-narrow" data-reveal><Shot name={p.capture.name} alt={p.capture.alt} eager /></figure>}
       <Row id="needs" title="What it needs"><p>{p.needs}.</p><p className="muted">{p.from}.</p></Row>
       <Row id="notes" title="Good to know"><p>{p.notes}</p></Row>

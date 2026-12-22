@@ -23,9 +23,13 @@ export default function Sources() {
           </section>
         ))}
       </div>
-      <Row id="metadata" title="Names, descriptions, and artwork">
-        <p>Your servers describe their own titles, and files bring the artwork kept beside them. Trakt, an online film and TV database, fills in what neither has: Reflux asks it with the title alone, uses no Trakt account, and you can turn it off.</p>
+      <Row id="trakt" title="Trakt: names, descriptions, and artwork">
+        <p>Trakt is not a place your media lives: it is an online film and TV database. Your servers describe their own titles, and files bring the artwork kept beside them. Trakt fills in what neither has. Reflux asks it with the title alone, uses no Trakt account, and you can turn it off.</p>
         <p><Link to="/docs/library" className="more" viewTransition>How titles are recognised</Link></p>
+      </Row>
+      <Row id="follows" title="What follows you, and what stays">
+        <p><strong>Through Jellyfin or Plex</strong>, your place in a film and what you have watched follow you: every device asks the same server.</p>
+        <p><strong>From folders and shares</strong>, progress stays on the device you watched on, as do profiles, favourites, and choices. There is no Reflux account to carry them.</p>
       </Row>
       <Row id="control" title="You decide what is in your library">
         <p>Each source, and each library on a server, can be left out of your library without disconnecting it: it stays under Sources, where you can still open it and play from it, and what you watched is kept. Reflux never renames, moves, or changes your files.</p>

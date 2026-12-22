@@ -2,8 +2,10 @@
 // pieces of one capture and stay within budget, and nothing in the source breaks the content security policy.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { routes } from '../src/routes.js'
 import { TOPICS, FEATURES, topicsOf } from '../src/topics.js'
@@ -17,12 +19,12 @@ const read = (...p) => readFileSync(join(site, ...p), 'utf8')
 test('every page is reached from the bar, its More list or the footer (documentation pages from the documentation rail)', () => {
   const reached = reachable('0.9.0-beta.4')
   const inTopics = new Set(TOPICS.map((t) => t.path))
-  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !inTopics.has(r.path) && !reached.has(r.path)).map((r) => r.path)
+  const missing = routes.filter((r) => !r.path.startsWith('/docs/') && !r.path.startsWith('/patch-notes/') && !inTopics.has(r.path) && !reached.has(r.path)).map((r) => r.path)
   assert.deepEqual(missing, [])
 })
 
-test('the bar has four primary links, and no link points at a page that does not exist', () => {
-  assert.equal(PRIMARY.length, 4)
+test('the bar has five primary links, and no link points at a page that does not exist', () => {
+  assert.equal(PRIMARY.length, 5)
   const known = new Set(routes.map((r) => r.path))
   for (const [to] of [...PRIMARY, ...secondary('0.9.0-beta.4'), ...FOOTER.flatMap(([, l]) => l)]) assert.ok(known.has(to), `${to} is not a route`)
 })
@@ -61,10 +63,10 @@ test('no source file sets an inline style or loosens the content security policy
 })
 
 test('only motion-safe properties move in the exploded view, and reduced motion leaves the finished picture', () => {
-  const css = read('src', 'styles.css')
+  const css = read('src', 'story.css')
   const block = css.slice(css.indexOf('Home: the opening, and the exploded view'))
   assert.ok(!/@keyframes (explode|tilt|ghost|ring|step)[^{]*\{[^]*?(width|height|top|left|filter|box-shadow)\s*:/.test(block.slice(block.indexOf('@keyframes stage-rise'), block.indexOf('@media (forced-colors'))))
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important/)
+  assert.match(read('src', 'styles.css'), /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ animation: none !important/)
   assert.ok(block.includes('(prefers-reduced-motion: no-preference)'))
 })
 
@@ -107,4 +109,53 @@ test('the chevron on every text link, and the coloured left border, are gone', (
   const css = read('src', 'styles.css')
   assert.ok(!/\.more::after/.test(css))
   assert.ok(!/border-left:\s*[23]px/.test(css))
+})
+
+test('Home is the showcase: only the pictures it names are made, and the excluded film is nowhere in it', () => {
+  execFileSync(process.execPath, [join(site, 'scripts', 'make-home.mjs')], { stdio: 'ignore' })
+  const home = read('src', 'generated', 'home.html')
+  const named = new Set([...home.matchAll(/\/home\/([\w.-]+)/g)].map((m) => m[1]))
+  assert.deepEqual(readdirSync(join(site, 'public', 'home')).sort(), [...named].sort())
+  assert.doesNotMatch(home, /agent|327/i)
+  assert.match(home, /href="\/download"/)
+  assert.match(home, /href="\/credits"/)
+  const manifest = JSON.parse(read('pilot', 'media', 'manifest.json'))
+  for (const art of manifest.art) assert.ok(manifest.sources[art.source].licence, `${art.file} has a licence`)
+})
+
+// The painting sits behind the page (z-index -1). Without a stacking context the showcase's own background hides it.
+test('the showcase keeps its painting in front of its own background', () => {
+  assert.match(read('src', 'home.css'), /\.sky-home \{ position: relative; z-index: 0; \}/)
+})
+
+// Release notes: the schema, the order, and what a release is by the publication records alone.
+const fixture = (n) => ({ slug: `beta-${n}`, name: `Reflux Beta ${n}`, version: `0.9.0-beta.${n}`, summary: `A test record for beta ${n}, never published.`, added: [{ title: 'Playback', items: ['One thing.'] }], knownIssues: [{ text: 'One limit.', kind: 'limitation', fixedIn: '0.9.0-beta.10' }] })
+const folder = (records) => { const dir = mkdtempSync(join(tmpdir(), 'reflux-notes-')); for (const r of records) writeFileSync(join(dir, `${r.slug}.json`), JSON.stringify(r)); return dir }
+
+test('release notes are ordered by version, not by name, and a wrong file stops the build', async () => {
+  const { readNotes } = await import('./patch-notes.mjs')
+  assert.deepEqual(readNotes(folder([fixture(2), fixture(10), fixture(1)])).map((n) => n.slug), ['beta-10', 'beta-2', 'beta-1'])
+  assert.deepEqual(readNotes(folder([])), [])
+  for (const wrong of [{ summary: '' }, { version: 'Beta 3' }, { releaseDate: 'soon' }, { added: ['loose'] }, { knownIssues: [{ text: 'x' }] }]) {
+    assert.throws(() => readNotes(folder([{ ...fixture(3), ...wrong }])), /release notes/, JSON.stringify(wrong))
+  }
+})
+
+test('a release is current, earlier or not yet released by the publication records only', async () => {
+  const { noteStatus, describe: clip, shortName } = await import('../src/patchNotes.js')
+  const three = [{ version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }]
+  assert.equal(noteStatus('0.9.0-beta.4', three), 'upcoming')
+  assert.equal(noteStatus('0.9.0-beta.3', three), 'current')
+  assert.equal(noteStatus('0.9.0-beta.1', three), 'earlier')
+  assert.equal(noteStatus('0.9.0-beta.4', [{ version: '0.9.0-beta.4' }, ...three]), 'current')
+  assert.equal(noteStatus('0.9.0-beta.3', [{ version: '0.9.0-beta.4' }, ...three]), 'earlier')
+  assert.equal(shortName('0.9.0-beta.4'), 'Beta 4')
+  for (const summary of ['Short.', 'long words '.repeat(30)]) { const d = clip({ ...fixture(3), summary }); assert.ok(d.length >= 40 && d.length <= 170, d) }
+})
+
+test('the published betas have their notes, and each note has something to say', async () => {
+  const { readNotes } = await import('./patch-notes.mjs')
+  const notes = readNotes(join(site, 'src', 'patch-notes'))
+  for (const file of readdirSync(join(site, '..', 'release', 'published')).filter((f) => f.endsWith('.json'))) assert.ok(notes.some((n) => `${n.version}.json` === file), `no patch notes for ${file}`)
+  for (const n of notes) assert.ok(['added', 'changed', 'fixed'].some((key) => n[key]?.length), n.slug)
 })

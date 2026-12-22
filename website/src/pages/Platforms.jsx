@@ -4,6 +4,7 @@ import { Matrix, PageHead, Row, Shot } from '../components.jsx'
 import { TopicIndex } from './Topic.jsx'
 import { channelOf } from '../availability.js'
 import { columns, platformList, rows } from '../platforms.js'
+import { PLATFORMS, State } from '../downloads.jsx'
 
 const platforms = platformList(release.latest)
 
@@ -25,13 +26,14 @@ export default function Platforms() {
         <ul className="get">
           {platforms.map((p) => (
             <li key={p.name} className="get-row">
-              <div className="get-name"><h3><Link to={`/platforms/${p.id}`} viewTransition>{p.name}</Link></h3></div>
+              <div className="get-name"><h3><Link to={`/platforms/${p.id}`} viewTransition>{p.name}</Link></h3><p><State state={PLATFORMS.find((x) => x.id === p.id).state} /></p></div>
               <div className="get-facts"><p>{p.needs}</p><p className="muted">{p.from}</p></div>
               <div className="get-note"><p>{p.notes}</p></div>
             </li>
           ))}
         </ul>
-        <p className="muted small after">Not supported: iOS, iPadOS, macOS, and Fire TV devices on Vega OS. {release.latest ? `The current ${channelOf(release.latest.version)} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
+        <p className="after"><State state="Unsupported" /> iOS, iPadOS, macOS, and Fire TV devices on Vega OS.</p>
+        <p className="muted small">{release.latest ? `The current ${channelOf(release.latest.version)} is ${release.latest.version}; ` : 'Reflux has not been released yet; '}see <Link to="/download">Download</Link> for where each platform stands.</p>
       </section>
 
       <section className="wide" aria-labelledby="plays">
@@ -53,7 +55,8 @@ export default function Platforms() {
       </Row>
 
       <Row id="input" title="Remotes, controllers, and screen readers">
-        <p>Reflux is built for touch, mouse, keyboard, TV remotes, and game controllers with Xbox and PlayStation layouts; the first press of a controller turns the interface into one laid out for it. The Fire TV and Google TV remotes are used on real devices and the emulator for every build; physical controllers are among what the beta qualifies. Every control is labelled for screen readers, and Reflux follows the system's text size and reduce-motion settings.</p>
+        <p>Reflux is built for touch, mouse, keyboard, TV remotes, and game controllers with Xbox and PlayStation layouts; the first press of a controller turns the interface into one laid out for it. Every control is labelled for screen readers, and Reflux follows the system's text size and reduce-motion settings.</p>
+        <p><Link to="/docs" className="more" viewTransition>Installation guides and documentation</Link></p>
       </Row>
       <TopicIndex parent="/platforms" title="One page for each" />
     </article>

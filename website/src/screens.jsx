@@ -1,6 +1,7 @@
 // One library, five kinds of screen: the same Reflux laid out for each, chosen from a rail drawn as Reflux's own is (one
 // lit shape that moves to where you are, with a bar at its leading edge). ARIA tabs; without script the first is shown
 // and the Platforms page has the rest. Every picture is a capture of the platform it stands for.
+import './story.css'
 import { useId, useState } from 'react'
 import { Shot } from './components.jsx'
 

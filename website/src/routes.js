@@ -2,6 +2,8 @@
 // and the search engines all read this one list (docs/release/WEBSITE.md).
 import { DOC_PAGES } from './docs/pages.js'
 import { TOPICS } from './topics.js'
+import { describe } from './patchNotes.js'
+import NOTES from './generated/patch-notes.json' with { type: 'json' }
 
 export const SITE = 'https://reflux.rsxdevelops.dev'
 
@@ -16,15 +18,17 @@ export const routes = [
   { path: '/sources', title: 'Sources', description: 'Folders on your device, Jellyfin, Plex, Windows and NAS shares (SMB), and web shares (WebDAV): what each needs and what Reflux does with it.' },
   ...TOPICS.filter((t) => t.parent === '/sources').map(topicRoute),
   { path: '/download', title: 'Download', description: 'Get the Reflux beta: checksummed downloads for Windows and Linux, and Google Play and Amazon test programmes for Android and Fire TV.' },
-  { path: '/testing', title: 'The Reflux beta', description: 'Join the Reflux beta (17 November to 15 December 2026): how to install it on each platform, known issues, reporting a problem, and the 1.0 plan.' },
+  { path: '/testing', title: 'The Reflux beta', description: 'Join the Reflux beta: how to install it on each platform, known issues, reporting a problem, and the road to 1.0.' },
   { path: '/docs', title: 'Documentation', description: 'How to install Reflux on Windows, Linux, Android, Android TV, and Fire TV, add your sources, and get the most from playback.' },
   ...DOC_PAGES.map((p) => ({ path: p.path, title: p.title, description: p.summary })),
-  { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: what is released, the beta being built, the release candidate, 1.0, and the directions explored for 2.0.' },
-  { path: '/releases', title: 'Releases', description: 'What changes in Reflux, version by version, from its changelog.' },
+  { path: '/roadmap', title: 'Roadmap', description: 'Where Reflux is going: 1.0, the proposals for 1.1 to 1.5, a web client for 2.0, and ideas still being explored.' },
+  { path: '/patch-notes', title: 'Patch notes', description: 'What changed in each release of Reflux, newest first: what was added, changed and fixed, and what is still open.' },
+  ...NOTES.map((n) => ({ path: `/patch-notes/${n.slug}`, title: `${n.name} patch notes`, description: describe(n) })),
   { path: '/support', title: 'Support', description: 'Get help with Reflux, report a problem, and send feedback.' },
   { path: '/privacy', title: 'Privacy', description: 'What Reflux keeps on your device, what it sends and to whom, and what this website does.' },
   { path: '/license', title: 'License', description: 'Reflux is free and open-source software under the GNU GPL, version 3 or later: its notice, the full license, and what stays under its own terms.' },
   { path: '/legal/third-party', title: 'Third-party notices', description: 'The software Reflux and this website are built with, each under its own license, and the credits for the artwork shown here.' },
+  { path: '/credits', title: 'Film credits', description: 'The Blender open movies shown on this site: who made each one, its Creative Commons licence, and what was changed.' },
   { path: '/security', title: 'Security', description: 'How to report a security problem in Reflux, and how to verify a download.' },
 ]
 

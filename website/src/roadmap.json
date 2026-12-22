@@ -1,0 +1,529 @@
+{
+  "disclaimer": "Everything after 1.0 is a proposal. It can change, move or be dropped as we learn what is possible and what people need. No dates are promised.",
+  "statuses": {
+    "foundation": { "label": "Current foundation", "note": "What Reflux 1.0 is meant to be. Reflux is still a beta, so not every part is in a release yet." },
+    "proposed": { "label": "Proposed", "note": "A direction we would like to take. Not committed." },
+    "research": { "label": "Under research", "note": "We first need to find out whether it can be done well." },
+    "exploring": { "label": "Exploring", "note": "An early idea with no release decided." },
+    "conditional": { "label": "Conditional", "note": "Only if it can meet a clear bar. Otherwise it waits or is dropped." }
+  },
+  "releases": [
+    {
+      "id": "v1-0",
+      "version": "1.0",
+      "identity": "A complete film and television experience on every screen",
+      "status": "foundation",
+      "summary": "The foundation for everything below. Reflux is in beta today, and 1.0 is the first full release it is working towards. It is for people with folders of their own, people with a media server or network storage, and people who just want a reliable player.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "principles": [
+        "Player first. Playback quality comes before everything else.",
+        "Local first. Your library and watch history stay useful without an account or a live server.",
+        "Source agnostic. Folders, servers and network shares appear as one library.",
+        "Automatic by default. Reflux identifies your media and finds artwork with little setup.",
+        "Excellent out of the box. The defaults should be good.",
+        "Virtual organisation. Your files are never renamed, moved or changed.",
+        "Simple by default, deep when needed.",
+        "Input adaptive. Touch, mouse, keyboard, controller and TV remote all work properly.",
+        "No mandatory account.",
+        "Platform native, product consistent. Each screen gets a layout that suits it."
+      ],
+      "features": [
+        {
+          "title": "One library from many places",
+          "status": "foundation",
+          "summary": "Local folders, Jellyfin, Plex, SMB and WebDAV in one library, on Windows, Linux, Android phones, Android tablets, Android TV, Google TV and Amazon Fire TV.",
+          "details": [
+            "The same film from two places appears once.",
+            "Reflux picks the copy that plays best on the device you are using.",
+            "A source that is away stays in your library."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        },
+        {
+          "title": "Watching that follows the film",
+          "status": "foundation",
+          "summary": "Your place belongs to the film or episode, not to one file. It is kept in step with Jellyfin and Plex.",
+          "details": ["Continue Watching and Next Up.", "Downloads for offline viewing on Android, Windows and Linux."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        },
+        {
+          "title": "A player for every kind of control",
+          "status": "foundation",
+          "summary": "Subtitles and audio tracks, chapters, a mini-player, and controls for touch, mouse, keyboard, controllers and remotes.",
+          "details": ["Where a file names its chapters, Reflux can offer to skip the intro, recap or credits."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        },
+        {
+          "title": "Profiles and privacy",
+          "status": "foundation",
+          "summary": "Each person can have their own history, favourites and preferences, with an optional PIN. Nothing is sent to the people who make Reflux.",
+          "details": [],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        }
+      ],
+      "notInScope": ["Features from the releases below", "A Reflux account or cloud service"]
+    },
+    {
+      "id": "v1-1",
+      "version": "1.1",
+      "identity": "Make Reflux more reliable, intelligent and predictable during everyday use",
+      "status": "proposed",
+      "summary": "Make the things Reflux already does work every time, without adding clutter.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "features": [
+        {
+          "title": "Automatic intro detection and skipping",
+          "status": "research",
+          "summary": "Find intros even when a file does not mark them.",
+          "details": [
+            "Chapters inside a file are sometimes used as intro markers. Many files have none, so chapters cannot be the whole answer.",
+            "We would look at markers from your server, comparing sound or picture, finding segments that repeat across episodes, and outside sources where their licence and quality allow.",
+            "A repeated scene is not always an intro. A guess and a confirmed marker are treated differently.",
+            "When nothing is found, playback carries on as normal."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux offers Skip intro only when a file's chapters are named as an intro."
+        },
+        {
+          "title": "Automatic credits detection and skipping",
+          "status": "research",
+          "summary": "Find where the end credits start, in films and episodes, and offer to skip them.",
+          "details": [
+            "Credits have to be told apart from dark or quiet scenes.",
+            "Scenes after the credits must be kept. Nothing from the story should be skipped.",
+            "Automatic skipping would only come once detection is reliable, and it would be your choice.",
+            "Markers from your server may help."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux offers Skip credits only when a file's chapters are named as credits."
+        },
+        {
+          "title": "Subtitle management that you can rely on",
+          "status": "proposed",
+          "summary": "Check and finish how subtitles are chosen, remembered and drawn on every screen.",
+          "details": [
+            "Choosing tracks, built-in and separate subtitle files, language labels and remembered choices.",
+            "Consistent drawing, timing and style, including when a server converts the video."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux plays built-in and separate subtitles and remembers your choice for each film or show. Beta 4 adds size, position and colour options, and a timing adjustment on computers."
+        },
+        {
+          "title": "Subtitles in one tap",
+          "status": "proposed",
+          "summary": "Turn subtitles on, or pick a track, without going through menus.",
+          "details": ["The same idea by touch, mouse, keyboard, controller and remote, remembering what you prefer."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Subtitles are chosen from a list in the player."
+        },
+        {
+          "title": "Subtitle search and download",
+          "status": "conditional",
+          "summary": "Find and add subtitles from inside Reflux, if a suitable service can be used.",
+          "details": [
+            "Search by title or by the file, filter by language, and attach the result to the right film.",
+            "It depends on a provider's licence, limits, sign-in needs and running cost. No provider has been chosen."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux does not search for subtitles."
+        },
+        {
+          "title": "Preferred audio and subtitle languages",
+          "status": "proposed",
+          "summary": "Make sure the right language is chosen every time, from every source.",
+          "details": ["Including fallback languages and subtitles that follow the audio you hear."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux has language preferences and chooses tracks from them. Beta 4 adds separate preferences for each profile."
+        },
+        {
+          "title": "Playback progress and Continue Watching",
+          "status": "proposed",
+          "summary": "Close a film on your laptop, open your tablet, and find the right place straight away.",
+          "details": [
+            "Better reporting and refreshing, handling of a slow server, and sensible results when two devices disagree.",
+            "Reflux should use what your media server already offers well before anything like a cloud service is considered."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux shares your place with Jellyfin and Plex, and asks Jellyfin for the latest one before resuming. Another device can still show an older place."
+        },
+        {
+          "title": "Source availability and a tidier Home",
+          "status": "proposed",
+          "summary": "When a server is off, what you can actually play should still be easy to find.",
+          "details": [
+            "Reflux would tell apart media that is available, offline, disconnected, temporarily unavailable, not permitted, still being checked or removed.",
+            "We would decide how away media is shown, whether playable copies come first, and how it returns when the source reconnects."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "A source that is away stays in your library. The large suggestion at the top of Home prefers titles you can play now."
+        },
+        {
+          "title": "Reliability, privacy and ease of use",
+          "status": "proposed",
+          "summary": "Recovery from network trouble, clearer errors and loading, correct saved data, accessibility and simpler settings.",
+          "details": ["This is groundwork. It does not add a new set of management tools."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        }
+      ],
+      "notInScope": [
+        "Discovery by actor",
+        "Reports of missing episodes or missing credits",
+        "Library health dashboards and elaborate library analysis",
+        "AI recommendations that are not needed",
+        "Tools meant mainly for server administrators"
+      ]
+    },
+    {
+      "id": "v1-2",
+      "version": "1.2",
+      "identity": "Make Reflux substantially more enjoyable to use, especially during playback",
+      "status": "proposed",
+      "summary": "A better player on phones and tablets, and clearer handling of films that come in parts, editions and sets.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "features": [
+        {
+          "title": "A better player on phones",
+          "status": "proposed",
+          "summary": "The main change in this release: controls that are comfortable to use while watching.",
+          "details": [
+            "Better control placement and seeking, and swipe gestures for brightness and volume.",
+            "Smoother changes between portrait and landscape, better full screen and use of the system bars.",
+            "Easier audio and subtitle choice, clearer playback information, larger touch targets and one-handed use."
+          ],
+          "platforms": ["Mobile"],
+          "today": "Reflux has a touch player with a mini-player and picture-in-picture. It has no brightness or volume swipes."
+        },
+        {
+          "title": "A player designed for tablets",
+          "status": "proposed",
+          "summary": "Not a stretched phone screen.",
+          "details": ["Better placement, use of space, both orientations, side panels where they help, and touch with a keyboard."],
+          "platforms": ["Tablet"]
+        },
+        {
+          "title": "Films in several parts",
+          "status": "proposed",
+          "summary": "A film split into several files plays as one film.",
+          "details": [
+            "Parts follow each other, progress and Continue Watching cover the whole film, and you can seek across parts.",
+            "A missing part is handled clearly, and artwork and details are shared.",
+            "This is one film in pieces. It is not a collection of films."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux recognises CD and disc numbers in file names and keeps those files under one film, but does not play them one after another."
+        },
+        {
+          "title": "Alternate editions",
+          "status": "proposed",
+          "summary": "Present theatrical, extended, director's cut and remastered versions clearly as one film with choices.",
+          "details": ["You pick the version you prefer, and the library stays uncluttered.", "Editions are different versions of one work, which is not the same as duplicate files."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux already lists versions of a film together, reads common edition names and lets you keep one as your choice."
+        },
+        {
+          "title": "Better collections",
+          "status": "proposed",
+          "summary": "A collection page worth visiting, with artwork, order and progress.",
+          "details": [
+            "Collection progress, a place in Continue Watching, sets that span several sources, and both your own and your server's collections.",
+            "A collection is a group of separate films. It is not automatically a playlist."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Beta 4 adds a Collections page with film series, your own collections and smart collections."
+        }
+      ],
+      "notInScope": ["A bundle of unrelated cosmetic changes"]
+    },
+    {
+      "id": "v1-3",
+      "version": "1.3",
+      "identity": "Improve advanced video and audio output capabilities",
+      "status": "research",
+      "summary": "HDR, surround sound and passthrough depend on your device, system and equipment. Each needs testing on real hardware, and nothing works everywhere.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "features": [
+        {
+          "title": "HDR",
+          "status": "conditional",
+          "summary": "Show HDR pictures properly where the hardware can, and fall back well where it cannot.",
+          "details": [
+            "HDR10 would be studied first, then HDR10+, Dolby Vision and HLG according to what devices really support.",
+            "Decoding an HDR file is not the same as your screen showing HDR.",
+            "Codec support, screen detection, colour, bit depth and standard-range fallback all need study."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux plays HDR files, and Beta 4 adds an HDR output switch on computers, off by default. HDR output has not been checked on an HDR screen."
+        },
+        {
+          "title": "Audio passthrough",
+          "status": "conditional",
+          "summary": "Send the original sound to a receiver or soundbar that can decode it.",
+          "details": [
+            "Decoding means Reflux turns the track into sound. Passthrough means the encoded track is sent on for your equipment to decode.",
+            "Formats to study: Dolby Digital, Dolby Digital Plus, Dolby TrueHD, DTS, DTS-HD MA, multichannel PCM and Dolby Atmos streams.",
+            "Reflux would choose by what your output accepts, with a safe fallback, not one switch for everything."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Beta 4 adds switches for passing formats to a receiver, off by default. They have not been checked with real receivers."
+        },
+        {
+          "title": "Surround sound",
+          "status": "proposed",
+          "summary": "Use your speaker layout correctly and never fall silent.",
+          "details": ["Detect what the output supports, mix down when needed and fall back when a mode is unavailable."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Surround tracks can be played. Speaker layouts have not been checked across real equipment. On some Android devices, a local or downloaded file with only Dolby or DTS sound plays silently, and Reflux tells you."
+        },
+        {
+          "title": "Playback diagnostics",
+          "status": "proposed",
+          "summary": "See what is playing and why, when something is not as expected.",
+          "details": [
+            "Video codec and profile, resolution, frame rate, HDR format, audio format and channels, decoder, output mode and whether a server is converting.",
+            "Why a preferred output could not be used. It is for understanding playback, not for running a server."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "The player already has a Playback details view. It does not always explain why an output was not used."
+        }
+      ],
+      "notInScope": ["Claims for formats we have not verified on real hardware"]
+    },
+    {
+      "id": "v1-4",
+      "version": "1.4",
+      "identity": "Make Reflux feel like a personal streaming application for different people in a household",
+      "status": "proposed",
+      "summary": "Better profiles, controls for children, more visual choice and more places to play from, without complicated settings.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "features": [
+        {
+          "title": "Profile selection",
+          "status": "proposed",
+          "summary": "Open Reflux, pick who is watching, and switch at any time.",
+          "details": ["Friendly with a TV remote, by touch, on a tablet layout and with mouse and keyboard."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux already asks who is watching when there is more than one profile, and you can switch without restarting. This would refine it."
+        },
+        {
+          "title": "Household profiles",
+          "status": "proposed",
+          "summary": "Avatars and more personal touches on top of separate profiles.",
+          "details": [
+            "Creating, editing, removing and switching profiles, each with its own preferences and watch history.",
+            "A profile is a person. A device is a device. Installing Reflux on another device should not make you a new person."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Profiles with their own history, preferences and PINs exist. A profile is shown by its initial."
+        },
+        {
+          "title": "Kids profiles",
+          "status": "proposed",
+          "summary": "A profile for children that shows what is suitable for them.",
+          "details": ["Age-rating limits, filtered content, chosen libraries, restricted settings and protected adult profiles.", "Ratings differ between services, so missing or unfamiliar ratings need a sensible rule."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "There are no age limits. Beta 4 lets you hide sources from a profile and add a guest."
+        },
+        {
+          "title": "Parental controls",
+          "status": "proposed",
+          "summary": "Real restrictions that a child cannot get round by picking another profile.",
+          "details": ["A proper permission model with age filtering, PIN-protected settings and adult profiles, and limits on switching, on every platform. Hiding a few titles is not enough."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Profiles can have a PIN, and Beta 4 can stop a profile from managing the device. There is no age-based control."
+        },
+        {
+          "title": "Preferences for each profile",
+          "status": "proposed",
+          "summary": "Each person's languages, subtitle look, playback choices, restrictions, theme and library layout.",
+          "details": ["Some of these exist already. The work starts by checking them, not by duplicating them."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Beta 4 has per-profile languages, subtitle appearance, contrast, reduced motion, poster size and Home rows."
+        },
+        {
+          "title": "Themes and accent colours",
+          "status": "proposed",
+          "summary": "A small set of carefully made looks.",
+          "details": ["Light and dark, chosen accent colours, backgrounds, subtle effects and a theme per profile, consistent on every screen.", "A few good choices matter more than many."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux has one dark look."
+        },
+        {
+          "title": "NFS shares",
+          "status": "research",
+          "summary": "Add an NFS network share as a source.",
+          "details": ["Setup, permissions, how files are reached, network interruptions and differences between platforms."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux connects to network shares over SMB and WebDAV, not NFS."
+        },
+        {
+          "title": "Emby",
+          "status": "proposed",
+          "summary": "Connect to an Emby server, behaving like other servers in your library.",
+          "details": [],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux does not connect to Emby."
+        },
+        {
+          "title": "DLNA and UPnP",
+          "status": "research",
+          "summary": "Find and browse media servers on your network that use these standards.",
+          "details": ["Finding an item does not mean every device can play it."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "Reflux does not support DLNA or UPnP."
+        },
+        {
+          "title": "External drives",
+          "status": "proposed",
+          "summary": "Handle drives that are unplugged, plugged in again or appear at a new location.",
+          "details": [
+            "Detection, permissions, disconnection and return, and the same library after a drive comes back.",
+            "A disconnected drive must never damage the library or create duplicates."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "You can add folders on attached drives, and a source that is away stays in your library. Beta 4 can keep downloads on a removable drive on computers."
+        }
+      ],
+      "notInScope": ["Complicated household administration", "An open theme marketplace", "Social features", "Large administration screens", "Anything that makes ordinary playback harder"]
+    },
+    {
+      "id": "v1-5",
+      "version": "1.5",
+      "identity": "Make Reflux feel like one continuous media experience across devices",
+      "status": "proposed",
+      "summary": "Move between devices smoothly. This builds on profiles: who you are, which device you use and what is playing are kept separate.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "features": [
+        {
+          "title": "Playback handoff",
+          "status": "proposed",
+          "summary": "Stop on one device and resume on another at the latest reliable place. This comes first.",
+          "details": [
+            "It needs consistent film and profile identity, fresh watch state and a plan for two devices playing at once or a slow server.",
+            "Handoff moves your own place. It is not watching with other people.",
+            "Reliable resume comes before anything that moves a film while it is playing."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "You can already resume on another device when both use the same Jellyfin or Plex server, though the place shown can be out of date."
+        },
+        {
+          "title": "Phone as a TV remote",
+          "status": "conditional",
+          "summary": "Control Reflux on Android TV or Fire TV from your phone.",
+          "details": [
+            "Browse, search, play, pause, seek, choose subtitles and audio, and change volume where the TV allows.",
+            "The phone only shows actions the TV can really carry out.",
+            "Finding devices, pairing, security, reconnection and several phones at once all need study. It is only worth having if it is reliable."
+          ],
+          "platforms": ["Mobile", "Tablet", "Television"],
+          "today": "A TV is controlled with its own remote or a controller."
+        },
+        {
+          "title": "Watch Together",
+          "status": "conditional",
+          "summary": "Watch the same thing at the same time from different places.",
+          "details": [
+            "Shared sessions, pause and seek for everyone, keeping in step and rejoining after a drop.",
+            "Much harder than handoff, especially with different servers or different editions.",
+            "If it cannot be reliable it moves to a later 2.x release or is left out. It will not be allowed to weaken handoff."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        }
+      ],
+      "notInScope": ["Controls a TV cannot act on", "A broad social network"]
+    },
+    {
+      "id": "v2-0",
+      "version": "2.0",
+      "identity": "A complete Reflux client in the browser",
+      "status": "research",
+      "summary": "Reflux Web would be a full client, not just a control panel. An early web beta may be tried before 2.0, on its own, and the apps will not depend on it.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "features": [
+        {
+          "title": "Reflux Web",
+          "status": "proposed",
+          "summary": "Browse and watch your library in a web browser.",
+          "details": [
+            "Films and shows, details, search, collections and playback.",
+            "Subtitle and audio choice, watch history, profiles and settings.",
+            "Layouts that fit the window, keyboard use and suitable remote-style control."
+          ],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+          "today": "There is no web client. The website describes and offers the apps."
+        },
+        {
+          "title": "Playing media in a browser",
+          "status": "research",
+          "summary": "Browsers cannot play every format, so Reflux Web would choose according to what each one can do.",
+          "details": ["Codecs, browser differences, sound output, subtitle drawing, HDR, direct playback, server conversion, the browser's own player and fallback."],
+          "platforms": ["Desktop", "Mobile", "Tablet", "Television"]
+        }
+      ],
+      "notInScope": ["Making the apps wait for the web client"]
+    }
+  ],
+  "exploration": [
+    {
+      "id": "music",
+      "title": "Music",
+      "status": "exploring",
+      "summary": "The only other kind of media under consideration. It may suit a 2.x release. It has not been given to any version.",
+      "details": [
+        "Artists, albums, tracks, playlists and queues.",
+        "Background audio, a lasting mini-player, music browsing and music details.",
+        "Music is not just another category. It needs its own way of playing and moving around, so it will be studied separately first."
+      ],
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "today": "Reflux has no music library or music player."
+    },
+    {
+      "id": "mini-media-server",
+      "title": "Reflux Mini Media Server",
+      "status": "exploring",
+      "summary": "Share the films on your computer with your other devices, straight from Reflux. An early idea, not approved for any release.",
+      "platforms": ["Desktop", "Mobile", "Tablet", "Television"],
+      "problem": "You may have some films and episodes on a PC or laptop and no media server. Reflux plays them on that computer, but getting them onto a phone, tablet or TV means setting up a server first.",
+      "steps": {
+        "desktop": ["Open Reflux and go to Sources.", "Choose a local folder or source.", "Choose Share with devices.", "Reflux starts a small sharing service and shows a QR code and a pairing code."],
+        "phoneTablet": ["Open Reflux and choose Add nearby Reflux device.", "Scan the QR code on the computer.", "Confirm pairing.", "The computer's library appears."],
+        "television": ["Open Reflux and go to Add source.", "Choose Connect to Reflux on your network.", "Enter the pairing code.", "Browse the computer's library."]
+      },
+      "couldDo": [
+        "Find the computer on your network and pair securely with a QR code or short code.",
+        "Browse with artwork and details.",
+        "Stream files directly, with seeking.",
+        "Serve several devices and keep your place.",
+        "Manage connected devices, remove one, and clean up when sharing is turned off."
+      ],
+      "firstLimits": [
+        "Home network only. No access over the internet and no cloud relay.",
+        "No accounts.",
+        "No video conversion.",
+        "No public sharing, complex administration, or importing and rearranging your files.",
+        "It is a light sharing service, not a replacement for Jellyfin, Plex or Emby."
+      ],
+      "security": [
+        "Pairing codes that expire and a separate key for each device, which you can withdraw.",
+        "The home network limit has to be enforced, not just shown as a setting.",
+        "A QR code never gives a permanent, open link to your files.",
+        "Devices that are not paired cannot reach anything."
+      ],
+      "openQuestions": [
+        "How reliably can devices find the computer? Some routers stop devices talking to each other.",
+        "What happens when the computer sleeps or its network address changes?",
+        "How should Windows and Linux firewalls and Android's local network permission be handled?",
+        "How should several streams at once and accurate seeking work?",
+        "How should the shared library appear so that it stays the same source over time?"
+      ],
+      "couldLand": "Research and a trial version could happen during the 1.x releases, with a proper version in 2.x. Earlier only if it proves workable without harming what Reflux already does."
+    }
+  ],
+  "focus": [
+    { "title": "Photos and home videos", "reason": "Reflux is about films and television." },
+    { "title": "A social network", "reason": "It does not help you watch." },
+    { "title": "Unnecessary AI recommendations", "reason": "The basics should work well without them. They may be reconsidered later." },
+    { "title": "Library administration tools", "reason": "Reflux is made for viewers, not for running a server." },
+    { "title": "General file management", "reason": "Reflux organises what it shows and leaves your files alone." },
+    { "title": "A full traditional media server", "reason": "Jellyfin, Plex and Emby do that job. The Mini Media Server idea is a small, clearly exploratory exception." }
+  ]
+}

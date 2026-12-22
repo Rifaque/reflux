@@ -9,10 +9,11 @@ import Sources from './pages/Sources.jsx'
 import Download from './pages/Download.jsx'
 import Testing from './pages/Testing.jsx'
 import { DocArticle, DocsIndex, docSlugs } from './pages/Docs.jsx'
-import Releases from './pages/Releases.jsx'
+import { PatchNote, PatchNotes } from './pages/PatchNotes.jsx'
 import Features from './pages/Features.jsx'
 import Roadmap from './pages/Roadmap.jsx'
 import Support from './pages/Support.jsx'
+import Credits from './pages/Credits.jsx'
 import { License, Notices, Privacy, Security } from './pages/Legal.jsx'
 import Topic from './pages/Topic.jsx'
 import { TOPICS } from './topics.js'
@@ -43,12 +44,14 @@ export default function App() {
           <Route path="/docs" element={<DocsIndex />} />
           {docSlugs.map((slug) => <Route key={slug} path={`/docs/${slug}`} element={<DocArticle slug={slug} />} />)}
           <Route path="/roadmap" element={<Roadmap />} />
-          <Route path="/releases" element={<Releases />} />
+          <Route path="/patch-notes" element={<PatchNotes />} />
+          <Route path="/patch-notes/:slug" element={<PatchNote />} />
           <Route path="/support" element={<Support />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/license" element={<License />} />
           <Route path="/legal/third-party" element={<Notices />} />
           <Route path="/security" element={<Security />} />
+          <Route path="/credits" element={<Credits />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

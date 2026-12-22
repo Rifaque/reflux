@@ -5,20 +5,18 @@
 import release from './generated/release.json'
 import { beta3Out, beta4Out } from './released.js'
 
-export const SEASON = { start: '17 November 2026', end: '15 December 2026' }
-
 export const SUPPORT = 'support@rsxdevelops.dev'
 
-/** The steps from the beta to 1.0 (docs/release/BETA.md). The first has happened; the rest are a plan, with no date promised. */
+/** The steps from the beta to 1.0 (docs/release/BETA.md): what has happened, and a plan with no date. */
 export const TIMELINE = [
-  ['17 November', 'The beta opens', 'Reflux 0.9.0-beta.1 for testers on Android, Fire TV, Windows, and Linux.', true],
-  ['21 November', 'Beta 2', 'Reflux 0.9.0-beta.2: scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true],
-  ...(beta3Out ? [[beta4Out ? '2 December' : 'Now', 'Beta 3', 'What testers found, fixed: a steadier player on Linux, servers noticed sooner, and easier installs.', true]] : []),
+  ['Done', 'Beta 1', 'The first build for testers on Android, Fire TV, Windows, and Linux.', true],
+  ['Done', 'Beta 2', 'Scene previews, one controller layout everywhere, and Reflux’s own keyboard.', true],
+  ...(beta3Out ? [[beta4Out ? 'Done' : 'Now', 'Beta 3', 'What testers found, fixed: a steadier player on Linux, servers noticed sooner, and easier installs.', true]] : []),
   beta4Out
-    ? ['Now', 'Beta 4', 'The complete product: libraries of your own, sorting and filters, new pages, more sources, and profiles for a household.', true]
-    : ['Next', 'Beta 4', 'Reflux 0.9.0-beta.4: the complete product, with everything once planned for later versions. It is being built and is not out yet.'],
-  ['After that', 'The release candidate', 'No new features: everything tested again, and only faults fixed.'],
-  ['When it is ready', 'Reflux 1.0', 'Published on every platform once the 1.0 criteria hold and Google and Amazon have approved it.'],
+    ? ['Now', 'Beta 4', 'Pinned places, sorting and filters, new pages, and profiles for a household.', true]
+    : ['In progress', 'Beta 4', 'Being built and tested. It is not out yet.'],
+  ['Planned', 'The release candidate', 'No new features: everything tested again, and only faults fixed.'],
+  ['Planned', 'Reflux 1.0', 'Published once it works well on every platform and Google and Amazon have approved it.'],
 ]
 
 export const V1_WINDOW =

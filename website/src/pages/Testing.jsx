@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import release from '../generated/release.json'
 import { Out, PageHead, Row, Timeline } from '../components.jsx'
-import { desktopFile, installerFile } from '../availability.js'
+import { desktopFile, installerFile, packageFile } from '../availability.js'
 import { beta3Out, beta4Out } from '../released.js'
-import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SEASON, SUPPORT, V1_WINDOW } from '../beta.js'
+import NOTES from '../generated/patch-notes.json'
+import { noteStatus, shortName } from '../patchNotes.js'
+import { JOIN_MAILTO, REPORT_FIELDS, REPORT_MAILTO, SUPPORT, V1_WINDOW } from '../beta.js'
 
 const latest = release.latest
 const play = release.stores.googlePlay
@@ -39,6 +41,9 @@ const knownIssues = [
   'Reflux has not yet been tried on a physical Google TV device, only the Google TV emulator; reports from Google TV owners are especially welcome.',
 ]
 
+// Once Beta 4 is published its known issues are the changelog's own.
+const listed = beta4Out && release.changelog.find((c) => c.version === latest.version)?.groups.find((g) => g.title === 'Known issues')?.items
+
 export default function Testing() {
   const windows = desktopFile(latest, 'windows')
   const linux = desktopFile(latest, 'linux')
@@ -47,13 +52,16 @@ export default function Testing() {
     <article className="page">
       <PageHead kicker="Beta" title="The Reflux beta.">
         <p>
-          The beta season runs from {SEASON.start} to {SEASON.end}, on Android phones and tablets, Android TV, Fire TV, Windows, and Linux.
-          {latest ? ` The newest build testers can install is Reflux ${latest.version}.` : ''}{beta4Out ? '' : ' Beta 4 comes next; it is being built, and this page will say when it is out.'} This
+          The beta is on Android phones and tablets, Android TV, Fire TV, Windows, and Linux.
+          {latest ? ` The newest build testers can install is Reflux ${latest.version}.` : ''}{beta4Out ? '' : ' Beta 4 comes next; it is being built, and is not out yet.'} This
           page is how to join, what to expect, and how to tell us what happened.
         </p>
       </PageHead>
 
       <Row id="what" title="What the beta is">
+        <p>What each build changed is in its patch notes:{' '}
+          {NOTES.filter((n) => noteStatus(n.version, release.published) !== 'earlier').map((n, i) => <span key={n.slug}>{i > 0 && ', '}<Link to={`/patch-notes/${n.slug}`} viewTransition>{shortName(n.version)}{noteStatus(n.version, release.published) === 'upcoming' ? ' (not released yet)' : ''}</Link></span>)}.
+        </p>
         <p>
           A beta is Reflux as we intend to release it, before it has been tried on as many devices, libraries, and networks as it will meet.
           You may find bugs. Your library, progress, and settings are meant to carry over into each newer beta and into 1.0; if a build ever
@@ -117,7 +125,7 @@ export default function Testing() {
               <li>Extract it (<code>tar -xzf</code>) and run <code>bin/Reflux</code> inside it. No root access is needed.</li>
               <li>To update, extract the newer archive to a new folder and delete the old one. Your library is kept.</li>
             </ol>
-            {linux && <p className="small muted">{linux.name}. There is no AppImage, Flatpak, or distribution package.</p>}
+            {linux && <p className="small muted">{linux.name}.{packageFile(latest) ? ' Ubuntu 24.04 or later and Debian 13 also have a .deb package on the Download page.' : ''}</p>}
           </Platform>
         </div>
       </section>
@@ -136,7 +144,7 @@ export default function Testing() {
       </Row>
 
       <Row id="known" title="Known issues in this beta">
-        <ul className="plain">{knownIssues.map((k) => <li key={k}>{k}</li>)}</ul>
+        <ul className="plain">{(listed || knownIssues).map((k) => <li key={k}>{k}</li>)}</ul>
         <p className="small muted">More on what each device plays: <Link to="/platforms">Platforms and compatibility</Link>. Common questions: <Link to="/docs/troubleshooting">Troubleshooting and FAQ</Link>.</p>
       </Row>
 

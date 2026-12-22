@@ -3,55 +3,77 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PageHead } from '../components.jsx'
 import { MarkMotion } from '../motion.jsx'
 import release from '../generated/release.json'
-import { STATUS, stagesFor } from '../roadmap.js'
+import { EXPLORATION, NOT_A_FOCUS, RELEASES, STAGES, STATUS, disclaimer, today } from '../roadmap.js'
+import { shortName } from '../patchNotes.js'
 
-const STAGES = stagesFor(release.published)
-const CURRENT = STAGES.findIndex((s) => s.status === 'current')
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/**
- * The line beside the stages fills as the page scrolls past them (a CSS variable set through the CSSOM, which the
- * content security policy allows). Without script, or with reduced motion, it rests at the current stage.
- */
-function useProgress() {
-  const ref = useRef(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || reduced()) return
-    let frame = 0
-    const update = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect()
-        const seen = Math.min(1, Math.max(0, (window.innerHeight * 0.6 - r.top) / r.height))
-        el.style.setProperty('--seen', seen.toFixed(4))
-      })
-    }
-    el.classList.add('live')
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); cancelAnimationFrame(frame) }
-  }, [])
-  return ref
+const Chip = ({ status }) => <span className={`chip chip-${status}`}>{STATUS[status].label}</span>
+const List = ({ items }) => <ul className="changes">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+
+/** Where a release or a feature applies, and what Reflux does about it now. */
+const Where = ({ item }) => (
+  <>
+    {item.platforms?.length > 0 && <p className="muted small"><strong>Screens:</strong> {item.platforms.join(', ')}</p>}
+    {item.today && <p className="small"><strong>Today:</strong> {today(item.today, release.published)}</p>}
+  </>
+)
+
+function Version({ entry }) {
+  const current = entry.status === 'foundation' && release.latest
+  return (
+    <section id={entry.id} className="road-stage" aria-labelledby={`${entry.id}-title`}>
+      <div className="road-head">
+        <h2 id={`${entry.id}-title`}><span className="road-version">{entry.version}</span> {entry.identity}</h2>
+        <p><Chip status={entry.status} /></p>
+      </div>
+      <div className="road-body">
+        <p>{entry.summary}</p>
+        {current && <p className="small">The current release is <Link to="/patch-notes" viewTransition>{shortName(release.latest.version)}</Link>. What each release brought is in the patch notes.</p>}
+        {entry.platforms?.length > 0 && <p className="muted small">Screens: {entry.platforms.join(', ')}</p>}
+        {entry.principles && <details><summary>The principles it keeps to</summary><List items={entry.principles} /></details>}
+        {entry.features.map((f) => (
+          <details key={f.title}>
+            <summary><span>{f.title}</span> <Chip status={f.status} /></summary>
+            <p>{f.summary}</p>
+            {f.details?.length > 0 && <List items={f.details} />}
+            <Where item={f} />
+          </details>
+        ))}
+        {entry.notInScope?.length > 0 && <details><summary>What it leaves out</summary><List items={entry.notInScope} /></details>}
+      </div>
+    </section>
+  )
 }
 
-function Stage({ stage, index }) {
-  const status = STATUS[stage.status]
+const STEPS = { desktop: 'On the computer', phoneTablet: 'On a phone or tablet', television: 'On a television' }
+const PARTS = [['couldDo', 'What it could do'], ['firstLimits', 'Limits of a first version'], ['security', 'What has to be secure'], ['openQuestions', 'Open questions']]
+
+/** An idea with no release: said in full, so that none of its limits is lost. */
+function Idea({ idea }) {
   return (
-    <li id={stage.id} className={`stage stage-${stage.status}`} data-reveal>
-      <span className="stage-node" aria-hidden="true" />
-      <p className="stage-version">{stage.version}</p>
-      <div className="stage-card">
-        <p className="stage-meta">
-          <span className={`chip chip-${stage.status}`}>{status.label}</span>
-          {index === CURRENT && <span className="you-are-here">You are here</span>}
-        </p>
-        <h2>{stage.theme}</h2>
-        <p className="stage-summary">{stage.summary}</p>
-        <ul className="stage-items">{stage.items.map((item) => <li key={item}>{item}</li>)}</ul>
+    <section id={idea.id} className="road-stage road-idea" aria-labelledby={`${idea.id}-title`}>
+      <div className="road-head">
+        <h2 id={`${idea.id}-title`}>{idea.title}</h2>
+        <p><Chip status={idea.status} /></p>
       </div>
-    </li>
+      <div className="road-body">
+        <p>{idea.summary}</p>
+        {idea.details && <List items={idea.details} />}
+        {idea.problem && <><h3>The problem</h3><p>{idea.problem}</p></>}
+        {idea.steps && (
+          <>
+            <h3>How it could work</h3>
+            <div className="road-steps">
+              {Object.entries(idea.steps).map(([key, steps]) => <div key={key}><h4>{STEPS[key] ?? key}</h4><ol>{steps.map((s) => <li key={s}>{s}</li>)}</ol></div>)}
+            </div>
+          </>
+        )}
+        {PARTS.map(([key, title]) => idea[key] && <details key={key}><summary>{title}</summary><List items={idea[key]} /></details>)}
+        {idea.couldLand && <><h3>When</h3><p>{idea.couldLand}</p></>}
+        <Where item={idea} />
+      </div>
+    </section>
   )
 }
 
@@ -62,7 +84,7 @@ function Stage({ stage, index }) {
  */
 function Reel({ open, onClose }) {
   const dialog = useRef(null)
-  const [at, setAt] = useState(CURRENT)
+  const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [hover, setHover] = useState(null)
   const last = STAGES.length - 1
@@ -70,7 +92,7 @@ function Reel({ open, onClose }) {
   useEffect(() => {
     const d = dialog.current
     if (!d) return
-    if (open && !d.open) { setAt(CURRENT); setPlaying(false); d.showModal() }
+    if (open && !d.open) { setAt(0); setPlaying(false); d.showModal() }
     if (!open && d.open) d.close()
   }, [open])
 
@@ -100,7 +122,7 @@ function Reel({ open, onClose }) {
         <p className="reel-chapter">Chapter {at + 1} of {STAGES.length}</p>
         <p className="reel-version">{STAGES[at].version}</p>
         <h2 className="reel-theme">{STAGES[at].theme}</h2>
-        <p className="reel-status">{STATUS[STAGES[at].status].label}{at === CURRENT ? ' · you are here' : ''}</p>
+        <p className="reel-status">{STATUS[STAGES[at].status].label}{at === 0 ? ' · you are here' : ''}</p>
         <ul className="reel-items">{STAGES[at].items.map((i) => <li key={i}>{i}</li>)}</ul>
       </div>
       <div className="reel-controls">
@@ -151,26 +173,33 @@ function Reel({ open, onClose }) {
 }
 
 export default function Roadmap() {
-  const progress = useProgress()
   const [ready, setReady] = useState(false)
   const [reel, setReel] = useState(false)
   useEffect(() => setReady(true), [])
+  const jumps = [...RELEASES.map((r) => [r.id, r.version]), ...EXPLORATION.map((e) => [e.id, e.title]), ['not-a-focus', 'Not a focus']]
   return (
     <article className="page roadmap-page">
       <PageHead kicker="Roadmap" title="Where Reflux is going.">
-        <p>What Reflux already does, what is being finished now, and what comes after 1.0. Later versions are plans, and the furthest ones are directions we are exploring: none of it is a promise of a date.</p>
+        <p>What 1.0 is meant to be, what could follow it, and ideas with no release yet. What has already changed is in the <Link to="/patch-notes" viewTransition>patch notes</Link>.</p>
       </PageHead>
-
+      <p className="notice">{disclaimer}</p>
+      <nav className="jump" aria-label="Roadmap sections">{jumps.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
       <ul className="legend" aria-label="What the labels mean">
-        {Object.entries(STATUS).map(([k, s]) => <li key={k}><span className={`chip chip-${k}`}>{s.label}</span> <span className="muted small">{s.note}</span></li>)}
+        {Object.entries(STATUS).map(([k, s]) => <li key={k}><Chip status={k} /> <span className="muted small">{s.note}</span></li>)}
       </ul>
 
-      <ol className="stages" ref={progress} data-current={CURRENT} data-count={STAGES.length}>
-        {STAGES.map((stage, i) => <Stage key={stage.id} stage={stage} index={i} />)}
-      </ol>
+      {RELEASES.map((entry) => <Version key={entry.id} entry={entry} />)}
+
+      <p className="kicker road-divide" id="future-exploration">Future exploration</p>
+      {EXPLORATION.map((idea) => <Idea key={idea.id} idea={idea} />)}
+
+      <section id="not-a-focus" className="road-stage-after" aria-labelledby="not-a-focus-title">
+        <div className="road-head"><h2 id="not-a-focus-title">Not a focus</h2></div>
+        <dl className="road-body">{NOT_A_FOCUS.map((f) => <div key={f.title}><dt>{f.title}</dt><dd>{f.reason}</dd></div>)}</dl>
+      </section>
 
       <section className="roadmap-close">
-        <p className="lead">The full list of what each release changed is on <Link to="/releases">Releases</Link>. What the current beta brings, and how to join it: <Link to="/testing">the beta</Link>. Ideas and requests: <Link to="/support">Support</Link>.</p>
+        <p className="lead">How to try the current build: <Link to="/testing">the beta</Link>. Ideas and requests: <Link to="/support">Support</Link>.</p>
         {/* The easter egg: the mark that ends the page plays the road ahead. Shown only once the script runs. */}
         <button type="button" className="egg" hidden={!ready} onClick={() => setReel(true)} aria-label="Play the road ahead">
           <MarkMotion className="mark-motion egg-mark" />

@@ -45,6 +45,15 @@
       ]
     },
     {
+      "source": "/home/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/showcase/(.*)",
       "headers": [
         {
@@ -71,6 +80,11 @@
   ],
   "trailingSlash": false,
   "redirects": [
+    {
+      "source": "/releases",
+      "destination": "/patch-notes",
+      "permanent": true
+    },
     {
       "source": "/beta",
       "destination": "/testing",
