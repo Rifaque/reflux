@@ -26,12 +26,12 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 
 | File | What it was |
 | --- | --- |
-| [phases/BETA-2-PHASES.md](phases/BETA-2-PHASES.md) | Beta 2's register, its three phases (work orders, exit criteria), the verification matrix, the gate, and the **Phase 3 closure record** (2026-11-20). Formerly `docs/planning/BETA-2.md` |
-| [phases/PHASE-1-PLAN.md](phases/PHASE-1-PLAN.md) | Phase 1: reliability, security, playback, observability (accepted 2026-11-19) |
-| [phases/PHASE-2-PLAN.md](phases/PHASE-2-PLAN.md) | Phase 2: the audit, the interaction contract, the plan, the closure (accepted 2026-11-20) |
-| [phases/F-P4-ADAPTIVE-KEYBOARD.md](phases/F-P4-ADAPTIVE-KEYBOARD.md) | Phase 3's adaptive keyboard research and plan; the keyboard is built. Code comments cite it |
-| [phases/PHASE-4-HANDOFF.md](phases/PHASE-4-HANDOFF.md) | The brief Phase 4 started from; Phase 4's own record is [PHASE-4.md](phases/PHASE-4.md) |
-| [phases/PHASE-4.md](phases/PHASE-4.md) | Phase 4's record: consolidation, roadmap, store assets, website, release infrastructure; its readiness assessment and closure (2026-11-21). Formerly `docs/planning/PHASE-4.md`, moved 2026-11-26 |
+| [BETA-2.md](BETA-2.md#the-three-phases) | Beta 2's register, its three phases (work orders, exit criteria), the verification matrix, the gate, and the **Phase 3 closure record** (2026-11-20). Formerly `docs/planning/BETA-2.md` |
+| [BETA-2.md](BETA-2.md#phase-1-reliability-security-data) | Phase 1: reliability, security, playback, observability (accepted 2026-11-19) |
+| [BETA-2.md](BETA-2.md#phase-2-controller-focus-interaction-haptics) | Phase 2: the audit, the interaction contract, the plan, the closure (accepted 2026-11-20) |
+| [KEYBOARD.md](../product/KEYBOARD.md) | Phase 3's adaptive keyboard research and plan; the keyboard is built. Code comments cite it |
+| [BETA-2.md](BETA-2.md#phase-4-release-preparation) | The brief Phase 4 started from; Phase 4's own record is [BETA-2.md](BETA-2.md#phase-4-release-preparation) |
+| [BETA-2.md](BETA-2.md#phase-4-release-preparation) | Phase 4's record: consolidation, roadmap, store assets, website, release infrastructure; its readiness assessment and closure (2026-11-21). Formerly `docs/planning/PHASE-4.md`, moved 2026-11-26 |
 
 ## The Linux machine's move (2026-11-25 and 26)
 
@@ -62,7 +62,7 @@ The roadmap before 2026-10-17 (the Phase 0–18 plan) is in Git history only; th
 | File | What it was |
 | --- | --- |
 | [BETA-1.md](BETA-1.md#beta-1-entry-checklist) | RELEASE.md's entry checklist for `0.9.0-beta.1`, as it stood |
-| [release/BETA-2-RELEASE.md](release/BETA-2-RELEASE.md) | BETA.md's Beta 2 sections: scope, gate, the issues carried to Beta 3, the held attempt, the release of 2026-11-22, and its testing |
+| [BETA-2.md](BETA-2.md#release) | BETA.md's Beta 2 sections: scope, gate, the issues carried to Beta 3, the held attempt, the release of 2026-11-22, and its testing |
 | [release/BETA-3-TESTING.md](release/BETA-3-TESTING.md) | The testing handoff of 2026-11-27 (its freeze lifted 2026-11-29) |
 
 ## Verification

@@ -86,7 +86,7 @@ Touch/pointer/keyboard interaction should still remain possible.
 
 ## Event priority (Beta 2 Phase 2, B-025)
 
-An input goes to the first of these that wants it (the interaction contract; history/phases/PHASE-2-PLAN.md, Stage B):
+An input goes to the first of these that wants it (the interaction contract; history/BETA-2.md, "Interaction contract"):
 
 1. **The active text editor.** This is a field with focus, or the Reflux keyboard bound to one.
    - It takes every key that types or edits: characters, Backspace, Delete, Enter, Space, Left/Right, Home/End. The one exception is a remote's or a controller's Left with the caret before the first letter (or the field empty): it has nothing to move, so it leaves the field as from any other control, toward the navigation (`SearchFieldLeftTest`). A keyboard's Left stays the caret's.

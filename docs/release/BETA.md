@@ -2,25 +2,25 @@
 
 The beta programme from `0.9.0-beta.1` to the release candidate: what each beta contains, its gate, its known issues, and what 1.0 still needs from it. The product plan is [ROADMAP.md](../ROADMAP.md); each issue's full record (report, investigation, fix, tests, evidence) is the [tracker](../BETA-BUG-TRACKER.md); what testers read is [BETA-NOTES.md](BETA-NOTES.md). Statuses live only in the tracker; this file links to them.
 
-Written in Phase 4 (2026-11-21). It replaces [planning/BETA-2.md](../history/phases/BETA-2-PHASES.md) (archived unchanged, with the three phases' work orders, exit criteria and the Phase 3 closure record) as the current account of the beta.
+Written in Phase 4 (2026-11-21). It replaces [BETA-2.md](../history/BETA-2.md#the-three-phases) (archived unchanged, with the three phases' work orders, exit criteria and the Phase 3 closure record) as the current account of the beta.
 
 ## Builds
 
 | Build | Contents | State |
 | --- | --- | --- |
 | `0.9.0-beta.1` (`versionCode` 90031, tag `v0.9.0-beta.1`, 2026-11-16) | M8 to M11: profiles, the navigation's final structure, Player 2.0, the mini-player, distribution | **Superseded** by Beta 2 (2026-11-22) and Beta 3 (2026-12-02) on Play and Amazon; its GitHub **pre-release** (Windows zip, Linux tarball) remains |
-| `0.9.0-beta.2` (`versionCode` 90032, tag `v0.9.0-beta.2` on `ff98a0d`, 2026-11-22) | Beta 2's three phases (below) and the release fixes B-076, B-078, B-079 | **Released 2026-11-22**: GitHub **pre-release** (desktop); Amazon Live App Test 1 (**Test in-progress**); Google Play closed testing: **upload pending (the owner)**, corrected 2026-12-02: the console showed 90032 live on Closed testing - Alpha, last published 2026-11-22 (release/google-play.md). Superseded on both stores' tracks by Beta 3 (2026-12-02). See [Beta 2 testing](../history/release/BETA-2-RELEASE.md#beta-2-testing-from-2026-11-22) |
+| `0.9.0-beta.2` (`versionCode` 90032, tag `v0.9.0-beta.2` on `ff98a0d`, 2026-11-22) | Beta 2's three phases (below) and the release fixes B-076, B-078, B-079 | **Released 2026-11-22**: GitHub **pre-release** (desktop); Amazon Live App Test 1 (**Test in-progress**); Google Play closed testing: **upload pending (the owner)**, corrected 2026-12-02: the console showed 90032 live on Closed testing - Alpha, last published 2026-11-22 (release/google-play.md). Superseded on both stores' tracks by Beta 3 (2026-12-02). See [Beta 2 testing](../history/BETA-2.md#testing) |
 | `0.9.0-beta.3` (`versionCode` 90033; candidate Release run 46826961179 on `7113a04`, 2026-12-02) | The Beta 3 programme: Phases 1 to 3 (Groups A, B, C) and Phase 4's installer, website and store material ([PHASE-STATUS.md](../history/beta-3/PHASE-STATUS.md)) | **Released 2026-12-02** on the owner's word, the candidate promoted unchanged (tag `v0.9.0-beta.3` on `7113a04`, promotion run 46856456836): GitHub **pre-release** (Windows installer and zip, Linux tarball); the website offers it; Google Play **Closed testing - Alpha, published** ("Available to selected testers"); Amazon Live App Test 1, `0.9.0-beta.3` **live** ("Test in-progress", 2026-12-02). The [runbook's record](../history/beta-3/BETA-3-RELEASE-RUNBOOK.md#what-happened-2026-12-02). No tester announcement (the developer's decision). **Qualified for beta distribution by the developer (2026-12-02); the Beta 3 milestone is complete** ([decision](../history/beta-3/BETA-3-QUALIFICATION-DECISION.md)); physical follow-up optional; open issues tracked |
 | `0.9.0-beta.4` | Everything made since Beta 3 in RC 1's Parts 1 to 8.10, and the [Beta 4 Completion Programme](../roadmap/v1-completion/README.md) | **Planned**: Stage 1 (planning) complete, implementation not started; no build made |
 | `1.0.0-rc.N` | Fixes only, full regression, store submissions | **Planned** after Beta 4, as [a programme of its own](../roadmap/releases/rc-1/README.md#after-beta-4). The RC 1 programme of December 2026 published nothing |
 
 ## Known issues
 
-Every open issue and its state is the [tracker's current status](../BETA-BUG-TRACKER.md#current-status-2026-12-04-after-rc-1-part-1); what testers are told is [BETA-NOTES.md](BETA-NOTES.md). The table of issues carried from Beta 2 into Beta 3, as it stood, is in [the Beta 2 record](../history/release/BETA-2-RELEASE.md#known-issues-carried-to-beta-3).
+Every open issue and its state is the [tracker's current status](../BETA-BUG-TRACKER.md#current-status-2026-12-04-after-rc-1-part-1); what testers are told is [BETA-NOTES.md](BETA-NOTES.md). The table of issues carried from Beta 2 into Beta 3, as it stood, is in [the Beta 2 record](../history/BETA-2.md#carried-to-beta-3).
 
 ## Beta 2 records
 
-Beta 2's frozen scope, its gate, the held release attempt of 2026-11-21, the release of 2026-11-22 and its testing are kept, with the same headings, in [history/release/BETA-2-RELEASE.md](../history/release/BETA-2-RELEASE.md). Beta 3's programme and qualification are in [history/beta-3/](../history/beta-3/MASTER-PLAN.md).
+Beta 2's frozen scope, its gate, the held release attempt of 2026-11-21, the release of 2026-11-22 and its testing are kept, with the same headings, in [BETA-2.md](../history/BETA-2.md#release). Beta 3's programme and qualification are in [history/beta-3/](../history/beta-3/MASTER-PLAN.md).
 
 ## From Beta 3 to 1.0
 

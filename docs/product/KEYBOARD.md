@@ -1,15 +1,13 @@
-> **Historical (archived 2026-11-21, Phase 4).** Kept unchanged as a record; not a current plan. Current documents: [docs/README.md](../../../README.md#documentation); this archive: [history/README.md](../README.md).
-
 # F-P4: Adaptive Virtual Keyboard and Cross-Modality Layout Morphing
 
-**Status:** Not Started. Phase 3 (the owner's steer, 2026-11-20). Research and plan only; nothing is implemented. Implementation waits for Phase 3's authorisation.
+**Design of record** for the adaptive keyboard (F-P4), which code comments cite by section. Written on 2026-11-20 as research and plan, and built in Phase 3 of [Beta 2](../history/BETA-2.md#phase-3-media-experience). Sections keep their original numbers; statements about "what exists" are as of that date, and the current input behavior is [INPUT_MODEL.md](INPUT_MODEL.md).
 **Owner's decisions (2026-11-20), incorporated below:**
 - **D1:** refined QWERTY is the only controller layout in F-P4; no alphabetic option, but the architecture stays open to more layouts.
 - **D2:** library-backed title completions are in scope (§4.5).
 - **D3:** the mouse keyboard follows the system keyboard layout where reliably detectable, with a documented fallback (§5.1).
 - **D4:** dictation and phone-assisted TV entry are excluded.
 - **D5:** physical typing is a separate input path that never hides or presses the virtual keyboard (§7).
-**Tracker:** [BETA-BUG-TRACKER.md, F-P4](../../BETA-BUG-TRACKER.md#f-p4). **ID:** F-P4 (F-P3 is Media Quick View).
+**Tracker:** [BETA-BUG-TRACKER.md, F-P4](../BETA-BUG-TRACKER.md#f-p4). **ID:** F-P4 (F-P3 is Media Quick View).
 **Related:** B-023 (the Reflux keyboard), B-051 (the desk keyboard button, modality visuals), B-054 (cursor and held erase), B-004/B-011 (remote and controller text entry), B-025 (the input contract), B-057 (Search), INPUT_MODEL.md ("Text entry by input", "Controller mapping").
 
 This document separates **evidence** (what was measured or found, with its source) from **recommendations** (Reflux's design calls), and says which is which.

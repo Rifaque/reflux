@@ -33,7 +33,7 @@ One process for every platform, from an approved scope to publication. Steps mar
 
 **Where users get each:** the website's Download page (from the publication record and `release/stores.json`, never typed), which routes Android and TV to the stores and desktop to the GitHub release with checksums.
 
-**Phase 4's rehearsal of this process** (the build, verification and staging steps locally, with the throwaway dry-run key; nothing published): history/phases/PHASE-4.md, "P5 distribution".
+**Phase 4's rehearsal of this process** (the build, verification and staging steps locally, with the throwaway dry-run key; nothing published): history/BETA-2.md, "Phase 4: release preparation".
 
 ## Beta entry checklist (`0.9.0-beta.1`)
 

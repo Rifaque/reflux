@@ -2050,7 +2050,7 @@ Supersedes, in the entry below, "the desktop player stays two windows for now" a
   - a user-facing website overhaul;
   - Beta 2's contents and the remaining gate;
   - a future roadmap across V1, V1.1, V1.2, V1.3, V1.5 and Version 2 (candidates, not commitments);
-  - a website roadmap easter egg, to be planned and built in Phase 4 (not in Phase 3). [history/phases/PHASE-4-HANDOFF.md](../history/phases/PHASE-4-HANDOFF.md).
+  - a website roadmap easter egg, to be planned and built in Phase 4 (not in Phase 3). [BETA-2.md](../history/BETA-2.md#phase-4-release-preparation).
 - **The website in Phase 3's closure:**
   - CHANGELOG.md's Unreleased section is grouped for people (`### Playback & Media` …), and the Releases page shows the groups, saying they are not in a downloadable build;
   - the user docs keep describing the downloadable beta, with a note where the next beta changes behaviour;
@@ -2190,7 +2190,7 @@ Recorded in history/phases/F-P4-ADAPTIVE-KEYBOARD.md (§16, and where each appli
 - A remote's Menu key and a controller's Start open Sources while browsing (`SemanticAction.MENU`); Y, since the final verification, toggles the sidebar (F-P2).
 - Quick View's Menu/Options trigger on a focused media item will have to be reconciled with that. Phase 3 decides it, and Phase 2 does not move it.
 
-The requirement is registered as **F-P3** in [BETA-BUG-TRACKER.md](../BETA-BUG-TRACKER.md) and in Phase 3 of [history/phases/BETA-2-PHASES.md](../history/phases/BETA-2-PHASES.md).
+The requirement is registered as **F-P3** in [BETA-BUG-TRACKER.md](../BETA-BUG-TRACKER.md) and in Phase 3 of [BETA-2.md](../history/BETA-2.md#the-three-phases).
 
 ## 2026-11-19 — Beta 2, Phase 2 authorised: the IDs of the new findings, Forgot PIN, and the statistics provider
 
@@ -2217,7 +2217,7 @@ The requirement is registered as **F-P3** in [BETA-BUG-TRACKER.md](../BETA-BUG-T
 
 ## 2026-11-19 — A permanent bug tracker beside the phase plan
 
-**Decided by the owner (2026-11-19, the master tracker prompt).** [BETA-BUG-TRACKER.md](../BETA-BUG-TRACKER.md) is the permanent, per-issue record of every Beta finding and every issue found since: the original report, reproduction, status, investigation, cause, implementation, tests, verification by kind, evidence, and what is left. [history/phases/BETA-2-PHASES.md](../history/phases/BETA-2-PHASES.md) stays the authority for scope, phase and work order, dependencies, exit criteria, and the gate; the two link to each other and do not repeat each other.
+**Decided by the owner (2026-11-19, the master tracker prompt).** [BETA-BUG-TRACKER.md](../BETA-BUG-TRACKER.md) is the permanent, per-issue record of every Beta finding and every issue found since: the original report, reproduction, status, investigation, cause, implementation, tests, verification by kind, evidence, and what is left. [BETA-2.md](../history/BETA-2.md#the-three-phases) stays the authority for scope, phase and work order, dependencies, exit criteria, and the gate; the two link to each other and do not repeat each other.
 
 - **Eight status words** (Not Started, Investigating, In Progress, Fixed, Verified, Blocked, Deferred, Not Reproduced) replace the register's earlier list. Verification is reported by kind (automated, emulator, physical device, VM or container, regression, owner acceptance); an issue is Verified only when its acceptance criteria and the matrix's checks are met. B-001 therefore reads Fixed, not "Verified on physical device": its server-source case is untested.
 - **Maintained as the work happens:** code changed without its tracker entry updated is incomplete work. IDs are stable; new issues continue from B-043.
@@ -2225,7 +2225,7 @@ The requirement is registered as **F-P3** in [BETA-BUG-TRACKER.md](../BETA-BUG-T
 
 ## 2026-11-19 — Beta 2: three phases, cut only after the last; the owner's defaults for haptics and statistics
 
-**Decided by the owner (2026-11-19).** The register, the phase plan, and the gate: [history/phases/BETA-2-PHASES.md](../history/phases/BETA-2-PHASES.md).
+**Decided by the owner (2026-11-19).** The register, the phase plan, and the gate: [BETA-2.md](../history/BETA-2.md#the-three-phases).
 
 - **Beta 2 is cut only after Phases 2 and 3** are implemented, verified, and accepted, and the gate in BETA-2.md holds. Phase 1 alone does not make a build. `0.9.0-beta.1` stays in testing, unchanged, until then.
 - **The phases are outcome groups, in the owner's order:** 1 reliability, security, data integrity, the statistics foundation, and performance baselines; 2 controller and input, focus, text entry, button mapping, interface haptics, and controller rumble; 3 the media experience (separate libraries, sorting and filtering, Trickplay and right-stick Trickplay, video haptics, atmosphere, recommendations, the featured hero), the final performance work, and the statistics' end-to-end verification. One follow-up per phase at most.
@@ -2267,7 +2267,7 @@ The requirement is registered as **F-P3** in [BETA-BUG-TRACKER.md](../BETA-BUG-T
 
 ## 2026-11-18 — Beta 2, Phase 1: an authorised exception to the Beta Season freeze, and what it decided
 
-**Decided by the owner (2026-11-18): Phase 1 of the Beta 2 cycle is authorised inside the Beta Season.** The freeze above stands for everything else; this is a named exception with a named scope, not its end. Plan, research, critique, and the revised plan: [history/phases/PHASE-1-PLAN.md](../history/phases/PHASE-1-PLAN.md); what ran: VERIFICATION.md, "Phase 1".
+**Decided by the owner (2026-11-18): Phase 1 of the Beta 2 cycle is authorised inside the Beta Season.** The freeze above stands for everything else; this is a named exception with a named scope, not its end. Plan, research, critique, and the revised plan: [BETA-2.md](../history/BETA-2.md#phase-1-reliability-security-data); what ran: VERIFICATION.md, "Phase 1".
 
 - **Permitted:** the eleven Phase 1 workstreams (profile deletion authorisation B-018; Linux libmpv start-up B-031; the Android frozen frame B-001; the Windows process report B-026; several addresses for one Jellyfin server B-003; unavailable favourites B-033; resolution and HDR labels B-024; the scanning sign's overlap B-005; metadata and search speed B-006; an opt-in statistics foundation; performance baselines) and, added by the owner the same day, bundling libmpv with the Linux tarball (workstream 12). **Not authorised by it:** a version change, a tag, a release, a store upload or promotion, a push, a public website change. Each stays the owner's own decision (VERSIONING.md).
 - **Why the exception:** two security and data defects (B-018, B-003) and two playback failures (B-001, B-031) reported by testers in the season's first days are exactly what a beta exists to find; fixing them in place keeps the beta's evidence about the build people will get.
@@ -2288,7 +2288,7 @@ The requirement is registered as **F-P3** in [BETA-BUG-TRACKER.md](../BETA-BUG-T
 
 **Linux libmpv cannot be bundled under the LGPL-only rule (workstream 12).** (Superseded in part on 2026-11-19, "Reflux is free and open source under GPL-3.0-or-later": the LGPL-only rule no longer applies to Linux, and the Render API route below is no longer the plan; the finding about mpv's X11 code stands.) mpv's X11 support is GPL-only (mpv 0.42.0, `meson.build`: `x11_opt = get_option('x11').require(get_option('gpl'))`; `video/out/x11_common.c` and `vo_x11.c` are GPL), and `gl-x11`, `egl-x11`, `vdpau`, and `vaapi-x11` depend on it. Reflux's Linux player embeds mpv in an X11 window (`wid`), under Wayland through XWayland, so an LGPL libmpv of Reflux's own cannot show video there, and shipping a GPL libmpv beside proprietary Reflux is a licensing decision the project has refused ("How Reflux builds its Windows libmpv"). **Decided:** the tarball keeps using the distribution's libmpv, the user's own install under the distribution's terms, and says exactly what to install on each distribution (`LinuxPlaybackSetup`, verified in clean Ubuntu 22.04, 24.04, Debian 12, and Fedora 41 containers). **For the owner:** the route to a bundled libmpv that works everywhere is an LGPL libmpv driven through mpv's render API (OpenGL render context, not GPL-gated), with Reflux owning the GL surface on Linux. That replaces the Linux video surface (`VideoSurface`, `X11ErrorGuard`, `wid`): an architecture change for a milestone, not a packaging task. Alternatively, a legal decision about GPL redistribution. Neither is taken here.
 
-**Windows "two Reflux processes" (B-026): not reproduced, and not yet explained.** The packaged `Reflux.exe` is a launcher with the application as its child (two processes named Reflux while it runs). Closed from its window, both went in under a second in every one of 19 runs on the owner's machine, with nothing left. The report's two entries of about 22 MB each after closing match neither a running application nor this pair as measured, so the report stays open (B-026 in [history/phases/BETA-2-PHASES.md](../history/phases/BETA-2-PHASES.md)). No code changed; the procedure for a tester who still sees one after closing is in VERIFICATION.md.
+**Windows "two Reflux processes" (B-026): not reproduced, and not yet explained.** The packaged `Reflux.exe` is a launcher with the application as its child (two processes named Reflux while it runs). Closed from its window, both went in under a second in every one of 19 runs on the owner's machine, with nothing left. The report's two entries of about 22 MB each after closing match neither a running application nor this pair as measured, so the report stays open (B-026 in [BETA-2.md](../history/BETA-2.md#the-three-phases)). No code changed; the procedure for a tester who still sees one after closing is in VERIFICATION.md.
 
 ## 2026-11-16 — Sources: two actions on the card beside a side navigation; the logo goes Home; the keyboard does not choose the layout
 
