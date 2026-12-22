@@ -16,3 +16,6 @@ tools/libmpv/** text eol=lf
 # Reflux's notice and its license are shown in the app and on the website word for word: the same bytes on every checkout.
 LICENSE text eol=lf
 NOTICE text eol=lf
+# What goes into the Linux packages is read on Linux, and the AppImage and Flatpak take these files byte for byte.
+desktop/app/packaging/linux/** text eol=lf
+tools/packaging/linux/** text eol=lf

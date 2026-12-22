@@ -1,0 +1,5 @@
+#!/bin/sh
+# Reflux's AppImage starts here (docs/release/LINUX-PACKAGES.md). The application is the Linux archive's folder,
+# unchanged, in reflux/. APPDIR is set by the AppImage runtime; it is worked out for a folder run by hand.
+here=${APPDIR:-$(dirname -- "$(readlink -f -- "$0")")}
+exec "$here/reflux/bin/Reflux" "$@"

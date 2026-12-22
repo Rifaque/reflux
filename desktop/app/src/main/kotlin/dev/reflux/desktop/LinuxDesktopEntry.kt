@@ -1,5 +1,6 @@
 package dev.reflux.desktop
 
+import dev.reflux.desktop.engine.monitor.appImageFile
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -34,13 +35,25 @@ internal object LinuxDesktopEntry {
     const val PACKAGED_MARK = "installed-by-package"
 
     /** What was done, for the log; null when nothing was written. */
-    fun keep(launcher: Path?, dataHome: Path, refluxData: Path, os: String = System.getProperty("os.name").orEmpty()): String? {
-        if (!os.startsWith("Linux") || launcher == null) return null
+    fun keep(
+        launcher: Path?,
+        dataHome: Path,
+        refluxData: Path,
+        os: String = System.getProperty("os.name").orEmpty(),
+        appImage: String? = appImageFile(launcher?.toString()),
+        flatpak: Boolean = System.getenv("FLATPAK_ID") != null || Files.exists(Path.of("/.flatpak-info")),
+    ): String? {
+        // A Flatpak's menu entry is the one Flatpak exports; a path inside the sandbox starts nothing outside it.
+        if (!os.startsWith("Linux") || launcher == null || flatpak) return null
         val folder = launcher.toAbsolutePath().parent?.parent ?: return null
         val icon = folder.resolve("lib/Reflux.png")
         if (!Files.isRegularFile(icon)) return null
         if (Files.exists(folder.resolve("lib/$PACKAGED_MARK"))) return yieldToPackage(dataHome.resolve("applications/$LINUX_WINDOW_CLASS.desktop"))
-        val text = entry(folder) ?: return "Reflux's desktop entry was not written: its folder's path ($folder) cannot be started from a menu"
+        // An AppImage's folder is gone when it exits: the entry starts the file, with a copy of the icon that stays.
+        val started = appImage?.let { Path.of(it) }
+        val kept = started?.let { keptIcon(icon, refluxData) }
+        val text = (if (started == null) entry(folder) else kept?.let { entry(started, it) })
+            ?: return "Reflux's desktop entry was not written: its path (${started ?: folder}) cannot be started from a menu"
         val done = mutableListOf<String>()
         val applications = dataHome.resolve("applications")
         val target = applications.resolve("$LINUX_WINDOW_CLASS.desktop")
@@ -57,7 +70,7 @@ internal object LinuxDesktopEntry {
             }.onFailure { done += "could not write $target: ${it.message}" }
         }
         val beside = folder.resolve("Reflux.desktop")
-        if (runCatching { Files.readString(beside) }.getOrNull() != text && Files.isWritable(folder)) {
+        if (started == null && runCatching { Files.readString(beside) }.getOrNull() != text && Files.isWritable(folder)) {
             runCatching { write(beside, text); beside.toFile().setExecutable(true, false) }
                 .onSuccess { done += "added $beside" }
         }
@@ -73,8 +86,11 @@ internal object LinuxDesktopEntry {
     }
 
     /** The entry for Reflux unpacked in [folder], as `bin/install-desktop-entry` writes it; null where a menu could not start it. */
-    fun entry(folder: Path): String? {
-        val path = folder.toString()
+    fun entry(folder: Path): String? = entry(folder.resolve("bin/Reflux"), folder.resolve("lib/Reflux.png"))
+
+    /** The entry that starts [program] and shows [icon]; null where a menu could not start it. */
+    private fun entry(program: Path, icon: Path): String? {
+        val path = program.toString().replace('\\', '/')
         if ('%' in path || '\n' in path || '\r' in path) return null
         return """
             [Desktop Entry]
@@ -82,8 +98,8 @@ internal object LinuxDesktopEntry {
             Name=Reflux
             GenericName=Media Player
             Comment=Play and organise your own films and shows
-            Exec=${quote("$path/bin/Reflux")}
-            Icon=${plain("$path/lib/Reflux.png")}
+            Exec=${quote(path)}
+            Icon=${plain(icon.toString().replace('\\', '/'))}
             Terminal=false
             StartupNotify=false
             StartupWMClass=$LINUX_WINDOW_CLASS
@@ -92,6 +108,13 @@ internal object LinuxDesktopEntry {
             $MANAGED
         """.trimIndent() + "\n"
     }
+
+    private fun keptIcon(icon: Path, refluxData: Path): Path? = runCatching {
+        val copy = refluxData.resolve("desktop-icon.png")
+        Files.createDirectories(refluxData)
+        Files.copy(icon, copy, StandardCopyOption.REPLACE_EXISTING)
+        copy
+    }.getOrNull()
 
     /**
      * The Desktop Entry Specification's quoting for Exec, as the script has it: in double quotes; `"`, `` ` ``, `$` and `\` escaped

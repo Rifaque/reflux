@@ -58,6 +58,10 @@ class MonitorScheduleTest {
         assertFalse(WindowsTaskSchedule(Recording(), null).create())
         assertNull(installedLauncher("C:\\Program Files\\Java\\bin\\java.exe"))
         assertEquals("C:\\Reflux\\Reflux.exe", installedLauncher("C:\\Reflux\\Reflux.exe"))
+        // From an AppImage, the file; APPIMAGE left over from some other AppImage that started Reflux is not believed.
+        val appImage = mapOf("APPIMAGE" to "/home/me/reflux.AppImage", "APPDIR" to "/tmp/.mount_reflux1")
+        assertEquals("/home/me/reflux.AppImage", installedLauncher("/tmp/.mount_reflux1/reflux/bin/Reflux", appImage))
+        assertEquals("/opt/reflux/bin/Reflux", installedLauncher("/opt/reflux/bin/Reflux", appImage))
     }
 
     @Test

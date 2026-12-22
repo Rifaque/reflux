@@ -262,13 +262,13 @@ class Workflow(unittest.TestCase):
             self.addCleanup(tmp.cleanup)
             d = pathlib.Path(tmp.name)
             (d / "build/linux").mkdir(parents=True)
-            for name in ("a.tar.gz", "a.deb", "a.rpm", "a.pkg.tar.zst"):
+            for name in ("a.tar.gz", "a.deb", "a.rpm", "a.pkg.tar.zst", "a.AppImage", "a.flatpak", "a-flatpak-libmpv-source.tar.xz"):
                 (d / "build/linux" / name).write_text("x")
             done = self.sh(tmp.name, 'python() { echo "ARGS $*"; }\n' + step_script(BUILD), RUNNER_TEMP=".", TAG=tag, ANDROID_ONLY=android,
                            UPLOAD_KEY="eA==", STORE_PASSWORD="p", KEY_ALIAS="a", KEY_PASSWORD="p")
             self.assertEqual(0, done.returncode, done.stderr)
             self.assertEqual(android == "true", "--android-only" in done.stdout)
-            self.assertEqual(0 if android == "true" else 4, done.stdout.count("--add build/linux/"))
+            self.assertEqual(0 if android == "true" else 7, done.stdout.count("--add build/linux/"))
             self.assertIn("--tag v1" if tag else "--candidate", done.stdout)
             self.assertEqual([], [p.name for p in d.iterdir() if p.is_file()], "the key and the signing file are removed")
 

@@ -1,5 +1,6 @@
 package dev.reflux.desktop.steam
 
+import dev.reflux.desktop.engine.monitor.appImageFile
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -321,8 +322,10 @@ internal class DesktopSteamLibrary(private val shortcuts: SteamShortcuts) : dev.
          * and Steam is installed; null otherwise.
          */
         fun forThisReflux(): DesktopSteamLibrary? {
-            val launcher = ProcessHandle.current().info().command().orElse(null)?.let(Path::of) ?: return null
-            if (!launcher.fileName.toString().startsWith("Reflux", ignoreCase = true)) return null
+            val command = ProcessHandle.current().info().command().orElse(null) ?: return null
+            if (!Path.of(command).fileName.toString().startsWith("Reflux", ignoreCase = true)) return null
+            // From an AppImage, Steam is given the file, not the mounted folder that goes when Reflux exits.
+            val launcher = Path.of(appImageFile(command) ?: command)
             val steam = SteamShortcuts.locate() ?: return null
             val artwork: (String) -> ByteArray? = { slot -> SLOTS[slot]?.let { DesktopSteamLibrary::class.java.getResourceAsStream("/steam/$it")?.use { stream -> stream.readBytes() } } }
             return DesktopSteamLibrary(SteamShortcuts(steam, launcher, launcher.parent, artwork, SteamShortcuts::steamRunning))

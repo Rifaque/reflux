@@ -1,0 +1,5 @@
+The first part of this AppImage is the AppImage type 2 runtime, release 20251108, built by the AppImage project:
+  https://github.com/AppImage/type2-runtime/tree/20251108
+It is MIT-licensed (its LICENSE file at that address) and statically links libfuse (LGPL-2.1), squashfuse (BSD-2-Clause),
+zstd (BSD-3-Clause), zlib (Zlib) and musl (MIT). Its sources and build recipe are at the address above; the runtime is used
+unchanged and can be replaced by joining another runtime to the squashfs image that follows it.

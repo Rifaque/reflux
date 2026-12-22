@@ -16,6 +16,22 @@ inno = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(inno)
 
 
+class Uninstall(unittest.TestCase):
+    """What the app itself writes outside its folder is what uninstalling removes (reflux.iss)."""
+    ROOT = HERE.parents[1]
+
+    def read(self, path):
+        return (self.ROOT / path).read_text(encoding="utf-8")
+
+    def test_the_notification_identity_and_the_scheduled_task_are_the_apps_own_names(self):
+        script = self.read("desktop/app/packaging/windows/reflux.iss")
+        monitor = "desktop/engine/src/main/kotlin/dev/reflux/desktop/engine/monitor/"
+        identity = self.read(monitor + "DesktopNotifications.kt").split('const val APP_ID = "')[1].split('"')[0]
+        task = self.read(monitor + "DesktopSchedule.kt").split('const val TASK = "')[1].split('"')[0].replace("\\\\", "\\")
+        self.assertIn('Subkey: "Software\\Classes\\AppUserModelId\\%s"; Flags: dontcreatekey uninsdeletekey' % identity, script)
+        self.assertIn('/Delete /TN ""%s"" /F' % task, script)
+
+
 class InnoSetup(unittest.TestCase):
     def test_the_pin_in_the_repository_is_whole_and_names_its_version(self):
         pin = inno.read_pin(inno.PIN.read_text(encoding="utf-8"))
