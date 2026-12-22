@@ -2260,6 +2260,21 @@ Nothing here is a run of the release candidate. The device results are of debug 
 | "Notify me of new media" on, Reflux closed, a new film in the folder | The systemd timer is made; the check, started through its unit, found the film and sent the notification. **GNOME did not keep it on screen: B-259**, corrected after this build |
 | "Notify me of new media" off | No unit file and no timer remains (AC-BG-04-3) |
 
-Not run: a server source in the VM, and the check with the keyring locked (AC-BG-04-2).
+The Linux packages built later the same day, in the same VM (each built locally from the commit in its row):
 
-**CI on `491c302c`** ([run 51098574998](https://github.com/Rifaque/reflux/actions/runs/51098574998)): **red.** Passed: Check on Ubuntu and on Windows, Android, window tests on Ubuntu, Website, dependency audit, secret scan, workflow lint, release tools and documentation links. Failed: interface groups 3, 6 and 7 on Ubuntu (system packages not downloaded in ten minutes; no test ran; corrected, `ef42f3c0`) and group 4 on Windows (B-257, one test, not reproduced in 83 runs).
+| What | Commit | Result |
+| --- | --- | --- |
+| `.deb`: installed over an earlier one; the notification of a check | `d84ce3c4` | The library is kept. GNOME keeps the notification in its list, with Reflux's icon (AC-BG-04-1; B-259) |
+| AppImage: started on the library of the published Beta 3 (`7113a04`) | `d84ce3c4` | Library format 8 became 11; titles, watched marks and favourites are as they were; a copy of the old library is beside it; the menu entry points at the new file |
+| AppImage: HEVC + E-AC-3; HDR10 | `d84ce3c4` | Both play; HDR says "HDR, shown as SDR on this screen" (AC-PLAY-03-3) |
+| AppImage: its file deleted | `d84ce3c4` | A check left scheduled does nothing; the menu entry stays until it is removed by hand, as the guide says |
+| `.deb`: a WebDAV share with a sign-in | `d84ce3c4` | Read, two films and then four; the sign-in is in GNOME Keyring. With its entry removed, the share asks to be signed in to again, and that works |
+| `.deb`: a background check with the keyring locked and Reflux closed | `55ddb907` | No question; the share is passed over and shown as not available, not as signed out; the folder's new film is told (AC-BG-04-2). How a locked keyring is recognised changed afterwards (B-269): to be repeated |
+| `.deb`: started with the keyring locked | `a0d1f479` | Window after about four seconds, one question, Cancel respected (B-265): to be repeated for the same reason |
+| Flatpak: installed over the published Beta 3 | `a0d1f479` | 18 titles, format 8 became 11, a copy beside it; no notifications section in Settings (B-260) |
+| Flatpak: started with the keyring locked | `a0d1f479` | **Failed: B-268**, corrected after this build |
+| 150 readings of the keyring's `Locked` property, one after another | none (`busctl`) | GNOME Keyring 50 ended itself six times (B-269). 510 searches for entries instead: none |
+
+**CI on `491c302c`** ([run 51098574998](https://github.com/Rifaque/reflux/actions/runs/51098574998)): **red.** Passed: Check on Ubuntu and on Windows, Android, window tests on Ubuntu, Website, dependency audit, secret scan, workflow lint, release tools and documentation links. Failed: interface groups 3, 6 and 7 on Ubuntu (system packages not downloaded in ten minutes; no test ran; corrected, `ef42f3c0`) and group 4 on Windows (B-257, one test, not reproduced in 83 runs). Group 4 on Ubuntu was cancelled by a push.
+
+**CI on `b20f2f06`** ([run 51114077699](https://github.com/Rifaque/reflux/actions/runs/51114077699)): **red, by one bookkeeping check.** Every job that runs tests passed: all sixteen interface groups (eight on Ubuntu, eight on Windows), Check on both, Android, window tests on Ubuntu, Website, audits, lint, release tools. "UI tests, every one once" failed: the plan did not name the four pictures of `WebsitePilotCaptureTest`, which are made on request and skip themselves otherwise. The release rehearsal of the same commit passed ([run 51114077696](https://github.com/Rifaque/reflux/actions/runs/51114077696)).

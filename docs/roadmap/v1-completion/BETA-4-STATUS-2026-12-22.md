@@ -37,6 +37,11 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Fire TV: Search's mini-player | Outdated condition: a phone's test ran on a television | `ed8d390d` |
 | Website checks (W1) | **Done:** all seven sizes, unit, page, link, roadmap and accessibility checks, no problem | on `9e52de12` |
 | Update keys (D-87) | Both public keys match the source and pass the gate; the whole flow passes with throwaway keys (`UpdateFlowTest`); no key in the history. Owed: the first feed signature, by the developer, after publication | Checked |
+| CI on `b20f2f06` | **Every job that runs tests passed**, all sixteen interface groups included. The run is red by one bookkeeping check, whose plan did not name four pictures made on request; corrected. The Release rehearsal passed | runs 51114077699, 51114077696 |
+| Linux packages in the Ubuntu VM | `.deb`, AppImage and Flatpak installed, upgraded from Beta 3 with the library kept, and played. **Found there and fixed in source: B-259, B-260, B-262 to B-265, B-268, B-269.** The packages with the last two are to be built and walked | VERIFICATION.md |
+| Keyboard alone (UX-20), focus during movement (UX-21) | Tested by 27 tasks and by first frames; B-266 and B-267 found and fixed. CI owed | register |
+| Security and privacy review (SEC-05) | **Written:** six findings, none of high severity left uncorrected in source | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md) |
+| The three measures now | **Proven complete 221 (52 %)**; implemented, not verified 184 (44 %); open 16 (4 %), of 421 | register |
 
 ### What the brief said, and what is so now
 

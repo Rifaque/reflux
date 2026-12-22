@@ -5653,8 +5653,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** a keyring that says it is locked is not looked into. Only the application has it asked for, as a step of its own (B-265).
 - **Tests (automated):** `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`.
 - **Verified (Linux VM), 2026-12-22:** the `.deb` of `55ddb907`, the same steps: no question, the share passed over and shown as not available, the folder's new film told.
-- **Outstanding:** KWallet has not been looked at.
-- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-22
+- **Changed since, 2026-12-22:** how it is found out that the keyring is locked (B-269). The package that was verified had the first way, so this waits for the same steps with one that has the second.
+- **Outstanding:** that; KWallet has not been looked at.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
 
 ### B-265: With a locked keyring Reflux asks again after every Cancel, and its window waits
 
@@ -5663,7 +5664,45 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** every read of a sign-in was a lookup, and a lookup of a locked entry asks. The start reads each source several times, and waits each time.
 - **Fix:** reading never asks. Once the window is up the keyring is asked for once, with two minutes to answer; after that Reflux only looks whether it has been opened. Try again on a source asks once more.
 - **Tests (automated):** `KeyringWatchTest` (not asked at the start, asked once after it, connected when opened), `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`.
-- **Outstanding:** the same steps in the VM with a package that has the fix; KWallet has not been looked at.
+- **In the VM, 2026-12-22:** with the `.deb` of `a0d1f479` the window came about four seconds after the start, there was one question, and Cancel was the end of it. How a locked keyring is recognised has changed since (B-269), and a Flatpak needed a rule of its own (B-268).
+- **Outstanding:** the same steps with a package that has both; KWallet has not been looked at.
 - **Status:** Fixed in source · **Last updated:** 2026-12-22
 
-The next free ID is B-266.
+### B-266: Tab stops at the last control of a panel
+
+- **Kind:** Bug, keyboard · **Platforms:** desktops, tablets with a keyboard · **Priority:** Medium
+- **Reported or found:** 2026-12-22, walking the 26 tasks of UX-20 with keys alone: in "Add to a collection", Tab from Done went nowhere, and "New collection" before it could not be reached.
+- **Cause:** a panel refuses to let focus out, and Tab past its last control is a way out.
+- **Fix:** Tab goes from a panel's last control to its first, Shift and Tab from its first to its last. One rule in `focusPanel`, for every panel; five copies of the old one are gone. Tab also goes into a panel that is open and has not got focus: on the page of Home's rows it was swallowed for as long as the row's panel was open.
+- **Tests (automated):** `KeyboardTasksTest` (every task by keys; every page round and back), `PanelFocusTest`.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+### B-267: Undo needs a Menu key
+
+- **Kind:** Bug, keyboard · **Platforms:** desktops · **Priority:** Medium
+- **Reported or found:** 2026-12-22, the same walk: a message that offers Undo is taken by the Menu key, which many keyboards do not have, and Tab does not reach it.
+- **Fix:** Ctrl+Z (⌘Z) takes the Undo on offer, except in a text field, where it is the field's own. [INPUT_MODEL.md](product/INPUT_MODEL.md).
+- **Tests (automated):** `KeyboardTasksTest.arrangingACollection`.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+### B-268: In a Flatpak, a locked keyring is out of reach until the next sign-in to the computer
+
+- **Kind:** Bug, Linux · **Platforms:** Flatpak on GNOME · **Priority:** High
+- **Reported or found:** 2026-12-22, in the Ubuntu VM with the Flatpak of `a0d1f479`, with the keyring locked at the start: the desktop asked for its password, it was given, and Reflux still said sign-ins could not be kept, at the next start too.
+- **Cause:** a sandbox reaches the keyring through the desktop's portal only, which has the person unlock it before it answers. Reflux's check gave up after ten seconds, with the question on the screen. GNOME Keyring 50 marks its portal cancelled when a request is given up and never clears the mark (`gkd-secret-portal.c`), so every later request in that session was refused.
+- **Fix:** in a Flatpak the question is left open to be answered. The window comes after three seconds at most, the sources wait as with any locked keyring (B-265), and connect once it is answered. A refusal is not asked again until the person asks (Try again).
+- **Tests (automated):** `SecretServiceStoreTest.aSandboxesQuestionIsLeftToBeAnsweredAndAskedAgainOnlyOnRequest`, `aCommandLeftOpenRunsOnToItsAnswer`.
+- **Outstanding:** the same steps in the VM with a Flatpak that has the fix.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+### B-269: Asking whether the keyring is locked can end GNOME Keyring
+
+- **Kind:** Bug, Linux, in no published version · **Platforms:** Linux desktops with GNOME Keyring 50 · **Priority:** High
+- **Reported or found:** 2026-12-22, in the Ubuntu VM: `gnome-keyring-daemon` ended itself while Reflux ran, and came back locked.
+- **Cause:** the first fix of B-264 read the keyring's `Locked` property with `busctl`. GNOME Keyring 50 fails an assertion when a property is read by a program that is gone at once (`invoke_get_property_in_idle_cb`). In the VM, 150 such reads ended it six times.
+- **Fix:** Reflux searches for its own entries instead; the answer lists the open and the locked ones apart, and asks for no password. 510 searches in the same session, some at once and some cut off, ended it no time. The property is read only from a store that hides what is locked, which GNOME Keyring does not.
+- **Tests (automated):** `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`, `anEntryThatIsNotThereIsMissingAndAStoreThatHidesWhatIsLockedIsAsked`.
+- **Outstanding:** B-264 and B-265 again in the VM with a package that has the fix.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+The next free ID is B-270.

@@ -42,6 +42,7 @@ Every permission the Android app declares, and what for (AC-SEC-05-2). None give
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` (Beta 4) | A copy for offline the user started, with a notification showing its progress and a way to stop it | No |
 | `RUN_USER_INITIATED_JOBS`, `BIND_JOB_SERVICE` (Beta 4) | The same copies as user-initiated jobs on Android 14 and later, and their retries | No |
 | `POST_NOTIFICATIONS` (Beta 4) | A copy's progress, and new films and episodes only when the profile turned that on | Yes, at the first download or when notifications are turned on |
+| `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` (Beta 4, declared by Android's WorkManager library) | The background check for new media goes on after a restart, and is not cut off by sleep while it runs. Without "Notify me of new media" there is none | No |
 | `VIBRATE` | A controller's rumble and interface haptics, both off until turned on | No |
 | `USE_BIOMETRIC` | The system's own prompt for Forgot PIN; Reflux never sees what is entered | No |
 | `READ_MEDIA_VIDEO`, `READ_EXTERNAL_STORAGE` (up to Android 12) | On a television only, which has no folder picker: listing storage to choose a media folder and reading its videos | Yes, on a television |

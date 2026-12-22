@@ -38,10 +38,10 @@ The historical closures are not changed by this register. Where a later record m
 
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 219 |
-| Implemented, evidence owed | 7, 8 | 151 |
-| Implemented, not adequately tested | 5, 6 | 30 |
-| In progress / partial | 4 | 13 |
+| Complete | 9, 10 | 221 |
+| Implemented, evidence owed | 7, 8 | 166 |
+| Implemented, not adequately tested | 5, 6 | 18 |
+| In progress / partial | 4 | 8 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
 | Blocked | 12 | 6 |
@@ -54,16 +54,16 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 0 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 26 |
 | Phase 1 | 71 | 1 | 0 | 0 | 0 | 0 | 0 | 72 |
 | Phase 2 | 44 | 4 | 0 | 0 | 0 | 0 | 0 | 48 |
-| Phase 3 | 53 | 19 | 5 | 0 | 0 | 1 | 0 | 78 |
+| Phase 3 | 53 | 21 | 3 | 0 | 0 | 1 | 0 | 78 |
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| Phase 4 | 29 | 16 | 5 | 0 | 0 | 4 | 0 | 54 |
+| Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 1 | 40 | 2 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 1 | 21 | 10 | 0 | 0 | 0 | 0 | 32 |
-| Phase 6 | 0 | 16 | 2 | 0 | 0 | 17 | 4 | 39 |
-| Phase 7 | 0 | 7 | 2 | 2 | 0 | 19 | 0 | 30 |
+| Phase 5 | 2 | 21 | 9 | 0 | 0 | 0 | 0 | 32 |
+| Phase 6 | 1 | 16 | 1 | 0 | 0 | 17 | 4 | 39 |
+| Phase 7 | 0 | 8 | 1 | 2 | 0 | 19 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
-| Phase 9 | 0 | 4 | 2 | 2 | 0 | 6 | 0 | 14 |
-| Phase 10 | 0 | 0 | 0 | 9 | 2 | 1 | 0 | 12 |
+| Phase 9 | 0 | 6 | 0 | 2 | 0 | 6 | 0 | 14 |
+| Phase 10 | 0 | 5 | 0 | 4 | 2 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
 
@@ -161,7 +161,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-01-4 | HOME-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-HOME-01-5 | HOME-01 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | Reworded text (B-210, D-82): `HomeRulesTest.aShowInLatestDoesNotCountTowardsItsTwoRows` and `aWorkStandsInAtMostTwoRows` (13/13, 2026-12-19) | Phase 3 consolidated run | D-82 (taken) |
 | AC-HOME-02-1 | HOME-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
-| AC-HOME-02-2 | HOME-02 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not named in a test | a test naming the criterion |  |
+| AC-HOME-02-2 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `EverydayCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-HOME-02-3 | HOME-02 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | no server walk |  |
 | AC-HOME-02-4 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `RecentlyAddedWindowTest`: CI run 51098574998, 2026-12-22, `491c302c`, passed on Windows and Ubuntu | — |  |
 | AC-HOME-02-5 | HOME-02 | Phase 3 | Run 2 | 8 Consolidated automated passed | `RecentlyAddedWindowTest` 5 of 5 (5 failed before the fix); B-224 (`59050108`, `8a06926a`) |  |  |
@@ -203,7 +203,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-HOME-10-4 | HOME-10 | Run 3 (added) | Run 3 | 7 Targeted tests passed | H3 (2f486834): TasteTest, HomeTasteTest, DiscoveryOverlapTest, HeroTasteTest; 19 Home/Hero/Search classes pass | full interface suite on 2f486834 (running 2026-12-17) | D-77 to D-80 (approved) |
 | AC-HOME-10-5 | HOME-10 | Run 3 (added) | Run 3 | 7 Targeted tests passed | H3 (2f486834): TasteTest, HomeTasteTest, DiscoveryOverlapTest, HeroTasteTest; 19 Home/Hero/Search classes pass | full interface suite on 2f486834 (running 2026-12-17) | D-77 to D-80 (approved) |
 | AC-HOME-10-6 | HOME-10 | Run 3 (added) | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `HomeFixedRowsTest` (fixture fixed, 2/2), `HomeViewingStaysTest` |  |  |
-| AC-HOME-10-7 | HOME-10 | Run 3 (added) | Run 3 | 7 Targeted tests passed | `HomeFixedRowsTest`; without any rating the row still claimed one (B-258), corrected 2026-12-22 | a CI run with B-258 |  |
+| AC-HOME-10-7 | HOME-10 | Run 3 (added) | Run 3 | 8 Consolidated automated passed | `HomeFixedRowsTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-HOME-11-1 | HOME-11 | Phase 3 | Run 2 | 7 Targeted tests passed | Phone met with a release-compiled build (physical) | tablet and Fire TV |  |
 | AC-HOME-11-2 | HOME-11 | Phase 3 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | phone only |  |
 | AC-HOME-11-3 | HOME-11 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
@@ -251,7 +251,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DETAIL-01-1 | DETAIL-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-01-2 | DETAIL-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-01-3 | DETAIL-01 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
-| AC-DETAIL-01-4 | DETAIL-01 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested by name | a test naming the criterion |  |
+| AC-DETAIL-01-4 | DETAIL-01 | Phase 3 | Run 2 | 8 Consolidated automated passed | `GridFocusKeptTest`, `HomeFocusTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-DETAIL-02-1 | DETAIL-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `MoreLikeThisTest`; the consistency the developer asked for is B-216, Run 3 |  |  |
 | AC-DETAIL-02-2 | DETAIL-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `MoreLikeThisTest`; the consistency the developer asked for is B-216, Run 3 |  |  |
 | AC-DETAIL-02-3 | DETAIL-02 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `MoreLikeThisTest`; the consistency the developer asked for is B-216, Run 3 |  |  |
@@ -278,7 +278,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-PLAY-02-2 | PLAY-02 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `theChosenFormatsReachTheEngineAndTheSpeedTakesThemAwayAndBack` | On the Fire TV with a receiver | [D-38](stage-1/DECISIONS.md#pending-decisions) |
 | AC-PLAY-03-1 | PLAY-03 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 12 Blocked | 2026-12-19: settings and engine options built (passthrough per format, HDR output), off until chosen | Equipment: a named receiver, an HDR display, the Fire TV with a receiver | [D-38](stage-1/DECISIONS.md#pending-decisions) (display); Linux acce |
 | AC-PLAY-03-2 | PLAY-03 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 12 Blocked | 2026-12-19: settings and engine options built (passthrough per format, HDR output), off until chosen | Equipment: a named receiver, an HDR display, the Fire TV with a receiver | [D-38](stage-1/DECISIONS.md#pending-decisions) (display); Linux acce |
-| AC-PLAY-03-3 | PLAY-03 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: HDR converted to SDR unless chosen; details name the output | Ubuntu QA VM: details say SDR | [D-38](stage-1/DECISIONS.md#pending-decisions) (display); Linux acce |
+| AC-PLAY-03-3 | PLAY-03 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | AppImage of `d84ce3c4`, Ubuntu QA VM, 2026-12-22 (VERIFICATION.md): "HDR, shown as SDR on this screen" |  | [D-38](stage-1/DECISIONS.md#pending-decisions) (display); Linux acce |
 | AC-PLAY-04-1 | PLAY-04 | Phase 6 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Missing; researched in Run 3 (run-3/) | Not built (was level 2); after Beta 4. build and verify | D-86; The default and what may continue, [D-27](DECISIONS.md#pendi |
 | AC-PLAY-04-2 | PLAY-04 | Phase 6 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Missing; researched in Run 3 (run-3/) | Not built (was level 2); after Beta 4. build and verify | D-86; The default and what may continue, [D-27](DECISIONS.md#pendi |
 | AC-PLAY-04-3 | PLAY-04 | Phase 6 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Missing; researched in Run 3 (run-3/) | Not built (was level 2); after Beta 4. build and verify | D-86; The default and what may continue, [D-27](DECISIONS.md#pendi |
@@ -316,13 +316,13 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SUB-04-2 | SUB-04 | Phase 6 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Implemented, needs refinement | Not built (was level 4); after Beta 4. build and verify | D-86 |
 | AC-BG-01-1 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aCrashBetweenFindingAndTellingLosesNothingAndRepeatsNothing`, `aCrashBetweenReadingAndWritingWhatWasFoundFindsItAgain`, `twoRunsAtOnceTellOnce` |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-01-2 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `theFirstPassAndWhatWasThereAreSilent`, `MonitorMigrationTest` (format-8 library), `aSourceAwayForHoursIsToldOnceAndItsReturnOnce` |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
-| AC-BG-01-3 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: rename and move tested (`aRenameAMoveAndACorrectionAreNotAdditions`) | An Identify correction has no test of its own | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
+| AC-BG-01-3 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `MonitorRunnerTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-01-4 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `twoProcessesAreKeptApartByTheLock` (wait under 5 s) | Cancel mid-scan through a real second process untested | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-02-1 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: WorkManager hourly work built; `MonitoringTest` 2/2 (Android unit) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-02-2 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: WorkManager hourly work built; `MonitoringTest` 2/2 (Android unit) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-03-1 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Task Scheduler entry made and removed on opt-in/out; `MonitorScheduleTest` with a fake runner; uninstaller deletes the task | A Windows session: real schtasks, a toast, uninstall leaves nothing | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-03-2 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Task Scheduler entry made and removed on opt-in/out; `MonitorScheduleTest` with a fake runner; uninstaller deletes the task | A Windows session: real schtasks, a toast, uninstall leaves nothing | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
-| AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: with Reflux closed the check found a new film and sent the notification, which GNOME did not keep (B-259, fixed in source) | Ubuntu QA VM with a package that has B-259 | [D-28](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | `.deb` of `d84ce3c4`, Ubuntu QA VM, 2026-12-22 (VERIFICATION.md): the notification is in GNOME's list with its icon |  | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-2 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: a locked store skips the source (SEC-02-1's test) | Ubuntu QA VM with the keyring locked | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-3 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: turned off in Settings, no unit file and no timer remained; `MonitorScheduleTest` | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-05-1 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
@@ -351,14 +351,14 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DOWN-01-3 | DOWN-01 | Phase 4 | Run 2 | 7 Targeted tests passed | Run 2: partly; automated passes | automated only |  |
 | AC-DOWN-02-1 | DOWN-02 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `DownloadsPagesUiTest.theNavigationNamesRunningFailedAndIdle`, `theArcStepsWithMotionReduc |  |  |
 | AC-DOWN-02-2 | DOWN-02 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `DownloadsPagesUiTest.theNavigationNamesRunningFailedAndIdle`, `theArcStepsWithMotionReduc |  |  |
-| AC-DOWN-03-1 | DOWN-03 | Phase 4 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested by name | a test naming the criterion |  |
-| AC-DOWN-03-2 | DOWN-03 | Phase 4 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested by name | a test naming the criterion |  |
-| AC-DOWN-04-1 | DOWN-04 | Phase 4 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested | a test naming the criterion |  |
+| AC-DOWN-03-1 | DOWN-03 | Phase 4 | Run 2 | 8 Consolidated automated passed | `DownloadsCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
+| AC-DOWN-03-2 | DOWN-03 | Phase 4 | Run 2 | 8 Consolidated automated passed | `OfflineUiTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
+| AC-DOWN-04-1 | DOWN-04 | Phase 4 | Run 2 | 8 Consolidated automated passed | `DownloadsCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-DOWN-04-2 | DOWN-04 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DOWN-05-1 | DOWN-05 | Phase 4 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `OfflineFoldersTest` (copy on another drive away and back, interrupted move loses no copy) | Desktop only; a real USB drive unplugged and replugged on Windows or Linux; Android removable storage not built |  |
 | AC-DOWN-05-2 | DOWN-05 | Phase 4 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `OfflineFoldersTest` (copy on another drive away and back, interrupted move loses no copy) | Desktop only; a real USB drive unplugged and replugged on Windows or Linux; Android removable storage not built |  |
 | AC-DOWN-06-1 | DOWN-06 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
-| AC-DOWN-06-2 | DOWN-06 | Phase 4 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested by name | a test naming the criterion |  |
+| AC-DOWN-06-2 | DOWN-06 | Phase 4 | Run 2 | 8 Consolidated automated passed | `OfflineUiTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-DOWN-06-3 | DOWN-06 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DOWN-07-1 | DOWN-07 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `aShowIsKeptBySeasonAndASeasonGoesWithItsStatedSize` |  |  |
 | AC-DOWN-08-1 | DOWN-08 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure: `DownloadRulesTest`, `DownloadsPagesUiTest` |  |  |
@@ -388,7 +388,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-PROF-04-2 | PROF-04 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-PROF-05-1 | PROF-05 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-PROF-05-2 | PROF-05 | Phase 4 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: b22 `an upgrade from Beta 3 changes no setting` |  |  |
-| AC-PROF-06-1 | PROF-06 | Phase 4 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; not tested | a test naming the criterion |  |
+| AC-PROF-06-1 | PROF-06 | Phase 4 | Run 2 | 8 Consolidated automated passed | `EverydayCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  |  |
 | AC-PROF-06-2 | PROF-06 | Phase 4 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-PROF-07-1 | PROF-07 | Phase 4 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ArtworkChoiceAndLockTest.theIdleLockIsDueAfterTheIdleTimeAndNeverWhilePlaying`; wired in the shell | No AppState-level test of the watch; device check |  |
 | AC-PROF-07-2 | PROF-07 | Phase 4 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: Android 13+ hides a PIN profile from recents (compiled) | Not built (was level 4); after Beta 4. Desktop Alt-Tab and taskbar previews not built; Android 12 and earlier none; Phone (2a) check | D-86 |
@@ -439,7 +439,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-PERF-02-1 | PERF-02 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: libmpv loaded on first probe; environment construction 858 ms to about 500 ms first, 82-104 to 41-56 ms steady (this machine, JVM, few samples) | **Kept for Beta 4 (D-86): gate B5.** The PERF-01 protocol: cold and warm start of the packaged build | Targets and any change of runtime, [D-39](DECISIONS.md#pendi |
 | AC-PERF-02-2 | PERF-02 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: steady construction faster | Warm window time not measured | Targets and any change of runtime, [D-39](DECISIONS.md#pendi |
 | AC-PERF-03-1 | PERF-03 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ResizeWorkTest` records work per step (p50 11 ms, p90 17 ms; spikes at the 1200 dp crossings) | Frame times on the reference machine; the 1200 dp spike's cause (RefluxApp, Layout) not fixed | Target, [D-39](stage-1/DECISIONS.md#pending-decisions) |
-| AC-PERF-03-2 | PERF-03 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: not measured | A window test across a layout-class change | Target, [D-39](stage-1/DECISIONS.md#pending-decisions) |
+| AC-PERF-03-2 | PERF-03 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `EverydayCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  | Target, [D-39](stage-1/DECISIONS.md#pending-decisions) |
 | AC-PERF-04-1 | PERF-04 | Phase 0 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. P: every step of ten cold starts on the Nothing Phone (2a), the Xiaom | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-PERF-04-2 | PERF-04 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: P: the slow start and the late Search were reproduced on the phone with the code before. The slow st |  |  |
 | AC-PERF-04-3 | PERF-04 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: `StartTraceTest`; P: read on the three devices |  |  |
@@ -483,9 +483,9 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UX-17-1 | UX-17 | Phase 2 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. Exceptions with their reasons: TY-07, TY-10, TY-14. TY-04, 05, 07, 09, 10, 14, 17 and SP-01, 02, 06, 07 were read throug | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-UX-18-1 | UX-18 | Phase 2 | Run 1 | 10 Complete | Met at Run 1 closure: A: `DesignTest`, with `theGreysStayGrey` |  |  |
 | AC-UX-19-1 | UX-19 | Phase 2 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. A: `PageStatesTest`, `LibraryPagesUiTest`, `DownloadsUiTest`. Not in the table: Home's "Your media isn't connected", Ide | carried by Run 1's closure into Run 2; in no later record |  |
-| AC-UX-20-1 | UX-20 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate criterion 9.** build and verify |  |
-| AC-UX-20-2 | UX-20 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate criterion 9.** build and verify |  |
-| AC-UX-21-1 | UX-21 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate criterion 9.** build and verify |  |
+| AC-UX-20-1 | UX-20 | Phase 10 | Not yet run | 7 Targeted tests passed | `KeyboardTasksTest`: 27 tasks by key presses alone; passed (Windows 11, 2026-12-22). It found B-266 and B-267, fixed | a CI run with it |  |
+| AC-UX-20-2 | UX-20 | Phase 10 | Not yet run | 7 Targeted tests passed | `KeyboardTasksTest.noPageHoldsTheKeyboard`, ten pages; passed (Windows 11, 2026-12-22) | a CI run with it |  |
+| AC-UX-21-1 | UX-21 | Phase 10 | Not yet run | 7 Targeted tests passed | `MovementFocusTest` reads focus and name in the first frame of each movement a press sets off; pages: `PageMotionTest`; a title's page: `DetailsArrivalFocusTest`; passed (Windows 11, 2026-12-22) | a CI run with it |  |
 | AC-UX-21-2 | UX-21 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate criterion 9.** build and verify |  |
 | AC-UX-22-1 | UX-22 | Phase 0 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. D: REVIEW-SHEET.md has sheets for Settings and Search on a phone. The other changed pages have pictures and no sheet | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-UX-23-1 | UX-23 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `RefreshSignsUiTest` |  |  |
@@ -523,7 +523,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UX-30-7 | UX-30 | Run 3 (added) | Run 3 | 8 Consolidated automated passed | Run 3 N (D-67), merged; full suites at e9ee1068 |  |  |
 | AC-UX-30-8 | UX-30 | Run 3 (added) | Run 3 | 7 Targeted tests passed | Run 3 N; JVM frame measure only | frame cost on the physical Fire TV |  |
 | AC-WEB-01-1 | WEB-01 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): Home and navigation rebuilt; rendered at 7 sizes | Not built (was level 4); after Beta 4. The developer's acceptance of two pages from renders | D-86; [D-42](stage-1/DECISIONS.md#pending-decisions) |
-| AC-WEB-02-1 | WEB-02 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): native disclosures, skip link; every route reachable (`site.test.mjs`) | A keyboard walk at each width, with and without script | [D-42](stage-1/DECISIONS.md#pending-decisions) |
+| AC-WEB-02-1 | WEB-02 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `check-keyboard.mjs` walks every width; passed in CI 51114077699 on `b20f2f06`, Website |  | [D-42](stage-1/DECISIONS.md#pending-decisions) |
 | AC-WEB-03-1 | WEB-03 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): check-layout budgets (CLS 0.05, LCP 2.5 s, 1.6 MB) pass | Not built (was level 4); after Beta 4. Lighthouse on a production build | D-86 |
 | AC-WEB-04-1 | WEB-04 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): S1 answered by cutting layers from a capture; S2 by serving with the CSP (no violation) | Not built (was level 4); after Beta 4. Spikes recorded as such | D-86; Place and length, [D-42](stage-1/DECISIONS.md#pending-decisions) |
 | AC-WEB-04-2 | WEB-04 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): layers cut from `home-tablet.webp`, named in `layers.json` | Not built (was level 4); after Beta 4. Recapture after D-83's navigation, named by version | D-86; Place and length, [D-42](stage-1/DECISIONS.md#pending-decisions) |
@@ -531,7 +531,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-WEB-05-1 | WEB-05 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): `make-showcase.py` then `make-layers.py` | Not built (was level 4); after Beta 4. One command; run against a candidate | D-86 |
 | AC-WEB-06-1 | WEB-06 | Phase 9 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): removed from Home and the new topic pages | Not built (was level 4); after Beta 4. Still on Features, Platforms, Screens (TV), the roadmap reel: new captures | D-86; [D-42](stage-1/DECISIONS.md#pending-decisions) |
 | AC-WEB-07-1 | WEB-07 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): five feature pages from docs/product (`src/topics.js`) | **Kept for Beta 4 (D-86): gate D6.** Each claim cross-checked against a recorded acceptance | [D-42](stage-1/DECISIONS.md#pending-decisions) |
-| AC-WEB-08-1 | WEB-08 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): five platform pages from `src/platforms.js`; rows equal the compatibility table (tested) | Not script-checked against docs/release |  |
+| AC-WEB-08-1 | WEB-08 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `site.test.mjs`; passed in CI 51114077699 on `b20f2f06`, Website |  |  |
 | AC-WEB-09-1 | WEB-09 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): only folders, Jellyfin, Plex, SMB, WebDAV; `site.test.mjs` fails on an Emby or DLNA route |  |  |
 | AC-WEB-10-1 | WEB-10 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): release-data tests and check-dist pass; 0.9.0-beta.4 not shown as downloadable |  |  |
 | AC-WEB-11-1 | WEB-11 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: the guides exist; not followed against a candidate (WEBSITE-OVERHAUL.md) | **Kept for Beta 4 (D-86): gate criteria 15 and 16.** The guides followed once against the candidate |  |
@@ -545,8 +545,8 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-SEC-03-1 | SEC-03 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `FeedVerifierTest` (15: one test per refusal), `UpdateCheckerTest` |  | [D-37](stage-1/DECISIONS.md#pending-decisions) |
 | AC-SEC-03-2 | SEC-03 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `FeedVerifierTest.aChangeOfKeyWorksWithBothKeysBuiltIn` (test keys) | A rehearsal with a test release | D-41 key custody |
 | AC-SEC-04-1 | SEC-04 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `IntakeTest`, `WebAddressTest`, `OpenRequestsTest`, `XmlGuardTest` (fuzz), Jellyfin/Plex/SMB/WebDAV hostile tests, `WatchNextLinkTest` |  |  |
-| AC-SEC-05-1 | SEC-05 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate B4.** build and verify |  |
-| AC-SEC-05-2 | SEC-05 | Phase 10 | Not yet run | 4 In progress / partial | Before the programme: Implemented, needs refinement | **Kept for Beta 4 (D-86): gate B4, D5.** build and verify |  |
+| AC-SEC-05-1 | SEC-05 | Phase 10 | Not yet run | 7 Targeted tests passed | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md): six findings, each with a disposition; the high one corrected in source | B-268 and B-269 shown corrected by packages in the Ubuntu VM |  |
+| AC-SEC-05-2 | SEC-05 | Phase 10 | Not yet run | 7 Targeted tests passed | Merged manifest compared with PRIVACY.md and both stores' texts, 2026-12-22: two of WorkManager's permissions were missing, added | the forms themselves, in the consoles, with the candidate |  |
 | AC-QA-01-1 | QA-01 | Phase 0 | Run 1 | 8 Consolidated automated passed | `Beta3MigrationTest` ran in CI: [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12`, passed on Windows and Ubuntu | Android, on the signed candidate |  |
 | AC-QA-02-1 | QA-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: D: VERIFICATION.md |  |  |
 | AC-QA-02-2 | QA-02 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: Tests whose wording or place changed on purpose were brought up to date; none was loosened to pass o |  |  |
