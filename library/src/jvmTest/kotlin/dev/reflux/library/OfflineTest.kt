@@ -50,6 +50,7 @@ import dev.reflux.core.versions.SelectionCriterion
 import dev.reflux.core.watch.ResumeBasis
 import dev.reflux.core.watch.ResumePoint
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -236,6 +237,9 @@ private class TestStore(val directory: File) : DownloadStore {
     var stopTransfers = false
     var failTransfers = false
 
+    /** Done once, as the room for a copy is looked at: the moment the next copy has been chosen and not yet begun. */
+    var asRoomIsAsked: (() -> Unit)? = null
+
     private fun chosen(path: String) = DownloadPaths.folderOf(path) != null
 
     override fun available() = !away && files.available()
@@ -247,7 +251,10 @@ private class TestStore(val directory: File) : DownloadStore {
     override fun move(from: String, to: String) = files.move(from, to)
     override fun delete(path: String) = files.delete(path)
     override fun storage() = room
-    override fun storage(path: String) = if (!chosen(path)) room else if (files.reachable(path)) driveRoom else files.storage(path)
+    override fun storage(path: String): StorageSnapshot {
+        asRoomIsAsked?.let { asRoomIsAsked = null; it() }
+        return if (!chosen(path)) room else if (files.reachable(path)) driveRoom else files.storage(path)
+    }
     override fun prepareFolder(parent: String) = files.prepareFolder(parent)
     override fun transfer(from: String, to: String, cancelled: () -> Boolean): Boolean {
         var polls = 0
@@ -773,6 +780,35 @@ class OfflineTest {
         assertTrue(plan.empty)
         assertEquals(OfflineSkipReason.NOT_DOWNLOADABLE, plan.skipped.single().reason)
         assertTrue(wire.fetched.isEmpty())
+    }
+
+    /** B-279: a copy chosen as the next one, and paused or removed before its work has begun. */
+    @Test
+    fun aCopyPausedOrRemovedAsItsTurnComesIsNotMade() = runTest {
+        server.movie("Heat", 1995, "heat" to stream(170.0))
+        library.scan(server)
+        val heat = movie("Heat")
+        val offline = started()
+        val caller = UnconfinedTestDispatcher(testScheduler)
+
+        store.asRoomIsAsked = { backgroundScope.launch(caller) { offline.pause(library.downloads().single().id) } }
+        val download = offline.enqueue(offline.planFor(listOf(heat))).single()
+        runCurrent()
+        assertEquals(null, store.asRoomIsAsked, "it was paused in that moment")
+        assertEquals(DownloadState.PAUSED, library.download(download.id)?.state)
+        assertTrue(wire.fetched.isEmpty(), "nothing was fetched: ${wire.fetched}")
+
+        store.asRoomIsAsked = { backgroundScope.launch(caller) { offline.remove(download.id) } }
+        offline.resume(download.id)
+        runCurrent()
+        assertTrue(library.downloads().isEmpty())
+        assertTrue(wire.fetched.isEmpty(), "nothing was fetched: ${wire.fetched}")
+        assertTrue(store.directory.listFiles().orEmpty().isEmpty(), "left behind: ${store.directory.list()?.toList()}")
+
+        // What was given up in that moment does not hold up what is asked for after it.
+        offline.enqueue(offline.planFor(listOf(heat)))
+        runCurrent()
+        assertEquals(DownloadState.COMPLETED, library.downloads().single().state)
     }
 
     @Test

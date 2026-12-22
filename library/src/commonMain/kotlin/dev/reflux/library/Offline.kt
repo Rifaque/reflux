@@ -27,6 +27,7 @@ import dev.reflux.core.source.SourceCapability
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -38,6 +39,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
@@ -82,6 +85,9 @@ class Offline(
     @Volatile
     private var running: Pair<String, Job>? = null
 
+    /** Held while a copy is taken from the queue, and while one is paused or removed: neither happens in the middle of the other (B-279). */
+    private val turn = Mutex()
+
     private var scope: CoroutineScope? = null
 
     private val mutableReplacements = MutableStateFlow<Map<String, ReplacementState>>(emptyMap())
@@ -121,9 +127,13 @@ class Offline(
                     if (due == null) wake.receive() else if (withTimeoutOrNull((due - library.now()).coerceAtLeast(0) + 1) { wake.receive() } == null) retryWaiting(networkReturned = false)
                     continue
                 }
-                interruption = null
-                val job = launch { run(next) }
-                running = next.id to job
+                // Paused or removed since it was chosen, it is not made: the queue is looked at again.
+                val job = turn.withLock {
+                    if (library.download(next.id)?.state != DownloadState.QUEUED) return@withLock null
+                    interruption = null
+                    setState(next.id, DownloadState.PREPARING)
+                    launch(start = CoroutineStart.LAZY) { run(next) }.also { running = next.id to it }
+                } ?: continue
                 job.join()
                 running = null
             }
@@ -161,9 +171,11 @@ class Offline(
         val copy = library.download(id) ?: return
         if (!WaitRules.stopsRunning(copy.automatic, conditions())) return
         scope?.launch(dispatcher) {
-            if (running?.first != id) return@launch
-            stop(id, DownloadState.QUEUED)
-            setState(id, DownloadState.QUEUED)
+            turn.withLock {
+                if (running?.first != id) return@launch
+                stop(id, DownloadState.QUEUED)
+                if (library.download(id)?.active == true) setState(id, DownloadState.QUEUED)
+            }
             wake.trySend(Unit)
         }
     }
@@ -182,8 +194,9 @@ class Offline(
      * is kept paused with that reason, not failed and not started again: it continues from the bytes it has ([resumeSystemStopped]).
      */
     suspend fun systemStopped() {
-        for (download in library.downloads().filter { it.active }) {
+        for (download in library.downloads().filter { it.active }) turn.withLock {
             stop(download.id, DownloadState.PAUSED)
+            if (library.download(download.id)?.active != true) return@withLock
             library.setWaiting(download.id, WaitReason.SYSTEM_STOPPED)
             setState(download.id, DownloadState.PAUSED)
         }
@@ -359,11 +372,11 @@ class Offline(
         return gone
     }
 
-    suspend fun pause(id: String) {
-        val download = library.download(id) ?: return
-        if (!download.active) return
+    suspend fun pause(id: String) = turn.withLock {
+        if (library.download(id)?.active != true) return@withLock
         stop(id, DownloadState.PAUSED)
-        setState(id, DownloadState.PAUSED)
+        // Its last bytes may have arrived meanwhile: then it is complete, and stays so.
+        if (library.download(id)?.active == true) setState(id, DownloadState.PAUSED)
     }
 
     /** Continues a paused download, or tries a failed one again, from what it already has. */
@@ -407,20 +420,23 @@ class Offline(
      * library for as long as another version of it exists, with everything that was watched.
      */
     suspend fun remove(id: String) {
-        val download = library.download(id) ?: return
+        if (library.download(id) == null) return
         stopReplacing(id)
-        stop(id, DownloadState.CANCELLED)
-        val subtitles = library.queries.subtitlesOfDownload(id).executeAsList().map { it.path }
-        library.database.transaction {
-            library.queries.deleteSubtitlesOfDownload(id)
-            library.queries.deleteKeepersOfDownload(id)
-            library.queries.deleteDownload(id)
+        turn.withLock {
+            val download = library.download(id) ?: return
+            stop(id, DownloadState.CANCELLED)
+            val subtitles = library.queries.subtitlesOfDownload(id).executeAsList().map { it.path }
+            library.database.transaction {
+                library.queries.deleteSubtitlesOfDownload(id)
+                library.queries.deleteKeepersOfDownload(id)
+                library.queries.deleteDownload(id)
+            }
+            runCatching {
+                store.delete(download.path)
+                store.delete(partOf(download.path))
+                subtitles.forEach(store::delete)
+            }.onFailure { report("A removed download left files behind", it) }
         }
-        runCatching {
-            store.delete(download.path)
-            store.delete(partOf(download.path))
-            subtitles.forEach(store::delete)
-        }.onFailure { report("A removed download left files behind", it) }
         library.syncDownloads()
         changed()
     }
@@ -571,7 +587,7 @@ class Offline(
         if (mutableReplacements.value[id]?.running == true) return ReplaceStart.ALREADY_UNDER_WAY
         val newer = library.replacementFor(download, device()) ?: return ReplaceStart.NOTHING_NEWER
         mutableReplacements.update { it + (id to ReplacementState(total = newer.version.sizeBytes.takeIf { size -> size > 0 })) }
-        val job = scope.launch(dispatcher, start = kotlinx.coroutines.CoroutineStart.LAZY) { makeReplacement(download, newer) }
+        val job = scope.launch(dispatcher, start = CoroutineStart.LAZY) { makeReplacement(download, newer) }
         replacementJobs.update { it + (id to job) }
         job.start()
         changed()
@@ -680,7 +696,6 @@ class Offline(
 
     private suspend fun run(download: Download) {
         try {
-            setState(download.id, DownloadState.PREPARING)
             copy(download)
             if (library.download(download.id) == null) return // removed while its last bytes arrived
             setState(download.id, DownloadState.COMPLETED)
