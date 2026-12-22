@@ -10,10 +10,13 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.platform.SystemFont
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.reflux.ui.theme.TABULAR_FIGURES
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.shortenedInMiddle
 import kotlin.test.Test
@@ -24,7 +27,7 @@ import kotlin.test.assertTrue
  * UX-15: a file name or an address loses its middle, so its end stays readable (TY-13); a number that changes in place asks
  * for figures of one width (TA-01).
  */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, androidx.compose.ui.text.ExperimentalTextApi::class)
 class FiguresAndMiddleTest {
     private val name = "Holiday-in-Cyprus-2019-final-cut-director.mkv"
 
@@ -59,11 +62,14 @@ class FiguresAndMiddleTest {
         var layout: TextLayoutResult? = null
         setContent { Text("12:34", figures = true, onTextLayout = { layout = it }) }
         waitForIdle()
-        assertEquals("tnum", layout!!.layoutInput.style.fontFeatureSettings)
-        // Reflux bundles no font: the platform's is used. This is what the desktop's does with "tnum" asked; a font without the feature ignores it.
+        assertEquals(TABULAR_FIGURES, layout!!.layoutInput.style.fontFeatureSettings)
+        // Reflux bundles no font: the platform's is used. This is what the desktop's does; a font without the features ignores them. Arial
+        // (Liberation Sans, with the same measures, on Linux) kerns two 1s, which tabular figures alone do not stop.
         val measurer = TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr)
-        val style = TextStyle(fontFeatureSettings = "tnum")
-        val widths = ('0'..'9').map { measurer.measure("$it$it$it$it", style).size.width }.toSet()
-        assertEquals(1, widths.size, "digits of one width: $widths")
+        for (family in listOf(FontFamily.Default, FontFamily(SystemFont("Arial")))) {
+            val style = TextStyle(fontFamily = family, fontFeatureSettings = TABULAR_FIGURES)
+            val widths = ('0'..'9').map { measurer.measure("$it$it$it$it", style).size.width }.toSet()
+            assertEquals(1, widths.size, "digits of one width in $family: $widths")
+        }
     }
 }

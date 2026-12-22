@@ -706,7 +706,13 @@ fun Chip(text: String, modifier: Modifier = Modifier, emphasized: Boolean = fals
     val shape = Shapes.small
     val color = if (emphasized) RefluxColors.contentPrimary else RefluxColors.contentSecondary
     Row(
-        modifier.clip(shape)
+        modifier.layout { tag, constraints ->
+            // Its outline is drawn around the room it takes, not in it: beside a line of body text it adds nothing to the line, in a font
+            // with tight lines (Liberation Sans, on Linux) too (TY-09).
+            val shown = tag.measure(constraints)
+            val outline = 1.dp.roundToPx()
+            layout(shown.width, (shown.height - 2 * outline).coerceAtLeast(0)) { shown.place(0, -outline) }
+        }.clip(shape)
             .background(States.layer(if (emphasized) StateLayers.ACTIVE_ON_GLASS else StateLayers.REST))
             .border(1.dp, if (emphasized) Color.Transparent else RefluxColors.divider, shape)
             .padding(horizontal = 8.dp, vertical = 2.dp),

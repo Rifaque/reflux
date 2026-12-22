@@ -212,8 +212,11 @@ internal fun timing(ms: Long): TweenSpec<Float> = tween(ms.toInt(), easing = Mot
 internal fun EnterTransition.unlessStill(): EnterTransition = if (MotionPolicy.reduced) EnterTransition.None else this
 internal fun ExitTransition.unlessStill(): ExitTransition = if (MotionPolicy.reduced) ExitTransition.None else this
 
-/** OpenType's tabular figures. Only a font that has them changes anything; the rest ignore it. */
-internal const val TABULAR_FIGURES = "tnum"
+/**
+ * OpenType's tabular figures, and no kerning: Arial and Liberation Sans, the usual font on Linux, draw two 1s closer together than
+ * other digits. Only a font that has either changes anything; the rest ignore it.
+ */
+internal const val TABULAR_FIGURES = "tnum, kern 0"
 
 /** Text in the Reflux type scale. The single text primitive of the experience layer. */
 @Composable
