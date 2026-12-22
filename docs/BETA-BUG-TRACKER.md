@@ -5650,9 +5650,20 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug, Linux · **Platforms:** Linux desktops with a locked keyring · **Priority:** High
 - **Reported or found:** 2026-12-22, in the Ubuntu VM: with the `.deb` of `d84ce3c4`, a signed-in WebDAV share and the login keyring locked, the scheduled check brought up GNOME's "Authentication required" with no Reflux window open.
 - **Cause:** `secret-tool` answers a lookup of a locked entry by having the desktop ask for the password. The check itself did the right thing: the share was passed over as locked, was not marked signed out, and the folder's new films were told.
-- **Fix:** a background check asks the keyring whether it is locked first, and does not look into a locked one. The application still asks, as somebody is there to answer.
-- **Tests (automated):** `SecretServiceStoreTest.aRunNobodyIsLookingAtNeverAsksForTheKeyringsPassword`.
+- **Fix:** a keyring that says it is locked is not looked into. Only the application has it asked for, as a step of its own (B-265).
+- **Tests (automated):** `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`.
+- **Verified (Linux VM), 2026-12-22:** the `.deb` of `55ddb907`, the same steps: no question, the share passed over and shown as not available, the folder's new film told.
+- **Outstanding:** KWallet has not been looked at.
+- **Status:** Verified (Linux VM) · **Last updated:** 2026-12-22
+
+### B-265: With a locked keyring Reflux asks again after every Cancel, and its window waits
+
+- **Kind:** Bug, Linux · **Platforms:** Linux desktops with a locked keyring · **Priority:** High
+- **Reported or found:** 2026-12-22, in the Ubuntu VM with the `.deb` of `55ddb907`: started with the login keyring locked, the window came only after GNOME's question had been up twice for ten seconds, and each Cancel brought the question back, more than four times.
+- **Cause:** every read of a sign-in was a lookup, and a lookup of a locked entry asks. The start reads each source several times, and waits each time.
+- **Fix:** reading never asks. Once the window is up the keyring is asked for once, with two minutes to answer; after that Reflux only looks whether it has been opened. Try again on a source asks once more.
+- **Tests (automated):** `KeyringWatchTest` (not asked at the start, asked once after it, connected when opened), `SecretServiceStoreTest.aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest`.
 - **Outstanding:** the same steps in the VM with a package that has the fix; KWallet has not been looked at.
 - **Status:** Fixed in source · **Last updated:** 2026-12-22
 
-The next free ID is B-265.
+The next free ID is B-266.

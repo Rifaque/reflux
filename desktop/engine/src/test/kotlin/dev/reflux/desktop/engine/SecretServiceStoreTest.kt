@@ -197,13 +197,13 @@ class SecretServiceStoreTest {
         assertFalse(seal.couldNotRead(id))
     }
 
-    /** B-264: a lookup of a locked entry has the desktop ask for a password; a background check never causes that. */
+    /** B-264, B-265: a lookup of a locked entry has the desktop ask for a password. Reading never causes that; asking is a step of its own. */
     @Test
-    fun aRunNobodyIsLookingAtNeverAsksForTheKeyringsPassword() {
+    fun aLockedKeyringIsNotLookedIntoAndIsAskedForOnlyOnRequest() {
         val keyring = FakeKeyring()
         val id = SourceId("s1")
         val reference = KeychainSeal(SecretServiceStore(keyring), data).seal(id, connections.getValue("jellyfin"))
-        val seal = KeychainSeal(SecretServiceStore(keyring, mayAsk = false), data)
+        val seal = KeychainSeal(SecretServiceStore(keyring), data)
 
         keyring.locked = true
         keyring.calls.clear()
@@ -211,7 +211,10 @@ class SecretServiceStoreTest {
         assertTrue(seal.couldNotRead(id), "locked, not lost")
         assertTrue(keyring.calls.none { (command, _) -> command[0] == "secret-tool" }, "${keyring.calls.map { it.first }}")
 
-        keyring.locked = false
+        assertFalse(seal.askToUnlock(), "asked, and not answered")
+        assertEquals(1, keyring.calls.count { (command, _) -> command[0] == "secret-tool" }, "one question")
+        keyring.failing = { command -> if (command.getOrNull(1) == "search") { keyring.locked = false; null } else null }
+        assertTrue(seal.askToUnlock(), "asked, and answered")
         assertEquals(connections.getValue("jellyfin"), seal.open(id, reference))
     }
 

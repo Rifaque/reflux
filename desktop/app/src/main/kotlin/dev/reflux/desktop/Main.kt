@@ -133,8 +133,8 @@ internal fun runBackgroundCheck(): Int {
     System.setProperty("java.awt.headless", "true")
     dev.reflux.playback.mpv.NumericLocale.prepareProcess()
     val environment = try {
-        // Nobody is looking: a locked keyring is passed over, never asked to be opened (B-264).
-        DesktopEnvironment(sealFor = { directory, report -> dev.reflux.desktop.engine.DesktopSecrets.seal(directory, report = report, mayAsk = false) })
+        // A locked keyring is passed over: only the application asks for it to be opened, as somebody is there to answer (B-264).
+        DesktopEnvironment()
     } catch (ignored: dev.reflux.library.NewerLibraryException) {
         // A newer Reflux's library is left to it: a scheduled check that cannot read it has nothing to tell.
         return 0

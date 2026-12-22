@@ -254,15 +254,17 @@ class DesktopEnvironment(
 
     /**
      * B-174 (AC-LINUX-01-1): a keyring that answers after the start (unlocked by the person, or by the desktop's own login) gives
-     * the sign-ins back without a restart. Sources whose connection could not be read are asked for again, [waitsMs] apart (not
-     * often: a locked keyring may show its own question each time), then read; [onReconnected] is told which, on a background
-     * thread. Ends when nothing waits for the keyring any more, or the waits are used up. Once, for as long as Reflux runs.
+     * the sign-ins back without a restart. A locked one is first asked for, once ([askForKeyring]): the start did not wait for it
+     * (B-265). Sources whose connection could not be read are then tried again, [waitsMs] apart and without a question, and
+     * read; [onReconnected] is told which, on a background thread. Ends when nothing waits for the keyring any more, or the
+     * waits are used up. Once, for as long as Reflux runs.
      */
     @Synchronized
     fun startKeyringWatch(scope: CoroutineScope, waitsMs: List<Long> = KEYRING_WAITS_MS, onReconnected: (List<SourceId>) -> Unit = {}) {
-        if (keyringJob != null || !connections.hasUnread()) return
+        if (keyringJob != null || !(connections.hasUnread() || SealedPinKey.kept(library))) return
         keyringJob = scope.launch(Dispatchers.IO) {
-            for (wait in waitsMs) {
+            val answered = askForKeyring()
+            for (wait in if (answered) listOf(0L) + waitsMs else waitsMs) {
                 kotlinx.coroutines.delay(wait)
                 if (!connections.hasUnread()) return@launch
                 val back = connections.reconnectUnread()
@@ -275,6 +277,12 @@ class DesktopEnvironment(
     }
 
     private var keyringJob: Job? = null
+
+    /**
+     * Has a locked keyring asked for its password, and waits, up to minutes, for the answer: for the start's one question and for
+     * what a person asks for themselves (Try again on a source). True when it was locked and is open now. Blocking.
+     */
+    fun askForKeyring(): Boolean = (seal as? KeychainSeal)?.let { it.locked() && it.askToUnlock() } ?: false
 
     /** Whether a playback engine is installed. Without one the library still works; only playback is unavailable. */
     val canPlay: Boolean get() = MpvPlayer.isAvailable

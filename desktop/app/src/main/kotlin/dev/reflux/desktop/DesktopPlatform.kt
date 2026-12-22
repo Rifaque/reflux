@@ -139,6 +139,7 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
     /** A schedule of the person's own for checking sources while Reflux is closed (BG-03, BG-04). */
     override val monitoring: dev.reflux.ui.state.MonitoringPlatform? by lazy { DesktopMonitoring.forThisSystem() }
     override val pinKey: dev.reflux.library.PinKey get() = environment.pinKey
+    override fun unlockSignIns() { if (environment.askForKeyring()) environment.connections.reconnectUnread() }
 
     override val offline: Offline get() = environment.offline
 

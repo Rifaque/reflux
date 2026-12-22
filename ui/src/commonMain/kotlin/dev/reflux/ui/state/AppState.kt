@@ -683,7 +683,10 @@ class AppState(
         notify(result.message, NoticeAction("Try again", again).takeIf { result.canRetry })
     }
 
-    fun refresh(sourceId: SourceId? = null): Job = refresh { pipeline.refresh(sourceId, it) }
+    fun refresh(sourceId: SourceId? = null): Job = refresh {
+        if (sourceId != null) platform.unlockSignIns()
+        pipeline.refresh(sourceId, it)
+    }
 
     private fun refresh(onRead: suspend (List<ScanReport>) -> Unit = {}, ask: suspend (suspend (List<ScanReport>) -> Unit) -> Unit): Job = scope.launch {
         val here = currentCoroutineContext()

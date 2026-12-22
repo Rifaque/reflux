@@ -51,12 +51,15 @@ class SealedPinKey(private val library: Library, private val seal: ConfigSeal) :
         return fresh
     }
 
-    private companion object {
-        const val ALGORITHM = "HmacSHA256"
-        const val KEY_BYTES = 32
-        const val SETTING = "profile.pinKey"
+    companion object {
+        /** Whether a key was made, so that some PIN waits for the store that keeps it. */
+        fun kept(library: Library): Boolean = library.setting(SETTING) != null
+
+        private const val ALGORITHM = "HmacSHA256"
+        private const val KEY_BYTES = 32
+        private const val SETTING = "profile.pinKey"
 
         /** Where the seal keeps it: beside the sources' connections, under a name no source can have. */
-        val ID = SourceId("reflux-profile-pin-key")
+        private val ID = SourceId("reflux-profile-pin-key")
     }
 }

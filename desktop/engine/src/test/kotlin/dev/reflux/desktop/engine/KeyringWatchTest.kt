@@ -24,6 +24,9 @@ class KeyringWatchTest {
     private class Store : SecretStore {
         val entries = ConcurrentHashMap<String, String>()
         @Volatile var locked = false
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        override fun locked() = locked
+        override fun askToUnlock(): Boolean { asked.incrementAndGet(); return !locked }
         override fun write(name: String, secret: String) { entries[name] = secret }
         override fun read(name: String): String? {
             check(!locked) { "the keyring is locked" }
@@ -50,10 +53,12 @@ class KeyringWatchTest {
             val environment = DesktopEnvironment(data, sealFor = { directory, _ -> KeychainSeal(store, directory) })
             val id = environment.library.sources().single { it.type == JellyfinSource.TYPE }.id
             assertNull(environment.source(id), "locked: not connected")
+            assertEquals(0, store.asked.get(), "the start does not wait for an answer (B-265)")
             val told = CompletableDeferred<List<SourceId>>()
             environment.startKeyringWatch(watch, waitsMs = List(40) { 50L }) { told.complete(it) }
             kotlinx.coroutines.delay(300)
             assertNull(environment.source(id), "still locked: nothing connects, and nothing is lost")
+            assertEquals(1, store.asked.get(), "asked once, however often it is looked at")
             store.locked = false
             assertEquals(listOf(id), withTimeout(10_000) { told.await() })
             assertNotNull(environment.source(id), "connected with no restart")

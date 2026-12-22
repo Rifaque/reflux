@@ -178,6 +178,9 @@ interface Platform {
     /** Background checks and notifications of new media (BG-02 to BG-05, NOTIF-01); null where this platform has no way to run while closed. */
     val monitoring: MonitoringPlatform? get() = null
 
+    /** A person asked for one source again: where the sign-ins are behind a locked keyring, it is asked for now (B-265). Blocking. */
+    fun unlockSignIns() {}
+
     /**
      * Connecting servers and network shares by their address, with the kinds this platform has; null where
      * it has none, and then only folders can be added.

@@ -30,6 +30,12 @@ interface SecretStore {
     fun read(name: String): String?
 
     fun delete(name: String)
+
+    /** Whether the store says it is locked. False where that cannot be told. */
+    fun locked(): Boolean = false
+
+    /** Has the person asked to unlock the store, and waits for the answer. True when it is open afterwards. */
+    fun askToUnlock(): Boolean = !locked()
 }
 
 /**
@@ -79,6 +85,10 @@ class KeychainSeal(
     }
 
     override fun couldNotRead(id: SourceId): Boolean = id.value in unread
+
+    /** See [SecretStore.locked] and [SecretStore.askToUnlock]. */
+    fun locked(): Boolean = store.locked()
+    fun askToUnlock(): Boolean = store.askToUnlock()
 
     // A session's reference is not a secret to move into the store: there is nothing behind it any more.
     override fun sealed(stored: String): Boolean = stored.startsWith(PREFIX) || SessionSeal.isReference(stored)
@@ -242,13 +252,10 @@ class DamagedSecretException : SecureStorageException("an entry Reflux wrote cam
  * lost that way. What is read back is compared with what was written, so a store that changes a secret fails the
  * sign-in instead of keeping something else. Entries written before (the connection as it is) are read as they are.
  *
- * Where the viewer may not be asked ([mayAsk] false: a check made with no window open), a locked keyring is not looked into at all:
- * `secret-tool` answers a locked entry by having the desktop ask for the keyring's password (B-264).
+ * A keyring that says it is locked is not looked into: `secret-tool` answers a locked entry by having the desktop ask for the
+ * keyring's password, each time, and whoever reads waits for the answer (B-264, B-265). It is asked for by [askToUnlock] alone.
  */
-class SecretServiceStore(
-    private val runner: CommandRunner = ProcessRunner(::deadline),
-    private val mayAsk: Boolean = true,
-) : SecretStore {
+class SecretServiceStore(private val runner: CommandRunner = ProcessRunner(::deadline)) : SecretStore {
     private fun attributes(name: String) = listOf("application", "reflux", "entry", name)
 
     override fun write(name: String, secret: String) {
@@ -284,13 +291,12 @@ class SecretServiceStore(
 
     /** What the store holds under [name], as it holds it. */
     private fun lookup(name: String): String? {
-        if (!mayAsk && locked()) throw SecureStorageException("the keyring is locked")
+        if (locked()) throw SecureStorageException("the keyring is locked")
         val result = runner.run(listOf("secret-tool", "lookup") + attributes(name), null)
         return when {
             result.exitCode == 0 -> result.output
-            // Nothing stored under it, or a locked keyring that does not say so: oo7 (Fedora) hides its entries while it is
-            // locked, and an unlock prompt that is dismissed looks the same.
-            result.error.isBlank() -> if (locked()) throw SecureStorageException("the keyring is locked") else null
+            // Nothing stored under it. A locked keyring can say the same (oo7, on Fedora, hides its entries), which is why it was asked first.
+            result.error.isBlank() -> null
             else -> throw SecureStorageException("secret-tool lookup failed (${result.exitCode}): ${result.error.trim()}")
         }
     }
@@ -299,8 +305,14 @@ class SecretServiceStore(
      * Whether the default keyring, where Reflux's entries are, says it is locked. `secret-tool` cannot ask; systemd's `busctl`
      * can, without unlocking anything or showing a prompt. False when that cannot be found out.
      */
-    private fun locked(): Boolean = runCatching { runner.run(LOCKED, null) }
+    override fun locked(): Boolean = runCatching { runner.run(LOCKED, null) }
         .getOrNull()?.let { it.exitCode == 0 && it.output.trim() == "b true" } ?: false
+
+    /** `secret-tool` unlocks what it searches, which has the desktop ask; what it finds is not looked at. */
+    override fun askToUnlock(): Boolean {
+        if (locked()) runCatching { runner.run(listOf("secret-tool", "search", "--unlock", "application", "reflux"), null) }
+        return !locked()
+    }
 
     /**
      * Whether `secret-tool` can be started at all. Ubuntu's desktop runs GNOME Keyring but does not install `secret-tool`
@@ -344,9 +356,9 @@ private fun decode(stored: String): String {
 
 /**
  * How long each `secret-tool` command is given. Storing may wait for the person: a keyring asks for a password when it
- * is created or is locked (B-172), so it is given minutes, not the seconds a lookup is.
+ * is created or is locked (B-172), and unlocking waits for nothing else, so they are given minutes, not the seconds a lookup is.
  */
-internal fun deadline(command: List<String>): Long = if (command.getOrNull(1) == "store") STORE_DEADLINE_MS else ProcessRunner.DEADLINE_MS
+internal fun deadline(command: List<String>): Long = if (command.getOrNull(1) in setOf("store", "search")) STORE_DEADLINE_MS else ProcessRunner.DEADLINE_MS
 
 /** Long enough to answer a keyring's password prompt; a sign-in waits for it. */
 internal const val STORE_DEADLINE_MS: Long = 120_000
@@ -409,13 +421,11 @@ object DesktopSecrets {
         dataDirectory: Path,
         os: String = System.getProperty("os.name"),
         report: (String) -> Unit = {},
-        /** False for a run nobody is looking at: the keyring's password is never asked for. */
-        mayAsk: Boolean = true,
         secretService: () -> Boolean = { SecretServiceStore().available() },
         secretTool: () -> Boolean = { SecretServiceStore().installed() },
     ): ConfigSeal = when {
         os.startsWith("Windows") -> KeychainSeal(WindowsCredentials(), dataDirectory)
-        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(mayAsk = mayAsk), dataDirectory, report)
+        os.startsWith("Linux") && secretService() -> KeychainSeal(SecretServiceStore(), dataDirectory, report)
         os.startsWith("Linux") -> {
             // A-09: no new token or password is written into the database as it is.
             val why = if (secretTool()) "no Secret Service (a keyring such as GNOME Keyring or KWallet) answers in this session"
