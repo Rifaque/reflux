@@ -27,6 +27,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Navigation & Controllers
 
+- With a controller or the arrow keys, Down and Right from Back go into the page, and Up from the films of a collection, a source or a folder comes to Sort and what stands beside it.
 - Menu sounds keep up with the focus: moving quickly down a list (a held direction, a fast remote) no longer leaves ticks that play late or together. Only the newest tick waits, one that comes too late is skipped, and a page opening or a choice is always heard.
 - With a controller on a computer, up on the D-pad takes "Skip intro" and down opens the player's lists, as on a television; the keyboard's arrows still change the volume.
 - "Undo" appears for a few seconds after you remove a favorite or unpin something; with a controller X takes it back, with a remote Menu does.
@@ -109,6 +110,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - A whole season can be marked watched or unwatched.
 - A phone's title page has a new header, and choices open in a sheet or panel.
 - One tap on Download starts the download.
+- A download paused or removed just as its turn came is no longer made all the same.
 
 ### Offline
 

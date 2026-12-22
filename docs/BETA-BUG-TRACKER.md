@@ -5769,4 +5769,31 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `SeasonSideRoomTest.aLongLineOfSeasonsEndsBeforeTheRoom`, at 1920 and 2560.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
-The next free ID is B-277.
+### B-277: On a collection's page a controller cannot reach Sort, Rename, Arrange or Delete
+
+- **Kind:** Bug, navigation · **Platforms:** Windows, Linux, tablets; any page of works opened from another, by controller, remote or arrow keys · **Priority:** Medium
+- **Reported or found:** 2026-12-23, by the controller walk written for AC-LIB-09-1.
+- **Cause:** Up from the works is led to Sort (AC-UX-26-3) by cancelling the toolkit's move and asking for Sort instead. A cancelled move is looked on from: the search took the next control above, which is Back, and Sort lost the focus it had just been given. Movies and TV Shows have no Back, so it was never seen there.
+- **Fix:** Sort is asked for without cancelling the move.
+- **Tests:** `TopBarFocusTest.upFromACollectionsWorksComesToItsControls`, `CollectionsByControllerTest`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-23
+
+### B-278: From Back, Down and Right do not go into the page
+
+- **Kind:** Bug, navigation · **Platforms:** Windows, Linux, Android phones and tablets, by controller or arrow keys; not a television, which shows no Back · **Priority:** Medium
+- **Reported or found:** 2026-12-23, in the same walk.
+- **Cause:** the bar that Back is in floats over the page, and both begin at the window's top. The toolkit's search takes only what begins lower to be below, so it never looks in the page. Left to the navigation, and Right from there, was the only way. On a phone Down went past the whole page to the bar along the bottom.
+- **Fix:** Down from that bar goes to the page's starting control; Right does where the bar has nothing more to the right.
+- **Tests:** `TopBarFocusTest`, on a desktop's, a tablet's and a phone's layout: a collection, a film, and adding a source.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-23
+
+### B-279: A download paused or removed as its turn comes is made all the same
+
+- **Kind:** Bug, downloads · **Platforms:** All · **Priority:** Medium
+- **Reported or found:** 2026-12-23, `OneTapDownloadTest.aTapOnAPausedCopyContinuesIt` timed out once in CI on Windows (run 51181345461, on `a4b36398`).
+- **Cause:** the queue chose the next copy, and only after that recorded that it was being made. A pause between the two found nothing to stop and wrote "paused", which the copy then wrote over as it began. A copy removed in that moment would still have been fetched.
+- **Fix:** taking a copy from the queue, pausing it and removing it wait for each other, and a copy is taken only if it is still waiting.
+- **Tests:** `OfflineTest.aCopyPausedOrRemovedAsItsTurnComesIsNotMade`.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-23
+
+The next free ID is B-280.

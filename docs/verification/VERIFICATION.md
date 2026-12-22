@@ -2372,3 +2372,22 @@ Environment: the AVD `Reflux_TV`, Google TV on Android 16, an **emulator**; the 
 With the build that has B-274's fix, in the same emulator: `WatchNextOnDeviceTest` 5 of 5, among them a new episode found by the background check that reaches the system's Watch Next row (AC-BG-05-1); `CodecMatrixOnDeviceTest` and `SeekabilityOnDeviceTest`, 3 of 3 each. Before the fix the first of these failed at H.264 in ten bits, which loaded without end. AC-3, E-AC-3, DTS and TrueHD play without sound there and Reflux says so; MPEG-2, MPEG-4 and H.264 in eight bits show a picture; ProRes and FFV1 end with "no decoder".
 
 An episode with exactly the size and the time of another file in the folder is taken for that file, moved, and is not told. The first test file was such a copy.
+
+### CI on `a4b36398`, and the controller walk of collections (2026-12-23)
+
+**CI run 51181345461 is red** (GitHub's Windows runners): five tests failed in three of the shards.
+
+| Test | Cause |
+| --- | --- |
+| `ControllerGlyphTest` (2), `FiguresAndMiddleTest` (2) | A fault of B-275's change: every text asked for the layout, also where none is provided. It asks only for a title that keeps its words whole. The change had been checked with the suites thought to be affected, not with the whole module |
+| `OneTapDownloadTest.aTapOnAPausedCopyContinuesIt` | A fault in the product that a slow machine showed: B-279 |
+
+Environment of what follows: the toolkit's tests on the Windows 11 computer.
+
+| What | Result |
+| --- | --- |
+| A collection made, named, filled, arranged, renamed and deleted with a controller's D-pad and A alone (`CollectionsByControllerTest`) | Failed at first: B-277 and B-278. Passes with both corrected |
+| The same tasks with a keyboard (`KeyboardTasksTest`) | Pass |
+| From Back into the page, on the layouts of a desktop, a tablet and a phone (`TopBarFocusTest`) | Pass |
+| The other suites that depend on focus, 26 classes | Pass |
+| `OfflineTest.aCopyPausedOrRemovedAsItsTurnComesIsNotMade` | Fails without B-279's correction, passes with it |

@@ -39,8 +39,8 @@ The historical closures are not changed by this register. Where a later record m
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 166 |
-| Implemented, not adequately tested | 5, 6 | 10 |
+| Implemented, evidence owed | 7, 8 | 167 |
+| Implemented, not adequately tested | 5, 6 | 9 |
 | In progress / partial | 4 | 7 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 52 |
@@ -54,7 +54,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 0 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 26 |
 | Phase 1 | 71 | 1 | 0 | 0 | 0 | 0 | 0 | 72 |
 | Phase 2 | 44 | 4 | 0 | 0 | 0 | 0 | 0 | 48 |
-| Phase 3 | 54 | 21 | 2 | 0 | 0 | 1 | 0 | 78 |
+| Phase 3 | 54 | 22 | 1 | 0 | 0 | 1 | 0 | 78 |
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
@@ -108,7 +108,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-LIB-07-4 | LIB-07 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aViewComesBackAsItWasAndAnUnknownFieldIsPassedOver` |  |  |
 | AC-LIB-08-1 | LIB-08 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `CollectionsUiTest`, `NavigationTest.aRemoteReachesCollectionsFromMovies` |  |  |
 | AC-LIB-08-2 | LIB-08 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `CollectionsUiTest`, `NavigationTest.aRemoteReachesCollectionsFromMovies` |  |  |
-| AC-LIB-09-1 | LIB-09 | Phase 3 | Run 2 | 6 Compiled, not adequately tested | Run 2: partly; keyboard and controller not walked | a test naming the criterion |  |
+| AC-LIB-09-1 | LIB-09 | Phase 3 | Run 2 | 8 Consolidated automated | 2026-12-23: every task by touch (`CollectionsUiTest`), by keyboard (`KeyboardTasksTest.makingAndFillingACollection`, `arrangingACollection`) and by controller (`CollectionsByControllerTest`, which found B-277 and B-278); by remote, arranging |  |  |
 | AC-LIB-09-2 | LIB-09 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-LIB-10-1 | LIB-10 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `CollectionsTest.aSmartCollectionKeepsAViewAndGainsWhatMatches`, `textStoredByAnEarlierVer |  |  |
 | AC-LIB-10-2 | LIB-10 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `CollectionsTest.aSmartCollectionKeepsAViewAndGainsWhatMatches`, `textStoredByAnEarlierVer |  |  |
