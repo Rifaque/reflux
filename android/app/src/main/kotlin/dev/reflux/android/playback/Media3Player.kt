@@ -179,6 +179,18 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = publish()
         override fun onIsPlayingChanged(isPlaying: Boolean) = publish()
         override fun onTracksChanged(tracks: Tracks) {
+            val undecodable = undecodableVideo(tracks)
+            if (undecodable.isNotEmpty()) {
+                // Media3 would play the sound on over a black picture. Said first: [publish] keeps an error until the next load.
+                mutableState.update {
+                    it.copy(
+                        status = PlayerStatus.ERROR, failure = PlaybackFailure.UNSUPPORTED, error = "no decoder for the video: ${undecodable.joinToString(" ")}",
+                        unsupportedVideoCodecs = undecodable,
+                    )
+                }
+                engine?.stop()
+                return
+            }
             // The picture's shape is in the track itself, before a single frame has been drawn.
             tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.isSelected }?.let { group ->
                 val format = (0 until group.length).firstOrNull(group::isTrackSelected)?.let(group::getTrackFormat)
@@ -571,6 +583,13 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         /** The codecs of the audio tracks no renderer can take. Media3 leaves them unselected and plays on in silence. */
         fun unsupportedAudio(tracks: Tracks): List<String> = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.flatMap { group ->
             (0 until group.length).filter { !group.isTrackSupported(it, true) }.map { group.getTrackFormat(it).sampleMimeType ?: "unknown" }
+        }
+
+        /** The codecs of the picture, where the media has one and no decoder here takes any of its tracks; empty otherwise. */
+        fun undecodableVideo(tracks: Tracks): List<String> {
+            val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
+            if (video.isEmpty() || video.any { it.isSupported(true) }) return emptyList()
+            return video.flatMap { group -> (0 until group.length).map { group.getTrackFormat(it).sampleMimeType ?: "unknown" } }.distinct()
         }
 
         fun subtitleMimeType(uri: String): String = when (uri.substringBefore('?').substringAfterLast('.').lowercase()) {

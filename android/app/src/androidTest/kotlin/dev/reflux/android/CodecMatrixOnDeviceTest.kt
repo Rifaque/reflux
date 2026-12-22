@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.reflux.android.playback.AndroidCapabilities
 import dev.reflux.android.playback.Media3Player
 import dev.reflux.core.playback.AudioCodec
+import dev.reflux.core.playback.PlaybackFailure
 import dev.reflux.core.playback.PlaybackRequest
 import dev.reflux.core.playback.PlayerStatus
 import dev.reflux.core.source.PlaybackTarget
@@ -64,6 +65,18 @@ class CodecMatrixOnDeviceTest {
             val counters = (engine.get(player) as androidx.media3.exoplayer.ExoPlayer).audioDecoderCounters
             counters?.ensureUpdated()
             count = counters?.renderedOutputBufferCount ?: 0
+        }
+        return count
+    }
+
+    /** Pictures the engine's decoder has given out since it started, drawn or skipped for having no surface; 0 where none was started. */
+    private fun picturesDrawn(player: Media3Player): Int {
+        val engine = Media3Player::class.java.getDeclaredField("engine").apply { isAccessible = true }
+        var count = 0
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val counters = (engine.get(player) as androidx.media3.exoplayer.ExoPlayer).videoDecoderCounters
+            counters?.ensureUpdated()
+            count = counters?.let { it.renderedOutputBufferCount + it.skippedOutputBufferCount + it.droppedBufferCount } ?: 0
         }
         return count
     }
@@ -134,6 +147,44 @@ class CodecMatrixOnDeviceTest {
                 players -= player
                 file.delete()
             }
+        }
+        if (wrong.isNotEmpty()) fail(wrong.joinToString("\n"))
+    }
+
+    /**
+     * Pictures many devices have no decoder for, in hardware or software, from a file and from a server on the device itself: each
+     * plays with a picture drawn, or fails saying the format is the reason. Sound over a black picture is neither (B-249).
+     */
+    @Test
+    fun aPictureNothingDecodesIsSaidAndNeverPlaysAsSoundAlone() {
+        val world = DeviceWorld("pictures").also { worlds += it }
+        val capabilities = world.environment.capabilities
+        Log.i(TAG, "picture decoders: ${capabilities.videoDecoders.map { "${it.codec}${if (it.hardware == false) " (software)" else ""}" }.distinct()}")
+        val wrong = ArrayList<String>()
+        for (name in listOf("picture-mpeg2.mkv", "picture-mpeg4.mkv", "picture-prores.mov", "picture-ffv1.mkv", "picture-h264-10bit.mkv", "picture-h264-444.mkv")) {
+            val bytes = InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { it.readBytes() }
+            val file = File(context.cacheDir, name).apply { writeBytes(bytes) }
+            LoopbackFileShare(mapOf(name to bytes)).use { share ->
+                for ((where, uri) in listOf("a file" to android.net.Uri.fromFile(file).toString(), "a server" to "${share.url}/$name")) {
+                    val player = Media3Player(context, capabilities).also { players += it }
+                    try {
+                        player.load(PlaybackRequest(PlaybackTarget(uri), name))
+                        val state = player.await("$name from $where to play on or fail") { it.status == PlayerStatus.ERROR || it.status == PlayerStatus.ENDED || it.positionMs > 3_000 }
+                        val drawn = picturesDrawn(player)
+                        Log.i(TAG, "$name from $where: ${state.status}; $drawn pictures by ${state.videoDecoder?.name ?: "nothing"} (hardware ${state.videoDecoder?.hardware}); ${state.failure ?: "no failure"} ${state.unsupportedVideoCodecs} ${state.error.orEmpty()}")
+                        when {
+                            state.status != PlayerStatus.ERROR && drawn == 0 -> wrong += "$name from $where: ${state.status} at ${state.positionMs} ms without one picture"
+                            state.status == PlayerStatus.ERROR && state.failure != PlaybackFailure.UNSUPPORTED -> wrong += "$name from $where: ${state.failure} (${state.error})"
+                        }
+                    } catch (failure: Throwable) {
+                        wrong += "$name from $where: ${failure.message}"
+                    } finally {
+                        player.close()
+                        players -= player
+                    }
+                }
+            }
+            file.delete()
         }
         if (wrong.isNotEmpty()) fail(wrong.joinToString("\n"))
     }

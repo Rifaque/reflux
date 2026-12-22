@@ -70,9 +70,15 @@ internal object Problems {
         else -> null
     }
 
-    fun playback(failure: PlaybackFailure?): String = when (failure) {
+    /** @param undecodable the video codecs nothing here decodes, as the engine names them, where that is what went wrong. */
+    fun playback(failure: PlaybackFailure?, undecodable: List<String> = emptyList()): String = when (failure) {
         PlaybackFailure.UNREACHABLE -> "This file couldn't be opened. It may have been moved or deleted, or its drive or share was disconnected."
-        PlaybackFailure.UNSUPPORTED -> "This file isn't in a format Reflux can play."
+        PlaybackFailure.UNSUPPORTED -> when {
+            undecodable.isEmpty() -> "This file isn't in a format Reflux can play."
+            else -> undecodable.mapNotNull(::videoCodecName).distinct().joinToString(" and ").let { names ->
+                if (names.isEmpty()) "This device can't decode this file's video." else "This device can't decode this file's video ($names)."
+            }
+        }
         PlaybackFailure.OUTPUT -> "Reflux couldn't start video or audio on this device."
         PlaybackFailure.UNKNOWN, null -> "Playback stopped unexpectedly."
     }

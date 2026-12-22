@@ -26,6 +26,9 @@ internal object MpvTracks {
         return element.mapNotNull { it as? JsonObject }
     }
 
+    /** The codecs mpv's `decoder-list` has a decoder for, by FFmpeg's names, as a track names its own. */
+    fun decodedCodecs(json: String?): Set<String> = parse(json).mapNotNull { it.string("codec") }.toSet()
+
     fun typeOf(track: JsonObject): String? = track.string("type")
     fun isAlbumArt(track: JsonObject): Boolean = track.bool("albumart")
     fun isExternal(track: JsonObject): Boolean = track.bool("external")

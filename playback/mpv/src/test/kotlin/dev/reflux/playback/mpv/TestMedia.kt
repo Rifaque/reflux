@@ -88,6 +88,30 @@ object TestMedia {
         return output
     }
 
+    /** The same, its picture's codec overwritten instead: sound that plays, and a picture nothing decodes. */
+    fun undecodableVideoMkv(directory: Path, sound: Boolean = true): Path {
+        val output = directory.resolve(if (sound) "NoPicture.mkv" else "Nothing.mkv")
+        val audio = if (sound) arrayOf("-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:a", "aac") else emptyArray()
+        run(
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=duration=3:size=320x240:rate=24",
+            *audio, "-c:v", "libx264", "-pix_fmt", "yuv420p", output.toString(),
+        )
+        val bytes = String(Files.readAllBytes(output), Charsets.ISO_8859_1)
+        check("V_MPEG4/ISO/AVC" in bytes) { "the file names its video codec some other way" }
+        Files.write(output, bytes.replace("V_MPEG4/ISO/AVC", "V_MPEG4/ISO/ZZZ").toByteArray(Charsets.ISO_8859_1))
+        return output
+    }
+
+    /** 3 s of [codec] and [audio] in [name]'s container, for formats hardware decoders leave to software. */
+    fun encoded(directory: Path, name: String, codec: List<String>, audio: List<String>): Path {
+        val output = directory.resolve(name)
+        run(
+            *(listOf("ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=duration=3:size=352x288:rate=25", "-f", "lavfi", "-i", "sine=frequency=440:duration=3:sample_rate=48000") +
+                codec + audio + listOf("-strict", "-2", output.toString())).toTypedArray(),
+        )
+        return output
+    }
+
     /** 2 s of 10-bit HEVC tagged as HDR10 (PQ transfer). */
     fun hdrHevcMp4(directory: Path): Path {
         val output = directory.resolve("hdr.mp4")

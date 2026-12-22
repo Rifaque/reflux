@@ -1615,7 +1615,7 @@ class PlaybackSession internal constructor(
     private fun onFailed(state: PlayerState) {
         if (state.failure == PlaybackFailure.UNSUPPORTED && planAround(PlanPart.VIDEO)) return
         val unreachable = state.failure == PlaybackFailure.UNREACHABLE
-        val message = if (unreachable && begun) Problems.SOURCE_STOPPED else Problems.playback(state.failure)
+        val message = if (unreachable && begun) Problems.SOURCE_STOPPED else Problems.playback(state.failure, state.unsupportedVideoCodecs)
         error = PlaybackError(message, state.error, canRetry = unreachable)
         menu = null
         cancelUpNext()

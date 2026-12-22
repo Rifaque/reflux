@@ -230,6 +230,64 @@ class MpvEngineTest {
         }
     }
 
+    /** libmpv plays such a file's sound on over nothing. It is said to be a failure, with the codec, and the next film plays. */
+    @Test
+    fun aFileWhosePictureCannotBeDecodedFailsInsteadOfPlayingItsSoundAlone() {
+        headless().use { player ->
+            player.load(PlaybackRequest(PlaybackTarget(TestMedia.undecodableVideoMkv(directory).toUri().toString()), "Sample"))
+            val failed = player.await { it.status == PlayerStatus.ERROR }
+            assertEquals(PlaybackFailure.UNSUPPORTED, failed.failure)
+            assertEquals(1, failed.unsupportedVideoCodecs.size)
+            Thread.sleep(500)
+            assertEquals(PlayerStatus.ERROR, player.state.value.status, "the engine's stop does not take the failure away")
+
+            player.load(PlaybackRequest(PlaybackTarget(TestMedia.multiTrackMkv(directory).toUri().toString()), "Fine"))
+            val playing = player.await { it.status == PlayerStatus.PLAYING }
+            assertNull(playing.failure)
+            assertEquals(emptyList(), playing.unsupportedVideoCodecs)
+
+            player.load(PlaybackRequest(PlaybackTarget(TestMedia.undecodableVideoMkv(directory, sound = false).toUri().toString()), "Nothing"))
+            assertEquals(PlaybackFailure.UNSUPPORTED, player.await { it.status == PlayerStatus.ERROR }.failure)
+        }
+    }
+
+    /**
+     * What no graphics card here decodes is decoded in software, picture and sound, from a file and from a server alike.
+     * Asked of the engine's own words: the decoder in use, and a clock that moves with a sound track chosen.
+     */
+    @Test
+    fun whatHardwareDoesNotDecodeIsDecodedInSoftware() {
+        val tenBit = listOf("-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p10le")
+        val films = listOf(
+            Triple("mpeg2-dts.mkv", listOf("-c:v", "mpeg2video", "-pix_fmt", "yuv420p"), listOf("-c:a", "dca", "-ac", "2")),
+            Triple("mpeg4-ac3.mkv", listOf("-c:v", "mpeg4"), listOf("-c:a", "ac3")),
+            Triple("h264-10bit-eac3.mkv", tenBit, listOf("-c:a", "eac3")),
+            Triple("h264-444-truehd.mkv", listOf("-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv444p"), listOf("-c:a", "truehd", "-ac", "2")),
+            // Its index at the front: the server here answers no byte ranges, which one at the end would need.
+            Triple("prores-pcm.mov", listOf("-c:v", "prores_ks", "-movflags", "+faststart"), listOf("-c:a", "pcm_s16le")),
+            Triple("wmv2-wma.mkv", listOf("-c:v", "wmv2"), listOf("-c:a", "wmav2")),
+            Triple("h264-10bit-alac.mkv", tenBit, listOf("-c:a", "alac")),
+            Triple("ffv1-flac.mkv", listOf("-c:v", "ffv1"), listOf("-c:a", "flac")),
+        )
+        val problems = ArrayList<String>()
+        for ((name, video, audio) in films) {
+            val file = TestMedia.encoded(directory, name, video, audio)
+            fun play(where: String, uri: String) = headless().use { player ->
+                player.load(PlaybackRequest(PlaybackTarget(uri), name))
+                val state = runCatching { player.await { it.status == PlayerStatus.ERROR || (it.status == PlayerStatus.PLAYING && it.positionMs > 500 && it.videoDecoder != null) } }
+                    .getOrElse { player.state.value }
+                val sound = state.audioTracks.firstOrNull { it.id == state.selectedAudioId }?.codec
+                println("SOFTWARE $name from $where: ${state.status} picture ${state.videoDecoder} sound $sound ${state.failure ?: ""}")
+                if (state.status != PlayerStatus.PLAYING || state.videoDecoder?.hardware != false || sound == null) {
+                    problems += "$name from $where: ${state.status} ${state.videoDecoder} sound $sound ${state.error}"
+                }
+            }
+            play("a file", file.toUri().toString())
+            serving(file, java.util.Collections.synchronizedList(mutableListOf())) { url -> play("a server", url) }
+        }
+        assertEquals(emptyList(), problems)
+    }
+
     @Test
     fun tracksSayWhereTheyAreAmongTheirKind() {
         val file = TestMedia.multiTrackMkv(directory)

@@ -14,6 +14,7 @@ import dev.reflux.core.playback.PictureAbilities
 import dev.reflux.core.playback.PictureAdjust
 import dev.reflux.core.playback.PlayerState
 import dev.reflux.core.playback.PlayerStatus
+import dev.reflux.core.playback.TrackType
 import dev.reflux.core.playback.SubtitleAttachment
 import dev.reflux.core.playback.SubtitleColor
 import dev.reflux.core.playback.SubtitleStyle
@@ -60,6 +61,7 @@ class MpvPlayer private constructor(
 
     /** Whether the current file's audio output has been reported (once per file, once it is known). */
     private var outputReported = false
+    private var pictureChecked = false
     private val eventThread = Thread(::eventLoop, "mpv-events").apply { isDaemon = true }
 
     /** Read once, here: [setPicture] is called where nothing may wait for the engine. */
@@ -182,7 +184,8 @@ class MpvPlayer private constructor(
                 LibMpv.EVENT_START_FILE -> {
                     decodeReported = false
                     outputReported = false
-                    mutableState.update { it.copy(status = PlayerStatus.LOADING, failure = null, error = null) }
+                    pictureChecked = false
+                    mutableState.update { it.copy(status = PlayerStatus.LOADING, failure = null, error = null, unsupportedVideoCodecs = emptyList()) }
                 }
                 // Read tracks synchronously so external subtitles and status become visible together, and with
                 // them the tracks mpv chose on opening the file (its default subtitle, say): a selection
@@ -202,7 +205,17 @@ class MpvPlayer private constructor(
                 LibMpv.EVENT_COMMAND_REPLY -> if (event.error < 0 && event.replyUserdata == loads) {
                     mutableState.update { it.copy(subtitlesNotLoaded = it.subtitlesNotLoaded + 1) }
                 }
-                LibMpv.EVENT_PLAYBACK_RESTART -> {
+                LibMpv.EVENT_PLAYBACK_RESTART -> if (!pictureChecked && pictureUndecodable()) {
+                    // libmpv would play the sound on over nothing. Said first, so that the stop is not taken for a viewer's.
+                    mutableState.update {
+                        it.copy(
+                            status = PlayerStatus.ERROR, failure = PlaybackFailure.UNSUPPORTED, error = "no decoder for the video",
+                            unsupportedVideoCodecs = codecsOf(it),
+                        )
+                    }
+                    command("stop")
+                } else {
+                    pictureChecked = true
                     mutableState.update { it.copy(status = runningStatus()) }
                     noteDecoder()
                     noteOutput()
@@ -267,12 +280,31 @@ class MpvPlayer private constructor(
                     it.copy(status = PlayerStatus.ENDED, positionMs = it.durationMs ?: it.positionMs)
                 }
                 LibMpv.END_FILE_REASON_ERROR ->
-                    it.copy(status = PlayerStatus.ERROR, failure = failureOf(end.error), error = mpv.mpv_error_string(end.error))
+                    failureOf(end.error).let { failure ->
+                        val codecs = if (failure == PlaybackFailure.UNSUPPORTED) codecsOf(it) else emptyList()
+                        it.copy(status = PlayerStatus.ERROR, failure = failure, error = mpv.mpv_error_string(end.error), unsupportedVideoCodecs = codecs)
+                    }
                 // A stop caused by loading the next file is followed by START_FILE; plain stops go idle.
-                else -> it.copy(status = PlayerStatus.IDLE)
+                // One caused by a picture nothing decodes has already been said to be that.
+                else -> if (it.status == PlayerStatus.ERROR) it else it.copy(status = PlayerStatus.IDLE)
             }
         }
     }
+
+    /**
+     * Whether the file has a picture and this libmpv's FFmpeg has no decoder for any of it, as a distribution that leaves
+     * patented decoders out has none for HEVC. A picture that is off for another reason (the Linux render context being made
+     * again) has a decoder, and is not this.
+     */
+    private fun pictureUndecodable(): Boolean {
+        if (trackId(mpv.getString(handle, "vid")) != null) return false
+        val codecs = MpvTracks.playerTracks(mpv.getString(handle, "track-list")).filter { it.type == TrackType.VIDEO }.map { it.codec }
+        if (codecs.isEmpty()) return false
+        val decoded = MpvTracks.decodedCodecs(mpv.getString(handle, "decoder-list"))
+        return decoded.isNotEmpty() && codecs.none { it in decoded }
+    }
+
+    private fun codecsOf(state: PlayerState): List<String> = state.videoTracks.map { it.codec ?: "unknown" }.distinct()
 
     private fun onProperty(index: Int, event: MpvEventProperty) {
         val property = Property.entries.getOrNull(index) ?: return

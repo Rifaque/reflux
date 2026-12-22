@@ -159,6 +159,22 @@ abstract class GenerateTestMedia : DefaultTask() {
                 )
             }
         }
+        // Pictures most phones have no decoder for, with sound that every one has: a file must not play as sound over nothing.
+        for ((name, video) in listOf(
+            "picture-mpeg2.mkv" to listOf("-c:v", "mpeg2video", "-pix_fmt", "yuv420p"),
+            "picture-mpeg4.mkv" to listOf("-c:v", "mpeg4"),
+            "picture-prores.mov" to listOf("-c:v", "prores_ks", "-profile:v", "0"),
+            "picture-ffv1.mkv" to listOf("-c:v", "ffv1"),
+            "picture-h264-10bit.mkv" to listOf("-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p10le"),
+            "picture-h264-444.mkv" to listOf("-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv444p"),
+        )) {
+            exec.exec {
+                commandLine(
+                    listOf("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=352x288:rate=25", "-f", "lavfi", "-i", "sine=frequency=440", "-t", "6") +
+                        video + listOf("-c:a", "aac", "-b:a", "96k", output.get().file(name).asFile.path),
+                )
+            }
+        }
         // A film of three seconds with three chapters, as Matroska and as MP4: what Media3 reads chapters out of
         // (docs/product/PLAYBACK.md, section 18). The same chapters for both; clip.mp4 is the film that has none.
         val chapterList = output.get().file("chapters.ffmetadata").asFile

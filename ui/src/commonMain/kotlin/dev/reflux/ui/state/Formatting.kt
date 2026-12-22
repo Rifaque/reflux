@@ -280,3 +280,21 @@ object Formatting {
         return if (fraction.isEmpty()) "$whole×" else "$whole.$fraction×"
     }
 }
+
+/** A video codec's usual name, from FFmpeg's name for it or Android's MIME type; null for one Reflux has no name for. */
+internal fun videoCodecName(engineName: String): String? = when (engineName.lowercase().removePrefix("video/")) {
+    "h264", "avc" -> "H.264"
+    "hevc", "h265" -> "HEVC"
+    "av1", "av01" -> "AV1"
+    "vp9", "x-vnd.on2.vp9" -> "VP9"
+    "vp8", "x-vnd.on2.vp8" -> "VP8"
+    "mpeg1video", "mpeg" -> "MPEG-1"
+    "mpeg2video", "mpeg2" -> "MPEG-2"
+    "mpeg4", "mp4v-es" -> "MPEG-4 Part 2"
+    "vc1", "wvc1" -> "VC-1"
+    "dolby-vision" -> "Dolby Vision"
+    "vvc" -> "H.266"
+    "prores" -> "ProRes"
+    "theora" -> "Theora"
+    else -> null
+}
