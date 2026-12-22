@@ -25,6 +25,7 @@ import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -222,7 +223,9 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         override fun onPlayerError(error: PlaybackException) {
             mutableState.update {
                 // An engine's message can quote the address it failed on, and a server's stream has its key in it.
-                it.copy(status = PlayerStatus.ERROR, failure = failureOf(error.cause, error.errorCode), error = Redaction.redact("${error.errorCodeName}: ${error.message.orEmpty()}"))
+                val failure = failureOf(error.cause, error.errorCode)
+                val picture = (error as? ExoPlaybackException)?.rendererFormat?.sampleMimeType?.takeIf { mime -> failure == PlaybackFailure.UNSUPPORTED && MimeTypes.isVideo(mime) }
+                it.copy(status = PlayerStatus.ERROR, failure = failure, unsupportedVideoCodecs = listOfNotNull(picture), error = Redaction.redact("${error.errorCodeName}: ${error.message.orEmpty()}"))
             }
         }
     }
@@ -585,11 +588,21 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             (0 until group.length).filter { !group.isTrackSupported(it, true) }.map { group.getTrackFormat(it).sampleMimeType ?: "unknown" }
         }
 
-        /** The codecs of the picture, where the media has one and no decoder here takes any of its tracks; empty otherwise. */
-        fun undecodableVideo(tracks: Tracks): List<String> {
-            val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
-            if (video.isEmpty() || video.any { it.isSupported(true) }) return emptyList()
-            return video.flatMap { group -> (0 until group.length).map { group.getTrackFormat(it).sampleMimeType ?: "unknown" } }.distinct()
+        /**
+         * The codecs of the picture, where no decoder here takes any of its tracks; empty otherwise. Media3's extractors leave out a
+         * track in a codec they have no name for (ProRes, FFV1), so sound without any picture track is such a file too: "unknown".
+         */
+        fun undecodableVideo(tracks: Tracks): List<String> = undecodableVideo(
+            video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
+                .flatMap { group -> (0 until group.length).map { group.getTrackFormat(it).sampleMimeType to group.isTrackSupported(it, true) } },
+            hasSound = tracks.groups.any { it.type == C.TRACK_TYPE_AUDIO },
+        )
+
+        /** [video] is each picture track's codec, and whether a decoder here takes it, or may ([C.FORMAT_EXCEEDS_CAPABILITIES]). */
+        fun undecodableVideo(video: List<Pair<String?, Boolean>>, hasSound: Boolean): List<String> = when {
+            video.isEmpty() -> if (hasSound) listOf("unknown") else emptyList()
+            video.any { (_, supported) -> supported } -> emptyList()
+            else -> video.map { (codec, _) -> codec ?: "unknown" }.distinct()
         }
 
         fun subtitleMimeType(uri: String): String = when (uri.substringBefore('?').substringAfterLast('.').lowercase()) {

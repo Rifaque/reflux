@@ -46,4 +46,14 @@ class Media3FailureTest {
         assertEquals(false, Media3Player.seekableOf(placeholder = false, seekable = false))
         assertEquals(true, Media3Player.seekableOf(placeholder = false, seekable = true))
     }
+
+    /** Media3 plays such a file's sound on over a black picture (B-249). */
+    @Test
+    fun aPictureNoDecoderTakesIsFoundInTheTracks() {
+        assertEquals(listOf("video/wvc1"), Media3Player.undecodableVideo(listOf("video/wvc1" to false), hasSound = true))
+        assertEquals(emptyList(), Media3Player.undecodableVideo(listOf("video/avc" to true), hasSound = true))
+        assertEquals(emptyList(), Media3Player.undecodableVideo(listOf("video/wvc1" to false, "video/avc" to true), hasSound = true), "one of them plays")
+        assertEquals(listOf("unknown"), Media3Player.undecodableVideo(emptyList(), hasSound = true), "a track the extractor left out")
+        assertEquals(emptyList(), Media3Player.undecodableVideo(emptyList(), hasSound = false), "nothing is known yet")
+    }
 }

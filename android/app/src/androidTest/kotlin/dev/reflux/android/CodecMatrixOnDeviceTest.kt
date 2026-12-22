@@ -174,6 +174,7 @@ class CodecMatrixOnDeviceTest {
                         Log.i(TAG, "$name from $where: ${state.status}; $drawn pictures by ${state.videoDecoder?.name ?: "nothing"} (hardware ${state.videoDecoder?.hardware}); ${state.failure ?: "no failure"} ${state.unsupportedVideoCodecs} ${state.error.orEmpty()}")
                         when {
                             state.status != PlayerStatus.ERROR && drawn == 0 -> wrong += "$name from $where: ${state.status} at ${state.positionMs} ms without one picture"
+                            state.status == PlayerStatus.ERROR && state.unsupportedVideoCodecs.isEmpty() -> wrong += "$name from $where: failed without naming the picture (${state.error})"
                             state.status == PlayerStatus.ERROR && state.failure != PlaybackFailure.UNSUPPORTED -> wrong += "$name from $where: ${state.failure} (${state.error})"
                         }
                     } catch (failure: Throwable) {
