@@ -14,6 +14,14 @@ skip dev.reflux.ui.WebsitePilotCaptureTest/desktop                         # on 
 skip dev.reflux.ui.WebsitePilotCaptureTest/overBlack                       # on request
 skip dev.reflux.ui.WebsitePilotCaptureTest/overWhite                       # on request
 skip dev.reflux.ui.WebsitePilotCaptureTest/phone                           # on request
+skip dev.reflux.ui.WebsitePilotCaptureTest/television                      # on request
+skip dev.reflux.ui.WebsitePilotCaptureTest/wingItLatest                    # on request
+skip dev.reflux.ui.WebsitePilotCaptureTest/wingItOverBlack                 # on request
+skip dev.reflux.ui.WebsitePilotCaptureTest/wingItOverWhite                 # on request
+skip dev.reflux.ui.WebsiteScreensTest/desktop                              # on request
+skip dev.reflux.ui.WebsiteScreensTest/phone                                # on request
+skip dev.reflux.ui.WebsiteScreensTest/tablet                               # on request
+skip dev.reflux.ui.WebsiteScreensTest/television                           # on request
 skip dev.reflux.ui.state.QuickViewTimingTest/measure                      # on request
 skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on request (-Preflux.perf=true)
 
