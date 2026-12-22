@@ -41,8 +41,10 @@ internal object LinuxDesktopEntry {
         refluxData: Path,
         os: String = System.getProperty("os.name").orEmpty(),
         appImage: String? = appImageFile(launcher?.toString()),
+        flatpak: Boolean = System.getenv("FLATPAK_ID") != null || Files.exists(Path.of("/.flatpak-info")),
     ): String? {
-        if (!os.startsWith("Linux") || launcher == null) return null
+        // A Flatpak's menu entry is the one Flatpak exports; a path inside the sandbox starts nothing outside it.
+        if (!os.startsWith("Linux") || launcher == null || flatpak) return null
         val folder = launcher.toAbsolutePath().parent?.parent ?: return null
         val icon = folder.resolve("lib/Reflux.png")
         if (!Files.isRegularFile(icon)) return null

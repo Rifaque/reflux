@@ -154,6 +154,18 @@ class LinuxDesktopEntryTest {
         assertFalse(Files.exists(mounted.resolve("Reflux.desktop")))
     }
 
+    /** Inside a Flatpak nothing is written: the sandbox's paths exist nowhere a menu could start them. */
+    @Test
+    fun aFlatpakWritesNoEntry() {
+        val home = Files.createTempDirectory("reflux-home")
+        val refluxData = Files.createTempDirectory("reflux-own")
+        val sandboxed = extracted("reflux").canonicalFile.toPath()
+        assertEquals(null, LinuxDesktopEntry.keep(sandboxed.resolve("bin/Reflux"), home, refluxData, os = "Linux", flatpak = true))
+        assertFalse(Files.exists(home.resolve("applications")))
+        assertFalse(Files.exists(sandboxed.resolve("Reflux.desktop")))
+        assertFalse(Files.exists(refluxData.resolve(LinuxDesktopEntry.INSTALLED_MARK)))
+    }
+
     @Test
     fun aFolderAMenuCannotStartFromGetsNoEntry() {
         assertEquals(null, LinuxDesktopEntry.entry(java.nio.file.Path.of("/opt/Reflux 100%")))
