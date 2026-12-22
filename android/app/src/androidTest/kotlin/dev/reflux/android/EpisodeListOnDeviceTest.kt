@@ -118,8 +118,8 @@ class EpisodeListOnDeviceTest {
 
     @Test
     fun anEpisodeIsKeptFromTheListWithoutThePageMoving() {
-        // A television is under 600 dp too, and has no finger: its list is another one, walked by a remote elsewhere.
-        assumeTrue("a phone's list", context.resources.configuration.smallestScreenWidthDp < 600 && context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN))
+        // A television is under 600 dp too (and its emulator says it has a touchscreen): its list is another one, walked by a remote elsewhere.
+        assumeTrue("a phone's list", context.resources.configuration.smallestScreenWidthDp < 600 && !context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK))
         val environment = (context.applicationContext as RefluxApplication).environment
         val library = environment.library
         val directory = File(context.filesDir, "episodewalk-${System.nanoTime()}").also { it.mkdirs() }

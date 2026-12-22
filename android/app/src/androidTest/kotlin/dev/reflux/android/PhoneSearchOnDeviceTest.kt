@@ -66,7 +66,9 @@ class PhoneSearchOnDeviceTest {
 
     @Test
     fun typingWithAFilmInTheMiniPlayerShowsTheResultsAndNotTheFilm() {
-        assumeTrue("a phone", context.resources.configuration.smallestScreenWidthDp < 600)
+        // A Fire TV stick at 1080p is 540 dp high: narrower than a tablet, and no phone.
+        val television = context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+        assumeTrue("a phone", !television && context.resources.configuration.smallestScreenWidthDp < 600)
         val environment = (context.applicationContext as RefluxApplication).environment
         val directory = File(context.filesDir, "search-${System.nanoTime()}").also { it.mkdirs() }
         for (title in listOf("Scarlet Dawn", "Scarlet Night", "Scarlet Harbour", "Scarlet Winter", "Scarlet Road")) {
