@@ -1,7 +1,15 @@
 // Where each platform stands, from the data the build read (docs/release/WEBSITE.md, "Release data"): the store records and
 // the newest publication record. Plain and free of React, so the page and its tests share it.
 
-export const STATE_LABELS = { 'not listed': 'Not listed yet', testing: 'Test version, by invitation', available: 'Available', beta: 'Beta download', rc: 'Release candidate download' }
+/** The only words a platform's state is said in, everywhere on the site. */
+export const STATES = { available: 'Available', beta: 'Beta testing', progress: 'In progress', planned: 'Planned', unsupported: 'Unsupported' }
+
+/** A store platform's state, from its record in release/stores.json. */
+export const storeState = (listing) => ({ available: STATES.available, testing: STATES.beta })[listing?.state] ?? STATES.progress
+
+/** A desktop platform's state: a published pre-release is beta testing; without a file it is still in progress. */
+export const desktopStateOf = (latest, platform) =>
+  !desktopFile(latest, platform) ? STATES.progress : channelOf(latest.version) === 'release' ? STATES.available : STATES.beta
 
 /** What a version is: a beta, a release candidate, or the release. Only the publication record's version decides it. */
 export const channelOf = (version) => (/-rc\./.test(version) ? 'release candidate' : version.includes('-') ? 'beta' : 'release')
@@ -14,9 +22,9 @@ export const desktopFile = (latest, platform) =>
 export const installerFile = (latest) =>
   latest?.artifacts.find((a) => a.platform === 'windows' && a.kind === 'setup' && a.distribution === 'github-release') ?? null
 
-/** The Ubuntu package, in a record that has one (from RC 1): beside the tar.gz, never instead of it. */
-export const packageFile = (latest) =>
-  latest?.artifacts.find((a) => a.platform === 'linux' && a.kind === 'deb' && a.distribution === 'github-release') ?? null
+/** A Linux package of one kind (deb, rpm, pacman, appimage, flatpak), in a record that has it: beside the tar.gz. */
+export const packageFile = (latest, kind = 'deb') =>
+  latest?.artifacts.find((a) => a.platform === 'linux' && a.kind === kind && a.distribution === 'github-release') ?? null
 
 /** The rows of the availability table: name, channel, state, and the address once there is one. */
 export function availability({ stores, latest }) {

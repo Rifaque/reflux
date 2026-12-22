@@ -1,8 +1,8 @@
 // Tests for the release data's rules (node --test; `npm test`). A record that disagrees must fail, and a good one pass.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compareVersions, distributionOf, presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
-import { availability, desktopFile, installerFile, packageFile } from '../src/availability.js'
+import { compareVersions, distributionOf, presentChangelog, presentPublished, LINUX_PACKAGES, validatePublished, validateStores } from './release-lib.mjs'
+import { STATES, availability, desktopFile, desktopStateOf, installerFile, packageFile, storeState } from '../src/availability.js'
 import { stagesFor } from '../src/roadmap.js'
 
 const PKG = 'dev.rsxdevelops.reflux'
@@ -233,4 +233,30 @@ test('the public roadmap shows no issue IDs, nothing ahead released, and the sta
   assert.deepEqual([status['beta-4'], status['rc-1'], status['v1-0'], status['v2-0']], ['planned', 'planned', 'committed', 'exploring'])
   assert.doesNotMatch(text, /\b1\.[1-5]\b/, 'the releases 1.0 absorbed are not stages')
   assert.doesNotMatch(text, /mini-player on (?:the )?TV|TV mini-player/i, 'the TV mini-player has no release')
+})
+
+test('every Linux package has one kind and one name, comes beside the archive, and is offered only from a record', () => {
+  for (const [kind, spec] of Object.entries(LINUX_PACKAGES)) {
+    const file = { name: spec.file('1.0.0'), platform: 'linux', arch: 'x64', kind, size: 1, sha256: sha('5'), distribution: 'github-release' }
+    const good = record(); good.artifacts.push(file)
+    assert.deepEqual(check(good), [], kind)
+    const [m] = presentPublished([entry(good)])
+    assert.equal(packageFile(m, kind).name, file.name)
+    assert.equal(packageFile(presentPublished([entry(record())])[0], kind), null)
+    const named = record(); named.artifacts.push({ ...file, name: `reflux-1.0.0-other-${file.name.split('.').slice(-1)}` })
+    assert.ok(check(named).some((p) => p.includes('must be')), `${kind} under another name`)
+    const alone = record(); alone.artifacts = alone.artifacts.filter((a) => a.kind !== 'tar.gz'); alone.artifacts.push(file)
+    assert.ok(check(alone).some((p) => p.includes('without the Linux archive')), `${kind} alone`)
+  }
+})
+
+test('a platform state is one of the five words', () => {
+  const [beta] = presentPublished([entry(record('0.9.0-beta.4'))])
+  assert.equal(desktopStateOf(beta, 'windows'), 'Beta testing')
+  assert.equal(desktopStateOf(presentPublished([entry(record())])[0], 'windows'), 'Available')
+  assert.equal(desktopStateOf(null, 'windows'), 'In progress')
+  assert.equal(storeState({ state: 'testing' }), 'Beta testing')
+  assert.equal(storeState({ state: 'available' }), 'Available')
+  assert.equal(storeState({ state: 'not listed' }), 'In progress')
+  assert.deepEqual(Object.values(STATES), ['Available', 'Beta testing', 'In progress', 'Planned', 'Unsupported'])
 })

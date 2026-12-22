@@ -72,6 +72,18 @@ export const installerName = (version) => `reflux-${version}-windows-x64-setup.e
 export const debName = (version) => `reflux-${version}-linux-amd64.deb`
 
 /**
+ * The Linux packages a record may carry beside the tar.gz (docs/release/LINUX-PACKAGES.md): each one kind, one file name.
+ * `called` opens the message about one that does not follow them.
+ */
+export const LINUX_PACKAGES = {
+  deb: { ext: /\.deb$/i, file: debName, a: 'a Debian package', called: 'the Ubuntu package' },
+  rpm: { ext: /\.rpm$/i, file: (v) => `reflux-${v}-linux-x86_64.rpm`, a: 'an RPM package', called: 'the RPM package' },
+  pacman: { ext: /\.pkg\.tar\.zst$/i, file: (v) => `reflux-${v}-linux-x86_64.pkg.tar.zst`, a: 'an Arch package', called: 'the Arch package' },
+  appimage: { ext: /\.appimage$/i, file: (v) => `reflux-${v}-linux-x86_64.AppImage`, a: 'an AppImage', called: 'the AppImage' },
+  flatpak: { ext: /\.flatpak$/i, file: (v) => `reflux-${v}-linux-x86_64.flatpak`, a: 'a Flatpak bundle', called: 'the Flatpak bundle' },
+}
+
+/**
  * Problems with the publication records ({ file, record } each), against the version in development and the changelog's
  * version headings. The stale-record check: the site presents the newest record, and it must be a record that agrees
  * with itself, with its file name, its tag, and its artifacts' names.
@@ -107,15 +119,18 @@ export function validatePublished(entries, { version, changelogVersions = [] }) 
         if (d !== 'github-release') problems.push(`${what}: the Windows installer is distributed from GitHub only`)
       }
     }
-    // The Ubuntu package: one name, one kind, from GitHub, beside the Linux archive.
-    for (const a of m.artifacts.filter((a) => a.kind === 'deb' || /\.deb$/i.test(a.name ?? ''))) {
-      const what = `${at}: ${a.name}`
-      if (a.kind !== 'deb') problems.push(`${what}: a Debian package must be of kind "deb"`)
-      if (a.name !== debName(m.version)) problems.push(`${what}: the Ubuntu package must be named ${debName(m.version)}`)
-      if (a.platform !== 'linux') problems.push(`${what}: a deb artifact is for Linux, not ${a.platform}`)
-      if (distributionOf(a) !== 'github-release') problems.push(`${what}: the Ubuntu package is distributed from GitHub only`)
+    // A Linux package: one name, one kind, from GitHub, beside the Linux archive.
+    const archive = m.artifacts.some((a) => a.kind === 'tar.gz' && a.platform === 'linux')
+    for (const [kind, spec] of Object.entries(LINUX_PACKAGES)) {
+      for (const a of m.artifacts.filter((a) => a.kind === kind || spec.ext.test(a.name ?? ''))) {
+        const what = `${at}: ${a.name}`
+        if (a.kind !== kind) problems.push(`${what}: ${spec.a} must be of kind "${kind}"`)
+        if (a.name !== spec.file(m.version)) problems.push(`${what}: ${spec.called} must be named ${spec.file(m.version)}`)
+        if (a.platform !== 'linux') problems.push(`${what}: ${spec.a} is for Linux, not ${a.platform}`)
+        if (distributionOf(a) !== 'github-release') problems.push(`${what}: ${spec.called} is distributed from GitHub only`)
+      }
+      if (m.artifacts.some((a) => a.kind === kind) && !archive) problems.push(`${at}: ${spec.called} without the Linux archive`)
     }
-    if (m.artifacts.some((a) => a.kind === 'deb') && !m.artifacts.some((a) => a.kind === 'tar.gz' && a.platform === 'linux')) problems.push(`${at}: an Ubuntu package without the Linux archive`)
     // The installer comes beside the archive, never instead of it: the site always offers both.
     const setups = m.artifacts.filter((a) => a.kind === 'setup')
     if (setups.length > 1) problems.push(`${at}: more than one Windows installer`)
