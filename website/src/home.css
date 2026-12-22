@@ -238,3 +238,8 @@
 
 /* Links in the showcase are underlined in the ink of their words, as the pilot's are. */
 .sky-home a { text-decoration-color: currentColor; text-decoration-thickness: auto; text-underline-offset: auto; }
+
+/* The announcement's second action, quieter than the download beside it, and the line under both. */
+.sky-home .act { flex-wrap: wrap; row-gap: 6px; }
+.sky-home .whats-new { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.sky-home .free { margin-top: 6px; font-size: .9375rem; }

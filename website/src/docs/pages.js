@@ -42,7 +42,7 @@ export const DOC_REFERENCE = [
   ['/platforms', 'Platforms and compatibility'],
   ['/sources', 'What each source supports'],
   ['/download', 'Download'],
-  ['/releases', 'Release notes'],
+  ['/patch-notes', 'Patch notes'],
   ['/privacy', 'Privacy'],
   ['/license', 'License'],
   ['/legal/third-party', 'Third-party notices'],

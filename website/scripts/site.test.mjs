@@ -3,8 +3,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { routes } from '../src/routes.js'
 import { TOPICS, FEATURES, topicsOf } from '../src/topics.js'
@@ -22,8 +23,8 @@ test('every page is reached from the bar, its More list or the footer (documenta
   assert.deepEqual(missing, [])
 })
 
-test('the bar has four primary links, and no link points at a page that does not exist', () => {
-  assert.equal(PRIMARY.length, 4)
+test('the bar has five primary links, and no link points at a page that does not exist', () => {
+  assert.equal(PRIMARY.length, 5)
   const known = new Set(routes.map((r) => r.path))
   for (const [to] of [...PRIMARY, ...secondary('0.9.0-beta.4'), ...FOOTER.flatMap(([, l]) => l)]) assert.ok(known.has(to), `${to} is not a route`)
 })
@@ -125,4 +126,29 @@ test('Home is the showcase: only the pictures it names are made, and the exclude
 // The painting sits behind the page (z-index -1). Without a stacking context the showcase's own background hides it.
 test('the showcase keeps its painting in front of its own background', () => {
   assert.match(read('src', 'home.css'), /\.sky-home \{ position: relative; z-index: 0; \}/)
+})
+
+// Release notes: the schema, the order, and what a release is by the publication records alone.
+const fixture = (n) => ({ slug: `beta-${n}`, name: `Reflux Beta ${n}`, version: `0.9.0-beta.${n}`, summary: `A test record for beta ${n}, never published.`, added: [{ title: 'Playback', items: ['One thing.'] }], knownIssues: [{ text: 'One limit.', kind: 'limitation', fixedIn: '0.9.0-beta.10' }] })
+const folder = (records) => { const dir = mkdtempSync(join(tmpdir(), 'reflux-notes-')); for (const r of records) writeFileSync(join(dir, `${r.slug}.json`), JSON.stringify(r)); return dir }
+
+test('release notes are ordered by version, not by name, and a wrong file stops the build', async () => {
+  const { readNotes } = await import('./patch-notes.mjs')
+  assert.deepEqual(readNotes(folder([fixture(2), fixture(10), fixture(1)])).map((n) => n.slug), ['beta-10', 'beta-2', 'beta-1'])
+  assert.deepEqual(readNotes(folder([])), [])
+  for (const wrong of [{ summary: '' }, { version: 'Beta 3' }, { releaseDate: 'soon' }, { added: ['loose'] }, { knownIssues: [{ text: 'x' }] }]) {
+    assert.throws(() => readNotes(folder([{ ...fixture(3), ...wrong }])), /release notes/, JSON.stringify(wrong))
+  }
+})
+
+test('a release is current, earlier or not yet released by the publication records only', async () => {
+  const { noteStatus, describe: clip, shortName } = await import('../src/patchNotes.js')
+  const three = [{ version: '0.9.0-beta.3' }, { version: '0.9.0-beta.2' }]
+  assert.equal(noteStatus('0.9.0-beta.4', three), 'upcoming')
+  assert.equal(noteStatus('0.9.0-beta.3', three), 'current')
+  assert.equal(noteStatus('0.9.0-beta.1', three), 'earlier')
+  assert.equal(noteStatus('0.9.0-beta.4', [{ version: '0.9.0-beta.4' }, ...three]), 'current')
+  assert.equal(noteStatus('0.9.0-beta.3', [{ version: '0.9.0-beta.4' }, ...three]), 'earlier')
+  assert.equal(shortName('0.9.0-beta.4'), 'Beta 4')
+  for (const summary of ['Short.', 'long words '.repeat(30)]) { const d = clip({ ...fixture(3), summary }); assert.ok(d.length >= 40 && d.length <= 170, d) }
 })

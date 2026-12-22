@@ -26,7 +26,8 @@ export default function Download() {
         <ul className="plain">
           <li><Link to="/docs/install/verify">Check a download</Link> against its SHA-256 and build attestation.</li>
           {latest && <li><Out href={latest.checksumsUrl}>SHA256SUMS</Out> and <Out href={latest.releaseUrl}>the {latest.version} release on GitHub</Out>.</li>}
-          <li><Link to="/releases">Release notes</Link>: what changed in each version.</li>
+          <li><Link to="/patch-notes" viewTransition>Patch notes</Link>: what changed in each version.</li>
+          <li><Link to="/docs" viewTransition>Documentation</Link>: installing, adding sources, and playback.</li>
           <li><Link to="/platforms">Platforms</Link>: what each device plays.</li>
         </ul>
         <p className="small muted">Windows and Linux files come from the GitHub release. This site only links to them.</p>

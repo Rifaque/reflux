@@ -53,7 +53,7 @@ export function Privacy() {
       <p>Reflux plays media you already have. RSX Develops collects no information from anyone, children included; the lookups on Trakt described above carry the titles of films and shows, not information about the person watching.</p>
 
       <h2>Changes and contact</h2>
-      <p>Changes to this page are listed in Reflux's <Link to="/releases">release notes</Link>. Questions: <Link to="/support">Support</Link>.</p>
+      <p>Changes to this page are listed in Reflux's <Link to="/patch-notes">patch notes</Link>. Questions: <Link to="/support">Support</Link>.</p>
     </article>
   )
 }

@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "check-dist": "node scripts/check-dist.mjs",
     "check-links": "node --max-http-header-size=65536 scripts/check-links.mjs",
+    "pretest": "node scripts/release-data.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {

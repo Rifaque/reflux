@@ -2,29 +2,29 @@
 // and a test fails when a page is in routes.js but in none of them (docs/release/WEBSITE.md, "Navigation"; AC-WEB-02-1).
 import { channelOf } from './availability.js'
 
-/** The four pages a visitor compares a player by: always in the bar from 62 rem up. */
+/** What a visitor looks for first: always in the bar from 62 rem up, beside the download. */
 export const PRIMARY = [
   ['/features', 'Features'],
   ['/platforms', 'Platforms'],
   ['/sources', 'Sources'],
-  ['/docs', 'Docs'],
+  ['/patch-notes', 'What’s New'],
+  ['/roadmap', 'Roadmap'],
 ]
 
 /** What is for people who already use it, one step away. The testing page is named for the newest build's channel. */
 export function secondary(version) {
   const channel = version ? channelOf(version) : 'beta'
   return [
-    ['/releases', 'Releases'],
-    ['/roadmap', 'Roadmap'],
-    ['/support', 'Support'],
+    ['/docs', 'Docs'],
     ['/testing', channel === 'release' ? 'Testing' : channel === 'release candidate' ? 'Release candidate' : 'Beta'],
+    ['/support', 'Support'],
   ]
 }
 
 /** The footer's groups. */
 export const FOOTER = [
-  ['Product', [['/features', 'Features'], ['/platforms', 'Platforms'], ['/sources', 'Sources'], ['/download', 'Download'], ['/releases', 'Releases'], ['/roadmap', 'Roadmap']]],
-  ['Help', [['/docs', 'Documentation'], ['/docs/troubleshooting', 'FAQ'], ['/support', 'Support'], ['/testing', 'Testing'], ['/security', 'Security']]],
+  ['Product', [['/features', 'Features'], ['/platforms', 'Platforms'], ['/sources', 'Sources'], ['/download', 'Download'], ['/patch-notes', 'What’s New'], ['/roadmap', 'Roadmap']]],
+  ['Help', [['/docs', 'Documentation'], ['/docs/troubleshooting', 'FAQ'], ['/support', 'Support'], ['/testing', 'Beta'], ['/security', 'Security']]],
   ['Legal', [['/privacy', 'Privacy'], ['/license', 'License'], ['/legal/third-party', 'Third-party notices'], ['/credits', 'Film credits']]],
 ]
 

@@ -17,7 +17,7 @@ const debFile = packageFile(latest)
 const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
-// How a desktop hears of a newer build: by the Releases page, and from Beta 4 by its own check when turned on.
+// How a desktop hears of a newer build: by the patch notes, and from Beta 4 by its own check when turned on.
 const updates = beta4Out
   ? 'Reflux does not install updates itself. It can check for them if you turn that on in Settings; then, or when a new build is announced on'
   : 'Reflux does not update itself. When a new build is announced on'
@@ -94,7 +94,7 @@ export const DOC_BODIES = {
         <p>Keep SmartScreen and your other Windows protections on. Where Smart App Control is on, Windows does not run unsigned apps it does not know, and this build will not open there; Reflux will never ask you to turn it off. Signed builds are planned.</p>
       </Note>
       <h2>Update</h2>
-      <p>{updates} <Link to="/releases">Releases</Link>, {setupFile ? 'run its installer; or, with the zip, ' : ''}extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
+      <p>{updates} <Link to="/patch-notes">What’s New</Link>, {setupFile ? 'run its installer; or, with the zip, ' : ''}extract the newer zip to a new folder, open it, and delete the old folder. Your library is not in the folder, so it is kept.</p>
       <h2>Remove</h2>
       <p>{setupFile ? 'Uninstall Reflux in Windows Settings, under Installed apps; with the zip, delete the folder.' : 'Delete the folder.'} To remove your library too, delete <code>%LOCALAPPDATA%\Reflux</code>, and in Windows Credential Manager the entries named “Reflux” (your server sign-ins).</p>
       <h2>If something is wrong</h2>

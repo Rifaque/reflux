@@ -5,6 +5,7 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { noteStatus, shortName } from '../src/patchNotes.js'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pilot = join(site, 'pilot')
@@ -32,6 +33,15 @@ const replace = (from, to) => {
 replace('href="#g"', 'href="/download"')
 replace('href="credits.html"', 'href="/credits"')
 replace('class="mark"', 'class="anchor"')
+
+// The announcement by the headline: the current release, from the publication records, and what changed in it.
+const read = (name) => JSON.parse(readFileSync(join(site, 'src', 'generated', name), 'utf8'))
+const { latest, published } = read('release.json')
+const note = read('patch-notes.json').find((n) => noteStatus(n.version, published) === 'current')
+const actions = latest
+  ? `<a class="button" href="/download">Download ${shortName(latest.version)}</a><a class="whats-new" href="${note ? `/patch-notes/${note.slug}` : '/patch-notes'}">What’s new in ${shortName(latest.version)}</a>`
+  : '<a class="button" href="/download">Get Reflux</a>'
+replace('<p class="act"><a class="button" href="/download">Get Reflux</a><span>Free and open source</span></p>', `<p class="act">${actions}</p>\n      <p class="free">Free and open source</p>`)
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })

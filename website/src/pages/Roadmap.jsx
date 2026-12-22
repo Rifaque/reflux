@@ -170,7 +170,7 @@ export default function Roadmap() {
       </ol>
 
       <section className="roadmap-close">
-        <p className="lead">The full list of what each release changed is on <Link to="/releases">Releases</Link>. What the current beta brings, and how to join it: <Link to="/testing">the beta</Link>. Ideas and requests: <Link to="/support">Support</Link>.</p>
+        <p className="lead">The full list of what each release changed is on <Link to="/patch-notes">Patch notes</Link>. What the current beta brings, and how to join it: <Link to="/testing">the beta</Link>. Ideas and requests: <Link to="/support">Support</Link>.</p>
         {/* The easter egg: the mark that ends the page plays the road ahead. Shown only once the script runs. */}
         <button type="button" className="egg" hidden={!ready} onClick={() => setReel(true)} aria-label="Play the road ahead">
           <MarkMotion className="mark-motion egg-mark" />

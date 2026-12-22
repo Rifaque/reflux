@@ -15,6 +15,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, rmSync
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { readNotes } from './patch-notes.mjs'
 import { presentChangelog, presentPublished, validatePublished, validateStores } from './release-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -131,4 +132,7 @@ const data = { version, androidPackage, changelog: presentChangelog(changelog, p
 const out = process.env.RELEASE_DATA_OUT ?? join(here, '..', 'src', 'generated', 'release.json')
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(out, JSON.stringify(data, null, 2) + '\n')
-console.log(`release data: Reflux ${version}, ${published.length} published, ${feed ? 'update feed checked' : 'no update feed'}, ${changelog.length} changelog sections, ${components.length} components`)
+// PATCH_NOTES_DIR, like RELEASE_PUBLISHED_DIR, is for the website's own tests and rehearsals.
+const notes = readNotes(process.env.PATCH_NOTES_DIR ?? join(here, '..', 'src', 'patch-notes'))
+writeFileSync(join(here, '..', 'src', 'generated', 'patch-notes.json'), JSON.stringify(notes, null, 2) + '\n')
+console.log(`release data: Reflux ${version}, ${published.length} published, ${feed ? 'update feed checked' : 'no update feed'}, ${changelog.length} changelog sections, ${components.length} components, ${notes.length} release notes`)

@@ -81,6 +81,11 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/releases",
+      "destination": "/patch-notes",
+      "permanent": true
+    },
+    {
       "source": "/beta",
       "destination": "/testing",
       "permanent": false
