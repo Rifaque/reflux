@@ -25,6 +25,7 @@ depends=(
 )
 optdepends=(
     'libsecret: keep server sign-ins across restarts (secret-tool)'
+    'libnotify: tell you about new media (notify-send)'
     'zenity: the folder dialog on GNOME and similar desktops'
     'kdialog: the folder dialog on KDE Plasma'
     'xdg-utils: open links in the browser'

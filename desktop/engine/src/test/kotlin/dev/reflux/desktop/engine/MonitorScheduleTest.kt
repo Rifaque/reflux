@@ -111,6 +111,23 @@ class MonitorScheduleTest {
         assertTrue("--replace-id=42" in runner.commands[1], "the second is the first, replaced")
     }
 
+    /** B-259: GNOME drops a named application's notification when `notify-send` ends; KDE files it under Reflux by that name. */
+    @Test
+    fun theMenuEntryIsNamedOnlyWhereItKeepsTheNotification() = runTest {
+        suspend fun sent(desktop: String): List<String> {
+            val runner = Recording { CommandRunner.Result(0, "42\n", "") }
+            assertEquals(PostResult.Posted, LinuxNotifications(runner, Files.createTempDirectory("reflux-ids").resolve("ids").toFile(), desktop).post(event, text))
+            return runner.commands.single()
+        }
+        val entry = "--hint=string:desktop-entry:reflux"
+        assertTrue(entry in sent("KDE"))
+        for (desktop in listOf("GNOME", "ubuntu:GNOME", "XFCE", "")) {
+            val command = sent(desktop)
+            assertFalse(entry in command, desktop)
+            assertTrue("--app-name=Reflux" in command && "--icon=reflux" in command, "it still says whose it is")
+        }
+    }
+
     @Test
     fun withoutNotifySendTheHistoryIsAllThereIs() = runTest {
         val missing = object : CommandRunner {

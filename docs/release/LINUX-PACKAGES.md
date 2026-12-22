@@ -41,6 +41,7 @@ No Linux file carries a signature of its own. Each is covered by `SHA256SUMS` an
 | libmpv (playback) | `libmpv2` | `libmpv.so.2()(64bit)`: Fedora's `mpv-libs`; EPEL's on EL 10 | `libmpv.so=2-64`: Arch's `mpv` |
 | System libraries for the bundled runtime | Listed by name (computed at build) | Found by RPM from the runtime's files | Listed by name |
 | `secret-tool` (keeps server sign-ins across restarts) | Recommended: `libsecret-tools` | Recommended: `/usr/bin/secret-tool` (`libsecret`) | Optional: `libsecret` |
+| `notify-send` (tells you about new media) | Recommended: `libnotify-bin` | Recommended: `/usr/bin/notify-send` (`libnotify`) | Optional: `libnotify` |
 | Folder dialog | `zenity` or `kdialog` if present; otherwise Reflux's own | Suggested: `zenity` | Optional: `zenity`, `kdialog` |
 | A TrueType font | Through the system's `fontconfig` | Through the system's `fontconfig` | `ttf-dejavu` (B-170) |
 

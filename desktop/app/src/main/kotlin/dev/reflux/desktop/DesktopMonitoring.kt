@@ -8,6 +8,8 @@ import dev.reflux.desktop.engine.monitor.SystemdUserTimer
 import dev.reflux.desktop.engine.monitor.WindowsTaskSchedule
 import dev.reflux.desktop.engine.monitor.installedLauncher
 import dev.reflux.ui.state.MonitoringPlatform
+import java.nio.file.Files
+import java.nio.file.Path
 
 /**
  * Background checks on the desktop (BG-03, BG-04, D-28): a task of the Windows Task Scheduler or a systemd user timer, made when the viewer
@@ -32,8 +34,17 @@ internal class DesktopMonitoring(private val schedule: BackgroundSchedule?, priv
     override fun openSystemSettings(): Boolean = windows && runCatching { ProcessBuilder("cmd.exe", "/c", "start", "ms-settings:notifications").start(); true }.getOrDefault(false)
 
     companion object {
-        fun forThisSystem(os: String = System.getProperty("os.name").orEmpty(), runner: CommandRunner = ProcessRunner()): DesktopMonitoring {
+        /**
+         * Null in a Flatpak: its sandbox reaches neither the person's systemd nor a unit folder systemd reads, so a check with Reflux
+         * closed cannot be promised, and Settings does not offer one (B-260).
+         */
+        fun forThisSystem(
+            os: String = System.getProperty("os.name").orEmpty(),
+            runner: CommandRunner = ProcessRunner(),
+            flatpak: Boolean = System.getenv("FLATPAK_ID") != null || Files.exists(Path.of("/.flatpak-info")),
+        ): DesktopMonitoring? {
             val windows = os.startsWith("Windows")
+            if (flatpak && !windows) return null
             val launcher = installedLauncher()
             val schedule = when {
                 windows -> WindowsTaskSchedule(runner, launcher)

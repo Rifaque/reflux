@@ -32,6 +32,7 @@ Requires:       libGL.so.1()(64bit)
 Requires:       hicolor-icon-theme
 # Optional: credentials kept across restarts (secret-tool), the folder dialog, links opened in a browser.
 Recommends:     /usr/bin/secret-tool
+Recommends:     /usr/bin/notify-send
 Recommends:     xdg-utils
 Suggests:       zenity
 

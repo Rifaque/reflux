@@ -5600,4 +5600,23 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests (automated):** `HomeFixedRowsTest.withoutAnyRatingTheRowDoesNotCallItsFilmsHighlyRated`.
 - **Status:** Fixed, CI outstanding · **Last updated:** 2026-12-22
 
-The next free ID is B-259.
+### B-259: On GNOME a notification of new media goes away at once
+
+- **Kind:** Bug, notifications · **Platforms:** Linux with GNOME · **Priority:** High
+- **Reported or found:** 2026-12-22, in the Ubuntu 26.04 VM (GNOME Shell 50.1) with the `.deb` of `491c302c`: a background check with Reflux closed said "told 1", and GNOME showed nothing and kept nothing.
+- **Cause (proven):** Reflux named its menu entry (`desktop-entry`) in the notification. GNOME closes a named application's notification when the sender leaves the bus, and `notify-send` leaves at once: `NotificationClosed` came straight after. The same message without that name stayed in GNOME's list, with Reflux's name and icon.
+- **Fix:** the entry is named only on KDE, which files notifications by it. The packages now also recommend `notify-send` (`libnotify-bin` on Debian and Ubuntu), which nothing asked for before.
+- **Tests (automated):** `MonitorScheduleTest.theMenuEntryIsNamedOnlyWhereItKeepsTheNotification`.
+- **Outstanding:** a run in the VM with a package that has the fix; KDE has not been looked at.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+### B-260: A Flatpak offers background checks it cannot make
+
+- **Kind:** Bug, notifications · **Platforms:** Linux, Flatpak · **Priority:** Medium
+- **Reported or found:** 2026-12-22, reading the code after B-259: Settings offered "Notify me of new media … even while Reflux is closed" in a Flatpak too. The sandbox has no access to the person's systemd, and its `~/.config` is its own, so no timer could run.
+- **Fix:** in a Flatpak there is no notification section. Checks from a Flatpak through the background portal would be a feature of a later version.
+- **Tests (automated):** `DesktopMonitoringTest.aFlatpakOffersNoBackgroundChecks`.
+- **Outstanding:** a look at Settings in a Flatpak that has the fix.
+- **Status:** Fixed in source · **Last updated:** 2026-12-22
+
+The next free ID is B-261.

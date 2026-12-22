@@ -71,6 +71,7 @@ All three agree with the release order. No `epoch` is used anywhere.
 | OpenGL (Skiko, the integrated picture) | `libgl1` (computed) | `Requires: libGL.so.1()(64bit)` (Skiko's own library is inside a jar, unseen by RPM) | `libglvnd` |
 | Icon theme | — | `hicolor-icon-theme` | `hicolor-icon-theme` |
 | `secret-tool` (credentials across restarts, A-09) | `Recommends: libsecret-tools` (added, decision 19) | `Recommends: /usr/bin/secret-tool` | `optdepends: libsecret` |
+| `notify-send` (notifications of new media, NOTIF-01) | `Recommends: libnotify-bin` | `Recommends: /usr/bin/notify-send` | `optdepends: libnotify` |
 | Folder dialog | — | `Suggests: zenity` | `optdepends: zenity`, `kdialog` |
 | Opening links | `xdg-utils` (jpackage's template) | `Recommends: xdg-utils` | `optdepends: xdg-utils` |
 | Codecs | Whatever the distribution's libmpv links | Fedora's `ffmpeg-free`. **RPM Fusion is never required** (decision 14, and the Part 8 brief); it is documented as the user's choice | Arch's `ffmpeg` |

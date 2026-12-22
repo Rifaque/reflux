@@ -57,11 +57,23 @@ class WindowsToasts(private val runner: CommandRunner) : NotificationSink {
  * that grew is sent again with the number the service gave the first, so it replaces it and does not sound twice; the numbers are kept in
  * [ids]. Without `notify-send` (the `libnotify-bin` package) there is no notification, which is said, and the history has the news.
  */
-class LinuxNotifications(private val runner: CommandRunner, private val ids: File) : NotificationSink {
+class LinuxNotifications(
+    private val runner: CommandRunner,
+    private val ids: File,
+    private val desktop: String = System.getenv("XDG_CURRENT_DESKTOP").orEmpty(),
+) : NotificationSink {
+    /**
+     * Naming the application's menu entry lets KDE keep the notification under Reflux, in its history. GNOME takes a named
+     * application's notification away as soon as the process that sent it ends, which `notify-send` does at once: nobody would
+     * see it (B-259). There, and on desktops made from it, the name and the icon say whose it is.
+     */
+    private val entry: List<String> = if (desktop.split(':').any { it.equals("KDE", ignoreCase = true) }) listOf("--hint=string:desktop-entry:reflux") else emptyList()
+
     override suspend fun post(event: NewsEvent, text: NewsText): PostResult {
         val known = read()
         val command = buildList {
-            addAll(listOf("notify-send", "--app-name=Reflux", "--icon=reflux", "--print-id", "--hint=string:desktop-entry:reflux"))
+            addAll(listOf("notify-send", "--app-name=Reflux", "--icon=reflux", "--print-id"))
+            addAll(entry)
             known[event.id]?.let { add("--replace-id=$it") }
             add(text.title)
             add(text.line)
