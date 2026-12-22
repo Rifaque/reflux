@@ -2293,3 +2293,20 @@ Environment: `Reflux-QA-Ubuntu-26.04`, a **VM**; GNOME Keyring 50; a WebDAV shar
 | `gnome-keyring-daemon` ended | Never | Never |
 
 `dc64ce50` itself failed the first row twice in four starts (B-270), and CI's Check on Ubuntu (run 51139968415).
+
+### Formats and lifecycle of the Flatpak, and the other two (Ubuntu VM, 2026-12-23)
+
+The Flatpak of `2679a001`, with its own libmpv, in the **VM** above: every picture is decoded in software there. Each film was played from its page; "plays" means the picture moved between two captures and PipeWire showed Reflux's stream running. Nobody listened.
+
+| Film | Result |
+| --- | --- |
+| H.264 + AAC; HEVC + E-AC-3; MPEG-2 + DTS; H.264 + TrueHD; MPEG-4 + AC-3; VP9 + Vorbis; AV1 + Opus | All seven play, picture and sound stream |
+| Sound that nothing decodes | The picture plays; no sound stream |
+| Picture that nothing decodes | "This device can't decode this file's video." |
+| Removed, and installed again | Application and menu entry go and come back; the library is the same, byte for byte |
+
+The first capture of MPEG-2 + DTS stood still: the keys had gone to Home's film and paused it. It was run again on the right film. TrueHD plays slowly in this VM, whose clock is the cause.
+
+The tarball and the AppImage of `2679a001` start on an empty library of their own. Their formats were not run again: they use the system's libmpv, as the `.deb` does.
+
+**CI on `dc64ce50`** ([run 51139968415](https://github.com/Rifaque/reflux/actions/runs/51139968415)): **red**, by two failures. Check on Ubuntu: the Secret Service round trip (B-270, a defect). Interface group 6 on Ubuntu: `KeptPageUiTest.aPageThatWaitsReadsOnlyOnceWhatItWaitsForIsSo`, a fault of the test: it took a wait of two seconds to be counted on the test's clock, and it is counted on the machine's. Held for 2.5 s it failed on Windows too; the test now gives a wait that cannot run out, and its sibling keeps the real limit. The other fifteen interface groups, the window tests, Android, Website and the audits passed. The Release rehearsal ([51139968862](https://github.com/Rifaque/reflux/actions/runs/51139968862)) passed.

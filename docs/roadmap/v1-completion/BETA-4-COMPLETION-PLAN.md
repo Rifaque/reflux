@@ -204,7 +204,7 @@ The existing [release gates](stage-3/RELEASE-GATES.md), C and D, are this phase'
 - **Stores' forms:** data safety, foreground service, permissions (D5). The developer checks them in the consoles.
 - **The website:** ready, and deployed only with the release (D6, WEB-13).
 - **The way back:** how to stop the distribution and what testers do (D7).
-- **A week on the developer's devices** without a new critical fault (B6).
+- ~~A week on the developer's devices without a new critical fault (B6).~~ This is 1.0's, not Beta 4's ([D-94](stage-1/DECISIONS.md#decisions), 2026-12-22).
 - **The developer's approval of publication** (D8). Merge to `main`, the tag, the stores and the website are each a separate approval.
 
 Passing tests does not authorise release; only gate D8 does.

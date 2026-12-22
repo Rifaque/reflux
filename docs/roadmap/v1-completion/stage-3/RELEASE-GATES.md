@@ -29,7 +29,7 @@ They are Stage 1's proposal, made from the developer's requirements and the proj
 | Gate | Evidence |
 | --- | --- |
 | C1. The [physical Android matrix](PLATFORM-QUALIFICATION.md#the-physical-android-matrix) is complete on the Nothing Phone (2a) and the Xiaomi Pad 7 | Sessions by date |
-| C2. Fire TV: complete on Amazon's virtual Fire TV with the signed candidate, called virtual ([D-95](../stage-1/DECISIONS.md#decisions)); the physical stick before 1.0 | The same |
+| C2. Fire TV: complete on Amazon's virtual Fire TV with the signed candidate, called virtual ([D-95](../stage-1/DECISIONS.md#decisions)); **no environment for it since [D-96](../stage-1/DECISIONS.md#decisions)**; the physical stick before 1.0 | The same |
 | C3. Windows: complete on a physical computer, and installation in a clean VM | The same |
 | C4. Linux: complete in the Ubuntu VM, each package in its own system | The same, called VM |
 | C5. Google TV: complete on the emulator, called that | The same |

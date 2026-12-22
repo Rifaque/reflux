@@ -43,6 +43,23 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Security and privacy review (SEC-05) | **Written:** six findings, none of high severity left uncorrected in source | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md) |
 | The three measures now | **Proven complete 223 (53 %)**; implemented, not verified 183 (43 %); open 15 (4 %), of 421 | register |
 
+### Fire TV: what Amazon's services allow (23 December)
+
+**LDI Developer Agreement: Not accepted. Access not authorized.**
+
+**Test Your App automated testing: Authorized, subject to the checks above.** The checks: a page separate from LDI, no further agreement or cost, and the candidate's version, package, signature and SHA-256 confirmed before it is sent.
+
+| Question | Answer |
+| --- | --- |
+| Is Test Your App reachable without LDI's agreement? | Yes. Reflux is in its list; it offers Fire TV and Fire tablets, eight runs a week, eight left |
+| Did any other agreement or restriction appear? | No, up to the form. Nothing has been submitted |
+| Was the package checked? | Not yet: the signed candidate does not exist until CI is green. No other build is sent in its place |
+| Test and result | None yet |
+| What it would prove | Installation, launch, exit, latency and memory on Amazon's devices |
+| What it would not | Playback and decoding, the remote's way through the application, pausing and resuming, seeking, background and return, anything of one device's hardware |
+
+**Blocked: interactive qualification on Fire TV.** Amazon's virtual Fire TV devices are part of Live Device Interaction and are reached only through that agreement (Amazon's documentation, "Live Device Interaction - Virtual Devices", read 23 December). Without it, and without the physical Fire TV Stick until the developer is back, there is nowhere to play a film on Fire OS. The five failures stay open. What can go on: the same tests on the Google TV emulator, recorded as emulator evidence and never as Fire TV's, and Test Your App.
+
 ### What the brief said, and what is so now
 
 | Reported | Checked |
@@ -294,7 +311,7 @@ Of the 165 hours, 47 are on the way to the Android closed test (17 elapsed).
 
 The elapsed totals add tasks one after another; overlapping runs are the reserve, not deducted. Usage limits are allowed for only through the 9 to 10 hours a day. One long interruption moves every date by as much.
 
-**Gate B6 changes the expected date.** RELEASE-GATES.md asks for a week of the packaged build on the developer's devices before Beta 4. D-91, which is newer, puts that week in the 1.0 track. The dates follow D-91. If B6 holds for Beta 4, a candidate of 26 December cannot qualify before **2 January**, nor be distributed before about **4 January**.
+**Gate B6 is not Beta 4's.** The week of the packaged build on the developer's devices belongs to 1.0 ([D-94](stage-1/DECISIONS.md#decisions), confirmed again on 23 December), so it moves none of these dates.
 
 ### Milestones
 
