@@ -4827,7 +4827,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** DOWN-01, DOWN-04, DOWN-08, DOWN-09, DOWN-10 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
 - **Beta 4 (2026-12-19):** the work is tracked criterion by criterion in the [criteria register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md) (AC-DOWN-01, 04, 08, 09, 10); state at the Phase 2 closure in [PHASE-2-CLOSURE.md](roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md).
-- **Fix:** in part (see the register) · **Status:** In Progress · **Last updated:** 2026-12-19
+- **Fix:** what was asked of it for Beta 4 (DOWN-01, 04, 08, 09, 10) is built and tested; the evidence, and what is still owed on devices, is in the register · **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
 ### B-187: Smart Offline: gaps
 
@@ -4837,7 +4837,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not known:** What a start without a network does on each platform.
 - **Where it goes:** DOWN-06, DOWN-11, DOWN-12 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
 - **Beta 4 (2026-12-19):** the work is tracked criterion by criterion in the [criteria register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md) (AC-DOWN-06, 11, 12; "On this device" and the newer-copy check were built in Batch 2.3); state at the Phase 2 closure in [PHASE-2-CLOSURE.md](roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md).
-- **Fix:** in part (see the register) · **Status:** In Progress · **Last updated:** 2026-12-19
+- **Fix:** what was asked of it for Beta 4 (DOWN-06, 11, 12) is built and tested; the evidence, and what is still owed on devices, is in the register · **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
 ### B-188: Smart Search: gaps
 
@@ -4847,7 +4847,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not known:** Nothing that would hold up the work.
 - **Where it goes:** SEARCH-02, SEARCH-04, SEARCH-05, LIB-05, LIB-11 in the [inventory](roadmap/v1-completion/stage-1/FEATURE-INVENTORY.md); research in [SMART-FEATURES-AUDIT.md](roadmap/v1-completion/stage-1/SMART-FEATURES-AUDIT.md).
 - **Beta 4 (2026-12-19):** the work is tracked criterion by criterion in the [criteria register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md) (AC-SEARCH-02, 04, 05, AC-LIB-05, 11; SEARCH-05 waits for D-52); state at the Phase 2 closure in [PHASE-2-CLOSURE.md](roadmap/v1-completion/stage-2/PHASE-2-CLOSURE.md).
-- **Fix:** in part (see the register) · **Status:** In Progress · **Last updated:** 2026-12-19
+- **Fix:** SEARCH-02, SEARCH-04, LIB-05 and LIB-11 are built and tested; works beyond the library (SEARCH-05) are deferred until after Beta 4 by D-86; the evidence, and what is still owed on devices, is in the register · **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
 ### B-189: A refresh that reaches no source says nothing
 
@@ -5739,8 +5739,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug, accessibility · **Platforms:** Windows · **Priority:** Medium
 - **Reported or found:** 2026-12-23, in the contents of the packaged Windows build.
 - **Cause:** a Java application is read on Windows through Java's Access Bridge, and the runtime packed with Reflux left its module (`jdk.accessibility`) out. The labels of every control were there, with no way out of the application.
+- **Worse than it was reported (found 2026-12-23):** Java loads the bridge as soon as it has been turned on for the user, which NVDA's set-up does. With the module missing that ends the start: Beta 3, in the Windows 11 VM with the bridge turned on, says "Failed to launch JVM" and never opens. With it turned off the same copy opens.
 - **Fix:** the Windows runtime has the module. NVDA and JAWS read Java applications through it. Narrator does not use it, and cannot read Reflux; that is the toolkit's limit.
-- **Verified (VM), 2026-12-23:** the installed package of `a402954a` in the Windows 11 VM, with the bridge turned on for the user as NVDA does: it hands over Home's 20 named elements with their kinds, the chosen tab and what is watched. NVDA and JAWS themselves were not run.
+- **Verified (VM), 2026-12-23:** the installed package of `a402954a` in the Windows 11 VM, with the bridge turned on for the user as NVDA does: it hands over Home's 20 named elements with their kinds, the chosen tab and what is watched. Beta 4 also starts with it turned on, 5 of 5. NVDA and JAWS themselves were not run.
 - **Tests:** none automated; it is in the package, not in the code.
 - **Status:** Verified (VM) · **Last updated:** 2026-12-23
 
@@ -5799,4 +5800,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `OfflineTest.aCopyPausedOrRemovedAsItsTurnComesIsNotMade`.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-23
 
-The next free ID is B-280.
+### B-280: With TalkBack, a page that opens is read from the navigation
+
+- **Kind:** Usability, accessibility · **Platforms:** Android tablets, and phones on their side, with a screen reader · **Priority:** Low
+- **Reported or found:** 2026-12-23, in the TalkBack walk of the main tasks on the tablet emulator.
+- **What happens:** the page's title is said when it opens, and TalkBack then stands on the first item of the window, "Home" in the navigation. Going on by swipes, eight more items come before the page. Touching the page goes straight to it. Coming back from a page or from Android's folder picker often finds the item it was opened from.
+- **Cause:** the item that was read is gone with the page before, and the reader begins at the window's first. The toolkit gives an application no way to say where reading should begin.
+- **Fix:** none in Beta 4. Every task can be done.
+- **Status:** Open · **Last updated:** 2026-12-23
+
+The next free ID is B-281.

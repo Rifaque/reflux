@@ -39,8 +39,8 @@ The historical closures are not changed by this register. Where a later record m
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 168 |
-| Implemented, not adequately tested | 5, 6 | 10 |
+| Implemented, evidence owed | 7, 8 | 171 |
+| Implemented, not adequately tested | 5, 6 | 7 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 2 |
 | Deferred / superseded | 11 | 53 |
@@ -54,16 +54,16 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 0 | 20 | 6 | 0 | 0 | 0 | 0 | 0 | 26 |
 | Phase 1 | 71 | 1 | 0 | 0 | 0 | 0 | 0 | 72 |
 | Phase 2 | 44 | 4 | 0 | 0 | 0 | 0 | 0 | 48 |
-| Phase 3 | 54 | 22 | 1 | 0 | 0 | 1 | 0 | 78 |
+| Phase 3 | 54 | 23 | 0 | 0 | 0 | 1 | 0 | 78 |
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
 | Phase 5 | 7 | 21 | 4 | 0 | 0 | 0 | 0 | 32 |
-| Phase 6 | 1 | 16 | 1 | 0 | 0 | 17 | 4 | 39 |
+| Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 7 | 0 | 1 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
-| Phase 10 | 0 | 6 | 1 | 2 | 2 | 1 | 0 | 12 |
+| Phase 10 | 0 | 7 | 0 | 2 | 2 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
 
@@ -260,7 +260,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-DETAIL-04-1 | DETAIL-04 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure |  |  |
 | AC-DETAIL-04-2 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.atTwiceTheTextTheRowGrowsAndNothingOverlaps` |  |  |
 | AC-DETAIL-04-3 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DetailsPhoneCriteriaTest.downloadStateIsReadAndChangedWithoutLeavingTheList` | FR-01: cause found (a 40 dp layout shift under the finger) and fixed in `295147dd`, JVM evidence; that fix held the whole page and regressed B-209, corrected in `af9f791b` (JVM). Phone walk `EpisodeListOnDeviceTest` written (`d6729240`), not yet run |  |
-| AC-DETAIL-04-4 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: `anOpenDescriptionStaysOpenAfterARotation` resizes the window | An activity recreation on a phone |  |
+| AC-DETAIL-04-4 | DETAIL-04 | Phase 3 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | 2026-12-23: `PhoneCriteriaOnDeviceTest` turns the device; the description stays open, on the phone and tablet emulators | — |  |
 | AC-DETAIL-05-1 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
 | AC-DETAIL-05-2 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
 | AC-DETAIL-05-3 | DETAIL-05 | Phase 3 | Run 2 | 10 Complete | Met at Run 2 closure: `SeasonSwitchTest`, `SeasonChoiceTest` |  |  |
@@ -308,7 +308,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-PLAY-16-4 | PLAY-16 | Run 3 (added) | Run 3 | 8 Consolidated automated passed | Run 3 P1/P2, merged; full suites at e9ee1068 |  |  |
 | AC-PLAY-16-5 | PLAY-16 | Run 3 (added) | Run 3 | 8 Consolidated automated passed | Run 3 P1/P2, merged; full suites at e9ee1068 |  |  |
 | AC-PLAY-16-6 | PLAY-16 | Run 3 (added) | Run 3 | 7 Targeted tests passed | Run 3 P1/P2; automated only | Fire TV remote and a physical Windows keyboard in fullscreen (B-207, B-208) |  |
-| AC-SUB-01-1 | SUB-01 | Phase 6 | Not yet run | 6 Compiled, not adequately tested | Existing behaviour before the programme ("Implemented and verified" at 97617b7); not verified against this criterion | build and verify |  |
+| AC-SUB-01-1 | SUB-01 | Phase 6 | Not yet run | 8 Consolidated automated passed | 2026-12-23: seen in a capture of the screen on the phone and tablet emulators (`PhoneCriteriaOnDeviceTest`) | The same on the Fire TV |  |
 | AC-SUB-02-1 | SUB-02 | Phase 6 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | Before the programme: Implemented, needs refinement | Not built (was level 4); after Beta 4. build and verify | D-86 |
 | AC-SUB-03-1 | SUB-03 | Phase 6 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: desktop `theSubtitleDelayMovesByTenthsAndTheNextFileStartsWithNone` | Not built (was level 4); after Beta 4. Android (Media3 draws cues) has no delay: not met on both engines | D-86 |
 | AC-SUB-03-2 | SUB-03 | Phase 6 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: engine and `theDelayIsShownInAdvancedWhileNotZeroAndTheNextTitleStartsWithNone` |  |  |
@@ -486,7 +486,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UX-20-1 | UX-20 | Phase 10 | Not yet run | 7 Targeted tests passed | `KeyboardTasksTest`: 27 tasks by key presses alone; passed (Windows 11, 2026-12-22). It found B-266 and B-267, fixed | a CI run with it |  |
 | AC-UX-20-2 | UX-20 | Phase 10 | Not yet run | 7 Targeted tests passed | `KeyboardTasksTest.noPageHoldsTheKeyboard`, ten pages; passed (Windows 11, 2026-12-22) | a CI run with it |  |
 | AC-UX-21-1 | UX-21 | Phase 10 | Not yet run | 7 Targeted tests passed | `MovementFocusTest` reads focus and name in the first frame of each movement a press sets off; pages: `PageMotionTest`; a title's page: `DetailsArrivalFocusTest`; passed (Windows 11, 2026-12-22) | a CI run with it |  |
-| AC-UX-21-2 | UX-21 | Phase 10 | Not yet run | 6 Compiled, not adequately tested | 2026-12-23: Windows: Narrator finds one unnamed pane and cannot read Reflux (the toolkit); the installed package gives NVDA and JAWS every control through the Java Access Bridge (B-273). TalkBack: walked in earlier releases, not on Beta 4 | A TalkBack walk of the main tasks on Beta 4; Narrator stays a recorded limit |  |
+| AC-UX-21-2 | UX-21 | Phase 10 | Not yet run | 8 Consolidated automated passed | 2026-12-23: the main tasks walked with TalkBack on the tablet emulator (B-280 found, low). Windows: Narrator finds one unnamed pane and cannot read Reflux; NVDA and JAWS are given every control (B-273) | — |  |
 | AC-UX-22-1 | UX-22 | Phase 0 | Run 1 | 7 Targeted tests passed | Run 1: Partly met. D: REVIEW-SHEET.md has sheets for Settings and Search on a phone. The other changed pages have pictures and no sheet | carried by Run 1's closure into Run 2; in no later record |  |
 | AC-UX-23-1 | UX-23 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `RefreshSignsUiTest` |  |  |
 | AC-UX-23-2 | UX-23 | Phase 1 | Run 1 | 10 Complete | Met at Run 1 closure: A: `aPullHasOneSignAndEndsWithItsResult` |  |  |

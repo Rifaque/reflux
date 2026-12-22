@@ -170,7 +170,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Stability & Sources
 
-- On Windows, screen readers that read Java applications, such as NVDA and JAWS, can read Reflux. Narrator cannot.
+- On Windows, screen readers that read Java applications, such as NVDA and JAWS, can read Reflux. Narrator cannot. Reflux also starts where such a reader has turned on Java's accessibility, which kept Beta 3 from opening.
 - On Windows, Reflux runs as one process that ends however it is closed, so nothing is left running in Task Manager and the installer finds nothing in its way.
 - Sources are asked side by side, each with a time limit, so one that does not answer no longer holds up the others. One that misses a single answer is "Checking…"; it is called away only after a second miss.
 - A refresh shows one sign and ends with its result in words; what could not be reached is named, with Try again.

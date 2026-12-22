@@ -2400,3 +2400,31 @@ Environment: the Windows 11 virtual machine, a **VM**; `reflux-0.9.0-beta.4-wind
 | --- | --- |
 | Java Access Bridge (NVDA, JAWS) | 58 elements of Home, 20 with a name: every control, its kind (button, tab, label), the chosen tab, "watched" on a poster (B-273) |
 | UI Automation (Narrator) | One unnamed pane. Narrator cannot read Reflux |
+
+### CI on `a402954a` (2026-12-23)
+
+CI run 51190513001 is **green**, every job, on GitHub's runners. The release workflow's rehearsal on the same commit (51190512984) passed too: it builds and signs nothing for release. Commits after this one need their own run.
+
+### Three criteria on Android (emulators, 2026-12-23)
+
+Environment: the AVDs `Reflux_Phone` and `Reflux_Tablet`, Android 16, **emulators**; the debug build of `a402954a`.
+
+| What | Phone | Tablet |
+| --- | --- | --- |
+| An episode's opened description after the device is turned (`PhoneCriteriaOnDeviceTest`, AC-DETAIL-04-4). Reflux handles the turn itself, so the system does not make the activity anew | Stays open | Stays open |
+| The background chosen for subtitles, in a capture of the screen (the same class, AC-SUB-01-1) | There, and not before it is chosen | The same |
+
+### The main tasks with TalkBack (emulator, 2026-12-23)
+
+Environment: `Reflux_Tablet`, an **emulator**; TalkBack 16.0, driven by gestures of a virtual touchscreen, with what it says shown on the screen. The debug build of `a402954a`. No person listened.
+
+| Task | Result |
+| --- | --- |
+| Reading Home | The navigation as tabs, headings as headings, a film with its year, what is left and "not connected" |
+| Adding a folder: Sources, Add media, Android's folder picker, and back | Done; reading goes on at Add media |
+| Finding the film in Movies, opening it, playing it | Done |
+| The player | The controls stay while TalkBack is on. Each has a name; the timeline says "0:17 of 0:40"; Stop playing leaves it |
+| Settings | Headings, and each switch with its explanation |
+| Where reading begins on a page that opens | In the navigation, not on the page: [B-280](../BETA-BUG-TRACKER.md#b-280-with-talkback-a-page-that-opens-is-read-from-the-navigation) |
+
+Narrator cannot read Reflux on Windows; that is a recorded limit (B-273). With this, AC-UX-21-2 is recorded for both.
