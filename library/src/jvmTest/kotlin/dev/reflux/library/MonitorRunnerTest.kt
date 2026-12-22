@@ -1,6 +1,9 @@
 package dev.reflux.library
 
+import dev.reflux.core.identify.IdentityOverride
+import dev.reflux.core.identify.ParsedKind
 import dev.reflux.core.model.Availability
+import dev.reflux.core.model.MediaLocation
 import dev.reflux.core.model.ProfileId
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.StableIds
@@ -218,6 +221,7 @@ class MonitorRunnerTest {
         assertEquals(40, library40.count)
     }
 
+    /** AC-BG-01-3: a rename, a move and an Identify correction give no news. */
     @Test
     fun aRenameAMoveAndACorrectionAreNotAdditions() = runTest {
         source.movie("Heat", 1995)
@@ -227,6 +231,11 @@ class MonitorRunnerTest {
         source.files[0] = SourceFile("Moved/Heat (1995) renamed.mkv", source.files[0].sizeBytes, source.files[0].modifiedAtEpochMs)
         runner.runOnce()
         assertEquals(emptyList(), library.newsHistory(profile))
+        // The correction the viewer makes with Identify gives another work, not a new one.
+        library.identify(MediaLocation(source.descriptor.id, source.files[0].path), IdentityOverride(ParsedKind.MOVIE, "Heat: The Correction", 1996))
+        assertEquals("Heat: The Correction", library.movies().single().item.title)
+        runner.runOnce()
+        assertEquals(emptyList(), library.newsHistory(profile), "a correction is not an addition")
     }
 
     @Test
