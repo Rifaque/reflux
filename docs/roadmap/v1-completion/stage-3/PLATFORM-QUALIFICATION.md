@@ -8,7 +8,7 @@ What is checked on which device before Beta 4 is published, and what can only be
 | --- | --- | --- | --- | --- |
 | Android phone | Nothing Phone (2a) | Physical | Yes | Not attached; the developer connects it during Stage 2 |
 | Android tablet | Xiaomi Pad 7 | Physical | Yes | Not attached; the same |
-| Fire TV | Amazon's virtual Fire TV, through Appstore Quality Central | Virtual | Yes ([D-95](../stage-1/DECISIONS.md#decisions)) | Waiting for the developer to accept its terms |
+| Fire TV | Without the physical stick for Beta 4 | Not physical | Yes ([D-95](../stage-1/DECISIONS.md#decisions)) | NOT TESTED |
 | Fire TV | Fire TV Stick 4K Plus and its remote | Physical | Before 1.0, not for Beta 4 | Not available |
 | Windows | The development computer, Windows 11 | Physical | Yes | In use |
 | Windows, clean | The Windows VM | VM | Yes, for installing and removing | Available; no 3D, so it says nothing about the picture |
@@ -27,7 +27,7 @@ The Galaxy Watch is not a target.
 | Touch | Phone, tablet | Yes | With the devices |
 | Mouse or trackpad | Windows, Linux, tablet | Yes | Windows; the VM's pointer |
 | Keyboard | Windows, Linux, tablet | Yes | The same |
-| Fire TV remote | Fire TV | The virtual device's, for Beta 4; the real one before 1.0 | With the stick |
+| Fire TV remote | Fire TV | The real one before 1.0 | With the stick |
 | Google TV remote | Google TV | No; required for 1.0 | Emulated keys only |
 | Xbox layout: GameSir G7 Pro | Windows, Fire TV | Yes | The developer's |
 | 8BitDo | Linux first, then Windows | If it can be had ([D-38](../stage-1/DECISIONS.md#pending-decisions)); otherwise LINUX-03 gets a disposition | None to test with |
@@ -88,7 +88,7 @@ Conditions: the debug build stands beside the store's and never replaces it; the
 
 | Case | What happens |
 | --- | --- |
-| One of the two Android devices or the virtual Fire TV is not there | Beta 4 waits, or the developer accepts the gap in writing before publication. It is named in the known issues |
+| One of the two Android devices is not there, or Fire TV cannot be qualified | Beta 4 waits, or the developer accepts the gap in writing before publication. It is named in the known issues |
 | Equipment nobody has (receiver, HDR display, 8BitDo) | The feature's criteria that need it stay open and are shown as unproven, in the inventory and to testers. The developer decides whether it ships |
 | A physical Google TV device or a PlayStation controller | No gate of Beta 4. Criteria 7 and 12 stay open for 1.0 |
 | The VM cannot show it (hardware decoding, 4K, sound) | "Not checked on Linux", never "passed" |

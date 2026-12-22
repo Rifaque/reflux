@@ -20,7 +20,7 @@ Google's help recommends updating the app during the test and does not say that 
 | # | What must hold | State on 2026-12-20 |
 | --- | --- | --- |
 | 1 | No open blocker or critical issue on Android | B-239 fixed and verified on the stick |
-| 2 | The phone, the Pad 7 and the Fire TV pass the instrumented walks on the candidate's code | Phone (115 tests) and Pad 7 (115) on `0b220a00`: no failure of Reflux; one test could not be judged on the Pad ([VERIFICATION.md](../../../verification/VERIFICATION.md)). To repeat on the candidate. The Fire TV's walks run on Amazon's virtual Fire TV instead of the stick, and are recorded as virtual ([D-95](../stage-1/DECISIONS.md#decisions)); the stick's failures of 22 December are B-251 |
+| 2 | The phone, the Pad 7 and the Fire TV pass the instrumented walks on the candidate's code | Phone (115 tests) and Pad 7 (115) on `0b220a00`: no failure of Reflux; one test could not be judged on the Pad ([VERIFICATION.md](../../../verification/VERIFICATION.md)). To repeat on the candidate. Fire TV qualification: NOT TESTED ([D-95](../stage-1/DECISIONS.md#decisions)); the stick's failures of 22 December are B-251 |
 | 3 | Sound: codecs, fallback, seek and resume, heard | Counted at the output on all three; listening owed |
 | 4 | The sheets, the hero, Home's rows and the phone's Details looked at on the devices | Pad 7 done. Phone: Details and the Filter sheet; Home's rows in part. Fire TV in part |
 | 5 | The full regression on the candidate's commit | `0b220a00`: 3,028 tests, 0 failed, 63 skipped. Later commits so far change one test and documents |

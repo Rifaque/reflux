@@ -27,7 +27,7 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Push of `integrate/beta-4`, with its private preview | **Approved and done**; read back from GitHub | `9e52de12` |
 | Linux packages (G1) | **Merged.** The Release rehearsal passed on GitHub with every package: Windows, Linux, AppImage, Flatpak, Android | `3d2c98e5`; run 51090398757 |
 | Gate B6's week | Belongs to 1.0 | D-94 |
-| Fire TV | Qualified on Amazon's virtual Fire TV; the stick before 1.0. **Waits for the developer to accept Amazon's terms** | D-95 |
+| Fire TV | NOT TESTED; the physical stick before 1.0 | D-95 |
 | CI on `9e52de12` | **Red.** Passed: Website, Android, Check on Windows, audits. Failed: Check on Linux, window tests, interface group 6 on Linux | run 51090399045 |
 | Linux Check: menu entry; a picture libmpv 0.37 cannot decode | Product defects, fixed; pass under WSL (VM). CI owed | `60b27b0a` (B-255), `fd269b4f` (B-249) |
 | Window tests: focus gone after a quick Back; "What's new" unreadable without a pointer | Product defects, fixed; pass under WSL (VM). CI owed | `8d4a86b5` (B-254), `3acda83a` (B-253) |
@@ -43,22 +43,9 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Security and privacy review (SEC-05) | **Written:** six findings, none of high severity left uncorrected in source | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md) |
 | The three measures now | **Proven complete 223 (53 %)**; implemented, not verified 183 (43 %); open 15 (4 %), of 421 | register |
 
-### Fire TV: what Amazon's services allow (23 December)
+### Fire TV
 
-**LDI Developer Agreement: Not accepted. Access not authorized.**
-
-**Test Your App automated testing: Authorized, subject to the checks above.** The checks: a page separate from LDI, no further agreement or cost, and the candidate's version, package, signature and SHA-256 confirmed before it is sent.
-
-| Question | Answer |
-| --- | --- |
-| Is Test Your App reachable without LDI's agreement? | Yes. Reflux is in its list; it offers Fire TV and Fire tablets, eight runs a week, eight left |
-| Did any other agreement or restriction appear? | No, up to the form. Nothing has been submitted |
-| Was the package checked? | Not yet: the signed candidate does not exist until CI is green. No other build is sent in its place |
-| Test and result | None yet |
-| What it would prove | Installation, launch, exit, latency and memory on Amazon's devices |
-| What it would not | Playback and decoding, the remote's way through the application, pausing and resuming, seeking, background and return, anything of one device's hardware |
-
-**Blocked: interactive qualification on Fire TV.** Amazon's virtual Fire TV devices are part of Live Device Interaction and are reached only through that agreement (Amazon's documentation, "Live Device Interaction - Virtual Devices", read 23 December). Without it, and without the physical Fire TV Stick until the developer is back, there is nowhere to play a film on Fire OS. The five failures stay open. What can go on: the same tests on the Google TV emulator, recorded as emulator evidence and never as Fire TV's, and Test Your App.
+**Fire TV qualification: NOT TESTED.** The five failures found on 21 December stay open. No physical Fire TV is tested for Beta 4; the Fire TV Stick is, before 1.0.
 
 ### What the brief said, and what is so now
 
@@ -367,7 +354,7 @@ No figure is weighted. A criterion counts as complete only when the evidence it 
 
 ## 14. What only the developer can do
 
-1. Accept, or not, the agreement Amazon shows before its virtual Fire TV opens. **This is the first blocker** of Fire TV's qualification.
+1. Make Fire TV's qualification possible. **This is the first blocker** of gate C2.
 2. Settled on 22 December: the push, and gate B6 (D-94).
 3. Name a Google account and device outside the closed test; make the data-sync declaration; drag in the bundle.
 4. Decide whether the Flatpak ships in Beta 4 as a file once its review is done, and do that review.
