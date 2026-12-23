@@ -5866,4 +5866,15 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** the reason is the last part of one line of facts that may not wrap.
 - **Status:** Open; for Beta 5 with B-283 to B-285, since a fix needs a new signed build · **Last updated:** 2026-12-23
 
-The next free ID is B-287.
+### B-287: On Android, a download stops when Reflux is left while a VPN is on
+
+- **Kind:** Bug, downloads · **Platforms:** Android 14 and later (seen on the Nothing Phone (2a), Android 17, physical) · **Priority:** Medium
+- **Reported or found:** 2026-12-24, with Google Play's `0.9.0-beta.4` (90035), an everyday Jellyfin server reached over a VPN.
+- **What happens:** a download runs while Reflux is in front. About six seconds after Reflux is left, nothing more arrives; the row then says "Waiting for its source to come back" or "The connection was lost". Two of two. No byte is lost: it goes on from where it was, by itself after about two and a half minutes the first time and with a wait of ten minutes the second, or at once with Try again.
+- **What it touches:** AC-DOWN-01-1, and the sentence "Downloads go on while Reflux is in the background" in Google Play's What's new, and what the site's patch notes and Downloads guide say. Whoever reaches a server at home over a VPN is the one who meets it. Beta 3 had no downloads in the background, so nothing that worked is lost.
+- **Cause:** `BackgroundDownloads.scheduleJob` asks for its network with `NetworkRequest.Builder()`, which leaves VPNs out by default (`NOT_VPN`). With a VPN as the phone's network the transfer job's connectivity is never satisfied (`dumpsys jobscheduler`: `Unsatisfied constraints: CONNECTIVITY`, `Ready: false`), so it never runs; Reflux in the background then has its network taken away (`blocked=APP_BACKGROUND`). The retry job and the hourly check ask in another way and are not affected.
+- **Why no test found it:** the emulator and the test build on the phone read a share through an address of the device itself or its host, which needs no VPN, and pass.
+- **Fix, not made:** remove `NET_CAPABILITY_NOT_VPN` from the request, with a test of what is asked for, then the same walk over a VPN.
+- **Status:** Open. It needs a new signed build; whether that is Beta 5 or a new Beta 4 candidate is not decided · **Last updated:** 2026-12-24
+
+The next free ID is B-288.

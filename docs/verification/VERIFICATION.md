@@ -2610,7 +2610,35 @@ Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**,
 | Settings, profile | Metadata and menu sounds on; rumble and Media Atmosphere off; one profile, no PIN | The same; New media notifications are off |
 | A film from the server | Not tried before the update | Plays, but stopped to load again several times |
 
-The film from the server received 2 to 3 Mbit/s with answers in 93 to 165 ms, so the connection explains it; without a run on Beta 3 to compare, that Reflux has no part in it is not shown. A touch on the timeline while it was loading did nothing. Not covered here: a PIN, a favorite, a collection, a download played with the network off, and sound as heard (the tablet was muted). **The phone's update is NOT TESTED.**
+The film from the server received 2 to 3 Mbit/s with answers in 93 to 165 ms, so the connection explains it; without a run on Beta 3 to compare, that Reflux has no part in it is not shown. A touch on the timeline while it was loading did nothing. Not covered here: a PIN, a favorite, a collection, a download played with the network off, and sound as heard (the tablet was muted). 
+
+**Google Play's Beta 3 to Google Play's Beta 4, Nothing Phone (2a) (physical, 2026-12-24): PASS.** An everyday installation with the same kind of server, reached over a VPN. The store's page read 0.9.0-beta.4; its Update button was pressed at 01:29:13 and the update was in place at 01:29:19. Nothing was uninstalled or cleared. The battery was at 3 to 5 %, charging.
+
+| | Beta 3 | Beta 4 |
+| --- | --- | --- |
+| Version, installer | 90033, `com.android.vending` | 90035, the same installer; the first install's date unchanged |
+| First start, and a later cold start | | 0.90 s and 0.94 s; no question, no second setup |
+| Every film's title and marks, compared one by one | 185 | 185, all the same |
+| Every show | 42 | 42. Five now also say what is watched of them |
+| Continue Watching | Avengers: Endgame, Thunderbolts*, Dune: Part Two, Captain America, with their time left | The same |
+| Source, profile, settings, downloads | One server, signed in; one profile, no PIN; metadata and menu sounds on, haptics, rumble and Media Atmosphere off; no download | The same; New media notifications are off |
+| A film from the server | Starts in 5.1 s, then 55 s without a stop | Three readings: starts in 11.2 s, with one stop of 2.2 s eleven seconds later; then 42 s without a stop at about 10 Mbit/s; a second start in 7.5 s, 12 s without a stop |
+| Its place | | Goes on from the second it was left at, twice |
+
+The server answered in 73 ms on average during Beta 3's reading and in 164 ms before Beta 4's first. With one start on Beta 3 and two on Beta 4, over a connection that varied that much, a slower start is neither shown nor ruled out.
+
+| Google Play's Beta 4 on the phone (physical, 2026-12-24) | Result |
+| --- | --- |
+| A download with Reflux in front | PASS: 162 MB in just under two minutes |
+| **The same with Reflux out of sight, over a VPN** | **FAIL, twice of twice (B-287):** nothing more arrives about six seconds after Reflux is left |
+| What becomes of it | It goes on from where it was, by itself after about two and a half minutes the first time; the second time it had not after six minutes and was due in ten, and "Retry all that stopped" started it at once |
+| The question about notifications, left unanswered | The download runs, and its page says that there will be no progress outside Reflux |
+| The finished copy | Plays with no traffic from the server; subtitles are offered; the sound goes on with Reflux out of sight, and Reflux comes back to it |
+| Full screen and back; the mini-player; Back; Search | PASS |
+| The copy removed | Gone, and its space with it |
+| Crashes | None |
+
+An episode started and stopped after some seconds stays in Continue Watching as the show's next episode; only clearing the watch history takes it away. That is how started shows work, in Beta 3 too. Not covered: a PIN, a favorite, a collection, the network switched off, the screen off, and sound as heard.
 
 ### The phone and the Pad 7 (physical, 2026-12-23)
 

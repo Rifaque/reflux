@@ -90,7 +90,7 @@ Most of this is of a debug build or a package built locally, and is said in [VER
 
 ### Phone and tablet
 
-The phone and the Pad were last attached on 23 December.
+The Pad was last attached on 23 December, the phone on 24 December.
 
 | Area | Phone (2a), physical | Pad 7, physical | Owed |
 | --- | --- | --- | --- |
@@ -99,14 +99,14 @@ The phone and the Pad were last attached on 23 December.
 | Episodes and seasons | Passed ↻ | In part | 200 % text on the last build. Turning the device: emulators |
 | Pins | In part | In part | A library that is gone |
 | Notifications; in the background | In part: a finished download is told | In part: the check with Reflux closed tells a new film, after 2 h 7 min | AC-BG-02-1 on the phone; AC-BG-02-2 on both |
-| Downloads | In part: a real download | In part | 5 GB with the screen off, mobile data, full storage |
+| Downloads | **Fails** out of sight over a VPN (B-287); in front it passes | In part | 5 GB with the screen off, mobile data, full storage |
 | Offline | In part | In part | A start without any network |
 | Layouts; split screen | In part | In part | The system's larger display size |
 | Keyboard and mouse | — | In part | Wheel and context menu |
-| Playback | Passed ↻, not listened to | Passed ↻, not listened to | A call, headphones taken out, a film from a server. B-252 is open on the phone |
+| Playback | Passed ↻, not listened to | Passed ↻, not listened to | A call, headphones taken out, a film from a server on the Pad compared with Beta 3. B-252 is open on the phone |
 | Movement | In part | In part | Frame times on the last build |
 | Accessibility | Emulator only | Emulator only | TalkBack on a device |
-| Upgrade from the store's Beta 3 | Owed | **Passed**, 90033 to 90035 through Google Play | The phone |
+| Upgrade from the store's Beta 3 | **Passed**, 90033 to 90035 through Google Play | **Passed**, 90033 to 90035 through Google Play | — |
 
 ### The other platforms
 
