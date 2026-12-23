@@ -2533,14 +2533,27 @@ Environment: `Reflux-QA-Ubuntu-26.04`, a **VM**, GNOME on Wayland, libmpv 0.41 f
 | Done | `.deb` | AppImage | Flatpak | tar.gz |
 | --- | --- | --- | --- | --- |
 | Starts, and the log names `36d845f` | Yes | Yes | Yes | Yes |
-| H.264 + AAC, HEVC + E-AC-3, MPEG-2 + DTS, H.264 + TrueHD, MPEG-4 + AC-3, VP9 + Vorbis, AV1 + Opus | Picture, sound stream running | The same | The same | Not played |
-| Sound in a format nothing decodes | Plays silent | The same | The same | — |
-| Video in a format nothing decodes | "This device can't decode this file's video." | The same | The same | — |
+| H.264 + AAC, HEVC + E-AC-3, MPEG-2 + DTS, H.264 + TrueHD, MPEG-4 + AC-3, VP9 + Vorbis, AV1 + Opus | Picture, sound stream running | The same | The same | The same |
+| Sound in a format nothing decodes | Plays silent | The same | The same | The same |
+| Video in a format nothing decodes | "This device can't decode this file's video." | The same | The same | The same |
 | Removed | Nothing left but the library, with `remove` and with `purge` | — | The library is kept | — |
 
 A library in Beta 3's format, opened by the `.deb`: format 8 to 11, one source, one profile, 14 titles, 14 versions and the place in a film kept. An older Flatpak is replaced by the candidate's with the same command.
 
-**Nobody listened:** a running sound stream is what was read. Eleven plays were repeated: in nine, all with the Flatpak, the keyring's password was being asked for and no film was started; one AppImage play had no window and two had opened Home's film. **The keyring:** with a locked one, a start asks once; after Cancel it does not ask again, and the rest of the library works.
+**Nobody listened:** a running sound stream is what was read. Eleven plays were repeated: in nine, all with the Flatpak, the keyring's password was being asked for and no film was started; one AppImage play had no window and two had opened Home's film. A first round with the tar.gz is not counted either: its clicks missed the search and opened another film. **The keyring:** with a locked one, a start asks once; after Cancel it does not ask again, and the rest of the library works.
+
+### The packages on other distributions (containers, 2026-12-23)
+
+The published files themselves, compared byte for byte, each in a new **container**: no desktop, no sound, no film. The "next version" is the same content with a higher number, made for this test only.
+
+| File | Passed on | What was done |
+| --- | --- | --- |
+| `.deb` | Ubuntu 24.04 and 26.04, Debian 13 | Install, start, update, downgrade, install again, remove, purge: 27 checks each |
+| `.rpm` | Fedora 44 and 45, Rocky Linux 10, AlmaLinux 10 | The same 27 |
+| `.pkg.tar.zst` | Arch, CachyOS, Manjaro | The same 27 |
+| `.tar.gz` | Ubuntu 22.04 and 26.04, Debian 12, Fedora 45, Arch, openSUSE Tumbleweed | Extract, start with the distribution's libmpv, menu entry made and taken away, folder deleted: 10 each |
+
+Debian 12 refuses the `.deb`, as its guide says; the archive is for it. Runs that ended because a distribution's server did not answer, or because two runs shared one package cache, were repeated alone and passed.
 
 ### The install guides, followed word for word
 
