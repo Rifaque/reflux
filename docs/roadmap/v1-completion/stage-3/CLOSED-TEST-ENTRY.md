@@ -28,11 +28,11 @@ The candidate is `36d845f6`, `versionCode` 90035. The numbers are the gate's row
 | 5 | CI green on the candidate's commit, 27 of 27 |
 | 6 | **Open.** Only a build that Google Play delivers can update its Beta 3 |
 | 7, 8, 12 | Done |
-| 9 | The foreground service's form comes with the bundle; its text and video are ready. Data safety needs no change |
+| 9 | Done: the foreground service's form is answered, with its video. Data safety needs no change |
 | 10 | Ready: [google-play.md](../../../../release/google-play.md) and CHANGELOG.md |
 | 11 | Given on 23 December for the closed test, once the checks that apply hold |
 
-The console on that day: 12 testers opted in for 11 days without a break, 14 asked for; 13 people on the list; Alpha has 90033; a draft for 90035 without its bundle.
+The console on that day: 12 testers opted in for 11 days without a break, 14 asked for; 13 people on the list; Alpha has 90033; 90035 sent for review at 12:12 IST, not published.
 
 ## The gate
 

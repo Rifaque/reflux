@@ -20,7 +20,15 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Approved** by about 15:42 (the console's notification: "Your recent app update has been approved and is ready for you to publish"). No review identifier is shown by the console.
 - **Published** on the owner's explicit word ("Publish 1 change"): "Last published on December 2, 2026"; the release "Available to selected testers · Closed testing - Alpha · Released on Dec 2 3:43 PM · Available on 21,466 devices", rollout 100 %, 178 of 178 countries / regions, "Available to 0 users" when read. Testers reach it through the track's list and https://play.google.com/apps/testing/dev.rsxdevelops.reflux. Production is untouched.
 
-## Beta 4 (`0.9.0-beta.4`, `versionCode` 90035): prepared 2026-12-20, nothing below has been done
+## Beta 4 (`0.9.0-beta.4`, `versionCode` 90035): sent for review on 2026-12-23, not published
+
+- **Closed testing - Alpha**, 100 %, sent for review at 12:12 IST on 23 December: the signed bundle of run 51218941057 (`8b5d6bbf…`), with the What's new below. No device is dropped. One warning, known from Beta 3: no native debug symbols.
+- **Foreground service form:** Data sync, Network processing, Other ("uploading or downloading" in the console's words), with an unlisted video. It asked for no text.
+- **Data safety:** compared with PRIVACY.md, not changed.
+- **Managed publishing is on:** after Google's approval the release waits for Publish.
+- Internal testing was not used, so the update from Google Play's Beta 3 is not tested yet.
+
+What follows was prepared on 2026-12-20.
 
 The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").
 
