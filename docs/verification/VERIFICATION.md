@@ -2574,7 +2574,24 @@ The signed APK, in **emulators** (Android 16) whose changes were thrown away.
 
 ### The upgrade on the phone and the Pad 7 (physical)
 
-Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**, both with Beta 3 (90033) from Google Play. The signed APK, given to each over USB as an update, is refused: `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Google Play signs what it delivers with its own key, and the APK carries the upload key. Beta 3 and its library were left as they were on both. **The upgrade from Beta 3 is NOT TESTED on a physical device**, and only a release delivered by Google Play can test it.
+Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**, both with Beta 3 (90033) from Google Play. The signed APK, given to each over USB as an update, is refused: `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Google Play signs what it delivers with its own key, and the APK carries the upload key. Beta 3 and its library were left as they were on both. Only a release delivered by Google Play can test the upgrade.
+
+**Google Play's Beta 3 to Google Play's Beta 4, Xiaomi Pad 7 (physical, 2026-12-23): PASS.** An everyday installation with a Jellyfin server reached over a VPN. The store's page read 0.9.0-beta.4; its Update button was pressed at 13:16 and the update was in place at 13:17. Nothing was uninstalled or cleared.
+
+| | Beta 3 | Beta 4 |
+| --- | --- | --- |
+| Version, installer | 90033, `com.android.vending` | 90035, the same installer; the first install's date unchanged |
+| First start | | 0.5 s, no question and no second setup. The library was copied (format 8) before it was changed |
+| Source | One server, 185 films, 42 shows | The same, still signed in; it was read again at once |
+| Every film's title and marks, compared one by one | 185 | 185. 184 the same; one watched film now also shows the time left of its second viewing (B-201's fix) |
+| Every show | 42 | 42. Five now also say what is watched of them, which Beta 3 did not show |
+| Continue Watching | Four films at the front | The same four, the same order and time left |
+| A film left at 9:06 | | Goes on from there |
+| Downloads | 3, 11 GB | The same 3; one played, picture and sound stream running |
+| Settings, profile | Metadata and menu sounds on; rumble and Media Atmosphere off; one profile, no PIN | The same; New media notifications are off |
+| A film from the server | Not tried before the update | Plays, but stopped to load again several times |
+
+The film from the server received 2 to 3 Mbit/s with answers in 93 to 165 ms, so the connection explains it; without a run on Beta 3 to compare, that Reflux has no part in it is not shown. A touch on the timeline while it was loading did nothing. Not covered here: a PIN, a favorite, a collection, a download played with the network off, and sound as heard (the tablet was muted). **The phone's update is NOT TESTED.**
 
 ### The phone and the Pad 7 (physical, 2026-12-23)
 
@@ -2612,4 +2629,6 @@ The three on the Pad 7 stay counted as failed.
 | The hero offers what can be played | Not shown: no film there had both a source and a backdrop, and the hero then showed films that are away, as it is meant to | PASS |
 | Upright and on its side: Home, Movies, a film's page | PASS (a film's page upright only) | PASS |
 | A download with Reflux out of sight | PASS: progress, then "Download finished" once and nothing left behind; a tap plays the film | Not tried |
-| The hourly check with Reflux closed | NOT TESTED: the phone was needed before the hour was up | NOT TESTED: Wi-Fi was off |
+| The hourly check with Reflux closed | NOT TESTED: the phone was needed before the hour was up | PASS: a film added at 11:09, after Reflux was closed, was told at 13:16 (below) |
+
+**The check on the Pad 7** (a test build, a network share, HyperOS's autostart permission off, charging): with Reflux closed, Android started it by itself at 12:13, 8 minutes after it was due. A share is read in full every two hours at most, so that check left it alone, as designed; the next one, at 13:16, found the film and told it. From the film's arrival to its notification: 2 h 7 min. On battery, and overnight, it was not tried.

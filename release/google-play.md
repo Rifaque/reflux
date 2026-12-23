@@ -26,7 +26,7 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **Foreground service form:** Data sync, Network processing, Other ("uploading or downloading" in the console's words), with an unlisted video. It asked for no text.
 - **Data safety:** compared with PRIVACY.md, not changed.
 - **Approved and published the same day**, 12:58 IST: "Available to selected testers". Managed publishing stays on. Tag `v0.9.0-beta.4` on `36d845f6`, made before it. Production is untouched.
-- Internal testing was not used, so the update from Google Play's Beta 3 is not tested yet.
+- **The update from Google Play's Beta 3: PASS on the Pad 7** (physical, 23 December, 13:17): library, places, downloads, sign-in and settings kept ([VERIFICATION.md](../docs/verification/VERIFICATION.md#the-upgrade-on-the-phone-and-the-pad-7-physical)). The phone's is not tested.
 
 What follows was prepared on 2026-12-20.
 

@@ -36,13 +36,13 @@ The historical closures are not changed by this register. Where a later record m
 
 **Updated 2026-12-22** (the first CI run with everything merged): five rows moved. AC-SEARCH-04-1 and AC-QA-01-1 waited for CI, AC-UPD-12-1 for an approved push, and AC-UPD-01-2 and AC-WEB-12-1 for a merge that has happened. The tables below are counted from the rows.
 
-**Updated 2026-12-23** (the phone and the Pad 7): one row moved, AC-NOTIF-03-1, shown on the phone. What was not walked in full there stays where it was: AC-HOME-06-5, for one, was swiped on both devices, without its cases of a swipe that begins on a button and of a vertical drag.
+**Updated 2026-12-23** (the phone and the Pad 7): two rows moved, AC-NOTIF-03-1, shown on the phone, and AC-UPD-05-1, Google Play's update on the Pad 7. What was not walked in full there stays where it was: AC-HOME-06-5, for one, was swiped on both devices, without its cases of a swipe that begins on a button and of a vertical drag.
 
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 231 |
+| Complete | 9, 10 | 232 |
 | Implemented, evidence owed | 7, 8 | 174 |
-| Implemented, not adequately tested | 5, 6 | 4 |
+| Implemented, not adequately tested | 5, 6 | 3 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 1 |
 | Deferred / superseded | 11 | 53 |
@@ -63,7 +63,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 5 | 8 | 23 | 1 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
-| Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
+| Phase 8 | 1 | 14 | 1 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
 | Phase 10 | 0 | 7 | 0 | 3 | 1 | 1 | 0 | 12 |
 
@@ -320,7 +320,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-BG-01-2 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `theFirstPassAndWhatWasThereAreSilent`, `MonitorMigrationTest` (format-8 library), `aSourceAwayForHoursIsToldOnceAndItsReturnOnce` |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-01-3 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `MonitorRunnerTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-01-4 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `twoProcessesAreKeptApartByTheLock` (wait under 5 s) | Cancel mid-scan through a real second process untested | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
-| AC-BG-02-1 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-23: a film added while Reflux was not running is told by the check, on the phone emulator (check started by hand; VERIFICATION.md) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-02-1 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-23: a film added while Reflux was closed was told on the Pad 7, physical, 2 h 7 min later, and on the phone emulator (check started by hand; VERIFICATION.md) | Phone (2a), with the delay | [D-30](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-02-2 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-23: after a forced stop the check is gone; the next start schedules it again and finds what was added, on the phone emulator (VERIFICATION.md) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-03-1 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Windows 11 VM: the task's own half-hour trigger, one film told: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-03-2 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Windows 11 VM: no task after turning it off, nor after uninstalling: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
@@ -420,7 +420,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UPD-03-2 | UPD-03 | Phase 8 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: link first (D-37); install kind detected (`DesktopUpdatesTest`) | Not built (was level 4); after Beta 4. Installer hand-over not built: download, hash, Setup exit codes, Windows VM | D-86; D-41 signing and key custody |
 | AC-UPD-03-3 | UPD-03 | Phase 8 | Beta 4 scope (2026-12-20) | 11 Deferred / superseded with approval | 2026-12-19: link first (D-37); install kind detected (`DesktopUpdatesTest`) | Not built (was level 4); after Beta 4. Installer hand-over not built: download, hash, Setup exit codes, Windows VM | D-86; D-41 signing and key custody |
 | AC-UPD-04-1 | UPD-04 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `eachLinuxFormatShowsItsOwnFileAndCommand`, `linuxFormatsAreToldApartByTheirDistribution` | Checked in the containers |  |
-| AC-UPD-05-1 | UPD-05 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: store builds say who updates them and ask no network (`aStoreBuildNeverAsksTheNetwork`) | Store Beta 3 to candidate on a physical phone or tablet | Confirm not using the library, [D-37](DECISIONS.md#pending-d |
+| AC-UPD-05-1 | UPD-05 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 9 Physical verified | 2026-12-19: store builds say who updates them and ask no network (`aStoreBuildNeverAsksTheNetwork`). 2026-12-23, Pad 7, physical: Google Play updated its Beta 3 to 90035 with the library, places, downloads, sign-in and settings kept ([VERIFICATION.md](../../verification/VERIFICATION.md#the-upgrade-on-the-phone-and-the-pad-7-physical)) | — | Confirm not using the library, [D-37](DECISIONS.md#pending-d |
 | AC-UPD-06-1 | UPD-06 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: as UPD-05 | Published Beta 3 to candidate on the Fire TV Stick |  |
 | AC-UPD-07-1 | UPD-07 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ReleaseVersionTest.aTableOfCurrentVersionAndChannelGivesTheExpectedOffer` (12 rows) |  |  |
 | AC-UPD-08-1 | UPD-08 | Phase 8 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `test_a_patch_with_another_library_format_is_refused` | The `libraryFormat` advisory field has no real source yet |  |

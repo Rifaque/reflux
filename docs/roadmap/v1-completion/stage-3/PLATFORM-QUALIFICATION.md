@@ -98,7 +98,7 @@ The phone and the Pad were last attached on 22 December.
 | Home; search; details; grids, sorting and filtering | Passed ↻ | Passed ↻ | — |
 | Episodes and seasons | Passed ↻ | In part | 200 % text on the last build. Turning the device: emulators |
 | Pins | In part | In part | A library that is gone |
-| Notifications; in the background | Emulator only | Emulator only | AC-NOTIF-01-1, AC-BG-02-1 and -2 on both devices, with the delay |
+| Notifications; in the background | In part: a finished download is told | In part: the check with Reflux closed tells a new film, after 2 h 7 min | AC-BG-02-1 on the phone; AC-BG-02-2 on both |
 | Downloads | In part: a real download | In part | 5 GB with the screen off, mobile data, full storage |
 | Offline | In part | In part | A start without any network |
 | Layouts; split screen | In part | In part | The system's larger display size |
@@ -106,7 +106,7 @@ The phone and the Pad were last attached on 22 December.
 | Playback | Passed ↻, not listened to | Passed ↻, not listened to | A call, headphones taken out, a film from a server. B-252 is open on the phone |
 | Movement | In part | In part | Frame times on the last build |
 | Accessibility | Emulator only | Emulator only | TalkBack on a device |
-| Upgrade from the store's Beta 3 | Owed | Owed | Only possible through Google Play |
+| Upgrade from the store's Beta 3 | Owed | **Passed**, 90033 to 90035 through Google Play | The phone |
 
 ### The other platforms
 
