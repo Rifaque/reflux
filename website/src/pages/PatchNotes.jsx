@@ -51,7 +51,7 @@ export function PatchNotes() {
           const status = statusOf(note)
           const shots = SHOTS[note.slug]
           return (
-            <li key={note.slug} className={`rel is-${status}${shots ? ' has-shots' : ''}`} data-reveal>
+            <li key={note.slug} id={`v-${note.version}`} className={`rel is-${status}${shots ? ' has-shots' : ''}`} data-reveal>
               <div className="rel-body">
                 <Facts note={note} />
                 <h2><Link to={`/patch-notes/${note.slug}`} viewTransition>{note.name.replace('Reflux ', '')}</Link></h2>

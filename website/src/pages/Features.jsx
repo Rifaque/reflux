@@ -9,12 +9,13 @@ import { beta4Out } from '../released.js'
 const HALF = '(max-width: 62rem) 92vw, 48rem'
 const WIDE = '(max-width: 48rem) 92vw, (max-width: 90rem) 78vw, 68rem'
 
-/** One idea: what it does for the person watching, and the real screens that show it. */
-function Feature({ id, kicker, title, children, side = false, flip = false, figure }) {
+/** One idea: what it does for the person watching, and the real screens that show it. [once]: what links to it may still call it. */
+function Feature({ id, once, kicker, title, children, side = false, flip = false, figure }) {
   return (
     <section id={id} className={`scene${side ? ' scene-side' : ''}${flip ? ' scene-flip' : ''}`} aria-labelledby={`${id}-title`}>
       <div className="scene-copy" data-reveal>
         <p className="kicker">{kicker}</p>
+        {once && <span id={once} />}
         <h2 id={`${id}-title`}>{title}</h2>
         <div className="scene-text">{children}</div>
       </div>
@@ -99,7 +100,7 @@ export default function Features() {
         <p><Link to="/docs/playback" className="more" viewTransition>How playback works</Link></p>
       </Feature>
 
-      <Feature id="find" kicker="Finding things" title="From “something funny” to the film."
+      <Feature id="find" once="quick-view" kicker="Finding things" title="From “something funny” to the film."
         figure={(
           <Choice label="Ways to find something" className="swap" items={FIND}>
             {(x) => (

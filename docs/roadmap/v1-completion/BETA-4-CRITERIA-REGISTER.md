@@ -39,10 +39,10 @@ The historical closures are not changed by this register. Where a later record m
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 171 |
+| Implemented, evidence owed | 7, 8 | 172 |
 | Implemented, not adequately tested | 5, 6 | 7 |
 | In progress / partial | 4 | 4 |
-| Not started | 1, 2 | 2 |
+| Not started | 1, 2 | 1 |
 | Deferred / superseded | 11 | 53 |
 | Blocked | 12 | 6 |
 | **All** | | **473** |
@@ -60,10 +60,10 @@ The historical closures are not changed by this register. Where a later record m
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
 | Phase 5 | 7 | 21 | 4 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
-| Phase 7 | 2 | 7 | 0 | 1 | 0 | 20 | 0 | 30 |
+| Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
 | Phase 9 | 0 | 7 | 0 | 1 | 0 | 6 | 0 | 14 |
-| Phase 10 | 0 | 7 | 0 | 2 | 2 | 1 | 0 | 12 |
+| Phase 10 | 0 | 7 | 0 | 3 | 1 | 1 | 0 | 12 |
 
 Phases 0 to 2 are Run 1's, 3 and 4 Run 2's. "Run 3 (added)" is HOME-10, HOME-12, PLAY-16, PLAY-17, UX-29, UX-30 and DETAIL-06, none of them in a phase. "Phase 3 (Run 3 additions)" is AC-HOME-03-4 to -6, added on 2026-12-16 and not in Run 2's closure. Phases 5 to 10 have not been run.
 
@@ -436,7 +436,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-UPD-12-3 | UPD-12 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: `tools/release/test_release_workflow.py` |  |  |
 | AC-PERF-01-1 | PERF-01 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: P: ten starts each of the published Beta 3 and Beta 4 on the  |  |  |
 | AC-PERF-01-2 | PERF-01 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: P: not reproduced: Beta 4 2,141 ms and Beta 3 2,154 ms in the median. Conditions: files in the syste |  |  |
-| AC-PERF-02-1 | PERF-02 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: libmpv loaded on first probe; environment construction 858 ms to about 500 ms first, 82-104 to 41-56 ms steady (this machine, JVM, few samples) | **Kept for Beta 4 (D-86): gate B5.** The PERF-01 protocol: cold and warm start of the packaged build | Targets and any change of runtime, [D-39](DECISIONS.md#pendi |
+| AC-PERF-02-1 | PERF-02 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | 2026-12-23: PERF-01 with the packaged build. Warm on the physical computer 2.8 s, within D-39. Right after a restart in the VM 10.9 s (Beta 3: 12.1 s), above it; the cause is named with the trace: files read for the first time | — | Targets and any change of runtime, [D-39](DECISIONS.md#pendi |
 | AC-PERF-02-2 | PERF-02 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Physical Windows, forty starts each: 2.75 s, Beta 3 2.77 s: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — | Targets and any change of runtime, [D-39](DECISIONS.md#pendi |
 | AC-PERF-03-1 | PERF-03 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `ResizeWorkTest` records work per step (p50 11 ms, p90 17 ms; spikes at the 1200 dp crossings) | Frame times on the reference machine; the 1200 dp spike's cause (RefluxApp, Layout) not fixed | Target, [D-39](stage-1/DECISIONS.md#pending-decisions) |
 | AC-PERF-03-2 | PERF-03 | Phase 7 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `EverydayCriteriaTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  | Target, [D-39](stage-1/DECISIONS.md#pending-decisions) |
@@ -536,7 +536,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-WEB-10-1 | WEB-10 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: website overhaul (WEBSITE-OVERHAUL.md): release-data tests and check-dist pass; 0.9.0-beta.4 not shown as downloadable |  |  |
 | AC-WEB-11-1 | WEB-11 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 4 In progress / partial | 2026-12-19: the guides exist; not followed against a candidate (WEBSITE-OVERHAUL.md) | **Kept for Beta 4 (D-86): gate criteria 15 and 16.** The guides followed once against the candidate |  |
 | AC-WEB-12-1 | WEB-12 | Phase 9 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | The Website job checks the budget, inline style and accessibility on every page, and passed in [CI run 51090399045](https://github.com/Rifaque/reflux/actions/runs/51090399045), 2026-12-22, `9e52de12` | — |  |
-| AC-WEB-13-1 | WEB-13 | Phase 10 | Not yet run | 1 Not started | Before the programme: Missing | **Kept for Beta 4 (D-86): gate D6.** build and verify |  |
+| AC-WEB-13-1 | WEB-13 | Phase 10 | Not yet run | 4 In progress / partial | 2026-12-23: the list and its check exist (`check-addresses.mjs`); every address answers on the new site, served locally | **Gate D6.** The same against the deployed site |  |
 | AC-WEB-13-2 | WEB-13 | Phase 10 | Not yet run | 1 Not started | Before the programme: Missing | **Kept for Beta 4 (D-86): gate D6.** build and verify |  |
 | AC-WEB-14-1 | WEB-14 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: the website's tests and its link check |  |  |
 | AC-SEC-01-1 | SEC-01 | Phase 0 | Run 1 | 10 Complete | Met at Run 1 closure: A: `SecretsLeaveNoTraceTest`, `RedactionTest` |  |  |

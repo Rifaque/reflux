@@ -62,7 +62,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | B2 | Open | The final commit's own run. `a402954a` is green |
 | B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done, and are repeated |
 | B4 | Ready | — |
-| B5 | Open | D-39's target is missed after a restart in the Windows VM: accept or improve |
+| B5 | Ready | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
 | C1 | Open | The phone and the Pad 7, attached, with the candidate |
 | C2 | Open | NOT TESTED |

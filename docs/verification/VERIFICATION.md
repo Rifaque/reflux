@@ -2428,3 +2428,20 @@ Environment: `Reflux_Tablet`, an **emulator**; TalkBack 16.0, driven by gestures
 | Where reading begins on a page that opens | In the navigation, not on the page: [B-280](../BETA-BUG-TRACKER.md#b-280-with-talkback-a-page-that-opens-is-read-from-the-navigation) |
 
 Narrator cannot read Reflux on Windows; that is a recorded limit (B-273). With this, AC-UX-21-2 is recorded for both.
+
+### The first start after the computer is started (VM, 2026-12-23)
+
+Environment: the Windows 11 virtual machine, a **VM** with a virtual disk, no 3D and Defender on: slower than a computer, so the comparison counts and not the seconds. Before each start it was shut down and started again, then left for 45 s after its desktop answered. Beta 3 (the published package) and Beta 4 (`a402954a`) took turns, each with its own library. Measured from opening Reflux to its window.
+
+| | Five starts | Median | Slowest |
+| --- | --- | --- | --- |
+| Beta 3 | 14.2; 12.2; 11.9; 12.1; 11.6 s | 12.1 s | 14.2 s |
+| Beta 4 | 10.4; 10.9; 10.4; 11.8; 11.9 s | 10.9 s | 11.9 s |
+
+Beta 4 is not slower (gate B5's first half). Both are above D-39's 5 s and 7 s here. **What is left, from Beta 4's own trace of one start of 11.0 s:** about 3.2 s before the Java runtime runs, 3.2 s opening the library, 2.7 s until the window is made, and the rest drawing it: files read for the first time after the restart. With the files in the system's cache the physical computer starts in 2.8 s (above), within the target. A first start after a restart is not measured on a physical computer.
+
+Two earlier rounds are not counted: in one, Java's accessibility bridge was turned on for Beta 4 alone; in the other it kept Beta 3 from starting at all (B-273).
+
+### The website's old addresses (2026-12-23)
+
+`website/scripts/check-addresses.mjs` holds the list of what the published site answers: 39 addresses, and 135 places within pages that it links to. Against the site itself: none fails. Against the new site, built and served locally with its own redirects: **every address answers**, `/privacy` and `/terms` among them, and so does every place but 36: the headings within one version's changes, now on a page for each version, the entry of an alpha, and a button on Home. The deployed site is asked when Beta 4 is (AC-WEB-13-1).
