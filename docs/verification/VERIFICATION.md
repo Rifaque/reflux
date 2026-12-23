@@ -2544,7 +2544,7 @@ A library in Beta 3's format, opened by the `.deb`: format 8 to 11, one source, 
 
 ### The packages on other distributions (containers, 2026-12-23)
 
-The published files themselves, compared byte for byte, each in a new **container**: no desktop, no sound, no film. The "next version" is the same content with a higher number, made for this test only.
+The candidate's own files, compared byte for byte, each in a new **container**: no desktop, no sound, no film. The "next version" is the same content with a higher number, made for this test only.
 
 | File | Passed on | What was done |
 | --- | --- | --- |
