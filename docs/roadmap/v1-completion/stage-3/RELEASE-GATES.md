@@ -56,24 +56,24 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | --- | --- | --- |
 | A1 | Open | 9 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
 | A2 | Ready | — |
-| A3 | Ready | The walk is repeated on the candidate |
+| A3 | Ready | The walk of every page, on the candidate |
 | A4 | Ready | — |
 | B1 | Open | B-251, a blocker until explained; it was seen on Fire TV |
-| B2 | Open | The final commit's own run. `36d845f6`, which the candidate is built from, is green |
-| B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done, and are repeated |
+| B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
+| B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |
 | B5 | Ready | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
 | C1 | Open | The phone and the Pad 7, attached, with the candidate |
 | C2 | Open | NOT TESTED |
-| C3 | Open | The candidate's setup on the computer |
+| C3 | Open | The candidate's setup on the computer. In the clean VM it is done |
 | C4 | Ready | Repeated with the candidate's packages |
-| C5 | Ready | Repeated with the candidate |
+| C5 | Ready | The candidate installs, updates and plays (emulator). The rest of the matrix's rows are the debug build's |
 | C6 | Open | The gaps in [the matrix](PLATFORM-QUALIFICATION.md#results-so-far-2026-12-23), accepted by the developer |
 | D1 | Ready | — |
-| D2 | Open | The candidate run |
+| D2 | **Closed** for `36d845f6`: [run 51218941057](https://github.com/Rifaque/reflux/actions/runs/51218941057), every platform, signed, verified, with its checksums in VERIFICATION.md | — |
 | D3 | Ready | 90035 is above every number used |
-| D4 | Ready | Read again in the candidate's packages |
+| D4 | **Closed** for `36d845f6`: the licence, the notices and the third-party texts are in the Windows zip and in all six Linux packages | — |
 | D5 | Open | The consoles, by the developer |
 | D6 | Open | The website is ready; WEB-13's check of the deployed site |
 | D7 | Ready | — |

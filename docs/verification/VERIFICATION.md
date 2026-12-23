@@ -2481,3 +2481,84 @@ Environment: `Reflux_Phone` (Android 16), an **emulator**; the debug build of `d
 Environment: `Reflux_TV` (Android 16, Google TV), an **emulator**; the debug build of `36d845f6`. An episode was added while Reflux was not running, and the check started by hand.
 
 Android has the notification ("Episodes added", the show and how many). **Google TV shows it nowhere:** not over its home screen, and not in the panel at the side. Settings says this already ("A television may show no notification at all; What's new in Reflux has everything"), and nothing more is to be promised. Another maker's television may differ.
+
+## The signed candidate of `0.9.0-beta.4` (2026-12-23)
+
+Commit `36d845f6`, versionCode 90035, built and signed on GitHub: [run 51218941057](https://github.com/Rifaque/reflux/actions/runs/51218941057). Not published, not tagged, and in no store.
+
+**CI on that commit.** [Run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693): green, 27 of 27 jobs. Its Release rehearsal (51215397675) stopped once when a packaging tool did not download, and passed when repeated. A second run of the same commit, on `beta-4` ([51218941243](https://github.com/Rifaque/reflux/actions/runs/51218941243)), is green only after its failed jobs were repeated: two of the interface groups on Linux had not started, because Gradle and a plugin did not download. No test failed in either.
+
+### The files
+
+Every checksum matches, the release tool's own check passes, and each file has GitHub's build attestation.
+
+| File | Bytes | SHA-256 | Signed |
+| --- | --- | --- | --- |
+| `reflux-0.9.0-beta.4-android.aab` | 13,867,854 | `8b5d6bbf43e58ff4d537d32754a1ffe51276c9f6ab3314251973ae98ebd3d303` | Yes, the upload key |
+| `reflux-0.9.0-beta.4-android.apk` | 7,493,131 | `43ff96e7a38e022dc1a0058493e3ccf89c087703be88d4441661b620ac49765c` | Yes, the upload key |
+| `reflux-0.9.0-beta.4-flatpak-libmpv-source.tar.xz` | 13,387,748 | `29d37f18a587b4363f18851b706deb9488d2fba32482eba89b61d9588c0d6bac` | Source |
+| `reflux-0.9.0-beta.4-libmpv-source.tar.xz` | 62,568,712 | `53853ac9089204270fcd4db16ce6e3d5660af0f41dde765c3fb12a489d1c9bfa` | Source |
+| `reflux-0.9.0-beta.4-linux-amd64.deb` | 88,618,780 | `4bac5598385a546a61e31b7cdf54a2f33c28e4826d35e471e9574af14839f600` | No; checksum and attestation |
+| `reflux-0.9.0-beta.4-linux-x64.tar.gz` | 99,348,560 | `1cd66e69f0f92f60f42ca13cc70abe6665dd70989efed76ad11815b5b86dfea1` | No; checksum and attestation |
+| `reflux-0.9.0-beta.4-linux-x86_64.AppImage` | 96,082,424 | `ae655f796de13b57cfe90d2c05c92c2363a3007422b5509f9d91009ac0ed982b` | No; checksum and attestation |
+| `reflux-0.9.0-beta.4-linux-x86_64.flatpak` | 86,998,240 | `454c89c194293ef0ebdc1cf5b8fabbd716893a4c806e88e9e42876c598e9dccc` | No; checksum and attestation |
+| `reflux-0.9.0-beta.4-linux-x86_64.pkg.tar.zst` | 97,417,684 | `29cf035df36e25c31e9c36833172f191b5e85d4562aead79597f465dd1f788bf` | No; checksum and attestation |
+| `reflux-0.9.0-beta.4-linux-x86_64.rpm` | 88,571,537 | `7cf510a2c55a0a9b1c4ec6f7095987673e835229110d3aa7cef81e3de8c097ed` | No; checksum and attestation |
+| `reflux-0.9.0-beta.4-windows-x64-setup.exe` | 99,215,609 | `a4cb9ca6104301eba2135ccf4096ce01a00de4e076237b616e57ee5a0110353c` | No publisher certificate (D-41) |
+| `reflux-0.9.0-beta.4-windows-x64.zip` | 114,300,589 | `2390221c7c5ce94551bb29647fdfb5c547477a7d6e587bb1d79e85e7124cb651` | No publisher certificate (D-41) |
+
+The APK's certificate is the one of Beta 1 to Beta 3. The APK and the bundle target Android 16 (API 36), start at API 26, are not debuggable, and hold one native library, AndroidX's; **no FFmpeg**. The Windows files hold `libmpv-2.dll`, which has FFmpeg in it (LGPL build), with its source archive beside them. The licence, the notices and the third-party texts were read in the Windows zip, the tar.gz, the `.deb`, the RPM, the Arch package, the AppImage and the Flatpak.
+
+### Windows (VM)
+
+Environment: `Reflux-QA-Windows-11-Final`, a **VM** without 3D, Microsoft Defender on and unchanged.
+
+| Done | Result |
+| --- | --- |
+| The published Beta 3's setup from Explorer, then the candidate's over it | "Update Reflux", from 0.9.0-beta.3 to 0.9.0-beta.4; the log names `36d845f` |
+| The library | Format 8 to 11, integrity good, a backup made; source, profile, 12 titles, 13 versions, 13 tracks and the place in a film all kept |
+| Starting with Java's accessibility bridge on (B-273) | Starts |
+| H.264, HEVC, HDR, AV1, VP9, MPEG-2, MPEG-4 | Play, decoded in software, each with a running sound stream. A film without sound plays silent |
+| Uninstall; install again | Nothing left but the library; the library is back |
+| Silent installation over itself | Exit code 0 |
+| The zip | Closes as one process, in each of the three ways |
+| Defender's scan of the downloads and the installed folder | Nothing found |
+
+**One run is not counted.** Defender stopped the setups in it, Beta 3's published one included, as `Behavior:Win32/SuspClickFix.G2`. They had been started by a hidden command typed into the Run box. The same files opened from Explorer, and the same silent installation from a visible window, run without a finding. No exclusion was added.
+
+### Linux (VM)
+
+Environment: `Reflux-QA-Ubuntu-26.04`, a **VM**, GNOME on Wayland, libmpv 0.41 from Ubuntu, decoding in software.
+
+| Done | `.deb` | AppImage | Flatpak | tar.gz |
+| --- | --- | --- | --- | --- |
+| Starts, and the log names `36d845f` | Yes | Yes | Yes | Yes |
+| H.264 + AAC, HEVC + E-AC-3, MPEG-2 + DTS, H.264 + TrueHD, MPEG-4 + AC-3, VP9 + Vorbis, AV1 + Opus | Picture, sound stream running | The same | The same | Not played |
+| Sound in a format nothing decodes | Plays silent | The same | The same | — |
+| Video in a format nothing decodes | "This device can't decode this file's video." | The same | The same | — |
+| Removed | Nothing left but the library, with `remove` and with `purge` | — | The library is kept | — |
+
+A library in Beta 3's format, opened by the `.deb`: format 8 to 11, one source, one profile, 14 titles, 14 versions and the place in a film kept. An older Flatpak is replaced by the candidate's with the same command.
+
+**Nobody listened:** a running sound stream is what was read. Eleven plays were repeated: in nine, all with the Flatpak, the keyring's password was being asked for and no film was started; one AppImage play had no window and two had opened Home's film. **The keyring:** with a locked one, a start asks once; after Cancel it does not ask again, and the rest of the library works.
+
+### The install guides, followed word for word
+
+The website's Linux guide in that VM: the checksum command, and the commands of the `.deb`, the Flatpak, the AppImage and the tar.gz, each then started. The attestation command, on Windows. All do what the page says. Installing the very same Flatpak again is refused by Flatpak ("already installed"), which the page does not promise. The Windows guide: the setup and the zip, above. The guides for Android and Fire TV need the stores.
+
+### Android and Google TV (emulators)
+
+The signed APK, in **emulators** (Android 16) whose changes were thrown away.
+
+| Done | Google TV | Phone | Tablet |
+| --- | --- | --- | --- |
+| The signed Beta 1 updated by the candidate | Yes, by way of 90034 | Yes | Yes |
+| The library after it | Films and shows kept, backup made | Migrated | Migrated |
+| Playback | A film plays | Not tried | AV1, VP9 and H.264 play with sound, MPEG-4 without: the emulator has no AC-3. Ten-bit HEVC and MPEG-2 are not decoded there, and their pages say so |
+| A network share added in Reflux | — | — | Yes, 9 films |
+
+The signed Beta 3 APK is no longer kept, so **Beta 3 to the candidate on Android is not tested**; Google Play has it.
+
+### The upgrade on the phone and the Pad 7 (physical)
+
+Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**, both with Beta 3 (90033) from Google Play. The signed APK, given to each over USB as an update, is refused: `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Google Play signs what it delivers with its own key, and the APK carries the upload key. Beta 3 and its library were left as they were on both. **The upgrade from Beta 3 is NOT TESTED on a physical device**, and only a release delivered by Google Play can test it.

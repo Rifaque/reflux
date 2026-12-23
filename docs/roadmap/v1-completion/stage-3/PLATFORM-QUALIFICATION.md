@@ -86,7 +86,7 @@ Conditions: the debug build stands beside the store's and never replaces it; the
 
 ## Results so far (2026-12-23)
 
-None of this is the signed candidate: every result is of a debug build or a package built locally, and is said in [VERIFICATION.md](../../../verification/VERIFICATION.md) with its commit. **Passed** is a row whose evidence is there; **in part** names what is missing; **owed** has none on this target. The candidate repeats the rows marked ↻.
+Most of this is of a debug build or a package built locally, and is said in [VERIFICATION.md](../../../verification/VERIFICATION.md) with its commit. What the **signed candidate** (`36d845f6`) has repeated is marked **C**. **Passed** is a row whose evidence is there; **in part** names what is missing; **owed** has none on this target. The candidate repeats the rows marked ↻.
 
 ### Phone and tablet
 
@@ -112,10 +112,10 @@ The phone and the Pad were last attached on 22 December.
 
 | Area | Windows | Linux (Ubuntu VM) | Google TV (emulator) |
 | --- | --- | --- | --- |
-| Install, update from Beta 3, remove | Passed in the VM ↻. On the computer: owed | Passed for `.deb` and Flatpak; AppImage: update passed ↻ | Installs; update owed |
+| Install, update from Beta 3, remove | **C** Passed in the VM. On the computer: owed | **C** Passed for the `.deb`; the Flatpak replaces an older one and is removed | **C** Beta 1 to the candidate passed; from Beta 3 owed |
 | Start | Measured (AC-PERF-02-1) | Passed | Passed |
 | Every page with every input | Automated; keyboard in the VM | In part, by keyboard | Passed, by the suite |
-| Playback matrix | Passed: engine on the computer, package in the VM ↻ | Passed, in software | Passed, in software. H.264 in ten bits is not decoded and says so |
+| Playback matrix | Passed: engine on the computer, package in the VM (**C**) | **C** Passed, in software: `.deb`, AppImage, Flatpak | Passed, in software; one film with the candidate. H.264 in ten bits is not decoded and says so |
 | Passthrough, HDR | No equipment: unproven, and said so | Not offered | — |
 | Notifications and monitoring | Passed in the VM | Passed, GNOME | Checks run; the television shows nothing, and Settings says so |
 | Downloads and a start offline | Automated | Automated | Automated |

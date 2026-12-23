@@ -42,7 +42,9 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Keyboard alone (UX-20), focus during movement (UX-21) | Tested by 27 tasks and by first frames; B-266 and B-267 found and fixed. CI owed | register |
 | Security and privacy review (SEC-05) | **Written:** six findings, none of high severity left uncorrected in source | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md) |
 | CI on `36d845f6` (23 December) | **Green**, all 27 jobs. The Release rehearsal beside it stopped once, when a packaging tool did not download; no test or build had failed | runs 51215397693, 51215397675 |
-| Signed candidate | Being built from `36d845f6`, versionCode 90035. An earlier one, of `b58ec02d`, was stopped for B-282 | run 51218941057 |
+| Signed candidate | **Built, signed and verified** from `36d845f6`, versionCode 90035: twelve files. An earlier one, of `b58ec02d`, was stopped for B-282. Not published, in no store | run 51218941057 |
+| The candidate's packages | Windows (VM): update from Beta 3, playback, removal pass. Linux (VM): `.deb`, AppImage and Flatpak pass; the tar.gz starts. Android (emulators): the signed update from Beta 1 passes. On the phone and the Pad 7 the signed APK cannot replace Google Play's Beta 3, whose key is Play's | VERIFICATION.md |
+| Gates | B2 and D2 closed for `36d845f6`. Open for want of devices or the stores: B1, B3, C1, C2, C3, C6, D5 | RELEASE-GATES.md |
 | Found and fixed on 23 December | B-282: a finished download's notification stayed on Android | `36d845f6` |
 | Background checks on Android | On emulators: what is added is told, a forced stop is caught up, and Google TV shows no notification. On the phone and the Pad: owed | VERIFICATION.md |
 | Windows setup, website addresses, screen readers | The setup answers a folder it cannot use; every address of the published site answers on the new one; which screen readers can read Reflux is said | VERIFICATION.md, B-273, B-281 |
