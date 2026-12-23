@@ -15,6 +15,25 @@ Read in the Play Console on 2026-12-20:
 
 Google's help recommends updating the app during the test and does not say that a build starts the fourteen days again (read 2026-12-20). The application asks how testers used the app, what they said and what was changed for it, so Beta 4 and what testers say of it belong before the next one: **no new application until Beta 4 has been tested and there is real feedback, and changes made for it, to report** (developer, 2026-12-20). A review usually takes seven days or less.
 
+## Where it stands on 23 December 2026
+
+The candidate is `36d845f6`, `versionCode` 90035. The numbers are the gate's rows below.
+
+| # | State |
+| --- | --- |
+| 1 | B-251 is open and unexplained; accepted for this test ([D-97](../stage-1/DECISIONS.md#decisions)) |
+| 2 | Run on the candidate's commit, on both devices: the phone 103 passed, 35 skipped, 1 failed (passed when repeated, B-283); the Pad 7 103, 33 and 3, the three explained by the test's library and a setting of the tablet, and still counted as failed. Fire TV: PASS with a test build, NOT TESTED with the signed one |
+| 3 | Counted at the output. **Nobody listened** |
+| 4 | Done on both devices, apart from what [VERIFICATION.md](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23) marks otherwise |
+| 5 | CI green on the candidate's commit, 27 of 27 |
+| 6 | **Open.** Only a build that Google Play delivers can update its Beta 3 |
+| 7, 8, 12 | Done |
+| 9 | The foreground service's form comes with the bundle; its text and video are ready. Data safety needs no change |
+| 10 | Ready: [google-play.md](../../../../release/google-play.md) and CHANGELOG.md |
+| 11 | Given on 23 December for the closed test, once the checks that apply hold |
+
+The console on that day: 12 testers opted in for 11 days without a break, 14 asked for; 13 people on the list; Alpha has 90033; a draft for 90035 without its bundle.
+
 ## The gate
 
 | # | What must hold | State on 2026-12-20 |
