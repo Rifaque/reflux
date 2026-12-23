@@ -90,7 +90,7 @@ Most of this is of a debug build or a package built locally, and is said in [VER
 
 ### Phone and tablet
 
-The phone and the Pad were last attached on 22 December.
+The phone and the Pad were last attached on 23 December.
 
 | Area | Phone (2a), physical | Pad 7, physical | Owed |
 | --- | --- | --- | --- |

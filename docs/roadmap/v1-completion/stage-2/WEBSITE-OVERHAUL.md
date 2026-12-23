@@ -26,7 +26,7 @@ Branch `feat/b4-website`. Implements [WEBSITE-REDESIGN-PLAN.md](../stage-1/WEBSI
 | AC-WEB-08-1 platform pages equal the release documents | `/platforms/windows`, `linux`, `android`, `android-tv`, `fire-tv`, built from `src/platforms.js`, the one list the Platforms index also reads; the compatibility table is one data set, each page showing its device's column. A test holds that each page's rows equal the table's column. Not checked against `docs/release/*` by script | `site.test.mjs` |
 | AC-WEB-09-1 no Emby or DLNA pages before acceptance | Met: `/sources/folders`, `jellyfin`, `plex`, `smb`, `webdav` only, from `src/sources.js`; a test fails on any route containing emby or dlna | `site.test.mjs` |
 | AC-WEB-10-1 page and file never disagree | Unchanged and passing (release-data tests, `check-dist`); version data untouched: 0.9.0-beta.4 is not shown as downloadable | `npm test` |
-| AC-WEB-11-1 guides followed once against the candidate | Not done | |
+| AC-WEB-11-1 guides followed once against the candidate | Partly, 2026-12-23: all but Android, Android TV and Fire TV, which need the stores | VERIFICATION.md |
 | AC-WEB-12-1 CI fails on budget, inline style, accessibility fault | Partly: `check-dist` fails on `style=`; `site.test.mjs` fails on style props, a loosened CSP, an oversize layer; CI wiring of `check-a11y-basics` not changed | |
 | AC-WEB-13 production check and launch | Not done (deployment is the developer's) | |
 | AC-WEB-14-1 roadmap | Not touched (`roadmap.js`, route description and ROADMAP.md still describe 1.1 to 1.5 as in the plan's decision 7; the lead decides with the scope change) | |

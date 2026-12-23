@@ -5857,4 +5857,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** under investigation. The engine reports a reading error (`ERROR_CODE_IO_UNSPECIFIED`).
 - **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
 
-The next free ID is B-286.
+### B-286: On a phone, why a version cannot be played is cut off
+
+- **Kind:** Bug, layout · **Platforms:** Android phone layout (seen on the emulator) · **Priority:** Low
+- **Reported or found:** 2026-12-23, in the phone emulator (Android 16) with the signed candidate `36d845f6`, while the website's playback guide was followed.
+- **What happens:** on a title's page, a version the device cannot play is dimmed and its line ends in an ellipsis after the file's size: "H.264 · 1280 × 720 · TrueHD · 33 MB · …". The reason comes last ("The color depth isn't supported on this device") and is the part that is cut. Pressing the version does nothing and says nothing. A screen reader is given the whole line.
+- **What it touches:** the playback guide says that what a device cannot play is said, not hidden. Play still takes the version that can be played and says why.
+- **Cause:** the reason is the last part of one line of facts that may not wrap.
+- **Status:** Open; for Beta 5 with B-283 to B-285, since a fix needs a new signed build · **Last updated:** 2026-12-23
+
+The next free ID is B-287.

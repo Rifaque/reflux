@@ -54,7 +54,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 
 | Gate | State | Missing |
 | --- | --- | --- |
-| A1 | Open | 9 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
+| A1 | Open | 8 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
 | A2 | Ready | — |
 | A3 | Ready | The walk of every page, on the candidate |
 | A4 | Ready | — |
@@ -75,7 +75,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | D3 | Ready | 90035 is above every number used |
 | D4 | **Closed** for `36d845f6`: the licence, the notices and the third-party texts are in the Windows zip and in all six Linux packages | — |
 | D5 | Open | The consoles, by the developer |
-| D6 | Open | The website is ready; WEB-13's check of the deployed site |
+| D6 | Open | The website is ready, and was built and checked with the candidate's manifest as Beta 4's record; WEB-13's check of the deployed site |
 | D7 | Ready | — |
 | D8 | Given on 2026-12-23, on the condition that the gates are met | — |
 

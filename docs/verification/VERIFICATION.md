@@ -2559,6 +2559,25 @@ Debian 12 refuses the `.deb`, as its guide says; the archive is for it. Runs tha
 
 The website's Linux guide in that VM: the checksum command, and the commands of the `.deb`, the Flatpak, the AppImage and the tar.gz, each then started. The attestation command, on Windows. All do what the page says. Installing the very same Flatpak again is refused by Flatpak ("already installed"), which the page does not promise. The Windows guide: the setup and the zip, above. The guides for Android and Fire TV need the stores.
 
+**The guides on using Reflux**, the same day, with the signed candidate in the phone **emulator** (Android 16, its changes thrown away) and a folder of test films:
+
+| Guide | Followed | Result |
+| --- | --- | --- |
+| Quick start | Choose a folder, the scan, Home filling, Play | As written |
+| Your library | Identify, its search | As written. The online match was seen, not taken |
+| How playback works | The recommended version and why, Always play this, Let Reflux choose, stopping and resuming, From the start | As written, but for "Info": it is Playback details, under Advanced, since Beta 4. Corrected. The reason a version cannot be played is cut off on a phone (B-286) |
+| Profiles | A second profile, switching, logging out, the Guest | "Settings has Switch profile and Log out" was Beta 3's; Beta 4 has them on the profile page. Corrected. A PIN was not set |
+| Adding sources | Leaving a source out, playing from its page, bringing it back | As written. A server and removing a source were not tried |
+| Troubleshooting | The support report | As written: it opens the share sheet |
+
+A place is kept from one minute on, so a film stopped at forty seconds starts again; that is the rule, not a fault.
+
+**The Linux guide's tabs**, by their own commands, as an ordinary user with `sudo`, in new **containers** with the candidate's tar.gz: Ubuntu 24.04 and 22.04, Debian 12, Fedora 45 and Arch, nine steps each, all pass (checksum, libmpv, extract, start with libmpv loaded, the menu entry, taking it away, the folder and the library deleted). Two runs on Arch ended because its package server did not answer; the third, with packages kept from the morning's run, passed. A first run on Ubuntu 24.04 hung on a question of the package manager that the script answered wrongly. The page had no word on the RPM and Arch packages; it has now.
+
+**The website as it will be on the day.** The site was built with the candidate's manifest as Beta 4's record, which is what publishing writes. `check-dist` refused it: the Linux guide named Flathub. The sentence was changed, not the check. Then: 46 pages without a problem, 39 addresses and 99 places of the published site answered, and no layout problem on any page at five sizes (phone upright and on its side, tablet, laptop, desktop). Served on the computer; the deployed site is not checked by this.
+
+The guides for Android TV and Fire TV, and the steps of the Android guide before the installation, need the stores.
+
 ### Android and Google TV (emulators)
 
 The signed APK, in **emulators** (Android 16) whose changes were thrown away.

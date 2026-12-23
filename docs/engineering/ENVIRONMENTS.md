@@ -2,7 +2,7 @@
 
 The virtual machines, emulators, WSL distributions and containers on the Windows 11 development machine that Reflux uses or that take its space: what each is for, and when it goes. The rules are in [AGENTS.md](../../AGENTS.md#development-environment-and-storage-hygiene). Sizes are what was allocated on disk, not maxima.
 
-**State of 2026-12-20, before the cleanup.** Nothing has been removed yet. The system drive had 36 to 39 GB free of 1,022 GB.
+**State of 2026-12-23.** Since the first inventory (2026-12-20) the two replaced Windows VMs are gone, 50.8 GB as measured then, and one Ubuntu QA VM was made. The system drive has 36 GB free of 1,022 GB, as before: what was freed has been taken up again, by the new VM and its installation image (25 GB), WSL's `Ubuntu` (11 GB more) and `-Final` (6 GB more), among others; Docker's disk is as large as it was. No AVD, WSL distribution or Docker resource has been removed.
 
 ## Android emulators (`~/.android/avd`)
 
@@ -22,16 +22,25 @@ System images: `android-36.1` `google_apis_playstore` (2.4 GB, phones and tablet
 
 | VM | UUID | Purpose | Size | Keep |
 | --- | --- | --- | --- | --- |
-| `Reflux-QA-Windows-11-Final` | `1dbe5c8f-1c86-4e16-90c3-d3f7f44efe71` | The maintained Windows QA VM. Its disk is independent. Set up; updates, the runtime and a baseline snapshot are still to do | 22.3 GB | Yes |
-| `Reflux-QA-Windows-11` | `95fdd409-9976-4411-9eaa-3396a3feacf4` | Replaced: a disk of its chain is missing | 24.2 GB | Goes when `-Final` is verified |
-| `Reflux-QA-Windows-11-B231` | `53849f1e-1edf-4e03-983f-a4f8f5deeb0a` | B-231's runs | 26.6 GB | Goes when `-Final` is verified and B-231's evidence is copied out |
+| `Reflux-QA-Windows-11-Final` | `1dbe5c8f-1c86-4e16-90c3-d3f7f44efe71` | The maintained Windows QA VM. Its disk is independent; Beta 4's candidate was installed, updated, played and removed in it. It has no snapshot | 28 GB | Yes |
+| `Reflux-QA-Ubuntu-26.04` | `b4d98b08-ca69-41cd-ad49-069cc0ce751b` | The Linux gate (D-90): a desktop session with GNOME | 19 GB | Until Linux acceptance no longer asks for it |
 | `ExtendSpace-QA-Ubuntu-26.04` | `28aeaf57-7e22-418f-815c-e1d0f73bbfb6` | Another project's | 11.1 GB | Left: not Reflux's |
 
-The earlier Ubuntu and CachyOS QA VMs were deleted on 2026-12-16, on purpose ([D-76](../roadmap/v1-completion/stage-1/DECISIONS.md#decisions)). One Ubuntu QA VM is to be made for the Linux gate (D-90); it goes when Linux acceptance no longer asks for it. An installation image of CachyOS (3.1 GB) is left from the deleted one.
+The earlier Ubuntu and CachyOS QA VMs were deleted on 2026-12-16, on purpose ([D-76](../roadmap/v1-completion/stage-1/DECISIONS.md#decisions)). `Reflux-QA-Windows-11` (`95fdd409-9976-4411-9eaa-3396a3feacf4`) and `Reflux-QA-Windows-11-B231` (`53849f1e-1edf-4e03-983f-a4f8f5deeb0a`) are no longer registered, and their folders are gone. The installation images of CachyOS (3.0 GB) and Ubuntu (6.0 GB) are kept beside the VMs, and that of Windows 11 (8.4 GB) in Downloads. The folder `Ubuntu` holds four small files of an installation that was never finished.
 
 ## WSL and Docker
 
 | Environment | Purpose | Size | Keep |
 | --- | --- | --- | --- |
-| WSL `Ubuntu` | Linux unit and engine tests, packaging | 14.4 GB | Yes, until its contents are reviewed |
-| WSL `docker-desktop`, `docker_data.vhdx` | Docker Desktop's own | 58.6 GB | Yes: never removed by hand. Images, volumes and build cache are to be listed and removed by name |
+| WSL `Ubuntu` | Linux unit and engine tests, packaging | 25.8 GB | Yes, until its contents are reviewed |
+| WSL `docker-desktop`, `docker_data.vhdx` | Docker Desktop's own | 58.6 GB | Yes: never removed by hand. What is in it is below |
+
+Inside Docker (2026-12-23, listed, nothing removed; in Docker's own decimal gigabytes, and layers shared by images and cache are counted twice):
+
+| What | Size | Whose | Keep |
+| --- | --- | --- | --- |
+| 581 unnamed volumes, 573 of them used by no container | 52.0 GB | Mostly other projects': of twelve looked into, nine are MongoDB and one PostgreSQL databases of September and October, two belong to test servers for media | Left: not known to be disposable |
+| 35 images | 22.4 GB | Reflux's distributions and test servers, and other projects' | Left |
+| Build cache | 23.2 GB, 16.6 GB of it reclaimable | Mixed | Left |
+| `reflux-qualify-*` (17), `reflux-libmpv-fresh`, `reflux-gradle` | 3.1 GB | Reflux: package caches, made again by the next run | Until Beta 4 is published |
+| `nexus*`, `n8n_data`, `docker_postgres_data` | 0.4 GB | Other projects' data | Yes |
