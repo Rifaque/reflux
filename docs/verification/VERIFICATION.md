@@ -2475,3 +2475,9 @@ Environment: `Reflux_Phone` (Android 16), an **emulator**; the debug build of `d
 | Reflux not running, a film added to the share, a check one hour after the last reading | Nothing is read: a share without a change signal is read every two hours |
 | The same, more than two hours after | "Movie added", the film's name |
 | A forced stop | The scheduled check is gone. After the next start it is scheduled again, and a film added meanwhile is in the library |
+
+### What Google TV does with a notification (emulator, 2026-12-23)
+
+Environment: `Reflux_TV` (Android 16, Google TV), an **emulator**; the debug build of `36d845f6`. An episode was added while Reflux was not running, and the check started by hand.
+
+Android has the notification ("Episodes added", the show and how many). **Google TV shows it nowhere:** not over its home screen, and not in the panel at the side. Settings says this already ("A television may show no notification at all; What's new in Reflux has everything"), and nothing more is to be promised. Another maker's television may differ.

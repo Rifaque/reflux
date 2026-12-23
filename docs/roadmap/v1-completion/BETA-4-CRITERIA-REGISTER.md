@@ -39,8 +39,8 @@ The historical closures are not changed by this register. Where a later record m
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 174 |
-| Implemented, not adequately tested | 5, 6 | 5 |
+| Implemented, evidence owed | 7, 8 | 175 |
+| Implemented, not adequately tested | 5, 6 | 4 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 1 |
 | Deferred / superseded | 11 | 53 |
@@ -58,7 +58,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 7 | 23 | 2 | 0 | 0 | 0 | 0 | 32 |
+| Phase 5 | 7 | 24 | 1 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
@@ -326,7 +326,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-BG-04-2 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Eight scheduled checks with the keyring locked, Ubuntu VM: [VERIFICATION.md](../../verification/VERIFICATION.md), "A locked keyring", 2026-12-23 | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-04-3 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | 2026-12-22, Ubuntu 26.04 VM, `.deb` of `491c302c`: turned off in Settings, no unit file and no timer remained; `MonitorScheduleTest` | — | [D-28](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-05-1 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Google TV emulator: `WatchNextOnDeviceTest.anEpisodeTheBackgroundCheckFindsReachesTheRow`, 2026-12-23 | — |  |
-| AC-BG-05-2 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: Android TV refreshes Watch Next after events; Fire TV history only | Google TV emulator (Watch Next); what each television shows, recorded |  |
+| AC-BG-05-2 | BG-05 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-23: Google TV takes the notification and shows it nowhere (emulator; VERIFICATION.md); Settings promises none | What Fire TV does, recorded |  |
 | AC-BG-06-1 | BG-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aPassWithoutChangesAsksOnlyTheSignal`, `aServerThatNeverMovesItsCounterIsStillNoticedAtTheSlowerPace`, `aSourceWithNoSignalIsReadWholeAtTheSlowerPace` (fixture) | No real source implements `ChangeSignalSource` yet: Jellyfin, Plex, SMB, WebDAV are read whole every 2 h |  |
 | AC-BG-06-2 | BG-06 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aPassWithoutChangesAsksOnlyTheSignal`, `aServerThatNeverMovesItsCounterIsStillNoticedAtTheSlowerPace`, `aSourceWithNoSignalIsReadWholeAtTheSlowerPace` (fixture) | No real source implements `ChangeSignalSource` yet: Jellyfin, Plex, SMB, WebDAV are read whole every 2 h |  |
 | AC-NOTIF-01-1 | NOTIF-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: `NewsText`; Android channel, Windows toast, Linux notify-send built; scripts checked in `MonitorScheduleTest` | Seen on Phone (2a), Pad 7, Windows, Ubuntu VM | Notifications for profiles with a PIN, [D-29](DECISIONS.md#p |
