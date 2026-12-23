@@ -2486,7 +2486,7 @@ Android has the notification ("Episodes added", the show and how many). **Google
 
 Commit `36d845f6`, versionCode 90035, built and signed on GitHub: [run 51218941057](https://github.com/Rifaque/reflux/actions/runs/51218941057). Not published, not tagged, and in no store.
 
-**CI on that commit.** [Run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693): green, 27 of 27 jobs. Its Release rehearsal (51215397675) stopped once when a packaging tool did not download, and passed when repeated. A second run of the same commit, on `beta-4` ([51218941243](https://github.com/Rifaque/reflux/actions/runs/51218941243)), is green only after its failed jobs were repeated: two of the interface groups on Linux had not started, because Gradle and a plugin did not download. No test failed in either.
+**CI on that commit.** [Run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693): green, 27 of 27 jobs. Its Release rehearsal (51215397675) stopped once when a packaging tool did not download, and passed when repeated. A second run of the same commit, on `beta-4` ([51218941243](https://github.com/Rifaque/reflux/actions/runs/51218941243)), is green only after its failed jobs were repeated: two of the interface groups on Linux had not started, because Gradle and a plugin did not download. No test failed in either. The run for the tag `v0.9.0-beta.4`, the same commit ([51276202762](https://github.com/Rifaque/reflux/actions/runs/51276202762), 23 December), is also green only after one job was repeated: one of the interface groups could not download a Gradle plugin and ran no test (B-123). All 27 passed on the second attempt; that is a repeat, not a clean full run.
 
 ### The files
 

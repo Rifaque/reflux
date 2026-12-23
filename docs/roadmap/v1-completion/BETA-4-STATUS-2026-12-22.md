@@ -41,7 +41,7 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Linux packages in the Ubuntu VM | `.deb`, AppImage and Flatpak installed, upgraded from Beta 3 with the library kept, and played. **Found there and fixed in source: B-259, B-260, B-262 to B-265, B-268, B-269.** B-264, B-265, B-268 and B-269 since shown corrected by the packages of `2679a001`; so are AC-BG-04-2 and AC-LINUX-01-1. B-270, found on the way, waits for CI | VERIFICATION.md |
 | Keyboard alone (UX-20), focus during movement (UX-21) | Tested by 27 tasks and by first frames; B-266 and B-267 found and fixed. CI owed | register |
 | Security and privacy review (SEC-05) | **Written:** six findings, none of high severity left uncorrected in source | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md) |
-| CI on `36d845f6` (23 December) | **Green**, all 27 jobs. The Release rehearsal beside it stopped once, when a packaging tool did not download; no test or build had failed | runs 51215397693, 51215397675 |
+| CI on `36d845f6` (23 December) | **Green**, all 27 jobs. The Release rehearsal beside it stopped once, when a packaging tool did not download; no test or build had failed. The run for the tag `v0.9.0-beta.4` is green only after one job was repeated: a build plugin had not downloaded, and none of that job's tests had run (B-123) | runs 51215397693, 51215397675, 51276202762 |
 | Signed candidate | **Built, signed and verified** from `36d845f6`, versionCode 90035: twelve files. An earlier one, of `b58ec02d`, was stopped for B-282. Not published, in no store | run 51218941057 |
 | The candidate's packages | Windows (VM): update from Beta 3, playback, removal pass. Linux (VM): `.deb`, AppImage and Flatpak pass; the tar.gz starts. Android (emulators): the signed update from Beta 1 passes. On the phone and the Pad 7 the signed APK cannot replace Google Play's Beta 3, whose key is Play's | VERIFICATION.md |
 | Gates | B2 and D2 closed for `36d845f6`. Open for want of devices or the stores: B1, B3, C1, C2, C3, C6, D5 | RELEASE-GATES.md |
@@ -54,7 +54,7 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | New media told with Reflux closed (23 December) | PASS on the Pad 7, 2 h 7 min after the film arrived. The phone is not tested | VERIFICATION.md |
 | Google Play's closed test | **90035 is in the closed test since 23 December, 12:58 IST.** Tag `v0.9.0-beta.4` on `36d845f6`. Nothing else is published: no GitHub release, no website, no Amazon. B-251 accepted for it, and B-283 to B-285 deferred to Beta 5 (D-97, D-98) | google-play.md |
 | Windows setup, website addresses, screen readers | The setup answers a folder it cannot use; every address of the published site answers on the new one; which screen readers can read Reflux is said | VERIFICATION.md, B-273, B-281 |
-| **The three measures now** | **Proven complete 230 (55 %)**; implemented, not verified 175 (42 %); open 9 (2 %); blocked 6 (1 %), of 420 | register |
+| **The three measures now** | **Proven complete 232 (55 %)**; implemented, not verified 174 (41 %); open 8 (2 %); blocked 6 (1 %), of 420 | register |
 
 ### Fire TV
 
