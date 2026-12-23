@@ -5539,16 +5539,20 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What is known:** the player's state is paused, with no failure, where the test had asked it to play. `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` failed in the same runs with focus on another card after Back.
 - **Explained:** `PhoneSearchOnDeviceTest` walks a phone's navigation and ran because a television at 1080p is under 600 dp wide; it now leaves televisions out (`0ea7e3e0`, `ed8d390d`).
 - **What gives the same state:** another application taking the sound for good. Shown on the Google TV emulator by `aFilmPausesWhenAnotherTakesTheSoundAndPlayTakesItBack`: playback pauses with no failure, and Play takes the sound back. The engine's tests on the stick ran with nothing of Reflux in front, where another application may do so. That it did is not proven.
-- **Next:** playback now writes who paused it to the system log when nobody asked (`0ea7e3e0`), and the tests' messages carry it, so the next run on Fire OS answers this.
+- **What the code leaves (2026-12-23):** `Media3Player.publish` says paused only while the engine has been told not to play, and the tests did not tell it. What remains is the system: the sound taken by another application, an audio output that went (`setHandleAudioBecomingNoisy`), or playback held back too long. The second is worth looking at first: AC-3, E-AC-3 and DTS were being played, and a television may change its output for them. Reasoning, not evidence.
+- **On the candidate's commit (2026-12-23):** Fire TV: PASS. None of the five failures came back in repeated runs, and the only pauses written to the log are the ones a test causes by taking the sound.
+- **What is left:** the cause of the first failures is not proven. A television changing its sound output for AC-3, E-AC-3 or DTS was not exercised.
+- **Next:** the physical stick on a television, or the developer's written acceptance.
 - **Cause:** under investigation.
-- **Status:** Investigating · **Last updated:** 2026-12-22
+- **Status:** Investigating · **Last updated:** 2026-12-23
 
 ### B-252: On the phone, a picture 80 ms from its sound, and a chosen folder that is not read in time
 
 - **Kind:** Investigation · **Platforms:** Nothing Phone (2a) · **Priority:** Medium
 - **Reported or found:** 2026-12-22, by the instrumented suite (physical, debug build): `SoundAndPictureOnDeviceTest.thePictureKeepsToTheSound` read up to 87 ms where 80 ms is the limit for all but one reading in twenty, and `TelevisionOnDeviceTest.aFolderChosenByItsPathBecomesALibraryThatPlaysAndSurvivesItsStorage` waited 15 s in vain. Both passed or were skipped on 2026-12-20.
-- **Cause:** under investigation.
-- **Status:** Investigating · **Last updated:** 2026-12-22
+- **On the candidate's commit (2026-12-23, physical, debug build):** both pass. On the phone's own speaker the furthest reading is 57.5 ms. On 22 December the sound may have gone to Bluetooth earphones; that is not proven.
+- **Cause:** not established.
+- **Status:** Not reproduced, open · **Last updated:** 2026-12-23
 
 ### B-253: The notes of a version cannot be read to the end without a pointer, and About loses its place
 
@@ -5827,4 +5831,30 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests:** `DownloadNoticeTest`: `theNoticeIsOverWhenNothingIsLeftAndHasABarOnlyWhileSomethingIsMade`, `whatIsPausedIsNamedAndNeverSaidToBeDownloading`. On the emulator: progress, Pause, Resume, the end, and the job stopped by the system ([results](verification/VERIFICATION.md#android-downloads-and-background-checks-with-reflux-out-of-sight-emulator-2026-12-23)).
 - **Status:** Fixed (automated); Verified on emulator · **Last updated:** 2026-12-23
 
-The next free ID is B-283.
+### B-283: On the phone, OK on a show's card once did not open Details
+
+- **Kind:** Investigation, focus · **Platforms:** Nothing Phone (2a) · **Priority:** Medium
+- **Reported or found:** 2026-12-23, by `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` in the full suite (physical, debug build of `36d845f6`).
+- **What happened:** focus was on "Lantern Hill" in Shows, OK was pressed, and Shows stayed. The film's and the show's card on Home and the film's in Movies had opened.
+- **Repeated:** alone, 4 of 4 passed. The same test failed on the Fire TV on 2026-12-22, with focus on another card after Back (B-251), and passes there now.
+- **Cause:** under investigation. A lost press in Reflux and one lost by the test are both possible.
+- **Status:** Investigating · **Last updated:** 2026-12-23
+
+### B-284: While paused, a seek or a change of subtitles leaves no subtitle on Android
+
+- **Kind:** Bug, subtitles · **Platforms:** Android (seen on the Nothing Phone (2a) and the Pad 7) · **Priority:** Low
+- **Reported or found:** 2026-12-23, by hand on both (physical, a release-shrunk test build of `36d845f6`), in a film with two text subtitle tracks.
+- **What happens:** pause inside a line, then seek into another line (both devices) or choose another subtitle track (phone): no line is drawn, for as long as it was watched (three to four seconds). On Play the right line appears.
+- **Tests:** `SubtitleSeekOnDeviceTest` covers both only while playing.
+- **Cause:** under investigation.
+- **Status:** Open · **Last updated:** 2026-12-23
+
+### B-285: A file that is cut short is said to have been moved or deleted
+
+- **Kind:** Bug, wording · **Platforms:** Android (Nothing Phone (2a)) · **Priority:** Low
+- **Reported or found:** 2026-12-23, by hand (physical), an MKV cut to its first 6 MB on a network share.
+- **What happens:** playback stops at once with "This file couldn't be opened. It may have been moved or deleted, or its drive or share was disconnected." Try again and Back to library work. The file is there; it is incomplete.
+- **Cause:** under investigation. The engine reports a reading error (`ERROR_CODE_IO_UNSPECIFIED`).
+- **Status:** Open · **Last updated:** 2026-12-23
+
+The next free ID is B-286.

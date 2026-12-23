@@ -2562,3 +2562,41 @@ The signed Beta 3 APK is no longer kept, so **Beta 3 to the candidate on Android
 ### The upgrade on the phone and the Pad 7 (physical)
 
 Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**, both with Beta 3 (90033) from Google Play. The signed APK, given to each over USB as an update, is refused: `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Google Play signs what it delivers with its own key, and the APK carries the upload key. Beta 3 and its library were left as they were on both. **The upgrade from Beta 3 is NOT TESTED on a physical device**, and only a release delivered by Google Play can test it.
+
+### The phone and the Pad 7 (physical, 2026-12-23)
+
+Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**. The builds are test builds of the candidate's commit `36d845f6`, installed beside Google Play's Beta 3, which was not touched: the debug build for the instrumented suite, and for the rest a build shrunk as a release is. **They are not the signed APK.** Media volume was at zero: a running sound stream was read, and nobody listened.
+
+| Instrumented suite, 139 tests | Passed | Skipped | Failed |
+| --- | --- | --- | --- |
+| Phone | 103 | 35 | 1 |
+| Pad 7 | 103 | 33 | 3 |
+
+Skipped: tests for a television, for a server that was not named, for steps driven from a computer, for measurements made on request, and for a sound decoder the build does not have.
+
+| Failed | Device | Repeated alone | Reading |
+| --- | --- | --- | --- |
+| `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` | Phone | Passed 4 of 4 | OK on a show's card did not open Details, once in five. Not explained: B-283 |
+| `ControllerNavigationOnDeviceTest.afterATouchTheDpadTakesFocusAndMovesItAndAChooses` | Pad 7 | Failed again | The test's own library: the D-pad moves as it should, to Home's last row, but the film the test looks for is not in the column it goes down |
+| `LibraryDepthOnDeviceTest.theInstalledLibraryIsDescribedAndPictured` | Pad 7 | Failed again | The test's own library: 22 made-up episodes, none with a picture or a description to find |
+| `PlaybackOnDeviceTest.aFilmPausesWhenAnotherTakesTheSoundAndPlayTakesItBack` | Pad 7 | Failed again | The tablet is set to let several applications play at once, so Android never tells Reflux that the sound was taken. The phone, without that setting, passes |
+
+The three on the Pad 7 stay counted as failed.
+
+| Checked by hand, made-up films on a network share | Phone | Pad 7 |
+| --- | --- | --- |
+| Cold start | 1.55 s | 0.57 s |
+| Films with their sound | AV1 + Opus and H.264 + AAC play | The same, and HEVC + E-AC-3, MPEG-4 + AC-3, VP9 + Vorbis play |
+| A format the device cannot play | Not tried | MPEG-2: its page says so. An unknown picture: "This device can't decode this file's video." An unknown sound: plays silent |
+| Pause, seek forward and back | PASS | PASS |
+| Audio and subtitle tracks | PASS | PASS: French subtitles seen |
+| A subtitle after a seek or a change of track while paused | **FAIL** (B-284) | **FAIL** (B-284) |
+| Turned during a film | PASS, keeps playing | PASS, keeps playing |
+| Reflux out of sight, then back | PASS, keeps playing | PASS, keeps playing |
+| To the end | PASS: the player closes and the film is watched | Not tried |
+| A file cut short | PARTIAL: stops, offers Try again and Back; the reason given is wrong (B-285) | Not tried |
+| Home's hero, swiped both ways | PASS | PASS |
+| The hero offers what can be played | Not shown: no film there had both a source and a backdrop, and the hero then showed films that are away, as it is meant to | PASS |
+| Upright and on its side: Home, Movies, a film's page | PASS (a film's page upright only) | PASS |
+| A download with Reflux out of sight | PASS: progress, then "Download finished" once and nothing left behind; a tap plays the film | Not tried |
+| The hourly check with Reflux closed | NOT TESTED: the phone was needed before the hour was up | NOT TESTED: Wi-Fi was off |

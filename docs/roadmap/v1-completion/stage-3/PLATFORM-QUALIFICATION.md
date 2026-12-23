@@ -123,7 +123,7 @@ The phone and the Pad were last attached on 22 December.
 | Update notice and hand-over | Automated, with throwaway keys. The real feed: after publication | The same | — |
 | Screen reader | NVDA and JAWS are given every control (VM); Narrator cannot read Reflux | Orca cannot read Reflux: AT-SPI is given nothing (B-281), and the website says so | TalkBack on the tablet emulator only |
 
-**Fire TV qualification: NOT TESTED.**
+**Fire TV qualification.** Test build of `36d845f6`: PASS. Signed candidate: NOT TESTED.
 
 ## When something cannot be checked
 

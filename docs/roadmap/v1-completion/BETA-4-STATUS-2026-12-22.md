@@ -47,6 +47,8 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Gates | B2 and D2 closed for `36d845f6`. Open for want of devices or the stores: B1, B3, C1, C2, C3, C6, D5 | RELEASE-GATES.md |
 | Found and fixed on 23 December | B-282: a finished download's notification stayed on Android | `36d845f6` |
 | Background checks on Android | On emulators: what is added is told, a forced stop is caught up, and Google TV shows no notification. On the phone and the Pad: owed | VERIFICATION.md |
+| Phone and Pad 7, physical (23 December) | The suite with the candidate's commit: phone 103 passed, 35 skipped, 1 failed; Pad 7 103, 33 and 3. Playback, rotation, tracks, going out of sight and downloads checked by hand. Found: B-283 to B-285 | VERIFICATION.md |
+| Fire TV (23 December) | Test build of the candidate's commit: PASS. Signed candidate: NOT TESTED. B-251 not seen again, its cause not proven | RELEASE-GATES.md |
 | Windows setup, website addresses, screen readers | The setup answers a folder it cannot use; every address of the published site answers on the new one; which screen readers can read Reflux is said | VERIFICATION.md, B-273, B-281 |
 | **The three measures now** | **Proven complete 230 (55 %)**; implemented, not verified 175 (42 %); open 9 (2 %); blocked 6 (1 %), of 420 | register |
 

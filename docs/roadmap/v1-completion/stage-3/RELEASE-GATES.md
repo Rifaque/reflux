@@ -58,14 +58,14 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | A2 | Ready | — |
 | A3 | Ready | The walk of every page, on the candidate |
 | A4 | Ready | — |
-| B1 | Open | B-251, a blocker until explained; it was seen on Fire TV |
+| B1 | Open | B-251: not seen again on Fire TV with the candidate's commit, its cause not proven. The developer accepts that, or the stick on a television answers it |
 | B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
 | B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |
 | B5 | Ready | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
-| C1 | Open | The phone and the Pad 7, attached, with the candidate |
-| C2 | Open | NOT TESTED |
+| C1 | Open | Done with test builds of the candidate's commit ([results](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)). Missing: the signed build, which only Google Play can put over its own Beta 3; and what that table marks FAIL, PARTIAL or NOT TESTED |
+| C2 | Open | A test build of the candidate's commit: PASS. The signed candidate: NOT TESTED |
 | C3 | Open | The candidate's setup on the computer. In the clean VM it is done |
 | C4 | Ready | Repeated with the candidate's packages |
 | C5 | Ready | The candidate installs, updates and plays (emulator). The rest of the matrix's rows are the debug build's |
