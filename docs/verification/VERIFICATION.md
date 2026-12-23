@@ -2449,3 +2449,15 @@ Two earlier rounds are not counted: in one, Java's accessibility bridge was turn
 ### Linux and screen readers (Ubuntu VM, 2026-12-23)
 
 Environment: `Reflux-QA-Ubuntu-26.04`, a **VM**, GNOME on Wayland, the `.deb` of `2679a001`, accessibility turned on for the session and off again after. Read through AT-SPI, which is what Orca reads; Orca itself was not run. GNOME's calculator, started beside it, gives 37 elements. Reflux is not in the list: **Orca cannot read it** ([B-281](../BETA-BUG-TRACKER.md#b-281-on-linux-no-screen-reader-can-read-reflux)).
+
+### The Windows setup and a folder it cannot use (VM, 2026-12-23)
+
+Environment: `Reflux-QA-Windows-11-Final`, a **VM**; the setup of `a402954a`, run without its windows and with its log read.
+
+| Asked for | Result |
+| --- | --- |
+| Another folder while Reflux is installed | Stops with code 7: it is already installed, and where; uninstall it first to move it. The installation is untouched |
+| `C:\Windows\RefluxQA`, which the person may not write to | Stops with code 4 and Windows' reason, "Access is denied". Nothing is left |
+| A drive that is not there | "That drive isn't there, or can't be used. Choose another one." Nothing is left |
+| A name with a character Windows does not allow | Says which characters. Nothing is left |
+| The usual folder, after these | Installed |
