@@ -98,7 +98,7 @@ The phone and the Pad were last attached on 22 December.
 | Home; search; details; grids, sorting and filtering | Passed ↻ | Passed ↻ | — |
 | Episodes and seasons | Passed ↻ | In part | 200 % text on the last build. Turning the device: emulators |
 | Pins | In part | In part | A library that is gone |
-| Notifications; in the background | Owed | Owed | All of it: AC-NOTIF-01-1, AC-BG-02-1 and -2 |
+| Notifications; in the background | Emulator only | Emulator only | AC-NOTIF-01-1, AC-BG-02-1 and -2 on both devices, with the delay |
 | Downloads | In part: a real download | In part | 5 GB with the screen off, mobile data, full storage |
 | Offline | In part | In part | A start without any network |
 | Layouts; split screen | In part | In part | The system's larger display size |

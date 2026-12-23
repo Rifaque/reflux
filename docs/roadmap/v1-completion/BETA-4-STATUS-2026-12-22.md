@@ -18,7 +18,7 @@ An audit, not a plan of record: nothing was built, merged, pushed, deployed, sub
 | Android closed test | Submit 28 December: possible, tight |
 | Everything qualified and distributed | Expected 2 January; 12 January on the cautious reading |
 
-### Since this audit was written (22 December, evening)
+### Since this audit was written (22 and 23 December)
 
 The rest of this document is the morning's audit. Where it differs from this table, this table holds.
 
@@ -41,7 +41,12 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Linux packages in the Ubuntu VM | `.deb`, AppImage and Flatpak installed, upgraded from Beta 3 with the library kept, and played. **Found there and fixed in source: B-259, B-260, B-262 to B-265, B-268, B-269.** B-264, B-265, B-268 and B-269 since shown corrected by the packages of `2679a001`; so are AC-BG-04-2 and AC-LINUX-01-1. B-270, found on the way, waits for CI | VERIFICATION.md |
 | Keyboard alone (UX-20), focus during movement (UX-21) | Tested by 27 tasks and by first frames; B-266 and B-267 found and fixed. CI owed | register |
 | Security and privacy review (SEC-05) | **Written:** six findings, none of high severity left uncorrected in source | [SECURITY-REVIEW-BETA-4.md](../../release/SECURITY-REVIEW-BETA-4.md) |
-| The three measures now | **Proven complete 223 (53 %)**; implemented, not verified 183 (43 %); open 15 (4 %), of 421 | register |
+| CI on `36d845f6` (23 December) | **Green**, all 27 jobs. The Release rehearsal beside it stopped once, when a packaging tool did not download; no test or build had failed | runs 51215397693, 51215397675 |
+| Signed candidate | Being built from `36d845f6`, versionCode 90035. An earlier one, of `b58ec02d`, was stopped for B-282 | run 51218941057 |
+| Found and fixed on 23 December | B-282: a finished download's notification stayed on Android | `36d845f6` |
+| Background checks on Android | On emulators: what is added is told, a forced stop is caught up, and Google TV shows no notification. On the phone and the Pad: owed | VERIFICATION.md |
+| Windows setup, website addresses, screen readers | The setup answers a folder it cannot use; every address of the published site answers on the new one; which screen readers can read Reflux is said | VERIFICATION.md, B-273, B-281 |
+| **The three measures now** | **Proven complete 230 (55 %)**; implemented, not verified 175 (42 %); open 9 (2 %); blocked 6 (1 %), of 420 | register |
 
 ### Fire TV
 

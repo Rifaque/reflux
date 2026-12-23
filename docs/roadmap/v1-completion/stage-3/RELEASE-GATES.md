@@ -54,12 +54,12 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 
 | Gate | State | Missing |
 | --- | --- | --- |
-| A1 | Open | 13 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
+| A1 | Open | 9 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
 | A2 | Ready | — |
 | A3 | Ready | The walk is repeated on the candidate |
 | A4 | Ready | — |
 | B1 | Open | B-251, a blocker until explained; it was seen on Fire TV |
-| B2 | Open | The final commit's own run. `a402954a` is green |
+| B2 | Open | The final commit's own run. `36d845f6`, which the candidate is built from, is green |
 | B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done, and are repeated |
 | B4 | Ready | — |
 | B5 | Ready | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
