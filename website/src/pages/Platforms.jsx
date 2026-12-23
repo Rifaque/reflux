@@ -47,7 +47,7 @@ export default function Platforms() {
       </Row>
 
       <Row id="input" title="Remotes, controllers, and screen readers">
-        <p>Reflux is built for touch, mouse, keyboard, TV remotes, and game controllers with Xbox and PlayStation layouts; the first press of a controller turns the interface into one laid out for it. Every control is labelled for screen readers, and Reflux follows the system's text size and reduce-motion settings.</p>
+        <p>Reflux is built for touch, mouse, keyboard, TV remotes, and game controllers with Xbox and PlayStation layouts; the first press of a controller turns the interface into one laid out for it. Reflux names every control for a screen reader. TalkBack reads it on Android; on Windows that reaches NVDA and JAWS but not Narrator, and on Linux Orca cannot read Reflux. Reflux follows the system's text size and reduce-motion settings.</p>
         <p><Link to="/docs" className="more" viewTransition>Installation guides and documentation</Link></p>
       </Row>
       <TopicIndex parent="/platforms" title="One page for each" />

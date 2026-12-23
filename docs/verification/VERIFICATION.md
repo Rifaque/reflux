@@ -2445,3 +2445,7 @@ Two earlier rounds are not counted: in one, Java's accessibility bridge was turn
 ### The website's old addresses (2026-12-23)
 
 `website/scripts/check-addresses.mjs` holds the list of what the published site answers: 39 addresses, and 135 places within pages that it links to. Against the site itself: none fails. Against the new site, built and served locally with its own redirects: **every address answers**, `/privacy` and `/terms` among them, and so does every place but 36: the headings within one version's changes, now on a page for each version, the entry of an alpha, and a button on Home. The deployed site is asked when Beta 4 is (AC-WEB-13-1).
+
+### Linux and screen readers (Ubuntu VM, 2026-12-23)
+
+Environment: `Reflux-QA-Ubuntu-26.04`, a **VM**, GNOME on Wayland, the `.deb` of `2679a001`, accessibility turned on for the session and off again after. Read through AT-SPI, which is what Orca reads; Orca itself was not run. GNOME's calculator, started beside it, gives 37 elements. Reflux is not in the list: **Orca cannot read it** ([B-281](../BETA-BUG-TRACKER.md#b-281-on-linux-no-screen-reader-can-read-reflux)).

@@ -300,6 +300,10 @@
       "kind": "release"
     },
     {
+      "text": "On Windows, Narrator cannot read Reflux; NVDA and JAWS are given every control. On Linux, Orca cannot read it.",
+      "kind": "unsupported"
+    },
+    {
       "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.",
       "kind": "release"
     },

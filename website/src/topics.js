@@ -40,7 +40,7 @@ export const FEATURES = [
     sections: [
       { h: 'Laid out for what is in your hand', p: ['Pick up a controller and the interface is laid out for it at the first press, with that controller’s own symbols. TV remotes and Xbox and PlayStation controllers reach everything, with one consistent layout: Y goes to the navigation and back, the bumpers move between sections, LT hides the button hints, and the right stick moves through scenes in the player.'] },
       { h: 'Its own keyboard', p: ['Reflux has its own on-screen keyboard for remotes and controllers, which suggests titles from your library as you type.'] },
-      { h: 'Read aloud, or larger', p: ['Every control has a label for screen readers, and Reflux follows the system’s text size and reduced-motion setting.'] },
+      { h: 'Read aloud, or larger', p: ['Reflux names every control for a screen reader. TalkBack reads it on Android; on Windows that reaches NVDA and JAWS but not Narrator, and on Linux Orca cannot read Reflux.', 'Reflux follows the system’s text size and reduced-motion setting.'] },
     ],
     links: [['/platforms', 'Platforms'], ['/docs/getting-started', 'Quick start']],
   },

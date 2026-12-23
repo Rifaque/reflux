@@ -202,6 +202,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Linux, full screen on a 4K HDMI screen: on one laptop, where the screen is driven by a different graphics chip from the one that draws Reflux, about one frame in 90 was dropped; it has not been measured on other hardware.
 - Linux: in a virtual machine (CachyOS in VirtualBox) the sound broke up while Reflux played, most on its first film after signing in. On a physical Ubuntu laptop it did not: the sound was continuous in every play measured, apart from one single 21-millisecond gap in one play. The virtual machine's cause is not known.
 - A film at 60 frames a second on a 60 Hz display (59.95 Hz in practice) drops a few frames a minute, which the difference between the two rates requires; on a display faster than the film nothing drops.
+- Screen readers: TalkBack reads Reflux on Android. On Windows, NVDA and JAWS are given every control, and Narrator is not. On Linux, Orca cannot read Reflux. The interface toolkit offers no way in for Narrator and Orca.
 - PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
 - Sound passthrough and HDR output have not been tested with a receiver or an HDR display.
 - Fire TV: movement and page changes can lag, most when a direction is held; with some stereo E-AC-3 sound, a jump into the last seconds of a film can end it.

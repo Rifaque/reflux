@@ -5809,4 +5809,12 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** none in Beta 4. Every task can be done.
 - **Status:** Open · **Last updated:** 2026-12-23
 
-The next free ID is B-281.
+### B-281: On Linux no screen reader can read Reflux
+
+- **Kind:** Limitation, accessibility · **Platforms:** Linux · **Priority:** Medium
+- **Reported or found:** 2026-12-23, in the Ubuntu 26.04 VM with accessibility turned on: AT-SPI, which Orca reads from, lists the desktop's applications, GNOME's calculator with 37 elements, and not Reflux (the `.deb` of `2679a001`).
+- **Cause:** the interface toolkit and its Java runtime have no bridge to AT-SPI on Linux. Every control has its name, with no way out of the application, as on Windows before B-273.
+- **Fix:** none in Beta 4. It is said in the changelog and on the website, which had said that every control is labelled for screen readers without naming where that helps.
+- **Status:** Open · **Last updated:** 2026-12-23
+
+The next free ID is B-282.
