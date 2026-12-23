@@ -36,10 +36,12 @@ The historical closures are not changed by this register. Where a later record m
 
 **Updated 2026-12-22** (the first CI run with everything merged): five rows moved. AC-SEARCH-04-1 and AC-QA-01-1 waited for CI, AC-UPD-12-1 for an approved push, and AC-UPD-01-2 and AC-WEB-12-1 for a merge that has happened. The tables below are counted from the rows.
 
+**Updated 2026-12-23** (the phone and the Pad 7): one row moved, AC-NOTIF-03-1, shown on the phone. What was not walked in full there stays where it was: AC-HOME-06-5, for one, was swiped on both devices, without its cases of a swipe that begins on a button and of a vertical drag.
+
 | Group | Levels | Criteria |
 | --- | --- | --- |
-| Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 175 |
+| Complete | 9, 10 | 231 |
+| Implemented, evidence owed | 7, 8 | 174 |
 | Implemented, not adequately tested | 5, 6 | 4 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 1 |
@@ -58,7 +60,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 7 | 24 | 1 | 0 | 0 | 0 | 0 | 32 |
+| Phase 5 | 8 | 23 | 1 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
@@ -333,7 +335,7 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-NOTIF-01-2 | NOTIF-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aBlockedSystemStillFillsTheHistory`, `NotificationsUiTest.aBlockedSystemIsSaidInSettings` |  | Notifications for profiles with a PIN, [D-29](DECISIONS.md#p |
 | AC-NOTIF-02-1 | NOTIF-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aWholeSeasonAndFortyFilmsAndACopyOfWhatIsHeld`, `oneNewEpisodeIsOneNotificationWithTheSpecifiedWords` |  |  |
 | AC-NOTIF-02-2 | NOTIF-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aWholeSeasonAndFortyFilmsAndACopyOfWhatIsHeld`, `oneNewEpisodeIsOneNotificationWithTheSpecifiedWords` |  |  |
-| AC-NOTIF-03-1 | NOTIF-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DownloadNewsTest` (told once, not in front, not automatic copies, tap link opens the film in its profile), `MonitorRunnerTest.aFinishedDownloadIsToldOnceWithoutAPass`, `aProfileWithAPinGetsNoDownloadTitleOutsideReflux`, `withoutThePermissionADownloadIsInTheHistoryOnly` | Phone (2a) check: background download notified once, tap opens the film; failure Try again |  |
+| AC-NOTIF-03-1 | NOTIF-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 9 Physical verified | 2026-12-19: `DownloadNewsTest`, `MonitorRunnerTest.aFinishedDownloadIsToldOnceWithoutAPass` and three more. 2026-12-23, Nothing Phone (2a), physical, a test build of `36d845f6`: a download that finished with Reflux out of sight was told once, and a tap opened and played the film ([VERIFICATION.md](../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)) | — |  |
 | AC-NOTIF-03-2 | NOTIF-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `DownloadNewsTest` (reasons in words, Try again names its download), `MonitorRunnerTest.aFailedDownloadNamesItsReason` | Phone (2a) check: background download notified once, tap opens the film; failure Try again |  |
 | AC-NOTIF-04-1 | NOTIF-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aSourceAwayForHoursIsToldOnceAndItsReturnOnce`, `leavingTheNetworkIsNotOneMessagePerSource` |  |  |
 | AC-NOTIF-04-2 | NOTIF-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `aSourceAwayForHoursIsToldOnceAndItsReturnOnce`, `leavingTheNetworkIsNotOneMessagePerSource` |  |  |

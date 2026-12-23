@@ -2557,7 +2557,7 @@ The signed APK, in **emulators** (Android 16) whose changes were thrown away.
 | Playback | A film plays | Not tried | AV1, VP9 and H.264 play with sound, MPEG-4 without: the emulator has no AC-3. Ten-bit HEVC and MPEG-2 are not decoded there, and their pages say so |
 | A network share added in Reflux | — | — | Yes, 9 films |
 
-The signed Beta 3 APK is no longer kept, so **Beta 3 to the candidate on Android is not tested**; Google Play has it.
+**Beta 3 to the candidate, phone emulator (2026-12-23).** Beta 3 was built again from its tag's code, a network share with 15 films was added, one film made a favorite and another left at 1:12. The candidate's own APK then updated it. **Both were re-signed with one throwaway key**, because the published Beta 3 for Android is Google Play's. Kept: the source, all 15 films, the favorite, and the place in the film, which goes on from 1:12. A backup of the library in format 8 was made first. It says nothing of Google Play's own delivery, which stays open.
 
 ### The upgrade on the phone and the Pad 7 (physical)
 
