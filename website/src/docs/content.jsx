@@ -16,6 +16,8 @@ const setupFile = installerFile(latest)
 const debFile = packageFile(latest)
 const appImageFile = packageFile(latest, 'appimage')
 const flatpakFile = packageFile(latest, 'flatpak')
+const rpmFile = packageFile(latest, 'rpm')
+const archFile = packageFile(latest, 'pacman')
 const windowsName = windowsFile?.name ?? `reflux-${version}-windows-x64.zip`
 const linuxName = linuxFile?.name ?? `reflux-${version}-linux-x64.tar.gz`
 const linuxFolder = linuxName.replace(/\.tar\.gz$/, '')
@@ -27,6 +29,10 @@ const updates = beta4Out
 const withoutKeyring = beta4Out
   ? 'Without it a sign-in lasts until Reflux closes, and is never written to disk.'
   : 'Without it Reflux keeps them in its own files, and its log says so.'
+// Where a profile is changed: Beta 4 has it on the profile page, Beta 3 in Settings.
+const switching = beta4Out
+  ? <>the profile entry lists them all: choose one to switch, or <strong>Log out</strong></>
+  : <>Settings has <strong>Switch profile</strong> and <strong>Log out</strong></>
 const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`
 const playOptIn = release.stores.googlePlay?.testing?.url
 const ExternalLink = ({ href, children }) => <a href={href} rel="noopener noreferrer">{children}</a>
@@ -118,15 +124,23 @@ export const DOC_BODIES = {
         <li>A 64-bit x86 (x86-64) computer with a graphical desktop. Reflux runs on X11, and on Wayland desktops through XWayland.</li>
         <li>Your distribution's libmpv, the playback engine (below){flatpakFile && '; the Flatpak carries its own'}. Without it Reflux opens and browses your library, but does not play, and says what to install.</li>
         {debFile
-          ? <li>On Ubuntu 24.04 or later and Debian 13, a .deb package that brings libmpv with it. On every other distribution, {flatpakFile || appImageFile ? 'one of the files below, each with its own Java runtime' : 'a tar.gz with its own Java runtime'}.</li>
+          ? <li>On Ubuntu 24.04 or later and Debian 13, a .deb package that brings libmpv with it{rpmFile && archFile ? '; Fedora and Arch Linux have packages of their own' : ''}. On every other distribution, {flatpakFile || appImageFile ? 'one of the files below, each with its own Java runtime' : 'a tar.gz with its own Java runtime'}.</li>
           : <li>Reflux itself is a tar.gz with its own Java runtime.</li>}
       </ul>
       {debFile && <h2>Ubuntu and Debian: the package</h2>}
       {debFile && <p>Download <code>{debFile.name}</code> ({megabytes(debFile.size)}) and install it with apt, which brings in libmpv and puts Reflux in your applications menu:</p>}
       {debFile && <Code>{`sudo apt install ./${debFile.name}`}</Code>}
       {debFile && <p>A newer package installs over it the same way. <code>sudo apt remove reflux</code> takes Reflux away; your library in <code>~/.local/share/reflux</code> stays, with <code>remove</code> and with <code>purge</code> alike. It is made for Ubuntu 24.04 and later and Debian 13; on other distributions, use one of the files below.</p>}
+      {rpmFile && <h2>Fedora: the package</h2>}
+      {rpmFile && <p>Download <code>{rpmFile.name}</code> ({megabytes(rpmFile.size)}) and install it with dnf, which brings in libmpv and puts Reflux in your applications menu:</p>}
+      {rpmFile && <Code>{`sudo dnf install ./${rpmFile.name}`}</Code>}
+      {rpmFile && <p>A newer package installs over it the same way. <code>sudo dnf remove reflux</code> takes Reflux away and keeps your library in <code>~/.local/share/reflux</code>.</p>}
+      {archFile && <h2>Arch Linux: the package</h2>}
+      {archFile && <p>Download <code>{archFile.name}</code> ({megabytes(archFile.size)}) and install it with pacman, which brings in libmpv and puts Reflux in your applications menu:</p>}
+      {archFile && <Code>{`sudo pacman -U ./${archFile.name}`}</Code>}
+      {archFile && <p>A newer package installs over it the same way. <code>sudo pacman -Rns reflux</code> takes Reflux away and keeps your library in <code>~/.local/share/reflux</code>.</p>}
       {flatpakFile && <h2>Flatpak</h2>}
-      {flatpakFile && <p>Download <code>{flatpakFile.name}</code> ({megabytes(flatpakFile.size)}). It carries its own playback engine, so nothing else is installed on your system; Flatpak may fetch the runtime it needs from Flathub.</p>}
+      {flatpakFile && <p>Download <code>{flatpakFile.name}</code> ({megabytes(flatpakFile.size)}). It carries its own playback engine, so nothing else is installed on your system; Flatpak may fetch the runtime it needs, from the repository set up on your computer.</p>}
       {flatpakFile && <Code>{`flatpak install --user ./${flatpakFile.name}
 flatpak run dev.rsxdevelops.reflux`}</Code>}
       {flatpakFile && <p>A newer bundle installs over it with the same command. <code>flatpak uninstall --user dev.rsxdevelops.reflux</code> removes it and keeps your library, in <code>~/.var/app/dev.rsxdevelops.reflux</code>. The Flatpak does not check for new media while Reflux is closed.</p>}
@@ -253,7 +267,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
         <li>On the TV, open Google Play, find Reflux, and install it. It updates through Google Play.</li>
       </ol>
       <h2>Finding your way with the remote</h2>
-      <p>Press Left to reach the navigation rail, Back to go back a step, and Select to choose. Your Continue Watching and next episodes also appear in the home screen's Watch Next row. When several profiles share the TV, Reflux opens the one used last; Settings has Switch profile.</p>
+      <p>Press Left to reach the navigation rail, Back to go back a step, and Select to choose. Your Continue Watching and next episodes also appear in the home screen's Watch Next row. When several profiles share the TV, Reflux opens the one used last; {beta4Out ? 'the profile entry in the rail lists the others' : 'Settings has Switch profile'}.</p>
       <h2>If something is wrong</h2>
       <ul className="plain">
         <li><strong>A folder's posters do not show</strong> on Android 13 and later: Reflux may read your videos but not the images beside them. Server titles show the server's artwork.</li>
@@ -318,8 +332,8 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <p>When a title has more than one copy (a 4K and a 1080p, a local file and a server's), Play chooses the one this device plays best: the picture it can decode and show, the sound it can play, the language you speak. A title's page lists every version with the recommended one marked and why. <strong>Always play this</strong> pins a version; <strong>Let Reflux choose</strong> gives the choice back.</p>
       <h2>The original, whenever it can be</h2>
       <p>Reflux plays your file as it is whenever the device can. When it cannot and the file is on a Jellyfin server, Reflux asks the server to change only what it must: the sound alone if only the sound is the problem, the picture only when the device cannot decode it. Local files and shares are played by the device alone; what it cannot play is said, not hidden.</p>
-      <h2>Info</h2>
-      <p>While something plays, the player's <strong>Info</strong> list says how it is playing: the original file or a conversion, the decoder in hardware or software, the sound, the subtitles, and whether that is what was planned.</p>
+      <h2>{beta4Out ? 'Playback details' : 'Info'}</h2>
+      <p id={beta4Out ? 'info' : undefined}>While something plays, {beta4Out ? <><strong>Playback details</strong>, under Advanced in the player's options, say</> : <>the player's <strong>Info</strong> list says</>} how it is playing: the original file or a conversion, the decoder in hardware or software, the sound, the subtitles, and whether that is what was planned.</p>
       <h2>Resuming</h2>
       <p>Progress belongs to the title, not the file: resume on any copy of the same cut, on any device that shares the source. A different cut (an extended edition) starts at the right place for it, and Reflux says so. <strong>From the start</strong> keeps your place until the new playback is under way.</p>
       <h2>Offline</h2>
@@ -348,7 +362,7 @@ rm -rf ~/.local/share/reflux   # your library too, if you want it gone`}</Code>
       <h2>A profile for each person</h2>
       <p>Each profile keeps its own watch history, favourites, collections, chosen versions, and preferences, and its own Jellyfin and Plex accounts: one person's history is never shown to another. Folders and shares are shared by everyone on the device. Add a profile from the profile entry (on a phone, the button at the top right).</p>
       <h2>Who is watching</h2>
-      <p>With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has <strong>Switch profile</strong> and <strong>Log out</strong> (logging out keeps everything the profile has and asks for its PIN again).</p>
+      <p>With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and {switching} (logging out keeps everything the profile has and asks for its PIN again).</p>
       <h2>A PIN</h2>
       <p>A profile can have a four-digit PIN, asked before it opens. Wrong entries make it wait, longer each time. A PIN keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be recovered: <strong>Forgot PIN</strong> lets you keep the profile without its PIN or start it over (erasing what it kept on this device); on Android your device’s own screen lock can remove it.</p>
       {beta4Out && <h2>Guests and shared devices</h2>}

@@ -25,7 +25,7 @@ export const DOC_GROUPS = [
     pages: [
       { slug: 'sources', title: 'Adding sources', summary: 'Folders, Jellyfin, Plex, SMB, and WebDAV, and choosing what is in your library.' },
       { slug: 'library', title: 'Your library', summary: 'How titles are recognised, where details come from, and Identify.' },
-      { slug: 'playback', title: 'How playback works', summary: 'Which copy plays, what a server converts and why, and the Info list.' },
+      { slug: 'playback', title: 'How playback works', summary: 'Which copy plays, what a server converts and why, and how to see it.' },
       { slug: 'profiles', title: 'Profiles', summary: 'A profile for each person who watches, with its own history, favourites, and accounts.' },
     ],
   },

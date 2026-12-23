@@ -26,7 +26,7 @@ export const FEATURES = [
     shots: ['desktop-player'],
     sections: [
       { h: 'The original, whenever it can be', p: ['Reflux knows what this device decodes and plays your file as it is. When it cannot, and the file is on Jellyfin, it asks the server to change only the part that needs it: the sound, not the picture, if the sound is the problem. Plex and local files are played by the device alone, and what it cannot play is said.'] },
-      { h: 'While you watch', list: ['Chapters, skip intro and credits, the next episode', 'Audio and subtitle tracks, with your subtitle choice remembered for each profile', 'Scene previews on the timeline from Jellyfin and Plex servers that have made them', 'Info lists what is being played, and why'] },
+      { h: 'While you watch', list: ['Chapters, skip intro and credits, the next episode', 'Audio and subtitle tracks, with your subtitle choice remembered for each profile', 'Scene previews on the timeline from Jellyfin and Plex servers that have made them', 'What is being played, and why, a press away'] },
       { h: 'Browse while it plays', p: ['Back puts what you are watching in a mini-player while you browse; on Android phones and tablets it continues in picture-in-picture when you leave Reflux.'] },
       { h: 'HDR and sound', p: ['HDR10 and HLG are shown as HDR only where the device and display say they can show them; Windows shows HDR video tone-mapped for now. Dolby Vision is not claimed on any device. What each device plays is on the Platforms page.'] },
     ],
@@ -64,8 +64,8 @@ export const FEATURES = [
     shots: ['desktop-profiles'],
     sections: [
       { h: 'What a profile keeps', p: ['Its own watch history, favourites, collections, chosen versions, preferences, and its own Jellyfin and Plex accounts. Folders and shares are shared by everyone on the device.'] },
-      { h: 'Who is watching', p: ['With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and Settings has Switch profile and Log out.'] },
-      { h: 'A PIN', p: ['A profile can have a four-digit PIN, asked before it opens, and wrong entries make it wait, longer each time. It keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be read back: Forgot PIN resets the profile on this device, and on an Android phone or tablet your screen lock can remove the PIN instead.'] },
+      { h: 'Who is watching', p: ['With one profile, Reflux never asks. With several, every device, a TV included, opens the profile used last, and you can switch or log out at any time.'] },
+      { h: 'A PIN', p: ['A profile can have a four-digit PIN, asked before it opens, and wrong entries make it wait, longer each time. It keeps a profile private from the others sharing the device; it is not encryption. A forgotten PIN cannot be read back: Forgot PIN lets you keep the profile without its PIN or start it over, and on an Android phone or tablet your screen lock can remove the PIN instead.'] },
       { h: 'Moving between devices', p: ['Profiles live on the device they were made on. Moving a profile between devices is a direction for 2.0, not a feature today.'] },
     ],
     links: [['/docs/profiles', 'Profiles, in the documentation'], ['/privacy', 'Privacy']],
