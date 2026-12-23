@@ -5817,4 +5817,14 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix:** none in Beta 4. It is said in the changelog and on the website, which had said that every control is labelled for screen readers without naming where that helps.
 - **Status:** Open · **Last updated:** 2026-12-23
 
-The next free ID is B-282.
+### B-282: On Android a finished download leaves its notification behind
+
+- **Kind:** Bug, downloads · **Platforms:** Android 14 and later (phones and tablets) · **Priority:** Medium
+- **Reported or found:** 2026-12-23, on the phone emulator (Android 16), a download finished with Reflux out of sight.
+- **What happened:** the notification stayed: "Downloading", "Finished", a bar that kept moving, and Resume, with nothing to resume. While a download was paused, or waited, the bar moved too, under the title "Downloading".
+- **Cause:** the transfer job always left its notification when it ended, which is meant for a paused download only; the service of older Android versions already made the difference. The bar was drawn whatever the state.
+- **Fix:** the notification goes when nothing is left to make, wait for or resume. The bar is there only while something is made. A paused or waiting download is named, or the title is "Downloads" where a PIN hides titles or there are several. When Android stops the job, the notification says "Paused" with Resume.
+- **Tests:** `DownloadNoticeTest`: `theNoticeIsOverWhenNothingIsLeftAndHasABarOnlyWhileSomethingIsMade`, `whatIsPausedIsNamedAndNeverSaidToBeDownloading`. On the emulator: progress, Pause, Resume, the end, and the job stopped by the system ([results](verification/VERIFICATION.md#android-downloads-and-background-checks-with-reflux-out-of-sight-emulator-2026-12-23)).
+- **Status:** Fixed (automated); Verified on emulator · **Last updated:** 2026-12-23
+
+The next free ID is B-283.

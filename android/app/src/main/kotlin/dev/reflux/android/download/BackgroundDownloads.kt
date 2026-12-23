@@ -139,6 +139,16 @@ class BackgroundDownloads(
     /** The system ended the background work: what was being made is kept paused, with that said. */
     fun systemStopped() = scope.launch(Dispatchers.IO) { offline.systemStopped() }
 
+    /**
+     * The same, for the job, whose notification stays when it is stopped: it says then that the copy is paused, with Resume, and no
+     * longer how far it is coming.
+     */
+    fun systemStoppedTheJob() = scope.launch(Dispatchers.IO) {
+        offline.systemStopped()
+        val notice = notice()
+        if (!notice.isOver) application.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, build(notice))
+    }
+
     /** The system lets the work run again: what it paused continues. */
     fun systemResumed() = scope.launch(Dispatchers.IO) { offline.resumeSystemStopped() }
 
@@ -158,7 +168,7 @@ class BackgroundDownloads(
             .setOngoing(notice.canPause)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setProgress(100, notice.percent ?: 0, notice.percent == null)
+        if (notice.hasBar) builder.setProgress(100, notice.percent ?: 0, notice.percent == null)
         if (notice.canPause) builder.addAction(action("Pause", DownloadActionReceiver.PAUSE))
         else builder.addAction(action("Resume", DownloadActionReceiver.RESUME))
         if (notice.canCancel) builder.addAction(action("Cancel this download", DownloadActionReceiver.CANCEL))

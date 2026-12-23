@@ -39,8 +39,8 @@ The historical closures are not changed by this register. Where a later record m
 | Group | Levels | Criteria |
 | --- | --- | --- |
 | Complete | 9, 10 | 230 |
-| Implemented, evidence owed | 7, 8 | 172 |
-| Implemented, not adequately tested | 5, 6 | 7 |
+| Implemented, evidence owed | 7, 8 | 174 |
+| Implemented, not adequately tested | 5, 6 | 5 |
 | In progress / partial | 4 | 4 |
 | Not started | 1, 2 | 1 |
 | Deferred / superseded | 11 | 53 |
@@ -58,7 +58,7 @@ The historical closures are not changed by this register. Where a later record m
 | Phase 3 (Run 3 additions) | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
 | Phase 4 | 29 | 21 | 0 | 0 | 0 | 4 | 0 | 54 |
 | Run 3 (added) | 2 | 40 | 1 | 0 | 0 | 1 | 0 | 44 |
-| Phase 5 | 7 | 21 | 4 | 0 | 0 | 0 | 0 | 32 |
+| Phase 5 | 7 | 23 | 2 | 0 | 0 | 0 | 0 | 32 |
 | Phase 6 | 1 | 17 | 0 | 0 | 0 | 17 | 4 | 39 |
 | Phase 7 | 2 | 8 | 0 | 0 | 0 | 20 | 0 | 30 |
 | Phase 8 | 0 | 14 | 2 | 0 | 0 | 3 | 2 | 21 |
@@ -318,8 +318,8 @@ Columns: the criterion; its record; where it came from; the run that last judged
 | AC-BG-01-2 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `theFirstPassAndWhatWasThereAreSilent`, `MonitorMigrationTest` (format-8 library), `aSourceAwayForHoursIsToldOnceAndItsReturnOnce` |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-01-3 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 8 Consolidated automated passed | `MonitorRunnerTest` names it; passed in CI 51114077699 on `b20f2f06`, Ubuntu and Windows |  | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
 | AC-BG-01-4 | BG-01 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-19: `twoProcessesAreKeptApartByTheLock` (wait under 5 s) | Cancel mid-scan through a real second process untested | None for the engine; intervals are [D-30](DECISIONS.md#pendi |
-| AC-BG-02-1 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: WorkManager hourly work built; `MonitoringTest` 2/2 (Android unit) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
-| AC-BG-02-2 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 6 Compiled, not adequately tested | 2026-12-19: WorkManager hourly work built; `MonitoringTest` 2/2 (Android unit) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-02-1 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-23: a film added while Reflux was not running is told by the check, on the phone emulator (check started by hand; VERIFICATION.md) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
+| AC-BG-02-2 | BG-02 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 7 Targeted tests passed | 2026-12-23: after a forced stop the check is gone; the next start schedules it again and finds what was added, on the phone emulator (VERIFICATION.md) | Phone (2a) and Pad 7 with a test server, delay recorded; HyperOS battery rules | [D-30](stage-1/DECISIONS.md#pending-decisions) |
 | AC-BG-03-1 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Windows 11 VM: the task's own half-hour trigger, one film told: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-03-2 | BG-03 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | Windows 11 VM: no task after turning it off, nor after uninstalling: [VERIFICATION.md](../../verification/VERIFICATION.md), 2026-12-23 | — | Scheduled run or a tray process, [D-28](DECISIONS.md#pending |
 | AC-BG-04-1 | BG-04 | Phase 5 | Beta 4 Phase 2 (2026-12-19) | 10 Complete | `.deb` of `d84ce3c4`, Ubuntu QA VM, 2026-12-22 (VERIFICATION.md): the notification is in GNOME's list with its icon |  | [D-28](stage-1/DECISIONS.md#pending-decisions) |

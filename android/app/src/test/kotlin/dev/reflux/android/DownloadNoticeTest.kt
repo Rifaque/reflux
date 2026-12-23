@@ -65,6 +65,27 @@ class DownloadNoticeTest {
     }
 
     @Test
+    fun theNoticeIsOverWhenNothingIsLeftAndHasABarOnlyWhileSomethingIsMade() {
+        fun of(vararg copies: Download) = DownloadNotices.of(copies.toList(), false) { null }
+        assertTrue(of(copy("a", DownloadState.COMPLETED, done = 100)).isOver)
+        assertTrue(of().isOver)
+        val paused = of(copy("a", DownloadState.PAUSED, done = 5), copy("b", DownloadState.COMPLETED, done = 100))
+        assertFalse(paused.isOver)
+        assertFalse(paused.hasBar)
+        assertFalse(of(copy("a", DownloadState.QUEUED, waiting = WaitReason.BATTERY_LOW)).run { isOver || hasBar })
+        assertTrue(of(copy("a", DownloadState.DOWNLOADING, done = 5)).run { !isOver && hasBar })
+        assertTrue(of(copy("a", DownloadState.QUEUED)).hasBar, "about to begin")
+    }
+
+    @Test
+    fun whatIsPausedIsNamedAndNeverSaidToBeDownloading() {
+        val one = listOf(copy("a", DownloadState.PAUSED, done = 5))
+        assertEquals("Heat", DownloadNotices.of(one, false) { titles[it.itemId.value] }.title)
+        assertEquals("Downloads", DownloadNotices.of(one, hidesTitles = true) { error("not asked with a PIN") }.title)
+        assertEquals("Downloads", DownloadNotices.of(one + copy("b", DownloadState.PAUSED), false) { titles[it.itemId.value] }.title)
+    }
+
+    @Test
     fun whenTheSystemStoppedTheWorkTheReasonIsTheText() {
         val notice = DownloadNotices.of(listOf(copy("a", DownloadState.PAUSED, waiting = WaitReason.SYSTEM_STOPPED)), false) { null }
         assertEquals("Paused", notice.text)

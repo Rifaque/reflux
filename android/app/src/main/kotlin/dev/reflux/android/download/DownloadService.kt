@@ -38,7 +38,7 @@ class DownloadService : Service() {
                     } else {
                         // What the viewer paused stays on the notification, with Resume; nothing is left of it when nothing waits.
                         val notice = downloads.notice()
-                        if (notice.canCancel) {
+                        if (!notice.isOver) {
                             stopForeground(STOP_FOREGROUND_DETACH)
                             getSystemService(android.app.NotificationManager::class.java).notify(BackgroundDownloads.NOTIFICATION_ID, downloads.build(notice))
                         } else stopForeground(STOP_FOREGROUND_REMOVE)

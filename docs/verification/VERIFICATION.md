@@ -2461,3 +2461,17 @@ Environment: `Reflux-QA-Windows-11-Final`, a **VM**; the setup of `a402954a`, ru
 | A drive that is not there | "That drive isn't there, or can't be used. Choose another one." Nothing is left |
 | A name with a character Windows does not allow | Says which characters. Nothing is left |
 | The usual folder, after these | Installed |
+
+### Android: downloads and background checks with Reflux out of sight (emulator, 2026-12-23)
+
+Environment: `Reflux_Phone` (Android 16), an **emulator**; the debug build of `d0d4e69f` with B-282's fix; a WebDAV share on the computer with made-up films. The checks were started by hand (`cmd jobscheduler run -f`) with the emulator's clock moved on, so this shows what a check does, not when Android runs it.
+
+| Done | Result |
+| --- | --- |
+| A download, Reflux left, the notification open | The film's name, percent and bar, Pause and Cancel |
+| Pause, then Resume | "Paused" with Resume and no bar; then it goes on from where it was |
+| The download finishes | The notification goes. With "Notify me of new media" on: "Download finished", the film's name |
+| Android stops the job (`cmd jobscheduler stop`) | "Paused" with Resume |
+| Reflux not running, a film added to the share, a check one hour after the last reading | Nothing is read: a share without a change signal is read every two hours |
+| The same, more than two hours after | "Movie added", the film's name |
+| A forced stop | The scheduled check is gone. After the next start it is scheduled again, and a film added meanwhile is in the library |

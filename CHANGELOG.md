@@ -128,6 +128,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - "On this device" in a library page's filters lists exactly the films and shows with a finished copy.
 - On a phone, an episode's row shows a ring while its copy is on the way, and its download is started and stopped from the row's sheet without leaving the list.
 - On Android, a download that finishes or fails while Reflux is in the background is notified.
+- On Android, the notification of a download goes when it has finished, and a paused one is named and shows no moving bar.
 
 ### Profiles & Privacy
 

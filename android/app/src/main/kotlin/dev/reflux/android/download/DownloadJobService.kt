@@ -32,7 +32,10 @@ class DownloadJobService : JobService() {
                     setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
                 } else {
                     downloads.holding(false)
-                    setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
+                    // What the viewer paused stays on the notification, with Resume; nothing is left of it when nothing waits.
+                    val notice = downloads.notice()
+                    val after = if (notice.isOver) JobService.JOB_END_NOTIFICATION_POLICY_REMOVE else JobService.JOB_END_NOTIFICATION_POLICY_DETACH
+                    setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(notice), after)
                     jobFinished(params, false)
                 }
             }
@@ -46,7 +49,7 @@ class DownloadJobService : JobService() {
         watching?.cancel()
         // Whoever stopped it, the copy is kept paused with the system as the reason, from the bytes it has. When the viewer ended it in the
         // system's task manager it is not run again by itself.
-        downloads.systemStopped()
+        downloads.systemStoppedTheJob()
         return params.stopReason != JobParameters.STOP_REASON_USER
     }
 

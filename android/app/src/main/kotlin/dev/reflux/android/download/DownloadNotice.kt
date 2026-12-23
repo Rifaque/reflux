@@ -14,10 +14,19 @@ data class DownloadNotice(
     /** What the Pause action does: false when everything is already paused and the action is Resume. */
     val canPause: Boolean,
     val canCancel: Boolean,
-)
+) {
+    /** Nothing is being made, waits or is paused: the notification has nothing left to say. That a copy finished is told apart ([DownloadNews]). */
+    val isOver: Boolean get() = !canPause && !canCancel
+
+    /** A bar only while something is made: beside "Paused" or "Waiting" it would move as if it were. */
+    val hasBar: Boolean get() = canPause
+}
 
 object DownloadNotices {
     const val GENERIC_TITLE = "Downloading"
+
+    /** While nothing is being made: "Downloading" over "Paused" would say two things. */
+    const val STILL_TITLE = "Downloads"
 
     /**
      * The notice for [downloads] (the copies the profile sees). [titleOf] names a copy; it is not asked when [hidesTitles], which a
@@ -29,7 +38,8 @@ object DownloadNotices {
         val paused = downloads.filter { it.state == DownloadState.PAUSED }
         val retrying = downloads.filter { it.state == DownloadState.FAILED && it.retryAtEpochMs != null }
         val current = now.firstOrNull()
-        val title = if (hidesTitles || current == null) GENERIC_TITLE else titleOf(current) ?: GENERIC_TITLE
+        val named = current ?: (paused + queued).singleOrNull()
+        val title = named?.takeUnless { hidesTitles }?.let(titleOf) ?: if (now.isNotEmpty() || queued.any { it.waiting == null }) GENERIC_TITLE else STILL_TITLE
         val more = now.size - 1 + queued.count { it.waiting == null }
         val waiting = queued.firstOrNull { it.waiting != null }?.waiting
         val text = when {
