@@ -60,7 +60,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | A4 | Ready | — |
 | B1 | Ready, with an accepted risk | B-251 is open and unexplained; the developer accepts it for the closed test ([D-97](../stage-1/DECISIONS.md#decisions)) |
 | B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
-| B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
+| B3 | Open | Android: Google Play has the build since 23 December, the update from its Beta 3 is still to be watched. Fire TV: the store's Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |
 | B5 | Ready | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |

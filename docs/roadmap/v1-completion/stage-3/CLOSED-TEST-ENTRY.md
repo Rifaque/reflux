@@ -32,7 +32,7 @@ The candidate is `36d845f6`, `versionCode` 90035. The numbers are the gate's row
 | 10 | Ready: [google-play.md](../../../../release/google-play.md) and CHANGELOG.md |
 | 11 | Given on 23 December for the closed test, once the checks that apply hold |
 
-The console on that day: 12 testers opted in for 11 days without a break, 14 asked for; 13 people on the list; Alpha has 90033; 90035 sent for review at 12:12 IST, not published.
+The console on that day: 12 testers opted in for 11 days without a break, 14 asked for; 13 people on the list; Alpha has 90033; 90035 sent for review at 12:12 IST, approved, and published at 12:58.
 
 ## The gate
 

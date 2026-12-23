@@ -50,7 +50,7 @@ The rest of this document is the morning's audit. Where it differs from this tab
 | Phone and Pad 7, physical (23 December) | The suite with the candidate's commit: phone 103 passed, 35 skipped, 1 failed; Pad 7 103, 33 and 3. Playback, rotation, tracks, going out of sight and downloads checked by hand. Found: B-283 to B-285 | VERIFICATION.md |
 | Fire TV (23 December) | Test build of the candidate's commit: PASS. Signed candidate: NOT TESTED. B-251 not seen again, its cause not proven | RELEASE-GATES.md |
 | Linux packages, exact files (23 December) | `.deb`, `.rpm`, Arch's package and the tar.gz pass on every distribution they are meant for (containers); the tar.gz plays the nine test films in the Ubuntu VM | VERIFICATION.md |
-| Google Play's closed test | 90035 sent for review on 23 December; not published. B-251 accepted for it, and B-283 to B-285 deferred to Beta 5 (D-97, D-98) | google-play.md |
+| Google Play's closed test | **90035 is in the closed test since 23 December, 12:58 IST.** Tag `v0.9.0-beta.4` on `36d845f6`. Nothing else is published: no GitHub release, no website, no Amazon. B-251 accepted for it, and B-283 to B-285 deferred to Beta 5 (D-97, D-98) | google-play.md |
 | Windows setup, website addresses, screen readers | The setup answers a folder it cannot use; every address of the published site answers on the new one; which screen readers can read Reflux is said | VERIFICATION.md, B-273, B-281 |
 | **The three measures now** | **Proven complete 230 (55 %)**; implemented, not verified 175 (42 %); open 9 (2 %); blocked 6 (1 %), of 420 | register |
 
