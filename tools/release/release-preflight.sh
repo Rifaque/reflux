@@ -5,7 +5,7 @@
 #
 # The candidate is the Release workflow's run with `candidate` (docs/release/RELEASE.md, "Release system"). Exit 0 only when:
 # the run is that workflow's, by hand, finished and green, its artifacts still kept; the commit it built has the version and
-# a green CI run of its own; origin/beta-3 holds the commit and origin/main can be fast-forwarded to it (a release candidate,
+# a green CI run of its own; the version's own branch (origin/beta-N) holds the commit and origin/main can be fast-forwarded to it (a release candidate,
 # 1.0.0-rc.N: origin/rc-1 holds the commit, and the merge to main is not a condition); the tag does not exist
 # yet, or is the annotated tag of that commit; no release of that tag exists but a draft. Every failure is said; none is fatal
 # before all have been looked at.
@@ -18,7 +18,13 @@ bad=0
 ok() { echo "ok    $*"; }
 no() { echo "FAIL  $*"; bad=1; }
 
-git fetch -q origin --tags || no "git fetch"
+# Only this version's tag is compared: a clone from before the rewrite of 2026-12-14 has its own copies of the older ones.
+git fetch -q origin || no "git fetch"
+there=$(git ls-remote origin "refs/tags/$tag") || no "origin's tags cannot be read"
+there=${there%%[[:space:]]*}
+here=$(git rev-parse -q --verify "refs/tags/$tag" || true)
+if [ -n "$there" ] && [ -z "$here" ]; then git fetch -q origin "refs/tags/$tag:refs/tags/$tag" || no "$tag cannot be fetched"
+elif [ -n "$there" ] && [ "$there" != "$here" ]; then no "$tag here is not the $tag on origin"; fi
 said=$(gh api "repos/$repo/actions/runs/$run" --jq '[(.path | split("@")[0]), .event, .status, .conclusion, .head_sha] | join(" ")' 2>/dev/null)
 read -r path event status conclusion sha <<< "$said"
 [ "$path" = .github/workflows/release.yml ] && [ "$event" = workflow_dispatch ] && [ "$status" = completed ] && [ "$conclusion" = success ] \
@@ -35,7 +41,8 @@ case $version in
     *-rc.[0-9]*)  # a release candidate is built and tagged on rc-1 (release.yml); main may follow later
         git merge-base --is-ancestor "$sha" origin/rc-1 && ok "origin/rc-1 holds $sha" || no "origin/rc-1 does not hold $sha";;
     *)
-        git merge-base --is-ancestor "$sha" origin/beta-3 && ok "origin/beta-3 holds $sha" || no "origin/beta-3 does not hold $sha"
+        line="beta-${version##*-beta.}"  # 0.9.0-beta.4 is built on beta-4
+        git merge-base --is-ancestor "$sha" "origin/$line" && ok "origin/$line holds $sha" || no "origin/$line does not hold $sha"
         git merge-base --is-ancestor origin/main "$sha" && ok "origin/main fast-forwards to $sha" || no "origin/main is not an ancestor of $sha";;
 esac
 if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
