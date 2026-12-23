@@ -122,7 +122,7 @@ It cannot become a public release. `android_only` with a tag or a `candidate_run
 Limits, to be settled before its files go to a tester:
 
 - **The tag is made by hand.** Every version given to people has an annotated tag on the commit it was built from ([VERSIONING.md](VERSIONING.md)); this run makes none. The Release workflow started with that tag would build every platform, and fails while the update keys are placeholders.
-- **It uses the version up.** A version and its `versionCode` are never used twice and a released version is never rebuilt with other contents. Once Android's `0.9.0-beta.4` is with testers, a Windows or Linux build from a later commit (the one that brings the update keys, for example) needs the next version.
+- **A tag closes the version to candidates, with one exception.** The workflow refuses a candidate whose tag exists, except an `android_only` candidate on `beta-4` whose `reflux.android.versionCodeStep` is higher than the tagged commit's and which has no `release/published/<version>.json`: an Android package replaced within the closed test (D-99, [VERSIONING.md](VERSIONING.md#android-versioncode)). A `versionCode` is never used twice, a publicly published version is never rebuilt with other contents, and the tag is not moved. What the tag and the Windows and Linux packages of `0.9.0-beta.4` are to be is decided when it is published publicly.
 - **No publication record** is written for it: `release/published/` holds GitHub releases. The stores' side is recorded in `release/stores.json` and `release/google-play.md`.
 
 On a developer's machine: `python -I tools/release/release.py build --android-only` signs with the dry-run key, and `release.py verify <dir> --android-only` checks the result.

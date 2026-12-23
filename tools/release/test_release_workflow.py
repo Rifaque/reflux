@@ -248,6 +248,30 @@ class Workflow(unittest.TestCase):
         self.assertIn("a candidate is built without a tag", done.stdout)
         self.assertNotEqual(done.returncode, 0)
 
+    def test_a_tagged_beta_gets_a_further_android_package_only_with_a_higher_step(self):
+        """D-99: the tag stays; only an Android-only run on beta-4 with a versionCodeStep above the tagged commit's goes on."""
+        def run(step, android="true", ref="refs/heads/beta-4", published=False):
+            d = self.repo("0.9.0-beta.4", on=("beta-4",), tag=False)
+            properties = pathlib.Path(d) / "gradle.properties"
+            text = properties.read_text(encoding="utf-8")
+            properties.write_text(text + "reflux.android.versionCodeStep=1\n", encoding="utf-8", newline="\n")
+            self.git(d, "commit", "-qam", "tagged")
+            self.git(d, "tag", "-a", "v0.9.0-beta.4", "-m", "beta 4")
+            properties.write_text(text + "reflux.android.versionCodeStep=%d\n" % step, encoding="utf-8", newline="\n")
+            if published:
+                (pathlib.Path(d) / "release/published").mkdir(parents=True)
+                (pathlib.Path(d) / "release/published/0.9.0-beta.4.json").write_text("{}", encoding="utf-8")
+            return self.sh(d, step_script(CANDIDATE), GITHUB_REF=ref, TAG="", RUN="", ANDROID_ONLY=android)
+        done = run(2)
+        self.assertEqual(0, done.returncode, done.stdout + done.stderr)
+        self.assertIn("next Android package, step 2 after 1", done.stdout)
+        for refused in (run(1), run(0), run(2, android="false"), run(2, android=""), run(2, ref="refs/heads/main")):
+            self.assertNotEqual(0, refused.returncode)
+            self.assertIn("v0.9.0-beta.4 exists already", refused.stdout)
+        done = run(2, published=True)
+        self.assertNotEqual(0, done.returncode)
+        self.assertIn("is published already", done.stdout)
+
     def test_android_only_goes_with_candidate_and_with_nothing_else(self):
         def guard(candidate, tag="", run=""):
             return self.sh(None, step_script(ANDROID_ONLY), CANDIDATE=candidate, TAG=tag, RUN=run)

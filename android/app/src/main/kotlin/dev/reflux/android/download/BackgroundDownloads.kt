@@ -71,6 +71,9 @@ class BackgroundDownloads(
      */
     fun keepAlive(): Boolean = offline.hasWork()
 
+    /** How long until the next scheduled retry when it is near enough for the running transfer job to wait for it, or null. */
+    fun nearRetryIn(now: Long = System.currentTimeMillis()): Long? = nearRetry(offline.nextRetryAt(), now)
+
     /** Wakes Reflux when the next scheduled retry is due, or when a network is back, without a service running meanwhile. */
     fun scheduleRetry() {
         val due = offline.nextRetryAt() ?: return
@@ -110,13 +113,8 @@ class BackgroundDownloads(
     private fun scheduleJob(): Boolean {
         val scheduler = application.getSystemService(JobScheduler::class.java) ?: return false
         val bytes = library.visibleDownloads().filter { it.state != DownloadState.COMPLETED }.sumOf { it.remainingBytes }
-        val job = JobInfo.Builder(JOB_ID, ComponentName(application, DownloadJobService::class.java))
-            .setUserInitiated(true)
-            .setRequiredNetwork(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build())
-            .setEstimatedNetworkBytes(if (bytes > 0) bytes else JobInfo.NETWORK_BYTES_UNKNOWN.toLong(), 0L)
-            .build()
         return try {
-            scheduler.schedule(job) == JobScheduler.RESULT_SUCCESS
+            scheduler.schedule(transferJob(application, bytes)) == JobScheduler.RESULT_SUCCESS
         } catch (e: SecurityException) {
             false // not allowed to start a user-initiated job from here
         } catch (e: IllegalArgumentException) {
@@ -127,7 +125,7 @@ class BackgroundDownloads(
     /** Pause on the notification: stops what is being made, to be continued from the same place. */
     fun pause() = scope.launch(Dispatchers.IO) { offline.pauseAll() }
 
-    fun resume() = scope.launch(Dispatchers.IO) { offline.resumeAll(); offline.resumeSystemStopped() }
+    fun resume() = scope.launch(Dispatchers.IO) { offline.resumeAll(); offline.resumeSystemStopped(); offline.retryWaiting(networkReturned = true) }
 
     /** Cancel on the notification: gives up only the copy it names (the one being made), which leaves nothing behind; the others go on. */
     fun cancel() = scope.launch(Dispatchers.IO) {
@@ -186,6 +184,30 @@ class BackgroundDownloads(
         const val NOTIFICATION_ID = 4101
         const val JOB_ID = 4101
         const val RETRY_JOB_ID = 4102
+
+        /** The first three waits of [dev.reflux.core.offline.RetryPlan] (30 seconds, 2 and 10 minutes) are spent in the job; the longer ones are not. */
+        private const val NEAR_RETRY_MS = 11 * 60_000L
+
+        /** A little after [due], so that the retry is due when it is asked for. */
+        internal fun nearRetry(due: Long?, now: Long): Long? = due?.let { (it - now).coerceAtLeast(0L) + 100L }?.takeIf { it <= NEAR_RETRY_MS }
+
+        /**
+         * The transfer job for [bytes] still to come. Its network may be a VPN: a request leaves VPNs out unless told otherwise, and with one
+         * on (a server at home reached over it) the job would never run, and Android stops the network of an application that is out of sight
+         * without one (B-287).
+         */
+        @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+        internal fun transferJob(context: Context, bytes: Long): JobInfo =
+            JobInfo.Builder(JOB_ID, ComponentName(context, DownloadJobService::class.java))
+                .setUserInitiated(true)
+                .setRequiredNetwork(
+                    NetworkRequest.Builder()
+                        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                        .build(),
+                )
+                .setEstimatedNetworkBytes(if (bytes > 0) bytes else JobInfo.NETWORK_BYTES_UNKNOWN.toLong(), 0L)
+                .build()
 
         fun newsOf(context: Context): DownloadNews =
             (context.applicationContext as dev.reflux.android.RefluxApplication).environment.downloadNews

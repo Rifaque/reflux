@@ -46,7 +46,7 @@ The alpha and beta builds share one line (`0.9.0`), and the release candidates a
 - A hotfix is a PATCH release made from the tag of the release it fixes, on a branch named `hotfix/<version>` (`hotfix/1.0.1`).
 - Only the fix goes on it; the fix is also brought to the main line (cherry-pick or merge) in the same session.
 - A hotfix to a beta or release candidate is not a patch: it is the next `beta.N` or `rc.N`.
-- A version, once given to anyone outside CI, is never rebuilt with different contents. Fix it with the next number.
+- A version, once given to anyone outside CI, is never rebuilt with different contents. Fix it with the next number. The one exception is an Android package replaced within Google Play's closed test before anything of the version is public (D-99, below).
 
 ## Android `versionCode`
 
@@ -71,7 +71,7 @@ S = 99         for a release
 | `1.1.0-beta.1` | 1010031 |
 
 - It increases with every version, which Google Play and the Amazon Appstore both require, and both stores receive the same `versionCode` for the same version.
-- **A second Android package of one version** (a candidate that was signed and not published, then changed) gets the next number through `reflux.android.versionCodeStep` in `gradle.properties`, 0 to 9, added to the formula's. A number once given to a signed package is used up, also when no store saw it. The desktop's numbers do not move. The step stays for the following versions of the same line, so that they stay higher, and goes back to 0 where the formula's number is higher by itself (`1.0.0-rc.1`). `0.9.0-beta.4` has 90035: 90034 was a candidate of 2026-12-20 that went to no store.
+- **A second Android package of one version** (a candidate that was signed and not published, then changed) gets the next number through `reflux.android.versionCodeStep` in `gradle.properties`, 0 to 9, added to the formula's. A number once given to a signed package is used up, also when no store saw it. The desktop's numbers do not move. The step stays for the following versions of the same line, so that they stay higher, and goes back to 0 where the formula's number is higher by itself (`1.0.0-rc.1`). `0.9.0-beta.4` has 90035 in Google Play's closed test: 90034 was a candidate of 2026-12-20 that went to no store. By D-99 (2026-12-24) the same also covers a package replaced within Google Play's closed test before anything of the version is public. 90036, which fixes B-287 and is not built yet, is such a package. The tag `v0.9.0-beta.4` stays on the commit of 90035 and is not moved.
 - N above 29 is not allowed; a stage that needs more builds than that is a sign to move to the next stage or the next PATCH.
 - MINOR and PATCH stay below 100.
 - `versionName` is `reflux.version` exactly.
@@ -106,7 +106,7 @@ A version is one chain, never retyped: `reflux.version` → the `release: <versi
 1. Read this document before changing `reflux.version`, `CHANGELOG.md` headings, Git tags, store listings, package metadata, or anything that computes a version.
 2. Do not change `reflux.version` unless the user explicitly asks for a build or release to be cut. Ordinary development never changes it, including when a milestone is completed; say in the report that a new `alpha.N` would be due instead.
 3. Never type a `versionCode` or a desktop package version by hand; change `reflux.version` and let the build compute them.
-4. Never reuse a version or a `versionCode`, and never rebuild a released version with different contents.
+4. Never reuse a version or a `versionCode`, and never rebuild a publicly published version with different contents.
 5. Do add user-visible changes to `CHANGELOG.md` under `Unreleased` as part of the change that makes them.
 6. Do not create, move, or push tags, and do not push branches, unless the user explicitly asks.
 7. Make a promotion its own `release: <version>` commit containing only the version and changelog changes.

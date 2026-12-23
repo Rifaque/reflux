@@ -3,10 +3,13 @@ package dev.reflux.android
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.reflux.android.download.AndroidConditions
+import dev.reflux.android.download.BackgroundDownloads
 import dev.reflux.android.download.DownloadActionReceiver
 import dev.reflux.android.download.DownloadJobService
 import dev.reflux.android.download.DownloadService
@@ -15,6 +18,7 @@ import org.junit.runner.RunWith
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * What the installed package declares for background downloads, and what the device reports for the rules (DOWN-01, DOWN-10). Written to run
@@ -38,6 +42,19 @@ class BackgroundDownloadsOnDeviceTest {
         if (Build.VERSION.SDK_INT < 34) return
         val job = context.packageManager.getServiceInfo(ComponentName(context, DownloadJobService::class.java), PackageManager.GET_META_DATA)
         assertEquals("android.permission.BIND_JOB_SERVICE", job.permission)
+    }
+
+    /** B-287: a request leaves VPNs out by default, and then the job never ran for a server that is reached over one. */
+    @Test
+    fun theTransferJobTakesAnyNetworkWithInternetAVpnIncluded() {
+        if (Build.VERSION.SDK_INT < 34) return
+        assertTrue(NetworkRequest.Builder().build().hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN), "what a request asks for unless told otherwise")
+        val job = BackgroundDownloads.transferJob(context, 1_000L)
+        assertTrue(job.isUserInitiated)
+        val network = assertNotNull(job.requiredNetwork)
+        assertTrue(network.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+        assertFalse(network.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN), "a VPN is left out: $network")
+        assertFalse(network.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED), "the rules, not the job, hold back a metered network")
     }
 
     @Test

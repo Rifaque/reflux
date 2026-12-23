@@ -29,6 +29,26 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **The update from Google Play's Beta 3: PASS on the Pad 7** (physical, 23 December, 13:17): library, places, downloads, sign-in and settings kept ([VERIFICATION.md](../docs/verification/VERIFICATION.md#the-upgrade-on-the-phone-and-the-pad-7-physical)). **PASS on the phone** too (physical, 24 December, 01:29).
 - **Found on the phone with this release:** a download stops when Reflux is left while a VPN is on (B-287), so the What's new line "Downloads go on while Reflux is in the background" does not hold for someone who reaches a server over one.
 
+### The next package, 90036 (not built yet)
+
+**Why:** B-287. With a VPN on, a download stops when Reflux is left, and the What's new promises downloads in the background. It is fixed in Beta 4 (D-99): the same version name, `0.9.0-beta.4`, with `versionCode` 90036.
+
+**Where:** the same track, Closed testing - Alpha, with the same What's new (below). Public release is on hold (D-100).
+
+**Steps in the console:**
+
+1. Closed testing - Alpha, Create new release.
+2. Upload the AAB of the signed Android-only candidate run.
+3. Check that it reads 90036, `0.9.0-beta.4`, target SDK 36.
+4. Stop at any new form or error.
+5. Review the release.
+6. Roll out on the developer's word.
+
+**Checked afterwards:**
+
+- The update from 90035 through the store, on the phone and the Pad 7, with the library kept.
+- A download that goes on with Reflux out of sight, with a VPN on and with it off.
+
 What follows was prepared on 2026-12-20.
 
 The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").

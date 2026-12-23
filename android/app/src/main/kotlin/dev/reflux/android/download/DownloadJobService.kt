@@ -9,12 +9,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
  * The user-initiated data transfer job of Android 14 and later (DOWN-01): started because the viewer asked for a download, shown by the
  * system, with the notification of [BackgroundDownloads]. The engine makes the copies; when the system stops the job, what was being made
- * is paused with that reason and continues where it was when the job runs again.
+ * is paused with that reason and continues where it was when the job runs again. A connection that breaks (another network took over, a VPN
+ * was switched) does not end the job at once: only while it runs may Reflux use the network out of sight, so it stays for the next tries.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class DownloadJobService : JobService() {
@@ -25,9 +28,16 @@ class DownloadJobService : JobService() {
         val downloads = BackgroundDownloads.of(this)
         downloads.holding(true)
         setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
-        downloads.systemResumed()
         watching = scope.launch {
-            downloads.offline.changes.collect {
+            downloads.offline.changes.collectLatest {
+                // The job runs, so what the system paused goes on. Before anything else: it is no work until then, and a job without work ends.
+                if (!downloads.keepAlive()) downloads.offline.resumeSystemStopped()
+                val retryIn = if (downloads.keepAlive()) null else downloads.nearRetryIn()
+                if (retryIn != null) {
+                    setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
+                    delay(retryIn)
+                    downloads.retryDue()
+                }
                 if (downloads.keepAlive()) {
                     setNotification(params, BackgroundDownloads.NOTIFICATION_ID, downloads.build(), JobService.JOB_END_NOTIFICATION_POLICY_DETACH)
                 } else {
