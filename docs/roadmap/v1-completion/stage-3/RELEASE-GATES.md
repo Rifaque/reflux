@@ -58,7 +58,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | A2 | Ready | — |
 | A3 | Ready | The walk of every page, on the candidate |
 | A4 | Ready | — |
-| B1 | Open | B-251: not seen again on Fire TV with the candidate's commit, its cause not proven. The developer accepts that, or the stick on a television answers it |
+| B1 | Ready, with an accepted risk | B-251 is open and unexplained; the developer accepts it for the closed test ([D-97](../stage-1/DECISIONS.md#decisions)) |
 | B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
 | B3 | Open | Android and Fire TV: the stores' Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |

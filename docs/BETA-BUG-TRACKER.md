@@ -5534,7 +5534,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 
 ### B-251: On the Fire TV, playback can stay paused after a start, a seek or near the end
 
-- **Kind:** Bug, playback · **Platforms:** Fire TV Stick 4K Plus; others not known · **Priority:** High, release blocker until explained
+- **Kind:** Bug, playback · **Platforms:** Fire TV Stick 4K Plus; others not known · **Priority:** High; does not hold back Beta 4 (D-97), first in Beta 5
 - **Reported or found:** 2026-12-22, by the instrumented suite on the stick (physical, debug build), twice: `CodecMatrixOnDeviceTest` (AC-3 at 0 ms, later E-AC-3 after a seek and DTS), `PlaybackOnDeviceTest.theEnginePlaysSeeksAndEnds` (paused at 178.6 of 180 s), `SeekabilityOnDeviceTest`, and `PhoneSearchOnDeviceTest`, whose mini-player never came.
 - **What is known:** the player's state is paused, with no failure, where the test had asked it to play. `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` failed in the same runs with focus on another card after Back.
 - **Explained:** `PhoneSearchOnDeviceTest` walks a phone's navigation and ran because a television at 1080p is under 600 dp wide; it now leaves televisions out (`0ea7e3e0`, `ed8d390d`).
@@ -5542,9 +5542,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What the code leaves (2026-12-23):** `Media3Player.publish` says paused only while the engine has been told not to play, and the tests did not tell it. What remains is the system: the sound taken by another application, an audio output that went (`setHandleAudioBecomingNoisy`), or playback held back too long. The second is worth looking at first: AC-3, E-AC-3 and DTS were being played, and a television may change its output for them. Reasoning, not evidence.
 - **On the candidate's commit (2026-12-23):** Fire TV: PASS. None of the five failures came back in repeated runs, and the only pauses written to the log are the ones a test causes by taking the sound.
 - **What is left:** the cause of the first failures is not proven. A television changing its sound output for AC-3, E-AC-3 or DTS was not exercised.
-- **Next:** the physical stick on a television, or the developer's written acceptance.
+- **Next, in Beta 5:** the physical stick on a television, with AC-3, E-AC-3 and DTS and the television's sound output watched.
 - **Cause:** under investigation.
-- **Status:** Investigating · **Last updated:** 2026-12-23
+- **Status:** Open, not resolved; deferred to Beta 5 by the developer ([D-97](roadmap/v1-completion/stage-1/DECISIONS.md#decisions)) · **Last updated:** 2026-12-23
 
 ### B-252: On the phone, a picture 80 ms from its sound, and a chosen folder that is not read in time
 
@@ -5838,7 +5838,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happened:** focus was on "Lantern Hill" in Shows, OK was pressed, and Shows stayed. The film's and the show's card on Home and the film's in Movies had opened.
 - **Repeated:** alone, 4 of 4 passed. The same test failed on the Fire TV on 2026-12-22, with focus on another card after Back (B-251), and passes there now.
 - **Cause:** under investigation. A lost press in Reflux and one lost by the test are both possible.
-- **Status:** Investigating · **Last updated:** 2026-12-23
+- **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
 
 ### B-284: While paused, a seek or a change of subtitles leaves no subtitle on Android
 
@@ -5847,7 +5847,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** pause inside a line, then seek into another line (both devices) or choose another subtitle track (phone): no line is drawn, for as long as it was watched (three to four seconds). On Play the right line appears.
 - **Tests:** `SubtitleSeekOnDeviceTest` covers both only while playing.
 - **Cause:** under investigation.
-- **Status:** Open · **Last updated:** 2026-12-23
+- **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
 
 ### B-285: A file that is cut short is said to have been moved or deleted
 
@@ -5855,6 +5855,6 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-23, by hand (physical), an MKV cut to its first 6 MB on a network share.
 - **What happens:** playback stops at once with "This file couldn't be opened. It may have been moved or deleted, or its drive or share was disconnected." Try again and Back to library work. The file is there; it is incomplete.
 - **Cause:** under investigation. The engine reports a reading error (`ERROR_CODE_IO_UNSPECIFIED`).
-- **Status:** Open · **Last updated:** 2026-12-23
+- **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
 
 The next free ID is B-286.

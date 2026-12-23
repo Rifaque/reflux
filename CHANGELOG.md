@@ -207,6 +207,9 @@ What changes for people using Reflux, version by version. The rules for versions
 - PlayStation DualSense controllers have not been tried on a physical controller; the PlayStation symbols and button layout were checked in software and with other controllers only.
 - Sound passthrough and HDR output have not been tested with a receiver or an HDR display.
 - Fire TV: movement and page changes can lag, most when a direction is held; with some stereo E-AC-3 sound, a jump into the last seconds of a film can end it.
+- Fire TV: playback has stayed paused by itself after a start, a jump or near the end. It was seen in tests, did not come back in later ones, and is not explained.
+- Android: after a jump or a change of subtitles while paused, no subtitle shows until playback goes on.
+- Android: a file that is cut short is said to have been moved or deleted.
 - Linux: one tester reported playback slowing and the sound running ahead during a film; it has not been reproduced.
 - Windows: above 100 % display scaling, the window can be dragged smaller than intended.
 - Reflux does not open video files from outside its library.

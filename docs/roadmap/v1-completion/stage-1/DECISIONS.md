@@ -106,6 +106,8 @@ Taken by the developer, 2026-12-16 (Run 3).
 | D-94 | **Gate B6's week belongs to 1.0, not to Beta 4.** D-88 kept the week as written; D-91, made later the same day, put it in the 1.0 track. The developer confirmed that reading: the full week of the packaged build stays required, unshortened, for `1.0.0`, and Beta 4 does not wait for it | Developer, 2026-12-22 | B6, D-88, D-91 |
 | D-95 | **Fire TV is qualified for Beta 4 without the physical stick.** It is not available before the release. An ordinary Android emulator does not stand for Fire TV. The five failures stay open until each has its cause, and no document says that a physical Fire TV was tested for Beta 4; the stick is tested before 1.0 | Developer, 2026-12-22 | C2 |
 | D-96 | **Fire TV's qualification is recorded as PASS, FAIL or NOT TESTED**, and a defect of Reflux's in ordinary technical terms. A failure is never recorded as a pass | Developer, 2026-12-23 | C2, D-95 |
+| D-97 | **Beta 4 goes to Google Play's closed test with B-251 open.** Playback that stopped by itself on the Fire TV is neither explained nor fixed; it did not come back with the candidate's commit. The developer accepts the risk for the closed test, and it is investigated in Beta 5 on a physical Fire TV Stick with a television, its sound output included. Fire TV with the signed candidate stays NOT TESTED, and nothing says otherwise | Developer, 2026-12-23 | B1, C2, B-251 |
+| D-98 | **B-283, B-284 and B-285 go to Beta 5.** None loses data or stops a film that can be played. A fix would need a new signed build, and every check of the present one again | Developer's direction of 2026-12-23: fix only what is small and safe, defer the rest by name | B-283 to B-285 |
 
 ## Pending decisions
 
