@@ -53,7 +53,7 @@ export default function Testing() {
       <PageHead kicker="Beta" title="The Reflux beta.">
         <p>
           The beta is on Android phones and tablets, Android TV, Fire TV, Windows, and Linux.
-          {latest ? ` The newest build testers can install is Reflux ${latest.version}.` : ''}{beta4Out ? '' : ' Beta 4 comes next; it is being built, and is not out yet.'} This
+          {latest ? ` The newest build testers can install is Reflux ${latest.version}${beta4Out ? '; on Fire TV it is still Beta 3' : ''}.` : ''}{beta4Out ? '' : ' Beta 4 comes next; it is being built, and is not out yet.'} This
           page is how to join, what to expect, and how to tell us what happened.
         </p>
       </PageHead>

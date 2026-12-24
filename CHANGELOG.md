@@ -190,7 +190,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Linux packages beside the archive: a `.deb` (Ubuntu 24.04 or later, Debian 13), an RPM (Fedora; Rocky and AlmaLinux 10 with EPEL) and an Arch package. They need the distribution's libmpv and keep your library when removed.
 - Linux, KDE Plasma on Wayland: maximising Reflux, restoring it, or resizing it with the window manager now resizes what Reflux shows with it. Before, the content kept its old size and the rest of the window stayed black.
 - On Windows and Linux, Settings can add Reflux to your Steam library with its cover, banner, logo and icon, for Big Picture mode and a Steam Deck, and take it out again. Close Steam first; your other games and shortcuts are kept as they were, and Steam's file is backed up before it changes.
-- AppImage and Flatpak packages for Linux. [VERIFY: not merged yet; remove this line if they are not published.]
+- AppImage and Flatpak packages for Linux.
 
 ### Known issues
 

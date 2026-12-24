@@ -2,7 +2,7 @@
   "slug": "beta-4",
   "name": "Reflux Beta 4",
   "version": "0.9.0-beta.4",
-  "versionCode": 90035,
+  "versionCode": 90036,
   "releaseDate": null,
   "summary": "Pin your own places, browse with sorting and collections, arrange Home, and keep downloads going in the background.",
   "overview": [
@@ -273,6 +273,7 @@
     {
       "platform": "Fire TV",
       "items": [
+        "Beta 4 is not on Fire TV yet. Testers there still have Beta 3; this is what changes when it arrives.",
         "New films and episodes appear in New in your library. Fire TV shows no system notification.",
         "Quick View now opens only from a card with the Menu button, not from the navigation."
       ]
@@ -305,6 +306,18 @@
     },
     {
       "text": "Sound passthrough and HDR output have not been tested with a receiver or an HDR display.",
+      "kind": "release"
+    },
+    {
+      "text": "Fire TV: in tests, playback has stayed paused by itself after a start, a jump or near the end. It is not explained.",
+      "kind": "release"
+    },
+    {
+      "text": "Android: after a jump or a change of subtitles while paused, no subtitle shows until playback goes on.",
+      "kind": "release"
+    },
+    {
+      "text": "Android: a file that is cut short is said to have been moved or deleted.",
       "kind": "release"
     },
     {

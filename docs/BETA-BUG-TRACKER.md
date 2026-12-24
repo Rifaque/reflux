@@ -5541,10 +5541,11 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What gives the same state:** another application taking the sound for good. Shown on the Google TV emulator by `aFilmPausesWhenAnotherTakesTheSoundAndPlayTakesItBack`: playback pauses with no failure, and Play takes the sound back. The engine's tests on the stick ran with nothing of Reflux in front, where another application may do so. That it did is not proven.
 - **What the code leaves (2026-12-23):** `Media3Player.publish` says paused only while the engine has been told not to play, and the tests did not tell it. What remains is the system: the sound taken by another application, an audio output that went (`setHandleAudioBecomingNoisy`), or playback held back too long. The second is worth looking at first: AC-3, E-AC-3 and DTS were being played, and a television may change its output for them. Reasoning, not evidence.
 - **On the candidate's commit (2026-12-23):** Fire TV: PASS. None of the five failures came back in repeated runs, and the only pauses written to the log are the ones a test causes by taking the sound.
-- **What is left:** the cause of the first failures is not proven. A television changing its sound output for AC-3, E-AC-3 or DTS was not exercised.
-- **Next, in Beta 5:** the physical stick on a television, with AC-3, E-AC-3 and DTS and the television's sound output watched.
+- **A way to it, shown on the stick (physical, 2026-12-24, debug build of `bbc81b88`):** with Dolby and DTS sound playing, each change of Fire OS's surround setting made the system report the HDMI sound as unplugged. Android then says that the sound output went away, and Reflux pauses, as it does for headphones pulled out: three times in the log, "paused by the system: audio output removed". With nothing changed, the same tests passed (14 passed, 3 skipped) without such a pause. A television or receiver that changes its sound output is expected to do the same, and was not tried.
+- **What is left:** that this is what stopped the first failures is not proven; their logs did not say why playback paused.
+- **Next, in Beta 5:** on a television, do not pause for a sound output that is only being set up again, or play on when it is back; then the television's own sound output changed during a film.
 - **Cause:** under investigation.
-- **Status:** Open, not resolved; deferred to Beta 5 by the developer ([D-97](roadmap/v1-completion/stage-1/DECISIONS.md#decisions)) · **Last updated:** 2026-12-23
+- **Status:** Open, not resolved; deferred to Beta 5 by the developer ([D-97](roadmap/v1-completion/stage-1/DECISIONS.md#decisions)) · **Last updated:** 2026-12-24
 
 ### B-252: On the phone, a picture 80 ms from its sound, and a chosen folder that is not read in time
 
