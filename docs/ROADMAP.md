@@ -50,7 +50,7 @@ What Reflux does today, everywhere it runs unless a platform is named (details: 
 | Android TV / Google TV | Yes | Google Play | The same package; verified on the Google TV emulator, no physical Google TV device yet |
 | Fire TV (Fire OS) | Yes | Amazon Appstore | A separate target with its own store and review, never described as Android TV |
 | Windows | Yes | GitHub release (installer and zip) | Inno Setup installer since Beta 3; unsigned; signing is decided at gate G-WIN before 1.0; its audit is in RC 1 Part 2 |
-| Linux | Yes | GitHub release (x64 tarball) | Needs the distribution's libmpv. A `.deb`, an RPM and an Arch package are built and tested but not yet released ([LINUX-PACKAGES.md](release/LINUX-PACKAGES.md)). The tarball stays supported |
+| Linux | Yes | GitHub release (x64) | A tarball, and since Beta 4 a `.deb`, an RPM, an Arch package, a Flatpak and an AppImage ([LINUX-PACKAGES.md](release/LINUX-PACKAGES.md)). All but the Flatpak need the distribution's libmpv |
 | Vega OS (newer Fire TV devices) | No | — | Not Android; a platform evaluation under V2.0 |
 | iOS / iPadOS, macOS | No | — | Not a V1 commitment |
 
@@ -95,6 +95,12 @@ What the code does today is described with a separate vocabulary (implemented an
 | 3 | Testing and qualification | [stage-3/](roadmap/v1-completion/stage-3/README.md) |
 
 In short: sorting, filtering, library membership and collections; pinned sources and single libraries; a Home that fills itself sensibly and stays in place; search that answers at once; new details, episode and season pages; smarter downloads and offline use; background monitoring and notifications; deeper playback; Emby, DLNA and Plex Home; household profiles; updates with a backup of the library first; phone layouts of their own; motion with a purpose; a new website. [PRODUCT-SCOPE.md](roadmap/v1-completion/stage-1/PRODUCT-SCOPE.md) is the full list. **It is scope, not a statement that any of it exists.**
+
+## Beta 5
+
+**Status:** Planned; not started, no date. **Plan:** [BETA-5.md](roadmap/releases/BETA-5.md).
+
+What Beta 4's testers report; the Fire TV's faults (B-251, B-288, B-289); asking for the home network on Android (B-290); three small faults on Android; and downloads that can be shared, exported and handled several at once.
 
 ## Release candidates
 

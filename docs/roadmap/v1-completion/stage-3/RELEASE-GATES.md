@@ -74,8 +74,8 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | D2 | **Closed** for `36d845f6`: [run 51218941057](https://github.com/Rifaque/reflux/actions/runs/51218941057), every platform, signed, verified, with its checksums in VERIFICATION.md | — |
 | D3 | Ready | 90035 is above every number used |
 | D4 | **Closed** for `36d845f6`: the licence, the notices and the third-party texts are in the Windows zip and in all six Linux packages | — |
-| D5 | Open | The consoles, by the developer |
-| D6 | Open | The website is ready, and was built and checked with the candidate's manifest as Beta 4's record; deployed with the GitHub release on 24 December, and every address answers |
+| D5 | Open | Read in the consoles on 25 December: Google Play, closed testing, 90037 active; Amazon, Live App Test 1, 90036 in progress. Production on Google Play is not open: 12 testers, 12 of 14 days; it is asked for after Beta 4 has been tested |
+| D6 | Open | The website is ready, and was built and checked with the candidate's manifest as Beta 4's record; deployed with the GitHub release on 24 December, and every address answers. Home lay under a dark frame until 25 December ([what it was](../../../verification/VERIFICATION.md#the-website-with-home-uncovered-2026-12-25)) |
 | D7 | Ready | — |
 | D8 | Given on 2026-12-23, on the condition that the gates are met | — |
 

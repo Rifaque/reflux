@@ -2775,6 +2775,18 @@ Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16. Updated from 90036
 
 Beta 3 itself was not installed for this: its manifest does not declare the permission, and the test build stands for it.
 
+### The website with Home uncovered (2026-12-25)
+
+**Fault:** Home was dark blue from top to bottom, with its words almost unreadable. **Cause:** two parts of the site used one class name. Every page shares one stylesheet; `show.css`, written on 22 December, draws the feature pages' pictures in a navy frame called `.stage`, and Home's scenes, each as large as the window, were called `.stage` too. No dialog or menu was involved. **Fix (`f51b4f18`):** Home's scenes are called `.sky-scene`. A test reads the stylesheets and fails when another one reaches into Home; with the old name it fails.
+
+| Checked, Chromium | Before, live | Built | Live, after |
+| --- | --- | --- | --- |
+| Light sky on Home at 1440 × 900, 2033 × 1018 and 820 × 1180, after opening, refresh, the menu, Back, and from another page | FAIL, 15 of 15 | PASS | PASS |
+| Home at 390 × 844 | FAIL below the first screen, seen in the pictures; the first screen was light | PASS | PASS |
+| Menu, Download button, Forward, six other pages, no script error | PASS | PASS | PASS |
+
+Pictures of each were looked at. The live site was also opened in Chrome on Windows. On the live site 39 addresses and 99 places answer. Not opened in Safari or Firefox, or on a real phone.
+
 ### B-287 with Google Play's 90037, over the home network (physical phone, 2026-12-25)
 
 Nothing Phone (2a), Android 17, Google Play's signed 90037, Wi-Fi at home, no VPN. Before it, Nearby devices was allowed for Reflux in Android's settings, by hand; until then the share answered nothing (B-290). The share was a test share of made-up films, 13,209,500 bytes each, sent slowly on purpose. Reflux was left with Home as soon as a download began, and the times and bytes are the share's own log.

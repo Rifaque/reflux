@@ -13,6 +13,7 @@ docs/
       stage-3/            qualification and gates
     AFTER-1.0.md          proposals for after 1.0, none approved
     releases/
+      BETA-5.md           the beta after Beta 4: scope and criteria
       V1.0.md             the first stable release and its criteria
       V2.0.md             long-term vision (see AFTER-1.0.md)
     research/
