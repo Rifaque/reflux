@@ -38,7 +38,6 @@ Every permission the Android app declares, and what for (AC-SEC-05-2). None give
 | --- | --- | --- |
 | `INTERNET` | The user's own servers and shares, Trakt when "Online metadata & artwork" is on | No |
 | `ACCESS_NETWORK_STATE` (Beta 4) | Whether the network is metered, so automatic copies and background checks wait for one that is not | No |
-| `ACCESS_LOCAL_NETWORK` (Beta 4) | Reaching servers and shares on the user's own network (Android 17) | By the system, where it asks |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` (Beta 4) | A copy for offline the user started, with a notification showing its progress and a way to stop it | No |
 | `RUN_USER_INITIATED_JOBS`, `BIND_JOB_SERVICE` (Beta 4) | The same copies as user-initiated jobs on Android 14 and later, and their retries | No |
 | `POST_NOTIFICATIONS` (Beta 4) | A copy's progress, and new films and episodes only when the profile turned that on | Yes, at the first download or when notifications are turned on |

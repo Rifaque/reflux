@@ -8,11 +8,12 @@ import dev.reflux.core.source.SourceLocality
  * Reflux asks when a server on the local network is added or first needed, says why before the system's own question, says
  * plainly when it was refused with the way to the system's setting, and never asks twice in a row for nothing.
  *
- * Below the target that enforces it nothing is asked ([State.NOT_REQUIRED]): the permission is declared and the flow is ready,
- * and the day the target is raised (D-36) nobody is silently cut off.
+ * Below the target that enforces it nothing is asked ([State.NOT_REQUIRED]), and the manifest must not declare the permission:
+ * Android 17 blocks an app that declares it and was not granted it, whatever its target (B-290). It is declared again, with
+ * this flow, the day the target is raised (D-36).
  */
 object LocalNetworkAccess {
-    /** The manifest's permission. */
+    /** The permission; in the manifest only from the target that enforces it (B-290). */
     const val PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
 
     /** The first Android version (API level) that enforces it, for an app that targets it. */

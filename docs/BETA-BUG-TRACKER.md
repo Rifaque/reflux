@@ -5912,7 +5912,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Shown in a test application** (the same code, the same phone, the same share): permission taken away, "Nothing answered"; given, the share is added.
 - **Why it was not found before:** the test builds were installed with every permission granted.
 - **Way round:** Android's settings, Reflux, Permissions, allow the local network.
-- **Fix, shown but not in a release:** without the declaration, while Reflux targets Android 16. A test copy built that way, newly installed on the phone with nothing granted, added the same share at once with the VPN on (branch `fix/b4-local-network`). When the target is raised, the permission has to be declared and asked for. It needs a new signed build.
-- **Status:** Open; the version is the developer's decision · **Last updated:** 2026-12-24
+- **Fix, written for 90037 (D-104), not released yet:** the manifest no longer declares the permission while Reflux targets Android 16; `LocalNetworkManifestTest` holds the two together. A test copy built that way, newly installed on the phone with nothing granted, added the same share at once with the VPN on (branch `fix/b4-local-network`). When the target is raised, the permission has to be declared and asked for.
+- **Status:** Open until the signed 90037 shows it on the phone · **Last updated:** 2026-12-24
 
 The next free ID is B-291.

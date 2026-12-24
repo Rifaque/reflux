@@ -49,6 +49,10 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - The update from 90035 through the store, on the phone and the Pad 7, with the library kept.
 - A download that goes on with Reflux out of sight, with a VPN on and with it off.
 
+### The package after it, 90037 (not uploaded yet)
+
+**Why:** B-290. On Android 17, 90035 and 90036 cannot reach the home network until the permission is given by hand. 90037 is 90036 without the declaration of `ACCESS_LOCAL_NETWORK`, and nothing else (D-104). Same version name, track, What's new and steps as 90036.
+
 What follows was prepared on 2026-12-20.
 
 The entry gate is [CLOSED-TEST-ENTRY.md](../docs/roadmap/v1-completion/stage-3/CLOSED-TEST-ENTRY.md). The steps of the upload are Beta 3's (above), with the AAB of the candidate run on `beta-4` (an Android-only run's artifact is `android-only`, not `release`: RELEASE.md, "An Android-only candidate").
@@ -232,7 +236,7 @@ Nothing here is claimed as done. Each state (uploaded, sent for review, approved
   - Permission declarations: `READ_MEDIA_VIDEO` (it is requested only on televisions, to list and read the videos in a folder the user picks) and, if Play asks, `WRITE_EPG_DATA` (the launcher's Watch Next row). Use the wording in `release/store-listing.md` if present; otherwise write the reason in one plain sentence and tell the agent so it is added there.
   - Foreground service (from `0.9.0-beta.4`): type **Data sync**, for `DownloadService`. Wording: "Reflux copies a film or an episode the user chose from their own media server or network share to the device, to watch offline. The copy runs only after the user asks for it, shows a notification with its progress and a way to stop it, and ends when the copy is complete." Play may ask for a short video: record a download started from a film's page, with its notification showing. Reflux also uses user-initiated data transfer jobs (`RUN_USER_INITIATED_JOBS`) for the same copies on Android 14 and later; no separate form is known for them (check what the console asks).
   - Notifications (`POST_NOTIFICATIONS`, from `0.9.0-beta.4`): asked for at the first download, for the copy's progress, and for new episodes only if the user turns monitoring on. No declaration form; Data safety does not change, because nothing leaves the device.
-  - Local network (`ACCESS_LOCAL_NETWORK`, Android 17): to reach the user's own servers and shares on their network. No form is expected; if Play asks, use this sentence.
+  - Local network (`ACCESS_LOCAL_NETWORK`, Android 17): declared in 90035 and 90036 only, and left out from 90037 (B-290) until the target is raised.
   - `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` (Android's WorkManager library, for the background check when it is turned on): normal permissions, no form.
   - Other forms the console shows (government apps, financial features, news, health): not applicable; answer No.
 - **Why:** Play will not allow testing tracks beyond internal, nor production, with incomplete forms.
