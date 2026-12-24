@@ -272,7 +272,8 @@ jobs:
           case "$version" in *-rc.[0-9]*) git merge-base --is-ancestor HEAD origin/rc-1 2>/dev/null && on=yes;; esac
           [ "$on" = yes ] || { echo "$TAG is on none of main, hotfix/$version and (a release candidate only) rc-1"; exit 1; }
       # A candidate is the version's, not Unreleased's, and is never built twice: no tag of it may exist yet. One exception (D-99): a
-      # further Android package of a beta in a closed test, from beta-4, whose versionCodeStep is above the tagged commit's.
+      # further Android package of a beta in a closed test, from beta-4, whose versionCodeStep is above the tagged commit's. It holds
+      # after the version's desktop files are public too (D-104): Android is not among the public release's files.
       - name: The candidate is a version not yet released
         if: inputs.candidate
         shell: bash
@@ -290,16 +291,18 @@ jobs:
             refs/heads/rc-1) case "$version" in *-rc.[0-9]*) ;; *) echo "rc-1 builds release candidates, not $version"; exit 1;; esac;;
             *) echo "a candidate is built from beta-3, main, (a beta) beta-4 or (a release candidate) rc-1, not $GITHUB_REF"; exit 1;;
           esac
+          further=no
           if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
             step() { sed -n 's/^reflux.android.versionCodeStep=//p' | tr -d '\r'; }
             now=$(step < gradle.properties); was=$(git show "v$version:gradle.properties" | step)
             if [ "$ANDROID_ONLY" = true ] && [ "$GITHUB_REF" = refs/heads/beta-4 ] && [ "${now:-0}" -gt "${was:-0}" ]; then
+              further=yes
               echo "v$version exists already; this is its next Android package, step ${now:-0} after ${was:-0}"
             else
               echo "v$version exists already"; exit 1
             fi
           fi
-          test ! -e "release/published/$version.json" || { echo "$version is published already"; exit 1; }
+          [ "$further" = yes ] || test ! -e "release/published/$version.json" || { echo "$version is published already"; exit 1; }
           grep -q "^## $version " CHANGELOG.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
       # A release: the upload key lives only in GitHub's encrypted secrets (docs/release/RELEASE.md, "Signing"); it is written
       # to the runner's temporary folder, passed to the build as REFLUX_SIGNING_* through a file, and never printed.

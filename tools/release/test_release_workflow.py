@@ -249,7 +249,8 @@ class Workflow(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
 
     def test_a_tagged_beta_gets_a_further_android_package_only_with_a_higher_step(self):
-        """D-99: the tag stays; only an Android-only run on beta-4 with a versionCodeStep above the tagged commit's goes on."""
+        """D-99, D-104: the tag stays; only an Android-only run on beta-4 with a versionCodeStep above the tagged commit's goes on,
+        also once the version's desktop files are public."""
         def run(step, android="true", ref="refs/heads/beta-4", published=False):
             d = self.repo("0.9.0-beta.4", on=("beta-4",), tag=False)
             properties = pathlib.Path(d) / "gradle.properties"
@@ -268,7 +269,15 @@ class Workflow(unittest.TestCase):
         for refused in (run(1), run(0), run(2, android="false"), run(2, android=""), run(2, ref="refs/heads/main")):
             self.assertNotEqual(0, refused.returncode)
             self.assertIn("v0.9.0-beta.4 exists already", refused.stdout)
-        done = run(2, published=True)
+        self.assertEqual(0, run(2, published=True).returncode)
+        for refused in (run(1, published=True), run(2, android="false", published=True), run(2, ref="refs/heads/main", published=True)):
+            self.assertNotEqual(0, refused.returncode)
+
+    def test_a_published_version_without_a_tag_gets_no_candidate(self):
+        d = self.repo("0.9.0-beta.4", on=("beta-4",), tag=False)
+        (pathlib.Path(d) / "release/published").mkdir(parents=True)
+        (pathlib.Path(d) / "release/published/0.9.0-beta.4.json").write_text("{}", encoding="utf-8")
+        done = self.sh(d, step_script(CANDIDATE), GITHUB_REF="refs/heads/beta-4", TAG="", RUN="", ANDROID_ONLY="true")
         self.assertNotEqual(0, done.returncode)
         self.assertIn("is published already", done.stdout)
 
