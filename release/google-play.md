@@ -29,11 +29,11 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - **The update from Google Play's Beta 3: PASS on the Pad 7** (physical, 23 December, 13:17): library, places, downloads, sign-in and settings kept ([VERIFICATION.md](../docs/verification/VERIFICATION.md#the-upgrade-on-the-phone-and-the-pad-7-physical)). **PASS on the phone** too (physical, 24 December, 01:29).
 - **Found on the phone with this release:** a download stops when Reflux is left while a VPN is on (B-287), so the What's new line "Downloads go on while Reflux is in the background" does not hold for someone who reaches a server over one.
 
-### The next package, 90036 (in review since 2026-12-24)
+### The next package, 90036 (in the closed test since 2026-12-24)
 
 **Why:** B-287. With a VPN on, a download stops when Reflux is left, and the What's new promises downloads in the background. It is fixed in Beta 4 (D-99): the same version name, `0.9.0-beta.4`, with `versionCode` 90036.
 
-**Where:** the same track, Closed testing - Alpha, with the same What's new (below). Built and signed by run 51550206121 from `dd0be118`, sent for review on 2026-12-24 about 15:00 IST. The one warning is the known one about native debug symbols; no device is dropped. Managed publishing is on, so it is published by hand once approved.
+**Where:** the same track, Closed testing - Alpha, with the same What's new (below). Built and signed by run 51550206121 from `dd0be118`, sent for review on 2026-12-24 about 15:00 IST. The one warning is the known one about native debug symbols; no device is dropped. Managed publishing is on, so it was published by hand once approved, on 2026-12-24 about 18:42 IST.
 
 **Steps in the console:**
 

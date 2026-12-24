@@ -5880,8 +5880,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Fix, written (`af01ebb1`, versionCode 90036, D-99):** the request takes a VPN too; the job resumes what the system paused before it looks for work, and stays for the first three retries (30 seconds, 2 and 10 minutes). Android only.
 - **Tests so far:** `BackgroundDownloadsOnDeviceTest` 4 of 4 on the phone emulator (Android 16), with the first part of the fix; `DownloadRetryWaitTest`, `DownloadNoticeTest` and `DownloadNewsTest` pass. On the same emulator, network cut for 12 seconds and Wi-Fi taking over, Reflux out of sight: with the first part alone the download stopped at 6.2 MB of 13.8 MB; with the whole fix it went on by itself after the two-minute wait (10.9 MB when last read; the end was not watched). No VPN there.
 - **On the phone, physical, 2026-12-24, debug build of the fix:** seven downloads with Reflux out of sight, over the home network and over a VPN, with the VPN dropped, turned off and turned on halfway, Wi-Fi cut, and Reflux opened again: all finished whole ([results](verification/VERIFICATION.md#b-287s-fix-downloads-with-reflux-out-of-sight-physical-phone-2026-12-24)). On the Pad 7 the tests of downloads and playback pass but for the one known not to hold there. The whole suite passes in CI on `dd0be118`.
-- **Not tested:** the signed build, the update from 90035, 5 GB with the screen off.
-- **Status:** Open. Fixed in a debug build on the physical phone; closed only when the signed 90036 passes over a VPN there · **Last updated:** 2026-12-24
+- **Google Play's signed 90036, physical, 2026-12-24:** on the phone over a VPN, left at once, and with the VPN off for 20 seconds; on the Pad 7 over the home network, left at once, and with Wi-Fi off for 20 seconds: all four finished whole ([results](verification/VERIFICATION.md#google-plays-90036-on-the-phone-and-the-pad-7-physical-2026-12-24)).
+- **Not tested with the signed build:** on the phone, a share on the home network, and the VPN turned on or off halfway with one (B-290 is in the way). 5 GB with the screen off, with any build.
+- **Status:** Open. The signed 90036 passes over a VPN; the cases above are left · **Last updated:** 2026-12-24
 
 ### B-288: On the Fire TV, Back from a title far along a row on Home comes back to another card
 
@@ -5902,4 +5903,16 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **In Beta 5:** the focus goes to the question.
 - **Status:** Open; accepted for Beta 4, deferred to Beta 5 (D-103) · **Last updated:** 2026-12-24
 
-The next free ID is B-290.
+### B-290: On Android 17, Beta 4 cannot reach the home network until a permission is given by hand
+
+- **Kind:** Bug, regression from Beta 3 · **Platforms:** Android 17 (Nothing Phone (2a), physical). Android 16 is not affected (Pad 7, physical) · **Priority:** High
+- **Reported or found:** 2026-12-24, with Google Play's 90036, adding a network share on the home network.
+- **What happens:** "Nothing answered at that address", though the phone reaches it. Reflux never asks for the permission. A server or share reached through a VPN's own address works.
+- **What is known:** since `f66912e3` the manifest declares `ACCESS_LOCAL_NETWORK`; Beta 3 does not. 90035 has the declaration too. Reflux targets Android 16 and takes the permission as not needed (`LocalNetworkAccess.State.NOT_REQUIRED`), so it neither asks nor explains. The system's record for the store's Reflux: allowed until shortly before the update from Beta 3, refused since.
+- **Shown in a test application** (the same code, the same phone, the same share): permission taken away, "Nothing answered"; given, the share is added.
+- **Why it was not found before:** the test builds were installed with every permission granted.
+- **Way round:** Android's settings, Reflux, Permissions, allow the local network.
+- **Fix, shown but not in a release:** without the declaration, while Reflux targets Android 16. A test copy built that way, newly installed on the phone with nothing granted, added the same share at once with the VPN on (branch `fix/b4-local-network`). When the target is raised, the permission has to be declared and asked for. It needs a new signed build.
+- **Status:** Open; the version is the developer's decision · **Last updated:** 2026-12-24
+
+The next free ID is B-291.

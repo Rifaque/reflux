@@ -2726,6 +2726,21 @@ Fire TV Stick 4K Plus. `0.9.0-beta.4` (90036), delivered and signed by Amazon th
 
 Not tested: a film from the server, HDR, a controller, VoiceView, a start without a network, a download with the storage full, AV1. B-251 was not seen again and stays open.
 
+### Google Play's 90036 on the phone and the Pad 7 (physical, 2026-12-24)
+
+Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16. Updated from 90035 by Google Play's closed test. Films of 13.2 MB made for the test, from a share held to 150 KB/s; the share's log says what was sent, Reflux's pages what was kept. The films, their copies and the shares were removed afterwards.
+
+| Checked | Phone | Pad 7 |
+| --- | --- | --- |
+| Update in place, first install date unchanged | PASS | PASS |
+| Library, source, Continue Watching | PASS: 185 films, 42 shows | PASS: the same, and three downloads (11 GB) |
+| A download, Reflux left at once | PASS over a VPN, 81 s | PASS on the home network |
+| The connection cut for 20 seconds, Reflux out of sight | PASS: VPN off and on; went on from where it was, 97 s | PASS: Wi-Fi off and on; the same, 107 s |
+| A share on the home network | **FAIL** (B-290) | PASS |
+| Crashes of Reflux | None | None |
+
+Reflux had no permission to show notifications on either device; the downloads ran without.
+
 ### The hourly check on the phone (physical, 2026-12-24)
 
 Nothing Phone (2a), Android 17, a debug build of 90036's code, a network share, Reflux closed. PASS: a film put on the share at 14:23 was told at 16:43 ("Movie added"), 2 h 20 min later, by a check Android started itself. The check about an hour before told nothing: a share is read in full every two hours at most, as on the Pad 7. Not tried on battery overnight, and not with the signed build.
