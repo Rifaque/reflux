@@ -20,6 +20,13 @@ Fire TV runs Fire OS. Vega OS devices run no Android apps and are never targeted
 - **Listing completed:** DRM **No**; APK3's targeting arrived as Fire Tablets 12, Fire TV 3, Automotive 2 and was set to **Fire TV only: Fire Tablets 0, Fire TV 86, Automotive 0** (Vega OS devices are greyed out); touch No, offline No (as copied); tester group **Reflux** ticked (it came unticked); artwork from `store-assets/release-0.9.0-beta.3/amazon-appstore/`: six Fire TV screenshots, the background, the 1280 x 720 Fire TV icon and the 512 icon, Beta 2's removed; content rating "Complete"; export compliance ticked. Saved (the form saves as it goes: "Last saved …").
 - **Submitted** on the owner's explicit word (about 15:42): Test 1 then listed `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", **"Test submitted"**, and `0.9.0-beta.2` still "Test in-progress". **Processed:** by about 15:48 IST (10:18 UTC) the list read `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", **"Test in-progress"**, and `0.9.0-beta.2` was no longer listed: the test is live, available to the tester group Reflux (Amazon e-mails the invitations). No install through Beta Hub was made in this session.
 
+**State on 2026-12-24:** Live App Test 1 has `0.9.0-beta.4` (90036), the signed APK of run 51550206121.
+
+- "Add upcoming version", data copied from Test 1; the copied Beta 3 file removed from the draft; DRM **No**; targeting arrived as Fire Tablets 12, Fire TV 0, Automotive 2 and was set to **Fire TV only (87)**; tester group **Reflux**, the only one, ticked. Amazon asked about touch and offline use only while tablets were targeted.
+- **Export compliance** was read and certified by the developer.
+- **Submitted** about 15:18 IST, "Test submitted"; **"Test in-progress"** by 15:22, and Beta 3 was no longer listed.
+- **On the Fire TV:** Beta Hub, the tile's menu, "Check for Update", then "Update" twice. Results: [VERIFICATION.md](../docs/verification/VERIFICATION.md#the-signed-build-on-the-fire-tv-from-the-appstore-physical-2026-12-24).
+
 **State on 2026-12-20** (read only, nothing changed): Live App Testing, Test 1 lists `0.9.0-beta.3`, FOS, "Wed Dec 02 2026", "Test in-progress", and offers "Add upcoming version". Release Tracks: "No releases created!", and "App Setup information is incomplete. You cannot publish this app release unless its done."; which fields are missing was not looked for, since the form saves by itself.
 
 ## RC 1 runbook (`1.0.0-rc.1`, prepared 2026-12-10; nothing below has been done)

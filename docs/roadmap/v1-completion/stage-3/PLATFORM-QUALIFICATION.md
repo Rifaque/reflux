@@ -9,7 +9,7 @@ What is checked on which device before Beta 4 is published, and what can only be
 | Android phone | Nothing Phone (2a) | Physical | Yes | Not attached; the developer connects it during Stage 2 |
 | Android tablet | Xiaomi Pad 7 | Physical | Yes | Not attached; the same |
 | Fire TV | Without the physical stick for Beta 4 | Not physical | Yes ([D-95](../stage-1/DECISIONS.md#decisions)) | NOT TESTED |
-| Fire TV | Fire TV Stick 4K Plus and its remote | Physical | Before 1.0, not for Beta 4 | Not available |
+| Fire TV | Fire TV Stick 4K Plus and its remote | Physical | Before 1.0, not for Beta 4 | Signed 90036 tested on 2026-12-24 |
 | Windows | The development computer, Windows 11 | Physical | Yes | In use |
 | Windows, clean | The Windows VM | VM | Yes, for installing and removing | Available; no 3D, so it says nothing about the picture |
 | Linux | `Reflux-QA-Ubuntu-26.04` | VM | Yes: it is the project's Linux acceptance | Available |
@@ -123,7 +123,7 @@ The Pad was last attached on 23 December, the phone on 24 December.
 | Update notice and hand-over | Automated, with throwaway keys. The real feed: after publication | The same | — |
 | Screen reader | NVDA and JAWS are given every control (VM); Narrator cannot read Reflux | Orca cannot read Reflux: AT-SPI is given nothing (B-281), and the website says so | TalkBack on the tablet emulator only |
 
-**Fire TV qualification.** Test build of `36d845f6`: PASS. Signed candidate: NOT TESTED.
+**Fire TV qualification.** Test build of `36d845f6`: PASS. Signed 90036, on a physical Fire TV Stick 4K Plus, 2026-12-24: what was checked is PASS but for B-288 and B-289, which FAIL ([results](../../../verification/VERIFICATION.md#the-signed-build-on-the-fire-tv-from-the-appstore-physical-2026-12-24)). B-251 is open.
 
 ## When something cannot be checked
 

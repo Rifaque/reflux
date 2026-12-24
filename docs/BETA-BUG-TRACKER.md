@@ -5887,8 +5887,16 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Kind:** Bug, focus · **Platforms:** Fire TV (seen on the Fire TV Stick 4K Plus, physical); other platforms not checked · **Priority:** Medium
 - **Reported or found:** 2026-12-24, by `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` (debug build, versionCode 90036), three runs of three that got to the end.
 - **What happens:** go along TV Shows on Home until the row has scrolled several cards, open a show, press Back. The row comes back scrolled to an earlier place, with focus on the first card seen there. In the Shows grid, and for a title near a row's start, Back returns to the title.
-- **Evidence:** pictures and the walk's own log: opened "Lantern Hill", came back to a card eight places before it.
+- **Evidence:** pictures and the walk's own log: opened "Lantern Hill", came back to a card eight places before it. **The signed 90036 from the Appstore does it too** (by remote, row Hidden Gems): two titles far along came back about seven cards early, both times; one near the start came back to itself.
 - **Cause:** not investigated. The failure of the same test on 2026-12-22, noted at B-251 and B-283, ended on another card too and may be this one.
 - **Status:** Open; which version fixes it is not decided · **Last updated:** 2026-12-24
 
-The next free ID is B-289.
+### B-289: On the Fire TV, asking to remove a source leaves the focus on Add media
+
+- **Kind:** Bug, focus · **Platforms:** Fire TV (Fire TV Stick 4K Plus, physical); other platforms not checked · **Priority:** Low
+- **Reported or found:** 2026-12-24, with the signed 90036 from the Appstore, two of two.
+- **What happens:** Sources, open a network share, Remove. The question appears, but focus goes to Add media at the top instead of Keep. Nothing is removed by it; Down reaches Remove and Keep, and both work.
+- **Cause:** not investigated. `SourcesScreen.kt` asks for the focus on Keep.
+- **Status:** Open; which version fixes it is not decided · **Last updated:** 2026-12-24
+
+The next free ID is B-290.

@@ -29,7 +29,7 @@ They are Stage 1's proposal, made from the developer's requirements and the proj
 | Gate | Evidence |
 | --- | --- |
 | C1. The [physical Android matrix](PLATFORM-QUALIFICATION.md#the-physical-android-matrix) is complete on the Nothing Phone (2a) and the Xiaomi Pad 7 | Sessions by date |
-| C2. Fire TV qualification: PASS, with the signed candidate ([D-95, D-96](../stage-1/DECISIONS.md#decisions)); the physical stick before 1.0. **Now: NOT TESTED** | The same |
+| C2. Fire TV qualification: PASS, with the signed candidate ([D-95, D-96](../stage-1/DECISIONS.md#decisions)); the physical stick before 1.0. **Now: tested on 2026-12-24, with two failures** | The same |
 | C3. Windows: complete on a physical computer, and installation in a clean VM | The same |
 | C4. Linux: complete in the Ubuntu VM, each package in its own system | The same, called VM |
 | C5. Google TV: complete on the emulator, called that | The same |
@@ -60,12 +60,12 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | A4 | Ready | — |
 | B1 | Ready, with an accepted risk | B-251 is open and unexplained; the developer accepts it for the closed test ([D-97](../stage-1/DECISIONS.md#decisions)) |
 | B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
-| B3 | Open | Android: done through Google Play on the Pad 7 (23 December) and the phone (24 December). Fire TV: the store's Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
+| B3 | Open | Android: done through Google Play on the Pad 7 (23 December) and the phone (24 December). Fire TV: done through the Appstore, to 90036 (24 December). The update to 90036 through Google Play is still to come. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |
 | B5 | Ready, accepted | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
 | C1 | Open | Done with test builds of the candidate's commit ([results](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)). The signed build was then put over Beta 3 by Google Play on both. Missing: what those tables mark FAIL, PARTIAL or NOT TESTED, B-287 among them |
-| C2 | Open | A test build of the candidate's commit: PASS. The signed candidate: NOT TESTED |
+| C2 | Open | The signed 90036 on a physical Fire TV Stick ([results](../../../verification/VERIFICATION.md#the-signed-build-on-the-fire-tv-from-the-appstore-physical-2026-12-24)): PASS but for B-288 and B-289, both about focus. Whether they are accepted for Beta 4 is the developer's decision. B-251 stays open |
 | C3 | Accepted | The candidate's setup in the clean VM stands for it (D-101). It was not installed on a physical Windows computer |
 | C4 | Ready | Repeated with the candidate's packages |
 | C5 | Ready | The candidate installs, updates and plays (emulator). The rest of the matrix's rows are the debug build's |
@@ -75,7 +75,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | D3 | Ready | 90035 is above every number used |
 | D4 | **Closed** for `36d845f6`: the licence, the notices and the third-party texts are in the Windows zip and in all six Linux packages | — |
 | D5 | Open | The consoles, by the developer |
-| D6 | Open | The website is ready, and was built and checked with the candidate's manifest as Beta 4's record; WEB-13's check of the deployed site |
+| D6 | Open | The website is ready, and was built and checked with the candidate's manifest as Beta 4's record; deployed with the GitHub release on 24 December, and every address answers |
 | D7 | Ready | — |
 | D8 | Given on 2026-12-23, on the condition that the gates are met | — |
 

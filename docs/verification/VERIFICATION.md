@@ -2702,6 +2702,30 @@ A debug build of 90036's code, beside the Appstore's Beta 3, which was not touch
 - Failed: `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut`, and failed again both times it was repeated: B-288.
 - **B-251:** changing Fire OS's surround setting during a film makes Fire OS report its sound output as unplugged, and Reflux pauses ("audio output removed"), three of three. That is one way to a pause nobody asked for. It is not shown to be what was seen before; B-251 stays open. The setting was put back.
 
+### The signed build on the Fire TV, from the Appstore (physical, 2026-12-24)
+
+Fire TV Stick 4K Plus. `0.9.0-beta.4` (90036), delivered and signed by Amazon through Live App Testing, put over the store's Beta 3 by Beta Hub. Driven with remote keys. Films made for the test, on a network share, removed afterwards with their copy. Nobody listened: the sound was read from Fire OS.
+
+| Checked | Result |
+| --- | --- |
+| Update over Beta 3 | PASS: the same signature and first install date |
+| Library, source, Continue Watching | PASS: 185 films, 42 shows and one server before and after |
+| First start after the update | 5.7 s |
+| Home, Movies, Shows, Search, Details, Downloads, Sources by remote | PASS, but for B-288 and B-289 |
+| Adding and removing a network share | PASS |
+| H.264 with E-AC-3 5.1 | PASS: the Dolby stream goes out over HDMI undecoded |
+| HEVC, 720p | PASS, on the hardware decoder |
+| Pause, resume, jump forward and back | PASS |
+| Change from 5.1 to a stereo track | PASS |
+| Subtitles: a French track chosen | PASS, seen |
+| A download with Reflux left at once | PASS: finished; then played with its share switched off |
+| A 3-minute film to its end | PASS: no pause; the player closes and the film is watched |
+| Back from a title far along a row on Home | **FAIL**, 2 of 2 (B-288). A title near the start: PASS |
+| Focus on the question when removing a source | **FAIL**, 2 of 2 (B-289) |
+| Crashes of Reflux | None |
+
+Not tested: a film from the server, HDR, a controller, VoiceView, a start without a network, a download with the storage full, AV1. B-251 was not seen again and stays open.
+
 ### The phone and the Pad 7 (physical, 2026-12-23)
 
 Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**. The builds are test builds of the candidate's commit `36d845f6`, installed beside Google Play's Beta 3, which was not touched: the debug build for the instrumented suite, and for the rest a build shrunk as a release is. **They are not the signed APK.** Media volume was at zero: a running sound stream was read, and nobody listened.

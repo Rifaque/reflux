@@ -12,16 +12,21 @@ Reorganised on 2026-12-13 ([the scope](decisions/DECISIONS.md#2026-12-13--10-abs
 
 ## Where Reflux is
 
-Reflux is a **beta**. **`0.9.0-beta.3` (2026-12-02) is the published build**: Google Play closed testing (Alpha), Amazon Live App Testing (Fire TV), and the Windows installer and zip and the Linux tarball as a GitHub pre-release. It was qualified for beta distribution on 2026-12-02 ([the decision](history/BETA-3.md#qualification-decision)), which is not 1.0's gate.
+Reflux is a **beta**. **`0.9.0-beta.4` is the newest published build**, since 2026-12-24:
 
-**The next release is Beta 4, `0.9.0-beta.4`.** It is being built; nothing of it is published:
+- **Windows and Linux:** a public GitHub pre-release, linked from the website (`36d845f6`, versionCode 90035).
+- **Google Play, closed testing (Alpha):** 90035 since 2026-12-23; 90036, with the fix for B-287, is in review.
+- **Fire TV, Amazon Live App Testing:** 90036, for invited testers.
+- Neither store has a public listing. `0.9.0-beta.3` (2026-12-02) came before it ([its qualification](history/BETA-3.md#qualification-decision)).
 
-- **Baseline, done.** Everything made since Beta 3 under the RC 1 programme, Parts 1 to 8.10: fixes, the player's lists, subtitle appearance, the Linux packages, sign-ins in the Linux keyring, test infrastructure ([what Beta 4 inherits](roadmap/v1-completion/stage-1/RC1-BASELINE.md)). None of it has been published.
+Beta 4's programme is not closed; the open gates are in [RELEASE-GATES.md](roadmap/v1-completion/stage-3/RELEASE-GATES.md):
+
+- **Baseline, done.** Everything made since Beta 3 under the RC 1 programme, Parts 1 to 8.10: fixes, the player's lists, subtitle appearance, the Linux packages, sign-ins in the Linux keyring, test infrastructure ([what Beta 4 inherits](roadmap/v1-completion/stage-1/RC1-BASELINE.md)).
 - **Stage 1, planning: complete** on 2026-12-13 ([closure](roadmap/v1-completion/stage-1/STAGE-1-CLOSURE.md)).
 - **Stage 2, implementation: built, being integrated.** All its phases are on `integrate/beta-4`. On 2026-12-22, of the 421 criteria in scope, 218 are proven complete, 182 are implemented and still owe the evidence their criterion asks for, and 21 are open ([register](roadmap/v1-completion/BETA-4-CRITERIA-REGISTER.md)).
-- **Stage 3, qualification: started, no gate closed.** The state, what remains and an estimate: [BETA-4-STATUS-2026-12-22.md](roadmap/v1-completion/BETA-4-STATUS-2026-12-22.md); the gates: [RELEASE-GATES.md](roadmap/v1-completion/stage-3/RELEASE-GATES.md).
+- **Stage 3, qualification: in progress.** The state on 22 and 23 December: [BETA-4-STATUS-2026-12-22.md](roadmap/v1-completion/BETA-4-STATUS-2026-12-22.md); the gates: [RELEASE-GATES.md](roadmap/v1-completion/stage-3/RELEASE-GATES.md).
 
-Work is on the branch `integrate/beta-4`, which goes to `beta-4` and `main` once it is qualified. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play refused production access on its first request; it is asked for again after Beta 4's closed test ([google-play.md](../release/google-play.md)). Open issues: the [tracker](BETA-BUG-TRACKER.md). Reflux is free and open source under GPL-3.0-or-later.
+Work is on the branch `integrate/beta-4`, which goes to `main` and `beta-4`. `rc-1` is kept as it was. The source declares `0.9.0-beta.4` since 2026-12-13; it declared `1.0.0-rc.1` before, a version that was never tagged or published ([VERSIONING.md](release/VERSIONING.md)). Google Play refused production access on its first request; it is asked for again after Beta 4's closed test ([google-play.md](../release/google-play.md)). Open issues: the [tracker](BETA-BUG-TRACKER.md). Reflux is free and open source under GPL-3.0-or-later.
 
 What Reflux does today, everywhere it runs unless a platform is named (details: ARCHITECTURE.md and the topic documents):
 
