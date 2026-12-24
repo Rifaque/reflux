@@ -357,7 +357,7 @@
       "kind": "platform"
     },
     {
-      "text": "Linux: which video formats play depends on your distribution. Some, including Fedora, leave out HEVC and other formats.",
+      "text": "Linux: which video formats play depends on your distribution. Some, including Fedora, leave out HEVC and other formats. The Flatpak gets H.264 and HEVC from an add-on that Flatpak installs by itself; without it they show no picture.",
       "kind": "platform"
     },
     {

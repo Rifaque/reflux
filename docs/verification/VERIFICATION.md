@@ -2640,6 +2640,54 @@ The server answered in 73 ms on average during Beta 3's reading and in 164 ms be
 
 An episode started and stopped after some seconds stays in Continue Watching as the show's next episode; only clearing the watch history takes it away. That is how started shows work, in Beta 3 too. Not covered: a PIN, a favorite, a collection, the network switched off, the screen off, and sound as heard.
 
+### B-287's fix: downloads with Reflux out of sight (physical phone, 2026-12-24)
+
+Nothing Phone (2a), Android 17, **physical**. Debug build of `bbc81b88` (versionCode 90036) as an application of its own, beside Google Play's. Made-up films of 13.2 MB from a share on the development computer, held to 150 KB/s so that each takes about 88 seconds. Every download was started in front, Reflux was left after about 6 seconds, and the copy's size was read every 5 seconds to its end. All of them finished, whole.
+
+**Home network, no VPN**
+
+| What was done | Result |
+| --- | --- |
+| Left, and Reflux opened again halfway | Finished in 89 s; its page showed the progress |
+| Wi-Fi off for 20 seconds (the phone went to mobile data, which cannot reach the share), then on | Went on after Wi-Fi was back; finished in 110 s |
+
+**With a VPN**
+
+| What was done | Result |
+| --- | --- |
+| Share on the home network, VPN on, left | Finished in 88 s. Before the fix nothing more arrived about 6 seconds after leaving |
+| Share reached through the VPN, left | Finished in 89 s |
+| Share reached through the VPN, VPN off for 20 seconds | Broke off, went on when the VPN was back; finished in 110 s |
+| Share on the home network, VPN turned off halfway and left off | Broke off; Android ran the work again after about a minute; finished |
+| Share on the home network, VPN turned on halfway | Broke off; tried again after 30 seconds, as planned; finished in 116 s |
+
+A debug build, not the signed one, and small films: 5 GB with the screen off was not tried.
+
+### The signed Android candidate 90036 (2026-12-24)
+
+Run 51550206121, from `dd0be118`, whose CI passed at the first attempt (27 of 27 jobs, run 51548765281).
+
+| Checked | Result |
+| --- | --- |
+| Both files against their manifest; provenance of each | PASS |
+| Package, version, target | `dev.rsxdevelops.reflux`, 90036, `0.9.0-beta.4`, SDK 36 |
+| Signer | the upload key, `288c3810…` |
+| APK, bundle (SHA-256) | `66b4a899…`, `51b5ace8…` |
+| The signed 90035 updated in place, on the phone **emulator** (Android 16) | PASS: starts, no crash, the first install's date unchanged. Its library was empty, so nothing is said here about data |
+
+**The instrumented suite with the debug build of the same code, phone emulator (Android 16)**
+
+| Part | Passed | Skipped | Failed |
+| --- | --- | --- | --- |
+| 1 of 4 | 37 | 3 | 1 |
+| 2 of 4 | 15 | 17 | 0 |
+| 3 of 4 | 31 | 9 | 0 |
+| 4 of 4 | 22 | 7 | 1 |
+
+- `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut`: the emulator's disk was full when the test wrote a picture. Alone, with room, its class passes (4 of 4).
+- `PhaseThreeWalkOnDeviceTest.quickViewOpensOnAFilmAndBackClosesIt`: failed again alone, 3 of 3. The test waits for a page that scrolls or a row it knows; this emulator's library held one film, and Home was there with it and did not scroll. It stays counted as failed.
+- The emulator stopped twice during part 3; the row above is the complete run that followed.
+
 ### The phone and the Pad 7 (physical, 2026-12-23)
 
 Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**. The builds are test builds of the candidate's commit `36d845f6`, installed beside Google Play's Beta 3, which was not touched: the debug build for the instrumented suite, and for the rest a build shrunk as a release is. **They are not the signed APK.** Media volume was at zero: a running sound stream was read, and nobody listened.

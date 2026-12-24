@@ -115,7 +115,14 @@ It is **not on Flathub**. Flathub's [requirements](https://docs.flathub.org/docs
 
 mpv is a GPL build because its X11 output, which Reflux's Linux player needs, is GPL-only. That is compatible with Reflux's licence; it differs from the LGPL libmpv of the Windows package. The source archive beside the bundle holds every source archive compiled, the manifest and the chooser.
 
-**Before a release publishes the `.flatpak`**, its libmpv needs the same licence, source and patent review as any libmpv the project distributes ([RELEASE.md](RELEASE.md)). Until then, delete the two Flatpak files from the draft release.
+**Where the decoders come from.** Reflux's manifest names the runtime and no codec extension. The runtime declares `org.freedesktop.Platform.codecs-extra` itself, and Flatpak installs it with the runtime, without being asked. This is kept on purpose: a second FFmpeg in the bundle would only repeat it.
+
+- Checked on 2026-12-24 with the candidate's bundle, clean, in an Ubuntu 24.04 container (Flatpak 1.14.6, software decoding): `codecs-extra` 26.08-extra (45.7 MB) was installed by itself, and the bundle's libmpv loaded FFmpeg from it. H.264 and HEVC, each in 8-bit and 10-bit, decoded every frame with their sound. That drove the bundle's libmpv, not Reflux's own screens. An earlier build played H.264 and HEVC from its screens in the Ubuntu virtual machine.
+- **Without the extension** Reflux starts, but H.264, HEVC and VC-1 show no picture, and E-AC-3 has no sound. It is missing only when someone blocks it (`flatpak mask`), removes it, or installs with `--no-related`. `flatpak update` brings it back.
+- Reflux then says that the format cannot be played, and not how to get the extension back. A clearer message is a possible improvement.
+- Not every way of installing a Flatpak has been tried: not a system-wide installation without Flathub, nor a computer that is offline and has the runtime without the extension.
+
+**The licence, source and patent review for Beta 4** (2026-12-24): the versions and licences are those in the table; every source compiled is in the source archive beside the bundle; no FFmpeg and no patented decoder is distributed by the project in this package. The developer approved publishing it on that footing (D-102). The review is the project's own reading of the licences and of what the files contain. It is not a legal opinion, and says nothing of patents in any one country.
 
 ### Permissions
 

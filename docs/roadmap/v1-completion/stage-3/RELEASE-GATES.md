@@ -54,7 +54,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 
 | Gate | State | Missing |
 | --- | --- | --- |
-| A1 | Open | 8 criteria in scope that are partial, not started or not adequately tested, and 6 blocked ones without a disposition for want of equipment or of Windows signing |
+| A1 | Open | 8 criteria in scope that are partial, not started or not adequately tested, all of them about Android, Fire TV, the deployed site or this qualification itself. Of the 6 blocked ones, the two about Windows signing are accepted (D-101), and the four about HDR output and passthrough need equipment and are in the known issues |
 | A2 | Ready | — |
 | A3 | Ready | The walk of every page, on the candidate |
 | A4 | Ready | — |
@@ -62,14 +62,14 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
 | B3 | Open | Android: done through Google Play on the Pad 7 (23 December) and the phone (24 December). Fire TV: the store's Beta 3 to the candidate. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |
-| B5 | Ready | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
+| B5 | Ready, accepted | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
 | C1 | Open | Done with test builds of the candidate's commit ([results](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)). The signed build was then put over Beta 3 by Google Play on both. Missing: what those tables mark FAIL, PARTIAL or NOT TESTED, B-287 among them |
 | C2 | Open | A test build of the candidate's commit: PASS. The signed candidate: NOT TESTED |
-| C3 | Open | The candidate's setup on the computer. In the clean VM it is done |
+| C3 | Accepted | The candidate's setup in the clean VM stands for it (D-101). It was not installed on a physical Windows computer |
 | C4 | Ready | Repeated with the candidate's packages |
 | C5 | Ready | The candidate installs, updates and plays (emulator). The rest of the matrix's rows are the debug build's |
-| C6 | Open | The gaps in [the matrix](PLATFORM-QUALIFICATION.md#results-so-far-2026-12-23), accepted by the developer |
+| C6 | Accepted | The gaps in [the matrix](PLATFORM-QUALIFICATION.md#results-so-far-2026-12-23), accepted by the developer (D-101) |
 | D1 | Ready | — |
 | D2 | **Closed** for `36d845f6`: [run 51218941057](https://github.com/Rifaque/reflux/actions/runs/51218941057), every platform, signed, verified, with its checksums in VERIFICATION.md | — |
 | D3 | Ready | 90035 is above every number used |
@@ -78,6 +78,8 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | D6 | Open | The website is ready, and was built and checked with the candidate's manifest as Beta 4's record; WEB-13's check of the deployed site |
 | D7 | Ready | — |
 | D8 | Given on 2026-12-23, on the condition that the gates are met | — |
+
+**The Windows and Linux packages** are published on the developer's word of 2026-12-24 (D-101, D-102), with the gates that concern them met or accepted: B2, B5, C3, C4, C6, D1 to D4, D7. What stays open above (B3 and C2 for Fire TV, C1, D5) concerns Android and Fire TV, which are given out by their stores and are followed on their own.
 
 ## The seventeen criteria of 1.0
 

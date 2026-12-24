@@ -99,7 +99,7 @@ The Pad was last attached on 23 December, the phone on 24 December.
 | Episodes and seasons | Passed ↻ | In part | 200 % text on the last build. Turning the device: emulators |
 | Pins | In part | In part | A library that is gone |
 | Notifications; in the background | In part: a finished download is told | In part: the check with Reflux closed tells a new film, after 2 h 7 min | AC-BG-02-1 on the phone; AC-BG-02-2 on both |
-| Downloads | **Fails** out of sight over a VPN (B-287); in front it passes | In part | 5 GB with the screen off, mobile data, full storage |
+| Downloads | 90035 **fails** out of sight over a VPN (B-287). The fix passes in a debug build, with and without a VPN; the signed 90036 is not tested yet | In part | 5 GB with the screen off, mobile data, full storage |
 | Offline | In part | In part | A start without any network |
 | Layouts; split screen | In part | In part | The system's larger display size |
 | Keyboard and mouse | — | In part | Wheel and context menu |
