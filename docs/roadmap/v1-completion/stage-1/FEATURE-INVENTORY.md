@@ -122,6 +122,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [DOWN-07](#down-07-shows-by-season) | Shows by season | Missing | Approved | P1 | S | 4 / 7 |
 | [DOWN-08](#down-08-keep-the-next-episodes-ready) | Keep the next episodes ready | Missing | Approved | P1 | L | 4 / 7 |
 | [DOWN-09](#down-09-what-happens-to-finished-copies) | What happens to finished copies | Missing | Approved | P1 | M | 4 / 7 |
+| [DOWN-10](#down-10-share-export-and-manage-several-downloads) | Share, export and manage several downloads | Missing | Approved for Beta 5 | P1 | L | Beta 5 |
 | [DOWN-10](#down-10-rules-for-network-battery-and-space) | Rules for network, battery and space | Missing | Approved | P1 | M | 4 / 7 |
 | [DOWN-11](#down-11-is-the-copy-still-the-right-one) | Is the copy still the right one? | Missing | Approved | P2 | M | 4 / 7 |
 | [DOWN-12](#down-12-offline-that-explains-itself) | Offline that explains itself | Partially implemented | Approved | P1 | M | 4 / 7 |
@@ -3031,6 +3032,44 @@ Accepted when:
 - **AC-DOWN-09-1** With the default nothing is ever removed.
 - **AC-DOWN-09-2** A thousand random watch states lead to no removal of an unfinished copy.
 - **AC-DOWN-09-3** A copy that another profile has not finished stays.
+
+### DOWN-10 Share, export and manage several downloads
+
+| Field | |
+| --- | --- |
+| Origin | Developer requirement 2026-12-25, for Beta 5 |
+| Problem | A copy can be watched in Reflux and nowhere else, and copies are looked after one at a time. |
+| Objective | A copy can be given to another application or kept elsewhere, and many can be handled together. |
+| Status today | Missing |
+| Evidence | The Downloads page offers pause, continue, retry, cancel, remove and the order of the queue; nothing shares or exports a finished copy |
+| Tests today | None |
+| Tests missing | All of the criteria below |
+| Required behaviour | Copies stay in Reflux's own storage; nothing is moved. For one copy: Play, Share (a content address with a permission that ends), Export (to a place chosen in Android's file picker). Several films and episodes are chosen together and shared, exported or deleted at once, with progress and a result for each file. A name that is taken is never overwritten silently. An export can be cancelled and tried again, and says so before it starts when the space is too small. On Windows and Linux: show in the file manager, export to a folder. |
+| Platforms | Phone, tablet, Windows, Linux; television and Fire TV where the system has a picker |
+| Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [DOWN-05](#down-05-failed-completed-storage-and-destination) |
+| Security and privacy | Another application gets only the files chosen, to read, for as long as Android grants it. No path inside Reflux is shown. Copies of another profile are not offered |
+| Accessibility | Choosing several works with TalkBack, the keyboard and a remote; the number chosen and each result are read out |
+| Performance | Files are copied in pieces, never held in memory whole |
+| Complexity | Large |
+| Risk | Medium: a full or removed drive, a file system with a limit of 4 GB, applications that refuse what is shared |
+| Priority | P1 |
+| Plan | Beta 5, workstreams 6 and 7 ([BETA-5.md](../../releases/BETA-5.md)) |
+| Scope disposition | Beta 5; not in Beta 4 |
+
+Accepted when:
+
+- **AC-DOWN-10-1** Sharing one copy opens it in another application, which can read it and cannot change it, and cannot read any other copy.
+- **AC-DOWN-10-2** An exported file has the same SHA-256 as the copy, on Android, Windows and Linux.
+- **AC-DOWN-10-3** Films and episodes can be chosen together by touch, mouse, keyboard and remote, with the number and the whole size shown.
+- **AC-DOWN-10-4** Twenty copies are exported in one go, with progress for the whole and a result for each.
+- **AC-DOWN-10-5** One file that fails does not stop the others; it is named with its reason and can be tried again alone.
+- **AC-DOWN-10-6** A name that is taken gets a new name or is asked about. A test over existing names finds none overwritten.
+- **AC-DOWN-10-7** Cancel stops within two seconds and leaves no partly written file under its final name.
+- **AC-DOWN-10-8** Too little space is said before the start; space that runs out during it leaves the copies in Reflux whole.
+- **AC-DOWN-10-9** A 5 GB export raises Reflux's memory by less than 64 MB.
+- **AC-DOWN-10-10** Deleting several asks once, with number and size, and touches neither the sources nor what was watched.
+- **AC-DOWN-10-11** Android: an export goes on with Reflux out of sight, physical.
+- **AC-DOWN-10-12** Windows and Linux: a copy is shown selected in the file manager.
 
 ### DOWN-10 Rules for network, battery and space
 

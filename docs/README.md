@@ -31,6 +31,7 @@ One home for each fact; other documents link to it. **[ROADMAP.md](ROADMAP.md) i
 | | [engineering/QUALITY-TOOLS.md](engineering/QUALITY-TOOLS.md) | Static analysis (detekt), the dependency audit (OSV), coverage (Kover) and the CLI's tests: what each covers, how to run it, its limits |
 | Beta and release | [release/BETA.md](release/BETA.md) | The beta programme: builds, where the known issues are, what the beta must still prove for 1.0, beta operations (Beta 2's scope and gate are archived) |
 | | [release/BETA-NOTES.md](release/BETA-NOTES.md) | What testers read about each beta |
+| | [release/BETA-4-TESTER-GUIDE.md](release/BETA-4-TESTER-GUIDE.md) | Beta 4: installing, known problems by platform, reporting a problem |
 | | [release/RELEASE.md](release/RELEASE.md) | The release process, platform matrix, signing, artifacts, checklists |
 | | [release/VERSIONING.md](release/VERSIONING.md) | Version numbers, tags, the changelog (mandatory before any version change) |
 | | [release/PRIVACY.md](release/PRIVACY.md) | What is kept and sent; store disclosures |

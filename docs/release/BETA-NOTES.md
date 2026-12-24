@@ -2,9 +2,9 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
-## Beta 4 (`0.9.0-beta.4`, not released)
+## Beta 4 (`0.9.0-beta.4`, 24 December 2026)
 
-**Draft, not released.** Written from CHANGELOG.md's 0.9.0-beta.4 section for the release check (gate D1); the date, the channels and the final known issues are filled in on the day.
+**Out for testers since 24 December 2026.** Windows and Linux are on the website's Download page (a GitHub pre-release). Android, Google TV and Android TV are on Google Play's closed test, build 90037. Fire TV is on Amazon's Live App Test, build 90036. How to install, the known problems by platform and how to report one: [the guide for testers](BETA-4-TESTER-GUIDE.md).
 
 **Where Google Play stands (20 December 2026).** Google looked at Reflux's application for production on 12 December and did not grant it: the app needs more testing first. It asks for at least 12 testers for 14 more days; 12 are opted in, and 8 of the 14 days are done. Staying opted in, using Reflux and saying what you find is what moves this forward. The next application waits until Beta 4 has been tested and there is feedback, and changes made because of it, to report.
 
@@ -25,7 +25,8 @@ What's new in each beta, written for the people testing it. The complete list of
 
 ### Known issues
 
-- As in CHANGELOG.md, 0.9.0-beta.4, "Known issues".
+- **Android 17:** if you had an earlier Beta 4 and Reflux cannot find your server at home, allow it once: Android's Settings, Apps, Reflux, Permissions, Nearby devices.
+- By platform and severity: [the guide for testers](BETA-4-TESTER-GUIDE.md#known-problems). Complete: CHANGELOG.md, 0.9.0-beta.4.
 
 ## Beta 3 (`0.9.0-beta.3`, 2 December 2026)
 

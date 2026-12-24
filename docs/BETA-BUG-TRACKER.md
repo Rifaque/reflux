@@ -5881,8 +5881,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Tests so far:** `BackgroundDownloadsOnDeviceTest` 4 of 4 on the phone emulator (Android 16), with the first part of the fix; `DownloadRetryWaitTest`, `DownloadNoticeTest` and `DownloadNewsTest` pass. On the same emulator, network cut for 12 seconds and Wi-Fi taking over, Reflux out of sight: with the first part alone the download stopped at 6.2 MB of 13.8 MB; with the whole fix it went on by itself after the two-minute wait (10.9 MB when last read; the end was not watched). No VPN there.
 - **On the phone, physical, 2026-12-24, debug build of the fix:** seven downloads with Reflux out of sight, over the home network and over a VPN, with the VPN dropped, turned off and turned on halfway, Wi-Fi cut, and Reflux opened again: all finished whole ([results](verification/VERIFICATION.md#b-287s-fix-downloads-with-reflux-out-of-sight-physical-phone-2026-12-24)). On the Pad 7 the tests of downloads and playback pass but for the one known not to hold there. The whole suite passes in CI on `dd0be118`.
 - **Google Play's signed 90036, physical, 2026-12-24:** on the phone over a VPN, left at once, and with the VPN off for 20 seconds; on the Pad 7 over the home network, left at once, and with Wi-Fi off for 20 seconds: all four finished whole ([results](verification/VERIFICATION.md#google-plays-90036-on-the-phone-and-the-pad-7-physical-2026-12-24)).
-- **Not tested with the signed build:** on the phone, a share on the home network, and the VPN turned on or off halfway with one (B-290 is in the way). 5 GB with the screen off, with any build.
-- **Status:** Open. The signed 90036 passes over a VPN; the cases above are left · **Last updated:** 2026-12-24
+- **Google Play's signed 90037, physical, 2026-12-25:** on the phone, over the home network with no VPN, Reflux left at once: finished; Wi-Fi off for 20 seconds: went on by itself at 5,177,344 of 13,209,500 bytes and finished; Reflux opened again twice on the way: 23 % and 47 %, then finished. No copy twice, no crash. All three copies played to their end without a read from the share ([results](verification/VERIFICATION.md#b-287-with-google-plays-90037-over-the-home-network-physical-phone-2026-12-25)).
+- **Not tested:** a VPN turned on or off halfway with the signed build (the debug build of the fix passes); a large file. 5 GB with the screen off is AC-DOWN-01-1, a criterion of its own, and stays open.
+- **Status:** Closed, verified (physical) with the signed 90036 over a VPN and 90037 over the home network · **Last updated:** 2026-12-25
 
 ### B-288: On the Fire TV, Back from a title far along a row on Home comes back to another card
 
@@ -5923,7 +5924,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 | The last one, then Permissions, Nearby devices, Allow | Works |
 
 - **Who is left:** Android 17, with 90035 or 90036 installed at some time. The way round is the switch above, once; Android calls the permission "Nearby devices".
+- **The way round, on Google Play's Reflux (phone, physical, 2026-12-25):** Settings, Apps, Reflux, Permissions, Nearby devices, Allow. The share that had answered nothing was then added, and three films were downloaded from it. The permission stays allowed.
+- **In Beta 5:** Reflux says why and asks for the permission itself ([BETA-5.md](roadmap/releases/BETA-5.md)).
 - **Why it was missed:** the copy that showed the fix was newly installed, not updated from a build with the declaration.
-- **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036 · **Last updated:** 2026-12-24
+- **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036; the rest deferred to Beta 5 · **Last updated:** 2026-12-25
 
 The next free ID is B-291.

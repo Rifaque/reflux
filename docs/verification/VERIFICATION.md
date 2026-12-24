@@ -2775,6 +2775,20 @@ Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16. Updated from 90036
 
 Beta 3 itself was not installed for this: its manifest does not declare the permission, and the test build stands for it.
 
+### B-287 with Google Play's 90037, over the home network (physical phone, 2026-12-25)
+
+Nothing Phone (2a), Android 17, Google Play's signed 90037, Wi-Fi at home, no VPN. Before it, Nearby devices was allowed for Reflux in Android's settings, by hand; until then the share answered nothing (B-290). The share was a test share of made-up films, 13,209,500 bytes each, sent slowly on purpose. Reflux was left with Home as soon as a download began, and the times and bytes are the share's own log.
+
+| Test | Began | Whole | What happened | Result |
+| --- | --- | --- | --- | --- |
+| A. Reflux left | 00:01:51 | 00:03:17 | One request from start to end, Reflux out of sight | PASS |
+| B. Wi-Fi off for 20 seconds | 00:09:33 | 00:11:19 | Broken at about 5.3 MB; went on by itself at byte 5,177,344 at 00:10:26 | PASS |
+| C. Reflux opened again on the way | 00:12:32 | 00:13:58 | One request; the page said 23 %, later 47 %, then Downloaded | PASS |
+| The copies played, each to its end | | | Nothing was read from the share meanwhile | PASS, 3 of 3 |
+| A copy twice, a crash | | | None | PASS |
+
+One more run of B, before it, did not count: the download had not begun. Reflux may not show notifications on this phone, so no progress notification was seen. Media volume was low; the picture and the position were read, and the sound was not judged. Not covered: a large file, the screen off, mobile data.
+
 ### The hourly check on the phone (physical, 2026-12-24)
 
 Nothing Phone (2a), Android 17, a debug build of 90036's code, a network share, Reflux closed. PASS: a film put on the share at 14:23 was told at 16:43 ("Movie added"), 2 h 20 min later, by a check Android started itself. The check about an hour before told nothing: a share is read in full every two hours at most, as on the Pad 7. Not tried on battery overnight, and not with the signed build.

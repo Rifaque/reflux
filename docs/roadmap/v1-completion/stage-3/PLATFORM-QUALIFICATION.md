@@ -99,7 +99,7 @@ The Pad was last attached on 23 December, the phone on 24 December.
 | Episodes and seasons | Passed ↻ | In part | 200 % text on the last build. Turning the device: emulators |
 | Pins | In part | In part | A library that is gone |
 | Notifications; in the background | In part: a finished download is told; the check with Reflux closed tells a new film, after 2 h 20 min | In part: the check with Reflux closed tells a new film, after 2 h 7 min | AC-BG-02-2 on both |
-| Downloads | 90035 **fails** out of sight over a VPN (B-287). The fix passes in a debug build, with and without a VPN; the signed 90036 passes over a VPN on the phone and on the home network on the Pad 7. On Android 17 it **cannot reach the home network** (B-290), nor can 90037 when it follows 90035 or 90036, until Nearby devices is allowed in Android's settings | In part | 5 GB with the screen off, mobile data, full storage |
+| Downloads | 90035 **fails** out of sight over a VPN (B-287). The fix passes in a debug build, with and without a VPN; the signed 90036 passes over a VPN on the phone and on the home network on the Pad 7, and 90037 on the home network on the phone, the Wi-Fi cut and Reflux opened again too. On Android 17 90036 **cannot reach the home network** (B-290), nor can 90037 when it follows 90035 or 90036, until Nearby devices is allowed in Android's settings | In part | 5 GB with the screen off, mobile data, full storage |
 | Offline | In part | In part | A start without any network |
 | Layouts; split screen | In part | In part | The system's larger display size |
 | Keyboard and mouse | — | In part | Wheel and context menu |
