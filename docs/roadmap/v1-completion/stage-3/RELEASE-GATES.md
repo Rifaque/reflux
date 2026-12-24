@@ -60,11 +60,11 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | A4 | Ready | — |
 | B1 | Ready, with an accepted risk | B-251 is open and unexplained; the developer accepts it for the closed test ([D-97](../stage-1/DECISIONS.md#decisions)) |
 | B2 | **Closed** for `36d845f6`, the candidate's commit: [run 51215397693](https://github.com/Rifaque/reflux/actions/runs/51215397693), 27 of 27. Another commit opens it again | — |
-| B3 | Open | Android: done through Google Play on the Pad 7 (23 December) and the phone (24 December). Fire TV: done through the Appstore, to 90036 (24 December). The update to 90036 through Google Play is still to come. Windows and Linux are done with the candidate (VMs) |
+| B3 | Open | Android: done through Google Play on the Pad 7 (23 December) and the phone (24 December). Fire TV: done through the Appstore, to 90036 (24 December). The update to 90036 through Google Play is done on both (24 December); the one to 90037 is still to come. Windows and Linux are done with the candidate (VMs) |
 | B4 | Ready | — |
 | B5 | Ready, accepted | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
-| C1 | Open | Done with test builds of the candidate's commit ([results](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)). The signed build was then put over Beta 3 by Google Play on both. Missing: what those tables mark FAIL, PARTIAL or NOT TESTED, B-287 among them |
+| C1 | Open | Done with test builds of the candidate's commit ([results](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)). The signed build was then put over Beta 3 by Google Play on both. Missing: what those tables mark FAIL, PARTIAL or NOT TESTED; B-287 in part, and B-290 on Android 17, whose fix is in 90037 |
 | C2 | Accepted (D-103) | The signed 90036 on a physical Fire TV Stick ([results](../../../verification/VERIFICATION.md#the-signed-build-on-the-fire-tv-from-the-appstore-physical-2026-12-24)): PASS but for B-288 and B-289, both about focus. Both are accepted for Beta 4 and go to Beta 5; what was not tested is in the results. B-251 stays open |
 | C3 | Accepted | The candidate's setup in the clean VM stands for it (D-101). It was not installed on a physical Windows computer |
 | C4 | Ready | Repeated with the candidate's packages |

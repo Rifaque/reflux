@@ -2741,6 +2741,21 @@ Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16. Updated from 90035
 
 Reflux had no permission to show notifications on either device; the downloads ran without.
 
+### The signed Android candidate 90037 (2026-12-24)
+
+Run 51625904100, from `fc981963`, whose CI passed at the first attempt (27 of 27 jobs, run 51617844382).
+
+| Checked | Result |
+| --- | --- |
+| Both files against their manifest; provenance of each | PASS |
+| Package, version, target | `dev.rsxdevelops.reflux`, 90037, `0.9.0-beta.4`, SDK 36 |
+| Signer | the upload key, `288c3810…` |
+| APK, bundle (SHA-256) | `9f770e19…`, `2af34d8c…` |
+| Compared with the signed 90036's APK | The compiled code is the same. The manifest differs in the version code and in `ACCESS_LOCAL_NETWORK`, which is gone; besides it only the two files that name the build differ |
+| `LocalNetworkManifestTest` | Fails with 90036's manifest, passes with this one |
+
+Not installed on a device yet: B-290 and what is left of B-287 are tested with the package Google Play delivers.
+
 ### The hourly check on the phone (physical, 2026-12-24)
 
 Nothing Phone (2a), Android 17, a debug build of 90036's code, a network share, Reflux closed. PASS: a film put on the share at 14:23 was told at 16:43 ("Movie added"), 2 h 20 min later, by a check Android started itself. The check about an hour before told nothing: a share is read in full every two hours at most, as on the Pad 7. Not tried on battery overnight, and not with the signed build.
