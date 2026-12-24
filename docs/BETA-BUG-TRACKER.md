@@ -5542,6 +5542,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What the code leaves (2026-12-23):** `Media3Player.publish` says paused only while the engine has been told not to play, and the tests did not tell it. What remains is the system: the sound taken by another application, an audio output that went (`setHandleAudioBecomingNoisy`), or playback held back too long. The second is worth looking at first: AC-3, E-AC-3 and DTS were being played, and a television may change its output for them. Reasoning, not evidence.
 - **On the candidate's commit (2026-12-23):** Fire TV: PASS. None of the five failures came back in repeated runs, and the only pauses written to the log are the ones a test causes by taking the sound.
 - **A way to it, shown on the stick (physical, 2026-12-24, debug build of `bbc81b88`):** with Dolby and DTS sound playing, each change of Fire OS's surround setting made the system report the HDMI sound as unplugged. Android then says that the sound output went away, and Reflux pauses, as it does for headphones pulled out: three times in the log, "paused by the system: audio output removed". With nothing changed, the same tests passed (14 passed, 3 skipped) without such a pause. A television or receiver that changes its sound output is expected to do the same, and was not tried.
+- **On the signed 90036 (physical, 2026-12-24):** a 3-minute film played to its end without a pause. One film does not establish a fix.
 - **What is left:** that this is what stopped the first failures is not proven; their logs did not say why playback paused.
 - **Next, in Beta 5:** on a television, do not pause for a sound output that is only being set up again, or play on when it is back; then the television's own sound output changed during a film.
 - **Cause:** under investigation.
@@ -5888,8 +5889,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-24, by `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` (debug build, versionCode 90036), three runs of three that got to the end.
 - **What happens:** go along TV Shows on Home until the row has scrolled several cards, open a show, press Back. The row comes back scrolled to an earlier place, with focus on the first card seen there. In the Shows grid, and for a title near a row's start, Back returns to the title.
 - **Evidence:** pictures and the walk's own log: opened "Lantern Hill", came back to a card eight places before it. **The signed 90036 from the Appstore does it too** (by remote, row Hidden Gems): two titles far along came back about seven cards early, both times; one near the start came back to itself.
+- **In Beta 5:** Back returns the row and the focus to the card that was opened.
 - **Cause:** not investigated. The failure of the same test on 2026-12-22, noted at B-251 and B-283, ended on another card too and may be this one.
-- **Status:** Open; which version fixes it is not decided · **Last updated:** 2026-12-24
+- **Status:** Open; accepted for Beta 4, deferred to Beta 5 (D-103) · **Last updated:** 2026-12-24
 
 ### B-289: On the Fire TV, asking to remove a source leaves the focus on Add media
 
@@ -5897,6 +5899,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-24, with the signed 90036 from the Appstore, two of two.
 - **What happens:** Sources, open a network share, Remove. The question appears, but focus goes to Add media at the top instead of Keep. Nothing is removed by it; Down reaches Remove and Keep, and both work.
 - **Cause:** not investigated. `SourcesScreen.kt` asks for the focus on Keep.
-- **Status:** Open; which version fixes it is not decided · **Last updated:** 2026-12-24
+- **In Beta 5:** the focus goes to the question.
+- **Status:** Open; accepted for Beta 4, deferred to Beta 5 (D-103) · **Last updated:** 2026-12-24
 
 The next free ID is B-290.

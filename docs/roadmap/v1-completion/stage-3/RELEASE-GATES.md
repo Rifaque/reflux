@@ -65,7 +65,7 @@ A gate is **closed** only on the final build. **Ready** has all of its evidence 
 | B5 | Ready, accepted | No start is slower than Beta 3's. D-39's target is met with the files in the cache, and missed in the VM right after a restart, by Beta 3 too; the cause is named, and the developer accepts it or not |
 | B6 | Not Beta 4's | — |
 | C1 | Open | Done with test builds of the candidate's commit ([results](../../../verification/VERIFICATION.md#the-phone-and-the-pad-7-physical-2026-12-23)). The signed build was then put over Beta 3 by Google Play on both. Missing: what those tables mark FAIL, PARTIAL or NOT TESTED, B-287 among them |
-| C2 | Open | The signed 90036 on a physical Fire TV Stick ([results](../../../verification/VERIFICATION.md#the-signed-build-on-the-fire-tv-from-the-appstore-physical-2026-12-24)): PASS but for B-288 and B-289, both about focus. Whether they are accepted for Beta 4 is the developer's decision. B-251 stays open |
+| C2 | Accepted (D-103) | The signed 90036 on a physical Fire TV Stick ([results](../../../verification/VERIFICATION.md#the-signed-build-on-the-fire-tv-from-the-appstore-physical-2026-12-24)): PASS but for B-288 and B-289, both about focus. Both are accepted for Beta 4 and go to Beta 5; what was not tested is in the results. B-251 stays open |
 | C3 | Accepted | The candidate's setup in the clean VM stands for it (D-101). It was not installed on a physical Windows computer |
 | C4 | Ready | Repeated with the candidate's packages |
 | C5 | Ready | The candidate installs, updates and plays (emulator). The rest of the matrix's rows are the debug build's |

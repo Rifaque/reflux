@@ -209,6 +209,7 @@ What changes for people using Reflux, version by version. The rules for versions
 - Sound passthrough and HDR output have not been tested with a receiver or an HDR display.
 - Fire TV: movement and page changes can lag, most when a direction is held; with some stereo E-AC-3 sound, a jump into the last seconds of a film can end it.
 - Fire TV: Back from a title far along a row on Home can come back to another card of the row.
+- Fire TV: when you remove a source, the highlight moves to Add media instead of the question. Nothing is removed until you confirm.
 - Fire TV: playback has stayed paused by itself after a start, a jump or near the end. It was seen in tests, did not come back in later ones, and is not explained.
 - Android: after a jump or a change of subtitles while paused, no subtitle shows until playback goes on.
 - Android: a file that is cut short is said to have been moved or deleted.

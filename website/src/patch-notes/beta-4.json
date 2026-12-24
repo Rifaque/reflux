@@ -322,6 +322,10 @@
     },
     { "text": "Fire TV: going back from a title far along a row on Home can land on another card.", "kind": "release" },
     {
+      "text": "Fire TV: when you remove a source, the highlight moves to Add media instead of the question. Nothing is removed until you confirm.",
+      "kind": "release"
+    },
+    {
       "text": "Fire TV: movement and page changes can lag, most when a direction is held.",
       "kind": "release"
     },
