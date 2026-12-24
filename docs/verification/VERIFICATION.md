@@ -2754,7 +2754,26 @@ Run 51625904100, from `fc981963`, whose CI passed at the first attempt (27 of 27
 | Compared with the signed 90036's APK | The compiled code is the same. The manifest differs in the version code and in `ACCESS_LOCAL_NETWORK`, which is gone; besides it only the two files that name the build differ |
 | `LocalNetworkManifestTest` | Fails with 90036's manifest, passes with this one |
 
-Not installed on a device yet: B-290 and what is left of B-287 are tested with the package Google Play delivers.
+### Google Play's 90037 on the phone and the Pad 7 (physical, 2026-12-24)
+
+Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16. Updated from 90036 by Google Play's closed test.
+
+| Checked | Phone | Pad 7 |
+| --- | --- | --- |
+| Update in place, first install date unchanged, library kept | PASS | PASS |
+| A share on the home network | **FAIL** (B-290), also after a restart of Reflux | PASS |
+| A download from it, Reflux left at once | NOT TESTED: the share cannot be added | PASS, 81 s |
+| Crashes of Reflux | None | None |
+
+**The ways to 90037's manifest,** with a test application on the phone (debug builds, installed with nothing granted):
+
+| Way | Share on the home network |
+| --- | --- |
+| Newly installed; installed over the same manifest, as Beta 3's | PASS; the second with a new connection after the update |
+| Over a build that declares the permission, as 90035 and 90036 do | FAIL |
+| The same, with Nearby devices then allowed in Android's settings | PASS |
+
+Beta 3 itself was not installed for this: its manifest does not declare the permission, and the test build stands for it.
 
 ### The hourly check on the phone (physical, 2026-12-24)
 

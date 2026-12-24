@@ -5912,7 +5912,18 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Shown in a test application** (the same code, the same phone, the same share): permission taken away, "Nothing answered"; given, the share is added.
 - **Why it was not found before:** the test builds were installed with every permission granted.
 - **Way round:** Android's settings, Reflux, Permissions, allow the local network.
-- **Fix, written for 90037 (D-104), not released yet:** the manifest no longer declares the permission while Reflux targets Android 16; `LocalNetworkManifestTest` holds the two together. A test copy built that way, newly installed on the phone with nothing granted, added the same share at once with the VPN on (branch `fix/b4-local-network`). When the target is raised, the permission has to be declared and asked for.
-- **Status:** Open until the signed 90037 shows it on the phone · **Last updated:** 2026-12-24
+- **Fix, in 90037 (D-104), for some testers only:** the manifest no longer declares the permission while Reflux targets Android 16; `LocalNetworkManifestTest` holds the two together. A test copy built that way, newly installed on the phone with nothing granted, added the same share at once with the VPN on (branch `fix/b4-local-network`). When the target is raised, the permission has to be declared and asked for.
+- **What 90037 does, on the phone (2026-12-24):** Google Play's update from 90036 did **not** bring the home network back, also after Reflux was started again. Android keeps the refusal it recorded when 90035 or 90036 was installed (`REVOKED_COMPAT`), and an update without the declaration does not lift it. Shown again with a test application:
+
+| Way to 90037's manifest | Share on the home network |
+| --- | --- |
+| Newly installed | Works |
+| From Beta 3's manifest, which does not declare the permission either | Works |
+| From 90035's or 90036's manifest | "Nothing answered" |
+| The last one, then Permissions, Nearby devices, Allow | Works |
+
+- **Who is left:** Android 17, with 90035 or 90036 installed at some time. The way round is the switch above, once; Android calls the permission "Nearby devices".
+- **Why it was missed:** the copy that showed the fix was newly installed, not updated from a build with the declaration.
+- **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036 · **Last updated:** 2026-12-24
 
 The next free ID is B-291.
