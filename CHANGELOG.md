@@ -194,6 +194,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Known issues
 
+- Android 17: after an earlier Beta 4 (builds 90035 and 90036), Reflux cannot reach servers and shares on the home network, and an update does not lift it. In Android's Settings, Apps, Reflux, Permissions, Nearby devices, choose Allow, once. A new installation and an update from Beta 3 are not affected with build 90037.
 - Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that has no decoder for it; Reflux says so when the download starts. Streamed from Jellyfin or Plex, the server converts the sound.
 - Android: subtitle timing cannot be moved earlier or later yet; on the desktop it can.
 - Linux without a keyring service (Secret Service): Reflux still asks you to sign in to a server again after a restart.

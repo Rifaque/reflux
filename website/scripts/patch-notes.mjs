@@ -16,6 +16,7 @@ export function noteProblems(file, n) {
   if (!text(n?.name)) bad('no name')
   if (!/^\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?$/.test(n?.version ?? '')) bad('version is not a version')
   if (!text(n?.summary)) bad('no summary')
+  if (n?.builds != null && !text(n.builds)) bad('builds is not a sentence')
   if (n?.releaseDate != null && !/^\d{4}-\d{2}-\d{2}$/.test(n.releaseDate)) bad('releaseDate is not YYYY-MM-DD')
   for (const key of ['overview', 'highlights', 'removed', 'compatibility', 'credits']) if (n?.[key] != null && !texts(n[key])) bad(`${key} is not a list of sentences`)
   for (const key of ['added', 'changed', 'fixed']) if (n?.[key] != null && !groups(n[key], 'title')) bad(`${key} is not a list of { title, items }`)

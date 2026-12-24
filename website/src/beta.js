@@ -25,12 +25,15 @@ export const V1_WINDOW =
 
 /** A bug report's skeleton, for the e-mail link and the page alike. */
 export const REPORT_FIELDS = [
-  ['Platform and device', 'For example: Fire TV Stick 4K, Windows 11 laptop, Pixel 8.'],
+  ['Platform and device', 'For example: Fire TV Stick 4K, a Windows laptop, Pixel 8.'],
+  ['System version', 'For example: Android 17, Fire OS 8, Windows 11, Ubuntu 26.04.'],
   ['Reflux version', `Settings → About Reflux.${release.latest ? ` Today it is ${release.latest.version}.` : ''}`],
   ['Media source', 'Folder, Jellyfin, Plex, SMB share, or WebDAV, and roughly what the file was (for example, a 4K HEVC film with DTS sound).'],
+  ['Area', 'Setup, library, search, playback, subtitles, downloads, profiles, navigation, or something else.'],
   ['Steps to reproduce', 'What you did, one step at a time.'],
   ['What you expected', 'What should have happened.'],
   ['What happened', 'What happened instead, with any message Reflux showed.'],
+  ['How often', 'Every time, sometimes, or once.'],
   ['Screenshot or support report', 'If you can: a photo or screenshot, and the support report from Settings → About Reflux → Save a support report.'],
 ]
 

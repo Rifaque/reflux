@@ -20,7 +20,7 @@ function Facts({ note }) {
   return (
     <p className="note-facts">
       <span className={`chip chip-${status === 'current' ? 'beta' : status === 'upcoming' ? 'planned' : 'done'}`}>{NOTE_STATUS[status]}</span>
-      <span>Version {note.version}{status !== 'upcoming' && note.versionCode ? ` (build ${note.versionCode})` : ''}</span>
+      <span>Version {note.version}{status !== 'upcoming' && (note.builds ?? note.versionCode) ? ` (build ${note.builds ?? note.versionCode})` : ''}</span>
       {status !== 'upcoming' && note.releaseDate && <span><time dateTime={note.releaseDate}>{day(note.releaseDate)}</time></span>}
     </p>
   )

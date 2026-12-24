@@ -2,7 +2,8 @@
   "slug": "beta-4",
   "name": "Reflux Beta 4",
   "version": "0.9.0-beta.4",
-  "versionCode": 90036,
+  "versionCode": 90037,
+  "builds": "90037 on Android, 90036 on Fire TV, 90035 on Windows and Linux",
   "releaseDate": null,
   "summary": "Pin your own places, browse with sorting and collections, arrange Home, and keep downloads going in the background.",
   "overview": [
@@ -296,6 +297,7 @@
     }
   ],
   "knownIssues": [
+    { "text": "Android 17: if you had an earlier Beta 4, Reflux cannot reach servers and shares on your home network until you allow it once, in Android's Settings under Apps, Reflux, Permissions, Nearby devices. New installations and updates from Beta 3 are not affected.", "kind": "release" },
     {
       "text": "Android and Fire TV: a downloaded or local file whose only sound is AC-3, E-AC-3, DTS or TrueHD plays without sound on a device that cannot decode it. Reflux says so when the download starts. Jellyfin and Plex convert the sound when streaming.",
       "kind": "release"

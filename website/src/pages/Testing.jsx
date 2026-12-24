@@ -93,6 +93,10 @@ export default function Testing() {
             </ol>
             {play.testing?.url && <p><Out className="button" href={play.testing.url}>Open the opt-in page</Out></p>}
             <p className="small muted">The opt-in page only works for accounts on the tester list. Reflux is not on public Google Play yet.</p>
+            {beta4Out && <p className="small">
+              <strong>Android 17:</strong> if you had an earlier Beta 4 and Reflux cannot find your server at home, open Android’s Settings → Apps → Reflux →
+              Permissions → Nearby devices and choose Allow. Once is enough.
+            </p>}
           </Platform>
 
           <Platform id="fire-tv" name="Fire TV" status={`Amazon Live App Testing${amazon.state === 'testing' ? ', by invitation' : ''}. Fire TV on Fire OS 7 or later.`}>
@@ -125,7 +129,7 @@ export default function Testing() {
               <li>Extract it (<code>tar -xzf</code>) and run <code>bin/Reflux</code> inside it. No root access is needed.</li>
               <li>To update, extract the newer archive to a new folder and delete the old one. Your library is kept.</li>
             </ol>
-            {linux && <p className="small muted">{linux.name}.{packageFile(latest) ? ' Ubuntu 24.04 or later and Debian 13 also have a .deb package on the Download page.' : ''}</p>}
+            {linux && <p className="small muted">{linux.name}.{packageFile(latest) ? ' The Download page also has a .deb, an .rpm, an Arch package, a Flatpak and an AppImage.' : ''}</p>}
           </Platform>
         </div>
       </section>
@@ -136,6 +140,7 @@ export default function Testing() {
           You need no account anywhere, and you do not need to know how Reflux is built.
         </p>
         <dl className="steps">{REPORT_FIELDS.map(([name, help]) => <div key={name}><dt>{name}</dt><dd>{help}</dd></div>)}</dl>
+        <p>Please leave out passwords, sign-in codes, server addresses, private films or pictures, and account details.</p>
         <p className="small muted">
           The support report holds your version, device, the kinds of sources you use, the last playback, and recent problems, with passwords,
           addresses, file paths, and titles taken out. Reflux never sends it by itself; you attach it. Security problems go privately through
