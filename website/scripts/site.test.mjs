@@ -219,12 +219,13 @@ test('the oldest Android the platform pages name is the one the app is built for
 })
 
 test('no other stylesheet reaches into Home: every page shares one, and a navy .stage once covered the whole sky', () => {
-  const page = read('pilot', 'sky.html')
-  const markup = page.slice(page.indexOf('<main>')) // what make-home.mjs takes, without the pilot's own header
+  // Home's own class names, read from the markup the site ships, so a name it has again in common with the other pages is
+  // found by the rule below and not by a list kept here.
+  execFileSync(process.execPath, [join(site, 'scripts', 'make-home.mjs')], { stdio: 'ignore' })
+  const markup = read('src', 'generated', 'home.html')
   const own = new Set([...markup.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)))
-  assert.match(read('scripts', 'make-home.mjs'), /replace\('class="stage"', 'class="sky-scene"'\)/)
-  own.delete('stage')
-  for (const name of ['button']) own.delete(name) // meant for both; home.css sets them back
+  assert.ok(own.has('sofa') && own.has('sky'), 'the markup is Home\u2019s')
+  for (const name of ['button', 'skip']) own.delete(name) // meant for both: the buttons and the skip link every page has
   const sheets = readdirSync(join(site, 'src'), { recursive: true }).filter((f) => f.endsWith('.css') && !/home\.css$|story\.css$/.test(f)) // story.css is not loaded
   assert.ok(sheets.length >= 2)
   const found = []
