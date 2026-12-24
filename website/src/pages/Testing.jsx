@@ -41,8 +41,12 @@ const knownIssues = [
   'Reflux has not yet been tried on a physical Google TV device, only the Google TV emulator; reports from Google TV owners are especially welcome.',
 ]
 
-// Once Beta 4 is published its known issues are the changelog's own.
-const listed = beta4Out && release.changelog.find((c) => c.version === latest.version)?.groups.find((g) => g.title === 'Known issues')?.items
+// Once Beta 4 is published its known issues are its patch notes' own, by the platform each one names first.
+const PLATFORMS = [
+  ['Android', /^(On )?Android(?! and Fire TV)\b/], ['Fire TV', /^(On )?Fire TV\b/], ['Windows', /^(On )?Windows\b/], ['Linux', /^(On )?Linux\b/], ['Everywhere, or on several', /^/],
+]
+const platformOf = (text) => PLATFORMS.find(([, starts]) => starts.test(text))[0]
+const listed = beta4Out && NOTES.find((n) => n.version === latest.version)?.knownIssues?.map((k) => k.text)
 
 export default function Testing() {
   const windows = desktopFile(latest, 'windows')
@@ -149,7 +153,11 @@ export default function Testing() {
       </Row>
 
       <Row id="known" title="Known issues in this beta">
-        <ul className="plain">{(listed || knownIssues).map((k) => <li key={k}>{k}</li>)}</ul>
+        {listed
+          ? PLATFORMS.map(([name]) => [name, listed.filter((k) => platformOf(k) === name)]).filter(([, items]) => items.length > 0).map(([name, items]) => (
+            <section key={name}><h3>{name}</h3><ul className="plain">{items.map((k) => <li key={k}>{k}</li>)}</ul></section>
+          ))
+          : <ul className="plain">{knownIssues.map((k) => <li key={k}>{k}</li>)}</ul>}
         <p className="small muted">More on what each device plays: <Link to="/platforms">Platforms and compatibility</Link>. Common questions: <Link to="/docs/troubleshooting">Troubleshooting and FAQ</Link>.</p>
       </Row>
 
