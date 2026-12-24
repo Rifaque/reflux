@@ -4,7 +4,7 @@ import { PlatformPanel } from '../show/PlatformPanel.jsx'
 import { ScreensNote, Shot } from '../show/Shot.jsx'
 import { Inputs } from '../inputs.jsx'
 import release from '../generated/release.json'
-import { platformList, playsOn } from '../platforms.js'
+import { LINUX_PLAYS, platformList, playsOn } from '../platforms.js'
 import { TOPICS, topicsOf } from '../topics.js'
 
 /** The pages beside this one, under the same index. */
@@ -60,9 +60,9 @@ function PlatformBody({ topic }) {
       <ScreensNote />
       <Row id="notes" title="Good to know"><p>{p.notes}</p></Row>
       <Row id="plays" title="What it plays">
-        {plays
-          ? <><Matrix label={`What ${p.name} plays`} columns={plays.columns} rows={plays.rows} /><p className="muted small after">* Not decoded by that device. When the file is on a Jellyfin server, Reflux asks the server to convert only that part. This is what was seen playing on physical devices and the Google TV emulator, and nothing more.</p></>
-          : <p>Linux plays what its libmpv was built with, so it varies by distribution. Reflux does not claim a format on Linux that has not been seen playing.</p>}
+        <Matrix label={`What ${p.name} plays`} columns={plays.columns} rows={plays.rows} />
+        {p.id === 'linux' && <p className="small after">{LINUX_PLAYS}</p>}
+        <p className="muted small after">* Not decoded by that device. When the file is on a Jellyfin server, Reflux asks the server to convert only that part. This is what was seen playing on physical devices, the Google TV emulator, and an Ubuntu virtual machine, and nothing more.</p>
       </Row>
       <p className="after">
         <span className="topic-link"><Link to={p.guide} className="more" viewTransition>Install guide</Link></span>

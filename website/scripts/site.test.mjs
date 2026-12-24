@@ -88,7 +88,6 @@ test('source and platform pages say what the index pages say, from the same data
   const list = platformList(null)
   for (const p of list) {
     const plays = playsOn(p)
-    if (!p.column) { assert.equal(plays, null); continue }
     const i = formatColumns.indexOf(p.column)
     assert.ok(i > 0, `${p.id} has a column in the table`)
     assert.deepEqual(plays.rows, formatRows.map((r) => [r[0], r[i]]))
@@ -196,18 +195,19 @@ test('the compatibility table claims nothing PLAYBACK.md has not verified', () =
     'Text subtitles (SRT, ASS)': ['SRT, ASS in the file'], 'Image subtitles (PGS, VobSub)': ['PGS in the file', 'VobSub in the file'],
   }
   const seen = (cell) => /verified/i.test(cell)
-  for (const [format, windows, fire, android, google] of formatRows) {
+  for (const [format, windows, linux, fire, android, google] of formatRows) {
     assert.ok(from[format], `${format} is tied to a row of PLAYBACK.md`)
     for (const source of from[format]) {
       const v = verified[source]
       assert.ok(v, `PLAYBACK.md has "${source}"`)
-      const [win, stick, pad, phone, emulator] = v
+      const [win, stick, pad, phone, emulator, desktop] = v
       if (windows.startsWith('Yes')) assert.ok(seen(win), `${format}, Windows: ${win}`)
+      if (linux.startsWith('Yes')) assert.ok(seen(desktop), `${format}, Linux: ${desktop}`)
       if (fire.startsWith('Yes')) assert.ok(seen(stick), `${format}, Fire TV: ${stick}`)
       if (/^(AAC y|Y)es|^To 1080p/.test(google) && !google.startsWith('AAC')) assert.ok(seen(emulator), `${format}, Google TV: ${emulator}`)
       if (android === 'Yes') assert.ok(seen(pad) && seen(phone), `${format}, both Android devices: ${pad}; ${phone}`)
-      if (/Yes on the Pad 7|on the Pad 7; not tested/.test(android)) assert.ok(seen(pad), `${format}, Pad 7: ${pad}`)
-      if (/Yes on the Phone 2a/.test(android)) assert.ok(seen(phone), `${format}, Phone 2a: ${phone}`)
+      if (/Yes on the tablet|on the tablet; not tested/.test(android)) assert.ok(seen(pad), `${format}, Pad 7: ${pad}`)
+      if (/Yes on the phone/.test(android)) assert.ok(seen(phone), `${format}, Phone 2a: ${phone}`)
     }
   }
 })
