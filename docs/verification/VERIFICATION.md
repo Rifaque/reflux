@@ -2726,6 +2726,10 @@ Fire TV Stick 4K Plus. `0.9.0-beta.4` (90036), delivered and signed by Amazon th
 
 Not tested: a film from the server, HDR, a controller, VoiceView, a start without a network, a download with the storage full, AV1. B-251 was not seen again and stays open.
 
+### The hourly check on the phone (physical, 2026-12-24)
+
+Nothing Phone (2a), Android 17, a debug build of 90036's code, a network share, Reflux closed. PASS: a film put on the share at 14:23 was told at 16:43 ("Movie added"), 2 h 20 min later, by a check Android started itself. The check about an hour before told nothing: a share is read in full every two hours at most, as on the Pad 7. Not tried on battery overnight, and not with the signed build.
+
 ### The phone and the Pad 7 (physical, 2026-12-23)
 
 Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**. The builds are test builds of the candidate's commit `36d845f6`, installed beside Google Play's Beta 3, which was not touched: the debug build for the instrumented suite, and for the rest a build shrunk as a release is. **They are not the signed APK.** Media volume was at zero: a running sound stream was read, and nobody listened.
