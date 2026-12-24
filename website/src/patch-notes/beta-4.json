@@ -320,6 +320,7 @@
       "text": "Android: a file that is cut short is said to have been moved or deleted.",
       "kind": "release"
     },
+    { "text": "Fire TV: going back from a title far along a row on Home can land on another card.", "kind": "release" },
     {
       "text": "Fire TV: movement and page changes can lag, most when a direction is held.",
       "kind": "release"

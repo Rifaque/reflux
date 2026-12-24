@@ -5882,4 +5882,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not tested:** the signed build, the update from 90035, 5 GB with the screen off.
 - **Status:** Open. Fixed in a debug build on the physical phone; closed only when the signed 90036 passes over a VPN there · **Last updated:** 2026-12-24
 
-The next free ID is B-288.
+### B-288: On the Fire TV, Back from a title far along a row on Home comes back to another card
+
+- **Kind:** Bug, focus · **Platforms:** Fire TV (seen on the Fire TV Stick 4K Plus, physical); other platforms not checked · **Priority:** Medium
+- **Reported or found:** 2026-12-24, by `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` (debug build, versionCode 90036), three runs of three that got to the end.
+- **What happens:** go along TV Shows on Home until the row has scrolled several cards, open a show, press Back. The row comes back scrolled to an earlier place, with focus on the first card seen there. In the Shows grid, and for a title near a row's start, Back returns to the title.
+- **Evidence:** pictures and the walk's own log: opened "Lantern Hill", came back to a card eight places before it.
+- **Cause:** not investigated. The failure of the same test on 2026-12-22, noted at B-251 and B-283, ended on another card too and may be this one.
+- **Status:** Open; which version fixes it is not decided · **Last updated:** 2026-12-24
+
+The next free ID is B-289.

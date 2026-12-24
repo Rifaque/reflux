@@ -2688,6 +2688,20 @@ Run 51550206121, from `dd0be118`, whose CI passed at the first attempt (27 of 27
 - `PhaseThreeWalkOnDeviceTest.quickViewOpensOnAFilmAndBackClosesIt`: failed again alone, 3 of 3. The test waits for a page that scrolls or a row it knows; this emulator's library held one film, and Home was there with it and did not scroll. It stays counted as failed.
 - The emulator stopped twice during part 3; the row above is the complete run that followed.
 
+### Fire TV Stick 4K Plus (physical, 2026-12-24)
+
+A debug build of 90036's code, beside the Appstore's Beta 3, which was not touched. **Not the signed build:** the store's copy carries Amazon's signature, so the signed APK cannot go over it.
+
+| Instrumented suite | Passed | Skipped | Failed |
+| --- | --- | --- | --- |
+| 1 of 4 | 28 | 12 | 1 |
+| 2 of 4 | 21 | 11 | 0 |
+| 3 of 4 | 22 | 18 | 0 |
+| 4 of 4 | 21 | 9 | 0 |
+
+- Failed: `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut`, and failed again both times it was repeated: B-288.
+- **B-251:** changing Fire OS's surround setting during a film makes Fire OS report its sound output as unplugged, and Reflux pauses ("audio output removed"), three of three. That is one way to a pause nobody asked for. It is not shown to be what was seen before; B-251 stays open. The setting was put back.
+
 ### The phone and the Pad 7 (physical, 2026-12-23)
 
 Nothing Phone (2a), Android 17, and Xiaomi Pad 7, Android 16, both **physical**. The builds are test builds of the candidate's commit `36d845f6`, installed beside Google Play's Beta 3, which was not touched: the debug build for the instrumented suite, and for the rest a build shrunk as a release is. **They are not the signed APK.** Media volume was at zero: a running sound stream was read, and nobody listened.
