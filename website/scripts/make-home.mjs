@@ -33,6 +33,8 @@ const replace = (from, to) => {
 replace('href="#g"', 'href="/download"')
 replace('href="credits.html"', 'href="/credits"')
 replace('class="mark"', 'class="anchor"')
+// The site draws a navy frame on .stage (src/show/show.css); Home's scenes fill the window, and it would cover the sky.
+replace('class="stage"', 'class="sky-scene"')
 
 // The announcement by the headline: the current release, from the publication records, and what changed in it.
 const read = (name) => JSON.parse(readFileSync(join(site, 'src', 'generated', name), 'utf8'))

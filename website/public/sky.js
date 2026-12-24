@@ -22,7 +22,7 @@ const start = () => {
   if (!document.querySelector('.sky-home .story')) return
   const gone = new AbortController(), signal = gone.signal
   const $ = (q) => document.querySelector(q)
-  const story = $('.story'), words = $('.words'), stage = $('.sofa .stage'), set = $('.set'), talk = $('.sofa .talk'), apart = $('.apart'), sky = $('.sky')
+  const story = $('.story'), words = $('.words'), stage = $('.sofa .sky-scene'), set = $('.set'), talk = $('.sofa .talk'), apart = $('.apart'), sky = $('.sky')
   const names = [...document.querySelectorAll('.names li')], leaves = [0.54, 0.6, 0.6, 0.74, 0.8, 0.93] // when each part has come to rest
   const marks = { sofa: $('#sofa'), apart: $('#apart') }
   let m = {}, drawn = -1

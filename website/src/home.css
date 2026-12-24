@@ -38,7 +38,7 @@
    takes the rest off its foot by sliding: nothing changes size, so nothing is laid out again while it moves.
    --a: the desktop's parts leave the film. --m: the window becomes a television. --b: the television's parts arrive. */
 .sky-home .sofa { position: relative; }
-.sky-home .sofa .stage { padding: clamp(56px, 9vh, 96px) var(--gap) 64px; }
+.sky-home .sofa .sky-scene { padding: clamp(56px, 9vh, 96px) var(--gap) 64px; }
 .sky-home .set { --a: 1; --m: 1; --b: 1; position: relative; width: min(100%, 1100px, 110svh); margin: 0 auto; container-type: inline-size; aspect-ratio: 16 / 9; }
 .sky-home .screen { position: absolute; inset: 0 0 auto; height: 62.5cqw; border-radius: 12px; overflow: clip; }
 .sky-home .cut, .sky-home .inner { position: absolute; inset: 0; --off: calc(6.25cqw * min(1, var(--m) / .75)); }
@@ -92,18 +92,18 @@
 .pin .sky-home .first { position: absolute; inset: 0 0 auto; max-height: none; overflow: visible; z-index: 1; }
 .pin .sky-home .window { display: none; }
 .pin .sky-home .sofa { height: 100%; }
-.pin .sky-home .sofa .stage { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; }
+.pin .sky-home .sofa .sky-scene { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; }
 .pin .sky-home .set { position: absolute; left: 50%; top: 0; width: min(100vw - var(--gap) * .9, 1880px); translate: -50% 0; transform-origin: 50% 0; }
 .pin .sky-home .set, .sky-home .moving .film, .sky-home .moving .desk img, .sky-home .moving .piece, .pin .sky-home .cut, .pin .sky-home .inner, .live .sky-home .part { will-change: transform; }
 .pin .sky-home .start { display: block; }
 
 .pin .sky-home .sofa .talk { position: absolute; inset: auto var(--gap) var(--foot, 40px); margin: 0; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-.pin .sky-home .sofa .stage:not(.told) .talk { transform: translate3d(0, calc(100% + var(--foot, 40px) + 20px), 0); transition-duration: .25s; }
+.pin .sky-home .sofa .sky-scene:not(.told) .talk { transform: translate3d(0, calc(100% + var(--foot, 40px) + 20px), 0); transition-duration: .25s; }
 
 /* ---- The exploded view. --T runs from 0, the real screen, to 1, taken apart; each part leaves in its turn, at --s.
    Every part is cut from one real Home (explode/build.py); --u is one unit of that screen. */
 .sky-home .apart { position: relative; }
-.sky-home .apart .stage { position: relative; padding: clamp(64px, 11vh, 110px) var(--gap) 56px; overflow: clip; }
+.sky-home .apart .sky-scene { position: relative; padding: clamp(64px, 11vh, 110px) var(--gap) 56px; overflow: clip; }
 .sky-home .apart .talk { position: relative; z-index: 1; max-width: 33rem; }
 .sky-home .apart .talk p { margin-top: 18px; max-width: 22rem; }
 .sky-home .bench { position: relative; container-type: inline-size; margin-top: calc(-60px - 4vw); }
@@ -185,7 +185,7 @@
   .sky-home .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 18px 28px; margin-top: 24px; }
 }
 .hold .sky-home .apart { height: calc(100svh + var(--run, 0px)); }
-.hold .sky-home .apart .stage { position: sticky; top: 0; height: 100svh; padding: 0 var(--gap); }
+.hold .sky-home .apart .sky-scene { position: sticky; top: 0; height: 100svh; padding: 0 var(--gap); }
 .hold .sky-home .apart .talk { position: absolute; left: var(--gap); top: clamp(48px, 10svh, 100px); }
 .hold .sky-home .bench { position: absolute; left: 50%; top: 50%; width: min(100vw - 2 * var(--gap), 140svh); translate: -50% -50%; margin: 0; }
 
@@ -200,7 +200,7 @@
   .sky-home .window { width: 78%; margin: 28px auto 0; aspect-ratio: 1080 / 2320; border-radius: 34px; flex: none; box-shadow: 0 0 0 7px #0b0c0f, 0 0 0 8px rgb(20 26 74 / .2), 0 40px 80px -10px rgb(24 32 92 / .45); }
 
   /* The television keeps its size and runs off the edge: shrunk to fit, its words could not be read. sky.js slides it past. */
-  .sky-home .sofa .stage { padding: 72px 20px 40px; overflow: clip; }
+  .sky-home .sofa .sky-scene { padding: 72px 20px 40px; overflow: clip; }
   .sky-home .set { width: 600px; margin: 0; }
   .sky-home .moving .desk, .sky-home .bezel::before, .sky-home .bezel::after { display: none; }
   .sky-home .sofa .talk { grid-template-columns: 1fr; gap: 16px; margin-top: 36px; }
@@ -208,7 +208,7 @@
 
   /* The phone's own Home, taken apart downwards. Units are the pixels of a 1080-wide screen, less its status bar. */
   .sky-home .apart .talk { max-width: none; }
-  .sky-home .apart .stage { padding: 72px 20px 48px; }
+  .sky-home .apart .sky-scene { padding: 72px 20px 48px; }
   .sky-home .object.desktop { display: none; }
   .sky-home .object.phone { display: block; --u: calc(100cqw / 1290); height: calc(3460 * var(--u)); }
   .sky-home .phone .cam { left: calc(105 * var(--u)); top: calc(115 * var(--u)); width: calc(1080 * var(--u)); height: calc(2320 * var(--u)); perspective: calc(5200 * var(--u)); perspective-origin: calc(488 * var(--u)) calc(1269 * var(--u)); --cx: 540; --cy: 1160; --k: min(1, var(--T) / .46); --turn: translate3d(0, calc(480 * var(--k) * var(--k) * (3 - 2 * var(--k)) * var(--u)), 0) rotateX(calc(12deg * var(--T))) rotateY(calc(-17deg * var(--T))) rotateZ(calc(2deg * var(--T))); }

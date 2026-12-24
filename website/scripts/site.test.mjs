@@ -217,3 +217,20 @@ test('the oldest Android the platform pages name is the one the app is built for
   assert.match(gradle, /minSdk = 26\b/, 'Android 8.0 is API 26')
   for (const id of ['android', 'android-tv']) assert.match(platformList(null).find((p) => p.id === id).needs, /Android 8\.0/)
 })
+
+test('no other stylesheet reaches into Home: every page shares one, and a navy .stage once covered the whole sky', () => {
+  const page = read('pilot', 'sky.html')
+  const markup = page.slice(page.indexOf('<main>')) // what make-home.mjs takes, without the pilot's own header
+  const own = new Set([...markup.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)))
+  assert.match(read('scripts', 'make-home.mjs'), /replace\('class="stage"', 'class="sky-scene"'\)/)
+  own.delete('stage')
+  for (const name of ['button']) own.delete(name) // meant for both; home.css sets them back
+  const sheets = readdirSync(join(site, 'src'), { recursive: true }).filter((f) => f.endsWith('.css') && !/home\.css$|story\.css$/.test(f)) // story.css is not loaded
+  assert.ok(sheets.length >= 2)
+  const found = []
+  for (const sheet of sheets) for (const [, selectors] of read('src', sheet).replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const selector of selectors.split(',')) {
+    const names = [...selector.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1])
+    if (names.length && names.every((name) => own.has(name))) found.push(`${sheet}: ${selector.trim()}`)
+  }
+  assert.deepEqual(found, [])
+})
