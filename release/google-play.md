@@ -49,9 +49,9 @@ Identity: the package is `dev.rsxdevelops.reflux`, permanent once created (it ca
 - The update from 90035 through the store, on the phone and the Pad 7, with the library kept.
 - A download that goes on with Reflux out of sight, with a VPN on and with it off.
 
-### The package after it, 90037 (not uploaded yet)
+### The package after it, 90037 (in review since 2026-12-24)
 
-**Why:** B-290. On Android 17, 90035 and 90036 cannot reach the home network until the permission is given by hand. 90037 is 90036 without the declaration of `ACCESS_LOCAL_NETWORK`, and nothing else (D-104). Same version name, track, What's new and steps as 90036.
+**Why:** B-290. On Android 17, 90035 and 90036 cannot reach the home network until the permission is given by hand. 90037 is 90036 without the declaration of `ACCESS_LOCAL_NETWORK`, and nothing else (D-104). Same version name, track, What's new and steps as 90036. Built and signed by run 51625904100 from `fc981963`, sent for review on 2026-12-24 at 22:26 IST. The one warning is again the native debug symbols'; no device is dropped. It is published by hand once approved.
 
 What follows was prepared on 2026-12-20.
 
