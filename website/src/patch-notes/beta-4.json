@@ -352,11 +352,11 @@
       "kind": "platform"
     },
     {
-      "text": "Linux: on one laptop with a 4K HDMI screen and two graphics chips, full screen dropped about one frame in 90.",
+      "text": "Linux: on a computer with a 4K HDMI screen and two graphics chips, full screen dropped about one frame in 90.",
       "kind": "platform"
     },
     {
-      "text": "Linux: sound broke up in one virtual machine setup. A physical Ubuntu laptop did not show this.",
+      "text": "Linux: sound broke up in one virtual machine setup. It was not seen on a physical Ubuntu desktop.",
       "kind": "platform"
     },
     {

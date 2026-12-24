@@ -11,6 +11,7 @@ import { routes } from '../src/routes.js'
 import { TOPICS, FEATURES, topicsOf } from '../src/topics.js'
 import { SOURCES } from '../src/sources.js'
 import { platformList, SHOWN, playsOn, rows as formatRows, columns as formatColumns } from '../src/platforms.js'
+import { privateIn } from './privacy.mjs'
 import { PRIMARY, FOOTER, reachable, secondary } from '../src/nav.js'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -234,4 +235,9 @@ test('no other stylesheet reaches into Home: every page shares one, and a navy .
     if (names.length && names.every((name) => own.has(name))) found.push(`${sheet}: ${selector.trim()}`)
   }
   assert.deepEqual(found, [])
+})
+
+test('the check of the built site knows a tested machine\u2019s name and a private address, and lets the general words by', () => {
+  for (const s of ['Seen on a Nothing Phone 2a', 'phone-2a.webp', 'on a Xiaomi Pad 7', 'Yes on the Pad 7', 'Fire TV Stick 4K Plus', 'AFTMA08C15', 'http://192.168.1.20:8096', '10.0.0.5', '172.20.1.1', 'C:\\Users\\someone\\Videos', '/home/someone/films']) assert.ok(privateIn(s).length, s)
+  for (const s of ['an Android phone and an Android tablet', 'a Fire TV Stick', 'a Windows desktop', 'Ubuntu 26.04', 'version 1.2.10.4', '/home/user/Videos', 'https://github.com/Rifaque/reflux', 'Fire TV Stick 4K']) assert.deepEqual(privateIn(s), [], s)
 })
