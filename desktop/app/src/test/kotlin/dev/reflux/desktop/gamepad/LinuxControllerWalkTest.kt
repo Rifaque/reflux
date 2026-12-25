@@ -8,6 +8,8 @@ import dev.reflux.desktop.addedOneAfterAnother
 import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.desktop.engine.FolderAddition
 import dev.reflux.desktop.windowTestsRequested
+import dev.reflux.library.addToCollection
+import dev.reflux.library.createCollection
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.PlayerMenu
 import kotlinx.coroutines.runBlocking
@@ -41,6 +43,9 @@ class LinuxControllerWalkTest {
         val environment = DesktopEnvironment(root.resolve("data"))
         val added = environment.addLocalFolder(media) as FolderAddition.Added
         runBlocking { if (playable) environment.pipeline.refresh() else environment.library.scan(added.source) }
+        // One made in an earlier version: the page and its question are there without a server.
+        val kept = environment.library.createCollection("Quiet nights")
+        environment.library.movies().take(4).forEach { environment.library.addToCollection(kept.id, it.item.id) }
         val real = VirtualPad("DualSense Wireless Controller", 0x054C, 0x0CE6)
         val steam = VirtualPad("Microsoft X-Box 360 pad 0", 0x28DE, 0x11FF)
         try {
@@ -109,6 +114,29 @@ class LinuxControllerWalkTest {
                 goTo("Downloads") { it is Destination.Downloads }
                 goTo("Sources") { it is Destination.Sources }
                 goTo("Settings") { it is Destination.Settings }
+                goTo("Profiles") { it is Destination.Profiles }
+
+                // A collection, and the question before it is removed: refused, everything is where it was.
+                goTo("Collections") { it is Destination.Collections }
+                for (step in 1..6) if (shell.focused()?.startsWith("Quiet nights") != true) down()
+                press(VirtualPad.A)
+                shell.await("the collection", state = { "focus on ${shell.focused()}" }) { app.navigator.current is Destination.Collection }
+                focus("the collection")
+                for (step in 1..6) if (shell.focused()?.startsWith("Remove Quiet nights") != true) up()
+                for (step in 1..6) if (shell.focused()?.startsWith("Remove Quiet nights") != true) right()
+                val asks = focus("the collection's Remove")
+                assertTrue(asks.startsWith("Remove Quiet nights"), "at $asks")
+                press(VirtualPad.A)
+                shell.awaitShown("Remove “Quiet nights”?")
+                val inside = focus("the question")
+                right()
+                left()
+                assertTrue(focus("the question, there and back") in setOf(inside, "Remove", "Cancel"), "focus stays in the question, at ${shell.focused()}")
+                press(VirtualPad.B)
+                shell.await("the question gone, and its button again", state = { "focus on ${shell.focused()}" }) { shell.focused() == asks }
+                press(VirtualPad.B)
+                shell.await("Collections again") { app.navigator.current is Destination.Collections }
+                focus("Collections again")
 
                 // A category, and back to its row; then a title, its page and back to its card.
                 val row = focus("Settings")
