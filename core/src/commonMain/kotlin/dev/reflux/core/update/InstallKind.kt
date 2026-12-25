@@ -14,6 +14,7 @@ enum class InstallKind(
 ) {
     WINDOWS_SETUP("windows", "setup"),
     WINDOWS_ZIP("windows", "zip"),
+    LINUX_SETUP("linux", "setup"),
     LINUX_DEB("linux", "deb"),
     LINUX_RPM("linux", "rpm"),
     LINUX_ARCH("linux", "pacman"),
@@ -55,6 +56,7 @@ enum class InstallKind(
     fun howTo(fileName: String): String = when (this) {
         WINDOWS_SETUP -> "Run $fileName. It updates Reflux in place and keeps your library."
         WINDOWS_ZIP -> "Extract $fileName beside the old folder, close Reflux, and start the new one."
+        LINUX_SETUP -> "Download $fileName, close Reflux, and open the file (if it doesn't open, make it executable: chmod +x $fileName). It updates Reflux in place and keeps your library."
         LINUX_DEB, LINUX_RPM, LINUX_ARCH -> "Install $fileName with your package manager: ${command(fileName)}"
         LINUX_TARBALL -> "Extract $fileName to a new folder, close Reflux, and start the new one."
         LINUX_APPIMAGE -> "Download $fileName, make it executable (chmod +x $fileName), close Reflux, and run the new file in place of the old one."
@@ -65,7 +67,21 @@ enum class InstallKind(
     }
 
     /** What to do where the release lists no file for this install; null where there is nothing to do without one. */
-    val withoutFile: String? get() = if (this == LINUX_FLATPAK) FROM_REPOSITORY else null
+    val withoutFile: String?
+        get() = when (this) {
+            LINUX_FLATPAK -> FROM_REPOSITORY
+            // Setup changes nothing a package manager put there, so the package goes first; the library is not the package's.
+            LINUX_DEB, LINUX_RPM, LINUX_ARCH ->
+                "This version comes as Reflux Setup, not as a package. Remove this one with ${removal()}, then open Reflux Setup. Your library stays."
+            LINUX_APPIMAGE -> "This version comes as Reflux Setup. Open it, and it installs Reflux for you with the library you have."
+            else -> null
+        }
+
+    private fun removal(): String = when (this) {
+        LINUX_RPM -> "sudo dnf remove reflux"
+        LINUX_ARCH -> "sudo pacman -R reflux"
+        else -> "sudo apt remove reflux"
+    }
 
     companion object {
         /** The Flatpak's application ID. */

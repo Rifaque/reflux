@@ -21,6 +21,7 @@ build
       reflux-<version>-linux-amd64.deb     with --add, the Ubuntu package with the Linux archive's contents (kind "deb")
       reflux-<version>-linux-x86_64.rpm    with --add, the RPM made from the Linux archive (kind "rpm")
       reflux-<version>-linux-x86_64.pkg.tar.zst  with --add, the Arch package made from it (kind "pacman")
+      reflux-<version>-linux-x64-setup.AppImage  with --add, Reflux Setup for Linux, made from it (kind "setup")
       reflux-<version>-linux-x86_64.AppImage     with --add, the AppImage made from it (kind "appimage")
       reflux-<version>-linux-x86_64.flatpak      with --add, the Flatpak bundle made from it (kind "flatpak"), and
       reflux-<version>-flatpak-libmpv-source.tar.xz  beside it, the source of the libraries the Flatpak compiles
@@ -304,6 +305,10 @@ def build(args) -> int:
             require_same_commit(path, commit)
             add(path, path.name, "source", "any", "source", {"of": "the libraries compiled into the Flatpak"})
             continue
+        if path.name == linux_setup_name(version):
+            require_same_commit(path, commit)
+            add(path, path.name, "linux", "x64", "setup", {"signed": False, "depends": "libmpv.so.2"})
+            continue
         m = (re.match(r"reflux-(.+)-(linux|windows)-x64\.(tar\.gz|zip)$", path.name) or re.match(r"reflux-(.+)-(linux)-amd64\.(deb)$", path.name)
              or re.match(r"reflux-(.+)-(linux)-x86_64\.(rpm|pkg\.tar\.zst|AppImage|flatpak)$", path.name))
         if not m or m.group(1) != version:
@@ -435,6 +440,28 @@ def linux_package_problems(artifact: dict, path: pathlib.Path, manifest: dict) -
     return problems
 
 
+def linux_setup_name(version: str) -> str:
+    return "reflux-%s-linux-x64-setup.AppImage" % version
+
+
+def linux_setup_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
+    """Problems with Reflux Setup for Linux: one of its name, an AppImage, beside the archive it was made from."""
+    name, problems = artifact["name"], []
+    if artifact["kind"] != "setup" or name != linux_setup_name(manifest.get("version", "")):
+        problems.append(name + ": not the name and kind of Reflux Setup for Linux")
+    if artifact.get("platform") != "linux" or artifact.get("arch") != "x64" or artifact.get("signed") is not False:
+        problems.append(name + ": Reflux Setup is for Linux x64, and says it is not signed")
+    if sum(1 for a in manifest["artifacts"] if a["kind"] == "setup" and a.get("platform") == "linux") != 1:
+        problems.append(name + ": more than one Reflux Setup for Linux")
+    if not any(a["kind"] == "tar.gz" and a["platform"] == "linux" for a in manifest["artifacts"]):
+        problems.append(name + ": Reflux Setup without the Linux archive")
+    with open(path, "rb") as f:
+        head = f.read(11)
+    if head[:4] != b"\x7fELF" or head[8:] != b"AI\x02":
+        problems.append(name + ": not a type 2 AppImage")
+    return problems
+
+
 def installer_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> list:
     """Problems with the Windows installer: as the website reads it too (release-lib.mjs): one name, one kind, beside its zip, unsigned by decision."""
     name, problems = artifact["name"], []
@@ -444,7 +471,7 @@ def installer_problems(artifact: dict, path: pathlib.Path, manifest: dict) -> li
         problems.append(name + ": not the Windows installer's name")
     if artifact.get("platform") != "windows" or artifact.get("arch") != "x64" or artifact.get("signed") is not False:
         problems.append(name + ": an installer is for Windows x64, and says it is not signed")
-    if sum(1 for a in manifest["artifacts"] if a["kind"] == "setup") != 1:
+    if sum(1 for a in manifest["artifacts"] if a["kind"] == "setup" and a.get("platform") == "windows") != 1:
         problems.append(name + ": more than one Windows installer")
     if not any(a["kind"] == "zip" and a["platform"] == "windows" for a in manifest["artifacts"]):
         problems.append(name + ": a Windows installer without the Windows zip")
@@ -525,6 +552,9 @@ def verify_problems(folder: pathlib.Path, public: bool = False, signer: str = No
                 problems.append("%s: package %s is not the release's %s" % (name, identity["package"], manifest.get("androidPackage")))
             for problem in check_apk_identity(identity, {}, signer):
                 problems.append("%s: %s" % (name, problem))
+        if name.lower().endswith("-setup.appimage") or (artifact["kind"] == "setup" and artifact.get("platform") == "linux"):
+            problems += linux_setup_problems(artifact, path, manifest)
+            continue
         if artifact["kind"] == "setup" or name.lower().endswith(".exe"):
             problems += installer_problems(artifact, path, manifest)
         if artifact["kind"] == "deb" or name.lower().endswith(".deb"):

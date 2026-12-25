@@ -453,6 +453,44 @@ class LinuxPackages(unittest.TestCase):
         code, out = self.verify(public, public=True)
         self.assertEqual(0, code, out)
 
+class LinuxSetup(unittest.TestCase):
+    """Reflux Setup for Linux: of the Windows installer's kind, on the public release, beside the archive it installs."""
+    verify = Verify.verify
+    public_dir = Verify.public_dir
+    write = Verify.write
+    NAME = "reflux-0.9.0-beta.1-linux-x64-setup.AppImage"
+
+    def setUp(self):
+        Verify.setUp(self)
+        self.files[self.NAME] = (APPIMAGE, "linux", "setup")
+        self.write()
+
+    def refused(self, text):
+        self.write()
+        code, out = self.verify()
+        self.assertEqual(1, code, out)
+        self.assertIn(text, out)
+
+    def test_it_verifies_beside_the_windows_installer_and_is_public(self):
+        code, out = self.verify()
+        self.assertEqual(0, code, out)
+        self.assertIn(self.NAME, (self.public_dir() / "SHA256SUMS").read_text())
+
+    def test_another_program_is_refused(self):
+        self.files[self.NAME] = (b"\x7fELF\x02\x01\x01\x00\x00\x00\x00 program", "linux", "setup")
+        self.refused("not a type 2 AppImage")
+
+    def test_another_kind_is_refused(self):
+        self.files[self.NAME] = (APPIMAGE, "linux", "appimage")
+        self.refused("not the name and kind of Reflux Setup")
+
+    def test_without_the_archive_it_is_refused(self):
+        archive = next(n for n in self.files if n.endswith("-linux-x64.tar.gz"))
+        del self.files[archive]
+        (self.dir / archive).unlink()
+        self.refused("Reflux Setup without the Linux archive")
+
+
 class PortablePackages(unittest.TestCase):
     """The AppImage and the Flatpak: files of the public release, made from the archive, the Flatpak with its libraries' source."""
     verify = Verify.verify

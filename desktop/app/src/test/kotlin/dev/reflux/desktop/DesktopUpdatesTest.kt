@@ -31,6 +31,7 @@ class DesktopUpdatesTest {
     fun linuxFormatsComeFromTheMarkerAndTheDistribution() {
         val launcher = "/opt/reflux/bin/Reflux"
         assertEquals(InstallKind.LINUX_TARBALL, kind("Linux", launcher, "ID=ubuntu"))
+        assertEquals(InstallKind.LINUX_SETUP, kind("Linux", launcher, "ID=fedora", "reflux/lib/installed-by-setup"))
         assertEquals(InstallKind.LINUX_DEB, kind("Linux", launcher, "ID=ubuntu\nID_LIKE=debian", "reflux/lib/installed-by-package"))
         assertEquals(InstallKind.LINUX_RPM, kind("Linux", launcher, "ID=fedora", "reflux/lib/installed-by-package"))
         assertEquals(InstallKind.LINUX_ARCH, kind("Linux", launcher, "ID=arch", "reflux/lib/installed-by-package"))

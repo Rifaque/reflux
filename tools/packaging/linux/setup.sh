@@ -3,7 +3,8 @@
 #
 #   tools/packaging/linux/setup.sh OUT/reflux-<version>-linux-x64-setup.AppImage
 #
-# Nothing in the person's own home is read or written: HOME and the XDG folders are the check's. Needs xvfb-run for the two starts with a window
+# Nothing in the person's own home is read or written: the home and the XDG folders are the check's, and it stops at once if Setup names another.
+# (Java takes the home from the account, not from HOME: it is told, too.) Needs xvfb-run for the two starts with a window
 # (left out and said so without it). Works without FUSE: the file is then unpacked by its own runtime. Run as an ordinary user.
 set -uo pipefail
 
@@ -14,6 +15,7 @@ version=$(basename "$file" | sed -n 's/^reflux-\(.*\)-linux-x64-setup\.AppImage$
 work=$(mktemp -d)
 trap 'chmod -R u+w "$work" 2>/dev/null; rm -rf -- "$work"' EXIT
 export HOME="$work/home" XDG_DATA_HOME="$work/home/.local/share" XDG_CONFIG_HOME="$work/home/.config" XDG_CACHE_HOME="$work/home/.cache"
+export JAVA_TOOL_OPTIONS="-Duser.home=$HOME"
 mkdir -p "$HOME/Desktop" "$XDG_DATA_HOME/reflux/downloads"
 failures=0
 pass() { echo "PASS $1"; }
@@ -26,6 +28,7 @@ cp "$file" "$setup"; chmod +x "$setup"
 if "$setup" --appimage-version >/dev/null 2>&1 && "$setup" --status >/dev/null 2>&1; then echo "     FUSE: the file is mounted"; else echo "     no FUSE here: the file is unpacked to run"; export APPIMAGE_EXTRACT_AND_RUN=1; fi
 
 app="$HOME/.local/opt/reflux" entry="$XDG_DATA_HOME/applications/reflux.desktop" state="$XDG_DATA_HOME/reflux-setup"
+"$setup" --status 2>/dev/null | grep -qxF "Installs into: $app" || { echo "Setup would not install into the check's own home: stopped" >&2; exit 2; }
 echo "a library" > "$XDG_DATA_HOME/reflux/library.keep"; echo "a film" > "$XDG_DATA_HOME/reflux/downloads/film.mkv"
 library() { (cd "$XDG_DATA_HOME/reflux" && find . -type f -exec sha256sum {} + | sort); }
 before=$(library)

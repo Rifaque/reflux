@@ -181,6 +181,7 @@ internal class SetupCommand(
                 is SetupOther.Portable -> "The menu starts ${it.program}"
             })
         }
+        say("Installs into: ${engine.installed()?.folder ?: places.usualFolder}")
         say("libmpv: " + if (libraryWorks()) "found" else "not found")
         say("System: ${computer.name}")
     }
