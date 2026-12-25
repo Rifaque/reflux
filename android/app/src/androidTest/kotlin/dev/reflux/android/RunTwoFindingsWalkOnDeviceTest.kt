@@ -494,7 +494,8 @@ class RunTwoFindingsWalkOnDeviceTest {
         keyModality()
         val rail = railRect()
         goTo(Destination.Shows, rail)
-        until("the show") { nodes().any { it.words().isCardOf(SHOW) } }
+        // In a large library its card is below the screen, and focus goes down to it.
+        until("the shows") { focusedCard() != null || nodes().any { it.words().isCardOf(SHOW) } }
         focusCard(SHOW, rail)
         val expected = idOf(SHOW, show = true)
         val lost = mutableListOf<String>()
@@ -533,7 +534,10 @@ class RunTwoFindingsWalkOnDeviceTest {
         press("the source") { it == name }
         Thread.sleep(1_000)
         val wrong = mutableListOf<String>()
-        press("Remove") { it.startsWith("Remove") }
+        // Beneath the screen where there are several sources: gone down to, as a person does.
+        pressUntilOn("Open", KeyEvent.KEYCODE_DPAD_DOWN)
+        pressUntilOn("Remove", KeyEvent.KEYCODE_DPAD_RIGHT)
+        key(KeyEvent.KEYCODE_DPAD_CENTER, 200)
         repeat(ASKED) { round ->
             Thread.sleep(1_500)
             focused().let { if ("Keep" !in it) wrong += "asked, round $round: focus on '$it'" }

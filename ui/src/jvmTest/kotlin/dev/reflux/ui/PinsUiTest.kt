@@ -370,7 +370,9 @@ class PinsUiTest {
         val world = world().also { it.pin(films, kids) }
         screen(world, platform(world, television = true), TV_WIDTH, TV_HEIGHT, TV_DENSITY) { app ->
             await("the pins") { has("Films, library of Living Room") }
-            repeat(4) { if (runCatching { onNode(isFocused() and isSelected()).fetchSemanticsNode() }.isFailure) remote(app, Key.ARROW_LEFT) }
+            // As far as the navigation from wherever Home, which fills itself, has put focus.
+            await("focus on the page") { focusSays() != "nothing" }
+            repeat(12) { if (runCatching { onNode(isFocused() and isSelected()).fetchSemanticsNode() }.isFailure) remote(app, Key.ARROW_LEFT) }
             repeat(8) { if ("Kids, library" !in focusSays()) remote(app, Key.ARROW_DOWN) }
             assertTrue("Kids, library" in focusSays(), "on ${focusSays()}")
             repeat(2) { round ->
