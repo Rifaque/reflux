@@ -5962,7 +5962,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 ### B-292: On a television, a pinned place's menu gives focus back to another row
 
 - **Kind:** Bug, focus · **Platforms:** Fire TV (Fire TV Stick 4K Plus, physical); any device by remote, keyboard or controller · **Priority:** Low
-- **Reported or found:** 2026-12-25, by `RunTwoFindingsWalkOnDeviceTest.aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu`, in Beta 5's own new menu. No release has it.
+- **Reported or found:** 2026-12-25, by `RunTwoFindingsWalkOnDeviceTest.aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu` (now `aRemoteOpensAPinnedPlacesMenu`), in Beta 5's own new menu. No release has it.
 - **What happened:** Menu on a pinned row, then Back: focus was on the page the viewer was in.
 - **Cause:** entering the navigation always lands on the current page's row, a closing menu included.
 - **Fix (`7b2b2961`):** the row a menu was opened from is come back to.

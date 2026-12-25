@@ -110,6 +110,11 @@ class ControllerNavigationOnDeviceTest {
         return ""
     }
 
+    private fun left(node: AccessibilityNodeInfo): Int = android.graphics.Rect().also(node::getBoundsInScreen).left
+
+    /** The left edge of what has focus. A lifted card reaches a little past the page's own. */
+    private fun focusLeft(): Int = nodes().firstOrNull { it.isFocused && it.isVisibleToUser }?.let { left(it) + 48 } ?: Int.MAX_VALUE
+
     private fun focused(): String? = nodes().firstOrNull { it.isFocused && it.isVisibleToUser }?.let {
         val r = android.graphics.Rect().also(it::getBoundsInScreen)
         "${it.words().ifEmpty { "(unnamed)" }} at ${r.left},${r.top}"
@@ -168,12 +173,25 @@ class ControllerNavigationOnDeviceTest {
         dpad(hatX = 1f); path += focused()
         val moved = focused()
         assertNotNull(moved, "focus kept: $path")
-        // Back to the left, where the newest film begins its row (Recently Added has at least eight, HOME-13).
-        repeat(2) { dpad(hatX = -1f); path += focused() }
         // A chooses what has focus: from Home's cards or rows it goes somewhere.
         val before = app.navigator.current to app.quickView
         val trail = mutableListOf(focused())
-        while (focused()?.contains("Pad Walk") != true && trail.size < 13) { dpad(hatY = 1f); trail += focused() }
+        fun onTheFilm() = focused()?.contains("Pad Walk") == true
+        // Down lands on the card nearest beneath, and the newest film begins its row (Recently Added has at least eight, HOME-13):
+        // each row is gone along to its start before the next.
+        val pageLeft = nodes().filter { it.isHeading && it.isVisibleToUser }.minOf { left(it) }
+        for (row in 1..8) {
+            for (step in 1..8) {
+                if (onTheFilm()) break
+                val at = focused()
+                dpad(hatX = -1f); trail += focused()
+                // Past the row's start is the navigation: back to the row.
+                if (focusLeft() < pageLeft) { dpad(hatX = 1f); trail += focused(); break }
+                if (focused() == at) break
+            }
+            if (onTheFilm()) break
+            dpad(hatY = 1f); trail += focused()
+        }
         assertTrue(focused()?.contains("Pad Walk") == true, "the D-pad reached the film; on the way: $trail")
         button(KeyEvent.KEYCODE_BUTTON_A)
         until("A to open the film", 5_000) { (app.navigator.current to app.quickView) != before }
