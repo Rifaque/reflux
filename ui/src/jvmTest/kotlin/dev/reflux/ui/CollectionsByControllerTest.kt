@@ -14,6 +14,7 @@ import dev.reflux.library.userCollections
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** AC-LIB-13 with a controller alone: a server's collection opened and left, one made before removed, by the D-pad, A and B. */
 @OptIn(ExperimentalTestApi::class)
@@ -74,6 +75,12 @@ class CollectionsByControllerTest {
             toward(app, GamepadButton.DPAD_LEFT, "Remove Friday picks")
             press(app, GamepadButton.FACE_SOUTH)
             await("the question") { saysAnywhere("Remove “Friday picks”?") }
+            // Refused, it leaves the controller where it asked.
+            press(app, GamepadButton.FACE_EAST)
+            await("its button again", { focused() }) { "Remove Friday picks" in focused() }
+            assertEquals(Destination.Collection(picks.id), app.navigator.current)
+            press(app, GamepadButton.FACE_SOUTH)
+            await("the question again") { saysAnywhere("Remove “Friday picks”?") }
             toward(app, GamepadButton.DPAD_RIGHT, "Remove")
             press(app, GamepadButton.FACE_SOUTH)
             await("removed") { world.library.userCollections().isEmpty() }

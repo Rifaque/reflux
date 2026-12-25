@@ -122,8 +122,9 @@ class LinuxControllerWalkTest {
                 press(VirtualPad.A)
                 shell.await("the collection", state = { "focus on ${shell.focused()}" }) { app.navigator.current is Destination.Collection }
                 focus("the collection")
-                for (step in 1..6) if (shell.focused()?.startsWith("Remove Quiet nights") != true) up()
-                for (step in 1..6) if (shell.focused()?.startsWith("Remove Quiet nights") != true) right()
+                // Up to the heading's row, whose tools are at its right, and along it to the left.
+                for (step in 1..6) if (shell.focused()?.startsWith("Sort") != true) up()
+                for (step in 1..6) if (shell.focused()?.startsWith("Remove Quiet nights") != true) left()
                 val asks = focus("the collection's Remove")
                 assertTrue(asks.startsWith("Remove Quiet nights"), "at $asks")
                 press(VirtualPad.A)

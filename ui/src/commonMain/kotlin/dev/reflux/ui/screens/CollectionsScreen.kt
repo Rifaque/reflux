@@ -46,6 +46,8 @@ import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.initialFocus
 import dev.reflux.ui.components.pane
 import dev.reflux.ui.components.rememberFocusReturn
+import dev.reflux.ui.components.rememberPanelReturn
+import dev.reflux.ui.components.returnsFocus
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.CollectionsModel
 import dev.reflux.ui.state.Destination
@@ -189,6 +191,7 @@ internal fun CollectionScreen(app: AppState, id: String) {
     val collection = model.collection
     // Asking whether to remove, in the page's heading.
     var asking by rememberSaveable(id) { mutableStateOf(false) }
+    val returns = rememberPanelReturn()
     LibraryGrid(
         app, page, LibraryScope.Unified,
         below = {
@@ -210,10 +213,10 @@ internal fun CollectionScreen(app: AppState, id: String) {
                     dev.reflux.ui.screens.Confirm(
                         app, "Remove “${collection.name}”?",
                         "Only this ${if (collection is MediaCollection.Smart) "rule" else "list"} is removed. Nothing is deleted from your drive or your servers, and no watch history or other profile changes. You can undo it for a few seconds.",
-                        confirm = "Remove", onConfirm = { asking = false; app.removeCollection(collection) { app.navigator.back() } }, onCancel = { asking = false },
+                        confirm = "Remove", onConfirm = { asking = false; app.removeCollection(collection) { app.navigator.back() } }, onCancel = { asking = false; returns.back() },
                     )
                 } else {
-                    Button("Remove", { asking = true }, icon = Icon.CLOSE, style = ButtonStyle.QUIET, name = "Remove ${collection.name}")
+                    Button("Remove", { asking = true }, Modifier.returnsFocus(returns), icon = Icon.CLOSE, style = ButtonStyle.QUIET, name = "Remove ${collection.name}")
                 }
             }
         }
