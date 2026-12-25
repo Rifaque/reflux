@@ -24,15 +24,20 @@ import androidx.compose.ui.unit.dp
 import com.sun.jna.Native
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
+import java.awt.AWTEvent
 import java.awt.Canvas
 import java.awt.Color
 import java.awt.Component
+import java.awt.KeyboardFocusManager
 import java.awt.Toolkit
+import java.awt.event.AWTEventListener
 import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import java.awt.event.ComponentListener
 import java.awt.event.HierarchyBoundsAdapter
 import java.awt.event.HierarchyEvent
+import java.awt.event.MouseEvent
+import javax.swing.SwingUtilities
 
 /**
  * The native surface libmpv renders into.
@@ -86,7 +91,8 @@ internal class VideoSurface {
  * Hosts [content] in a transparent, undecorated window that exactly covers [anchor] and follows it as
  * [owner] moves and resizes, and as [anchor] itself is moved inside it (to the mini-player's dock and back). The
  * window never takes keyboard focus, so keys keep going to [owner]; it belongs to [owner], so it is above that window
- * and no other, and is never on top of other applications.
+ * and no other, and is never on top of other applications. A click on it makes [owner] the active window, which the system does
+ * not do for a window that takes no focus (B-294).
  *
  * @param shown false while the surface is out of sight (something covers the dock): the window goes with it.
  */
@@ -142,7 +148,15 @@ internal fun VideoOverlay(owner: ComposeWindow, anchor: Component, shown: Boolea
         anchor.addHierarchyBoundsListener(ancestors)
         realign = ::align
         align()
+        val presses = AWTEventListener { event ->
+            val pressed = event as? MouseEvent ?: return@AWTEventListener
+            if (pressed.id != MouseEvent.MOUSE_PRESSED || SwingUtilities.getWindowAncestor(pressed.component) !== overlay) return@AWTEventListener
+            // Not consumed: the click still does what it was made for. Windows lets a program come forward for a click made on it.
+            if (!isReflux(KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow)) bringForward(owner)
+        }
+        Toolkit.getDefaultToolkit().addAWTEventListener(presses, AWTEvent.MOUSE_EVENT_MASK)
         onDispose {
+            Toolkit.getDefaultToolkit().removeAWTEventListener(presses)
             realign = null
             owner.removeComponentListener(follow)
             anchor.removeComponentListener(follow)
