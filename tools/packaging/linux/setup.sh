@@ -36,6 +36,12 @@ whole() { (cd "$app" && sha256sum --quiet -c install-manifest.txt) && [ "$(find 
 clean() { [ -z "$(find "$HOME/.local/opt" -name '.reflux-*' 2>/dev/null)" ] && [ ! -e "$state/unfinished" ]; }
 
 check "says what is here" "$setup" --status
+# Only what the start needs, so that no dialog of the system's is asked to open.
+mkdir -p "$work/other" "$work/quiet"; for tool in sh uname id dirname readlink env printf fusermount fusermount3 rm mkdir sed bash; do found=$(command -v "$tool") && [ -x "$found" ] && ln -sf "$found" "$work/quiet/$tool"; done
+printf '#!/bin/sh\necho aarch64\n' > "$work/other/uname"; chmod +x "$work/other/uname"
+refuses "another processor is told so" "this one is aarch64" env -u DISPLAY -u WAYLAND_DISPLAY PATH="$work/other:$PATH" "$setup"
+refuses "without a desktop it says what to do" "--install" env -u DISPLAY -u WAYLAND_DISPLAY "$setup"
+refuses "without XWayland it says so" "XWayland" env -u DISPLAY WAYLAND_DISPLAY=nothing PATH="$work/quiet" "$setup"
 refuses "without --yes it does not uninstall" "--yes" "$setup" --uninstall --no-menu
 check "installs for one person" "$setup" --install --desktop-shortcut
 check "every file is the one listed, and it starts" whole
@@ -72,7 +78,7 @@ check "installs again" "$setup" --install
 if command -v xvfb-run >/dev/null 2>&1; then
     setsid timeout 60 xvfb-run -a -s "-screen 0 1280x800x24" "$app/bin/Reflux" >"$work/out" 2>&1 & group=$!
     for _ in $(seq 40); do sleep 1; grep -q " Reflux $version (" "$XDG_DATA_HOME/reflux/reflux.log" 2>/dev/null && break; done
-    check "the installed Reflux opens" grep -q " Reflux $version (" "$XDG_DATA_HOME/reflux/reflux.log"
+    check "the installed Reflux opens" sh -c "grep -q ' Reflux $version (' '$XDG_DATA_HOME/reflux/reflux.log' || { tail -n 8 '$work/out'; false; }"
     refuses "it is not replaced while it is open" "is open" "$setup" --install
     refuses "nor uninstalled" "is open" "$setup" --uninstall --yes
     kill -TERM -- "-$group" 2>/dev/null; wait "$group" 2>/dev/null; sleep 1

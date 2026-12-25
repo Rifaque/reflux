@@ -45,6 +45,8 @@ check "$manager puts the same version back" again "$made"
 echo kept > /home/tester/.local/share/reflux/keep
 check "$manager removes it" remove
 check "nothing of it is left, and the library stays" sh -c '[ ! -e /opt/reflux ] && [ ! -e /usr/share/applications/reflux.desktop ] && [ ! -e /usr/share/icons/hicolor/512x512/apps/reflux.png ] && [ -e /home/tester/.local/share/reflux/keep ]'
+# DNF takes away with the package what only it had needed, the X libraries of this bare container among them. A desktop has them.
+[ "$manager" != DNF ] || dnf install -y mpv-libs libX11 libXext libXi libXrender libXtst alsa-lib fontconfig freetype libglvnd-glx dejavu-sans-fonts >/dev/null 2>&1
 echo "== for one person"
 as env -u APPIMAGE_EXTRACT_AND_RUN bash "$(dirname "$0")/setup.sh" "$file" || failures=$((failures + 1))
 echo "== $PRETTY_NAME: $failures failure(s)"

@@ -2,7 +2,7 @@
 
 The plan and design of Reflux's graphical installer for Linux: Beta 5's workstream 21 ([scope and criteria](../roadmap/releases/BETA-5.md#linux-04-reflux-setup-for-linux)).
 
-**Status (2026-12-25): investigated and designed. Nothing is built, and nothing here is verified** unless a line says so. The next step is a prototype of the pages that installs nothing; the installation itself starts only when the developer has approved how it looks.
+**Status (2026-12-25): built on `feat/b5-linux-setup`; not merged, not released.** The developer approved the look and the installation's work that day. What has been seen where: [What has been shown](#what-has-been-shown). Anything not named there is not claimed.
 
 ## What is offered
 
@@ -78,47 +78,47 @@ The pages are drawn by tests at three scales and in the shapes a tiling desktop 
 
 | Question | How | If it cannot be told |
 | --- | --- | --- |
-| Distribution | `ID`, `ID_LIKE`, `VERSION_ID`, `UBUNTU_CODENAME` in `/etc/os-release` | Installing for this user is still offered; no package command is run |
-| Tested or not | A list of what passed. A derivative is never counted as its base | Said plainly: "Reflux has not been tested on …" |
-| Processor, glibc | `uname`, `gnu_get_libc_version` | Setup does not go on |
-| libmpv | Loaded, as Reflux loads it (`LibMpv`), not looked up in a package list | Taken as missing |
-| Read-only system | `/run/ostree-booted`, whether `/usr` can be written | Taken as an ordinary system |
-| Desktop, session, compositor | `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE`, and what `NIRI_SOCKET`, `SWAYSOCK` and the like say | Nothing depends on it but the log |
-| Password agent | Whether `pkexec` is there and an agent answers | The command is shown to copy |
+| Distribution | `ID` and `ID_LIKE` in `/etc/os-release` | Installing for this user is still offered; no package command is run |
+| Processor, C library, a display | `AppRun`, before anything else: `uname`, glibc's loader at its usual place, `DISPLAY` | Said in the desktop's own dialog and on the terminal; Setup does not go on |
+| libmpv | Loaded, as Reflux loads it, not looked up in a package list | Taken as missing |
+| Read-only system | `/run/ostree-booted` | Taken as an ordinary system |
+| Desktop | `XDG_CURRENT_DESKTOP` | Only whether a desktop shortcut is offered depends on it |
+| Someone to ask for a password | Whether `pkexec` is there | The command is shown to copy |
 
 ### Installing for this user
 
-Files go to `~/.local/opt/reflux`, or a folder the person chooses. The rules are `install.iss`'s: a list of every file (`install-manifest.txt`), the old files set aside in `.previous` until the new ones are in place, and refusal of a folder with other files in it or of the library's own.
+Files go to `~/.local/opt/reflux`, or a folder the person chooses. A folder with other files in it, the library's own, the home itself and the like are refused. `SetupEngine` does it, in this order:
 
-1. One Setup at a time, by a lock the system lets go of when the process ends.
-2. The new files are unpacked beside the old, on the same drive, and each is checked against the list.
-3. The old folder is renamed to `.previous`, and the new one takes its name. A rename either happens or does not.
-4. The menu entry, the icon and the record of this installation are written.
-5. `.previous` is deleted.
+1. One Setup at a time, by a lock the system lets go of when the process ends. An unfinished earlier one is put right first.
+2. The new files are copied beside the old folder, as `.reflux-new-…`, with a list of each and its SHA-256 (`install-manifest.txt`) and the mark `lib/installed-by-setup`.
+3. The copy is started once (`--setup-trial`): a drive that lets nothing run is found here, before anything of the old Reflux has changed.
+4. The old folder is renamed to `.reflux-old-…` and the new one takes its name.
+5. Files in the old folder that are not on its list are somebody's own and move over. One whose name is taken is kept under another.
+6. The menu entry, the shortcut and the record are written, and the old folder is deleted.
 
-Stopped anywhere, the next start of Setup finds which step was reached and goes back, or finishes. Before step 3 nothing that was there has changed.
+A journal in `~/.local/share/reflux-setup` names the step. Stopped before the new folder has its name, the next Setup puts the old Reflux back; after it, it finishes. Cancel works until step 4.
 
-**The menu entry** is `~/.local/share/applications/reflux.desktop`, the name the window's class matches, with an action "Uninstall Reflux". The icon goes into the hicolor theme under `~/.local/share/icons`, at 48 to 512 pixels. Reflux writes such an entry itself when it runs from the archive (`LinuxDesktopEntry`); a mark in `lib` tells it that Setup owns this one.
+Setup never replaces or removes a Reflux that is open, and never closes it.
 
-**Removing** takes away the listed files, the entry, the icon and the background check's timer. `~/.local/share/reflux` stays unless a separate switch, off at first, is turned on and confirmed. Films kept in a folder the person chose are never deleted.
+**The menu entry** is `~/.local/share/applications/reflux.desktop`, the name the window's class matches, with the action "Uninstall Reflux" and the icon by its path. An entry Reflux did not write is left. Reflux writes such an entry itself when it runs from the archive (`LinuxDesktopEntry`); the mark tells it that Setup owns this one.
+
+**Removing** takes away the listed files, the entry, the shortcut and the background check's timer. The library, settings and downloads stay, and Setup says where. It has no way to delete them.
 
 ### libmpv
 
 Reflux needs the distribution's libmpv. It is not packed with Setup. The licence would allow it, since Reflux is GPL-3.0-or-later; but a libmpv Reflux bundles for Linux may hold no software decoder for H.264, HEVC, AAC, AC-3, E-AC-3, DTS or TrueHD (the developer, 2026-11-19), and would play less than the distribution's.
 
-Where it is missing, Setup names the package (`libmpv2`, `mpv-libs`, `mpv`) and why. It offers to install that one package through the system's own package manager, after the system's own password prompt (`pkexec`). The command is fixed by Setup and shown before it is run. Setup's window is never run as root, and no repository is ever added. Refused or impossible, the command is shown to copy, and Reflux can still be installed.
+Where it is missing, Setup names the package (`libmpv2`, `mpv-libs`, `mpv`) and why. On Debian's, Fedora's and Arch's families it offers to install that one package through the system's own package manager, after the system's own password prompt (`pkexec`). The command is fixed by Setup and shown before it is run. Setup's window is never run as root, and no repository is ever added. Refused or impossible, the command is shown to copy, and Reflux can still be installed.
 
 ### Installing for everyone
 
-**Recommended: not in Beta 5.** Without packages as downloads there are three ways to do it:
+A switch on the folder's page, off at first and shown only where there is a way: APT, DNF or Pacman, and `pkexec`. Setup makes the package from its own files (`SetupPackage`), and the package manager installs it with what it needs, after the system's own question. Setup writes nothing outside the home folder.
 
-| Way | For | Against |
-| --- | --- | --- |
-| Setup writes `/opt/reflux` itself, as root | One way for each distribution | Files outside every package manager in a place packages use; an update and removal as root to write and keep safe |
-| Setup carries a `.deb`, an RPM and an Arch package | The package manager owns the files | Four times the download, or the packages are built and published after all |
-| Setup makes the package on the computer | The same, with a small download | Three package formats to write, on systems without the tools for it |
-
-Installing for one person needs no password, is what the Windows installer does, and is the whole of what most people need. The page has no choice of scope until a way has been approved and verified.
+- The package is what Reflux's packages were: `/opt/reflux`, a menu entry, an icon, the same name and version. It has **no scripts**, and is unsigned.
+- It is made in a folder of its own under the temporary folder and deleted afterwards. Between the two it belongs to the person who runs Setup, as any file they would install by hand.
+- Setup writes the three formats itself, since a computer without developer tools cannot. Each is installed by its real package manager in the check below.
+- A package of the same manager already there is updated, or put back, by that manager when asked. A newer one is not replaced by an older one.
+- Not offered on read-only systems, nor by Zypper: neither was tried.
 
 ## Who owns the Reflux that is there
 
@@ -127,8 +127,8 @@ Setup looks for each kind before it offers anything, and never writes over files
 | Found | Known by | What Setup does |
 | --- | --- | --- |
 | Setup's own | Its record and `install-manifest.txt` | Updates it, puts it back, or removes it |
-| `.deb`, RPM, Arch package | `lib/installed-by-package`, then `dpkg -S`, `rpm -qf` or `pacman -Qo` on the launcher | Changes nothing. Says who owns it and shows the command that removes it; the library stays. Then Setup can install |
-| Flatpak | `flatpak info dev.rsxdevelops.reflux` | Changes nothing. Its library is apart, in `~/.var/app/dev.rsxdevelops.reflux`; Setup says so |
+| `.deb`, RPM, Arch package | `lib/installed-by-package`, then `dpkg -S`, `rpm -qf` or `pacman -Qo` on the launcher | Offers to have that manager update it. Otherwise changes nothing, says who owns it and shows the command that removes it; the library stays |
+| Flatpak | Its folder under `/var/lib/flatpak` or the home | Changes nothing. Its library is apart, in `~/.var/app/dev.rsxdevelops.reflux`; Setup says so |
 | Portable AppImage, archive | The managed menu entry's `Exec` | Installs beside it, points the menu entry at the new one, and says where the old one is. Deletes nothing |
 | A `reflux.desktop` that Reflux did not write | No `X-Reflux-Managed` in it | Leaves it, and says so |
 
@@ -137,7 +137,8 @@ Setup looks for each kind before it offers anything, and never writes over files
 - **DEB, RPM, Arch, portable AppImage, archive:** the library is in `~/.local/share/reflux` whichever way Reflux was installed, so the new one opens the same library. Nothing is moved.
 - **Flatpak:** the library is in the sandbox's folder, and folders were granted by the portal under other paths. Copying it over, and choosing the folders again, is a step only the person can start. **Not designed yet; needs the developer's decision**, as every change to people's data does.
 - **What Beta 4 says about Beta 5:** Reflux looks for the kind of file it was installed from. Where the release has none, Beta 4 says "There is no file for this kind of installation in this release; its page lists them", with a button to that page (`UpdateNotice.kt`). So nothing breaks, and **the release's page has to explain the move**. A Flatpak instead says to run `flatpak update`, which finds nothing.
-- **The new file needs a kind of its own** in the release data. Under the present kind `appimage`, a Beta 4 AppImage would call Setup its own replacement.
+- **From Beta 5 on** a package whose release has no file for it says that Reflux comes as Setup, and what to do.
+- **Setup is a kind of its own** in the release data (`setup`, for Linux). Under the kind `appimage`, a Beta 4 AppImage would call Setup its own replacement.
 
 ### What is lost without the packages
 
@@ -184,26 +185,25 @@ Setup looks for each kind before it offers anything, and never writes over files
 
 | Step | Change | When |
 | --- | --- | --- |
-| Build | `tools/packaging/linux/build-setup.sh`, from the archive, with `build-appimage.sh`'s pinned runtime | Phase 2 |
-| `release.py` | The new name, `kind: "setup"` with `platform: "linux"`, and its format check | Phase 2 |
-| Updates | An install kind for Setup, whose notice says to open the newer file | Phase 3 |
-| Tests in `release.yml` | Setup's lifecycle without a window in Ubuntu, Debian, Fedora and Arch containers | Phase 3 |
-| Checksums and attestation | The same steps, for the two files | Phase 2 |
+| Build | `tools/packaging/linux/build-appimage.sh ARCHIVE OUT setup`, with the pinned runtime | Built |
+| `release.py` | The new name, `kind: "setup"` with `platform: "linux"`, and its format check | Built |
+| Updates | An install kind for Setup, whose notice says to open the newer file | Built |
+| Tests in `release.yml` | `setup.sh`, the whole life for one person on the runner; `setup-packages.sh`, the package for everyone in Ubuntu, Fedora and Arch containers | Written; has not run there yet |
+| Checksums and attestation | The same steps, for the two files | Built |
 | Retiring | The `.deb`, RPM, Arch, Flatpak and AppImage steps, and what `release.py` requires of them | Phase 7, after Setup has passed. Published releases are not touched |
 
 ## Phases
 
 | Phase | What | State |
 | --- | --- | --- |
-| 0 | Investigation and design: this page | Written; the double click still to be measured |
-| 1 | Prototype: Welcome, Install Reflux, Installing. Installs nothing | Built on `feat/b5-linux-setup` and [walked under three window managers](../verification/VERIFICATION.md#reflux-setups-prototype-under-three-window-managers-headless-in-wsl2-vm-2026-12-25). **Stops for the developer's approval of the look** |
-| 2 | The Setup AppImage, its start, FUSE | After approval |
-| 3 | Install, update, put back, cancel, recover, remove, for this user | |
-| 4 | Menu entry, icon, search, removal | |
-| 5 | The missing libmpv, by APT, DNF and Pacman. Installing for everyone, only if approved | |
-| 6 | Website | |
-| 7 | The whole matrix, security review, retiring the old formats, release | |
+| 0, 1 | Investigation, design, the prototype | Done; the look approved 2026-12-25 |
+| 2 | The Setup AppImage, its start, FUSE | Built |
+| 3, 4 | Install, update, put back, cancel, recover, remove; menu entry and shortcut | Built |
+| 5 | The missing libmpv, and installing for everyone, by APT, DNF and Pacman | Built |
+| 6 | Website | Built, not published |
+| 7 | Desktops, security review, retiring the old formats, release | Under way |
 
+@SHOWN@
 ## What has to be tested where
 
 A container shows packages and files, never a desktop. A virtual machine is never physical.
@@ -223,8 +223,8 @@ Only what passed is named as supported.
 
 ## Decisions asked of the developer
 
+Answered on 2026-12-25: the look is approved, and installing for everyone is in, through the package managers ([decision](../decisions/DECISIONS.md)). Open:
+
 1. **The first start on GNOME:** A, the step shown beside the download, is recommended.
-2. **Installing for everyone:** recommended to leave out of Beta 5.
-3. **The Flatpak's library:** whether Setup may offer to copy it over, or the notes describe how.
-4. **Read-only systems and Fedora's codecs:** whether losing the Flatpak there is accepted.
-5. **The look**, from the prototype.
+2. **The Flatpak's library:** whether Setup may offer to copy it over, or the notes describe how.
+3. **Read-only systems and Fedora's codecs:** whether losing the Flatpak there is accepted.

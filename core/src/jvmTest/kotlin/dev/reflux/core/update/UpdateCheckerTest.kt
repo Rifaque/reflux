@@ -179,9 +179,9 @@ class UpdateCheckerTest {
         assertTrue("bundle file instead, download reflux.flatpak" in flatpak && "flatpak install --reinstall reflux.flatpak" in flatpak, flatpak)
         assertEquals(null, InstallKind.LINUX_FLATPAK.command("reflux.flatpak"))
         assertTrue("open" in InstallKind.LINUX_SETUP.howTo("reflux-setup.AppImage") && "keeps your library" in InstallKind.LINUX_SETUP.howTo("reflux-setup.AppImage"))
-        // A release without this format says what to do instead, with the person's own package manager's command.
-        for ((kind, words) in mapOf(InstallKind.LINUX_DEB to "sudo apt remove reflux", InstallKind.LINUX_RPM to "sudo dnf remove reflux", InstallKind.LINUX_ARCH to "sudo pacman -R reflux", InstallKind.LINUX_APPIMAGE to "Reflux Setup")) {
-            assertTrue(words in kind.withoutFile!! && "library" in kind.withoutFile!!, kind.name)
+        // A release without this format says what to do instead.
+        for (kind in listOf(InstallKind.LINUX_DEB, InstallKind.LINUX_RPM, InstallKind.LINUX_ARCH, InstallKind.LINUX_APPIMAGE)) {
+            assertTrue("Reflux Setup" in kind.withoutFile!! && "library" in kind.withoutFile!!, kind.name)
         }
         assertEquals(null, InstallKind.LINUX_SETUP.withoutFile)
         assertTrue("flatpak update" in InstallKind.LINUX_FLATPAK.withoutFile!!)

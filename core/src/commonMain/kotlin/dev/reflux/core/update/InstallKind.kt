@@ -70,18 +70,12 @@ enum class InstallKind(
     val withoutFile: String?
         get() = when (this) {
             LINUX_FLATPAK -> FROM_REPOSITORY
-            // Setup changes nothing a package manager put there, so the package goes first; the library is not the package's.
+            // The package stays the package manager's: Setup only asks it to put the new version in place.
             LINUX_DEB, LINUX_RPM, LINUX_ARCH ->
-                "This version comes as Reflux Setup, not as a package. Remove this one with ${removal()}, then open Reflux Setup. Your library stays."
+                "This version comes as Reflux Setup. Close Reflux and open it: it has your package manager update this one. Your library stays."
             LINUX_APPIMAGE -> "This version comes as Reflux Setup. Open it, and it installs Reflux for you with the library you have."
             else -> null
         }
-
-    private fun removal(): String = when (this) {
-        LINUX_RPM -> "sudo dnf remove reflux"
-        LINUX_ARCH -> "sudo pacman -R reflux"
-        else -> "sudo apt remove reflux"
-    }
 
     companion object {
         /** The Flatpak's application ID. */
