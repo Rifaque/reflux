@@ -10,6 +10,9 @@ import dev.reflux.core.net.HttpResult
  */
 internal class FakePlex {
     var online = true
+
+    /** Whether the server refuses to say what its collections are. */
+    var refusesCollections = false
     var plexTvOnline = true
 
     /** The token the server accepts; null lets anyone in (a server that trusts this network). */
@@ -94,6 +97,12 @@ internal class FakePlex {
                  "summary":"Work and life, severed.","studio":"Apple TV+","contentRating":"TV-MA","audienceRating":8.7,"originallyAvailableAt":"2022-02-18",
                  "Guid":[{"id":"tvdb://371980"},{"id":"tmdb://95396"}]}]}}"""
             path == "library/sections/2/all" -> page(listOf("201", "202"), query["X-Plex-Container-Start"]!!.toInt(), query["X-Plex-Container-Size"]!!.toInt())
+            path.endsWith("/collections") && refusesCollections -> return@HttpFetcher answer(403)
+            path == "library/sections/1/collections" -> """{"MediaContainer":{"totalSize":1,"Metadata":[
+                {"ratingKey":"900","title":"Crime nights","thumb":"/library/collections/900/composite/1"}]}}"""
+            path == "library/sections/2/collections" -> """{"MediaContainer":{"totalSize":1,"Metadata":[{"ratingKey":"901","title":"Office"}]}}"""
+            path == "library/collections/900/children" -> page(listOf("102", "101"), query["X-Plex-Container-Start"]!!.toInt(), 1)
+            path == "library/collections/901/children" -> page(listOf("200"), query["X-Plex-Container-Start"]!!.toInt(), query["X-Plex-Container-Size"]!!.toInt())
             path.startsWith("library/metadata/") -> {
                 val keys = path.removePrefix("library/metadata/").split(',')
                 """{"MediaContainer":{"Metadata":[${keys.mapNotNull(items::get).joinToString(",")}]}}"""

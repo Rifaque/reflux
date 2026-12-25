@@ -22,7 +22,9 @@ import dev.reflux.core.playback.SubtitleStream
 import dev.reflux.core.playback.VideoCodec
 import dev.reflux.core.playback.VideoProfile
 import dev.reflux.core.playback.VideoStream
+import dev.reflux.core.source.CatalogCollection
 import dev.reflux.core.source.CatalogEntry
+import dev.reflux.core.source.CollectionSource
 import dev.reflux.core.source.CatalogSource
 import dev.reflux.core.source.CatalogSubtitle
 import dev.reflux.core.source.CatalogVersion
@@ -59,7 +61,7 @@ class PlexSource(
     http: HttpFetcher,
     displayName: String = "Plex",
     deviceName: String = "Reflux",
-) : CatalogSource, SectionedSource, WatchStateSyncSource, DownloadableSource, dev.reflux.core.playback.TrickplaySource {
+) : CollectionSource, SectionedSource, WatchStateSyncSource, DownloadableSource, dev.reflux.core.playback.TrickplaySource {
     private val api = PlexApi(credentials.serverUrl, http, credentials.deviceId, deviceName, credentials.token)
 
     override val descriptor: SourceDescriptor = SourceDescriptor(
@@ -122,6 +124,33 @@ class PlexSource(
                 val total = page.int("totalSize") ?: page.int("size") ?: start
                 if (keys.isEmpty() || start >= total) break
             }
+        }
+    }
+
+    /** Each film and show library's collections (LIB-13), with what each holds in the server's order. Read only. */
+    override fun collections(): Flow<CatalogCollection> = flow {
+        for (section in sections()) {
+            pages("library/sections/${section.id}/collections") { collection ->
+                val key = collection.string("ratingKey") ?: return@pages
+                val name = collection.string("title")?.takeIf { it.isNotBlank() } ?: return@pages
+                val members = mutableListOf<String>()
+                pages("library/collections/$key/children") { child -> child.string("ratingKey")?.let { members += it } }
+                val poster = collection.string("thumb")?.takeIf { it.isNotBlank() }?.let { mapOf(ArtworkKind.POSTER to "images/${it.trimStart('/')}") }
+                emit(CatalogCollection(key, name, members, poster.orEmpty()))
+            }
+        }
+    }
+
+    /** Every item of the listing at [path], a page at a time. */
+    private suspend fun pages(path: String, each: suspend (JsonObject) -> Unit) {
+        var start = 0
+        while (true) {
+            val page = api.get(path, mapOf("X-Plex-Container-Start" to start.toString(), "X-Plex-Container-Size" to PAGE_SIZE.toString())).container() ?: break
+            val items = page.array("Metadata")
+            for (item in items) each(item)
+            start += items.size
+            val total = page.int("totalSize") ?: start
+            if (items.isEmpty() || start >= total) break
         }
     }
 
@@ -244,6 +273,7 @@ class PlexSource(
             description = description(item, if (episode) identity.episodeTitle else identity.title, episode),
             showDescription = show?.description,
             season = if (episode) seasonOf(item, seasons) else null,
+            collectionKeys = listOfNotNull(ratingKey, item.string("grandparentRatingKey")),
             // Not "updatedAt", which the server moves whenever it refreshes what it knows of an item.
             addedAtEpochMs = item.long("addedAt")?.times(1000),
         )

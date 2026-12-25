@@ -65,6 +65,8 @@ data class CatalogEntry(
     val showDescription: Description? = null,
     /** For episodes: the season as the source describes it, with its artwork. */
     val season: CatalogSeason? = null,
+    /** The names by which the source's collections may list it ([CatalogCollection.members]): its own, and for an episode its show's. */
+    val collectionKeys: List<String> = emptyList(),
 )
 
 /** A season as a catalog source describes it: its own name, what it is about, and its artwork (paths in the source). */
@@ -79,6 +81,28 @@ data class CatalogSeason(
 interface CatalogSource : MediaSource {
     /** Lists the whole catalog. Throws [SourceUnavailableException] when the source cannot be reached. */
     fun catalog(): Flow<CatalogEntry>
+}
+
+/**
+ * A grouping the source keeps itself (a media server's collection), read and never written (AC-LIB-13-2).
+ *
+ * [key] is the source's own name for it; [members] are [CatalogEntry.collectionKeys], in the source's order, and may name
+ * what the catalog does not list. [artwork] are paths in the source.
+ */
+data class CatalogCollection(
+    val key: String,
+    val name: String,
+    val members: List<String>,
+    val artwork: Map<ArtworkKind, String> = emptyMap(),
+)
+
+/** A catalog source with collections of its own. */
+interface CollectionSource : CatalogSource {
+    /**
+     * Every collection the source has now. Throws when any of them could not be read whole: what was read before is then
+     * kept, so a partial answer is never taken for the whole one.
+     */
+    fun collections(): Flow<CatalogCollection>
 }
 
 /**

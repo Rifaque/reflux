@@ -30,7 +30,9 @@ import dev.reflux.core.playback.VideoCodec
 import dev.reflux.core.playback.VideoPlan
 import dev.reflux.core.playback.VideoProfile
 import dev.reflux.core.playback.VideoStream
+import dev.reflux.core.source.CatalogCollection
 import dev.reflux.core.source.CatalogEntry
+import dev.reflux.core.source.CollectionSource
 import dev.reflux.core.source.CatalogSource
 import dev.reflux.core.source.DownloadableSource
 import dev.reflux.core.source.NegotiatedDelivery
@@ -82,6 +84,7 @@ class JellyfinSource(
     /** Which of the server's addresses to use; one over [credentials]' addresses unless a test gives its own clock. */
     selector: dev.reflux.core.net.EndpointSelector = dev.reflux.core.net.EndpointSelector(credentials.addresses, monotonicMs),
 ) : CatalogSource, WatchStateSyncSource, DownloadableSource, SectionedSource, PlaybackEvidenceSource, NegotiatingSource,
+    CollectionSource,
     dev.reflux.core.source.MultiAddressSource, TrickplaySource {
     private val api = JellyfinApi(selector, http, credentials.deviceId, deviceName, credentials.accessToken)
     private val startedSessions = MutableStateFlow(emptySet<String>()) // read while another thread reports
@@ -162,6 +165,31 @@ class JellyfinSource(
                 val total = page.int("TotalRecordCount") ?: start
                 if (items.isEmpty() || start >= total) break
             }
+        }
+    }
+
+    /** The server's box sets (LIB-13), each with what it holds in the server's own order. Read only. */
+    override fun collections(): Flow<CatalogCollection> = flow {
+        pages(mapOf("Recursive" to "true", "IncludeItemTypes" to "BoxSet", "SortBy" to "SortName")) { boxSet ->
+            val id = boxSet.string("Id") ?: return@pages
+            val name = boxSet.string("Name")?.takeIf { it.isNotBlank() } ?: return@pages
+            val members = mutableListOf<String>()
+            pages(mapOf("ParentId" to id)) { child -> child.string("Id")?.let { members += it } }
+            val poster = boxSet.obj("ImageTags")?.string("Primary")?.let { mapOf(ArtworkKind.POSTER to "items/$id/images/Primary") }
+            emit(CatalogCollection(id, name, members, poster.orEmpty()))
+        }
+    }
+
+    /** Every item of a listing, a page at a time. */
+    private suspend fun pages(query: Map<String, String>, each: suspend (JsonObject) -> Unit) {
+        var start = 0
+        while (true) {
+            val page = api.get("Items", mapOf("userId" to credentials.userId) + query + mapOf("StartIndex" to start.toString(), "Limit" to PAGE_SIZE.toString())).obj() ?: break
+            val items = page.array("Items")
+            for (item in items) each(item)
+            start += items.size
+            val total = page.int("TotalRecordCount") ?: start
+            if (items.isEmpty() || start >= total) break
         }
     }
 
@@ -627,6 +655,7 @@ class JellyfinSource(
             description = description(item, if (episode) identity.episodeTitle else identity.title, if (episode) DescribedKind.EPISODE else DescribedKind.MOVIE),
             showDescription = show?.description,
             season = item.string("SeasonId")?.let(seasons::get),
+            collectionKeys = listOfNotNull(item.string("Id"), item.string("SeriesId")),
             addedAtEpochMs = instantOf(item.string("DateCreated")),
         )
     }
