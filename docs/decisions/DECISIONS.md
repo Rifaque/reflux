@@ -2352,3 +2352,16 @@ Android says "the output is going away" (`ACTION_AUDIO_BECOMING_NOISY`) for both
 ## 2026-12-25 — Beta 5: a compositor that tiles decides the window's size
 
 Under a Wayland compositor the toolkit does not know (niri, and by the same rule Sway, Hyprland and labwc), Reflux tells the toolkit that windows get no frame, and asks for no more than 480 × 360. A third of a screen is an ordinary size there, and Reflux has layouts for it. The scale is read again in the first seconds after the window opens, because the X server niri uses gives the display's own only then (B-291). `REFLUX_SCALE` still decides outright. KDE Plasma and GNOME keep the rules they had.
+
+## 2026-12-25 — Beta 5: collections come from the server or from Reflux
+
+Making collections by hand, and saving a filtered view as one, is removed. A collection is now what a Jellyfin or Plex server says it is, or a film series the metadata provider names (LIB-13).
+
+What was weighed:
+
+- **Keeping the hand-made kind beside the servers'.** It meant two places to organise the same films, and Reflux's copy could not be written back to a server. Those already made are kept, open and removable, so nothing is lost and nothing is migrated destructively.
+- **Guessing groups** (genre, decade, keywords, similarity). Not done: a wrong group is worse than none, and the filters already answer those questions.
+- **Writing to the server.** Not done. Reflux only reads.
+- **Server collections with no title the profile may see.** Not listed, so a name never reveals a hidden title.
+- **Home.** A server collection becomes a row of its own only where it stands for a film series; the others can be added in the Home layout.
+- **Recently Added** (HOME-13) holds everything from the last seven days and tops up with older dated works to eight, so it is neither cut short nor empty. A library whose dates are all from one reading still has no row.

@@ -447,7 +447,7 @@ Accepted when:
 | Origin | V1.1 |
 | Problem | Franchises and personal sets exist in the engine and cannot be seen. |
 | Objective | Automatic, manual and smart collections are a place in the application. |
-| Status today | Partially implemented |
+| Status today | Replaced in Beta 5 by [LIB-13](../../releases/BETA-5.md#lib-13-collections-from-the-server-and-from-reflux) |
 | Evidence | `library/Collections.kt` (franchise, manual, smart) has no screen; only Home's franchise rows call it |
 | Tests today | `SmartLibraryTest.franchisesAppearWithTwoPresentMovies`, `manualAndSmartCollections` |
 | Tests missing | Screens, artwork for manual and smart collections, empty states |
@@ -476,7 +476,7 @@ Accepted when:
 | Origin | V1.1 |
 | Problem | A person cannot make or change a collection. |
 | Objective | Create, rename, edit and delete collections, and add a work to one from wherever it is shown. |
-| Status today | Partially implemented |
+| Status today | Replaced in Beta 5 by [LIB-13](../../releases/BETA-5.md#lib-13-collections-from-the-server-and-from-reflux) |
 | Evidence | `createCollection`, `renameCollection`, `deleteCollection`, `addToCollection`, `removeFromCollection` exist without a caller in `ui` |
 | Tests today | `SmartLibraryTest`, `ProfileIsolationTest` |
 | Tests missing | The interface and its tests |
@@ -505,7 +505,7 @@ Accepted when:
 | Origin | V1.1 |
 | Problem | A saved search ("unwatched 4K") has no home. |
 | Objective | A filtered view can be kept as a collection that updates itself. |
-| Status today | Partially implemented |
+| Status today | Replaced in Beta 5 by [LIB-13](../../releases/BETA-5.md#lib-13-collections-from-the-server-and-from-reflux) |
 | Evidence | A smart collection stores a query text evaluated by `smartSearch` |
 | Tests today | `SmartLibraryTest.manualAndSmartCollections` |
 | Tests missing | Creation from a grid; existing text definitions still read |

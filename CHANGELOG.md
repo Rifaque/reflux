@@ -21,6 +21,8 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Library & Metadata
 
+- Collections now come from your Jellyfin or Plex server, or are film series Reflux finds. Those you made before can be opened and removed.
+- Recently Added shows everything from the last seven days, and at least eight titles.
 - On a phone, why a version cannot be played is read whole.
 
 ### Offline

@@ -103,7 +103,7 @@ Replaces LIB-09 and LIB-10 as far as making collections goes.
 
 - **AC-LIB-13-1** No screen, menu or key offers to make, rename, reorder or fill a collection.
 - **AC-LIB-13-2** A Jellyfin or Plex collection appears with the server's name and those of its works that are in the library.
-- **AC-LIB-13-3** Reflux makes a collection only from a franchise its metadata names, with two or more works present, and not where a server's collection already holds those works.
+- **AC-LIB-13-3** Reflux makes a collection only from a franchise its metadata names, with two or more works present, and not where a server's collection has its name, or holds those works and is at least half made of them.
 - **AC-LIB-13-4** No two collections shown have the same works, or the same franchise.
 - **AC-LIB-13-5** Refreshing twice, renaming on the server, removing on the server and a server that is away each leave what they should, with no double.
 - **AC-LIB-13-6** Collections made in an earlier version are kept in the library, and can be opened.
