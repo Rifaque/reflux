@@ -114,7 +114,6 @@ skip dev.reflux.ui.ScreenEntryPerformanceTest/everyScreenOnALargeLibrary  # on r
 7 dev.reflux.ui.OneTapDownloadTest
 7 dev.reflux.ui.PhonePagesTest
 7 dev.reflux.ui.ProfileWalkTest
-7 dev.reflux.ui.SeasonSideRoomTest
 7 dev.reflux.ui.SidebarCollapseTest
 7 dev.reflux.ui.SidebarLayoutTest
 
