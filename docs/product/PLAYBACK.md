@@ -541,15 +541,15 @@ The lists are `PlayerMenu` on `PlaybackSession`, each offered only when it has s
 
 **Place, with the controls (B-137).** While the bar shows, subtitles are kept above it: the bar's measured height and 8 dp of air, never what is playing above it or an open list beside it, which may cover them while open but never move them. The viewer's position and the bar's clearance are one lift, the higher of the two, never added (`SubtitleStyle.lift`), and never more than 35 % of the picture.
 
-## 21. The bar's layout (RC 1 Part 2, N)
+## 21. The bar's layout (Beta 5, PLAY-18; before it RC 1 Part 2, N)
 
-The desktop bar holds, from left to right, the transport (Previous where there is one, back 10 seconds, Play or Pause, forward 10 seconds, Next episode), then the volume button (a speaker: it opens the volume overlay, and the wheel over it turns the system's volume by 2 % a notch), a button for each list (Episodes, Chapters, Subtitles, Audio, the speed shown as its value), and Fullscreen. Every one stays at its size: the timeline gets room, nothing is shrunk or dropped for it.
+Two rows at every width. The timeline, with its clocks, has the first to itself and uses the window's width within its margins. Beneath it are two groups: playback and the volume at the left (Previous where there is one, back 10 seconds, Play or Pause, forward 10 seconds, Next episode, the speaker), and what is chosen at the right (a button for each list, the speed as its value, Fullscreen). The order is the same at every width and no button is shrunk.
 
-- **The timeline above the buttons.** Where, beside the buttons, the timeline would have less than half the bar or less than 320 dp (`PlayerControls.timelineAbove`), it takes a row of its own across the whole bar, with its clocks, and the buttons go on the row beneath, the transport at the left and the rest at the right. On a desktop, with its volume and five lists, that is every window size: measured at 960 × 600 the timeline went from 230 dp (24 % of the window) beside the buttons to 807 dp (84 %); at 1280 × 720, 441 to 1,090 dp; at 1920 × 1080, 680 to 1,573 dp.
-- **Next episode costs the timeline nothing.** It sits with the transport, on the buttons' row, so an episode's timeline is as wide as a film's.
-- **One row where it fits.** A phone or tablet in landscape, with the transport in the middle of the picture and two lists and More options in the bar, keeps the timeline beside its few buttons when it still has the room (at 800 × 500, 437 dp).
-- **Unchanged:** the buttons, their order, their shortcuts, their focus order and what each does; the television's bar (the timeline, with the lists named beneath it); the subtitles, which are lifted by the bar's height wherever it is (section 20).
-- **Tests:** `PlayerChromeLayoutTest.theTimelineKeepsRealWidthAtEverySizeAndNextEpisodeTakesNoneOfIt` (six window sizes from 600 × 400 to 1920 × 1080, an episode and a film: the timeline at least half the window and 320 dp, every button inside the window, none overlapping another or the timeline).
+- **Too narrow for all of them** (`PlayerControls.fitting`): Episodes and Subtitles keep a button and the rest wait behind More options, as on a phone. The room the volume's level needs is counted whether or not it is open, so opening it pushes nothing out.
+- **The volume** (PLAY-19): four speakers, for muted, up to 33, up to 66 and above. The level opens to the speaker's right, in the bar, while a pointer is over it, for a moment after any change, or once a finger has pressed the speaker; with the level in sight the speaker mutes. Where the system's volume cannot be reached the level says "Reflux only". With the controls away a change shows the small indicator at the bottom right, as before.
+- **By touch** the transport is in the middle of the picture and Next is at the left; a television has its timeline with the lists named beneath it.
+- **The lists' tabs** have the same divider between each two (PLAY-24).
+- **Tests:** `PlayerChromeLayoutTest` (seven window sizes from 600 × 400 to 3840 × 2160, an episode and a film), `VolumeUiTest`, `PlayerFeedbackTest`.
 
 ## Sources
 

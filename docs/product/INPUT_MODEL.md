@@ -82,6 +82,9 @@ Touch/pointer/keyboard interaction should still remain possible.
 - A television starts out `DIRECTIONAL` with the `TV_REMOTE` family, and its arrow keys are its remote's (they never make it a keyboard). A controller used on a television is still told apart from the remote, in both directions.
 - A remote's keys are named for what they do (OK, Back, Menu), so prompts are only shown for controllers.
 - Where loudness is the device's own (`Platform.systemVolume`: Android's volume keys, a television's remote), up and down in the player are not the volume: down opens the player's lists, and up takes what is offered on screen (skip intro, recap, credits). The same holds for a controller in hand on a desk (directional input in use, B-132, RC 1 Part 2): its D-pad's up takes the offer and its down opens the lists, as the mapping table says, while a desk keyboard's arrows keep the volume. A desk keyboard has no key for the offer; it is a button for the pointer.
+- The volume by moving focus (PLAY-21): with a remote or a controller the lists have one named Volume (Louder, Quieter, Mute), which stays open for the next press. A device whose volume is fixed has none, and nor has a stick or a box on HDMI: there the television does the volume, by the keys of its own remote. With headphones on the stick the list is there.
+- A finger on the picture (PLAY-20, PLAY-22): drawn up or down on the right half it is the device's media volume; held still it plays at 2× until it is lifted, and the speed there was comes back. A finger that comes down within 32 dp of a side or 56 dp of the top or bottom is the system's. There is no brightness gesture.
+- A jump (PLAY-23) is shown on the timeline where it lands, for every input: "+10", adding up while presses follow within a second, and never more than the position moved.
 - A television shows no Back arrow: the remote's Back is the way back, and an arrow for it would only be one more stop.
 
 ## Event priority (Beta 2 Phase 2, B-025)
@@ -198,7 +201,9 @@ A remote has a D-pad, OK, Back, and sometimes play/pause, rewind, and fast-forwa
 - The pointer: hover and focus are one "active" state; rows page with arrows that appear under the pointer; the wheel scrolls pages and is the volume in the player; a click on the video pauses and a double click toggles fullscreen; on Windows the mouse's back button is Back. An icon the pointer rests on says what it is, and in the player which key does the same ("Pause · Space"); the label goes once the icon is pressed, and is never shown for touch, a remote, or a controller.
 - Controllers are read by the shell and enter the same semantic path as keys (decision log, "Desktop controllers through platform APIs"):
   - Windows: XInput (Xbox family) and the joystick API (PlayStation, Switch Pro, generic HID pads).
-  - Linux: the kernel joystick interface, with button meanings taken from each device's capabilities.
+  - Linux: the kernel joystick interface, with button meanings taken from each device's capabilities. A stick is at rest where it was found until it is moved; controllers Steam asks a program to leave alone are left alone.
+  - One press is one step, however many say it (B-293): a second controller or a key that says the same within 90 ms is an echo, compared by meaning (confirm, cancel, a direction).
+  - A page opened with a controller starts focused, as on a television; with a keyboard the first arrow starts it.
   - A press acts once; a held direction repeats; the left stick is a D-pad once clearly deflected.
   - Buttons act only while a Reflux window is the active window.
   - Only devices with buttons and a stick count as controllers, and whatever is held when one appears is not a press.

@@ -2352,3 +2352,15 @@ Android says "the output is going away" (`ACTION_AUDIO_BECOMING_NOISY`) for both
 ## 2026-12-25 — Beta 5: a compositor that tiles decides the window's size
 
 Under a Wayland compositor the toolkit does not know (niri, and by the same rule Sway, Hyprland and labwc), Reflux tells the toolkit that windows get no frame, and asks for no more than 480 × 360. A third of a screen is an ordinary size there, and Reflux has layouts for it. The scale is read again in the first seconds after the window opens, because the X server niri uses gives the display's own only then (B-291). `REFLUX_SCALE` still decides outright. KDE Plasma and GNOME keep the rules they had.
+
+## 2026-12-25 — Beta 5: the player's bar, the volume, and a finger on the picture
+
+- **The timeline always has a row of its own.** Sharing a row with the buttons was the crowded case on the widest screens, where there is most room. `PlayerControls.timelineAbove` and the bar's largest width are gone.
+- **The volume is with playback, at the left.** Its level opens to the right into empty space, so nothing moves from under the pointer. At the right, among the lists, opening it would have pushed the speaker away from the pointer that opened it. This replaces the overlay above the button (D-59).
+- **The volume is always the device's.** On Android `AndroidMediaVolume` reads and sets the media stream. Where the device fixes its volume there is no gesture and no Volume list, rather than one of Reflux's own. A Fire TV Stick on HDMI ignores a new volume and says it is not fixed, so a television device whose sound goes out by HDMI counts as fixed.
+- **A television reaches the volume through its lists.** The player has no focus on a television; a list is where a remote goes for everything else.
+- **What a jump moved by is on the timeline, not in the middle of the picture**, and is the distance made good: four seconds back from 0:04.
+
+## 2026-12-25 — Beta 5: one press of a controller is one step, however many report it
+
+Steam shows a controller again as its own pad, and can type keys for it as well. Asking which of them is "the real one" fails with each new version of Steam, so Reflux compares what is said and when. Two people pressing the same button within 90 ms on two controllers lose one of the two presses; that was accepted.

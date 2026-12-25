@@ -25,7 +25,7 @@ Fixes and the feature are separate branches and separate commits. Fixes come fir
 | 13 | Linux under niri | Fix | B-291 | niri |
 | 14 | Website: Linux and test devices | Fix | Linux in what each platform plays; no model names or private addresses | Published only by the developer |
 | 15 | Controllers on Linux | Fix | B-293: a tester found Reflux unusable with a controller on Linux | — |
-| 16 | The player's controls | Improvement | PLAY-18 to PLAY-24: layout, volume, touch gestures, jumps, dividers | — |
+| 16 | The player's controls | Improvement | PLAY-18 to PLAY-24: layout, volume, touch gestures, jumps, dividers. With them B-294: a click on the picture makes Reflux the active window | — |
 | 17 | Collections from the server and from Reflux | Change | LIB-13; nobody makes one by hand any more | — |
 | 18 | Recently Added is never nearly empty | Improvement | HOME-13 | — |
 | 19 | The episodes of a show | Improvement | DETAIL-7: the page's room is used | — |
@@ -58,9 +58,17 @@ All of it is in Beta 5. Order: the Fire TV fixes and B-293 first, then the playe
 - **AC-B293-5** By controller alone in the player: play, jump, volume, a list opened and left.
 - **AC-B293-6** The keyboard and the Fire TV's remote pass what they passed before.
 
+### B-294 A click on the player makes Reflux the active window (desktop)
+
+- **AC-B294-1** With another program active, a click on the picture or on the player's controls makes Reflux the active window: its title bar is the active one, and the next key goes to it.
+- **AC-B294-2** The same click still plays or pauses, once.
+- **AC-B294-3** In a window, maximized, in fullscreen and in the mini-player.
+- **AC-B294-4** Nothing but a click does it: not the pointer passing over, not the wheel, not anything the film does.
+- **AC-B294-5** On Linux the same is true, by whatever way the window manager gives a clicked window the keyboard.
+
 ### PLAY-18 One layout of the player's controls
 
-- **AC-PLAY-18-1** From 560 dp the timeline has a row of its own across the bar; beneath it, playback is at the left and everything else at the right, in the same order at every width.
+- **AC-PLAY-18-1** From 560 dp the timeline has a row of its own across the bar; beneath it, playback and the volume are at the left and what is chosen (lists, speed, fullscreen) at the right, in the same order at every width.
 - **AC-PLAY-18-2** At 360 × 800, 800 × 360, 1280 × 800, 1920 × 1080 and 3840 × 2160 no control overlaps, is cut off or is under 40 dp (48 dp by touch).
 - **AC-PLAY-18-3** On a wide window the bar uses the window's width, within its margins.
 
@@ -127,6 +135,28 @@ Replaces LIB-09 and LIB-10 as far as making collections goes.
 - **AC-SRC-13-2** Everything that could be done there before still can, by pointer, touch, keyboard and remote.
 - **AC-SRC-13-3** Nothing is cut off or overlaps at phone, tablet, desktop and television sizes, or at the largest text.
 
+## B-290: the decision that is asked for
+
+**Pending; nothing is built.** Today Reflux targets Android 16 (36), runs from Android 8 (26), and does not declare the local network permission.
+
+What Android says ([local network permission](https://developer.android.com/privacy-and-security/local-network-permission), [changes for apps that target Android 17](https://developer.android.com/about/versions/17/behavior-changes-17), read 2026-12-25):
+
+- **Target 36:** an app with the internet permission has the home network without asking, and is told neither to declare the permission nor to ask for it. That holds for a new installation of Reflux and for an update from Beta 3. A phone that had 90035 or 90036 keeps the refusal it recorded then.
+- **Target 37:** the home network is closed until the viewer allows it, in the group "Nearby devices". A blocked connection usually ends as a timeout, so Reflux has to look at the permission and not at the error. Android 16 and older are not affected.
+- **Both ways of finding a server are covered:** discovery and an address typed by hand. The page does not say how VPN addresses are treated; on the phone one worked while the home network was refused.
+- **Target 37 brings more:** a large screen no longer honours a fixed orientation or size, sound in the background needs a service of the right kind, and native libraries loaded by path have to be read-only. Each needs a check of its own on a phone, a tablet and a television.
+- **Google Play** asks for target 36 today; no date for 37 was found.
+
+| Way | For | Against |
+| --- | --- | --- |
+| A. Target 37 now, declare and ask | The lasting answer; Reflux's own question, already written (SRC-10) | Every tester on Android 17 is asked, those without the fault too; all of target 37's changes come into a beta that is nearly finished |
+| **B. Stay on 36 in Beta 5; where Android 17 has refused, say so and open Reflux's page in Android's settings. Target 37 as a piece of work of its own, after it** | Small; only those with the fault see it; no new question for the others | One switch by hand, once. Whether the refusal can be read while the permission is not declared has to be shown on the phone first |
+| C. Leave it to the notes | Nothing to build | The viewer sees "Nothing answered" and no reason |
+
+**Recommended: B.** If the phone shows that the refusal cannot be read under target 36, the same words are offered on Android 17 whenever a home address does not answer.
+
+**Proposed criterion, in place of the one above:** on Android 17, updated from 90036 and from 90037 with the refusal recorded, adding a home address says that Android is keeping Reflux from the home network and opens the right page of the settings; once allowed, the same address is added without a restart. A new installation, an update from Beta 3, and Android 16 and older see nothing new. Discovery, an address typed by hand and one reached through a VPN are each tried. Shown on a phone with Android 17, by the store's own update.
+
 ## The feature: sharing, export and several at once
 
 The criteria are AC-DOWN-10-1 to 10-12. What holds for all of them:
@@ -145,7 +175,7 @@ Risks: a file system that refuses files over 4 GB; an application that cannot ta
 | --- | --- | --- |
 | 1 Testers' reports | None received | — |
 | 2 B-251 | Fixed; the criterion is met on the Fire TV Stick: 20 of 20 for each of five films, in two full passes of the final build of that day (`9a5b30c7`) | A receiver; a television's own menu; the Google TV emulator; headphones on a phone |
-| 3 B-290 | **Not started.** The way round stays documented: Permissions, Nearby devices, Allow | The decision on the target SDK, and a phone with Android 17 |
+| 3 B-290 | **Not started.** The way round stays documented: Permissions, Nearby devices, Allow | [The decision](#b-290-the-decision-that-is-asked-for), and a phone with Android 17 |
 | 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
 | 5 B-283, B-284, B-285 | B-283 not reproduced; B-284 and B-285 fixed | A phone and a tablet |
 | 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
@@ -156,7 +186,9 @@ Risks: a file system that refuses files over 4 GB; an application that cannot ta
 | 12 Toolbar and scrolling | Built | A mouse wheel and a finger by hand |
 | 13 niri | Fixed in a headless session (VM) | niri on a physical computer |
 | 14 Website | Changed and checked on the branch; not published | Publication |
-| 15 to 20 | In progress | [Their criteria](#added-on-2026-12-25-what-the-developer-found-in-use) |
+| 15 Controllers on Linux (B-293) | Fixed; shown in a Linux VM with controllers the kernel reports, and in the real window there | A controller in the hand on a Linux computer |
+| 16 The player's controls | PLAY-18 to PLAY-24 built, with their tests; the remote's part shown on the Fire TV Stick, whose volume over HDMI is the television's, so that no volume is offered there. B-294: [the tracker](../../BETA-BUG-TRACKER.md) | Volume by finger and the hold for 2× on a phone and a tablet |
+| 17 to 20 | In progress | [Their criteria](#added-on-2026-12-25-what-the-developer-found-in-use) |
 
 ### The feature: what is shown
 
@@ -193,6 +225,7 @@ No phone or tablet was used for this work. Before a release, by hand or by the i
 14. The find field with the system's keyboard, and with a controller.
 15. B-287's cases again: Reflux left during a download, with and without a VPN.
 16. B-290 on Android 17, once it is decided.
+17. The volume by finger along the picture's right half, beside the system's own gestures at the edges; holding the picture for 2×, and the speed given back.
 
 ### Readiness, against the gates
 

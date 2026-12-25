@@ -14,17 +14,23 @@ What's new in each beta, written for the people testing it. The complete list of
 - **Your places in the sidebar** stand apart, with a menu of their own and artwork from their own titles.
 - **Sort, filter and find** are three icons on a library's page.
 - **Linux with niri:** Reflux takes the size and scale it is given.
+- **The player's controls** have a calmer order, a volume you can see, and a sign on the timeline for every jump. On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, and hold the picture for double speed.
+- **A controller on Linux** acts once for each press, with Steam running too.
+- **Windows:** a click on the player makes Reflux the active window, so the arrows go to it.
 
 ### What to try
 
 - On a Fire TV: a film with Dolby sound, with many jumps, pauses and a change of the television's sound output.
 - Export to a USB drive or a card, and stop one halfway.
 - The largest text size on Settings and Downloads.
+- A controller on Linux: say which controller, which desktop and which package you use.
+- The volume by finger and the hold for double speed, on a phone and on a tablet.
 
 ### Known issues
 
 - **Android 17:** if you had one of the first builds of Beta 4 and Reflux cannot find your server at home, allow it once: Android's Settings, Apps, Reflux, Permissions, Nearby devices.
 - Export is not offered on Fire TV, which has no folder picker.
+- A Fire TV Stick on HDMI has no volume of its own to set, so the player offers none there: the remote's volume keys work as before.
 - Subtitle files kept beside a film are not exported with it.
 - Fire TV plays DTS and TrueHD without sound where nothing connected takes them, and says so.
 

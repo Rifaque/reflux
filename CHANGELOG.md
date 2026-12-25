@@ -9,6 +9,12 @@ What changes for people using Reflux, version by version. The rules for versions
 - Fire TV: a film no longer pauses by itself when the television changes its sound format, and one with Dolby sound no longer stands still after a jump.
 - While paused, a jump or a change of subtitles shows the right line at once (Android).
 - A file that is cut short is called incomplete instead of moved or deleted (Android).
+- The player's timeline has a row of its own at every size, with playback and the volume at the left beneath it, and the lists, speed and fullscreen at the right.
+- The speaker shows whether the volume is muted, low, medium or high, and its level opens beside it instead of over the picture.
+- Phone and tablet: draw a finger up or down on the right half of the picture for the volume, or hold it still for double speed.
+- With a remote or a controller, the volume is one of the player's lists, where the device has a volume of its own (a stick on HDMI leaves it to the television).
+- A jump shows on the timeline what it moved by, and quick jumps add up.
+- Windows: a click on the player makes Reflux the active window, so the next key goes to it.
 
 ### Navigation & Controllers
 
@@ -17,6 +23,8 @@ What changes for people using Reflux, version by version. The rules for versions
 - A pinned place can show artwork from its own titles.
 - Back from a title far along a row comes back to that title on a television.
 - On a television, removing a source puts focus on Keep.
+- Linux: one press of a controller is one step while Steam runs, and a stick nobody has touched no longer moves the focus.
+- A page opened with a controller has something in focus at once, on a computer too.
 - The mouse wheel or a finger beside a page's rows scrolls the page.
 
 ### Library & Metadata

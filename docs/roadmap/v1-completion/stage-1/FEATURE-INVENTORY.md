@@ -99,13 +99,14 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PLAY-15](#play-15-seek-bar-space-and-control-density) | Seek-bar space and control density | Implemented and verified | Approved | P1 | S | 6 / 4 |
 | [PLAY-16](#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked) | Volume and fullscreen that do only what they are asked | Partially implemented | Proposed | P1 | M | 3+ / 4 |
 | [PLAY-17](#play-17-the-systems-own-volume-on-the-desktop) | The system's own volume on the desktop | Research required | Pending developer decision | P1 | L | Run 3 |
-| [PLAY-18](../../releases/BETA-5.md#play-18-one-layout-of-the-players-controls) | One layout of the player's controls | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-19](../../releases/BETA-5.md#play-19-the-volume-can-be-seen) | The volume can be seen | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-20](../../releases/BETA-5.md#play-20-the-volume-by-finger-phone-and-tablet) | The volume by finger | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-21](../../releases/BETA-5.md#play-21-the-volume-by-remote-controller-and-keyboard) | The volume by remote, controller and keyboard | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-22](../../releases/BETA-5.md#play-22-hold-for-double-speed-phone-and-tablet) | Hold for double speed | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-23](../../releases/BETA-5.md#play-23-a-jump-shows-what-it-did) | A jump shows what it did | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
-| [PLAY-24](../../releases/BETA-5.md#play-24-dividers-in-the-players-lists) | Dividers in the player's lists | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-18](../../releases/BETA-5.md#play-18-one-layout-of-the-players-controls) | One layout of the player's controls | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-19](../../releases/BETA-5.md#play-19-the-volume-can-be-seen) | The volume can be seen | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-20](../../releases/BETA-5.md#play-20-the-volume-by-finger-phone-and-tablet) | The volume by finger | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-21](../../releases/BETA-5.md#play-21-the-volume-by-remote-controller-and-keyboard) | The volume by remote, controller and keyboard | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-22](../../releases/BETA-5.md#play-22-hold-for-double-speed-phone-and-tablet) | Hold for double speed | Implemented, needs refinement | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-23](../../releases/BETA-5.md#play-23-a-jump-shows-what-it-did) | A jump shows what it did | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-24](../../releases/BETA-5.md#play-24-dividers-in-the-players-lists) | Dividers in the player's lists | Implemented and verified | Approved for Beta 5 | P1 | M | Beta 5 |
+| [B-294](../../releases/BETA-5.md#b-294-a-click-on-the-player-makes-reflux-the-active-window-desktop) | A click on the player makes Reflux the active window (desktop) | In progress | Approved for Beta 5 | P1 | S | Beta 5 |
 | [SUB-01](#sub-01-subtitle-background) | Subtitle background | Implemented and verified | Approved | P2 | S | 6 / 5 |
 | [SUB-02](#sub-02-subtitle-size) | Subtitle size | Implemented, needs refinement | Approved | P2 | S | 6 / 5 |
 | [SUB-03](#sub-03-subtitle-position-delay-and-kinds) | Subtitle position, delay and kinds | Partially implemented | Approved | P1 | S | 6 / 5 |
