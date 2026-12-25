@@ -661,7 +661,6 @@ private fun HeaderActions(app: AppState, details: DetailsModel, offline: Offline
             } else if (app.canIdentify && !details.weak) {
                 Button("Identify", { app.navigator.open(Destination.Identify(card.id)) }, style = ButtonStyle.QUIET)
             }
-            CollectionButton(app, card, labelled = true)
         }
     }
     if (app.canIdentify && details.weak) {

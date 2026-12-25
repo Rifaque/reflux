@@ -1,16 +1,40 @@
 package dev.reflux.library
 
+import dev.reflux.core.identify.TitleText
 import dev.reflux.core.model.ArtworkKind
 import dev.reflux.core.model.ArtworkLocator
 import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.MediaKind
+import dev.reflux.core.model.MediaLocation
 import dev.reflux.core.model.SourceId
 import dev.reflux.core.model.StableIds
+import dev.reflux.core.source.CatalogCollection
+import dev.reflux.core.source.CatalogEntry
 
-/** A group of works shown together. */
+/**
+ * A group of works shown together. There are two origins (LIB-13): a server's own, and what Reflux derives from a franchise
+ * where no server's collection says the same. [Manual] and [Smart] were made in an earlier version; they are read and can be
+ * removed, and nothing makes or changes one any more.
+ */
 sealed interface MediaCollection {
     val id: String
     val name: String
+
+    /**
+     * A collection one server keeps, or several keep alike (AC-LIB-13-4). [members] are its works in the library, in the
+     * first server's order; [servers] are what those servers are called. [ids] are every name it has had here: of each
+     * server's collection in it, and of a franchise it stands for, so a row or a page made for one still finds it.
+     */
+    data class Server(
+        override val id: String,
+        override val name: String,
+        val servers: List<String>,
+        val artwork: Map<ArtworkKind, ArtworkLocator>,
+        val members: List<MediaId>,
+        val ids: Set<String>,
+        /** Whether it stands where a franchise of Reflux's would (Home shows it in that franchise's place). */
+        val franchise: Boolean,
+    ) : MediaCollection
 
     /** A franchise from the metadata provider, shown automatically once two of its movies are present. */
     data class Franchise(
@@ -20,11 +44,11 @@ sealed interface MediaCollection {
         val presentCount: Int,
     ) : MediaCollection
 
-    /** A list the user curates. */
+    /** A list made in an earlier version. */
     data class Manual(override val id: String, override val name: String) : MediaCollection
 
     /**
-     * A saved rule, always current ("4k movies I haven't watched"). [query] is what is stored: a search an earlier version
+     * A rule saved in an earlier version, always current ("4k movies I haven't watched"). [query] is what is stored: a search
      * kept as text, or a library page's view ([SmartRule]).
      */
     data class Smart(override val id: String, override val name: String, val query: String) : MediaCollection {
@@ -44,6 +68,122 @@ fun Library.franchises(): List<MediaCollection.Franchise> = queries.franchises()
         presentCount = row.present.toInt(),
     )
 }
+
+/**
+ * The collections there are to show, alphabetically (AC-LIB-13-2 to 13-4): the servers' own, those that are alike as one,
+ * and a franchise of two or more films present where no server's collection says the same: one of its name, or one that holds
+ * all those films and is at least half made of them. A larger mixed set that merely contains them does not stand for it.
+ */
+fun Library.listedCollections(): List<MediaCollection> {
+    val servers = serverCollections().filter { it.works.isNotEmpty() }
+    val covered = HashMap<Int, MutableSet<String>>()
+    val shown = franchises().filter { franchise ->
+        val films = collectionEntries(franchise).mapTo(HashSet()) { it.item.id }
+        val key = nameKey(franchise.name)
+        val cover = servers.indexOfFirst { key in it.names }.takeIf { it >= 0 }
+            ?: servers.indices.filter { servers[it].works.containsAll(films) && films.size * 2 >= servers[it].works.size }.minByOrNull { servers[it].works.size }
+        if (cover != null) covered.getOrPut(cover) { LinkedHashSet() } += franchise.id
+        cover == null
+    }
+    val listed = servers.mapIndexed { index, group -> group.shown(covered[index].orEmpty()) }
+    return (listed + shown).sortedWith(compareBy<MediaCollection> { TitleText.sortKey(it.name) }.thenBy { it.name }.thenBy { it.id })
+}
+
+/** One server collection, or several that are alike, while they are put together. */
+private class Group(
+    val name: String,
+    val names: Set<String>,
+    val servers: Set<String>,
+    val artwork: Map<ArtworkKind, ArtworkLocator>,
+    val works: Set<MediaId>,
+    val ids: Set<String>,
+    /** The first source it comes from, in the sources' order: its name, picture and order are the ones shown. */
+    val rank: Int,
+) {
+    fun shown(franchises: Set<String> = emptySet()) =
+        MediaCollection.Server(ids.first(), name, servers.toList(), artwork, works.toList(), ids + franchises, franchises.isNotEmpty())
+}
+
+/**
+ * The server collections the active profile may be told of: of sources it sees that are in the unified library, with the
+ * works of them that are. Two with the same name and a work in common, or with exactly the same works, are one. One with no
+ * work here stays alone and is not listed; its own page, reached from before it emptied, says that it has nothing.
+ */
+private fun Library.serverCollections(): List<Group> {
+    val sources = visibleSources().filter { it.included }.withIndex().associate { it.value.id.value to (it.index to it.value) }
+    val stored = queries.sourceCollections().executeAsList().filter { it.source_id in sources }
+    if (stored.isEmpty()) return emptyList()
+    val present = (queries.presentMovies(null, null, null).executeAsList() + queries.presentShows(null, null, null).executeAsList()).mapTo(HashSet()) { it.id }
+    val works = queries.sourceCollectionWorks().executeAsList()
+        .mapNotNull { row -> row.work?.takeIf { it in present }?.let { (row.source_id to row.collection_key) to MediaId(it) } }
+        .groupBy({ it.first }, { it.second })
+    val raw = stored.mapNotNull { row ->
+        val members = works[row.source_id to row.collection_key].orEmpty().toSet()
+        val (rank, source) = sources.getValue(row.source_id)
+        Group(
+            row.name, setOf(nameKey(row.name)), setOf(source.displayName),
+            row.artwork?.let { mapOf(ArtworkKind.POSTER to ArtworkLocator.SourceFile(MediaLocation(source.id, it))) }.orEmpty(),
+            members, setOf(serverCollectionId(row.source_id, row.collection_key)), rank,
+        )
+    }.sortedWith(compareBy<Group> { it.rank }.thenBy { it.name }.thenBy { it.ids.first() })
+    val groups = mutableListOf<Group>()
+    for (collection in raw) {
+        var merged = collection
+        // Joined, it may be like one it was not like before.
+        while (true) {
+            if (merged.works.isEmpty()) break
+            val other = groups.firstOrNull { it.works == merged.works || (it.names.any(merged.names::contains) && it.works.any(merged.works::contains)) } ?: break
+            groups.remove(other)
+            val (first, second) = if (other.rank <= merged.rank) other to merged else merged to other
+            merged = Group(
+                first.name, first.names + second.names, first.servers + second.servers, first.artwork.ifEmpty { second.artwork },
+                first.works + second.works, first.ids + second.ids, first.rank,
+            )
+        }
+        groups += merged
+    }
+    return groups
+}
+
+/** Whether a source the active profile sees has a collection stored. */
+internal fun Library.hasServerCollections(): Boolean {
+    val sources = visibleSources().filter { it.included }.mapTo(HashSet()) { it.id.value }
+    return queries.sourceCollections().executeAsList().any { it.source_id in sources }
+}
+
+private fun serverCollectionId(source: String, key: String) = "s" + StableIds.hash("server-collection:$source:$key")
+
+/** A name as two collections are compared by it: "The Alien Collection" and "Alien" are one grouping's. */
+private fun nameKey(name: String): String = TitleText.sortKey(name).removeSuffix(" collection")
+
+/** Replaces what is stored of [source]'s collections with [read], a whole successful reading; inside the caller's transaction. */
+internal fun Library.replaceCollections(source: SourceId, read: List<CatalogCollection>, catalog: List<CatalogEntry>) {
+    forgetCollectionsOf(source)
+    val files = HashMap<String, String>()
+    for (entry in catalog) {
+        val path = entry.versions.firstOrNull()?.path ?: continue
+        entry.collectionKeys.forEach { files.getOrPut(it) { path } }
+    }
+    for (collection in read) {
+        queries.insertSourceCollection(source.value, collection.key, collection.name, collection.artwork[ArtworkKind.POSTER])
+        collection.members.mapNotNull(files::get).distinct().forEachIndexed { position, path ->
+            queries.insertSourceCollectionItem(source.value, collection.key, position.toLong(), path)
+        }
+    }
+}
+
+internal fun Library.forgetCollectionsOf(source: SourceId) {
+    queries.deleteCollectionsOfSource(source.value)
+    queries.deleteCollectionWorksOfSource(source.value)
+}
+
+/** The collection called [id]: the active profile's from an earlier version, or one that is listed, by any name it has had. */
+fun Library.collection(id: String): MediaCollection? =
+    userCollection(id) ?: listedCollections().named(id) ?: serverCollections().firstOrNull { it.works.isEmpty() && id in it.ids }?.shown()
+
+/** The one of these called [id], or standing for what was. */
+fun List<MediaCollection>.named(id: String): MediaCollection? =
+    firstOrNull { it.id == id } ?: firstOrNull { it is MediaCollection.Server && id in it.ids }
 
 /** The franchise a movie belongs to, if any. */
 fun Library.franchiseOf(movieId: MediaId): MediaCollection.Franchise? {
@@ -105,31 +245,16 @@ fun Library.userCollections(): List<MediaCollection> = queries.userCollections(a
     if (row.smart_query != null) MediaCollection.Smart(row.id, row.name, row.smart_query) else MediaCollection.Manual(row.id, row.name)
 }
 
-/** Creates a manual collection, or a smart one when [smartQuery] is given. Names need not be unique. */
+/**
+ * Writes a collection as earlier versions made one: a list of works, or with [smartQuery] a saved rule. Nothing in Reflux
+ * offers this any more (AC-LIB-13-1); the tests and the fixture of an earlier library write what an upgrade brings with it.
+ */
 fun Library.createCollection(name: String, smartQuery: String? = null): MediaCollection {
     val created = now()
     val profile = activeProfile().value
     val id = "c" + StableIds.hash("collection:$profile:$name:$created:${queries.userCollections(profile).executeAsList().size}")
     queries.insertUserCollection(id, name, smartQuery, created, profile)
     return if (smartQuery != null) MediaCollection.Smart(id, name, smartQuery) else MediaCollection.Manual(id, name)
-}
-
-/** A smart collection that keeps [rule]. */
-fun Library.createSmartCollection(name: String, rule: SmartRule): MediaCollection.Smart = createCollection(name, rule.encode()) as MediaCollection.Smart
-
-/** Renames the active profile's collection; false where it has none called [id] or [name] is empty. */
-fun Library.renameCollection(id: String, name: String): Boolean {
-    val clean = name.trim()
-    if (clean.isEmpty() || ownCollection(id) == null) return false
-    queries.renameUserCollection(clean, id, activeProfile().value)
-    return true
-}
-
-/** Changes what a smart collection of the active profile asks for; false for a manual collection, or one that is not its. */
-fun Library.setSmartRule(id: String, rule: SmartRule): Boolean {
-    if (ownCollection(id) !is MediaCollection.Smart) return false
-    queries.setUserCollectionSmartQuery(rule.encode(), id, activeProfile().value)
-    return true
 }
 
 /** Deletes the active profile's collection and its list. The works, their files and their watch state are not touched. */
@@ -141,49 +266,12 @@ fun Library.deleteCollection(id: String): Boolean = database.transactionWithResu
     true
 }
 
-/** Adds [itemId] last; false where the active profile has no manual collection [id]. Already in it, it stays where it is. */
+/** Adds [itemId] last to a list, as [createCollection] writes one; false where the active profile has no list [id]. */
 fun Library.addToCollection(id: String, itemId: MediaId): Boolean = database.transactionWithResult {
     if (ownCollection(id) !is MediaCollection.Manual) return@transactionWithResult false
     val profile = activeProfile().value
     val last = queries.userCollectionItems(id, profile).executeAsList().maxOfOrNull { it.added_at }
-    // After every one there is, even in the same instant: the order of a collection is the order it was made in.
     queries.addToUserCollection(itemId = itemId.value, addedAt = maxOf(now(), (last ?: Long.MIN_VALUE) + 1), collectionId = id, profile = profile)
-    true
-}
-
-fun Library.removeFromCollection(id: String, itemId: MediaId): Boolean = database.transactionWithResult {
-    if (ownCollection(id) == null) return@transactionWithResult false
-    queries.removeFromUserCollection(id, itemId.value, activeProfile().value)
-    true
-}
-
-/** The manual collections of the active profile that hold [itemId]. */
-fun Library.collectionsHolding(itemId: MediaId): Set<String> {
-    val profile = activeProfile().value
-    return userCollections().filterIsInstance<MediaCollection.Manual>()
-        .filter { collection -> queries.userCollectionItemIds(collection.id, profile).executeAsList().contains(itemId.value) }
-        .mapTo(LinkedHashSet()) { it.id }
-}
-
-/** Every work a manual collection of the active profile holds, in its order, whether or not it is in the library now. */
-fun Library.collectionMemberIds(id: String): List<MediaId> =
-    queries.userCollectionItemIds(id, activeProfile().value).executeAsList().map { MediaId(it) }
-
-/**
- * [itemId] moved [by] places in a manual collection (−1 earlier, +1 later), kept inside it. The order is the order the works were
- * added in, so this writes those moments again, strictly one after the other; nothing else about a membership changes.
- * False where it cannot move: not its collection, not in it, or already at that end.
- */
-fun Library.moveInCollection(id: String, itemId: MediaId, by: Int): Boolean = database.transactionWithResult {
-    if (ownCollection(id) !is MediaCollection.Manual) return@transactionWithResult false
-    val profile = activeProfile().value
-    val items = queries.userCollectionItems(id, profile).executeAsList()
-    val from = items.indexOfFirst { it.item_id == itemId.value }
-    val to = (from + by).coerceIn(0, items.lastIndex.coerceAtLeast(0))
-    if (from < 0 || from == to) return@transactionWithResult false
-    val order = items.map { it.item_id }.toMutableList().apply { add(to, removeAt(from)) }
-    val last = maxOf(now(), items.maxOf { it.added_at })
-    order.forEachIndexed { index, item -> queries.setUserCollectionItemAddedAt(last - (order.size - 1 - index), id, item, profile) }
     true
 }
 
@@ -217,6 +305,10 @@ fun Library.restoreCollection(snapshot: CollectionSnapshot): Boolean = database.
 
 /** The works in a collection, in the collection's natural order. Missing works are skipped; another profile's collection has none. */
 fun Library.collectionEntries(collection: MediaCollection): List<LibraryEntry> = when (collection) {
+    is MediaCollection.Server -> {
+        val items = itemsByIds(collection.members.map { it.value }).associateBy { it.id }
+        entries(collection.members.mapNotNull(items::get))
+    }
     is MediaCollection.Franchise -> entries(queries.franchiseMovies(collection.id).executeAsList().map { it.toModel() })
     is MediaCollection.Manual -> {
         val ids = queries.userCollectionItemIds(collection.id, activeProfile().value).executeAsList().let { all -> outOfView(all).let { gone -> all.filter { it !in gone } } }
@@ -253,17 +345,23 @@ private const val SMART_LIMIT = 10_000
 data class CollectionSummary(val collection: MediaCollection, val count: Int, val covers: List<ArtworkLocator>)
 
 /**
- * Every collection the active profile has, to be listed (LIB-08): the franchises Reflux found, then its own. [count] is of works
- * there are now, not of those it once held. One reading of the library serves every smart one.
+ * Every collection the Collections page lists (AC-LIB-13-2, 13-6): [listedCollections], then those the active profile made in an
+ * earlier version. [CollectionSummary.count] is of works there are now, not of those it once held. One reading of the library
+ * serves every smart one.
  */
 fun Library.collectionSummaries(): List<CollectionSummary> {
     val cache = HashMap<Pair<LibraryScope, MediaKind?>, List<LibraryWork>>()
     fun works(scope: LibraryScope, base: MediaKind?) = cache.getOrPut(scope to base) { libraryWorks(scope, base) }
     fun covers(entries: List<LibraryEntry>) = entries.mapNotNull { it.artwork[ArtworkKind.POSTER] }.take(4)
-    val franchises = franchises().map { franchise ->
-        CollectionSummary(franchise, franchise.presentCount, covers(collectionEntries(franchise)).ifEmpty { listOfNotNull(franchise.artwork[ArtworkKind.POSTER]) })
+    val listed = listedCollections().map { collection ->
+        val entries = collectionEntries(collection)
+        val own = when (collection) {
+            is MediaCollection.Server -> listOfNotNull(collection.artwork[ArtworkKind.POSTER])
+            else -> covers(entries).ifEmpty { listOfNotNull((collection as? MediaCollection.Franchise)?.artwork?.get(ArtworkKind.POSTER)) }
+        }
+        CollectionSummary(collection, entries.size, own.ifEmpty { covers(entries) })
     }
-    val own = userCollections().map { collection ->
+    val earlier = userCollections().map { collection ->
         val entries = when (collection) {
             is MediaCollection.Smart -> when (val rule = collection.rule) {
                 is SmartRule.Saved -> rule.view.of(works(rule.scope, rule.base)).works
@@ -273,5 +371,5 @@ fun Library.collectionSummaries(): List<CollectionSummary> {
         }
         CollectionSummary(collection, entries.size, covers(entries))
     }
-    return franchises + own
+    return listed + earlier
 }

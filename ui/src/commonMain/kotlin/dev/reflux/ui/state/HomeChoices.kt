@@ -7,7 +7,8 @@ import dev.reflux.library.HomeLayout
 import dev.reflux.library.Library
 import dev.reflux.library.MediaCollection
 import dev.reflux.library.PinnedPlace
-import dev.reflux.library.franchises
+import dev.reflux.library.listedCollections
+import dev.reflux.library.named
 import dev.reflux.library.homeChoices
 import dev.reflux.library.homeGenres
 import dev.reflux.library.pinnedPlaces
@@ -25,7 +26,7 @@ internal class HomeLayoutModel(
     val layout: HomeLayout,
     val choices: HomeChoices,
     val genres: List<HomeGenre>,
-    /** The collections that are not a row of Home yet: the profile's own, and the franchises. */
+    /** The collections that are not a row of Home yet: those listed, and the profile's from an earlier version. */
     val collections: List<MediaCollection>,
     /** The pinned places that are not a row yet and are there. */
     val places: List<PinnedPlace>,
@@ -37,17 +38,21 @@ internal fun Library.homeLayoutModel(): HomeLayoutModel {
     val layout = HomeLayout.decode(profileSetting(HomeLayout.KEY))
     val choices = homeChoices()
     val chosen = choices.rows.map { it.key }.toSet()
-    val all = userCollections() + franchises()
+    val own = userCollections()
+    val listed = listedCollections()
     val pins = pinnedPlaces()
     val names = choices.rows.associate { row ->
         row.key to when (row.kind) {
-            ChosenRow.Kind.COLLECTION -> all.firstOrNull { it.id == row.ref }.let { (it?.name ?: "A collection that is gone") to (it == null) }
+            ChosenRow.Kind.COLLECTION -> (own.firstOrNull { it.id == row.ref } ?: listed.named(row.ref)).let { (it?.name ?: "A collection that is gone") to (it == null) }
             ChosenRow.Kind.PLACE -> row.place.let { scope -> (scope?.let { placeName(it) } ?: scope?.let { place -> pins.firstOrNull { it.pin.scope == place }?.name } ?: "A place that is gone") to (scope == null || placeName(scope) == null) }
         }
     }
     return HomeLayoutModel(
         layout, choices, homeGenres(),
-        all.filter { ChosenRow.collection(it.id, null).key !in chosen },
+        (own + listed).filter { collection ->
+            val names = (collection as? MediaCollection.Server)?.ids ?: setOf(collection.id)
+            names.none { ChosenRow.collection(it, null).key in chosen }
+        },
         pins.filter { !it.gone && ChosenRow.place(it.pin.scope, null).key !in chosen },
         names,
     )

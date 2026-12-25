@@ -113,6 +113,12 @@ A disconnected source should not erase the user's understanding of their library
 
 The viewer is the identity boundary of an installation: a **profile**, local, never an account. Media truth (works, versions, metadata, artwork, Identify's corrections, shared sources, server addresses) is the installation's; what a viewer does (watch state, favorites, collections, pinned versions, preferences, server accounts, copies of those accounts' media) is one profile's, keyed by `profile_id` in every table that holds it. Each Jellyfin and Plex account is its own source, owned by one profile, signed in as a device identity of its own; reconciliation runs per account with its owner's state; a playback writes to the profile it started in; and what a profile can see is one flag recomputed with inclusion (`version.visible`), so every read is bound to it. The contract is in [WATCH_STATE.md](../product/WATCH_STATE.md), "Profiles"; the navigation's utility area is where profiles are switched and managed ([NAVIGATION.md](../product/NAVIGATION.md)).
 
+## Collections
+
+A collection shown to a viewer has one of two origins (LIB-13). A source that keeps collections implements `CollectionSource`: a Jellyfin server's box sets and a Plex server's collections in each film and show library. They are read after the catalog on each scan and stored per source (`source_collection`, `source_collection_item`), with members resolved to the paths of the versions the source gave, so they follow corrections and unification. A successful read replaces that source's set in one transaction. A failed read, or a source that is away, leaves what is stored; removing the source removes it; a failure is a diagnostic and never fails the scan. Nothing is written to the server.
+
+Reflux adds a film series of its own only from the metadata provider's franchise relation, with two or more works present, and not where a server's collection has the same name, or holds all those works and they are at least half of its own. Two server collections with the same name and a work in common, or with the same works, are shown once. Only works the profile may see are counted, and a server collection with none is not listed. The list is built by `Library.listedCollections()` and read by the Collections page and Home. Collections made by hand or saved from a view in earlier versions stay in `user_collection`: they can be opened and removed, not changed.
+
 ## Source abstraction
 
 Each source adapter should expose capabilities rather than forcing a common lowest-denominator feature set.

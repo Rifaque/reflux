@@ -206,15 +206,6 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, startsHere: Modif
                 }
                 FindOnPage(app, page)
             }
-            // Any filtered grid can be kept as a collection that keeps its filters and its order (LIB-10).
-            if (page.saves && view.filterCount > 0) {
-                val saveAs = rememberCollectionOpener(app)
-                Button(
-                    "Save as collection",
-                    { entry?.afterPanel = filterButton; page.savable()?.let { saveAs(it) } },
-                    Modifier.testTag("save-as-collection"), icon = Icon.PLUS, style = ButtonStyle.QUIET,
-                )
-            }
         }
         val active = page.active()
         if (active.isNotEmpty() && !television) {

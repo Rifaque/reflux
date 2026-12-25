@@ -2364,3 +2364,16 @@ Under a Wayland compositor the toolkit does not know (niri, and by the same rule
 ## 2026-12-25 — Beta 5: one press of a controller is one step, however many report it
 
 Steam shows a controller again as its own pad, and can type keys for it as well. Asking which of them is "the real one" fails with each new version of Steam, so Reflux compares what is said and when. Two people pressing the same button within 90 ms on two controllers lose one of the two presses; that was accepted.
+
+## 2026-12-25 — Beta 5: collections come from the server or from Reflux
+
+Making collections by hand, and saving a filtered view as one, is removed. A collection is now what a Jellyfin or Plex server says it is, or a film series the metadata provider names (LIB-13).
+
+What was weighed:
+
+- **Keeping the hand-made kind beside the servers'.** It meant two places to organise the same films, and Reflux's copy could not be written back to a server. Those already made are kept, open and removable, so nothing is lost and nothing is migrated destructively.
+- **Guessing groups** (genre, decade, keywords, similarity). Not done: a wrong group is worse than none, and the filters already answer those questions.
+- **Writing to the server.** Not done. Reflux only reads.
+- **Server collections with no title the profile may see.** Not listed, so a name never reveals a hidden title.
+- **Home.** A server collection becomes a row of its own only where it stands for a film series; the others can be added in the Home layout.
+- **Recently Added** (HOME-13) holds everything from the last seven days and tops up with older dated works to eight, so it is neither cut short nor empty. A library whose dates are all from one reading still has no row.

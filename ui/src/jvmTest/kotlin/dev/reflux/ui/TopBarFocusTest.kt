@@ -75,9 +75,9 @@ class TopBarFocusTest {
         screen(world) { app ->
             awaitText("Recently Added")
             press(app, GamepadButton.DPAD_DOWN)
-            arrive(app, Destination.Collection(picks.id), "Arrange Picks")
-            val way = listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_UP, GamepadButton.DPAD_LEFT, GamepadButton.DPAD_LEFT, GamepadButton.DPAD_LEFT).map { press(app, it) }
-            val wanted = listOf("Dune", "Sort", "Delete Picks", "Arrange Picks", "Rename Picks")
+            arrive(app, Destination.Collection(picks.id), "Remove Picks")
+            val way = listOf(GamepadButton.DPAD_DOWN, GamepadButton.DPAD_UP, GamepadButton.DPAD_LEFT).map { press(app, it) }
+            val wanted = listOf("Dune", "Sort", "Remove Picks")
             assertTrue(way.zip(wanted).all { (at, want) -> want in at }, "$way, not $wanted")
         }
     }

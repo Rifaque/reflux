@@ -26,7 +26,6 @@ import dev.reflux.library.libraryWorks
 import dev.reflux.library.of
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
-import dev.reflux.ui.state.makeCollection
 import kotlinx.coroutines.runBlocking
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
@@ -404,17 +403,18 @@ class NavigationTest {
     }
 
     /**
-     * LIB-08 on a television, since D-83: Collections is not a selector above Movies any more. A profile without collections of
-     * its own has no Collections in the rail; once it makes one, Collections is in the rail, the remote reaches it, and it opens.
+     * LIB-08 and LIB-13 on a television, since D-83: Collections is not a selector above Movies any more. A library without
+     * collections has no Collections in the rail; once a server gives one, Collections is in the rail, the remote reaches it, and it opens.
      */
     @Test
-    fun aRemoteReachesCollectionsInTheRailOnceTheProfileHasSome() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
+    fun aRemoteReachesCollectionsInTheRailOnceThereAreSome() = keeping(television = true).let { (world, platform) -> television(world, platform) { app ->
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Movies) }
         awaitText("12 titles")
         assertFalse(has(androidx.compose.ui.test.hasTestTag("library-tab")), "no Movies | TV Shows | Collections selector (D-83)")
-        assertFalse(has(destination("Collections")), "no collections of its own: no Collections in the rail")
-        runOnIdle { app.makeCollection("Weekend") }
+        assertFalse(has(destination("Collections")), "no collections: no Collections in the rail")
+        world.withServer("Desert films" to listOf("Dune", "Arrival"))
+        runOnIdle { app.invalidate() }
         await("Collections in the rail") { has(destination("Collections")) }
         remote(app, Key.BACK)
         await("the rail") { has(isFocused() and destination("Movies")) }

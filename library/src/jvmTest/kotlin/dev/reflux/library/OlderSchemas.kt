@@ -1,7 +1,14 @@
 package dev.reflux.library
 
+/** The shape before migration 11: nothing of the collections a server keeps (LIB-13). */
+fun shapeBeforeServerCollections(execute: (String) -> Unit) {
+    execute("DROP TABLE source_collection_item")
+    execute("DROP TABLE source_collection")
+}
+
 /** The shape before migration 10: nothing of background monitoring (BG-01, NOTIF-05). */
 fun shapeBeforeMonitoring(execute: (String) -> Unit) {
+    shapeBeforeServerCollections(execute)
     for (table in listOf("monitor_event_key", "monitor_event", "monitor_known", "monitor_state")) execute("DROP TABLE $table")
 }
 

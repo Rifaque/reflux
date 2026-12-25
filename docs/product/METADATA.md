@@ -201,6 +201,10 @@ The provider contract (`MetadataProvider`: search, external IDs, details with cr
 
 Configuration: `-Preflux.trakt.clientId=<id>` or `REFLUX_TRAKT_CLIENT_ID` at build time (Android packs it as a resource, the desktop build as `provider.properties`); the desktop app and the CLI also read `REFLUX_TRAKT_CLIENT_ID` (or `-Dreflux.trakt.clientId`) when run. Without one there is no provider: names come from files and sources and nothing is looked up. Development uses the development Client ID locally; a release uses the production Client ID, a different one that Trakt issues once production access is granted, from the repository variable `REFLUX_TRAKT_CLIENT_ID` (RELEASE.md, "Metadata provider"). Unit tests need none.
 
+## Film series
+
+Reflux makes a collection from one thing the metadata provider says: that a film belongs to a franchise. It needs two or more of the films present, and it is left out where a server's own collection has that name, or holds all those films and is at least half made of them (LIB-13). A larger mixed collection that only contains them does not replace it. Genre, decade, keyword and similarity never make a collection.
+
 ## Future intelligence
 
 Higher-level AI or recommendation features may consume the deterministic metadata model, but AI must not become a prerequisite for basic identification, search, or playback.

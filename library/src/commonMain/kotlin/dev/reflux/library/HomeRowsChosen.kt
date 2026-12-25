@@ -167,14 +167,21 @@ private const val AUTOMATIC_GENRES = 4
  * Home's rows with what the profile chose: its own rows where it put them, single genres on or off, and each row's cards. [rows] are
  * Home's own, in the layout's order. A row of a collection or place that is gone, or has nothing, is left out.
  */
-internal fun Library.customiseHome(rows: List<HomeRow>, layout: HomeLayout, reading: SmartReading, rowLimit: Int, choices: HomeChoices = homeChoices()): List<HomeRow> {
+internal fun Library.customiseHome(
+    rows: List<HomeRow>,
+    layout: HomeLayout,
+    reading: SmartReading,
+    rowLimit: Int,
+    listed: List<MediaCollection>,
+    choices: HomeChoices = homeChoices(),
+): List<HomeRow> {
     if (choices.isDefault) return rows
     val bySection = rows.groupBy { HomeSection.of(it.id) }
     fun chosen(row: ChosenRow): HomeRow? {
         if (row.hidden) return null
         return when (row.kind) {
             ChosenRow.Kind.COLLECTION -> {
-                val collection = userCollection(row.ref) ?: franchises().firstOrNull { it.id == row.ref } ?: return null
+                val collection = userCollection(row.ref) ?: listed.named(row.ref) ?: return null
                 val entries = collectionEntries(collection).take(rowLimit)
                 if (entries.isEmpty()) null else HomeRow(row.key, collection.name, entries, "collection:${row.ref}", "A collection you put on Home")
             }

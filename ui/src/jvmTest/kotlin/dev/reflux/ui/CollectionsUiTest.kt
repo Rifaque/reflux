@@ -1,33 +1,25 @@
 package dev.reflux.ui
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import dev.reflux.core.input.Key
 import dev.reflux.core.input.SemanticAction
-import dev.reflux.core.model.MediaId
-import dev.reflux.core.model.MediaKind
 import dev.reflux.library.LibrarySort
 import dev.reflux.library.LibraryView
-import dev.reflux.library.MediaCollection
 import dev.reflux.library.SmartRule
-import dev.reflux.library.collectionEntries
-import dev.reflux.library.collectionsHolding
-import dev.reflux.library.createCollection
 import dev.reflux.library.addToCollection
-import dev.reflux.library.createProfile
-import dev.reflux.library.setLibraryView
+import dev.reflux.library.createCollection
+import dev.reflux.library.listedCollections
+import dev.reflux.library.setSourceIncluded
 import dev.reflux.library.userCollections
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
@@ -36,7 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** LIB-08 to LIB-10: the Collections page, a collection's page, managing them, saving a view, by every way a viewer has. */
+/** LIB-13: the Collections page and a collection's page, with a server's collections, Reflux's, and those made before. */
 @OptIn(ExperimentalTestApi::class)
 class CollectionsUiTest {
     private fun DesktopComposeUiTest.has(words: String) =
@@ -48,174 +40,154 @@ class CollectionsUiTest {
 
     private fun DesktopComposeUiTest.click(description: String) = onNodeWithContentDescription(description).performClick()
 
-    private fun DesktopComposeUiTest.top(description: String) = onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot.top
-
     private fun DesktopComposeUiTest.press(description: String) = onAllNodes(hasContentDescription(description) or hasText(description))[0].performClick()
 
-    private fun DesktopComposeUiTest.type(text: String) {
-        await("a field to type in") { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasSetTextAction()).performTextInput(text)
+    /** No control or words anywhere offer to make or change a collection (AC-LIB-13-1). */
+    private fun DesktopComposeUiTest.offersNoMaking() {
+        for (words in listOf("New collection", "Add to collection", "Save as collection", "Rename", "Arrange", "Delete", "Make it", "Change search")) {
+            assertFalse(has(words), "offers \"$words\"")
+        }
     }
 
-    private fun TestWorld.titles(collection: MediaCollection) = library.collectionEntries(collection).map { it.item.title }
-
-    private fun TestWorld.mine(name: String) = library.userCollections().first { it.name == name }
+    private fun server() = populated().withServer("Desert films" to listOf("Dune", "Arrival"), "Old favourites" to listOf("Heat", "Alien", "Dune"))
 
     @Test
-    fun aLibraryWithNoCollectionsSaysWhatOneIsAndHowToMakeOne() {
-        val world = populated()
-        screen(world) { app ->
+    fun aLibraryWithNoCollectionsSaysWhereTheyComeFrom() {
+        screen(populated()) { app ->
             runOnIdle { app.go(Destination.Collections) }
             await("the page") { saysAnywhere("No collections yet") }
-            awaitText("New collection")
-            assertTrue(has("Make one with New collection"), "how")
-            assertTrue(has("A collection keeps films and shows together"), "what")
+            assertTrue(has("come from a Jellyfin or Plex server"))
+            offersNoMaking()
             save("collections-empty")
         }
     }
 
     @Test
-    fun aCollectionIsMadeFromADetailsPageFilledAndAddedToFromAnother() {
-        val world = populated()
-        val dune = world.movie("Dune").item.id
-        val heat = world.movie("Heat").item.id
-        screen(world) { app ->
-            runOnIdle { app.navigator.open(Destination.Details(dune)) }
-            await("the page") { has("Add to collection") }
-            press("Add to collection")
-            await("the choice") { has("Make it and add") || has("New collection") }
-            press("New collection")
-            await("naming") { has("Make it and add") }
-            type("Slow nights")
-            press("Make it and add")
-            await("the collection, with Dune in it") { world.library.userCollections().any { it.name == "Slow nights" } && world.titles(world.mine("Slow nights")) == listOf("Dune") }
-            await("it is said") { app.notice == "Added to Slow nights" }
-            // Another work, into the one that is there.
-            runOnIdle { app.navigator.open(Destination.Details(heat)) }
-            await("Heat's page") { app.navigator.current == Destination.Details(heat) && has("Add to collection") }
-            press("Add to collection")
-            await("the collection offered") { has("Slow nights") }
-            save("collections-add-to")
-            onNodeWithContentDescription("Slow nights").performClick()
-            await("two titles in it") { world.titles(world.mine("Slow nights")) == listOf("Dune", "Heat") }
-            assertEquals(setOf(world.mine("Slow nights").id), world.library.collectionsHolding(heat))
-            // Pressed again, it is taken out.
-            onNodeWithContentDescription("Slow nights").performClick()
-            await("one title") { world.titles(world.mine("Slow nights")) == listOf("Dune") }
+    fun aServerWithNoCollectionsIsSaidByName() {
+        screen(populated().withServer()) { app ->
+            runOnIdle { app.go(Destination.Collections) }
+            await("the page") { saysAnywhere("No collections yet") }
+            assertTrue(has("Living Room has no collection"))
+            save("collections-server-none")
         }
     }
 
     @Test
-    fun aCollectionIsListedOpenedArrangedRenamedAndDeletedWithUndo() {
-        val world = populated()
-        val picks = world.library.createCollection("Friday picks")
-        listOf("Dune", "Heat", "Arrival").forEach { world.library.addToCollection(picks.id, world.movie(it).item.id) }
+    fun aServersCollectionIsListedWithWhereItComesFromAndOnlyLookedAt() {
+        val world = server()
         screen(world) { app ->
             runOnIdle { app.go(Destination.Collections) }
-            await("it listed, its kind and count said") { has("Friday picks, Collection, 3 titles") }
-            save("collections-list")
-            click("Friday picks, Collection, 3 titles")
-            await("its page") { app.navigator.current == Destination.Collection(picks.id) && has("Arrange Friday picks") }
-            await("its works") { saysAnywhere("Dune") && saysAnywhere("Arrival") }
+            await("listed, by name") { has("Desert films, 2 titles, Living Room") && has("Old favourites, 3 titles, Living Room") }
+            val first = onNodeWithContentDescription("Desert films, 2 titles, Living Room").fetchSemanticsNode().boundsInRoot
+            val second = onNodeWithContentDescription("Old favourites, 3 titles, Living Room").fetchSemanticsNode().boundsInRoot
+            assertTrue(first.left < second.left, "alphabetical")
+            offersNoMaking()
+            save("collections-server")
+            click("Desert films, 2 titles, Living Room")
+            await("its page") { saysAnywhere("2 titles · Living Room") && saysAnywhere("Arrival") }
+            assertTrue(has("Sort"), "the grid's order")
+            assertFalse(has("Remove"), "a server's collection is not removed here")
+            offersNoMaking()
             save("collection-page")
-            click("Arrange Friday picks")
-            await("arranging") { has("Move Arrival up") }
-            save("collection-arrange")
-            click("Move Arrival up")
-            await("moved") { world.titles(world.mine("Friday picks")) == listOf("Dune", "Arrival", "Heat") }
-            click("Move Dune down")
-            await("moved again") { world.titles(world.mine("Friday picks")) == listOf("Arrival", "Dune", "Heat") }
-            // The library has it before the page does: the row is pressed where it has come to stand.
-            await("Dune is drawn below Arrival") { top("Remove Dune from Friday picks") > top("Remove Arrival from Friday picks") }
-            waitForIdle()
-            click("Remove Dune from Friday picks")
-            await("removed") { world.titles(world.mine("Friday picks")) == listOf("Arrival", "Heat") }
-            // Undo puts it back where it was.
-            runOnIdle { app.dispatch(SemanticAction.CONTEXT) }
-            await("back in its place") { world.titles(world.mine("Friday picks")) == listOf("Arrival", "Dune", "Heat") }
-            onNodeWithTag("arranged").performClick()
-            await("the page again") { has("Rename Friday picks") }
-            click("Rename Friday picks")
-            // The field itself: the button that opens it says "Rename" too.
-            await("naming") { hasField() }
-            type(" night")
-            press("Rename")
-            await("renamed") { world.library.userCollections().any { it.name == "Friday picks night" } }
-            // The page reads the collection again after the name is kept: it is pressed by its new name once it says it.
-            await("the new name on the page") { has("Delete Friday picks night") }
-            click("Delete Friday picks night")
-            await("the question") { has("Nothing is deleted from your drive") }
-            save("collection-delete-question")
-            val before = world.library.movies().map { it.item.title }
-            press("Delete")
-            await("deleted and back on the list") { world.library.userCollections().isEmpty() && app.navigator.current == Destination.Collections }
-            assertEquals(before, world.library.movies().map { it.item.title }, "no work goes with it")
-            // Undo, from where the viewer is: the collection and its order are back.
-            runOnIdle { app.dispatch(SemanticAction.CONTEXT) }
-            await("undone") { world.library.userCollections().map { it.name } == listOf("Friday picks night") }
-            assertEquals(listOf("Arrival", "Dune", "Heat"), world.titles(world.mine("Friday picks night")))
         }
     }
 
     @Test
-    fun aFilteredGridIsSavedAsACollectionThatGainsWhatMatches() {
-        val world = populated()
+    fun aCollectionWhoseTitlesHaveGoneSaysSo() {
+        val world = server()
+        val id = world.library.listedCollections().first { it.name == "Desert films" }.id
+        world.library.setSourceIncluded(world.library.sources().first { it.displayName == "Living Room" }.id, false)
         screen(world) { app ->
-            runOnIdle { app.go(Destination.Movies) }
+            runOnIdle { app.navigator.open(Destination.Collection(id)) }
+            await("gone or empty") { saysAnywhere("This collection is gone") }
+        }
+    }
+
+    @Test
+    fun noPageMenuOrKeyMakesACollection() {
+        val world = server()
+        screen(world) { app ->
+            runOnIdle { app.navigator.open(Destination.Details(world.movie("Heat").item.id)) }
+            await("the page") { has("Play") }
+            offersNoMaking()
+            runOnIdle { app.openQuickView(world.movie("Heat").item.id) }
+            await("Quick View") { app.quickView != null && has("Add to favorites") }
+            offersNoMaking()
+            runOnIdle { app.closeQuickView(); app.go(Destination.Movies) }
             await("movies") { saysAnywhere("Dune") }
-            assertFalse(has("Save as collection"), "nothing is filtered yet")
             val genre = world.library.movies().first { it.item.title == "Dune" }.metadata?.genres?.firstOrNull() ?: error("the fixture says no genre")
             runOnIdle { app.setPageView("movies", LibraryView(genres = setOf(genre), sort = LibrarySort.YEAR, descending = false)) }
-            await("the button") { has("Save as collection") }
-            press("Save as collection")
-            await("naming") { hasField() }
-            save("collections-save-view")
-            type("")
-            press("Save")
-            await("saved") { world.library.userCollections().isNotEmpty() }
-            val saved = world.library.userCollections().single() as MediaCollection.Smart
-            val rule = saved.rule as SmartRule.Saved
-            assertEquals(setOf(genre), rule.view.genres)
-            assertEquals(LibrarySort.YEAR, rule.view.sort)
-            assertEquals(MediaKind.MOVIE, rule.base)
-            val before = world.titles(saved)
-            assertTrue(before.isNotEmpty())
-            // It opens, says its rules in words, and gains a film that fits without being touched.
-            runOnIdle { app.go(Destination.Collections); app.navigator.open(Destination.Collection(saved.id)) }
-            await("the rules") { has("Rules: Films") }
-            assertTrue(saysAnywhere("Genre: $genre") || has("Genre: $genre"), "the rule in words")
-            save("collection-smart")
+            waitForIdle()
+            offersNoMaking()
         }
     }
 
-    private fun DesktopComposeUiTest.hasField() = onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
-
     @Test
-    fun aRemoteMakesAndArrangesACollection() {
-        val world = populated()
+    fun thoseMadeBeforeAreInTheirOwnGroupOpenAndCanOnlyBeRemoved() {
+        val world = server()
         val picks = world.library.createCollection("Friday picks")
         listOf("Dune", "Heat").forEach { world.library.addToCollection(picks.id, world.movie(it).item.id) }
+        world.library.createCollection("Nineties", SmartRule.Saved(LibraryView(sort = LibrarySort.YEAR, decades = setOf(1990))).encode())
+        screen(world) { app ->
+            runOnIdle { app.go(Destination.Collections) }
+            await("the group") { saysAnywhere("Made in an earlier version") && has("Friday picks, 2 titles") }
+            val group = onAllNodes(hasText("Made in an earlier version")).fetchSemanticsNodes().first().boundsInRoot.top
+            assertTrue(onNodeWithContentDescription("Friday picks, 2 titles, Made in an earlier version").fetchSemanticsNode().boundsInRoot.top > group, "at the end")
+            save("collections-earlier")
+            click("Friday picks, 2 titles, Made in an earlier version")
+            await("its page") { has("Remove Friday picks") && saysAnywhere("Heat") }
+            offersNoMaking()
+            save("collection-earlier")
+            click("Remove Friday picks")
+            await("the question") { has("Nothing is deleted from your drive") }
+            assertEquals(2, world.library.userCollections().size, "nothing goes before the answer")
+            val before = world.library.movies().map { it.item.title }
+            press("Remove")
+            await("removed, and back on the list") { world.library.userCollections().map { it.name } == listOf("Nineties") && app.navigator.current == Destination.Collections }
+            assertEquals(before, world.library.movies().map { it.item.title }, "no work goes with it")
+            runOnIdle { app.dispatch(SemanticAction.CONTEXT) }
+            await("undone") { world.library.userCollections().map { it.name }.toSet() == setOf("Friday picks", "Nineties") }
+            runOnIdle { app.navigator.open(Destination.Collection(world.library.userCollections().first { it.name == "Nineties" }.id)) }
+            await("its rules") { has("Rules: ") && has("Remove Nineties") }
+            offersNoMaking()
+        }
+    }
+
+    @Test
+    fun withoutOneMadeBeforeThereIsNoSuchGroup() {
+        screen(server()) { app ->
+            runOnIdle { app.go(Destination.Collections) }
+            await("listed") { has("Desert films, 2 titles") }
+            assertFalse(has("Made in an earlier version"))
+        }
+    }
+
+    @Test
+    fun aFingerAndALongPressFindNothingToMake() {
+        val world = server()
+        screen(world, width = 1080, height = 2340, density = 3f) { app ->
+            runOnIdle { app.go(Destination.Collections) }
+            await("listed") { has("Desert films, 2 titles") }
+            onNodeWithContentDescription("Desert films, 2 titles, Living Room").performTouchInput { longClick() }
+            waitForIdle()
+            offersNoMaking()
+            save("collections-server-phone")
+        }
+    }
+
+    @Test
+    fun aRemoteOpensACollectionFromThePage() {
+        val world = server()
         television(world) { app ->
             runOnIdle { app.go(Destination.Collections) }
-            await("the page") { has("Friday picks, Collection, 2 titles") }
-            await("focus on the first thing", { focusSays() }) { "New collection" in focusSays() }
-            remote(app, Key.ARROW_DOWN)
-            await("focus on the collection", { focusSays() }) { "Friday picks" in focusSays() }
+            await("the page") { has("Desert films, 2 titles") }
+            await("focus on the first collection", { focusSays() }) { "Desert films" in focusSays() }
+            remote(app, Key.ARROW_RIGHT)
+            await("on the next", { focusSays() }) { "Old favourites" in focusSays() }
+            save("collections-server-television")
             remote(app, Key.DPAD_CENTER)
-            await("its page") { app.navigator.current == Destination.Collection(picks.id) }
-            // Back to the navigation first, as on every television page.
-            runOnIdle { app.navigator.back() }
-            runOnIdle { app.navigator.open(Destination.Collection(picks.id)) }
-            await("arrange") { has("Arrange Friday picks") }
-            onNodeWithContentDescription("Arrange Friday picks").performSemanticsAction(SemanticsActions.RequestFocus)
-            remote(app, Key.DPAD_CENTER)
-            await("the rows") { has("Move Heat up") }
-            await("Done has focus", { focusSays() }) { "Done" in focusSays() }
-            remote(app, Key.ARROW_DOWN)
-            remote(app, Key.ARROW_DOWN)
-            remote(app, Key.ARROW_DOWN)
-            await("on Heat's up", { focusSays() }) { focusSays().contains("Move Heat up") || focusSays().contains("Move Dune down") }
-            save("collection-arrange-TV")
+            await("its page") { saysAnywhere("3 titles · Living Room") }
+            await("something has focus", { focusSays() }) { focusSays() != "nothing" }
         }
     }
 }

@@ -30,7 +30,7 @@ Parse filenames and folder structure, identify titles and episodes, fetch metada
 
 ### 3. Organize
 
-Create a virtual media library without changing the user's files. Support movies, shows, seasons, episodes, collections, favorites, continue watching, smart collections, and version awareness.
+Create a virtual media library without changing the user's files. Support movies, shows, seasons, episodes, collections (the servers' own and film series Reflux derives), favorites, continue watching, and version awareness.
 
 ### 4. Adapt
 

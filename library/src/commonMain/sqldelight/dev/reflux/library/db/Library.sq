@@ -357,6 +357,28 @@ CREATE TABLE provider_collection (
     backdrop_url TEXT
 );
 
+-- Collections a server keeps (LIB-13), as its last successful reading gave them; replaced whole by the next, kept while
+-- the server is away, and gone with the source. [artwork] is a picture's path in the source.
+-- Owner: source.
+CREATE TABLE source_collection (
+    source_id TEXT NOT NULL,
+    collection_key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    artwork TEXT,
+    PRIMARY KEY (source_id, collection_key)
+);
+
+-- Their works, in the server's order. A work is named by a file of it in that source (of a show, one episode's), so
+-- it stays the same work through a correction or a merge.
+-- Owner: source.
+CREATE TABLE source_collection_item (
+    source_id TEXT NOT NULL,
+    collection_key TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    path TEXT NOT NULL,
+    PRIMARY KEY (source_id, collection_key, position)
+);
+
 -- Collections the user made: a fixed list of works, or a saved smart search.
 -- Owner: profile.
 CREATE TABLE user_collection (
@@ -1086,7 +1108,7 @@ SELECT owner, MAX(dated) AS dated_at, MAX(seen) AS seen_at FROM (
     GROUP BY item.id
 )
 GROUP BY owner
-ORDER BY dated_at IS NULL, dated_at DESC, seen_at DESC, (SELECT sort_key FROM item WHERE item.id = owner)
+ORDER BY dated_at IS NULL, dated_at DESC, seen_at DESC, (SELECT sort_key FROM item WHERE item.id = owner), owner
 LIMIT :limit;
 
 insertFavorite:
@@ -1169,6 +1191,32 @@ FROM version JOIN item ON item.id = version.item_id WHERE version.visible = 1;
 creditNames:
 SELECT item_id, name FROM credit;
 
+-- Collections a server keeps --------------------------------------------------------------------------
+
+sourceCollections:
+SELECT * FROM source_collection ORDER BY source_id, collection_key;
+
+-- Only through a file the profile may see; which of the works are in the unified library is the caller's to ask.
+sourceCollectionWorks:
+SELECT source_collection_item.source_id, source_collection_item.collection_key, COALESCE(item.show_id, item.id) AS work
+FROM source_collection_item
+JOIN version ON version.source_id = source_collection_item.source_id AND version.path = source_collection_item.path
+JOIN item ON item.id = version.item_id
+WHERE version.visible = 1
+ORDER BY source_collection_item.source_id, source_collection_item.collection_key, source_collection_item.position;
+
+insertSourceCollection:
+INSERT OR REPLACE INTO source_collection(source_id, collection_key, name, artwork) VALUES (?, ?, ?, ?);
+
+insertSourceCollectionItem:
+INSERT OR REPLACE INTO source_collection_item(source_id, collection_key, position, path) VALUES (?, ?, ?, ?);
+
+deleteCollectionsOfSource:
+DELETE FROM source_collection WHERE source_id = ?;
+
+deleteCollectionWorksOfSource:
+DELETE FROM source_collection_item WHERE source_id = ?;
+
 -- Collections ---------------------------------------------------------------------------------------
 
 -- Provider franchises with at least two present movies.
@@ -1195,9 +1243,6 @@ WHERE metadata.item_id = ?;
 insertUserCollection:
 INSERT INTO user_collection(id, name, smart_query, created_at, profile_id) VALUES (?, ?, ?, ?, ?);
 
-renameUserCollection:
-UPDATE user_collection SET name = :name WHERE id = :id AND profile_id = :profile;
-
 deleteUserCollection:
 DELETE FROM user_collection WHERE id = :id AND profile_id = :profile;
 
@@ -1216,15 +1261,9 @@ DELETE FROM user_collection WHERE profile_id = ?;
 userCollectionById:
 SELECT * FROM user_collection WHERE id = :id AND profile_id = :profile;
 
-setUserCollectionSmartQuery:
-UPDATE user_collection SET smart_query = :query WHERE id = :id AND profile_id = :profile AND smart_query IS NOT NULL;
-
 addToUserCollection:
 INSERT OR IGNORE INTO user_collection_item(collection_id, item_id, added_at, profile_id)
 SELECT id, :itemId, :addedAt, profile_id FROM user_collection WHERE id = :collectionId AND profile_id = :profile AND smart_query IS NULL;
-
-removeFromUserCollection:
-DELETE FROM user_collection_item WHERE collection_id = :id AND item_id = :itemId AND profile_id = :profile;
 
 userCollectionItemIds:
 SELECT item_id FROM user_collection_item WHERE collection_id = :id AND profile_id = :profile ORDER BY added_at, item_id;
@@ -1232,9 +1271,6 @@ SELECT item_id FROM user_collection_item WHERE collection_id = :id AND profile_i
 -- A manual collection's order is the order its works were added in: arranging it writes these again.
 userCollectionItems:
 SELECT item_id, added_at FROM user_collection_item WHERE collection_id = :id AND profile_id = :profile ORDER BY added_at, item_id;
-
-setUserCollectionItemAddedAt:
-UPDATE user_collection_item SET added_at = :addedAt WHERE collection_id = :id AND item_id = :itemId AND profile_id = :profile;
 
 -- Diagnostics ---------------------------------------------------------------------------------------
 

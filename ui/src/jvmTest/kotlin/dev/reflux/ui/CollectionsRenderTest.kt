@@ -7,9 +7,8 @@ import dev.reflux.library.MediaCollection
 import dev.reflux.library.SmartRule
 import dev.reflux.library.addToCollection
 import dev.reflux.library.createCollection
-import dev.reflux.library.createSmartCollection
+import dev.reflux.library.listedCollections
 import dev.reflux.library.userCollections
-import dev.reflux.ui.state.CollectionDialog
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
 
@@ -19,25 +18,25 @@ class CollectionsRenderTest {
     @Test
     fun collectionPagesAtEverySize() {
         for (size in ReviewSize.entries) {
-            val world = populated()
+            val world = populated().withServer("Desert films" to listOf("Dune", "Arrival"), "A collection with a rather long name indeed" to listOf("Heat", "Alien"))
             val picks = world.library.createCollection("Friday picks")
             listOf("Dune", "Heat", "Arrival", "Alien").forEach { world.library.addToCollection(picks.id, world.movie(it).item.id) }
-            world.library.createSmartCollection("Nineties", SmartRule.Saved(LibraryView(sort = LibrarySort.YEAR, decades = setOf(1990)), base = dev.reflux.core.model.MediaKind.MOVIE))
+            world.library.createCollection("Nineties", SmartRule.Saved(LibraryView(sort = LibrarySort.YEAR, decades = setOf(1990)), base = dev.reflux.core.model.MediaKind.MOVIE).encode())
             val platform = FakePlatform(television = size.television)
             screen(world, platform, width = (size.width * size.density).toInt(), height = (size.height * size.density).toInt(), density = size.density) { app ->
                 val name = size.name.lowercase()
                 runOnIdle { app.go(Destination.Collections) }
-                await("the list") { saysAnywhere("Nineties") || onAllNodesWithContentDescriptionText("Nineties") }
+                await("the list") { onAllNodesWithContentDescriptionText("2 collections") }
                 save("review-collections-$name")
+                runOnIdle { app.navigator.open(Destination.Collection(world.library.listedCollections().last().id)) }
+                await("the server's page") { onAllNodesWithContentDescriptionText("Living Room") }
+                save("review-collection-server-$name")
                 runOnIdle { app.navigator.open(Destination.Collection(world.library.userCollections().first { it.name == "Nineties" }.id)) }
                 await("the smart page") { onAllNodesWithContentDescriptionText("Rules") }
                 save("review-collection-smart-$name")
                 runOnIdle { app.navigator.open(Destination.HomeLayout) }
                 await("the layout") { onAllNodesWithContentDescriptionText("Choose which rows") }
                 save("review-homelayout-$name")
-                runOnIdle { app.go(Destination.Home); app.openCollectionDialog(CollectionDialog.AddTo(world.movie("Heat").item.id, "Heat")) }
-                await("the dialog") { onAllNodesWithContentDescriptionText("New collection") }
-                save("review-addto-$name")
             }
         }
     }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -55,6 +56,28 @@ class PlexSourceTest {
         assertFalse(entries.any { it.identity.title == "Two Parts" }, "a film in two files is not one version yet")
         // Pages are followed to the end, and each page's items are read whole.
         assertTrue(plex.calls.any { "X-Plex-Container-Start=2" in it }, "the second page of films was asked for: ${plex.calls}")
+    }
+
+    @Test
+    fun eachLibrarysCollectionsAreReadWithWhatTheyHoldAndNothingIsWritten() = runTest {
+        val collections = source.collections().toList()
+        assertEquals(listOf("900" to "Crime nights", "901" to "Office"), collections.map { it.key to it.name })
+        assertEquals(listOf("102", "101"), collections[0].members, "every page, in the server's order")
+        assertEquals("images/library/collections/900/composite/1", collections[0].artwork[ArtworkKind.POSTER])
+        assertTrue(collections[1].artwork.isEmpty())
+        assertEquals(listOf("200"), collections[1].members, "a show collection holds shows")
+        assertTrue(plex.requests.all { it.method == "GET" }, "nothing is written to the server")
+        // What an entry may be called by: itself, or the show it is an episode of.
+        val entries = source.catalog().toList()
+        assertEquals(listOf("101"), entries.first { it.identity.title == "Heat" }.collectionKeys)
+        assertEquals(listOf("201", "200"), entries.first { it.identity.title == "Severance" }.collectionKeys)
+    }
+
+    @Test
+    fun aRefusedReadOfCollectionsFailsAndTheCatalogIsStillRead() = runTest {
+        plex.refusesCollections = true
+        assertFails { source.collections().toList() }
+        assertEquals(4, source.catalog().toList().size)
     }
 
     @Test
