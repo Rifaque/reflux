@@ -181,7 +181,7 @@ A copy kept on this device follows the version it was copied from: it is include
 
 ## 7. Show, season, episode
 
-A show's page lists its seasons as tabs and the chosen season's episodes. An episode plays from its row; one with several versions also opens its own page, with its versions, from the row. The page opens on the season of the episode to watch next. The season shown is the page's state: it survives the player, an episode's page, and Back. Play on a show plays its Next Up episode (or the first). Continue Watching and Next Up on Home open the show's page on that episode's season, and Play there continues it; Watch Next, from outside Reflux, opens the episode's own page and plays it. Next-episode autoplay and the player's episode list follow the scope the show was opened in.
+A show's page lists its seasons as tabs and the chosen season's episodes; on a very wide window they stand side by side and the directions move across and down. An episode plays from its row; one with several versions also opens its own page, with its versions, from the row. The page opens on the season of the episode to watch next. The season shown is the page's state: it survives the player, an episode's page, and Back. Play on a show plays its Next Up episode (or the first). Continue Watching and Next Up on Home open the show's page on that episode's season, and Play there continues it; Watch Next, from outside Reflux, opens the episode's own page and plays it. Next-episode autoplay and the player's episode list follow the scope the show was opened in.
 
 ## 8. The player
 

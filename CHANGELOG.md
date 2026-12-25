@@ -18,10 +18,13 @@ What changes for people using Reflux, version by version. The rules for versions
 - Back from a title far along a row comes back to that title on a television.
 - On a television, removing a source puts focus on Keep.
 - The mouse wheel or a finger beside a page's rows scrolls the page.
+- Sources and the arrangement of the navigation are calmer: fewer kinds of text, one list of pinned places, the same controls in the same order.
 
 ### Library & Metadata
 
 - On a phone, why a version cannot be played is read whole.
+- A show's episodes use the whole page, with larger pictures, and stand side by side on very wide screens. The panel beside them is gone.
+- A long press, X or Menu on an episode shows its whole description and marks it watched. A phone's page for one episode says which one it is.
 
 ### Offline
 

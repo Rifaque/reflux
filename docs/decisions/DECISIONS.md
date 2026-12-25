@@ -2352,3 +2352,7 @@ Android says "the output is going away" (`ACTION_AUDIO_BECOMING_NOISY`) for both
 ## 2026-12-25 — Beta 5: a compositor that tiles decides the window's size
 
 Under a Wayland compositor the toolkit does not know (niri, and by the same rule Sway, Hyprland and labwc), Reflux tells the toolkit that windows get no frame, and asks for no more than 480 × 360. A third of a screen is an ordinary size there, and Reflux has layouts for it. The scale is read again in the first seconds after the window opens, because the X server niri uses gives the display's own only then (B-291). `REFLUX_SCALE` still decides outright. KDE Plasma and GNOME keep the rules they had.
+
+## 2026-12-25 — Beta 5: the episodes are the page; the room beside them is gone
+
+Beta 4 put the season's and the show's facts in a column beside the episodes from 1280 dp (DETAIL-06). The column ended after a few rows and left the rest of that side empty, and the show's facts in it repeated the page's header. The episodes now have the page's width: larger stills, words held to a readable measure, and two to four side by side where each keeps at least 640 dp. The season's own facts are a line above the list. This replaces AC-DETAIL-06-2 to 06-4; DETAIL-7 holds the new criteria.
