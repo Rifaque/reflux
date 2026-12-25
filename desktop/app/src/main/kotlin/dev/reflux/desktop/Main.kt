@@ -225,8 +225,8 @@ internal fun runReflux(
     if (System.getProperty("os.name").orEmpty().startsWith("Linux") && !nameTheWindowClass()) {
         environment.diagnostics.record("The window class could not be set; docks may not show Reflux's icon")
     }
-    // B-168: before the first window, so KWin's maximise and resizes on Wayland reach Reflux's content.
-    if (followKWinResizes()) environment.diagnostics.record("KWin on Wayland: the toolkit takes the window manager's sizes (B-168)")
+    // B-168, B-291: before the first window, so the sizes KWin, niri and the like give it on Wayland reach Reflux's content.
+    if (followCompositorResizes()) environment.diagnostics.record("Wayland: the toolkit takes the compositor's sizes (B-168, B-291)")
     // A dock finds Reflux's logo only through its desktop entry: a packaged Reflux keeps one (LinuxDesktopEntry).
     runCatching {
         LinuxDesktopEntry.keep(LinuxDesktopEntry.launcher(), LinuxDesktopEntry.dataHome(), environment.diagnostics.file.parent)
@@ -291,7 +291,7 @@ internal fun runReflux(
             }
             DisposableEffect(window) {
                 platform.window = window
-                window.minimumSize = scaledWindowSize(900f, 600f).let { Dimension(it.width.value.toInt(), it.height.value.toInt()) }
+                window.minimumSize = (if (desktopTiles()) scaledWindowSize(TILED_MINIMUM.first, TILED_MINIMUM.second) else scaledWindowSize(900f, 600f)).let { Dimension(it.width.value.toInt(), it.height.value.toInt()) }
                 window.background = java.awt.Color(Palette.background.value.toInt(), true)
                 // What shows where the toolkit cuts the native video window out of the page: the video is 401 physical pixels
                 // wide where the toolkit works in whole units of 1.25, so its cut-out is a pixel wider than the video, and the
@@ -588,6 +588,9 @@ private const val DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 private interface Dwm : Library {
     fun DwmSetWindowAttribute(window: Pointer, attribute: Int, value: IntByReference, size: Int): Int
 }
+
+/** The least a tiled window is asked to be: a phone's width, for which Reflux has a layout, so a third of a screen is not refused (B-291). */
+internal val TILED_MINIMUM = 480f to 360f
 
 /** [width] x [height] at the desktop's scale where Reflux applies it itself (B-063), at most nine tenths of the screen. */
 internal fun scaledWindowSize(width: Float, height: Float): DpSize {

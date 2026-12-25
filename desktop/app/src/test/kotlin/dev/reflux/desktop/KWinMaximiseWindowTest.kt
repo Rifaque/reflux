@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 /**
  * B-168, a window test for KDE Plasma on Wayland (it skips anywhere else): Reflux's window maximised by KWin, and restored,
  * with its content following both, three times over. KWin answers the request with a size of its own, which Java's toolkit dropped (the
- * window's frame filled the screen, the content kept its size) until it was told KWin does not reparent (`followKWinResizes`,
+ * window's frame filled the screen, the content kept its size) until it was told KWin does not reparent (`followCompositorResizes`,
  * which Reflux's start-up, and so [Shell], applies). Checked: the window's own bounds, the content's size within its insets,
  * and the size of what Compose lays out, at each step.
  */

@@ -54,6 +54,9 @@ internal object LinuxDisplayScale {
 
     /** Xft.dpi from the desktop's settings daemon (XSETTINGS, in 1024ths), else from its X resources; null if neither says. */
     private fun xftDpi(): Double? {
+        // xwayland-satellite rounds the scale in XSETTINGS up to a whole one (192 on a display at 150%) and keeps the real one in the X
+        // resources (144): read there first, or everything is a third too large under niri (B-291).
+        if (underXwaylandSatellite()) run("xrdb", "-query")?.let(::parseXftDpi)?.let { return it }
         (Toolkit.getDefaultToolkit().getDesktopProperty("gnome.Xft/DPI") as? Int)?.takeIf { it > 0 }?.let { return it / 1024.0 }
         val resources = run("xrdb", "-query") ?: return null
         return parseXftDpi(resources)
