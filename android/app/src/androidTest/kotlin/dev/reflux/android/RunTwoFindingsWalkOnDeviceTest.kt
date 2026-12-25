@@ -487,6 +487,42 @@ class RunTwoFindingsWalkOnDeviceTest {
         assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
     }
 
+    /** B-289: asked whether to remove a source, focus is on Keep; and on Remove again once the source is kept. */
+    @Test
+    fun askingToRemoveASourcePutsFocusOnKeep() {
+        start()
+        keyModality()
+        instrumentation.runOnMainSync { app.navigator.open(Destination.Sources) }
+        val name = folder.descriptor.displayName
+        fun press(what: String, words: (String) -> Boolean) {
+            until("$what in sight") { nodes().any { it.isVisibleToUser && words(it.words()) } }
+            val at = nodes().first { it.isVisibleToUser && words(it.words()) }
+            // Focus belongs to the control the words are in.
+            var control: AccessibilityNodeInfo? = at
+            while (control != null && !control.isFocusable) control = control.parent
+            control!!.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            Thread.sleep(400)
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 200)
+        }
+        fun focused(): String = focusBounds()?.let { on -> nodes().filter { it.isVisibleToUser && it.words().isNotEmpty() && on.contains(it.bounds()) }.joinToString(" ") { it.words() } }.orEmpty()
+        press("the source") { it == name }
+        Thread.sleep(1_000)
+        val wrong = mutableListOf<String>()
+        press("Remove") { it.startsWith("Remove") }
+        repeat(ASKED) { round ->
+            Thread.sleep(1_500)
+            focused().let { if ("Keep" !in it) wrong += "asked, round $round: focus on '$it'" }
+            if (round == 0) shot("b289-asked")
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 1_500)
+            focused().let { if (!it.startsWith("Remove")) wrong += "kept, round $round: focus on '$it'" }
+            if (wrong.isNotEmpty()) return@repeat
+            if (round < ASKED - 1) key(KeyEvent.KEYCODE_DPAD_CENTER, 200)
+        }
+        note("b289: $ASKED rounds, wrong: $wrong")
+        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
+        assertTrue(environment.library.sources().any { it.id == folder.descriptor.id }, "nothing was removed")
+    }
+
     // B-211 ------------------------------------------------------------------------------------------------------
 
     @Test
@@ -604,5 +640,6 @@ class RunTwoFindingsWalkOnDeviceTest {
 
         /** Times each row is gone along, opened from and come back to: twelve in three rows. */
         private const val ROUNDS = 4
+        const val ASKED = 10
     }
 }

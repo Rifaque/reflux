@@ -222,12 +222,16 @@ private fun VersionCard(row: VersionRow, bestReason: SelectionCriterion?, onPlay
                     // a source that is away): said, so the choice is not mistaken for forgotten.
                     Text("Your choice", style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
                 }
+                // Why it cannot be played, and on a phone whatever else is worth knowing of it, has lines of its own: at the end of the
+                // facts, which stay on one line, it was the part that was cut off (B-286).
+                val apart = row.notes.isNotEmpty() && (narrow || !playable)
                 // Where it comes from matters more than how it is encoded.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(row.sourceName, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary, maxLines = 1)
-                    val rest = row.technical + row.notes
+                    val rest = if (apart) row.technical else row.technical + row.notes
                     if (rest.isNotEmpty()) Text(rest.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
                 }
+                if (apart) Text(row.notes.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
             }
             if (chosen && !narrow) mark()
         }
