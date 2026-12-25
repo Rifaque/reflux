@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -380,7 +381,8 @@ internal fun ProfileGateOverlay(app: AppState, gate: ProfileGate) {
             LaunchedEffect(scroll) { androidx.compose.runtime.snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
         }
         Column(
-            Modifier.padding(bottom = underPad).widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scroll).padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 32.dp),
+            // It scrolls as wide as the window and its content keeps to the column: a wheel or a finger beside it moves it too.
+            Modifier.padding(bottom = underPad).fillMaxWidth().verticalScroll(scroll).wrapContentWidth().widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = layout.safeMarginDp.dp + 8.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

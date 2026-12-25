@@ -1713,7 +1713,7 @@ private fun NavigationItem(
         val background = Modifier.background(fill)
         if (shown == NavigationLabel.BESIDE || shown == NavigationLabel.HIDDEN) {
             Row(
-                background.fillMaxWidth().heightIn(min = maxOf(layout.minTargetDp.dp, 44.dp)).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
+                background.fillMaxWidth().heightIn(min = maxOf(layout.minTargetDp.dp, if (unfolded != null) SIDEBAR_ROW else 44.dp)).padding(start = if (unfolded != null) SIDEBAR_ICON_INSET else 10.dp, end = if (unfolded != null) 0.dp else 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1777,6 +1777,9 @@ private fun PlacesHeading(name: String?, unfolded: () -> Float) {
 
 /** A sidebar's icon, and how far into its row it starts: in the middle of a shrunk sidebar, and nowhere else in a full one. */
 private val SIDEBAR_ICON = 20.dp
+
+/** A sidebar's row for a pointer or a keyboard, as a desktop application's sidebar has it; a finger gets its own target's height. */
+private val SIDEBAR_ROW = 36.dp
 private val SIDEBAR_ICON_INSET = 14.dp
 
 /** The room a full sidebar has for a name: what is left of its 216 dp after its edges, its rows' padding and the icon. */

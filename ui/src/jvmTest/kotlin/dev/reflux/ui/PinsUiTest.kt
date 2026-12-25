@@ -1,5 +1,7 @@
 package dev.reflux.ui
 
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performMouseInput
 import dev.reflux.library.PinIcon
 import kotlinx.coroutines.asCoroutineDispatcher
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -326,6 +328,39 @@ class PinsUiTest {
             runOnIdle { app.go(Destination.Movies) }
             await("the row") { has("Films, library of Living Room") && has("Kids, library of Living Room") }
             save("navigation-phone-bar-four")
+        }
+    }
+
+    /** A pinned row has a menu of its own, and a picture from its titles that stays after a restart and can be taken back. */
+    @Test
+    fun aPinnedRowsMenuGivesItAPictureAndTakesItBack() {
+        val world = world().also { it.pin(films, kids) }
+        fun DesktopComposeUiTest.menu() {
+            onAllNodes(hasContentDescription("Films, library of Living Room"))[0].performMouseInput { click(button = androidx.compose.ui.test.MouseButton.Secondary) }
+            await("its menu") { has("Change icon") }
+        }
+        screen(world, platform(world)) { app ->
+            await("the pins") { has("Films, library of Living Room") }
+            menu()
+            assertTrue(has("Unpin") && has("Hide from navigation") && has("Move down"))
+            save("pin-menu")
+            onNodeWithContentDescription("Change icon").performClick()
+            await("its titles' artwork") { has("Artwork of ") }
+            save("pin-artwork")
+            onAllNodes(hasContentDescription("Artwork of ", substring = true))[0].performClick()
+            await("the picture chosen") { app.pins.first().pin.art != null }
+            assertEquals(null, app.pins.last().pin.art, "the other one keeps its mark")
+        }
+        screen(world, platform(world)) { app ->
+            await("the picture again") { app.pins.firstOrNull()?.pin?.art != null && has("Films, library of Living Room") }
+            menu()
+            onNodeWithContentDescription("Change icon").performClick()
+            await("the way back") { has("Default icon") }
+            onNodeWithContentDescription("Default icon").performClick()
+            await("its own mark") { app.pins.first().pin.let { it.art == null && it.icon == null } }
+            menu()
+            onNodeWithContentDescription("Unpin").performClick()
+            await("Kids alone") { app.pins.map { it.name } == listOf("Kids") }
         }
     }
 }

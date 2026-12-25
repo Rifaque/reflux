@@ -2,6 +2,7 @@ package dev.reflux.ui.screens
 
 import dev.reflux.ui.components.giveFocus
 import dev.reflux.ui.components.LocalFocusEntry
+import dev.reflux.ui.CompactRowBottom
 import dev.reflux.ui.LocalChromeInsets
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
@@ -155,7 +156,7 @@ internal fun DownloadsScreen(app: AppState) {
     val anyFailed = model.stopped.any { it.state == DownloadState.FAILED }
     val insets = LocalChromeInsets.current
     Column(Modifier.fillMaxSize()) {
-    if (selection != null) SelectionBar(context, selection, copies, Modifier.padding(top = insets.top)) { choose(null) }
+    if (selection != null) SelectionBar(context, selection, copies, Modifier.padding(top = if (LocalLayout.current.formFactor == FormFactor.PHONE) maxOf(insets.top, CompactRowBottom) else insets.top)) { choose(null) }
     CompositionLocalProvider(LocalChromeInsets provides if (selection != null) insets.copy(top = 0.dp) else insets) {
     Box(Modifier.weight(1f)) {
     if (selection != null) Page {

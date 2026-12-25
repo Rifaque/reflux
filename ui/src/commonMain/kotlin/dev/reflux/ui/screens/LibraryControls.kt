@@ -286,7 +286,8 @@ private fun FindOnPage(app: AppState, page: LibraryPage) {
     }
     val width by animateDpAsState(if (open) (if (layout.formFactor == FormFactor.PHONE) 196.dp else 260.dp) else 0.dp, Motion.controlsShow.tween())
     val shape = CircleShape
-    if (open && inside) ClosesOnBack(app, close)
+    // Back puts the whole page back first, wherever focus is, and leaves the page with the next one.
+    if (open) ClosesOnBack(app, close)
     Row(
         Modifier.onFocusChanged { inside = it.hasFocus }.focusGroup()
             .then(if (open) Modifier.clip(shape).background(States.layer(if (inside) 0.10f else 0.06f)).border(1.dp, States.layer(if (inside) 0.5f else 0.12f), shape) else Modifier)
