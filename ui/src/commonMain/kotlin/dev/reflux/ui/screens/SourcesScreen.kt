@@ -580,12 +580,12 @@ internal fun AddSourceScreen(app: AppState) {
 }
 
 @Composable
-internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Option(icon: Icon, title: String, body: String, modifier: Modifier = Modifier, plate: Boolean = true, onClick: () -> Unit) {
     val shape = Shapes.large
     Pressable(onClick, modifier.fillMaxWidth(), shape, lift = 0.15f) { active ->
         Row(
-            Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, shape).background(States.layer(if (active) 0.07f else 0f))
-                .padding(horizontal = 18.dp, vertical = 18.dp),
+            Modifier.fillMaxWidth().then(if (plate) Modifier.glass(MaterialRole.ELEVATED, shape) else Modifier).background(States.layer(if (active) 0.07f else 0f))
+                .padding(horizontal = if (plate) 18.dp else 10.dp, vertical = if (plate) 18.dp else 10.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

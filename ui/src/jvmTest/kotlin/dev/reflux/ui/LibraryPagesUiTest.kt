@@ -4,8 +4,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -203,7 +203,9 @@ class LibraryPagesUiTest {
             runOnIdle { app.navigator.open(Destination.SourceLibrary(world.source.descriptor.id, folder = "Breaking Bad")) }
             awaitPart("Folder of Media")
             save("folder-page")
-            onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).performTextInput("heat")
+            onNodeWithTag("library:find-button").performClick()
+            await("the field") { onAllNodes(hasTestTag("library:find-field")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("library:find-field").performTextInput("heat")
             awaitText("Nothing here is called “heat”.")
             onNodeWithText("Show everything").performClick()
             await("the show again") { saysAnywhere("Breaking Bad, ") }

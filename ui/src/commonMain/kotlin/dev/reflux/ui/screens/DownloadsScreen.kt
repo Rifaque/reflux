@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -164,8 +165,11 @@ internal fun DownloadsScreen(app: AppState) {
         kept(context, model)
     } else Page {
         item(key = "heading") {
+            // With large text a phone has no room for the buttons beside the name: they go beneath it, and the name stays one word.
+            val beneath = LocalLayout.current.formFactor == FormFactor.PHONE && LocalDensity.current.fontScale > 1.3f
+            if (beneath) Heading("Downloads", if (model.empty) null else model.summary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Heading("Downloads", if (model.empty) null else model.summary) }
+                if (!beneath) Box(Modifier.weight(1f)) { Heading("Downloads", if (model.empty) null else model.summary) }
                 if (!extras.guest && copies.isNotEmpty()) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
                 IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
             }

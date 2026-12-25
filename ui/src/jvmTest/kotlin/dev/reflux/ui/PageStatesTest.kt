@@ -8,11 +8,13 @@ import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -93,7 +95,9 @@ class PageStatesTest {
         PageState("A listing", "nothing matches", listOf("Nothing here is called “zzqx”."), "Show everything", takesFocus = false, world = { populated() }) { app, world ->
             runOnIdle { app.navigator.open(Destination.SourceLibrary(world.source.descriptor.id, folder = "Breaking Bad")) }
             await("the folder page") { says("Folder of Media") }
-            onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)).onFirst().performTextInput("zzqx")
+            onNodeWithTag("library:find-button").performClick()
+            await("the field") { onAllNodes(hasTestTag("library:find-field")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("library:find-field").performTextInput("zzqx")
         },
         PageState("Sources", "empty", listOf("Nothing has been added yet"), "Add media", takesFocus = true, world = { TestWorld(metadata = false).also { it.library.removeSource(it.source.descriptor.id) } }) { app, _ ->
             opens(app, Destination.Sources)

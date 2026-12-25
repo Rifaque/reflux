@@ -105,7 +105,7 @@ internal fun SettingsScreen(app: AppState) {
         SettingsCategory.entries.filter { category -> all.any { it.category == category } }.forEachIndexed { at, category ->
             item(key = "category/$category") {
                 val back = rememberFocusReturn("settings/$category")
-                Option(category.icon, category.title, category.summary(all), (if (at == 0) Modifier.initialFocus() else Modifier).then(back.modifier)) {
+                Option(category.icon, category.title, category.summary(all), (if (at == 0) Modifier.initialFocus() else Modifier).then(back.modifier), plate = false) {
                     back.leaving()
                     app.navigator.open(Destination.SettingsPage(category))
                 }

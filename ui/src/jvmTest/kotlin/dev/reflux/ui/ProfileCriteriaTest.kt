@@ -1,8 +1,8 @@
 package dev.reflux.ui
 
+import androidx.compose.ui.input.key.Key as ToolkitKey
 import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -13,7 +13,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.input.key.Key as ToolkitKey
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
 import dev.reflux.core.input.Key
@@ -216,7 +217,7 @@ class ProfileCriteriaTest {
             runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Main" }) }
             await("Main") { app.activeProfile?.name == "Main" && app.profileGate == null }
             openSettings(app, SettingsCategory.APPEARANCE)
-            awaitText("Interface size")
+            onNodeWithTag(dev.reflux.ui.screens.PAGE_LIST).performScrollToNode(hasText("Interface size", substring = true))
         }
     }
 }

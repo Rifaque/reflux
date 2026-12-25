@@ -232,8 +232,10 @@ class PhonePagesTest {
         // EpisodeCard.kt to New Episodes' wide cards (HOME-12): the same Quick View, whose every action a tap's Details page also has.
         // PhoneEpisodes.kt gives a phone's episode row the sheet its own "More" button opens; SeasonSwitch.kt gives a season's
         // tab or button the season's sheet, which its "More for" button beside them opens too (SeasonMarksTest follows both).
+        // RefluxApp.kt gives a pinned row its menu, which its "Options" button opens too, and Arrange navigation has all that is in it
+        // (PinsUiTest). DownloadsScreen.kt gives a kept copy the menu of the "Options" button beside it (DownloadsUiTest).
         assertEquals(
-            sortedSetOf("Artwork.kt", "Controls.kt", "EpisodeCard.kt", "PhoneEpisodes.kt", "SearchScreen.kt", "SeasonSwitch.kt"), using,
+            sortedSetOf("Artwork.kt", "Controls.kt", "DownloadsScreen.kt", "EpisodeCard.kt", "PhoneEpisodes.kt", "RefluxApp.kt", "SearchScreen.kt", "SeasonSwitch.kt"), using,
             "a long press is somewhere new: it needs another way too",
         )
         screen(populated(), width = 360, height = 780) { app ->
