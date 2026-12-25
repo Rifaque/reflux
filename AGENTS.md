@@ -275,6 +275,8 @@ Virtual machines, emulators, WSL distributions and containers take tens of gigab
 - A temporary environment has a stated purpose and a cleanup condition from the day it is made, and goes when that condition is met.
 - Keep one maintained Windows QA VM, and only the AVDs that the device matrix needs.
 
+**Android emulator reuse policy:** Reuse the project's existing AVDs instead of creating new ones. The standard devices are `Reflux_Phone`, `Reflux_Tablet` and `Reflux_TV`. Before creating, cloning or modifying an AVD, look at the existing inventory and get the developer's explicit approval. Use ADB display-size and density overrides, and build variants, to cover other device dimensions and release configurations where practical. Never modify or delete an AVD used by another project, especially any `ExtendSpace_*` AVD, or shared Android system images.
+
 ### Before deletion
 
 1. Identify it by its name, its UUID or ID, and its path on disk.

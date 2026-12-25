@@ -2,21 +2,24 @@
 
 The virtual machines, emulators, WSL distributions and containers on the Windows 11 development machine that Reflux uses or that take its space: what each is for, and when it goes. The rules are in [AGENTS.md](../../AGENTS.md#development-environment-and-storage-hygiene). Sizes are what was allocated on disk, not maxima.
 
-**State of 2026-12-23.** Since the first inventory (2026-12-20) the two replaced Windows VMs are gone, 50.8 GB as measured then, and one Ubuntu QA VM was made. The system drive has 36 GB free of 1,022 GB, as before: what was freed has been taken up again, by the new VM and its installation image (25 GB), WSL's `Ubuntu` (11 GB more) and `-Final` (6 GB more), among others; Docker's disk is as large as it was. No AVD, WSL distribution or Docker resource has been removed.
+**State of 2026-12-23.** Since the first inventory (2026-12-20) the two replaced Windows VMs are gone, 50.8 GB as measured then, and one Ubuntu QA VM was made. The system drive has 36 GB free of 1,022 GB, as before: what was freed has been taken up again, by the new VM and its installation image (25 GB), WSL's `Ubuntu` (11 GB more) and `-Final` (6 GB more), among others; Docker's disk is as large as it was. No WSL distribution or Docker resource has been removed.
 
 ## Android emulators (`~/.android/avd`)
 
 | AVD | Purpose | Size | Last used | Keep |
 | --- | --- | --- | --- | --- |
-| `Reflux_Phone` | Phone layouts and walks without the physical phone | 8.7 GB | 2026-12-13 | Yes |
-| `Reflux_Tablet` | 2560 × 1600: the desktop sidebar on Android | 10.3 GB | 2026-12-10 | Yes |
-| `Reflux_Tablet7` | 1920 × 1200: the tablet rail, store captures | 8.7 GB | 2026-12-10 | Yes |
-| `Reflux_TV` | Google TV; there is no physical one | 8.1 GB | 2026-12-10 | Yes |
-| `Reflux_TV_Release` | An earlier release check on a TV image | 3.9 GB | 2026-11-08 | Candidate for removal, after its contents are looked at |
-| `Medium_Phone_API_36.1` | Not known | 10.9 GB | 2026-12-11 | Left: purpose not known |
-| `ExtendSpace_Tablet`, `ExtendSpace_Tablet_169` | Another project's | 7.0 and 5.6 GB | 2026-12-04, 2026-12-03 | Left: not Reflux's |
+| `Reflux_Phone` | Phone layouts and walks without the physical phone | 8.7 GB | 2026-12-25 | Yes |
+| `Reflux_Tablet` | 2560 × 1600: the desktop sidebar on Android; at 1920 × 1200 by override, the tablet rail and store captures | 6.2 GB, 10.3 GB once started | 2026-12-25 | Yes |
+| `Reflux_TV` | Google TV; there is no physical one | 8.1 GB | 2026-12-25 | Yes |
+| `Reflux_TV_Release` | An earlier release check on a TV image. Holds `0.9.0-alpha.2` (`dev.reflux`, release-signed) with a folder and two network shares set up | 3.9 GB | 2026-11-08 | Until the developer decides, now that its contents are known |
+| `Medium_Phone_API_36.1` | Another project's | 10.9 GB | 2026-12-11 | Left: not Reflux's |
+| `ExtendSpace_A17`, `ExtendSpace_Tablet` | Another project's | Not measured here | | Left: not Reflux's |
 
-System images: `android-36.1` `google_apis_playstore` (2.4 GB, phones and tablets) and `android-36` `google-tv` (8.3 GB, televisions). Both are in use.
+System images: `android-36.1` `google_apis_playstore` (2.4 GB, phones and tablets, shared with other projects) and `android-36` `google-tv` (8.3 GB, televisions). Both are in use and stay.
+
+**Android emulator reuse policy:** Reuse the project's existing AVDs instead of creating new ones. The standard devices are `Reflux_Phone`, `Reflux_Tablet` and `Reflux_TV`. Before creating, cloning or modifying an AVD, look at the existing inventory and get the developer's explicit approval. Use ADB display-size and density overrides, and build variants, to cover other device dimensions and release configurations where practical. Never modify or delete an AVD used by another project, especially any `ExtendSpace_*` AVD, or shared Android system images.
+
+**AVD cleanup of 2026-12-25.** `Reflux_Tablet7` was looked into with a read-only start (a debug build with the documented demo library, nothing that exists nowhere else) and deleted: 9.1 GB freed, measured. What it was for was first seen on `Reflux_Tablet` at 1920 × 1200: 960 × 600 dp, the rail, and a 1920 × 1200 picture. `Reflux_Tablet`'s `default_boot` of 2026-11-19 went too, 4.3 GB. It was no snapshot that could be loaded, only the file the emulator keeps its memory in (`ram.img`), and every start makes it again: deleting it saves nothing that lasts. `Reflux_Phone`, `Reflux_Tablet` and `Reflux_TV` were each started afterwards and reached the home screen. To use the small size: for the tablet rail and 1920 × 1200 captures, on `Reflux_Tablet`: `adb shell wm size 1920x1200` (960 × 600 dp at its own 320 dpi), and `adb shell wm size reset` and `wm density reset` afterwards, also when the run fails.
 
 ## VirtualBox
 
