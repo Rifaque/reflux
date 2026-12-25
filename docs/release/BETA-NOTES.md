@@ -17,6 +17,10 @@ What's new in each beta, written for the people testing it. The complete list of
 - **The player's controls** have a calmer order, a volume you can see, and a sign on the timeline for every jump. On a phone or a tablet, draw a finger up or down the right half of the picture for the volume, and hold the picture for double speed.
 - **A controller on Linux** acts once for each press, with Steam running too.
 - **Windows:** a click on the player makes Reflux the active window, so the arrows go to it.
+- **Collections** come from your Jellyfin or Plex server, or are a film series Reflux knows. Nobody has to make them, and none is there twice. Those you made before are kept.
+- **Recently Added** holds everything of the last seven days, and at least eight titles where your library has them.
+- **A show's page belongs to its episodes:** larger pictures, their length, date and description, and the next one marked.
+- **Sources and pinned places** are easier to read.
 
 ### What to try
 
@@ -25,9 +29,11 @@ What's new in each beta, written for the people testing it. The complete list of
 - The largest text size on Settings and Downloads.
 - A controller on Linux: say which controller, which desktop and which package you use.
 - The volume by finger and the hold for double speed, on a phone and on a tablet.
+- Collections with your own server: are its names and films right, and is anything there twice?
 
 ### Known issues
 
+- **Several apps with sound at once** (some Xiaomi tablets): with that setting on, the tablet does not tell Reflux that another app began to play, so the film goes on.
 - **Android 17:** if you had one of the first builds of Beta 4 and Reflux cannot find your server at home, allow it once: Android's Settings, Apps, Reflux, Permissions, Nearby devices.
 - Export is not offered on Fire TV, which has no folder picker.
 - A Fire TV Stick on HDMI has no volume of its own to set, so the player offers none there: the remote's volume keys work as before.
