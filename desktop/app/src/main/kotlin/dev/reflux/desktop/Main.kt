@@ -289,9 +289,15 @@ internal fun runReflux(
                 androidx.compose.runtime.withFrameNanos { }
                 StartTrace.mark("first frame")
             }
+            LaunchedEffect(Unit) {
+                LinuxDisplayScale.settle { environment.diagnostics.record("The desktop's scale is x$it over the toolkit's, now that a window is up") }
+            }
+            DisposableEffect(window, LinuxDisplayScale.extra) {
+                window.minimumSize = (if (desktopTiles()) scaledWindowSize(TILED_MINIMUM.first, TILED_MINIMUM.second) else scaledWindowSize(900f, 600f)).let { Dimension(it.width.value.toInt(), it.height.value.toInt()) }
+                onDispose { }
+            }
             DisposableEffect(window) {
                 platform.window = window
-                window.minimumSize = (if (desktopTiles()) scaledWindowSize(TILED_MINIMUM.first, TILED_MINIMUM.second) else scaledWindowSize(900f, 600f)).let { Dimension(it.width.value.toInt(), it.height.value.toInt()) }
                 window.background = java.awt.Color(Palette.background.value.toInt(), true)
                 // What shows where the toolkit cuts the native video window out of the page: the video is 401 physical pixels
                 // wide where the toolkit works in whole units of 1.25, so its cut-out is a pixel wider than the video, and the

@@ -2,11 +2,15 @@ package dev.reflux.desktop
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * The display scale a Linux desktop asks of its X11 applications, which the Java toolkit does not apply (B-063).
@@ -24,14 +28,39 @@ import java.util.concurrent.TimeUnit
  * REFLUX_SCALE (for example 1.5) sets the scale outright, for a desktop that says nothing.
  */
 internal object LinuxDisplayScale {
-    /** What is applied on top of the toolkit's scale, 1 where nothing is: read once, before the first window. */
-    val extra: Float by lazy { runCatching { measure() }.getOrDefault(1f) }
+    private val applied by lazy { mutableFloatStateOf(runCatching { measure() }.getOrDefault(1f)) }
+
+    /** What is applied on top of the toolkit's scale, 1 where nothing is: read before the first window. */
+    val extra: Float get() = applied.floatValue
+
+    /**
+     * Follows the scale for the first seconds a window is up, where the answer waits for one: xwayland-satellite says a whole scale
+     * until a window is on a display, and the display's own some time after it (measured under niri at 150%: 192, then 144; B-291).
+     * [changed] hears each new one.
+     */
+    suspend fun settle(changed: (Float) -> Unit) {
+        if (!underXwaylandSatellite()) return
+        repeat(SETTLE_LOOKS) {
+            delay(SETTLE_EVERY_MS)
+            val now = withContext(Dispatchers.IO) { runCatching { measure() }.getOrNull() } ?: return@repeat
+            if (now != extra) {
+                applied.floatValue = now
+                changed(now)
+            }
+        }
+    }
+
+    private const val SETTLE_LOOKS = 20
+    private const val SETTLE_EVERY_MS = 500L
+
+    /** Whether the user set the toolkit's scale: asked before a window is up, since the property is set by then whoever set it. */
+    private val explicit by lazy { System.getenv("GDK_SCALE") != null || System.getProperty("sun.java2d.uiScale") != null }
 
     private fun measure(): Float {
         if (!System.getProperty("os.name").orEmpty().startsWith("Linux") || GraphicsEnvironment.isHeadless()) return 1f
         val toolkit = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration.defaultTransform.scaleX
+        val explicit = explicit
         val override = System.getenv("REFLUX_SCALE")?.toFloatOrNull()
-        val explicit = System.getenv("GDK_SCALE") != null || System.getProperty("sun.java2d.uiScale") != null
         return contentScale(
             xftDpi = if (override != null || explicit) null else xftDpi(),
             toolkitScale = toolkit,
