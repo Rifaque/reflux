@@ -2844,3 +2844,48 @@ The three on the Pad 7 stay counted as failed.
 | The hourly check with Reflux closed | NOT TESTED: the phone was needed before the hour was up | PASS: a film added at 11:09, after Reflux was closed, was told at 13:16 (below) |
 
 **The check on the Pad 7** (a test build, a network share, HyperOS's autostart permission off, charging): with Reflux closed, Android started it by itself at 12:13, 8 minutes after it was due. A share is read in full every two hours at most, so that check left it alone, as designed; the next one, at 13:16, found the film and told it. From the film's arrival to its notification: 2 h 7 min. On battery, and overnight, it was not tried.
+
+## Beta 5 on the Fire TV Stick (physical), 2026-12-25
+
+Fire TV Stick 4K Plus, Fire OS 8, on a television that takes only decoded stereo (`hdmi_encodings=pcm`). Debug build beside the store's Reflux, which was not touched. The Fire OS setting for surround sound was changed by the tests and put back.
+
+| Run | Build | Result |
+| --- | --- | --- |
+| Playback, seeking, subtitles, kinds of sound (17 tests) | `189269a3` (Beta 4) | 12 passed, 3 skipped, 2 failed: the launcher in front took the sound (the stage, not Reflux) |
+| The new tests against Beta 4's behaviour | Beta 4's playback | 3 failed, 2 passed, as they should |
+| Twenty rounds for each of five films | Before the clock's fix | Dolby Digital Plus stereo 15 of 20; Dolby Digital 5.1, Dolby Digital Plus 5.1, DTS, TrueHD 20 of 20 |
+| Twenty rounds, the clock held to within 0.7 s of the wall's | `afca3c9e` | 20 of 20 for all five; four wrong readings in the log, each corrected |
+| Playback, seeking, subtitles (14 tests), twice | `afca3c9e` | 12 passed, 2 skipped, both times |
+| Everything together (25 tests), first try | `43d564e8` | 21 passed, 2 skipped, 2 failed: both tests looked for something that a large library puts below the screen. The tests now go down to it |
+| Everything together (25 tests), two passes | `9a5b30c7` | 23 passed, 2 skipped, 0 failed, both times: twenty rounds 20 of 20 for all five films; B-283 50 of 50; B-289 10 of 10 |
+
+Skipped: a real Jellyfin server at a named address, and a report that is asked for by hand. DTS and TrueHD play without sound there and say so; their rounds are of picture, clock and controls.
+
+By remote alone (`RunTwoFindingsWalkOnDeviceTest`), with pictures looked at: every category of Settings opened, walked to its end and left; Back on the row it was opened from; Downloads; the find field, with Reflux's keyboard, opened and closed; a pinned place's menu and its icons. The walk found B-292.
+
+**Not done:** a receiver; a change in the television's own menu; the signed build; 4K and HDR films.
+
+## Beta 5 under niri, headless in WSL2 (VM), 2026-12-25
+
+niri with xwayland-satellite in an Arch root, in a virtual screen of 1920 × 1080, software drawing. Not a physical desktop, no sound, no film played. The Linux archive built from `46256db2`.
+
+| | 100 % | 150 % |
+| --- | --- | --- |
+| Opened, a third, half, 80 %, a whole column, niri's full screen and back | The content has the window's size each time (618 × 1048 to 1920 × 1080) | The same (924 × 1032 to 1920 × 1080 pixels) |
+| Drawn at | 100 % | 150 %, about two seconds after the window opens (200 % before) |
+| F11 and back | 3 of 3 | Not tried |
+
+Before the fix the content stayed 1360 × 860 in a window of 1507 × 1048.
+
+## Beta 5, automated, 2026-12-25
+
+| Where | What | Result |
+| --- | --- | --- |
+| WSL2 Ubuntu 24.04 (VM) | `check` without the interface's tests and Android, `43d564e8` | 1,827 tests, 0 failed, 66 skipped |
+| Phone emulator, Android 16 | `TransferOnDeviceTest` (share, export through the system's picker, addresses) | 3 of 3 |
+| Phone emulator, Android 16 | OK on a show's card, 50 presses, twice (B-283) | 100 of 100 |
+| Hosted CI, `43d564e8` | Everything | Failed: a lint marker, a test that did not wait for its page, and Downloads at the largest text on a phone on its side. All three fixed |
+| Hosted CI, `d21997e1` | Everything | One Ubuntu shard could not install its packages (the mirror); every other test job passed |
+| Release rehearsal, `43d564e8` and `d21997e1` | Every package | Passed; nothing published |
+
+`PinsUiTest.aShortWindowScrollsToEveryPinAndAPhoneHasThemAcrossTheTop` failed once on the Windows machine while a virtual machine was busy, and passed in the next four runs (B-257 records the same on hosted Windows).

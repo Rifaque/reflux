@@ -1,6 +1,6 @@
 # Beta 5: scope and criteria
 
-**Planned, not started.** Nothing here is implemented. A release between Beta 4 and RC 1. No date. A workstream begins when the developer opens it; what Beta 4's testers report is weighed first and can change the order.
+**Built on `beta-5`, being checked; not released.** A release between Beta 4 and RC 1. No date and no version number yet: the source still says `0.9.0-beta.4`. The developer opened the work on 2026-12-25 and added workstreams 10 to 20. What is shown, and what is still owed, is under [State on 2026-12-25](#state-on-2026-12-25).
 
 The faults are described in [BETA-BUG-TRACKER.md](../../BETA-BUG-TRACKER.md), the feature in [FEATURE-INVENTORY.md](../v1-completion/stage-1/FEATURE-INVENTORY.md#down-10-share-export-and-manage-several-downloads).
 
@@ -19,6 +19,17 @@ Fixes and the feature are separate branches and separate commits. Fixes come fir
 | 7 | Downloads, second part | Feature | DOWN-10: several at once, on every platform | 6 |
 | 8 | Downloads: speed | Improvement | Measured first, then decided | — |
 | 9 | Playback by touch | Improvement | Small points, to be listed by the developer | — |
+| 10 | Settings by subject | Improvement | One category for each subject; whose a setting is; receiver formats together ([SETTINGS.md](../../product/SETTINGS.md)) | — |
+| 11 | Sidebar and pinned places | Improvement | A tighter sidebar, pinned places apart, a menu and a picture for each | — |
+| 12 | Library toolbar and scrolling | Improvement | Sort, Filter and a magnifier as icons; the wheel works beside a page's rows | — |
+| 13 | Linux under niri | Fix | B-291 | niri |
+| 14 | Website: Linux and test devices | Fix | Linux in what each platform plays; no model names or private addresses | Published only by the developer |
+| 15 | Controllers on Linux | Fix | B-293: a tester found Reflux unusable with a controller on Linux | — |
+| 16 | The player's controls | Improvement | PLAY-18 to PLAY-24: layout, volume, touch gestures, jumps, dividers | — |
+| 17 | Collections from the server and from Reflux | Change | LIB-13; nobody makes one by hand any more | — |
+| 18 | Recently Added is never nearly empty | Improvement | HOME-13 | — |
+| 19 | The episodes of a show | Improvement | DETAIL-7: the page's room is used | — |
+| 20 | Sources and pinned places | Improvement | SRC-13: one hierarchy of text, one rhythm of space | — |
 
 Also owed since Beta 4: a 5 GB copy with the screen off (AC-DOWN-01-1), and the Fire TV cases not tried ([VERIFICATION.md](../../verification/VERIFICATION.md)).
 
@@ -34,6 +45,88 @@ Also owed since Beta 4: a 5 GB copy with the screen off (AC-DOWN-01-1), and the 
 | B-284 | Paused, a jump into a line and a change of track each show the right line within a second | Phone and tablet; `SubtitleSeekOnDeviceTest`, paused |
 | B-285 | A file that is cut short is called incomplete; one that is gone is still called gone | Unit test, one phone |
 
+## Added on 2026-12-25: what the developer found in use
+
+All of it is in Beta 5. Order: the Fire TV fixes and B-293 first, then the player and collections, then the pages.
+
+### B-293 Controllers on Linux
+
+- **AC-B293-1** The cause is named and shown by a test that fails without the fix.
+- **AC-B293-2** One press of a real kernel controller is one step, with and without a second, virtual controller that repeats it.
+- **AC-B293-3** A controller at rest moves nothing, from the moment it is connected.
+- **AC-B293-4** By controller alone: Home, Movies, Shows, Search, Collections, Downloads, Sources, Settings and Profiles, a sheet and a dialog opened and left, and focus is on something at each step.
+- **AC-B293-5** By controller alone in the player: play, jump, volume, a list opened and left.
+- **AC-B293-6** The keyboard and the Fire TV's remote pass what they passed before.
+
+### PLAY-18 One layout of the player's controls
+
+- **AC-PLAY-18-1** From 560 dp the timeline has a row of its own across the bar; beneath it, playback is at the left and everything else at the right, in the same order at every width.
+- **AC-PLAY-18-2** At 360 × 800, 800 × 360, 1280 × 800, 1920 × 1080 and 3840 × 2160 no control overlaps, is cut off or is under 40 dp (48 dp by touch).
+- **AC-PLAY-18-3** On a wide window the bar uses the window's width, within its margins.
+
+### PLAY-19 The volume can be seen
+
+The volume is the system's, as decided before (D-58, D-59); Reflux has none of its own beside it.
+
+- **AC-PLAY-19-1** Muted, low, medium and high have four different speakers.
+- **AC-PLAY-19-2** A change made outside Reflux shows on the speaker within a second.
+- **AC-PLAY-19-3** The wheel over the picture changes the system's volume, and the level is shown while it changes, controls up or away.
+- **AC-PLAY-19-4** The level opens beside the speaker, in the bar; nothing opens over the picture.
+
+### PLAY-20 The volume by finger (phone and tablet)
+
+- **AC-PLAY-20-1** A finger drawn up or down on the right half of the picture changes the device's media volume, with a vertical level at that side that goes away by itself.
+- **AC-PLAY-20-2** A tap, a double tap, a drag along the timeline, a sideways drag and a drag from the screen's edge do not change it.
+
+### PLAY-21 The volume by remote, controller and keyboard
+
+- **AC-PLAY-21-1** The volume is reached by moving focus, raised, lowered and muted there, and left again, with a remote, a controller and the arrow keys.
+- **AC-PLAY-21-2** Where the system's volume is fixed or cannot be reached, no control pretends to change it.
+
+### PLAY-22 Hold for double speed (phone and tablet)
+
+- **AC-PLAY-22-1** Holding a finger on the picture plays at 2×, with a sign that says so; letting go gives back the speed there was, whichever it was.
+- **AC-PLAY-22-2** A tap, a double tap, a volume drag and a paused film never start it; leaving the player while holding gives the speed back.
+
+### PLAY-23 A jump shows what it did
+
+- **AC-PLAY-23-1** A jump by key, button, remote, controller or double tap shows its direction and amount at the place on the timeline, and goes away by itself.
+- **AC-PLAY-23-2** Quick jumps add up, and what is shown is what the position moved by, at the film's start and end too.
+
+### PLAY-24 Dividers in the player's lists
+
+- **AC-PLAY-24-1** The tabs have a divider between each two, of one size and spacing, or none; the rule holds for every set of tabs.
+
+### LIB-13 Collections from the server and from Reflux
+
+Replaces LIB-09 and LIB-10 as far as making collections goes.
+
+- **AC-LIB-13-1** No screen, menu or key offers to make, rename, reorder or fill a collection.
+- **AC-LIB-13-2** A Jellyfin or Plex collection appears with the server's name and those of its works that are in the library.
+- **AC-LIB-13-3** Reflux makes a collection only from a franchise its metadata names, with two or more works present, and not where a server's collection already holds those works.
+- **AC-LIB-13-4** No two collections shown have the same works, or the same franchise.
+- **AC-LIB-13-5** Refreshing twice, renaming on the server, removing on the server and a server that is away each leave what they should, with no double.
+- **AC-LIB-13-6** Collections made in an earlier version are kept in the library, and can be opened.
+- **AC-LIB-13-7** A source with no collections, an empty one and a library with none each show a page that says so.
+
+### HOME-13 Recently Added is never nearly empty
+
+- **AC-HOME-13-1** Every title added within the window is shown, however many.
+- **AC-HOME-13-2** With fewer than eight, the newest before the window follow until there are eight; the whole library, where it has fewer.
+- **AC-HOME-13-3** Newest first throughout, no title twice, the window's edge counted as inside, and the same order each time for equal dates.
+
+### DETAIL-7 The episodes of a show
+
+- **AC-DETAIL-7-1** At 1280, 1920 and 3840 px wide and on a television no region without content is larger than an episode's row, with short and with missing descriptions.
+- **AC-DETAIL-7-2** Each episode shows its number, title, length, date and description where the source has them, and nothing in place of what it has not.
+- **AC-DETAIL-7-3** The episode in focus and the season it is in can be told at a glance, and every episode is reached by keyboard, controller and remote.
+
+### SRC-13 Sources and pinned places
+
+- **AC-SRC-13-1** Sources and the arrangement of the navigation use at most four text styles each: heading, name, description, and value.
+- **AC-SRC-13-2** Everything that could be done there before still can, by pointer, touch, keyboard and remote.
+- **AC-SRC-13-3** Nothing is cut off or overlaps at phone, tablet, desktop and television sizes, or at the largest text.
+
 ## The feature: sharing, export and several at once
 
 The criteria are AC-DOWN-10-1 to 10-12. What holds for all of them:
@@ -45,6 +138,74 @@ The criteria are AC-DOWN-10-1 to 10-12. What holds for all of them:
 - **Television:** export and delete by remote, where the system has a picker; where it has none, the action is not offered.
 
 Risks: a file system that refuses files over 4 GB; an application that cannot take what is shared; a drive pulled out during an export; Fire OS without a file picker. Each is looked at before the screens are designed.
+
+## State on 2026-12-25
+
+| Workstream | State | Still owed |
+| --- | --- | --- |
+| 1 Testers' reports | None received | — |
+| 2 B-251 | Fixed; the criterion is met on the Fire TV Stick: 20 of 20 for each of five films, in two full passes of the final build of that day (`9a5b30c7`) | A receiver; a television's own menu; the Google TV emulator; headphones on a phone |
+| 3 B-290 | **Not started.** The way round stays documented: Permissions, Nearby devices, Allow | The decision on the target SDK, and a phone with Android 17 |
+| 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
+| 5 B-283, B-284, B-285 | B-283 not reproduced; B-284 and B-285 fixed | A phone and a tablet |
+| 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
+| 8 Speed of downloads | **Not started**: nothing was measured | A measurement |
+| 9 Playback by touch | **Not started**: no list | The developer's list |
+| 10 Settings | Built; every category opened and left by remote on the Fire TV Stick | A phone and a tablet by hand |
+| 11 Sidebar | Built; a pinned place's menu used by remote on the Fire TV Stick | A desktop by hand |
+| 12 Toolbar and scrolling | Built | A mouse wheel and a finger by hand |
+| 13 niri | Fixed in a headless session (VM) | niri on a physical computer |
+| 14 Website | Changed and checked on the branch; not published | Publication |
+| 15 to 20 | In progress | [Their criteria](#added-on-2026-12-25-what-the-developer-found-in-use) |
+
+### The feature: what is shown
+
+| Criterion | State | By |
+| --- | --- | --- |
+| AC-DOWN-10-1 | Shown on the phone emulator | `TransferOnDeviceTest`: another application reads the shared copy, cannot write it, and reads no other |
+| AC-DOWN-10-2 | Shown | `ExporterTest` (Windows, Linux); `TransferOnDeviceTest` through Android's own folder picker (emulator) |
+| AC-DOWN-10-3 | Shown in the interface's tests | `DownloadTransferUiTest`; by hand not tried |
+| AC-DOWN-10-4 to 10-8 | Shown | `ExporterTest` |
+| AC-DOWN-10-9 | Shown with 5 GB of made-up data, not with a file on a drive | `ExporterTest.aLargeFileTakesNoMoreMemoryThanASmallOne` |
+| AC-DOWN-10-10 | Shown | `DownloadTransferUiTest` |
+| AC-DOWN-10-11 | **Open**: it asks for a physical phone | — |
+| AC-DOWN-10-12 | The command is tested; the file manager's window was not looked at | `FileManagerTest` |
+
+On Fire OS there is no folder picker, so Export is not offered there. Subtitle files beside a copy are not exported.
+
+### What a phone and a tablet still have to show
+
+No phone or tablet was used for this work. Before a release, by hand or by the instrumented suite, on the Nothing Phone (2a) and the Pad 7:
+
+1. Update over the store's Beta 4: library, downloads, pins, profiles and every setting kept.
+2. B-283: `RunTwoFindingsWalkOnDeviceTest.okOnAShowsCardOpensItEveryTime` on the phone, 50 of 50.
+3. B-284: pause, jump into a line, change the track: the right line within a second.
+4. B-285: a film cut short is called incomplete; one that is gone is called gone.
+5. B-286: a version the device cannot play says why, whole, on a narrow screen and with the largest text.
+6. Headphones pulled out during a film pause it: with a cable, and with Bluetooth.
+7. Dolby and DTS films: `CodecMatrixOnDeviceTest`; the twenty rounds.
+8. Share one copy, and several, to an application used every day; it opens them, and they stay in Reflux.
+9. Export 20 copies to a folder with Reflux out of sight and the screen off; cancel one export; export to a card or a USB drive, and pull the drive out.
+10. A 5 GB copy: downloaded with the screen off (AC-DOWN-01-1), then exported.
+11. Settings: every category, its search, Back; a profile that does not manage the device; a guest; TalkBack.
+12. Pinned places: a long press for the menu, a picture chosen and taken back, the bar's fifth place.
+13. Downloads: choose several by touch, and delete them; the largest text.
+14. The find field with the system's keyboard, and with a controller.
+15. B-287's cases again: Reflux left during a download, with and without a VPN.
+16. B-290 on Android 17, once it is decided.
+
+### Readiness, against the gates
+
+| Gate | State |
+| --- | --- |
+| 1 Every fix meets its line | Open: B-283 to B-285 wait for a phone; B-290 is not started and not yet deferred by the developer |
+| 2 The feature's criteria | Open: AC-DOWN-10-11 asks for a physical phone; 10-3 and 10-12 were not looked at by hand |
+| 3 CI | Open: on `d21997e1` every job passed but one Ubuntu shard whose package mirror did not answer; rerun. The release commit does not exist yet |
+| 4 The regression pass from every published build | Not begun |
+| 5 The signed build through the stores | Not begun: there is no signed Beta 5 build |
+| 6 Known issues, notes and website agree | Drafted: the changelog and [the notes](../../release/BETA-NOTES.md); the website's change is on the branch |
+
+Not run for this state: the Ubuntu and CachyOS virtual machines, the tests that open windows on Windows, the packaged Windows application by hand, the Google TV emulator.
 
 ## Gates
 

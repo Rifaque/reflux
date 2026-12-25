@@ -236,6 +236,10 @@ Two things keep the shared code honest about platform APIs. The compiler does fo
 
 The About page's third-party notices are generated into `ui` from `legal/` at build time, and `check` holds that list to each shell's runtime classpath (`checkThirdPartyNotices`; RELEASE.md, "Third-party notices"). The commit a build is made from is written into each shell's package by its build, read by `Platform.build`; the version stays `RefluxBuild.VERSION` (VERSIONING.md).
 
+**Copies handed on (Beta 5).** `library/transfer/Exporter` copies kept files to an `ExportDestination`, one piece at a time, under a temporary name until each is whole. It knows no platform: `DesktopTransfer` gives it a folder, `AndroidTransfer` a tree of the system's picker, and a platform that offers neither shows no Export. `CopyProvider` (Android) is the only way another application reads a copy: not exported, read only, one address for each copy, granted by the viewer's choice.
+
+**Android's sound output (Beta 5).** Media3 plays the sound, through two pieces of Reflux's own: `SoundOutputs` decides whether an output that goes away pauses playback, and `SteadyAudioTrack` reads the place of undecoded sound, since a television's output can say a wrong one after a jump (B-251). Decoded sound is not touched by it.
+
 ### Layout by form factor
 
 The experience and its information architecture are the same everywhere; where things sit follows the form factor and the input in use (`AdaptiveLayout`).

@@ -41,6 +41,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [LIB-10](#lib-10-smart-collections) | Smart collections | Partially implemented | Approved | P2 | S | 3 / 1 |
 | [LIB-11](#lib-11-truthful-library-facts) | Truthful library facts | Implemented and verified | Approved | P0 | M | 1 / 1 |
 | [LIB-12](#lib-12-films-and-shows-in-untidy-folders) | Films and shows in untidy folders | Implemented and verified | Approved | P1 | M | 1 / 2 |
+| [LIB-13](../../releases/BETA-5.md#lib-13-collections-from-the-server-and-from-reflux) | Collections from the server and from Reflux | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
 | [SRC-01](#src-01-pin-sources-and-libraries-to-the-sidebar) | Pin sources and libraries to the sidebar | Implemented and verified | Approved | P0 | L | 1 / 2 |
 | [SRC-02](#src-02-pinned-page-for-films-only) | Pinned page for films only | Implemented and verified | Approved | P0 | M | 1 / 2 |
 | [SRC-03](#src-03-pinned-page-for-shows-only) | Pinned page for shows only | Implemented and verified | Approved | P0 | S | 1 / 2 |
@@ -53,6 +54,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [SRC-10](#src-10-access-to-the-local-network-on-android-17) | Access to the local network on Android 17 | Missing | Proposed | P1 | M | 7 / 13 |
 | [SRC-11](#src-11-folders-as-pages-and-pins) | Folders as pages and pins | Implemented and verified | Approved | P1 | M | 1 / 2 |
 | [SRC-12](#src-12-source-library-folder-and-collection-told-apart) | Source, library, folder and collection told apart | Implemented and verified | Approved | P1 | S | 1 / 2 |
+| [SRC-13](../../releases/BETA-5.md#src-13-sources-and-pinned-places) | Sources and pinned places | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
 | [HOME-01](#home-01-discovery-rows) | Discovery rows | Missing | Approved | P1 | M | 3 / 3 |
 | [HOME-02](#home-02-recently-added-that-means-something) | Recently Added that means something | Implemented, needs refinement | Approved | P1 | S | 3 / 3 |
 | [HOME-03](#home-03-customisable-home-sections) | Customisable Home sections | Partially implemented | Approved | P1 | M | 3 / 3 |
@@ -65,6 +67,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [HOME-10](#home-10-recommendations-made-on-the-device) | Recommendations made on the device | Missing | Proposed | P2 | M | 3+ / 3 |
 | [HOME-11](#home-11-home-at-once-refreshed-behind) | Home at once, refreshed behind | Partially implemented | Approved | P1 | M | 3 / 3 |
 | [HOME-12](#home-12-a-curated-home) | A curated Home | Missing | Approved | P1 | M | Run 3 |
+| [HOME-13](../../releases/BETA-5.md#home-13-recently-added-is-never-nearly-empty) | Recently Added is never nearly empty | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
 | [SEARCH-01](#search-01-search-ready-at-once) | Search ready at once | Implemented and verified | Approved | P0 | M | 1 / 17 |
 | [SEARCH-02](#search-02-suggestions-worth-choosing) | Suggestions worth choosing | Implemented, needs refinement | Approved | P1 | M | 3 / 17 |
 | [SEARCH-03](#search-03-the-search-field-stays-in-reach) | The search field stays in reach | Implemented and verified | Approved | P1 | S | 2 / 17 |
@@ -78,6 +81,7 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [DETAIL-04](#detail-04-episodes-on-a-phone) | Episodes on a phone | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
 | [DETAIL-05](#detail-05-changing-the-season) | Changing the season | Implemented, needs refinement | Approved | P1 | M | 3 / 18 |
 | [DETAIL-06](#detail-06-seasons-and-episodes-presented) | Seasons and episodes, presented | Missing | Proposed | P2 | M | 10 / 18 |
+| [DETAIL-7](../../releases/BETA-5.md#detail-7-the-episodes-of-a-show) | The episodes of a show | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
 | [PLAY-01](#play-01-audio-passthrough-on-windows-and-linux) | Audio passthrough on Windows and Linux | Missing | Approved | P1 | L | 6 / 4 |
 | [PLAY-02](#play-02-audio-passthrough-on-android-and-televisions) | Audio passthrough on Android and televisions | Partially implemented | Approved | P1 | M | 6 / 4 |
 | [PLAY-03](#play-03-hdr-output-on-the-desktop) | HDR output on the desktop | Research required | Approved | P1 | M | 6 / 4 |
@@ -95,6 +99,13 @@ Every feature of the Beta 4 Completion Programme, one record each: 178 records a
 | [PLAY-15](#play-15-seek-bar-space-and-control-density) | Seek-bar space and control density | Implemented and verified | Approved | P1 | S | 6 / 4 |
 | [PLAY-16](#play-16-volume-and-fullscreen-that-do-only-what-they-are-asked) | Volume and fullscreen that do only what they are asked | Partially implemented | Proposed | P1 | M | 3+ / 4 |
 | [PLAY-17](#play-17-the-systems-own-volume-on-the-desktop) | The system's own volume on the desktop | Research required | Pending developer decision | P1 | L | Run 3 |
+| [PLAY-18](../../releases/BETA-5.md#play-18-one-layout-of-the-players-controls) | One layout of the player's controls | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-19](../../releases/BETA-5.md#play-19-the-volume-can-be-seen) | The volume can be seen | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-20](../../releases/BETA-5.md#play-20-the-volume-by-finger-phone-and-tablet) | The volume by finger | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-21](../../releases/BETA-5.md#play-21-the-volume-by-remote-controller-and-keyboard) | The volume by remote, controller and keyboard | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-22](../../releases/BETA-5.md#play-22-hold-for-double-speed-phone-and-tablet) | Hold for double speed | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-23](../../releases/BETA-5.md#play-23-a-jump-shows-what-it-did) | A jump shows what it did | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
+| [PLAY-24](../../releases/BETA-5.md#play-24-dividers-in-the-players-lists) | Dividers in the player's lists | In progress | Approved for Beta 5 | P1 | M | Beta 5 |
 | [SUB-01](#sub-01-subtitle-background) | Subtitle background | Implemented and verified | Approved | P2 | S | 6 / 5 |
 | [SUB-02](#sub-02-subtitle-size) | Subtitle size | Implemented, needs refinement | Approved | P2 | S | 6 / 5 |
 | [SUB-03](#sub-03-subtitle-position-delay-and-kinds) | Subtitle position, delay and kinds | Partially implemented | Approved | P1 | S | 6 / 5 |
@@ -3040,10 +3051,10 @@ Accepted when:
 | Origin | Developer requirement 2026-12-25, for Beta 5 |
 | Problem | A copy can be watched in Reflux and nowhere else, and copies are looked after one at a time. |
 | Objective | A copy can be given to another application or kept elsewhere, and many can be handled together. |
-| Status today | Missing |
-| Evidence | The Downloads page offers pause, continue, retry, cancel, remove and the order of the queue; nothing shares or exports a finished copy |
-| Tests today | None |
-| Tests missing | All of the criteria below |
+| Status today | Built for Beta 5 on `beta-5`, 2026-12-25; not released. What is shown for each criterion is in [BETA-5.md](../../releases/BETA-5.md#the-feature-what-is-shown) |
+| Evidence | `library/transfer/Exporter`, `DownloadsScreen`, `DesktopTransfer`, `AndroidTransfer`, `CopyProvider` |
+| Tests today | `ExporterTest`, `DownloadTransferUiTest`, `FileManagerTest`; `TransferOnDeviceTest` on the phone emulator |
+| Tests missing | A physical phone and tablet: an export out of sight (AC-DOWN-10-11), sharing to an everyday application, a removable drive |
 | Required behaviour | Copies stay in Reflux's own storage; nothing is moved. For one copy: Play, Share (a content address with a permission that ends), Export (to a place chosen in Android's file picker). Several films and episodes are chosen together and shared, exported or deleted at once, with progress and a result for each file. A name that is taken is never overwritten silently. An export can be cancelled and tried again, and says so before it starts when the space is too small. On Windows and Linux: show in the file manager, export to a folder. |
 | Platforms | Phone, tablet, Windows, Linux; television and Fire TV where the system has a picker |
 | Depends on | [DOWN-03](#down-03-downloads-page-grid-first), [DOWN-05](#down-05-failed-completed-storage-and-destination) |
@@ -3055,6 +3066,8 @@ Accepted when:
 | Priority | P1 |
 | Plan | Beta 5, workstreams 6 and 7 ([BETA-5.md](../../releases/BETA-5.md)) |
 | Scope disposition | Beta 5; not in Beta 4 |
+
+The criteria below share their numbers with the earlier record of network, battery and space that follows; name the title with the number.
 
 Accepted when:
 

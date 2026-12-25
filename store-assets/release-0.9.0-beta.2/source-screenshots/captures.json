@@ -572,7 +572,7 @@
         "emulator": false,
         "avd": "",
         "density": 320,
-        "serial": "192.168.1.13:5555"
+        "serial": "fire-tv-stick"
       },
       "target": "amazon-appstore/fire-tv"
     },
@@ -595,7 +595,7 @@
         "emulator": false,
         "avd": "",
         "density": 320,
-        "serial": "192.168.1.13:5555"
+        "serial": "fire-tv-stick"
       },
       "target": "amazon-appstore/fire-tv"
     },
@@ -618,7 +618,7 @@
         "emulator": false,
         "avd": "",
         "density": 320,
-        "serial": "192.168.1.13:5555"
+        "serial": "fire-tv-stick"
       },
       "target": "amazon-appstore/fire-tv"
     },
@@ -641,7 +641,7 @@
         "emulator": false,
         "avd": "",
         "density": 320,
-        "serial": "192.168.1.13:5555"
+        "serial": "fire-tv-stick"
       },
       "target": "amazon-appstore/fire-tv"
     },
@@ -664,7 +664,7 @@
         "emulator": false,
         "avd": "",
         "density": 320,
-        "serial": "192.168.1.13:5555"
+        "serial": "fire-tv-stick"
       },
       "target": "amazon-appstore/fire-tv"
     },
@@ -687,7 +687,7 @@
         "emulator": false,
         "avd": "",
         "density": 320,
-        "serial": "192.168.1.13:5555"
+        "serial": "fire-tv-stick"
       },
       "target": "amazon-appstore/fire-tv"
     }

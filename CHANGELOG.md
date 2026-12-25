@@ -6,7 +6,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Playback & Media
 
-- Fire TV: a film no longer pauses by itself when the television or receiver changes its sound format.
+- Fire TV: a film no longer pauses by itself when the television changes its sound format, and one with Dolby sound no longer stands still after a jump.
 - While paused, a jump or a change of subtitles shows the right line at once (Android).
 - A file that is cut short is called incomplete instead of moved or deleted (Android).
 
@@ -37,7 +37,7 @@ What changes for people using Reflux, version by version. The rules for versions
 
 ### Platforms & Installation
 
-- Linux with niri and other tiling window managers: Reflux follows the size it is given.
+- Linux with niri: Reflux follows the size it is given, down to a third of a screen, and is drawn at the display's own scale.
 
 ## 0.9.0-beta.4 — 2026-12-22
 

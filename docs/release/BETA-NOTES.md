@@ -2,6 +2,32 @@
 
 What's new in each beta, written for the people testing it. The complete list of changes is [CHANGELOG.md](../../CHANGELOG.md) (the stores' "What's new" comes from it); the programme and its gates are [BETA.md](BETA.md); tracker IDs are kept out of these notes on purpose.
 
+## Beta 5 (draft, not released)
+
+**A draft for the next beta.** Nothing below can be downloaded yet.
+
+### Highlights
+
+- **Fire TV: films keep playing.** Reflux no longer pauses when the television changes its sound format, and a film with Dolby sound goes on after a jump.
+- **Settings by subject.** Appearance, Playback, Audio, Subtitles, Downloads, Sources, Notifications, Privacy, About. Each page says what is yours and what is the device's. Everything you had set is kept.
+- **Downloads you can take along.** Choose several, export them to a folder, or share them with another app on Android. The copies in Reflux stay where they are.
+- **Your places in the sidebar** stand apart, with a menu of their own and artwork from their own titles.
+- **Sort, filter and find** are three icons on a library's page.
+- **Linux with niri:** Reflux takes the size and scale it is given.
+
+### What to try
+
+- On a Fire TV: a film with Dolby sound, with many jumps, pauses and a change of the television's sound output.
+- Export to a USB drive or a card, and stop one halfway.
+- The largest text size on Settings and Downloads.
+
+### Known issues
+
+- **Android 17:** if you had one of the first builds of Beta 4 and Reflux cannot find your server at home, allow it once: Android's Settings, Apps, Reflux, Permissions, Nearby devices.
+- Export is not offered on Fire TV, which has no folder picker.
+- Subtitle files kept beside a film are not exported with it.
+- Fire TV plays DTS and TrueHD without sound where nothing connected takes them, and says so.
+
 ## Beta 4 (`0.9.0-beta.4`, 24 December 2026)
 
 **Out for testers since 24 December 2026.** Windows and Linux are on the website's Download page (a GitHub pre-release). Android, Google TV and Android TV are on Google Play's closed test, build 90037. Fire TV is on Amazon's Live App Test, build 90036. How to install, the known problems by platform and how to report one: [the guide for testers](BETA-4-TESTER-GUIDE.md).

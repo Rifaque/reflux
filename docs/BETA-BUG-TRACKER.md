@@ -4,7 +4,7 @@
 
 **Scope.** B-001 to B-042 and F-001 to F-005 (the owner's original findings), two registered sidebar proposals (F-P1, F-P2), every issue found since (B-043 onward), and an index of the personal issues B2-001 to B2-019, whose detail is [archived](history/BETA-3.md#personal-issues). Release gates, phase scope, phase order, and exit criteria are **not** here: they are in [BETA-2.md](history/BETA-2.md#the-three-phases), which links back to this file. What each test run was, in full, is in [VERIFICATION.md](verification/VERIFICATION.md); decisions and their reasons are in [DECISIONS.md](decisions/DECISIONS.md).
 
-**Last updated:** 2026-12-17: B-224 and B-225 fixed (automated) on `fix/run3-regression`. Earlier the same day: B-226 (the Downloads page can list a copy twice and end the app), B-227 (a quick second press on Home's layout page can be lost) and B-228 (a page opening further in drifts beside the navigation column) found by Run 3's full regression and fixed (automated); **the next free ID is B-253** (B-242 to B-244 entered 2026-12-20, from the full regression and the Pad 7; B-230 and B-231 entered 2026-12-19: a downloaded episode without sound, Windows kept from restarting; B-232 entered 2026-12-20: a television show's page arriving a few pixels scrolled; B-233 the same day: Android's library not opening again after a write cut short; B-234 to B-239 the same day, from the walks on the devices); B-229 recorded 2026-12-17 from the H3 review. Before that, 2026-12-16: B-224 (Recently Added keeps works older than seven days) and B-225 (the hero moves on while it has focus) found by Run 2's remediation tests; the next free ID was then B-226. Earlier the same day: B-209 to B-214 fixed, B-209 to B-212 Verified (physical, Fire TV), B-215 not reproduced, B-216 to Run 3; the next free ID is still B-217. Later the same day: B-203's listening check on the Fire TV recorded; B-217 to B-221 entered from it, B-222 found while measuring B-221, B-223 by the phone's walk; the next free ID was then B-224. Before that, 2026-12-15: B-201 to B-216 entered from the developer's use of Beta 4 (B-209 to B-216 from the Fire TV walk, product-wide); **the next free ID is B-217**. Before that, 2026-12-13: Beta 4's Stage 2, Phases 0 to 2 in progress ([change history](#change-history)): seventeen entries Fixed, B-169 Verified (physical); B-193 to B-200 entered; the next free ID was B-201. Before that, the same day: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID was then B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](history/RC1-REHEARSAL.md#linux-handed-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
+**Last updated:** 2026-12-25: Beta 5's fixes (B-251, B-284 to B-286, B-288, B-289), new B-291 and B-292; **the next free ID is B-294**. Before that, 2026-12-17: B-224 and B-225 fixed (automated) on `fix/run3-regression`. Earlier the same day: B-226 (the Downloads page can list a copy twice and end the app), B-227 (a quick second press on Home's layout page can be lost) and B-228 (a page opening further in drifts beside the navigation column) found by Run 3's full regression and fixed (automated); the next free ID was then B-253 (B-242 to B-244 entered 2026-12-20, from the full regression and the Pad 7; B-230 and B-231 entered 2026-12-19: a downloaded episode without sound, Windows kept from restarting; B-232 entered 2026-12-20: a television show's page arriving a few pixels scrolled; B-233 the same day: Android's library not opening again after a write cut short; B-234 to B-239 the same day, from the walks on the devices); B-229 recorded 2026-12-17 from the H3 review. Before that, 2026-12-16: B-224 (Recently Added keeps works older than seven days) and B-225 (the hero moves on while it has focus) found by Run 2's remediation tests; the next free ID was then B-226. Earlier the same day: B-209 to B-214 fixed, B-209 to B-212 Verified (physical, Fire TV), B-215 not reproduced, B-216 to Run 3; the next free ID is still B-217. Later the same day: B-203's listening check on the Fire TV recorded; B-217 to B-221 entered from it, B-222 found while measuring B-221, B-223 by the phone's walk; the next free ID was then B-224. Before that, 2026-12-15: B-201 to B-216 entered from the developer's use of Beta 4 (B-209 to B-216 from the Fire TV walk, product-wide); **the next free ID is B-217**. Before that, 2026-12-13: Beta 4's Stage 2, Phases 0 to 2 in progress ([change history](#change-history)): seventeen entries Fixed, B-169 Verified (physical); B-193 to B-200 entered; the next free ID was B-201. Before that, the same day: Beta 4's Stage 1 ([findings](#beta-4-planning-findings-2026-12-13)): B-175 to B-192 entered, B-027, B-038 and B-040 placed in Beta 4; no status of an older issue changed; the next free ID was then B-193. Earlier, 2026-12-12: RC 1 Part 8.10 ([closeout](history/RC1-REHEARSAL.md#part-810-sign-ins-in-the-keyring)): B-171 and B-172 fixed and Verified (Linux VM), with documented limits on Fedora 45 and Debian 13; B-174 found, Open; the next free ID is B-175. Earlier, 2026-12-11: RC 1 Part 8's desktop qualification in disposable VMs ([closeout](history/RC1-REHEARSAL.md#part-8-linux-distributions-and-installers)): B-171 (a keyring sign-in loses its token at restart; Open) and B-172 (the first sign-in fails without a keyring; Open) found, both application changes left to the developer; B-173 (the package guide's archive-to-package note) found and fixed; the next free ID is B-174. Earlier the same day: B-170 found by the Arch package's lifecycle test and fixed in its PKGBUILD. Earlier, 2026-12-10: RC 1 Part 6 closed ([qualification report](history/RC1-REHEARSAL.md#part-6-linux-qualification-and-stabilisation)): B-159 fixed and Verified (physical, on screen); B-168 fixed and Verified (KWin nested on the physical laptop); B-165 not reproduced on physical hardware; B-161 not reproduced in its exact condition; no new issue, the next free ID still B-170. Earlier the same day: RC 1 Part 5 closed; B-159, B-161, B-165 and B-168 handed to RC 1 Part 6 ([closeout](history/RC1-REHEARSAL.md#linux-handed-to-part-6)), statuses unchanged. Earlier the same day: RC 1 Part 5, Phase 1 ([results](history/RC1-REHEARSAL.md#part-5-linux-risks-website-release-readiness)): B-160, B-166 and B-167 Verified (Linux VM); B-159 and B-161 dispositioned (not testable in a VM), still Open; B-165 to B-168 found; B-169 found in Phase 2; the next free ID is B-170 ([change history](#change-history)). Before that, 2026-12-03: the [current status](#current-status-2026-12-04-after-rc-1-part-1), the [index of the personal issues B2-001 to B2-019](#personal-issues-b2-001-to-b2-019) (their detail archived with the Beta 3 programme), and the [decisions carried from Beta 3](#open-decisions-carried-from-beta-3). No issue's status changed. Earlier updates, from 2026-11-19 to 2026-12-02, are in the [change history](#change-history).
 
 ## Contents
 
@@ -4236,6 +4236,7 @@ Machines (CLAUDE.md, "Testing environment"): Windows 11 development machine (phy
 | 2026-12-13 | **Beta 4, Stage 2, Phases 0 to 2 (in progress).** Fixed, with automated tests: B-176 to B-180, B-182, B-184, B-185, B-189, B-192, B-194, B-195, B-197 to B-199; also on the emulator: B-169, B-175, B-190. New: B-193 (Investigating), B-194, B-195 and B-197 to B-199 (found and fixed), B-196 (Open). None is Verified: no change was checked on a physical device after it was made, except the start's speed on one phone. The next free ID is B-200 | Beta 4 Run 1 |
 | 2026-12-14 | **Beta 4, Stage 2: the sessions on devices** ([results](verification/VERIFICATION.md#device-sessions-of-beta-4-run-1-2026-12-13-and-14)). B-169 → Verified (physical). New: B-200 (Open; slow page changes on the Fire TV Stick). The next free ID is B-201 | Beta 4 Run 1 |
 | 2026-12-17 | **Run 3, the full regression of `1e6d39f9` triaged** ([triage](roadmap/v1-completion/stage-2/RUN-3-REGRESSION-TRIAGE.md)). New, and Fixed (automated) on `fix/run3-regression`: B-226 (`0c1d6206`), B-227 (`608e71c3`), B-228 (`d2583951`). The next free ID is B-229 | Run 3 |
+| 2026-12-25 | **Beta 5, built on `beta-5`** ([results](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25), [plan and state](roadmap/releases/BETA-5.md)). B-251, B-284, B-285, B-286, B-288, B-289 fixed. New and fixed: B-291 (niri), B-292 (the way back from a pinned place's menu). B-283 not reproduced; B-290 not started. No phone or tablet was used. The next free ID is B-293 | Beta 5 |
 <a id="b-156"></a>
 ### B-156: Phone: Left or Right at the end of a row drops focus into the top or bottom bar
 
@@ -5545,8 +5546,13 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **On the signed 90036 (physical, 2026-12-24):** a 3-minute film played to its end without a pause. One film does not establish a fix.
 - **What is left:** that this is what stopped the first failures is not proven; their logs did not say why playback paused.
 - **Next, in Beta 5:** on a television, do not pause for a sound output that is only being set up again, or play on when it is back; then the television's own sound output changed during a film.
-- **Cause:** under investigation.
-- **Status:** Open, not resolved; deferred to Beta 5 by the developer ([D-97](roadmap/v1-completion/stage-1/DECISIONS.md#decisions)) · **Last updated:** 2026-12-24
+- **Cause:** three, each shown on the stick. (1) The tests ran with nothing of Reflux in front, and another application took the sound: the test stage, not Reflux. (2) A change of the television's sound output is reported as an output removed, and Reflux paused as for headphones pulled out. (3) After a jump in Dolby Digital Plus sent undecoded, the new output says for a moment where the output before it had been (96,095, 50,015 and 71,519 frames were read) and then nothing. Media3 takes the step back for a 32-bit counter that has begun again, adds 2³² frames, and the film's clock runs to the end of what was written (6.0 s to 14.2 s in the log) and stands there, waiting for sound that has been played.
+- **Shown before the fix (physical, 2026-12-25):** `CodecMatrixOnDeviceTest.dolbyAndDtsStartJumpPauseAndEndTwentyTimes`, 20 rounds of start, jump forward and back, pause, resume and end for each of five films: 15 of 20 for Dolby Digital Plus in stereo, 20 of 20 for the other four.
+- **Fix (`b12e6fc0`, `afca3c9e`):** on a television only headphones that go pause playback (`SoundOutputs`). A new sound output that carries undecoded sound is not believed to have played longer than it has been playing, and never goes back (`SteadyAudioTrack`). The tests keep Reflux in front.
+- **Tests:** `SoundOutputsTest`, `SteadyHeadTest`; on the device `aTelevisionsSoundSetUpAgainDoesNotPauseTheFilm` and the twenty rounds, which also hold the film's clock to the clock on the wall. The results are in [VERIFICATION.md](verification/VERIFICATION.md#beta-5-on-the-fire-tv-stick-physical-2026-12-25).
+- **What the stick plays without sound:** DTS and TrueHD, where nothing connected takes them; the page says so (B-230). The twenty rounds cover their picture, clock and controls.
+- **Not tried:** a receiver, a television whose own menu changes the sound output during a film, and the signed build. Headphones pulled out were not tried on a device.
+- **Status:** Fixed; Verified (physical, Fire TV Stick, debug build of `9a5b30c7`), the original scenarios in two full passes; a receiver and the signed build outstanding · **Last updated:** 2026-12-25
 
 ### B-252: On the phone, a picture 80 ms from its sound, and a chosen folder that is not read in time
 
@@ -5839,8 +5845,10 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-23, by `RunTwoFindingsWalkOnDeviceTest.choosingACardOpensItsDetailsAndTheNavigationStaysShut` in the full suite (physical, debug build of `36d845f6`).
 - **What happened:** focus was on "Lantern Hill" in Shows, OK was pressed, and Shows stayed. The film's and the show's card on Home and the film's in Movies had opened.
 - **Repeated:** alone, 4 of 4 passed. The same test failed on the Fire TV on 2026-12-22, with focus on another card after Back (B-251), and passes there now.
-- **Cause:** under investigation. A lost press in Reflux and one lost by the test are both possible.
-- **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
+- **Cause:** not found. Reading the way of the press through the code found no place that loses it.
+- **Tried again (2026-12-25):** `RunTwoFindingsWalkOnDeviceTest.okOnAShowsCardOpensItEveryTime` presses OK on a show's card 50 times: 50 of 50, twice, on the phone emulator (Android 16); on the Fire TV Stick 50 of 50, three times (2026-12-25, physical).
+- **Left:** the same test on the Nothing Phone (2a), where it was seen.
+- **Status:** Not Reproduced; waits for the phone · **Last updated:** 2026-12-25
 
 ### B-284: While paused, a seek or a change of subtitles leaves no subtitle on Android
 
@@ -5848,16 +5856,20 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Reported or found:** 2026-12-23, by hand on both (physical, a release-shrunk test build of `36d845f6`), in a film with two text subtitle tracks.
 - **What happens:** pause inside a line, then seek into another line (both devices) or choose another subtitle track (phone): no line is drawn, for as long as it was watched (three to four seconds). On Play the right line appears.
 - **Tests:** `SubtitleSeekOnDeviceTest` covers both only while playing.
-- **Cause:** under investigation.
-- **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
+- **Cause:** while paused, the engine stops working once a picture is there. The subtitle is read and decoded in later passes, and Media3 changes no line in a renderer that is not started.
+- **Fix (`b12e6fc0`):** after a jump or a change of track while paused, the engine is given up to three seconds of passes, and the text renderer draws in them.
+- **Tests:** `SubtitleSeekOnDeviceTest.whilePausedASeekIntoALineAndAChoiceOfSubtitlesShowTheLine`: passes on the Fire TV Stick (physical). A phone and a tablet were not used.
+- **Status:** Fixed; Verified (physical, Fire TV Stick); a phone and a tablet outstanding · **Last updated:** 2026-12-25
 
 ### B-285: A file that is cut short is said to have been moved or deleted
 
 - **Kind:** Bug, wording · **Platforms:** Android (Nothing Phone (2a)) · **Priority:** Low
 - **Reported or found:** 2026-12-23, by hand (physical), an MKV cut to its first 6 MB on a network share.
 - **What happens:** playback stops at once with "This file couldn't be opened. It may have been moved or deleted, or its drive or share was disconnected." Try again and Back to library work. The file is there; it is incomplete.
-- **Cause:** under investigation. The engine reports a reading error (`ERROR_CODE_IO_UNSPECIFIED`).
-- **Status:** Open; deferred to Beta 5 (D-98) · **Last updated:** 2026-12-23
+- **Cause:** the file ends while the reader asks for more. The engine reports that as a reading error like any other, and Reflux gave them all the same words.
+- **Fix (`b12e6fc0`):** a file that was read to its end and is shorter than it says is called incomplete. One that is gone is still called gone.
+- **Tests:** `Media3FailureTest`; `PlaybackOnDeviceTest.aMissingFileIsSaidToBeUnreachable` on the Fire TV Stick.
+- **Status:** Fixed (automated); a cut file on a phone outstanding · **Last updated:** 2026-12-25
 
 ### B-286: On a phone, why a version cannot be played is cut off
 
@@ -5866,7 +5878,9 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** on a title's page, a version the device cannot play is dimmed and its line ends in an ellipsis after the file's size: "H.264 · 1280 × 720 · TrueHD · 33 MB · …". The reason comes last ("The color depth isn't supported on this device") and is the part that is cut. Pressing the version does nothing and says nothing. A screen reader is given the whole line.
 - **What it touches:** the playback guide says that what a device cannot play is said, not hidden. Play still takes the version that can be played and says why.
 - **Cause:** the reason is the last part of one line of facts that may not wrap.
-- **Status:** Open; for Beta 5 with B-283 to B-285, since a fix needs a new signed build · **Last updated:** 2026-12-23
+- **Fix (`2d218b86`):** on a narrow page, and for a version that cannot be played, the reason has lines of its own under the facts.
+- **Tests:** `VersionReasonTest`, at 360 and 412 dp and with large text.
+- **Status:** Fixed (automated) · **Last updated:** 2026-12-25
 
 ### B-287: On Android, a download stops when Reflux is left while a VPN is on
 
@@ -5892,17 +5906,21 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **What happens:** go along TV Shows on Home until the row has scrolled several cards, open a show, press Back. The row comes back scrolled to an earlier place, with focus on the first card seen there. In the Shows grid, and for a title near a row's start, Back returns to the title.
 - **Evidence:** pictures and the walk's own log: opened "Lantern Hill", came back to a card eight places before it. **The signed 90036 from the Appstore does it too** (by remote, row Hidden Gems): two titles far along came back about seven cards early, both times; one near the start came back to itself.
 - **In Beta 5:** Back returns the row and the focus to the card that was opened.
-- **Cause:** not investigated. The failure of the same test on 2026-12-22, noted at B-251 and B-283, ended on another card too and may be this one.
-- **Status:** Open; accepted for Beta 4, deferred to Beta 5 (D-103) · **Last updated:** 2026-12-24
+- **Cause:** on the way back, Android gives focus to the first card in sight before Reflux puts it where it was. That card became the one to come back to, and the row began to move to it.
+- **Fix (`15680c8e`):** focus the system placed counts for nothing, and a row that is come back to keeps its place until focus is on the card.
+- **Tests:** `RunTwoFindingsWalkOnDeviceTest.backFromFarAlongARowReturnsToTheCard`: 12 of 12 in three rows on the Fire TV Stick (physical); `choosingACardOpensItsDetailsAndTheNavigationStaysShut` failed 4 of 4 with the old build and passes.
+- **Status:** Fixed; Verified (physical, Fire TV Stick, debug build of `9a5b30c7`), in two full passes · **Last updated:** 2026-12-25
 
 ### B-289: On the Fire TV, asking to remove a source leaves the focus on Add media
 
 - **Kind:** Bug, focus · **Platforms:** Fire TV (Fire TV Stick 4K Plus, physical); other platforms not checked · **Priority:** Low
 - **Reported or found:** 2026-12-24, with the signed 90036 from the Appstore, two of two.
 - **What happens:** Sources, open a network share, Remove. The question appears, but focus goes to Add media at the top instead of Keep. Nothing is removed by it; Down reaches Remove and Keep, and both work.
-- **Cause:** not investigated. `SourcesScreen.kt` asks for the focus on Keep.
+- **Cause:** the button that had focus goes as the question comes. A few frames later Android focuses the first control it meets, after Reflux had given focus to Keep.
 - **In Beta 5:** the focus goes to the question.
-- **Status:** Open; accepted for Beta 4, deferred to Beta 5 (D-103) · **Last updated:** 2026-12-24
+- **Fix (`2d218b86`):** the question takes focus back when the system moves it.
+- **Tests:** `RunTwoFindingsWalkOnDeviceTest.askingToRemoveASourcePutsFocusOnKeep`: 10 of 10 on the Fire TV Stick (physical); the build before the fix fails with focus on Add media.
+- **Status:** Fixed; Verified (physical, Fire TV Stick, debug build of `9a5b30c7`), in two full passes · **Last updated:** 2026-12-25
 
 ### B-290: On Android 17, Beta 4 cannot reach the home network until a permission is given by hand
 
@@ -5929,4 +5947,32 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Why it was missed:** the copy that showed the fix was newly installed, not updated from a build with the declaration.
 - **Status:** Open; fixed for new installations and updates from Beta 3, not for updates from 90035 and 90036; the rest deferred to Beta 5 · **Last updated:** 2026-12-25
 
-The next free ID is B-291.
+### B-291: Linux: under niri, Reflux keeps a size of its own and is drawn too large
+
+- **Kind:** Bug, window · **Platforms:** Linux with a tiling compositor (niri, through xwayland-satellite) · **Priority:** Medium
+- **Reported or found:** 2026-12-25, a report that Reflux does not follow niri's layout; reproduced the same day with niri in a headless session in WSL2 (**VM**).
+- **What happened:** the window was tiled at 1507 × 1048 and its content stayed 1360 × 860. A third of a screen was refused: the least width was 900. At 150 % everything was drawn at 200 %.
+- **Cause:** the toolkit does not know niri and waits for a frame that never comes, so it keeps its own size. The least size was a desktop window's. xwayland-satellite says a whole scale (192) until a window is on a display, and the display's own (144) after it; Reflux read it once, before its window.
+- **Fix (`fa94b753`, `041e49c6`, `46256db2`):** under a compositor the toolkit does not know, it is told that windows are not framed, and the least size is 480 × 360, for which Reflux has a layout. The scale is followed for the first seconds a window is up.
+- **Checked (VM, headless):** at 100 % and 150 %: first size, a third, half, 80 %, a whole column, full screen by niri and back: the content has the window's size each time. F11 and back, 3 of 3. At 150 % Reflux is drawn at 150 %.
+- **Tests:** `KWinResizeTest`, `LinuxDisplayScaleTest`.
+- **Not tried:** niri on a physical computer; a film played in it; a window moved between displays of different scales; Sway, Hyprland and labwc, which take the same path in the code. KDE Plasma and GNOME are meant to be as they were; their virtual machines were not run again.
+- **Status:** Fixed; Verified (Linux VM, headless) · **Last updated:** 2026-12-25
+
+### B-292: On a television, a pinned place's menu gives focus back to another row
+
+- **Kind:** Bug, focus · **Platforms:** Fire TV (Fire TV Stick 4K Plus, physical); any device by remote, keyboard or controller · **Priority:** Low
+- **Reported or found:** 2026-12-25, by `RunTwoFindingsWalkOnDeviceTest.aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu`, in Beta 5's own new menu. No release has it.
+- **What happened:** Menu on a pinned row, then Back: focus was on the page the viewer was in.
+- **Cause:** entering the navigation always lands on the current page's row, a closing menu included.
+- **Fix (`7b2b2961`):** the row a menu was opened from is come back to.
+- **Tests:** `PinsUiTest.backFromAPinnedRowsMenuIsOnThatRowAgain`, and the walk above on the stick.
+- **Status:** Fixed; Verified (physical, Fire TV Stick) · **Last updated:** 2026-12-25
+
+### B-293: Reflux cannot be used with a controller on Linux
+
+- **Kind:** Bug, input · **Platforms:** Linux · **Priority:** Critical for Beta 5
+- **Reported or found:** 2026-12-25, passed on by the developer from a tester: navigation with a controller is badly broken. Which controller, desktop and package is not known.
+- **Status:** Investigating · **Last updated:** 2026-12-25
+
+The next free ID is B-294.

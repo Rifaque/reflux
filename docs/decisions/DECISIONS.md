@@ -2346,3 +2346,9 @@ The owner decided D5 (history/milestones/M11-DISTRIBUTION-PLAN.md, section 3): *
 ## 2026-12-25 — Beta 5: a television's sound output changing is not headphones being pulled out
 
 Android says "the output is going away" (`ACTION_AUDIO_BECOMING_NOISY`) for both. On a television the HDMI output is reported as removed each time its format changes, and Reflux paused as if headphones had been pulled out (B-251). On a television Reflux now pauses for it only where headphones (wired, USB, Bluetooth, a hearing aid) were in use (`SoundOutputs`). Phones and tablets are as they were: it always pauses.
+
+**The film's clock after a jump.** The stick's output for undecoded Dolby says, for its first readings, where the output before it had been. Media3 cannot tell that from a counter that wrapped. Reflux gives Media3 an `AudioTrack` of its own for undecoded sound only, which does not believe an output to have played longer than it has been playing. Turning passthrough off on Fire OS would have hidden the fault and taken Dolby from everyone with a receiver, so it was not done.
+
+## 2026-12-25 — Beta 5: a compositor that tiles decides the window's size
+
+Under a Wayland compositor the toolkit does not know (niri, and by the same rule Sway, Hyprland and labwc), Reflux tells the toolkit that windows get no frame, and asks for no more than 480 × 360. A third of a screen is an ordinary size there, and Reflux has layouts for it. The scale is read again in the first seconds after the window opens, because the X server niri uses gives the display's own only then (B-291). `REFLUX_SCALE` still decides outright. KDE Plasma and GNOME keep the rules they had.
