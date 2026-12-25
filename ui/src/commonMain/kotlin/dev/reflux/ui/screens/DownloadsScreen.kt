@@ -102,8 +102,6 @@ internal fun DownloadsScreen(app: AppState) {
     val loaded by app.offlineState { if (offline == null) null else runCatching { downloadsModel(offline, device) } }
     // What Reflux would keep of what is being watched changes with watching, not with every megabyte.
     val suggestion by app.libraryState { runCatching { offline?.suggest()?.empty == false }.getOrDefault(false) }
-    // What keeping the next ones ready added and why it stopped, as it was told when it last ran.
-    var notes by remember { mutableStateOf<Map<MediaId, NextEpisodesReport>>(emptyMap()) }
     if (offline == null) return DownloadsUnavailable("Downloads aren't available on this device.")
     val result = loaded ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         // Shows only if the wait lasts (DESIGN.md, "Motion language").
@@ -116,7 +114,7 @@ internal fun DownloadsScreen(app: AppState) {
     val extras = model.extras
     val ruled = extras.rules.any { it.ahead != null }
     // A show the viewer switched it on for is looked at when the page opens: what is next is kept ready while Reflux runs.
-    LaunchedEffect(ruled) { if (ruled) app.keepNextEpisodesNow { reports -> notes = reports.associateBy { it.show } } }
+    LaunchedEffect(ruled) { if (ruled) app.keepNextEpisodesNow { } }
     // The first line is where a remote starts; without any, the one action there is.
     val lines = model.running + model.waiting + model.stopped + model.completed
     val first = lines.firstOrNull()?.id
@@ -134,7 +132,7 @@ internal fun DownloadsScreen(app: AppState) {
     val anyFailed = model.stopped.any { it.state == DownloadState.FAILED }
     Page {
         item(key = "heading") { Heading("Downloads", model.summary) }
-        if (extras.guest) item(key = "guest") { Note(OfflineWords.GUEST) }
+        if (extras.guest) item(key = "guest") { DownloadNote(OfflineWords.GUEST) }
         if (!extras.guest && (suggestion == true || anyRunning || anyPaused || anyFailed)) {
             item(key = "actions") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -157,7 +155,7 @@ internal fun DownloadsScreen(app: AppState) {
         if (!model.empty && context.app.platform.downloadNotificationsOff) {
             item(key = "notifications-off") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Note("Notifications are off, so a download in the background shows no progress and cannot be paused from the notification. Downloads still run.")
+                    DownloadNote("Notifications are off, so a download in the background shows no progress and cannot be paused from the notification. Downloads still run.")
                     Tab("Notification settings", false) { context.app.platform.openNotificationSettings() }
                 }
             }
@@ -165,15 +163,6 @@ internal fun DownloadsScreen(app: AppState) {
         queue(context, model.waiting)
         section("stopped", "Didn't finish", model.stoppedGroups, context)
         kept(context, model)
-        if (!model.empty || extras.rules.isNotEmpty()) {
-            nextOnes(context, extras.rules, notes)
-            finishedChoice(context, extras)
-            automaticLimit(context, extras)
-            space(model, extras)
-        }
-        // Chosen before the first copy as well as after: where new ones go is not something to find only once there are some.
-        if (!extras.guest) folderSection(app, extras.places)
-        item(key = "offline") { OfflineExplained() }
     }
 }
 
@@ -205,7 +194,7 @@ private class Context(
 }
 
 @Composable
-private fun Note(text: String, modifier: Modifier = Modifier) {
+internal fun DownloadNote(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
 }
 
@@ -498,7 +487,7 @@ private fun LazyListScope.offered(context: Context, extras: DownloadsExtras) {
     if (extras.offered.isNotEmpty()) {
         item(key = "header-offered") { SectionHeader("Watched", Modifier.padding(top = 12.dp)) }
         item(key = "offered-why") {
-            Note("You have watched these to the end. They take ${Formatting.size(extras.offered.sumOf { it.bytes })}. Remove the ones you no longer need; nothing goes unless you say so.")
+            DownloadNote("You have watched these to the end. They take ${Formatting.size(extras.offered.sumOf { it.bytes })}. Remove the ones you no longer need; nothing goes unless you say so.")
         }
         items(extras.offered, key = { "offered-${it.id}" }) { copy ->
             if (context.removing == copy.id) {
@@ -524,7 +513,7 @@ private fun LazyListScope.offered(context: Context, extras: DownloadsExtras) {
     }
     if (extras.scheduled.isNotEmpty()) {
         item(key = "header-scheduled") { SectionHeader("Chosen to be removed", Modifier.padding(top = 12.dp)) }
-        item(key = "scheduled-why") { Note("These are watched to the end. They go in a day, or when Reflux next starts, unless you keep them.") }
+        item(key = "scheduled-why") { DownloadNote("These are watched to the end. They go in a day, or when Reflux next starts, unless you keep them.") }
         items(extras.scheduled, key = { "scheduled-${it.id}" }) { copy ->
             CopyLine(copy) { IconButton(Icon.CHECK, "Keep ${listOfNotNull(copy.title, copy.caption).joinToString(", ")} on this device", { context.app.undoRemovals(listOf(copy.id)) }, tint = RefluxColors.contentSecondary) }
         }
@@ -543,135 +532,3 @@ private fun CopyLine(copy: OfferedCopy, action: @Composable () -> Unit) {
     }
 }
 
-// The viewer's choices ------------------------------------------------------------------------
-
-/** Per show, off until switched on: the next episodes after the last one watched, how many, and what was added or why it stopped. */
-private fun LazyListScope.nextOnes(context: Context, rules: List<ShowRule>, notes: Map<MediaId, NextEpisodesReport>) {
-    if (context.guest) return
-    item(key = "header-next") { SectionHeader("Keep what's next ready", Modifier.padding(top = 16.dp)) }
-    if (rules.isEmpty()) {
-        item(key = "next-none") { Note(OfflineWords.NO_RULES) }
-        return
-    }
-    item(key = "next-why") { Note("Off until you switch it on for a show. Reflux then keeps the next ones after the last you watched, never more than the room and the limit below allow.") }
-    items(rules, key = { "next-${it.show.value}" }) { rule -> NextRule(context, rule, notes[rule.show]) }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun NextRule(context: Context, rule: ShowRule, report: NextEpisodesReport?) {
-    val app = context.app
-    val on = rule.ahead != null
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SwitchRow(
-            "Keep what's next in ${rule.title} ready",
-            if (on) "The next ${rule.ahead} after the one you watched last." else "Off. Nothing is downloaded for it by itself.",
-            on,
-        ) { app.keepNextEpisodesOf(rule.show, if (on) null else 3) {} }
-        if (on) {
-            val ahead = rule.ahead ?: 3
-            Row(Modifier.padding(start = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button("Fewer", { app.keepNextEpisodesOf(rule.show, ahead - 1) {} }, enabled = ahead > 1, style = ButtonStyle.QUIET, name = "Keep fewer ready for ${rule.title}, now $ahead")
-                Text("$ahead ahead", style = LocalTypography.current.bodyStrong, figures = true)
-                Button("More", { app.keepNextEpisodesOf(rule.show, ahead + 1) {} }, enabled = ahead < 10, style = ButtonStyle.QUIET, name = "Keep more ready for ${rule.title}, now $ahead")
-            }
-            val said = listOfNotNull(report?.let(::reportWords), rule.note)
-            for (line in said) Note(line, Modifier.padding(start = 14.dp))
-        }
-    }
-}
-
-/** What keeping the next ones ready did, in words: how many were added, and which limit stopped it, if one did. */
-internal fun reportWords(report: NextEpisodesReport): String? {
-    val added = report.added.size
-    val why = when (report.endedBy) {
-        WaitReason.METERED_NETWORK -> "the network is metered"
-        WaitReason.BATTERY_LOW -> "the battery is low"
-        WaitReason.OVER_LIMIT -> "the limit for automatic downloads is reached"
-        WaitReason.NOT_ENOUGH_SPACE -> "there isn't room on this device"
-        WaitReason.SYSTEM_STOPPED -> "the system stopped the download"
-        null -> null
-    }
-    return when {
-        added > 0 && why != null -> "Added $added, then stopped because $why."
-        added > 0 -> "Added $added."
-        why != null -> "Stopped because $why."
-        else -> null
-    }
-}
-
-/** Keep (the default), ask, or remove after watching. */
-private fun LazyListScope.finishedChoice(context: Context, extras: DownloadsExtras) {
-    if (context.guest) return
-    item(key = "header-finished") { SectionHeader("When you've watched a copy", Modifier.padding(top = 16.dp)) }
-    item(key = "finished-choice") {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Choice("Keep it", "Nothing is ever removed for you.", extras.policy == FinishedPolicy.KEEP) { context.app.chooseFinishedPolicy(FinishedPolicy.KEEP) }
-            Choice("Ask me", "Watched copies are listed above, with their size, for you to remove.", extras.policy == FinishedPolicy.ASK) { context.app.chooseFinishedPolicy(FinishedPolicy.ASK) }
-            Choice(
-                "Remove after watching",
-                "What you have watched of a show goes in a day, or when Reflux next starts, and you can keep it until then. A film, or anything not watched to the end, stays.",
-                extras.policy == FinishedPolicy.REMOVE,
-            ) { context.app.chooseFinishedPolicy(FinishedPolicy.REMOVE) }
-        }
-    }
-}
-
-@Composable
-private fun Choice(title: String, body: String, selected: Boolean, onChoose: () -> Unit) {
-    Pressable(onChoose, Modifier.fillMaxWidth().semantics { this.selected = selected }, Shapes.medium, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton) { active ->
-        Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, color = if (selected) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
-                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-            }
-            if (selected) Icon(Icon.CHECK, size = 20.dp, tint = RefluxColors.contentPrimary) else Spacer(Modifier.width(20.dp))
-        }
-    }
-}
-
-private const val GB = 1L shl 30
-private val LIMITS = listOf(2L, 5L, 10L, 20L, 50L)
-
-/** How much of the room copies Reflux asks for by itself may take together. A copy asked for by hand is not held to it. */
-@OptIn(ExperimentalLayoutApi::class)
-private fun LazyListScope.automaticLimit(context: Context, extras: DownloadsExtras) {
-    if (context.guest) return
-    item(key = "header-limit") { SectionHeader("Room for what Reflux keeps by itself", Modifier.padding(top = 16.dp)) }
-    item(key = "limit") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Note(
-                "Up to ${Formatting.size(extras.limitBytes)} in all${if (extras.limitChosen) "" else ", a tenth of the free room"}. " +
-                    "What you ask for yourself is not held to it, but Reflux asks first when it would pass it.",
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tab("Automatic", !extras.limitChosen) { context.app.limitAutomaticDownloads(null) }
-                for (size in LIMITS) Tab("$size GB", extras.limitChosen && extras.limitBytes == size * GB) { context.app.limitAutomaticDownloads(size * GB) }
-            }
-        }
-    }
-}
-
-/** Where the room went, by films, shows and source. */
-private fun LazyListScope.space(model: DownloadsModel, extras: DownloadsExtras) {
-    if (extras.storage.isEmpty()) return
-    item(key = "header-space") { SectionHeader("Where the room went", Modifier.padding(top = 16.dp)) }
-    items(extras.storage, key = { "space-${it.label}" }) { line ->
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(line.label, Modifier.weight(1f), style = LocalTypography.current.body, color = RefluxColors.contentSecondary)
-            Text(Formatting.size(line.bytes), style = LocalTypography.current.body, figures = true)
-        }
-    }
-}
-
-/** What being offline means for copies, said once on the page that holds them (DOWN-12). */
-@Composable
-private fun OfflineExplained() {
-    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Offline", Modifier.semantics { heading() }, style = LocalTypography.current.title)
-        Note(OfflineWords.EXPLAINED)
-    }
-}

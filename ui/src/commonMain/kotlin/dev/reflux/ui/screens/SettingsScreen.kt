@@ -24,7 +24,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import dev.reflux.ui.components.rememberFocusReturn
 import dev.reflux.ui.state.AppState
+import androidx.compose.runtime.LaunchedEffect
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.SettingsCategory
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
@@ -54,17 +56,15 @@ import dev.reflux.ui.theme.States
 import dev.reflux.ui.components.bringsAllIntoView
 
 /**
- * Settings (docs/product/NAVIGATION.md, section 1), by what a person wants to do (PERS-06): first whose they are, "This profile"
- * and "This device"; then, for the device, the library, how Reflux looks, what is heard and felt; what few need is closed under
- * Advanced; then About. The open profile's own settings are on its Profile page, their one home (RC 1 Part 2, A), and are led to
- * from here. A search finds any of them by its name or an everyday word ([settings]).
+ * Settings (docs/product/SETTINGS.md): a search, and one row for each category. A category is a page of its own
+ * ([SettingsCategoryScreen]), so Back comes back to the row it was opened from. What a profile that does not manage the device may
+ * not change is not listed for it (PROF-10); its own settings always are.
  */
 @Composable
 internal fun SettingsScreen(app: AppState) {
+    LaunchedEffect(Unit) { app.loadSharing() }
     var query by rememberSaveable { mutableStateOf("") }
-    var advanced by rememberSaveable { mutableStateOf(false) }
     val all = settings(app)
-    val heading = remember { FocusRequester() }
     val field = remember { FocusRequester() }
     if (query.isNotEmpty()) ClosesOnBack(app) { query = "" }
     Page {
@@ -82,7 +82,7 @@ internal fun SettingsScreen(app: AppState) {
                 val words = when (found.size) { 0 -> "No setting matches “${query.trim()}”."; 1 -> "1 setting"; else -> "${found.size} settings" }
                 Box {
                     if (found.isEmpty()) {
-                        EmptyState("No setting matches “${query.trim()}”.", "Try another word, or clear the search to look through the groups.", actions = {
+                        EmptyState("No setting matches “${query.trim()}”.", "Try another word, or clear the search to look through the categories.", actions = {
                             // The button goes with the words, so focus is in the field to type the next ones.
                             Button("Clear search", { query = ""; runCatching { field.requestFocus() } }, Modifier.initialFocus(), icon = Icon.CLOSE)
                         })
@@ -95,65 +95,132 @@ internal fun SettingsScreen(app: AppState) {
             found.forEach { setting ->
                 item(key = "found/${setting.key}") {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(setting.group.where(app), Modifier.padding(top = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                        Text("${setting.category.title}  ·  ${setting.scope.where(app)}", Modifier.padding(top = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
                         setting.row(Modifier)
                     }
                 }
             }
             return@Page
         }
-        item(key = "this-profile") { Section(if (app.profilesShown) "This profile: ${app.activeProfile?.name.orEmpty()}" else "This profile") }
-        item(key = "profile") {
-            val back = rememberFocusReturn("settings/profile")
-            Option(Icon.PROFILE, "Your settings", "Name, PIN, Home's rows, and watch history, on your profile page", back.modifier) {
-                back.leaving()
-                app.profileSettingAsked = "profile-title"
-                app.go(Destination.Profiles)
-            }
-        }
-        item(key = "this-device") { Section("This device") }
-        SettingGroup.entries.filter { it.ofDevice }.forEach { group ->
-            val rows = all.filter { it.group == group }
-            if (rows.isEmpty()) return@forEach
-            item(key = "group/$group") { Text(group.title, Modifier.padding(top = 6.dp).heading(), style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary) }
-            rows.forEach { setting -> item(key = setting.key) { setting.row(if (setting.key == "online") Modifier.initialFocus() else Modifier) } }
-        }
-        val few = all.filter { it.group == SettingGroup.ADVANCED }
-        if (few.isNotEmpty()) {
-            item(key = "advanced") {
-                Column {
-                    AdvancedHeading(advanced, Modifier.focusRequester(heading)) { advanced = !advanced }
-                    Disclosure(advanced, heading) {
-                        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { few.forEach { it.row(Modifier) } }
-                    }
+        SettingsCategory.entries.filter { category -> all.any { it.category == category } }.forEachIndexed { at, category ->
+            item(key = "category/$category") {
+                val back = rememberFocusReturn("settings/$category")
+                Option(category.icon, category.title, category.summary(all), (if (at == 0) Modifier.initialFocus() else Modifier).then(back.modifier)) {
+                    back.leaving()
+                    app.navigator.open(Destination.SettingsPage(category))
                 }
             }
         }
-        all.filter { it.group == SettingGroup.REFLUX && it.onPage }.forEach { setting -> item(key = setting.key) { setting.row(Modifier.padding(top = 12.dp)) } }
     }
 }
 
-/** Where a setting is, in the words the page has over it. */
-internal enum class SettingGroup(val title: String, val ofDevice: Boolean = false) {
-    PROFILE("This profile"),
-    LIBRARY("Library", ofDevice = true),
-    NOTIFICATIONS("Notifications", ofDevice = true),
-    LOOK("Appearance", ofDevice = true),
-    FELT("Sound and touch", ofDevice = true),
-    PLAYBACK("Playback", ofDevice = true),
-    UPDATES("Updates", ofDevice = true),
-    ADVANCED("Advanced"),
-    REFLUX("About Reflux");
+private val SettingsCategory.icon: Icon get() = when (this) {
+    SettingsCategory.APPEARANCE -> Icon.EYE
+    SettingsCategory.PLAYBACK -> Icon.PLAY
+    SettingsCategory.AUDIO -> Icon.AUDIO
+    SettingsCategory.SUBTITLES -> Icon.SUBTITLES
+    SettingsCategory.DOWNLOADS -> Icon.DOWNLOAD
+    SettingsCategory.SOURCES -> Icon.SOURCES
+    SettingsCategory.NOTIFICATIONS -> Icon.MORE
+    SettingsCategory.PRIVACY -> Icon.LOCK
+    SettingsCategory.ABOUT -> Icon.INFO
+}
 
-    fun where(app: AppState): String = when {
-        this == PROFILE -> if (app.profilesShown) "This profile: ${app.activeProfile?.name.orEmpty()}" else title
-        ofDevice || this == ADVANCED -> "This device: $title"
-        else -> title
+/** What is in a category, as its row says it: the parts this device and this profile have, never one that is not on its page. */
+private fun SettingsCategory.summary(all: List<Setting>): String {
+    val keys = all.filter { it.category == this }.map { it.key }.toSet()
+    fun part(key: String, words: String) = words.takeIf { key in keys }
+    val parts = when (this) {
+        SettingsCategory.APPEARANCE -> listOfNotNull("Home", "navigation", "posters", part("ui-scale", "interface size"), part("controller-rumble", "controllers"))
+        SettingsCategory.PLAYBACK -> listOf("HDR output")
+        SettingsCategory.AUDIO -> listOfNotNull("Languages", part("menu-sounds", "menu sounds"), "sound for a receiver".takeIf { keys.any { it.startsWith("passthrough/") } })
+        SettingsCategory.SUBTITLES -> listOf("Languages", "when they show", "how they look")
+        SettingsCategory.DOWNLOADS -> listOfNotNull("What is kept ready", "watched copies", "room", part("downloads-folder", "folder"))
+        SettingsCategory.SOURCES -> listOfNotNull("Folders and servers", part("source-sight", "who sees which"))
+        SettingsCategory.NOTIFICATIONS -> listOf("New media", "quiet hours")
+        SettingsCategory.PRIVACY -> listOfNotNull(part("pin", "PIN"), "Watch history", part("online", "online lookups"), part("guests", "guests"))
+        SettingsCategory.ABOUT -> listOfNotNull("Version", part("updates", "updates"), "help", "credits")
+    }
+    return parts.joinToString(", ").replaceFirstChar(Char::uppercase)
+}
+
+/**
+ * One category's settings: first those that are only the open profile's, then those of the device, each under a heading that says
+ * whose they are (docs/product/SETTINGS.md, "Whose a setting is"). What few need is closed, last, with what it is for in words.
+ */
+@Composable
+internal fun SettingsCategoryScreen(app: AppState, category: SettingsCategory) {
+    LaunchedEffect(Unit) { app.loadSharing() }
+    val rows = settings(app).filter { it.category == category && it.onPage }
+    val first = rows.sortedBy { it.scope }.firstOrNull { !it.advanced }?.key
+    Page {
+        // The page's name, whose the first settings are, and the first of them are one item: come back up to, the page is at its start.
+        val lead = rows.firstOrNull { it.key == first }
+        item(key = lead?.key ?: "heading") {
+            val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+            Column(Modifier.bringsAllIntoView { margin }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Heading(category.title, null)
+                lead?.let { ScopeHeading(app, it.scope); it.row(Modifier.initialFocus()) }
+            }
+        }
+        SettingScope.entries.forEach { scope ->
+            val here = rows.filter { it.scope == scope }
+            if (here.isEmpty()) return@forEach
+            if (scope != SettingScope.REFLUX && scope != lead?.scope) item(key = "scope/$scope") { ScopeHeading(app, scope) }
+            here.filter { !it.advanced && it != lead }.forEach { setting -> item(key = setting.key) { setting.row(Modifier) } }
+            val few = here.filter { it.advanced }
+            if (few.isNotEmpty()) item(key = "advanced/$scope") { AdvancedRows(few) }
+        }
+    }
+}
+
+@Composable
+private fun ScopeHeading(app: AppState, scope: SettingScope) {
+    Column(Modifier.padding(top = 10.dp, bottom = 2.dp)) {
+        Text(scope.where(app), Modifier.heading(), style = LocalTypography.current.title)
+        Text(
+            if (scope == SettingScope.PROFILE) (if (app.profilesShown) "Only for ${app.activeProfile?.name ?: "this profile"}. Other profiles keep their own." else "Yours. A profile added later has its own.")
+            else "The same for everyone who uses Reflux here.",
+            style = LocalTypography.current.caption, color = RefluxColors.contentTertiary,
+        )
+    }
+}
+
+/** What few need, closed until asked for: the sound a receiver decodes. */
+@Composable
+private fun AdvancedRows(few: List<Setting>) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val heading = remember { FocusRequester() }
+    Column {
+        AdvancedHeading("Sound for a receiver", "For a receiver or soundbar that decodes Dolby or DTS itself", open, Modifier.focusRequester(heading)) { open = !open }
+        Disclosure(open, heading) {
+            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Reflux decodes every kind of sound here, which works with any speakers and is right for most people. Turn a format on only if a receiver or soundbar decodes it: Reflux then sends it on untouched. It falls back to decoding here when the output does not take the format, or at a speed other than normal.",
+                    Modifier.padding(horizontal = 14.dp), style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
+                )
+                few.forEach { it.row(Modifier) }
+            }
+        }
+    }
+}
+
+/** Whose a setting is: the open profile's, the device's for everyone, or neither (Reflux itself). In the order a page has them. */
+internal enum class SettingScope {
+    PROFILE, DEVICE, REFLUX;
+
+    fun where(app: AppState): String = when (this) {
+        PROFILE -> if (app.profilesShown) "This profile: ${app.activeProfile?.name.orEmpty()}" else "This profile"
+        DEVICE -> "This device"
+        REFLUX -> "Reflux"
     }
 }
 
 /** One setting: its [title], the everyday [words] that find it too, and its [row], the same on the page and among what was found. */
-internal class Setting(val key: String, val title: String, val words: String, val group: SettingGroup, val onPage: Boolean = true, val row: @Composable (Modifier) -> Unit)
+internal class Setting(
+    val key: String, val title: String, val words: String, val category: SettingsCategory, val scope: SettingScope,
+    val onPage: Boolean = true, val advanced: Boolean = false, val row: @Composable (Modifier) -> Unit,
+)
 
 /** Those [query] finds, the one it names first: every word of it begins a word of the setting's name, or of the words kept for it. */
 internal fun List<Setting>.found(query: String): List<Setting> {
@@ -176,35 +243,35 @@ internal fun List<Setting>.found(query: String): List<Setting> {
 }
 
 /**
- * Every setting this device and this profile have, in the page's order: each is offered only where it means something, and on the
- * page only in its one home. Those of the open profile are its own; no other profile's are here.
+ * Every setting this device and this profile have, in the order their pages have them: each is offered only where it means something,
+ * and has one home. Those of the open profile are its own; no other profile's are here. A profile that does not manage the device
+ * is not offered what only a managing one may change (PROF-10): the device's settings, except what every profile may choose.
  */
-internal fun settings(app: AppState): List<Setting> = buildList {
-    fun onProfile(key: String, icon: Icon, title: String, body: String, words: String, open: () -> Unit = { app.profileSettingAsked = key; app.go(Destination.Profiles) }) =
-        add(Setting("profile/$key", title, words, SettingGroup.PROFILE, onPage = false) { modifier ->
-            val back = rememberFocusReturn("settings/profile/$key")
+internal fun settings(app: AppState): List<Setting> = everySetting(app).filter { it.scope != SettingScope.DEVICE || app.mayManage || it.category == SettingsCategory.DOWNLOADS }
+
+private fun everySetting(app: AppState): List<Setting> = buildList {
+    fun led(key: String, icon: Icon, title: String, body: String, words: String, category: SettingsCategory, scope: SettingScope = SettingScope.PROFILE, onPage: Boolean = true, open: () -> Unit) =
+        add(Setting(key, title, words, category, scope, onPage) { modifier ->
+            val back = rememberFocusReturn("settings/$key")
             Option(icon, title, body, modifier.then(back.modifier)) { back.leaving(); open() }
         })
-    onProfile("name", Icon.PROFILE, "Name", "Rename this profile, on your profile page", "rename profile who")
-    if (app.pinsAvailable) onProfile("pin", Icon.LOCK, "PIN", "Add, change, or remove this profile's PIN, on your profile page", "lock password code private security protect")
-    onProfile("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide") { app.navigator.open(Destination.HomeLayout) }
-    onProfile("navigation", Icon.PIN, "Navigation", "Choose which pinned sources and libraries the navigation shows, their marks and order, and Collections' place", "pins pinned sidebar bar tabs icons collections order hide") { app.navigator.open(Destination.NavigationLayout) }
-    onProfile("clear", Icon.REFRESH, "Clear watch history", "Forget what this profile watched, on your profile page", "delete forget watched progress privacy reset")
-    add(Setting("subtitles", "Subtitle appearance", "captions text size color background font", SettingGroup.PROFILE, onPage = false) { modifier ->
-        // Set where it can be seen on a picture: told, not led to.
-        Column(modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp)) {
-            Text("Subtitle appearance", style = LocalTypography.current.bodyStrong)
-            Text("In the player, under Subtitles, while something plays.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
-        }
-    })
-
+    led("home-layout", Icon.HOME, "Home", "Choose which rows Home shows, and their order", "rows order continue watching recently added layout hide", SettingsCategory.APPEARANCE) { app.navigator.open(Destination.HomeLayout) }
+    led("navigation", Icon.PIN, "Navigation", "Choose which pinned sources and libraries the navigation shows, their icons and order, and Collections' place", "pins pinned sidebar bar tabs icons collections order hide", SettingsCategory.APPEARANCE) { app.navigator.open(Destination.NavigationLayout) }
+    addAll(lookSettings(app))
+    addAll(languageSettings(app))
     // Notifications of new media, where the platform can run while Reflux is closed (NOTIF-06): its own file.
     addAll(notificationSettings(app))
+    // The profile's name is part of who is watching, so its home is the Profile page; a search leads there.
+    led("name", Icon.PROFILE, "Name", "Rename this profile, on your profile page", "rename profile who", SettingsCategory.PRIVACY, onPage = false) { app.profileSettingAsked = "name"; app.go(Destination.Profiles) }
+    addAll(privacySettings(app))
+    addAll(downloadSettings(app))
+    led("sources", Icon.SOURCES, "Your sources", "Add, check, hide, or remove folders, servers, and shares", "add media library folder server jellyfin plex share network remove manage", SettingsCategory.SOURCES, SettingScope.DEVICE) { app.openUtility(Destination.Sources) }
+    addAll(sharedDeviceSettings(app))
     // Whether titles, descriptions, and artwork may be looked up online: a privacy choice for the device, so it is
     // the viewer's to make. Only where the build has a provider to ask (docs/product/METADATA.md, "Online lookups").
     val lookup = "internet posters pictures descriptions privacy tmdb network"
     if (app.hasMetadataProvider) {
-        add(Setting("online", "Online metadata & artwork", lookup, SettingGroup.LIBRARY) { modifier ->
+        add(Setting("online", "Online metadata & artwork", lookup, SettingsCategory.PRIVACY, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "Online metadata & artwork",
                 "Look up titles, descriptions, and artwork by name. Off, Reflux uses what your sources provide and what it already has.",
@@ -215,7 +282,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
         // A build without a provider (a development build, say) says so, where the switch would be, instead of
         // leaving placeholders unexplained. Not a switch, and nothing to do: a sentence to read, which a remote,
         // a keyboard, or a screen reader can reach like any other row.
-        add(Setting("online", "Online metadata & artwork", lookup, SettingGroup.LIBRARY) { modifier ->
+        add(Setting("online", "Online metadata & artwork", lookup, SettingsCategory.PRIVACY, SettingScope.DEVICE) { modifier ->
             Text(
                 ONLINE_METADATA_UNAVAILABLE,
                 modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
@@ -225,7 +292,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
         })
     }
     // How large Reflux draws itself (O): a device setting, as the display's own scaling is.
-    add(Setting("ui-scale", "Interface size", "text larger smaller bigger zoom scale font big", SettingGroup.LOOK) { modifier ->
+    add(Setting("ui-scale", "Interface size", "text larger smaller bigger zoom scale font big", SettingsCategory.APPEARANCE, SettingScope.DEVICE) { modifier ->
         StepRow(
             "Interface size",
             "Everything Reflux shows, larger or smaller, on top of your system's own settings. The picture and subtitles keep their size.",
@@ -236,22 +303,15 @@ internal fun settings(app: AppState): List<Setting> = buildList {
             modifier = modifier,
         )
     })
-    // The one appearance choice Reflux has: whether artwork may color the space around it. Off by default; it is
-    // not a theme, and nothing else about the interface changes with it (DECISIONS.md, 2026-11-07).
-    add(Setting("atmosphere", "Media Atmosphere", "color colour tint background theme artwork glow", SettingGroup.LOOK) { modifier ->
-        SwitchRow("Media Atmosphere", "Let artwork tint the space around it, on Home and on a title's page.", app.mediaAtmosphere, modifier) {
-            app.setMediaAtmosphere(!app.mediaAtmosphere)
-        }
-    })
     // The same choice as LT's (B-067): offered with a controller in hand, and wherever the hints are hidden, so they can be had back.
     if (app.input.controllerFamily != null || app.hintsHidden) {
-        add(Setting("hints", "Controller hints", "buttons prompts gamepad help", SettingGroup.LOOK) { modifier ->
+        add(Setting("hints", "Controller hints", "buttons prompts gamepad help", SettingsCategory.APPEARANCE, SettingScope.DEVICE) { modifier ->
             SwitchRow("Controller hints", "What a controller's buttons do, at the edge of the screen and in the player. LT hides and shows them too.", !app.hintsHidden, modifier) { app.toggleHints() }
         })
     }
     // What is heard (F-007): the menus' own sounds, where there is a way to play them.
     if (app.sounds.available) {
-        add(Setting("menu-sounds", "Menu sounds", "audio click noise volume quiet mute sound", SettingGroup.FELT) { modifier ->
+        add(Setting("menu-sounds", "Menu sounds", "audio click noise volume quiet mute sound", SettingsCategory.AUDIO, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "Menu sounds",
                 "Soft sounds as you move through Reflux with a controller, a remote, or the arrow keys. Never while something plays.",
@@ -260,7 +320,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
         })
         // Their own volume (AC-UX-29-4), apart from playback's; each step is heard as it is chosen. Only while they are on.
         if (app.sounds.on) {
-            add(Setting("menu-sounds-volume", "Menu sounds volume", "audio click noise volume quiet loud louder softer sound level", SettingGroup.FELT) { modifier ->
+            add(Setting("menu-sounds-volume", "Menu sounds volume", "audio click noise volume quiet loud louder softer sound level", SettingsCategory.AUDIO, SettingScope.DEVICE) { modifier ->
                 val volumes = dev.reflux.ui.state.MenuSounds.VOLUMES
                 StepRow(
                     "Menu sounds volume",
@@ -276,7 +336,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
     }
     // What is felt (F-001, F-002, F-006): offered only where it means something. Both are off until turned on.
     if (app.haptics.interfaceAvailable) {
-        add(Setting("interface-haptics", "Interface haptics", "vibration vibrate tap feel buzz touch", SettingGroup.FELT) { modifier ->
+        add(Setting("interface-haptics", "Interface haptics", "vibration vibrate tap feel buzz touch", SettingsCategory.APPEARANCE, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "Interface haptics",
                 "A light tap from this device for a few things you do by touch: a switch changing, a pull to refresh, a wrong PIN. Off until you turn it on.",
@@ -285,7 +345,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
         })
     }
     if (app.platform.controllerRumble != null) {
-        add(Setting("controller-rumble", "Controller rumble", "vibration vibrate haptics gamepad feel motors", SettingGroup.FELT) { modifier ->
+        add(Setting("controller-rumble", "Controller rumble", "vibration vibrate haptics gamepad feel motors", SettingsCategory.APPEARANCE, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "Controller rumble",
                 "A light tick from a controller that has motors as you move and choose, a firmer one at the end of a row, and one when something is refused. Off until you turn it on.",
@@ -297,17 +357,17 @@ internal fun settings(app: AppState): List<Setting> = buildList {
     if (app.platform.offersPassthroughChoice) {
         dev.reflux.core.playback.PassthroughPolicy.OFFERED.forEach { format ->
             val name = dev.reflux.ui.state.PictureMenu.formatName(format)
-            add(Setting("passthrough/${format.name}", "Pass $name to the receiver", "audio sound surround home theatre receiver amp hdmi spdif bitstream dolby dts atmos", SettingGroup.PLAYBACK) { modifier ->
+            add(Setting("passthrough/${format.name}", "Pass $name to the receiver", "audio sound surround home theatre receiver amp hdmi spdif bitstream dolby dts atmos", SettingsCategory.AUDIO, SettingScope.DEVICE, advanced = true) { modifier ->
                 SwitchRow(
                     "Pass $name to the receiver",
-                    "Send $name sound on untouched, for a receiver to decode. Off until you turn it on; it falls back to decoding here when the output does not take it, or at a speed other than normal.",
+                    "Off until you turn it on.",
                     format in app.passthroughFormats, modifier,
                 ) { app.setPassthrough(format, format !in app.passthroughFormats) }
             })
         }
     }
     if (app.platform.offersHdrChoice) {
-        add(Setting("hdr-output", "HDR output", "picture hdr10 hlg dolby vision colour tone mapping sdr display tv", SettingGroup.PLAYBACK) { modifier ->
+        add(Setting("hdr-output", "HDR output", "picture hdr10 hlg dolby vision colour tone mapping sdr display tv", SettingsCategory.PLAYBACK, SettingScope.DEVICE) { modifier ->
             SwitchRow(
                 "HDR output",
                 "Send an HDR picture on to a display that shows HDR. Off, it is converted to SDR, which any display shows.",
@@ -320,10 +380,10 @@ internal fun settings(app: AppState): List<Setting> = buildList {
     addUpdateSettings(app)
     // A computer with Steam (P3): Reflux in its library, with its artwork, for Big Picture and a Steam Deck.
     app.platform.steam?.let { steam ->
-        add(Setting("steam", "Add Reflux to Steam", "big picture deck library remove games", SettingGroup.ADVANCED) { modifier -> Box(modifier) { SteamRow(steam) } })
+        add(Setting("steam", "Add Reflux to Steam", "big picture deck library remove games", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier -> Box(modifier) { SteamRow(steam) } })
     }
     // Reflux itself: its version, privacy, credits, and help.
-    add(Setting("about", "About Reflux", "version privacy help licenses licences credits feedback", SettingGroup.REFLUX) { modifier ->
+    add(Setting("about", "About Reflux", "version privacy help licenses licences credits feedback", SettingsCategory.ABOUT, SettingScope.REFLUX) { modifier ->
         val back = rememberFocusReturn("settings/about")
         Option(Icon.INFO, "About Reflux", "Version ${app.platform.build.version}, privacy, help, licenses, and credits", modifier.then(back.modifier)) {
             back.leaving()
@@ -331,7 +391,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
         }
     })
     if (app.canSaveSupportReport) {
-        add(Setting("support-report", "Save a support report", "diagnostics logs problem bug help", SettingGroup.REFLUX, onPage = false) { modifier ->
+        add(Setting("support-report", "Save a support report", "diagnostics logs problem bug help", SettingsCategory.ABOUT, SettingScope.REFLUX, onPage = false) { modifier ->
             val back = rememberFocusReturn("settings/support-report")
             Option(Icon.INFO, "Save a support report", "Under About Reflux", modifier.then(back.modifier)) {
                 back.leaving()
@@ -343,7 +403,7 @@ internal fun settings(app: AppState): List<Setting> = buildList {
 
 /** What few need, closed until asked for; its state is said. */
 @Composable
-private fun AdvancedHeading(open: Boolean, modifier: Modifier, onToggle: () -> Unit) {
+private fun AdvancedHeading(title: String, summary: String, open: Boolean, modifier: Modifier, onToggle: () -> Unit) {
     Pressable(
         onToggle,
         modifier.padding(top = 12.dp).fillMaxWidth().heading().semantics { stateDescription = if (open) "Expanded" else "Collapsed" },
@@ -353,7 +413,10 @@ private fun AdvancedHeading(open: Boolean, modifier: Modifier, onToggle: () -> U
             Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Advanced", Modifier.weight(1f), style = LocalTypography.current.bodyStrong)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = LocalTypography.current.bodyStrong)
+                Text(summary, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+            }
             DisclosureChevron(open)
         }
     }
@@ -449,18 +512,18 @@ private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
     val updates = app.updates
     val words = "update upgrade version new release check beta channel store"
     if (updates.upgradedFrom != null && updates.whatsNew != null) {
-        add(Setting("updated", "What's new", "$words changes changelog notes", SettingGroup.UPDATES) { modifier -> UpdatedLine(app, modifier) })
+        add(Setting("updated", "What's new", "$words changes changelog notes", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier -> UpdatedLine(app, modifier) })
     }
     when (val status = updates.status) {
         UpdateStatus.Unavailable -> return
-        UpdateStatus.NoKey -> add(Setting("updates", "Updates", words, SettingGroup.UPDATES) { modifier ->
+        UpdateStatus.NoKey -> add(Setting("updates", "Updates", words, SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
             Text(
                 "${dev.reflux.ui.state.NO_KEY_SENTENCE} New versions are listed at reflux.rsxdevelops.dev.",
                 modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
                 style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
             )
         })
-        is UpdateStatus.Store -> add(Setting("updates", "Updates", words, SettingGroup.UPDATES) { modifier ->
+        is UpdateStatus.Store -> add(Setting("updates", "Updates", words, SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
             Text(
                 "Updated through ${status.through}. Reflux makes no request of its own to look for new versions.",
                 modifier.fillMaxWidth().readable(Shapes.medium).semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 11.dp),
@@ -468,7 +531,7 @@ private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
             )
         })
         else -> {
-            add(Setting("updates", "Check for updates", words, SettingGroup.UPDATES) { modifier ->
+            add(Setting("updates", "Check for updates", words, SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
                 SwitchRow(
                     "Check for updates",
                     "Ask Reflux's website once a day whether a newer version exists. The request carries no version, device, or identifier, and the answer must be signed. Off until you turn it on.",
@@ -476,7 +539,7 @@ private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
                 ) { updates.turn(!updates.enabled) }
             })
             if (updates.enabled) {
-                add(Setting("update-channel", "Update channel", "$words stable candidate rc", SettingGroup.UPDATES) { modifier ->
+                add(Setting("update-channel", "Update channel", "$words stable candidate rc", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
                     val channels = dev.reflux.core.update.ReleaseChannel.entries
                     val at = channels.indexOf(updates.channel)
                     StepRow(
@@ -488,14 +551,14 @@ private fun MutableList<Setting>.addUpdateSettings(app: AppState) {
                         modifier = modifier,
                     )
                 })
-                add(Setting("update-check", "Check now", "$words now status", SettingGroup.UPDATES) { modifier ->
+                add(Setting("update-check", "Check now", "$words now status", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier ->
                     val checking = status == UpdateStatus.Checking
                     val back = rememberFocusReturn("settings/update-check")
                     Option(Icon.REFRESH, "Check now", status.sentence(updates.lastCheckedMs, app.library.currentTime()), modifier.then(back.modifier).semantics { if (checking) stateDescription = "Working" }) {
                         if (!checking) updates.checkNow()
                     }
                 })
-                add(Setting("update-notice", "Available update", "$words available", SettingGroup.UPDATES) { modifier -> UpdateNotice(app, modifier, stays = true) })
+                add(Setting("update-notice", "Available update", "$words available", SettingsCategory.ABOUT, SettingScope.DEVICE) { modifier -> UpdateNotice(app, modifier, stays = true) })
             }
         }
     }

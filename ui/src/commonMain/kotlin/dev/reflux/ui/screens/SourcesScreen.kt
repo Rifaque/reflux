@@ -10,6 +10,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -134,16 +136,22 @@ internal fun Page(goTo: String? = null, onThere: () -> Unit = {}, content: andro
     // Where pages move a row at a time (a television), what goes up under the navigation fades out.
     ReportPageScroll(remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0 } }.value)
     // On the plain background from top to bottom (D-51): the quiet light is for a page with nothing on it, not behind rows.
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    // The list is as wide as the page and its rows keep to the column: the page scrolls wherever the wheel or the finger is, beside
+    // the rows as on them. A list only as wide as its rows left the empty sides of a wide window dead.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val side = maxOf(layout.safeMarginDp.dp, (maxWidth - PageWidth) / 2)
         LazyColumn(
             state = list,
-            modifier = Modifier.widthIn(max = PageWidth + layout.safeMarginDp.dp * 2).fillMaxWidth(),
-            contentPadding = PaddingValues(start = layout.safeMarginDp.dp, end = layout.safeMarginDp.dp, top = insets.top + 8.dp, bottom = insets.bottom + 16.dp),
+            modifier = Modifier.fillMaxSize().testTag(PAGE_LIST),
+            contentPadding = PaddingValues(start = side, end = side, top = insets.top + 8.dp, bottom = insets.bottom + 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             content = content,
         )
     }
 }
+
+/** The list a [Page] is, for tests. */
+internal const val PAGE_LIST = "page-list"
 
 @Composable
 internal fun Heading(title: String, body: String?) {
@@ -237,7 +245,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: Ap
                         Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp).clearAndSetSemantics { },
                         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(app.pinIcon(place), size = 18.dp, tint = RefluxColors.contentSecondary)
+                        PinGlyph(app, place, 20.dp, RefluxColors.contentSecondary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(place.name, style = LocalTypography.current.bodyStrong, maxLines = 1)
                             Text(place.spokenName().removePrefix(place.name + ", ").replaceFirstChar { it.uppercase() }, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)

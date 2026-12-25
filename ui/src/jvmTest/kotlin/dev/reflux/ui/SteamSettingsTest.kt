@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,9 +41,7 @@ class SteamSettingsTest {
         val steam = FakeSteam().apply { running = true }
         screen(populated(), FakePlatform(steam = steam)) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Settings) }
-            // Under Advanced, closed until it is opened (PERS-06).
-            onNodeWithText("Advanced").performScrollTo().performClick()
+            openSettings(app, SettingsCategory.ABOUT)
             onNodeWithText("Add Reflux to Steam").performScrollTo().performClick()
             awaitText("Close Steam first, then try again. Steam keeps its library open while it runs.")
             assertFalse(steam.inLibrary, "nothing changed while Steam ran")
@@ -62,8 +61,8 @@ class SteamSettingsTest {
     fun withoutSteamThereIsNoRow() {
         screen(populated()) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Settings) }
-            awaitText("Interface size")
+            openSettings(app, SettingsCategory.ABOUT)
+            awaitText("About Reflux")
             assertFalse(saysAnywhere("Add Reflux to Steam"))
         }
     }

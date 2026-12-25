@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -20,7 +21,14 @@ class PanelFocusTest {
     private fun androidx.compose.ui.test.DesktopComposeUiTest.on(text: String) =
         await("focus on $text") { onAllNodes(isFocused() and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
-    /** The open profile's own settings, which are on its Profile page (RC 1 Part 2, A). */
+    /** Settings, Privacy: where the open profile's PIN and watch history are (docs/product/SETTINGS.md). */
+    private fun androidx.compose.ui.test.DesktopComposeUiTest.toPrivacy(app: dev.reflux.ui.state.AppState) {
+        awaitText("Recently Added")
+        openSettings(app, SettingsCategory.PRIVACY)
+        on(if (app.pinsAvailable) "Add a PIN" else "Clear watch history")
+    }
+
+    /** The open profile's name, which is on its Profile page. */
     private fun androidx.compose.ui.test.DesktopComposeUiTest.toProfileSettings(app: dev.reflux.ui.state.AppState) {
         awaitText("Recently Added")
         runOnIdle { app.navigator.open(Destination.Profiles) }
@@ -34,7 +42,7 @@ class PanelFocusTest {
 
     @Test
     fun aConfirmationTakesFocusOnKeepAndBackGivesItToWhatOpenedIt() = television { app ->
-        toProfileSettings(app)
+        toPrivacy(app)
         repeat(6) { if (onAllNodes(isFocused() and hasText("Clear watch history", substring = true)).fetchSemanticsNodes().isEmpty()) remote(app, Key.ARROW_DOWN) }
         on("Clear watch history")
         remote(app, Key.DPAD_CENTER)
@@ -43,7 +51,7 @@ class PanelFocusTest {
         // Back closes the confirmation, not the page, and focus is on the option again.
         remote(app, Key.BACK)
         await("closed") { !saysAnywhere("Clear watch history on this device?") }
-        assertEquals(Destination.Profiles, app.navigator.current, "Back cancels the confirmation, not the page")
+        assertEquals(Destination.SettingsPage(SettingsCategory.PRIVACY), app.navigator.current, "Back cancels the confirmation, not the page")
         on("Clear watch history")
         // Keep, chosen, does the same.
         remote(app, Key.DPAD_CENTER)
@@ -66,7 +74,7 @@ class PanelFocusTest {
 
     @Test
     fun aPinPanelTakesFocusAndGivesItBack() = television { app ->
-        toProfileSettings(app)
+        toPrivacy(app)
         if (!app.pinsAvailable) return@television
         repeat(4) { if (onAllNodes(isFocused() and hasText("Add a PIN", substring = true)).fetchSemanticsNodes().isEmpty()) remote(app, Key.ARROW_DOWN) }
         on("Add a PIN")
@@ -74,7 +82,7 @@ class PanelFocusTest {
         await("the PIN field focused") { onAllNodes(isFocused() and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         remote(app, Key.BACK)
         await("the panel closed") { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
-        assertTrue(app.navigator.current == Destination.Profiles)
+        assertTrue(app.navigator.current == Destination.SettingsPage(SettingsCategory.PRIVACY))
         on("Add a PIN")
     }
 }

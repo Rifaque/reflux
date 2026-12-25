@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -39,7 +40,7 @@ class NotificationsUiTest {
             awaitText("Recently Added")
             assertFalse(app.library.monitoringWanted(), "a new installation schedules nothing")
             assertEquals(0, monitoring.asked)
-            runOnIdle { app.go(Destination.Settings) }
+            openSettings(app, SettingsCategory.NOTIFICATIONS)
             awaitText("Notify me of new media")
             // Off, the row says what it does in one sentence; how often it checks is said once it is on (NOTIF-06).
             assertTrue(saysAnywhere("Tells you when an episode or a film arrives, even while Reflux is closed."))
@@ -61,7 +62,7 @@ class NotificationsUiTest {
         screen(populated(), FakePlatform(monitoring = Recording(allowed = false))) { app ->
             awaitText("Recently Added")
             runOnIdle { app.library.enableNotifications(app.library.activeProfile()) }
-            runOnIdle { app.go(Destination.Settings) }
+            openSettings(app, SettingsCategory.NOTIFICATIONS)
             awaitText("This device is not letting Reflux show notifications. What arrives still appears in New in your library.")
         }
     }

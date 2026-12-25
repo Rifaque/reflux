@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import dev.reflux.ui.components.SectionHeader
 import dev.reflux.ui.components.Tab
 import dev.reflux.ui.components.TextInput
 import dev.reflux.ui.components.announces
+import dev.reflux.ui.components.heading
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.DEFAULT_PLACE
 import dev.reflux.ui.state.FolderLine
@@ -48,15 +48,9 @@ import kotlinx.coroutines.delay
 /** How often the page looks again for a drive that came or went, while one is in use. */
 private const val LOOK_AGAIN_MS = 4_000L
 
-internal fun LazyListScope.folderSection(app: AppState, places: StoragePlaces) {
-    if (!places.offered) return
-    item(key = "header-folder") { SectionHeader("Where copies are kept", Modifier.padding(top = 16.dp)) }
-    item(key = "folder") { FolderChoice(app, places) }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FolderChoice(app: AppState, places: StoragePlaces) {
+internal fun FolderChoice(app: AppState, places: StoragePlaces, modifier: Modifier = Modifier) {
     // A drive that is in use may be pulled or pushed back in while the page is open: it is looked at again, and the page follows.
     LaunchedEffect(places.inUse) {
         while (places.inUse) {
@@ -82,7 +76,8 @@ private fun FolderChoice(app: AppState, places: StoragePlaces) {
             }
         }
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Where copies are kept", Modifier.heading(), style = LocalTypography.current.bodyStrong)
         Text(
             "New copies go to the folder you choose; copies you already have stay where they are until you move them. Reflux makes a folder of its own there and never removes anything else from it.",
             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
@@ -100,7 +95,7 @@ private fun FolderChoice(app: AppState, places: StoragePlaces) {
             )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tab("On this device", places.chosen == null) { if (places.chosen != null) use(null) }
+            Tab("On this device", places.chosen == null, modifier) { if (places.chosen != null) use(null) }
             for (suggestion in places.suggestions) Tab(suggestion.label, places.chosen != null && folderName(places.chosen).startsWith(folderName(suggestion.path), ignoreCase = true)) { use(suggestion.path) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.Bottom) {

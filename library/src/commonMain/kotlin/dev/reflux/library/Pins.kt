@@ -2,6 +2,7 @@ package dev.reflux.library
 
 import dev.reflux.core.identify.TitleText
 import dev.reflux.core.model.Availability
+import dev.reflux.core.model.MediaId
 import dev.reflux.core.model.SourceId
 
 /**
@@ -20,6 +21,17 @@ data class Pin(
     val hidden: Boolean = false,
 ) {
     val scope: LibraryScope.OfSource get() = LibraryScope.OfSource(source, section, folder)
+
+    /** The title whose artwork the place is drawn with, where the viewer chose one instead of a mark. An older Reflux shows its kind's mark. */
+    val art: MediaId? get() = icon?.takeIf { it.startsWith(ART) }?.removePrefix(ART)?.replace("%2C", ",")?.replace("%25", "%")?.takeIf { it.isNotEmpty() }?.let(::MediaId)
+
+    /** The same place drawn with the artwork of [title]. */
+    fun drawnWith(title: MediaId): Pin = copy(icon = ART + title.value.replace("%", "%25").replace(",", "%2C"))
+
+    private companion object {
+        /** Options are parted by commas, which a title's id may have. */
+        const val ART = "art:"
+    }
 }
 
 /**

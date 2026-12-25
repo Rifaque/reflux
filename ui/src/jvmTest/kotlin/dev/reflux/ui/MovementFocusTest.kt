@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -82,7 +83,7 @@ class MovementFocusTest {
         firstFrame(app, Key.ENTER) { assertEquals("Mark as unwatched", focused()) }
 
         // A switch's thumb, a value that steps.
-        runOnIdle { app.go(Destination.Settings) }
+        openSettings(app, SettingsCategory.APPEARANCE)
         tabTo(app, "Media Atmosphere")
         val was = focus()!!.config[SemanticsProperties.ToggleableState]
         firstFrame(app, Key.SPACE) {

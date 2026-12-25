@@ -249,11 +249,11 @@ class KeyboardTasksTest {
             await("25: Main again") { app.activeProfile?.name == "Main" }
             press(app, "Settings")
             await("Settings") { app.navigator.current == Destination.Settings }
+            press(app, "Appearance")
             tabTo(app, "Media Atmosphere")
             val before = app.mediaAtmosphere
             key(app, Key.SPACE)
             await("26: a setting") { app.mediaAtmosphere != before }
-            press(app, "M Main")
             press(app, "Home Choose which rows")
             press(app, "Hidden Gems")
             press(app, "Hide from Home")

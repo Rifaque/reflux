@@ -255,7 +255,7 @@ class PinsUiTest {
             await("the page") { saysAnywhere("Pinned places") }
             assertFalse(has("The bar's fifth place"), "no bar on a desktop, so no bar to arrange")
             // A mark of its own.
-            onNodeWithContentDescription("Mark of Films: choose another").performClick()
+            onNodeWithContentDescription("Icon of Films: choose another").performClick()
             await("the marks") { has("Star") }
             onNodeWithContentDescription("Star").performScrollTo().performClick()
             await("kept") { world.library.pinList().pins.first { it.scope == films }.icon == "star" }

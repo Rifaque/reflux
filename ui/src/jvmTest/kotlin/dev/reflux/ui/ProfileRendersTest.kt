@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,8 +37,7 @@ class ProfileRendersTest {
                     awaitText("Who's watching")
                     save("review-profiles-list-$name$suffix")
                     if (scale == 1f) {
-                        onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Shared device"))
-                        onNodeWithText("Shared device").performClick()
+                        openSettings(app, SettingsCategory.PRIVACY)
                         onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Guests"))
                         save("review-profiles-shared-$name")
                         runOnIdle { app.askWhoIsWatching() }

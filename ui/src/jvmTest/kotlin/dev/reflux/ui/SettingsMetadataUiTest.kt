@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -27,9 +28,8 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class SettingsMetadataUiTest {
     private fun DesktopComposeUiTest.openSettings(app: dev.reflux.ui.state.AppState) {
-        runOnIdle { app.navigator.show(Destination.Settings) }
-        runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Media Atmosphere")) }
-        awaitText("Media Atmosphere")
+        openSettings(app, SettingsCategory.PRIVACY)
+        awaitText("Clear watch history")
     }
 
     private fun DesktopComposeUiTest.saysUnavailable() = onAllNodesWithText(ONLINE_METADATA_UNAVAILABLE).fetchSemanticsNodes().isNotEmpty()

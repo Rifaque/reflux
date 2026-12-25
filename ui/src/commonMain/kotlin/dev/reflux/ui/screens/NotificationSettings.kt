@@ -18,6 +18,7 @@ import dev.reflux.library.visibleSources
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.readable
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.SettingsCategory
 import dev.reflux.ui.state.libraryState
 import dev.reflux.ui.state.setDeviceNotifications
 import dev.reflux.ui.state.setNotificationKind
@@ -38,7 +39,7 @@ private const val QUIET_TO = 7 * 60
 internal fun notificationSettings(app: AppState): List<Setting> = buildList {
     val platform = app.platform.monitoring ?: return@buildList
     val words = "notify notifications alerts new episodes movies background check quiet hours wifi metered mute"
-    add(Setting("notifications", "Notify me of new media", words, SettingGroup.NOTIFICATIONS) { modifier ->
+    add(Setting("notifications", "Notify me of new media", words, SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val on = prefs?.enabled == true
         Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
@@ -64,7 +65,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
             }
         }
     })
-    add(Setting("notifications-kinds", "What to be told", "$words downloads unavailable sign in", SettingGroup.NOTIFICATIONS) { modifier ->
+    add(Setting("notifications-kinds", "What to be told", "$words downloads unavailable sign in", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val current = prefs ?: return@Setting
         if (!current.enabled) return@Setting
@@ -74,7 +75,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
             KindRow(app, current, "A source stops answering, or comes back", "After several missed checks, once for each outage. Off until you turn it on.", listOf(NewsKind.SOURCE_UNAVAILABLE, NewsKind.SOURCE_RESTORED, NewsKind.SIGN_IN_ENDED))
         }
     })
-    add(Setting("notifications-sources", "Sources to hear about", "$words source server folder", SettingGroup.NOTIFICATIONS) { modifier ->
+    add(Setting("notifications-sources", "Sources to hear about", "$words source server folder", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
         val prefs by app.libraryState { notificationPrefs(activeProfile()) }
         val sources by app.libraryState { visibleSources().filter { it.type != "downloads" } }
         val current = prefs ?: return@Setting
@@ -87,7 +88,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
             }
         }
     })
-    add(Setting("notifications-network", "Only on unmetered networks", "$words wifi data mobile", SettingGroup.NOTIFICATIONS) { modifier ->
+    add(Setting("notifications-network", "Only on unmetered networks", "$words wifi data mobile", SettingsCategory.NOTIFICATIONS, SettingScope.DEVICE) { modifier ->
         val device by app.libraryState { deviceNotificationPrefs() }
         val current = device ?: DeviceNotificationPrefs()
         // Nothing is written from the defaults drawn before the device's own choices are read.
@@ -103,7 +104,7 @@ internal fun notificationSettings(app: AppState): List<Setting> = buildList {
         }
     })
     app.whatsNewOpener?.let { open ->
-        add(Setting("whats-new", "New in your library", "history notifications news unread", SettingGroup.NOTIFICATIONS) { modifier ->
+        add(Setting("whats-new", "New in your library", "history notifications news unread", SettingsCategory.NOTIFICATIONS, SettingScope.PROFILE) { modifier ->
             Option(Icon.INFO, "New in your library", "Everything Reflux found while it was closed, for this profile", modifier) { open() }
         })
     }

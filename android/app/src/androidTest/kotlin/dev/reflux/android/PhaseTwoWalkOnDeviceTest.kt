@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.reflux.android.storage.DocumentTreeSource
 import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.SettingsCategory
 import kotlinx.coroutines.runBlocking
 import dev.reflux.library.createProfile
 import dev.reflux.library.deleteProfile
@@ -254,7 +255,7 @@ class PhaseTwoWalkOnDeviceTest {
         shot("p2-profiles-$model")
         if (phone) assertFalse(profileButton(), "Profiles has no button leading to itself (B-046)")
         instrumentation.runOnMainSync { app.go(Destination.Settings) }
-        until("Settings") { says("Media Atmosphere") || says("Online metadata") }
+        until("Settings") { says("Appearance") }
         if (phone) assertTrue(profileButton(), "from Settings the profile entry leads back to Profiles")
     }
 
@@ -326,8 +327,8 @@ class PhaseTwoWalkOnDeviceTest {
         val before = app.haptics.interfaceOn
         println("Interface haptics on $model before the walk: ${if (before) "on" else "off"}")
         try {
-            instrumentation.runOnMainSync { app.go(Destination.Settings) }
-            until("Settings") { app.navigator.current == Destination.Settings }
+            instrumentation.runOnMainSync { app.go(Destination.Settings); app.navigator.open(Destination.SettingsPage(SettingsCategory.APPEARANCE)) }
+            until("Settings, Appearance") { app.navigator.current == Destination.SettingsPage(SettingsCategory.APPEARANCE) }
             Thread.sleep(800)
             if (!app.haptics.interfaceAvailable) {
                 // A device without a vibrator (the Pad 7 has none): the switch is not offered, and nothing can turn it on.

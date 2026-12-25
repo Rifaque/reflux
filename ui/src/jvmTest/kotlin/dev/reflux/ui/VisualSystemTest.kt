@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
@@ -156,8 +157,8 @@ class VisualSystemTest {
     fun theMediaAtmosphereSwitchIsAnOrdinarySwitchAndIsRemembered() {
         val world = populated()
         screen(world) { app ->
-            app.navigator.show(Destination.Settings)
-            await("Settings") { app.navigator.current == Destination.Settings && onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }
+            openSettings(app, SettingsCategory.APPEARANCE)
+            await("Settings") { onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }
             onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Media Atmosphere"))
             val switch = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch) and SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off) and hasText("Media Atmosphere", substring = true))
             switch.performClick()

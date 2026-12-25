@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,7 +31,7 @@ class UpdatesUiTest {
         for ((kind, words) in listOf(InstallKind.GOOGLE_PLAY to "Google Play", InstallKind.AMAZON_APPSTORE to "the Amazon Appstore")) {
             screen(populated(), FakePlatform(updates = UpdateSupport(kind)), height = 2400) { app ->
                 awaitText("Recently Added")
-                runOnIdle { app.go(Destination.Settings) }
+                openSettings(app, SettingsCategory.ABOUT)
                 await("updated through $words") { shows("Updated through $words.", substring = true) }
                 assertFalse(shows("Check for updates"))
                 runOnIdle { app.navigator.open(Destination.About) }
@@ -43,7 +44,7 @@ class UpdatesUiTest {
     @Test
     fun aDevelopmentBuildShowsNothingAboutUpdates() = screen(populated(), FakePlatform(updates = UpdateSupport(InstallKind.DEVELOPMENT)), height = 2400) { app ->
         awaitText("Recently Added")
-        runOnIdle { app.go(Destination.Settings) }
+        openSettings(app, SettingsCategory.ABOUT)
         awaitText("About Reflux")
         assertFalse(shows("Check for updates") || shows("Updated through", substring = true))
     }
@@ -53,7 +54,7 @@ class UpdatesUiTest {
         val site = UpdateFixtures.Site(UpdateFixtures.feed(UpdateFixtures.release("1.0.0", "stable")), UpdateFixtures::sign)
         screen(populated(), FakePlatform(updates = desktopSupport(site, InstallKind.WINDOWS_SETUP)), height = 2400) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Settings) }
+            openSettings(app, SettingsCategory.ABOUT)
             awaitText("Check for updates")
             onNodeWithText("Check for updates").performScrollTo()
             assertEquals(0, site.requests, "with checks off no request leaves")
@@ -71,7 +72,7 @@ class UpdatesUiTest {
     fun aBuildWithoutTheUpdateKeysSaysItCannotCheckAndHasNoSwitch() =
         screen(populated(), FakePlatform(updates = UpdateSupport(InstallKind.WINDOWS_SETUP)), height = 2400) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Settings) }
+            openSettings(app, SettingsCategory.ABOUT)
             await("the reason") { shows("This build can't check for updates", substring = true) }
             assertFalse(shows("Check for updates") || shows("Check now"))
             runOnIdle { app.navigator.open(Destination.About) }

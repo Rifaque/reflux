@@ -33,10 +33,7 @@ sealed interface Destination {
     /** Where the library comes from: every source, whether it can be reached, what of it is in the library, and its own pages. */
     data object Sources : Section
 
-    /**
-     * Reflux's settings: the device's (online lookups, Media Atmosphere) and the active profile's own (its name, its
-     * PIN, clearing its watch history), and the way to About. Part of the utility area (docs/product/NAVIGATION.md, section 1).
-     */
+    /** Reflux's settings, by category (docs/product/SETTINGS.md). Part of the utility area (docs/product/NAVIGATION.md, section 1). */
     data object Settings : Section
 
     /**
@@ -105,6 +102,9 @@ sealed interface Destination {
     /** One component's notice and license texts, by its [name] in the notices (or Reflux's own license). */
     data class Notice(val name: String) : Destination
 
+    /** One category of Settings: a page above it, so that Back comes back to the categories. */
+    data class SettingsPage(val category: SettingsCategory) : Destination
+
     /** Which of Home's rows the open profile shows, and in what order (RC 1 Part 2, L). Reached from the profile's settings. */
     data object HomeLayout : Destination
 
@@ -116,6 +116,12 @@ sealed interface Destination {
 
     /** The open profile's news from its sources, kept while Reflux was closed (NOTIF-07): "New in your library". */
     data object WhatsNew : Destination
+}
+
+/** The categories of Settings, in its order (docs/product/SETTINGS.md). One with nothing for this device is not shown. */
+enum class SettingsCategory(val title: String) {
+    APPEARANCE("Appearance"), PLAYBACK("Playback"), AUDIO("Audio"), SUBTITLES("Subtitles"), DOWNLOADS("Downloads"),
+    SOURCES("Sources"), NOTIFICATIONS("Notifications"), PRIVACY("Privacy"), ABOUT("About"),
 }
 
 /** The primary destinations (docs/product/NAVIGATION.md, section 1): the library itself, in the navigation's order. */

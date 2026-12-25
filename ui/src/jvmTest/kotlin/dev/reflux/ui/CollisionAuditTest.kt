@@ -205,7 +205,7 @@ abstract class FocusRingAudit {
         audit("Identify", { app.navigator.open(Destination.Identify(app.library.movies().first { it.item.title == "Dune" }.item.id)) }, { saysAnywhere("1984") })
         audit("Sources", { app.go(Destination.Sources) }, { saysAnywhere("Add media") })
         audit("Profiles", { app.go(Destination.Profiles) }, { saysAnywhere("Add a profile") })
-        audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Interface size") })
+        audit("Settings", { app.go(Destination.Settings) }, { saysAnywhere("Appearance") })
         audit("Player", { app.play(film) }, { saysAnywhere("Timeline") }, List(3) { GamepadButton.DPAD_DOWN } + List(8) { GamepadButton.DPAD_RIGHT } + List(8) { GamepadButton.DPAD_LEFT })
     }
 

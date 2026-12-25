@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -45,8 +46,8 @@ class ProfileSecurityTest {
             awaitText("Enter this profile's PIN.")
             onNode(hasSetTextAction()).performTextInput("1357")
             await("open") { app.profileGate == null }
-            // The open profile's PIN is on its Profile page (RC 1 Part 2, A).
-            runOnIdle { app.go(Destination.Profiles) }
+            // The open profile's PIN is in Settings, Privacy (docs/product/SETTINGS.md).
+            openSettings(app, SettingsCategory.PRIVACY)
             awaitText("Remove PIN")
             onNodeWithText("Remove PIN").performScrollTo().performClick()
             awaitText("Remove Main's PIN?")

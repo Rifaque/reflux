@@ -2,6 +2,8 @@ package dev.reflux.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -168,7 +170,11 @@ private fun PinArrangement(app: AppState, place: PinnedPlace, index: Int, markin
     val hidden = place.pin.hidden
     Column(Modifier.fillMaxWidth().background(States.layer(0.03f), Shapes.medium).padding(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(app.pinIcon(place), "Mark of ${place.name}: choose another", onMarking, size = 44.dp, iconSize = 20.dp, selected = marking, tint = if (hidden) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
+            Pressable(onMarking, Modifier.semantics { contentDescription = "Icon of ${place.name}: choose another" }, androidx.compose.foundation.shape.CircleShape, lift = 0f) { active ->
+                Box(Modifier.size(44.dp).background(States.layer((if (marking) 0.14f else 0f) + (if (active) 0.07f else 0f))), contentAlignment = Alignment.Center) {
+                    PinGlyph(app, place, 22.dp, if (hidden) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
+                }
+            }
             Column(Modifier.weight(1f).padding(start = 6.dp).semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(app.pins.shownName(place), style = LocalTypography.current.bodyStrong, color = if (hidden) RefluxColors.contentSecondary else RefluxColors.contentPrimary, maxLines = 1)
                 Text(
@@ -182,16 +188,7 @@ private fun PinArrangement(app: AppState, place: PinnedPlace, index: Int, markin
             IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
         }
         if (marking) {
-            FlowRow(
-                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp).selectableGroup().testTag(NAVIGATION_LAYOUT_MARKS),
-                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                val own = PinIcon.of(place.pin.icon)
-                IconButton(iconOf(scope, app.kindOf(place.pin.source)), "Its kind's own mark", { app.setPinIcon(scope, null); onMarking() }, size = 44.dp, iconSize = 20.dp, selected = own == null)
-                PinIcon.entries.forEach { mark ->
-                    IconButton(with(PinMarksAccess) { mark.mark }, mark.label, { app.setPinIcon(scope, mark); onMarking() }, size = 44.dp, iconSize = 20.dp, selected = own == mark)
-                }
-            }
+            PinMarkChoices(app, place, onChosen = onMarking)
         }
     }
 }

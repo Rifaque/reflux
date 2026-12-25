@@ -754,7 +754,7 @@ class AppState(
 
     /** The utility area this platform and this profile have. */
     private val utilityArea: List<Destination.Section> get() =
-        UtilityDestinations.filter { (it != Destination.Downloads || keepsCopies) && (mayManage || it != Destination.Sources && it != Destination.Settings) }
+        UtilityDestinations.filter { (it != Destination.Downloads || keepsCopies) && (mayManage || it != Destination.Sources) && (!isGuest || it != Destination.Settings) }
 
     /**
      * What a navigation down the side draws, in its order (D-83): the primary destinations, the places the profile put beside
@@ -781,12 +781,21 @@ class AppState(
     var pins: List<dev.reflux.library.PinnedPlace> by mutableStateOf(emptyList())
         private set
 
+    /** The artwork the pins that have some are drawn with; a title that is gone has none, and its place its kind's mark. */
+    internal var pinArt: Map<dev.reflux.library.LibraryScope.OfSource, dev.reflux.core.model.ArtworkLocator> by mutableStateOf(emptyMap())
+        private set
+
     internal suspend fun loadPins() {
         val connections = platform.connections
         val (viewer, places, kinds) = read { Triple(activeProfile(), pinnedPlaces(), userSources().associate { it.id to connections?.describe(it)?.kind }) }
         val choices = read { navigationChoices() }
+        val drawn = places.filter { it.pin.art != null }
+        val art = if (drawn.isEmpty()) emptyMap() else read {
+            drawn.mapNotNull { place -> entry(place.pin.art!!)?.let { cards(listOf(it)).single().poster }?.let { place.pin.scope to it } }.toMap()
+        }
         if (activeProfile.let { it == null || it.id == viewer }) {
             pins = places
+            pinArt = art
             sourceKinds = kinds
             navigation = choices
         }
@@ -827,6 +836,10 @@ class AppState(
     /** Gives the pin of [scope] the mark [icon] (null: its kind's own), D-83. */
     fun setPinIcon(scope: dev.reflux.library.LibraryScope.OfSource, icon: dev.reflux.library.PinIcon?): Job =
         attempt("That couldn't be changed. Try again.") { changePins { list -> list.changed(scope) { it.copy(icon = icon?.key) } } }
+
+    /** Draws the pin of [scope] with the artwork of [title], one of its own. */
+    internal fun setPinArt(scope: dev.reflux.library.LibraryScope.OfSource, title: MediaId): Job =
+        attempt("That couldn't be changed. Try again.") { changePins { list -> list.changed(scope) { it.drawnWith(title) } } }
 
     /** Shows or hides the pin of [scope] in the navigation, keeping it and its place (D-83). */
     fun setPinHidden(scope: dev.reflux.library.LibraryScope.OfSource, hidden: Boolean): Job =

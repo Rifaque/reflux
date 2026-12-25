@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -14,7 +15,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import dev.reflux.core.input.SemanticAction
-import dev.reflux.ui.screens.SettingGroup
+import androidx.compose.ui.test.isFocused
+import dev.reflux.ui.screens.SettingScope
 import dev.reflux.ui.screens.found
 import dev.reflux.ui.screens.settings
 import dev.reflux.ui.state.AppState
@@ -39,7 +41,7 @@ class SettingsTest {
     private fun DesktopComposeUiTest.open(app: AppState) {
         awaitText("Recently Added")
         runOnIdle { app.go(Destination.Settings) }
-        awaitText("Interface size")
+        awaitText("Appearance")
     }
 
     /** The settings there were before the page had groups (HOUSEHOLD-AND-PERSONALISATION-RESEARCH.md, section 12): each is in the one list. */
@@ -50,30 +52,57 @@ class SettingsTest {
         val all = runOnIdle { settings(app) }
         assertEquals(
             setOf(
-                "profile/name", "profile/pin", "profile/home-layout", "profile/navigation", "profile/clear", "subtitles",
+                "name", "pin", "home-layout", "navigation", "clear", "subtitles", "look-presentation", "look-contrast", "look-motion",
+                "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions", "sources", "guests", "ask-at-start", "source-guests",
                 "online", "ui-scale", "atmosphere", "hints", "menu-sounds", "menu-sounds-volume", "controller-rumble", "steam", "about",
             ),
             all.map { it.key }.toSet() - setOf("support-report", "interface-haptics"),
         )
         for (setting in all) assertEquals(setting.key, all.found(setting.title).first().key, "“${setting.title}” finds it first")
-        for ((word, key) in listOf("text size" to "ui-scale", "vibration" to "controller-rumble", "sound" to "menu-sounds", "captions" to "subtitles", "password" to "profile/pin", "posters" to "online", "big picture" to "steam", "privacy" to "online")) {
+        for ((word, key) in listOf("text size" to "ui-scale", "vibration" to "controller-rumble", "sound" to "menu-sounds", "captions" to "subtitles", "password" to "pin", "posters" to "look-presentation", "big picture" to "steam", "privacy" to "online")) {
             assertTrue(all.found(word).any { it.key == key }, "“$word” finds $key: ${all.found(word).map { it.key }}")
         }
         assertTrue(all.found("zzqx").isEmpty())
-        assertTrue(all.filter { it.key.startsWith("profile/") }.all { it.group == SettingGroup.PROFILE })
+        // Whose each is: what is kept for the profile is the profile's, wherever it stands.
+        assertEquals(
+            setOf("name", "pin", "home-layout", "navigation", "clear", "subtitles", "atmosphere", "look-presentation", "look-contrast", "look-motion", "lang-audio-1", "lang-subs-1", "lang-when", "lang-captions"),
+            all.filter { it.scope == SettingScope.PROFILE }.map { it.key }.toSet(),
+        )
     }
 
+    /** The categories there are for this device, each led to and come back from, with focus where it was left. */
     @Test
-    fun thePageSaysWhoseASettingIsAndKeepsAdvancedClosed() = screen(populated(), everything()) { app ->
-        open(app)
-        save("settings-groups")
-        awaitText("This profile")
-        awaitText("This device")
-        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Advanced"))
-        assertTrue(!saysAnywhere("Add Reflux to Steam"), "closed until asked for")
-        onNodeWithText("Advanced").performClick()
-        awaitText("Add Reflux to Steam")
-        assertEquals("Expanded", onNodeWithText("Advanced").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
+    fun eachCategoryIsAPageAndBackComesBackToItsRow() = television(populated(), FakePlatform(television = true, steam = steam).apply { rumble = RecordingRumble(); heard = mutableListOf() }) { app ->
+        awaitText("Recently Added")
+        runOnIdle { app.go(Destination.Settings) }
+        awaitText("Appearance")
+        assertTrue(!saysAnywhere("Playback") && !saysAnywhere("Notifications"), "a category with nothing for this device is not shown")
+        val offered = runOnIdle { settings(app) }.map { it.category }.distinct().sorted()
+        for (category in offered) {
+            fun on() = onAllNodes(isFocused() and hasText(category.title)).fetchSemanticsNodes().isNotEmpty()
+            repeat(12) { if (!on()) { runOnIdle { app.dispatch(SemanticAction.NAVIGATE_DOWN) }; waitForIdle() } }
+            assertTrue(on(), "${category.title} is reached")
+            runOnIdle { app.dispatch(SemanticAction.SELECT) }
+            await("${category.title}'s page") { app.navigator.current == Destination.SettingsPage(category) }
+            waitForIdle()
+            save("settings-tv-${category.name.lowercase()}")
+            runOnIdle { app.dispatch(SemanticAction.BACK) }
+            await("back on ${category.title}'s row") { app.navigator.current == Destination.Settings && on() }
+        }
+    }
+
+    /** The formats a receiver decodes are one closed part of Audio, with what it is for said before it is opened. */
+    @Test
+    fun soundForAReceiverIsGroupedExplainedAndClosed() = screen(populated(), everything().apply { offersPassthroughChoice = true }, height = 1600) { app ->
+        awaitText("Recently Added")
+        openSettings(app, SettingsCategory.AUDIO)
+        awaitText("Sound for a receiver")
+        assertTrue(!saysAnywhere("Pass Dolby"), "closed until asked for")
+        onNodeWithText("Sound for a receiver").performClick()
+        await("the formats") { saysAnywhere("Off until you turn it on.") }
+        assertTrue(onAllNodes(hasText("Turn a format on only if a receiver or soundbar decodes it", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        save("settings-audio-receiver")
+        for (format in dev.reflux.core.playback.PassthroughPolicy.OFFERED) assertTrue(saysAnywhere("Pass ${dev.reflux.ui.state.PictureMenu.formatName(format)} to the receiver"), "$format")
     }
 
     @Test
@@ -81,7 +110,7 @@ class SettingsTest {
         open(app)
         onNode(hasSetTextAction()).performTextInput("atmosphere")
         awaitText("1 setting")
-        awaitText("This device: Appearance")
+        awaitText("Appearance  ·  This profile")
         save("settings-found")
         onNodeWithText("Media Atmosphere").performClick()
         await("it to be on") { app.mediaAtmosphere }
@@ -89,7 +118,7 @@ class SettingsTest {
         awaitText("No setting matches “zzqx”.")
         // The first Back lets go of the field, as everywhere; the next clears the search.
         repeat(2) { runOnIdle { app.dispatch(SemanticAction.BACK) }; waitForIdle() }
-        awaitText("This device")
+        awaitText("Appearance")
         assertEquals(Destination.Settings, app.navigator.current)
     }
 
@@ -100,46 +129,53 @@ class SettingsTest {
         onNode(hasSetTextAction()).performTextInput("zzqx")
         awaitText("No setting matches “zzqx”.")
         onNodeWithText("Clear search").performClick()
-        awaitText("This device")
+        awaitText("Appearance")
         await("focus in the field") { onNode(hasSetTextAction()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true }
     }
 
-    /** AC-PERS-06-3: down the page with a remote, the closed part opened on the way, and up again to the search. */
+    /** AC-PERS-06-3: down a category's page with a remote and up again; and the search over the categories. */
     @Test
     fun aRemoteReachesEveryRow() = television(populated(), FakePlatform(television = true, steam = steam).apply { rumble = RecordingRumble(); heard = mutableListOf() }) { app ->
         awaitText("Recently Added")
-        runOnIdle { app.go(Destination.Settings) }
-        awaitText("Online metadata & artwork")
-        waitForIdle()
+        val expected = mapOf(
+            SettingsCategory.APPEARANCE to listOf("Home", "Navigation", "Media Atmosphere", "More contrast", "Less motion", "Interface size", "Controller rumble"),
+            SettingsCategory.AUDIO to listOf("First audio language", "Menu sounds", "Menu sounds volume"),
+            SettingsCategory.SUBTITLES to listOf("Subtitle language", "Captions for the hard of hearing", "Subtitle appearance"),
+            SettingsCategory.PRIVACY to listOf("Clear watch history", "Online metadata & artwork", "Guests", "Ask who is watching at start"),
+            SettingsCategory.ABOUT to listOf("Add Reflux to Steam", "About Reflux"),
+        )
         fun focused(): String = onAllNodes(SemanticsMatcher("focused") { it.config.getOrNull(SemanticsProperties.Focused) == true }).fetchSemanticsNodes()
             .joinToString(" ") { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text } + node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ") }
-        val met = mutableListOf(focused())
-        fun go(action: SemanticAction) { runOnIdle { app.dispatch(action) }; waitForIdle(); met += focused() }
-        repeat(12) {
-            go(SemanticAction.NAVIGATE_DOWN)
-            if (met.last().startsWith("Advanced") && met.none { "Add Reflux to Steam" in it }) go(SemanticAction.SELECT)
+        for ((category, rows) in expected) {
+            openSettings(app, category)
+            waitForIdle()
+            val met = mutableListOf(focused())
+            repeat(20) { runOnIdle { app.dispatch(SemanticAction.NAVIGATE_DOWN) }; waitForIdle(); met += focused() }
+            for (row in rows) assertTrue(met.any { row in it }, "“$row” is reached: $met")
+            repeat(22) { runOnIdle { app.dispatch(SemanticAction.NAVIGATE_UP) }; waitForIdle() }
+            assertTrue(onAllNodes(hasText(category.title)).fetchSemanticsNodes().any { it.boundsInRoot.top >= 0f }, "up again, ${category.title} is at its start")
         }
-        repeat(14) { go(SemanticAction.NAVIGATE_UP) }
-        save("settings-tv")
-        assertTrue(onNodeWithText("Settings").fetchSemanticsNode().boundsInRoot.top >= 0f, "up at the search, the page is at its start")
-        for (row in listOf("Your settings", "Online metadata & artwork", "Interface size", "Media Atmosphere", "Menu sounds", "Controller rumble", "Advanced", "Add Reflux to Steam", "About Reflux")) {
-            assertTrue(met.any { row in it }, "“$row” is reached: $met")
-        }
-        assertTrue(onAllNodes(hasSetTextAction()).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Focused) == true } || met.any { "Search settings" in it }, "and the search: $met")
+        runOnIdle { app.go(Destination.Settings) }
+        awaitText("Appearance")
+        waitForIdle()
+        runOnIdle { app.dispatch(SemanticAction.NAVIGATE_UP) }
+        waitForIdle()
+        assertTrue(onAllNodes(hasSetTextAction()).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Focused) == true } || "Search settings" in focused(), "and the search: ${focused()}")
     }
 
+    /** The name is part of who is watching, on the Profile page: a search leads there. */
     @Test
     fun aProfilesSettingIsLedToOnItsOwnPage() {
         for ((width, height) in listOf(1440 to 900, 360 to 640)) screen(populated(), width = width, height = height) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Settings) }
             await("the field") { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            onNode(hasSetTextAction()).performTextInput("watch history")
-            awaitText("Clear watch history")
-            onNodeWithText("Clear watch history").performClick()
+            onNode(hasSetTextAction()).performTextInput("rename")
+            awaitText("Rename this profile, on your profile page")
+            onNodeWithText("Name").performClick()
             await("the profile page") { app.navigator.current == Destination.Profiles && app.profileSettingAsked == null }
             waitForIdle()
-            val row = onNodeWithText("Clear watch history").fetchSemanticsNode().boundsInRoot
+            val row = onNodeWithText("Name").fetchSemanticsNode().boundsInRoot
             assertTrue(row.top >= 0f && row.bottom <= height, "in sight: $row")
         }
     }

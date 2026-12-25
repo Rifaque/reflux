@@ -77,7 +77,7 @@ class HandheldControllerAuditTest {
             Page("Downloads", { go(Destination.Downloads) }, { it.navigator.current == Destination.Downloads }),
             Page("Sources", { go(Destination.Sources) }, { saysAnywhere("Add media") }),
             Page("Profile", { go(Destination.Profiles) }, { saysAnywhere("Add a profile") }),
-            Page("Settings", { go(Destination.Settings) }, { saysAnywhere("Interface size") }),
+            Page("Settings", { go(Destination.Settings) }, { saysAnywhere("Appearance") }),
             Page("Details: film", { go(Destination.Home); navigator.open(Destination.Details(film)) }, { saysAnywhere("Mark as watched") }, back = true),
             Page("Details: show", { go(Destination.Home); navigator.open(Destination.Details(show)) }, { saysAnywhere("Season 1") }, back = true),
             Page("Quick View", { go(Destination.Home); openQuickView(film) }, {

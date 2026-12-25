@@ -109,7 +109,7 @@ internal fun ProfilesScreen(app: AppState) {
     // Focus comes back to what opened a panel in place, when it closes (for input that shows focus).
     val addReturn = rememberPanelReturn()
     val manageReturn = rememberPanelReturn()
-    val settings = rememberProfileSettings()
+    val nameReturn = rememberPanelReturn()
     // Once the profile is gone, its panel is too.
     LaunchedEffect(app.profiles) {
         if (managing != null && app.profiles.none { it.id == managing }) {
@@ -119,19 +119,10 @@ internal fun ProfilesScreen(app: AppState) {
     }
     // A guest has one page: what a guest visit is, and the way to end it. Nothing of anyone's profiles is on it.
     if (app.isGuest) return GuestPage(app)
-    // The settings of one kind are folded under their title, so that the page is the list of people first and one question per title.
-    var open by remember { mutableStateOf(setOf<String>()) }
-    fun fold(group: String, on: Boolean) { open = if (on) open + group else open - group }
     val asked = app.profileSettingAsked
-    LaunchedEffect(asked) { asked?.let { key -> settingGroup(key)?.let { fold(it, true) } } }
-    LaunchedEffect(Unit) { app.loadSharing() }
     val people = app.profilesByRecent
     Page(goTo = asked, onThere = {
-        when (asked) {
-            "name", "profile-title" -> settings.nameReturn.back()
-            "pin" -> settings.pinReturn.back()
-            "clear" -> settings.clearReturn.back()
-        }
+        if (asked == "name") nameReturn.back()
         app.profileSettingAsked = null
     }) {
         item(key = "heading") {
@@ -188,21 +179,14 @@ internal fun ProfilesScreen(app: AppState) {
                 item(key = "sources") { UtilityLink(app, Destination.Sources, Icon.SOURCES, "Sources", "Folders, servers, and shares your library comes from.") }
             }
             if (Destination.Settings in app.utilityDestinations) {
-                item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", "This device: online lookups, sounds, haptics, appearance, and About Reflux.") }
+                item(key = "settings") { UtilityLink(app, Destination.Settings, Icon.SETTINGS, "Settings", SETTINGS_LINK) }
             }
             pinnedPlaces(app)
         }
-        // The open profile's own settings: here, their one home, and nowhere else (RC 1 Part 2, A).
-        item(key = "profile-title") { Section(if (app.profilesShown) "${app.activeProfile?.name ?: "This profile"}'s settings" else "Your settings") }
-        // The name, PIN and history have always been here, and stay in the open; what is newer is folded under its title.
-        profileSettings(app, settings)
-        privacySettings(app, settings)
-        folded(open, ::fold, "playback", Icon.PLAY, "Languages and subtitles", "Audio and subtitle languages, and when subtitles show") { playbackSettings(app) }
-        folded(open, ::fold, "look", Icon.SETTINGS, "Look", "Media Atmosphere, contrast and motion for this profile") { lookSettings(app) }
-        if (app.mayManage) {
-            item(key = "device-title") { Section("This device") }
-            folded(open, ::fold, "device", Icon.SOURCES, "Shared device", "Guests, who manages the device, who sees which source") { sharedDeviceSettings(app) }
-        }
+        // Who this is, here; how Reflux looks, sounds and keeps for them is in Settings, under "This profile" (docs/product/SETTINGS.md).
+        item(key = "profile-title") { Section(if (app.profilesShown) app.activeProfile?.name ?: "This profile" else "You") }
+        item(key = "name") { ProfileName(app, nameReturn) }
+        if (!phone) item(key = "to-settings") { Text(IN_SETTINGS, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
     }
 }
 
@@ -225,25 +209,11 @@ internal fun DeviceManagersOnlyScreen(app: AppState) {
     }
 }
 
-/** The group of the Profile page a setting of the open profile is in, by its key; null for one that is not one of them. */
-private fun settingGroup(key: String): String? = when (key) {
-    else -> null
-}
+/** What Settings has for whoever is watching, said where the Profile page leads to it. */
+private const val SETTINGS_LINK = "PIN, languages, how Reflux looks, and what is kept, for this profile and this device."
 
-/** One title on the Profile page that folds its settings away, with what is inside it said under it. */
-private fun androidx.compose.foundation.lazy.LazyListScope.folded(
-    open: Set<String>,
-    fold: (String, Boolean) -> Unit,
-    group: String,
-    icon: Icon,
-    title: String,
-    summary: String,
-    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
-) {
-    val shown = group in open
-    item(key = "fold/$group") { FoldHeader(icon, title, summary, shown) { fold(group, !shown) } }
-    if (shown) content()
-}
+/** The same, where the navigation has Settings beside this page. */
+private const val IN_SETTINGS = "The PIN, watch history, languages, and how Reflux looks for this profile are in Settings."
 
 /** One of the utility area's other destinations, from a phone's Profile: opened above it, and focus comes back to it. */
 @Composable

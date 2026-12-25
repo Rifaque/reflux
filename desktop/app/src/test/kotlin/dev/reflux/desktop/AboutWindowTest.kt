@@ -3,6 +3,7 @@ package dev.reflux.desktop
 import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.desktop.engine.FolderAddition
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.SettingsCategory
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import java.awt.event.KeyEvent
@@ -40,6 +41,9 @@ class AboutWindowTest {
                 shell.awaitShown("Settings")
                 shell.click("Settings")
                 shell.await("the settings") { shell.app.navigator.current == Destination.Settings }
+                shell.scrollTo("About")
+                shell.click("About")
+                shell.await("About's settings") { shell.app.navigator.current == Destination.SettingsPage(SettingsCategory.ABOUT) }
                 shell.scrollTo("About Reflux")
                 shell.click("About Reflux")
                 // The build this window is: the version and the commit its build recorded.
@@ -89,9 +93,9 @@ class AboutWindowTest {
                 shell.awaitShown("Privacy")
                 shell.await("focus back on the notices row", state = { "focused: ${shell.focused()}" }) { arrowUntilFocused(shell, "Third-party software") }
                 shell.key(KeyEvent.VK_ESCAPE)
-                shell.await("Settings again") { shell.app.navigator.current == Destination.Settings }
+                shell.await("Settings again") { shell.app.navigator.current == Destination.SettingsPage(SettingsCategory.ABOUT) }
                 shell.await("focus back on About", state = { "focused: ${shell.focused()}" }) { shell.focused() == "About Reflux" }
-                assertEquals(Destination.Settings, shell.ui { shell.app.navigator.current })
+                assertEquals(Destination.SettingsPage(SettingsCategory.ABOUT), shell.ui { shell.app.navigator.current })
             }
         } finally {
             root.toFile().deleteRecursively()

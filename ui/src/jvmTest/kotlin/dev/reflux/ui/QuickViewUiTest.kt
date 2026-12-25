@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -186,13 +187,13 @@ class QuickViewUiTest {
     fun xWithNoFilmOrShowFocusedDoesNothing() {
         screen(populated(), width = 1440, height = 900) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Settings) }
+            openSettings(app, SettingsCategory.APPEARANCE)
             awaitText("Media Atmosphere")
             press(app, GamepadButton.DPAD_DOWN)
             press(app, GamepadButton.FACE_WEST)
             assertNull(app.quickView)
             assertFalse(open())
-            assertEquals(Destination.Settings, app.navigator.current)
+            assertEquals(Destination.SettingsPage(SettingsCategory.APPEARANCE), app.navigator.current)
         }
     }
 }

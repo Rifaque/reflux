@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -30,8 +29,9 @@ import dev.reflux.ui.theme.Text
 
 /** When the open profile asks for its PIN again, and whether leaving Reflux does (PROF-07). Only for a profile that has a PIN. */
 @OptIn(ExperimentalLayoutApi::class)
-internal fun LazyListScope.idleLockSettings(app: AppState) {
-    item(key = "pin-idle") {
+@Composable
+internal fun IdleLockChoices(app: AppState, modifier: Modifier = Modifier) {
+    run {
         val chosen by app.libraryState { idleLock() to locksOnLeaving() }
         val (idle, leaving) = chosen ?: (IdleLock.DEFAULT to false)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -41,7 +41,7 @@ internal fun LazyListScope.idleLockSettings(app: AppState) {
                 style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (choice in IdleLock.entries) Tab(idleWords(choice), idle == choice) { app.chooseIdleLock(choice) }
+                for (choice in IdleLock.entries) Tab(idleWords(choice), idle == choice, if (idle == choice) modifier else Modifier) { app.chooseIdleLock(choice) }
             }
             SwitchRow(
                 "Also when Reflux is left",
@@ -60,13 +60,14 @@ internal fun idleWords(choice: IdleLock): String = when (choice.minutes) {
 
 /** How the library reads for this profile (PERS-01): poster size, shape, captions and the page Reflux opens on. */
 @OptIn(ExperimentalLayoutApi::class)
-internal fun LazyListScope.libraryPresentationSettings(app: AppState) {
-    item(key = "look-presentation") {
+@Composable
+internal fun LibraryPresentationChoices(app: AppState, modifier: Modifier = Modifier) {
+    run {
         val chosen by app.libraryState { libraryPresentation() }
         val now = chosen ?: LibraryPresentation()
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Library", style = LocalTypography.current.bodyStrong)
-            Group("Poster size", PosterSize.entries, now.size, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(size = it)) }
+            Group("Poster size", PosterSize.entries, now.size, modifier = modifier, words = { it.name.lowercase().replaceFirstChar(Char::uppercase) }) { app.choosePresentation(now.copy(size = it)) }
             Group("Cards", CardShape.entries, now.shape, { if (it == CardShape.POSTER) "Posters" else "Wide" }) { app.choosePresentation(now.copy(shape = it)) }
             Group(
                 "Captions", CaptionStyle.entries, now.captions,
@@ -80,11 +81,11 @@ internal fun LazyListScope.libraryPresentationSettings(app: AppState) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Group(title: String, options: List<T>, selected: T, words: (T) -> String, choose: (T) -> Unit) {
+private fun <T> Group(title: String, options: List<T>, selected: T, words: (T) -> String, modifier: Modifier = Modifier, choose: (T) -> Unit) {
     Column(Modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (option in options) Tab(words(option), option == selected) { choose(option) }
+            for (option in options) Tab(words(option), option == selected, if (option == selected) modifier else Modifier) { choose(option) }
         }
     }
 }

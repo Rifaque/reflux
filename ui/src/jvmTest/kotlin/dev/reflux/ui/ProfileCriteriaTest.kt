@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -173,7 +174,7 @@ class ProfileCriteriaTest {
                 await("home again") { app.navigator.current == Destination.Home }
             }
             val pages = listOf(
-                Destination.Sources, Destination.AddSource, Destination.Settings,
+                Destination.Sources, Destination.AddSource,
                 Destination.Connect(dev.reflux.core.source.ConnectionKind.SERVER), Destination.Connect(dev.reflux.core.source.ConnectionKind.SHARE),
             )
             // A link (the navigator's open), the navigation's own go, and a page put in place without a way in.
@@ -182,7 +183,7 @@ class ProfileCriteriaTest {
                 refusedNow("a link to $page")
             }
             // The navigation's own go does not take Sam there at all; show puts the page in place and it says it is refused.
-            for (page in listOf(Destination.Sources, Destination.Settings)) {
+            for (page in listOf(Destination.Sources)) {
                 runOnIdle { app.go(page) }
                 waitForIdle()
                 assertTrue(app.navigator.current != page || onAllNodesWithText(refused).fetchSemanticsNodes().isNotEmpty(), "go to $page")
@@ -200,14 +201,22 @@ class ProfileCriteriaTest {
             assertFalse(app.navigator.current == Destination.Sources, "the key for Sources does not take Sam there")
             runOnIdle { app.onKey(Key.SHORTCUT_6) }
             waitForIdle()
-            assertFalse(app.navigator.current == Destination.Sources || app.navigator.current == Destination.Settings)
-            // Neither Sources nor Settings is among the pages the navigation offers.
-            assertTrue(Destination.Sources !in app.destinations && Destination.Settings !in app.destinations)
+            assertFalse(app.navigator.current == Destination.Sources)
+            // Sources is not among the pages the navigation offers. Settings is, with the profile's own settings and none of the device's.
+            assertTrue(Destination.Sources !in app.destinations && Destination.Settings in app.destinations)
+            val offered = runOnIdle { dev.reflux.ui.screens.settings(app) }
+            assertTrue(offered.any { it.key == "atmosphere" } && offered.any { it.key == "clear" }, "its own")
+            assertEquals(emptyList(), offered.filter { it.scope == dev.reflux.ui.screens.SettingScope.DEVICE && it.category != SettingsCategory.DOWNLOADS }.map { it.key }, "and nothing only a manager may change")
+            for (category in SettingsCategory.entries) {
+                runOnIdle { app.navigator.show(Destination.Settings); app.navigator.open(Destination.SettingsPage(category)) }
+                waitForIdle()
+                for (words in listOf("Interface size", "Online metadata", "Guests", "Who manages this device", "Your sources", "Sources guests see")) assertFalse(saysAnywhere(words), "$category offers \"$words\"")
+            }
             // The role is the profile's: the profile that has it still reaches them.
             runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Main" }) }
             await("Main") { app.activeProfile?.name == "Main" && app.profileGate == null }
-            runOnIdle { app.go(Destination.Settings) }
-            awaitText("Media Atmosphere")
+            openSettings(app, SettingsCategory.APPEARANCE)
+            awaitText("Interface size")
         }
     }
 }

@@ -178,6 +178,8 @@ fun Pressable(
      * a remote's Menu ([FocusedControl.context]). Null where it has none.
      */
     onContext: (() -> Unit)? = null,
+    /** What [onContext] is, for a screen reader. */
+    contextLabel: String = "Quick view",
     /** Whether a controller's or a remote's focus also lights the page around it; false in tight chrome (the mini-player, B-126). */
     glows: Boolean = true,
     /**
@@ -274,7 +276,7 @@ fun Pressable(
                     @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
                     Modifier.combinedClickable(
                         interactionSource = interaction, indication = null, enabled = enabled, onClickLabel = actionLabel, role = role,
-                        onLongClickLabel = "Quick view", onLongClick = { noteTrigger(); heardPress { contextual?.invoke() } }, onClick = { noteTrigger(); heardPress { click() } },
+                        onLongClickLabel = contextLabel, onLongClick = { noteTrigger(); heardPress { contextual?.invoke() } }, onClick = { noteTrigger(); heardPress { click() } },
                     )
                 },
             ),

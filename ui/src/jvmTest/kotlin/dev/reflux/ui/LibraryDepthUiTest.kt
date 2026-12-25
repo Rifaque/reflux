@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -81,7 +82,7 @@ class LibraryDepthUiTest {
 
     @Test
     fun onlineLookupsCanBeTurnedOffAndBackOn() = screen(populated()) { app ->
-        app.navigator.show(Destination.Settings)
+        openSettings(app, SettingsCategory.PRIVACY)
         runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Online metadata & artwork")) }
         awaitText("Online metadata & artwork")
         assertTrue(app.canIdentify)
@@ -97,9 +98,8 @@ class LibraryDepthUiTest {
 
     @Test
     fun withoutAProviderThereIsNoSwitchToTurn() = screen(populated(metadata = false)) { app ->
-        app.navigator.show(Destination.Settings)
-        runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Media Atmosphere")) }
-        awaitText("Media Atmosphere")
+        openSettings(app, SettingsCategory.PRIVACY)
+        awaitText("Clear watch history")
         assertTrue(onAllNodesWithText("Online metadata & artwork").fetchSemanticsNodes().isEmpty())
     }
 

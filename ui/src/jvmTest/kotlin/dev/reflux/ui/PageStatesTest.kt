@@ -122,7 +122,7 @@ class PageStatesTest {
         PageState("Settings' search", "nothing matches", listOf("No setting matches “zzqx”."), "Clear search", takesFocus = false, world = { populated() }, platform = { FakePlatform() }) { app, _ ->
             await("home") { says("Recently Added") }
             runOnIdle { app.go(Destination.Settings) }
-            await("settings") { says("Interface size") }
+            await("settings") { says("Appearance") }
             onAllNodes(hasSetTextAction()).onFirst().performTextInput("zzqx")
         },
     )

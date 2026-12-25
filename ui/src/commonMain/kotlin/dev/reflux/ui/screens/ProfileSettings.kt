@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,48 +31,22 @@ import dev.reflux.ui.components.rememberPanelReturn
 import dev.reflux.ui.components.returnsFocus
 import dev.reflux.ui.components.takesFocus
 import dev.reflux.ui.state.AppState
+import dev.reflux.ui.state.SettingsCategory
 import dev.reflux.ui.theme.LocalTypography
 import dev.reflux.ui.theme.RefluxColors
 import dev.reflux.ui.theme.Shapes
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.theme.glass
 
-/**
- * The open profile's own settings, which one panel at a time opens in place: renaming, setting or removing its PIN,
- * clearing its watch history. Each panel gives focus back to the row that opened it when it closes.
- */
-@Stable
-internal class ProfileSettingsState(val nameReturn: PanelReturn, val pinReturn: PanelReturn, val clearReturn: PanelReturn) {
-    var renaming by mutableStateOf(false)
-    var settingPin by mutableStateOf(false)
-    var removingPin by mutableStateOf(false)
-    var clearing by mutableStateOf(false)
-
-    fun closePin(app: AppState) {
-        settingPin = false
-        removingPin = false
-        app.dismissPinRefusal()
-        pinReturn.back()
-    }
-}
-
+/** The open profile's name, on the Profile page: who is watching. Everything else about a profile is in Settings (docs/product/SETTINGS.md). */
 @Composable
-internal fun rememberProfileSettings(): ProfileSettingsState {
-    val name = rememberPanelReturn()
-    val pin = rememberPanelReturn()
-    val clear = rememberPanelReturn()
-    return remember { ProfileSettingsState(name, pin, clear) }
-}
-
-/**
- * The open profile's settings on its Profile page, their one home (docs/product/NAVIGATION.md, section 1; RC 1 Part 2,
- * A): its name, its PIN, and its watch history on this device. What belongs to the device is in Settings.
- */
-internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettingsState) {
-    item(key = "name") {
+internal fun ProfileName(app: AppState, returns: PanelReturn) {
+    var renaming by remember { mutableStateOf(false) }
+    val close = { renaming = false; returns.back() }
+    run {
         val profile = app.activeProfile
-        if (state.renaming) {
-            ClosesOnBack(app) { state.renaming = false; state.nameReturn.back() }
+        if (renaming) {
+            ClosesOnBack(app, close)
             var name by remember { mutableStateOf(profile?.name.orEmpty()) }
             Column(Modifier.fillMaxWidth().glass(MaterialRole.ELEVATED, Shapes.large).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 var refusals by remember { mutableStateOf(0) }
@@ -82,8 +54,7 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
                     if (name.isBlank()) {
                         refusals++
                     } else {
-                        state.renaming = false
-                        state.nameReturn.back()
+                        close()
                         app.renameProfile(name.trim())
                     }
                 }
@@ -93,71 +64,76 @@ internal fun LazyListScope.profileSettings(app: AppState, state: ProfileSettings
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button("Save", save, style = ButtonStyle.PRIMARY)
-                    Button("Cancel", { state.renaming = false; state.nameReturn.back() }, style = ButtonStyle.QUIET)
+                    Button("Cancel", close, style = ButtonStyle.QUIET)
                 }
             }
         } else {
-            Option(Icon.PROFILE, "Name", profile?.name ?: "", Modifier.returnsFocus(state.nameReturn)) { state.renaming = true }
-        }
-    }
-    // Which of Home's rows this profile sees, and their order (RC 1 Part 2, L).
-    item(key = "home-layout") {
-        val back = dev.reflux.ui.components.rememberFocusReturn("profile/home-layout")
-        Option(Icon.HOME, "Home", "Choose which rows Home shows, and their order", back.modifier) {
-            back.leaving()
-            app.navigator.open(dev.reflux.ui.state.Destination.HomeLayout)
+            Option(Icon.PROFILE, "Name", profile?.name ?: "", Modifier.returnsFocus(returns)) { renaming = true }
         }
     }
 }
 
-/** The open profile's PIN and what it says plainly about it, and its watch history on this device (PROF-07). */
-internal fun LazyListScope.privacySettings(app: AppState, state: ProfileSettingsState) {
+/** The open profile's PIN, when it is asked for again, and its watch history on this device (PROF-07): Settings, Privacy. */
+internal fun privacySettings(app: AppState): List<Setting> = buildList {
     if (app.pinsAvailable) {
-        item(key = "pin") {
-            val profile = app.activeProfile
-            // Changing or removing a PIN needs that PIN (B-049): an unlocked device is not a way to take a profile's
-            // protection. Once it has gone, the panel closes by itself.
-            LaunchedEffect(profile?.hasPin) { if (profile?.hasPin != true && state.removingPin) state.closePin(app) }
-            when {
-                state.settingPin -> PinPanel(app, { state.closePin(app) }) {
-                    PinSetup(
-                        changing = profile?.hasPin == true,
-                        refused = app.pinRefused,
-                        onSave = { current, pin ->
-                            if (profile?.hasPin == true) app.setPin(pin, current).invokeOnCompletion { if (app.pinRefused == null) { state.settingPin = false; state.pinReturn.back() } }
-                            else { state.settingPin = false; state.pinReturn.back(); app.setPin(pin) }
-                        },
-                        onCancel = { state.closePin(app) },
-                    )
-                }
-                state.removingPin -> PinPanel(app, { state.closePin(app) }) {
-                    RemovePin(profile?.name ?: "This profile", app.pinRefused, onRemove = { current -> app.removePin(current) }, onKeep = { state.closePin(app) })
-                }
-                profile?.hasPin == true -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Option(Icon.LOCK, "Change PIN", "This profile asks for its PIN when it is opened.", Modifier.returnsFocus(state.pinReturn)) { state.settingPin = true }
-                    Option(Icon.LOCK, "Remove PIN", "Open this profile without a PIN. You'll need the current PIN.") { state.removingPin = true }
-                }
-                else -> Option(Icon.LOCK, "Add a PIN", "Ask for a ${PinPolicy.LENGTH}-digit PIN before this profile opens. It keeps your profile private on a shared device.", Modifier.returnsFocus(state.pinReturn)) { state.settingPin = true }
+        add(Setting("pin", "PIN", "lock password code private security protect", SettingsCategory.PRIVACY, SettingScope.PROFILE) { modifier -> PinRow(app, modifier) })
+        if (app.activeProfile?.hasPin == true) add(Setting("pin-idle", "Ask for the PIN again", "lock idle timeout background leave", SettingsCategory.PRIVACY, SettingScope.PROFILE) { modifier -> IdleLockChoices(app, modifier) })
+    }
+    add(Setting("clear", "Clear watch history", "delete forget watched progress privacy reset", SettingsCategory.PRIVACY, SettingScope.PROFILE) { modifier -> ClearHistoryRow(app, modifier) })
+}
+
+@Composable
+private fun PinRow(app: AppState, modifier: Modifier) {
+    val returns = rememberPanelReturn()
+    var setting by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
+    val close = { setting = false; removing = false; app.dismissPinRefusal(); returns.back() }
+    val profile = app.activeProfile
+    // Changing or removing a PIN needs that PIN (B-049): an unlocked device is not a way to take a profile's
+    // protection. Once it has gone, the panel closes by itself.
+    LaunchedEffect(profile?.hasPin) { if (profile?.hasPin != true && removing) close() }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            setting -> PinPanel(app, close) {
+                PinSetup(
+                    changing = profile?.hasPin == true,
+                    refused = app.pinRefused,
+                    onSave = { current, pin ->
+                        if (profile?.hasPin == true) app.setPin(pin, current).invokeOnCompletion { if (app.pinRefused == null) { setting = false; returns.back() } }
+                        else { setting = false; returns.back(); app.setPin(pin) }
+                    },
+                    onCancel = close,
+                )
             }
+            removing -> PinPanel(app, close) {
+                RemovePin(profile?.name ?: "This profile", app.pinRefused, onRemove = { current -> app.removePin(current) }, onKeep = close)
+            }
+            profile?.hasPin == true -> {
+                Option(Icon.LOCK, "Change PIN", "This profile asks for its PIN when it is opened.", modifier.returnsFocus(returns)) { setting = true }
+                Option(Icon.LOCK, "Remove PIN", "Open this profile without a PIN. You'll need the current PIN.") { removing = true }
+            }
+            else -> Option(Icon.LOCK, "Add a PIN", "Ask for a ${PinPolicy.LENGTH}-digit PIN before this profile opens. It keeps your profile private on a shared device.", modifier.returnsFocus(returns)) { setting = true }
         }
+        Text(PIN_LIMITS, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
     }
-    if (app.pinsAvailable && app.activeProfile?.hasPin == true) idleLockSettings(app)
-    item(key = "clear") {
-        if (state.clearing) {
-            Confirm(
-                app,
-                "Clear watch history on this device?",
-                "Reflux forgets what this profile watched and where it stopped, and Continue Watching starts empty. Nothing changes on your servers, which keep their own history, and your media, downloads, favorites, and other profiles stay as they are.",
-                confirm = "Clear history",
-                onConfirm = { state.clearing = false; state.clearReturn.back(); app.clearWatchHistory() },
-                onCancel = { state.clearing = false; state.clearReturn.back() },
-            )
-        } else {
-            Option(Icon.REFRESH, "Clear watch history", "Forget what this profile watched on this device. Your servers keep their own history.", Modifier.returnsFocus(state.clearReturn)) { state.clearing = true }
-        }
-    }
-    if (app.pinsAvailable) {
-        item(key = "pin-limits") { Text(PIN_LIMITS, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+}
+
+@Composable
+private fun ClearHistoryRow(app: AppState, modifier: Modifier) {
+    val returns = rememberPanelReturn()
+    var asking by remember { mutableStateOf(false) }
+    val close = { asking = false; returns.back() }
+    if (asking) {
+        Confirm(
+            app,
+            "Clear watch history on this device?",
+            "Reflux forgets what this profile watched and where it stopped, and Continue Watching starts empty. Nothing changes on your servers, which keep their own history, and your media, downloads, favorites, and other profiles stay as they are.",
+            confirm = "Clear history",
+            onConfirm = { close(); app.clearWatchHistory() },
+            onCancel = close,
+        )
+    } else {
+        Option(Icon.REFRESH, "Clear watch history", "Forget what this profile watched on this device. Your servers keep their own history.", modifier.returnsFocus(returns)) { asking = true }
     }
 }
 

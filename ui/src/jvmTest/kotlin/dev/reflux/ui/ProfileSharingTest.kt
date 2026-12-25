@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -188,8 +189,8 @@ class ProfileSharingTest {
             runOnIdle { app.chooseProfile(app.profiles.first { it.name == "Sam" }) }
             await("Sam") { app.activeProfile?.name == "Sam" }
             assertFalse(app.mayManage)
-            assertFalse(Destination.Sources in app.destinations || Destination.Settings in app.destinations, "not in the navigation")
-            for (page in listOf(Destination.Sources, Destination.AddSource, Destination.Settings)) {
+            assertFalse(Destination.Sources in app.destinations, "not in the navigation")
+            for (page in listOf(Destination.Sources, Destination.AddSource)) {
                 assertTrue(pageWords(app, page, link = true).any { "Only for the profile that manages this device" in it }, "$page is not opened by a link either")
             }
             // No control to delete, to hide, or to share out.
@@ -219,9 +220,7 @@ class ProfileSharingTest {
         val sam = library.createProfile("Sam")
         screen(two.world, width = 1440, height = 1000) { app ->
             awaitText("Recently Added")
-            runOnIdle { app.go(Destination.Profiles) }
-            onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Shared device"))
-            onNodeWithText("Shared device").performClick()
+            openSettings(app, SettingsCategory.PRIVACY)
             onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(androidx.compose.ui.test.hasText("Guests"))
             onNodeWithText("Guests").performClick()
             await("guests on") { library.guestEnabled() }

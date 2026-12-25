@@ -87,7 +87,7 @@ class ScreenEntryPerformanceTest {
             Case("Details (film)", action = { it.navigator.open(Destination.Details(firstFilm)) }) { saysAnywhere("Play") && !saysAnywhere("Recently Added") },
             Case("Details (show, 50 episodes)", action = { it.navigator.open(Destination.Details(firstShow)) }) { onAllNodesWithContentDescription("Episode", substring = true).fetchSemanticsNodes().isNotEmpty() || saysAnywhere("Season 1") },
             Case("Sources", action = { it.go(Destination.Sources) }) { saysAnywhere("Add media") },
-            Case("Settings", action = { it.go(Destination.Settings) }) { saysAnywhere("Interface size") },
+            Case("Settings", action = { it.go(Destination.Settings) }) { saysAnywhere("Appearance") },
             Case("Profiles", action = { it.go(Destination.Profiles) }) { saysAnywhere("Add a profile") },
             Case("Player (film)", action = { it.play(firstFilm) }) { platform.players.isNotEmpty() && onAllNodesWithContentDescription("Timeline").fetchSemanticsNodes().isNotEmpty() },
         )

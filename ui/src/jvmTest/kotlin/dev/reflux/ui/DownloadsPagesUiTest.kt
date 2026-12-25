@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -263,7 +264,7 @@ class DownloadsPagesUiTest {
             downloads.keep(listOf(downloads.episode(1, 1)))
             await("kept") { downloads.all(DownloadState.COMPLETED) }
             assertEquals(null, library.nextEpisodesRule(downloads.show), "never switched on")
-            runOnIdle { app.go(Destination.Downloads) }
+            openSettings(app, SettingsCategory.DOWNLOADS)
             await("the switch, in the show's name") { has("Keep what's next in Slow Horses ready") || shows("Keep what's next in Slow Horses ready") }
             assertEquals(1, library.downloads().size, "nothing was downloaded for a show that was never switched on")
             onNodeWithText("Keep what's next in Slow Horses ready", substring = true).performScrollTo().performClick()
@@ -285,7 +286,7 @@ class DownloadsPagesUiTest {
             downloads.keep(listOf(downloads.episode(1, 1)))
             await("kept") { downloads.all(DownloadState.COMPLETED) }
             library.setAutomaticLimitBytes(1)
-            runOnIdle { app.go(Destination.Downloads) }
+            openSettings(app, SettingsCategory.DOWNLOADS)
             await("the rule") { shows("Keep what's next in Slow Horses ready") }
             onNodeWithText("Keep what's next in Slow Horses ready", substring = true).performScrollTo().performClick()
             await("which limit it was") { shows("the limit for automatic downloads is reached") }
@@ -306,15 +307,25 @@ class DownloadsPagesUiTest {
             await("kept") { library.downloads().count { it.state == DownloadState.COMPLETED } == 2 }
             library.setWatched(e1, true)
             library.progress(e2, 600_000, 3_300_000)
-            runOnIdle { app.go(Destination.Downloads) }
-            await("the page") { shows("When you've watched a copy") }
+            openSettings(app, SettingsCategory.DOWNLOADS)
+            await("the choice") { shows("When you've watched a copy") }
             assertEquals(FinishedPolicy.KEEP, library.finishedPolicy())
+            runOnIdle { app.go(Destination.Downloads) }
+            await("the page") { shows("On this device") }
             assertFalse(shows("You have watched these"), "by default nothing is offered or removed")
+            openSettings(app, SettingsCategory.DOWNLOADS)
+            await("the choice again") { shows("Ask me") }
             onNodeWithText("Ask me", substring = true).performScrollTo().performClick()
+            await("chosen") { library.finishedPolicy() == FinishedPolicy.ASK }
+            runOnIdle { app.go(Destination.Downloads) }
             await("the offer is a page element, with a size") { shows("You have watched these to the end") }
             assertTrue(has("Remove Slow Horses, S1 · E1 · Good News About Hell, watched, from this device"))
             assertFalse(has("Remove Slow Horses, S1 · E2 · Half Loop, watched"), "a part-watched copy is never offered")
+            openSettings(app, SettingsCategory.DOWNLOADS)
+            await("the last choice") { shows("Remove after watching") }
             onNodeWithText("Remove after watching", substring = true).performScrollTo().performClick()
+            await("chosen too") { library.finishedPolicy() == FinishedPolicy.REMOVE }
+            runOnIdle { app.go(Destination.Downloads) }
             await("chosen to go, with a way back") { shows("Chosen to be removed") }
             assertEquals(2, library.downloads().size, "nothing was removed yet")
             onNodeWithContentDescription("Keep Slow Horses, S1 · E1 · Good News About Hell on this device").performScrollTo().performClick()
@@ -333,9 +344,11 @@ class DownloadsPagesUiTest {
             with(downloads) { begin(app) }
             downloads.keep(listOf(downloads.ronin, downloads.episode(1, 1)))
             await("kept") { downloads.world.library.downloads().count { it.state == DownloadState.COMPLETED } == 2 }
-            runOnIdle { app.go(Destination.Downloads) }
+            openSettings(app, SettingsCategory.DOWNLOADS)
             await("the explanation") { shows("Copies on this device play without their source or a network") }
             await("the room") { shows("Films kept") && shows("Shows kept") && shows("From Living Room") }
+            runOnIdle { app.go(Destination.Downloads) }
+            await("the copies") { shows("Good News About Hell") }
             // "On this device" lists exactly the works with a finished copy.
             assertTrue(shows("Ronin") && shows("Good News About Hell") && !shows("Half Loop"))
         }

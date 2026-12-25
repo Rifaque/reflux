@@ -146,6 +146,18 @@ internal fun populated(metadata: Boolean = true) = TestWorld(metadata).also { ru
 private const val PATIENCE_MS = 30_000L
 
 @OptIn(ExperimentalTestApi::class)
+/** One category of Settings, above the page of categories it is chosen from. */
+internal fun DesktopComposeUiTest.openSettings(app: dev.reflux.ui.state.AppState, category: dev.reflux.ui.state.SettingsCategory) {
+    runOnIdle {
+        app.go(dev.reflux.ui.state.Destination.Settings)
+        app.navigator.open(dev.reflux.ui.state.Destination.SettingsPage(category))
+    }
+    await("${category.title}'s settings") { app.navigator.current == dev.reflux.ui.state.Destination.SettingsPage(category) }
+    awaitText(category.title)
+    waitForIdle()
+}
+
+@OptIn(ExperimentalTestApi::class)
 internal fun DesktopComposeUiTest.awaitText(text: String) =
     waitUntil("\"$text\" to appear", PATIENCE_MS) { saysAnywhere(text) }
 

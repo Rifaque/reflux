@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key as ComposeKey
 import androidx.compose.ui.semantics.Role
@@ -63,7 +64,7 @@ class AboutUiTest {
         for ((width, height) in listOf(1440 to 900, 412 to 915)) screen(populated(), width = width, height = height) { app ->
             awaitText("Recently Added")
             // About is in the utility area, under Settings (docs/product/NAVIGATION.md, section 1).
-            runOnIdle { app.go(Destination.Settings) }
+            openSettings(app, SettingsCategory.ABOUT)
             // The version alone on the way there; the build on the page.
             awaitText("Version ${RefluxBuild.VERSION}, privacy, help, licenses, and credits")
             onNodeWithText("About Reflux").performScrollTo().performClick()
@@ -74,7 +75,7 @@ class AboutUiTest {
             save("about-${width}x$height")
             runOnIdle { app.navigator.back() }
             awaitText("About Reflux")
-            assertEquals(Destination.Settings, app.navigator.current)
+            assertEquals(Destination.SettingsPage(SettingsCategory.ABOUT), app.navigator.current)
         }
     }
 
@@ -215,8 +216,8 @@ class AboutUiTest {
     @Test
     fun aRemoteReadsALicenseLongerThanTheScreenAndFindsItsWayBack() = television { app ->
         awaitText("Recently Added")
-        runOnIdle { app.go(Destination.Settings) }
-        awaitText("Online metadata & artwork")
+        openSettings(app, SettingsCategory.ABOUT)
+        awaitText("About Reflux")
         // Down the settings page to Reflux itself.
         repeat(12) { if (focusedText()?.contains("About Reflux") != true) remote(app, Key.ARROW_DOWN) }
         awaitFocusOn("About Reflux")
@@ -248,7 +249,7 @@ class AboutUiTest {
         awaitFocusOn("Third-party software")
         remote(app, Key.BACK)
         awaitFocusOn("About Reflux")
-        assertEquals(Destination.Settings, app.navigator.current)
+        assertEquals(Destination.SettingsPage(SettingsCategory.ABOUT), app.navigator.current)
     }
 
     @Test

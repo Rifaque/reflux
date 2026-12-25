@@ -1,5 +1,6 @@
 package dev.reflux.ui
 
+import dev.reflux.ui.state.SettingsCategory
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
@@ -205,7 +206,7 @@ class ProfilesUiTest {
         screen(world) { app ->
             awaitText("Recently Added")
             runOnIdle { app.go(Destination.Profiles) }
-            awaitText("Clear watch history")
+            awaitText("Add a profile")
             assertFalse(saysAnywhere("Log out"), "one profile is never logged out of")
             world.library.createProfile("Sam")
             // The page reads the profiles as it opens.
@@ -213,9 +214,9 @@ class ProfilesUiTest {
             runOnIdle { app.go(Destination.Profiles) }
             await("two profiles") { app.profiles.size == 2 }
             awaitText("Log out of Main")
-            // Settings is the device's: no second way to switch or log out (one home for each, RC 1 Part 2, A).
-            runOnIdle { app.go(Destination.Settings) }
-            awaitText("Media Atmosphere")
+            // Settings has no second way to switch or log out (one home for each, RC 1 Part 2, A).
+            openSettings(app, SettingsCategory.PRIVACY)
+            awaitText("Clear watch history")
             assertFalse(saysAnywhere("Switch profile") || saysAnywhere("Log out"))
             // Switching is choosing another profile's row.
             runOnIdle { app.go(Destination.Profiles) }
@@ -266,7 +267,7 @@ class ProfilesUiTest {
         world.library.stopped(heat, 40 * MINUTE, 170 * MINUTE)
         screen(world) { app ->
             awaitText("Continue Watching")
-            runOnIdle { app.go(Destination.Profiles) }
+            openSettings(app, SettingsCategory.PRIVACY)
             awaitText("Clear watch history")
             onNodeWithText("Clear watch history").performScrollTo().performClick()
             awaitText("Clear watch history on this device?")

@@ -199,6 +199,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import dev.reflux.design.NavigationStyle
@@ -487,10 +488,12 @@ fun RefluxApp(
         // input that shows focus. A page with nothing to start on yet keeps it until the viewer's first direction.
         val placedByPlatform = remember { androidx.compose.runtime.mutableIntStateOf(0) }
         val showsFocusNow by androidx.compose.runtime.rememberUpdatedState(LocalLayout.current.showsFocus)
-        LaunchedEffect(placedByPlatform.intValue) {
+        // Asked again when the page offers where it starts: one still being read when the platform's focus lands has nothing yet, and asked
+        // only once, focus was sometimes left on the navigation beside a title's page (seen on a Fire TV).
+        LaunchedEffect(placedByPlatform.intValue, entry.starts) {
             if (placedByPlatform.intValue == 0) return@LaunchedEffect
             androidx.compose.runtime.withFrameNanos { }
-            if (entry.unchosen && showsFocusNow && !app.covered && entry.start()) entry.unchosen = false
+            if (entry.unchosen && showsFocusNow && !app.covered) entry.choose { entry.start() }
         }
         DisposableEffect(app, inputModes, entry) {
             // Leaving touch mode, Android gives focus to whatever its own search finds first: no choice of the viewer's (B-155).
@@ -935,8 +938,9 @@ internal fun opensOnArtwork(destination: Destination): Boolean = destination == 
 @Composable
 private fun Screen(app: AppState, destination: Destination) {
     // Whatever the route (a link, a button on another page, a key), a profile that may not manage the device does not reach its pages (PROF-10).
-    val managesDevice = destination == Destination.Sources || destination == Destination.AddSource || destination is Destination.Connect || destination == Destination.Settings
-    if (managesDevice && !app.mayManage) return dev.reflux.ui.screens.DeviceManagersOnlyScreen(app)
+    val managesDevice = destination == Destination.Sources || destination == Destination.AddSource || destination is Destination.Connect
+    val personal = destination == Destination.Settings || destination is Destination.SettingsPage
+    if (managesDevice && !app.mayManage || personal && app.isGuest) return dev.reflux.ui.screens.DeviceManagersOnlyScreen(app)
     when (destination) {
         Destination.Home -> HomeScreen(app)
         Destination.Movies -> LibraryScreen(app, shows = false)
@@ -954,6 +958,7 @@ private fun Screen(app: AppState, destination: Destination) {
         Destination.AddSource -> AddSourceScreen(app)
         is Destination.Connect -> ConnectScreen(app, destination)
         Destination.Settings -> SettingsScreen(app)
+        is Destination.SettingsPage -> dev.reflux.ui.screens.SettingsCategoryScreen(app, destination.category)
         Destination.Profiles -> ProfilesScreen(app)
         Destination.About -> AboutScreen(app)
         Destination.ReleaseNotes -> dev.reflux.ui.screens.ReleaseNotesScreen(app)
@@ -1437,6 +1442,9 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
         { ((layout.navigationWidthDp + travel() - NavigationStyle.COLLAPSED_SIDEBAR_DP) / (NavigationStyle.SIDEBAR.widthDp - NavigationStyle.COLLAPSED_SIDEBAR_DP)).coerceIn(0f, 1f) }
     }
     val openness by animateFloatAsState(if (open) 1f else 0f, motion.railExpand.tween())
+    // The pinned place whose menu is open over everything, asked for from its row.
+    var menuOf by remember { mutableStateOf<dev.reflux.library.LibraryScope.OfSource?>(null) }
+    app.pins.firstOrNull { it.pin.scope == menuOf }?.let { place -> dev.reflux.ui.screens.PinMenu(app, place) { menuOf = null } }
     Box(
         modifier.fillMaxHeight().width(width).semantics { testTag = NAVIGATION_COLUMN }
             .absorbsPointer()
@@ -1523,7 +1531,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
             for (destination in shownDestinations) {
                 // The utility area sits apart, at the foot (docs/product/NAVIGATION.md, section 1), beneath a hairline.
                 if (!compact && destination == shownDestinations.firstOrNull { it in app.navigationPlaces }) {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).height(1.dp).background(RefluxColors.divider))
+                    PlacesHeading(if (destination is Destination.Pinned) "Pinned" else null, if (sidebar) unfolded else ({ if (open) openness else 0f }))
                 }
                 if (destination == shownDestinations.firstOrNull { it in app.utilityDestinations }) {
                     Spacer(Modifier.weight(1f))
@@ -1539,6 +1547,7 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                 val busy = destination == Destination.Downloads && downloading(app)
                 // Once there are several viewers, the profile entry is the viewer: their name, and their initial.
                 val viewer = app.activeProfile?.takeIf { destination == Destination.Profiles && app.profilesShown }
+                val pinned = (destination as? Destination.Pinned)?.let { pin -> app.pins.firstOrNull { it.destination == pin } }
                 NavigationItem(
                     icon(app, destination),
                     viewer?.name ?: label(app, destination),
@@ -1549,7 +1558,9 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                     Modifier.selectionPlace(track, destination),
                     viewer,
                     unfolded = if (sidebar) unfolded else null,
-                    spoken = (destination as? Destination.Pinned)?.let { pin -> app.pins.firstOrNull { it.destination == pin }?.spokenName() },
+                    spoken = pinned?.spokenName(),
+                    drawn = pinned?.let { place -> { size, tint -> dev.reflux.ui.screens.PinGlyph(app, place, size, tint, marksAway = true) } },
+                    onContext = pinned?.let { place -> { if (!app.covered) menuOf = place.pin.scope } },
                 ) { app.go(destination) }
             }
             } } }
@@ -1660,6 +1671,10 @@ private fun NavigationItem(
     spoken: String? = null,
     /** In a sidebar, how far it is open (0 to 1): its icon keeps its place while the edge passes over the name. */
     unfolded: (() -> Float)? = null,
+    /** Drawn in place of [icon], at a size and in a tint: a pinned place's own picture. */
+    drawn: (@Composable (Dp, Color) -> Unit)? = null,
+    /** Its menu: a right-click, a long touch, X, a remote's Menu, and the button at the end of its row while it is pointed at. */
+    onContext: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val sign = LocalDownloadSign.current
@@ -1689,6 +1704,8 @@ private fun NavigationItem(
         Shapes.medium,
         lift = 0f,
         role = Role.Tab,
+        onContext = onContext,
+        contextLabel = "Options",
     ) { active ->
         if (shown == NavigationLabel.HIDDEN && !television && layout.modality == dev.reflux.core.input.InputModality.POINTER) dev.reflux.ui.components.HoverLabel(pointer, name, beside = true)
         val tint = tabColor(selected || active)
@@ -1700,7 +1717,7 @@ private fun NavigationItem(
                 horizontalArrangement = Arrangement.spacedBy(if (unfolded != null) 0.dp else 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box { if (viewer != null) ProfileMark(viewer, 20.dp, lit = selected) else Icon(icon, size = 20.dp, tint = tint); if (busy) BusyDot() }
+                Box { if (viewer != null) ProfileMark(viewer, 20.dp, lit = selected) else if (drawn != null) drawn(20.dp, tint) else Icon(icon, size = 20.dp, tint = tint); if (busy) BusyDot() }
                 if (unfolded != null) {
                     // On its way in or out the name is there for the eye; what a screen reader hears is the state it is going to.
                     val there by remember(unfolded) { derivedStateOf { unfolded() > 0f } }
@@ -1717,16 +1734,43 @@ private fun NavigationItem(
                     Text(label, style = if (television) LocalTypography.current.tvLabel else LocalTypography.current.navigation, color = tint, maxLines = 1)
                 }
             }
+            // Where the menu is: a pointer presses it; with a remote or a controller it says that the row has one (its Menu, or X).
+            if (onContext != null && active && shown == NavigationLabel.BESIDE) {
+                Box(Modifier.align(Alignment.CenterEnd).background(RefluxColors.surface).background(States.layer(StateLayers.HOVER))) {
+                    if (television) Icon(Icon.MORE, Modifier.padding(10.dp), size = 16.dp, tint = RefluxColors.contentSecondary)
+                    else IconButton(Icon.MORE, "Options for $label", onContext, Modifier.focusProperties { canFocus = false }.testTag(PIN_OPTIONS), size = 32.dp, iconSize = 16.dp, compact = true, tint = RefluxColors.contentSecondary)
+                }
+            }
         } else {
             Column(
                 background.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
             ) {
-                Box { if (viewer != null) ProfileMark(viewer, 22.dp, lit = selected) else Icon(icon, size = 22.dp, tint = tint); if (busy) BusyDot() }
+                Box { if (viewer != null) ProfileMark(viewer, 22.dp, lit = selected) else if (drawn != null) drawn(22.dp, tint) else Icon(icon, size = 22.dp, tint = tint); if (busy) BusyDot() }
                 // The rail is as wide as its longest name at the viewer's text size (railNameWidth), so this is whole.
                 Text(label, style = LocalTypography.current.navigationCompact, color = tint, maxLines = 1)
             }
+        }
+    }
+}
+
+/** The button at the end of a pinned row, while a pointer is on it. */
+internal const val PIN_OPTIONS = "pin-options"
+
+/**
+ * What parts the places the profile pinned from the library's own: their name over them where the navigation shows names, a hairline where
+ * it shows icons alone. Both take the same room, so nothing beneath moves as the navigation opens and closes.
+ */
+@Composable
+private fun PlacesHeading(name: String?, unfolded: () -> Float) {
+    Box(Modifier.fillMaxWidth().height(if (name == null) 5.dp else 28.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(1.dp).graphicsLayer { alpha = if (name == null) 1f else 1f - unfolded() }.background(RefluxColors.divider))
+        if (name != null) {
+            Text(
+                name, Modifier.wrapContentWidth(Alignment.Start, unbounded = true).padding(start = 14.dp, top = 8.dp).semantics { heading() }.graphicsLayer { alpha = unfolded() },
+                style = LocalTypography.current.captionStrong, color = RefluxColors.contentTertiary, maxLines = 1,
+            )
         }
     }
 }
@@ -1926,6 +1970,7 @@ private fun accessibleTitle(destination: Destination): String? = when (destinati
     Destination.Downloads -> "Downloads"
     Destination.Sources -> "Sources"
     Destination.Settings -> "Settings"
+    is Destination.SettingsPage -> destination.category.title
     Destination.Profiles -> "Profiles"
     Destination.AddSource -> "Add media"
     is Destination.Connect -> "Connect"
