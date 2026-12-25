@@ -487,18 +487,18 @@ class DownloadsUiTest {
             downloads.server.release()
             await("the pilot to be kept", { focused() }) { onAllNodes(isFocused() and hasContentDescription("is on this device", substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
-            // Up from the mark is the season's action, over the marks; down again is the mark.
+            // Up from anywhere in the first episode is the season's choice, with its action beside it; down again is the episode,
+            // and its mark a step to the right.
             remote(app, Key.ARROW_UP)
-            await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }
+            await("focus on a season's tab", { focused() }) { onAllNodes(isFocused() and hasText("Season ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.ARROW_DOWN)
+            await("focus on the pilot again", { focused() }) { onAllNodes(isFocused() and hasText("Good News About Hell", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            remote(app, Key.ARROW_RIGHT)
             await("focus on the mark again", { focused() }) { onAllNodes(isFocused() and hasContentDescription("is on this device", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.ARROW_UP)
-            await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }
-            // Left of it, across its line, are the seasons.
-            // Focus entering the row rests on the season that is chosen (DETAIL-05), and the tabs after it are to its right.
-            steps = 0
-            while (onAllNodes(isFocused() and hasText("Season ", substring = true)).fetchSemanticsNodes().isEmpty() && steps++ < 4) remote(app, Key.ARROW_LEFT)
             await("focus on a season's tab", { focused() }) { onAllNodes(isFocused() and hasText("Season ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            // Right of the seasons, on their line, is the season's action.
+            // Focus entering the row rests on the season that is chosen (DETAIL-05), and the tabs after it are to its right.
             steps = 0
             while (onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isEmpty() && steps++ < 4) remote(app, Key.ARROW_RIGHT)
             await("focus on the season's action", { focused() }) { onAllNodes(isFocused() and hasText("Download season")).fetchSemanticsNodes().isNotEmpty() }

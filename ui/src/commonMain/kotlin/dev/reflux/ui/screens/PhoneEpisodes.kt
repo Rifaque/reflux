@@ -92,12 +92,12 @@ internal fun PhoneEpisodeItem(
     entry: FocusRequester? = null,
 ) {
     val libraryScope = LocalLibraryScope.current
-    var sheet by rememberSaveable(episode.id.value) { mutableStateOf(false) }
     var open by rememberSaveable(episode.id.value, "description") { mutableStateOf(false) }
     val watched = app.isWatched(episode.id, episode.watched)
     val states = phoneStateWords(watched, mark)
     val overview = episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }
     val title = episode.numberedTitle()
+    val openSheet = episodeSheet(app, episode, title, watched, versions, mark)
     // The gaps keep a focused part's ring off its neighbours: the description beneath the row, the next episode. Beside the button the gap is taken from the page's margin, so the text keeps its room.
     Column(modifier.fillMaxWidth().padding(bottom = RING_ROOM), verticalArrangement = Arrangement.spacedBy(RING_ROOM)) {
         Row(Modifier.fillMaxWidth().intoTheMargin(RING_ROOM), horizontalArrangement = Arrangement.spacedBy(RING_ROOM), verticalAlignment = Alignment.CenterVertically) {
@@ -111,7 +111,7 @@ internal fun PhoneEpisodeItem(
                 lift = 0.15f,
                 actionLabel = "Play",
                 // A long touch opens what the button at its end does: the episode's sheet.
-                onContext = { sheet = true },
+                onContext = openSheet,
             ) { active ->
                 Row(
                     Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(vertical = 4.dp),
@@ -146,7 +146,7 @@ internal fun PhoneEpisodeItem(
                 }
             }
             Box(Modifier.size(MORE), contentAlignment = Alignment.Center) {
-                IconButton(Icon.MORE, "More for $title", { sheet = true }, size = MORE)
+                IconButton(Icon.MORE, "More for $title", openSheet, size = MORE)
             }
         }
         if (overview != null) {
@@ -164,21 +164,30 @@ internal fun PhoneEpisodeItem(
             }
         }
     }
-    // The sheet is the page's, over everything, not part of this row: a row in a list would put it wherever the row is.
+}
+
+/**
+ * The sheet of an episode: its opener is returned, and while it is open it is shown by the page, over everything, not as part
+ * of the row that opened it (a row in a list would put it wherever the row is). [described] puts the whole description in it.
+ */
+@Composable
+internal fun episodeSheet(app: AppState, episode: MediaCard, title: String, watched: Boolean, versions: Int?, mark: EpisodeOffline?, described: Boolean = false): () -> Unit {
+    var sheet by rememberSaveable(episode.id.value) { mutableStateOf(false) }
     val host = LocalSheetHost.current
     val latest = rememberUpdatedState(SheetFacts(watched, versions, mark))
-    if (sheet && host == null) EpisodeSheet(app, episode, title, watched, versions, mark) { sheet = false }
+    if (sheet && host == null) EpisodeSheet(app, episode, title, watched, versions, mark, described) { sheet = false }
     if (host != null) {
         DisposableEffect(sheet, host) {
             if (!sheet) return@DisposableEffect onDispose { }
             val content: @Composable () -> Unit = {
                 val facts = latest.value
-                EpisodeSheet(app, episode, title, facts.watched, facts.versions, facts.mark) { sheet = false }
+                EpisodeSheet(app, episode, title, facts.watched, facts.versions, facts.mark, described) { sheet = false }
             }
             host.content = content
             onDispose { if (host.content === content) host.content = null }
         }
     }
+    return { sheet = true }
 }
 
 /** What the open sheet of an episode says, as it is now. */
@@ -193,9 +202,11 @@ internal val LocalSheetHost = staticCompositionLocalOf<SheetHost?> { null }
 
 /** What can be done about one episode, in a sheet: keep it on the device, mark it, and choose between its versions. */
 @Composable
-private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watched: Boolean, versions: Int?, mark: EpisodeOffline?, onClose: () -> Unit) {
+private fun EpisodeSheet(app: AppState, episode: MediaCard, title: String, watched: Boolean, versions: Int?, mark: EpisodeOffline?, described: Boolean, onClose: () -> Unit) {
     val libraryScope = LocalLibraryScope.current
     DetailsSheet(app, title, onClose, width = 380.dp, header = { EpisodeSheetHeader(episode, title, watched, mark) }) {
+        val overview = episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }
+        if (described && overview != null) Text(overview, Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = LocalTypography.current.body, color = RefluxColors.contentSecondary, maxLines = 14)
         if (mark != null) {
             val kept = phoneStateWords(false, mark).firstOrNull()
             SheetAction(if (mark.state == DownloadState.COMPLETED) Icon.DOWNLOADED else Icon.DOWNLOAD, "Download", kept) {

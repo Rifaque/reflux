@@ -21,9 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -45,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.onFocusChanged
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import dev.reflux.core.input.InputModality
 import dev.reflux.ui.state.seasonFor
@@ -215,7 +214,10 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
     val entry = remember { FocusRequester() }
     val scroller = rememberCoroutineScope()
     val hasVersions = details.versions.isNotEmpty()
-    val hasAbout = shown != null && (shown.name != null || shown.overview != null)
+    // A phone says of a season what is its own, above the episodes; wider, every season has its line (DETAIL-7).
+    val hasAbout = shown != null && (layout.formFactor != FormFactor.PHONE || shown.name != null || shown.overview != null)
+    // How many episodes stand side by side, known once the page is laid out. The list's items are lines of that many.
+    var columns by remember { mutableIntStateOf(1) }
     // Where the episodes begin in the page's list: what comes before them.
     val seasonsAt = 1 + (if (layout.formFactor == FormFactor.PHONE) 1 else 0) + (if (hasVersions) 1 else 0)
     val episodesAt = seasonsAt + 1 + (if (details.elsewhere != null) 1 else 0) + (if (hasAbout) 1 else 0)
@@ -237,7 +239,10 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         // The place the one being left is at: the episode that has focus, else where the viewer was last reading (the page is
         // usually scrolled up to the seasons by now), else the first episode in view.
         seasonId?.let { id ->
-            val inView = list.layoutInfo.visibleItemsInfo.firstOrNull { item -> episodes.any { it.id.value == item.key } }
+            // At the top, with the seasons in view, the viewer has read nothing past them: there is no place to come back to,
+            // and going to one would take the tabs from under the pointer.
+            val shownItems = list.layoutInfo.visibleItemsInfo
+            val inView = shownItems.firstOrNull { item -> episodes.any { it.id.value == item.key } }.takeIf { shownItems.none { it.key == "seasons" } }
             val place = when {
                 focusedEpisode != null -> SeasonPlace(focusedEpisode!!.value, 0)
                 reading != null && episodes.any { it.id.value == reading!!.episode } -> reading
@@ -259,7 +264,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         when {
             // With directions the seasons stay in view, where focus is; a step down goes to the episode.
             layout.showsFocus -> list.scrollToItem(seasonsAt)
-            place != null -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id.value == place.episode }, place.offset.coerceAtLeast(0))
+            place != null -> list.scrollToItem(episodesAt + now.episodes.indexOfFirst { it.id.value == place.episode } / columns, place.offset.coerceAtLeast(0))
             else -> {
                 val at = now.episodes.indexOfFirst { it.id == firstUnseen(now) }
                 // From its first episode, the season is read from its name: the page stays as it is where both are in view, and
@@ -268,7 +273,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                 val seasonsInView = shownItems.any { it.key == "seasons" && it.offset >= covered }
                 val end = list.layoutInfo.viewportEndOffset - list.layoutInfo.afterContentPadding
                 val firstInView = shownItems.any { it.key == now.episodes.firstOrNull()?.id?.value && it.offset + it.size <= end }
-                if (at > 0) list.scrollToItem(episodesAt + at, -covered)
+                if (at > 0) list.scrollToItem(episodesAt + at / columns, -covered)
                 else if (!seasonsInView || !firstInView) list.scrollToItem(seasonsAt, -covered)
             }
         }
@@ -281,7 +286,7 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         if (!linkShown && at >= 0) {
             linkShown = true
             androidx.compose.runtime.withFrameNanos { }
-            list.scrollToItem(episodesAt + at, -covered)
+            list.scrollToItem(episodesAt + at / columns, -covered)
             linkMark.snapTo(1f)
             linkMark.animateTo(0f, dev.reflux.design.Motion.linkedMark.tween())
         }
@@ -292,23 +297,32 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         kotlinx.coroutines.delay(SEASON_FOLLOWS_MS)
         if (previewed == index) choose(index)
     }
-    // A step down from the seasons goes to the episode this season is at: the one last on, else the first not seen.
-    val stepDown: () -> Unit = step@{
-        previewed?.let { choose(it) }
-        // Already in the list, it is the next step; from further off the list is brought to it first.
-        if (runCatching { entry.requestFocus() }.getOrDefault(false)) return@step
-        scroller.launch {
-            val id = target
-            val at = episodes.indexOfFirst { it.id == id }
-            if (at >= 0) {
-                list.scrollToItem(episodesAt + at)
-                repeat(12) {
-                    androidx.compose.runtime.withFrameNanos { }
-                    if (runCatching { entry.requestFocus() }.getOrDefault(false)) return@launch
-                }
+    // A step down from the seasons goes to the episode this season is at: the one last on, else the first not seen. A step up
+    // from the first episodes goes to the seasons, from whichever side they are on: beside one another, the one on the right
+    // has no season above it, and the header's Play would be found first.
+    //
+    // Focus is moved after the search that asked for the step has ended, never inside it: a search that goes on past a move
+    // made inside it takes focus on to the line beyond.
+    var step by remember { mutableStateOf<Job?>(null) }
+    fun stepTo(requester: FocusRequester, item: Int, offset: () -> Int) {
+        fun there() = runCatching { requester.requestFocus() }.getOrDefault(false)
+        if (step?.isActive == true) return
+        step = scroller.launch {
+            androidx.compose.runtime.withFrameNanos { }
+            if (there()) return@launch
+            list.scrollToItem(item, offset())
+            repeat(12) {
+                androidx.compose.runtime.withFrameNanos { }
+                if (there()) return@launch
             }
         }
     }
+    val stepDown: () -> Unit = {
+        previewed?.let { choose(it) }
+        val at = episodes.indexOfFirst { it.id == target }
+        if (at >= 0) stepTo(entry, episodesAt + at / columns) { 0 }
+    }
+    val stepUp: () -> Unit = { stepTo(seasonTabs, seasonsAt) { -covered } }
     BoxWithConstraints(Modifier.fillMaxSize().pane(details.card.title)) {
         val television = layout.formFactor == FormFactor.TV
         // Where the artwork runs under the navigation, the page's own content starts after it.
@@ -332,17 +346,19 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
         ReportMaterialBackdrop(fill ?: poster) { list.artworkPresence(with(density) { headerHeight.toPx() }) }
         val section = if (layout.formFactor == FormFactor.PHONE) 28.dp else 40.dp
         val phone = layout.formFactor == FormFactor.PHONE
-        // Room for a choice of versions beside every row of a season where any episode has one, and for a download mark
-        // where episodes can be kept, so the rows line up.
+        // Room for a choice of versions beside every episode of a season where any has one, and for a download mark where
+        // episodes can be kept, so they line up.
         val versions = shown?.versions.orEmpty()
         val marks = episodeMarks.orEmpty()
-        val rowWidth = episodeRowWidth(room = versions.isNotEmpty(), keeps = marks.isNotEmpty())
-        // Wide enough, a show's episodes have a room beside them for what is known of the season and the show (DETAIL-06).
         val margin = layout.safeMarginDp.dp
-        // The page is placed beside the navigation, so the window is what the page has and the navigation's column.
-        val window = if (contentStart > 0.dp) maxWidth else maxWidth + layout.navigationWidthDp.dp
-        val sideRoom = shown != null && hasSideRoom(window, maxWidth - contentStart - margin * 2, phone)
-        val reserve = if (sideRoom) SIDE_ROOM_WIDTH + SIDE_ROOM_GAP else 0.dp
+        // A very wide window has the episodes side by side (DETAIL-7): as many as each keep a readable width, so no
+        // column of the page is left empty beside them. The reading order is across, then down.
+        val across = maxWidth - contentStart - margin * 2
+        val least = EPISODE_COLUMN_LEAST * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val fit = if (phone) 1 else ((across + EPISODE_COLUMN_GAP) / (least + EPISODE_COLUMN_GAP)).toInt().coerceIn(1, EPISODE_COLUMNS_MOST)
+        androidx.compose.runtime.SideEffect { columns = fit }
+        val cell = (across - EPISODE_COLUMN_GAP * (fit - 1)) / fit
+        val lines = remember(episodes, fit) { episodes.chunked(fit) }
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = contentStart, bottom = LocalChromeInsets.current.bottom)) {
             item(key = "header") {
                 Header(app, details, offline, cannotPlay, art.posterBeside, fill, poster, tone, headerMin, maxHeight, Modifier.bleedStart(contentStart).onSizeChanged { headerHeight = with(density) { it.height.toDp() } }
@@ -386,22 +402,19 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                     val keep = seasonOfflineHeld?.takeIf { it.offered }
                     // Read for the season shown, or still the last season's while this one's is read: held in place, not shown.
                     val keepShown = seasonOffline != null
-                    val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }.padding(end = reserve)
+                    val down = Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Down && target != null) { cancelFocusChange(); stepDown() } } }
                     when {
-                        // With the room beside the episodes the tabs end where the episodes do: in a window wider than both need, the
-                        // room is not at the window's edge, and the tabs would run on beneath it (B-276).
-                        keep == null || seasonId == null -> Box(
-                            down.besideNavigation().then(if (sideRoom) Modifier.widthIn(max = rowWidth + margin) else Modifier).padding(top = section, bottom = 10.dp),
-                        ) { chooser() }
+                        keep == null || seasonId == null -> Box(down.besideNavigation().padding(top = section, bottom = 10.dp)) { chooser() }
                         phone -> Column(down.besideNavigation().padding(top = section, bottom = 10.dp)) {
                             chooser()
                             HeldWhileRead(keepShown) { SeasonDownload(app, seasonId, keep, Modifier.padding(horizontal = layout.safeMarginDp.dp)) }
                         }
+                        // Beside the seasons, not across the window from them.
                         else -> Row(
-                            down.besideNavigation().widthIn(max = rowWidth + layout.safeMarginDp.dp * 2).fillMaxWidth().padding(top = section, bottom = 10.dp),
+                            down.besideNavigation().fillMaxWidth().padding(top = section, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(Modifier.weight(1f)) { chooser() }
+                            Box(Modifier.weight(1f, fill = false)) { chooser() }
                             HeldWhileRead(keepShown) { SeasonDownload(app, seasonId, keep, Modifier.padding(start = if (television) 18.dp else 6.dp, end = layout.safeMarginDp.dp)) }
                         }
                     }
@@ -409,28 +422,40 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
                 details.elsewhere?.let { note ->
                     item(key = "elsewhere") { HeldWhileRead(seasonKnown) {
                         Text(
-                            note, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(end = reserve).padding(start = 8.dp, bottom = 12.dp),
+                            note, Modifier.besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp),
                             style = LocalTypography.current.caption, color = RefluxColors.contentSecondary,
                         )
                     } }
                 }
-                // What the season is, where it says more than its number: its name, when it aired, what it is about. With the room
-                // beside the episodes, it is said there.
+                // The season in a line: how far the viewer is in it, and what it is about.
                 if (shown != null && hasAbout) {
-                    // Kept as an empty item there, so the page's indices do not depend on the window's width.
                     item(key = "season-about/${shown.season.id.value}") {
-                        if (!sideRoom) HeldWhileRead(seasonKnown) { SeasonAbout(shown, crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp).padding(start = 8.dp, bottom = 12.dp).widthIn(max = rowWidth)) }
+                        HeldWhileRead(seasonKnown) {
+                            val about = crossfades().besideNavigation().padding(horizontal = margin).padding(start = 8.dp, bottom = 12.dp)
+                            if (phone) SeasonAbout(shown, about) else SeasonLine(shown, app.seen(shown), about)
+                        }
                     }
                 }
-                items(episodes, key = { it.id.value }) { episode ->
-                    val linked = episode.id == episodeLink
-                    HeldWhileRead(seasonKnown) { EpisodeItem(
-                        app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(),
-                        crossfades().besideNavigation().padding(horizontal = layout.safeMarginDp.dp, vertical = 5.dp).padding(end = reserve)
-                            .then(if (linked) Modifier.linkedMark { linkMark.value } else Modifier),
-                        entry = if (episode.id == target) entry else null,
-                        onFocused = { focusedEpisode = episode.id },
-                    ) }
+                items(lines, key = { it.first().id.value }) { line ->
+                    val top = !phone && line.first().id == episodes.firstOrNull()?.id
+                    Row(
+                        crossfades().besideNavigation().padding(horizontal = margin, vertical = if (phone) 5.dp else 6.dp)
+                            .then(if (top) Modifier.focusProperties { onExit = { if (requestedFocusDirection == FocusDirection.Up) { cancelFocusChange(); stepUp() } } }.focusGroup() else Modifier),
+                        horizontalArrangement = Arrangement.spacedBy(EPISODE_COLUMN_GAP),
+                    ) {
+                        line.forEach { episode ->
+                            val linked = episode.id == episodeLink
+                            val next = if (phone || episode.id != details.playId) null else if (episode.progress != null) "Continue" else "Up next"
+                            Box(Modifier.width(cell).then(if (linked) Modifier.linkedMark { linkMark.value } else Modifier)) {
+                                HeldWhileRead(seasonKnown) {
+                                    EpisodeItem(
+                                        app, episode, versions[episode.id], room = versions.isNotEmpty(), marks[episode.id], keeps = marks.isNotEmpty(), cell,
+                                        next = next, entry = if (episode.id == target) entry else null, onFocused = { focusedEpisode = episode.id },
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 // At the end of a season the next one is offered.
                 details.seasons.getOrNull(season + 1)?.let { next ->
@@ -447,12 +472,16 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
             // An episode's own cast is its guests; the show's cast is on the show's page.
             if (cast.isNotEmpty()) item(key = "cast") { HeldWhileRead(seasonKnown) { Cast(if (details.showId != null) "Guest cast" else "Cast", cast, Modifier.besideNavigation().padding(top = section)) } }
         }
-        if (sideRoom && shown != null && seasonKnown) {
-            val bar = with(density) { (LocalChromeInsets.current.top + 8.dp).roundToPx() }
-            val bottomEdge = with(density) { maxHeight.roundToPx() }
-            val lead = with(density) { section.roundToPx() }
-            val at = with(density) { (contentStart + margin + minOf(rowWidth, maxWidth - contentStart - margin * 2 - reserve) + SIDE_ROOM_GAP).roundToPx() }
-            SeasonSideRoom(shown, app.seen(shown), details, list, Modifier.besideNavigation().offset { IntOffset(at, sideRoomTop(list, bar, bottomEdge, lead)) })
+        // Down a long season, the season stays in reach of a finger and a pointer: its name and progress, in the corner, open the
+        // seasons. A remote and a controller go up the list to the tabs themselves.
+        val gone by remember(seasonsAt) { derivedStateOf { list.firstVisibleItemIndex > seasonsAt } }
+        if (!phone && !layout.showsFocus && shown != null && gone) {
+            Button(
+                listOfNotNull(shown.season.title, seasonCount(shown.episodes.size, app.seen(shown))).joinToString("  ·  "),
+                { seasonSheet = true },
+                Modifier.align(Alignment.BottomEnd).padding(bottom = LocalChromeInsets.current.bottom + 16.dp, end = margin).testTag(SEASON_IN_REACH),
+                icon = Icon.CHEVRON_DOWN,
+            )
         }
         if (seasonSheet) SeasonSheet(app, details.seasons, season, choose) { seasonSheet = false }
         seasonActions?.let { at -> details.seasons.getOrNull(at)?.let { SeasonActionsSheet(app, it) { seasonActions = null } } }
@@ -469,6 +498,14 @@ private fun LazyItemScope.crossfades(): Modifier =
     Modifier.animateItem(fadeInSpec = Motion.stillFade.asItIs(), placementSpec = null, fadeOutSpec = Motion.stillFade.asItIs())
 
 private class Loaded(val details: DetailsModel?, val cannotPlay: String? = null, val similar: List<SimilarWork> = emptyList())
+
+/** The least width an episode is given before two stand side by side, the room between them, and the most there are. */
+private val EPISODE_COLUMN_LEAST = 640.dp
+private val EPISODE_COLUMN_GAP = 24.dp
+private const val EPISODE_COLUMNS_MOST = 4
+
+/** Tags the season's name kept at the top of a long list, for tests. */
+internal const val SEASON_IN_REACH = "season-in-reach"
 
 /** Tags the page's poster, for the test that sees where it comes from (F-008). */
 internal const val DETAILS_POSTER = "details-poster"
@@ -554,7 +591,7 @@ private fun Header(
                     )
                     // The name it has in its own language, quietly, where it differs ("Le Fabuleux Destin d'Amélie Poulain").
                     details.originalTitle?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
-                    details.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, style = LocalTypography.current.title.copy(fontWeight = FontWeight.Normal), color = RefluxColors.contentSecondary, maxLines = 1) }
+                    details.tagline?.takeIf { it.isNotBlank() }?.let { Text(it, style = LocalTypography.current.title.copy(fontWeight = FontWeight.Normal), color = if (details.showId != null) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = if (details.showId != null) 2 else 1) }
                     // Facts in one line of plain text, then what the best copy is in one short sentence (DETAIL-01).
                     if (details.facts.isNotEmpty()) {
                         Text(details.facts.joinToString("  ·  "), style = LocalTypography.current.metadata, color = RefluxColors.contentSecondary, maxLines = 1)
@@ -563,7 +600,7 @@ private fun Header(
                     // A short screen keeps what it takes to choose and play; the quietest lines wait for a taller one.
                     val short = viewport < 600.dp
                     if (details.genres.isNotEmpty() && !short) Text(details.genres.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
-                    details.overview?.takeIf { it.isNotBlank() }?.let { Text(it, Modifier.widthIn(max = 680.dp).padding(top = 2.dp), color = RefluxColors.contentSecondary, maxLines = if (short) 2 else 5) }
+                    details.overview?.takeIf { it.isNotBlank() }?.let { Text(it, Modifier.widthIn(max = 680.dp).padding(top = 2.dp), color = RefluxColors.contentSecondary, maxLines = if (short) (if (details.showId != null) 3 else 2) else 5) }
                     credit(details.credits)?.takeUnless { short }?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
                     HeaderActions(app, details, offline, cannotPlay)
                 }
@@ -728,6 +765,8 @@ private fun PhoneHeader(
                     wholeWords = true,
                 )
                 details.originalTitle?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1) }
+                // An episode's page is under its show's name: which episode it is comes with it (DETAIL-7).
+                if (details.showId != null) details.tagline?.let { Text(it, style = LocalTypography.current.title, maxLines = 3) }
             }
         }
         Column(side, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -756,7 +795,8 @@ private val PHONE_TITLE_OVERLAP = 64.dp
 private fun PhoneSynopsis(details: DetailsModel, modifier: Modifier = Modifier) {
     val overview = details.overview?.takeIf { it.isNotBlank() }
     val more = listOfNotNull(
-        details.tagline?.takeIf { it.isNotBlank() },
+        // An episode's is its number and name, which its header already says.
+        details.tagline?.takeIf { it.isNotBlank() && details.showId == null },
         details.genres.takeIf { it.isNotEmpty() }?.joinToString("  ·  "),
         credit(details.credits),
     )
