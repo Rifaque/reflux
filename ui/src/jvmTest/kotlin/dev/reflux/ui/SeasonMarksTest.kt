@@ -3,6 +3,8 @@ package dev.reflux.ui
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,7 +13,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.rightClick
@@ -48,7 +49,7 @@ class SeasonMarksTest {
         runOnIdle { app.onSignal(InputSignal.Touch) }
         runOnIdle { app.navigator.open(Destination.Details(show)) }
         await("the season's actions") { onAllNodes(hasContentDescription("More for Season 1")).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithContentDescription("More for Season 1").performClick()
+        onNodeWithContentDescription("More for Season 1").performTouchInput { click() }
         await("the season's sheet") { sheetOpen() }
         assertTrue(there("Mark season as watched"), "a season not seen offers to mark it watched")
         assertFalse(there("Mark season as unwatched"), "and nothing to take back")
@@ -70,7 +71,7 @@ class SeasonMarksTest {
         await("one episode seen") { app.seenOfFirst() == 1 }
         runOnIdle { app.navigator.open(Destination.Details(show)) }
         await("the season's actions") { onAllNodes(hasContentDescription("More for Season 1")).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithContentDescription("More for Season 1").performClick()
+        onNodeWithContentDescription("More for Season 1").performTouchInput { click() }
         await("the season's sheet") { sheetOpen() }
         assertTrue(there("Mark season as watched") && there("The ${firstSeason.size - 1} not yet seen"), "the rest to mark watched")
         assertTrue(there("Mark season as unwatched") && there("The 1 already seen"), "and what was seen to take back")
@@ -96,7 +97,7 @@ class SeasonMarksTest {
         // Without a right-click: the button at the end of the tabs opens the chosen season's sheet.
         runOnIdle { app.dispatch(SemanticAction.BACK) }
         await("closed") { !sheetOpen() }
-        onNodeWithContentDescription("More for Season 1").performClick()
+        onNodeWithContentDescription("More for Season 1").performTouchInput { click() }
         await("Season 1's sheet") { sheetOpen() }
         assertTrue(there("Mark season as watched"))
         assertTrue(onAllNodes(inSheet and hasText("Season 1", substring = true)).fetchSemanticsNodes().isNotEmpty(), "the season chosen")

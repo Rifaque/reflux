@@ -196,7 +196,7 @@ Risks: a file system that refuses files over 4 GB; an application that cannot ta
 | 2 B-251 | Fixed; the criterion is met on the Fire TV Stick: 20 of 20 for each of five films, in two full passes of the final build of that day (`9a5b30c7`) | A receiver; a television's own menu; the Google TV emulator; headphones on a phone |
 | 3 B-290 | **Not started.** The way round stays documented: Permissions, Nearby devices, Allow | [The decision](#b-290-the-decision-that-is-asked-for), and a phone with Android 17 |
 | 4 B-288, B-289 | Fixed; both criteria met on the Fire TV Stick | — |
-| 5 B-283, B-284, B-285 | B-283 not reproduced; B-284 and B-285 fixed | A phone and a tablet |
+| 5 B-283, B-284, B-285 | B-283: 50 of 50 on the Nothing Phone (2a), where it was seen, on the Fire TV Stick and on an emulator; what had looked like it in the walk was B-295, fixed. B-284 and B-285 fixed, B-284 shown on the phone and the Pad 7 | B-285 on a phone: a film cut short, and one that is gone |
 | 6 and 7 DOWN-10 | Built on every platform | [Below](#the-feature-what-is-shown) |
 | 8 Speed of downloads | **Not started**: nothing was measured | A measurement |
 | 9 Playback by touch | **Not started**: no list | The developer's list |
@@ -206,28 +206,28 @@ Risks: a file system that refuses files over 4 GB; an application that cannot ta
 | 13 niri | Fixed in a headless session (VM) | niri on a physical computer |
 | 14 Website | Changed and checked on the branch; not published | Publication |
 | 15 Controllers on Linux (B-293) | Fixed; shown in a Linux VM with controllers the kernel reports, and in the real window there | A controller in the hand on a Linux computer |
-| 16 The player's controls | PLAY-18 to PLAY-24 built, with their tests; the remote's part shown on the Fire TV Stick, whose volume over HDMI is the television's, so that no volume is offered there. B-294: [the tracker](../../BETA-BUG-TRACKER.md) | Volume by finger and the hold for 2× on a phone and a tablet |
-| 17 to 20 | In progress | [Their criteria](#added-on-2026-12-25-what-the-developer-found-in-use) |
+| 16 The player's controls | PLAY-18 to PLAY-24 built, with their tests; the remote's part shown on the Fire TV Stick, whose volume over HDMI is the television's, so that no volume is offered there; the finger's part (volume, 2× held) on the phone and the Pad 7. B-294 fixed: [the tracker](../../BETA-BUG-TRACKER.md) | — |
+| 17 to 20 | Built, with their tests ([criteria](#added-on-2026-12-25-what-the-developer-found-in-use)). Collections walked by controller in a Linux VM | A look by the developer, in a real library |
 | 21 Reflux Setup for Linux | Designed, not built ([LINUX-SETUP.md](../../release/LINUX-SETUP.md)) | The prototype, its approval, and everything after it |
 
 ### The feature: what is shown
 
 | Criterion | State | By |
 | --- | --- | --- |
-| AC-DOWN-10-1 | Shown on the phone emulator | `TransferOnDeviceTest`: another application reads the shared copy, cannot write it, and reads no other |
-| AC-DOWN-10-2 | Shown | `ExporterTest` (Windows, Linux); `TransferOnDeviceTest` through Android's own folder picker (emulator) |
+| AC-DOWN-10-1 | Shown on the Nothing Phone (2a) and the Pad 7 (physical), and the emulator | `TransferOnDeviceTest`: another application reads the shared copy, cannot write it, and reads no other |
+| AC-DOWN-10-2 | Shown | `ExporterTest` (Windows, Linux); `TransferOnDeviceTest` through Android's own folder picker (both devices, physical) |
 | AC-DOWN-10-3 | Shown in the interface's tests | `DownloadTransferUiTest`; by hand not tried |
 | AC-DOWN-10-4 to 10-8 | Shown | `ExporterTest` |
 | AC-DOWN-10-9 | Shown with 5 GB of made-up data, not with a file on a drive | `ExporterTest.aLargeFileTakesNoMoreMemoryThanASmallOne` |
 | AC-DOWN-10-10 | Shown | `DownloadTransferUiTest` |
-| AC-DOWN-10-11 | **Open**: it asks for a physical phone | — |
+| AC-DOWN-10-11 | Shown on the Nothing Phone (2a) and the Pad 7 (physical) | `TransferOnDeviceTest` |
 | AC-DOWN-10-12 | The command is tested; the file manager's window was not looked at | `FileManagerTest` |
 
 On Fire OS there is no folder picker, so Export is not offered there. Subtitle files beside a copy are not exported.
 
 ### What a phone and a tablet still have to show
 
-No phone or tablet was used for this work. Before a release, by hand or by the instrumented suite, on the Nothing Phone (2a) and the Pad 7:
+Shown there by the instrumented suite on 2026-12-25 ([the record](../../verification/VERIFICATION.md#beta-5-on-the-phone-and-the-pad-7-physical-2026-12-25)): 2, 3, 7, 8, 14 and 17, and the part of 9 that needs no drive. The rest is still to be shown, on the Nothing Phone (2a) and the Pad 7:
 
 1. Update over the store's Beta 4: library, downloads, pins, profiles and every setting kept.
 2. B-283: `RunTwoFindingsWalkOnDeviceTest.okOnAShowsCardOpensItEveryTime` on the phone, 50 of 50.
@@ -251,14 +251,14 @@ No phone or tablet was used for this work. Before a release, by hand or by the i
 
 | Gate | State |
 | --- | --- |
-| 1 Every fix meets its line | Open: B-283 to B-285 wait for a phone; B-290 is not started and not yet deferred by the developer |
-| 2 The feature's criteria | Open: AC-DOWN-10-11 asks for a physical phone; 10-3 and 10-12 were not looked at by hand |
+| 1 Every fix meets its line | Open: B-290 is not started and not yet deferred by the developer |
+| 2 The feature's criteria | Open: 10-3 and 10-12 were not looked at by hand |
 | 3 CI | Open: on `d21997e1` every job passed but one Ubuntu shard whose package mirror did not answer; rerun. The release commit does not exist yet |
 | 4 The regression pass from every published build | Not begun |
 | 5 The signed build through the stores | Not begun: there is no signed Beta 5 build |
 | 6 Known issues, notes and website agree | Drafted: the changelog and [the notes](../../release/BETA-NOTES.md); the website's change is on the branch |
 
-Not run for this state: the Ubuntu and CachyOS virtual machines, the tests that open windows on Windows, the packaged Windows application by hand, the Google TV emulator.
+Not run for this state: the Ubuntu virtual machine (the CachyOS one is gone), the packaged Windows application by hand, the Google TV emulator.
 
 ## Gates
 

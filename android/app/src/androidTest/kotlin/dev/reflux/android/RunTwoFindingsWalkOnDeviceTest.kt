@@ -542,7 +542,14 @@ class RunTwoFindingsWalkOnDeviceTest {
         val wrong = mutableListOf<String>()
         // Beneath the screen where there are several sources: gone down to, as a person does.
         pressUntilOn("Open", KeyEvent.KEYCODE_DPAD_DOWN)
-        pressUntilOn("Remove", KeyEvent.KEYCODE_DPAD_RIGHT)
+        // Along the actions; on an upright phone Remove is on a second line, beneath.
+        for (step in 1..14) {
+            val on = focusedWords()
+            if (on.startsWith("Remove")) break
+            key(KeyEvent.KEYCODE_DPAD_RIGHT, 500)
+            if (focusedWords() == on) key(KeyEvent.KEYCODE_DPAD_DOWN, 500)
+        }
+        assertTrue(focusedWords().startsWith("Remove"), "Remove is reached; focus is on \"${focusedWords()}\"")
         key(KeyEvent.KEYCODE_DPAD_CENTER, 200)
         repeat(ASKED) { round ->
             Thread.sleep(1_500)
@@ -600,7 +607,10 @@ class RunTwoFindingsWalkOnDeviceTest {
             assertTrue(focusNode() != null && !inRail(rail, focusBounds()), "${category.title}: focus is on its page, on \"${focusedWords()}\"")
             shot("b5-settings-${category.name.lowercase()}")
             // To the page's end and up again: nothing on it holds the remote.
-            repeat(12) { key(KeyEvent.KEYCODE_DPAD_DOWN, 180) }
+            // On an upright phone the bar is right beneath: past the end Down goes there, and Back would leave focus on it.
+            repeat(12) { if (!inRail(rail, focusBounds())) key(KeyEvent.KEYCODE_DPAD_DOWN, 180) }
+            if (inRail(rail, focusBounds())) key(KeyEvent.KEYCODE_DPAD_UP, 500)
+            assertTrue(focusNode() != null && !inRail(rail, focusBounds()), "${category.title}: Up comes back into the page; focus is on \"${focusedWords()}\"")
             note("b5: ${category.title}: the last stop is \"${focusedWords()}\"")
             assertEquals(Destination.SettingsPage(category), app.navigator.current, "Down leaves nothing")
             key(KeyEvent.KEYCODE_BACK, 1_000)
@@ -609,10 +619,9 @@ class RunTwoFindingsWalkOnDeviceTest {
         }
     }
 
-    /** Downloads, the find field and a pinned place's menu, each reached and left with a remote alone. */
+    /** Downloads and the find field, each reached and left with a remote alone. */
     @Test
-    fun aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu() {
-        val scope = dev.reflux.library.LibraryScope.OfSource(folder.descriptor.id)
+    fun aRemoteReachesDownloadsAndTheFindField() {
         start()
         val rail = railRect()
         keyModality()
@@ -632,7 +641,17 @@ class RunTwoFindingsWalkOnDeviceTest {
         repeat(3) { if (app.navigator.current == Destination.Movies && (!focusedWords().startsWith("Find on this page") || inAField())) key(KeyEvent.KEYCODE_BACK, 900) }
         assertEquals(Destination.Movies, app.navigator.current, "Back closes the field, not the page")
         assertTrue(focusedWords().startsWith("Find on this page"), "focus is on the magnifier again; it is on \"${focusedWords()}\"")
+    }
 
+    /** A pinned place's own menu, from its row in the navigation. */
+    @Test
+    fun aRemoteOpensAPinnedPlacesMenu() {
+        val scope = dev.reflux.library.LibraryScope.OfSource(folder.descriptor.id)
+        start()
+        val rail = railRect()
+        org.junit.Assume.assumeFalse("an upright phone's bar has no rows of pinned places", isBar(rail))
+        keyModality()
+        goTo(Destination.Movies, rail)
         instrumentation.runOnMainSync { pin(scope, true) }
         try {
             Thread.sleep(1_000)

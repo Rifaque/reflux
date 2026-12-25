@@ -196,7 +196,7 @@ Setup looks for each kind before it offers anything, and never writes over files
 | Phase | What | State |
 | --- | --- | --- |
 | 0 | Investigation and design: this page | Written; the double click still to be measured |
-| 1 | Prototype: Welcome, Install Reflux, Installing. Installs nothing | Next. **Stops for the developer's approval of the look** |
+| 1 | Prototype: Welcome, Install Reflux, Installing. Installs nothing | Built on `feat/b5-linux-setup` and [walked under three window managers](../verification/VERIFICATION.md#reflux-setups-prototype-under-three-window-managers-headless-in-wsl2-vm-2026-12-25). **Stops for the developer's approval of the look** |
 | 2 | The Setup AppImage, its start, FUSE | After approval |
 | 3 | Install, update, put back, cancel, recover, remove, for this user | |
 | 4 | Menu entry, icon, search, removal | |

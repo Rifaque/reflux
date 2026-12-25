@@ -150,12 +150,17 @@ internal fun EpisodeItem(
     // A phone has a row of its own (DETAIL-04): its picture and title, a description that opens, and a button for the rest.
     if (layout.formFactor == FormFactor.PHONE) return PhoneEpisodeItem(app, episode, versions, mark, modifier, entry)
     val gap = if (layout.formFactor == FormFactor.TV) 24.dp else 12.dp
-    val beside = (if (room) VersionsWidth + gap else 0.dp) + (if (keeps) MarkWidth + gap else 0.dp)
+    // What a long press or a right-click opens has a button too (AC-UX-25-3). A remote and a controller have a key for it.
+    val more = layout.formFactor != FormFactor.TV
+    val beside = (if (room) VersionsWidth + gap else 0.dp) + (if (keeps) MarkWidth + gap else 0.dp) + (if (more) MarkWidth + gap else 0.dp)
     val still = (width * STILL_SHARE).coerceIn(STILL_LEAST, STILL_MOST)
     // The words keep a measure that is read with ease, however wide the window.
     val words = (width - beside - still - ROW_PADDING * 2 - ROW_GAP).coerceAtMost(EPISODE_MEASURE * LocalDensity.current.fontScale.coerceAtLeast(1f))
+    val title = episode.caption ?: episode.title
+    // A long touch, a right-click, a controller's X or a remote's Menu, or the button: the episode's sheet, with its description in full.
+    val sheet = episodeSheet(app, episode, title, app.isWatched(episode.id, episode.watched), versions, mark, described = true)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-        EpisodeRow(app, episode, versions, mark, next, still, words, Modifier.then(if (entry != null) Modifier.focusRequester(entry) else Modifier))
+        EpisodeRow(app, episode, mark, next, still, words, sheet, Modifier.then(if (entry != null) Modifier.focusRequester(entry) else Modifier))
         if (room) {
             Box(Modifier.width(VersionsWidth), contentAlignment = Alignment.CenterStart) {
                 if (versions != null) {
@@ -166,6 +171,7 @@ internal fun EpisodeItem(
             }
         }
         if (keeps) Box(Modifier.width(MarkWidth), contentAlignment = Alignment.Center) { mark?.let { EpisodeDownload(app, episode, it) } }
+        if (more) Box(Modifier.width(MarkWidth), contentAlignment = Alignment.Center) { IconButton(Icon.MORE, "More for $title", sheet, size = 48.dp) }
     }
 }
 
@@ -256,7 +262,7 @@ internal fun SeasonDownload(app: AppState, seasonId: MediaId, status: OfflineSta
 }
 
 @Composable
-private fun EpisodeRow(app: AppState, episode: MediaCard, versions: Int?, mark: EpisodeOffline?, next: String?, still: Dp, words: Dp, modifier: Modifier = Modifier) {
+private fun EpisodeRow(app: AppState, episode: MediaCard, mark: EpisodeOffline?, next: String?, still: Dp, words: Dp, sheet: () -> Unit, modifier: Modifier = Modifier) {
     val libraryScope = LocalLibraryScope.current
     val television = LocalLayout.current.formFactor == FormFactor.TV
     val type = LocalTypography.current
@@ -264,8 +270,6 @@ private fun EpisodeRow(app: AppState, episode: MediaCard, versions: Int?, mark: 
     val watched = app.isWatched(episode.id, episode.watched)
     val states = episodeStateWords(watched, mark)
     val title = episode.caption ?: episode.title
-    // A long touch, a right-click, a controller's X or a remote's Menu: the episode's sheet, with its description in full.
-    val sheet = episodeSheet(app, episode, title, watched, versions, mark, described = true)
     Pressable(
         { app.play(episode.id, scope = libraryScope) },
         modifier.semantics { if (states.isNotEmpty()) stateDescription = states.joinToString(", ") },

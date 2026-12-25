@@ -2,6 +2,8 @@ package dev.reflux.ui
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.performScrollToNode
@@ -14,7 +16,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
 import dev.reflux.ui.screens.DETAILS_SHEET
 import dev.reflux.ui.state.Destination
 import kotlin.test.Test
@@ -63,7 +64,7 @@ class PhoneEpisodesTest {
     fun theSheetMarksTheEpisodeWatchedWithoutLeavingTheList() = screen(world, FakePlatform(), 360, 780) { app ->
         runOnIdle { app.navigator.open(Destination.Details(show)) }
         reach(hasContentDescription("More for 1. Pilot"))
-        onNodeWithContentDescription("More for 1. Pilot").performClick()
+        onNodeWithContentDescription("More for 1. Pilot").performTouchInput { click() }
         await("the sheet") { onAllNodes(hasTestTag(DETAILS_SHEET)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(hasAnyAncestor(hasTestTag(DETAILS_SHEET)) and hasContentDescription("Mark as watched")).fetchSemanticsNodes().isNotEmpty())
         save("episode-phone-sheet")

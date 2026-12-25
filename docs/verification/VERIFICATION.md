@@ -2865,6 +2865,38 @@ By remote alone (`RunTwoFindingsWalkOnDeviceTest`), with pictures looked at: eve
 
 **Not done:** a receiver; a change in the television's own menu; the signed build; 4K and HDR films.
 
+## Beta 5 on the phone and the Pad 7 (physical), 2026-12-25
+
+Nothing Phone (2a), Android 17, upright; Xiaomi Pad 7, Android 16. The debug build beside the store's Reflux, which was not touched, installed over the debug build that was there with its library kept. Found and fixed on the way: B-295 and B-296, and four walks that took a layout for granted.
+
+| Device | What | Build | Result |
+| --- | --- | --- | --- |
+| Phone | OK on a show's card, 50 presses (B-283) | `8aa440ef` | 50 of 50 |
+| Phone | Everything beneath, with the walks as corrected | `8aa440ef` | 54 passed, 6 skipped, 0 failed; five films of different sound opened 20 times each |
+| Phone | Short check: episodes kept from the list, B-283 again (50 of 50), Quick View, the player by finger, subtitles while paused | `4fb55edf` | 8 passed, 0 failed |
+| Pad 7 | The walks by remote and controller | `8aa440ef` | 17 passed, 0 failed |
+| Pad 7 | Playback, touch, episodes, navigation | `8aa440ef` | 22 passed, 5 skipped, 1 failed: the walk looked for its film in one column only; corrected, and passed in the run above |
+| Pad 7 | Earlier walks, copies out of Reflux, downloads, subtitles, picture and sound | `8aa440ef` | 60 passed, 9 skipped, 1 failed: Bluetooth headphones went away during `VideoGeometry.asTheScreenTurns`, Reflux paused as it should, and the controls that came darkened the edge the test measures |
+| Pad 7 | The interrupted class again, subtitles, system bars, the player by finger | `4fb55edf` | 14 passed, 1 skipped (a phone's list), 0 failed |
+
+What they cover: play, pause, seek, subtitles while paused (B-284), kinds of sound with twenty rounds for each film, the picture's shape and the change of surface, the volume by finger and 2× held (PLAY-20, PLAY-22), system bars, Share and Export (DOWN-10, with Reflux out of sight), downloads in the background, Settings, Downloads, Search and Sources by remote.
+
+**Bluetooth headphones that go away (Pad 7, physical, seen once and not arranged):** Android announced the lost output at 15:21:15.636 and Reflux paused at 15:21:15.642, by its own log. Which outputs the earlier films of that run played through was not recorded.
+
+Skipped, each with its reason: a real Jellyfin server at a named address; what only a television has; a film that pauses for another application on the Pad 7, whose own setting lets several sound at once; the pinned places' menu on an upright phone, whose bar has no such rows.
+
+**Not done:** headphones on a cable pulled out, and any headphones on the phone; a 5 GB copy with the screen off; a drive pulled out during an export; TalkBack; an update from the store's build; the signed build.
+
+## Beta 5 in the Windows and Linux virtual machines (VM), 2026-12-25
+
+| Where | What | Result |
+| --- | --- | --- |
+| Windows 11 (VM) | A click on the player while another program is active (B-294): window, maximized, fullscreen, mini-player | Without the fix never active; with it active each time, and nothing taken by a pointer that passes or a film that plays by itself |
+| Windows 11 (VM) | The tests that open windows | 55 passed |
+| Debian 13, X11, openbox (VM) | Controllers the kernel reports (B-293), and the application's own window walked by one | Passed; one press is one step |
+| Debian 13, X11, openbox (VM) | Collections by controller, with Remove asked and kept | Passed |
+| Debian 13, X11, openbox (VM) | A click on the player while another program is active | Not affected; passed |
+
 ## Beta 5 under niri, headless in WSL2 (VM), 2026-12-25
 
 niri with xwayland-satellite in an Arch root, in a virtual screen of 1920 × 1080, software drawing. Not a physical desktop, no sound, no film played. The Linux archive built from `46256db2`.
@@ -2876,6 +2908,19 @@ niri with xwayland-satellite in an Arch root, in a virtual screen of 1920 × 108
 | F11 and back | 3 of 3 | Not tried |
 
 Before the fix the content stayed 1360 × 860 in a window of 1507 × 1048.
+
+## Reflux Setup's prototype under three window managers, headless in WSL2 (VM), 2026-12-25
+
+The prototype of `7185f032`, which installs nothing, in an Arch root with software drawing: niri, KWin 6.8.4 and Mutter 51.2 alone, on Wayland, the window through XWayland. These are the window managers, **not** the KDE Plasma and GNOME desktops: no panel, no launcher, no double click. Welcome and Install Reflux were looked at in pictures.
+
+| | KWin | Mutter | niri |
+| --- | --- | --- | --- |
+| By keyboard: Enter, Tab, Space, Escape, and the focus ring | Passed | Passed | Passed after one click in the window (B-298) |
+| Narrow window or tile | Passed | Passed | Passed |
+| 900 × 360, or a whole column | Passed; what does not fit scrolls | Walked | Passed |
+| 150 % and 200 % | **Not shown:** KWin alone does not tell the window the scale, which Plasma's session does; it stayed at 100 % | Not tried | Passed: drawn at the scale, in each tile |
+
+**Not done:** the GNOME and KDE Plasma desktops themselves, the page Installing on a desktop, a pointer, a physical Linux computer.
 
 ## Beta 5, automated, 2026-12-25
 

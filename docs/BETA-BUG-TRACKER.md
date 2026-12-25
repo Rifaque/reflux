@@ -5847,8 +5847,8 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Repeated:** alone, 4 of 4 passed. The same test failed on the Fire TV on 2026-12-22, with focus on another card after Back (B-251), and passes there now.
 - **Cause:** not found. Reading the way of the press through the code found no place that loses it.
 - **Tried again (2026-12-25):** `RunTwoFindingsWalkOnDeviceTest.okOnAShowsCardOpensItEveryTime` presses OK on a show's card 50 times: 50 of 50, twice, on the phone emulator (Android 16); on the Fire TV Stick 50 of 50, three times (2026-12-25, physical).
-- **Left:** the same test on the Nothing Phone (2a), where it was seen.
-- **Status:** Not Reproduced; waits for the phone · **Last updated:** 2026-12-25
+- **On the phone where it was seen (physical, 2026-12-25, Android 17, upright):** 50 of 50 with the debug build of `8aa440ef`, and 50 of 50 with `4fb55edf`.
+- **Status:** Not Reproduced · **Last updated:** 2026-12-25
 
 ### B-284: While paused, a seek or a change of subtitles leaves no subtitle on Android
 
@@ -5962,7 +5962,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 ### B-292: On a television, a pinned place's menu gives focus back to another row
 
 - **Kind:** Bug, focus · **Platforms:** Fire TV (Fire TV Stick 4K Plus, physical); any device by remote, keyboard or controller · **Priority:** Low
-- **Reported or found:** 2026-12-25, by `RunTwoFindingsWalkOnDeviceTest.aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu`, in Beta 5's own new menu. No release has it.
+- **Reported or found:** 2026-12-25, by `RunTwoFindingsWalkOnDeviceTest.aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu` (now `aRemoteOpensAPinnedPlacesMenu`), in Beta 5's own new menu. No release has it.
 - **What happened:** Menu on a pinned row, then Back: focus was on the page the viewer was in.
 - **Cause:** entering the navigation always lands on the current page's row, a closing menu included.
 - **Fix (`7b2b2961`):** the row a menu was opened from is come back to.
@@ -6000,7 +6000,7 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Cause:** a remote's Menu makes a phone's cards larger. A row, and Home's own list of rows, held their first item in place as they grew, so a card further along was pushed out of the window and let go, and with it what focus was to come back to. Focus then went to the page's start. B-223 had closed this for the grids of Movies and Shows only.
 - **Fix:** a list keeps the item the viewer is on where it is when its cards change size, asked for before the list is measured again (`KeepsPlaceAsCardsChange`), for Home's rows and Home's page.
 - **Tests:** `GridFocusKeptTest.quickViewClosedOnAPhoneOnItsSideFocusIsOnItsCard` (918 × 412, four places along a row) failed on the sixth card without the fix and passes with it; `onAPhoneOnItsSideEveryReturnIsToTheCardThatWasChosen` covers the way back from a film's page.
-- **Left:** the walk on the phone again, with the fixed build.
+- **On the phone (physical, 2026-12-25, debug build of `4fb55edf`):** the walk passes with the phone upright. **Left:** the phone on its side, where it was seen; that way it is checked by the automated test only.
 - **Status:** Fixed (automated) · **Last updated:** 2026-12-25
 
 ### B-296: On a narrow phone, a show's episodes can move down while they are being read
@@ -6021,4 +6021,14 @@ The older wishes [B-027](#b-027-separate-jellyfin-libraries-and-aggregate-views)
 - **Not done:** nothing is changed. Holding the page still until the finger is lifted would touch every screen.
 - **Status:** Open, for a later release · **Last updated:** 2026-12-25
 
-The next free ID is B-298.
+### B-298: Linux: under niri, a window that opens does not get the keyboard until it is clicked
+
+- **Kind:** Bug, focus · **Platforms:** Linux with niri, through xwayland-satellite · **Priority:** Medium
+- **Reported or found:** 2026-12-25, while the prototype of Reflux Setup was walked by keyboard under niri (headless, nested in Xvfb, in WSL2: **VM**).
+- **What happens:** niri shows the new window as the focused one. The window gains Java's focus and loses it at once, and no key reaches it, not even after another workspace and back. A click inside it gives it the keyboard, and everything then works by keys.
+- **Not Reflux's own code:** a plain Swing window does the same, with `_JAVA_AWT_WM_NONREPARENTING` set or not. Reflux's window comes from the same toolkit, so it is expected there too; that has **not** been tried.
+- **Cause:** not found. The window asks for focus by message (`WM_TAKE_FOCUS`, input hint false), and X11's focus is on the window itself, not on the toolkit's focus window.
+- **Not known:** whether it is so with niri on a physical computer. KWin and Mutter, headless, give the keyboard at once.
+- **Status:** Open · **Last updated:** 2026-12-25
+
+The next free ID is B-299.
