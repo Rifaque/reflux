@@ -4,6 +4,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -130,14 +133,17 @@ class EpisodePageTest {
                 while (reached.size < 24 && steps++ < 60) {
                     remote(app, Key.ARROW_DOWN)
                     note()
-                    // Across to the episode beside, and back, only where there is one: Left from a line of one is the navigation.
-                    val at = onNode(isFocused()).fetchSemanticsNode().id
-                    remote(app, Key.ARROW_RIGHT)
-                    note()
-                    if (onNode(isFocused()).fetchSemanticsNode().id != at) {
-                        remote(app, Key.ARROW_LEFT)
+                    // Across, past an episode's own button, to the episode beside, and back the same way: Left from a line's start is the navigation.
+                    var across = 0
+                    while (across < 5) {
+                        val at = onNode(isFocused()).fetchSemanticsNode().id
+                        remote(app, Key.ARROW_RIGHT)
                         note()
+                        if (onNode(isFocused()).fetchSemanticsNode().id == at) break
+                        across++
                     }
+                    repeat(across) { remote(app, Key.ARROW_LEFT) }
+                    note()
                 }
                 assertEquals((1..24).toList(), reached.toList(), "every episode takes focus at $width")
                 steps = 0
@@ -165,6 +171,21 @@ class EpisodePageTest {
             save("episodes-tv-sheet")
             remote(app, Key.BACK)
             await("focus back") { runCatching { words(onNode(isFocused()).fetchSemanticsNode()).any { "Errors and Omissions" in it } }.getOrDefault(false) }
+        }
+    }
+
+    /** AC-UX-25-3 on a tablet and a desktop: what a long press on an episode opens, a finger or a mouse opens from its button. */
+    @Test
+    fun anEpisodesButtonOpensItsSheetOnATabletAndADesktop() {
+        val world = SuitsWorld()
+        for ((width, height) in listOf(800 to 1280, 1280 to 800, 1920 to 1080)) open(world, width, height) { app ->
+            runOnIdle { app.onSignal(dev.reflux.core.input.InputSignal.Touch) }
+            toEpisode("Errors and Omissions")
+            val more = onNode(hasContentDescription("More for", substring = true) and hasContentDescription("Errors and Omissions", substring = true))
+            more.performTouchInput { click() }
+            await("the sheet at $width") { onAllNodes(hasText("Mark as", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(onAllNodes(hasText("Mike juggles", substring = true), useUnmergedTree = true).fetchSemanticsNodes().size >= 2, "the sheet has the whole description at $width")
+            save("episodes-more-$width")
         }
     }
 
