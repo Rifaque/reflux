@@ -58,3 +58,26 @@ Record every result in docs/verification/VERIFICATION.md with the environment it
 - Desktop input automation goes through a guard: send keys only after checking the foreground window is the Reflux test process (raise it with `AttachThreadInput`, never by sending keys), move the pointer only where Reflux's window is under it, and capture only Reflux's own windows (PrintWindow), never the screen.
 
 **Known intermittents** (not to be "fixed" by weakening the test): `PointerTest.controlsLeaveWhilePlayingAndReturnWithThePointer` and `AccessibilityTest.withoutAScreenReaderTheyStillGo` (B-044: the player's chrome mixes the test clock and the wall clock). Re-run, and record both runs. `AboutWindowTest`'s failure was a stale test, fixed in Phase 3 (B-045).
+
+## Clean up VMs and test environments
+
+Applies to VirtualBox VMs, WSL distributions and chroots, Docker containers, images and volumes, and Android emulators. It binds everyone who works here, in every worktree. The inventory is [docs/engineering/ENVIRONMENTS.md](docs/engineering/ENVIRONMENTS.md); the general rules are in [AGENTS.md](AGENTS.md#development-environment-and-storage-hygiene).
+
+1. **Reuse before creating.** Use an existing environment if it can do the job. Create a new one only if none can, and say why.
+2. **Track what you create.** Prefix names with `reflux-tmp-` and record each item in the task notes, including snapshots, extra disks, ISOs, containers, volumes and chroots.
+3. **Clean up when the work is done,** including when it fails or is abandoned. First copy out any logs, screenshots or builds worth keeping. Then:
+   - **VirtualBox:** shut down the VM, then `VBoxManage unregistervm "<name>" --delete`. Delete temporary snapshots with `VBoxManage snapshot`, never by deleting `.vdi` files.
+   - **Docker:** run throwaway containers with `--rm`. Remove the containers, volumes, images and build cache you created.
+   - **WSL:** remove the chroots, packages and build files you added. Run `wsl --unregister` only on a distribution you created for this task, **never** on `Ubuntu` or `docker-desktop`.
+   - **Emulators:** shut them down. Create no new AVDs; use the kept ones.
+   - **Temp:** delete the `reflux-*` items your run created in `%TEMP%`.
+4. **Delete only what you created in this task.** Never remove the permanent environments below, anything belonging to ExtendSpace or another project, or anything another agent is using. If unsure who owns something, ask the developer.
+5. **No broad cleanup commands** such as `docker system prune`, `docker volume prune` or `wsl --shutdown` without asking the developer. They affect other projects and running work.
+6. **A task is not done until its cleanup is.** End the final report with what was created, what was removed, what was kept and why, and the free space on C: before and after.
+
+Permanent environments:
+
+- VirtualBox: `Reflux-QA-Windows-11-Final`, `Reflux-QA-Ubuntu-26.04`
+- WSL: `Ubuntu`
+- Emulators: `Reflux_Phone`, `Reflux_Tablet`, `Reflux_TV`, `Medium_Phone`
+- Installer ISOs, including the Windows 11 one in Downloads
