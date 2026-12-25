@@ -237,16 +237,23 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
     val dates = queries.datesAdded(null, null, null, -1).executeAsList()
     val addedAt = HashMap<MediaId, Long>(dates.size * 2)
     for (row in dates) (row.dated_at ?: row.seen_at)?.let { addedAt[MediaId(row.owner)] = it }
-    val newest = dates.take(rowLimit)
-    val datesSay = HomeRules.spread(newest.mapNotNull { it.dated_at }, newest.mapNotNull { it.seen_at })
-    // Recently Added (AC-HOME-02-5, -6): what its date added (D-23, unchanged) puts in the last seven days, the seventh included,
-    // newest first. A work without a usable date (none, zero, in the future: kept as no date) is never in it, however lately it
-    // was first seen; with nothing in the window there is no row.
+    // Over every date, not the newest few: many works copied together lately are still recent beside an older library.
+    val datesSay = HomeRules.spread(dates.mapNotNull { it.dated_at }, dates.mapNotNull { it.seen_at })
+    // Recently Added (HOME-13): every work whose date added (D-23, unchanged) is within the window, and where those are fewer
+    // than [HomeRules.RECENTLY_ADDED_MINIMUM], the newest before it until there are that many. A work without a usable date
+    // (none, zero, in the future: kept as no date) is never in it, however lately it was first seen.
     val since = time - HomeRules.RECENTLY_ADDED_DAYS * DAY_MS
-    val inWindow = dates.filter { row -> row.dated_at?.let { at -> at in since..time } == true }.take(rowLimit)
-    val recent = if (!datesSay) emptyList() else inWindow.map { it.owner }.let { order ->
+    // Newest first already, equal dates in the query's order.
+    val dated = dates.filter { row -> row.dated_at?.let { at -> at <= time } == true }
+    val inWindow = dated.count { it.dated_at!! >= since }
+    val recent = if (!datesSay) emptyList() else dated.take(maxOf(inWindow, HomeRules.RECENTLY_ADDED_MINIMUM)).map { it.owner }.let { order ->
         val items = itemsByIds(order).associateBy { it.id.value }
         entries(order.mapNotNull(items::get))
+    }
+    val recentReason = when {
+        inWindow >= recent.size -> "Added to your library in the last ${HomeRules.RECENTLY_ADDED_DAYS} days, newest first"
+        inWindow > 0 -> "Added to your library in the last ${HomeRules.RECENTLY_ADDED_DAYS} days, then the newest before them, newest first"
+        else -> "The last added to your library, newest first"
     }
     // The hero features the shows with something new; the row of New Episodes is the episodes themselves (D-72).
     val newEpisodes = if (datesSay) HomeRules.newEpisodes(shows, addedAt, time) else emptyList()
@@ -281,7 +288,7 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         )
     }
     add(HomeSection.UNSEEN_FAVORITES, "waiting", "Favorites Not Yet Watched", HomeRules.unwatchedFavorites(favorites), "Your favorites that you have not finished", minimum = HomeRules.DISCOVERY_MINIMUM)
-    add(HomeSection.RECENT, "recent", "Recently Added", recent, "Added to your library in the last ${HomeRules.RECENTLY_ADDED_DAYS} days, newest first")
+    if (wanted(HomeSection.RECENT)) candidates += RowCandidate("recent", "Recently Added", recent, recentReason, keepsItsContent = true)
     // Latest (HOME-09), one of Home's fixed rows: judged with Recently Added, and its start is kept, since its order is its meaning.
     // Like the library's other rows it waits for [HomeRules.DISCOVERY_MINIMUM] works: one dated film at the top of Home says nothing.
     if (wanted(HomeSection.LATEST)) {

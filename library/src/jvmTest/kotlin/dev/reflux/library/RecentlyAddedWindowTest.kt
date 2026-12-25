@@ -52,10 +52,10 @@ private fun episode(show: String, number: Int, added: Long?) =
     CatalogEntry(ParsedMedia(ParsedKind.EPISODE, show, 2008, season = 1, episode = number), listOf(CatalogVersion("tv/$show/$number", 1, 1, stream())), addedAtEpochMs = added)
 
 /**
- * HOME-02's row of Recently Added and its window (AC-HOME-02-5, AC-HOME-02-6): a work is in the row only within seven days of
- * its date added, and is gone after them; a missing, zero or future date never makes it eligible. The date is D-23's, unchanged:
- * a server's own date, a file's earliest time in a folder, a show's newest episode; a date that cannot be so is no date
- * (first seen orders such a work, never makes it recent). Seven days are inclusive: a work added exactly seven days ago is in.
+ * HOME-13's row of Recently Added (AC-HOME-13-1 to -3): every work within seven days of its date added, however many; where
+ * those are fewer than eight, the newest before them until there are eight; newest first, none twice. A missing, zero or
+ * future date never makes a work eligible. The date is D-23's, unchanged: a server's own date, a file's earliest time in a
+ * folder, a show's newest episode.
  */
 class RecentlyAddedWindowTest {
     private var clock = NOW
@@ -70,59 +70,107 @@ class RecentlyAddedWindowTest {
 
     private fun recent(): List<String> = recentRow()?.entries.orEmpty().map { it.item.title }
 
+    private fun reason() = recentRow()?.reason.orEmpty()
+
+    /** [count] films added a minute apart, the first the newest, from [from]. */
+    private fun films(name: String, count: Int, from: Long) = (1..count).map { film("$name ${"%02d".format(it)}", from - it * MINUTE) }
+
+    private fun names(name: String, range: IntRange) = range.map { "$name ${"%02d".format(it)}" }
+
     @Test
-    fun exactlySevenDaysOldIsInAndJustOlderIsOut() = runTest {
+    fun everyWorkWithinTheWindowIsShownHoweverMany() = runTest {
+        read(DatedServer(films("New", 15, NOW) + films("Old", 5, NOW - 30 * DAY)))
+        assertEquals(names("New", 1..15), recent(), "all fifteen, and nothing older")
+        assertEquals("Added to your library in the last 7 days, newest first", reason())
+    }
+
+    @Test
+    fun sixtyWithinTheWindowAreAllShownPastTheOtherRowsLimit() = runTest {
+        read(DatedServer(films("New", 60, NOW) + films("Old", 5, NOW - 30 * DAY)))
+        assertEquals(names("New", 1..60), recent())
+        assertTrue(library.home().rows.filter { it.id != "recent" }.all { it.entries.size <= 20 })
+    }
+
+    @Test
+    fun recentWorksShownByOtherRowsStayInIt() = runTest {
+        read(DatedServer(films("New", 10, NOW) + films("Old", 5, NOW - 30 * DAY)))
+        val works = library.movies().filter { it.item.title.startsWith("New") }
+        // Favorites not yet watched would be their second row as well; they are in this one all the same.
+        works.forEach { library.setFavorite(it.item.id, true) }
+        assertEquals(names("New", 1..10), recent())
+    }
+
+    @Test
+    fun fewerThanEightGoOnWithTheNewestBeforeTheWindow() = runTest {
+        read(DatedServer(films("Old", 12, NOW - 30 * DAY) + films("New", 2, NOW)))
+        assertEquals(names("New", 1..2) + names("Old", 1..6), recent(), "no older one before a recent one")
+        assertEquals("Added to your library in the last 7 days, then the newest before them, newest first", reason())
+    }
+
+    @Test
+    fun aLibraryWithFewerThanEightShowsAllItsDatedWorks() = runTest {
         read(DatedServer(listOf(
-            film("Yesterday", NOW - 1 * DAY),
-            film("Seven", NOW - 7 * DAY),
-            film("SevenAndAMinute", NOW - 7 * DAY - MINUTE),
-            film("Month", NOW - 30 * DAY),
+            film("A", NOW - 1 * DAY), film("B", NOW - 10 * DAY), film("C", NOW - 20 * DAY), film("D", NOW - 30 * DAY), film("E", NOW - 40 * DAY),
+            film("Unsaid", null), film("Zero", 0), film("Ahead", NOW + 3 * DAY),
         )))
-        assertEquals(listOf("Yesterday", "Seven"), recent(), "newest first, the seventh day included, nothing older")
+        assertEquals(listOf("A", "B", "C", "D", "E"), recent())
     }
 
     @Test
-    fun aWorkLeavesTheRowWhenItsSevenDaysAreOver() = runTest {
-        read(DatedServer(listOf(film("Two", NOW - 2 * DAY), film("Six", NOW - 6 * DAY), film("Old", NOW - 40 * DAY))))
-        assertEquals(listOf("Two", "Six"), recent())
-        clock += DAY + MINUTE // Six is now seven days and a minute old.
-        assertEquals(listOf("Two"), recent())
-        clock += 6 * DAY
-        assertNull(recentRow(), "nothing in its window: no row, and no empty row in its place")
+    fun withNothingInTheWindowTheRowHoldsTheNewestAndSaysSo() = runTest {
+        read(DatedServer((1..12).map { film("Old ${"%02d".format(it)}", NOW - (7 + it) * DAY) }))
+        assertEquals(names("Old", 1..8), recent())
+        assertEquals("The last added to your library, newest first", reason())
     }
 
     @Test
-    fun eachKindOfDateAddedIsReadAsD23Says() = runTest {
-        val server = DatedServer(listOf(
-            film("Server recent", NOW - 3 * DAY),
-            film("Server old", NOW - 20 * DAY),
-            // A show is as new as its newest episode.
+    fun aLibraryAllFromOneReadingOrWithNoDatesHasNoRow() = runTest {
+        read(DatedServer((1..12).map { film("Film $it", NOW - DAY) } + film("Unsaid", null)))
+        assertNull(recentRow())
+    }
+
+    @Test
+    fun theWindowsEdgeCountsAsInside() = runTest {
+        val old = films("Old", 10, NOW - 30 * DAY)
+        read(DatedServer(old + films("New", 7, NOW) + film("Edge", NOW - 7 * DAY) + film("Inside", NOW - 7 * DAY + MINUTE) + film("Outside", NOW - 7 * DAY - MINUTE)))
+        // Nine within the window, the one exactly seven days old among them; the one a minute older is not needed to make eight.
+        assertEquals(names("New", 1..7) + listOf("Inside", "Edge"), recent())
+    }
+
+    @Test
+    fun aWorkLeavesTheWindowAndStaysOnlyToMakeEight() = runTest {
+        read(DatedServer(films("New", 8, NOW) + film("Six", NOW - 6 * DAY) + films("Old", 3, NOW - 30 * DAY)))
+        assertEquals(names("New", 1..8) + "Six", recent())
+        clock += DAY + MINUTE // Six is now over seven days old, and eight are still within them.
+        assertEquals(names("New", 1..8), recent())
+    }
+
+    @Test
+    fun equalDatesKeepOneOrder() = runTest {
+        val tied = listOf("Delta", "Alpha", "Charlie", "Bravo").map { film(it, NOW - DAY) }
+        val server = DatedServer(tied + films("Old", 2, NOW - 30 * DAY))
+        read(server)
+        val first = recent()
+        assertEquals(listOf("Alpha", "Bravo", "Charlie", "Delta", "Old 01", "Old 02"), first, "by title where the dates are one")
+        server.entries = server.entries.reversed()
+        read(server)
+        assertEquals(first, recent())
+        assertEquals(first, recent())
+    }
+
+    @Test
+    fun filmsAndShowsAreTogetherByDateEachOnce() = runTest {
+        read(DatedServer(listOf(
+            film("Film new", NOW - 3 * DAY),
+            // A show is as new as its newest episode, and is one work.
             episode("Show with a new episode", 1, NOW - 60 * DAY), episode("Show with a new episode", 2, NOW - 2 * DAY),
             episode("Show with old episodes", 1, NOW - 60 * DAY), episode("Show with old episodes", 2, NOW - 30 * DAY),
-            // No date, a zero date and a future one are no date: never eligible, however recently they were first seen.
-            film("Unsaid", null), film("Zero", 0), film("Ahead", NOW + 3 * DAY),
-        ))
-        read(server)
+            film("Film old", NOW - 20 * DAY),
+        )))
         // A folder's file has its earliest time.
         val folder = DatedFolder(listOf(SourceFile("Folder recent (2001).mkv", 1, NOW - 4 * DAY), SourceFile("Folder old (2002).mkv", 1, NOW - 15 * DAY)))
         library.addSource(folder, "test")
         library.scan(folder)
-        assertEquals(listOf("Show with a new episode", "Server recent", "Folder recent"), recent())
-        // AC-HOME-02-4: a work without a usable date never stands before one that has one. Since B-224 it is not in the row at
-        // all, which is the strongest form of it: every work in the row has a date, and they are newest first.
-        assertTrue(listOf("Unsaid", "Zero", "Ahead").none { it in recent() }, "the undated are not in the row: ${recent()}")
-    }
-
-    @Test
-    fun aWindowWithOnlyOneWorkShowsThatOne() = runTest {
-        read(DatedServer(listOf(film("Only", NOW - 5 * DAY)) + (1..12).map { film("Old $it", NOW - (20 + it) * DAY) }))
-        assertEquals(listOf("Only"), recent())
-    }
-
-    @Test
-    fun aLibraryWithNothingInTheWindowHasNoRow() = runTest {
-        read(DatedServer((1..12).map { film("Old $it", NOW - (8 + it) * DAY) }))
-        assertNull(recentRow())
-        assertTrue(library.home().rows.all { it.entries.isNotEmpty() }, "no empty row stands in its place")
+        assertEquals(listOf("Show with a new episode", "Film new", "Folder recent", "Folder old", "Film old", "Show with old episodes"), recent())
     }
 }

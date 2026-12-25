@@ -32,6 +32,8 @@ internal class RowCandidate(
     val keepsItsStart: Boolean = false,
     /** A row of suggestions (HOME-10): it shares at most half of its first [HomeRules.OVERLAP_SPAN] with any earlier such row. */
     val discovery: Boolean = false,
+    /** Recently Added (HOME-13): every work its rule found stays, whatever other rows show and however many there are. */
+    val keepsItsContent: Boolean = false,
 )
 
 /**
@@ -53,6 +55,9 @@ internal object HomeRules {
 
     /** How long a work stays in Recently Added after its date added (AC-HOME-02-5, D-23), the last day included. */
     const val RECENTLY_ADDED_DAYS = 7
+
+    /** Where fewer were added within those days, Recently Added goes on with older ones up to this many (AC-HOME-13-2). */
+    const val RECENTLY_ADDED_MINIMUM = 8
     const val WATCHED_DAYS = 60
     const val GEM_RATING = 8.0
     const val GEM_BIAS = 1.5
@@ -65,7 +70,8 @@ internal object HomeRules {
     /**
      * Rows in priority order, each judged against those before it: a work already in [MAX_ROWS_PER_WORK] rows is left out of the
      * next; a row that would begin with the same [FIRST] works as an earlier one gives up its first until it does not; a row
-     * with fewer than its minimum left is not shown. Nothing here depends on chance.
+     * with fewer than its minimum left is not shown. A row that keeps its content is left as it is, and counts for the rows
+     * after it. Nothing here depends on chance.
      */
     fun compose(candidates: List<RowCandidate>, rowLimit: Int): List<HomeRow> {
         val uses = HashMap<MediaId, Int>()
@@ -73,11 +79,12 @@ internal object HomeRules {
         val suggested = mutableListOf<Set<MediaId>>()
         val rows = mutableListOf<HomeRow>()
         for (candidate in candidates) {
-            var entries = candidate.entries.distinctBy { it.item.id }.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
+            var entries = candidate.entries.distinctBy { it.item.id }
+            if (!candidate.keepsItsContent) entries = entries.filter { (uses[it.item.id] ?: 0) < MAX_ROWS_PER_WORK }.take(rowLimit)
             // The two rules each move works; both are applied until neither changes the row (each only removes or reorders, so it ends).
             do {
                 val before = entries
-                while (!candidate.keepsItsStart && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
+                while (!candidate.keepsItsStart && !candidate.keepsItsContent && entries.size >= FIRST && entries.take(FIRST).mapTo(HashSet()) { it.item.id } in beginnings) entries = entries.drop(1)
                 if (candidate.discovery) entries = apart(entries, suggested)
             } while (entries != before)
             if (entries.isEmpty() || entries.size < candidate.minimum) continue

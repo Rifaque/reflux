@@ -1108,7 +1108,7 @@ SELECT owner, MAX(dated) AS dated_at, MAX(seen) AS seen_at FROM (
     GROUP BY item.id
 )
 GROUP BY owner
-ORDER BY dated_at IS NULL, dated_at DESC, seen_at DESC, (SELECT sort_key FROM item WHERE item.id = owner)
+ORDER BY dated_at IS NULL, dated_at DESC, seen_at DESC, (SELECT sort_key FROM item WHERE item.id = owner), owner
 LIMIT :limit;
 
 insertFavorite:
