@@ -36,7 +36,7 @@ class RunTwoFindingsWalkOnDeviceTest {
     private lateinit var folder: DocumentTreeSource
     private var activity: Activity? = null
     private lateinit var app: AppState
-    private val shots get() = File(context.getExternalFilesDir(null), "walks").also { it.mkdirs() }
+    private val shots get() = File(context.filesDir, "walks").also { it.mkdirs() }
     private val model = android.os.Build.MODEL.replace(' ', '_')
 
     @Before
@@ -546,6 +546,99 @@ class RunTwoFindingsWalkOnDeviceTest {
         note("b289: $ASKED rounds, wrong: $wrong")
         assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
         assertTrue(environment.library.sources().any { it.id == folder.descriptor.id }, "nothing was removed")
+    }
+
+    // Beta 5's pages ----------------------------------------------------------------------------------------------
+
+    /** What the control with focus says, its own words and those in it. */
+    private fun focusedWords(): String =
+        focusBounds()?.let { on -> nodes().filter { it.isVisibleToUser && it.words().isNotEmpty() && on.contains(it.bounds()) }.joinToString(" ") { it.words() } }.orEmpty()
+
+    /** Presses [code] until what has focus starts with [words]; how often it took. */
+    private fun pressUntilOn(words: String, code: Int, atMost: Int = 14): Int {
+        repeat(atMost) { if (focusedWords().startsWith(words)) return it else key(code, 500) }
+        if (focusedWords().startsWith(words)) return atMost
+        throw AssertionError("${KeyEvent.keyCodeToString(code)} never came to \"$words\"; focus is on \"${focusedWords()}\"")
+    }
+
+    /** Pins [scope] as its own button does; the application keeps that to itself. */
+    private fun pin(scope: dev.reflux.library.LibraryScope.OfSource, pinned: Boolean) {
+        AppState::class.java.declaredMethods.first { it.name.startsWith("setPinned") && it.parameterCount == 3 }.apply { isAccessible = true }.invoke(app, scope, pinned, false)
+    }
+
+    /** Every category of Settings is opened and left with a remote alone, and Back comes to the row it was opened from. */
+    @Test
+    fun aRemoteOpensAndLeavesEveryCategoryOfSettings() {
+        start()
+        val rail = railRect()
+        keyModality()
+        goTo(Destination.Settings, rail)
+        pressUntilOn("Appearance", KeyEvent.KEYCODE_DPAD_DOWN, 4)
+        shot("b5-settings")
+        // The rows there are, read on the way down, since the page shows only some of them at a time; then up to the first again.
+        val rows = linkedSetOf<String>()
+        repeat(12) { rows += focusedWords(); key(KeyEvent.KEYCODE_DPAD_DOWN, 350) }
+        val categories = dev.reflux.ui.state.SettingsCategory.entries.filter { category -> rows.any { it.startsWith(category.title) } }
+        assertTrue(categories.size >= 6, "the categories are there: $rows")
+        pressUntilOn(categories.first().title, KeyEvent.KEYCODE_DPAD_UP)
+        for (category in categories) {
+            pressUntilOn(category.title, KeyEvent.KEYCODE_DPAD_DOWN)
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 1_200)
+            assertEquals(Destination.SettingsPage(category), app.navigator.current, "OK opens ${category.title}")
+            assertTrue(focusNode() != null && !inRail(rail, focusBounds()), "${category.title}: focus is on its page, on \"${focusedWords()}\"")
+            shot("b5-settings-${category.name.lowercase()}")
+            // To the page's end and up again: nothing on it holds the remote.
+            repeat(12) { key(KeyEvent.KEYCODE_DPAD_DOWN, 180) }
+            note("b5: ${category.title}: the last stop is \"${focusedWords()}\"")
+            assertEquals(Destination.SettingsPage(category), app.navigator.current, "Down leaves nothing")
+            key(KeyEvent.KEYCODE_BACK, 1_000)
+            assertEquals(Destination.Settings, app.navigator.current, "Back from ${category.title}")
+            assertTrue(focusedWords().startsWith(category.title), "Back comes to ${category.title}'s row; focus is on \"${focusedWords()}\"")
+        }
+    }
+
+    /** Downloads, the find field and a pinned place's menu, each reached and left with a remote alone. */
+    @Test
+    fun aRemoteReachesDownloadsTheFindFieldAndAPinnedPlacesMenu() {
+        val scope = dev.reflux.library.LibraryScope.OfSource(folder.descriptor.id)
+        start()
+        val rail = railRect()
+        keyModality()
+        goTo(Destination.Downloads, rail)
+        shot("b5-downloads")
+        key(KeyEvent.KEYCODE_DPAD_DOWN, 600)
+        assertTrue(focusNode() != null, "Downloads has a place for focus")
+        note("b5: Downloads: focus on \"${focusedWords()}\"")
+
+        goTo(Destination.Movies, rail)
+        focusCard(FILMS[0], rail)
+        repeat(4) { if (!focusedWords().startsWith("Sort") && !focusedWords().startsWith("Filter") && !focusedWords().startsWith("Find on this page")) key(KeyEvent.KEYCODE_DPAD_UP, 500) }
+        pressUntilOn("Find on this page", KeyEvent.KEYCODE_DPAD_RIGHT, 6)
+        shot("b5-toolbar")
+        key(KeyEvent.KEYCODE_DPAD_CENTER, 1_200)
+        shot("b5-find-open")
+        repeat(3) { if (app.navigator.current == Destination.Movies && !focusedWords().startsWith("Find on this page")) key(KeyEvent.KEYCODE_BACK, 900) }
+        assertEquals(Destination.Movies, app.navigator.current, "Back closes the field, not the page")
+        assertTrue(focusedWords().startsWith("Find on this page"), "focus is on the magnifier again; it is on \"${focusedWords()}\"")
+
+        instrumentation.runOnMainSync { pin(scope, true) }
+        try {
+            Thread.sleep(1_000)
+            focusRail(rail)
+            pressUntilOn(folder.descriptor.displayName, KeyEvent.KEYCODE_DPAD_DOWN)
+            shot("b5-pinned-row")
+            key(KeyEvent.KEYCODE_MENU, 1_000)
+            shot("b5-pin-menu")
+            assertTrue(focusedWords().startsWith("Change icon"), "Menu opens the pinned place's own; focus is on \"${focusedWords()}\"")
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 1_200)
+            shot("b5-pin-icons")
+            key(KeyEvent.KEYCODE_BACK, 900)
+            assertTrue(focusedWords().startsWith("Change icon"), "Back from the icons is in the menu; focus is on \"${focusedWords()}\"")
+            key(KeyEvent.KEYCODE_BACK, 900)
+            assertTrue(focusedWords().startsWith(folder.descriptor.displayName), "Back from the menu is on the row; focus is on \"${focusedWords()}\"")
+        } finally {
+            instrumentation.runOnMainSync { pin(scope, false) }
+        }
     }
 
     // B-211 ------------------------------------------------------------------------------------------------------
