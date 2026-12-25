@@ -77,6 +77,9 @@ internal class LibraryPage(private val app: AppState, val key: String) {
     /** Words looked for in this page alone (AC-SRC-02-2); not part of how the page is kept. */
     var query: String by mutableStateOf("")
 
+    /** The field for them is open, with or without words in it. */
+    var finding: Boolean by mutableStateOf(false)
+
     val view: LibraryView get() = model.let { it?.asked(app.pageViews[key] ?: it.view) ?: LibraryView() }
 
     val listing: LibraryListing? by derivedStateOf {

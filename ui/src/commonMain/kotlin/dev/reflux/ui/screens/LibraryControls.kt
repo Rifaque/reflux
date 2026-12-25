@@ -3,6 +3,28 @@ package dev.reflux.ui.screens
 import dev.reflux.ui.components.FocusGlowReach
 import dev.reflux.ui.components.focusRoom
 import dev.reflux.ui.components.FocusRoom
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import dev.reflux.core.input.InputModality
+import dev.reflux.design.Motion
+import dev.reflux.ui.components.FieldKeyboard
+import dev.reflux.ui.components.IconButton
+import dev.reflux.ui.components.rememberFieldValue
+import dev.reflux.ui.components.showsKeyboardOnFocus
+import dev.reflux.ui.components.textEntry
+import dev.reflux.ui.theme.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -25,6 +47,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -68,7 +91,6 @@ import dev.reflux.ui.components.InputKind
 import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.components.Tab
-import dev.reflux.ui.components.TextInput
 import dev.reflux.ui.components.absorbsPointer
 import dev.reflux.ui.components.announces
 import dev.reflux.ui.components.focusPanel
@@ -123,7 +145,7 @@ internal enum class ViewPanelForm {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, startsHere: Modifier = Modifier) {
+internal fun LibraryControls(app: AppState, page: LibraryPage, startsHere: Modifier = Modifier) {
     val listing = page.listing ?: return
     val model = page.model ?: return
     if (model.works.isEmpty()) return
@@ -162,25 +184,27 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
             val order = "${page.label(listing.sort)}, ${direction(listing.sort, shownDescending(page))}"
             val active = page.active()
             val inForce = if (active.isEmpty()) "none in force" else "${active.size} in force: " + active.joinToString(", ") { it.label }
-            if (television) {
-                Button(
-                    if (active.isEmpty()) "Sort and filter" else "Sort and filter (${active.size})", { open(ViewPanel.Kind.BOTH) },
-                    startsHere.focusRequester(sortButton).testTag(SORT_BUTTON), icon = Icon.FILTER,
-                    name = "Sort and filter. Sorted by $order. Filters, $inForce",
-                )
-            } else {
-                Button(
-                    page.label(listing.sort), { open(ViewPanel.Kind.SORT) },
-                    startsHere.focusRequester(sortButton).onGloballyPositioned { sortAt = it.boundsInRoot() }.testTag(SORT_BUTTON), icon = Icon.SORT,
-                    name = "Sort: $order",
-                )
-                if (listing.offersFilters || active.isNotEmpty()) {
-                    Button(
-                        if (active.isEmpty()) "Filter" else "Filter (${active.size})", { open(ViewPanel.Kind.FILTER) },
-                        Modifier.focusRequester(filterButton).onGloballyPositioned { filterAt = it.boundsInRoot() }.testTag(FILTER_BUTTON), icon = Icon.FILTER,
-                        name = "Filter, $inForce",
+            // Marks alone, beside the page's name: what each does is its name to a pointer and to a screen reader, and what is in force
+            // is in the chips beneath. A television has the one panel for both.
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (television) {
+                    IconButton(
+                        Icon.FILTER, "Sort and filter. Sorted by $order. Filters, $inForce", { open(ViewPanel.Kind.BOTH) },
+                        startsHere.focusRequester(sortButton).testTag(SORT_BUTTON), size = ToolSize, iconSize = 20.dp, selected = active.isNotEmpty(),
                     )
+                } else {
+                    IconButton(
+                        Icon.SORT, "Sort: $order", { open(ViewPanel.Kind.SORT) },
+                        startsHere.focusRequester(sortButton).onGloballyPositioned { sortAt = it.boundsInRoot() }.testTag(SORT_BUTTON), size = ToolSize, iconSize = 20.dp,
+                    )
+                    if (listing.offersFilters || active.isNotEmpty()) {
+                        IconButton(
+                            Icon.FILTER, "Filter, $inForce", { open(ViewPanel.Kind.FILTER) },
+                            Modifier.focusRequester(filterButton).onGloballyPositioned { filterAt = it.boundsInRoot() }.testTag(FILTER_BUTTON), size = ToolSize, iconSize = 20.dp, selected = active.isNotEmpty(),
+                        )
+                    }
                 }
+                FindOnPage(app, page)
             }
             // Any filtered grid can be kept as a collection that keeps its filters and its order (LIB-10).
             if (page.saves && view.filterCount > 0) {
@@ -189,12 +213,6 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
                     "Save as collection",
                     { entry?.afterPanel = filterButton; page.savable()?.let { saveAs(it) } },
                     Modifier.testTag("save-as-collection"), icon = Icon.PLUS, style = ButtonStyle.QUIET,
-                )
-            }
-            if (search) {
-                TextInput(
-                    page.query, { page.query = it }, "Find on this page", if (layout.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR) Modifier.fillMaxWidth() else Modifier.width(280.dp),
-                    kind = InputKind.SEARCH, last = true,
                 )
             }
         }
@@ -227,6 +245,86 @@ internal fun LibraryControls(app: AppState, page: LibraryPage, search: Boolean, 
     }
 }
 
+/** How large a mark of the toolbar is to hit; a finger's and a remote's are larger where the layout asks for it. */
+private val ToolSize = 40.dp
+
+/**
+ * Words looked for among the page's own works (AC-SRC-02-2), as a mark that opens into its field. The mark stays where it is and is the
+ * field's own button: closed it opens the field, open it goes to what was found. What is typed narrows the page at once, beside the
+ * order and the filters in force and changing neither. The field has no words of its own; its name is a screen reader's.
+ */
+@Composable
+private fun FindOnPage(app: AppState, page: LibraryPage) {
+    val layout = LocalLayout.current
+    val focus = LocalFocusManager.current
+    val open = page.finding || page.query.isNotEmpty()
+    val television = layout.formFactor == FormFactor.TV
+    val mark = remember { FocusRequester() }
+    val field = remember { FocusRequester() }
+    val self = remember { Any() }
+    val keyboard = remember { FieldKeyboard() }
+    // Opened by the viewer now: a page come back to with its field open does not take the focus from where it was.
+    var opened by remember { mutableStateOf(false) }
+    var inside by remember { mutableStateOf(false) }
+    LaunchedEffect(opened) {
+        if (!opened) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { field.requestFocus() }
+        withFrameNanos { }
+        if (television || layout.modality == InputModality.DIRECTIONAL) keyboard.open()
+        opened = false
+    }
+    val close = {
+        page.query = ""
+        page.finding = false
+        if (layout.showsFocus) runCatching { mark.requestFocus() } else focus.clearFocus()
+        Unit
+    }
+    val toWhatWasFound = {
+        // A finger's keyboard goes with the focus; keys and a remote go on into the works.
+        if (!layout.showsFocus || !focus.moveFocus(FocusDirection.Down)) focus.clearFocus()
+    }
+    val width by animateDpAsState(if (open) (if (layout.formFactor == FormFactor.PHONE) 196.dp else 260.dp) else 0.dp, Motion.controlsShow.tween())
+    val shape = CircleShape
+    if (open && inside) ClosesOnBack(app, close)
+    Row(
+        Modifier.onFocusChanged { inside = it.hasFocus }.focusGroup()
+            .then(if (open) Modifier.clip(shape).background(States.layer(if (inside) 0.10f else 0.06f)).border(1.dp, States.layer(if (inside) 0.5f else 0.12f), shape) else Modifier)
+            .testTag(FIND_ON_PAGE),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(
+            Icon.SEARCH, if (open) "Show what was found" else "Find on this page",
+            { if (open) toWhatWasFound() else { page.finding = true; opened = true } },
+            Modifier.focusRequester(mark).testTag(FIND_BUTTON), size = ToolSize, iconSize = 20.dp, expanded = open, drawn = if (open) ToolSize - 8.dp else null,
+        )
+        if (open) {
+            Row(Modifier.width(width).clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
+                val write = { next: String -> page.query = next }
+                val (shown, change) = rememberFieldValue(self, page.query, write)
+                BasicTextField(
+                    shown, change,
+                    Modifier.weight(1f).focusRequester(field).testTag(FIND_FIELD)
+                        .textEntry(page.query, write, "Find on this page", InputKind.SEARCH, onDone = { toWhatWasFound() }, field = self, opener = keyboard, caretAtStart = { shown.selection.collapsed && shown.selection.start == 0 })
+                        .semantics { contentDescription = "Find on this page" },
+                    singleLine = true,
+                    textStyle = LocalTypography.current.body.copy(color = RefluxColors.contentPrimary),
+                    cursorBrush = SolidColor(RefluxColors.contentPrimary),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Text, imeAction = ImeAction.Search, showKeyboardOnFocus = showsKeyboardOnFocus()),
+                    keyboardActions = KeyboardActions(onSearch = { toWhatWasFound() }),
+                    decorationBox = { inner -> Box(Modifier.fillMaxWidth().heightIn(min = ToolSize).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) { inner() } },
+                )
+                IconButton(Icon.CLOSE, "Close", close, Modifier.testTag(FIND_CLOSE), size = ToolSize, iconSize = 14.dp, tint = RefluxColors.contentSecondary, drawn = ToolSize - 8.dp)
+            }
+        }
+    }
+}
+
+internal const val FIND_ON_PAGE = "library:find"
+internal const val FIND_BUTTON = "library:find-button"
+internal const val FIND_FIELD = "library:find-field"
+internal const val FIND_CLOSE = "library:find-close"
+
 /** No work answers to the filters or to the words looked for: why, and the way out (AC-LIB-07). */
 @Composable
 internal fun NothingMatches(page: LibraryPage) {
@@ -241,6 +339,7 @@ internal fun NothingMatches(page: LibraryPage) {
     ) {
         Button(if (active.isEmpty()) "Show everything" else "Clear filters", {
             page.query = ""
+            page.finding = false
             page.change(page.view.cleared(), onPage = true)
         }, icon = Icon.CLOSE)
     }

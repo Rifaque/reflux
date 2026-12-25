@@ -206,7 +206,7 @@ private fun NoneOfAKind(app: AppState, shows: Boolean) {
  * [below] is what a page has to say between its controls and its works.
  */
 @Composable
-internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, pullToRefresh: Boolean = false, search: Boolean = false, below: @Composable () -> Unit = {}, heading: @Composable () -> Unit) {
+internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, pullToRefresh: Boolean = false, below: @Composable () -> Unit = {}, heading: @Composable () -> Unit) {
     val listing = page.listing
     val model = page.model
     // Read for the first time: the page's own name at once, and posters' places only if the read takes long.
@@ -229,7 +229,7 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
                 // A page of films and shows has its tabs on the controls' line, and a phone has no room for the heading and the
                 // controls side by side: the controls under the heading, as wide as they need.
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
-                LibraryControls(app, page, search, if (nothing) Modifier.initialFocus() else Modifier)
+                LibraryControls(app, page, if (nothing) Modifier.initialFocus() else Modifier)
             } else {
                 // The heading and its count at the start, how the page is sorted and narrowed at the end of the same line (B-213).
                 // Up from the works comes to Sort and filter, as it did when it stood above them (AC-UX-26-3): the tabs are beside it.
@@ -244,7 +244,7 @@ internal fun LibraryGrid(app: AppState, page: LibraryPage, scope: LibraryScope, 
                     horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { heading() }
-                    LibraryControls(app, page, search, (if (nothing) Modifier.initialFocus() else Modifier).focusRequester(controls))
+                    LibraryControls(app, page, (if (nothing) Modifier.initialFocus() else Modifier).focusRequester(controls))
                 }
             }
             below()
@@ -311,16 +311,16 @@ internal fun PinsRow(app: AppState) {
         others.forEach { destination ->
             val place = app.pins.firstOrNull { it.destination == destination }
             if (place != null) {
-                PinTab(app.pins.shownName(place), place.spokenName(), app.pinIcon(place), place.destination == here) { app.go(place.destination) }
+                PinTab(app.pins.shownName(place), place.spokenName(), { PinGlyph(app, place, 16.dp, it) }, place.destination == here) { app.go(place.destination) }
             } else if (destination == Destination.Collections) {
-                PinTab("Collections", "Collections", Icon.LIBRARY, here == Destination.Collections || here is Destination.Collection) { app.go(Destination.Collections) }
+                PinTab("Collections", "Collections", { Icon(Icon.LIBRARY, size = 16.dp, tint = it) }, here == Destination.Collections || here is Destination.Collection) { app.go(Destination.Collections) }
             }
         }
     }
 }
 
 @Composable
-private fun PinTab(label: String, spoken: String, icon: Icon, selected: Boolean, onClick: () -> Unit) {
+private fun PinTab(label: String, spoken: String, icon: @Composable (androidx.compose.ui.graphics.Color) -> Unit, selected: Boolean, onClick: () -> Unit) {
     Pressable(onClick, Modifier.semantics { contentDescription = spoken; this.selected = selected }, CircleShape, lift = 0f, role = androidx.compose.ui.semantics.Role.Tab) { active ->
         androidx.compose.foundation.layout.Row(
             Modifier.background(States.layer((if (selected) StateLayers.SELECTED else StateLayers.REST) + (if (active) StateLayers.HOVER else 0f)))
@@ -329,7 +329,7 @@ private fun PinTab(label: String, spoken: String, icon: Icon, selected: Boolean,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val tint = if (selected || active) RefluxColors.contentPrimary else RefluxColors.contentSecondary
-            Icon(icon, size = 16.dp, tint = tint)
+            icon(tint)
             Text(label, Modifier.widthIn(max = 180.dp).clearAndSetSemantics { }, style = LocalTypography.current.captionStrong, color = tint, maxLines = 1)
         }
     }
