@@ -30,11 +30,19 @@ internal class LinuxGamepads(
     private val sysfs: Path = Path.of("/sys/class/input"),
     /** The controllers' motors, through their event devices (F-002; LinuxRumble). */
     private val motors: LinuxRumble = LinuxRumble(devices, sysfs),
+    environment: Map<String, String> = System.getenv(),
 ) : GamepadReader {
     private val open = ConcurrentHashMap<String, Device>()
     private var scanAt = 0L
 
     @Volatile private var closed = false
+
+    /**
+     * Controllers Steam asks a program it starts not to read, since it shows them again through a pad of its own (B-293). The list is
+     * SDL's, `0x054c/0x0ce6,…`: Steam sets it for every program, whichever library that uses.
+     */
+    private val leftToSteam: Set<Pair<Int, Int>> = STEAMS_LIST.findAll(environment["SDL_GAMECONTROLLER_IGNORE_DEVICES"].orEmpty())
+        .mapTo(HashSet()) { it.groupValues[1].toInt(16) to it.groupValues[2].toInt(16) }
 
     override fun poll(): List<GamepadState> {
         val now = System.nanoTime() / 1_000_000
@@ -66,6 +74,7 @@ internal class LinuxGamepads(
         motors.retain(nodes.keys)
         for ((name, node) in nodes) {
             if (open.containsKey(name) || !Files.isReadable(node)) continue
+            if (leftToSteam.isNotEmpty() && identity(sysfs.resolve(name).resolve("device")) in leftToSteam) continue
             val layout = JoystickLayout.read(sysfs.resolve(name).resolve("device")) ?: continue
             open[name] = Device(name, node, layout).also { it.reader.start() }
         }
@@ -92,8 +101,14 @@ internal class LinuxGamepads(
         }
     }
 
+    private fun identity(device: Path): Pair<Int, Int>? = runCatching {
+        fun id(what: String) = Files.readString(device.resolve("id/$what")).trim().toInt(16)
+        id("vendor") to id("product")
+    }.getOrNull()
+
     private companion object {
         const val RESCAN_MS = 2_000L
+        val STEAMS_LIST = Regex("""0x([0-9a-fA-F]{4})/0x([0-9a-fA-F]{4})""")
     }
 }
 
@@ -102,6 +117,26 @@ internal class JoystickState(private val id: String, private val layout: Joystic
     private val down = HashSet<GamepadButton>()
     private val tapped = HashSet<GamepadButton>()
     private val axes = FloatArray(JoystickLayout.ABS_COUNT)
+
+    /** Where each stick stood when the device was opened, until it is moved. */
+    private val found = HashMap<Int, Float>()
+
+    /**
+     * A stick's value as somebody's doing. The kernel says 0 for an axis its device has not reported yet, and on a stick of 0 to 255
+     * that is hard left or up: focus then ran to the edge and stayed there, until the stick was touched (B-293). A stick is at rest
+     * where it was found.
+     */
+    private fun stick(axis: Int, value: Float, initial: Boolean): Float {
+        if (axis !in layout.sticks) return value
+        if (initial) {
+            found[axis] = value
+            return 0f
+        }
+        val rest = found[axis] ?: return value
+        if (kotlin.math.abs(value - rest) < MOVED) return 0f
+        found.remove(axis)
+        return value
+    }
 
     @Synchronized
     fun apply(value: Short, type: Int, number: Int) {
@@ -115,7 +150,7 @@ internal class JoystickState(private val id: String, private val layout: Joystic
                     down -= button
                 }
             }
-            JoystickLayout.EVENT_AXIS -> layout.axis(number)?.let { axes[it] = value / 32767f }
+            JoystickLayout.EVENT_AXIS -> layout.axis(number)?.let { axes[it] = stick(it, value / 32767f, initial = type and JoystickLayout.EVENT_INIT != 0) }
         }
     }
 
@@ -125,6 +160,11 @@ internal class JoystickState(private val id: String, private val layout: Joystic
         val buttons = down + tapped + layout.axisButtons(axes)
         tapped.clear()
         return GamepadState(id, layout.family, buttons, axes[JoystickLayout.ABS_X], axes[JoystickLayout.ABS_Y], layout.rightStickX(axes))
+    }
+
+    private companion object {
+        /** How far a stick goes from where it was found before it has been moved: past a worn stick's trembling. */
+        const val MOVED = 0.2f
     }
 }
 
@@ -194,6 +234,9 @@ internal class JoystickLayout(
         // A trigger rests at one end of its axis and is clearly pulled past the middle.
         if (analogTriggers && axes[ABS_Z] > 0f) add(GamepadButton.TRIGGER_LEFT)
         if (analogTriggers && axes[ABS_RZ] > 0f) add(GamepadButton.TRIGGER_RIGHT)
+        // An Xbox controller over Bluetooth calls its triggers the brake and the gas, and its right stick Z and RZ.
+        if (axes[ABS_BRAKE] > 0f) add(GamepadButton.TRIGGER_LEFT)
+        if (axes[ABS_GAS] > 0f) add(GamepadButton.TRIGGER_RIGHT)
     }
 
     /** Whether Z and RZ are triggers. On pads without stick-click and trigger buttons they are the right stick. */
@@ -202,6 +245,9 @@ internal class JoystickLayout(
      * hid-playstation), `ABS_Z` on older layouts that have no analogue triggers there (hid-sony's DualShock 4).
      */
     fun rightStickX(axes: FloatArray): Float = if (analogTriggers) axes[ABS_RX] else if (ABS_Z in absolutes) axes[ABS_Z] else 0f
+
+    /** The axes Reflux reads as sticks: the left one's two, and the right one's across. What is a trigger rests at an end, and is read by where it is. */
+    val sticks: Set<Int> get() = setOf(ABS_X, ABS_Y, if (analogTriggers) ABS_RX else ABS_Z)
 
     private val analogTriggers = BTN_SOUTH in keys && ABS_RX in absolutes && ABS_Z in absolutes && ABS_RZ in absolutes
 
@@ -216,6 +262,8 @@ internal class JoystickLayout(
         const val ABS_Z = 0x02
         const val ABS_RX = 0x03
         const val ABS_RZ = 0x05
+        const val ABS_GAS = 0x09
+        const val ABS_BRAKE = 0x0A
         const val ABS_HAT0X = 0x10
         const val ABS_HAT0Y = 0x11
         const val ABS_COUNT = 0x40

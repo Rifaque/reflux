@@ -702,6 +702,12 @@ fun RefluxApp(
                 if (covered) return@LaunchedEffect
                 withinFocusPatience { entry.afterPanel == null || entry.start() }
             }
+            // A controller, like a remote, has nothing else to show where it is: a page opened from a row, or one whose focused
+            // control went, starts at once (B-293). A keyboard's first arrow still does, beside a pointer that needs no focus.
+            val adrift = !entry.hasFocus && !covered && app.input.modality == InputModality.DIRECTIONAL
+            LaunchedEffect(adrift, app.navigator.current, app.revision) {
+                if (adrift) withinFocusPatience { entry.hasFocus || app.input.modality != InputModality.DIRECTIONAL || entry.enter() }
+            }
         }
         // What is in front is all a screen reader finds: the player, or a panel that holds focus until it closes.
         val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null || app.viewPanel != null || app.collectionDialog != null

@@ -2,6 +2,7 @@ package dev.reflux.desktop.gamepad
 
 import dev.reflux.core.input.ControllerFamily
 import dev.reflux.core.input.GamepadButton
+import dev.reflux.core.input.Key
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
@@ -121,6 +122,72 @@ class GamepadTest {
     }
 
     @Test
+    fun whatASecondControllerRepeatsIsNotPressedAgain() {
+        fun update(real: List<GamepadState>, steam: List<GamepadState>, at: Long) = translator.update(real + steam, at)
+        fun real(vararg b: GamepadButton, x: Float = 0f) = pad(*b, x = x, id = "real")
+        fun steam(vararg b: GamepadButton, x: Float = 0f) = pad(*b, x = x, id = "steam", family = ControllerFamily.XBOX)
+        update(real(), steam(), 0)
+        update(real(GamepadButton.DPAD_RIGHT), steam(), 1_000)
+        update(real(GamepadButton.DPAD_RIGHT), steam(GamepadButton.DPAD_RIGHT), 1_016)
+        assertEquals(listOf(GamepadButton.DPAD_RIGHT), pressed(), "one press, said by both")
+        // Held, it repeats once at each step and not twice.
+        update(real(GamepadButton.DPAD_RIGHT), steam(GamepadButton.DPAD_RIGHT), 1_440)
+        update(real(GamepadButton.DPAD_RIGHT), steam(GamepadButton.DPAD_RIGHT), 1_460)
+        assertEquals(listOf(GamepadButton.DPAD_RIGHT), pressed(), "one repeat")
+        update(real(), steam(), 1_480)
+        // A stick that passes the second pad's threshold later.
+        update(real(x = 1f), steam(x = 0.5f), 2_000)
+        update(real(x = 1f), steam(x = 0.8f), 2_160)
+        assertEquals(listOf(GamepadButton.DPAD_RIGHT), pressed())
+        update(real(), steam(), 2_200)
+        // Nintendo's A, which Steam's pad calls its own A: one confirm.
+        update(pad(GamepadButton.FACE_EAST, id = "real", family = ControllerFamily.NINTENDO), steam(), 2_500)
+        update(pad(GamepadButton.FACE_EAST, id = "real", family = ControllerFamily.NINTENDO), steam(GamepadButton.FACE_SOUTH), 2_510)
+        assertEquals(listOf(GamepadButton.FACE_EAST), pressed())
+        update(real(), steam(), 2_600)
+        // Two controllers in two people's hands still both act.
+        update(real(GamepadButton.FACE_SOUTH), steam(), 3_000)
+        update(real(), steam(), 3_050)
+        update(real(), steam(GamepadButton.FACE_SOUTH), 3_300)
+        assertEquals(listOf(GamepadButton.FACE_SOUTH, GamepadButton.FACE_SOUTH), pressed())
+    }
+
+    @Test
+    fun aKeyThatRepeatsAControllersButtonIsItsEcho() {
+        val echo = PressEcho()
+        val family = ControllerFamily.XBOX
+        // The key first, or the button first: the second is dropped, once.
+        assertFalse(echo.isEcho(Key.ARROW_DOWN, false, 0))
+        assertTrue(echo.isEcho(GamepadButton.DPAD_DOWN, family, 20))
+        assertFalse(echo.isEcho(GamepadButton.FACE_SOUTH, family, 1_000))
+        assertTrue(echo.isEcho(Key.ENTER, false, 1_030))
+        assertFalse(echo.isEcho(Key.ENTER, false, 2_000), "a keyboard's own Enter")
+        assertFalse(echo.isEcho(GamepadButton.DPAD_UP, family, 2_010), "another button")
+        // What the keyboard repeats while the button is held.
+        assertFalse(echo.isEcho(GamepadButton.DPAD_LEFT, family, 5_000))
+        assertTrue(echo.isEcho(Key.ARROW_LEFT, true, 5_400))
+        assertFalse(echo.isEcho(Key.ARROW_LEFT, true, 6_000))
+        // Nintendo's B says Back where an Xbox controller's A would: it is the meaning that is compared.
+        assertFalse(echo.isEcho(Key.ESCAPE, false, 8_000))
+        assertTrue(echo.isEcho(GamepadButton.FACE_SOUTH, ControllerFamily.NINTENDO, 8_010))
+    }
+
+    @Test
+    fun aLinuxStickIsAtRestWhereItWasFoundUntilItMoves() {
+        val initial = JoystickLayout.EVENT_AXIS or JoystickLayout.EVENT_INIT
+        val state = JoystickState("js:js0", layout(ControllerFamily.GENERIC, xboxKeys))
+        state.apply(-32767, initial, 0)
+        state.apply(-32767, initial, 1)
+        assertEquals(0f to 0f, state.snapshot().let { it.stickX to it.stickY }, "not reported yet is not a push")
+        state.apply(-32000, JoystickLayout.EVENT_AXIS, 0)
+        assertEquals(0f, state.snapshot().stickX, "trembling where it was found")
+        state.apply(0, JoystickLayout.EVENT_AXIS, 0)
+        assertEquals(0f, state.snapshot().stickX)
+        state.apply(-32767, JoystickLayout.EVENT_AXIS, 0)
+        assertEquals(-1f, state.snapshot().stickX, "a push, now that it has moved")
+    }
+
+    @Test
     fun buttonsPressedWhileRefluxIsNotInUseDoNothing() {
         translator.update(pad(GamepadButton.FACE_SOUTH), 0, active = false)
         translator.update(pad(GamepadButton.FACE_SOUTH, GamepadButton.DPAD_DOWN), 600, active = false)
@@ -135,13 +202,13 @@ class GamepadTest {
     fun controllersAreTrackedSeparatelyAndForgottenWhenUnplugged() {
         translator.update(pad(id = "a") + pad(id = "b", family = ControllerFamily.XBOX), -16)
         translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(id = "b", family = ControllerFamily.XBOX), 0)
-        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(GamepadButton.FACE_SOUTH, id = "b", family = ControllerFamily.XBOX), 16)
+        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(GamepadButton.FACE_SOUTH, id = "b", family = ControllerFamily.XBOX), 616)
         assertEquals(listOf(ControllerFamily.PLAYSTATION, ControllerFamily.XBOX), presses.map { it.second })
-        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a"), 32)
-        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(GamepadButton.FACE_SOUTH, id = "b", family = ControllerFamily.XBOX), 48)
+        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a"), 632)
+        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(GamepadButton.FACE_SOUTH, id = "b", family = ControllerFamily.XBOX), 648)
         assertEquals(2, presses.size, "a controller that comes back with a button held has not pressed it")
-        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(id = "b", family = ControllerFamily.XBOX), 64)
-        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(GamepadButton.FACE_SOUTH, id = "b", family = ControllerFamily.XBOX), 80)
+        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(id = "b", family = ControllerFamily.XBOX), 664)
+        translator.update(pad(GamepadButton.FACE_SOUTH, id = "a") + pad(GamepadButton.FACE_SOUTH, id = "b", family = ControllerFamily.XBOX), 680)
         assertEquals(3, presses.size, "once released, it presses like any other")
     }
 

@@ -151,6 +151,20 @@ internal class GamepadTranslator(
 
     private val held = mutableMapOf<String, Held>()
 
+    /** The last press taken of each meaning ([meaning]). */
+    private val taken = mutableMapOf<GamepadButton, Taken>()
+
+    private class Taken(val by: String, val button: GamepadButton, val atMs: Long)
+
+    /**
+     * Whether [button] on controller [id] is another controller's press again (B-293): Steam Input shows an application its own
+     * pad beside the real one, and both say the same thing a moment apart. Two people do not press one button within [ECHO_MS].
+     */
+    private fun echoes(button: GamepadButton, state: GamepadState, nowMs: Long): Boolean {
+        val last = taken[meaning(button, state.family)] ?: return false
+        return last.by != state.id && nowMs - last.atMs <= (if (held[last.by]?.buttons?.contains(last.button) == true) ECHO_HELD_MS else ECHO_MS)
+    }
+
     /**
      * @param active false while Reflux is not the application in use: controller APIs are system-wide, and
      * buttons meant for something else must not act here. State is still tracked, so coming back to Reflux
@@ -173,7 +187,9 @@ internal class GamepadTranslator(
                 val repeatAt = previous.repeatAt[button]
                 when {
                     button !in previous.buttons -> {
+                        if (echoes(button, state, nowMs)) continue
                         if (active) {
+                            taken[meaning(button, state.family)] = Taken(state.id, button, nowMs)
                             lastUsed = state.id
                             if (waitsForRelease(button, state.family)) {
                                 previous.waiting[button] = nowMs
@@ -226,6 +242,12 @@ internal class GamepadTranslator(
     companion object {
         const val REPEAT_DELAY_MS = 420L
         const val REPEAT_INTERVAL_MS = 110L
+
+        /** How far apart two controllers may say the same and still be one press. */
+        const val ECHO_MS = 90L
+
+        /** The same while the first still holds it: a second pad's stick can be slower to pass its threshold. */
+        const val ECHO_HELD_MS = 500L
         const val STICK_ENGAGE = InputModalityTracker.STICK_THRESHOLD + 0.1f
         const val STICK_RELEASE = InputModalityTracker.STICK_THRESHOLD - 0.15f
         private val DIRECTIONS = setOf(GamepadButton.DPAD_UP, GamepadButton.DPAD_DOWN, GamepadButton.DPAD_LEFT, GamepadButton.DPAD_RIGHT)

@@ -316,11 +316,15 @@ internal fun runReflux(
                     onReleased = app::onKeyReleased,
                 )
                 val trace = KeyTrace.asked(environment.diagnostics::record)
+                val echo = dev.reflux.desktop.gamepad.PressEcho()
                 val keys = KeyEventDispatcher { event ->
                     trace?.key(event, watching = app.playback?.presentation == PlayerPresentation.FULL, ours = isReflux(event.component))
                     when (event.id) {
                         // The toolkit hands over the keys of every window of the process: what is typed in the folder chooser is the chooser's (B-112).
-                        KeyEvent.KEY_PRESSED -> isReflux(event.component) && event.toRefluxKey()?.let { key -> app.onKey(key, repeat = repeats.pressed(key)) } == true
+                        KeyEvent.KEY_PRESSED -> isReflux(event.component) && event.toRefluxKey()?.let { key ->
+                            val repeat = repeats.pressed(key)
+                            echo.isEcho(key, repeat, System.nanoTime() / 1_000_000) || app.onKey(key, repeat = repeat)
+                        } == true
                         KeyEvent.KEY_RELEASED -> {
                             event.toRefluxKey()?.let(repeats::released)
                             false
@@ -360,7 +364,7 @@ internal fun runReflux(
                             }
                         },
                     ) { button, family ->
-                        SwingUtilities.invokeLater { app.onGamepadButton(button, family) }
+                        SwingUtilities.invokeLater { if (!echo.isEcho(button, family, System.nanoTime() / 1_000_000)) app.onGamepadButton(button, family) }
                     }
                 }
                 platform.rumble = controllers
