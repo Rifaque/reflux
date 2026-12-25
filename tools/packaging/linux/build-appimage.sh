@@ -3,6 +3,9 @@
 #
 #   tools/packaging/linux/build-appimage.sh OUT/reflux-<version>-linux-x64.tar.gz OUT
 #
+# With `setup` as a third word it makes Reflux Setup instead, OUT/reflux-<version>-linux-x64-setup.AppImage: the same image,
+# started as the installer (docs/release/LINUX-SETUP.md).
+#
 # Writes OUT/reflux-<version>-linux-x86_64.AppImage and copies the archive's .release-info.json beside it. Needs
 # mksquashfs (squashfs-tools), python3 and curl. The archive is the only payload, unchanged in the image's reflux/;
 # libmpv and FFmpeg are not in it: Reflux loads the system's, as from the archive.
@@ -19,6 +22,12 @@ RUNTIME_URL="https://github.com/AppImage/type2-runtime/releases/download/$RUNTIM
 
 archive=$1
 out=$2
+flavour=${3:-portable}
+case "$flavour" in
+    portable) suffix=linux-x86_64 run=appimage ;;
+    setup) suffix=linux-x64-setup run=setup ;;
+    *) echo "portable or setup" >&2; exit 2 ;;
+esac
 src=$(CDPATH='' cd -- "$(dirname -- "$0")/../../.." && pwd -P)
 name=$(basename "$archive")
 version=$(printf '%s' "$name" | sed -n 's/^reflux-\(.*\)-linux-x64\.tar\.gz$/\1/p')
@@ -40,10 +49,14 @@ app="$work/AppDir"
 mkdir -p "$app/reflux" "$app/usr"
 tar -xzf "$archive" -C "$app/reflux" --strip-components=1
 python3 -I "$src/tools/packaging/linux/portable_metadata.py" "$archive" "$app/usr"
-tr -d '\r' < "$src/desktop/app/packaging/linux/appimage/AppRun" > "$app/AppRun"
+tr -d '\r' < "$src/desktop/app/packaging/linux/$run/AppRun" > "$app/AppRun"
 chmod 0755 "$app/AppRun"
 # What an AppImage carries at its root: its desktop entry, its icon by the entry's name, and .DirIcon.
 cp "$app/usr/share/applications/dev.rsxdevelops.reflux.desktop" "$app/"
+if [ "$flavour" = setup ]; then
+    # What a file manager or an AppImage tool shows of the file: that it is the installer.
+    sed -i -e 's/^Name=.*/Name=Reflux Setup/' -e 's/^GenericName=.*/GenericName=Installer/' -e 's/^Comment=.*/Comment=Install Reflux/' "$app/dev.rsxdevelops.reflux.desktop"
+fi
 icon=$(find "$app/usr/share/icons" -name dev.rsxdevelops.reflux.png)
 cp "$icon" "$app/dev.rsxdevelops.reflux.png"
 ln -s dev.rsxdevelops.reflux.png "$app/.DirIcon"
@@ -55,7 +68,7 @@ find "$app" -type d -exec chmod 0755 {} +
 
 image="$work/image.squashfs"
 mksquashfs "$app" "$image" -noappend -all-root -no-xattrs -no-progress -quiet -comp zstd -Xcompression-level 19 >/dev/null
-target="$out/reflux-$version-linux-x86_64.AppImage"
+target="$out/reflux-$version-$suffix.AppImage"
 cat "$runtime" "$image" > "$target"
 chmod 0755 "$target"
 if [ -f "$archive.release-info.json" ]; then cp "$archive.release-info.json" "$target.release-info.json"; fi

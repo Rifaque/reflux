@@ -54,6 +54,7 @@ internal object SetupLook {
     val primary = Color(0xFFF5F5F6)
     val secondary = Color(0xFFB2B2B8)
     val tertiary = Color(0xFF85858C)
+    val error = Color(0xFFF08080)
 
     /** The light behind the mark, as `tools/brand/make-installer-assets.py` paints it. */
     val light = Color(0xFF2C2C33)
@@ -151,6 +152,12 @@ internal fun SetupField(value: String, onChange: (String) -> Unit, name: String,
         ) { inner() }
     }
 }
+
+/** A command to read and to copy: whole, on as many lines as it needs. */
+@Composable
+internal fun SetupCommandLine(text: String, modifier: Modifier = Modifier) = Box(
+    modifier.heightIn(min = 44.dp).plate(SetupLook.surface, 0.dp, 12.dp).padding(horizontal = 16.dp, vertical = 11.dp), Alignment.CenterStart,
+) { BasicText(text, style = SetupLook.type(10, SetupLook.primary).copy(fontFamily = FontFamily.Monospace)) }
 
 @Composable
 internal fun SetupProgress(done: Float, modifier: Modifier = Modifier) {

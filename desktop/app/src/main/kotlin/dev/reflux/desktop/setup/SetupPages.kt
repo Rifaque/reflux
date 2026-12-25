@@ -1,7 +1,9 @@
 package dev.reflux.desktop.setup
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,7 +20,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -46,14 +50,20 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.reflux.ui.components.RefluxLockup
 import dev.reflux.ui.components.RefluxMark
+import kotlinx.coroutines.launch
 
-internal enum class SetupPage { WELCOME, FOLDER, INSTALLING }
+/** [SAYS] is any page that is a sentence and its buttons; [WORKING] one with nothing to press yet. */
+internal enum class SetupPage { WELCOME, FOLDER, INSTALLING, READY, SAYS, WORKING }
+
+/** The row of buttons, by what each is for; none where it is null. [leaveFirst] where going away is what most people want. */
+internal data class SetupButtons(val main: String? = null, val other: String? = null, val leave: String? = "Cancel", val leaveFirst: Boolean = false)
 
 /** What the pages show. They know nothing of files: whoever holds this decides, and is told of each choice through [SetupActions]. */
 internal data class SetupView(
@@ -68,11 +78,20 @@ internal data class SetupView(
     val desktopHasIcons: Boolean = true,
     val step: String = "",
     val done: Float = 0f,
-    /** Said at the top of every page while Setup is only a picture of itself. */
-    val prototype: Boolean = false,
+    val title: String = "Your media,\nplayed well.",
+    val words: String = "",
+    /** Small print at the foot of the page, instead of what stands there by itself. */
+    val small: String? = null,
+    /** A command to read and to copy. */
+    val command: String? = null,
+    /** Why the folder written cannot be used. */
+    val problem: String? = null,
+    val buttons: SetupButtons = SetupButtons(main = "Continue"),
+    /** Counts the pages shown, so that two of one kind are two. */
+    val turn: Int = 0,
 )
 
-internal class SetupActions(
+internal data class SetupActions(
     val goOn: () -> Unit = {},
     val back: () -> Unit = {},
     val cancel: () -> Unit = {},
@@ -80,6 +99,7 @@ internal class SetupActions(
     val folder: (String) -> Unit = {},
     val inMenu: (Boolean) -> Unit = {},
     val onDesktop: (Boolean) -> Unit = {},
+    val copyCommand: () -> Unit = {},
 )
 
 private val PAGE_WIDTH = 745.dp
@@ -104,6 +124,9 @@ internal fun SetupScreen(view: SetupView, actions: SetupActions, modifier: Modif
     var keyboard by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
     val whole = remember { FocusRequester() }
+    val scroll = remember(view.turn) { ScrollState(0) }
+    val moves = rememberCoroutineScope()
+    val step = with(LocalDensity.current) { 80.dp.toPx() }
     CompositionLocalProvider(LocalKeyboardUsed provides keyboard) {
         BoxWithConstraints(
             modifier.fillMaxSize().background(SetupLook.page)
@@ -115,7 +138,10 @@ internal fun SetupScreen(view: SetupView, actions: SetupActions, modifier: Modif
                 .onKeyEvent {
                     if (it.type != KeyEventType.KeyDown) return@onKeyEvent false
                     when (it.key) {
-                        Key.Enter, Key.NumPadEnter -> { actions.goOn(); true }
+                        // What a low window cuts off is reached as in any page of text.
+                        Key.PageDown, Key.DirectionDown -> scroll.canScrollForward.also { more -> if (more) moves.launch { scroll.animateScrollBy(step) } }
+                        Key.PageUp, Key.DirectionUp -> scroll.canScrollBackward.also { more -> if (more) moves.launch { scroll.animateScrollBy(-step) } }
+                        Key.Enter, Key.NumPadEnter -> { if (view.buttons.leaveFirst) actions.cancel() else actions.goOn(); true }
                         Key.Escape -> { actions.cancel(); true }
                         else -> false
                     }
@@ -124,11 +150,11 @@ internal fun SetupScreen(view: SetupView, actions: SetupActions, modifier: Modif
                 .pointerInput(Unit) {
                     awaitPointerEventScope { while (true) if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) keyboard = false }
                 }
-                .light(view.page == SetupPage.WELCOME),
+                .light(view.marked),
             Alignment.Center,
         ) {
             val room = Room(maxWidth, maxHeight)
-            if (view.page == SetupPage.WELCOME && !room.narrow && !room.low) {
+            if (view.marked && !room.narrow && !room.low) {
                 Box(Modifier.widthIn(max = PAGE_WIDTH).heightIn(max = PAGE_HEIGHT).fillMaxSize()) {
                     RefluxMark(Modifier.align(Alignment.TopEnd).offset(x = (-45).dp, y = 118.dp), size = 244.dp, color = SetupLook.primary)
                 }
@@ -136,14 +162,13 @@ internal fun SetupScreen(view: SetupView, actions: SetupActions, modifier: Modif
             Column(Modifier.widthIn(max = PAGE_WIDTH).heightIn(max = room.height).fillMaxSize()) {
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(bottom = if (room.low || room.narrow) 10.dp else 0.dp)) {
                     val whole = maxHeight
-                    Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = whole).fillMaxWidth().padding(horizontal = room.margin)) {
+                    Column(Modifier.verticalScroll(scroll).heightIn(min = whole).fillMaxWidth().padding(horizontal = room.margin)) {
                         Spacer(Modifier.height(room.top))
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                             RefluxLockup(height = 30.dp, color = SetupLook.primary)
-                            if (view.prototype) Words("Prototype. Nothing is installed.", 9, SetupLook.tertiary, Modifier.padding(start = 16.dp))
                         }
                         when (view.page) {
-                            SetupPage.WELCOME -> Welcome(view, room)
+                            SetupPage.WELCOME, SetupPage.READY, SetupPage.SAYS, SetupPage.WORKING -> Says(view, actions, room)
                             SetupPage.FOLDER -> Folder(view, actions, room, Modifier.focusRequester(first))
                             SetupPage.INSTALLING -> Installing(view, room)
                         }
@@ -156,7 +181,7 @@ internal fun SetupScreen(view: SetupView, actions: SetupActions, modifier: Modif
     // A new page starts where the Windows setup does: on its field, or else on what it is for.
     // A button takes no focus until the toolkit has seen a key; the page then has it, so that the first key is heard at all.
     // A frame later, once the button that led here has gone and let go of it.
-    LaunchedEffect(view.page) {
+    LaunchedEffect(view.page, view.turn) {
         withFrameNanos { }
         if (!runCatching { first.requestFocus() }.getOrDefault(false)) whole.requestFocus()
     }
@@ -174,13 +199,28 @@ private fun Modifier.light(shown: Boolean) = if (!shown) this else drawBehind {
     }
 }
 
+private val SetupView.marked get() = page == SetupPage.WELCOME || page == SetupPage.READY
+
 @Composable
-private fun ColumnScope.Welcome(view: SetupView, room: Room) {
+private fun ColumnScope.Says(view: SetupView, actions: SetupActions, room: Room) {
     Spacer(Modifier.height(room.lead(150.dp)))
-    Words("Your media,\nplayed well.", 30, SetupLook.primary, Modifier.semantics { heading() }, strong = true)
+    Words(view.title, 30, SetupLook.primary, Modifier.semantics { heading() }, strong = true)
     Spacer(Modifier.height(16.dp))
-    Words("Films and shows from your folders, network shares, Jellyfin and Plex, in one library. No account needed.", 11, SetupLook.secondary, Modifier.widthIn(max = 344.dp))
-    Footnote("${view.version}  ·  Free software, GPL-3.0-or-later")
+    // Beside the mark the lines are as long as it leaves room for; without it a little longer.
+    Words(view.words, 11, SetupLook.secondary, Modifier.widthIn(max = if (view.marked) 344.dp else 460.dp))
+    if (view.command != null) {
+        Spacer(Modifier.height(14.dp))
+        if (room.narrow) {
+            SetupCommandLine(view.command, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(6.dp))
+            SetupButton("Copy", actions.copyCommand, Modifier.offset(x = (-3).dp))
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
+            SetupCommandLine(view.command, Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(2.dp))
+            SetupButton("Copy", actions.copyCommand, Modifier.offset(x = 3.dp))
+        }
+    }
+    Footnote(view.small ?: if (view.page == SetupPage.WELCOME) "${view.version}  ·  Free software, GPL-3.0-or-later" else "", if (view.marked) 460.dp else Dp.Unspecified)
 }
 
 @Composable
@@ -200,7 +240,13 @@ private fun ColumnScope.Folder(view: SetupView, actions: SetupActions, room: Roo
         SetupButton("Browse", actions.browse, Modifier.offset(x = 3.dp).widthIn(min = 125.dp))
     }
     Spacer(Modifier.height(7.dp))
-    Words(view.space, 9, SetupLook.tertiary)
+    val said = remember { BringIntoViewRequester() }
+    LaunchedEffect(view.problem) {
+        if (view.problem == null) return@LaunchedEffect
+        withFrameNanos { } // Its place is known once it has been laid out.
+        said.bringIntoView()
+    }
+    if (view.problem != null) Words(view.problem, 9, SetupLook.error, Modifier.bringIntoViewRequester(said)) else Words(view.space, 9, SetupLook.tertiary)
     Spacer(Modifier.height(30.dp))
     SetupSwitch("Add to the applications menu", view.inMenu, actions.inMenu)
     Spacer(Modifier.height(2.dp))
@@ -211,7 +257,7 @@ private fun ColumnScope.Folder(view: SetupView, actions: SetupActions, room: Roo
 @Composable
 private fun ColumnScope.Installing(view: SetupView, room: Room) {
     Spacer(Modifier.height(room.lead(150.dp)))
-    Words("Installing Reflux", 30, SetupLook.primary, Modifier.semantics { heading() }, strong = true)
+    Words(view.title, 30, SetupLook.primary, Modifier.semantics { heading() }, strong = true)
     Spacer(Modifier.height(9.dp))
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
         Words(view.step, 11, SetupLook.secondary, Modifier.weight(1f))
@@ -224,10 +270,10 @@ private fun ColumnScope.Installing(view: SetupView, room: Room) {
 
 /** The page's last words, in small print at its foot. */
 @Composable
-private fun ColumnScope.Footnote(text: String) {
+private fun ColumnScope.Footnote(text: String, width: Dp = Dp.Unspecified) {
     Spacer(Modifier.height(16.dp))
     Spacer(Modifier.weight(1f))
-    Words(text, 9, SetupLook.tertiary)
+    if (text.isNotEmpty()) Words(text, 9, SetupLook.tertiary, Modifier.widthIn(max = width))
     Spacer(Modifier.height(38.dp))
 }
 
@@ -235,15 +281,11 @@ private fun ColumnScope.Footnote(text: String) {
 @Composable
 private fun Buttons(view: SetupView, actions: SetupActions, first: FocusRequester, modifier: Modifier) {
     FlowRow(modifier, Arrangement.spacedBy(4.dp), Arrangement.spacedBy(4.dp)) {
-        val lead = Modifier.focusRequester(first)
-        when (view.page) {
-            SetupPage.WELCOME -> SetupButton("Continue", actions.goOn, lead, main = true)
-            SetupPage.FOLDER -> {
-                SetupButton("Install", actions.goOn, main = true)
-                SetupButton("Back", actions.back)
-            }
-            SetupPage.INSTALLING -> {}
-        }
-        SetupButton("Cancel", actions.cancel, if (view.page == SetupPage.INSTALLING) lead else Modifier)
+        val shown = view.buttons
+        // On the folder's page the field is first.
+        val lead = if (view.page == SetupPage.FOLDER) Modifier else Modifier.focusRequester(first)
+        if (shown.main != null) SetupButton(shown.main, actions.goOn, if (shown.leaveFirst) Modifier else lead, main = !shown.leaveFirst)
+        if (shown.other != null) SetupButton(shown.other, actions.back)
+        if (shown.leave != null) SetupButton(shown.leave, actions.cancel, if (shown.leaveFirst || shown.main == null) lead else Modifier, main = shown.leaveFirst)
     }
 }

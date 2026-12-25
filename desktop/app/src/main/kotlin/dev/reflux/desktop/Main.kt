@@ -85,6 +85,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 
 fun main(args: Array<String>) {
+    // Reflux Setup for Linux (LINUX-04): it installs this Reflux and opens no library.
+    if (dev.reflux.desktop.setup.SetupMain.wants(args)) kotlin.system.exitProcess(dev.reflux.desktop.setup.SetupMain.run(args))
     // A scheduled run (BG-03, BG-04): no window, no single-instance claim, and it ends when it has checked.
     if (dev.reflux.desktop.engine.monitor.BACKGROUND_CHECK_ARGUMENT in args) kotlin.system.exitProcess(runBackgroundCheck())
     StartupTrace.begin()

@@ -3,11 +3,11 @@ package dev.reflux.desktop.setup
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -16,24 +16,23 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
-import androidx.compose.ui.unit.Density
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.jetbrains.skia.EncodedImageFormat
 
 /** Reflux Setup's pages (LINUX-04): by keyboard alone, and drawn at the sizes and scales they have to hold. */
 @OptIn(ExperimentalTestApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 class SetupPagesTest {
-    private val start = SetupView(version = "0.9.0-beta.5", folder = "/home/tester/.local/opt/reflux", space = "Needs about 190 MB. 57 GB free.", library = "~/.local/share/reflux", prototype = true)
+    private val start = SetupView(version = "0.9.0-beta.5", folder = "/home/tester/.local/opt/reflux", space = "Needs about 190 MB. 57 GB free.", library = "~/.local/share/reflux")
+
+    private val folder = start.copy(page = SetupPage.FOLDER, title = "Install Reflux", buttons = SetupButtons(main = "Install", other = "Back"))
 
     private var view by mutableStateOf(start)
     private var gone = 0
     private val actions = SetupActions(
-        goOn = { view = view.copy(page = if (view.page == SetupPage.WELCOME) SetupPage.FOLDER else SetupPage.INSTALLING) },
-        back = { view = view.copy(page = SetupPage.WELCOME) }, cancel = { gone++ },
+        goOn = { view = if (view.page == SetupPage.WELCOME) folder else view.copy(page = SetupPage.INSTALLING, buttons = SetupButtons()) },
+        back = { view = view.copy(page = SetupPage.WELCOME, buttons = start.buttons) }, cancel = { gone++ },
         folder = { view = view.copy(folder = it) }, inMenu = { view = view.copy(inMenu = it) }, onDesktop = { view = view.copy(onDesktop = it) },
     )
 
@@ -72,7 +71,7 @@ class SetupPagesTest {
 
     @Test
     fun enterInTheFieldInstalls() = runDesktopComposeUiTest(745, 540) {
-        view = view.copy(page = SetupPage.FOLDER)
+        view = folder
         setContent { SetupScreen(view, actions) }
         waitForIdle()
         tabTo("Folder")
@@ -83,7 +82,7 @@ class SetupPagesTest {
     /** In the smallest window everything can still be reached: what does not fit scrolls, and the buttons stay. */
     @Test
     fun aSmallWindowLeavesNothingOutOfReach() = runDesktopComposeUiTest(360, 320) {
-        view = view.copy(page = SetupPage.FOLDER)
+        view = folder
         setContent { SetupScreen(view, actions) }
         waitForIdle()
         for (name in listOf("Install", "Cancel")) onNode(hasText(name) and hasClickAction()).assertIsDisplayed()
@@ -97,19 +96,19 @@ class SetupPagesTest {
         for (no in listOf("GNOME", "niri", "sway", "Hyprland", "")) assertFalse(desktopShowsIcons(no), no)
     }
 
-    /** Pictures to look at, with `-Preflux.screenshots=<folder>`: each page at three scales, and in the shapes a tiling desktop gives. */
+    /** What a low window cuts off is read with the keys too, and why a folder can't be used is brought to where it is seen. */
     @Test
-    fun pictures() {
-        val folder = System.getProperty("reflux.screenshots")?.let(::File) ?: return
-        folder.mkdirs()
-        val shapes = listOf(Triple("100", 745 to 540, 1f), Triple("150", 1118 to 810, 1.5f), Triple("200", 1490 to 1080, 2f), Triple("narrow", 420 to 900, 1f), Triple("low", 900 to 340, 1f), Triple("small", 360 to 320, 1f), Triple("large", 1600 to 1000, 1f))
-        for (page in SetupPage.entries) for ((name, size, density) in shapes) {
-            val scene = ImageComposeScene(size.first, size.second, Density(density)) {
-                SetupScreen(start.copy(page = page, step = "Copying Reflux", done = 0.46f), SetupActions())
-            }
-            val picture = (1..4).map { scene.render(it * 100_000_000L) }.last()
-            File(folder, "setup-${page.name.lowercase()}-$name.png").writeBytes(picture.encodeToData(EncodedImageFormat.PNG)!!.bytes)
-            scene.close()
-        }
+    fun wordsBelowTheWindowAreReachedWithTheKeys() = runDesktopComposeUiTest(360, 320) {
+        view = view.copy(words = List(12) { "line $it of what it says" }.joinToString("\n"))
+        setContent { SetupScreen(view, actions) }
+        waitForIdle()
+        onNode(hasText("Free software", substring = true)).assertIsNotDisplayed()
+        repeat(8) { press(Key.DirectionDown) }
+        onNode(hasText("Free software", substring = true)).assertIsDisplayed()
+        view = folder.copy(turn = 1)
+        waitForIdle()
+        view = view.copy(problem = "Reflux keeps your library there.")
+        waitForIdle()
+        onNode(hasText("Reflux keeps your library there.")).assertIsDisplayed()
     }
 }

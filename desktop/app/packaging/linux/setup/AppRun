@@ -1,0 +1,49 @@
+#!/bin/sh
+# Reflux Setup's AppImage starts here (docs/release/LINUX-SETUP.md). The Reflux it installs is in reflux/, whole, and is
+# also what shows Setup's window. Before a window can be shown, what would stop it is said in words: by the desktop's own
+# dialog where there is one, and always to the terminal.
+here=${APPDIR:-$(dirname -- "$(readlink -f -- "$0")")}
+app=$here/reflux
+
+say() {
+    printf 'Reflux Setup: %s\n' "$1" >&2
+    [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] || return 0
+    if command -v zenity >/dev/null 2>&1; then zenity --error --no-markup --title='Reflux Setup' --text="$1" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --title 'Reflux Setup' --error "$1" 2>/dev/null
+    elif command -v notify-send >/dev/null 2>&1; then notify-send -a 'Reflux Setup' 'Reflux Setup' "$1" 2>/dev/null
+    elif command -v xmessage >/dev/null 2>&1; then xmessage "$1" 2>/dev/null
+    fi
+    return 0
+}
+
+machine=$(uname -m)
+if [ "$machine" != x86_64 ]; then
+    say "This Reflux is for 64-bit Intel and AMD computers (x86_64); this one is $machine."
+    exit 1
+fi
+# Not root, whatever is asked: it installs into one person's home.
+if [ "$(id -u)" = 0 ]; then
+    say "Reflux Setup installs for one person and must not run as root. Open it as yourself, without sudo."
+    exit 1
+fi
+if [ ! -e /lib64/ld-linux-x86-64.so.2 ]; then
+    say "Reflux needs a Linux with glibc at its usual place. Alpine and other musl systems, and NixOS as it comes, have none."
+    exit 1
+fi
+if [ "$#" = 0 ] || [ "$*" = --uninstall ]; then
+    if [ -z "${DISPLAY:-}" ]; then
+        if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+            say "Reflux shows its window through XWayland, and this session has none. Install or turn on XWayland (on niri: xwayland-satellite), and open Setup again."
+        else
+            say "There is no desktop here to show a window on. Without one: --install, --uninstall --yes, --status or --help."
+        fi
+        exit 1
+    fi
+fi
+"$app/bin/Reflux" --setup "$@"
+status=$?
+# 0 to 2 are Setup's own answers; anything else is a program that did not start or did not end well.
+if [ "$status" -gt 2 ] && [ "$status" -lt 128 ]; then
+    say "Reflux Setup could not start on this computer. Opened in a terminal, it shows why. The archive (.tar.gz) is the other way to have Reflux."
+fi
+exit "$status"
