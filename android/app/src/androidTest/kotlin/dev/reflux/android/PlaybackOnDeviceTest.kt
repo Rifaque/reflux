@@ -39,6 +39,9 @@ import kotlin.test.assertTrue
  */
 @RunWith(AndroidJUnit4::class)
 class PlaybackOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private val worlds = ArrayList<DeviceWorld>()
     private val players = ArrayList<Media3Player>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -75,6 +78,44 @@ class PlaybackOnDeviceTest {
             assertEquals(null, player.pausedBy)
         } finally {
             audio.abandonAudioFocusRequest(other)
+        }
+    }
+
+    /**
+     * The television's sound output set up again during a film (B-251): Fire OS reports it as unplugged each time the surround setting
+     * changes, as it would for a television or a receiver that changes format. Nobody asked for a pause, and there is none.
+     */
+    @Test
+    fun aTelevisionsSoundSetUpAgainDoesNotPauseTheFilm() {
+        assumeTrue("not a television", context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK))
+        val setting = "encoded_surround_output"
+        val before = shell("settings get global $setting")
+        val world = world("surround")
+        val removed = java.util.concurrent.atomic.AtomicInteger()
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context, intent: android.content.Intent) { removed.incrementAndGet() }
+        }
+        context.registerReceiver(receiver, android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+        try {
+            for (name in listOf("sound-eac3-51.mp4", "sound-ac3-51.mkv", "sound-aac.mp4")) {
+                val file = File(world.directory, name)
+                InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
+                for (value in listOf("1", "2", "0")) {
+                    val player = player(world)
+                    player.load(PlaybackRequest(PlaybackTarget(android.net.Uri.fromFile(file).toString()), name))
+                    val at = player.await("$name to play") { it.status == PlayerStatus.PLAYING && it.positionMs > 1_000 }.positionMs
+                    shell("settings put global $setting $value")
+                    // On past the change by itself, for longer than the output takes to come back.
+                    val on = player.await("$name to play on after surround $value") { it.positionMs > at + 5_000 || it.status == PlayerStatus.PAUSED || it.status == PlayerStatus.ERROR }
+                    assertEquals(PlayerStatus.PLAYING, on.status, "$name, surround $value: ${player.pausedBy} ${on.error}")
+                    player.close()
+                }
+            }
+            android.util.Log.i("RefluxPlayer", "sound output reported as removed ${removed.get()} times, no pause")
+            assumeTrue("this device does not report its output as removed for that setting", removed.get() > 0)
+        } finally {
+            context.unregisterReceiver(receiver)
+            if (before == "null") shell("settings delete global $setting") else shell("settings put global $setting $before")
         }
     }
 

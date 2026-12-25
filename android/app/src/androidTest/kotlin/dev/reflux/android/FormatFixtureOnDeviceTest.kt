@@ -40,6 +40,9 @@ import kotlin.test.assertEquals
  */
 @RunWith(AndroidJUnit4::class)
 class FormatFixtureOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private data class Facts(val codec: VideoCodec, val depth: Int, val height: Int, val range: DynamicRange, val audio: AudioCodec)
 
     private val fixtures = mapOf(

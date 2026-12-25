@@ -30,6 +30,9 @@ import kotlin.test.fail
  */
 @RunWith(AndroidJUnit4::class)
 class CodecMatrixOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private val players = ArrayList<Media3Player>()
     private val worlds = ArrayList<DeviceWorld>()
 

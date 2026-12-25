@@ -41,6 +41,9 @@ enum class PlaybackFailure {
     /** The media could not be opened: it is missing, was moved, cannot be read, or its source went away. */
     UNREACHABLE,
 
+    /** The media is there and stops before its own end: a copy still being made, or one that was cut short (B-285). */
+    INCOMPLETE,
+
     /** The media was opened but is not something this engine can play. */
     UNSUPPORTED,
 

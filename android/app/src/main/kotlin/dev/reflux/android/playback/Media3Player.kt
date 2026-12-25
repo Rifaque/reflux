@@ -171,6 +171,21 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
     private val refusedDecoders = java.util.concurrent.CopyOnWriteArraySet<String>()
     private val pictureWatch = PictureWatch()
 
+    /** Whether losing the sound output is a reason to pause: headphones pulled out, not a television's sound set up again (B-251). */
+    private val outputs = SoundOutputs(application, main) { pauses -> engine?.setHandleAudioBecomingNoisy(pauses) }
+
+    /** Passes left to give the engine while it is paused, after something changed what it should show ([showWhilePaused]). */
+    private var pausedPasses = 0
+    private val pausedPass = object : Runnable {
+        override fun run() {
+            val player = engine ?: return
+            if (closed || player.playWhenReady || pausedPasses-- <= 0) return
+            // Handling any message ends in a pass over the renderers (ExoPlayerImplInternal, "The message may have caused something to change").
+            player.createMessage { _, _ -> }.send()
+            main.postDelayed(this, PAUSED_PASS_MS)
+        }
+    }
+
     private val ticker = object : Runnable {
         override fun run() {
             watchPicture()
@@ -353,7 +368,20 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         // Media3 accepts this and then goes to the beginning: only the beginning can be asked for.
         if (positionMs > 0 && seekableOf(player) == false) return@onMain
         player.seekTo(positionMs.coerceAtLeast(0))
+        showWhilePaused()
         publish()
+    }
+
+    /**
+     * Paused, the engine stops working once a picture is there. The subtitle's file is read and decoded in passes of its own, so a
+     * line that belongs to where the viewer went, or to the track they chose, came only with Play (B-284). It gets those passes here,
+     * and [DrawsWhilePaused] draws in them.
+     */
+    private fun showWhilePaused() {
+        main.removeCallbacks(pausedPass)
+        if (engine?.playWhenReady != false) return
+        pausedPasses = PAUSED_PASSES
+        main.post(pausedPass)
     }
 
     override fun setSpeed(speed: Double) = onMain { engine?.setPlaybackSpeed(speed.toFloat()) }
@@ -387,6 +415,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
             mutableCues.value = emptyList()
         } else {
             select(trackId, C.TRACK_TYPE_TEXT)
+            showWhilePaused()
         }
         publish()
     }
@@ -403,6 +432,8 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
         closed = true
         open.decrementAndGet()
         main.removeCallbacks(ticker)
+        main.removeCallbacks(pausedPass)
+        outputs.close()
         session?.release()
         session = null
         engine?.let {
@@ -447,7 +478,7 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
 
     private fun create(): ExoPlayer = ExoPlayer.Builder(application, SubtitleRenderers(application, refusedDecoders))
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
-        .setHandleAudioBecomingNoisy(true)
+        .setHandleAudioBecomingNoisy(outputs.pausesWhenLost)
         .setSeekBackIncrementMs(10_000)
         .setSeekForwardIncrementMs(10_000)
         .build()
@@ -605,6 +636,10 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
 
         private const val POSITION_INTERVAL_MS = 500L
 
+        /** Three seconds of passes: a subtitle file on a share is read in them, and a line in a local one is there in the first few. */
+        private const val PAUSED_PASS_MS = 50L
+        private const val PAUSED_PASSES = 60
+
         /** This much of the film read and waiting is enough for a decoder to give a picture from. */
         private const val DECODABLE_MS = 2_000L
 
@@ -640,8 +675,15 @@ class Media3Player(context: Context, override val capabilities: DeviceCapabiliti
          * on a real server whose stored tracks had drifted from the file: the playlist promised audio, the segments
          * had none. Nothing here says why, and it does not mean the file is gone.
          */
-        fun failureOf(cause: Throwable?, errorCode: Int): PlaybackFailure =
-            if (generateSequence(cause) { it.cause }.any { it is SampleQueueMappingException }) PlaybackFailure.UNKNOWN else failureOf(errorCode)
+        fun failureOf(cause: Throwable?, errorCode: Int): PlaybackFailure {
+            val causes = generateSequence(cause) { it.cause }
+            return when {
+                causes.any { it is SampleQueueMappingException } -> PlaybackFailure.UNKNOWN
+                // The extractor asked for more of the film and the file had ended: everything was reached, and it is cut short (B-285).
+                errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED && causes.any { it is java.io.EOFException } -> PlaybackFailure.INCOMPLETE
+                else -> failureOf(errorCode)
+            }
+        }
 
         /**
          * Says what went wrong in the player's terms, from the engine's error code ([PlaybackException]).
@@ -792,6 +834,23 @@ private class SubtitleRenderers(context: Context, refused: Set<String>) : androi
         extensionRendererMode: Int,
         out: ArrayList<androidx.media3.exoplayer.Renderer>,
     ) {
-        out += androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) }
+        out += DrawsWhilePaused(androidx.media3.exoplayer.text.TextRenderer(output, outputLooper).apply { experimentalSetLegacyDecodingEnabled(true) })
+    }
+}
+
+/**
+ * Decoding a subtitle file itself, Media3's text renderer changes no line unless it is started, and paused it is not: the line the
+ * viewer jumped to waited for Play (B-284). It has no clock that starting would set going, so it is started for the length of each
+ * pass and is, to the engine, as paused as before.
+ */
+private class DrawsWhilePaused(private val text: androidx.media3.exoplayer.Renderer) : androidx.media3.exoplayer.ForwardingRenderer(text) {
+    override fun render(positionUs: Long, elapsedRealtimeUs: Long) {
+        val lent = text.state == androidx.media3.exoplayer.Renderer.STATE_ENABLED
+        if (lent) text.start()
+        try {
+            super.render(positionUs, elapsedRealtimeUs)
+        } finally {
+            if (lent) text.stop()
+        }
     }
 }

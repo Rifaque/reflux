@@ -24,6 +24,9 @@ import dev.reflux.core.playback.Chapter as PlayerChapter
  */
 @RunWith(AndroidJUnit4::class)
 class ChaptersOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private val worlds = ArrayList<DeviceWorld>()
     private val players = ArrayList<Media3Player>()
 

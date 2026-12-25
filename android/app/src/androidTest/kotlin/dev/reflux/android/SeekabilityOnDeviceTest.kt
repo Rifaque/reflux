@@ -42,6 +42,9 @@ import kotlin.test.assertTrue
  */
 @RunWith(AndroidJUnit4::class)
 class SeekabilityOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
 
     private fun report(line: String) {

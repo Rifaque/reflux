@@ -49,6 +49,9 @@ import kotlin.test.assertEquals
  */
 @RunWith(AndroidJUnit4::class)
 class MediaMatrixOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private val viewer = TrackPreferences(listOf("en"))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

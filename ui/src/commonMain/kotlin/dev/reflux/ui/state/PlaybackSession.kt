@@ -1616,13 +1616,15 @@ class PlaybackSession internal constructor(
         if (state.failure == PlaybackFailure.UNSUPPORTED && planAround(PlanPart.VIDEO)) return
         val unreachable = state.failure == PlaybackFailure.UNREACHABLE
         val message = if (unreachable && begun) Problems.SOURCE_STOPPED else Problems.playback(state.failure, state.unsupportedVideoCodecs)
-        error = PlaybackError(message, state.error, canRetry = unreachable)
+        // A file still being copied may be whole at the next try.
+        val again = unreachable || state.failure == PlaybackFailure.INCOMPLETE
+        error = PlaybackError(message, state.error, canRetry = again)
         menu = null
         cancelUpNext()
         app.platform.report("Playback of \"$title\" failed: ${state.failure ?: PlaybackFailure.UNKNOWN} (${state.error ?: "no detail"})")
         // The library may still describe a file that is gone, or a source that is away; checking the source
         // and rescanning it brings that up to date.
-        if (unreachable) sourceId?.let(app::checkSource)
+        if (again) sourceId?.let(app::checkSource)
     }
 
     private fun onEnded() {

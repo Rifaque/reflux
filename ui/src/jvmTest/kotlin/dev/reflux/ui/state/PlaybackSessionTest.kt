@@ -686,6 +686,14 @@ class PlaybackSessionTest {
         assertEquals("loading failed", error.detail)
         assertTrue(playing.platform.reports.single().let { "Breaking Bad" in it && "UNREACHABLE" in it && "loading failed" in it })
 
+        // The file is there and shorter than its video: neither moved nor deleted, and worth another try (B-285).
+        val short = playing("Breaking Bad", 0, FakePlatform().apply { starts = false })
+        short.player.fail("unexpected end", PlaybackFailure.INCOMPLETE)
+        runCurrent()
+        val incomplete = assertNotNull(short.session.error)
+        assertTrue("incomplete" in incomplete.message && "deleted" !in incomplete.message, incomplete.message)
+        assertTrue(incomplete.canRetry)
+
         val unsupported = playing("Breaking Bad", 0)
         unsupported.player.fail("unrecognized file format", PlaybackFailure.UNSUPPORTED)
         runCurrent()

@@ -24,6 +24,9 @@ import kotlin.test.assertTrue
  */
 @RunWith(AndroidJUnit4::class)
 class PgsAttachmentOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private fun segment(out: ByteArrayOutputStream, timeMs: Long, type: Int, data: ByteArray) {
         val ticks = timeMs * 90
         out.write(byteArrayOf('P'.code.toByte(), 'G'.code.toByte(), (ticks ushr 24).toByte(), (ticks ushr 16).toByte(), (ticks ushr 8).toByte(), ticks.toByte(), 0, 0, 0, 0))

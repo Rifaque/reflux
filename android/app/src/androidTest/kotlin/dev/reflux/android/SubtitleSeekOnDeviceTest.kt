@@ -24,6 +24,9 @@ import kotlin.test.assertTrue
  */
 @RunWith(AndroidJUnit4::class)
 class SubtitleSeekOnDeviceTest {
+    @get:org.junit.Rule
+    val inFront = InFront()
+
     private val worlds = ArrayList<DeviceWorld>()
     private val players = ArrayList<Media3Player>()
 
@@ -84,5 +87,30 @@ class SubtitleSeekOnDeviceTest {
         player.seekTo(20_000)
         player.await("further into the line") { it.positionMs in 20_000..28_000 && it.status == PlayerStatus.PLAYING }
         assertNotNull(player.cueWithin(3_000), "and after a seek inside it")
+    }
+
+    /** Paused, a jump into a line and a choice of subtitles each show the line, without waiting for Play (B-284). */
+    @Test
+    fun whilePausedASeekIntoALineAndAChoiceOfSubtitlesShowTheLine() {
+        val (player, request) = prepared("paused")
+        player.load(request)
+        player.await("playback to start") { it.status == PlayerStatus.PLAYING && it.positionMs > 300 }
+        player.chooseEnglish()
+        player.seekTo(60_000)
+        player.await("past the line") { it.positionMs >= 60_000 && it.status == PlayerStatus.PLAYING }
+        player.pause()
+        player.await("the pause") { it.status == PlayerStatus.PAUSED }
+        assertTrue(player.cues.value.isEmpty(), "no line here")
+
+        player.seekTo(12_000)
+        assertNotNull(player.cueWithin(1_000), "the line where the viewer went, still paused")
+        assertTrue(player.state.value.status == PlayerStatus.PAUSED)
+
+        player.selectSubtitle(null)
+        player.await("subtitles off") { it.selectedSubtitleId == null }
+        assertTrue(player.cues.value.isEmpty(), "turned off, nothing is drawn")
+        player.chooseEnglish()
+        assertNotNull(player.cueWithin(1_000), "chosen while paused, the line is drawn at once")
+        assertTrue(player.state.value.status == PlayerStatus.PAUSED)
     }
 }

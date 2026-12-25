@@ -520,7 +520,7 @@ class MpvEngineTest {
                 controller.start(this, PlaybackRequest(PlaybackTarget(file.toUri().toString()), "Sample", startPositionMs = 4_000))
                 val end = withTimeout(30_000) { player.state.first { it.status == PlayerStatus.ENDED || it.status == PlayerStatus.ERROR } }
                 assertEquals(PlayerStatus.ERROR, end.status)
-                assertEquals(PlaybackFailure.UNREACHABLE, end.failure)
+                assertEquals(PlaybackFailure.INCOMPLETE, end.failure, "the file is there, and shorter than its video (B-285)")
                 assertTrue(end.positionMs < 20_000, "position ${end.positionMs}")
                 controller.stop()
                 assertEquals(listOf(end.positionMs), stops)
@@ -548,6 +548,15 @@ class MpvEngineTest {
             assertNull(playing.failure)
             assertNull(playing.error)
         }
+    }
+
+    @Test
+    fun onlyAFileThatIsStillThereIsCutShort() {
+        val there = Files.write(directory.resolve("short.mkv"), ByteArray(16))
+        assertTrue(MpvPlayer.cutShort(there.toUri().toString()))
+        assertEquals(false, MpvPlayer.cutShort(directory.resolve("gone.mkv").toUri().toString()), "a drive that went took the file with it")
+        assertEquals(false, MpvPlayer.cutShort("http://127.0.0.1:1/film.mkv"), "a server that stopped sending")
+        assertEquals(false, MpvPlayer.cutShort(null))
     }
 
     @Test

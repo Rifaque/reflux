@@ -78,8 +78,13 @@ class MpvPlayer private constructor(
         eventThread.start()
     }
 
+    /** What was last asked for, to tell a file that was cut short from a source that stopped. */
+    @Volatile
+    private var loaded: String? = null
+
     override fun load(request: PlaybackRequest) {
         loads++
+        loaded = request.target.uri
         mutableState.value = PlayerState(status = PlayerStatus.LOADING, volume = state.value.volume, muted = state.value.muted)
         // `start` and `sub-files` are per-load options; reset them on every load.
         setProperty("start", request.startPositionMs?.let { "+" + (it / 1000.0) } ?: "none")
@@ -280,7 +285,9 @@ class MpvPlayer private constructor(
                 // of the file. Only an end at the file's running time is one; an earlier end is the media becoming
                 // unreachable, and the position reached stays rather than becoming "watched to the end".
                 LibMpv.END_FILE_REASON_EOF -> if (endedEarly(it)) {
-                    it.copy(status = PlayerStatus.ERROR, failure = PlaybackFailure.UNREACHABLE, error = "the stream ended before the end of the media")
+                    // A file that is still there was cut short; anything else stopped being sent.
+                    val failure = if (cutShort(loaded)) PlaybackFailure.INCOMPLETE else PlaybackFailure.UNREACHABLE
+                    it.copy(status = PlayerStatus.ERROR, failure = failure, error = "the stream ended before the end of the media")
                 } else {
                     it.copy(status = PlayerStatus.ENDED, positionMs = it.durationMs ?: it.positionMs)
                 }
@@ -461,6 +468,10 @@ class MpvPlayer private constructor(
 
         /** How far short of its running time a file may end and still have played to its end. */
         internal const val END_TOLERANCE_MS: Long = 15_000
+
+        /** Whether [uri] is a file on this computer that is still there to be read. */
+        internal fun cutShort(uri: String?): Boolean =
+            uri != null && uri.startsWith("file:") && runCatching { java.nio.file.Files.isReadable(java.nio.file.Path.of(java.net.URI(uri))) }.getOrDefault(false)
 
         internal fun endedEarly(state: PlayerState): Boolean =
             state.durationMs.let { it != null && state.positionMs < it - END_TOLERANCE_MS }

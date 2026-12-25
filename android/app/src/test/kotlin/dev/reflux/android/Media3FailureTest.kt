@@ -19,6 +19,16 @@ class Media3FailureTest {
         assertEquals(PlaybackFailure.UNREACHABLE, Media3Player.failureOf(java.io.IOException("reset"), PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
     }
 
+    /** A film cut to its first megabytes (B-285): the extractor runs into the file's end, which is no source gone away. */
+    @Test
+    fun aFileThatEndsBeforeItsFilmIsIncompleteAndNotGone() {
+        val cut = java.io.IOException("Unexpected end", java.io.EOFException())
+        assertEquals(PlaybackFailure.INCOMPLETE, Media3Player.failureOf(java.io.EOFException(), PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
+        assertEquals(PlaybackFailure.INCOMPLETE, Media3Player.failureOf(cut, PlaybackException.ERROR_CODE_IO_UNSPECIFIED))
+        // The same exception from a connection that broke is the network's, and is said as before.
+        assertEquals(PlaybackFailure.UNREACHABLE, Media3Player.failureOf(java.io.EOFException(), PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED))
+    }
+
     @Test
     fun aSourceThatWentSilentIsUnreachable() {
         for (code in listOf(

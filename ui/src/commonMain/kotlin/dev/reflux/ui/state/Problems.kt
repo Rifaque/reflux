@@ -73,6 +73,7 @@ internal object Problems {
     /** @param undecodable the video codecs nothing here decodes, as the engine names them, where that is what went wrong. */
     fun playback(failure: PlaybackFailure?, undecodable: List<String> = emptyList()): String = when (failure) {
         PlaybackFailure.UNREACHABLE -> "This file couldn't be opened. It may have been moved or deleted, or its drive or share was disconnected."
+        PlaybackFailure.INCOMPLETE -> "This file is incomplete: it ends before the video does. It may still be copying, or the copy may have stopped partway."
         PlaybackFailure.UNSUPPORTED -> when {
             undecodable.isEmpty() -> "This file isn't in a format Reflux can play."
             else -> undecodable.mapNotNull(::videoCodecName).distinct().joinToString(" and ").let { names ->
