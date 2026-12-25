@@ -195,6 +195,12 @@ dd { margin: 0; color: var(--text-2); }
 .matrix tbody th { font-weight: 700; width: 24%; }
 .matrix td { color: var(--text-2); width: 19%; }
 @media (hover: hover) and (pointer: fine) { .matrix tbody tr { transition: background var(--t-feedback); } .matrix tbody tr:hover td { color: var(--text); } }
+/* Five devices beside the format: equal columns, or the last is squeezed. */
+@media (min-width: 56rem) {
+  .matrix-devices tbody th { width: 20%; }
+  .matrix-devices td { width: 16%; }
+  .matrix-devices th, .matrix-devices td { padding-right: 1rem; font-size: 0.95rem; }
+}
 @media (max-width: 55.99rem) {
   .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: block; width: auto; }
   .matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

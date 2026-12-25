@@ -436,19 +436,19 @@ A local file has no server, so these test reading, assessing, planning, and the 
 
 | Capability | Windows | Fire TV | Pad 7 | Phone 2a | Google TV emulator | Linux |
 | --- | --- | --- | --- | --- | --- | --- |
-| H.264 8-bit, HEVC Main and Main 10 to 1080p | Verified | Verified | Verified | Verified | H.264 and HEVC 8-bit verified; Main 10 unsupported (no decoder): transcoded | Container only |
+| H.264 8-bit, HEVC Main and Main 10 to 1080p | Verified | Verified | Verified | Verified | H.264 and HEVC 8-bit verified; Main 10 unsupported (no decoder): transcoded | Verified |
 | H.264 High 10 | Verified (hardware) | Unsupported: transcoded | Unsupported: transcoded | Verified (hardware) | Unsupported: transcoded | Unknown |
-| AV1 1080p, 8 and 10-bit | Verified (fixture) | Verified (fixture, hardware) | Verified (fixture, software) | Unavailable | Verified (fixture, software) | Unknown |
+| AV1 1080p, 8 and 10-bit | Verified (fixture) | Verified (fixture, hardware) | Verified (fixture, software) | Unavailable | Verified (fixture, software) | Verified for 8-bit; 10-bit not played |
 | AV1 4K | Verified (fixture) | Verified (fixture, hardware) | Unsupported by declared limit (fixture played anyway, at 5 fps) | Unavailable | The same as the Pad | Unknown |
-| HEVC Main 10 4K | Verified (fixture) | Verified (fixture) | Verified (fixture) | Unavailable | Unsupported | Unknown |
-| VP9 Profile 0 | Verified (fixture) | Verified (fixture; depth unread on Fire OS 8) | Verified (fixture) | Unavailable | Verified (fixture) | Unknown |
-| HDR10 and HLG signalling read | Verified (fixture) | Verified (fixture) | Verified (fixture) | Unavailable | Verified (fixture) | Unknown |
+| HEVC Main 10 4K | Verified (fixture) | Verified (fixture) | Verified (fixture) | Unavailable | Unsupported | Verified |
+| VP9 Profile 0 | Verified (fixture) | Verified (fixture; depth unread on Fire OS 8) | Verified (fixture) | Unavailable | Verified (fixture) | Verified |
+| HDR10 and HLG signalling read | Verified (fixture) | Verified (fixture) | Verified (fixture) | Unavailable | Verified (fixture) | HDR10 verified (VM); HLG unknown |
 | HDR shown as HDR | Not claimed: tone-mapped to SDR | Unknown (display lists HDR10; HLG not shown, said) | Unknown | Unknown | Unavailable | Unknown |
 | Dolby Vision | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
-| AAC to 7.1, AC-3, E-AC-3, Atmos bed | Verified | Verified | Verified | Unsupported for AC-3, E-AC-3: audio converted, video kept | Unsupported for AC-3, E-AC-3: converted | Container only |
-| DTS | Verified | Unsupported: converted | Unsupported: converted | Unsupported: converted | Unsupported: converted | Unknown |
-| TrueHD | Verified (fixture) | Unsupported (fixture: no decoder) | The same | Unavailable | The same | Unknown |
-| Opus | Verified (fixture) | Verified (fixture) | Verified (fixture) | Unavailable | Verified (fixture) | Unknown |
+| AAC to 7.1, AC-3, E-AC-3, Atmos bed | Verified | Verified | Verified | Unsupported for AC-3, E-AC-3: audio converted, video kept | Unsupported for AC-3, E-AC-3: converted | Verified (AAC, AC-3 5.1, E-AC-3); 7.1 and Atmos unknown |
+| DTS | Verified | Unsupported: converted | Unsupported: converted | Unsupported: converted | Unsupported: converted | Verified (VM) |
+| TrueHD | Verified (fixture) | Unsupported (fixture: no decoder) | The same | Unavailable | The same | Verified (VM; slow on that VM's clock) |
+| Opus | Verified (fixture) | Verified (fixture) | Verified (fixture) | Unavailable | Verified (fixture) | Verified |
 | FLAC, ALAC, PCM in video | Unknown | Unknown | Unknown | Unknown | Unknown | Unknown |
 | Passthrough heard | Unavailable: not done | Planned; unavailable: no receiver | Not applicable | Not applicable | Not applicable | Unavailable |
 | SRT, ASS in the file | Verified | Verified | Verified (cues) | Verified (cues) | Verified, on screen | Container only |
@@ -458,6 +458,8 @@ A local file has no server, so these test reading, assessing, planning, and the 
 | VobSub beside a converted stream | Verified | Unsupported: burned in | The same | The same | The same | Unknown |
 | Extracted text subtitles over a conversion | Verified | Verified | Verified | Verified | Verified | Unknown |
 | Chained SeekHead | Verified (seeks) | Verified (remux on seek) | Verified | Verified | Verified | Unknown |
+
+**Linux column, brought up to date on 2026-12-25** from [VERIFICATION.md](../verification/VERIFICATION.md): a physical Ubuntu 26.04 desktop (the integrated renderer's performance walk and the RC 1 Part 3 files) and the Ubuntu 26.04 virtual machine (the Beta 4 packages, software decoding, nobody listened; DTS, TrueHD and HDR10 were seen only there). The results are Ubuntu's libmpv: Fedora's decodes no HEVC and no 10-bit H.264, and Rocky Linux and AlmaLinux's no H.264. Subtitles on screen have not been checked on Linux. The other columns, and the two paragraphs below, stand as written at M2P.
 
 **Proves:** the capability model, assessor, planner, negotiation, execution, and evidence agree on every real kind of media and every fixture, with no mismatch; conversions happen only for what a device cannot do, and audio never converts the picture; subtitles burn in only for VobSub chosen where the audio converts; a seek or resume an engine refuses re-plans once; a viewer's language is kept; Info says why.
 

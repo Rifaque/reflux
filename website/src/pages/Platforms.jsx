@@ -6,7 +6,7 @@ import { Glyph } from '../show/Glyph.jsx'
 import { PlatformPanel } from '../show/PlatformPanel.jsx'
 import { ScreensNote } from '../show/Shot.jsx'
 import { TopicIndex } from './Topic.jsx'
-import { columns, platformList, rows } from '../platforms.js'
+import { columns, LINUX_PLAYS, platformList, rows } from '../platforms.js'
 import { State } from '../downloads.jsx'
 
 const platforms = platformList(release.latest)
@@ -33,9 +33,9 @@ export default function Platforms() {
           <h2 id="plays">What it plays</h2>
           <p>Reflux plays your files as they are whenever the device can. When it cannot and the file is on a Jellyfin server, Reflux asks the server to convert only what the device lacks, usually the sound, and keeps the original picture. Local files and shares are played by the device alone, so what the device cannot decode is said, not hidden.</p>
         </div>
-        <Matrix label="What each device plays" columns={columns} rows={rows} />
+        <Matrix className="matrix-devices" label="What each device plays" columns={columns} rows={rows} />
         <p className="muted small after">* Not decoded by that device. When the file is on a Jellyfin server, Reflux asks the server to convert only that part (the sound alone when only the sound is the problem). From a folder, a share, or Plex, Reflux plays what the device can and says what it cannot: a film whose sound the device cannot decode plays without that track, and Reflux says so.</p>
-        <p className="muted small">Seen on a Windows 11 laptop, a Fire TV Stick 4K Plus, a Xiaomi Pad 7, a Nothing Phone 2a, and the Google TV emulator (no physical Google TV device yet); other devices differ by their decoders, and Reflux asks each device what it has rather than assuming. Linux plays what its libmpv was built with.</p>
+        <p className="muted small">Seen on a Windows desktop, an Ubuntu Linux desktop and virtual machine, a Fire TV Stick, an Android phone, an Android tablet, and the Google TV emulator (no physical Google TV device yet); other devices differ by their decoders, and Reflux asks each device what it has rather than assuming. {LINUX_PLAYS}</p>
       </section>
 
       <Row id="hdr" title="HDR, Dolby Vision, and surround sound">

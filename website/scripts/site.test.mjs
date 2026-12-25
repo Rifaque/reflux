@@ -11,6 +11,7 @@ import { routes } from '../src/routes.js'
 import { TOPICS, FEATURES, topicsOf } from '../src/topics.js'
 import { SOURCES } from '../src/sources.js'
 import { platformList, SHOWN, playsOn, rows as formatRows, columns as formatColumns } from '../src/platforms.js'
+import { privateIn } from './privacy.mjs'
 import { PRIMARY, FOOTER, reachable, secondary } from '../src/nav.js'
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -88,7 +89,6 @@ test('source and platform pages say what the index pages say, from the same data
   const list = platformList(null)
   for (const p of list) {
     const plays = playsOn(p)
-    if (!p.column) { assert.equal(plays, null); continue }
     const i = formatColumns.indexOf(p.column)
     assert.ok(i > 0, `${p.id} has a column in the table`)
     assert.deepEqual(plays.rows, formatRows.map((r) => [r[0], r[i]]))
@@ -196,18 +196,19 @@ test('the compatibility table claims nothing PLAYBACK.md has not verified', () =
     'Text subtitles (SRT, ASS)': ['SRT, ASS in the file'], 'Image subtitles (PGS, VobSub)': ['PGS in the file', 'VobSub in the file'],
   }
   const seen = (cell) => /verified/i.test(cell)
-  for (const [format, windows, fire, android, google] of formatRows) {
+  for (const [format, windows, linux, fire, android, google] of formatRows) {
     assert.ok(from[format], `${format} is tied to a row of PLAYBACK.md`)
     for (const source of from[format]) {
       const v = verified[source]
       assert.ok(v, `PLAYBACK.md has "${source}"`)
-      const [win, stick, pad, phone, emulator] = v
+      const [win, stick, pad, phone, emulator, desktop] = v
       if (windows.startsWith('Yes')) assert.ok(seen(win), `${format}, Windows: ${win}`)
+      if (linux.startsWith('Yes')) assert.ok(seen(desktop), `${format}, Linux: ${desktop}`)
       if (fire.startsWith('Yes')) assert.ok(seen(stick), `${format}, Fire TV: ${stick}`)
       if (/^(AAC y|Y)es|^To 1080p/.test(google) && !google.startsWith('AAC')) assert.ok(seen(emulator), `${format}, Google TV: ${emulator}`)
       if (android === 'Yes') assert.ok(seen(pad) && seen(phone), `${format}, both Android devices: ${pad}; ${phone}`)
-      if (/Yes on the Pad 7|on the Pad 7; not tested/.test(android)) assert.ok(seen(pad), `${format}, Pad 7: ${pad}`)
-      if (/Yes on the Phone 2a/.test(android)) assert.ok(seen(phone), `${format}, Phone 2a: ${phone}`)
+      if (/Yes on the tablet|on the tablet; not tested/.test(android)) assert.ok(seen(pad), `${format}, Pad 7: ${pad}`)
+      if (/Yes on the phone/.test(android)) assert.ok(seen(phone), `${format}, Phone 2a: ${phone}`)
     }
   }
 })
@@ -219,12 +220,13 @@ test('the oldest Android the platform pages name is the one the app is built for
 })
 
 test('no other stylesheet reaches into Home: every page shares one, and a navy .stage once covered the whole sky', () => {
-  const page = read('pilot', 'sky.html')
-  const markup = page.slice(page.indexOf('<main>')) // what make-home.mjs takes, without the pilot's own header
+  // Home's own class names, read from the markup the site ships, so a name it has again in common with the other pages is
+  // found by the rule below and not by a list kept here.
+  execFileSync(process.execPath, [join(site, 'scripts', 'make-home.mjs')], { stdio: 'ignore' })
+  const markup = read('src', 'generated', 'home.html')
   const own = new Set([...markup.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)))
-  assert.match(read('scripts', 'make-home.mjs'), /replace\('class="stage"', 'class="sky-scene"'\)/)
-  own.delete('stage')
-  for (const name of ['button']) own.delete(name) // meant for both; home.css sets them back
+  assert.ok(own.has('sofa') && own.has('sky'), 'the markup is Home\u2019s')
+  for (const name of ['button', 'skip']) own.delete(name) // meant for both: the buttons and the skip link every page has
   const sheets = readdirSync(join(site, 'src'), { recursive: true }).filter((f) => f.endsWith('.css') && !/home\.css$|story\.css$/.test(f)) // story.css is not loaded
   assert.ok(sheets.length >= 2)
   const found = []
@@ -233,4 +235,9 @@ test('no other stylesheet reaches into Home: every page shares one, and a navy .
     if (names.length && names.every((name) => own.has(name))) found.push(`${sheet}: ${selector.trim()}`)
   }
   assert.deepEqual(found, [])
+})
+
+test('the check of the built site knows a tested machine\u2019s name and a private address, and lets the general words by', () => {
+  for (const s of ['Seen on a Nothing Phone 2a', 'phone-2a.webp', 'on a Xiaomi Pad 7', 'Yes on the Pad 7', 'Fire TV Stick 4K Plus', 'AFTMA08C15', 'http://192.168.1.20:8096', '10.0.0.5', '172.20.1.1', 'C:\\Users\\someone\\Videos', '/home/someone/films']) assert.ok(privateIn(s).length, s)
+  for (const s of ['an Android phone and an Android tablet', 'a Fire TV Stick', 'a Windows desktop', 'Ubuntu 26.04', 'version 1.2.10.4', '/home/user/Videos', 'https://github.com/Rifaque/reflux', 'Fire TV Stick 4K']) assert.deepEqual(privateIn(s), [], s)
 })
