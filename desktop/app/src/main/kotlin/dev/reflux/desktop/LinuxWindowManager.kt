@@ -64,7 +64,10 @@ internal const val TOOLKIT_OTHER_WM = 3
 /** Whether X11 windows are managed by xwayland-satellite, which niri uses: [LinuxDisplayScale] reads its scale differently. */
 internal fun underXwaylandSatellite(): Boolean = runCatching {
     if (Toolkit.getDefaultToolkit().javaClass.name != "sun.awt.X11.XToolkit") return false
-    Class.forName("sun.awt.X11.XWM").getDeclaredMethod("isNetWMName", String::class.java).apply { isAccessible = true }.invoke(null, "xwayland-satellite") as Boolean
+    val manager = Class.forName("sun.awt.X11.XWM")
+    // The toolkit knows no name before it has looked for the window manager, which asking for its number makes it do.
+    manager.getDeclaredMethod("getWMID").apply { isAccessible = true }.invoke(null)
+    manager.getDeclaredMethod("isNetWMName", String::class.java).apply { isAccessible = true }.invoke(null, "xwayland-satellite") as Boolean
 }.getOrDefault(false)
 
 /**
