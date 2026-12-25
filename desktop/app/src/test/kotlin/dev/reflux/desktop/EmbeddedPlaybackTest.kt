@@ -9,6 +9,7 @@ import dev.reflux.core.playback.PlayerStatus
 import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.PlayerPresentation
+import dev.reflux.ui.state.VolumeReading
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import java.awt.event.KeyEvent
@@ -159,15 +160,19 @@ class EmbeddedPlaybackTest {
         shell.click("Normal")
         awaitPlayer("the speed to return to normal") { it.speed == 1.0 }
 
+        // The wheel is the system's volume where Reflux reaches it (D-58), and Reflux's own where it does not.
+        fun volume() = shell.ui { assertNotNull(shell.app.playback).volumeReading() }
+        fun awaitVolume(what: String, condition: (VolumeReading) -> Boolean) = shell.await(what, state = { "${volume()}" }) { condition(volume()) }
+        val loud = volume()
         shell.wheel("Minimize player", 1)
-        awaitPlayer("the wheel to turn the volume down") { it.volume == 95 }
-        // The mute is in the volume's own panel (D-59).
-        shell.click("Volume, 95 percent")
-        shell.click("Mute")
-        awaitPlayer("mute") { it.muted }
-        shell.click("Unmute")
-        awaitPlayer("unmute") { !it.muted }
-        shell.click("Volume, 95 percent")
+        awaitVolume("the wheel to turn the volume down") { it.level == loud.level - 5 }
+        // With its level in sight the speaker mutes (PLAY-19).
+        shell.click("Volume, ${loud.level - 5} percent")
+        awaitVolume("mute") { it.muted }
+        shell.click("Volume, muted")
+        awaitVolume("unmute") { !it.muted }
+        shell.wheel("Minimize player", -1)
+        awaitVolume("the volume it had") { it.level == loud.level }
 
         shell.click("Play")
         awaitPlayer("playback to resume") { it.status == PlayerStatus.PLAYING }

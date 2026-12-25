@@ -116,7 +116,15 @@ class ClickActivatesWindowTest {
                     robot.keyPress(KeyEvent.VK_RIGHT)
                     robot.keyRelease(KeyEvent.VK_RIGHT)
                     shell.await("$where: the arrow to seek", state = { "from $at to ${session.state.value.positionMs}" }) { session.state.value.positionMs >= at + 9_000 }
-                    println("CLICK $where: active, ${session.state.value.status}, the arrow went to Reflux")
+                    // So do the volume's keys: the system's own volume, where Reflux reaches it.
+                    val loud = session.volumeReading()
+                    robot.keyPress(KeyEvent.VK_DOWN)
+                    robot.keyRelease(KeyEvent.VK_DOWN)
+                    shell.await("$where: Down to be quieter", state = { "${session.volumeReading()} from $loud" }) { session.volumeReading().level < loud.level }
+                    robot.keyPress(KeyEvent.VK_UP)
+                    robot.keyRelease(KeyEvent.VK_UP)
+                    shell.await("$where: Up to be as loud as before", state = { "${session.volumeReading()} from $loud" }) { session.volumeReading().level == loud.level }
+                    println("CLICK $where: active, ${session.state.value.status}, the arrows seek and change the volume (${loud.level}, the system's: ${loud.system})")
                 }
 
                 for (round in 1..3) stillPauses("in a window, $round")
