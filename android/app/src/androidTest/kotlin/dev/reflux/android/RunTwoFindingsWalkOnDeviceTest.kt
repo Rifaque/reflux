@@ -375,6 +375,10 @@ class RunTwoFindingsWalkOnDeviceTest {
         val opened = samples.filter { it.inRail && !isBar(rail) && it.focus!!.right > rail.right + 8 }
         if (opened.isNotEmpty()) findings += "$label: the side navigation opened in ${opened.size} of ${samples.size} samples: ${opened.take(5).map { it.ms to it.focus }}"
         // Details' first control holds focus: the page's main action (Play or Resume), not the Back button or the navigation.
+        // A page that is slow to be read (a library being refreshed on a stick) has nothing to focus until it is there: it is waited for, and
+        // focus must then be on its main action without a press.
+        runCatching { until("Details' main action", 20_000) { nodes().any { n -> n.isVisibleToUser && n.words().let { it.startsWith("Play") || it.startsWith("Resume") } } } }
+        Thread.sleep(600)
         shot("$label-2b-details-settled"); dump("$label-details")
         val focus = focusNode()
         assertNotNull(focus, "$label: something on Details holds focus")
@@ -428,6 +432,59 @@ class RunTwoFindingsWalkOnDeviceTest {
         chooseAndReturn("b209-shows-show", SHOW, true, rail, Destination.Shows)
         findings.forEach { note("FINDING $it") }
         assertTrue(findings.isEmpty(), "the walk found (the navigation lit or opened while a chosen card's page was arriving, or focus did not return to the card):\n" + findings.joinToString("\n"))
+    }
+
+    // B-288 ------------------------------------------------------------------------------------------------------
+
+    /** The words of the card that holds focus. */
+    private fun focusedCard(): String? {
+        val focus = focusBounds() ?: return null
+        return nodes().filter { it.isVisibleToUser && !it.isHeading && it.words().isNotEmpty() && focus.contains(it.bounds()) }.maxByOrNull { it.bounds().height() }?.words()
+    }
+
+    /** Fifteen cards along each of three rows on Home, a title opened, and Back: the card that was opened has the focus, in the same place. */
+    @Test
+    fun backFromFarAlongARowReturnsToTheCard() {
+        val more = (1..24).map { "Far Film $it" } to (1..24).map { "Far Show $it" }
+        more.first.forEach { File(directory, "$it (2003)").apply { mkdirs() }.resolve("$it (2003).mkv").writeBytes(ByteArray(8)) }
+        more.second.forEach { File(directory, "$it/Season 01").apply { mkdirs() }.resolve("$it S01E01.mkv").writeBytes(ByteArray(8)) }
+        runBlocking { environment.pipeline.refresh(folder.descriptor.id) }
+        start()
+        keyModality()
+        val wrong = mutableListOf<String>()
+        var rows = 0
+        for (row in 1..12) {
+            if (rows == 3) break
+            // To the row's far end or fifteen along, whichever comes first; a row too short for that is passed.
+            var said = focusedCard()
+            var along = 0
+            while (along < 15) {
+                key(KeyEvent.KEYCODE_DPAD_RIGHT, 300)
+                val now = focusedCard()
+                if (now == null || now == said) break
+                said = now
+                along++
+            }
+            if (along == 15) {
+                rows++
+                repeat(ROUNDS) { round ->
+                    Thread.sleep(700)
+                    val card = focusedCard()
+                    val place = focusBounds()
+                    key(KeyEvent.KEYCODE_DPAD_CENTER, 1_800)
+                    assertTrue(app.navigator.current is Destination.Details, "$card opened, was ${app.navigator.current}")
+                    key(KeyEvent.KEYCODE_BACK, 2_000)
+                    assertEquals(Destination.Home, app.navigator.current)
+                    val back = focusedCard()
+                    note("b288: row $row round $round: opened $card at $place, came back to $back at ${focusBounds()}")
+                    if (back != card) wrong += "row $row round $round: opened $card, came back to $back"
+                    else focusBounds().let { if (it == null || place == null || kotlin.math.abs(it.left - place.left) > 8) wrong += "row $row round $round: $card came back at $it, was at $place" }
+                }
+            }
+            key(KeyEvent.KEYCODE_DPAD_DOWN, 700)
+        }
+        assertEquals(3, rows, "three rows long enough to go fifteen cards along")
+        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
     }
 
     // B-211 ------------------------------------------------------------------------------------------------------
@@ -544,5 +601,8 @@ class RunTwoFindingsWalkOnDeviceTest {
     companion object {
         val FILMS = listOf("Amber Coast", "Birch Harbor", "Cedar Line", "Dune Signal", "Ember Court", "Fable Ridge", "Glass Orchard", "Heron Pass", "Iron Meadow", "Juniper Tide")
         const val SHOW = "Lantern Hill"
+
+        /** Times each row is gone along, opened from and come back to: twelve in three rows. */
+        private const val ROUNDS = 4
     }
 }

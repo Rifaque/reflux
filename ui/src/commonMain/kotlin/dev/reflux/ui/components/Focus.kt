@@ -91,6 +91,13 @@ class FocusEntry {
      */
     internal var unchosen by mutableStateOf(false)
 
+    /** Gives focus where Reflux means it to be, with [request]: from then on it is chosen, and what gains it knows so as it does (B-288). */
+    internal fun choose(request: () -> Boolean): Boolean {
+        val was = unchosen
+        unchosen = false
+        return request().also { if (!it) unchosen = was }
+    }
+
     /**
      * Each page's starting control and the control to come back to, kept per page. While one page gives way to
      * another both are composed for a moment, and the leaving one can still offer: a list item that arrives late
@@ -126,7 +133,7 @@ class FocusEntry {
      * It is not composed anew, so none of its items finds itself the one come back to, and focus left it as it began to go.
      */
     internal fun comeBack() {
-        if (!inChrome || unchosen) if (focus(leftAt[screen])) unchosen = false
+        if (!inChrome || unchosen) choose { focus(leftAt[screen]) }
     }
 
     /**
@@ -283,7 +290,7 @@ fun Modifier.initialFocus(onArrival: Boolean = false): Modifier {
         val showsFocus = LocalLayout.current.showsFocus
         // Focus the platform put in the navigation as the chosen card went (B-209) is none: the arriving page takes it.
         LaunchedEffect(Unit) {
-            if (showsFocus && entry.screen == screen && (!entry.inChrome || entry.unchosen) && runCatching { requester.requestFocus() }.getOrDefault(false)) entry.unchosen = false
+            if (showsFocus && entry.screen == screen && (!entry.inChrome || entry.unchosen)) entry.choose { runCatching { requester.requestFocus() }.getOrDefault(false) }
         }
     }
     return focusRequester(requester)
@@ -360,15 +367,17 @@ fun rememberFocusReturn(key: String): FocusReturn {
         // focus is on the navigation (a destination chosen there): it stays there until the viewer comes back in.
         LaunchedEffect(Unit) {
             if (cameBackTo && showsFocus && entry!!.screen == screen && (!entry.inChrome || entry.unchosen)) {
-                if (runCatching { requester.requestFocus() }.getOrDefault(false)) entry.unchosen = false
+                entry.choose { runCatching { requester.requestFocus() }.getOrDefault(false) }
             }
         }
     }
     // The item with focus is also the one to come back to (B-008): leaving the page by the navigation, the bumpers, or a
-    // shortcut, and not only by opening an item, finds it again on return, instead of the page's first control.
+    // shortcut, and not only by opening an item, finds it again on return, instead of the page's first control. Focus the platform
+    // put on an item is no viewer's: on the way back to Home, Android's lands on the first card in sight, which became the one to
+    // come back to in place of the one that was opened (B-288).
     return remember(entry, key, screen) {
         FocusReturn(
-            Modifier.focusRequester(requester).onFocusChanged { if (it.isFocused && entry?.screen == screen) entry?.leave(screen, key, requester) },
+            Modifier.focusRequester(requester).onFocusChanged { if (it.isFocused && entry?.screen == screen && entry?.unchosen == false) entry?.leave(screen, key, requester) },
         ) { entry?.leave(screen, key, requester) }
     }
 }
@@ -390,9 +399,11 @@ fun FocusScrollInsets(start: Dp, end: Dp, stillForPress: Boolean = false, conten
     // Only focus that is shown is kept clear of the chrome. A pointer's press also focuses what it presses, and
     // moving that control out from under the pointer before the release would lose the click (B-146).
     val shown = LocalLayout.current.showsFocus
-    val spec = remember(density, start, end, shown, stillForPress) {
+    // Nor does focus the platform placed move anything: it is about to be put where it belongs (B-288).
+    val entry = LocalFocusEntry.current
+    val spec = remember(density, start, end, shown, stillForPress, entry) {
         when {
-            shown -> with(density) { InsetBringIntoViewSpec(start.toPx(), end.toPx()) }
+            shown -> with(density) { InsetBringIntoViewSpec(start.toPx(), end.toPx()) { entry?.unchosen == true } }
             stillForPress -> StillBringIntoViewSpec
             else -> InsetBringIntoViewSpec(0f, 0f)
         }
@@ -466,8 +477,9 @@ private object StillBringIntoViewSpec : BringIntoViewSpec {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-private class InsetBringIntoViewSpec(private val start: Float, private val end: Float) : BringIntoViewSpec {
+private class InsetBringIntoViewSpec(private val start: Float, private val end: Float, private val still: () -> Boolean = { false }) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        if (still()) return 0f
         val leading = offset - start
         val trailing = offset + size - (containerSize - end)
         return when {

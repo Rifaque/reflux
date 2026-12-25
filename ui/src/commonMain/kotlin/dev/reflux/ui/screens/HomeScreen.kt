@@ -900,6 +900,9 @@ private fun ButtonsAndDots(
     }
 }
 
+/** How long a row that is come back to keeps its place: a third of a second, by when the page has its focus. */
+private const val RETURN_FRAMES = 20
+
 @Composable
 private fun RowSection(app: AppState, row: HomeRowModel) {
     val layout = LocalLayout.current
@@ -929,6 +932,8 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
     val screen = dev.reflux.ui.components.LocalFocusScreen.current
     val cameBackTo = remember(entry, screen) { entry?.left?.get(screen)?.takeIf { it.startsWith("${row.id}/") }?.removePrefix("${row.id}/") }
     var arrived by remember { mutableStateOf(false) }
+    // Where the row was when it was left.
+    val cameAt = remember { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
     val order = row.cards.map { it.id.value }
     // A row at its start stays there: a film that has just arrived is its first card, in sight. Left to itself the list keeps the card
     // that was first, and the new one is off the edge (B-263). Not under a viewer who is moving along the row.
@@ -941,7 +946,13 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
         arrived = true
         val index = order.indexOf(wanted)
         if (index < 0) return@LaunchedEffect
-        androidx.compose.runtime.withFrameNanos { }
+        // Android's own focus lands on the first card in sight on the way back, and the row begins to go to that card (B-288). It
+        // stays where it was until the card come back to has the focus, or the viewer moves on.
+        if (!hasFocus && wanted == cameBackTo) repeat(RETURN_FRAMES) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (lastInRow != null && lastInRow != wanted) return@LaunchedEffect
+            if ((state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset) != cameAt) state.scrollToItem(cameAt.first, cameAt.second)
+        } else androidx.compose.runtime.withFrameNanos { }
         if (state.layoutInfo.visibleItemsInfo.none { it.key == wanted && it.offset + it.size > 0 && it.offset < state.layoutInfo.viewportEndOffset }) state.scrollToItem(index)
     }
     Column {
@@ -957,7 +968,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
             // Focus moving along the row keeps the next card in view instead of stopping at the window edge.
             FocusScrollInsets(start = margin, end = margin) {
                 LazyRow(
-                    Modifier.onFocusChanged { hasFocus = it.hasFocus },
+                    Modifier.onFocusChanged { hasFocus = it.hasFocus && entry?.unchosen != true },
                     state = state,
                     // Vertical padding leaves room for the focus lift and ring, which would otherwise reach the section's
                     // title above (B-009); the words under a lifted card step down with it.
@@ -967,7 +978,10 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
                     items(row.cards, key = { it.id.value }) { card ->
                         val own = remember(card.id.value) { FocusRequester().also { requesters[card.id.value] = it } }
                         androidx.compose.runtime.DisposableEffect(card.id.value) { onDispose { requesters.remove(card.id.value) } }
-                        val up = Modifier.focusRequester(own).onFocusChanged { if (it.hasFocus) lastInRow = card.id.value }
+                        val up = Modifier.focusRequester(own).onFocusChanged {
+                            // Not what the platform placed for the moment before the card come back to has it (B-288).
+                            if (it.hasFocus && entry?.unchosen != true) { lastInRow = card.id.value; hasFocus = true }
+                        }
                             .then(if (hasSeeAll) Modifier.focusProperties { this.up = seeAll } else Modifier)
                         if (row.wide && row.id == "episodes") {
                             dev.reflux.ui.components.EpisodeWideCard(card, { app.navigator.open(Destination.Details(card.detailsId)) }, up, focusKey = "${row.id}/${card.id.value}")
