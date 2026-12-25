@@ -2,6 +2,43 @@
 
 What changes for people using Reflux, version by version. The rules for versions and for this file are in [docs/release/VERSIONING.md](docs/release/VERSIONING.md). `0.9.0-beta.1` is the first build given to people outside the project (a beta, from 17 November 2026). Each release groups its changes under the same categories, in the same order (docs/release/VERSIONING.md, "Tags, changelog, and promotion").
 
+## Unreleased
+
+### Playback & Media
+
+- Fire TV: a film no longer pauses by itself when the television or receiver changes its sound format.
+- While paused, a jump or a change of subtitles shows the right line at once (Android).
+- A file that is cut short is called incomplete instead of moved or deleted (Android).
+
+### Navigation & Controllers
+
+- Sort, Filter and a magnifier are three icons on Movies, Shows and pinned libraries. The magnifier opens into a field that narrows the page as you type.
+- The desktop sidebar is tighter, with your pinned places apart from Reflux's own. Each pinned place has its own menu: right click, long press, Menu, or X.
+- A pinned place can show artwork from its own titles.
+- Back from a title far along a row comes back to that title on a television.
+- On a television, removing a source puts focus on Keep.
+- The mouse wheel or a finger beside a page's rows scrolls the page.
+
+### Library & Metadata
+
+- On a phone, why a version cannot be played is read whole.
+
+### Offline
+
+- The Downloads page shows your copies first. What concerns storage is in Settings, Downloads.
+- Select several copies and export, share or remove them together.
+- Export copies to a folder you choose, with progress and a result for each file. Nothing is written over, and your copies stay in Reflux.
+- Windows and Linux: Show in folder. Android: Share a copy with another app.
+
+### Profiles & Privacy
+
+- Settings has a page for each subject, and says what is yours and what is the device's. The settings that were on the Profile page are there too.
+- Dolby and DTS for a receiver are one group with an explanation.
+
+### Platforms & Installation
+
+- Linux with niri and other tiling window managers: Reflux follows the size it is given.
+
 ## 0.9.0-beta.4 — 2026-12-22
 
 ### Playback & Media

@@ -92,6 +92,23 @@ Removing a download deletes the copy and the subtitle files that came with it. T
 
 If the storage the copies are on is away, they are kept in the library and marked as away, like any disconnected source. If a single file is missing while the storage is there, that download becomes *unavailable*, the copy is no longer a version, and downloading again restores it.
 
+## The Downloads page
+
+First what is being made, with what waits and what did not finish; then **On this device**, the copies that can be watched. With nothing kept, the page says what downloads are for and leads to Movies and Shows, and shows no storage. The choices about storage are in Settings, Downloads ([SETTINGS.md](SETTINGS.md)), behind a button at the page's head.
+
+A finished copy has Play and a menu: Share or Show in folder, Export, Remove. **Select** turns the page into a choice of several: every finished copy gets a box, a show or a season chooses all of its copies, and a bar says how many are chosen and how large they are, with Select all, Clear, Export, Share (Android) and Remove. On a television Select and Done are buttons like any other; nothing needs a long press.
+
+## Taking a copy elsewhere
+
+**Where copies are kept does not change, and none is moved.** An export is a second file, in a folder the viewer chose.
+
+- **Export** (`Exporter`, `library/transfer`): each file is written under a temporary name, a piece at a time, and gets its own name once whole. A name that is taken gets a number; nothing is written over. The room is checked before the start. A file that fails is named with its reason, the others go on, and it can be tried again alone. Cancel removes the unfinished file. An export goes on while the viewer is elsewhere in Reflux. A file over 4 GB is refused before the start on a file system that cannot hold one (Windows and Linux).
+- **Windows and Linux:** the system's folder dialog, and Show in folder, which selects the copy in the file manager.
+- **Android:** the system's folder picker (Storage Access Framework); a foreground service keeps an export going out of sight. Where the system has no picker, as on Fire OS, Export is not offered.
+- **Share, on Android:** `CopyProvider` gives the chosen copies to the application the viewer picks, as `content://` addresses with a read permission that ends. It is not exported, cannot be written to or listed, and shows no path.
+
+**Limits.** Subtitles kept in separate files beside a copy are not exported or shared with it. Sharing hands over the original file: an application that does not play the format refuses it. Windows' and Linux's share sheets are not used. What has been verified on which device is in [BETA-5.md](../roadmap/releases/BETA-5.md).
+
 ## Platform boundary
 
 Shared, and the same on every platform: the model and planner (`core/offline`), and in `library` the download records, `Offline` (planning against the library, the queue, the copy itself, registration of copies), `DownloadsSource`, and the two things a platform has to bring, behind interfaces: `DownloadStore` (a private place to write) and `DownloadTransport` (fetching what a source hands out). `FileDownloadStore` and `HttpDownloadTransport` implement them for any JVM.

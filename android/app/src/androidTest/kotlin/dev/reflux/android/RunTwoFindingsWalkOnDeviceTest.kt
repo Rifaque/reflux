@@ -487,6 +487,31 @@ class RunTwoFindingsWalkOnDeviceTest {
         assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
     }
 
+    /** B-283: OK on a show's card in Shows opens the show, fifty times of fifty, with the presses at different moments after focus arrives. */
+    @Test
+    fun okOnAShowsCardOpensItEveryTime() {
+        start()
+        keyModality()
+        val rail = railRect()
+        goTo(Destination.Shows, rail)
+        until("the show") { nodes().any { it.words().isCardOf(SHOW) } }
+        focusCard(SHOW, rail)
+        val expected = idOf(SHOW, show = true)
+        val lost = mutableListOf<String>()
+        repeat(PRESSES) { round ->
+            until("focus on the card, round $round", 5_000) { focusHolds(SHOW) }
+            // From at once to half a second after focus is back on the card.
+            Thread.sleep(round % 6 * 100L)
+            key(KeyEvent.KEYCODE_DPAD_CENTER, 0)
+            val opened = runCatching { until("Details", 3_000) { (app.navigator.current as? Destination.Details)?.itemId == expected } }.isSuccess
+            if (!opened) lost += "round $round: ${app.navigator.current}, focus on ${focusedCard()}"
+            if (app.navigator.current is Destination.Details) key(KeyEvent.KEYCODE_BACK, 0)
+            until("Shows", 5_000) { app.navigator.current == Destination.Shows }
+        }
+        note("b283: ${PRESSES - lost.size} of $PRESSES opened; $lost")
+        assertTrue(lost.isEmpty(), lost.joinToString("\n"))
+    }
+
     /** B-289: asked whether to remove a source, focus is on Keep; and on Remove again once the source is kept. */
     @Test
     fun askingToRemoveASourcePutsFocusOnKeep() {
@@ -641,5 +666,6 @@ class RunTwoFindingsWalkOnDeviceTest {
         /** Times each row is gone along, opened from and come back to: twelve in three rows. */
         private const val ROUNDS = 4
         const val ASKED = 10
+        const val PRESSES = 50
     }
 }

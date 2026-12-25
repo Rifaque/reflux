@@ -2320,3 +2320,29 @@ The owner decided D5 (history/milestones/M11-DISTRIBUTION-PLAN.md, section 3): *
 - **Manrope is `font-display: swap` over a fitted fallback.** This replaces `optional` (2026-11-12). With `optional`, a page whose font was not ready in the first tenth of a second kept the system's face for the whole visit, and only the built site preloaded it, so the same page could change face from one refresh to the next. The fallback takes Manrope's widths and heights through `size-adjust` and the ascent and descent overrides, so the reason for `optional`, text that does not move, still holds.
 - **Six films are shown, and no others:** Glass Half, Caminandes: Gran Dillama, Caminandes: Llama Drama, Hero, Wing It! and Charge. The earlier pictures are kept in `website/archive/` and are not served.
 - **The inventory is `website/src/screens.json`.** A page names a screen from it, and a test refuses one that is not there.
+
+## 2026-12-25 — Beta 5: settings by subject, with whose each one is said
+
+- **A setting is under its subject, not under whose it is.** Beta 4 kept a profile's settings on the Profile page and the device's in Settings (RC 1 Part 2, A). Someone looking for subtitles had to know first whose setting it was. Settings now has a category for each subject; a page says "This profile" and "This device" over its two parts. This replaces that part of the decision of 2026-12-04; "one home for each setting" stays.
+- **A profile that does not manage the device opens Settings and sees its own.** Before, it did not see Settings at all, because nothing of its own was there. What AC-PROF-10-1 protects is unchanged: the device's pages stay closed to it by every route. A guest has no settings.
+- **Notifications is a ninth category.** Its settings belong to none of the eight.
+- **Receiver formats are one closed group in Audio** that says who it is for, instead of one switch per format among everyday settings.
+- **No preference moved between owners, lost its value or changed its stored name.** The table is in [SETTINGS.md](../product/SETTINGS.md).
+
+## 2026-12-25 — Beta 5: a pin is edited where it stands, and a page is searched from its toolbar
+
+- **A pinned place has a menu on its row**, by right click, long press, Menu or X, and the same menu behind a visible button on its page. The Unpin button on the page is gone; it stood beside everyday actions and undid one.
+- **A pin's picture is its titles' own artwork or one of Reflux's marks**, not a file from the device: it needs no file access, no copy to look after, and works alike with a remote. It is kept in the pin's existing icon field as `art:<title>`; an earlier Reflux shows the kind's mark for it.
+- **Finding within a page is an icon that opens into a field.** The word "Search" is the destination's, and is not used for the page's own field.
+
+## 2026-12-25 — Beta 5: an export is a second file; copies stay where they are
+
+- **Nothing kept by Android is moved to public storage.** Another application gets a copy by a content address that ends (`CopyProvider`, not exported, read only), or a second file through Android's folder picker.
+- **One folder is asked for, and every chosen file goes there.** Android's picker for a single document would ask once for each file. The grant for the last folder is kept so that a failed file can be tried again, and is let go when the next folder is chosen.
+- **A taken name gets a number.** Asking for each of twenty files is no choice, and writing over a file Reflux did not make is never right.
+- **Where a system has no folder picker the action is not shown** (Fire OS). A button that can only fail is worse than none.
+- **Subtitle files beside a copy are not exported yet.**
+
+## 2026-12-25 — Beta 5: a television's sound output changing is not headphones being pulled out
+
+Android says "the output is going away" (`ACTION_AUDIO_BECOMING_NOISY`) for both. On a television the HDMI output is reported as removed each time its format changes, and Reflux paused as if headphones had been pulled out (B-251). On a television Reflux now pauses for it only where headphones (wired, USB, Bluetooth, a hearing aid) were in use (`SoundOutputs`). Phones and tablets are as they were: it always pauses.

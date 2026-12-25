@@ -155,6 +155,69 @@ class CodecMatrixOnDeviceTest {
     }
 
     /**
+     * B-251: what a viewer does with a film in Dolby or DTS, twenty times each: it starts, jumps forward and back, jumps several
+     * times quickly, is paused and played on twice, and ends. Between those presses it never pauses by itself.
+     */
+    @Test
+    fun dolbyAndDtsStartJumpPauseAndEndTwentyTimes() {
+        val world = DeviceWorld("twenty").also { worlds += it }
+        val wrong = ArrayList<String>()
+        for (name in listOf("sound-ac3-51.mkv", "sound-eac3-51.mp4", "sound-eac3.mkv", "sound-dts.mkv", "sound-truehd-51.mkv")) {
+            val file = File(context.cacheDir, name)
+            InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
+            var good = 0
+            repeat(20) { round ->
+                val player = Media3Player(context, world.environment.capabilities).also { players += it }
+                var doing = "start"
+                // The clock as a viewer sees it, for what is said of a round that goes wrong.
+                val seen = java.util.Collections.synchronizedList(ArrayList<String>())
+                val began = SystemClock.elapsedRealtime()
+                val watching = Thread {
+                    var last = ""
+                    while (!Thread.currentThread().isInterrupted) {
+                        val now = player.state.value.let { "${it.status} ${it.positionMs}" }
+                        if (now != last) seen += "${SystemClock.elapsedRealtime() - began}:$doing:$now"
+                        last = now
+                        try { Thread.sleep(50) } catch (_: InterruptedException) { break }
+                    }
+                }.apply { start() }
+                try {
+                    fun playsOn(from: LongRange) {
+                        val at = player.await("$doing: to play") { it.status == PlayerStatus.PLAYING && it.positionMs in from }.positionMs
+                        val on = player.await("$doing: to play on") { it.positionMs >= at + 500 || it.status == PlayerStatus.PAUSED || it.status == PlayerStatus.ERROR }
+                        assertEquals(PlayerStatus.PLAYING, on.status, "$doing: stopped at ${on.positionMs}, paused by ${player.pausedBy}, ${on.error}")
+                    }
+                    player.load(PlaybackRequest(PlaybackTarget(android.net.Uri.fromFile(file).toString()), name))
+                    playsOn(500L..3_000L)
+                    doing = "forward"; player.seekTo(6_000); playsOn(5_500L..8_000L)
+                    doing = "back"; player.seekTo(2_000); playsOn(1_500L..4_000L)
+                    doing = "several at once"; for (to in listOf(3_000L, 5_000L, 7_000L, 4_000L)) { player.seekTo(to); Thread.sleep(120) }; playsOn(3_500L..6_000L)
+                    repeat(2) {
+                        doing = "pause"; player.pause(); player.await("the pause") { it.status == PlayerStatus.PAUSED }
+                        val held = player.state.value.positionMs
+                        Thread.sleep(400)
+                        assertTrue(player.state.value.positionMs - held < 300, "paused, and the clock went on")
+                        doing = "play again"; player.play(); playsOn(3_500L..9_000L)
+                    }
+                    val length = requireNotNull(player.state.value.durationMs)
+                    doing = "the end"; player.seekTo(length - 1_500); player.await("the end") { it.status == PlayerStatus.ENDED }
+                    good++
+                } catch (failure: Throwable) {
+                    wrong += "$name, round ${round + 1}: ${failure.message?.take(200)}"
+                    Log.w(TAG, "$name, round ${round + 1}, $doing: ${seen.takeLast(40)}")
+                } finally {
+                    watching.interrupt()
+                    player.close()
+                    players -= player
+                }
+            }
+            Log.i(TAG, "$name: $good of 20")
+            file.delete()
+        }
+        if (wrong.isNotEmpty()) fail(wrong.joinToString("\n"))
+    }
+
+    /**
      * Pictures many devices have no decoder for, in hardware or software, from a file and from a server on the device itself: each
      * plays with a picture drawn, or fails saying the format is the reason. Sound over a black picture is neither (B-249).
      */

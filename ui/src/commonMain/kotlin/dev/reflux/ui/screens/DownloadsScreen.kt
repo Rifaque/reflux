@@ -474,7 +474,10 @@ private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: 
             val play: @Composable () -> Unit = {
                 IconButton(Icon.PLAY, "Play $named", { app.play(item.itemId, versionId = item.copy, scope = item.scope) }, tint = RefluxColors.contentSecondary)
             }
-            if (context.guest) { if (finished) play(); return@Row }
+            if (context.guest) {
+                if (finished) play()
+                return@Row
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(if (television) 12.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 // One button per place, whatever the state: its icon changes in it (UX-04) instead of one button being replaced by another.
                 val primary: Triple<Icon, String, () -> Unit>? = when (item.state) {
