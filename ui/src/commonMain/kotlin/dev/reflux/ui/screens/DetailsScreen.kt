@@ -193,7 +193,9 @@ private fun DetailsPage(app: AppState, itemId: MediaId, scope: LibraryScope, sea
     val lastSeasonOffline = remember(itemId) { arrayOfNulls<OfflineStatus>(1) }
     val seasonOfflineHeld = seasonOffline ?: lastSeasonOffline[0]
     if (seasonOffline != null) lastSeasonOffline[0] = seasonOffline
-    val seasonKnown = !(seasonId != null && app.platform.offline != null && seasonOfflineHeld == null)
+    // The header's own read counts too: its Download takes room on the line of actions, and on a narrow phone sends Identify to
+    // a second line, 50 dp that would push the episodes down.
+    val seasonKnown = !(seasonId != null && app.platform.offline != null && (seasonOfflineHeld == null || offline == null))
     val episodeMarks by app.offlineState(itemId, details.seasons.isNotEmpty()) {
         app.platform.offline?.takeIf { details.seasons.isNotEmpty() }?.let { episodeOffline(itemId, it) }
     }

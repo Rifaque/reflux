@@ -118,6 +118,33 @@ class DetailsPhoneCriteriaTest {
         }
     }
 
+    /** The same where the page's reads come in from the last asked to the first: the header's Download then arrives after the season's line. */
+    @Test
+    fun theEpisodesStayWhereTheyAreWhicheverReadComesFirst() {
+        val downloads = DownloadsWorld()
+        val waiting = java.util.concurrent.LinkedBlockingDeque<Runnable>()
+        val stop = java.util.concurrent.atomic.AtomicBoolean()
+        val worker = kotlin.concurrent.thread(isDaemon = true) { while (!stop.get()) { Thread.sleep(60); waiting.pollLast()?.run() } }
+        downloads.platform.accessibility = AccessibilityPreferences(reduceMotion = true)
+        try {
+            screen(downloads.world, downloads.platform, 360, 780, background = java.util.concurrent.Executor { waiting.put(it) }.asCoroutineDispatcher()) { app ->
+                awaitText("Recently Added")
+                val more = hasContentDescription("More for ", substring = true)
+                fun first() = onAllNodes(more).fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+                runOnIdle { app.navigator.open(Destination.Details(downloads.show)) }
+                await("an episode") { first() != null }
+                val drawn = first()
+                await("the header's Download") { onAllNodes(hasContentDescription("Download")).fetchSemanticsNodes().isNotEmpty() }
+                await("every read") { waiting.isEmpty() }
+                waitForIdle()
+                assertEquals(drawn, first(), "the first episode's button stays where it was first drawn")
+            }
+        } finally {
+            stop.set(true)
+            worker.join()
+        }
+    }
+
     @Test
     fun downloadStateIsReadAndChangedWithoutLeavingTheList() {
         val downloads = DownloadsWorld()
