@@ -63,9 +63,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.findRootCoordinates
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -145,6 +142,7 @@ import dev.reflux.ui.state.MenuOption
 import dev.reflux.ui.state.PlaybackError
 import dev.reflux.ui.state.PlaybackSession
 import dev.reflux.ui.state.PlayerMenu
+import dev.reflux.ui.state.SeekJump
 import dev.reflux.ui.state.UpNext
 import dev.reflux.ui.theme.LocalLayout
 import dev.reflux.ui.theme.LocalTypography
@@ -245,16 +243,25 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
         // What the pointer handlers below ask: the mode as it is at the moment of the press, not as it was when they started.
         val currentMode by rememberUpdatedState(mode)
         val layers = mode.layers()
-        // A list left open under a wait would be open and not drawn; the volume overlay goes with the controls.
+        // A list left open under a wait would be open and not drawn; the volume's level goes with the controls.
         LaunchedEffect(mode) {
             if (mode == ChromeMode.LOADING) session.closeMenu()
             if (mode != ChromeMode.SHOWN) session.closeVolumePanel()
         }
 
-        // A change of the volume (B-207): with the controls up the volume button shows it and they are kept; with them away it is
+        // A change of the volume (B-207): with the controls up the level opens beside the speaker and they are kept; with them away it is
         // the indicator at the bottom right that shows it, once, until a moment after the last change. It never brings the controls up.
         val hasVolume = PlayerControls.offersVolume(layout.formFactor, app.platform.systemVolume)
         var indicatorOn by remember { mutableStateOf(false) }
+        // A finger on the volume (PLAY-20), and the moment its level stays after it is lifted.
+        var onVolume by remember { mutableStateOf(false) }
+        var dragLevel by remember { mutableStateOf(false) }
+        LaunchedEffect(onVolume) {
+            if (onVolume) dragLevel = true else {
+                delay(VOLUME_DRAG_REST_MS)
+                dragLevel = false
+            }
+        }
         var volumeSeen by remember { mutableIntStateOf(session.volumeNudge) }
         val nudge = session.volumeNudge
         LaunchedEffect(nudge, hasVolume) {
@@ -265,14 +272,11 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 now = nowMs()
                 revealedUntil = now + patience
                 dismissed = false
-                indicatorOn = false
-            } else {
-                indicatorOn = true
-                delay(VOLUME_INDICATOR_REST_MS)
-                indicatorOn = false
             }
+            indicatorOn = true
+            delay(VOLUME_INDICATOR_REST_MS)
+            indicatorOn = false
         }
-        LaunchedEffect(mode) { if (mode != ChromeMode.HIDDEN) indicatorOn = false }
 
         BoxWithConstraints(
             Modifier.fillMaxSize()
@@ -313,6 +317,9 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                         val again = at - lastTapMs <= DOUBLE_CLICK_MS
                         if (session.menu != null) {
                             session.closeMenu()
+                        } else if (session.volumePanelOpen) {
+                            // The level a finger opened: a press anywhere else puts it away and does nothing more.
+                            session.closeVolumePanel()
                         } else if (session.error != null) {
                             // Only the failure's own buttons act.
                         } else if (app.input.modality == InputModality.TOUCH) {
@@ -337,6 +344,19 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                         lastTapMs = at
                     }
                 }
+                .pictureGestures(
+                    session,
+                    changesVolume = { app.platform.systemVolume && session.reachesSystemVolume && layout.formFactor != FormFactor.TV && session.menu == null && session.error == null },
+                    onTaken = {
+                        // The press brought the controls up; for these it was not meant to.
+                        if (!shownAtPress) {
+                            now = nowMs()
+                            revealedUntil = 0L
+                            dismissed = true
+                        }
+                    },
+                    onVolume = { onVolume = it },
+                )
                 .then(if (mode == ChromeMode.HIDDEN && hiddenCursor != null) Modifier.pointerHoverIcon(hiddenCursor) else Modifier),
         ) {
             val error = session.error
@@ -359,7 +379,7 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
             val preview = app.backPreview?.let { 1f - minOf(1f, it / 0.4f) } ?: 1f
             if (drawn != ChromeMode.HIDDEN && drawn != ChromeMode.NONE) {
                 Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = (if (fading) alpha else 1f) * preview }.onFocusChanged { focusInside = it.hasFocus }) {
-                    Controls(app, session, state, drawn, hover, chrome, { scrubbing = it }) { bar = it }
+                    Controls(app, session, state, drawn, hover, chrome, volumeChanging = hasVolume && indicatorOn, { scrubbing = it }) { bar = it }
                 }
             }
             if (layers.loader) Spinner(Modifier.align(Alignment.Center).cutsVideo())
@@ -384,6 +404,15 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
                 }
             }
 
+            // The volume under a finger, at the side it is drawn on, whether or not the controls are up.
+            if (dragLevel && (mode == ChromeMode.SHOWN || mode == ChromeMode.HIDDEN)) {
+                val reading = session.volumeReading(state)
+                Box(Modifier.announces(reading.announcement()))
+                VolumeDragIndicator(reading, Modifier.align(Alignment.CenterEnd).padding(end = (layout.safeMarginDp + 28f).dp))
+            }
+            // Double speed for as long as a finger is held (PLAY-22).
+            if (session.boosted) BoostSign(Modifier.align(Alignment.TopCenter).padding(top = 28.dp))
+
             // Kept off the screen's edges where the window is narrower than the notice can be.
             Box(Modifier.align(Alignment.TopCenter).padding(top = 28.dp).padding(horizontal = layout.safeMarginDp.dp).announces(app.notice)) {
                 AnimatedVisibility(
@@ -402,19 +431,38 @@ fun PlayerOverlay(app: AppState, session: PlaybackSession, modifier: Modifier = 
 
             // Up takes the offer wherever directional input is in hand (B-132), and the arrow says so.
             val remote = layout.modality == InputModality.DIRECTIONAL
-            val corner = Modifier.align(Alignment.BottomEnd).padding(end = layout.safeMarginDp.dp, bottom = if (mode == ChromeMode.SHOWN) chrome.cornerLiftDp.dp else 40.dp)
+            // Above the bar, however tall its two rows are at this size, and ending where the bar ends.
+            val lift = if (mode == ChromeMode.SHOWN) maxOf(chrome.cornerLiftDp.dp, maxHeight * bar + 8.dp) else 40.dp
+            val corner = Modifier.align(Alignment.BottomEnd).padding(end = (layout.safeMarginDp + if (mode == ChromeMode.SHOWN) chrome.sideMarginDp else 0f).dp, bottom = lift)
             val prompt = session.upNext
             val segment = session.skippable(state)
             when {
                 layers.failure && error != null -> Failure(session, error, Modifier.align(Alignment.Center).padding(horizontal = layout.safeMarginDp.dp).cutsVideo())
                 layers.upNext && prompt != null -> UpNextCard(session, prompt, corner.cutsVideo())
                 // With a remote, up is what takes the offer; the arrow says so.
-                layers.skipOffer && segment != null && session.menu == null ->
+                layers.skipOffer && segment != null && session.menu == null && !dragLevel ->
                     Button(skipLabel(segment), { session.skip(segment) }, corner.cutsVideo(), icon = Icon.CHEVRON_UP.takeIf { remote }, style = ButtonStyle.PRIMARY)
             }
         }
     }
 }
+
+/** What a held finger does, said while it does it. */
+@Composable
+private fun BoostSign(modifier: Modifier = Modifier) = Row(
+    modifier.cutsVideo().testTag(BOOST_SIGN).glass(MaterialRole.MODAL, CircleShape, tint = playerTint.copy(alpha = 0.92f)).padding(horizontal = 16.dp, vertical = 8.dp)
+        .semantics(mergeDescendants = true) { contentDescription = "Playing at double speed" },
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(Formatting.speed(PlaybackSession.BOOST_SPEED), style = LocalTypography.current.bodyStrong, maxLines = 1)
+    Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { repeat(2) { Icon(Icon.PLAY, size = 14.dp) } }
+}
+
+internal const val BOOST_SIGN = "boost-sign"
+
+/** How long the level at the side stays once the finger is lifted. */
+private const val VOLUME_DRAG_REST_MS = 700L
 
 /** Whether Play/Pause would pause: playback that is waiting for data or for a seek still wants to run. */
 private val PlayerState.pauses: Boolean get() = status == PlayerStatus.PLAYING || status == PlayerStatus.BUFFERING
@@ -430,7 +478,7 @@ private fun menuIcon(menu: PlayerMenu): Icon = when (menu) {
     PlayerMenu.CHAPTERS -> Icon.CHAPTERS
     PlayerMenu.AUDIO -> Icon.AUDIO
     PlayerMenu.SUBTITLES -> Icon.SUBTITLES
-    PlayerMenu.SPEED, PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY -> error("not an icon in the bar")
+    PlayerMenu.SPEED, PlayerMenu.VOLUME, PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY -> error("not an icon in the bar")
 }
 
 /**
@@ -445,6 +493,7 @@ private fun Controls(
     mode: ChromeMode,
     hover: MutableInteractionSource,
     chrome: PlayerChromeSpec,
+    volumeChanging: Boolean,
     onScrubbing: (Boolean) -> Unit,
     onBar: (Float) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -459,7 +508,7 @@ private fun Controls(
     val solid = accessibility.reduceTransparency || accessibility.highContrast
     // What this device shows, and where: a phone or tablet in hand has the transport under the thumbs and
     // its own volume keys; a television has a remote for all of it; a desktop has a pointer and a window.
-    val controls = PlayerControls.of(
+    val offered = PlayerControls.of(
         layout.formFactor,
         layout.modality,
         app.platform.systemVolume,
@@ -471,14 +520,9 @@ private fun Controls(
         menus = menus,
     )
     val compact = layout.formFactor == FormFactor.PHONE
-    // Where the volume button and the bar are, so that the volume overlay can be set above the button without being in the bar's layout.
-    var volumeButton by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var barTop by remember { mutableFloatStateOf(0f) }
+    // The timeline has a row of its own at every width, and the buttons one beneath it (PLAY-18); what has no room there waits behind one button.
+    val controls = PlayerControls.fitting(offered, maxWidth.value - 2 * margin.value - 8f, buttonsWidth(offered, chrome))
     val centre = controls.transport == Transport.CENTRE
-    // The timeline beside the buttons only where that leaves it real width (N): on a desktop, with its volume and five lists,
-    // that is never; on a phone or tablet in landscape, with a few buttons, it usually is.
-    val bar = minOf(maxWidth.value - 2 * margin.value - 8f, chrome.barMaxWidthDp)
-    val wide = maxWidth >= 560.dp && !PlayerControls.timelineAbove(bar, buttonsWidth(controls, chrome), maxWidth.value)
     // Lists the player's own keys reach; named in a pointer's label, and they are the same on every list.
     val listsKey = "O"
     val shown = mode == ChromeMode.SHOWN
@@ -569,21 +613,11 @@ private fun Controls(
             IconButton(Icon.FORWARD, "Forward 10 seconds", { session.handle(SemanticAction.SEEK_FORWARD) }, size = chrome.buttonDp.dp, shortcut = "→")
         }
         if (controls.next) IconButton(Icon.NEXT, "Next episode", { session.playNext() }, size = chrome.buttonDp.dp, shortcut = "Page Down")
+        if (controls.volume) VolumeControl(session, session.volumeReading(state), chrome, volumeChanging)
     }
 
     @Composable
     fun Actions() {
-        if (controls.volume) {
-            val reading = session.volumeReading(state)
-            IconButton(
-                if (reading.shown == 0) Icon.VOLUME_MUTED else Icon.VOLUME,
-                reading.buttonName(),
-                { session.toggleVolumePanel() },
-                Modifier.onGloballyPositioned { volumeButton = it.boundsInRoot() }.turnsVolume(session),
-                size = chrome.buttonDp.dp,
-                expanded = session.volumePanelOpen,
-            )
-        }
         controls.lists.forEach { menu ->
             val tint = if (menu == open || (menu == PlayerMenu.SUBTITLES && state.selectedSubtitleId != null)) RefluxColors.contentPrimary else RefluxColors.contentSecondary
             if (menu == PlayerMenu.SPEED) {
@@ -618,7 +652,7 @@ private fun Controls(
     }
 
     Column(
-        Modifier.align(Alignment.BottomCenter).padding(horizontal = margin).padding(bottom = if (compact) 8.dp else chrome.bottomPaddingDp.dp).widthIn(max = chrome.barMaxWidthDp.dp)
+        Modifier.align(Alignment.BottomCenter).padding(horizontal = margin).padding(bottom = if (compact) 8.dp else chrome.bottomPaddingDp.dp)
             .cutsVideo(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.End,
@@ -627,7 +661,7 @@ private fun Controls(
             if (!compact) NowPlaying(session, compact = false, chrome, Modifier.weight(1f).padding(start = 6.dp)) else Spacer(Modifier.weight(1f))
             if (layers.menus && open != null) MenuPanel(session, menus, open, session.options(open, state))
         }
-        // One row, on the scrim: no panel of glass over the picture. Clicks on it must not reach the video's click-to-pause.
+        // On the scrim: no panel of glass over the picture. Clicks on it must not reach the video's click-to-pause.
         val air = with(LocalDensity.current) { SUBTITLE_AIR.toPx() }
         Column(
             Modifier.fillMaxWidth().hoverable(hover).absorbsPointer()
@@ -636,7 +670,6 @@ private fun Controls(
                     // the bar: what is playing above it and an open list beside it come and go without moving the
                     // subtitles, which a list may cover for as long as it is open.
                     val window = bar.findRootCoordinates().size.height.toFloat()
-                    barTop = bar.positionInRoot().y
                     if (window > 0f) onBar(((window - bar.positionInRoot().y + air) / window).coerceIn(0f, 1f))
                 }
                 .then(if (solid) Modifier.background(RefluxColors.surface, Shapes.large).padding(horizontal = 12.dp, vertical = 6.dp) else Modifier.padding(horizontal = 4.dp)),
@@ -671,14 +704,10 @@ private fun Controls(
                         }
                     }
                 }
-                wide -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(chrome.buttonGapDp.dp)) {
-                    Transport()
-                    Timeline(Modifier.weight(1f).padding(horizontal = 8.dp))
-                    Actions()
-                }
                 else -> {
                     Timeline(Modifier.fillMaxWidth())
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    // Playback at the left, what is chosen at the right, in the same order at every width.
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(chrome.buttonGapDp.dp)) {
                         Transport()
                         Spacer(Modifier.weight(1f))
                         Actions()
@@ -687,52 +716,20 @@ private fun Controls(
             }
         }
     }
-
-    // The volume overlay: above the volume button, over the picture and the bar's own space, in none of its layout. A press anywhere
-    // else closes it and does nothing more.
-    val anchor = volumeButton
-    if (session.volumePanelOpen && controls.volume && shown && anchor != null) {
-        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { session.closeVolumePanel() } })
-        val density = LocalDensity.current
-        val panelWidth = minOf(VOLUME_PANEL_WIDTH_DP.dp, maxWidth - margin * 2)
-        val above = with(density) { (constraints.maxHeight - barTop).coerceAtLeast(0f).toDp() } + VOLUME_PANEL_GAP_DP.dp
-        VolumePanel(
-            session,
-            session.volumeReading(state),
-            chrome,
-            panelWidth,
-            Modifier.align(Alignment.BottomStart).padding(bottom = above).offset {
-                val width = panelWidth.roundToPx()
-                IntOffset((anchor.center.x - width / 2f).roundToInt().coerceIn(margin.roundToPx(), (constraints.maxWidth - width - margin.roundToPx()).coerceAtLeast(0)), 0)
-            },
-        )
-    }
 }
-
-/** The volume overlay's width, at most, and the air between it and what is beneath it. */
-private const val VOLUME_PANEL_WIDTH_DP = 300f
-private const val VOLUME_PANEL_GAP_DP = 6f
 
 /**
- * What the bar's buttons take beside the timeline, in dp: each button at its size with the gaps between (the volume's among them), the
- * speed's button (its value as text), and the two clocks and their padding. An estimate on the generous side, so the timeline
- * is never squeezed by one that is wider than thought.
+ * What the buttons beneath the timeline take, in dp: each at its size with the gaps between, the speed's (its value as text), and the
+ * volume's level, whether or not it is open, so that opening it never pushes anything out.
  */
 private fun buttonsWidth(controls: PlayerControlSet, chrome: PlayerChromeSpec): Float {
-    val transport = if (controls.transport == Transport.BAR) 2 else 0
-    val buttons = transport + listOf(controls.previous, controls.next, controls.volume, controls.more != null, controls.fullscreen).count { it } +
+    val bar = controls.transport == Transport.BAR
+    val buttons = (if (bar) 2 else 0) + listOf(controls.previous, controls.next, controls.volume, controls.more != null, controls.fullscreen).count { it } +
         controls.lists.count { it != PlayerMenu.SPEED }
     val speed = if (PlayerMenu.SPEED in controls.lists) 64f else 0f
-    val play = if (controls.transport == Transport.BAR) chrome.playButtonDp else 0f
-    val pieces = buttons + (if (play > 0f) 1 else 0) + (if (speed > 0f) 1 else 0) + 1
-    return buttons * chrome.buttonDp + play + speed + pieces * chrome.buttonGapDp + CLOCKS_DP + ROW_PADDING_DP
+    val pieces = buttons + (if (bar) 1 else 0) + (if (speed > 0f) 1 else 0)
+    return buttons * chrome.buttonDp + (if (bar) chrome.playButtonDp else 0f) + speed + pieces * chrome.buttonGapDp + (if (controls.volume) VOLUME_LEVEL_ROOM_DP else 0f)
 }
-
-/** The air round the row (the bar's own, and the timeline's on each side), which the timeline does not have. */
-private const val ROW_PADDING_DP = 24f
-
-/** The two clocks beside the timeline and the padding around it, for a film of some hours. */
-private const val CLOCKS_DP = 130f
 
 /** The title of what is playing, with the episode or year beneath it. */
 @Composable
@@ -814,6 +811,9 @@ private fun Timeline(session: PlaybackSession, state: PlayerState, remote: Boole
             marks = if (duration == null) emptyList() else state.chapters.map { it.startMs.toFloat() / duration }.filter { it > 0.005f && it < 0.995f },
             enabled = duration != null,
         )
+            session.seekJump?.takeIf { duration != null && dragged == null && it.amountMs != 0L }?.let { jump ->
+                JumpPill(jump, if (duration == null) 0f else (position.toFloat() / duration).coerceIn(0f, 1f), chrome, Modifier.align(Alignment.CenterStart))
+            }
             if (previewMs != null && duration != null) {
                 TimelinePreview(previews, previewMs, (previewMs.toFloat() / duration).coerceIn(0f, 1f))
             }
@@ -827,6 +827,34 @@ private fun Timeline(session: PlaybackSession, state: PlayerState, remote: Boole
         )
     }
 }
+
+/**
+ * What a jump moved by, at its place on the timeline, over the thumb (PLAY-23): "+10", or "−30" as quick ones add up. It lies on
+ * the line it explains, so nothing appears elsewhere for a key, a button, a double tap or a remote.
+ */
+@Composable
+private fun JumpPill(jump: SeekJump, fraction: Float, chrome: PlayerChromeSpec, modifier: Modifier = Modifier) {
+    val seconds = (kotlin.math.abs(jump.amountMs) + 500) / 1000
+    if (seconds == 0L) return
+    val label = (if (jump.forward) "+" else "\u2212") + if (seconds < 60) "$seconds" else Formatting.clock(seconds * 1000)
+    Box(
+        modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(androidx.compose.ui.unit.Constraints())
+            val x = (constraints.maxWidth * fraction - placeable.width / 2f).toInt().coerceIn(0, (constraints.maxWidth - placeable.width).coerceAtLeast(0))
+            // As wide as the line and no higher than nothing: it is laid over the line and moves neither it nor the row.
+            layout(constraints.maxWidth, 0) { placeable.place(x, -placeable.height / 2) }
+        }
+            .testTag(SEEK_JUMP)
+            .background(Color.White, CircleShape)
+            .padding(horizontal = 9.dp, vertical = 2.dp)
+            .clearAndSetSemantics { contentDescription = "${if (jump.forward) "Forward" else "Back"} $seconds seconds" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = LocalTypography.current.captionStrong.copy(fontSize = chrome.clockSp.sp, fontFeatureSettings = TABULAR_FIGURES), color = Color.Black, maxLines = 1)
+    }
+}
+
+internal const val SEEK_JUMP = "seek-jump"
 
 /**
  * The scene at [positionMs], floating above the timeline at [fraction] of its width (B-030): the version's preview where
@@ -919,8 +947,8 @@ private fun transportActions(session: PlaybackSession, state: PlayerState): List
 
 /**
  * The open menu: its siblings across the top, its options beneath. The highlighted option follows
- * directional input and is what Select chooses; a pointer just clicks. The tabs are grouped: where to go (episodes,
- * chapters), how it plays (audio, subtitles, speed), and Advanced last. The playback details reached from Advanced have
+ * directional input and is what Select chooses; a pointer just clicks. The tabs are in one order (where to go, how it
+ * plays, Advanced last) with the same divider between each two. The playback details reached from Advanced have
  * no tabs: their title, and the way back to Advanced.
  */
 @Composable
@@ -937,9 +965,9 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
     }
     // A list of what is in effect is one choice among its lines; one with nothing to be in effect is a list of actions.
     val choice = options.any { it.selected }
-    // Five lists across the top need more room than four.
+    // Five lists across the top need more room than four, and the volume's among them more again.
     Column(
-        Modifier.width(if (menus.size > 4) 430.dp else 340.dp).glass(MaterialRole.MODAL, tint = playerTint.copy(alpha = 0.92f)).absorbsPointer()
+        Modifier.width(if (menus.size > 6) 620.dp else if (menus.size > 4) 500.dp else 340.dp).glass(MaterialRole.MODAL, tint = playerTint.copy(alpha = 0.92f)).absorbsPointer()
             .pane(open.title) { session.closeMenu() }.traversal(Traversal.AFTER_PAGE).padding(8.dp).testTag(PLAYER_MENU),
     ) {
         if (open.parent != null) {
@@ -953,8 +981,9 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
             // A large text size scrolls the tabs rather than cutting off the last of them.
             Row(Modifier.focusRoom(horizontal = FocusRoom - 2.dp).horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = FocusRoom, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                 menus.forEachIndexed { index, menu ->
-                    if (index > 0 && menuGroup(menus[index - 1]) != menuGroup(menu)) {
-                        Box(Modifier.padding(horizontal = 4.dp).size(width = 1.dp, height = 16.dp).background(RefluxColors.contentTertiary.copy(alpha = 0.5f)))
+                    // Between each two, always the same (PLAY-24).
+                    if (index > 0) {
+                        Box(Modifier.testTag(TAB_DIVIDER).padding(horizontal = 2.dp).size(width = 1.dp, height = 16.dp).background(RefluxColors.contentTertiary.copy(alpha = 0.5f)))
                     }
                     Tab(menu.title, menu == open, compact = true) { if (menu != open) session.toggleMenu(menu) }
                 }
@@ -964,6 +993,7 @@ private fun MenuPanel(session: PlaybackSession, menus: List<PlayerMenu>, open: P
             SpeedChoice(session, options, showsHighlight)
             return@Column
         }
+        if (open == PlayerMenu.VOLUME) VolumeListLevel(session, session.volumeReading(), PlayerChrome.spec(PlayerChromeTier.BASELINE))
         LazyColumn(Modifier.heightIn(max = 312.dp).focusRoom(vertical = FocusGlowReach).then(if (choice) Modifier.selectableGroup() else Modifier), state = list, contentPadding = PaddingValues(vertical = FocusRoom)) {
             itemsIndexed(options) { index, option ->
                 // A line that leads to another list (a season, the playback details) is a button among choices, never one of them.
@@ -1051,13 +1081,6 @@ private fun AdjustLine(session: PlaybackSession, index: Int, option: MenuOption,
 /** The space kept between the bar's top and the lowest subtitle line. */
 private val SUBTITLE_AIR = 8.dp
 
-/** Which group of the lists [menu] is in, for the tabs' dividers: where to go, how it plays, and Advanced. */
-private fun menuGroup(menu: PlayerMenu): Int = when (menu) {
-    PlayerMenu.EPISODES, PlayerMenu.CHAPTERS -> 0
-    PlayerMenu.AUDIO, PlayerMenu.SUBTITLES, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.SPEED -> 1
-    PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY -> 2
-}
-
 /**
  * The speeds by touch: one compact choice, every speed in sight at once in a grid of four across, rather than a list
  * taller than a phone held sideways (RC 1 Part 2, B). The highlight still follows directional input.
@@ -1099,6 +1122,7 @@ private fun SpeedChoice(session: PlaybackSession, options: List<MenuOption>, sho
 
 /** The open list's panel, and the touch speed choice in it, for tests. */
 internal const val PLAYER_MENU = "player-menu"
+internal const val TAB_DIVIDER = "player-menu-divider"
 internal const val SPEED_CHOICE = "speed-choice"
 
 @Composable

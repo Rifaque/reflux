@@ -176,6 +176,9 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     /** Loudness belongs to the device: a phone's keys, a television's remote. */
     override val systemVolume: Boolean get() = true
 
+    /** The media volume itself, for a finger on the picture and a remote's Volume list; the keys stay the system's. */
+    override val masterVolume: dev.reflux.core.playback.SystemVolume get() = environment.mediaVolume
+
     /**
      * A television's system has no folder picker to hand over to, so there Reflux shows the storage itself
      * and the user walks it with the remote. Everywhere else the system's picker is the way in.

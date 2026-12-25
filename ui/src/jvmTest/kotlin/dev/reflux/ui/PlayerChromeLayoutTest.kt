@@ -5,7 +5,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import dev.reflux.ui.player.PlayerControls
 import dev.reflux.ui.state.AppState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,12 +52,13 @@ class PlayerChromeLayoutTest {
         assertEquals(44f, large.timelineHeight, 1f)
     }
 
+    /** AC-PLAY-18-3: a wide window's timeline is as wide as the window, less its margins and the two clocks. */
     @Test
-    fun theBarStaysInsideItsMaximumWidthOnAHugeWindow() {
-        val large = sizes(2560, 1440)
-        // The bar is the timeline plus the controls beside it: never wider than the tier's maximum (1760 dp) or the window less its margins.
-        assertTrue(large.timelineWidth < 1760f, "the timeline fits inside a bar of at most 1760 dp: ${large.timelineWidth}")
-        assertTrue(large.timelineWidth > 700f, "and still has real width: ${large.timelineWidth}")
+    fun theBarUsesTheWidthOfAWideWindow() {
+        for ((w, h) in listOf(1280 to 800, 1920 to 1080, 2560 to 1440, 3840 to 2160)) {
+            val timeline = sizes(w, h).timelineWidth
+            assertTrue(timeline > w - 2 * 64 - 2 * 24 - 200, "$w wide: the timeline is $timeline")
+        }
     }
 
     @Test
@@ -72,16 +72,15 @@ class PlayerChromeLayoutTest {
     }
 
     /**
-     * N: the timeline keeps real width at every window size, with an episode's Next and every list in the bar. It takes its own
-     * row, above the buttons, where beside them it would have less than half the bar; no button is shrunk or hidden for it, and
-     * none overlaps another or leaves the window.
+     * AC-PLAY-18-1, AC-PLAY-18-2: at every size the timeline has a row of its own; beneath it playback and the volume are at the left and
+     * the rest at the right, in one order; nothing overlaps, leaves the window or is smaller than its target.
      */
     @Test
-    fun theTimelineKeepsRealWidthAtEverySizeAndNextEpisodeTakesNoneOfIt() {
-        val buttons = listOf("Previous", "Back 10 seconds", "Play", "Forward 10 seconds", "Next episode", "Volume, 100 percent", "Episodes", "Chapters",
-            "Subtitles", "Audio", "Playback speed", "More options", "Fullscreen")
+    fun theTimelineHasItsOwnRowAndTheButtonsOneOrderAtEverySize() {
+        val left = listOf("Previous", "Back 10 seconds", "Play", "Forward 10 seconds", "Next episode", "Volume, 100 percent")
+        val right = listOf("Episodes", "Chapters", "Audio", "Subtitles", "Playback speed", "More options", "Fullscreen")
         val found = mutableListOf<String>()
-        for ((w, h) in listOf(600 to 400, 800 to 500, 960 to 600, 1280 to 720, 1440 to 900, 1920 to 1080)) {
+        for ((w, h) in listOf(600 to 400, 800 to 500, 960 to 600, 1280 to 800, 1440 to 900, 1920 to 1080, 3840 to 2160)) {
             for (episode in listOf(true, false)) {
                 screen(populated(), FakePlatform(), w, h) { app ->
                     awaitText("Recently Added")
@@ -96,18 +95,24 @@ class PlayerChromeLayoutTest {
                     waitForIdle()
                     val what = "${if (episode) "an episode" else "a film"} at ${w}x$h"
                     val timeline = onNodeWithContentDescription("Timeline").fetchSemanticsNode().boundsInRoot
-                    if (timeline.width < maxOf(PlayerControls.MIN_TIMELINE_DP, w / 2f) - 1) found += "$what: the timeline is ${timeline.width} dp wide"
+                    if (timeline.width < w * 0.6f) found += "$what: the timeline is ${timeline.width} dp wide"
                     if (episode && onAllNodesWithContentDescription("Next episode").fetchSemanticsNodes().isEmpty()) found += "$what: no Next episode"
-                    val shown = buttons.flatMap { name ->
-                        (onAllNodesWithContentDescription(name).fetchSemanticsNodes() + onAllNodesWithText(name).fetchSemanticsNodes())
-                            .map { name to it.boundsInRoot }
-                    }.distinctBy { it.first }
-                    for ((name, box) in shown) {
+                    fun shown(names: List<String>) = names.mapNotNull { name -> onAllNodesWithContentDescription(name).fetchSemanticsNodes().firstOrNull()?.let { name to it.boundsInRoot } }
+                    // A window as small as a phone has a phone's transport, in the middle of the picture.
+                    val playback = shown(left).filter { w >= 960 || it.first in listOf("Previous", "Next episode") }
+                    val others = shown(right)
+                    val all = playback + others
+                    // Whatever has no button is behind the one that says so.
+                    if (others.none { it.first == "Audio" || it.first == "Chapters" } && others.none { it.first == "More options" } && others.none { it.first == "Playback speed" }) found += "$what: lists with no way to them"
+                    for ((name, box) in all) {
                         if (box.left < 0f || box.right > w + 0.5f || box.bottom > h + 0.5f) found += "$what: $name leaves the window: $box"
-                        if (box.overlaps(timeline)) found += "$what: $name is over the timeline"
+                        if (box.top < timeline.bottom - 0.5f) found += "$what: $name is not beneath the timeline"
+                        if (box.height < 39.5f || (box.width < 39.5f)) found += "$what: $name is ${box.width} x ${box.height}"
                     }
-                    for ((i, a) in shown.withIndex()) for (b in shown.drop(i + 1)) {
-                        if (a.second.intersect(b.second).let { it.width > 1f && it.height > 1f }) found += "$what: ${a.first} and ${b.first} overlap"
+                    all.zipWithNext { a, b -> if (b.second.left < a.second.right - 1f) found += "$what: ${b.first} is not after ${a.first}" }
+                    if (w >= 960 && others.first().second.left - playback.last().second.right < 40f) found += "$what: the two groups are not apart"
+                    onAllNodesWithText("Skip intro").fetchSemanticsNodes().firstOrNull()?.boundsInRoot?.let {
+                        if (it.bottom > timeline.top + 6f || it.right > w - 8f) found += "$what: the offer to skip ($it) is on the bar"
                     }
                     save("player-bar-${if (episode) "episode" else "film"}-${w}x$h")
                 }

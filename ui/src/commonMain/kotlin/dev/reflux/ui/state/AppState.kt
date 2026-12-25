@@ -1723,6 +1723,9 @@ class AppState(
     /** Toolkit focus, as far as semantic actions need it. Installed by the root composable. */
     internal var moveFocus: ((SemanticAction) -> Boolean)? = null
     internal var clearFocus: (() -> Unit)? = null
+
+    /** The page on which Back let go of a text field: nothing there takes focus again by itself, or the next Back would let go of it again. */
+    internal var letGoOn: Destination? = null
     internal var activateFocused: (() -> Boolean)? = null
 
     /**
@@ -2148,6 +2151,7 @@ class AppState(
                 // keyboard takes the first Back itself, so the next one is the viewer's way back, not a field to let
                 // go of that they cannot see has focus (B-036).
                 textInputActive && !platform.television && input.modality != InputModality.TOUCH -> {
+                    letGoOn = navigator.current
                     clearFocus?.invoke()
                     true
                 }

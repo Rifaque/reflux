@@ -132,6 +132,9 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     /** The system's accessibility settings, followed for as long as the process lives. */
     val accessibility: AndroidAccessibility by lazy { AndroidAccessibility(application) }
 
+    /** Followed once for the whole process: an activity made again must not leave another listener behind. */
+    internal val mediaVolume: dev.reflux.android.AndroidMediaVolume by lazy { dev.reflux.android.AndroidMediaVolume(application) }
+
     /** Which build this is: the version, and the commit its build recorded in the package's assets. */
     val build: BuildIdentity = BuildIdentity.parse(runCatching { application.assets.open(BUILD_IDENTITY).bufferedReader().use { it.readText() } }.getOrNull())
 

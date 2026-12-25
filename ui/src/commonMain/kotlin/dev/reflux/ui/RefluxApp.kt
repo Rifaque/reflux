@@ -706,7 +706,8 @@ fun RefluxApp(
             // control went, starts at once (B-293). A keyboard's first arrow still does, beside a pointer that needs no focus.
             val adrift = !entry.hasFocus && !covered && app.input.modality == InputModality.DIRECTIONAL
             LaunchedEffect(adrift, app.navigator.current, app.revision) {
-                if (adrift) withinFocusPatience { entry.hasFocus || app.input.modality != InputModality.DIRECTIONAL || entry.enter() }
+                if (!adrift || app.letGoOn != app.navigator.current) app.letGoOn = null
+                if (adrift && app.letGoOn == null) withinFocusPatience { entry.hasFocus || app.input.modality != InputModality.DIRECTIONAL || entry.enter() }
             }
         }
         // What is in front is all a screen reader finds: the player, or a panel that holds focus until it closes.

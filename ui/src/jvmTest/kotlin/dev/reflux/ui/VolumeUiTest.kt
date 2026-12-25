@@ -3,6 +3,7 @@ package dev.reflux.ui
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
@@ -29,8 +31,9 @@ import dev.reflux.core.input.Key
 import dev.reflux.core.playback.MasterVolume
 import dev.reflux.ui.player.SUBTITLE_BAND
 import dev.reflux.ui.player.VOLUME_INDICATOR
-import dev.reflux.ui.player.VOLUME_PANEL
+import dev.reflux.ui.player.VOLUME_LEVEL
 import dev.reflux.ui.player.VOLUME_UNAVAILABLE
+import dev.reflux.ui.player.speakerIcon
 import dev.reflux.ui.state.AppState
 import kotlin.math.abs
 import kotlin.test.Test
@@ -39,8 +42,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The desktop player's volume (D-58, D-59; B-207): a button in the bar, its overlay above it, and a vertical indicator at the left
- * for a change made while the controls are away, which never brings them up.
+ * The desktop player's volume (D-58, D-59; B-207, PLAY-19): a speaker in the bar, its level beside it, and a small indicator for a
+ * change made while the controls are away, which never brings them up.
  */
 @OptIn(ExperimentalTestApi::class)
 class VolumeUiTest {
@@ -170,35 +173,41 @@ class VolumeUiTest {
     }
 
     @Test
-    fun theButtonOpensTheOverlayAboveItAndBackClosesItFirst() = player { playing ->
+    fun theSpeakerOpensItsLevelForAFingerAndBackClosesItFirst() = player { playing ->
         val master = playing.platform.masterVolume as FakeSystemVolume
         playing.platform.requestFullscreen(true)
         waitForIdle()
-        onNodeWithContentDescription("Volume, 60 percent").performClick()
+        // A finger already in use: its first touch after a pointer rearranges the bar for thumbs.
+        repeat(2) {
+            onAllNodes(isRoot()).onFirst().performTouchInput { click(Offset(300f, 300f)) }
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+        }
+        onNodeWithContentDescription("Volume, 60 percent").performTouchInput { click() }
         waitForIdle()
-        onNodeWithTag(VOLUME_PANEL).assertExists()
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
         onNodeWithContentDescription("Volume, 60 percent").fetchSemanticsNode().config[SemanticsProperties.StateDescription].let { assertEquals("Open", it) }
 
         runOnIdle { playing.app.onKey(Key.ESCAPE) }
         waitForIdle()
-        assertTrue(onAllNodesWithTag(VOLUME_PANEL).fetchSemanticsNodes().isEmpty(), "Escape closes the overlay")
+        assertTrue(onAllNodesWithTag(VOLUME_LEVEL).fetchSemanticsNodes().isEmpty(), "Escape closes the level")
         assertTrue(playing.platform.fullscreen, "and not the fullscreen")
         assertEquals(dev.reflux.ui.state.PlayerPresentation.FULL, playing.app.playback?.presentation)
         assertEquals(emptyList(), master.writes)
 
-        onNodeWithContentDescription("Volume, 60 percent").performClick()
+        onNodeWithContentDescription("Volume, 60 percent").performTouchInput { click() }
         waitForIdle()
-        onNodeWithTag(VOLUME_PANEL).assertExists()
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
         // A click elsewhere closes it and does nothing more.
         val state = playing.state.status
         onRoot().performMouseInput { click(Offset(300f, 300f)) }
         waitForIdle()
-        assertTrue(onAllNodesWithTag(VOLUME_PANEL).fetchSemanticsNodes().isEmpty())
+        assertTrue(onAllNodesWithTag(VOLUME_LEVEL).fetchSemanticsNodes().isEmpty())
         assertEquals(state, playing.state.status, "the click did not also play or pause")
     }
 
     @Test
-    fun theOverlaysBarAndMuteSetTheSystemsVolumeAndTheEngineStaysFull() = player { playing ->
+    fun theLevelAndTheSpeakerSetTheSystemsVolumeAndTheEngineStaysFull() = player { playing ->
         val master = playing.platform.masterVolume as FakeSystemVolume
         onNodeWithContentDescription("Volume, 60 percent").performClick()
         waitForIdle()
@@ -215,19 +224,20 @@ class VolumeUiTest {
         waitForIdle()
         assertEquals(MasterVolume(80, false), master.volume.value, "a screen reader moves it, in fives")
 
-        onNodeWithContentDescription("Mute").performClick()
+        // With the level in sight the speaker mutes.
+        onNodeWithContentDescription("Volume, 80 percent").performClick()
         waitForIdle()
         assertEquals("muted true", master.writes.last())
         onNodeWithContentDescription("Volume, muted").assertExists()
         assertEquals(100, playing.state.volume)
         assertFalse(playing.state.muted, "the engine is never muted while the system's volume is")
-        onNodeWithContentDescription("Unmute").performClick()
+        onNodeWithContentDescription("Volume, muted").performClick()
         waitForIdle()
         assertEquals("muted false", master.writes.last())
     }
 
     @Test
-    fun withoutTheSystemsVolumeTheOverlaySaysItIsRefluxsOwn() = player { playing ->
+    fun withoutTheSystemsVolumeTheLevelSaysItIsRefluxsOwn() = player { playing ->
         val master = playing.platform.masterVolume as FakeSystemVolume
         onNodeWithContentDescription("Volume, 60 percent").performClick()
         waitForIdle()
@@ -253,39 +263,76 @@ class VolumeUiTest {
         assertEquals(40, playing.state.volume, "Reflux's own volume is what it set")
     }
 
+    /** AC-PLAY-19-4: the level opens in the bar, in the room between the two groups, and nothing it opens beside moves or is covered. */
     @Test
-    fun theOverlayIsAboveTheButtonAndCoversNoControlAtEverySize() {
+    fun theLevelOpensInTheBarAndMovesAndCoversNothingAtEverySize() {
         val found = mutableListOf<String>()
         for (size in ReviewSize.entries) {
             player(size = size) { playing ->
                 val button = onAllNodesWithContentDescription("Volume, 60 percent").fetchSemanticsNodes()
                 if (size.form == dev.reflux.design.FormFactor.PHONE || size.television) {
-                    if (button.isNotEmpty()) found += "$size: a ${size.form} has no volume button of its own"
+                    if (button.isNotEmpty()) found += "$size: a ${size.form} has no speaker of its own"
                     return@player
                 }
-                if (button.size != 1) return@player run { found += "$size: ${button.size} volume buttons" }
+                if (button.size != 1) return@player run { found += "$size: ${button.size} speakers" }
+                fun controls() = onAllNodes(hasClickAction()).fetchSemanticsNodes().associate { node ->
+                    (node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull() ?: node.id.toString()) to node.boundsInRoot
+                }
+                val before = controls()
+                val volume = button.single().boundsInRoot
                 onNodeWithContentDescription("Volume, 60 percent").performClick()
                 waitForIdle()
-                val panel = onNodeWithTag(VOLUME_PANEL).fetchSemanticsNode().boundsInRoot
-                val volume = button.single().boundsInRoot
-                if (panel.bottom > volume.top + 0.5f) found += "$size: the overlay ($panel) is not above the button ($volume)"
-                if (panel.right < volume.left || panel.left > volume.right) found += "$size: the overlay is not over the button"
-                if (panel.left < 0f || panel.right > size.width + 0.5f || panel.top < 0f) found += "$size: the overlay leaves the window: $panel"
-                // Everything that can be pressed or moved, but the overlay's own.
-                val controls = onAllNodes(hasClickAction() or SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).fetchSemanticsNodes()
-                for (node in controls) {
-                    val box = node.boundsInRoot
-                    val inside = box.left >= panel.left - 0.5f && box.right <= panel.right + 0.5f && box.top >= panel.top - 0.5f && box.bottom <= panel.bottom + 0.5f
-                    if (inside) continue
-                    val overlap = box.intersect(panel)
-                    if (overlap.width > 1f && overlap.height > 1f && box.width < size.width * 0.9f) {
-                        found += "$size: the overlay covers a control at $box"
-                    }
+                val level = onNodeWithTag(VOLUME_LEVEL).fetchSemanticsNode().boundsInRoot
+                if (level.left < volume.right - 0.5f) found += "$size: the level ($level) is not beside the speaker ($volume)"
+                if (abs(level.center.y - volume.center.y) > 2f) found += "$size: the level is not in the speaker's row"
+                if (level.right > size.width) found += "$size: the level leaves the window: $level"
+                for ((name, box) in controls()) {
+                    before[name]?.let { was -> if (abs(was.center.x - box.center.x) > 0.5f) found += "$size: $name moved from ${was.left} to ${box.left}" }
+                    val overlap = box.intersect(level)
+                    if (overlap.width > 1f && overlap.height > 1f && box.width < size.width * 0.9f) found += "$size: the level covers $name at $box"
                 }
-                save("volume-overlay-${size.name.lowercase()}")
+                save("volume-level-${size.name.lowercase()}")
             }
         }
         assertTrue(found.isEmpty(), found.joinToString("; "))
+    }
+
+    /** AC-PLAY-19-4: a pointer over the speaker opens the level, and leaving closes it. */
+    @Test
+    fun aPointerOverTheSpeakerOpensItsLevelAndAClickMutes() = player { playing ->
+        val master = playing.platform.masterVolume as FakeSystemVolume
+        assertTrue(onAllNodesWithTag(VOLUME_LEVEL).fetchSemanticsNodes().isEmpty())
+        onNodeWithContentDescription("Volume, 60 percent").performMouseInput { moveTo(center) }
+        waitForIdle()
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
+        onNodeWithContentDescription("Volume, 60 percent").performMouseInput { click(center) }
+        waitForIdle()
+        assertEquals(listOf("muted true"), master.writes)
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
+        onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset(720f, 300f)) }
+        mainClock.advanceTimeBy(3_000)
+        waitForIdle()
+        assertTrue(onAllNodesWithTag(VOLUME_LEVEL).fetchSemanticsNodes().isEmpty(), "and it closes behind the pointer")
+    }
+
+    /** AC-PLAY-19-3: with the controls up a change by any means opens the level beside the speaker for a moment. */
+    @Test
+    fun aChangeWithTheControlsUpShowsTheLevelBesideTheSpeaker() = player { playing ->
+        mainClock.autoAdvance = false
+        (playing.platform.masterVolume as FakeSystemVolume).outside(20)
+        mainClock.advanceTimeBy(400)
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
+        mainClock.advanceTimeBy(2_500)
+        assertTrue(onAllNodesWithTag(VOLUME_LEVEL).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** AC-PLAY-19-1. */
+    @Test
+    fun fourLevelsHaveFourSpeakers() {
+        assertEquals(4, listOf(0, 20, 50, 90).map(::speakerIcon).toSet().size)
+        assertEquals(speakerIcon(1), speakerIcon(33))
+        assertEquals(speakerIcon(34), speakerIcon(66))
+        assertEquals(speakerIcon(67), speakerIcon(100))
     }
 
     /** Windowed sizes (the six reviewed, and the two larger bar tiers); fullscreen is the same window with the flag set. */
@@ -355,7 +402,7 @@ class VolumeUiTest {
     }
 
     @Test
-    fun theIndicatorLeavesAtOnceWhenTheControlsComeAndIsNotShownWithTheOverlayOpen() = player { playing ->
+    fun theIndicatorLeavesAtOnceWhenTheControlsComeAndIsNotShownWithTheLevelOpen() = player { playing ->
         hideControls(playing)
         press(playing.app, Key.ARROW_UP)
         assertEquals(1, indicators())
@@ -366,12 +413,12 @@ class VolumeUiTest {
 
         onNodeWithContentDescription("Volume, 65 percent").performClick()
         mainClock.advanceTimeBy(100)
-        onNodeWithTag(VOLUME_PANEL).assertExists()
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
         runOnIdle { playing.app.onKey(Key.ARROW_UP) }
         mainClock.advanceTimeBy(50)
         assertEquals(0, indicators())
         assertTrue(onAllNodesWithText("Volume 70 percent").fetchSemanticsNodes().isEmpty(), "nor said")
-        onNodeWithTag(VOLUME_PANEL).assertExists()
+        onNodeWithTag(VOLUME_LEVEL).assertExists()
     }
 
     @Test

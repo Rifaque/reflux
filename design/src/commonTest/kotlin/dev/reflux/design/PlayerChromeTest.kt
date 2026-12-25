@@ -32,7 +32,7 @@ class PlayerChromeTest {
         val tiers = listOf(PlayerChromeTier.COMPACT, PlayerChromeTier.STANDARD, PlayerChromeTier.LARGE).map(PlayerChrome::spec)
         tiers.zipWithNext { a, b ->
             assertTrue(b.buttonDp >= a.buttonDp && b.playButtonDp >= a.playButtonDp && b.clockSp >= a.clockSp && b.titleSp >= a.titleSp)
-            assertTrue(b.trackDp >= a.trackDp && b.thumbDp >= a.thumbDp && b.timelineHitDp >= a.timelineHitDp && b.barMaxWidthDp >= a.barMaxWidthDp)
+            assertTrue(b.trackDp >= a.trackDp && b.thumbDp >= a.thumbDp && b.timelineHitDp >= a.timelineHitDp)
         }
         assertTrue(tiers.last().clockSp > tiers.first().clockSp && tiers.last().buttonDp > tiers.first().buttonDp)
     }
@@ -58,7 +58,6 @@ class PlayerChromeTest {
         assertEquals(28f, b.timelineHitDp)
         assertEquals(0f, b.thumbDp)
         assertEquals(0.26f, b.inactiveTrackAlpha)
-        assertEquals(1180f, b.barMaxWidthDp)
         assertEquals(104f, b.cornerLiftDp)
     }
 
@@ -68,6 +67,5 @@ class PlayerChromeTest {
         val c = PlayerChrome.spec(PlayerChromeTier.COMPACT)
         assertEquals(b.buttonDp, c.buttonDp)
         assertEquals(b.clockSp, c.clockSp)
-        assertEquals(b.barMaxWidthDp, c.barMaxWidthDp)
     }
 }

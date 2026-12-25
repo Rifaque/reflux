@@ -98,7 +98,10 @@ data class UpNext(val entry: LibraryEntry, val totalMs: Long, val remainingMs: L
  * report, which is never an ordinary list of its own (RC 1 Part 2, B).
  */
 enum class PlayerMenu(val title: String) {
-    EPISODES("Episodes"), CHAPTERS("Chapters"), AUDIO("Audio"), SUBTITLES("Subtitles"), SPEED("Speed"), ADVANCED("Advanced"),
+    EPISODES("Episodes"), CHAPTERS("Chapters"), AUDIO("Audio"), SUBTITLES("Subtitles"), SPEED("Speed"),
+
+    /** Louder, quieter and mute, for what is operated by moving focus: a remote or a controller, which have no speaker in the bar (PLAY-21). */
+    VOLUME("Volume"), ADVANCED("Advanced"),
 
     /** The playback report, reached from [ADVANCED]: not a tab, and not what any button opens. */
     INFO("Playback details"),
@@ -132,6 +135,12 @@ enum class PlayerMenu(val title: String) {
  * the scene chosen now ([targetMs]). Playback is not moved until it is committed; cancelling leaves it where it is.
  */
 data class SceneScrub(val originMs: Long, val targetMs: Long)
+
+/**
+ * What the seek keys have just moved the position by, all told ([amountMs], back is negative), while it is shown at its place on the
+ * timeline (PLAY-23). Quick jumps the same way add up; [serial] says that another came.
+ */
+data class SeekJump(val amountMs: Long, val forward: Boolean, val serial: Int)
 
 /**
  * One line of a [PlayerMenu]. [selected] marks what is in effect now; [opens] marks a line that leads to another list; [adjusts]
@@ -290,6 +299,7 @@ class PlaybackSession internal constructor(
         menu = null
         volumePanelOpen = false
         cancelSeekHold()
+        endBoost()
         // The window goes back to how it was before the player took it: browsing is not done across a whole screen
         // the viewer did not ask for.
         minimisedFromFullscreen = inWindowFullscreen
@@ -321,6 +331,7 @@ class PlaybackSession internal constructor(
         if (presentation == PlayerPresentation.SYSTEM) return true
         menu = null
         cancelSeekHold()
+        endBoost()
         presentation = PlayerPresentation.SYSTEM
         return true
     }
@@ -347,7 +358,7 @@ class PlaybackSession internal constructor(
     var volumeNudge by mutableIntStateOf(0)
         private set
 
-    /** The volume overlay (D-59) is open above the volume button. */
+    /** The level beside the speaker is kept open: pressed by a finger, which has no hover to open it (PLAY-19). */
     var volumePanelOpen by mutableStateOf(false)
         private set
 
@@ -403,6 +414,9 @@ class PlaybackSession internal constructor(
     fun volumeReading(state: PlayerState = player.state.value): VolumeReading =
         master?.let { VolumeReading(it.level, it.muted, system = true) } ?: VolumeReading(state.volume, state.muted, system = false)
 
+    /** The system's own volume can be read and set from here: what a finger on the picture and the Volume list need, and are not offered without (AC-PLAY-21-2). */
+    val reachesSystemVolume: Boolean get() = master != null
+
     private fun reachablePort(): SystemVolume? = app.platform.masterVolume?.takeIf { it.volume.value != null }
 
     private fun onMasterReading(reading: MasterVolume?) {
@@ -419,7 +433,14 @@ class PlaybackSession internal constructor(
         }
     }
 
-    /** Opens the volume overlay, or puts it away. */
+    /** The speaker is pressed: with its level in sight ([showing]) it mutes; otherwise it opens the level, for a finger. */
+    fun pressSpeaker(showing: Boolean) {
+        if (!showing) return toggleVolumePanel()
+        touch()
+        toggleMute()
+    }
+
+    /** Opens the level beside the speaker, or puts it away. */
     fun toggleVolumePanel() {
         touch()
         menu = null
@@ -461,6 +482,14 @@ class PlaybackSession internal constructor(
         if (delta == 0) return
         stillWatching()
         stepVolume(delta)
+    }
+
+    /** The volume as a finger drags it over the picture (PLAY-20): the controls are not brought up. */
+    fun dragVolume(level: Int) {
+        val now = volumeReading()
+        if (level.coerceIn(0, 100) == now.shown) return
+        stillWatching()
+        writeVolume(level)
     }
 
     /** Mutes, or unmutes, the volume. */
@@ -745,9 +774,9 @@ class PlaybackSession internal constructor(
             action == SemanticAction.STOP -> close()
             action == SemanticAction.FULLSCREEN -> app.platform.requestFullscreen(!app.platform.fullscreen)
             open != null -> handleInMenu(open, action)
-            // The volume overlay is closed first, as an open list is.
+            // The volume's level is closed first, as an open list is.
             volumePanelOpen && action == SemanticAction.BACK -> volumePanelOpen = false
-            // With the overlay open the keys that move along a bar move this one.
+            // With the level open the keys that move along a bar move this one.
             volumePanelOpen && (action == SemanticAction.NAVIGATE_LEFT || action == SemanticAction.SEEK_BACKWARD) -> stepVolume(-VOLUME_STEP)
             volumePanelOpen && (action == SemanticAction.NAVIGATE_RIGHT || action == SemanticAction.SEEK_FORWARD) -> stepVolume(VOLUME_STEP)
             // Select takes the failure's first offer, Try again where there is one; back is always the way back.
@@ -846,6 +875,28 @@ class PlaybackSession internal constructor(
 
     // Held seek ----------------------------------------------------------------------------------
 
+    /** What is shown on the timeline of the seek keys' last jumps; null a moment after the last. */
+    var seekJump: SeekJump? by mutableStateOf(null)
+        private set
+    private var jumpRest: Job? = null
+
+    /** The last press's own seek, until the engine says it is there: a quick second press starts from where the first one goes. */
+    private var jumpFrom = 0L
+    private var jumpGoal = 0L
+    private var jumpAtMs = 0L
+
+    /** What was already shown when the key now held went down: a hold's amount is on top of it. */
+    private var jumpBefore = 0L
+
+    private fun showJump(amountMs: Long, forward: Boolean) {
+        seekJump = SeekJump(amountMs, forward, (seekJump?.serial ?: 0) + 1)
+        jumpRest?.cancel()
+        jumpRest = scope.launch {
+            delay(SEEK_JUMP_REST_MS)
+            seekJump = null
+        }
+    }
+
     private val seekHold = SeekHold()
     private var seekIdle: Job? = null
 
@@ -866,6 +917,7 @@ class PlaybackSession internal constructor(
         if (repeat && seekHold.repeats(direction, nowMs)) {
             val target = seekHold.repeat(nowMs) ?: return
             seekPreview = target
+            showJump(jumpBefore + target - jumpFrom, forward = direction > 0)
             seekIdle?.cancel()
             seekIdle = scope.launch {
                 delay(SeekHold.IDLE_MS)
@@ -877,8 +929,17 @@ class PlaybackSession internal constructor(
         // What an earlier hold left unsaid is made first: this press starts from where the viewer is.
         commitSeekHold()
         val state = player.state.value
-        seekHold.press(direction, state.positionMs, state.durationMs, nowMs)
-        controller?.handle(action)
+        // The engine may not have said yet that it is where the last press sent it: two quick presses are twenty seconds all the same.
+        val underWay = seekJump != null && nowMs - jumpAtMs < SEEK_JUMP_REST_MS && abs(state.positionMs - jumpFrom) < abs(state.positionMs - jumpGoal)
+        val from = if (underWay) jumpGoal else state.positionMs
+        val goal = seekHold.press(direction, from, state.durationMs, nowMs)
+        if (underWay) seekTo(goal) else controller?.handle(action)
+        if (state.seekable == false) return
+        jumpBefore = seekJump?.takeIf { it.forward == direction > 0 }?.amountMs ?: 0L
+        jumpFrom = from
+        jumpGoal = goal
+        jumpAtMs = nowMs
+        showJump(jumpBefore + goal - from, forward = direction > 0)
     }
 
     /** The seek key is let go: the one seek of a hold is made. */
@@ -895,6 +956,8 @@ class PlaybackSession internal constructor(
         seekIdle?.cancel()
         seekHold.release()
         seekPreview = null
+        jumpRest?.cancel()
+        seekJump = null
     }
 
     // Menus --------------------------------------------------------------------------------------
@@ -906,8 +969,16 @@ class PlaybackSession internal constructor(
         PlayerMenu.AUDIO.takeIf { (fileAudio() ?: state.audioTracks).size > 1 },
         PlayerMenu.SUBTITLES.takeIf { (fileSubtitles() ?: state.subtitleTracks).isNotEmpty() || sidecarsUnreadable(state) },
         PlayerMenu.SPEED,
+        PlayerMenu.VOLUME.takeIf { menu == PlayerMenu.VOLUME || volumeByFocus },
         PlayerMenu.ADVANCED.takeIf { current?.planned != null },
     )
+
+    /**
+     * Whether the volume is among the lists: for a remote or a controller, and only where there is a volume to change. A device whose
+     * volume is fixed (a television that leaves it to the receiver) has none, and is offered none.
+     */
+    private val volumeByFocus: Boolean
+        get() = (app.platform.television || app.input.modality == InputModality.DIRECTIONAL) && (!app.platform.systemVolume || reachesSystemVolume)
 
     /** Whether [menu] can be open now: one of [menus], or the playback details reached from its last. */
     fun showable(menu: PlayerMenu, state: PlayerState = player.state.value): Boolean =
@@ -1003,6 +1074,7 @@ class PlaybackSession internal constructor(
         PlayerMenu.PICTURE -> pictureLines().map { it.second }
         PlayerMenu.SUBTITLE_DELAY -> SubtitleTimingMenu.lines(subtitleDelayTenths)
         PlayerMenu.VIDEO_TRACK -> state.videoTracks.mapIndexed { index, track -> MenuOption(PictureMenu.videoTrackName(track, index), selected = track.id == state.selectedVideoId) }
+        PlayerMenu.VOLUME -> volumeReading(state).let { listOf(MenuOption("Louder"), MenuOption("Quieter"), MenuOption(if (it.muted) "Unmute" else "Mute")) }
         PlayerMenu.SPEED -> {
             val current = PlaybackController.SPEEDS.minBy { abs(it - state.speed) }
             PlaybackController.SPEEDS.map { MenuOption(if (it == 1.0) "Normal" else Formatting.speed(it), selected = it == current) }
@@ -1093,6 +1165,15 @@ class PlaybackSession internal constructor(
                 }
             }
             PlayerMenu.SPEED -> PlaybackController.SPEEDS.getOrNull(index)?.let(::setSpeed)
+            // Pressed again and again: the list stays, and shows the level.
+            PlayerMenu.VOLUME -> return run {
+                touch()
+                when (index) {
+                    0 -> stepVolume(VOLUME_STEP)
+                    1 -> stepVolume(-VOLUME_STEP)
+                    2 -> toggleMute()
+                }
+            }
             // Read, not chosen.
             PlayerMenu.INFO -> Unit
             PlayerMenu.ADVANCED -> return run { advancedTargets(state).getOrNull(index)?.let(::showMenu) }
@@ -1234,6 +1315,7 @@ class PlaybackSession internal constructor(
 
     /** Puts what belongs to the title back for the next one: its speed, its subtitle delay, and the file's own picture controls. */
     private fun startTitleAfresh() {
+        boosted = false
         player.setSpeed(1.0)
         speedNow = 1.0
         refusedSaid = false
@@ -1373,9 +1455,13 @@ class PlaybackSession internal constructor(
 
     fun skip(segment: SkipSegment) = seekTo(segment.endMs)
 
-    /** Sets the volume to [volume] (0 to 100), from the overlay's bar or a screen reader. */
+    /** Sets the volume to [volume] (0 to 100), from the bar beside the speaker or a screen reader. */
     fun setVolume(volume: Int) {
         touch()
+        writeVolume(volume)
+    }
+
+    private fun writeVolume(volume: Int) {
         val level = volume.coerceIn(0, 100)
         val port = reachablePort()
         if (port == null) {
@@ -1390,6 +1476,34 @@ class PlaybackSession internal constructor(
 
     fun setSpeed(speed: Double) {
         touch()
+        boosted = false
+        applySpeed(speed)
+    }
+
+    /** A finger is held on the picture, and it plays at [BOOST_SPEED] for as long (PLAY-22). */
+    var boosted by mutableStateOf(false)
+        private set
+    private var speedBeforeBoost = 1.0
+
+    /** Plays at [BOOST_SPEED] until [endBoost]. False, and nothing happens, unless a picture is playing with nothing over it. */
+    fun startBoost(): Boolean {
+        val state = player.state.value
+        if (closed || boosted || state.status != PlayerStatus.PLAYING || presentation != PlayerPresentation.FULL || menu != null || error != null || upNext != null) return false
+        stillWatching()
+        speedBeforeBoost = state.speed
+        boosted = true
+        applySpeed(BOOST_SPEED)
+        return true
+    }
+
+    /** The finger is lifted, or the player is left: the speed there was, whichever it was. */
+    fun endBoost() {
+        if (!boosted) return
+        boosted = false
+        applySpeed(speedBeforeBoost)
+    }
+
+    private fun applySpeed(speed: Double) {
         player.setSpeed(speed)
         speedNow = speed
         if (app.platform.offersPassthroughChoice) player.setAudioPassthrough(PassthroughPolicy.effective(app.passthroughFormats, speed))
@@ -1484,6 +1598,7 @@ class PlaybackSession internal constructor(
         previews?.stop()
         countdown?.cancel()
         cancelSeekHold()
+        endBoost()
         rememberVolume()
         controller?.stop()
         scope.cancel()
@@ -1665,6 +1780,12 @@ class PlaybackSession internal constructor(
 
     internal companion object {
         private const val VOLUME_STEP = PlaybackController.VOLUME_STEP
+
+        /** How long what a jump moved by stays on the timeline, and within which another one adds to it. */
+        const val SEEK_JUMP_REST_MS = 1_000L
+
+        /** The speed while a finger is held on the picture. */
+        const val BOOST_SPEED = 2.0
 
         /** One scene where a version has no previews: the right stick still moves, by this much a step. */
         const val FALLBACK_SCENE_MS = 10_000L

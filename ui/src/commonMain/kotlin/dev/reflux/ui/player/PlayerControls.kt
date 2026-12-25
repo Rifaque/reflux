@@ -49,26 +49,24 @@ object PlayerControls {
     private val phoneLists = listOf(PlayerMenu.EPISODES, PlayerMenu.SUBTITLES)
 
     /**
-     * Never a button: Advanced is the last tab, and the playback details are reached only from it; subtitle appearance only from
+     * Never a button: the volume, whose place in the bar is the speaker, is a list only for a remote or a controller; Advanced is the last tab, and the playback details are reached only from it; subtitle appearance only from
      * the last line of Subtitles.
      */
-    private val tabsOnly = setOf(PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY)
-
-    /** The narrowest the timeline may be beside the buttons, in dp; below it, it takes a row of its own (RC 1 Part 2, N). */
-    const val MIN_TIMELINE_DP = 320f
+    private val tabsOnly = setOf(PlayerMenu.VOLUME, PlayerMenu.ADVANCED, PlayerMenu.INFO, PlayerMenu.SUBTITLE_STYLE, PlayerMenu.PICTURE, PlayerMenu.VIDEO_TRACK, PlayerMenu.SUBTITLE_DELAY)
 
     /**
-     * Whether the timeline goes above the buttons, across the whole bar, rather than between them: when beside them it would have
-     * less than half the bar or less than [MIN_TIMELINE_DP]. [barDp] is the bar's width; [buttonsDp] what the buttons and the
-     * two clocks beside the timeline take. The buttons keep their size: the timeline gets room, nothing is shrunk. A bar that stops
-     * growing with a large window ([windowDp]) is held to half of the window all the same: the timeline is not to be shorter on a
-     * wide screen for the bar's having a limit.
+     * [controls] as they fit in a bar [barDp] wide beneath the timeline, where their buttons take [buttonsDp]:
+     * in a window too narrow for all of them the lists beyond the first two wait behind "More options", as on a phone. No button is
+     * shrunk or cut off for want of room (PLAY-18).
      */
-    fun timelineAbove(barDp: Float, buttonsDp: Float, windowDp: Float = barDp): Boolean =
-        barDp - buttonsDp < maxOf(MIN_TIMELINE_DP, barDp / 2, windowDp / 2)
+    fun fitting(controls: PlayerControlSet, barDp: Float, buttonsDp: Float): PlayerControlSet {
+        if (buttonsDp <= barDp || controls.more != null) return controls
+        val inline = controls.lists.filter { it in phoneLists }
+        return controls.copy(lists = inline, more = controls.lists.firstOrNull { it !in inline })
+    }
 
     /**
-     * Whether the player has a volume of its own to offer (D-59): a desktop's, with the button, its overlay and the indicator. Not
+     * Whether the player has a volume of its own to offer (D-59): a desktop's, with the speaker, its level and the indicator. Not
      * a phone's or a tablet's in hand, nor a television's, whose volume is the device's.
      */
     fun offersVolume(formFactor: FormFactor, systemVolume: Boolean): Boolean = !systemVolume && formFactor != FormFactor.PHONE && formFactor != FormFactor.TV

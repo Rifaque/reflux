@@ -28,7 +28,6 @@ data class PlayerChromeSpec(
     /** A pointer's height for the timeline: what is drawn stays a thin line through its middle. */
     val timelineHitDp: Float,
     val clockGapDp: Float,
-    val barMaxWidthDp: Float,
     /** Beyond the layout's own safe margin; 0 where that margin is enough. */
     val sideMarginDp: Float,
     val bottomPaddingDp: Float,
@@ -59,7 +58,7 @@ object PlayerChrome {
     private val BASELINE = PlayerChromeSpec(
         PlayerChromeTier.BASELINE, buttonDp = 40f, playButtonDp = 44f, playGlyphDp = 22f, buttonGapDp = 2f, clockSp = 13f, titleSp = 30f,
         subtitleSp = 14f, trackDp = 4f, trackActiveDp = 6f, thumbDp = 0f, thumbActiveDp = 14f, timelineHitDp = 28f, clockGapDp = 12f,
-        barMaxWidthDp = 1180f, sideMarginDp = 0f, bottomPaddingDp = 20f, topPaddingDp = 18f, cornerLiftDp = 104f,
+        sideMarginDp = 0f, bottomPaddingDp = 20f, topPaddingDp = 18f, cornerLiftDp = 104f,
         inactiveTrackAlpha = 0.26f, trackHalo = false,
     )
 
@@ -68,14 +67,14 @@ object PlayerChrome {
 
     private val STANDARD = COMPACT.copy(
         tier = PlayerChromeTier.STANDARD, buttonDp = 44f, playButtonDp = 48f, playGlyphDp = 24f, buttonGapDp = 4f, clockSp = 14f,
-        thumbDp = 12f, thumbActiveDp = 16f, timelineHitDp = 32f, barMaxWidthDp = 1280f, bottomPaddingDp = 24f,
+        thumbDp = 12f, thumbActiveDp = 16f, timelineHitDp = 32f, bottomPaddingDp = 24f,
         topPaddingDp = 20f, cornerLiftDp = 112f,
     )
 
     private val LARGE = STANDARD.copy(
         tier = PlayerChromeTier.LARGE, buttonDp = 60f, playButtonDp = 68f, playGlyphDp = 36f, buttonGapDp = 8f, clockSp = 17f, titleSp = 40f,
         subtitleSp = 17f, trackDp = 5f, trackActiveDp = 8f, thumbDp = 16f, thumbActiveDp = 22f, timelineHitDp = 44f, clockGapDp = 18f,
-        barMaxWidthDp = 1760f, sideMarginDp = 64f, bottomPaddingDp = 40f, topPaddingDp = 28f, cornerLiftDp = 144f,
+        sideMarginDp = 64f, bottomPaddingDp = 40f, topPaddingDp = 28f, cornerLiftDp = 144f,
     )
 
     fun spec(tier: PlayerChromeTier): PlayerChromeSpec = when (tier) {

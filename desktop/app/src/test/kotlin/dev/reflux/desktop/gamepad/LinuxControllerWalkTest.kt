@@ -9,6 +9,7 @@ import dev.reflux.desktop.engine.DesktopEnvironment
 import dev.reflux.desktop.engine.FolderAddition
 import dev.reflux.desktop.windowTestsRequested
 import dev.reflux.ui.state.Destination
+import dev.reflux.ui.state.PlayerMenu
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import java.nio.file.Files
@@ -145,7 +146,13 @@ class LinuxControllerWalkTest {
                     shell.await("ten seconds on, once", state = { "at ${session.state.value.positionMs} from $at" }) { session.state.value.positionMs - at in 9_000L..11_500L }
                     press(VirtualPad.START)
                     shell.await("the lists") { session.menu != null }
+                    // The volume is one of them: quieter once, and the list stays for the next press.
+                    for (step in 1..6) if (session.menu != PlayerMenu.VOLUME) right()
+                    assertEquals(PlayerMenu.VOLUME, session.menu)
+                    val loud = session.volumeReading().level
                     down()
+                    press(VirtualPad.A)
+                    shell.await("one step quieter", state = { "${session.volumeReading()} from $loud" }) { session.volumeReading().level == loud - 5 }
                     press(VirtualPad.B)
                     shell.await("the lists closed, the film still there") { session.menu == null && app.playback != null }
                     press(VirtualPad.B)

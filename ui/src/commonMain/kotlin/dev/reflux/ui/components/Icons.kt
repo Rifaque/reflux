@@ -26,7 +26,7 @@ enum class Icon {
     PLAY, PAUSE, NEXT, PREVIOUS, REWIND, FORWARD,
     BACK, CHEVRON_LEFT, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
     HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, EXPORT, SHARE, SERVER, NETWORK,
-    VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
+    VOLUME, VOLUME_LOW, VOLUME_MEDIUM, VOLUME_HIGH, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
     SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
     // The marks a pinned place can be given (D-83), drawn in PinMarks.kt.
@@ -213,6 +213,14 @@ internal fun DrawScope.draw(icon: Icon, color: Color) {
             solid(color) { speaker() }
             drawArc(color, -42f, 84f, false, Offset(9.5f, 7.5f), Size(9f, 9f), style = line)
             drawArc(color, -42f, 84f, false, Offset(6f, 4f), Size(16f, 16f), style = line)
+        }
+        // One wave, two and three: four levels with the muted one, told apart by their shape alone.
+        Icon.VOLUME_LOW, Icon.VOLUME_MEDIUM, Icon.VOLUME_HIGH -> {
+            solid(color) { speaker() }
+            for (wave in 0..icon.ordinal - Icon.VOLUME_LOW.ordinal) {
+                val radius = 2.6f + wave * 3f
+                drawArc(color, -42f, 84f, false, Offset(13.6f - radius, 12f - radius), Size(radius * 2, radius * 2), style = line)
+            }
         }
         Icon.VOLUME_MUTED -> {
             solid(color) { speaker() }
