@@ -270,7 +270,9 @@ class HomeEntryMatrixTest {
                 frames(3_200, 60)
                 reads.delayMs.set(0)
                 waitForIdle()
-                assertTrue(focused()?.let { it.left < 220f } != false, "$elsewhere: focus was put at ${focused()}")
+                // The page gone to gives a controller its own first row (B-293); Home gives it nothing there.
+                val settings = elsewhere == "page" && app.navigator.current == Destination.Settings && name()?.startsWith("Appearance") == true
+                assertTrue(settings || focused()?.let { it.left < 220f } != false, "$elsewhere: focus was put on \"${name()}\" at ${focused()}")
             }
         }
     }

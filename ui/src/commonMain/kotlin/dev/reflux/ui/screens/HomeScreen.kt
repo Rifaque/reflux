@@ -196,6 +196,9 @@ internal fun HomeScreen(app: AppState) {
         val afterPicture = rememberHeroPicture(after?.card, aspect, width)
         val atmosphere = if (featured != null) rememberPageTone(heroImage ?: heroPoster, featured.title, app.mediaAtmosphere) else RefluxColors.background
         val list = rememberLazyListState()
+        val focusEntry = dev.reflux.ui.components.LocalFocusEntry.current
+        val focusScreen = dev.reflux.ui.components.LocalFocusScreen.current
+        KeepsPlaceAsCardsChange(list) { focusEntry?.left?.get(focusScreen)?.let { on -> home.rows.firstOrNull { on.startsWith("${it.id}/") }?.id } }
         val heroPx = with(LocalDensity.current) { heroHeight.toPx() }
         ReportMaterialBackdrop(heroImage ?: heroPoster) { list.artworkPresence(heroPx) }
         // Where the artwork runs under the navigation, the page's own content starts after it.
@@ -955,6 +958,7 @@ private fun RowSection(app: AppState, row: HomeRowModel) {
         } else androidx.compose.runtime.withFrameNanos { }
         if (state.layoutInfo.visibleItemsInfo.none { it.key == wanted && it.offset + it.size > 0 && it.offset < state.layoutInfo.viewportEndOffset }) state.scrollToItem(index)
     }
+    KeepsPlaceAsCardsChange(state) { entry?.left?.get(screen)?.takeIf { it.startsWith("${row.id}/") }?.removePrefix("${row.id}/") }
     Column {
         SectionHeader(
             row.title,

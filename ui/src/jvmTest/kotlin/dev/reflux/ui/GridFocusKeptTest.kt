@@ -89,6 +89,60 @@ class GridFocusKeptTest {
     }
 
     /**
+     * The same on a phone on its side, where little more than one row of posters is in sight (B-283's walk on a Nothing Phone (2a)):
+     * each time the page is left and come back to, the card that was chosen has focus and is in sight.
+     */
+    @Test
+    fun onAPhoneOnItsSideEveryReturnIsToTheCardThatWasChosen() {
+        for (down in listOf(0, 1, 4)) screen(world(), FakePlatform(), width = 918, height = 412) { app ->
+            runOnIdle { app.onSignal(InputSignal.Touch) }
+            runOnIdle { app.go(Destination.Movies) }
+            await("Movies") { app.navigator.current == Destination.Movies }
+            waitForIdle()
+            key(app, Key.ARROW_DOWN)
+            repeat(4) { if (focusedNode().boundsInRoot.height < 120f) key(app, Key.ARROW_DOWN) }
+            key(app, Key.ARROW_DOWN, down)
+            key(app, Key.ARROW_RIGHT, 5)
+            val chosen = focusedNode().words()
+            repeat(4) { round ->
+                remote(app, Key.DPAD_CENTER)
+                await("the film's page, round $round") { app.navigator.current is Destination.Details }
+                mainClock.advanceTimeBy(1_500)
+                waitForIdle()
+                remote(app, Key.BACK)
+                await("Movies again") { app.navigator.current == Destination.Movies }
+                mainClock.advanceTimeBy(1_500)
+                waitForIdle()
+                assertEquals(chosen, focusedNode().words(), "$down down, round $round: focus is on the card that was chosen")
+                val bounds = focusedNode().boundsInRoot
+                assertTrue(bounds.bottom > 0f && bounds.top < 412f, "$down down, round $round: the card is in sight: $bounds")
+            }
+        }
+    }
+
+    /** B-212 on a phone on its side: Menu, a remote's key, makes every card larger; Quick View closed, focus is on its card again. */
+    @Test
+    fun quickViewClosedOnAPhoneOnItsSideFocusIsOnItsCard() {
+        for (along in listOf(0, 3, 6, 9)) screen(world(), FakePlatform(), width = 918, height = 412) { app ->
+            runOnIdle { app.onSignal(InputSignal.Touch) }
+            waitForIdle()
+            key(app, Key.ARROW_DOWN)
+            repeat(6) { if (focusedNode().boundsInRoot.height < 120f) key(app, Key.ARROW_DOWN) }
+            key(app, Key.ARROW_RIGHT, along)
+            val chosen = focusedNode().words()
+            remote(app, Key.MENU)
+            await("Quick View over $chosen") { app.quickView != null }
+            mainClock.advanceTimeBy(900)
+            waitForIdle()
+            remote(app, Key.BACK)
+            await("it closed") { app.quickView == null }
+            mainClock.advanceTimeBy(1_500)
+            waitForIdle()
+            assertEquals(chosen, focusedNode().words(), "$along along: focus is on the card again")
+        }
+    }
+
+    /**
      * B-223 with nothing changing: a controller throughout, the grid comes back as it was left, the same columns, the same card in the
      * same place. This is AC-DETAIL-01-4 (Back returns to the same card in the same place) for a library grid; Home's rows are
      * `HomeFocusTest`'s.

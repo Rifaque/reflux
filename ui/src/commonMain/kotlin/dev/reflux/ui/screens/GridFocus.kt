@@ -1,6 +1,7 @@
 package dev.reflux.ui.screens
 
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -16,6 +18,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import dev.reflux.ui.components.LocalFocusEntry
 import dev.reflux.ui.components.LocalFocusScreen
+import dev.reflux.ui.theme.LocalLayout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -172,5 +175,26 @@ internal fun KeepsTheChosenCardInView(grid: LazyGridState, columns: ColumnCount,
             }
             first = false
         }
+    }
+}
+
+/**
+ * A list keeps the item the viewer is on where it is as its cards change size (B-212, B-283 on a phone on its side). A phone's cards grow
+ * when a remote's Menu, Select or Back is pressed, and a list left to itself holds its first item in place: one further along was pushed out
+ * of the window and let go, and with it what focus was to come back to. Asked for before the list is measured again, so that the item is
+ * never gone. An item that is not in the window is left alone.
+ *
+ * @param key the item's key in [list], null where the viewer is on none of them.
+ */
+@Composable
+internal fun KeepsPlaceAsCardsChange(list: LazyListState, key: () -> Any?) {
+    val size = LocalLayout.current.posterWidthDp
+    val before = remember { arrayOf(size) }
+    if (before[0] == size) return
+    before[0] = size
+    // Looked at once, and not followed: the page is not composed again for each step it scrolls.
+    Snapshot.withoutReadObservation {
+        val on = key() ?: return@withoutReadObservation
+        list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == on }?.let { list.requestScrollToItem(it.index, -it.offset) }
     }
 }
