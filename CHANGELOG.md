@@ -26,12 +26,15 @@ What changes for people using Reflux, version by version. The rules for versions
 - Linux: one press of a controller is one step while Steam runs, and a stick nobody has touched no longer moves the focus.
 - A page opened with a controller has something in focus at once, on a computer too.
 - The mouse wheel or a finger beside a page's rows scrolls the page.
+- Sources and the arrangement of the navigation are calmer: fewer kinds of text, one list of pinned places, the same controls in the same order.
 
 ### Library & Metadata
 
 - Collections now come from your Jellyfin or Plex server, or are film series Reflux finds. Those you made before can be opened and removed.
 - Recently Added shows everything from the last seven days, and at least eight titles.
 - On a phone, why a version cannot be played is read whole.
+- A show's episodes use the whole page, with larger pictures, and stand side by side on very wide screens. The panel beside them is gone.
+- A long press, X or Menu on an episode shows its whole description and marks it watched. A phone's page for one episode says which one it is.
 
 ### Offline
 

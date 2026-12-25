@@ -2377,3 +2377,7 @@ What was weighed:
 - **Server collections with no title the profile may see.** Not listed, so a name never reveals a hidden title.
 - **Home.** A server collection becomes a row of its own only where it stands for a film series; the others can be added in the Home layout.
 - **Recently Added** (HOME-13) holds everything from the last seven days and tops up with older dated works to eight, so it is neither cut short nor empty. A library whose dates are all from one reading still has no row.
+
+## 2026-12-25 — Beta 5: the episodes are the page; the room beside them is gone
+
+Beta 4 put the season's and the show's facts in a column beside the episodes from 1280 dp (DETAIL-06). The column ended after a few rows and left the rest of that side empty, and the show's facts in it repeated the page's header. The episodes now have the page's width: larger stills, words held to a readable measure, and two to four side by side where each keeps at least 640 dp. The season's own facts are a line above the list. This replaces AC-DETAIL-06-2 to 06-4; DETAIL-7 holds the new criteria.

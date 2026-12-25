@@ -29,14 +29,10 @@ class LibraryDepthUiTest {
         onNodeWithText("Mark leads a team whose memories are split between work and home.").assertExists()
         onNodeWithText("2022  ·  4 episodes").assertExists()
         save("details-show-season")
-        // A season whose name is only its number says nothing more than its tab.
+        // A season whose name is only its number has no name line: its year and how many episodes it has (DETAIL-7).
         app.navigator.open(Destination.Details(app.library.shows().first { it.item.title == "Breaking Bad" }.item.id))
         awaitText("S1 · E1 · Pilot")
-        // Below the episodes' room, that is; the room beside them at this width says the season's facts on purpose (DETAIL-06).
-        val outsideTheRoom = androidx.compose.ui.test.hasText("5 episodes", substring = true) and
-            !androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.SEASON_SIDE_ROOM) and
-            !androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.SEASON_SIDE_ROOM))
-        assertTrue(onAllNodes(outsideTheRoom).fetchSemanticsNodes().isEmpty())
+        onNodeWithText("2008  ·  5 episodes").assertExists()
     }
 
     @Test

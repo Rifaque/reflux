@@ -121,11 +121,11 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.focus.onFocusChanged
 
 /**
- * An episode and, beside it, the way to its versions when it has several ("2 versions", its own page) and its
- * download mark where episodes of the show can be kept: where a remote reaches them with a step to the right
- * and their focus stays clear of the episode's own. On a phone the mark is at the row's end and the versions
- * beneath it. [room] keeps the versions' place beside every row of the season, and [keeps] the mark's, so the
- * rows line up.
+ * An episode on a wide window or a television (DETAIL-7): a large still, then its season, number and name, one quiet line of
+ * what is known of it, and its description, all one thing to press. Beside its words, never in a lane of their own at
+ * the window's edge, are the way to its versions when it has several and its download mark where episodes can be kept.
+ * [width] is the room the episode has in the list; [room] keeps the versions' place beside every episode of the season,
+ * and [keeps] the mark's, so they line up. On a phone the episode has a row of its own (DETAIL-04).
  */
 @Composable
 internal fun EpisodeItem(
@@ -135,7 +135,10 @@ internal fun EpisodeItem(
     room: Boolean,
     mark: EpisodeOffline?,
     keeps: Boolean,
+    width: Dp,
     modifier: Modifier = Modifier,
+    /** What is said of the episode Play would play, "Up next" or "Continue"; null for every other. */
+    next: String? = null,
     /** Where a step down from the seasons arrives, when this is the episode it leads to. */
     entry: FocusRequester? = null,
     /** Focus is now on this episode (or something beside it), so the page can bring the viewer back to it. */
@@ -143,37 +146,44 @@ internal fun EpisodeItem(
 ) {
     val libraryScope = LocalLibraryScope.current
     val modifier = modifier.onFocusChanged { if (it.hasFocus) onFocused() }
-    val row = if (entry != null) Modifier.focusRequester(entry) else Modifier
-    val choice: @Composable () -> Unit = {
-        if (versions != null) {
-            // Back from the episode's page comes back here, not to the top of the show's.
-            val back = rememberFocusReturn("versions/${episode.id.value}")
-            Button("$versions versions", { back.leaving(); app.navigator.open(Destination.Details(episode.id, libraryScope)) }, back.modifier, style = ButtonStyle.QUIET)
+    val layout = LocalLayout.current
+    // A phone has a row of its own (DETAIL-04): its picture and title, a description that opens, and a button for the rest.
+    if (layout.formFactor == FormFactor.PHONE) return PhoneEpisodeItem(app, episode, versions, mark, modifier, entry)
+    val gap = if (layout.formFactor == FormFactor.TV) 24.dp else 12.dp
+    val beside = (if (room) VersionsWidth + gap else 0.dp) + (if (keeps) MarkWidth + gap else 0.dp)
+    val still = (width * STILL_SHARE).coerceIn(STILL_LEAST, STILL_MOST)
+    // The words keep a measure that is read with ease, however wide the window.
+    val words = (width - beside - still - ROW_PADDING * 2 - ROW_GAP).coerceAtMost(EPISODE_MEASURE * LocalDensity.current.fontScale.coerceAtLeast(1f))
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+        EpisodeRow(app, episode, versions, mark, next, still, words, Modifier.then(if (entry != null) Modifier.focusRequester(entry) else Modifier))
+        if (room) {
+            Box(Modifier.width(VersionsWidth), contentAlignment = Alignment.CenterStart) {
+                if (versions != null) {
+                    // Back from the episode's page comes back here, not to the top of the show's.
+                    val back = rememberFocusReturn("versions/${episode.id.value}")
+                    Button("$versions versions", { back.leaving(); app.navigator.open(Destination.Details(episode.id, libraryScope)) }, back.modifier, style = ButtonStyle.QUIET)
+                }
+            }
         }
-    }
-    val download: @Composable () -> Unit = { Box(Modifier.width(MarkWidth), contentAlignment = Alignment.Center) { mark?.let { EpisodeDownload(app, episode, it) } } }
-    when {
-        // A phone has a row of its own (DETAIL-04): its picture and title, a description that opens, and a button for the rest.
-        LocalLayout.current.formFactor == FormFactor.PHONE -> PhoneEpisodeItem(app, episode, versions, mark, modifier, entry)
-        !room && !keeps -> EpisodeRow(app, episode, mark, modifier.widthIn(max = 980.dp).then(row))
-        // A focused control grows; on a television the gap leaves its ring clear of the row beside it.
-        else -> Row(
-            modifier.widthIn(max = episodeRowWidth(room, keeps)).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(if (LocalLayout.current.formFactor == FormFactor.TV) 24.dp else 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            EpisodeRow(app, episode, mark, Modifier.weight(1f).then(row))
-            if (room) Box(Modifier.width(160.dp), contentAlignment = Alignment.CenterStart) { choice() }
-            if (keeps) download()
-        }
+        if (keeps) Box(Modifier.width(MarkWidth), contentAlignment = Alignment.Center) { mark?.let { EpisodeDownload(app, episode, it) } }
     }
 }
 
+/** The still's share of an episode's width, and the least and most it takes. */
+private const val STILL_SHARE = 0.32f
+private val STILL_LEAST = 160.dp
+private val STILL_MOST = 320.dp
+
+/** How wide an episode's words are at most: about eighty characters of a description. */
+private val EPISODE_MEASURE = 640.dp
+
+private val ROW_PADDING = 8.dp
+private val ROW_GAP = 20.dp
+
+private val VersionsWidth = 120.dp
+
 /** The room a download mark takes beside an episode, focused or not. */
 private val MarkWidth = 56.dp
-
-/** How wide an episode's line is at most, with what is beside it. */
-internal fun episodeRowWidth(room: Boolean, keeps: Boolean): Dp = 980.dp + (if (room) 184.dp else 0.dp) + (if (keeps) MarkWidth + 24.dp else 0.dp)
 
 /**
  * Whether an episode is kept, on its way, or can be: one control that keeps it, or, once there is a copy, opens it and what
@@ -246,39 +256,50 @@ internal fun SeasonDownload(app: AppState, seasonId: MediaId, status: OfflineSta
 }
 
 @Composable
-private fun EpisodeRow(app: AppState, episode: MediaCard, mark: EpisodeOffline?, modifier: Modifier = Modifier) {
+private fun EpisodeRow(app: AppState, episode: MediaCard, versions: Int?, mark: EpisodeOffline?, next: String?, still: Dp, words: Dp, modifier: Modifier = Modifier) {
     val libraryScope = LocalLibraryScope.current
-    val shape = Shapes.medium
+    val television = LocalLayout.current.formFactor == FormFactor.TV
+    val type = LocalTypography.current
     // Watched, and what is kept of it, said as one state with the row (DETAIL-06-1), counting what was just marked.
     val watched = app.isWatched(episode.id, episode.watched)
     val states = episodeStateWords(watched, mark)
+    val title = episode.caption ?: episode.title
+    // A long touch, a right-click, a controller's X or a remote's Menu: the episode's sheet, with its description in full.
+    val sheet = episodeSheet(app, episode, title, watched, versions, mark, described = true)
     Pressable(
         { app.play(episode.id, scope = libraryScope) },
-        modifier.fillMaxWidth().semantics { if (states.isNotEmpty()) stateDescription = states.joinToString(", ") },
-        shape,
+        modifier.semantics { if (states.isNotEmpty()) stateDescription = states.joinToString(", ") },
+        Shapes.medium,
         enabled = !episode.offline,
         lift = 0.15f,
         actionLabel = "Play",
+        onContext = sheet,
     ) { active ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            // The episode Play would play is lifted a little out of the list, so it is found at a glance (AC-DETAIL-7-3).
+            Modifier.background(States.layer((if (next != null) 0.05f else 0f) + (if (active) 0.07f else 0f))).padding(ROW_PADDING),
+            horizontalArrangement = Arrangement.spacedBy(ROW_GAP),
         ) {
-            EpisodeThumbnail(episode, 176.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // Up to three lines: beside its picture on a phone, one line keeps only the number, and episodes are
-                // told apart by name.
-                Text(episode.caption ?: episode.title, style = LocalTypography.current.bodyStrong, color = if (episode.offline) RefluxColors.contentTertiary else RefluxColors.contentPrimary, maxLines = 3)
+            EpisodeThumbnail(episode, still)
+            Column(Modifier.width(words), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = type.title, color = if (episode.offline) RefluxColors.contentTertiary else RefluxColors.contentPrimary, maxLines = 2)
                 val facts = listOfNotNull(
                     "Not connected".takeIf { episode.offline },
                     Formatting.remaining(episode.entry.watchState) ?: episode.entry.metadata?.runtimeMinutes?.takeIf { it > 0 }?.let(Formatting::runtime),
                     ((episode.entry.item as? Episode)?.airDate ?: episode.entry.metadata?.releaseDate)?.let(Formatting::date),
+                    "Watched".takeIf { watched },
                 )
-                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
-                episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }?.let { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary, maxLines = 2) }
+                if (next != null || facts.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                        next?.let { Text(it, style = type.captionStrong, maxLines = 1) }
+                        if (watched) Icon(Icon.CHECK, size = 14.dp, tint = RefluxColors.contentSecondary)
+                        if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), style = type.metadata, color = RefluxColors.contentTertiary, maxLines = 2)
+                    }
+                }
+                episode.entry.metadata?.overview?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = type.body, color = RefluxColors.contentSecondary, maxLines = if (television) 4 else 3)
+                }
             }
-            if (watched) Icon(Icon.CHECK, Modifier.padding(end = 10.dp), size = 18.dp, tint = RefluxColors.contentSecondary)
         }
     }
 }
@@ -302,6 +323,32 @@ private fun EpisodePlaceholder(episode: MediaCard) {
     val (light, dark) = titleTones(episode.title)
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(light, dark))), contentAlignment = Alignment.Center) {
         Icon(Icon.PLAY, size = 22.dp, tint = States.layer(0.7f))
+    }
+}
+
+/**
+ * What heads a season's episodes on a wide window (DETAIL-7): when it began, how many episodes it has and how many were
+ * seen, with a line of that progress, and what the season is about where the source says. Read, not chosen.
+ */
+@Composable
+internal fun SeasonLine(season: SeasonModel, seen: Int, modifier: Modifier = Modifier) {
+    val type = LocalTypography.current
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    // The tabs already say how many episodes there are: with nothing more to say, the list starts straight away.
+    if (season.name == null && season.overview == null && season.aired == null && seen == 0) return
+    Column(modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        season.name?.let { Text(it, style = type.bodyStrong, maxLines = 2) }
+        val facts = listOfNotNull(
+            season.aired?.year?.toString(),
+            seasonCount(season.episodes.size, seen).takeIf { season.episodes.isNotEmpty() },
+        )
+        if (facts.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(facts.joinToString("  ·  "), style = type.metadata, color = RefluxColors.contentSecondary, maxLines = 2)
+                if (seen in 1 until season.episodes.size) ProgressBar(seen.toFloat() / season.episodes.size, Modifier.width(120.dp).clearAndSetSemantics { })
+            }
+        }
+        season.overview?.let { Text(it, Modifier.widthIn(max = EPISODE_MEASURE * scale), style = type.body, color = RefluxColors.contentSecondary, maxLines = 2) }
     }
 }
 

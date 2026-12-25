@@ -4,13 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,11 +37,11 @@ import dev.reflux.library.PinList
 import dev.reflux.library.PinnedPlace
 import dev.reflux.ui.components.Button
 import dev.reflux.ui.components.ButtonStyle
-import dev.reflux.ui.components.EmptyState
+import dev.reflux.ui.components.ConfirmCheck
+import dev.reflux.ui.components.heading
 import dev.reflux.ui.components.Icon
 import dev.reflux.ui.components.IconButton
 import dev.reflux.ui.components.PinMarksAccess
-import dev.reflux.ui.components.SwitchMark
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.theme.Text
 import dev.reflux.ui.components.initialFocus
@@ -60,6 +65,9 @@ internal const val NAVIGATION_LAYOUT_MARKS = "navigation-layout-marks"
  * libraries and folders the navigation draws, in what order and with which mark; whether Collections is one of them; and on a
  * phone, which one of them its bar holds beside Home, Movies, Shows and Search. Reached from Settings, Sources and a phone's
  * Profile. Pinning itself is done where a place is: in Sources, and on its own page.
+ *
+ * Four text styles and no more (SRC-13): the page's heading, a name, its description, and the small strong line that heads a
+ * group or says a value.
  */
 @Composable
 internal fun NavigationLayoutScreen(app: AppState) {
@@ -69,44 +77,41 @@ internal fun NavigationLayoutScreen(app: AppState) {
     var marking by rememberSaveable { mutableStateOf<String?>(null) }
     Page {
         item(key = "heading") {
-            Heading(
-                "Navigation",
-                if (phone) "Choose what this profile's bar holds beside Home, Movies, Shows and Search, and which pinned places and marks Profile lists."
-                else "Choose which pinned sources, libraries and folders this profile's navigation shows beside Home, Movies, Shows and Search, in what order, and with which marks.",
-            )
+            QuietHeading("Navigation", if (phone) "What this profile's bar and Profile show beside Home, Movies, Shows and Search." else "What this profile's navigation shows beside Home, Movies, Shows and Search.")
         }
         if (phone) barChoices(app)
         item(key = "pins-heading") {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Pinned places", Modifier.semantics { heading() }, style = LocalTypography.current.title)
-                Text(
-                    if (app.pins.isEmpty()) "None yet." else "${app.pins.size} of ${PinList.LIMIT}. A hidden place stays pinned and keeps its place; it is only left out of the navigation.",
-                    style = LocalTypography.current.caption, color = RefluxColors.contentTertiary,
-                )
-            }
+            GroupTitle(
+                "Pinned places", app.pins.takeIf { it.isNotEmpty() }?.let { "${it.size} of ${PinList.LIMIT}" },
+                if (app.pins.any { it.pin.hidden }) "A hidden place stays pinned; it is only left out of the navigation." else null,
+            )
         }
         if (app.pins.isEmpty()) {
             item(key = "pins-empty") {
-                EmptyState(
-                    "Nothing is pinned",
-                    "Pin a whole source, or one of its libraries or folders, and it gets a place of its own in the navigation. Open Sources, choose a source, and choose Pin beside it or beside one of its libraries.",
-                ) {
-                    Button("Sources", { app.go(Destination.Sources) }, Modifier.initialFocus(), icon = Icon.SOURCES, style = ButtonStyle.PRIMARY)
+                Column(Modifier.padding(horizontal = GROUP_INSET), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Nothing is pinned", style = LocalTypography.current.bodyStrong)
+                    Text("Pin a source, or one of its libraries or folders, in Sources.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                }
+            }
+        } else {
+            item(key = "pins") {
+                GroupSurface {
+                    app.pins.forEachIndexed { index, place ->
+                        val at = place.pin.scope.toString()
+                        key(at) { PinArrangement(app, place, index, marking == at) { marking = if (marking == at) null else at } }
+                    }
                 }
             }
         }
-        app.pins.forEachIndexed { index, place ->
-            val key = place.pin.scope.toString()
-            item(key = "pin/$key") {
-                PinArrangement(app, place, index, marking == key) { marking = if (marking == key) null else key }
-            }
+        item(key = "add") {
+            Button("Sources", { app.go(Destination.Sources) }, if (app.pins.isEmpty()) Modifier.initialFocus() else Modifier, icon = Icon.SOURCES, style = ButtonStyle.QUIET, name = "Sources, where places are pinned")
         }
         item(key = "collections") {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Collections", Modifier.semantics { heading() }, style = LocalTypography.current.title)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                GroupTitle("Collections")
                 SwitchRow(
                     "Show Collections in the navigation",
-                    "Your collections and the series Reflux found. Off, they are still on Home's collection rows and on each film's page.",
+                    "Off, they are still on Home and on each film's page.",
                     app.navigation.collectionsShown,
                 ) { app.setCollectionsShown(!app.navigation.collectionsShown) }
                 Button("Open Collections", { app.go(Destination.Collections) }, icon = Icon.LIBRARY, style = ButtonStyle.QUIET)
@@ -115,26 +120,95 @@ internal fun NavigationLayoutScreen(app: AppState) {
     }
 }
 
+/** A page's heading whose words about it are set as a description, so the page keeps to its four styles. */
+@Composable
+internal fun QuietHeading(title: String, description: String) {
+    Column(Modifier.padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, Modifier.heading(), style = LocalTypography.current.headline)
+        Text(description, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+    }
+}
+
+/** What heads a group: its name in small strong letters, what it counts to beside it, what needs saying once beneath, and at most one action beside it, where a step down from above meets it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun GroupTitle(name: String, value: String? = null, description: String? = null, action: (@Composable () -> Unit)? = null) {
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = GROUP_INSET), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(name, Modifier.semantics { heading() }, style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary)
+                value?.let { Text(it, style = LocalTypography.current.captionStrong, color = RefluxColors.contentTertiary, maxLines = 1) }
+            }
+            action?.invoke()
+        }
+        description?.let { Text(it, Modifier.padding(start = GROUP_INSET), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary) }
+    }
+}
+
+/** A group's one surface, holding its rows. */
+@Composable
+internal fun GroupSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().background(States.layer(0.03f), Shapes.medium).padding(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+}
+
+/** Where a row's words start within its group, and where the group's own title does. */
+private val GROUP_INSET = 14.dp
+
+/**
+ * One pinned place as a row: [main] (its mark, name and where it is from) and its controls at the end, always in the same order.
+ * Where the row is too narrow for a name beside [controls] buttons, they go beneath it, still at the end.
+ */
+@Composable
+internal fun PinLine(controls: Int, main: @Composable (Modifier) -> Unit, trailing: @Composable () -> Unit) {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val beside = maxWidth >= (PIN_CONTROL + PIN_GAP) * controls + PIN_WORDS * scale
+        if (beside) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PIN_GAP), verticalAlignment = Alignment.CenterVertically) {
+                main(Modifier.weight(1f))
+                trailing()
+            }
+        } else {
+            Column(Modifier.fillMaxWidth()) {
+                main(Modifier.fillMaxWidth())
+                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(PIN_GAP)) { trailing() }
+            }
+        }
+    }
+}
+
+/** A control at the end of a pinned place's row, the room between two (a focus ring's), and the least a name is given beside them. */
+internal val PIN_CONTROL = 44.dp
+private val PIN_GAP = 4.dp
+private val PIN_WORDS = 150.dp
+
+/** A pinned place's name and, on one quiet line, where it is from. */
+@Composable
+internal fun PinWords(name: String, from: String, dimmed: Boolean = false, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(name, style = LocalTypography.current.bodyStrong, color = if (dimmed) RefluxColors.contentSecondary else RefluxColors.contentPrimary, maxLines = 2)
+        Text(from, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 3)
+    }
+}
+
+/** Where a pinned place is from: "Library of Living Room". */
+internal fun PinnedPlace.from(): String = spokenName().removePrefix("$name, ").replaceFirstChar { it.uppercase() }
+
 /** A phone's bar: the four destinations alone, or with one of the profile's places as its fifth. */
 private fun androidx.compose.foundation.lazy.LazyListScope.barChoices(app: AppState) {
     item(key = "bar") {
         val current = app.navigation.bar
         val places = app.pins.filter { !it.pin.hidden }
-        Column(Modifier.fillMaxWidth().selectableGroup().testTag(NAVIGATION_LAYOUT_BAR), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("The bar's fifth place", Modifier.semantics { heading() }, style = LocalTypography.current.title)
-            Text(
-                "Your bar has room for one more destination. The rest of your pinned places are at the top of Movies and Shows, and in Profile.",
-                Modifier.padding(bottom = 4.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary,
-            )
-            BarOption(Icon.CLOSE, "None", "Home, Movies, Shows and Search only", current == BarChoice.None) { app.setBarChoice(BarChoice.None) }
-            places.forEach { place ->
-                BarOption(app.pinIcon(place), app.pins.shownName(place), place.spokenName().removePrefix(place.name + ", ").replaceFirstChar { it.uppercase() }, current == BarChoice.Place(place.pin.scope)) {
-                    app.setBarChoice(BarChoice.Place(place.pin.scope))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            GroupTitle("The bar's fifth place", description = if (places.isEmpty()) "Pin a source or a library in Sources to put it in your bar." else "Your other pinned places are in Movies, Shows and Profile.")
+            GroupSurface(Modifier.selectableGroup().testTag(NAVIGATION_LAYOUT_BAR)) {
+                BarOption(Icon.CLOSE, "None", "Home, Movies, Shows and Search only", current == BarChoice.None) { app.setBarChoice(BarChoice.None) }
+                places.forEach { place ->
+                    BarOption(app.pinIcon(place), app.pins.shownName(place), place.from(), current == BarChoice.Place(place.pin.scope)) {
+                        app.setBarChoice(BarChoice.Place(place.pin.scope))
+                    }
                 }
-            }
-            BarOption(Icon.LIBRARY, "Collections", "Your collections and the series Reflux found", current == BarChoice.Collections) { app.setBarChoice(BarChoice.Collections) }
-            if (places.isEmpty()) {
-                Text("Pin a source or a library in Sources to put it in your bar.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+                BarOption(Icon.LIBRARY, "Collections", "Film series and collections", current == BarChoice.Collections) { app.setBarChoice(BarChoice.Collections) }
             }
         }
     }
@@ -145,47 +219,43 @@ private fun BarOption(icon: Icon, title: String, body: String, chosen: Boolean, 
     Pressable(
         onChoose,
         Modifier.fillMaxWidth().semantics { contentDescription = "$title, $body"; selected = chosen },
-        Shapes.medium, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton,
+        Shapes.small, lift = 0f, role = androidx.compose.ui.semantics.Role.RadioButton,
     ) { active ->
         Row(
-            Modifier.fillMaxWidth().background(States.layer((if (chosen) 0.1f else 0.03f) + (if (active) 0.05f else 0f))).padding(horizontal = 14.dp, vertical = 11.dp).clearAndSetSemantics { },
-            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+            Modifier.fillMaxWidth().background(States.layer((if (chosen) 0.08f else 0f) + (if (active) 0.06f else 0f))).padding(horizontal = 10.dp, vertical = 8.dp).clearAndSetSemantics { },
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, size = 18.dp, tint = if (chosen) RefluxColors.contentPrimary else RefluxColors.contentSecondary)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LocalTypography.current.bodyStrong, maxLines = 2)
-                Text(body, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
-            }
-            // A filled mark for the one chosen; an empty ring for the others: told apart without colour.
-            SwitchMark(chosen)
+            Box(Modifier.size(PIN_CONTROL), contentAlignment = Alignment.Center) { Icon(icon, size = 20.dp, tint = if (chosen) RefluxColors.contentPrimary else RefluxColors.contentSecondary) }
+            PinWords(title, body, modifier = Modifier.weight(1f))
+            // The chosen one is ticked, so it is told apart without colour.
+            Box(Modifier.size(PIN_CONTROL), contentAlignment = Alignment.Center) { if (chosen) ConfirmCheck(size = 20.dp, animate = false) }
         }
     }
 }
 
 /** One pinned place: its mark (pressed, the marks to choose from), its name, its order, whether it is shown, and unpinning. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PinArrangement(app: AppState, place: PinnedPlace, index: Int, marking: Boolean, onMarking: () -> Unit) {
     val scope = place.pin.scope
     val hidden = place.pin.hidden
-    Column(Modifier.fillMaxWidth().background(States.layer(0.03f), Shapes.medium).padding(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Pressable(onMarking, Modifier.semantics { contentDescription = "Icon of ${place.name}: choose another" }, androidx.compose.foundation.shape.CircleShape, lift = 0f) { active ->
-                Box(Modifier.size(44.dp).background(States.layer((if (marking) 0.14f else 0f) + (if (active) 0.07f else 0f))), contentAlignment = Alignment.Center) {
-                    PinGlyph(app, place, 22.dp, if (hidden) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PinLine(
+            4,
+            main = { modifier ->
+                Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Pressable(onMarking, Modifier.semantics { contentDescription = "Icon of ${place.name}: choose another" }, CircleShape, lift = 0f) { active ->
+                        Box(Modifier.size(PIN_CONTROL).background(States.layer(if (marking) 0.18f else if (active) 0.14f else 0.07f)), contentAlignment = Alignment.Center) {
+                            PinGlyph(app, place, 20.dp, if (hidden) RefluxColors.contentTertiary else RefluxColors.contentPrimary)
+                        }
+                    }
+                    PinWords(app.pins.shownName(place), listOfNotNull(place.from(), "hidden".takeIf { hidden }).joinToString(", "), hidden, Modifier.weight(1f).semantics(mergeDescendants = true) { })
                 }
-            }
-            Column(Modifier.weight(1f).padding(start = 6.dp).semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(app.pins.shownName(place), style = LocalTypography.current.bodyStrong, color = if (hidden) RefluxColors.contentSecondary else RefluxColors.contentPrimary, maxLines = 1)
-                Text(
-                    listOfNotNull(place.spokenName().removePrefix(place.name + ", ").replaceFirstChar { it.uppercase() }, "hidden from the navigation".takeIf { hidden }).joinToString(", "),
-                    style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2,
-                )
-            }
-            IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = 40.dp, iconSize = 16.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
-            IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = 40.dp, iconSize = 16.dp, enabled = index < app.pins.lastIndex, tint = RefluxColors.contentSecondary)
-            IconButton(if (hidden) Icon.EYE_OFF else Icon.EYE, if (hidden) "Show ${place.name} in the navigation" else "Hide ${place.name} from the navigation", { app.setPinHidden(scope, !hidden) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
-            IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
+            },
+        ) {
+            IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = PIN_CONTROL, iconSize = 18.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
+            IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = PIN_CONTROL, iconSize = 18.dp, enabled = index < app.pins.lastIndex, tint = RefluxColors.contentSecondary)
+            IconButton(if (hidden) Icon.EYE_OFF else Icon.EYE, if (hidden) "Show ${place.name} in the navigation" else "Hide ${place.name} from the navigation", { app.setPinHidden(scope, !hidden) }, size = PIN_CONTROL, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
+            IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = PIN_CONTROL, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
         }
         if (marking) {
             PinMarkChoices(app, place, onChosen = onMarking)

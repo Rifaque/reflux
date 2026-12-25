@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -106,7 +107,6 @@ import dev.reflux.ui.components.Disclosure
 import dev.reflux.ui.components.DisclosureChevron
 import dev.reflux.ui.components.SwitchMark
 import dev.reflux.ui.state.Problems
-import dev.reflux.ui.components.EmptyState
 import dev.reflux.ui.components.giveFocus
 import dev.reflux.ui.components.LocalFocusEntry
 
@@ -177,14 +177,19 @@ internal fun SourcesScreen(app: AppState) {
     // Kept across a visit to a page it leads to (its libraries, signing in again), so coming back finds it open.
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     Page {
-        item(key = "heading") { Heading("Sources", "Where your library comes from. Reflux only reads from these: your files are never renamed, moved, or changed. Open one to see everything on it, in your library or not.") }
+        item(key = "heading") { QuietHeading("Sources", "Reflux only reads from these: your files are never renamed, moved, or changed.") }
         item(key = "actions") {
             FlowRow(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button("Add media", { app.navigator.open(Destination.AddSource) }, Modifier.initialFocus(), icon = Icon.PLUS, style = ButtonStyle.PRIMARY)
             }
         }
         if (model.rows.isEmpty()) {
-            item(key = "empty") { EmptyState("Nothing has been added yet", "Add a folder, a server, or a network share with “Add media”, and your library builds itself.") }
+            item(key = "empty") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Nothing has been added yet", Modifier.heading(), style = LocalTypography.current.bodyStrong)
+                    Text("Add a folder, a server, or a network share with “Add media”, and your library builds itself.", style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
+                }
+            }
         }
         items(model.rows, key = { it.id.value }) { row ->
             SourceItem(
@@ -230,33 +235,38 @@ internal fun iconOf(scope: LibraryScope.OfSource, kind: ConnectionKind?): Icon =
 internal fun androidx.compose.foundation.lazy.LazyListScope.pinnedPlaces(app: AppState) {
     val pins = app.pins
     if (pins.isEmpty()) return
-    item(key = "pins") {
-        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Pinned", Modifier.heading(), style = LocalTypography.current.title)
-            Text("${pins.size} of ${PinList.LIMIT}. They are beside Movies and Shows for this profile.", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
+    item(key = "pins-title") {
+        GroupTitle("Pinned", "${pins.size} of ${PinList.LIMIT}") {
             // Their marks, which are shown, and on a phone which one the bar holds (D-83).
-            Button("Arrange navigation", { app.navigator.open(Destination.NavigationLayout) }, Modifier.padding(top = 4.dp), icon = Icon.PIN, style = dev.reflux.ui.components.ButtonStyle.QUIET)
+            Button("Arrange navigation", { app.navigator.open(Destination.NavigationLayout) }, icon = Icon.PIN, style = ButtonStyle.QUIET)
         }
     }
-    pins.forEachIndexed { index, place ->
-        val scope = place.pin.scope
-        item(key = "pin/$scope") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Pressable({ app.go(place.destination) }, Modifier.weight(1f).semantics { contentDescription = place.spokenName() }, Shapes.medium, lift = 0f, actionLabel = "open") { active ->
-                    Row(
-                        Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0.03f)).padding(horizontal = 14.dp, vertical = 11.dp).clearAndSetSemantics { },
-                        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        PinGlyph(app, place, 20.dp, RefluxColors.contentSecondary)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(place.name, style = LocalTypography.current.bodyStrong, maxLines = 1)
-                            Text(place.spokenName().removePrefix(place.name + ", ").replaceFirstChar { it.uppercase() }, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+    item(key = "pins") {
+        GroupSurface {
+            pins.forEachIndexed { index, place ->
+                val scope = place.pin.scope
+                key(scope.toString()) {
+                    Box(Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) {
+                        PinLine(
+                            3,
+                            main = { modifier ->
+                                Pressable({ app.go(place.destination) }, modifier.semantics { contentDescription = place.spokenName() }, Shapes.small, lift = 0f, actionLabel = "open") { active ->
+                                    Row(
+                                        Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(horizontal = 4.dp, vertical = 6.dp).clearAndSetSemantics { },
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(Modifier.size(PIN_CONTROL), contentAlignment = Alignment.Center) { PinGlyph(app, place, 20.dp, RefluxColors.contentSecondary) }
+                                        PinWords(place.name, place.from(), modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            },
+                        ) {
+                            IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = PIN_CONTROL, iconSize = 18.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
+                            IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = PIN_CONTROL, iconSize = 18.dp, enabled = index < pins.lastIndex, tint = RefluxColors.contentSecondary)
+                            IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = PIN_CONTROL, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
                         }
                     }
                 }
-                IconButton(Icon.CHEVRON_UP, "Move ${place.name} up", { app.movePin(scope, -1) }, size = 40.dp, iconSize = 16.dp, enabled = index > 0, tint = RefluxColors.contentSecondary)
-                IconButton(Icon.CHEVRON_DOWN, "Move ${place.name} down", { app.movePin(scope, 1) }, size = 40.dp, iconSize = 16.dp, enabled = index < pins.lastIndex, tint = RefluxColors.contentSecondary)
-                IconButton(Icon.PIN_FILLED, "Unpin ${place.name}", { app.setPinned(scope, false, vanishes = true) }, size = 40.dp, iconSize = 18.dp, tint = RefluxColors.contentSecondary)
             }
         }
     }
@@ -359,9 +369,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val facts = listOfNotNull(row.address.takeIf { row.addresses.isEmpty() }, row.account?.let { "Signed in as $it" }, row.updated)
                 if (facts.isNotEmpty()) {
-                    Column(Modifier.padding(start = 54.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        facts.forEach { Text(it, style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 2) }
-                    }
+                    Text(facts.joinToString("  ·  "), Modifier.padding(start = 54.dp), style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 4)
                 }
                 // One server reached at several addresses (B-003): each, the one in use said, and any but the last removable.
                 if (row.addresses.isNotEmpty() && !removing) {
@@ -378,7 +386,7 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
                                     maxLines = 1,
                                     shortenInMiddle = true,
                                 )
-                                if (address.inUse) Text("in use", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary, maxLines = 1)
+                                if (address.inUse) Text("in use", style = LocalTypography.current.captionStrong, color = RefluxColors.contentSecondary, maxLines = 1)
                                 Button("Remove", { app.removeSourceAddress(row.id, address.address) }, style = ButtonStyle.QUIET, name = "Remove the address ${address.address}")
                             }
                         }
@@ -510,7 +518,7 @@ private fun InlineSwitch(label: String, name: String, on: Boolean, modifier: Mod
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, Modifier.clearAndSetSemantics { }, style = LocalTypography.current.caption, color = if (on) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
+            Text(label, Modifier.clearAndSetSemantics { }, style = LocalTypography.current.captionStrong, color = if (on) RefluxColors.contentPrimary else RefluxColors.contentSecondary, maxLines = 1)
             SwitchMark(on, thumb = 16.dp)
         }
     }
