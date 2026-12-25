@@ -165,8 +165,8 @@ internal fun DownloadsScreen(app: AppState) {
         kept(context, model)
     } else Page {
         item(key = "heading") {
-            // With large text a phone has no room for the buttons beside the name: they go beneath it, and the name stays one word.
-            val beneath = LocalLayout.current.formFactor == FormFactor.PHONE && LocalDensity.current.fontScale > 1.3f
+            // With large text a phone held upright has no room for the buttons beside the name: they go beneath it, and the name stays one word.
+            val beneath = LocalLayout.current.navigation == dev.reflux.design.NavigationStyle.BOTTOM_BAR && LocalDensity.current.fontScale > 1.3f
             if (beneath) Heading("Downloads", if (model.empty) null else model.summary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!beneath) Box(Modifier.weight(1f)) { Heading("Downloads", if (model.empty) null else model.summary) }
