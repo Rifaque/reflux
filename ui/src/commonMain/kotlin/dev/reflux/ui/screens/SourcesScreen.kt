@@ -107,6 +107,8 @@ import dev.reflux.ui.components.DisclosureChevron
 import dev.reflux.ui.components.SwitchMark
 import dev.reflux.ui.state.Problems
 import dev.reflux.ui.components.EmptyState
+import dev.reflux.ui.components.giveFocus
+import dev.reflux.ui.components.LocalFocusEntry
 
 /** The width a page of rows and forms keeps to, however wide the window: a column to read, not a dashboard. */
 private val PageWidth = 640.dp
@@ -279,13 +281,12 @@ private fun SourceItem(app: AppState, row: SourceRow, expanded: Boolean, scannin
     // Down from the switches is the card's first action, Open, never whatever button happens to be nearer.
     val open = remember { FocusRequester() }
     val showsFocus = LocalLayout.current.showsFocus
+    val entry = LocalFocusEntry.current
     var asked by remember(row.id) { mutableStateOf(false) }
     LaunchedEffect(removing) {
-        if (showsFocus && (removing || asked)) {
-            withFrameNanos { }
-            runCatching { (if (removing) keep else asks).requestFocus() }
-        }
+        val answering = removing || asked
         asked = removing
+        if (showsFocus && answering) entry.giveFocus(if (removing) keep else asks)
     }
     // Beside a navigation down the side (tablet, desktop) the two everyday actions sit on the card itself, at its right;
     // phones and televisions keep every action one step in (DECISIONS.md, 2026-11-16, "Sources: two actions inline").

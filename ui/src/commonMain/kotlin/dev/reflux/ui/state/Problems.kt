@@ -11,6 +11,7 @@ import dev.reflux.core.source.MediaSource
 import dev.reflux.core.watch.ResumeBasis
 import dev.reflux.core.watch.ResumePoint
 import dev.reflux.library.Library
+import dev.reflux.library.transfer.ExportFailure
 
 /**
  * What Reflux tells the user when something cannot be done. Every failure the experience layer knows about
@@ -18,6 +19,19 @@ import dev.reflux.library.Library
  * to [Platform.report] instead of the screen.
  */
 internal object Problems {
+    const val EXPORT_NOT_STARTED = "The copies couldn't be exported just now."
+    const val SHARE_NOT_OPENED = "This couldn't be shared just now."
+    const val NOT_SHOWN_IN_FOLDER = "The folder couldn't be opened."
+
+    fun export(why: ExportFailure): String = when (why) {
+        ExportFailure.SOURCE_MISSING -> "The copy is no longer on this device."
+        ExportFailure.COULD_NOT_READ -> "The copy couldn't be read to its end."
+        ExportFailure.NO_ROOM -> "There isn't enough room in the folder."
+        ExportFailure.FILE_TOO_LARGE -> "The drive is formatted as FAT32, which holds no file over 4 GB."
+        ExportFailure.DESTINATION_GONE -> "The folder is no longer there. If it is on a drive, connect it again."
+        ExportFailure.COULD_NOT_WRITE -> "The folder didn't take the file."
+    }
+
     const val NOTHING_TO_PLAY = "There is nothing to play here yet."
     const val PLAYBACK_DID_NOT_START = "Playback couldn't start. Try again, or restart Reflux."
     const val LIBRARY_NOT_UPDATED = "Couldn't update the library. Reflux will try again."

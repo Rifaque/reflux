@@ -278,6 +278,8 @@ data class DownloadItem(
     val newerCopy: NewerCopy? = null,
     /** The drive or folder it is kept on, when that is not where Reflux keeps copies otherwise. */
     val keptIn: String? = null,
+    /** The copy as a version of its work, so that Play plays this one; null until it is finished. */
+    val copy: dev.reflux.core.model.VersionId? = null,
 )
 
 /**
@@ -399,6 +401,7 @@ internal fun Library.downloadsModel(offline: Offline, device: dev.reflux.core.pl
             removalDue = download.removalDueAtEpochMs != null,
             newerCopy = if (newer[download.id] != null) newerCopy(download, offline, device) else null,
             keptIn = DownloadPaths.folderOf(download.path)?.let(::folderName),
+            copy = if (download.state == DownloadState.COMPLETED) copyOf(download)?.version?.id else null,
         )
     }
     // What is kept reads as the library does: by work, and a show's episodes in their order.

@@ -277,7 +277,7 @@ class OfflineUiTest {
             save("offline-sheet-downloaded")
 
             // Removing asks once, says what goes and what stays, and takes only the copy.
-            onNodeWithContentDescription("Remove Ronin, 1998 from this device").performClick()
+            askToRemoveCopy("Ronin, 1998")
             await("the question") { shows("Only the copy goes.") }
             save("offline-sheet-remove")
             onNodeWithText("Remove").performClick()

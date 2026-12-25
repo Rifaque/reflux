@@ -172,6 +172,10 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
      */
     private val downloads = FileDownloadStore(dataDirectory.resolve("downloads"))
 
+    /** Copies taken elsewhere (DOWN-10): they go on whatever page is open, and out of sight ([dev.reflux.android.transfer.ExportService]). */
+    val exports = dev.reflux.library.transfer.StoredCopies(downloads)
+    val exporter = dev.reflux.library.transfer.Exporter(exports, CoroutineScope(SupervisorJob() + Dispatchers.IO), Dispatchers.IO)
+
     /** What source connections store is sealed with a key in the Android keystore. */
     private val seal = KeystoreSeal()
 
@@ -274,7 +278,10 @@ class AndroidEnvironment(context: Context, dataDirectory: File = context.filesDi
     /** Starts making copies in [scope], once: it should be one that lives as long as the process does. */
     @Synchronized
     fun startOffline(scope: CoroutineScope) {
-        if (offlineJob == null) offlineJob = offline.start(scope)
+        if (offlineJob == null) {
+            offlineJob = offline.start(scope)
+            dev.reflux.android.transfer.ExportService.follow(application, exporter, backgroundScope, ::report)
+        }
         backgroundDownloads.start()
         downloadNews.start()
     }

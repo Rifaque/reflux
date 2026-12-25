@@ -229,6 +229,9 @@ class AppState(
      */
     internal val dockGivesWay: Boolean get() = textInputActive && systemKeyboardShown
 
+    /** An export that waits for the viewer's word: it does not all fit where they chose. */
+    internal var exportQuestion by mutableStateOf<ExportQuestion?>(null)
+
     private var offlineShown by mutableStateOf(false)
 
     /** Whether the sheet about what is kept on the device is open. */

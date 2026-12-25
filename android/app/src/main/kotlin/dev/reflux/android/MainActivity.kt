@@ -227,6 +227,8 @@ class MainActivity : ComponentActivity() {
         StartTrace.mark("environment")
         platform = AndroidPlatform(environment, television()).also {
             it.pickFolder = ::pickFolder
+            it.transfer.pickDestination = ::pickFolder
+            it.transfer.send = { intent -> runCatching { startActivity(intent) }.isSuccess }
             it.allowStorage = ::allowStorage
             it.share = ::share
             it.askNotifications = ::askForNotifications

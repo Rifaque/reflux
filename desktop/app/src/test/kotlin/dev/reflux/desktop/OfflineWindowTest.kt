@@ -112,7 +112,9 @@ class OfflineWindowTest {
                 // Removing a copy from the page takes only the copy.
                 shell.click("Downloads")
                 shell.awaitShown("On this device")
-                shell.click("Remove Harbour Lights, S1 · E2 from this device")
+                shell.click("Options for Harbour Lights, S1 · E2")
+                shell.awaitShown("Remove from this device")
+                shell.click("Remove from this device")
                 shell.awaitShown("Remove")
                 shell.click("Remove")
                 shell.await("the copy to be gone") { environment.library.downloads().size == 1 }

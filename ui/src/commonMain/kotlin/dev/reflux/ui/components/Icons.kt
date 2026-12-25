@@ -25,7 +25,7 @@ import dev.reflux.ui.theme.RefluxColors
 enum class Icon {
     PLAY, PAUSE, NEXT, PREVIOUS, REWIND, FORWARD,
     BACK, CHEVRON_LEFT, CHEVRON_RIGHT, CHEVRON_UP, CHEVRON_DOWN, CLOSE, CHECK, PLUS, SEARCH,
-    HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, SERVER, NETWORK,
+    HEART, HEART_FILLED, FOLDER, REFRESH, INFO, OFFLINE, DOWNLOAD, DOWNLOADED, EXPORT, SHARE, SERVER, NETWORK,
     VOLUME, VOLUME_MUTED, SUBTITLES, AUDIO, CHAPTERS, FULLSCREEN, FULLSCREEN_EXIT, MORE,
     HOME, MOVIES, SHOWS, SOURCES, SETTINGS, PROFILE, LOCK, MINI_PLAYER, KEYBOARD, EPISODES,
     SORT, FILTER, PIN, PIN_FILLED, LIBRARY, UNWATCHED, WATCHED, EYE, EYE_OFF,
@@ -132,6 +132,15 @@ internal fun DrawScope.draw(icon: Icon, color: Color) {
         Icon.DOWNLOADED -> stroke(color) {
             moveTo(6f, 10.5f); lineTo(10.2f, 14.7f); lineTo(18f, 6.5f)
             moveTo(5.5f, 19f); lineTo(18.5f, 19f)
+        }
+        Icon.EXPORT -> stroke(color) {
+            moveTo(12f, 4.5f); lineTo(12f, 15f)
+            moveTo(7.5f, 9f); lineTo(12f, 4.5f); lineTo(16.5f, 9f)
+            moveTo(5.5f, 13.5f); lineTo(5.5f, 19f); lineTo(18.5f, 19f); lineTo(18.5f, 13.5f)
+        }
+        Icon.SHARE -> {
+            stroke(color) { moveTo(8.7f, 10.8f); lineTo(15f, 7.2f); moveTo(8.7f, 13.2f); lineTo(15f, 16.8f) }
+            listOf(Offset(6.5f, 12f), Offset(17.2f, 6f), Offset(17.2f, 18f)).forEach { drawCircle(color, radius = 2.4f, center = it, style = line) }
         }
         Icon.SERVER -> {
             drawRoundRect(color, Offset(4f, 4.5f), Size(16f, 6.5f), CornerRadius(2f), style = line)

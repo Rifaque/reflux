@@ -220,8 +220,8 @@ class DownloadsPagesUiTest {
             runOnIdle { app.go(Destination.Downloads) }
             await("one work, two versions") { shows("2 versions") }
             assertEquals(1, onAllNodesWithText("Ronin, 1998", substring = true).fetchSemanticsNodes().size, "named once")
-            assertTrue(has("Remove the 4K version of Ronin, 1998") && has("Remove the 1080p version of Ronin, 1998"), "by quality, not by file")
-            onNodeWithContentDescription("Remove the 4K version of Ronin, 1998 from this device").performScrollTo().performClick()
+            assertTrue(has("Options for the 4K version of Ronin, 1998") && has("Options for the 1080p version of Ronin, 1998"), "by quality, not by file")
+            askToRemoveCopy("the 4K version of Ronin, 1998")
             await("the question") { shows("Only the copy goes") }
             onNodeWithText("Remove").performClick()
             await("one version left") { library.downloads().size == 1 && library.downloads().single().state == DownloadState.COMPLETED }
@@ -368,8 +368,10 @@ class DownloadsPagesUiTest {
             downloads.keep(listOf(downloads.ronin, downloads.episode(1, 1)))
             await("kept") { library.downloads().count { it.state == DownloadState.COMPLETED } == 2 }
             runOnIdle { app.invalidate(); app.go(Destination.Downloads) }
-            await("alex's page, with the choice of privacy") { has("Make Ronin, 1998 private") }
-            onNodeWithContentDescription("Make Ronin, 1998 private", substring = true).performScrollTo().performClick()
+            await("alex's page") { has("Options for Ronin, 1998") }
+            onNodeWithContentDescription("Options for Ronin, 1998").performScrollTo().performClick()
+            await("the choice of privacy, in its menu") { has("Make private") }
+            onNodeWithContentDescription("Make private").performClick()
             await("private") { library.downloads().first { it.itemId == downloads.ronin }.isPrivate }
 
             becomes(app, sam)
@@ -384,7 +386,7 @@ class DownloadsPagesUiTest {
 
             becomes(app, alex)
             await("Alex's page says who else keeps it") { shows("Also kept by Sam") }
-            onNodeWithContentDescription("Remove Slow Horses, S1 · E1 · Good News About Hell", substring = true).performScrollTo().performClick()
+            askToRemoveCopy("Slow Horses, S1 · E1 · Good News About Hell")
             await("the question says the file stays") { shows("Sam keeps it too, so the file stays") }
             onNodeWithText("Remove").performClick()
             await("only the keeping went") { library.downloadKeepers(shared).size == 1 }
@@ -435,7 +437,7 @@ class DownloadsPagesUiTest {
             becomes(app, library.startGuest()!!)
             await("the guest's page") { shows("Ronin") && shows("A guest can watch") }
             assertFalse(library.keepDownload(copy), "a guest keeps nothing")
-            assertFalse(has("from this device") || has("Make ") || shows("Keep it too") || shows("Pause all") || shows("When you've watched"), "no control that keeps or removes: ${words()}")
+            assertFalse(has("from this device") || has("Options for") || has("Select downloads") || has("Make ") || shows("Keep it too") || shows("Pause all") || shows("When you've watched"), "no control that keeps or removes: ${words()}")
         }
     }
 

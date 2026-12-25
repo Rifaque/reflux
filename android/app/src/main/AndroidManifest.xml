@@ -91,6 +91,11 @@
             android:name=".download.DownloadRetryJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Keeps an export of downloads to a folder going out of sight. -->
+        <service
+            android:name=".transfer.ExportService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <!-- The notification's Pause, Resume and Cancel. -->
         <receiver
             android:name=".download.DownloadActionReceiver"
@@ -104,5 +109,11 @@
             android:name=".launcher.ArtworkProvider"
             android:authorities="${applicationId}.artwork"
             android:exported="true" />
+        <!-- A finished copy the viewer shared, for the application it was shared with and for reading alone (CopyProvider). -->
+        <provider
+            android:name=".transfer.CopyProvider"
+            android:authorities="${applicationId}.copies"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

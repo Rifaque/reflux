@@ -1,5 +1,7 @@
 package dev.reflux.ui
 
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -213,4 +215,12 @@ internal fun DesktopComposeUiTest.clearOfTheBar(text: String): androidx.compose.
         waitForIdle()
     }
     return wanted()
+}
+
+/** Removal of the finished copy [name], from its menu on the Downloads page; the question it asks is open afterwards. */
+@OptIn(ExperimentalTestApi::class)
+internal fun DesktopComposeUiTest.askToRemoveCopy(name: String) {
+    onNodeWithContentDescription("Options for $name").performScrollTo().performClick()
+    waitUntil(timeoutMillis = 30_000) { onAllNodesWithContentDescription("Remove from this device").fetchSemanticsNodes().isNotEmpty() }
+    onNodeWithContentDescription("Remove from this device").performClick()
 }

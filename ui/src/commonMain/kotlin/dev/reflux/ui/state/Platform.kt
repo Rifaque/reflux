@@ -166,6 +166,9 @@ interface Platform {
      */
     val offline: Offline? get() = null
 
+    /** Taking a kept copy out of Reflux: exporting it to a folder, sharing it, showing it in the file manager (DOWN-10); null where none of it is possible. */
+    val transfer: TransferPlatform? get() = null
+
     /** Called when the viewer starts a download: where the system must be asked before it shows notifications, it is asked now, once. */
     fun askForDownloadNotifications() {}
 

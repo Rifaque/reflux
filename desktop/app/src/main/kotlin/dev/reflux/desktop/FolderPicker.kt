@@ -27,22 +27,22 @@ internal object FolderPicker {
     const val TITLE = "Choose a folder with movies or shows"
 
     /** Returns the chosen folder, or null when the dialog was cancelled. */
-    suspend fun choose(owner: Window?): Path? = withContext(Dispatchers.IO) {
+    suspend fun choose(owner: Window?, title: String = TITLE): Path? = withContext(Dispatchers.IO) {
         // Every dialog here is modal and blocks its caller, so none of them may run on the UI thread.
         val native = if (System.getProperty("os.name").startsWith("Windows")) {
-            runCatching { Shown(WindowsFolderDialog.show(owner, TITLE)) }.getOrNull()
+            runCatching { Shown(WindowsFolderDialog.show(owner, title)) }.getOrNull()
         } else {
-            DesktopFolderDialog.show(TITLE)
+            DesktopFolderDialog.show(title)
         }
-        (native ?: Shown(toolkit(owner))).folder
+        (native ?: Shown(toolkit(owner, title))).folder
     }
 
-    private fun toolkit(owner: Window?): Path? {
+    private fun toolkit(owner: Window?, title: String): Path? {
         var result: Path? = null
         SwingUtilities.invokeAndWait {
             runCatching { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()) }
             val chooser = JFileChooser().apply {
-                dialogTitle = TITLE
+                dialogTitle = title
                 fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
                 isAcceptAllFileFilterUsed = false
             }

@@ -1,5 +1,10 @@
 package dev.reflux.ui.screens
 
+import dev.reflux.ui.components.giveFocus
+import dev.reflux.ui.components.LocalFocusEntry
+import dev.reflux.ui.LocalChromeInsets
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,7 +74,6 @@ import dev.reflux.ui.state.keepNextEpisodesNow
 import dev.reflux.ui.state.keepNextEpisodesOf
 import dev.reflux.ui.state.libraryState
 import dev.reflux.ui.state.limitAutomaticDownloads
-import dev.reflux.ui.state.makeDownloadPrivate
 import dev.reflux.ui.state.moveDownload
 import dev.reflux.ui.state.offlineState
 import dev.reflux.ui.state.pauseAllDownloads
@@ -119,6 +122,8 @@ internal fun DownloadsScreen(app: AppState) {
     val lines = model.running + model.waiting + model.stopped + model.completed
     val first = lines.firstOrNull()?.id
     var removing by remember { mutableStateOf<String?>(null) }
+    // The copies chosen for doing one thing with several; null while nothing is being chosen.
+    var chosen by remember { mutableStateOf<Set<String>?>(null) }
     // When a line goes, focus goes to the one after it (or before it), not off the page.
     var focusing by remember { mutableStateOf<String?>(null) }
     val removed: (String) -> Unit = { id ->
@@ -126,12 +131,46 @@ internal fun DownloadsScreen(app: AppState) {
         focusing = (lines.getOrNull(index + 1) ?: lines.getOrNull(index - 1))?.id
     }
     val lineFocused: () -> Unit = { focusing = null }
-    val context = Context(app, extras, LineFocus(first, focusing, removed, lineFocused), removing, { removing = it }, app.profilesShown)
+    val copies = model.completed
+    val here = remember(copies) { copies.mapTo(LinkedHashSet()) { it.id } }
+    val selection = chosen?.let { ids -> Selection(ids intersect here) { chosen = it } }
+    val transfer = app.platform.transfer
+    val exporting = transfer?.exporter?.state?.collectAsState()?.value
+    // The rows are drawn anew as choosing begins and ends, so focus is given to a line that is there on both sides of it.
+    val choose: (Set<String>?) -> Unit = { ids ->
+        removing = null
+        focusing = ids?.firstOrNull() ?: copies.firstOrNull()?.id
+        chosen = ids
+    }
+    if (chosen != null) {
+        ClosesOnBack(app) { choose(null) }
+        if (copies.isEmpty()) LaunchedEffect(Unit) { chosen = null }
+    }
+    var menuOf by remember { mutableStateOf<String?>(null) }
+    val bar = remember { FocusRequester() }
+    val context = DownloadsContext(app, extras, LineFocus(first, focusing, removed, lineFocused), removing, { removing = it }, app.profilesShown, selection, { choose(setOf(it)) }, { menuOf = it }, bar)
+    val question = app.exportQuestion
     val anyRunning = model.active.any { it.state != DownloadState.PAUSED }
     val anyPaused = model.active.any { it.state == DownloadState.PAUSED }
     val anyFailed = model.stopped.any { it.state == DownloadState.FAILED }
-    Page {
-        item(key = "heading") { Heading("Downloads", model.summary) }
+    val insets = LocalChromeInsets.current
+    Column(Modifier.fillMaxSize()) {
+    if (selection != null) SelectionBar(context, selection, copies, Modifier.padding(top = insets.top)) { choose(null) }
+    CompositionLocalProvider(LocalChromeInsets provides if (selection != null) insets.copy(top = 0.dp) else insets) {
+    Box(Modifier.weight(1f)) {
+    if (selection != null) Page {
+        if (removing == CHOSEN) item(key = "remove-chosen") { RemoveChosen(context, selection, copies) { choose(null) } }
+        kept(context, model)
+    } else Page {
+        item(key = "heading") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Heading("Downloads", if (model.empty) null else model.summary) }
+                if (!extras.guest && copies.isNotEmpty()) Button("Select", { choose(emptySet()) }, icon = Icon.CHECK, style = ButtonStyle.QUIET, name = "Select downloads")
+                IconButton(Icon.SETTINGS, "Download settings", { app.navigator.open(Destination.SettingsPage(dev.reflux.ui.state.SettingsCategory.DOWNLOADS)) }, tint = RefluxColors.contentSecondary)
+            }
+        }
+        if (question != null) item(key = "export-question") { ExportAsks(app, question) }
+        if (exporting != null) item(key = "export") { ExportPanel(app, exporting) }
         if (extras.guest) item(key = "guest") { DownloadNote(OfflineWords.GUEST) }
         if (!extras.guest && (suggestion == true || anyRunning || anyPaused || anyFailed)) {
             item(key = "actions") {
@@ -147,10 +186,10 @@ internal fun DownloadsScreen(app: AppState) {
             item(key = "empty") {
                 EmptyState("Nothing is downloaded", "Use Download on a movie, an episode, or a season to keep it on this device and watch it without its source.") {
                     Button("Browse movies", { app.go(Destination.Movies) }, if (suggestion == true) Modifier else Modifier.initialFocus(), icon = Icon.MOVIES)
+                    Button("Browse shows", { app.go(Destination.Shows) }, icon = Icon.SHOWS, style = ButtonStyle.QUIET)
                 }
             }
         }
-        offered(context, extras)
         section("downloading", "Downloading", model.activeGroups, context)
         if (!model.empty && context.app.platform.downloadNotificationsOff) {
             item(key = "notifications-off") {
@@ -163,7 +202,13 @@ internal fun DownloadsScreen(app: AppState) {
         queue(context, model.waiting)
         section("stopped", "Didn't finish", model.stoppedGroups, context)
         kept(context, model)
+        offered(context, extras)
     }
+    }
+    }
+    }
+    val menu = menuOf?.let { id -> copies.firstOrNull { it.id == id } }
+    if (menu != null) CopyMenu(context, menu) { menuOf = null }
 }
 
 /** Downloads' page when there is no list to show: why, and, where reading again may help, a way to. */
@@ -178,10 +223,10 @@ private fun DownloadsUnavailable(message: String, retry: (() -> Unit)? = null) {
 }
 
 /** Where focus starts on the page, where it goes after a line is removed, and how a removal is told. */
-private class LineFocus(val first: String?, val focusing: String?, val removed: (String) -> Unit, val focused: () -> Unit)
+internal class LineFocus(val first: String?, val focusing: String?, val removed: (String) -> Unit, val focused: () -> Unit)
 
 /** What every line of the page needs: the app, what the page knows, and which question is open. */
-private class Context(
+internal class DownloadsContext(
     val app: AppState,
     val extras: DownloadsExtras,
     val focus: LineFocus,
@@ -189,6 +234,14 @@ private class Context(
     val ask: (String?) -> Unit,
     /** More than one profile is on this device: who keeps a copy, and whether it is private, is worth saying. */
     val people: Boolean,
+    /** What is chosen, while the viewer is choosing. */
+    val selection: Selection?,
+    /** Begins choosing, with this copy. */
+    val select: (String) -> Unit,
+    /** Opens the menu of a copy, or closes it. */
+    val menu: (String?) -> Unit,
+    /** The bar over the page while choosing: to the right of every line, for a remote deep in a long list. */
+    val bar: FocusRequester,
 ) {
     val guest: Boolean get() = extras.guest
 }
@@ -200,7 +253,7 @@ internal fun DownloadNote(text: String, modifier: Modifier = Modifier) {
 
 // The queue and the lists ---------------------------------------------------------------------
 
-private fun LazyListScope.section(key: String, title: String, groups: List<DownloadGroup>, context: Context) {
+private fun LazyListScope.section(key: String, title: String, groups: List<DownloadGroup>, context: DownloadsContext) {
     if (groups.isEmpty()) return
     item(key = "header-$key") { SectionHeader(title, Modifier.padding(top = 12.dp)) }
     for ((index, group) in groups.withIndex()) {
@@ -211,7 +264,7 @@ private fun LazyListScope.section(key: String, title: String, groups: List<Downl
 }
 
 /** What waits, in the order it will be made: one line each, with the words for what it waits for and a way to move it. */
-private fun LazyListScope.queue(context: Context, waiting: List<DownloadItem>) {
+private fun LazyListScope.queue(context: DownloadsContext, waiting: List<DownloadItem>) {
     if (waiting.isEmpty()) return
     item(key = "header-waiting") { SectionHeader("Waiting", Modifier.padding(top = 12.dp)) }
     val queued = waiting.filter { it.state == DownloadState.QUEUED || it.state == DownloadState.PAUSED }
@@ -222,12 +275,15 @@ private fun LazyListScope.queue(context: Context, waiting: List<DownloadItem>) {
 }
 
 /** "On this device": a film by itself or with its versions, a show with its seasons and each season's episodes. */
-private fun LazyListScope.kept(context: Context, model: DownloadsModel) {
+private fun LazyListScope.kept(context: DownloadsContext, model: DownloadsModel) {
     if (model.completedGroups.isEmpty()) return
     item(key = "header-kept") { SectionHeader("On this device", Modifier.padding(top = 12.dp)) }
     for ((index, group) in model.completedGroups.withIndex()) {
         if (group.show != null) {
-            item(key = "show-kept-$index-${group.show}") { ShowHeading(group) }
+            item(key = "show-kept-$index-${group.show}") {
+                val chosen = context.selection
+                if (chosen == null) ShowHeading(group) else GroupChoice(context, chosen, group.title.orEmpty(), group.title.orEmpty(), group.detail, group.items, strong = true)
+            }
             val seasons = model.extras.seasons[group.show].orEmpty()
             var season: Int? = null
             for (copy in group.items) {
@@ -251,12 +307,16 @@ private fun LazyListScope.kept(context: Context, model: DownloadsModel) {
 
 /** A season of a show on this device: how much of it is, its size, and one action to take it all away. */
 @Composable
-private fun SeasonHeading(context: Context, group: DownloadGroup, number: Int, kept: Int, of: Int?, bytes: Long, ids: List<String>) {
+private fun SeasonHeading(context: DownloadsContext, group: DownloadGroup, number: Int, kept: Int, of: Int?, bytes: Long, ids: List<String>) {
     val title = if (number == 0) "Specials" else "Season $number"
     val counted = if (of != null && kept < of) "$kept of $of kept" else "$kept kept"
     val key = "season:${group.show?.value}:$number"
     val phone = LocalLayout.current.formFactor == FormFactor.PHONE
     val asked = context.removing == key
+    context.selection?.let { chosen ->
+        Column { GroupChoice(context, chosen, "$title of ${group.title.orEmpty()}", title, listOfNotNull(counted, Formatting.size(bytes)).joinToString("  ·  "), group.items.filter { (it.season ?: 0) == number }) }
+        return
+    }
     if (asked) {
         Question(
             "Remove $title of ${group.title.orEmpty()} from this device?",
@@ -312,7 +372,8 @@ private class Order(val up: Boolean, val down: Boolean)
 
 /** One line, or the question about taking it away. */
 @Composable
-private fun Line(item: DownloadItem, group: DownloadGroup?, context: Context, order: Order? = null) {
+private fun Line(item: DownloadItem, group: DownloadGroup?, context: DownloadsContext, order: Order? = null) {
+    context.selection?.let { return ChoiceRow(context, it, item, episode = group?.show != null, version = group?.versions == true) }
     if (context.removing == item.id) {
         val others = item.alsoKeptBy
         Question(
@@ -334,7 +395,7 @@ private fun Line(item: DownloadItem, group: DownloadGroup?, context: Context, or
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, version: Boolean, order: Order?) {
+private fun DownloadRow(context: DownloadsContext, item: DownloadItem, episode: Boolean, version: Boolean, order: Order?) {
     val app = context.app
     val focus = context.focus
     val layout = LocalLayout.current
@@ -345,9 +406,9 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
     val back = rememberFocusReturn("download/${item.id}")
     val requester = remember { FocusRequester() }
     if (focus.focusing == item.id && layout.showsFocus) {
+        val entry = LocalFocusEntry.current
         LaunchedEffect(Unit) {
-            withFrameNanos { }
-            runCatching { requester.requestFocus() }
+            entry.giveFocus(requester)
             focus.focused()
         }
     }
@@ -355,7 +416,9 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
     // Giving up a line that is not finished goes at once: focus moves on first.
     val gone: () -> Unit = { focus.removed(item.id); app.releaseDownload(item.id) }
     val name = listOfNotNull(item.title, item.caption).joinToString(", ")
-    val named = if (version && item.quality != null) "the ${item.quality} version of $name" else name
+    val named = item.named(version)
+    val finished = item.state == DownloadState.COMPLETED
+    val menu: (() -> Unit)? = if (finished && !context.guest) ({ context.menu(item.id) }) else null
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (television) 24.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Pressable(
@@ -363,6 +426,8 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
                 Modifier.weight(1f).then(back.modifier).focusRequester(requester).then(if (first) Modifier.initialFocus() else Modifier),
                 shape,
                 lift = 0.15f,
+                onContext = menu,
+                contextLabel = "Options",
             ) { active ->
                 Row(
                     Modifier.fillMaxWidth().background(States.layer(if (active) 0.07f else 0f)).padding(8.dp),
@@ -405,7 +470,10 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
                     }
                 }
             }
-            if (context.guest) return@Row
+            val play: @Composable () -> Unit = {
+                IconButton(Icon.PLAY, "Play $named", { app.play(item.itemId, versionId = item.copy, scope = item.scope) }, tint = RefluxColors.contentSecondary)
+            }
+            if (context.guest) { if (finished) play(); return@Row }
             Row(horizontalArrangement = Arrangement.spacedBy(if (television) 12.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 // One button per place, whatever the state: its icon changes in it (UX-04) instead of one button being replaced by another.
                 val primary: Triple<Icon, String, () -> Unit>? = when (item.state) {
@@ -413,6 +481,10 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
                     DownloadState.PAUSED -> Triple(Icon.DOWNLOAD, "Continue the download of $name") { app.resumeDownload(item.id) }
                     DownloadState.FAILED, DownloadState.UNAVAILABLE -> Triple(Icon.REFRESH, "Try the download of $name again") { app.resumeDownload(item.id) }
                     else -> null
+                }
+                if (finished) {
+                    play()
+                    IconButton(Icon.MORE, "Options for $named", { context.menu(item.id) }, tint = RefluxColors.contentSecondary)
                 }
                 if (primary != null) IconButton(primary.first, primary.second, primary.third, tint = RefluxColors.contentSecondary)
                 // A copy another profile keeps is not this profile's to remove: it keeps it too first.
@@ -422,13 +494,12 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
                     // What a stopped download has is kept for trying again; giving it up is removing it.
                     DownloadState.FAILED, DownloadState.UNAVAILABLE ->
                         IconButton(Icon.CLOSE, "Remove the download of $name", gone, tint = RefluxColors.contentSecondary)
-                    // A finished copy is only removed when the user says so twice.
-                    DownloadState.COMPLETED -> IconButton(Icon.CLOSE, "Remove $named from this device", { context.ask(item.id) }, tint = RefluxColors.contentSecondary)
-                    DownloadState.CANCELLED -> Unit
+                    // A finished copy is removed from its menu, and asked about there.
+                    DownloadState.COMPLETED, DownloadState.CANCELLED -> Unit
                 }
             }
         }
-        val actions = order != null || item.newer != null || (!context.guest && (!item.kept || (context.people && item.state == DownloadState.COMPLETED))) || item.alsoKeptBy.isNotEmpty()
+        val actions = order != null || item.newer != null || (!context.guest && !item.kept) || item.privateCopy || item.alsoKeptBy.isNotEmpty()
         if (actions) {
             FlowRow(
                 Modifier.padding(start = if (episode || version) 8.dp + (if (phone) 44.dp else 52.dp) + 14.dp else 8.dp + (if (phone) 44.dp else 52.dp) + 14.dp),
@@ -450,14 +521,7 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
                     )
                     Button("Keep it too", { app.keepDownloadToo(item.id) }, style = ButtonStyle.QUIET, name = "Keep $named on this device too")
                 }
-                if (item.kept && context.people && item.state == DownloadState.COMPLETED && !context.guest) {
-                    Button(
-                        if (item.privateCopy) "Private: make visible" else "Make private",
-                        { app.makeDownloadPrivate(item.id, !item.privateCopy) },
-                        style = ButtonStyle.QUIET,
-                        name = if (item.privateCopy) "$named is private to the people who keep it. Make it visible to everyone" else "Make $named private to the people who keep it",
-                    )
-                }
+                if (item.privateCopy) Text("Private to the people who keep it", style = LocalTypography.current.caption, color = RefluxColors.contentTertiary)
             }
         }
     }
@@ -465,16 +529,17 @@ private fun DownloadRow(context: Context, item: DownloadItem, episode: Boolean, 
 
 /** Taking something away asks once, saying what goes and what stays. With a remote, focus starts on Keep, so that a press too many keeps it. */
 @Composable
-private fun Question(question: String, detail: String, confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit) {
+internal fun Question(question: String, detail: String, confirm: String, onConfirm: () -> Unit, onKeep: () -> Unit, keep: String = "Keep") {
     val answer = remember { FocusRequester() }
     val showsFocus = LocalLayout.current.showsFocus
-    LaunchedEffect(Unit) { if (showsFocus) runCatching { answer.requestFocus() } }
+    val entry = LocalFocusEntry.current
+    LaunchedEffect(Unit) { if (showsFocus) entry.giveFocus(answer) }
     Column(Modifier.fillMaxWidth().pane(question).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(question, style = LocalTypography.current.bodyStrong)
         Text(detail, style = LocalTypography.current.caption, color = RefluxColors.contentSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(confirm, onConfirm)
-            Button("Keep", onKeep, Modifier.focusRequester(answer), style = ButtonStyle.QUIET)
+            Button(keep, onKeep, Modifier.focusRequester(answer), style = ButtonStyle.QUIET)
         }
     }
 }
@@ -482,7 +547,7 @@ private fun Question(question: String, detail: String, confirm: String, onConfir
 // Finished copies -----------------------------------------------------------------------------
 
 /** What was watched to the end: offered, under "ask", to be taken away; or chosen to go, with the way to keep it until it does. */
-private fun LazyListScope.offered(context: Context, extras: DownloadsExtras) {
+private fun LazyListScope.offered(context: DownloadsContext, extras: DownloadsExtras) {
     if (extras.guest) return
     if (extras.offered.isNotEmpty()) {
         item(key = "header-offered") { SectionHeader("Watched", Modifier.padding(top = 12.dp)) }
@@ -532,3 +597,9 @@ private fun CopyLine(copy: OfferedCopy, action: @Composable () -> Unit) {
     }
 }
 
+
+/** A copy by the name its controls say: with its quality where its work has more than one. */
+internal fun DownloadItem.named(version: Boolean): String {
+    val name = listOfNotNull(title, caption).joinToString(", ")
+    return if (version && quality != null) "the $quality version of $name" else name
+}

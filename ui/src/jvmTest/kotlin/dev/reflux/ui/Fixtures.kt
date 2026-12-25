@@ -331,6 +331,7 @@ class FakePlatform(
     override val folderBrowser: FolderBrowser? = null,
     override val steam: dev.reflux.ui.state.SteamLibrary? = null,
     override val offline: Offline? = null,
+    override val transfer: dev.reflux.ui.state.TransferPlatform? = null,
     override val connections: SourceConnections? = null,
     override val build: BuildIdentity = BuildIdentity(commit = "8bd4bba"),
     override val updates: dev.reflux.ui.state.UpdateSupport? = null,

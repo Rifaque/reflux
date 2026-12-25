@@ -216,8 +216,31 @@ class FocusEntry {
      */
     internal var afterPanel: FocusRequester? = null
 
+    /** The control focus is being given to while the one it replaces goes ([give]): the page starts there and nowhere else meanwhile. */
+    private var given: FocusRequester? = null
+
+    /**
+     * Gives [requester] focus in place of a control that goes, and sees that it keeps it. Android, finding the focused control gone,
+     * focuses the first it meets, which can be a few frames after Reflux asked: on a television the question about removing a source
+     * then had focus on another control than Keep (B-289). A press by the viewer meanwhile is theirs and is left alone.
+     */
+    internal suspend fun give(requester: FocusRequester) {
+        given = requester
+        try {
+            withFrameNanos { }
+            choose { focus(requester) }
+            repeat(GIVING_FRAMES) {
+                withFrameNanos { }
+                if (unchosen || !hasFocus) choose { focus(requester) }
+            }
+        } finally {
+            if (given === requester) given = null
+        }
+    }
+
     /** Puts focus where a screen starts, wherever it is now. Returns false while the screen has nowhere yet. */
     internal fun start(): Boolean {
+        if (focus(given)) return true
         afterPanel?.let { requester ->
             // Not while the panel is still going: what has focus then is on its way out with it.
             if (inPanel) return false
@@ -229,6 +252,16 @@ class FocusEntry {
 
     private fun focus(requester: FocusRequester?): Boolean =
         runCatching { requester?.requestFocus(FocusDirection.Enter) }.getOrNull() ?: false
+}
+
+/** How long a control that was given focus is seen to keep it: about a third of a second, while the one it replaces goes. */
+private const val GIVING_FRAMES = 20
+
+/** [FocusEntry.give], or the plain request where there is no page. */
+internal suspend fun FocusEntry?.giveFocus(requester: FocusRequester) {
+    if (this != null) return give(requester)
+    withFrameNanos { }
+    runCatching { requester.requestFocus() }
 }
 
 val LocalFocusEntry = staticCompositionLocalOf<FocusEntry?> { null }
@@ -306,12 +339,8 @@ fun Modifier.initialFocus(onArrival: Boolean = false): Modifier {
 fun Modifier.takesFocus(): Modifier {
     val requester = remember { FocusRequester() }
     val showsFocus = LocalLayout.current.showsFocus
-    LaunchedEffect(Unit) {
-        if (showsFocus) {
-            withFrameNanos { }
-            runCatching { requester.requestFocus() }
-        }
-    }
+    val entry = LocalFocusEntry.current
+    LaunchedEffect(Unit) { if (showsFocus) entry.giveFocus(requester) }
     return focusRequester(requester)
 }
 
@@ -332,10 +361,10 @@ fun rememberPanelReturn(): PanelReturn = remember { PanelReturn(FocusRequester()
 @Composable
 fun Modifier.returnsFocus(to: PanelReturn): Modifier {
     val showsFocus = LocalLayout.current.showsFocus
+    val entry = LocalFocusEntry.current
     LaunchedEffect(to.pending) {
         if (to.pending) {
-            withFrameNanos { }
-            if (showsFocus) runCatching { to.requester.requestFocus() }
+            if (showsFocus) entry.giveFocus(to.requester)
             to.pending = false
         }
     }

@@ -63,7 +63,7 @@ class DownloadsCriteriaTest {
     /** Focus on the control [named], scrolled to where it is out of sight. */
     private fun DesktopComposeUiTest.focusOn(named: (String) -> Boolean) {
         val control = SemanticsMatcher("the control") { SemanticsProperties.Focused in it.config && it.boundsInRoot.left >= PAGE_LEFT && named(said(it)) }
-        if (onAllNodes(control).fetchSemanticsNodes().isEmpty()) onNode(SemanticsMatcher("the page's list") { SemanticsActions.ScrollToIndex in it.config && it.boundsInRoot.left >= PAGE_LEFT }).performScrollToNode(control)
+        if (onAllNodes(control).fetchSemanticsNodes().isEmpty()) onNode(androidx.compose.ui.test.hasTestTag(dev.reflux.ui.screens.PAGE_LIST)).performScrollToNode(control)
         onAllNodes(control)[0].performSemanticsAction(SemanticsActions.RequestFocus)
         waitForIdle()
     }
@@ -96,7 +96,7 @@ class DownloadsCriteriaTest {
 
             val reached = ways(app).keys
             val named = listOf(
-                "Pause all", "Retry all that stopped", "Pause the download of Ronin", "Cancel the download of Ronin", "Good News About Hell from this device",
+                "Pause all", "Retry all that stopped", "Pause the download of Ronin", "Cancel the download of Ronin", "Play Slow Horses, S1 · E1 · Good News About Hell", "Options for Slow Horses, S1 · E1 · Good News About Hell", "Select downloads", "Download settings",
                 "Move Slow Horses, S1 · E2 · Half Loop down", "Move Slow Horses, S1 · E3 · In Perpetuity up", "S1 · E3 · In Perpetuity to the front",
                 "Cancel the download of Slow Horses, S1 · E3", "S2 · E1 · Second 1 again", "Remove the download of Slow Horses, S2 · E1",
             )

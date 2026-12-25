@@ -118,6 +118,10 @@ class DesktopEnvironment(
     /** Where copies for offline are kept: Reflux's own data directory, never one of the user's folders. */
     private val downloads = FileDownloadStore(dataDirectory.resolve("downloads").toFile(), room, folders = true)
 
+    /** Copies taken elsewhere (DOWN-10): they go on whatever page is open, and end with Reflux. */
+    val exports = dev.reflux.library.transfer.StoredCopies(downloads)
+    val exporter = dev.reflux.library.transfer.Exporter(exports, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO), kotlinx.coroutines.Dispatchers.IO)
+
     val registry = SourceRegistry(
         mapOf(
             DownloadsSource.TYPE to { _ -> DownloadsSource(downloads) },

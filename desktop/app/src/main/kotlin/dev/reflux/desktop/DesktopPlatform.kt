@@ -321,6 +321,8 @@ internal class DesktopPlatform(private val environment: DesktopEnvironment) : Pl
         }
     }
 
+    override val transfer: dev.reflux.ui.state.TransferPlatform = DesktopTransfer(environment) { window }
+
     override suspend fun addMediaFolder(): FolderChoice {
         val folder = FolderPicker.choose(window) ?: return FolderChoice.Cancelled
         val name = folder.fileName?.toString() ?: folder.toString()

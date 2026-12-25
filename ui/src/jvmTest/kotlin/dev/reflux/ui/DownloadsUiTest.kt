@@ -344,7 +344,7 @@ class DownloadsUiTest {
             save("downloads-page-kept")
 
             // Removing asks once, and takes only the copy.
-            onNodeWithContentDescription("Remove Ronin, 1998 from this device").performScrollTo().performClick()
+            askToRemoveCopy("Ronin, 1998")
             await("the question") { shows("Only the copy goes.") }
             assertTrue(onAllNodes(SemanticsMatcher("a question that says itself") { it.config.getOrNull(SemanticsProperties.PaneTitle) == "Remove Ronin, 1998 from this device?" }).fetchSemanticsNodes().isNotEmpty())
             onNodeWithText("Remove").performClick()
@@ -403,7 +403,7 @@ class DownloadsUiTest {
             awaitText("Downloads")
             onNodeWithText("Downloads").performScrollTo().performTouchInput { click() }
             awaitText("On this device")
-            val remove = onNodeWithContentDescription("Remove Slow Horses, S1 · E1 · Good News About Hell from this device").fetchSemanticsNode().boundsInRoot
+            val remove = onNodeWithContentDescription("Options for Slow Horses, S1 · E1 · Good News About Hell").fetchSemanticsNode().boundsInRoot
             assertTrue(remove.right <= 412f, "the action is on the screen: $remove")
             save("downloads-phone-page")
         }
@@ -432,7 +432,7 @@ class DownloadsUiTest {
             await("the show's heading") { shows("3 episodes") }
             assertEquals(1, onAllNodesWithText("Slow Horses").fetchSemanticsNodes().size, "the show is named once")
             for (name in listOf("S1 · E1 · Good News About Hell", "S1 · E2 · Half Loop", "S1 · E3 · In Perpetuity")) assertTrue(shows(name), "$name, by its number and name")
-            assertTrue(onAllNodesWithContentDescription("Remove Slow Horses, S1 · E2 · Half Loop from this device").fetchSemanticsNodes().isNotEmpty(), "its button still says the show")
+            assertTrue(onAllNodesWithContentDescription("Options for Slow Horses, S1 · E2 · Half Loop").fetchSemanticsNodes().isNotEmpty(), "its button still says the show")
             assertTrue(shows("Ronin"), "the film, a line of its own")
             val heading = onNodeWithText("Slow Horses").fetchSemanticsNode().boundsInRoot
             val first = onNodeWithText("S1 · E1 · Good News About Hell").fetchSemanticsNode().boundsInRoot
@@ -513,11 +513,19 @@ class DownloadsUiTest {
             runOnIdle { app.navigator.open(Destination.Downloads) }
             await("focus on the copy", { focused() }) { onAllNodes(isFocused() and hasText("Good News About Hell", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             remote(app, Key.ARROW_RIGHT)
-            await("focus on its removal", { focused() }) { onAllNodes(isFocused() and hasContentDescription("from this device", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            await("focus on Play", { focused() }) { onAllNodes(isFocused() and hasContentDescription("Play Slow Horses", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             val line = onNode(hasText("Good News About Hell", substring = true) and hasClickAction()).fetchSemanticsNode().boundsInRoot
-            val removal = onNodeWithContentDescription("Good News About Hell from this device", substring = true).fetchSemanticsNode().boundsInRoot
+            val removal = onNodeWithContentDescription("Play Slow Horses, S1 · E1 · Good News About Hell").fetchSemanticsNode().boundsInRoot
             assertTrue(removal.left - line.right >= 20f, "a gap for the focus ring between $line and $removal")
             save("downloads-tv-page")
+            // One further is its menu, whose last line removes it.
+            remote(app, Key.ARROW_RIGHT)
+            await("focus on its options", { focused() }) { onAllNodes(isFocused() and hasContentDescription("Options for", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            remote(app, Key.DPAD_CENTER)
+            await("focus in the menu", { focused() }) { onAllNodes(isFocused() and hasContentDescription("Play")).fetchSemanticsNodes().isNotEmpty() }
+            save("downloads-tv-menu")
+            var down = 0
+            while (onAllNodes(isFocused() and hasContentDescription("Remove from this device")).fetchSemanticsNodes().isEmpty() && down++ < 10) remote(app, Key.ARROW_DOWN)
             // Asked, focus is on keeping it: one press too many does not remove it.
             remote(app, Key.DPAD_CENTER)
             await("focus on Keep", { focused() }) { onAllNodes(isFocused() and hasText("Keep")).fetchSemanticsNodes().isNotEmpty() }

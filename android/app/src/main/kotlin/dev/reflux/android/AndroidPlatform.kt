@@ -105,6 +105,8 @@ internal class AndroidPlatform(private val environment: AndroidEnvironment, over
     /** Opens the system folder picker and returns the granted tree, or null when it was dismissed. Set by the activity. */
     var pickFolder: (suspend () -> Uri?)? = null
 
+    override val transfer = dev.reflux.android.transfer.AndroidTransfer(environment, television)
+
     /** Asks for the user's leave to read storage, if it is still needed; false when they refuse. Set by the activity. */
     var allowStorage: (suspend () -> Boolean)? = null
 

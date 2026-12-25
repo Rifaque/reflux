@@ -26,9 +26,13 @@ private fun AppState.changeKeeping(change: suspend (Offline) -> Unit): Job = att
 }
 
 /** The active profile lets go of a copy: its file goes only when nobody else keeps it (PROF-03). */
-fun AppState.releaseDownload(id: String): Job = changeKeeping { it.release(id) }
+fun AppState.releaseDownload(id: String): Job = releaseDownloads(listOf(id))
 
-fun AppState.releaseDownloads(ids: List<String>): Job = changeKeeping { it.release(ids) }
+/** One that is being exported is let go of there first: a file that is open is not removed on Windows. */
+fun AppState.releaseDownloads(ids: List<String>): Job = changeKeeping {
+    platform.transfer?.exporter?.letGo(ids)
+    it.release(ids)
+}
 
 /** The active profile keeps a copy that is already there, so that it stays when others let go. A guest keeps nothing. */
 fun AppState.keepDownloadToo(id: String): Job = changeKeeping { library.keepDownload(id) }
@@ -52,7 +56,7 @@ fun AppState.chooseFinishedPolicy(policy: FinishedPolicy): Job = changeKeeping {
 fun AppState.undoRemovals(ids: List<String>? = null): Job = changeKeeping { library.undoFinishedRemovals(ids) }
 
 /** Removes the finished copies the viewer was offered, once they say so: each is let go like any other. */
-fun AppState.removeOffered(ids: List<String>): Job = changeKeeping { it.release(ids) }
+fun AppState.removeOffered(ids: List<String>): Job = releaseDownloads(ids)
 
 fun AppState.limitAutomaticDownloads(bytes: Long?): Job = changeKeeping {
     library.setAutomaticLimitBytes(bytes)
