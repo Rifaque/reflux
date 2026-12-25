@@ -48,7 +48,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** A share on the network, stood in for by a folder: files Reflux identifies itself, handed out as they are. */
-private class NetworkShare(private val root: File) : FileEnumeratingSource, DownloadableSource {
+internal class NetworkShare(private val root: File) : FileEnumeratingSource, DownloadableSource {
     var reachable = true
     override val descriptor = SourceDescriptor(
         StableIds.sourceId("share", root.path), "share", "NAS", SourceLocality.LOCAL_NETWORK,

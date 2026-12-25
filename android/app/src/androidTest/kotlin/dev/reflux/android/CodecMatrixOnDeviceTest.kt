@@ -162,7 +162,7 @@ class CodecMatrixOnDeviceTest {
     fun dolbyAndDtsStartJumpPauseAndEndTwentyTimes() {
         val world = DeviceWorld("twenty").also { worlds += it }
         val wrong = ArrayList<String>()
-        for (name in listOf("sound-ac3-51.mkv", "sound-eac3-51.mp4", "sound-eac3.mkv", "sound-dts.mkv", "sound-truehd-51.mkv")) {
+        for (name in listOf("sound-eac3.mkv", "sound-ac3-51.mkv", "sound-eac3-51.mp4", "sound-dts.mkv", "sound-truehd-51.mkv")) {
             val file = File(context.cacheDir, name)
             InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { input -> file.outputStream().use { input.copyTo(it) } }
             var good = 0
@@ -190,6 +190,12 @@ class CodecMatrixOnDeviceTest {
                     player.load(PlaybackRequest(PlaybackTarget(android.net.Uri.fromFile(file).toString()), name))
                     playsOn(500L..3_000L)
                     doing = "forward"; player.seekTo(6_000); playsOn(5_500L..8_000L)
+                    // The film's clock keeps to the clock on the wall: it neither leaps ahead of the sound nor waits for it.
+                    val (from, at) = player.state.value.positionMs to SystemClock.elapsedRealtime()
+                    Thread.sleep(1_500)
+                    val went = player.state.value.positionMs - from
+                    val passed = SystemClock.elapsedRealtime() - at
+                    assertTrue(went - passed in -700..700, "$doing: the clock went $went ms in $passed ms")
                     doing = "back"; player.seekTo(2_000); playsOn(1_500L..4_000L)
                     doing = "several at once"; for (to in listOf(3_000L, 5_000L, 7_000L, 4_000L)) { player.seekTo(to); Thread.sleep(120) }; playsOn(3_500L..6_000L)
                     repeat(2) {

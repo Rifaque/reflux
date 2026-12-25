@@ -813,6 +813,10 @@ private class SubtitleRenderers(context: Context, refused: Set<String>) : androi
         setEnableDecoderFallback(true)
     }
 
+    override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink =
+        androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context).setEnableFloatOutput(enableFloatOutput)
+            .setEnableAudioOutputPlaybackParameters(enableAudioTrackPlaybackParams).setAudioTrackProvider(SteadyTracks).build()
+
     override fun buildAudioRenderers(
         context: Context,
         extensionRendererMode: Int,

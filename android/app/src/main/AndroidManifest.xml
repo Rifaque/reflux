@@ -43,6 +43,13 @@
         Media servers and shares on a home network are usually plain HTTP, and which ones the user connects
         to is theirs to decide, so cleartext traffic is not refused wholesale.
     -->
+    <!-- Whether there is a folder picker to export copies with: unasked for, Android 11 and later say there is none. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".RefluxApplication"
         android:allowBackup="false"
