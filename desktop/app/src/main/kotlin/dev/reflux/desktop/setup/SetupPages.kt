@@ -78,6 +78,9 @@ internal data class SetupView(
     val desktopHasIcons: Boolean = true,
     val step: String = "",
     val done: Float = 0f,
+    /** The package manager that can install Reflux for everyone here, or null where that is not offered; and whether it was chosen. */
+    val manager: String? = null,
+    val everyone: Boolean = false,
     val title: String = "Your media,\nplayed well.",
     val words: String = "",
     /** Small print at the foot of the page, instead of what stands there by itself. */
@@ -99,6 +102,7 @@ internal data class SetupActions(
     val folder: (String) -> Unit = {},
     val inMenu: (Boolean) -> Unit = {},
     val onDesktop: (Boolean) -> Unit = {},
+    val everyone: (Boolean) -> Unit = {},
     val copyCommand: () -> Unit = {},
 )
 
@@ -226,18 +230,21 @@ private fun ColumnScope.Says(view: SetupView, actions: SetupActions, room: Room)
 @Composable
 private fun ColumnScope.Folder(view: SetupView, actions: SetupActions, room: Room, start: Modifier) {
     Spacer(Modifier.height(room.lead(122.dp)))
+    // For everyone the place is the package's, and is only said.
+    val folder = if (view.everyone) SetupPackage.FOLDER else view.folder
+    val typed: (String) -> Unit = if (view.everyone) ({}) else actions.folder
     Words("Install Reflux", 22, SetupLook.primary, Modifier.semantics { heading() }, strong = true)
     Spacer(Modifier.height(11.dp))
     Words("Folder", 10, SetupLook.secondary, strong = true)
     Spacer(Modifier.height(8.dp))
     if (room.narrow) {
-        SetupField(view.folder, actions.folder, "Folder", start.fillMaxWidth())
+        SetupField(folder, typed, "Folder", start.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
-        SetupButton("Browse", actions.browse, Modifier.offset(x = (-3).dp))
+        if (!view.everyone) SetupButton("Browse", actions.browse, Modifier.offset(x = (-3).dp))
     } else Row(verticalAlignment = Alignment.CenterVertically) {
-        SetupField(view.folder, actions.folder, "Folder", start.weight(1f))
+        SetupField(folder, typed, "Folder", start.weight(1f))
         Spacer(Modifier.width(2.dp))
-        SetupButton("Browse", actions.browse, Modifier.offset(x = 3.dp).widthIn(min = 125.dp))
+        if (!view.everyone) SetupButton("Browse", actions.browse, Modifier.offset(x = 3.dp).widthIn(min = 125.dp))
     }
     Spacer(Modifier.height(7.dp))
     val said = remember { BringIntoViewRequester() }
@@ -247,11 +254,20 @@ private fun ColumnScope.Folder(view: SetupView, actions: SetupActions, room: Roo
         said.bringIntoView()
     }
     if (view.problem != null) Words(view.problem, 9, SetupLook.error, Modifier.bringIntoViewRequester(said)) else Words(view.space, 9, SetupLook.tertiary)
-    Spacer(Modifier.height(30.dp))
-    SetupSwitch("Add to the applications menu", view.inMenu, actions.inMenu)
-    Spacer(Modifier.height(2.dp))
-    if (view.desktopHasIcons) SetupSwitch("Add a desktop shortcut", view.onDesktop, actions.onDesktop)
-    Footnote("For you only, with no password. Your library is kept apart, in ${view.library}.")
+    Spacer(Modifier.height(if (view.manager != null) 22.dp else 30.dp))
+    if (view.manager != null) {
+        SetupSwitch("Install for everyone on this computer", view.everyone, actions.everyone)
+        Spacer(Modifier.height(2.dp))
+    }
+    if (!view.everyone) {
+        SetupSwitch("Add to the applications menu", view.inMenu, actions.inMenu)
+        Spacer(Modifier.height(2.dp))
+        if (view.desktopHasIcons) SetupSwitch("Add a desktop shortcut", view.onDesktop, actions.onDesktop)
+    }
+    Footnote(
+        if (view.everyone) "${view.manager} installs it in ${SetupPackage.FOLDER}, after your system has asked for your password. Everyone keeps a library of their own."
+        else "For you only, with no password. Your library is kept apart, in ${view.library}.",
+    )
 }
 
 @Composable

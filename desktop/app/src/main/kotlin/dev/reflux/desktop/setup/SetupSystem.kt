@@ -39,7 +39,7 @@ internal data class SetupComputer(
 /** A Reflux that Setup did not put there. It is never changed: Setup says whose it is, and what its own way of removing it is. */
 internal sealed interface SetupOther {
     /** A package manager's: two of them would fight over one menu entry, so Setup waits until it is gone. */
-    data class Package(val manager: String, val remove: String) : SetupOther
+    data class Package(val manager: String, val remove: String, val version: String? = null) : SetupOther
 
     /** Flatpak's: its library is apart, in its own folder. */
     data class Flatpak(val remove: String) : SetupOther
@@ -69,10 +69,11 @@ internal sealed interface SetupOther {
             val folder = PACKAGED.map { root.resolve(it.drop(1)) }.firstOrNull { Files.exists(it.resolve("lib/${LinuxDesktopEntry.PACKAGED_MARK}")) }
             val launcher = (folder?.resolve("bin/Reflux") ?: root.resolve("usr/bin/$LINUX_WINDOW_CLASS").takeIf { Files.exists(it) })?.toString() ?: return null
             fun answers(vararg command: String) = run(command.toList())?.first == 0
+            fun version(vararg command: String) = run(command.toList())?.takeIf { it.first == 0 }?.second?.trim()?.substringAfterLast(' ')?.takeIf { it.isNotEmpty() }
             return when {
-                answers("dpkg", "-S", launcher) -> Package("APT", "sudo apt remove reflux")
-                answers("rpm", "-qf", launcher) -> Package("DNF", "sudo dnf remove reflux")
-                answers("pacman", "-Qo", launcher) -> Package("Pacman", "sudo pacman -R reflux")
+                answers("dpkg", "-S", launcher) -> Package("APT", "sudo apt remove reflux", version("dpkg-query", "-W", "-f", "\${Version}", "reflux"))
+                answers("rpm", "-qf", launcher) -> Package("DNF", "sudo dnf remove reflux", version("rpm", "-q", "--qf", "%{VERSION}-%{RELEASE}", "reflux"))
+                answers("pacman", "-Qo", launcher) -> Package("Pacman", "sudo pacman -R reflux", version("pacman", "-Q", "reflux"))
                 folder != null -> Package("a package manager", "")
                 else -> null
             }

@@ -76,7 +76,7 @@ internal object SetupMain {
             val flow = androidx.compose.runtime.remember {
                 SetupFlow(
                     engine, places, payload, RefluxBuild.VERSION, computer, others = { SetupOther.find(places, engine.installed()?.folder) },
-                    library = SetupLibrary.of(computer), libraryWorks = SetupLibrary::works, runLibrary = { SetupPrograms.run(*it.toTypedArray(), seconds = 1800) },
+                    library = SetupLibrary.of(computer), libraryWorks = SetupLibrary::works, packages = SetupPackage.of(computer), runAsked = { SetupPrograms.run(*it.toTypedArray(), seconds = 1800) },
                     removing = removing, desktopHasIcons = desktopShowsIcons(computer.desktop),
                     work = { thread(name = "setup", block = it) }, ui = { SwingUtilities.invokeLater(it) }, close = ::exitApplication,
                     openReflux = SetupPrograms::open, copyText = { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(it), null) }, space = ::spaceWords,
@@ -132,14 +132,17 @@ internal class SetupCommand(
     private val say: (String) -> Unit = ::println,
 ) {
     fun run(asked: List<String>): Int {
-        val known = setOf("--install", "--uninstall", "--status", "--yes", "--no-menu", "--desktop-shortcut", "--allow-older", "--help")
+        val known = setOf("--install", "--uninstall", "--status", "--yes", "--no-menu", "--desktop-shortcut", "--allow-older", "--everyone", "--help")
         val folder = asked.firstOrNull { it.startsWith("--folder=") }?.substringAfter('=')
-        val strange = asked.filter { it !in known && !it.startsWith("--folder=") }
+        val made = asked.firstOrNull { it.startsWith("--make-package=") }?.substringAfter('=')
+        val strange = asked.filter { it !in known && !it.startsWith("--folder=") && !it.startsWith("--make-package=") }
         if (strange.isNotEmpty() || "--help" in asked) { strange.forEach { say("Not understood: $it") }; say(HELP); return if (strange.isEmpty()) 0 else 2 }
         return try {
             if (computer.asRoot) throw SetupProblem("Reflux Setup installs for one person and must not run as root. Run it as yourself, without sudo.")
             when {
                 "--status" in asked -> status()
+                made != null -> say(make(Path.of(made)).toString())
+                "--install" in asked && "--everyone" in asked -> forEveryone()
                 "--install" in asked -> engine.alone { install(folder, asked) }
                 "--uninstall" in asked && "--yes" in asked -> engine.alone { engine.uninstall(); engine.notes.forEach(say); say("Reflux is uninstalled. Your library, settings and downloads are still in ${places.library}.") }
                 "--uninstall" in asked -> throw SetupProblem("Add --yes to uninstall without being asked.")
@@ -172,6 +175,32 @@ internal class SetupCommand(
         if (!libraryWorks()) say("Films need libmpv from your system. " + (SetupLibrary.of(computer)?.let { "Install it with: ${it.shown}" } ?: "Install your distribution's libmpv package, part of mpv."))
     }
 
+    /** The package alone, for whoever installs it in another way. */
+    private fun make(folder: Path): Path {
+        val kind = SetupPackage.of(computer) { true } ?: throw SetupProblem("Setup makes no package for ${computer.name}. Reflux can be installed for you only.")
+        val file = kind.make(payload ?: throw SetupProblem("This copy of Reflux has no files to install."), version, folder)
+        return Files.move(file, folder.resolve(file.fileName)).also { file.parent.toFile().deleteRecursively() }
+    }
+
+    private fun forEveryone() {
+        val kind = SetupPackage.of(computer) ?: throw SetupProblem("Reflux can't be installed for everyone on ${computer.name} by Setup. Without --everyone it is installed for you only.")
+        if (engine.installed() != null) throw SetupProblem("Reflux is installed for you only already. Uninstall that one first; your library stays.")
+        val there = others().filterIsInstance<SetupOther.Package>().firstOrNull()
+        if (there != null && there.manager != kind.manager) throw SetupProblem("${there.manager} installed Reflux. Remove it first: ${there.remove}")
+        val old = there?.version?.let(kind::upstream)
+        if (setupMode(old, version) == SetupMode.OLDER) throw SetupProblem("Reflux $old is installed, and this is an older one ($version). Nothing was changed. Remove the newer one first: ${there!!.remove}")
+        val file = kind.make(payload ?: throw SetupProblem("This copy of Reflux has no files to install."), version)
+        try {
+            val command = kind.command(file, again = old == version)
+            say("Your system asks for your password, then runs: ${command.drop(1).joinToString(" ")}")
+            val said = SetupPrograms.run(*command.toTypedArray(), seconds = 1800)
+            if (said?.first != 0) throw SetupProblem("${kind.manager} did not install it, and nothing was changed. " + said?.second.orEmpty().lines().filter { it.isNotBlank() }.takeLast(3).joinToString(" "))
+            say("Reflux $version is installed for everyone, in ${SetupPackage.FOLDER}.")
+        } finally {
+            file.parent.toFile().deleteRecursively()
+        }
+    }
+
     private fun status() {
         engine.installed()?.let { say("Installed by Reflux Setup: ${it.version} in ${it.folder}") } ?: say("Reflux Setup has not installed Reflux here.")
         others().forEach {
@@ -194,6 +223,8 @@ internal class SetupCommand(
                 --no-menu            no entry in the applications menu
                 --desktop-shortcut   a shortcut on the desktop
                 --allow-older        also over a newer Reflux
+              --install --everyone   install or update it for everyone, through APT, DNF or Pacman
+              --make-package=<folder> only make that package there
               --uninstall --yes      remove it; your library, settings and downloads stay
               --status               what is installed here
         """.trimIndent()

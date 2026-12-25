@@ -26,6 +26,7 @@ class SetupFlowTest {
     private var open = false
     private var libmpv = true
     private var others: List<SetupOther> = emptyList()
+    private var packages: SetupPackage? = null
     private var answer: Pair<Int, String>? = 0 to ""
     private val ran = mutableListOf<List<String>>()
     private val opened = mutableListOf<Path>()
@@ -43,7 +44,7 @@ class SetupFlowTest {
         val engine = SetupEngine(places, isOpen = { open }, starts = { null })
         return SetupFlow(
             engine, places, image(version), version, computer, others = { others }, library = SetupLibrary.of(computer) { pkexec }, libraryWorks = { libmpv },
-            runLibrary = { ran += it; if (answer?.first == 0) libmpv = true; answer }, removing = removing, desktopHasIcons = true, work = { it() }, ui = { it() }, close = { closed++ },
+            packages = packages, runAsked = { ran.add(it); if (answer?.first == 0) libmpv = true; answer }, removing = removing, desktopHasIcons = true, work = { it() }, ui = { it() }, close = { closed++ },
             openReflux = { opened.add(it) }, copyText = { copied += it }, space = { "Needs about 190 MB. 57 GB free." },
         ).also { it.start() }
     }
@@ -153,6 +154,49 @@ class SetupFlowTest {
         flow.on(SetupPage.READY, "Reflux is ready")
     }
 
+    /** AC-LINUX-04-12: for everyone, by the system's own package manager, from a package made here. */
+    @Test
+    fun forEveryoneThePackageManagerInstallsIt() {
+        packages = SetupPackage.APT
+        val flow = flow()
+        flow.actions.goOn()
+        assertEquals("APT" to false, flow.view.manager to flow.view.everyone, "for one person unless asked")
+        flow.actions.everyone(true)
+        answer = 126 to ""
+        flow.actions.goOn()
+        flow.on(SetupPage.SAYS, "Reflux wasn't installed")
+        assertTrue("password was closed" in flow.view.words)
+        answer = 100 to "Reading\nE: Unmet dependencies.\n"
+        flow.actions.goOn()
+        assertTrue("E: Unmet dependencies." in flow.view.words, flow.view.words)
+        answer = 0 to ""
+        flow.actions.goOn()
+        flow.on(SetupPage.READY, "Reflux is ready")
+        flow.actions.goOn()
+        assertEquals(listOf(Path.of("/opt/reflux")), opened)
+        val asked = ran.last()
+        assertEquals(listOf("/usr/bin/pkexec", "/usr/bin/apt-get", "install", "-y"), asked.dropLast(1))
+        assertFalse(Path.of(asked.last()).parent.exists(), "the package made here is gone again")
+        assertFalse(places.usualFolder.exists())
+    }
+
+    @Test
+    fun aPackageIsUpdatedByItsOwnManagerAndOnlyByIt() {
+        packages = SetupPackage.APT
+        others = listOf(SetupOther.Package("APT", "sudo apt remove reflux", "0.9.0~beta.4"))
+        val flow = flow("0.9.0-beta.5")
+        flow.on(SetupPage.WELCOME, "Update Reflux")
+        assertTrue(ran.isEmpty(), "not before it is asked for")
+        flow.actions.goOn()
+        flow.on(SetupPage.READY, "Reflux is ready")
+        flow("0.9.0-beta.4").let { it.on(SetupPage.WELCOME, "Reflux is already installed"); it.actions.goOn(); assertTrue("--reinstall" in ran.last()) }
+        flow("0.9.0-beta.3").on(SetupPage.SAYS, "This is an older Reflux")
+        others = listOf(SetupOther.Package("Pacman", "sudo pacman -R reflux", "0.9.0beta.4-1"))
+        flow("0.9.0-beta.5").on(SetupPage.SAYS, "Reflux is already installed")
+        assertEquals("0.9.0-beta.4", SetupPackage.PACMAN.upstream("0.9.0beta.4-1"))
+        assertEquals("1.0.0", SetupPackage.DNF.upstream("1.0.0-1"))
+    }
+
     @Test
     fun uninstalledTheLibraryStays() {
         flow(removing = true).on(SetupPage.SAYS, "Reflux isn't installed")
@@ -211,6 +255,9 @@ class SetupFlowTest {
         libmpv = false
         flow().let { views["welcome"] = it.view; it.actions.goOn(); views["folder"] = it.view; it.actions.folder(library.toString()); it.actions.goOn(); views["folder-problem"] = it.view; it.actions.folder(places.usualFolder.toString()); it.actions.goOn(); views["libmpv"] = it.view; answer = 126 to ""; it.actions.goOn(); views["libmpv-refused"] = it.view }
         views["installing"] = views.getValue("folder").copy(page = SetupPage.INSTALLING, title = "Installing Reflux", step = "Copying Reflux", done = 0.46f, buttons = SetupButtons())
+        packages = SetupPackage.APT
+        flow().let { it.actions.goOn(); views["folder-offered"] = it.view; it.actions.everyone(true); views["everyone"] = it.view }
+        packages = null
         libmpv = true
         views["ready"] = installed().view
         views["again"] = flow().view

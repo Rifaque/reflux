@@ -29,7 +29,9 @@ internal class SetupFlow(
     private val others: () -> List<SetupOther>,
     private val library: SetupLibrary?,
     private val libraryWorks: () -> Boolean,
-    private val runLibrary: (List<String>) -> Pair<Int, String>?,
+    private val packages: SetupPackage?,
+    /** Runs a command that begins with the system's own question for a password. */
+    private val runAsked: (List<String>) -> Pair<Int, String>?,
     private val removing: Boolean,
     private val desktopHasIcons: Boolean,
     private val work: (() -> Unit) -> Unit,
@@ -47,7 +49,7 @@ internal class SetupFlow(
     var view by mutableStateOf(
         SetupView(
             version = version, folder = places.usualFolder.toString(), space = space(places.usualFolder), library = homely(places.library),
-            desktopHasIcons = desktopHasIcons && places.desktop != null, page = SetupPage.WORKING, title = "Reflux Setup", words = "Looking at what is here.", buttons = SetupButtons(leave = null),
+            manager = packages?.manager, desktopHasIcons = desktopHasIcons && places.desktop != null, page = SetupPage.WORKING, title = "Reflux Setup", words = "Looking at what is here.", buttons = SetupButtons(leave = null),
         ),
     )
         private set
@@ -56,6 +58,7 @@ internal class SetupFlow(
         goOn = { if (view.buttons.main != null) next(true) }, back = { if (view.buttons.other != null) next(false) }, cancel = ::cancel,
         folder = { view = view.copy(folder = it, problem = null, space = space(Path.of(it.ifBlank { "/" }))) },
         inMenu = { view = view.copy(inMenu = it) }, onDesktop = { view = view.copy(onDesktop = it) },
+        everyone = { view = view.copy(everyone = it, problem = null) },
         copyCommand = { view.command?.let(copyText) },
     )
 
@@ -88,6 +91,7 @@ internal class SetupFlow(
                 when {
                     removing || payload != null && payload == there.first?.folder -> askToRemove()
                     payload == null -> say("Reflux can't be installed", "This copy of Reflux has no files to install. Download Reflux Setup again.")
+                    owner != null && packages?.manager == owner.manager -> updatePackage(owner, packages)
                     owner != null -> elsewhere(owner)
                     else -> welcome(there.second)
                 }
@@ -120,6 +124,7 @@ internal class SetupFlow(
     private fun folderPage(others: List<SetupOther>) = show(
         SetupPage.FOLDER, "Install Reflux", "", buttons = SetupButtons(main = "Install", other = "Back"),
         onMain = {
+            if (view.everyone && packages != null) return@show forEveryone(packages)
             val problem = runCatching { engine.folderProblem(Path.of(view.folder)) }.getOrElse { "That is not a folder's name." }
             if (problem != null) view = view.copy(problem = problem) else checkLibrary()
         },
@@ -146,7 +151,7 @@ internal class SetupFlow(
     private fun installLibrary(need: SetupLibrary) {
         show(SetupPage.WORKING, "Installing\nlibmpv", "Your system asks for your password, then installs ${need.packageName}. This can take a minute.", buttons = SetupButtons(leave = null))
         work {
-            val said = runLibrary(need.command)
+            val said = runAsked(need.command)
             val works = libraryWorks()
             ui {
                 if (works) install() else show(
@@ -185,11 +190,65 @@ internal class SetupFlow(
         }
     }
 
-    private fun ready(there: SetupInstalled) = show(
+    /** The package is made here, and the person's package manager installs it with what it needs, libmpv included. */
+    private fun forEveryone(kind: SetupPackage) {
+        val image = payload ?: return
+        val again = mode == SetupMode.AGAIN
+        cancelled = false
+        show(SetupPage.INSTALLING, if (mode == SetupMode.UPDATE) "Updating Reflux" else "Installing Reflux", "", buttons = SetupButtons(), step = "Making the package")
+        work {
+            var file: Path? = null
+            val end = runCatching {
+                file = kind.make(image, version, cancelled = { cancelled }) { done -> ui { if (view.page == SetupPage.INSTALLING) view = view.copy(done = done * 0.6f) } }
+                if (cancelled) throw SetupCancelled()
+                // From here the package manager has it, and it is not cut off.
+                ui { view = view.copy(done = 0.6f, step = "${kind.manager} is installing it. Your system asks for your password", buttons = SetupButtons(leave = null)) }
+                val said = runAsked(kind.command(file!!, again))
+                when (said?.first) {
+                    0 -> Unit
+                    126 -> throw SetupProblem("The question for your password was closed, so nothing was changed.")
+                    127, null -> throw SetupProblem("Your system could not ask for your password, so nothing was changed. Without a password, Reflux can be installed for you only.")
+                    else -> throw SetupProblem("${kind.manager} did not install it: ${said.second.lines().lastOrNull { it.isNotBlank() }?.trim()?.take(300) ?: "it gave no reason."}")
+                }
+            }
+            file?.parent?.toFile()?.deleteRecursively()
+            ui { end.fold({ ready(Path.of(SetupPackage.FOLDER)) }) { why -> if (why is SetupCancelled) close() else packageFailed(kind, why) } }
+        }
+    }
+
+    private fun packageFailed(kind: SetupPackage, why: Throwable) = show(
+        SetupPage.SAYS, if (mode == SetupMode.UPDATE) "Reflux wasn't\nupdated" else "Reflux wasn't\ninstalled", why.message ?: why.javaClass.simpleName,
+        // Back is where installing for one person can be chosen instead; there is no such page where a package is there already.
+        buttons = SetupButtons(main = "Try again", other = if (mode == SetupMode.NEW) "Back" else null, leave = "Close"),
+        onMain = { forEveryone(kind) }, onOther = { folderPage(emptyList()) },
+    )
+
+    /** A Reflux the package manager owns is updated by it, and only when asked. */
+    private fun updatePackage(owner: SetupOther.Package, kind: SetupPackage) {
+        val there = owner.version
+        mode = when {
+            there == null -> SetupMode.UPDATE
+            there.substringBeforeLast('-') == kind.versionOf(version) || there == kind.versionOf(version) -> SetupMode.AGAIN
+            else -> setupMode(kind.upstream(there), version)
+        }
+        if (mode == SetupMode.OLDER) return show(
+            SetupPage.SAYS, "This is an\nolder Reflux", "${owner.manager} installed ${kind.upstream(there!!)} for everyone; this is $version. Setup does not put an older one in its place. To have it, remove the newer one first; your library stays, but an older Reflux may not open it.",
+            command = owner.remove, buttons = SetupButtons(leave = "Close"),
+        )
+        show(
+            SetupPage.WELCOME, if (mode == SetupMode.AGAIN) "Reflux is already\ninstalled" else "Update Reflux",
+            (if (mode == SetupMode.AGAIN) "${owner.manager} installed this version for everyone. It can put its files back as they were." else "${owner.manager} installed Reflux for everyone here, and it puts $version in its place.") + " Your system asks for your password. Your library stays as it is.",
+            buttons = SetupButtons(main = if (mode == SetupMode.AGAIN) "Install again" else "Update"), onMain = { forEveryone(kind) },
+        )
+    }
+
+    private fun ready(there: SetupInstalled) = ready(there.folder)
+
+    private fun ready(folder: Path) = show(
         SetupPage.READY, "Reflux is ready",
         if (mode == SetupMode.NEW) "Point it at a folder or a server, and it does the rest." else "Version $version. Your library and settings are as you left them.",
         small = engine.notes.joinToString(" ").ifEmpty { null }, buttons = SetupButtons(main = "Open Reflux", leave = "Close"),
-        onMain = { openReflux(there.folder); close() },
+        onMain = { openReflux(folder); close() },
     )
 
     private fun failed(why: Throwable) {
