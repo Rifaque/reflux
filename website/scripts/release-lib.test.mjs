@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { compareVersions, distributionOf, presentChangelog, presentPublished, LINUX_PACKAGES, validatePublished, validateStores } from './release-lib.mjs'
-import { STATES, availability, desktopFile, desktopStateOf, installerFile, packageFile, storeState } from '../src/availability.js'
+import { STATES, availability, desktopFile, desktopStateOf, installerFile, linuxSetupFile, otherProcessor, packageFile, platformOf, storeState } from '../src/availability.js'
 import { EXPLORATION, NOT_A_FOCUS, RELEASES, STATUS, disclaimer, today } from '../src/roadmap.js'
 
 const PKG = 'dev.rsxdevelops.reflux'
@@ -270,4 +270,45 @@ test('a platform state is one of the five words', () => {
   assert.equal(storeState({ state: 'available' }), 'Available')
   assert.equal(storeState({ state: 'not listed' }), 'In progress')
   assert.deepEqual(Object.values(STATES), ['Available', 'Beta testing', 'In progress', 'Planned', 'Unsupported'])
+})
+
+const linuxSetup = (over = {}) => ({ ...setup(), name: 'reflux-1.0.0-linux-x64-setup.AppImage', platform: 'linux', ...over })
+const withLinuxSetup = (over = {}) => { const r = withSetup(); r.artifacts.push(linuxSetup(over)); return r }
+
+test('Reflux Setup for Linux is valid beside the Windows installer, and each platform is offered its own', () => {
+  assert.deepEqual(check(withLinuxSetup()), [])
+  const [m] = presentPublished([{ record: withLinuxSetup() }])
+  assert.match(linuxSetupFile(m).url, /-linux-x64-setup\.AppImage$/)
+  assert.match(installerFile(m).url, /-windows-x64-setup\.exe$/)
+  assert.equal(packageFile(m, 'appimage'), null)
+  assert.match(availability({ stores: stores(), latest: m })[4].url, /-linux-x64-setup\.AppImage$/)
+  assert.equal(linuxSetupFile(presentPublished([{ record: withSetup() }])[0]), null)
+})
+
+test('Reflux Setup for Linux of another name, kind or platform, twice, or without the archive fails', () => {
+  assert.match(check(withLinuxSetup({ name: 'reflux-1.0.0-setup.AppImage' }))[0], /must be named reflux-1\.0\.0-linux-x64-setup\.AppImage/)
+  assert.match(check(withLinuxSetup({ kind: 'appimage' }))[0], /kind "setup"/)
+  assert.match(check(withLinuxSetup({ platform: 'windows' }))[0], /for Linux/)
+  const two = withLinuxSetup(); two.artifacts.push(linuxSetup())
+  assert.match(check(two)[0], /more than one Reflux Setup/)
+  const alone = withLinuxSetup(); alone.artifacts = alone.artifacts.filter((a) => a.kind !== 'tar.gz')
+  assert.match(check(alone)[0], /without the Linux archive/)
+})
+
+test('the platform is told from what a browser calls itself, and not guessed where it does not say', () => {
+  const of = {
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36': 'windows',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36': 'linux',
+    'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0': 'linux',
+    'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36': 'android',
+    'Mozilla/5.0 (Linux; Android 14; BRAVIA 4K VH22) AppleWebKit/537.36 Chrome/143.0 Safari/537.36': 'android-tv',
+    'Mozilla/5.0 (Linux; Android 11; AFTKRT) AppleWebKit/537.36 Silk/130 like Chrome/130 Safari/537.36': 'fire-tv',
+    'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 Chrome/143.0 Safari/537.36': null,
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/19.0 Safari/605.1.15': null,
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148': null,
+  }
+  for (const [ua, id] of Object.entries(of)) assert.equal(platformOf(ua), id, ua)
+  assert.equal(otherProcessor('Mozilla/5.0 (X11; Linux aarch64; rv:146.0) Gecko/20100101 Firefox/146.0'), true)
+  assert.equal(otherProcessor(Object.keys(of)[1]), false)
+  assert.equal(otherProcessor(Object.keys(of)[3]), false)
 })
