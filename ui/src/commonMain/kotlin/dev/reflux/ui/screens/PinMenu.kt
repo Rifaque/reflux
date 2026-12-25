@@ -79,23 +79,23 @@ internal fun PinGlyph(app: AppState, place: PinnedPlace, size: Dp, tint: Color, 
  * controller's X or a remote's Menu. The same is on Arrange navigation, where nothing has to be held or found (NAVIGATION.md, section 3).
  */
 @Composable
-internal fun PinMenu(app: AppState, place: PinnedPlace, onClose: () -> Unit) {
+internal fun PinMenu(app: AppState, place: PinnedPlace, /** Told whether its row is there for focus to go back to. */ onClose: (toRow: Boolean) -> Unit) {
     val scope = place.pin.scope
     var marking by remember { mutableStateOf(false) }
     val index = app.pins.indexOfFirst { it.pin.scope == scope }
-    DetailsSheet(app, if (marking) "Icon of ${place.name}" else place.name, { if (marking) marking = false else onClose() }, width = if (marking) 380.dp else 280.dp) {
+    DetailsSheet(app, if (marking) "Icon of ${place.name}" else place.name, { if (marking) marking = false else onClose(true) }, width = if (marking) 380.dp else 280.dp) {
         if (marking) {
             Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom)) {
-                PinMarkChoices(app, place, startsHere = true) { onClose() }
+                PinMarkChoices(app, place, startsHere = true) { onClose(true) }
             }
         } else {
             Column(Modifier.weight(1f, fill = false).focusRoom(vertical = FocusGlowReach).verticalScroll(rememberScrollState()).padding(vertical = FocusRoom).testTag(PIN_MENU), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 MenuRow(Icon.LIBRARY, "Change icon", Modifier.takesFocus()) { marking = true }
                 if (index > 0) MenuRow(Icon.CHEVRON_UP, "Move up") { app.movePin(scope, -1) }
                 if (index in 0 until app.pins.lastIndex) MenuRow(Icon.CHEVRON_DOWN, "Move down") { app.movePin(scope, 1) }
-                MenuRow(Icon.EYE_OFF, "Hide from navigation") { onClose(); app.setPinHidden(scope, true) }
-                MenuRow(Icon.PIN, "Arrange navigation") { onClose(); app.navigator.open(Destination.NavigationLayout) }
-                MenuRow(Icon.PIN_FILLED, "Unpin") { onClose(); app.setPinned(scope, false, vanishes = true) }
+                MenuRow(Icon.EYE_OFF, "Hide from navigation") { onClose(false); app.setPinHidden(scope, true) }
+                MenuRow(Icon.PIN, "Arrange navigation") { onClose(false); app.navigator.open(Destination.NavigationLayout) }
+                MenuRow(Icon.PIN_FILLED, "Unpin") { onClose(false); app.setPinned(scope, false, vanishes = true) }
             }
         }
     }

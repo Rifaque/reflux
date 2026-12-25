@@ -363,4 +363,32 @@ class PinsUiTest {
             await("Kids alone") { app.pins.map { it.name } == listOf("Kids") }
         }
     }
+
+    /** Found on a Fire TV: Back from a pinned row's menu left focus on the page the viewer was in, not on the row. */
+    @Test
+    fun backFromAPinnedRowsMenuIsOnThatRowAgain() {
+        val world = world().also { it.pin(films, kids) }
+        screen(world, platform(world, television = true), TV_WIDTH, TV_HEIGHT, TV_DENSITY) { app ->
+            await("the pins") { has("Films, library of Living Room") }
+            repeat(4) { if (runCatching { onNode(isFocused() and isSelected()).fetchSemanticsNode() }.isFailure) remote(app, Key.ARROW_LEFT) }
+            repeat(8) { if ("Kids, library" !in focusSays()) remote(app, Key.ARROW_DOWN) }
+            assertTrue("Kids, library" in focusSays(), "on ${focusSays()}")
+            repeat(2) { round ->
+                remote(app, Key.MENU)
+                await("its menu, round $round") { "Change icon" in focusSays() }
+                if (round == 1) {
+                    remote(app, Key.DPAD_CENTER)
+                    await("the icons") { "Default icon" in focusSays() }
+                    remote(app, Key.BACK)
+                    await("the menu again") { "Change icon" in focusSays() }
+                }
+                remote(app, Key.BACK)
+                await("the row again, round $round; focus is on ${focusSays()}") { "Kids, library" in focusSays() }
+            }
+            // The next way into the navigation lands where the viewer is, as ever.
+            remote(app, Key.ARROW_RIGHT)
+            remote(app, Key.ARROW_LEFT)
+            assertTrue("Home" in focusSays(), "on ${focusSays()}")
+        }
+    }
 }

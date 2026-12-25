@@ -209,6 +209,7 @@ import dev.reflux.ui.state.PlaybackSession
 import dev.reflux.ui.components.Pressable
 import dev.reflux.ui.screens.SourceLibraryScreen
 import androidx.compose.runtime.derivedStateOf
+import dev.reflux.ui.components.returnsFocus
 
 /**
  * How long a new screen, or one a panel has just left, is waited for to have something to focus: half a second, and at least
@@ -1382,7 +1383,15 @@ internal class RailFocus {
     internal val bounds = FocusedBounds()
     internal val focusedBounds: androidx.compose.ui.geometry.Rect? get() = bounds.now()
 
-    internal fun focusCurrent(): Boolean = runCatching { current.requestFocus() }.getOrDefault(false)
+    /** The row a menu was opened from, until focus is back on it. */
+    internal var menuRow: FocusRequester? = null
+
+    internal fun focusCurrent(): Boolean {
+        val row = menuRow
+        menuRow = null
+        if (row != null && runCatching { row.requestFocus() }.getOrDefault(false)) return true
+        return runCatching { current.requestFocus() }.getOrDefault(false)
+    }
 
     /** Where focus was in the page when it left for the navigation, and which page that was. */
     private var left: FocusRequester? = null
@@ -1444,7 +1453,18 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
     val openness by animateFloatAsState(if (open) 1f else 0f, motion.railExpand.tween())
     // The pinned place whose menu is open over everything, asked for from its row.
     var menuOf by remember { mutableStateOf<dev.reflux.library.LibraryScope.OfSource?>(null) }
-    app.pins.firstOrNull { it.pin.scope == menuOf }?.let { place -> dev.reflux.ui.screens.PinMenu(app, place) { menuOf = null } }
+    // Closed by Back or by a choice that leaves its row there, focus comes to that row again, and not to where the viewer is.
+    var menuFrom by remember { mutableStateOf<dev.reflux.library.LibraryScope.OfSource?>(null) }
+    val menuReturn = dev.reflux.ui.components.rememberPanelReturn()
+    app.pins.firstOrNull { it.pin.scope == menuOf }?.let { place ->
+        dev.reflux.ui.screens.PinMenu(app, place) { toRow ->
+            menuOf = null
+            if (toRow) {
+                focus.menuRow = menuReturn.requester
+                menuReturn.back()
+            }
+        }
+    }
     Box(
         modifier.fillMaxHeight().width(width).semantics { testTag = NAVIGATION_COLUMN }
             .absorbsPointer()
@@ -1554,13 +1574,14 @@ private fun NavigationRailContent(app: AppState, style: NavigationStyle, focus: 
                     here,
                     shown,
                     busy,
-                    if (here) Modifier.focusRequester(focus.current) else Modifier,
+                    (if (here) Modifier.focusRequester(focus.current) else Modifier)
+                        .then(if (pinned != null && pinned.pin.scope == menuFrom) Modifier.returnsFocus(menuReturn) else Modifier),
                     Modifier.selectionPlace(track, destination),
                     viewer,
                     unfolded = if (sidebar) unfolded else null,
                     spoken = pinned?.spokenName(),
                     drawn = pinned?.let { place -> { size, tint -> dev.reflux.ui.screens.PinGlyph(app, place, size, tint, marksAway = true) } },
-                    onContext = pinned?.let { place -> { if (!app.covered) menuOf = place.pin.scope } },
+                    onContext = pinned?.let { place -> { if (!app.covered) { menuFrom = place.pin.scope; menuOf = place.pin.scope } } },
                 ) { app.go(destination) }
             }
             } } }
