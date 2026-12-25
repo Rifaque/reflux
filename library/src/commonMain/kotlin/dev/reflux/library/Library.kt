@@ -32,7 +32,9 @@ import dev.reflux.core.playback.withHints
 import dev.reflux.core.search.SearchDocument
 import dev.reflux.core.search.SearchMatcher
 import dev.reflux.core.search.SmartQueryParser
+import dev.reflux.core.source.CatalogCollection
 import dev.reflux.core.source.CatalogEntry
+import dev.reflux.core.source.CollectionSource
 import dev.reflux.core.source.CatalogSource
 import dev.reflux.core.source.FileEnumeratingSource
 import dev.reflux.core.source.SourceUserState
@@ -200,6 +202,7 @@ class Library(
         queries.deleteExcludedSectionsOf(id.value)
         // So do its places in anyone's navigation (SRC-01).
         forgetPinsOf(id)
+        forgetCollectionsOf(id)
         queries.deleteHiddenOfSource(id.value)
         queries.deleteSource(id.value)
         queries.deleteUnusedEndpoints()
@@ -299,10 +302,22 @@ class Library(
                 is CatalogSource -> {
                     val asked = now()
                     val entries = source.catalog().answered(id)
+                    // Its collections are extra: one that cannot be read leaves what was stored, and the scan stands (LIB-13).
+                    var unread: Exception? = null
+                    val collections = (source as? CollectionSource)?.let { server ->
+                        try {
+                            server.collections().answered(id)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            unread = e
+                            null
+                        }
+                    }
                     val settled = now()
-                    val (report, updates) = writing.withLock { scanCatalog(id, entries, source as? WatchStateSyncSource, asked) }
+                    val (report, updates) = writing.withLock { scanCatalog(id, entries, collections, source as? WatchStateSyncSource, asked) }
                     deliver(source, updates.second, updates.first, settled)
-                    report
+                    report.copy(collectionsFailed = unread)
                 }
                 is FileEnumeratingSource -> source.files().answered(id).let { writing.withLock { scanFiles(id, it) } }
                 else -> error("unreachable")
@@ -371,7 +386,7 @@ class Library(
      * records are compared with the watch state of the one profile it is reconciled with (its account's owner, or for
      * a shared server the profile that added it), whichever profile is active now; with none, they are not read.
      */
-    private fun scanCatalog(id: SourceId, listed: List<CatalogEntry>, syncing: WatchStateSyncSource?, asked: Long): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
+    private fun scanCatalog(id: SourceId, listed: List<CatalogEntry>, collections: List<CatalogCollection>?, syncing: WatchStateSyncSource?, asked: Long): Pair<ScanReport, Pair<ProfileId?, List<PendingSourceUpdate>>> {
         val none = null to emptyList<PendingSourceUpdate>()
         if (listed.isEmpty() && hasKnownVersions(id)) return keepEmpty(id) to none
         val entries = ScanPlanner.listedOnce(listed)
@@ -380,6 +395,7 @@ class Library(
             val record = queries.sourceById(id.value).executeAsOneOrNull() ?: return@transactionWithResult ScanReport(id, ScanReport.Status.REMOVED) to none
             val plan = planned.asItIsNow()
             val report = writer.apply(plan)
+            collections?.let { replaceCollections(id, it, entries) }
             val profile = record.sync_profile_id?.let(::ProfileId)?.takeIf { queries.profileById(it.value).executeAsOneOrNull() != null }
             val clearedAt = profile?.let { queries.profileById(it.value).executeAsOne().history_cleared_at }
             val versionByPath = plan.versions.associate { it.version.location.path to it.version }

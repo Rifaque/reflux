@@ -112,7 +112,7 @@ class KeyboardTasksTest {
         }
     }
 
-    /** 8 mark as watched, 9 keep as a favourite, 10 put it in a new collection, 11 prefer a version. */
+    /** 8 mark as watched, 9 keep as a favourite, 11 prefer a version. (10, making a collection, is gone: AC-LIB-13-1.) */
     @Test
     fun lookingAfterATitle() {
         val world = populated()
@@ -124,12 +124,6 @@ class KeyboardTasksTest {
             await("8: watched") { world.library.watchState(heat)?.completed == true }
             press(app, "Add to favorites")
             await("9: a favourite") { heat in world.library.favorites().map { it.item.id } }
-            press(app, "Add to collection")
-            press(app, "New collection")
-            tabTo(app, "Name")
-            type("Late")
-            press(app, "Make it and add")
-            await("10: in a new collection") { world.library.userCollections().singleOrNull()?.name == "Late" }
         }
     }
 
@@ -168,9 +162,9 @@ class KeyboardTasksTest {
         }
     }
 
-    /** 18 change a collection's order, 19 its name, 20 delete it, 21 take that back. */
+    /** 20 remove a collection made before, 21 take that back. (18 and 19, its order and name, are gone: AC-LIB-13-1.) */
     @Test
-    fun arrangingACollection() {
+    fun removingACollectionMadeBefore() {
         val world = populated()
         val picks = world.library.createCollection("Friday picks")
         listOf("Dune", "Heat", "Arrival").forEach { world.library.addToCollection(picks.id, world.movie(it).item.id) }
@@ -179,47 +173,14 @@ class KeyboardTasksTest {
             key(app, Key.SHORTCUT_2)
             press(app, "Collections")
             await("Collections") { app.navigator.current == Destination.Collections }
-            press(app, "Friday picks, Collection")
+            press(app, "Friday picks, 3 titles")
             await("its page") { app.navigator.current == Destination.Collection(picks.id) }
-            press(app, "Arrange Friday picks")
-            press(app, "Move Arrival up")
-            await("18: moved") { titles() == listOf("Dune", "Arrival", "Heat") }
-            press(app, "Done")
-            press(app, "Rename Friday picks")
-            type(" night")
-            press(app, "Rename")
-            await("19: renamed") { world.library.userCollections().single().name == "Friday picks night" }
-            press(app, "Delete Friday picks night")
-            press(app, "Delete")
-            await("20: deleted") { world.library.userCollections().isEmpty() }
+            press(app, "Remove Friday picks")
+            press(app, "Remove")
+            await("20: removed") { world.library.userCollections().isEmpty() }
             await("the offer to undo it") { app.notice != null }
             key(app, Key.UNDO)
-            await("21: back") { titles() == listOf("Dune", "Arrival", "Heat") }
-        }
-    }
-
-    /** Making a collection from a film's page, adding a second film to it and taking that out again (AC-LIB-09-1). */
-    @Test
-    fun makingAndFillingACollection() {
-        val world = populated()
-        fun titles() = world.library.userCollections().singleOrNull()?.let { mine -> world.library.collectionEntries(mine).map { it.item.title } }
-        started(world) { app ->
-            runOnIdle { app.navigator.open(Destination.Details(world.movie("Dune").item.id)) }
-            awaitText("Add to collection")
-            press(app, "Add to collection")
-            press(app, "New collection")
-            await("the name's field", { focused() }) { onAllNodes(isFocused() and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            type("Slow nights")
-            press(app, "Make it and add")
-            await("made, with Dune in it") { titles() == listOf("Dune") }
-            runOnIdle { app.navigator.open(Destination.Details(world.movie("Heat").item.id)) }
-            await("Heat's page") { app.navigator.current == Destination.Details(world.movie("Heat").item.id) }
-            waitForIdle()
-            press(app, "Add to collection")
-            press(app, "Slow nights")
-            await("added") { titles() == listOf("Dune", "Heat") }
-            press(app, "Slow nights")
-            await("taken out") { titles() == listOf("Dune") }
+            await("21: back") { titles() == listOf("Dune", "Heat", "Arrival") }
         }
     }
 

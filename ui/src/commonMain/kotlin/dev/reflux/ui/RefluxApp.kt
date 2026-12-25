@@ -522,7 +522,7 @@ fun RefluxApp(
                 waitedFor[0] = sought
                 val asked = app.input.modality
                 // Elsewhere by now: another page, something open over it, or another way of going about it.
-                fun over() = listOf(app.watching, app.keyboard, app.quickView, app.collectionDialog, app.viewPanel, app.viewPanel?.step, app.folderPicker, app.profileGate, app.offlineOpen)
+                fun over() = listOf(app.watching, app.keyboard, app.quickView, app.viewPanel, app.viewPanel?.step, app.folderPicker, app.profileGate, app.offlineOpen)
                 val overIt = over()
                 fun elsewhere(page: Destination) = app.navigator.current != page || app.input.modality != asked || over() != overIt
                 val into = { runCatching { pageAsItIs.requestFocus(FocusDirection.Enter) }.getOrDefault(false) }
@@ -636,8 +636,8 @@ fun RefluxApp(
         // Quick View opened by a pointer or a finger takes no focus, since neither shows it; what had it behind lets it go, and
         // gets it back, so a key is never for something the viewer cannot see (B-109).
         val showsFocus = LocalLayout.current.showsFocus
-        LaunchedEffect(app.quickView != null || app.viewPanel != null || app.collectionDialog != null) {
-            if ((app.quickView == null && app.viewPanel == null && app.collectionDialog == null) || showsFocus || !entry.hasFocus || entry.inPanel) return@LaunchedEffect
+        LaunchedEffect(app.quickView != null || app.viewPanel != null) {
+            if ((app.quickView == null && app.viewPanel == null) || showsFocus || !entry.hasFocus || entry.inPanel) return@LaunchedEffect
             if (entry.afterPanel == null && !entry.inChrome) entry.afterPanel = focused.requester
             focus.clearFocus()
         }
@@ -704,7 +704,7 @@ fun RefluxApp(
             }
         }
         // What is in front is all a screen reader finds: the player, or a panel that holds focus until it closes.
-        val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null || app.viewPanel != null || app.collectionDialog != null
+        val panelOpen = app.offlineOpen || app.folderPicker != null || app.quickView != null || app.viewPanel != null
         // What plays in the mini-player is beside the page, not in front of it: the page stays the viewer's.
         val behind = app.watching != null || panelOpen || app.profileGate != null
         val page = remember { PageScroll() }
@@ -1077,13 +1077,6 @@ private fun Chrome(app: AppState, page: PageScroll, rail: RailFocus, navigationI
             // A phone's Quick View is a sheet: it rises from the bottom as the filter's does.
             val sheet = layout.navigation == NavigationStyle.BOTTOM_BAR || layout.navigation == NavigationStyle.COMPACT_RAIL
             shown?.let { itemId -> dev.reflux.ui.screens.QuickViewOverlay(app, itemId, if (sheet) Modifier.fromItsEdge(this, ViewPanelForm.SHEET) else Modifier.panelMotion(this)) }
-        }
-        // Choosing the collections a work is in, naming a collection, saving a view as one (LIB-09, LIB-10): a panel like Quick View.
-        AnimatedVisibility(app.collectionDialog != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {
-            var shown by remember { mutableStateOf(app.collectionDialog) }
-            app.collectionDialog?.let { shown = it }
-            val sheet = layout.navigation == NavigationStyle.BOTTOM_BAR || layout.navigation == NavigationStyle.COMPACT_RAIL
-            shown?.let { dialog -> dev.reflux.ui.screens.CollectionDialogOverlay(app, dialog, if (sheet) Modifier.fromItsEdge(this, ViewPanelForm.SHEET) else Modifier.panelMotion(this)) }
         }
         // Sorting and filtering (UX-26): the page stays in sight and follows; the panel comes from its edge, or beneath its button.
         AnimatedVisibility(app.viewPanel != null, enter = fadeIn(Motion.controlsShow.tween()), exit = fadeOut(Motion.controlsHide.tween())) {

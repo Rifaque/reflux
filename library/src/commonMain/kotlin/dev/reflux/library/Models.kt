@@ -136,6 +136,8 @@ data class ScanReport(
     /** Files recognized but not added as works (extras, samples, disc structures). */
     val skipped: Map<ParsedKind, Int> = emptyMap(),
     val lowConfidence: Int = 0,
+    /** Why a server's collections could not be read this time; those read before are kept (LIB-13). For the diagnostics log. */
+    val collectionsFailed: Exception? = null,
 ) {
     enum class Status {
         COMPLETED,

@@ -179,6 +179,7 @@ class LibraryPipeline(
         val sign = PipelineActivity.Scanning(source.descriptor.displayName, id, library.source(id)?.profileId)
         return try {
             library.scan(source) { working { it.copy(reading = it.reading + (id to sign)) } }.also { report ->
+                report.collectionsFailed?.let { this.report("Reading a server's collections failed", it) }
                 unread.update { if (report.status == ScanReport.Status.UNAVAILABLE) it + id else it - id }
                 if (report.status == ScanReport.Status.COMPLETED) readAt.update { it + (id to library.now()) }
             }

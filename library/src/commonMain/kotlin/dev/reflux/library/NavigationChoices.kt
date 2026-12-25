@@ -35,7 +35,7 @@ fun Library.navigationChoices(): NavigationChoices {
     val collections = when (profileSetting(NavigationKeys.COLLECTIONS)) {
         "on" -> true
         "off" -> false
-        else -> userCollections().isNotEmpty()
+        else -> userCollections().isNotEmpty() || hasServerCollections()
     }
     val shown = pinList().shown
     val stored = profileSetting(NavigationKeys.BAR)

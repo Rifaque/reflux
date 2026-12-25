@@ -44,7 +44,7 @@ import dev.reflux.ui.state.AppState
 import dev.reflux.ui.state.Destination
 import dev.reflux.ui.state.HomeLayoutModel
 import dev.reflux.ui.state.homeLayoutModel
-import dev.reflux.ui.state.kindWord
+import dev.reflux.ui.state.origin
 import dev.reflux.ui.state.libraryState
 import dev.reflux.ui.state.changeHome
 import dev.reflux.ui.theme.LocalTypography
@@ -140,7 +140,7 @@ internal fun HomeLayoutScreen(app: AppState) {
                             }
                             model.collections.forEach { collection ->
                                 Button(
-                                    "${collection.name} · ${collection.kindWord}", { adding = null; app.changeHome { l, c -> l to c.with(ChosenRow.collection(collection.id, null), l) } },
+                                    "${collection.name} · ${collection.origin}", { adding = null; app.changeHome { l, c -> l to c.with(ChosenRow.collection(collection.id, null), l) } },
                                     Modifier.testTag("choose:${collection.id}"), icon = Icon.PLUS, style = ButtonStyle.QUIET, name = "Add ${collection.name} to Home",
                                 )
                             }
@@ -373,7 +373,7 @@ private fun chosenNote(row: ChosenRow, model: HomeLayoutModel): String {
     return when {
         gone && row.kind == ChosenRow.Kind.COLLECTION -> "Deleted. Nothing is shown until it is back or you take it off"
         gone -> "No longer there. Nothing is shown until it is back or you take it off"
-        row.kind == ChosenRow.Kind.COLLECTION -> "Your collection's titles"
+        row.kind == ChosenRow.Kind.COLLECTION -> "The collection's titles"
         else -> "The newest in this library"
     }
 }
@@ -391,7 +391,7 @@ private fun sectionNote(section: HomeSection): String = when (section) {
     HomeSection.GEMS -> "Rated 8 or higher, never played, in your library a while"
     HomeSection.READY -> "Films you haven't watched, best rated first"
     HomeSection.QUALITY -> "Your 4K HDR films and shows"
-    HomeSection.COLLECTIONS -> "Film series you have more than one of"
+    HomeSection.COLLECTIONS -> "Film series, as your servers or Reflux group them"
     HomeSection.SHOWS -> "Every show"
     HomeSection.GENRES -> "Your library's biggest genres, a row each"
     HomeSection.MOVIES -> "Every film"

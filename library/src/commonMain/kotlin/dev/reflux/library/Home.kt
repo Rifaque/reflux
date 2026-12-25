@@ -301,8 +301,16 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         "Rated ${HomeRules.GEM_RATING} or higher, never played, and in your library for over ${HomeRules.GEM_DAYS} days, the better rated tending to come first", minimum = HomeRules.DISCOVERY_MINIMUM,
     )
     add(HomeSection.QUALITY, "quality", "Stunning in 4K HDR", reading.search("4k hdr").results, "Films and shows with a 4K HDR copy", "4k hdr", minimum = 4)
-    for ((franchise, members) in franchises) {
-        add(HomeSection.COLLECTIONS, "franchise:${franchise.id}", franchise.name, members, "Films of one series, of which you have more than one", minimum = 2)
+    // The same list the Collections page has (LIB-13): a franchise, or the server's collection that stands for it.
+    val listed = if (wanted(HomeSection.COLLECTIONS) || homeChoices().rows.isNotEmpty()) listedCollections() else emptyList()
+    val byFranchise = franchises.associate { (franchise, members) -> franchise.id to members }
+    for (collection in listed) {
+        val (members, reason) = when (collection) {
+            is MediaCollection.Franchise -> byFranchise[collection.id].orEmpty() to "Films of one series, of which you have more than one"
+            is MediaCollection.Server -> if (collection.franchise) collectionEntries(collection) to "A collection of ${collection.servers.joinToString(" and ")}" else continue
+            else -> continue
+        }
+        add(HomeSection.COLLECTIONS, "franchise:${collection.id}", collection.name, members, reason, minimum = 2)
     }
     if (wanted(HomeSection.GENRES)) {
         val (genres, fromViewing) = HomeRules.genres(taste, movies, count = 4)
@@ -343,7 +351,7 @@ fun Library.home(rowLimit: Int = 20, layout: HomeLayout = HomeLayout.decode(prof
         ),
         day, viewer,
     )
-    val rows = customiseHome(arranged, layout, reading, rowLimit)
+    val rows = customiseHome(arranged, layout, reading, rowLimit, listed)
     genresOnHome.update { it + (viewer to rows.filter { it.id.startsWith("genre:") }.mapTo(HashSet()) { row -> row.title }) }
     return HomeFeed(hero, rows)
 }

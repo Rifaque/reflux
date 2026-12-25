@@ -1,0 +1,18 @@
+-- Collections a server keeps (LIB-13): adds two tables and changes no row that was there. Collections made in an
+-- earlier version stay as they are. A server's are filled by its next reading. Kept within SQLite 3.18.
+
+CREATE TABLE source_collection (
+    source_id TEXT NOT NULL,
+    collection_key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    artwork TEXT,
+    PRIMARY KEY (source_id, collection_key)
+);
+
+CREATE TABLE source_collection_item (
+    source_id TEXT NOT NULL,
+    collection_key TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    path TEXT NOT NULL,
+    PRIMARY KEY (source_id, collection_key, position)
+);
